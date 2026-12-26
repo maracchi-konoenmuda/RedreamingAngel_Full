@@ -1,0 +1,18 @@
+/* script.h: the script of a hidden run: key presses and mouse moves at their moments.
+ * In:     a text file; README.md in this folder lists its words
+ * Out:    the same window messages that a hand would cause
+ * Test:   tests/5_play/test_start.c */
+#pragma once
+#include <windows.h>
+
+enum script_step {
+    SCRIPT_GO_ON,      /* nothing more at this moment */
+    SCRIPT_WRITE,      /* write down what is shown */
+    SCRIPT_PICTURE,    /* save a picture of it */
+    SCRIPT_END,
+};
+
+void script_open(const wchar_t *path);
+
+/* Plays the lines due at this moment, up to the next one that asks for text or a picture. */
+enum script_step script_play(double moment, HWND window, char picture[64]);

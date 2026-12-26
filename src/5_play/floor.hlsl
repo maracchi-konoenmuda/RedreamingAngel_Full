@@ -1,0 +1,54 @@
+/* floor.hlsl: the dark grey floor, with a small dot every 0.5 m and a brighter one every 1 m.
+ * In:     the camera, as floor.c hands it over
+ * Out:    the floor's color at each pixel
+ * Test:   tests/5_play/test_floor.c */
+
+cbuffer camera : register(b0)
+{
+    float3 eye;      float across;     /* from metres beside the middle, 1 m away, to the picture's edge at 1 */
+    float3 right;    float upwards;
+    float3 up;       float nearest;    /* m; nothing nearer to the eye is drawn */
+    float3 forward;  float background; /* the grey around the floor */
+};
+
+/* Neutral light: every color is a grey, so that the characters keep their own. */
+static const float FLOOR = 0.13, HALF_METRE_DOT = 0.30, METRE_DOT = 0.62;
+static const float DOT_RADIUS = 0.018;               /* m; seen from the audience's side a few pixels wide */
+static const float WHOLE = 14, GONE = 30;            /* m from the middle: from here to there the floor fades out */
+static const float SMALLEST = 0.7;                   /* pixels; a dot smaller than this flickers as the camera moves */
+static const float CLOSE = 0.15, TOO_CLOSE = 0.4;    /* a pixel's share of the way between dots, where they fade before they shimmer */
+
+struct corner { float4 place : SV_Position; float2 floor : FLOOR; };
+
+corner floor_vs(uint id : SV_VertexID)
+{
+    corner c;
+    c.floor = float2(id & 1 ? GONE : -GONE, id & 2 ? GONE : -GONE);
+    float3 seen = float3(c.floor.x, 0, c.floor.y) - eye;
+    float away = dot(seen, forward);
+    c.place = float4(dot(seen, right) * across, dot(seen, up) * upwards, away - nearest, away);
+    return c;
+}
+
+/* How much of this pixel a dot covers, of dots that stand this far from each other. */
+float dots(float2 place, float spacing, float2 dx, float2 dy)
+{
+    float2 off = place - spacing * round(place / spacing);
+    float metres = length(off);
+    /* The way to the dot's middle in pixels, by turning the pixel's own metres round. */
+    float area = dx.x * dy.y - dx.y * dy.x;
+    float2 pixels = float2(off.x * dy.y - off.y * dy.x, off.y * dx.x - off.x * dx.y) / area;
+    float pixel = metres > 1e-5 ? metres / length(pixels) : max(length(dx), length(dy));    /* m, in that direction */
+    float radius = max(DOT_RADIUS, SMALLEST * pixel);
+    float covered = saturate((radius - metres) / pixel + 0.5) * DOT_RADIUS / radius;
+    return covered * (1 - smoothstep(CLOSE, TOO_CLOSE, max(length(dx), length(dy)) / spacing));
+}
+
+float4 floor_ps(corner c) : SV_Target
+{
+    float2 dx = ddx(c.floor), dy = ddy(c.floor);
+    float grey = lerp(FLOOR, HALF_METRE_DOT, dots(c.floor, 0.5, dx, dy));
+    grey = lerp(grey, METRE_DOT, dots(c.floor, 1, dx, dy));
+    grey = lerp(grey, background, smoothstep(WHOLE, GONE, length(c.floor)));
+    return float4(grey, grey, grey, 1);
+}
