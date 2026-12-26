@@ -13,8 +13,8 @@
 static const char IN_THE_GAME[] = "Sunbringer";       /* what the game's files call Eldreda */
 static const char HIPS[] = "Bip001";                  /* the bone that carries all others */
 static const double COMES_TO_STAND = 0.35;            /* s from the dance's end until she stands; as long as in the earlier viewer */
-static const float FARTHEST_MARK = 100;               /* m */
-static const double LATEST_BEGIN = 600;               /* s */
+static const float FARTHEST_MARK = 100;               /* m; far beyond the floor, so the file is wrong */
+static const double LATEST_BEGIN = 600;               /* s; no song lasts so long, so the file is wrong */
 
 static struct character eldreda;
 static bool is_there;

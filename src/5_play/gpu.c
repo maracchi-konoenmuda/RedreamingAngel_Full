@@ -10,6 +10,7 @@
 
 enum { FRAMES = 2 };    /* one is shown while the next is drawn */
 static const DXGI_FORMAT FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM, DEPTH_FORMAT = DXGI_FORMAT_D32_FLOAT;
+enum { SMOOTHEST = 8 };                   /* samples of a texture seen from the side; more is hardly seen */
 enum { MOST_TEXTURES = 256 };             /* the three have some 10 each in every outfit */
 enum { PICTURE_ROOM = 4 << 20 };          /* bytes; a character's face and joints take a tenth of it */
 enum { PLACED_AT = 256 };                 /* bytes; every kind of buffer may begin at a multiple of this */
@@ -146,7 +147,7 @@ static void make_signature(void)
     };
     /* Sharp also where a surface is seen from the side; textures go on beyond their edges. */
     D3D12_STATIC_SAMPLER_DESC smooth = {
-        .Filter = D3D12_FILTER_ANISOTROPIC, .MaxAnisotropy = 8, .MaxLOD = D3D12_FLOAT32_MAX, .ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER,
+        .Filter = D3D12_FILTER_ANISOTROPIC, .MaxAnisotropy = SMOOTHEST, .MaxLOD = D3D12_FLOAT32_MAX, .ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER,
         .AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP, .AddressV = D3D12_TEXTURE_ADDRESS_MODE_WRAP, .AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP,
     };
     D3D12_ROOT_SIGNATURE_DESC about = { .NumParameters = _countof(parameters), .pParameters = parameters,

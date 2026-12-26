@@ -21,7 +21,7 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `axes.c`, `axes.hlsl` | the ball in the upper right corner with the axes x, y and z |
 | `words.c`, `words.hlsl` | words over the picture |
 | `private_files.c` | which private files are missing or cannot be used |
-| `gpu.c` | Direct3D 12: device, pictures in the window, pictures as files |
+| `gpu.c` | Direct3D 12: device, textures, what hides what, pictures in the window, pictures as files |
 | `script.c` | plays the script of a hidden run |
 | `report.c` | writes down what is shown, or why the program stops |
 

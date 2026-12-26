@@ -26,6 +26,7 @@ static const struct sound *playing;
 static double began;                             /* the moment of the sound that was handed over first */
 static size_t next;                              /* byte of the sound */
 static bool runs;
+static double went_on;                           /* s on the computer's clock, when it last began to run */
 static IAudioClient *client;                     /* NULL while there is nothing to hear */
 static IAudioRenderClient *room;
 static IAudioClock *moments;
@@ -35,6 +36,14 @@ static HANDLE has_room, quit, thread;
 
 void speaker_choose(enum speaker_card which, double how_fast) { card = which; rate = how_fast; }
 void speaker_pass(double seconds) { if (runs) passed += seconds * rate; }
+
+static double clock_seconds(void)
+{
+    LARGE_INTEGER rate_of_clock, now;
+    QueryPerformanceFrequency(&rate_of_clock);
+    QueryPerformanceCounter(&now);
+    return (double)now.QuadPart / (double)rate_of_clock.QuadPart;
+}
 
 static bool feed(void)
 {
@@ -106,6 +115,7 @@ bool speaker_start(const struct sound *sound, double from)
 bool speaker_go_on(void)
 {
     if (card == CARD_REAL && (!client || FAILED(IAudioClient_Start(client)))) return false;
+    went_on = clock_seconds();
     return runs = true;
 }
 
@@ -121,12 +131,8 @@ bool speaker_at(double *seconds)
     UINT64 at, told;    /* told: when that was so, in 100 ns */
     if (!client || FAILED(IAudioClock_GetPosition(moments, &at, &told))) return false;
     double heard = (double)at / (double)a_second;
-    if (runs && at) {
-        LARGE_INTEGER now, second;
-        QueryPerformanceCounter(&now);
-        QueryPerformanceFrequency(&second);
-        heard += fmin(fmax((double)now.QuadPart / (double)second.QuadPart - (double)told / 1e7, 0), LONGEST_GUESS);
-    }
+    /* What it has played since then; but after a pause Windows may still tell the moment from before it. */
+    if (runs && at && (double)told / 1e7 >= went_on) heard += fmin(fmax(clock_seconds() - (double)told / 1e7, 0), LONGEST_GUESS);
     *seconds = began + heard;
     return true;
 }
