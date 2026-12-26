@@ -1,0 +1,5 @@
+# Everything in C but the AI models
+
+All code of our own is C, with HLSL for shaders: carrying the movement over, hair and cloth, faces, seams, checks and the viewer. SAM 3.1 and GEM-X stay outside tools, started by a thin Python launcher that holds no dance logic and hands over files that C reads. Running the models from C would be a project of its own and would not make the dance better.
+
+The earlier project did these steps in Python. Its results are the starting point here and its code is not: a C tool gets the same input as the Python one and has to match its numbers. Refining the dance waits until that is done, as keeping both would mean two versions of every tool.

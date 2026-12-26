@@ -1,0 +1,187 @@
+# Redreaming Angel
+
+The dance of the three Sunbringers to the song ReDreaming Angel, and the words for making and judging it.
+
+## Language
+
+### Who is here
+
+**Sunbringers**:
+The three characters who dance together: Eldreda, Lindverne and Dracaene. They share Sunbringer as their last name.
+_Avoid_: Sunbringer for one of them alone; forms, side characters, NPCs
+
+**Eldreda**:
+The Sunbringer who begins chorus 1 at the left. The game's own files call her Sunbringer.
+
+**Lindverne**:
+The Sunbringer who begins chorus 1 at the right.
+
+**Dracaene**:
+The Sunbringer who begins chorus 1 in the middle. The game's own files call her Campus Lead.
+_Avoid_: Campus Lead
+
+### What she wears
+
+**Outfit**:
+One complete set of a character's clothes
+_Avoid_: Skin, costume
+
+**Moonlit outfit**:
+The second outfit that each of the three Sunbringers has. Eldreda's is a short dark top, blue and white skirt and brown boots, without the cape.
+
+### How she is drawn
+
+**Drawn look**:
+How the game draws its characters: steps from lit to shadowed, outlines, shine and light along the edges.
+
+**Matcap**:
+A picture of a ball, from which metal and gloss take what they mirror.
+
+### The song and going about the stage
+
+**Section**:
+A named stretch of the song, such as Verse 1 or Drop 2, that begins and ends on a bar.
+_Avoid_: Part, which is what one of the three dances; phase, segment, bridge
+
+**Driving**:
+Moving a character over the stage by keys; they do it by their own clips.
+
+**Pace**:
+How fast a driven character is asked to go: to walk, to run or to sprint.
+
+### What moves besides the body
+
+**Expression**:
+A clip of the face alone, laid over whatever the body does.
+
+**Swing**:
+How hair, clothes, wings and what dangles move by themselves, by the game's settings, where a clip leaves them still.
+_Avoid_: Physics, cloth simulation, secondary motion
+
+**Sway**:
+How some clothes move to and fro all the time, also while she stands quite still, by the game's settings. What is
+keyed does not sway. It needs nothing that moves them; what swings answers to how she moves.
+_Avoid_: Idle motion, wind, wave
+
+## How somebody moves
+
+For making and judging movement. Where Disney's twelve principles of animation name the same thing, that name is in brackets.
+
+### Whose movement it is
+
+**Movement**:
+How somebody's body and eyes go, frame by frame, wherever that comes from: a clip of the game, Kei's motion or a move of our own. Hair and clothes that swing are no part of it, nor is the face.
+_Avoid_: Film, animation; motion, which is Kei's
+
+### Poses and time
+
+**Key pose** (pose to pose):
+A pose that tells the story of a move, character intention, body language, and can be read as a still picture. A move has only the few it needs.
+_Avoid_: Keyframe, stored pose
+
+**Breakdown**:
+The pose between two key poses that decides which way the move travels.
+_Avoid_: Midpoint, average
+
+**Wind-back** (anticipation):
+A small move the opposite way during a tame, before she goes the way she means to. A tame can do without one.
+_Avoid_: Wind-up
+
+**Tame** (anticipation):
+The slow build-up just before a tsume: she almost stops, but never freezes.
+_Avoid_: Hold, pause
+
+**Tsume**:
+A fast stretch of a move, its spacing spread out and its time cut short.
+_Avoid_: Burst, snap
+
+**Ease** (slow in and slow out):
+A stretch in which she speeds up or slows down smoothly: *out of* a key pose as she leaves it, *into* one as she comes to it.
+_Avoid_: Ease in, ease out
+
+**Settle**:
+The last small motion of the whole body as it arrives in a key pose.
+_Avoid_: Recoil, bounce
+
+**Overshoot**:
+How far a part goes past where it ends up, as a share of the way it came.
+_Avoid_: Bounce, settle
+
+**Moving hold**:
+A key pose kept alive by breath, small drifts and the eyes.
+_Avoid_: Freeze, idle; "hold" alone
+
+**Pause**:
+A short wait before the next thing begins.
+_Avoid_: Beat, which belongs to music
+
+**Timing**:
+How long a move takes.
+_Avoid_: Speed, spacing
+
+### Parts of the body, one after another
+
+**Lead**:
+The part that is seen to move first, with the rest following. Every move has exactly one.
+_Avoid_: Driver, root
+
+**Overlap**:
+Parts starting and stopping at different times within one move, for example: as an arm still travels when the chest and shoulder has stopped.
+_Avoid_: Offset
+
+**Drag** (overlapping action):
+A part of the body trailing behind what carries it while she moves. Of hair and clothes that is swing.
+
+**Follow-through**:
+A part of the body going on after what carries it has stopped. Of hair and clothes that is swing.
+_Avoid_: Secondary action
+
+**Secondary action**:
+A small move that supports the main one and never draws the eye away from it, as a shoulder that lifts while she gathers for a step.
+_Avoid_: Follow-through, extra movement
+
+### Weight and shape
+
+**Center of mass** (solid drawing):
+The one point where all the weight can be thought to gather, near the pelvis.
+_Avoid_: Root, pivot
+
+**Base** (solid drawing):
+The floor the feet cover, and all the floor between them. Of somebody standing still the center of mass is above it.
+_Avoid_: Footprint, stance
+
+**Off balance**:
+With the center of mass beyond the base. Nobody can hold it: she goes on moving until a foot or a counter-move catches her.
+_Avoid_: Unstable, falling
+
+**Weight shift**:
+The center of mass moving over what will carry her next. It comes before a foot lifts, and is mostly seen in the pelvis.
+_Avoid_: Lean, sway
+
+**Planted foot**:
+A foot that stays on its spot on the floor until it lifts. It may swivel on its ball, but never slides.
+_Avoid_: Foot lock
+
+**Sink** (squash and stretch):
+Going down into the knees and coming up again. It is all there is of squash and stretch on a body, as bones keep their length.
+_Avoid_: Bob, squash
+
+**Arc** (arcs):
+The curved path a hand, head or hip follows through space.
+_Avoid_: Curve, which is a line in a graph
+
+**Silhouette** (solid drawing):
+The shape of a pose filled in black. If the pose cannot be read from it, the pose is unclear.
+_Avoid_: Outline, which is the line drawn round her
+
+### Faults
+
+**Fault**:
+A named thing wrong in a move.
+- **Cardboard**: every part starts and stops together, with no overlap.
+- **Dominoes**: every part starts the same wait after the one before, so that she looks like a machine.
+- **Floating**: a foot lifts before the weight shift. Runs and leaps do not count.
+- **Turntable**: the foot she stands on alone turns under her, as if that turned her.
+- **Underwater**: every move eases out of one key pose and into the next, so that nothing has weight.
+- **Skating**: a planted foot slides.
+- **Statue**: a moving hold with nothing moving in it.

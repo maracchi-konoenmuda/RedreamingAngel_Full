@@ -1,0 +1,61 @@
+#!/bin/sh
+# pre-commit: stops a commit that would make a private file public or leave the repo unlabelled.
+# In:     what is staged for the commit
+# Out:    ends with 1 and says why, if anything is wrong
+# Test:   tests/test_commit_check.sh
+# Switch on once in each clone: git config core.hooksPath .githooks
+
+LARGEST=1000000   # bytes; our own code and documents are far smaller
+
+list=$(mktemp) && faults=$(mktemp) || exit 1
+trap 'rm -f "$list" "$faults"' EXIT
+fault() { printf '  %s: %s\n' "$1" "$2" >> "$faults"; }
+staged() { git cat-file -e ":$1" 2>/dev/null; }
+
+git -c core.quotePath=false diff --cached --name-only --no-renames --diff-filter=d > "$list" || exit 1
+
+while IFS= read -r file; do
+    lower=$(printf '%s' "$file" | tr '[:upper:]' '[:lower:]')
+
+    # 1. Nothing private.
+    case "$lower" in
+        data/*|build/*) fault "$file" "this folder is private or can be made again" ;;
+        *.mp4|*.mkv|*.mov|*.webm|*.wav|*.mp3|*.flac|*.ogg|*.m4a|\
+        *.npz|*.npy|*.pt|*.pth|*.pkl|*.safetensors|*.onnx|\
+        *.motion|*.vmd|*.pmx|*.character|*.form|*.outfit|*.together|*.effects|*.dance|\
+        *.png|*.jpg|*.jpeg|*.gif|*.webp|*.bmp|*.dds|*.tga)
+            fault "$file" "this kind of file may hold private material" ;;
+    esac
+    size=$(git cat-file -s ":$file" 2>/dev/null || echo 0)
+    [ "$size" -le "$LARGEST" ] || fault "$file" "larger than $LARGEST bytes"
+    case "$(git diff --cached --numstat --no-renames -- ":(literal)$file")" in
+        -*) fault "$file" "not a text file" ;;
+    esac
+
+    # 2. One current version of each file.
+    if printf '%s\n' "$lower" | grep -Eq '(^|[^a-z0-9])(old|final|copy|backup|v[0-9]+)([^a-z0-9]|$)'; then
+        fault "$file" "the name says it is a version; git keeps those"
+    fi
+
+    # 3. Every code file says what it does, and names a test that exists.
+    case "$lower" in
+        src/*.c|src/*.h|src/*.hlsl|src/*.hlsli|src/*.py)
+            top=$(git show ":$file" | head -n 15 | tr -d '\r')
+            for label in In: Out: Test:; do
+                printf '%s\n' "$top" | grep -Eq "^[ */#]*$label" || fault "$file" "its opening lines lack \"$label\""
+            done
+            test=$(printf '%s\n' "$top" | sed -n 's|^[ */#]*Test:[[:space:]]*||p' | sed 's|[[:space:]]*\*/.*$||; s|[[:space:]]*$||' | head -n 1)
+            [ -z "$test" ] || staged "$test" || fault "$file" "its test \"$test\" does not exist" ;;
+    esac
+
+    # 4. Every folder of code says what is in it.
+    case "$file" in
+        src/*/*) folder=${file%/*}; staged "$folder/README.md" || fault "$folder" "has no README.md" ;;
+    esac
+done < "$list"
+
+if [ -s "$faults" ]; then
+    echo "The commit was stopped:" >&2
+    sort -u "$faults" >&2
+    exit 1
+fi
