@@ -2,7 +2,7 @@
 
 The three Sunbringers, Eldreda, Lindverne and Dracaene, dance the whole of the song ReDreaming Angel. This repository holds the review room, in which the dance is watched and judged, and later the tools that make it. The whole plan is [issue 1](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/1).
 
-**So far** the review room opens on an empty stage: a dark grey floor with a dot every 0.5 m and a brighter one every 1 m, and a free camera. The axes start in the middle of the stage and are 1 m long: red X to the audience's left, green Y up, blue Z towards the audience. From below, the floor is see-through and only its dots are left.
+**So far** the review room opens on an empty stage: a dark grey floor with a dot every 0.5 m and a brighter one every 1 m, and a free camera. The axes in the upper right corner turn with it: red X goes to the audience's left, green Y up, blue Z towards the audience. From below, the floor is see-through and only its dots are left.
 
 ## Build and test
 
