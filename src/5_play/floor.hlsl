@@ -1,15 +1,10 @@
 /* floor.hlsl: the dark grey floor, with a small dot every 0.5 m and a brighter one every 1 m.
+ *         From below only the dots are there, so that one can look up through it.
  * In:     the camera, as floor.c hands it over
  * Out:    the floor's color at each pixel
  * Test:   tests/5_play/test_floor.c */
-
-cbuffer camera : register(b0)
-{
-    float3 eye;      float across;     /* from metres beside the middle, 1 m away, to the picture's edge at 1 */
-    float3 right;    float upwards;
-    float3 up;       float nearest;    /* m; nothing nearer to the eye is drawn */
-    float3 forward;  float background; /* the grey around the floor */
-};
+#include "camera.hlsli"
+static const float BACKGROUND = own_0;               /* the grey around the floor */
 
 /* Neutral light: every color is a grey, so that the characters keep their own. */
 static const float FLOOR = 0.13, HALF_METRE_DOT = 0.30, METRE_DOT = 0.62;
@@ -24,9 +19,7 @@ corner floor_vs(uint id : SV_VertexID)
 {
     corner c;
     c.floor = float2(id & 1 ? GONE : -GONE, id & 2 ? GONE : -GONE);
-    float3 seen = float3(c.floor.x, 0, c.floor.y) - eye;
-    float away = dot(seen, forward);
-    c.place = float4(dot(seen, right) * across, dot(seen, up) * upwards, away - nearest, away);
+    c.place = in_picture(float3(c.floor.x, 0, c.floor.y));
     return c;
 }
 
@@ -47,8 +40,13 @@ float dots(float2 place, float spacing, float2 dx, float2 dy)
 float4 floor_ps(corner c) : SV_Target
 {
     float2 dx = ddx(c.floor), dy = ddy(c.floor);
-    float grey = lerp(FLOOR, HALF_METRE_DOT, dots(c.floor, 0.5, dx, dy));
-    grey = lerp(grey, METRE_DOT, dots(c.floor, 1, dx, dy));
-    grey = lerp(grey, background, smoothstep(WHOLE, GONE, length(c.floor)));
+    float half_metre = dots(c.floor, 0.5, dx, dy), metre = dots(c.floor, 1, dx, dy);
+    float gone = smoothstep(WHOLE, GONE, length(c.floor));
+    if (eye.y < 0) {
+        float dot_grey = lerp(HALF_METRE_DOT, METRE_DOT, metre);
+        return float4(dot_grey, dot_grey, dot_grey, max(half_metre, metre) * (1 - gone));
+    }
+    float grey = lerp(lerp(FLOOR, HALF_METRE_DOT, half_metre), METRE_DOT, metre);
+    grey = lerp(grey, BACKGROUND, gone);
     return float4(grey, grey, grey, 1);
 }

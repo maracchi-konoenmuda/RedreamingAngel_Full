@@ -23,7 +23,7 @@ rem A test whose source is gone must not run on.
 del /q build\tests\test_*.exe 2>nul
 
 rem Shaders become headers, so that the program is one file.
-for %%s in (floor words) do (
+for %%s in (floor axes words) do (
     fxc /nologo /WX /O3 /T vs_5_1 /E %%s_vs /Vn %%s_vs /Fh build\obj\%%s_vs.h src\5_play\%%s.hlsl >nul || exit /b 1
     fxc /nologo /WX /O3 /T ps_5_1 /E %%s_ps /Vn %%s_ps /Fh build\obj\%%s_ps.h src\5_play\%%s.hlsl >nul || exit /b 1
 )

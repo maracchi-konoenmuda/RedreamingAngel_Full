@@ -4,11 +4,13 @@
  * Test:   tests/5_play/test_camera.c */
 #include "camera.h"
 #include <math.h>
+#include <string.h>
 
 static const float QUARTER = 1.57079633f;           /* 90 degrees */
 static const float TURN_PER_PIXEL = 0.005f;         /* a drag over a third of the window turns by some 120 degrees */
 static const float CLOSER_PER_NOTCH = 0.9f;     /* seven notches halve the distance */
 static const float NEAREST = 0.2f, FARTHEST = 60;   /* m; a hand fills the picture, and the whole stage is small in it */
+static const float NEAR_PLANE = 0.05f;              /* m; nearer than the camera ever comes to what it looks at */
 
 const float CAMERA_VIEW_DEGREES = 35;               /* narrow, so that bodies are not stretched at the edges */
 /* From the audience, at the height of its eyes; all three and the room for their steps are in the picture. */
@@ -30,6 +32,19 @@ struct camera_view camera_look(const struct camera *c)
     };
     for (int i = 0; i < 3; i++) v.eye[i] = c->target[i] - v.forward[i] * c->distance;
     return v;
+}
+
+void camera_constants(const struct camera *camera, float width_by_height, float *constants)
+{
+    struct camera_view v = camera_look(camera);
+    float upwards = 1 / camera_half_height();
+    const float values[CAMERA_CONSTANTS] = {
+        v.eye[0], v.eye[1], v.eye[2], upwards / width_by_height,
+        v.right[0], v.right[1], v.right[2], upwards,
+        v.up[0], v.up[1], v.up[2], NEAR_PLANE,
+        v.forward[0], v.forward[1], v.forward[2],
+    };
+    memcpy(constants, values, sizeof values);
 }
 
 void camera_turn(struct camera *c, float pixels_right, float pixels_down)

@@ -8,7 +8,7 @@
 #include <d3d12.h>
 #include <stdbool.h>
 
-enum { GPU_CONSTANTS = 16 };    /* 32-bit values that each draw may hand to its shaders as b0 */
+enum { GPU_CONSTANTS = 20 };    /* 32-bit values that each draw may hand to its shaders as b0 */
 
 void gpu_start(HWND window, bool watched);    /* watched: with Direct3D's debug layer, and not waiting for the screen */
 void gpu_finish(void);                        /* waits until nothing is being drawn, before anything drawn is released */
