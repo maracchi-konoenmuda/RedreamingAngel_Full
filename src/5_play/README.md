@@ -10,7 +10,7 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `main.c` | opens the window, takes keys and mouse, and runs picture after picture |
 | `camera.c`, `camera.hlsli` | the free camera; also says which way the stage lies |
 | `floor.c`, `floor.hlsl` | the floor and its dots; from below only the dots |
-| `axes.c`, `axes.hlsl` | the axes x, y and z with their letters |
+| `axes.c`, `axes.hlsl` | the axes x, y and z with their letters, in the upper right corner |
 | `words.c`, `words.hlsl` | words over the picture |
 | `private_files.c` | which private files are missing |
 | `gpu.c` | Direct3D 12: device, pictures in the window, pictures as files |

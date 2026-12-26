@@ -1,4 +1,4 @@
-/* axes.h: the axes x, y and z from the middle of the stage, named by their letters.
+/* axes.h: the axes x, y and z in the upper right corner, named by their letters.
  * In:     the camera, the picture's size, and how large the screen draws letters
  * Out:    the axes, drawn into the picture
  * Test:   tests/5_play/test_axes.c */

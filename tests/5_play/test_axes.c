@@ -1,10 +1,10 @@
-/* test_axes.c: finds the three axes and their letters in pictures, and looks through the floor from below.
+/* test_axes.c: finds the three axes and their letters in the corner, and looks through the floor from below.
  * In:     build/RedreamingAngel.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #include "hidden_viewer.h"
 
-static const double PI = 3.14159265358979;
-static const double LETTER_AT = 1.12;      /* m from the middle; the axes themselves are 1 m long */
+/* In pixels: where the axes meet, from the upper right corner; how long they are; how far out their letters stand. */
+enum { FROM_CORNER = 84, AXIS_LENGTH = 49, LETTER_AT = 63 };
 enum { LETTER_HALF = 7 };                  /* pixels from a letter's middle to its top */
 enum { STRONG = 60 };                      /* a color this far above the others is no grey and no soft edge */
 
@@ -20,13 +20,13 @@ static int has_color(const struct picture *p, double x, double y, enum color col
     return 0;
 }
 
-/* An axis runs from a place in the picture by a metre, and only to that side.
- * Its first tenth is left out: from above, the letter Y stands there. */
-static int runs(const struct picture *p, double x, double y, double right, double down, enum color color)
+/* An axis runs from a place in the picture its whole length, and only to that side.
+ * Its beginning is left out: the letter of an axis that points at the camera stands there. */
+static int runs(const struct picture *p, double x, double y, int right, int down, enum color color)
 {
-    for (int i = 2; i <= 19; i++)
-        if (!has_color(p, x + right * i / 20, y + down * i / 20, color)) return 0;
-    return !has_color(p, x - right / 10, y - down / 10, color);
+    for (int i = LETTER_HALF + 4; i < AXIS_LENGTH; i++)
+        if (!has_color(p, x + right * i, y + down * i, color)) return 0;
+    return !has_color(p, x - right * (LETTER_HALF + 4), y - down * (LETTER_HALF + 4), color);
 }
 
 /* X is empty at the middle of its top and bottom, Y at its top only, Z nowhere. */
@@ -37,9 +37,22 @@ static char letter(const struct picture *p, double x, double y, enum color color
     return !middle ? '?' : top && bottom ? 'Z' : bottom ? 'Y' : top ? '?' : 'X';
 }
 
-static double metre_at(const struct picture *p, double view, double away)
+static int same_corner(const struct picture *a, const struct picture *b)
 {
-    return p->height / (2 * tan(view * PI / 360) * away);
+    for (int y = 0; y < 2 * FROM_CORNER; y++)
+        if (memcmp(pixel(a, a->width - 2 * FROM_CORNER, y), pixel(b, b->width - 2 * FROM_CORNER, y), 2 * FROM_CORNER * 3)) return 0;
+    return 1;
+}
+
+static int colored_outside_corner(const struct picture *p)
+{
+    int count = 0;
+    for (int y = 0; y < p->height; y++)
+        for (int x = 0; x < p->width; x++) {
+            const unsigned char *at = pixel(p, x, y);
+            if (y >= 2 * FROM_CORNER || x < p->width - 2 * FROM_CORNER) count += at[0] != at[1] || at[1] != at[2];
+        }
+    return count;
 }
 
 int main(void)
@@ -47,42 +60,37 @@ int main(void)
     const wchar_t *data = made_up_data("axes");
 
     /* From above, with the audience at the bottom: x goes to the left and z down, to the audience. */
-    show("axes-above", data, "0 drag left 0 2000\n0 write\n0 picture above\n");
-    struct seen_camera c = camera_written(0);
+    show("axes-above", data, "0 drag left 0 2000\n0 picture above\n");
     struct picture p = open_picture("above");
-    double x = p.width / 2.0, y = p.height / 2.0, metre = metre_at(&p, c.view, c.eye[1]);
-    check(runs(&p, x, y, -metre, 0, RED), "x is a red line of 1 m to the audience's left");
-    check(runs(&p, x, y, 0, metre, BLUE), "z is a blue line of 1 m towards the audience");
-    check(letter(&p, x - LETTER_AT * metre, y, RED) == 'X', "the letter X is at the end of x");
-    check(letter(&p, x, y + LETTER_AT * metre, BLUE) == 'Z', "the letter Z is at the end of z");
+    double x = p.width - FROM_CORNER, y = FROM_CORNER;
+    check(runs(&p, x, y, -1, 0, RED), "from above, x is a red line to the audience's left");
+    check(runs(&p, x, y, 0, 1, BLUE), "from above, z is a blue line towards the audience");
+    check(letter(&p, x - LETTER_AT, y, RED) == 'X', "the letter X is at the end of x");
+    check(letter(&p, x, y + LETTER_AT, BLUE) == 'Z', "the letter Z is at the end of z");
+    check(!colored_outside_corner(&p), "the axes are in the corner only");
 
-    /* Level with the point it looks at, 1 m above the floor. */
-    show("axes-front", data, "0 drag left 0 -18\n0 write\n0 picture front\n");
-    c = camera_written(0);
-    check(fabs(c.eye[1] - 1) < 0.001, "the camera is level");
+    show("axes-front", data, "0 drag left 0 -18\n0 picture front\n0 press Right\n0 press PageUp\n0.5 release Right\n0.5 release PageUp\n"
+                             "0.5 wheel 5\n0.5 picture moved\n0.5 drag left 100 0\n0.5 picture turned\n0.6 size 700 500\n0.6 picture small\n");
     p = open_picture("front");
-    metre = metre_at(&p, c.view, c.eye[2]);
-    check(runs(&p, x, y + metre, 0, -metre, GREEN), "y is a green line of 1 m up from the floor");
-    check(letter(&p, x, y - (LETTER_AT - 1) * metre, GREEN) == 'Y', "the letter Y is at the end of y");
-
-    /* In the middle of the axes, and close to one: nothing may be drawn across the picture. */
-    show("axes-within", data, "0 wheel 200\n0 press PageDown\n0.45 release PageDown\n0.45 picture within\n0.45 drag left 628 0\n0.45 picture behind\n");
-    struct picture behind = open_picture("behind");
-    int colored = 0;
-    for (int i = 0; i < behind.width * behind.height; i++)
-        colored += abs(behind.pixels[i * 3] - behind.pixels[i * 3 + 2]) > STRONG;
-    check(colored < behind.width * behind.height / 20, "an axis that passes the camera stays a thin line");
+    struct picture moved = open_picture("moved"), turned = open_picture("turned"), little = open_picture("small");
+    check(runs(&p, x, y, 0, -1, GREEN), "from the front, y is a green line up");
+    check(letter(&p, x, y - LETTER_AT, GREEN) == 'Y', "the letter Y is at the end of y");
+    check(runs(&p, x, y, -1, 0, RED), "from the front, x is a red line to the left");
+    check(same_corner(&p, &moved), "they stay as they are while the camera moves or comes closer");
+    check(!same_corner(&p, &turned), "they turn with the camera");
+    check(same_corner(&turned, &little), "in a small window they are in the corner too, as large as before");
 
     /* From below, looking straight up. */
     show("axes-below", data, "0 drag left 0 -2000\n0 write\n0 picture below\n");
-    c = camera_written(0);
+    struct seen_camera c = camera_written(0);
     p = open_picture("below");
-    metre = metre_at(&p, c.view, -c.eye[1]);
+    double metre = p.height / (2 * tan(c.view * 3.14159265358979 / 360) * -c.eye[1]);
+    x = p.width / 2.0;
+    y = p.height / 2.0;
     int between = pixel(&p, (int)(x + metre * 1.25), (int)(y + metre * 1.25))[1];
     int dot = pixel(&p, (int)(x + metre * 2), (int)y)[1];
     check(c.eye[1] < -1, "the camera is below the floor");
     check(between < 20, "from below, the floor is not there between the dots");
     check(dot > between + 40, "but its dots are still seen");
-    check(runs(&p, x, y, -metre, 0, RED), "and what stands on it is seen through it");
     return finish();
 }
