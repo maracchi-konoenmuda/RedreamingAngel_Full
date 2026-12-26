@@ -7,10 +7,11 @@
 
 static const float QUARTER = 1.57079633f;           /* 90 degrees */
 static const float TURN_PER_PIXEL = 0.005f;         /* a drag over a third of the window turns by some 120 degrees */
-static const float CLOSER_PER_NOTCH = 0.9f;
+static const float CLOSER_PER_NOTCH = 0.9f;     /* seven notches halve the distance */
 static const float NEAREST = 0.2f, FARTHEST = 60;   /* m; a hand fills the picture, and the whole stage is small in it */
 
 const float CAMERA_VIEW_DEGREES = 35;               /* narrow, so that bodies are not stretched at the edges */
+/* From the audience, at the height of its eyes; all three and the room for their steps are in the picture. */
 const struct camera CAMERA_START = { .target = { 0, 1, 0 }, .tilt = 0.09f, .distance = 8 };
 
 static float between(float low, float value, float high) { return value < low ? low : value > high ? high : value; }

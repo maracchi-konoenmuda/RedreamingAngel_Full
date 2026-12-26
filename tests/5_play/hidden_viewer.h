@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+static const DWORD LONGEST_RUN = 120000;    /* ms; a run takes a second, so this one hangs */
 static int passed, failed;
 static char shown[65536];          /* what the last run wrote in shown.txt */
 static wchar_t place[MAX_PATH];    /* the folder of the last run */
@@ -49,7 +50,7 @@ static int run_viewer(const char *name, const wchar_t *data, const char *script)
         return -1;
     }
     DWORD code = 1;
-    if (WaitForSingleObject(made.hProcess, 120000) != WAIT_OBJECT_0) {
+    if (WaitForSingleObject(made.hProcess, LONGEST_RUN) != WAIT_OBJECT_0) {
         check(0, "the viewer ends by itself");
         TerminateProcess(made.hProcess, 1);
     } else GetExitCodeProcess(made.hProcess, &code);
@@ -127,7 +128,8 @@ static int same_picture(const struct picture *a, const struct picture *b)
         && !memcmp(a->pixels, b->pixels, (size_t)a->width * a->height * 3);
 }
 
-/* A data folder in which every file is there, though empty. */
+/* Written out again here on purpose, so that a name lost from the program is noticed.
+ * A data folder in which every file is there, though empty. */
 static const wchar_t *const PRIVATE_FILES[] = {
     L"1_source\\song.wav", L"1_source\\rehearsal.mp4",
     L"5_characters\\Eldreda.character", L"5_characters\\Eldreda.Moonlit.outfit",

@@ -22,7 +22,7 @@ static ID3D12InfoQueue *messages;    /* only when watched */
 static HANDLE fence_reached;
 static UINT64 fence_last;
 static struct { ID3D12CommandAllocator *allocator; ID3D12Resource *target; UINT64 done; } frames[FRAMES];
-static UINT now, target_step;
+static UINT current, target_step;
 static int width, height;
 static bool screen_paced;             /* a hidden run does not wait for the screen */
 
@@ -60,7 +60,7 @@ static void take_targets(void)
         must(IDXGISwapChain3_GetBuffer(chain, i, &IID_ID3D12Resource, (void **)&frames[i].target), "get the window's pictures");
         ID3D12Device_CreateRenderTargetView(device, frames[i].target, NULL, target_place(i));
     }
-    now = IDXGISwapChain3_GetCurrentBackBufferIndex(chain);
+    current = IDXGISwapChain3_GetCurrentBackBufferIndex(chain);
 }
 
 static void resize(int new_width, int new_height)
@@ -129,7 +129,7 @@ void gpu_start(HWND window, bool watched)
     IDXGISwapChain1_Release(first);
     IDXGIFactory4_MakeWindowAssociation(factory, window, DXGI_MWA_NO_ALT_ENTER);
     IDXGIFactory4_Release(factory);
-    screen_paced = !report_hidden();
+    screen_paced = !watched;
 
     D3D12_DESCRIPTOR_HEAP_DESC heap_about = { .Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV, .NumDescriptors = FRAMES };
     must(ID3D12Device_CreateDescriptorHeap(device, &heap_about, &IID_ID3D12DescriptorHeap, (void **)&target_heap), "make a heap");
@@ -242,12 +242,12 @@ static void change(ID3D12Resource *resource, D3D12_RESOURCE_STATES before, D3D12
 ID3D12GraphicsCommandList *gpu_begin(int new_width, int new_height, const float background[4])
 {
     if (new_width != width || new_height != height) resize(new_width, new_height);
-    wait_for(frames[now].done);
-    must(ID3D12CommandAllocator_Reset(frames[now].allocator), "begin a picture");
-    must(ID3D12GraphicsCommandList_Reset(list, frames[now].allocator, NULL), "begin a picture");
-    change(frames[now].target, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    wait_for(frames[current].done);
+    must(ID3D12CommandAllocator_Reset(frames[current].allocator), "begin a picture");
+    must(ID3D12GraphicsCommandList_Reset(list, frames[current].allocator, NULL), "begin a picture");
+    change(frames[current].target, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
-    D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(now);
+    D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(current);
     D3D12_VIEWPORT view = { 0, 0, (float)width, (float)height, 0, 1 };
     D3D12_RECT all = { 0, 0, width, height };
     ID3D12GraphicsCommandList_OMSetRenderTargets(list, 1, &target, FALSE, NULL);
@@ -285,7 +285,7 @@ static void save(ID3D12Resource *copy, UINT row, const wchar_t *path)
 
 void gpu_end(const wchar_t *picture)
 {
-    ID3D12Resource *target = frames[now].target, *copy = NULL;
+    ID3D12Resource *target = frames[current].target, *copy = NULL;
     D3D12_PLACED_SUBRESOURCE_FOOTPRINT layout = { 0 };
     D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_RENDER_TARGET;
     if (picture) {
@@ -304,11 +304,11 @@ void gpu_end(const wchar_t *picture)
     ID3D12CommandList *lists[] = { (ID3D12CommandList *)list };
     ID3D12CommandQueue_ExecuteCommandLists(queue, 1, lists);
     must(IDXGISwapChain3_Present(chain, screen_paced, 0), "show a picture");
-    frames[now].done = mark();
+    frames[current].done = mark();
     if (copy) {
-        wait_for(frames[now].done);
+        wait_for(frames[current].done);
         save(copy, layout.Footprint.RowPitch, picture);
         ID3D12Resource_Release(copy);
     }
-    now = IDXGISwapChain3_GetCurrentBackBufferIndex(chain);
+    current = IDXGISwapChain3_GetCurrentBackBufferIndex(chain);
 }

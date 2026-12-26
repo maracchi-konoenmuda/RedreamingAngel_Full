@@ -46,6 +46,11 @@ int main(void)
     check(near_to(left.eye[0], start.eye[0] + 1), "Left goes to the left");
     check(near_to(low.eye[2], start.eye[2] + 1) && near_to(low.eye[1], start.eye[1] - 0.5), "Down goes back, PageDown goes down");
 
+    show("camera-alt", data, "0 press Up\n0.5 press Alt\n0.5 release Up\n0.5 write\n1 write\n1 release Alt\n1.5 write\n");
+    struct seen_camera released = camera_written(0), with_alt = camera_written(1), after_alt = camera_written(2);
+    check(apart(released.eye, with_alt.eye) == 0 && apart(released.eye, after_alt.eye) == 0,
+          "a key released while Alt is held does not stick");
+
     show("camera-closer", data, "0 write\n0 wheel 5\n0 write\n0 wheel -5\n0 write\n0 wheel 200\n0 write\n0 key Home\n0 write\n");
     start = camera_written(0);
     struct seen_camera closer = camera_written(1), away = camera_written(2), closest = camera_written(3);

@@ -8,11 +8,12 @@
 #include <string.h>
 
 static const double SAME_MOMENT = 1e-6;    /* s; moments such as 0.1 are not exact in binary */
+enum { DRAG_START = 100 };                 /* pixels from the corner; only the way from here counts */
 enum { FURTHEST_DRAG = 10000 };            /* pixels; a mouse message holds 16 bits */
 
 static const struct { const char *name; WPARAM key; } KEYS[] = {
     { "Up", VK_UP }, { "Down", VK_DOWN }, { "Left", VK_LEFT }, { "Right", VK_RIGHT },
-    { "PageUp", VK_PRIOR }, { "PageDown", VK_NEXT }, { "Home", VK_HOME },
+    { "PageUp", VK_PRIOR }, { "PageDown", VK_NEXT }, { "Home", VK_HOME }, { "Alt", VK_MENU },
 };
 
 static FILE *script;
@@ -52,6 +53,15 @@ static WPARAM key_named(const char *name)
     report_stop("Script, line %d: there is no key \"%s\".", number, name);
 }
 
+static void send_key(HWND window, bool down)
+{
+    static bool alt;    /* while it is held, Windows sends every key by another message */
+    WPARAM key = key_named(rest);
+    if (key == VK_MENU) alt = down;
+    bool with_alt = alt || key == VK_MENU;
+    SendMessageW(window, down ? with_alt ? WM_SYSKEYDOWN : WM_KEYDOWN : with_alt ? WM_SYSKEYUP : WM_KEYUP, key, 0);
+}
+
 static void drag(HWND window)
 {
     char button[8];
@@ -61,7 +71,7 @@ static void drag(HWND window)
         report_stop("Script, line %d: drag needs left or right, and how many pixels right and down.", number);
     bool left = !strcmp(button, "left");
     WPARAM held = left ? MK_LBUTTON : MK_RBUTTON;
-    LPARAM from = MAKELPARAM(100, 100), to = MAKELPARAM(100 + right, 100 + down);
+    LPARAM from = MAKELPARAM(DRAG_START, DRAG_START), to = MAKELPARAM(DRAG_START + right, DRAG_START + down);
     SendMessageW(window, left ? WM_LBUTTONDOWN : WM_RBUTTONDOWN, held, from);
     SendMessageW(window, WM_MOUSEMOVE, held, to);
     SendMessageW(window, left ? WM_LBUTTONUP : WM_RBUTTONUP, 0, to);
@@ -74,7 +84,7 @@ static void resize(HWND window)
     SetWindowPos(window, NULL, 0, 0, width, height, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
-enum script_step script_play(double moment, HWND window, char picture[64])
+enum script_step script_play(double moment, HWND window, char picture[PICTURE_NAME])
 {
     for (;;) {
         if (!waiting && !ended) { waiting = read_line(); ended = !waiting; }
@@ -82,11 +92,11 @@ enum script_step script_play(double moment, HWND window, char picture[64])
         if (due > moment + SAME_MOMENT) return SCRIPT_GO_ON;
         waiting = false;
 
-        if (!strcmp(word, "press")) SendMessageW(window, WM_KEYDOWN, key_named(rest), 0);
-        else if (!strcmp(word, "release")) SendMessageW(window, WM_KEYUP, key_named(rest), 0);
+        if (!strcmp(word, "press")) send_key(window, true);
+        else if (!strcmp(word, "release")) send_key(window, false);
         else if (!strcmp(word, "key")) {
-            SendMessageW(window, WM_KEYDOWN, key_named(rest), 0);
-            SendMessageW(window, WM_KEYUP, key_named(rest), 0);
+            send_key(window, true);
+            send_key(window, false);
         } else if (!strcmp(word, "drag")) drag(window);
         else if (!strcmp(word, "wheel")) {
             int notches;
@@ -96,7 +106,7 @@ enum script_step script_play(double moment, HWND window, char picture[64])
         } else if (!strcmp(word, "size")) resize(window);
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
         else if (!strcmp(word, "picture")) {
-            if (sscanf(rest, "%63s", picture) != 1 || strpbrk(picture, "\\/:")) report_stop("Script, line %d: picture needs a name.", number);
+            if (sscanf_s(rest, "%s", picture, PICTURE_NAME) != 1 || strpbrk(picture, "\\/:")) report_stop("Script, line %d: picture needs a name.", number);
             return SCRIPT_PICTURE;
         } else report_stop("Script, line %d: there is no word \"%s\".", number, word);
     }

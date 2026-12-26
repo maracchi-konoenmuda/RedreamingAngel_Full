@@ -13,7 +13,8 @@
 #include <stdlib.h>
 #include <windowsx.h>
 
-enum { WINDOW_WIDTH = 1280, WINDOW_HEIGHT = 720 };
+enum { WINDOW_WIDTH = 1280, WINDOW_HEIGHT = 720 };    /* the shape of the video, and fits on any screen */
+enum { FRAME_DRAG_TIMER = 1 };
 static const float GO_SPEED = 2;           /* m/s; across the stage in a few seconds */
 static const double SCRIPT_RATE = 60;      /* pictures a second in a hidden run, however long each takes */
 static const double LONGEST_STEP = 0.1;    /* s; after a halt the camera goes on from where it is, without a leap */
@@ -22,6 +23,8 @@ static struct camera camera;
 static bool held[256];                     /* by virtual key */
 static UINT dragging;                      /* MK_LBUTTON or MK_RBUTTON, or 0 */
 static POINT mouse;
+
+static bool next_picture(HWND window);
 
 static void begin_drag(HWND window, UINT button, LPARAM place)
 {
@@ -49,6 +52,14 @@ static LRESULT CALLBACK on_message(HWND window, UINT message, WPARAM w, LPARAM l
         if (w == VK_HOME) camera = CAMERA_START;
         return 0;
     case WM_KEYUP: held[w & 0xFF] = false; return 0;
+    case WM_SYSKEYUP: held[w & 0xFF] = false; break;              /* a key let go while Alt is held */
+    case WM_SYSCOMMAND:                                           /* Alt alone would open a menu and halt the picture */
+        if ((w & 0xFFF0) == SC_KEYMENU && !l) return 0;
+        break;
+    /* While the window is dragged by its frame, Windows runs a loop of its own; a timer goes on drawing in it. */
+    case WM_ENTERSIZEMOVE: SetTimer(window, FRAME_DRAG_TIMER, USER_TIMER_MINIMUM, NULL); return 0;
+    case WM_EXITSIZEMOVE: KillTimer(window, FRAME_DRAG_TIMER); return 0;
+    case WM_TIMER: next_picture(window); return 0;
     case WM_KILLFOCUS: memset(held, 0, sizeof held); return 0;    /* their release would go to another window */
     case WM_LBUTTONDOWN: begin_drag(window, MK_LBUTTON, l); return 0;
     case WM_RBUTTONDOWN: begin_drag(window, MK_RBUTTON, l); return 0;
@@ -130,7 +141,7 @@ static void run_hidden(HWND window, const wchar_t *folder)
 {
     for (int frame = 0; take_messages();) {
         double moment = frame / SCRIPT_RATE;
-        char name[64];
+        char name[PICTURE_NAME];
         wchar_t path[MAX_PATH];
         switch (script_play(moment, window, name)) {
         case SCRIPT_END: return;
@@ -148,19 +159,24 @@ static void run_hidden(HWND window, const wchar_t *folder)
     }
 }
 
+/* Moves the camera by the time since the last picture, and draws the next. */
+static bool next_picture(HWND window)
+{
+    static LARGE_INTEGER last;
+    LARGE_INTEGER rate, now;
+    QueryPerformanceFrequency(&rate);
+    QueryPerformanceCounter(&now);
+    double seconds = (double)(now.QuadPart - last.QuadPart) / (double)rate.QuadPart;
+    last = now;
+    go(min(seconds, LONGEST_STEP));
+    return draw(window, NULL);
+}
+
 static void run_shown(HWND window)
 {
-    LARGE_INTEGER rate, last, now;
-    QueryPerformanceFrequency(&rate);
-    QueryPerformanceCounter(&last);
     ShowWindow(window, SW_SHOWDEFAULT);
-    while (take_messages()) {
-        QueryPerformanceCounter(&now);
-        double seconds = (double)(now.QuadPart - last.QuadPart) / (double)rate.QuadPart;
-        last = now;
-        go(min(seconds, LONGEST_STEP));
-        if (!draw(window, NULL)) WaitMessage();
-    }
+    while (take_messages())
+        if (!next_picture(window)) WaitMessage();
 }
 
 static void say_missing(const wchar_t *data, UINT dpi)
