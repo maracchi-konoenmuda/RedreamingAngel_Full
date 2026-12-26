@@ -25,6 +25,7 @@ static const double SCRIPT_RATE = 60;      /* pictures a second in a hidden run,
 static const double LONGEST_STEP = 0.1;    /* s; after a halt the camera goes on from where it is, without a leap */
 
 static struct camera camera;
+static struct figure *figures[DANCERS];     /* NULL for one whose file is not there */
 static bool held[256];                     /* by virtual key */
 static UINT dragging;                      /* MK_LBUTTON or MK_RBUTTON, or 0 */
 static POINT mouse;
@@ -127,7 +128,7 @@ static bool draw(HWND window, const wchar_t *picture)
     struct camera_view view = camera_look(&camera);
     bool from_below = view.eye[1] < 0;    /* then the floor's dots are before her */
     if (!from_below) floor_draw(list, &camera, width_by_height);
-    if (dance_character()) figure_draw(list, dance_pose(), &camera, width_by_height);
+    for (int i = 0; i < DANCERS; i++) if (figures[i]) figure_draw(list, figures[i], dance_pose(i), &camera, width_by_height);
     if (from_below) floor_draw(list, &camera, width_by_height);
     axes_draw(list, &camera, inside.right, inside.bottom, letter_size(window));
     words_draw(list, inside.right, inside.bottom);
@@ -259,16 +260,18 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     gpu_start(window, report_hidden());
     floor_start();
     axes_start();
+    figure_start();
     dance_start(data);
-    if (dance_character()) figure_start(dance_character());
+    for (int i = 0; i < DANCERS; i++) if (dance_character(i)) figures[i] = figure_create(dance_character(i));
     say_what_is_wrong(data, letter_size(window));
 
     if (script) run_hidden(window, folder);
     else run_shown(window);
 
     gpu_finish();
-    figure_stop();
+    for (int i = 0; i < DANCERS; i++) figure_free(figures[i]);
     dance_stop();
+    figure_stop();
     words_stop();
     axes_stop();
     floor_stop();

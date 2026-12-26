@@ -1,9 +1,9 @@
 # 5_play: the review room
 
-- **In:** Eldreda's file, the marks and the song from `data/` (of the other private files only whether they are there), keys and mouse
+- **In:** the files of the three, their marks and the song from `data/` (of the other private files only whether they are there), keys and mouse
 - **Out:** the window and the song; in a hidden run, text and pictures
 
-The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and Eldreda's pose follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Without sound, a timer goes on from that moment.
+The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and the pose of each of the three follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Without sound, a timer goes on from that moment.
 
 All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/adr/0001-direct3d-12-on-windows-first.md)).
 
@@ -11,12 +11,12 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 |---|---|
 | `main.c` | opens the window, takes keys and mouse, and runs picture after picture |
 | `camera.c`, `camera.hlsli` | the free camera; also says which way the stage lies |
-| `dance.c` | has Eldreda stand and dance, by the moment of the song |
+| `dance.c` | has the three stand on their marks and dance, by the moment of the song; who they are is one table in it |
 | `song.c` | reads and plays the song, and keeps the moment of it |
 | `speaker.c` | hands sound to Windows and says what is heard; also the made-up sound card |
 | `character.c` | reads a character's file of the earlier project, and says what is wrong with it |
-| `pose.c`, `space.h` | where her bones are at a moment of a clip |
-| `figure.c`, `figure.hlsl` | draws a character in the colors of her textures |
+| `pose.c`, `space.h` | where a character's bones are at a moment of a clip |
+| `figure.c`, `figure.hlsl` | draws each character in the colors of her textures |
 | `floor.c`, `floor.hlsl` | the floor and its dots; from below only the dots |
 | `axes.c`, `axes.hlsl` | the ball in the upper right corner with the axes x, y and z |
 | `words.c`, `words.hlsl` | words over the picture |
@@ -42,9 +42,9 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `size 800 600` | gives the window another size |
 | `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
 | `card none`, `card real` | there is no sound card; the computer's own plays |
-| `write` | writes down the moment, the camera, the song and Eldreda |
+| `write` | writes down the moment, the camera, the song and the three |
 | `picture above` | saves what is shown as `above.bmp` |
 
 Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `F6`, `Space`.
 
-`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `camera`, `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock) and `Eldreda` (whether she dances, and where her hips are); `picture` for each picture; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
+`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `camera`, `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `Eldreda`, `Lindverne` and `Dracaene` (whether she dances, stands or is missing, and where her hips are, in metres); `picture` for each picture; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.

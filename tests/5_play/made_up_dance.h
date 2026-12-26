@@ -1,9 +1,10 @@
-/* made_up_dance.h: a made-up Eldreda of a few boxes, with a made-up dance and song, in the format of the private files.
- * In:     where to write them, and whether she is to be seen
- * Out:    5_characters/Eldreda.character, 5_characters/together.txt and 1_source/song.wav
+/* made_up_dance.h: the three made up of a few boxes each, with a made-up dance and song, in the format of the private files.
+ * In:     where to write them, and who is to be seen
+ * Out:    the three characters' files, together.txt and song.wav
  *
- * Her hips go 0.5 m a second along x while she dances, so that where they are tells which frame is shown.
- * From the middle of the dance on, her hair is turned, her skirt is aside and her face is out. */
+ * Their hips go straight on and evenly while they dance, so that where they are tells which frame is shown.
+ * Each goes a way of her own; Eldreda and Dracaene change places, and pass each other in the middle of the dance.
+ * From the middle on, their hair is turned, their skirts are aside and their faces are out. */
 #pragma once
 #include <windows.h>
 #include <stdint.h>
@@ -13,8 +14,20 @@
 
 enum { DANCE_FRAMES = 241, CHARACTER_ROOM = 1 << 20, SONG_RATE = 8000 };
 static const double DANCED_FROM = 0.5, DANCE_SECONDS = 4, SONG_SECONDS = 4.6;    /* s; the first and the last in the song */
-static const double MARK_X = 1, MARK_Z = -0.85;                                  /* m; where she stands */
-static const double GOES_FROM = -1, GOES = 0.5;                                  /* m beside her mark, and m/s */
+
+enum { ELDREDA, LINDVERNE, DRACAENE, THREE };
+static const struct made_up {
+    const char *name, *in_the_game, *hips;
+    const wchar_t *file;
+    double mark[2];                  /* m; x and z of where she stands */
+    double from[2], goes[2];         /* m beside her mark where she begins, and m/s */
+    double half_width;               /* m, of her body */
+    int color_change;                /* which of the four colors lie elsewhere in her texture */
+} MADE_UP[THREE] = {
+    { "Eldreda", "Sunbringer", "Bip001", L"5_characters\\Eldreda.character", { 1, -0.85 }, { -1, 0 }, { 0.5, 0 }, 0.2, 0 },
+    { "Lindverne", "Lindverne", "Bip002", L"5_characters\\Lindverne.form", { -1, -0.85 }, { 0, -0.5 }, { 0, 0.25 }, 0.3, 2 },
+    { "Dracaene", "Campus Lead", "Bip003", L"5_characters\\Dracaene.form", { 0, 0 }, { 2.5, 0 }, { -0.75, 0 }, 0.25, 1 },
+};
 
 static uint8_t file_bytes[CHARACTER_ROOM];
 static size_t file_size;
@@ -92,24 +105,25 @@ static uint32_t made_up_checksum(const uint8_t *bytes, size_t size)    /* CRC-32
 enum { RED_CYAN_V = 0, GREEN_YELLOW_V = 1 };
 enum made_up_fault { NO_FAULT, BONE_THAT_IS_NOT_THERE, NO_DANCE };
 
-static void build_character(int seen, enum made_up_fault fault)
+static void build_character(int who, int seen, enum made_up_fault fault)
 {
+    const struct made_up *her = &MADE_UP[who];
     static const uint8_t COLORS[4][4] = { { 255, 0, 0, 255 }, { 0, 255, 255, 255 }, { 0, 255, 0, 255 }, { 255, 255, 0, 255 } };
     uint32_t shown = seen ? 1 : 0;
     file_size = 20;    /* the file's head is written last */
-    put_words("Sunbringer", 64); put_words("Default", 64);
+    put_words(her->in_the_game, 64); put_words("Default", 64);
     put_number(0);
     put_number(4); put_number(1); put_number(1); put_number(6); put_number(1); put_number(3); put_number(0);
 
     put_bone("Bone_Root", -1, 0);
-    put_bone("Bip001", 0, 1);
+    put_bone(her->hips, 0, 1);
     put_bone("Hair", 1, 0.6);
     put_bone("Skirt", 1, -0.6);
 
-    /* 8 by 8 pixels: red and cyan in the upper half, green and yellow in the lower. 29: RGBA, sRGB. */
+    /* 8 by 8 pixels: Eldreda has red and cyan in the upper half, green and yellow in the lower. 29: RGBA, sRGB. */
     put_words("colors", 64);
     put_number(29); put_number(8); put_number(8); put_number(1); put_number(8 * 8 * 4);
-    for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) put(COLORS[(y >= 4) * 2 + (x >= 4)], 4);
+    for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) put(COLORS[((y >= 4) * 2 + (x >= 4)) ^ her->color_change], 4);
 
     put_words("paint", 64);
     put_number(0); put_number(0); put_number(0);
@@ -117,7 +131,7 @@ static void build_character(int seen, enum made_up_fault fault)
     for (size_t i = 0; i < (876 - 108) / 4; i++) put_number(0);
 
     /* Pure colors lie at a quarter and three quarters of the texture. */
-    put_box("Body", shown, 1, (double[]){ 0, 0, 0 }, (double[]){ 0.2, 0.4, 0.1 }, 0.25, 0.75, 0.25);
+    put_box("Body", shown, 1, (double[]){ 0, 0, 0 }, (double[]){ her->half_width, 0.4, 0.1 }, 0.25, 0.75, 0.25);
     put_box("Hair", shown, fault == BONE_THAT_IS_NOT_THERE ? 99 : 2, (double[]){ 0, 0.2, 0 }, (double[]){ 0.05, 0.2, 0.05 }, 0.25, 0.25, 0.75);
     put_box("Skirt", shown, 3, (double[]){ 0, 0, 0 }, (double[]){ 0.1, 0.1, 0.1 }, 0.75, 0.75, 0.75);
     put_box("Face", shown, 1, (double[]){ 0, 0.2, 0 }, (double[]){ 0.05, 0.05, 0.05 }, 0.75, 0.75, 0.75);
@@ -136,7 +150,7 @@ static void build_character(int seen, enum made_up_fault fault)
 
     put_clip(fault == NO_DANCE ? "Someone_Alone" : "Someone_Together_ReDreamingAngel", 5, 0, DANCE_FRAMES, 4);
     put_track(0, 1, DANCE_FRAMES);
-    for (int i = 0; i < DANCE_FRAMES; i++) put_floats(3, (double[]){ GOES_FROM + GOES * i / 60, 1, 0 });
+    for (int i = 0; i < DANCE_FRAMES; i++) put_floats(3, (double[]){ her->from[0] + her->goes[0] * i / 60, 1, her->from[1] + her->goes[1] * i / 60 });
     put_track(1, 2, DANCE_FRAMES);    /* a quarter round z: up becomes -x */
     for (int i = 0; i < DANCE_FRAMES; i++) put_floats(4, (double[]){ 0, 0, i < 120 ? 0 : 0.70710678, i < 120 ? 1 : 0.70710678 });
     put_track(0, 3, DANCE_FRAMES);
@@ -162,10 +176,10 @@ static void write_file(const wchar_t *folder, const wchar_t *name, const void *b
     fclose(file);
 }
 
-static void write_character(const wchar_t *folder, int seen, enum made_up_fault fault)
+static void write_character(const wchar_t *folder, int who, int seen, enum made_up_fault fault)
 {
-    build_character(seen, fault);
-    write_file(folder, L"5_characters\\Eldreda.character", file_bytes, file_size);
+    build_character(who, seen, fault);
+    write_file(folder, MADE_UP[who].file, file_bytes, file_size);
 }
 
 /* All of it silent, so that no test is heard. */

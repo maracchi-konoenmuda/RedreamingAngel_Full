@@ -2,7 +2,7 @@
 
 The three Sunbringers, Eldreda, Lindverne and Dracaene, dance the whole of the song ReDreaming Angel. This repository holds the review room, in which the dance is watched and judged, and later the tools that make it. The whole plan is [issue 1](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/1).
 
-**So far** Eldreda dances the rough cut to the whole song, in her default outfit and in the plain colors of her textures; the drawn look, Lindverne and Dracaene come later. The stage is a dark grey floor with a dot every 0.5 m and a brighter one every 1 m, seen by a free camera. The ball in the upper right corner turns with it and shows the axes: red X goes to the audience's left, green Y up, blue Z towards the audience. From below, the floor is see-through and only its dots are left.
+**So far** all three dance the rough cut to the whole song, each from her own mark, in their default outfits and in the plain colors of their textures; the drawn look comes later. The stage is a dark grey floor with a dot every 0.5 m and a brighter one every 1 m, seen by a free camera. The ball in the upper right corner turns with it and shows the axes: red X goes to the audience's left, green Y up, blue Z towards the audience. From below, the floor is see-through and only its dots are left.
 
 ## Build and test
 
@@ -21,10 +21,12 @@ The song, the video and the characters are private and not in this repository. W
 
 | Key | What it does |
 |---|---|
-| F6 | begins dance and song from the beginning, at any time |
+| F6 | puts all three on their marks, and begins dance and song from the beginning, at any time |
 | Space | stops both, and goes on with both |
 
-Without the song or a sound card she dances by a timer. When a sound card is there again, the song joins in within a second or so.
+If the file of one of them is missing or damaged, the program names it, and the others dance.
+
+Without the song or a sound card they dance by a timer. When a sound card is there again, the song joins in within a second or so.
 
 ## Going about the stage
 

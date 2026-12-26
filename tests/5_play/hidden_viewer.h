@@ -130,8 +130,8 @@ static int same_picture(const struct picture *a, const struct picture *b)
 }
 
 /* Written out again here on purpose, so that a name lost from the program is noticed.
- * A data folder in which every file is there: Eldreda, her dance and the song are made up, the others empty.
- * She cannot be seen in it, so that a test sees the stage alone; write_character gives one that can. */
+ * A data folder in which every file is there: the three, their dance and the song are made up, the others empty.
+ * They cannot be seen in it, so that a test sees the stage alone; write_character gives one who can. */
 static const wchar_t *const PRIVATE_FILES[] = {
     L"1_source\\song.wav", L"1_source\\rehearsal.mp4",
     L"5_characters\\Eldreda.character", L"5_characters\\Eldreda.Moonlit.outfit",
@@ -156,7 +156,7 @@ static const wchar_t *made_up_data(const char *name)
         FILE *file = _wfopen(path, L"wb");
         if (file) fclose(file);
     }
-    write_character(folder, 0, NO_FAULT);
+    for (int who = 0; who < THREE; who++) write_character(folder, who, 0, NO_FAULT);
     write_together(folder);
     write_song(folder, 0);
     return folder;
