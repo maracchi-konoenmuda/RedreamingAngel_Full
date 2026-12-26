@@ -1,0 +1,156 @@
+/* hidden_viewer.h: what the viewer's tests share: running it hidden by a script, and reading what it wrote.
+ * In:     a script, and a made-up data folder
+ * Out:    the text the viewer wrote, and its pictures
+ * Every run must also be free of messages from Direct3D's debug layer. */
+#pragma once
+#include <windows.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int passed, failed;
+static char shown[65536];          /* what the last run wrote in shown.txt */
+static wchar_t place[MAX_PATH];    /* the folder of the last run */
+
+static void check(int right, const char *what)
+{
+    if (right) passed++;
+    else { failed++; printf("FAILED: %s\n", what); }
+}
+
+static int finish(void)
+{
+    printf("%d passed, %d failed\n", passed, failed);
+    return failed != 0;
+}
+
+/* Runs the viewer in build/tests/<name>/ and gives back its exit code. */
+static int run_viewer(const char *name, const wchar_t *data, const char *script)
+{
+    wchar_t path[MAX_PATH], command[4 * MAX_PATH];
+    swprintf_s(place, MAX_PATH, L"build\\tests\\%hs", name);
+    CreateDirectoryW(place, NULL);
+
+    swprintf_s(path, MAX_PATH, L"%s\\script.txt", place);
+    FILE *file = _wfopen(path, L"wb");
+    if (!file) { check(0, "the script can be written"); return -1; }
+    fputs(script, file);
+    fclose(file);
+    swprintf_s(path, MAX_PATH, L"%s\\shown.txt", place);
+    DeleteFileW(path);
+
+    swprintf_s(command, 4 * MAX_PATH, L"build\\RedreamingAngel.exe --hidden \"%s\\script.txt\" --out \"%s\" --data \"%s\"",
+               place, place, data);
+    STARTUPINFOW how = { .cb = sizeof how };
+    PROCESS_INFORMATION made;
+    if (!CreateProcessW(NULL, command, NULL, NULL, FALSE, 0, NULL, NULL, &how, &made)) {
+        check(0, "the viewer starts");
+        return -1;
+    }
+    DWORD code = 1;
+    if (WaitForSingleObject(made.hProcess, 120000) != WAIT_OBJECT_0) {
+        check(0, "the viewer ends by itself");
+        TerminateProcess(made.hProcess, 1);
+    } else GetExitCodeProcess(made.hProcess, &code);
+    CloseHandle(made.hThread);
+    CloseHandle(made.hProcess);
+
+    shown[0] = 0;
+    file = _wfopen(path, L"r");
+    if (file) {
+        shown[fread(shown, 1, sizeof shown - 1, file)] = 0;
+        fclose(file);
+    }
+    return (int)code;
+}
+
+/* A run that has to go well. */
+static void show(const char *name, const wchar_t *data, const char *script)
+{
+    int code = run_viewer(name, data, script);
+    int clean = code == 0 && strstr(shown, "debug layer on\n") && strstr(shown, "direct3d messages 0\n");
+    check(clean, "the run ends well, watched by Direct3D's debug layer, without a message");
+    if (!clean) printf("%s ended with %d and wrote:\n%s\n", name, code, shown);
+}
+
+/* The camera as written the nth time, counted from 0. */
+struct seen_camera { double eye[3], target[3], view; };
+static struct seen_camera camera_written(int nth)
+{
+    struct seen_camera c = { 0 };
+    const char *at = shown;
+    for (int i = 0; at && i <= nth; i++) at = strstr(i ? at + 1 : at, "camera eye ");
+    int read = at ? sscanf(at, "camera eye %lf %lf %lf target %lf %lf %lf view %lf",
+        &c.eye[0], &c.eye[1], &c.eye[2], &c.target[0], &c.target[1], &c.target[2], &c.view) : 0;
+    check(read == 7, "the camera is written down");
+    return c;
+}
+
+struct picture { int width, height; unsigned char *pixels; };   /* blue, green, red; top row first */
+
+static struct picture open_picture(const char *name)
+{
+    struct picture p = { 0 };
+    wchar_t path[MAX_PATH];
+    swprintf_s(path, MAX_PATH, L"%s\\%hs.bmp", place, name);
+    FILE *file = _wfopen(path, L"rb");
+    BITMAPFILEHEADER start;
+    BITMAPINFOHEADER info;
+    if (file && fread(&start, sizeof start, 1, file) && fread(&info, sizeof info, 1, file)
+        && info.biBitCount == 24 && info.biHeight > 0) {
+        int row = (info.biWidth * 3 + 3) & ~3;
+        p.pixels = calloc((size_t)info.biHeight, (size_t)row);
+        fseek(file, (long)start.bfOffBits, SEEK_SET);
+        for (int y = info.biHeight - 1; p.pixels && y >= 0; y--) {
+            unsigned char padded[4];
+            if (fread(p.pixels + (size_t)y * info.biWidth * 3, 3, (size_t)info.biWidth, file) != (size_t)info.biWidth) break;
+            fread(padded, 1, (size_t)(row - info.biWidth * 3), file);
+        }
+        p.width = info.biWidth;
+        p.height = info.biHeight;
+    }
+    if (file) fclose(file);
+    check(p.pixels != NULL, "the picture can be read");
+    if (!p.pixels) { finish(); exit(1); }
+    return p;
+}
+
+static const unsigned char *pixel(const struct picture *p, int x, int y)
+{
+    return p->pixels + ((size_t)y * p->width + x) * 3;
+}
+
+static int same_picture(const struct picture *a, const struct picture *b)
+{
+    return a->width == b->width && a->height == b->height
+        && !memcmp(a->pixels, b->pixels, (size_t)a->width * a->height * 3);
+}
+
+/* A data folder in which every file is there, though empty. */
+static const wchar_t *const PRIVATE_FILES[] = {
+    L"1_source\\song.wav", L"1_source\\rehearsal.mp4",
+    L"5_characters\\Eldreda.character", L"5_characters\\Eldreda.Moonlit.outfit",
+    L"5_characters\\Lindverne.form", L"5_characters\\Lindverne.Moonlit.outfit",
+    L"5_characters\\Dracaene.form", L"5_characters\\Dracaene.Moonlit.outfit",
+    L"5_characters\\together.txt",
+};
+enum { PRIVATE_COUNT = sizeof PRIVATE_FILES / sizeof *PRIVATE_FILES };
+
+static const wchar_t *made_up_data(const char *name)
+{
+    static wchar_t folder[MAX_PATH];
+    wchar_t path[MAX_PATH];
+    swprintf_s(folder, MAX_PATH, L"build\\tests\\%hs-data", name);
+    CreateDirectoryW(folder, NULL);
+    swprintf_s(path, MAX_PATH, L"%s\\1_source", folder);
+    CreateDirectoryW(path, NULL);
+    swprintf_s(path, MAX_PATH, L"%s\\5_characters", folder);
+    CreateDirectoryW(path, NULL);
+    for (int i = 0; i < PRIVATE_COUNT; i++) {
+        swprintf_s(path, MAX_PATH, L"%s\\%s", folder, PRIVATE_FILES[i]);
+        FILE *file = _wfopen(path, L"wb");
+        if (file) fclose(file);
+    }
+    return folder;
+}

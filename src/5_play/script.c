@@ -1,0 +1,103 @@
+/* script.c: plays the script of a hidden run, line by line.
+ * In:     a text file; README.md in this folder lists its words
+ * Out:    the same window messages that a hand would cause
+ * Test:   tests/5_play/test_start.c */
+#include "script.h"
+#include "report.h"
+#include <stdio.h>
+#include <string.h>
+
+static const double SAME_MOMENT = 1e-6;    /* s; moments such as 0.1 are not exact in binary */
+enum { FURTHEST_DRAG = 10000 };            /* pixels; a mouse message holds 16 bits */
+
+static const struct { const char *name; WPARAM key; } KEYS[] = {
+    { "Up", VK_UP }, { "Down", VK_DOWN }, { "Left", VK_LEFT }, { "Right", VK_RIGHT },
+    { "PageUp", VK_PRIOR }, { "PageDown", VK_NEXT }, { "Home", VK_HOME },
+};
+
+static FILE *script;
+static int number;            /* of the line that was read last */
+static double due;            /* its moment */
+static char word[16], rest[128];
+static bool waiting, ended;   /* the line is read, but not played yet; there are no more */
+
+void script_open(const wchar_t *path)
+{
+    script = _wfopen(path, L"r");
+    if (!script) report_stop("Cannot open the script %ls.", path);
+}
+
+static bool read_line(void)
+{
+    char line[256];
+    while (fgets(line, sizeof line, script)) {
+        number++;
+        char first = line[strspn(line, " \t\r\n")];
+        if (!first || first == '#') continue;
+        double moment;
+        rest[0] = 0;
+        if (sscanf(line, "%lf %15s %127[^\r\n]", &moment, word, rest) < 2)
+            report_stop("Script, line %d: a moment and a word are needed.", number);
+        if (!(moment >= due)) report_stop("Script, line %d: its moment is before that of the line above.", number);
+        due = moment;
+        return true;
+    }
+    return false;
+}
+
+static WPARAM key_named(const char *name)
+{
+    for (int i = 0; i < _countof(KEYS); i++)
+        if (!strcmp(KEYS[i].name, name)) return KEYS[i].key;
+    report_stop("Script, line %d: there is no key \"%s\".", number, name);
+}
+
+static void drag(HWND window)
+{
+    char button[8];
+    int right, down;
+    if (sscanf(rest, "%7s %d %d", button, &right, &down) != 3 || (strcmp(button, "left") && strcmp(button, "right"))
+        || abs(right) > FURTHEST_DRAG || abs(down) > FURTHEST_DRAG)
+        report_stop("Script, line %d: drag needs left or right, and how many pixels right and down.", number);
+    bool left = !strcmp(button, "left");
+    WPARAM held = left ? MK_LBUTTON : MK_RBUTTON;
+    LPARAM from = MAKELPARAM(100, 100), to = MAKELPARAM(100 + right, 100 + down);
+    SendMessageW(window, left ? WM_LBUTTONDOWN : WM_RBUTTONDOWN, held, from);
+    SendMessageW(window, WM_MOUSEMOVE, held, to);
+    SendMessageW(window, left ? WM_LBUTTONUP : WM_RBUTTONUP, 0, to);
+}
+
+static void resize(HWND window)
+{
+    int width, height;
+    if (sscanf(rest, "%d %d", &width, &height) != 2) report_stop("Script, line %d: size needs a width and a height.", number);
+    SetWindowPos(window, NULL, 0, 0, width, height, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+enum script_step script_play(double moment, HWND window, char picture[64])
+{
+    for (;;) {
+        if (!waiting && !ended) { waiting = read_line(); ended = !waiting; }
+        if (ended) return SCRIPT_END;
+        if (due > moment + SAME_MOMENT) return SCRIPT_GO_ON;
+        waiting = false;
+
+        if (!strcmp(word, "press")) SendMessageW(window, WM_KEYDOWN, key_named(rest), 0);
+        else if (!strcmp(word, "release")) SendMessageW(window, WM_KEYUP, key_named(rest), 0);
+        else if (!strcmp(word, "key")) {
+            SendMessageW(window, WM_KEYDOWN, key_named(rest), 0);
+            SendMessageW(window, WM_KEYUP, key_named(rest), 0);
+        } else if (!strcmp(word, "drag")) drag(window);
+        else if (!strcmp(word, "wheel")) {
+            int notches;
+            if (sscanf(rest, "%d", &notches) != 1 || abs(notches) > SHRT_MAX / WHEEL_DELTA)
+                report_stop("Script, line %d: wheel needs a number of notches.", number);
+            SendMessageW(window, WM_MOUSEWHEEL, MAKEWPARAM(0, notches * WHEEL_DELTA), 0);
+        } else if (!strcmp(word, "size")) resize(window);
+        else if (!strcmp(word, "write")) return SCRIPT_WRITE;
+        else if (!strcmp(word, "picture")) {
+            if (sscanf(rest, "%63s", picture) != 1 || strpbrk(picture, "\\/:")) report_stop("Script, line %d: picture needs a name.", number);
+            return SCRIPT_PICTURE;
+        } else report_stop("Script, line %d: there is no word \"%s\".", number, word);
+    }
+}

@@ -1,0 +1,58 @@
+/* camera.c: turns and moves the free camera.
+ * In:     how far the mouse or a key moves it
+ * Out:    where its eye is and which way it looks
+ * Test:   tests/5_play/test_camera.c */
+#include "camera.h"
+#include <math.h>
+
+static const float QUARTER = 1.57079633f;           /* 90 degrees */
+static const float TURN_PER_PIXEL = 0.005f;         /* a drag over a third of the window turns by some 120 degrees */
+static const float CLOSER_PER_NOTCH = 0.9f;
+static const float NEAREST = 0.2f, FARTHEST = 60;   /* m; a hand fills the picture, and the whole stage is small in it */
+
+const float CAMERA_VIEW_DEGREES = 35;               /* narrow, so that bodies are not stretched at the edges */
+const struct camera CAMERA_START = { .target = { 0, 1, 0 }, .tilt = 0.09f, .distance = 8 };
+
+static float between(float low, float value, float high) { return value < low ? low : value > high ? high : value; }
+
+float camera_half_height(void) { return tanf(CAMERA_VIEW_DEGREES * QUARTER / 180); }
+
+struct camera_view camera_look(const struct camera *c)
+{
+    /* At exactly 90 degrees the cosine is not quite 0, which would leave the eye beside the target. */
+    float level = fabsf(c->tilt) >= QUARTER ? 0 : cosf(c->tilt), rise = sinf(c->tilt);
+    float sine = sinf(c->turn), cosine = cosf(c->turn);
+    struct camera_view v = {
+        .forward = { -sine * level, -rise, -cosine * level },
+        .right = { -cosine, 0, sine },
+        .up = { -sine * rise, level, -cosine * rise },
+    };
+    for (int i = 0; i < 3; i++) v.eye[i] = c->target[i] - v.forward[i] * c->distance;
+    return v;
+}
+
+void camera_turn(struct camera *c, float pixels_right, float pixels_down)
+{
+    c->turn = remainderf(c->turn + pixels_right * TURN_PER_PIXEL, 4 * QUARTER);
+    c->tilt = between(-QUARTER, c->tilt + pixels_down * TURN_PER_PIXEL, QUARTER);
+}
+
+void camera_slide(struct camera *c, float pixels_right, float pixels_down, int picture_height)
+{
+    struct camera_view v = camera_look(c);
+    float metres = 2 * camera_half_height() * c->distance / (float)picture_height;    /* of one pixel, at the target */
+    for (int i = 0; i < 3; i++) c->target[i] += (v.up[i] * pixels_down - v.right[i] * pixels_right) * metres;
+}
+
+void camera_closer(struct camera *c, float notches)
+{
+    c->distance = between(NEAREST, c->distance * powf(CLOSER_PER_NOTCH, notches), FARTHEST);
+}
+
+void camera_go(struct camera *c, float right, float up, float forward)
+{
+    float sine = sinf(c->turn), cosine = cosf(c->turn);
+    c->target[0] += -cosine * right - sine * forward;
+    c->target[1] += up;
+    c->target[2] += sine * right - cosine * forward;
+}

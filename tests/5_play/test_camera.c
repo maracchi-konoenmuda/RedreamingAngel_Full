@@ -1,0 +1,66 @@
+/* test_camera.c: turns, moves and brings closer the free camera, and sends it back to where it began.
+ * In:     build/RedreamingAngel.exe
+ * Out:    what was wrong; ends with 1 if anything was */
+#include "hidden_viewer.h"
+
+static double apart(const double *a, const double *b)
+{
+    return sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]));
+}
+static int near_to(double a, double b) { return fabs(a - b) < 0.002; }
+
+int main(void)
+{
+    const wchar_t *data = made_up_data("camera");
+
+    show("camera-turn", data, "0 write\n0 picture before\n0 drag left 200 0\n0 write\n0 picture after\n"
+                              "0 key Home\n0 write\n0 picture back\n");
+    struct seen_camera start = camera_written(0), then = camera_written(1);
+    struct picture before = open_picture("before"), after = open_picture("after"), back = open_picture("back");
+    check(start.eye[2] > 3 && near_to(start.eye[0], 0), "it begins in front of the stage, where the audience is");
+    check(start.eye[1] > 0.5 && start.eye[1] < 3, "it begins at about the height of somebody's eyes");
+    check(apart(start.target, then.target) < 0.001, "turning keeps looking at the same point");
+    check(near_to(apart(start.eye, start.target), apart(then.eye, then.target)), "turning keeps the distance");
+    check(then.eye[0] > 1, "dragged to the right, the stage turns to the right");
+    check(!same_picture(&before, &after), "turning is seen in the picture");
+    then = camera_written(2);
+    check(apart(start.eye, then.eye) == 0 && same_picture(&before, &back), "Home goes back after turning");
+
+    /* Seen from the front, x grows to the left. */
+    show("camera-move", data, "0 write\n0 press Right\n1 release Right\n1 write\n1 press Up\n1.5 release Up\n1.5 write\n"
+                              "1.5 press PageUp\n2 release PageUp\n2 write\n3 write\n3 key Home\n3 write\n");
+    struct seen_camera right = camera_written(1), forward = camera_written(2), up = camera_written(3),
+                       later = camera_written(4), home = camera_written(5);
+    start = camera_written(0);
+    check(near_to(right.eye[0], start.eye[0] - 2) && near_to(right.eye[2], start.eye[2]), "Right goes 2 m to the right in a second");
+    check(near_to(right.target[0], start.target[0] - 2), "moving does not turn it");
+    check(near_to(forward.eye[2], start.eye[2] - 1) && near_to(forward.eye[1], start.eye[1]), "Up goes forwards, level with the floor");
+    check(near_to(up.eye[1], start.eye[1] + 1), "PageUp goes up");
+    check(apart(up.eye, later.eye) == 0, "it stands still once the key is released");
+    check(apart(start.eye, home.eye) == 0 && apart(start.target, home.target) == 0, "Home goes back after moving");
+
+    show("camera-opposite", data, "0 write\n0 press Left\n0.5 release Left\n0.5 write\n0.5 press Down\n1 release Down\n"
+                                  "1 press PageDown\n1.25 release PageDown\n1.25 write\n");
+    start = camera_written(0);
+    struct seen_camera left = camera_written(1), low = camera_written(2);
+    check(near_to(left.eye[0], start.eye[0] + 1), "Left goes to the left");
+    check(near_to(low.eye[2], start.eye[2] + 1) && near_to(low.eye[1], start.eye[1] - 0.5), "Down goes back, PageDown goes down");
+
+    show("camera-closer", data, "0 write\n0 wheel 5\n0 write\n0 wheel -5\n0 write\n0 wheel 200\n0 write\n0 key Home\n0 write\n");
+    start = camera_written(0);
+    struct seen_camera closer = camera_written(1), away = camera_written(2), closest = camera_written(3);
+    double whole = apart(start.eye, start.target);
+    check(apart(closer.eye, closer.target) < 0.7 * whole, "the wheel comes closer");
+    check(near_to(apart(away.eye, away.target), whole), "and goes away again");
+    check(apart(closest.eye, closest.target) > 0.1, "it never comes so close that it passes through");
+    home = camera_written(4);
+    check(apart(start.eye, home.eye) == 0, "Home goes back after coming closer");
+
+    /* What lies under the mouse follows it: above the stage, one metre in the picture is one metre of floor. */
+    show("camera-slide", data, "0 drag left 0 2000\n0 write\n0 drag right 100 50\n0 write\n");
+    struct seen_camera above = camera_written(0), slid = camera_written(1);
+    double metre = 720 / (2 * tan(above.view * 3.14159265358979 / 360) * (above.eye[1] - above.target[1]));
+    check(near_to(slid.eye[0], above.eye[0] + 100 / metre) && near_to(slid.eye[2], above.eye[2] - 50 / metre),
+          "the right button slides the stage along with the mouse");
+    return finish();
+}
