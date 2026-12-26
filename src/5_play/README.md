@@ -1,7 +1,9 @@
 # 5_play: the review room
 
-- **In:** the private files in `data/` (so far only whether they are there), keys and mouse
-- **Out:** the window; in a hidden run, text and pictures
+- **In:** Eldreda's file, the marks and the song from `data/` (of the other private files only whether they are there), keys and mouse
+- **Out:** the window and the song; in a hidden run, text and pictures
+
+The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and Eldreda's pose follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Without sound, a timer goes on from that moment.
 
 All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/adr/0001-direct3d-12-on-windows-first.md)).
 
@@ -9,10 +11,16 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 |---|---|
 | `main.c` | opens the window, takes keys and mouse, and runs picture after picture |
 | `camera.c`, `camera.hlsli` | the free camera; also says which way the stage lies |
+| `dance.c` | has Eldreda stand and dance, by the moment of the song |
+| `song.c` | reads and plays the song, and keeps the moment of it |
+| `speaker.c` | hands sound to Windows and says what is heard; also the made-up sound card |
+| `character.c` | reads a character's file of the earlier project, and says what is wrong with it |
+| `pose.c`, `space.h` | where her bones are at a moment of a clip |
+| `figure.c`, `figure.hlsl` | draws a character in the colors of her textures |
 | `floor.c`, `floor.hlsl` | the floor and its dots; from below only the dots |
 | `axes.c`, `axes.hlsl` | the ball in the upper right corner with the axes x, y and z |
 | `words.c`, `words.hlsl` | words over the picture |
-| `private_files.c` | which private files are missing |
+| `private_files.c` | which private files are missing or cannot be used |
 | `gpu.c` | Direct3D 12: device, pictures in the window, pictures as files |
 | `script.c` | plays the script of a hidden run |
 | `report.c` | writes down what is shown, or why the program stops |
@@ -21,7 +29,7 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 
     build\RedreamingAngel.exe --hidden script.txt --out folder
 
-The window stays hidden. Each picture counts as 1/60 s however long it takes, so a run always gives the same result. The run ends after the script's last line. Direct3D's debug layer watches, if Windows has it.
+The window stays hidden. Each picture counts as 1/60 s however long it takes, so a run always gives the same result; only with `card real` does it keep real time. Nothing is to be heard but then. The run ends after the script's last line. Direct3D's debug layer watches, if Windows has it.
 
 Each line of a script is a moment in seconds, a word, and what the word needs. Moments never go back. Lines that begin with `#` are left out.
 
@@ -32,9 +40,11 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `drag left 200 -50` | drags with the left or right button, so many pixels to the right and down |
 | `wheel 3` | turns the wheel; above 0 comes closer |
 | `size 800 600` | gives the window another size |
-| `write` | writes down the moment and the camera |
+| `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
+| `card none`, `card real` | there is no sound card; the computer's own plays |
+| `write` | writes down the moment, the camera, the song and Eldreda |
 | `picture above` | saves what is shown as `above.bmp` |
 
-Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`.
+Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `F6`, `Space`.
 
-`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `moment` and `camera` for each `write`; `picture` for each picture; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
+`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `camera`, `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock) and `Eldreda` (whether she dances, and where her hips are); `picture` for each picture; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.

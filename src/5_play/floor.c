@@ -12,7 +12,7 @@ static ID3D12PipelineState *pipeline;
 
 void floor_start(void)
 {
-    pipeline = gpu_pipeline(floor_vs, sizeof floor_vs, floor_ps, sizeof floor_ps, true);
+    pipeline = gpu_pipeline(floor_vs, sizeof floor_vs, floor_ps, sizeof floor_ps, GPU_BLENDED);
 }
 
 void floor_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, float width_by_height)

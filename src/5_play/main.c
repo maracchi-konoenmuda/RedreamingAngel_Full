@@ -4,11 +4,14 @@
  * Test:   tests/5_play/test_start.c */
 #include "axes.h"
 #include "camera.h"
+#include "dance.h"
+#include "figure.h"
 #include "floor.h"
 #include "gpu.h"
 #include "private_files.h"
 #include "report.h"
 #include "script.h"
+#include "speaker.h"
 #include "words.h"
 #include <shellapi.h>
 #include <stdlib.h>
@@ -16,6 +19,7 @@
 
 enum { WINDOW_WIDTH = 1280, WINDOW_HEIGHT = 720 };    /* the shape of the video, and fits on any screen */
 enum { FRAME_DRAG_TIMER = 1 };
+enum { KEY_WAS_DOWN = 1 << 30 };           /* in what Windows says of a key */
 static const float GO_SPEED = 2;           /* m/s; across the stage in a few seconds */
 static const double SCRIPT_RATE = 60;      /* pictures a second in a hidden run, however long each takes */
 static const double LONGEST_STEP = 0.1;    /* s; after a halt the camera goes on from where it is, without a leap */
@@ -51,6 +55,9 @@ static LRESULT CALLBACK on_message(HWND window, UINT message, WPARAM w, LPARAM l
     case WM_KEYDOWN:
         held[w & 0xFF] = true;
         if (w == VK_HOME) camera = CAMERA_START;
+        if (l & KEY_WAS_DOWN) return 0;                           /* Windows repeats a key that is held */
+        if (w == VK_F6) dance_begin();
+        if (w == VK_SPACE) dance_pause_or_go_on();
         return 0;
     case WM_KEYUP: held[w & 0xFF] = false; return 0;
     case WM_SYSKEYUP: held[w & 0xFF] = false; break;              /* a key let go while Alt is held */
@@ -116,7 +123,12 @@ static bool draw(HWND window, const wchar_t *picture)
     GetClientRect(window, &inside);
     if (inside.right <= 0 || inside.bottom <= 0) return false;
     ID3D12GraphicsCommandList *list = gpu_begin(inside.right, inside.bottom, FLOOR_BACKGROUND);
-    floor_draw(list, &camera, (float)inside.right / (float)inside.bottom);
+    float width_by_height = (float)inside.right / (float)inside.bottom;
+    struct camera_view view = camera_look(&camera);
+    bool from_below = view.eye[1] < 0;    /* then the floor's dots are before her */
+    if (!from_below) floor_draw(list, &camera, width_by_height);
+    if (dance_character()) figure_draw(list, dance_pose(), &camera, width_by_height);
+    if (from_below) floor_draw(list, &camera, width_by_height);
     axes_draw(list, &camera, inside.right, inside.bottom, letter_size(window));
     words_draw(list, inside.right, inside.bottom);
     gpu_end(picture);
@@ -129,6 +141,7 @@ static void write_down(double moment)
     report_line("moment %.4f", moment);
     report_line("camera eye %.4f %.4f %.4f target %.4f %.4f %.4f view %.1f", v.eye[0], v.eye[1], v.eye[2],
                 camera.target[0], camera.target[1], camera.target[2], CAMERA_VIEW_DEGREES);
+    dance_write_down();
 }
 
 static bool take_messages(void)    /* false once the window is closed */
@@ -142,8 +155,17 @@ static bool take_messages(void)    /* false once the window is closed */
     return true;
 }
 
+static double clock_seconds(void)
+{
+    LARGE_INTEGER rate, now;
+    QueryPerformanceFrequency(&rate);
+    QueryPerformanceCounter(&now);
+    return (double)now.QuadPart / (double)rate.QuadPart;
+}
+
 static void run_hidden(HWND window, const wchar_t *folder)
 {
+    double began = clock_seconds();
     for (int frame = 0; take_messages();) {
         double moment = frame / SCRIPT_RATE;
         char name[PICTURE_NAME];
@@ -160,20 +182,20 @@ static void run_hidden(HWND window, const wchar_t *folder)
             draw(window, NULL);
             go(1 / SCRIPT_RATE);
             frame++;
+            while (script_in_real_time() && clock_seconds() - began < frame / SCRIPT_RATE) Sleep(1);
+            dance_pass(1 / SCRIPT_RATE);
         }
     }
 }
 
-/* Moves the camera by the time since the last picture, and draws the next. */
+/* Moves the camera and the dance by the time since the last picture, and draws the next. */
 static bool next_picture(HWND window)
 {
-    static LARGE_INTEGER last;
-    LARGE_INTEGER rate, now;
-    QueryPerformanceFrequency(&rate);
-    QueryPerformanceCounter(&now);
-    double seconds = (double)(now.QuadPart - last.QuadPart) / (double)rate.QuadPart;
+    static double last;
+    double now = clock_seconds(), seconds = last ? now - last : 0;
     last = now;
     go(min(seconds, LONGEST_STEP));
+    dance_pass(seconds);
     return draw(window, NULL);
 }
 
@@ -184,11 +206,15 @@ static void run_shown(HWND window)
         if (!next_picture(window)) WaitMessage();
 }
 
-static void say_missing(const wchar_t *data, UINT dpi)
+static void say_what_is_wrong(const wchar_t *data, UINT dpi)
 {
-    wchar_t names[1024], text[2048] = L"";
+    wchar_t names[1024], text[4096] = L"";
+    const wchar_t *unusable = private_files_unusable();
     int count = private_files_missing(data, names, _countof(names));
     if (count) _snwprintf_s(text, _countof(text), _TRUNCATE, L"Private files missing from %s:\n\n%s", data, names);
+    size_t used = wcslen(text);
+    if (unusable[0])
+        _snwprintf_s(text + used, _countof(text) - used, _TRUNCATE, L"%sPrivate files in %s that cannot be used:\n\n%s", used ? L"\n\n" : L"", data, unusable);
     words_start(text, dpi);
     wchar_t *next = NULL;
     for (wchar_t *name = wcstok_s(names, L"\n", &next); name; name = wcstok_s(NULL, L"\n", &next)) report_line("missing %ls", name);
@@ -223,18 +249,26 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     wchar_t beside[MAX_PATH];
     if (!data) { default_data(beside); data = beside; }
 
-    if (folder) { report_open(folder); script_open(script); }
+    if (folder) {
+        report_open(folder);
+        script_open(script);
+        speaker_choose(CARD_MADE_UP, 1);
+    }
     camera = CAMERA_START;
     HWND window = open_window();
     gpu_start(window, report_hidden());
     floor_start();
     axes_start();
-    say_missing(data, letter_size(window));
+    dance_start(data);
+    if (dance_character()) figure_start(dance_character());
+    say_what_is_wrong(data, letter_size(window));
 
     if (script) run_hidden(window, folder);
     else run_shown(window);
 
     gpu_finish();
+    figure_stop();
+    dance_stop();
     words_stop();
     axes_stop();
     floor_stop();

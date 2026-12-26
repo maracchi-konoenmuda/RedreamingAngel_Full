@@ -10,7 +10,7 @@ static ID3D12PipelineState *pipeline;
 
 void axes_start(void)
 {
-    pipeline = gpu_pipeline(axes_vs, sizeof axes_vs, axes_ps, sizeof axes_ps, true);
+    pipeline = gpu_pipeline(axes_vs, sizeof axes_vs, axes_ps, sizeof axes_ps, GPU_BLENDED);
 }
 
 void axes_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, int width, int height, UINT dots_per_inch)

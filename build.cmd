@@ -23,14 +23,16 @@ rem A test whose source is gone must not run on.
 del /q build\tests\test_*.exe 2>nul
 
 rem Shaders become headers, so that the program is one file.
-for %%s in (floor axes words) do (
+for %%s in (floor axes words figure) do (
     fxc /nologo /WX /O3 /T vs_5_1 /E %%s_vs /Vn %%s_vs /Fh build\obj\%%s_vs.h src\5_play\%%s.hlsl >nul || exit /b 1
     fxc /nologo /WX /O3 /T ps_5_1 /E %%s_ps /Vn %%s_ps /Fh build\obj\%%s_ps.h src\5_play\%%s.hlsl >nul || exit /b 1
 )
 
+fxc /nologo /WX /O3 /T ps_5_1 /E figure_eyes_ps /Vn figure_eyes_ps /Fh build\obj\figure_eyes_ps.h src\5_play\figure.hlsl >nul || exit /b 1
+
 set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
 cl %FLAGS% /Ibuild\obj /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c ^
-   /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib || exit /b 1
+   /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib || exit /b 1
 
 for %%t in (tests\5_play\test_*.c tests\run_all.c) do (
     cl %FLAGS% /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO || exit /b 1

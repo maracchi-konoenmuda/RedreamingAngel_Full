@@ -3,6 +3,7 @@
  * Out:    the same window messages that a hand would cause
  * Test:   tests/5_play/test_start.c */
 #pragma once
+#include <stdbool.h>
 #include <windows.h>
 
 enum { PICTURE_NAME = 64 };    /* letters, with the closing 0 */
@@ -15,6 +16,8 @@ enum script_step {
 };
 
 void script_open(const wchar_t *path);
+
+bool script_in_real_time(void);    /* a real sound card plays, so that a picture takes as long as it counts */
 
 /* Plays the lines due at this moment, up to the next one that asks for text or a picture. */
 enum script_step script_play(double moment, HWND window, char picture[PICTURE_NAME]);

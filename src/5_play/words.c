@@ -40,7 +40,7 @@ void words_start(const wchar_t *text, UINT dots_per_inch)
     for (size_t i = 0; i < count; i++) pixels[i] &= 0xFF;    /* white on black: any color tells the coverage */
 
     letters = gpu_buffer(pixels, count * sizeof *pixels);
-    pipeline = gpu_pipeline(words_vs, sizeof words_vs, words_ps, sizeof words_ps, true);
+    pipeline = gpu_pipeline(words_vs, sizeof words_vs, words_ps, sizeof words_ps, GPU_BLENDED);
     SelectObject(paper, old_bitmap);
     SelectObject(paper, old_font);
     DeleteObject(bitmap);
