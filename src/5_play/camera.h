@@ -18,6 +18,9 @@ extern const struct camera CAMERA_START;
 extern const float CAMERA_VIEW_DEGREES;    /* from the top of the picture to its bottom */
 
 struct camera_view camera_look(const struct camera *camera);
+/* What camera.hlsli takes. After these a shader may get values of its own. */
+enum { CAMERA_CONSTANTS = 15 };
+void camera_constants(const struct camera *camera, float width_by_height, float *constants);
 float camera_half_height(void);            /* half the picture's height, 1 m before the eye, in metres */
 
 void camera_turn(struct camera *camera, float pixels_right, float pixels_down);

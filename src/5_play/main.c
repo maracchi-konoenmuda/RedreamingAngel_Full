@@ -2,6 +2,7 @@
  * In:     the private files in data/, keys and mouse; or, hidden, a script (see README.md in this folder)
  * Out:    the window; or, hidden, shown.txt and pictures
  * Test:   tests/5_play/test_start.c */
+#include "axes.h"
 #include "camera.h"
 #include "floor.h"
 #include "gpu.h"
@@ -105,6 +106,9 @@ static void go(double seconds)
               way * (float)(held[VK_UP] - held[VK_DOWN]));
 }
 
+/* In dots per inch. Hidden, it is the same on every computer. */
+static UINT letter_size(HWND window) { return report_hidden() ? 96 : GetDpiForWindow(window); }
+
 /* Gives back false when the window has no size, as while it is minimized. */
 static bool draw(HWND window, const wchar_t *picture)
 {
@@ -113,6 +117,7 @@ static bool draw(HWND window, const wchar_t *picture)
     if (inside.right <= 0 || inside.bottom <= 0) return false;
     ID3D12GraphicsCommandList *list = gpu_begin(inside.right, inside.bottom, FLOOR_BACKGROUND);
     floor_draw(list, &camera, (float)inside.right / (float)inside.bottom);
+    axes_draw(list, &camera, inside.right, inside.bottom, letter_size(window));
     words_draw(list, inside.right, inside.bottom);
     gpu_end(picture);
     return true;
@@ -223,13 +228,15 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     HWND window = open_window();
     gpu_start(window, report_hidden());
     floor_start();
-    say_missing(data, report_hidden() ? 96 : GetDpiForWindow(window));
+    axes_start();
+    say_missing(data, letter_size(window));
 
     if (script) run_hidden(window, folder);
     else run_shown(window);
 
     gpu_finish();
     words_stop();
+    axes_stop();
     floor_stop();
     gpu_stop();
     return 0;
