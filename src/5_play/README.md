@@ -34,6 +34,6 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `write` | writes down the moment and the camera |
 | `picture above` | saves what is shown as `above.bmp` |
 
-Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`.
+Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`.
 
 `shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `moment` and `camera` for each `write`; `picture` for each picture; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.

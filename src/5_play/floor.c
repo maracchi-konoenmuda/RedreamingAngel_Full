@@ -6,7 +6,7 @@
 #include "floor_vs.h"
 #include "floor_ps.h"
 
-static const float NEAREST = 0.05f;    /* m; nearer than the camera ever comes to what it looks at */
+static const float NEAR_PLANE = 0.05f;    /* m; nearer than the camera ever comes to what it looks at */
 const float FLOOR_BACKGROUND[4] = { 0.055f, 0.055f, 0.055f, 1 };
 
 static ID3D12PipelineState *pipeline;
@@ -23,7 +23,7 @@ void floor_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, fl
     float constants[GPU_CONSTANTS] = {
         v.eye[0], v.eye[1], v.eye[2], upwards / width_by_height,
         v.right[0], v.right[1], v.right[2], upwards,
-        v.up[0], v.up[1], v.up[2], NEAREST,
+        v.up[0], v.up[1], v.up[2], NEAR_PLANE,
         v.forward[0], v.forward[1], v.forward[2], FLOOR_BACKGROUND[0],
     };
     ID3D12GraphicsCommandList_SetPipelineState(list, pipeline);

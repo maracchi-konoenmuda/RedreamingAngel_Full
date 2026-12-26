@@ -1,5 +1,7 @@
 @echo off
 rem test.cmd: builds everything, then runs all tests side by side.
+rem In:     what build.cmd needs, and Git for the test of the commit check
+rem Out:    what each test said; ends with 1 if any failed
 setlocal
 cd /d "%~dp0" || exit /b 1
 call "%~dp0build.cmd" || exit /b 1

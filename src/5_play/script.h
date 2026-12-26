@@ -5,6 +5,8 @@
 #pragma once
 #include <windows.h>
 
+enum { PICTURE_NAME = 64 };    /* letters, with the closing 0 */
+
 enum script_step {
     SCRIPT_GO_ON,      /* nothing more at this moment */
     SCRIPT_WRITE,      /* write down what is shown */
@@ -15,4 +17,4 @@ enum script_step {
 void script_open(const wchar_t *path);
 
 /* Plays the lines due at this moment, up to the next one that asks for text or a picture. */
-enum script_step script_play(double moment, HWND window, char picture[64]);
+enum script_step script_play(double moment, HWND window, char picture[PICTURE_NAME]);
