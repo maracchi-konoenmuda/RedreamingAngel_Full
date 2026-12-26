@@ -4,6 +4,7 @@
  * Test:   tests/5_play/test_start.c */
 #include "gpu.h"
 #include "report.h"
+#include "times.h"
 #include <dxgi1_4.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,6 +37,9 @@ static struct {
     size_t room_used;
     UINT64 done;
 } frames[FRAMES];
+static ID3D12QueryHeap *moments;       /* when the card began and ended each picture */
+static ID3D12Resource *moments_read;
+static UINT64 moments_a_second;
 static UINT current, target_step;
 static int width, height;
 static bool screen_paced;             /* a hidden run does not wait for the screen */
@@ -66,7 +70,9 @@ static void wait_for(UINT64 value)
 {
     if (ID3D12Fence_GetCompletedValue(fence) >= value) return;
     must(ID3D12Fence_SetEventOnCompletion(fence, value, fence_reached), "wait for the graphics card");
+    double since = times_now();
     WaitForSingleObject(fence_reached, INFINITE);
+    times_waited(since);
 }
 
 static UINT64 mark(void)
@@ -180,6 +186,22 @@ static ID3D12Resource *make_buffer(size_t size, D3D12_HEAP_TYPE type, D3D12_RESO
     return buffer;
 }
 
+static void make_moments(void)
+{
+    D3D12_QUERY_HEAP_DESC about = { .Type = D3D12_QUERY_HEAP_TYPE_TIMESTAMP, .Count = 2 * FRAMES };
+    must(ID3D12Device_CreateQueryHeap(device, &about, &IID_ID3D12QueryHeap, (void **)&moments), "time its pictures");
+    must(ID3D12CommandQueue_GetTimestampFrequency(queue, &moments_a_second), "time its pictures");
+    moments_read = make_buffer(2 * FRAMES * sizeof(UINT64), D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST);
+}
+
+static void read_moments(void)    /* of the last picture in this frame, which is done */
+{
+    const UINT64 *read;
+    must(ID3D12Resource_Map(moments_read, 0, NULL, (void **)&read), "read the times back");
+    times_card((double)(read[2 * current + 1] - read[2 * current]) / (double)moments_a_second);
+    ID3D12Resource_Unmap(moments_read, 0, (&(D3D12_RANGE){ 0, 0 }));
+}
+
 void gpu_start(HWND window, bool watched)
 {
     if (watched) {
@@ -242,6 +264,7 @@ void gpu_start(HWND window, bool watched)
                                         &IID_ID3D12GraphicsCommandList, (void **)&list), "make a list of commands");
     must(ID3D12GraphicsCommandList_Close(list), "close the list of commands");
     make_signature();
+    make_moments();
 }
 
 void gpu_finish(void) { wait_for(mark()); }
@@ -256,6 +279,8 @@ void gpu_stop(void)
     }
     ID3D12GraphicsCommandList_Release(list);
     ID3D12RootSignature_Release(signature);
+    ID3D12QueryHeap_Release(moments);
+    ID3D12Resource_Release(moments_read);
     for (int i = 0; i < texture_count; i++) ID3D12Resource_Release(textures[i]);
     ID3D12Resource_Release(depth);
     ID3D12DescriptorHeap_Release(target_heap);
@@ -386,9 +411,11 @@ ID3D12GraphicsCommandList *gpu_begin(int new_width, int new_height, const float 
 {
     if (new_width != width || new_height != height) resize(new_width, new_height);
     wait_for(frames[current].done);
+    if (frames[current].done) read_moments();
     frames[current].room_used = 0;
     must(ID3D12CommandAllocator_Reset(frames[current].allocator), "begin a picture");
     must(ID3D12GraphicsCommandList_Reset(list, frames[current].allocator, NULL), "begin a picture");
+    ID3D12GraphicsCommandList_EndQuery(list, moments, D3D12_QUERY_TYPE_TIMESTAMP, 2 * current);
     change(frames[current].target, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
     D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(current);
@@ -447,10 +474,14 @@ void gpu_end(const wchar_t *picture)
         ID3D12GraphicsCommandList_CopyTextureRegion(list, &to, 0, 0, 0, &from, NULL);
     }
     change(target, state, D3D12_RESOURCE_STATE_PRESENT);
+    ID3D12GraphicsCommandList_EndQuery(list, moments, D3D12_QUERY_TYPE_TIMESTAMP, 2 * current + 1);
+    ID3D12GraphicsCommandList_ResolveQueryData(list, moments, D3D12_QUERY_TYPE_TIMESTAMP, 2 * current, 2, moments_read, 2 * current * sizeof(UINT64));
     must(ID3D12GraphicsCommandList_Close(list), "finish a picture");
     ID3D12CommandList *lists[] = { (ID3D12CommandList *)list };
     ID3D12CommandQueue_ExecuteCommandLists(queue, 1, lists);
+    double since = times_now();
     must(IDXGISwapChain3_Present(chain, screen_paced, 0), "show a picture");
+    times_waited(since);
     frames[current].done = mark();
     if (copy) {
         wait_for(frames[current].done);

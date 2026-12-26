@@ -121,6 +121,7 @@ enum script_step script_play(double moment, HWND window, char picture[PICTURE_NA
         } else if (!strcmp(word, "size")) resize(window);
         else if (!strcmp(word, "card")) choose_card();
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
+        else if (!strcmp(word, "times")) return SCRIPT_TIMES;
         else if (!strcmp(word, "picture")) {
             if (sscanf_s(rest, "%s", picture, PICTURE_NAME) != 1 || strpbrk(picture, "\\/:")) report_stop("Script, line %d: picture needs a name.", number);
             return SCRIPT_PICTURE;

@@ -12,6 +12,7 @@
 #include "report.h"
 #include "script.h"
 #include "speaker.h"
+#include "times.h"
 #include "words.h"
 #include <shellapi.h>
 #include <stdlib.h>
@@ -156,17 +157,10 @@ static bool take_messages(void)    /* false once the window is closed */
     return true;
 }
 
-static double clock_seconds(void)
-{
-    LARGE_INTEGER rate, now;
-    QueryPerformanceFrequency(&rate);
-    QueryPerformanceCounter(&now);
-    return (double)now.QuadPart / (double)rate.QuadPart;
-}
-
 static void run_hidden(HWND window, const wchar_t *folder)
 {
-    double began = clock_seconds();
+    double began = times_now();
+    times_begin();
     for (int frame = 0; take_messages();) {
         double moment = frame / SCRIPT_RATE;
         char name[PICTURE_NAME];
@@ -174,16 +168,19 @@ static void run_hidden(HWND window, const wchar_t *folder)
         switch (script_play(moment, window, name)) {
         case SCRIPT_END: return;
         case SCRIPT_WRITE: write_down(moment); break;
+        case SCRIPT_TIMES: times_write_down(); break;
         case SCRIPT_PICTURE:
             if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%s\\%hs.bmp", folder, name) < 0) report_stop("The path of picture %s is too long.", name);
             if (!draw(window, path)) report_stop("Picture %s: the window has no size.", name);
             report_line("picture %s", name);
             break;
         case SCRIPT_GO_ON:
-            draw(window, NULL);
+            if (draw(window, NULL)) times_picture();
             go(1 / SCRIPT_RATE);
             frame++;
-            while (script_in_real_time() && clock_seconds() - began < frame / SCRIPT_RATE) Sleep(1);
+            double since = times_now();
+            while (script_in_real_time() && times_now() - began < frame / SCRIPT_RATE) Sleep(1);
+            times_waited(since);
             dance_pass(1 / SCRIPT_RATE);
         }
     }
@@ -193,7 +190,7 @@ static void run_hidden(HWND window, const wchar_t *folder)
 static bool next_picture(HWND window)
 {
     static double last;
-    double now = clock_seconds(), seconds = last ? now - last : 0;
+    double now = times_now(), seconds = last ? now - last : 0;
     last = now;
     go(min(seconds, LONGEST_STEP));
     dance_pass(seconds);

@@ -24,6 +24,7 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `gpu.c` | Direct3D 12: device, textures, what hides what, pictures in the window, pictures as files |
 | `script.c` | plays the script of a hidden run |
 | `report.c` | writes down what is shown, or why the program stops |
+| `times.c` | counts pictures, and how long they take |
 
 ## Hidden runs
 
@@ -43,8 +44,29 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
 | `card none`, `card real` | there is no sound card; the computer's own plays |
 | `write` | writes down the moment, the camera, the song and the three |
+| `times` | writes down how long the pictures took since the last `times`, or since the beginning |
 | `picture above` | saves what is shown as `above.bmp` |
 
 Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `F6`, `Space`.
 
-`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `camera`, `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `Eldreda`, `Lindverne` and `Dracaene` (whether she dances, stands or is missing, and where her hips are, in metres); `picture` for each picture; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
+`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `camera`, `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `Eldreda`, `Lindverne` and `Dracaene` (whether she dances, stands or is missing, and where her hips are, in metres); `picture` for each picture; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
+
+## Measuring
+
+This script, as a hidden run, tells how long each picture of the whole dance takes at 3840 by 2160. Nothing is seen or heard of it, and nothing else may be building or testing meanwhile.
+
+    0 size 3840 2160
+    1 key F6
+    1.5 times
+    191 times
+
+For each `times`, `shown.txt` says of the pictures since the one before:
+
+| Line | What it says |
+|---|---|
+| `pictures` | how many, in how many seconds, how many a second, and how many took longer than 1/60 s |
+| `apart` | the time from one picture to the next. A hidden run does not wait for the screen, so this is all that a picture takes |
+| `computer` | how long the program worked on a picture, without waiting for the graphics card and without handing the picture to Windows |
+| `card` | how long the graphics card worked on it |
+
+Each of the last three gives the average, the longest, and when the longest was, in seconds since the counting began. For 60 pictures a second, `apart` has to stay below 16.7 ms. The debug layer watches meanwhile, so the program itself is rather faster than this. With `card real` a hidden run waits for the clock, and `apart` then says nothing of the work.
