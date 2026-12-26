@@ -1,0 +1,113 @@
+/* character.h: a character's file of the earlier project, read as it is: what is seen of her, how she stands and her dance.
+ * In:     a .character file
+ * Out:    her bones, textures, materials, parts and face shapes, and two of her clips
+ * Test:   tests/5_play/test_dance.c
+ *
+ * The file is little-endian and holds the structures named file_ below as they are, each list without gaps:
+ *     file_head; her name and her outfit's, 64 letters each; a number that is 0 in her default outfit;
+ *     how many bones, textures, materials, parts, shapes, clips and cloths there are; then
+ *     bones; textures: file_texture, its bytes, and up to 3 more to make them a multiple of 4; materials;
+ *     parts: file_part, vertices, joints, indices, sections; shapes: file_shape, shifts;
+ *     clips: file_clip, and its tracks: file_track and its keys.
+ * What follows, for swinging, looking and driving, is not read. */
+#pragma once
+#include "space.h"
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <wchar.h>
+
+enum { NAME_ROOM = 64, REASON_ROOM = 256 };
+
+struct file_head { char kind[8]; uint32_t version, length, checksum; };    /* the checksum is the CRC-32 of all that follows */
+
+struct file_bone { char name[NAME_ROOM]; int32_t parent; struct placement built; };    /* a parent, or -1, comes before its children */
+
+struct file_texture { char name[NAME_ROOM]; uint32_t format, width, height, mips, size; };    /* format: a DXGI_FORMAT */
+
+enum look { LOOK_FACE = 2, LOOK_EYES = 3, LOOKS = 4 };    /* the others need nothing of their own yet */
+
+struct file_material {
+    char name[NAME_ROOM];
+    int32_t texture;                 /* its colors; -1 for none */
+    uint32_t laid_over;              /* 1: lies over what is behind it, as much as its alpha says */
+    uint32_t both_sides;             /* 1: is seen from behind too */
+    float color[4];                  /* multiplies the texture */
+    float piece[4];                  /* the piece of the texture that is used: width and height, left and first row */
+    uint32_t look;
+    uint8_t drawn_look[712];         /* for issue 5 */
+    int32_t eye_colors;              /* for LOOK_EYES: a texture of 16 by 16 colors; each piece of the eyes is multiplied by one */
+    uint8_t more_look[48];
+};
+
+struct file_vertex {                 /* figure.hlsl has it too */
+    struct vector position;
+    float uv[2], back_uv[2];         /* into the texture, as seen from the front and from behind */
+    uint16_t joints[4];              /* of its part */
+    float weights[4];                /* together 1 */
+    struct vector normal;
+    float tangent[4];
+    uint8_t marks[4];                /* the first says which of the eye_colors */
+    float line_normal[2];
+};
+
+struct file_joint { uint32_t bone; struct matrix from_mesh; };    /* from_mesh: from where the vertices are given to how the bone sees them */
+struct file_section { uint32_t first, count, material; };         /* indices that share a material; or a material that is none of hers: never seen */
+
+enum { PART_SHOWN = 1 };             /* others are weapons and the like */
+struct file_part {
+    char name[NAME_ROOM];
+    uint32_t shown, vertices, joints, indices, sections;
+    uint32_t head;
+    struct vector faces, top;
+};
+
+struct file_shape { char name[NAME_ROOM]; uint32_t part, shifts; };    /* such as a face that shuts its eyes */
+struct file_shift { uint32_t vertex; struct vector by; };
+
+enum { CLIP_STAND = 1 };             /* what a clip is for; the others are found by their names */
+struct file_clip {
+    char name[128], plain[NAME_ROOM], group[NAME_ROOM], button[NAME_ROOM];
+    char why_not[128];               /* why it cannot be played; empty if it can */
+    uint32_t use, goes_round;
+    int32_t then;
+    uint32_t frames, tracks;
+    float rate, length;              /* frames a second; seconds */
+    uint32_t leaves_outfit;
+    char becomes[NAME_ROOM];
+    float gone_at;
+    uint32_t fights, shows_cat;
+};
+
+enum track_moves { TRACK_POSITION, TRACK_TURN, TRACK_SCALE, TRACK_SHAPE, TRACKS_USED, TRACKS_KNOWN = 9 };
+struct file_track { uint32_t moves, target, keys; };    /* target: a bone or shape; keys: one for each frame, or one for all */
+
+struct texture { const struct file_texture *head; const uint8_t *bytes; };
+struct part {
+    const struct file_part *head;
+    const struct file_vertex *vertices;
+    const struct file_joint *joints;
+    const uint32_t *indices;         /* clockwise as seen from the front */
+    const struct file_section *sections;
+};
+struct shape { const struct file_shape *head; const struct file_shift *shifts; };
+struct track { const struct file_track *head; const float *keys; };
+struct clip { const struct file_clip *head; struct track *tracks; uint32_t track_count; };
+
+struct character {
+    const uint8_t *file;             /* the pointers lead into it */
+    uint32_t bone_count, texture_count, material_count, part_count, shape_count;
+    const struct file_bone *bones;
+    struct texture *textures;
+    const struct file_material *materials;
+    struct part *parts;
+    struct shape *shapes;
+    struct clip stands, dances;
+};
+
+/* If the file is damaged or something is missing in it, gives back false and says why in plain words. */
+bool character_open(const wchar_t *path, struct character *character, char why[REASON_ROOM]);
+void character_close(struct character *character);
+
+bool texture_is_packed(uint32_t format);                             /* 16 bytes for every 4 by 4 pixels */
+uint32_t track_numbers(uint32_t moves);                              /* how many a key has; 0 if there is no such track */

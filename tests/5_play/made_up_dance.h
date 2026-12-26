@@ -1,0 +1,188 @@
+/* made_up_dance.h: a made-up Eldreda of a few boxes, with a made-up dance and song, in the format of the private files.
+ * In:     where to write them, and whether she is to be seen
+ * Out:    5_characters/Eldreda.character, 5_characters/together.txt and 1_source/song.wav
+ *
+ * Her hips go 0.5 m a second along x while she dances, so that where they are tells which frame is shown.
+ * From the middle of the dance on, her hair is turned, her skirt is aside and her face is out. */
+#pragma once
+#include <windows.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { DANCE_FRAMES = 241, CHARACTER_ROOM = 1 << 20, SONG_RATE = 8000 };
+static const double DANCED_FROM = 0.5, DANCE_SECONDS = 4, SONG_SECONDS = 4.6;    /* s; the first and the last in the song */
+static const double MARK_X = 1, MARK_Z = -0.85;                                  /* m; where she stands */
+static const double GOES_FROM = -1, GOES = 0.5;                                  /* m beside her mark, and m/s */
+
+static uint8_t file_bytes[CHARACTER_ROOM];
+static size_t file_size;
+
+static void put(const void *bytes, size_t size)
+{
+    if (file_size + size > sizeof file_bytes) { printf("the made-up character is too large\n"); exit(1); }
+    memcpy(file_bytes + file_size, bytes, size);
+    file_size += size;
+}
+static void put_number(uint32_t n) { put(&n, sizeof n); }
+static void put_float(double f) { float value = (float)f; put(&value, sizeof value); }
+static void put_floats(int count, const double *f) { for (int i = 0; i < count; i++) put_float(f[i]); }
+static void put_words(const char *text, size_t room)
+{
+    char words[128] = { 0 };
+    strcpy_s(words, sizeof words, text);
+    put(words, room);
+}
+
+static void put_bone(const char *name, int parent, double y)
+{
+    put_words(name, 64);
+    put_number((uint32_t)parent);
+    put_floats(10, (double[]){ 0, y, 0, 0, 0, 0, 1, 1, 1, 1 });
+}
+
+/* A box that hangs on one bone. Its colors go from one of the texture's four at its -x side to another at its +x side. */
+static void put_box(const char *name, uint32_t shown, uint32_t bone, const double middle[3], const double half[3], double u_left, double u_right, double v)
+{
+    static const uint32_t SIDES[36] = { 0,2,1, 1,2,3, 4,5,6, 5,7,6, 0,1,4, 1,5,4, 2,6,3, 3,6,7, 0,4,2, 2,4,6, 1,3,5, 3,7,5 };
+    put_words(name, 64);
+    put_number(shown);
+    put_number(8); put_number(1); put_number(36); put_number(1);
+    put_number(UINT32_MAX);
+    put_floats(6, (double[]){ 0, 0, 1, 0, 1, 0 });
+    for (int i = 0; i < 8; i++) {
+        double u = i & 1 ? u_right : u_left;
+        put_floats(3, (double[]){ middle[0] + (i & 1 ? half[0] : -half[0]), middle[1] + (i & 2 ? half[1] : -half[1]), middle[2] + (i & 4 ? half[2] : -half[2]) });
+        put_floats(4, (double[]){ u, v, u, v });
+        put_number(0); put_number(0);
+        put_floats(4, (double[]){ 1, 0, 0, 0 });
+        put_floats(7, (double[]){ 0, 0, 1, 1, 0, 0, 1 });
+        put_number(0);
+        put_floats(2, (double[]){ 0, 0 });
+    }
+    put_number(bone);
+    put_floats(12, (double[]){ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0 });
+    put(SIDES, sizeof SIDES);
+    put_number(0); put_number(36); put_number(0);
+}
+
+static void put_clip(const char *name, uint32_t use, uint32_t goes_round, uint32_t frames, uint32_t tracks)
+{
+    put_words(name, 128);
+    put_words(name, 64); put_words("made up", 64); put_words("", 64); put_words("", 128);
+    put_number(use); put_number(goes_round); put_number(UINT32_MAX); put_number(frames); put_number(tracks);
+    put_float(60); put_float((frames - 1) / 60.0);
+    put_number(0);
+    put_words("", 64);
+    put_float(0); put_number(0); put_number(0);
+}
+static void put_track(uint32_t moves, uint32_t target, uint32_t keys) { put_number(moves); put_number(target); put_number(keys); }
+
+static uint32_t made_up_checksum(const uint8_t *bytes, size_t size)    /* CRC-32, bit by bit */
+{
+    uint32_t sum = UINT32_MAX;
+    for (size_t i = 0; i < size; i++) {
+        sum ^= bytes[i];
+        for (int bit = 0; bit < 8; bit++) sum = sum >> 1 ^ (sum & 1 ? 0xEDB88320u : 0);
+    }
+    return ~sum;
+}
+
+enum { RED_CYAN_V = 0, GREEN_YELLOW_V = 1 };
+enum made_up_fault { NO_FAULT, BONE_THAT_IS_NOT_THERE, NO_DANCE };
+
+static void build_character(int seen, enum made_up_fault fault)
+{
+    static const uint8_t COLORS[4][4] = { { 255, 0, 0, 255 }, { 0, 255, 255, 255 }, { 0, 255, 0, 255 }, { 255, 255, 0, 255 } };
+    uint32_t shown = seen ? 1 : 0;
+    file_size = 20;    /* the file's head is written last */
+    put_words("Sunbringer", 64); put_words("Default", 64);
+    put_number(0);
+    put_number(4); put_number(1); put_number(1); put_number(6); put_number(1); put_number(3); put_number(0);
+
+    put_bone("Bone_Root", -1, 0);
+    put_bone("Bip001", 0, 1);
+    put_bone("Hair", 1, 0.6);
+    put_bone("Skirt", 1, -0.6);
+
+    /* 8 by 8 pixels: red and cyan in the upper half, green and yellow in the lower. 29: RGBA, sRGB. */
+    put_words("colors", 64);
+    put_number(29); put_number(8); put_number(8); put_number(1); put_number(8 * 8 * 4);
+    for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) put(COLORS[(y >= 4) * 2 + (x >= 4)], 4);
+
+    put_words("paint", 64);
+    put_number(0); put_number(0); put_number(0);
+    put_floats(8, (double[]){ 1, 1, 1, 1, 1, 1, 0, 0 });
+    for (size_t i = 0; i < (876 - 108) / 4; i++) put_number(0);
+
+    /* Pure colors lie at a quarter and three quarters of the texture. */
+    put_box("Body", shown, 1, (double[]){ 0, 0, 0 }, (double[]){ 0.2, 0.4, 0.1 }, 0.25, 0.75, 0.25);
+    put_box("Hair", shown, fault == BONE_THAT_IS_NOT_THERE ? 99 : 2, (double[]){ 0, 0.2, 0 }, (double[]){ 0.05, 0.2, 0.05 }, 0.25, 0.25, 0.75);
+    put_box("Skirt", shown, 3, (double[]){ 0, 0, 0 }, (double[]){ 0.1, 0.1, 0.1 }, 0.75, 0.75, 0.75);
+    put_box("Face", shown, 1, (double[]){ 0, 0.2, 0 }, (double[]){ 0.05, 0.05, 0.05 }, 0.75, 0.75, 0.75);
+    put_box("Behind", shown, 1, (double[]){ 0, -0.2, -0.3 }, (double[]){ 0.1, 0.05, 0.05 }, 0.25, 0.25, 0.75);
+    put_box("Weapon", 2, 1, (double[]){ 0, 0, 0.5 }, (double[]){ 1, 1, 0.1 }, 0.25, 0.25, 0.75);
+
+    /* The face lies within the body, and comes out of it by its shape. */
+    put_words("Out", 64);
+    put_number(3); put_number(8);
+    for (uint32_t i = 0; i < 8; i++) { put_number(i); put_floats(3, (double[]){ 0, 0, 0.2 }); }
+
+    put_clip("Attack", 5, 0, 2, 2);
+    put_track(8, 0, 2);
+    for (int i = 0; i < 2; i++) put_floats(9, (double[]){ 0, 0, 0, 0, 0, 0, 1, 1, 0 });
+    put_track(7, 5, 1); put_float(1);
+
+    put_clip(fault == NO_DANCE ? "Someone_Alone" : "Someone_Together_ReDreamingAngel", 5, 0, DANCE_FRAMES, 4);
+    put_track(0, 1, DANCE_FRAMES);
+    for (int i = 0; i < DANCE_FRAMES; i++) put_floats(3, (double[]){ GOES_FROM + GOES * i / 60, 1, 0 });
+    put_track(1, 2, DANCE_FRAMES);    /* a quarter round z: up becomes -x */
+    for (int i = 0; i < DANCE_FRAMES; i++) put_floats(4, (double[]){ 0, 0, i < 120 ? 0 : 0.70710678, i < 120 ? 1 : 0.70710678 });
+    put_track(0, 3, DANCE_FRAMES);
+    for (int i = 0; i < DANCE_FRAMES; i++) put_floats(3, (double[]){ i < 120 ? 0 : 0.4, -0.6, 0 });
+    put_track(3, 0, DANCE_FRAMES);
+    for (int i = 0; i < DANCE_FRAMES; i++) put_float(i < 120 ? 0 : 1);
+
+    put_clip("Stand", 1, 1, 61, 1);
+    put_track(0, 1, 1); put_floats(3, (double[]){ 0, 1, 0 });
+    put_words("what swings, which nobody reads yet", 64);
+
+    uint32_t head[3] = { 26, (uint32_t)file_size, made_up_checksum(file_bytes + 20, file_size - 20) };
+    memcpy(file_bytes, "CHARACTR", 8);
+    memcpy(file_bytes + 8, head, sizeof head);
+}
+
+static void write_file(const wchar_t *folder, const wchar_t *name, const void *bytes, size_t size)
+{
+    wchar_t path[MAX_PATH];
+    swprintf_s(path, MAX_PATH, L"%s\\%s", folder, name);
+    FILE *file = _wfopen(path, L"wb");
+    if (!file || fwrite(bytes, 1, size, file) != size) { printf("cannot write %ls\n", path); exit(1); }
+    fclose(file);
+}
+
+static void write_character(const wchar_t *folder, int seen, enum made_up_fault fault)
+{
+    build_character(seen, fault);
+    write_file(folder, L"5_characters\\Eldreda.character", file_bytes, file_size);
+}
+
+/* All of it silent, so that no test is heard. */
+static void write_song(const wchar_t *folder, size_t left_out)
+{
+    uint32_t size = (uint32_t)(SONG_SECONDS * SONG_RATE) * 2;
+    uint8_t *file = calloc(1, 44 + size);
+    if (!file) exit(1);
+    uint32_t numbers[] = { 36 + size, 16, 1 | 1 << 16, SONG_RATE, SONG_RATE * 2, 2 | 16 << 16, size };
+    memcpy(file, "RIFF", 4); memcpy(file + 4, &numbers[0], 4); memcpy(file + 8, "WAVEfmt ", 8);
+    memcpy(file + 16, &numbers[1], 20); memcpy(file + 36, "data", 4); memcpy(file + 40, &numbers[6], 4);
+    write_file(folder, L"1_source\\song.wav", file, 44 + size - left_out);
+    free(file);
+}
+
+static void write_together(const wchar_t *folder)
+{
+    static const char TEXT[] = "0 0 Campus Lead\n-1.0 -0.85 Lindverne\n1.0 -0.85 Sunbringer\nsong 0.5 4.6\npart 0.5 Intro\n";
+    write_file(folder, L"5_characters\\together.txt", TEXT, sizeof TEXT - 1);
+}

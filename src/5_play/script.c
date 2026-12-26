@@ -4,6 +4,7 @@
  * Test:   tests/5_play/test_start.c */
 #include "script.h"
 #include "report.h"
+#include "speaker.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -14,12 +15,14 @@ enum { FURTHEST_DRAG = 10000 };            /* pixels; a mouse message holds 16 b
 static const struct { const char *name; WPARAM key; } KEYS[] = {
     { "Up", VK_UP }, { "Down", VK_DOWN }, { "Left", VK_LEFT }, { "Right", VK_RIGHT },
     { "PageUp", VK_PRIOR }, { "PageDown", VK_NEXT }, { "Home", VK_HOME }, { "Alt", VK_MENU },
+    { "F6", VK_F6 }, { "Space", VK_SPACE },
 };
 
 static FILE *script;
 static int number;            /* of the line that was read last */
 static double due;            /* its moment */
 static char word[16], rest[128];
+static bool real_time;
 static bool waiting, ended;   /* the line is read, but not played yet; there are no more */
 
 void script_open(const wchar_t *path)
@@ -84,6 +87,18 @@ static void resize(HWND window)
     SetWindowPos(window, NULL, 0, 0, width, height, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
+static void choose_card(void)
+{
+    double rate = 1;
+    bool real = !strcmp(rest, "real"), none = !strcmp(rest, "none");
+    if (!real && !none && (sscanf(rest, "%lf", &rate) != 1 || !(rate > 0)))
+        report_stop("Script, line %d: card needs real, none, or how fast a made-up one runs.", number);
+    speaker_choose(real ? CARD_REAL : none ? CARD_NONE : CARD_MADE_UP, rate);
+    real_time = real;
+}
+
+bool script_in_real_time(void) { return real_time; }
+
 enum script_step script_play(double moment, HWND window, char picture[PICTURE_NAME])
 {
     for (;;) {
@@ -104,6 +119,7 @@ enum script_step script_play(double moment, HWND window, char picture[PICTURE_NA
                 report_stop("Script, line %d: wheel needs a number of notches.", number);
             SendMessageW(window, WM_MOUSEWHEEL, MAKEWPARAM(0, notches * WHEEL_DELTA), 0);
         } else if (!strcmp(word, "size")) resize(window);
+        else if (!strcmp(word, "card")) choose_card();
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
         else if (!strcmp(word, "picture")) {
             if (sscanf_s(rest, "%s", picture, PICTURE_NAME) != 1 || strpbrk(picture, "\\/:")) report_stop("Script, line %d: picture needs a name.", number);
