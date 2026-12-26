@@ -6,6 +6,8 @@
 #include <stdbool.h>
 #include <wchar.h>
 
+enum { REASON_ROOM = 256 };    /* letters, for why a file cannot be used */
+
 void report_open(const wchar_t *folder);
 bool report_hidden(void);                    /* true in a hidden run */
 void report_line(const char *format, ...);

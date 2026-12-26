@@ -7,17 +7,18 @@
  *     file_head; her name and her outfit's, 64 letters each; a number that is 0 in her default outfit;
  *     how many bones, textures, materials, parts, shapes, clips and cloths there are; then
  *     bones; textures: file_texture, its bytes, and up to 3 more to make them a multiple of 4; materials;
- *     parts: file_part, vertices, joints, indices, sections; shapes: file_shape, shifts;
+ *     parts: file_part, vertices, joints, indices, patches; shapes: file_shape, shifts;
  *     clips: file_clip, and its tracks: file_track and its keys.
  * What follows, for swinging, looking and driving, is not read. */
 #pragma once
+#include "report.h"
 #include "space.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
 
-enum { NAME_ROOM = 64, REASON_ROOM = 256 };
+enum { NAME_ROOM = 64 };
 
 struct file_head { char kind[8]; uint32_t version, length, checksum; };    /* the checksum is the CRC-32 of all that follows */
 
@@ -52,12 +53,12 @@ struct file_vertex {                 /* figure.hlsl has it too */
 };
 
 struct file_joint { uint32_t bone; struct matrix from_mesh; };    /* from_mesh: from where the vertices are given to how the bone sees them */
-struct file_section { uint32_t first, count, material; };         /* indices that share a material; or a material that is none of hers: never seen */
+struct file_patch { uint32_t first, count, material; };         /* indices that share a material; or a material that is none of hers: never seen */
 
 enum { PART_SHOWN = 1 };             /* others are weapons and the like */
 struct file_part {
     char name[NAME_ROOM];
-    uint32_t shown, vertices, joints, indices, sections;
+    uint32_t shown, vertices, joints, indices, patches;
     uint32_t head;
     struct vector faces, top;
 };
@@ -88,7 +89,7 @@ struct part {
     const struct file_vertex *vertices;
     const struct file_joint *joints;
     const uint32_t *indices;         /* clockwise as seen from the front */
-    const struct file_section *sections;
+    const struct file_patch *patches;
 };
 struct shape { const struct file_shape *head; const struct file_shift *shifts; };
 struct track { const struct file_track *head; const float *keys; };

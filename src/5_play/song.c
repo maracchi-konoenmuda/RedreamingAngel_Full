@@ -13,7 +13,7 @@ static struct sound sound;
 static enum song_state state;
 static bool heard;               /* the sound card is the clock, and not the timer */
 static double at;
-static double without;          /* s that the timer has been the clock */
+static double by_timer;         /* s that the timer has been the clock */
 
 static const double ASKS_AGAIN = 1;    /* s; the sound card may be busy for a moment, or be plugged in later */
 
@@ -72,7 +72,7 @@ void song_close(void)
 static void play(void)
 {
     heard = file && speaker_start(&sound, at);
-    without = 0;
+    by_timer = 0;
     state = SONG_PLAYS;
 }
 
@@ -82,8 +82,11 @@ void song_stop(void) { speaker_stop(); heard = false; state = SONG_STILL; }
 void song_pause(void)
 {
     if (state != SONG_PLAYS) return;
-    if (heard) speaker_pause();
-    song_pass(0);
+    double now;
+    if (heard) {
+        speaker_pause();
+        if (speaker_at(&now)) at = max(at, now);    /* a sound card that is gone is seen to once she goes on */
+    }
     state = SONG_PAUSED;
 }
 
@@ -101,8 +104,8 @@ void song_pass(double seconds)
     double now;
     if (heard && speaker_at(&now)) { at = max(at, now); return; }    /* never back, by however little */
     at += seconds;
-    without += seconds;
-    if (heard || (file && without >= ASKS_AGAIN)) play();    /* the sound card is gone, as when headphones are pulled out: on by another, or by the timer */
+    by_timer += seconds;
+    if (heard || (file && by_timer >= ASKS_AGAIN)) play();    /* the sound card is gone, as when headphones are pulled out: on by another, or by the timer */
 }
 
 double song_at(void) { return at; }

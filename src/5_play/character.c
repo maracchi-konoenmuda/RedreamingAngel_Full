@@ -13,13 +13,13 @@
 /* The file holds these as they are. */
 _Static_assert(sizeof(struct file_head) == 20 && sizeof(struct file_bone) == 108 && sizeof(struct file_texture) == 84, "as in the file");
 _Static_assert(sizeof(struct file_material) == 876 && offsetof(struct file_material, eye_colors) == 824, "as in the file");
-_Static_assert(sizeof(struct file_vertex) == 92 && sizeof(struct file_joint) == 52 && sizeof(struct file_section) == 12, "as in the file");
+_Static_assert(sizeof(struct file_vertex) == 92 && sizeof(struct file_joint) == 52 && sizeof(struct file_patch) == 12, "as in the file");
 _Static_assert(sizeof(struct file_part) == 112 && sizeof(struct file_shape) == 72 && sizeof(struct file_shift) == 16, "as in the file");
 _Static_assert(sizeof(struct file_clip) == 556 && sizeof(struct file_track) == 12, "as in the file");
 
 enum { VERSION = 26 };                       /* the last one that the earlier project wrote */
 enum { MOST_THINGS = 4096 };                 /* of each kind; no character of the game has a tenth of it */
-enum { LARGEST_TEXTURE = 16384 };            /* pixels; what Direct3D 12 allows */
+enum { LARGEST_TEXTURE = 16384, MOST_MIPS = 15 };    /* pixels, what Direct3D 12 allows; so often it can be halved down to 1, itself counted */
 static const char DANCE_ENDS[] = "_Together_ReDreamingAngel";    /* what the name of her dance ends in */
 
 struct reader { const uint8_t *next; size_t left; char *why; };
@@ -111,7 +111,7 @@ static uint64_t size_of_texture(const struct file_texture *t)    /* 0 if there c
     bool packed = texture_is_packed(t->format);
     if (!packed && t->format != DXGI_FORMAT_R8G8B8A8_UNORM && t->format != DXGI_FORMAT_R8G8B8A8_UNORM_SRGB) return 0;
     if (!t->width || !t->height || t->width > LARGEST_TEXTURE || t->height > LARGEST_TEXTURE || (packed && (t->width % 4 || t->height % 4))) return 0;
-    if (!t->mips || t->mips > 15 || !(max(t->width, t->height) >> (t->mips - 1))) return 0;
+    if (!t->mips || t->mips > MOST_MIPS || !(max(t->width, t->height) >> (t->mips - 1))) return 0;
     uint64_t size = 0;
     for (uint32_t mip = 0; mip < t->mips; mip++) {
         uint64_t width = max(t->width >> mip, 1), height = max(t->height >> mip, 1);
@@ -153,7 +153,7 @@ static bool read_part(const struct character *c, struct part *part, struct reade
     if (!(part->vertices = take(r, head->vertices, sizeof *part->vertices, "a part"))
         || !(part->joints = take(r, head->joints, sizeof *part->joints, "a part"))
         || !(part->indices = take(r, head->indices, sizeof *part->indices, "a part"))
-        || !(part->sections = take(r, head->sections, sizeof *part->sections, "a part"))) return false;
+        || !(part->patches = take(r, head->patches, sizeof *part->patches, "a part"))) return false;
     for (uint32_t i = 0; i < head->joints; i++)
         if (part->joints[i].bone >= c->bone_count) return refuse(r->why, "part %s hangs on a bone that is not there.", head->name);
     for (uint32_t i = 0; i < head->vertices; i++)
@@ -161,8 +161,8 @@ static bool read_part(const struct character *c, struct part *part, struct reade
             if (part->vertices[i].joints[k] >= head->joints) return refuse(r->why, "part %s has a corner that hangs on nothing.", head->name);
     for (uint32_t i = 0; i < head->indices; i++)
         if (part->indices[i] >= head->vertices) return refuse(r->why, "part %s has a triangle with a corner that is not there.", head->name);
-    for (uint32_t i = 0; i < head->sections; i++)
-        if (part->sections[i].first > head->indices || part->sections[i].count > head->indices - part->sections[i].first)
+    for (uint32_t i = 0; i < head->patches; i++)
+        if (part->patches[i].first > head->indices || part->patches[i].count > head->indices - part->patches[i].first)
             return refuse(r->why, "part %s has triangles that are not there.", head->name);
     return true;
 }
