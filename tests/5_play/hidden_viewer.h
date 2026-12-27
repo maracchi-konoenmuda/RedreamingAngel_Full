@@ -4,6 +4,7 @@
  * Every run must also be free of messages from Direct3D's debug layer. */
 #pragma once
 #include "made_up_dance.h"
+#include "made_up_video.h"
 #include <windows.h>
 #include <math.h>
 #include <stdio.h>
@@ -89,10 +90,15 @@ static int run_viewer(const char *name, const wchar_t *data, const char *script)
     return (int)code;
 }
 
+/* Whether show leaves the rehearsal video beside the dance. If not, F5 hides it before anything else, and the dance fills the window. */
+static int with_video;
+
 /* A run that has to go well. */
 static void show(const char *name, const wchar_t *data, const char *script)
 {
-    int code = run_viewer(name, data, script);
+    static char hiding[1 << 20];
+    sprintf_s(hiding, sizeof hiding, "%s%s", with_video ? "" : "0 key F5\n", script);
+    int code = run_viewer(name, data, hiding);
     int clean = code == 0 && strstr(shown, "debug layer on\n") && strstr(shown, "direct3d messages 0\n");
     check(clean, "the run ends well, watched by Direct3D's debug layer, without a message");
     if (!clean) printf("%s ended with %d and wrote:\n%s\n", name, code, shown);
@@ -152,6 +158,14 @@ static const unsigned char *pixel(const struct picture *p, int x, int y)
     return p->pixels + ((size_t)y * p->width + x) * 3;
 }
 
+/* Where the dance is while the video is shown. */
+static struct picture right_half(const struct picture *p)
+{
+    struct picture half = { p->width / 2, p->height, malloc((size_t)(p->width / 2) * p->height * 3) };
+    for (int y = 0; half.pixels && y < p->height; y++) memcpy(half.pixels + (size_t)y * half.width * 3, pixel(p, half.width, y), (size_t)half.width * 3);
+    return half;
+}
+
 /* Where a place on the stage lies in the picture, in pixels. Worked out here anew, not as the program does it. */
 static void project(const struct picture *p, const struct seen_camera *c, const double at[3], double *right, double *down)
 {
@@ -174,7 +188,7 @@ static int same_picture(const struct picture *a, const struct picture *b)
 }
 
 /* Written out again here on purpose, so that a name lost from the program is noticed.
- * A data folder in which every file is there: the three, their dance and the song are made up, the others empty.
+ * A data folder in which every file is there: the three, their dance, the song and a tiny video are made up, the others empty.
  * They cannot be seen in it, so that a test sees the stage alone; write_character gives one who can. */
 static const wchar_t *const PRIVATE_FILES[] = {
     L"1_source\\song.wav", L"1_source\\rehearsal.mp4",
@@ -183,6 +197,8 @@ static const wchar_t *const PRIVATE_FILES[] = {
     L"5_characters\\Dracaene.form", L"5_characters\\Dracaene.Moonlit.outfit",
 };
 enum { PRIVATE_COUNT = sizeof PRIVATE_FILES / sizeof *PRIVATE_FILES };
+
+static const wchar_t REHEARSAL[] = L"1_source\\rehearsal.mp4";
 
 static const wchar_t *made_up_data(const char *name)
 {
@@ -202,5 +218,7 @@ static const wchar_t *made_up_data(const char *name)
     for (int who = 0; who < THREE; who++) write_character(folder, who, 0, NO_FAULT);
     write_dance(folder);
     write_song(folder, 0);
+    swprintf_s(path, MAX_PATH, L"%s\\%s", folder, REHEARSAL);
+    write_a_video(path, &(struct made_up_video){ .width = 128, .height = 72, .frames = 20, .rate = 60 });
     return folder;
 }

@@ -1,9 +1,9 @@
 /* layout.h: what C hands to the shaders, and where each value lies in it. It is written once, here, and both include it.
  * In:     nothing
- * Out:    the vertices, joints, paint, textures, camera, panels and marks, as C fills them in and as the shaders read them
+ * Out:    the vertices, joints, paint, textures, camera, panels, marks and the video's place, as C fills them in and as the shaders read them
  * Test:   tests/5_play/test_look.c
  *
- * In the constants (camera_values, head_values, panel_values) no value may cross from one row of 16 bytes into the next, or C and the
+ * In the constants (camera_values, head_values, panel_values, video_place) no value may cross from one row of 16 bytes into the next, or C and the
  * shaders would look for it in two places. What lies in buffers, as the vertices do, has no such rows. */
 #ifndef LAYOUT_H
 #define LAYOUT_H
@@ -13,6 +13,7 @@
 #include <stdint.h>
 typedef uint32_t uint;
 typedef struct { float x, y; } float2;
+typedef struct { int x, y; } int2;
 typedef struct vector float3;
 typedef struct { float x, y, z, w; } float4;
 typedef struct matrix rows;
@@ -111,7 +112,8 @@ struct camera_values {
     float3 right;    float upwards;
     float3 up;       float near_plane;    /* m; nothing nearer to the eye is drawn */
     float3 forward;  float own_0;         /* own_0 to own_3: for each shader's own use */
-    float own_1, own_2, own_3, unused;
+    float own_1, own_2, own_3;
+    float view_share;                     /* the share of the picture's height that the camera's view reaches over; above and below it goes on */
 };
 
 struct panel_values {        /* a panel over the picture: the words, and the parts of the timeline */
@@ -134,6 +136,12 @@ struct mark_number {         /* a number of the stage, in the picture */
     float2 corner, size;     /* pixels */
     float first_row;         /* of its piece of the paper */
     float smaller;           /* so many times as large as on the paper */
+};
+
+struct video_place {         /* the rehearsal video's place in the window */
+    int2 corner;             /* its upper left; pixels of the window */
+    float2 pixels;           /* of the frame, for one of the window */
+    int2 size;               /* of the frame */
 };
 
 /* What lies at a pixel of the timeline: above the lowest 8 bits, which say how much of it letters cover. */

@@ -7,12 +7,13 @@
 #include <windows.h>
 #include <d3d12.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 enum { GPU_CONSTANTS = 20 };              /* 32-bit values that each draw may hand to its shaders as b0 */
 enum { GPU_TEXTURES = 10 };               /* that each draw may use */
 enum { GPU_PLACED_AT = 256 };             /* bytes; every kind of buffer may begin at a multiple of this */
 
-/* What every shader may see: b0; the buffers t0 and t1; the textures from t2 on; how far away everything is, t12; GPU_HAIR_SHADE, t13; GPU_SHADOW, t14; GPU_STAGE, t15; the sizes of GPU_GLOW, from t16 on; and more constants, b1 and b2.
+/* What every shader may see: b0; the buffers t0 and t1; the textures from t2 on; how far away everything is, t12; GPU_HAIR_SHADE, t13; GPU_SHADOW, t14; GPU_STAGE, t15; the sizes of GPU_GLOW, from t16 on; the video's brightness, t23, and its color, t24; and more constants, b1 and b2.
  * The samplers are s0, which goes on beyond a texture's edges, and s1, which stops there; and s2, which compares: 1 where what is given is the nearer one. */
 enum gpu_root { GPU_ROOT_CONSTANTS, GPU_ROOT_BUFFER, GPU_ROOT_SECOND_BUFFER, GPU_ROOT_TEXTURES, GPU_ROOT_DRAWN, GPU_ROOT_MORE_CONSTANTS, GPU_ROOT_LAST_CONSTANTS };
 
@@ -48,9 +49,14 @@ int gpu_texture(const void *data, DXGI_FORMAT format, UINT width, UINT height, U
 int gpu_texture_set(const int textures[GPU_TEXTURES]);    /* those that are used together; gives back a number to use them by */
 void gpu_use_texture_set(ID3D12GraphicsCommandList *list, int set);
 
-/* Between the two, parts of the stage draw into the list. The window must have a size. */
-ID3D12GraphicsCommandList *gpu_begin(int width, int height);
-/* What a picture is put together from. Each is empty when a picture begins, and the first step that writes it finds it so. */
+/* A frame of a video: a byte of brightness for each pixel, and behind all of them two of color for every 2 by 2; row: bytes, of each row of both. */
+void gpu_video_make(int width, int height);                  /* before the first picture; it stays until gpu_stop */
+void gpu_video_change(const uint8_t *frame, size_t row);     /* for what is drawn from now on */
+
+/* Between the two, parts of the stage draw into the list. The window must have a size, and so must the stage's picture, which goes into the window or a part of it. */
+struct gpu_size { int width, height; };
+ID3D12GraphicsCommandList *gpu_begin(struct gpu_size window, struct gpu_size stage);
+/* What a picture is put together from. Each is empty when a picture begins, the window and the stage in the background's color, and the first step that writes it finds it so. */
 enum gpu_picture {
     GPU_WINDOW = 1,         /* what is shown */
     GPU_STAGE = 2,          /* stage and dancers, with four samples for each pixel. The fourth of its colors says how much there does not glow */
@@ -59,11 +65,12 @@ enum gpu_picture {
     GPU_HAIR_ROUGH = 16,    /* one number at each pixel: a square for each dancer, one below the other. With four samples */
     GPU_HAIR_SHADE = 32,    /* the same, smooth */
     GPU_SHADOW = 64,        /* how far away all is, seen from the light */
-    GPU_GLOW = 128,         /* what glows, at half the window's size. The next bits are the smaller sizes, GLOW_SIZES in all, each half of the one before */
+    GPU_GLOW = 128,         /* what glows, at half the stage's size. The next bits are the smaller sizes, GLOW_SIZES in all, each half of the one before */
 };
 enum { GPU_MOST_ASIDE = 8 };                             /* squares */
 void gpu_step(unsigned reads, unsigned writes);          /* what is drawn from now on reads and writes these; at most one of them with colors is written */
-void gpu_smooth(enum gpu_picture from, enum gpu_picture to);    /* each pixel gets the mean of its samples */
+void gpu_smooth(enum gpu_picture from, enum gpu_picture to, int left, int top);    /* each pixel gets the mean of its samples. left, top: where it comes to lie, in a larger picture */
+void gpu_draw_into(int left, int top, int width, int height);    /* from now on into this part, in pixels, and as if it were the whole */
 void gpu_draw_aside(int which);                          /* from now on into this square, counted from 0 */
 void *gpu_for_this_picture(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place);    /* memory to write to, which shaders see at that place */
 /* Ends the picture without showing it in the window, and hands it to take: red, green, blue and one more byte; the top row first. */

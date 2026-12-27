@@ -8,6 +8,7 @@
 
 struct picture {
     struct window_size window;
+    struct areas areas;                    /* of that window */
     const struct camera *camera;
     int dancers;
     struct figure *const *figures;         /* as many as dancers; NULL where nobody is */

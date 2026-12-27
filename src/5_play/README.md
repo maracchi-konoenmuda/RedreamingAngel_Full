@@ -1,11 +1,13 @@
 # 5_play: the review room
 
-- **In:** the dance's text file from `dances/`, the files of the three, their Moonlit outfits and the song from `data/` (of the other private files only whether they are there), keys and mouse
+- **In:** the dance's text file from `dances/`, the files of the three, their Moonlit outfits, the song and the rehearsal video from `data/` (of the other private files only whether they are there), keys and mouse
 - **Out:** the window and the song; in a hidden run, text and pictures
 
-The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and the pose of each of the three follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Without sound, a timer goes on from that moment; in slow motion too, as the song is silent then.
+The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and once more if the picture had to wait for the rehearsal video after a jump. The pose of each of the three follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Without sound, a timer goes on from that moment; in slow motion too, as the song is silent then.
 
 A repeated section is handed to the sound card on and on, its beginning right after its end. So the song has no gap there, and the moment that is heard goes back by itself.
+
+The rehearsal video follows from the same moment; [more on it below](#the-rehearsal-video).
 
 All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/adr/0001-direct3d-12-on-windows-first.md)).
 
@@ -23,6 +25,9 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `outfit.c` | what an outfit's file borrows from its character's, as it does not hold it itself |
 | `character_inside.h` | what these two share |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip |
+| `video_file.c` | decodes the rehearsal video on a thread of its own, and keeps the frames around the one that is shown; knows nothing of Direct3D |
+| `video.c`, `video.hlsl` | which frame of the video belongs to the moment, and draws it; knows nothing of how it is decoded |
+| `areas.c` | where in the window the video and the dance lie |
 | `picture.c` | the list of all steps that make a picture, in order, each with what it reads and what it writes |
 | `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, one layer for each step that asks for it: their shadows, how far away they are, faces, eyes, bangs, the other colors, outlines, and what lies over them |
 | `shadow.hlsl`, `shadow.hlsli` | how far everything is from the light, and so where the light does not reach |
@@ -47,6 +52,7 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `gpu_memory.c` | what lies in the graphics card's memory: buffers, textures, what each picture brings |
 | `gpu_pipeline.c` | what a shader is given, and how what it draws comes into the picture: what hides what |
 | `gpu_pictures.c` | the pictures that are drawn onto, and changing their size |
+| `gpu_video.c` | the video's frame in the graphics card's memory |
 | `gpu_file.c` | a picture as a file |
 | `script.c` | plays the script of a hidden run |
 | `report.c` | writes down what is shown, or why the program stops |
@@ -62,12 +68,26 @@ All keys and mouse moves stand in one table, `KEYS` in `controls.c`. A new key n
 
 - its bit in `enum gpu_picture` of `gpu.h`, before `GPU_GLOW`, whose sizes take the last bits;
 - its name in the list at the top of `gpu_pictures.c`, in the same place (the build stops if the two differ), and its line in `KINDS` there; if it holds no colors, `has_no_colors` names it too;
-- if shaders read it, its view in `gpu_inside.h`, before `GPU_GLOW_VIEW`: the views have the registers from `t12` on, in that order, so the register of the glow in `glow.hlsl` moves on by one;
+- if shaders read it, its view in `gpu_inside.h`, before `GPU_GLOW_VIEW`: the views have the registers from `t12` on, in that order, so the registers of the glow in `glow.hlsl` and of the video in `video.hlsl` move on by one;
 - if its format or its samples are not the stage's, a way `GPU_ON_...` in `gpu.h`, which `gpu_pipeline.c` turns into both.
 
 - **Shadows** come from one picture that the light takes of the stage: 8.0 by 5.9 m, 4096 by 3072 pixels, so 2 mm each. `shadow.hlsli` works that out from the sizes of the stage in `layout.h`: when these grow, so do the pixels. A dancer who went further out would have no shadow there. Faces and eyes take no such shadow: the drawn look of a face says itself where the light goes.
 - **Glow** goes by the material, never by brightness. What glows writes so into the stage's fourth color, and only that is spread.
 - **Edges** are drawn with four samples for each pixel. Timeline and writing come after they are put together, and stay as sharp as they are. A graphics card that cannot do this is told of at the start.
+
+- **The dance** is drawn at the size of its part of the window. What goes into the window goes to one place there, which the list names for each step: the dance and its glow to the dance's half, the video to its own, timeline and writing all over it.
+
+## The rehearsal video
+
+The file named by `video` in the dance's text file begins with the song. So the moment of the song, the same one that the dance is shown at, says which frame it is: the moment times the video's own rate, or the last frame once the video is over.
+
+- **Decoding.** Windows' Media Foundation decodes on the processor. Only the stream of moving pictures is chosen, so the video's sound is not even read. A frame's number is worked out from its time, counted from the time of the first frame, as that is not 0.
+- **Ahead and behind.** The decoding thread keeps up to 60 frames ahead, in the order in which they will be shown: where a section is repeated, its beginning follows its end. It keeps 30 behind for steps back. That takes about 300 MB for a video of 1920 by 1080. So playing, slow motion, steps and repeats do not wait. Where a video leaves frames out, the one before them stays until the next one's time.
+- **The file itself** is read into memory as a whole at the start, as the song is: 94 MB more for this video. So a disk that halts for a while halts neither the picture nor the dance.
+- **After a jump** the frame is not there yet, and Windows can only begin at a key frame before it. The picture waits for it, about 0.2 s, and never shows a wrong one. The song goes on meanwhile, so its moment is then taken anew, for video and dance alike (`wait_for_frame` in `main.c`). While the timeline is dragged only the latest place is gone to. In a hidden run such a wait counts as no time; with `card real`, where the song goes on by the clock, it does.
+- **Into the window.** Brightness and color of a frame go to the graphics card only when another frame is shown. `video.hlsl` turns them into the window's colors (BT.709, limited range). Made smaller, each pixel is the mean of all that lies in it; at its own size, which a window of 3840 by 2160 gives a video of 1920 by 1080, it is sharp to the pixel.
+- **Its place.** `areas.c` gives video and dance half of the window each. The video keeps its shape and lies above the timeline's place, also while H hides that. The camera's 35 degrees reach over the height that a 16:9 picture as wide as the dance's half would have; what is above and below is seen as well.
+- **Hidden by F5**, nothing is decoded, copied or drawn, and the picture is the same as without a video. The same goes for a video that is missing or cannot be used. If that turns out only while it plays, the video is shown for as long as there are frames; then the dance takes the window, and the fault is told.
 
 ## Outfits
 
@@ -98,7 +118,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `size 800 600` | gives the window another size |
 | `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
 | `card none`, `card real` | there is no sound card; the computer's own plays |
-| `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, whether the list of keys is shown, and whether the markings are |
+| `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, the rehearsal video, whether the list of keys is shown, and whether the markings are |
 | `keys` | writes down the list of keys |
 | `numbers` | writes down where in the picture the numbers of the stage are, and how large |
 | `record heard` | from now on, every sample that the made-up sound card plays goes into `heard.raw` |
@@ -108,7 +128,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 
 Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `Shift`, `Space`, `,`, `.`, `-`, `=`, every capital letter and digit, and `F1` to `F24`.
 
-`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `clock` (only with `card real`: the computer's, in seconds), `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, where her hips are, in metres, and whether she `wears` `default` or `Moonlit`), `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there), `keys` and `markings` (each `shown` or `hidden`); for each `keys` a line for each key; for each `numbers` a line for each number that is seen, with its middle, its width and the height of its letters, in pixels; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each F12 `screenshot says` with the words in its corner, if it has any, and `notice` with what the window says of it; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
+`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `clock` (only with `card real`: the computer's, in seconds), `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, where her hips are, in metres, and whether she `wears` `default` or `Moonlit`), `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there), `video` (`shown` with the `frame` of the moment, counted from 0 at the video's own rate; `hidden`; or `none`, if there is none that can be used), `keys` and `markings` (each `shown` or `hidden`); for each `keys` a line for each key; for each `numbers` a line for each number that is seen, with its middle, its width and the height of its letters, in pixels; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each F12 `screenshot says` with the words in its corner, if it has any, and `notice` with what the window says of it; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
 
 ## Measuring
 
@@ -124,8 +144,8 @@ For each `times`, `shown.txt` says of the pictures since the one before:
 | Line | What it says |
 |---|---|
 | `pictures` | how many, in how many seconds, how many a second, and how many took longer than 1/60 s |
-| `apart` | the time from one picture to the next. A hidden run does not wait for the screen, so this is all that a picture takes |
-| `computer` | how long the program worked on a picture, without waiting for the graphics card and without handing the picture to Windows |
+| `apart` | the time from one picture to the next. A hidden run does not wait for the screen, so this is all that a picture takes, and after a jump also the wait for the video's frame |
+| `computer` | how long the program worked on a picture, without waiting for the graphics card or for the video's frame, and without handing the picture to Windows |
 | `card` | how long the graphics card worked on it |
 
 Each of the last three gives the average, the longest, and when the longest was, in seconds since the counting began. For 60 pictures a second, `apart` has to stay below 16.7 ms. The debug layer watches meanwhile, so the program itself is rather faster than this. With `card real` a hidden run waits for the clock, and `apart` then says nothing of the work.

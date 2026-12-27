@@ -5,6 +5,7 @@
 #pragma once
 #include "dance_text.h"
 #include "pose.h"
+#include "speaker.h"
 
 void dance_start(const struct dance_text *text, const wchar_t *data);    /* a file that is missing or damaged is told, and the others go on without it */
 void dance_stop(void);
@@ -27,6 +28,7 @@ void dance_change_speed(int by);
  * Before the first section that one is next; after the last there is none, and the dance ends. */
 void dance_repeat_or_not(void);
 bool dance_repeats(void);
+struct stretch dance_repeated(void);      /* in the song, from the moment on; none if both ends are 0 */
 
 double dance_length(void);                /* s, from the song's beginning to the latest of three: the song's end, the last section's, and when they stand again */
 void dance_pass(double seconds);          /* so much time has passed */

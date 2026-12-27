@@ -67,5 +67,14 @@ int main(void)
     double metre = 720 / (2 * tan(above.view * 3.14159265358979 / 360) * (above.eye[1] - above.target[1]));
     check(near_to(slid.eye[0], above.eye[0] + 100 / metre) && near_to(slid.eye[2], above.eye[2] - 50 / metre),
           "the right button slides the stage along with the mouse");
+
+    /* Beside the video the camera sees the stage smaller, so the same way of the mouse is a longer one on the floor. */
+    with_video = 1;
+    show("camera-video", data, "0 drag left 0 2000\n0 write\n0 drag right 100 50\n0 write\n");
+    above = camera_written(0);
+    slid = camera_written(1);
+    double smaller = 720 / (2 * tan(above.view * 3.14159265358979 / 360) * (above.eye[1] - above.target[1]));
+    check(fabs(smaller - metre / 2) < 0.002 * metre, "beside the video the stage is half as large");
+    check(near_to(slid.eye[0], above.eye[0] + 100 / smaller) && near_to(slid.eye[2], above.eye[2] - 50 / smaller), "and still follows the mouse");
     return finish();
 }

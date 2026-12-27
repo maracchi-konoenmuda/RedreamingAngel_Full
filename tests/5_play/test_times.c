@@ -50,5 +50,14 @@ int main(void)
     check(t.apart.at >= 0 && t.apart.at <= t.seconds && t.card.at >= 0 && t.card.at <= t.seconds, "the worst has its moment");
     check((t.too_long > 0) == (t.apart.worst > PICTURE), "a picture takes too long when there cannot be 60 a second");
     check(with_a_file.apart.worst > t.apart.usual, "a picture that is saved takes longer");
+
+    /* A jump far from any key frame, to where nothing is decoded yet. */
+    wchar_t path[MAX_PATH];
+    swprintf_s(path, MAX_PATH, L"%s\\%s", data, REHEARSAL);
+    write_a_video(path, &(struct made_up_video){ .width = 1920, .height = 1080, .frames = 160, .rate = 60 });
+    with_video = 1;
+    show("times-jump", data, "0.1 times\n0.1 key F7\n0.1 key F7\n0.2 times\n");
+    struct times jumped = times_written(1);
+    check(jumped.apart.worst > 2 * PICTURE && jumped.computer.worst < jumped.apart.worst / 2, "waiting for the video's frame after a jump does not count as work either");
     return finish();
 }

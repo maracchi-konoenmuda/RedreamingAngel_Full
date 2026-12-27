@@ -100,10 +100,9 @@ void gpu_start(HWND window, bool watched, const float background[4])
 
     RECT inside;
     GetClientRect(window, &inside);
-    gpu.width = inside.right;
-    gpu.height = inside.bottom;
+    gpu.window = gpu.stage = (struct gpu_size){ inside.right, inside.bottom };
     DXGI_SWAP_CHAIN_DESC1 chain_about = {
-        .Width = (UINT)gpu.width, .Height = (UINT)gpu.height, .Format = GPU_FORMAT, .SampleDesc = { 1, 0 },
+        .Width = (UINT)gpu.window.width, .Height = (UINT)gpu.window.height, .Format = GPU_FORMAT, .SampleDesc = { 1, 0 },
         .BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT, .BufferCount = GPU_FRAMES,
         .Scaling = DXGI_SCALING_NONE, .SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD,
     };
@@ -133,6 +132,7 @@ void gpu_finish(void) { gpu_wait_for(gpu_mark()); }
 void gpu_stop(void)
 {
     gpu_finish();
+    gpu_video_stop();
     gpu_pictures_stop();
     gpu_pipeline_stop();
     gpu_memory_stop();
@@ -151,9 +151,11 @@ void gpu_stop(void)
     ID3D12Device_Release(gpu.device);
 }
 
-ID3D12GraphicsCommandList *gpu_begin(int new_width, int new_height)
+bool gpu_same_size(struct gpu_size a, struct gpu_size b) { return a.width == b.width && a.height == b.height; }
+
+ID3D12GraphicsCommandList *gpu_begin(struct gpu_size window, struct gpu_size stage)
 {
-    if (new_width != gpu.width || new_height != gpu.height) gpu_pictures_resize(new_width, new_height);
+    if (!gpu_same_size(window, gpu.window) || !gpu_same_size(stage, gpu.stage)) gpu_pictures_resize(window, stage);
     gpu_wait_for(frames[gpu.current].done);
     if (frames[gpu.current].done) read_moments();
     gpu_must(ID3D12CommandAllocator_Reset(frames[gpu.current].allocator), "begin a picture");
@@ -177,9 +179,9 @@ static void end(bool shown, void (*take)(const unsigned char *pixels, int width,
     D3D12_PLACED_SUBRESOURCE_FOOTPRINT layout = { 0 };
     if (take) {
         layout.Footprint = (D3D12_SUBRESOURCE_FOOTPRINT){
-            GPU_FORMAT, (UINT)gpu.width, (UINT)gpu.height, 1,
-            ((UINT)gpu.width * 4 + D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1) & ~(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u) };
-        copy = gpu_make_buffer((size_t)layout.Footprint.RowPitch * gpu.height, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST);
+            GPU_FORMAT, (UINT)gpu.window.width, (UINT)gpu.window.height, 1,
+            ((UINT)gpu.window.width * 4 + D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1) & ~(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u) };
+        copy = gpu_make_buffer((size_t)layout.Footprint.RowPitch * gpu.window.height, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST);
     }
     gpu_pictures_end(copy, &layout);
     ID3D12GraphicsCommandList_EndQuery(gpu.list, moments, D3D12_QUERY_TYPE_TIMESTAMP, 2 * gpu.current + 1);
@@ -197,7 +199,7 @@ static void end(bool shown, void (*take)(const unsigned char *pixels, int width,
         gpu_wait_for(frames[gpu.current].done);
         const unsigned char *pixels;
         gpu_must(ID3D12Resource_Map(copy, 0, NULL, (void **)&pixels), "read the picture back");
-        take(pixels, gpu.width, gpu.height, layout.Footprint.RowPitch);
+        take(pixels, gpu.window.width, gpu.window.height, layout.Footprint.RowPitch);
         ID3D12Resource_Unmap(copy, 0, (&(D3D12_RANGE){ 0, 0 }));
         ID3D12Resource_Release(copy);
     }

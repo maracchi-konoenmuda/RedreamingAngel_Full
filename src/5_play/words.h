@@ -7,7 +7,6 @@
 
 struct window_size { int width, height; UINT dots_per_inch; };
 struct window_size window_size_of(HWND window);    /* hidden, the dots per inch are the same on every computer */
-static inline float width_by_height(struct window_size w) { return (float)w.width / (float)w.height; }
 double words_unit(struct window_size window);      /* in pixels: one of an ordinary screen, and more on a higher window */
 
 void words_start(void);

@@ -101,27 +101,27 @@ void marks_stop(void)
     ID3D12Resource_Release(paper);
 }
 
-/* Where a number lies in the picture. Gives back false if its place is not seen. */
-static bool place_number(int i, const struct camera *camera, struct window_size window, struct mark_number *n)
+/* Where a number lies in the dance's picture. Gives back false if its place is not seen. */
+static bool place_number(int i, const struct camera *camera, struct window_size window, struct picture_size picture, struct mark_number *n)
 {
     struct camera_spot spot;
-    if (!camera_sees(camera, NUMBERS[i].place, window.width, window.height, &spot)) return false;
+    if (!camera_sees(camera, NUMBERS[i].place, picture, &spot)) return false;
     float unit = (float)words_unit(window);
     float letters = min(max(LETTERS * spot.metre, SMALLEST * unit), min(LARGEST * unit, MOST_OF_A_METRE * spot.metre));
     float smaller = letters / PAPER_LETTERS, width = widths[i] * smaller, height = PAPER_ROW * smaller;
-    float inside = window.width - width / 2 - FROM_SIDE;
+    float inside = picture.width - width / 2 - FROM_SIDE;
     float x = max(min(spot.x, inside), width / 2 + FROM_SIDE);
     *n = (struct mark_number){ .corner = { x - width / 2, spot.y - height / 2 }, .size = { width, height }, .first_row = (float)(i * PAPER_ROW), .smaller = smaller };
     return true;
 }
 
 /* Those that are seen, and which they are. A number that would lie on one before it in the list is left out. */
-static int place_numbers(const struct camera *camera, struct window_size window, struct mark_number placed[NUMBER_COUNT], int which[NUMBER_COUNT])
+static int place_numbers(const struct camera *camera, struct window_size window, struct picture_size picture, struct mark_number placed[NUMBER_COUNT], int which[NUMBER_COUNT])
 {
     int count = 0;
     for (int i = 0; i < NUMBER_COUNT; i++) {
         struct mark_number n;
-        bool free = place_number(i, camera, window, &n);
+        bool free = place_number(i, camera, window, picture, &n);
         for (int j = 0; free && j < count; j++) {
             const struct mark_number *other = &placed[j];
             float across = (n.corner.x + n.size.x / 2) - (other->corner.x + other->size.x / 2), down = (n.corner.y + n.size.y / 2) - (other->corner.y + other->size.y / 2);
@@ -134,11 +134,12 @@ static int place_numbers(const struct camera *camera, struct window_size window,
     return count;
 }
 
-void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct window_size window)
+void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct window_size window, struct areas areas)
 {
-    struct camera_values values = camera_values(camera, width_by_height(window));
-    values.own_0 = (float)window.width;
-    values.own_1 = (float)window.height;
+    struct picture_size picture = areas_picture(areas);
+    struct camera_values values = camera_values(camera, picture);
+    values.own_0 = (float)picture.width;
+    values.own_1 = (float)picture.height;
     ID3D12GraphicsCommandList_SetPipelineState(list, line_pipeline);
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof values / 4, &values, 0);
     ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_BUFFER, ID3D12Resource_GetGPUVirtualAddress(line_buffer));
@@ -147,7 +148,7 @@ void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, st
     D3D12_GPU_VIRTUAL_ADDRESS place;
     struct mark_number *numbers = gpu_for_this_picture(NUMBER_COUNT * sizeof *numbers, &place);
     struct mark_number placed[NUMBER_COUNT];
-    int which[NUMBER_COUNT], count = place_numbers(camera, window, placed, which);
+    int which[NUMBER_COUNT], count = place_numbers(camera, window, picture, placed, which);
     memcpy(numbers, placed, count * sizeof *placed);
     if (!count) return;
     ID3D12GraphicsCommandList_SetPipelineState(list, number_pipeline);
@@ -158,11 +159,12 @@ void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, st
 
 void marks_write_down(const struct camera *camera, struct window_size window)
 {
+    struct areas areas = areas_of(window);
     struct mark_number placed[NUMBER_COUNT];
-    int which[NUMBER_COUNT], count = place_numbers(camera, window, placed, which);
+    int which[NUMBER_COUNT], count = place_numbers(camera, window, areas_picture(areas), placed, which);
     for (int i = 0; i < count; i++) {
         const struct mark_number *n = &placed[i];
-        report_line("number %ls at %.1f %.1f size %.1f %.1f", NUMBERS[which[i]].words, n->corner.x + n->size.x / 2, n->corner.y + n->size.y / 2,
+        report_line("number %ls at %.1f %.1f size %.1f %.1f", NUMBERS[which[i]].words, areas.dance.left + n->corner.x + n->size.x / 2, areas.dance.top + n->corner.y + n->size.y / 2,
                     n->size.x, n->smaller * PAPER_LETTERS);
     }
 }

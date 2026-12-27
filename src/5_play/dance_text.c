@@ -181,7 +181,9 @@ const struct dance_text *dance_text_open(const wchar_t *from)
     return &text;
 }
 
-int dance_text_frame(double at) { return (int)floor(at * FRAMES_A_SECOND + SAME_FRAME); }
+int dance_text_frame_of(double at, double rate) { return (int)floor(at * rate + SAME_FRAME); }
+int dance_text_last_frame(double end, double rate) { return (int)ceil(end * rate - SAME_FRAME) - 1; }
+int dance_text_frame(double at) { return dance_text_frame_of(at, FRAMES_A_SECOND); }
 
 double dance_text_bar(const struct dance_text *t, int bar) { return t->first_bar + (bar - 1) * t->beats * 60 / t->tempo; }
 

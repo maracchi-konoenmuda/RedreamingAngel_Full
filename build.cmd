@@ -30,13 +30,15 @@ for %%s in (
     "face ps face" "face vs hair_shade" "face ps hair_shade" "face ps face_line" "face ps eyes"
     "look ps look" "look ps bangs" "look vs line" "look ps line" "shadow vs shadow"
     "glow vs glow" "glow ps glow_take" "glow ps glow_smaller" "glow ps glow_larger" "glow ps glow_lay"
+    "video vs video" "video ps video"
 ) do for /f "tokens=1-3" %%f in (%%s) do (
     fxc /nologo /WX /O3 /T %%g_5_1 /E %%h_%%g /Vn %%h_%%g /Fh build\obj\%%h_%%g.h src\5_play\%%f.hlsl >nul || exit /b 1
 )
 
 set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
 cl %FLAGS% /Ibuild\obj /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c ^
-   /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib windowscodecs.lib || exit /b 1
+   /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib windowscodecs.lib ^
+   mfplat.lib mfreadwrite.lib mfuuid.lib || exit /b 1
 
 for %%t in (tests\5_play\test_*.c tests\run_all.c) do (
     cl %FLAGS% /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO || exit /b 1
