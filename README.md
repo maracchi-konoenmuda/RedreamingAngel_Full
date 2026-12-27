@@ -11,7 +11,8 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 | Command | What it does |
 |---|---|
 | `.\build.cmd` | builds `build\RedreamingAngel.exe` and the tests |
-| `.\test.cmd` | builds, then runs all tests side by side |
+| `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
+| `.\test.cmd test_dance` | builds, then runs that test alone |
 
 The tests also need Git for Windows, and Windows' optional feature "Graphics Tools", which holds Direct3D's debug layer.
 
