@@ -68,7 +68,7 @@ bool bones_know(struct bones *b, const char (*names)[NAME_ROOM], int count, char
         const char *side = side_of(b->names[i]);
         if (i && ((b->parent[i] = parent_of(b, i, &b->of_body[i])) < 0 || b->parent[i] >= i)) return refuse(why, "joint %s hangs on nothing that comes before it.", b->names[i]);
         strcpy_s(other, NAME_ROOM, b->names[i]);
-        if (*side && sprintf_s(other, NAME_ROOM, "%s%s", side == LEFT ? RIGHT : LEFT, b->names[i] + strlen(side)) < 0) return refuse(why, "a joint's name is too long.");
+        if (*side && _snprintf_s(other, NAME_ROOM, _TRUNCATE, "%s%s", side == LEFT ? RIGHT : LEFT, b->names[i] + strlen(side)) < 0) return refuse(why, "a joint's name is too long.");
         if ((b->other[i] = bones_find(b, other)) < 0) return refuse(why, "joint %s has none on the other side.", b->names[i]);
     }
     return true;

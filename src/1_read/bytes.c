@@ -57,12 +57,17 @@ bool bytes_keep_text(const struct bytes *b, const wchar_t *path, char why[REASON
     return file_name_it(part, path, why);
 }
 
-bool bytes_keep(struct bytes *b, const wchar_t *path, const struct file_kind *kind, char why[REASON_ROOM])
+void bytes_put_head(struct bytes *b, const struct file_kind *kind)
 {
-    if (b->size > UINT32_MAX) return refuse(why, "%ls would be larger than 4 GB.", path);
     struct file_head head = { .version = kind->version, .length = (uint32_t)b->size, .checksum = file_checksum(b->all + sizeof head, b->size - sizeof head) };
     memcpy(head.mark, kind->mark, sizeof head.mark);
     memcpy(b->all, &head, sizeof head);
+}
+
+bool bytes_keep(struct bytes *b, const wchar_t *path, const struct file_kind *kind, char why[REASON_ROOM])
+{
+    if (b->size > UINT32_MAX) return refuse(why, "%ls would be larger than 4 GB.", path);
+    bytes_put_head(b, kind);
     return bytes_keep_text(b, path, why);
 }
 

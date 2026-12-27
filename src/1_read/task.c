@@ -3,13 +3,13 @@
  * Out:    a file with the task
  * Test:   tests/1_read/test_read.c */
 #include "task.h"
+#include "doubts.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 /* These four are as in the earlier readings, so that the same outlines give the same reading. */
-static const double HARDLY_SEEN = 0.12;    /* of her usual size: then the box would be that of an arm, and is taken from the frames beside it */
 static const double A_SPECK = 0.03;        /* of what is seen of her: smaller pieces are mistakes of the outline, and would make the box larger */
 enum { HER_EDGE = 1, OTHERS_EDGE = 2 };    /* pixels of an outline: so much round her is never painted over, and so much round the others is, for no outline is exact */
 static const float WIDER_CROP = 1.14f;     /* times the usual one: she is seen a little smaller, so the model has to read her anew */

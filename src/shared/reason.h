@@ -5,6 +5,6 @@
 #pragma once
 #include <stdbool.h>
 
-enum { REASON_ROOM = 256 };    /* letters */
+enum { REASON_ROOM = 1024 };    /* letters: three of the longest paths of Windows, and what is wrong with them */
 
 bool refuse(char why[REASON_ROOM], const char *format, ...);    /* always gives back false. What is too long is cut off */

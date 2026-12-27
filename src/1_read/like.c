@@ -39,7 +39,7 @@ bool like_plan(struct earlier *e, const wchar_t *folder, double from, const wcha
     if (right) *s = (struct stretch){ e->first, ((const struct file_outlines *)(made.all + sizeof(struct file_head)))->frames };
     bytes_free(&made);
     work_empty(e->room);
-    DeleteFileW(e->log);
+    if (right) DeleteFileW(e->log);    /* otherwise why names it */
     return right;
 }
 

@@ -16,6 +16,7 @@ What is in `data/`. The files themselves are on the owner's computer only and ne
 
 - The current movement was made from the outlines of SAM 2.1. Those of SAM 3.1 are newer and not used yet.
 - From 36.5 to 87 s each dancer was read three ways: as filmed, `-mirror` and `-wide`. The rest was read once.
+- Of `2_readings/`, four have all three ways: `pre-chorus-1-and-build-1` begins at 36.5 s, `chorus-1-one` at 47.5, `chorus-1-two` at 60.5 and `chorus-1-three` at 73.5. Their outlines are in the order Dracaene, Lindverne, Eldreda.
 - The movement is stored on Sunna's skeleton, hence `skeleton-of-the-movement/Sunna.character`. She is not in the dance.
 - `5_characters/together.txt` is no longer read: the marks and the beginning of the dance stand in `dances/redreaming-angel.txt`.
 - The viewer reads the characters and their dance from `6_characters_and_dance/` alone. Their earlier files in `5_characters/`, with dance and combat still in them, are kept until the owner has seen the result.
@@ -33,4 +34,3 @@ In PowerShell, in the project's folder, after `.\build.cmd`. It can be run again
         $from\Dracaene.form $from\Dracaene.Moonlit.outfit
 
 What goes and what stays, and how it is checked: [`src/0_separate/`](../src/0_separate/README.md). The form of the files: [`src/shared/form.h`](../src/shared/form.h).
-- Of `2_readings/`, four have all three ways: `pre-chorus-1-and-build-1` begins at 36.5 s, `chorus-1-one` at 47.5, `chorus-1-two` at 60.5 and `chorus-1-three` at 73.5. Their outlines are in the order Dracaene, Lindverne, Eldreda.

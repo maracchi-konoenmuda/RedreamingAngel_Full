@@ -80,8 +80,9 @@ static void draw_joints(uint8_t *picture, const struct reading *r, int frame, co
 /* The names in their colors, and the second of the song, by ffmpeg. It takes \ : ' and % for its own, so names are written without them. */
 static void words_over(const struct over *o, double begins, wchar_t *words, size_t room)
 {
-    static const wchar_t FONT[] = L"fontfile='C\\:/Windows/Fonts/segoeui.ttf':fontsize=36:borderw=3:bordercolor=black:y=1020";
-    _snwprintf_s(words, room, _TRUNCATE, L"drawtext=%s:x=40:fontcolor=white:text='%%{pts\\:flt\\:%.3f} s'", FONT, begins);
+    static const wchar_t FONT[] = L"fontfile='C\\:/Windows/Fonts/segoeui.ttf':fontsize=36:borderw=3:bordercolor=black:y=1020";    /* pixels, as below: a line at the lower edge */
+    enum { SECONDS_AT = 40, NAMES_AT = 320, EACH_NAME = 200 };    /* so that eight names fit into 1920 */
+    _snwprintf_s(words, room, _TRUNCATE, L"drawtext=%s:x=%d:fontcolor=white:text='%%{pts\\:flt\\:%.3f} s'", FONT, SECONDS_AT, begins);
     for (int i = 0; i < o->outlines->head.dancers; i++) {
         const uint8_t *c = DANCERS_COLORS[i];
         char name[NAME_ROOM];
@@ -89,7 +90,7 @@ static void words_over(const struct over *o, double begins, wchar_t *words, size
         for (const char *from = o->outlines->names[i]; *from && used < sizeof name - 1; from++) if (!strchr("\\:'%\"", *from)) name[used++] = *from;
         name[used] = 0;
         size_t length = wcslen(words);
-        _snwprintf_s(words + length, room - length, _TRUNCATE, L",drawtext=%s:x=%d:fontcolor=0x%02X%02X%02X:text='%hs'", FONT, 320 + 260 * i, c[0], c[1], c[2], name);
+        _snwprintf_s(words + length, room - length, _TRUNCATE, L",drawtext=%s:x=%d:fontcolor=0x%02X%02X%02X:text='%hs'", FONT, NAMES_AT + EACH_NAME * i, c[0], c[1], c[2], name);
     }
 }
 
@@ -105,7 +106,8 @@ static bool start_both(const struct over *o, const wchar_t *part, struct program
                L"-c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart -f mp4 \"%s\"",
                PICTURE_WIDE, PICTURE_HIGH, FRAMES_A_SECOND, begins, (double)frames / FRAMES_A_SECOND, o->song, words, part);
     if (program_start(takes, command, o->log, TO_IT, why)) return true;
-    program_end(shows, why);
+    char ignored[REASON_ROOM];
+    program_end(shows, ignored);    /* why says already what was wrong first */
     return false;
 }
 

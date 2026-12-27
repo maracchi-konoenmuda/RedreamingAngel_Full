@@ -10,7 +10,7 @@
 #include <string.h>
 
 enum { MOST_SIDES = 4 };
-enum { OF_A_FILE = 1 << 20 };                  /* bytes; far more than the head of a list */
+enum { LENGTH_AT = 8, HEAD_AT = 10 };         /* bytes: after the mark and a version, the head's length in two bytes, and the head */
 static const wchar_t OUTLINES[] = L"outlines-sam2.npz";    /* the bodies were read by these; those of SAM 3.1 came later */
 static const wchar_t *const ENDINGS[WAYS] = { L"", L"-mirror", L"-wide" };
 
@@ -52,22 +52,22 @@ static bool list_open(const struct earlier *e, const wchar_t *name, const char *
     size_t size = (size_t)_ftelli64(file);
     rewind(file);
     l->file = malloc(size + 1);
-    bool right = l->file && fread(l->file, 1, size, file) == size && size > 10 && !memcmp(l->file, MARK, sizeof MARK - 1);
+    bool right = l->file && fread(l->file, 1, size, file) == size && size > HEAD_AT && !memcmp(l->file, MARK, sizeof MARK - 1);
     fclose(file);
     if (right) {
-        memcpy(&length, l->file + 8, sizeof length);
-        right = length < sizeof head && 10u + length <= size;
+        memcpy(&length, l->file + LENGTH_AT, sizeof length);
+        right = length < sizeof head && (size_t)HEAD_AT + length <= size;
     }
     if (right) {
-        memcpy(head, l->file + 10, length);
+        memcpy(head, l->file + HEAD_AT, length);
         head[length] = 0;
         right = take_head(l, head) && !strncmp(l->kind, kind, strlen(kind)) && l->side_count == side_count;
     }
     if (right) {
         size_t each = strchr("fi", kind[1]) ? strtoul(kind + 2, NULL, 10) : kind[1] == 'U' ? 4 * strtoul(l->kind + 2, NULL, 10) : 1, count = 1;    /* a letter has 4 bytes */
         for (int i = 0; i < side_count; i++) count *= l->sides[i];
-        l->all = l->file + 10 + length;
-        right = each * count == size - 10 - length;
+        l->all = l->file + HEAD_AT + length;
+        right = each * count == size - HEAD_AT - length;
     }
     if (!right) list_free(l);
     return right || refuse(why, "its %ls is not laid out as it was in the earlier project.", name);

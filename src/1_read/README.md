@@ -9,6 +9,8 @@ It reads the section and 60 frames on either side, unless `--around` says otherw
 
 Nobody wears a reading before `over the video.mp4` was looked at.
 
+A *reading* is where a dancer's joints are and how they are turned, as the models saw it in the video. Her *outline* here is all pixels within it. The three *ways* are the three times she is read, and a *doubt* is a moment at which the reading is not to be trusted.
+
 ## The steps
 
 1. **Pictures.** ffmpeg takes them out of the video, all 60 a second.
@@ -18,7 +20,7 @@ Nobody wears a reading before `over the video.mp4` was looked at.
 5. **One of three.** What only one of them has wrong becomes a third as large. Where the hips are is taken from the middle one, in the picture and in depth: how far away somebody is, one camera sees worst.
 6. **Doubts.** They are listed with their moments, and in the look over the video she is pale then, with a red mark over her.
 
-ffmpeg and the two models are programs of others. `models.py` only starts the models: it hands over what C has decided, and refuses every connection to another computer. Everything else is C.
+ffmpeg and the two models are programs of others. `models.py` only starts the models: it hands over what C has decided, and refuses every connection to another computer that their Python would make. Everything else is C.
 
 ## Does the same come out as before?
 
@@ -34,7 +36,7 @@ The owner accepted this limit on 2026-12-27:
 | place of the hips | 5 mm | 50 mm |
 | turn of each joint | 0.5 degrees | 5 degrees |
 
-Beyond the right column a value may be only at a moment that is in doubt, and each such moment is told. The smallest mistakes that were tried, such as a frame too late or one of the three ways missing, are four times as large as the left column.
+Beyond the right column a value may be only at a moment that is in doubt, and each such moment is told. That is: in doubt in the earlier reading already, for by its own doubts a new one that went wrong would excuse itself. Fingers, eyes, jaw and the tips of the body are not compared, as GEM-X does not read them. The smallest mistakes that were tried, such as a frame too late or one of the three ways missing, are four times as large as the left column.
 
 ## What comes out
 
@@ -58,8 +60,11 @@ Beyond the right column a value may be only at a moment that is in doubt, and ea
 - Every file is called `.part` until it is whole, and ours have a checksum. What was broken off is not taken for finished: the same command goes on from there.
 - A finished reading is not read again. To have it read anew, choose another folder by `--into`, or delete the one that is there.
 - If a line of `who-is-who.txt` was mended meanwhile and the outlines change by it, the bodies are read again too.
+- It writes only into a new folder, or one that holds the same reading.
 - Two runs cannot read into the same folder. If the program is ended, so are the models.
 - Pictures and all that was needed on the way lie in `work\` and are deleted at the end.
+
+What it cannot see, and only a look over the video shows: two dancers whom SAM 3.1 took for each other between two lines of `who-is-who.txt`; a dancer who is half covered for longer than two seconds, as she is held against the most that was seen of her within a second; and who was followed for less than half a second is not told.
 
 | File | What it does |
 |---|---|
@@ -73,6 +78,7 @@ Beyond the right column a value may be only at a moment that is in doubt, and ea
 | `body.c` | what GEM-X has read, one way; turned back if it was mirrored |
 | `reading.c` | makes one reading of the three; writes and reads a `.reading` |
 | `doubts.c` | where a reading is not to be trusted, and by which limits |
+| `lists.c` | tells and writes down the doubts, and who has no name |
 | `over.c` | lays it over the video |
 | `like.c` | reads an earlier reading again by its outlines |
 | `earlier.c` | the files of the earlier project |

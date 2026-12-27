@@ -124,11 +124,15 @@ int wmain(int count, wchar_t **words)
     change_ada((struct change){ 0, 0, 0, 1 });
     check(like("Bea Two,Ada", "2.1667") == 1, "a reading that is one frame late is not the same");
     change_ada((struct change){ 0.2, 150, 151, 0 });
-    check(like("Bea Two,Ada", "2.1667") == 1 && says("2.500 to 2.517 s: up to 11.5 degrees, WHERE THE READING IS NOT IN DOUBT"), "a large difference for a moment is not the same, and the moment is told");
+    check(like("Bea Two,Ada", "2.1667") == 1 && says("2.500 to 2.517 s: up to 11.5 degrees, WHERE THE EARLIER READING IS NOT IN DOUBT"), "a large difference for a moment is not the same, and the moment is told");
     change_ada((struct change){ 0.2, 202, 203, 0 });
-    check(like("Bea Two,Ada", "2.1667") == 0 && says("3.367 to 3.383 s: up to 11.5 degrees, where the reading is in doubt"), "where the reading is in doubt it may be, and is told");
+    check(like("Bea Two,Ada", "2.1667") == 0 && says("3.367 to 3.383 s: up to 11.5 degrees, where the earlier reading is in doubt"), "where the reading is in doubt it may be, and is told");
+    change_ada(NONE);
+    write_body(ADA, CROP, (struct change){ -2.0, APART_FROM, APART_TO, 0 });    /* so the earlier three ways agree, and only the new ones do not */
+    check(like("Bea Two,Ada", "2.1667") == 1 && says("3.333 to 3.417 s") && says("WHERE THE EARLIER READING IS NOT IN DOUBT"), "a new reading does not excuse itself by its own doubts");
     change_ada(NONE);
 
+    check(like("Ada,Bea Two", "2.1667") == 1 && says("holds a reading of other frames"), "outlines that were named otherwise are not taken again");
     check(like("Bea Two", "2.1667") == 1 && says("--order has to name each dancer"), "each dancer has to be named");
     check(like("Ada,Ada", "2.1667") == 1 && says("--order has to name each dancer"), "and only once");
     check(like("Bea Two,Ada", "2.5") == 1 && says("holds a reading of other frames"), "one that begins elsewhere is not the same reading");

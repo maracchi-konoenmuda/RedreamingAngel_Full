@@ -3,7 +3,7 @@
  * In:     the name of a section, or the folder of an earlier reading; the dance's text file; in data/ the video, the song, 3_measures/camera.json, 7_read_again/models.txt and who-is-who.txt
  * Out:    in 7_read_again/<section>/: a .reading of each dancer, their outlines, the moments of doubt, and the reading laid over the video
  * Test:   tests/1_read/test_read.c */
-#include "doubts.h"
+#include "lists.h"
 #include "like.h"
 #include "over.h"
 #include "place.h"
@@ -18,7 +18,6 @@ enum { AROUND_AT_FIRST = 60 };           /* frames before and after the section:
 enum { MOST_AROUND = 600 };              /* frames, ten seconds; more is a mistake */
 enum { LEAST_FRAMES = 32 };              /* SAM 3.1 needs 16 pictures, and gets every second frame */
 enum { COMMAND_ROOM = 32000 };           /* letters; Windows takes 32767 */
-enum { GAP = 6 };                        /* frames, a tenth of a second: doubts that are closer than that are told as one */
 static const wchar_t FOLDER[] = L"7_read_again", LAUNCHER[] = L"src\\1_read\\models.py";
 static const wchar_t *const WAY_NAMES[WAYS] = { L"as filmed", L"mirrored", L"wider" };
 
@@ -51,7 +50,7 @@ static bool find_models(char *why)
     wchar_t list[PATH_ROOM];
     char line[MAX_PATH * 3] = { 0 };
     FILE *in = from_data(FOLDER, L"models.txt", list, why) ? _wfopen(list, L"r") : NULL;
-    if (!in) return false;
+    if (!in) return work_is_there(list) && refuse(why, "%ls cannot be read.", list);
     char *read = fgets(line, sizeof line, in);
     fclose(in);
     line[strcspn(line, "\r\n")] = 0;
@@ -61,7 +60,7 @@ static bool find_models(char *why)
 static bool find_all(const wchar_t *data, const wchar_t *dance, char *why)
 {
     wchar_t own_dance[MAX_PATH], camera[PATH_ROOM];
-    if (data ? !GetFullPathNameW(data, MAX_PATH, now.data, NULL) : !place_beside(L"data", now.data, why)) return data ? refuse(why, "the path of %ls is not valid.", data) : false;
+    if (data ? GetFullPathNameW(data, MAX_PATH, now.data, NULL) - 1u >= MAX_PATH - 1u : !place_beside(L"data", now.data, why)) return data ? refuse(why, "the path of %ls is not valid.", data) : false;
     if (!dance && !place_of_dance(own_dance, why)) return false;
     now.text = dance_text_open(dance ? dance : own_dance, why);
     return now.text && from_data(NULL, now.text->video, now.video, why) && from_data(NULL, now.text->song, now.song, why)
@@ -70,15 +69,16 @@ static bool find_all(const wchar_t *data, const wchar_t *dance, char *why)
 }
 
 /* What the folder is of, in words: the frames, and which video. Its size and time tell it from another one. */
-static bool begin_work(const char *name, const wchar_t *into, char *why)
+/* by_order: of the dancers in earlier outlines; or empty. */
+static bool begin_work(const char *name, const wchar_t *by_order, const wchar_t *into, char *why)
 {
     WIN32_FILE_ATTRIBUTE_DATA video;
     wchar_t folder[PATH_ROOM];
     char read_from[1024];
     GetFileAttributesExW(now.video, GetFileExInfoStandard, &video);
     ULONGLONG size = (ULONGLONG)video.nFileSizeHigh << 32 | video.nFileSizeLow;
-    sprintf_s(read_from, sizeof read_from, "%s: frames %d to %d of a video of %llu bytes, by a lens of %.2f px with its middle at %.2f, %.2f\n", name, now.stretch.first,
-              now.stretch.first + now.stretch.frames - 1, size, now.lens.focal, now.lens.middle_x, now.lens.middle_y);
+    sprintf_s(read_from, sizeof read_from, "%s: frames %d to %d of a video of %llu bytes, by a lens of %.2f px with its middle at %.2f, %.2f%s%ls\n", name, now.stretch.first,
+              now.stretch.first + now.stretch.frames - 1, size, now.lens.focal, now.lens.middle_x, now.lens.middle_y, *by_order ? ", by the outlines of " : "", by_order);
     swprintf_s(folder, PATH_ROOM, L"%s\\%s\\%hs", now.data, FOLDER, name);
     if (!work_begin(&now.work, into ? into : folder, read_from, why)) return false;
     work_path(&now.work, false, now.log, L"log.txt");
@@ -102,7 +102,9 @@ static bool take_pictures(wchar_t pictures[PATH_ROOM], char *why)
         if (!program_run(command, now.log, why)) return false;
         if (!file_name_it(part, pictures, why)) return false;
     }
-    now.stretch.frames = min(now.stretch.frames, work_count(pictures, L"*.jpg"));    /* fewer if the video is over before */
+    int asked_for = now.stretch.frames;
+    now.stretch.frames = min(asked_for, work_count(pictures, L"*.jpg"));    /* fewer if the video is over before */
+    if (now.stretch.frames < asked_for) printf("The video has only %d of these %d frames; the reading ends with them.\n", now.stretch.frames, asked_for);
     return now.stretch.frames >= LEAST_FRAMES || refuse(why, "the video has only %d frames there, and %d are needed.", now.stretch.frames, LEAST_FRAMES);
 }
 
@@ -135,27 +137,6 @@ static bool holds(const wchar_t *path, const struct bytes *b)
     return same;
 }
 
-static bool keep_strangers(const struct stranger *strangers, int count, char *why)
-{
-    wchar_t path[PATH_ROOM];
-    char line[256];
-    struct bytes b = { 0 };
-    work_path(&now.work, false, path, L"without-a-name.txt");
-    DeleteFileW(path);
-    if (!count) return true;
-    bool right = true;
-    for (int i = 0; right && i < count; i++) {
-        const struct stranger *s = &strangers[i];
-        sprintf_s(line, sizeof line, "%.3f to %.3f s: somebody without a name, first seen at %.0f, %.0f in the picture. A reflection, or a dancer who was lost?\n",
-                  (double)(now.stretch.first + s->first) / FRAMES_A_SECOND, (double)(now.stretch.first + s->last) / FRAMES_A_SECOND, s->x, s->y);
-        printf("%s", line);
-        right = bytes_put(&b, line, strlen(line));
-    }
-    right = right ? bytes_keep_text(&b, path, why) : refuse(why, "there is no memory for %ls.", path);
-    bytes_free(&b);
-    return right;
-}
-
 /* Names may be mended after a run that was broken off: what was read by other outlines is then read again. */
 static bool name_dancers(const wchar_t *people, const struct who_is_who *who, char *why)
 {
@@ -165,10 +146,7 @@ static bool name_dancers(const wchar_t *people, const struct who_is_who *who, ch
     char because[REASON_ROOM];
     bool right = people_name(people, now.text, who, now.stretch, &made, strangers, &count, because) || refuse(why, "%s", because);
     if (right) {
-        struct bytes headless = { made.all + sizeof(struct file_head), made.size - sizeof(struct file_head) };
-        struct file_head head = { .version = OUTLINES_FILE.version, .length = (uint32_t)made.size, .checksum = file_checksum(headless.all, headless.size) };
-        memcpy(head.mark, OUTLINES_FILE.mark, sizeof head.mark);
-        memcpy(made.all, &head, sizeof head);
+        bytes_put_head(&made, &OUTLINES_FILE);
         if (!holds(now.outlines, &made)) {
             for (int i = 0; i < now.text->dancer_count; i++) DeleteFileW(now.readings[i]);
             for (int i = 0; i < now.text->dancer_count * WAYS; i++) {
@@ -180,7 +158,7 @@ static bool name_dancers(const wchar_t *people, const struct who_is_who *who, ch
         }
     }
     bytes_free(&made);
-    return right && keep_strangers(strangers, count, why);
+    return right && tell_strangers(&now.work, strangers, count, now.stretch, why);
 }
 
 static bool read_bodies(const struct outlines *o, const wchar_t *pictures, char *why)
@@ -272,38 +250,11 @@ static bool read_all(char *why)
 }
 
 /* One line for each doubt, from when until when. */
-static bool put_doubts(struct bytes *b, const struct reading *r)
+static bool are_of_the_dance(const struct outlines *o)
 {
-    bool right = true;
-    for (int kind = HIDDEN; right && kind <= APART; kind <<= 1)
-        for (int f = 0; right && f < r->head->frames; f++) {
-            if (!(r->doubts[f] & kind)) continue;
-            int last = f;
-            for (int g = f; g < r->head->frames && g <= last + GAP; g++) if (r->doubts[g] & kind) last = g;
-            char line[256];
-            double from = (double)(r->head->first + f) / FRAMES_A_SECOND, to = (double)(r->head->first + last) / FRAMES_A_SECOND;
-            struct count a = dance_text_count(now.text, from), z = dance_text_count(now.text, to);
-            sprintf_s(line, sizeof line, "%s, %.3f to %.3f s, bar %d.%d to %d.%d: %s\n", r->head->dancer, from, to, a.bar, a.beat, z.bar, z.beat, doubt_in_words((enum doubt)kind));
-            right = bytes_put(b, line, strlen(line));
-            f = last;
-        }
-    return right;
-}
-
-static bool tell_doubts(const struct reading *readings, char *why)
-{
-    static const char NONE[] = "The three ways agree everywhere, and nobody is hidden.\n";
-    struct bytes b = { 0 };
-    wchar_t path[PATH_ROOM];
-    bool right = true;
-    for (int i = 0; right && i < now.text->dancer_count; i++) right = put_doubts(&b, &readings[i]);
-    if (right && !b.size) right = bytes_put(&b, NONE, sizeof NONE - 1);
-    if (!right) { bytes_free(&b); return refuse(why, "there is no memory for the list of doubts."); }
-    work_path(&now.work, false, path, L"doubts.txt");
-    printf("Doubts:\n%.*s", (int)b.size, (const char *)b.all);
-    right = bytes_keep_text(&b, path, why);
-    bytes_free(&b);
-    return right;
+    bool same = o->head.dancers == now.text->dancer_count;
+    for (int i = 0; same && i < o->head.dancers; i++) same = !strcmp(o->names[i], now.text->dancers[i].name);
+    return same;
 }
 
 /* What can be made anew from a finished reading at any time: the list of doubts and the look over the video. */
@@ -314,13 +265,13 @@ static bool show(char *why)
     wchar_t into[PATH_ROOM];
     char because[REASON_ROOM];
     if (!outlines_open(now.outlines, &o, because)) return refuse(why, "%ls: %s", now.outlines, because);
-    bool right = true;
+    bool right = are_of_the_dance(&o) || refuse(why, "%ls has other dancers than the dance's text file. Delete the reading, or choose another folder by --into.", now.outlines);
     for (int i = 0; right && i < now.text->dancer_count; i++) {
         right = reading_open(now.readings[i], &readings[i], because) || refuse(why, "%ls: %s", now.readings[i], because);
         right = right && ((readings[i].head->first == o.head.first && readings[i].head->frames == o.head.frames) || refuse(why, "%ls is not of the same frames as the outlines.", now.readings[i]));
     }
     work_path(&now.work, false, into, L"over the video.mp4");
-    right = right && tell_doubts(readings, why);
+    right = right && tell_doubts(&now.work, readings, now.text, why);
     if (right && !work_is_there(into)) {
         say("laying the reading over the video");
         right = over_make(&(struct over){ &o, readings, now.video, now.song, into, now.log }, why);
@@ -368,7 +319,7 @@ static bool read_section(const char *asked_for, int around, const wchar_t *into,
     const struct section *found = plan_section(now.text, asked_for, around, &now.stretch, why);
     if (!found) return false;
     const char *section = found->name;    /* as the dance's text file writes it */
-    if (!begin_work(section, into, why)) return false;
+    if (!begin_work(section, L"", into, why)) return false;
     return read_stretch(section, why);
 }
 
@@ -376,7 +327,7 @@ static bool read_like(const wchar_t *folder, double from, const wchar_t *order, 
 {
     char name[TEXT_ROOM];
     now.is_like = true;
-    if (!like_plan(&now.earlier, folder, from, order, now.text, &now.stretch, name, why) || !begin_work(name, into, why)) return false;
+    if (!like_plan(&now.earlier, folder, from, order, now.text, &now.stretch, name, why) || !begin_work(name, order, into, why)) return false;
     work_path(&now.work, true, now.earlier.room, L"unpacked");
     wcscpy_s(now.earlier.log, PATH_ROOM, now.log);
     return read_stretch(name, why);

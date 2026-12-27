@@ -172,7 +172,7 @@ _Avoid_: Curve, which is a line in a graph
 
 **Silhouette** (solid drawing):
 The shape of a pose filled in black. If the pose cannot be read from it, the pose is unclear.
-_Avoid_: Outline, which is the line drawn round her
+_Avoid_: Outline, which is the line drawn round her, or round a dancer in the video
 
 ### Faults
 

@@ -13,6 +13,7 @@ struct bytes { uint8_t *all; size_t size, room; };
 
 bool bytes_begin(struct bytes *b);                                      /* leaves the place of the head. False if there is no memory */
 bool bytes_put(struct bytes *b, const void *from, size_t size);         /* false if there is no memory */
+void bytes_put_head(struct bytes *b, const struct file_kind *kind);      /* in the place that was left for it; bytes_keep does it by itself */
 bool bytes_keep(struct bytes *b, const wchar_t *path, const struct file_kind *kind, char why[REASON_ROOM]);    /* writes the file over one of that name */
 bool bytes_keep_text(const struct bytes *b, const wchar_t *path, char why[REASON_ROOM]);                        /* the same without a head */
 void bytes_free(struct bytes *b);

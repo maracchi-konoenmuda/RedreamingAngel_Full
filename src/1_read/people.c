@@ -155,6 +155,7 @@ bool outlines_open(const wchar_t *path, struct outlines *o, char why[REASON_ROOM
     o->head = *head;
     bool right = (head->first >= 0 && head->frames > 0 && head->dancers > 0 && head->dancers <= MOST_DANCERS) || refuse(why, "its numbers make no sense.");
     right = right && (o->names = take(&r, head->dancers, sizeof *o->names, "the names")) != NULL;
+    for (int i = 0; right && i < head->dancers; i++) right = ends(o->names[i], NAME_ROOM) || refuse(why, "a name in it has no end.");
     size_t count = right ? (size_t)head->frames * head->dancers : 0;
     if (right && count > r.left / sizeof(uint32_t)) right = refuse(why, "it ends in the middle of an outline.");
     if (right && !(o->of = calloc(count, sizeof *o->of))) right = refuse(why, "there is no memory for it.");

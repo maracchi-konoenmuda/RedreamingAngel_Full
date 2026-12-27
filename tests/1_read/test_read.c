@@ -294,6 +294,13 @@ int wmain(int count, wchar_t **words)
     char into[MAX_PATH];
     sprintf_s(into, sizeof into, "--into %ls", at(READ_INTO));
     refuses(into, "Start", "holds a reading of other frames");
+    make(L"other");
+    make(L"other\\work");
+    write_text(L"other\\work\\mine.txt", "mine");
+    char others[MAX_PATH], kept[8] = { 0 };
+    sprintf_s(others, sizeof others, "--into %ls", at(L"other"));
+    refuses(others, "Middle", "has files of something else in it");
+    check(read_file(L"other\\work\\mine.txt", kept, 7) == 4 && !strcmp(kept, "mine"), "and leaves them as they are");
     HANDLE lock = CreateFileW(at(READ_INTO L"\\somebody-is-reading"), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, CREATE_ALWAYS, FILE_FLAG_DELETE_ON_CLOSE, NULL);
     refuses("", "Middle", "another run is reading into");
     CloseHandle(lock);
@@ -323,7 +330,7 @@ int wmain(int count, wchar_t **words)
     refuses(into, "After", "the video has only 30 frames there, and 32 are needed.");    /* bars 7 to 9 begin at 6.5 s, and the video ends at 6.67 */
     empty(L"other");
     write_text(L"data\\7_read_again\\who-is-who.txt", "4 Ada 660 400 660 600\n4 Bea Two 1060 400 1060 600\n");
-    check(run("", into, "Late") == 0 && calls("pictures into files 220"), "a section at the end of the video is read as far as the video goes");
+    check(run("", into, "Late") == 0 && calls("pictures into files 220") && says("The video has only 210 of these 220 frames"), "a section at the end of the video is read as far as the video goes");
     struct seen late = open_reading(L"other\\Ada.reading");
     check(late.size && late.first == 190 && late.frames == VIDEO_FRAMES - 190, "and the reading says how far that is");
     free(late.bytes);

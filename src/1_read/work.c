@@ -9,6 +9,7 @@
 #include <string.h>
 
 static const wchar_t READ_FROM[] = L"read-from.txt";
+static const wchar_t READ_FROM_PART[] = L"read-from.txt.part", LOCK[] = L"somebody-is-reading";
 
 bool work_is_there(const wchar_t *path) { return GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES; }
 
@@ -26,6 +27,23 @@ static bool make_folder(const wchar_t *path, char *why)
     return CreateDirectoryW(path, NULL) || GetLastError() == ERROR_ALREADY_EXISTS || refuse(why, "Windows cannot make the folder %ls (error %lu).", path, GetLastError());
 }
 
+/* A folder without a read-from.txt may have nothing in it but the lock, and what a run that was broken off right here has left. */
+static bool holds_something(const wchar_t *folder)
+{
+    wchar_t path[PATH_ROOM];
+    WIN32_FIND_DATAW found;
+    bool something = false;
+    swprintf_s(path, PATH_ROOM, L"%s\\*", folder);
+    HANDLE search = FindFirstFileW(path, &found);
+    for (BOOL more = search != INVALID_HANDLE_VALUE; more && !something; more = FindNextFileW(search, &found)) {
+        const wchar_t *const OURS[] = { L".", L"..", LOCK, READ_FROM_PART };
+        something = true;
+        for (int i = 0; i < _countof(OURS); i++) if (!_wcsicmp(found.cFileName, OURS[i])) something = false;
+    }
+    if (search != INVALID_HANDLE_VALUE) FindClose(search);
+    return something;
+}
+
 static bool is_of_the_same(const struct work *w, const char *read_from, char *why)
 {
     wchar_t path[PATH_ROOM];
@@ -38,6 +56,7 @@ static bool is_of_the_same(const struct work *w, const char *read_from, char *wh
         fclose(file);
         return !strcmp(before, read_from) || refuse(why, "%ls holds a reading of other frames, or of another video. Choose another folder by --into, or delete that one.", w->folder);
     }
+    if (holds_something(w->folder)) return refuse(why, "%ls has files of something else in it. Choose another folder by --into.", w->folder);
     bool right = bytes_put(&b, read_from, strlen(read_from)) ? bytes_keep_text(&b, path, why) : refuse(why, "there is no memory for %ls.", READ_FROM);
     bytes_free(&b);
     return right;
@@ -50,11 +69,11 @@ bool work_begin(struct work *w, const wchar_t *folder, const char *read_from, ch
     DWORD length = GetFullPathNameW(folder, MAX_PATH, w->folder, NULL);
     if (!length || length + _countof(LONGEST) >= MAX_PATH) return refuse(why, "the path of %ls is too long.", folder);
     swprintf_s(w->inside, MAX_PATH, L"%s\\work", w->folder);
-    if (!make_folder(w->folder, why) || !make_folder(w->inside, why)) return false;
-    work_path(w, false, lock, L"somebody-is-reading");
+    if (!make_folder(w->folder, why)) return false;
+    work_path(w, false, lock, LOCK);
     w->lock = CreateFileW(lock, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_FLAG_DELETE_ON_CLOSE, NULL);    /* Windows deletes it when we end, however that is */
     if (w->lock == INVALID_HANDLE_VALUE) { w->lock = NULL; return refuse(why, "another run is reading into %ls.", w->folder); }
-    if (is_of_the_same(w, read_from, why)) return true;
+    if (is_of_the_same(w, read_from, why) && make_folder(w->inside, why)) return true;
     work_end(w);
     return false;
 }

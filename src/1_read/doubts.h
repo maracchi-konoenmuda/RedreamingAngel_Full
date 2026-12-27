@@ -9,4 +9,7 @@
 /* areas: pixels of her outline, frame by frame. places: of each way, frame by frame, joint by joint. False if there is no memory. */
 bool doubts_find(const struct bones *b, int frames, const int32_t *areas, const double (*const places[WAYS])[3], uint32_t *doubts);
 
+static const double HARDLY_SEEN = 0.12;    /* of her usual size: below it her outline is an arm or a mistake, and no box goes round it */
+enum { DOUBTS_GAP = 6 };                   /* frames, a tenth of a second: doubts that are closer than that are told as one */
+
 const char *doubt_in_words(enum doubt doubt);

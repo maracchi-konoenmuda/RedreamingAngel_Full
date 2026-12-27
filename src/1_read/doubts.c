@@ -10,7 +10,6 @@
 static const double HIDDEN_BELOW = 0.45;   /* of the most that was seen of her around that moment: as in the earlier project, where such frames were looked at one by one */
 enum { AROUND = 60 };                      /* frames, a second: long enough to see her whole before or after somebody passes in front of her */
 enum { FLICKER = 5 };                      /* frames whose middle one counts, so that one bad outline is no doubt */
-static const double LOST_BELOW = 0.12;     /* of what is usually seen of her: as in task.c, below it the box is not hers */
 static const double JOINT_APART = 0.20;    /* m, against the hips. In the earlier readings 99 of 100 joints were within 0.09 m of each other, so this is no scatter but another pose */
 static const double HIPS_APART = 0.40;     /* m. How far away somebody is, one camera sees worst: 99 of 100 were within 0.3 m */
 
@@ -61,7 +60,7 @@ bool doubts_find(const struct bones *b, int frames, const int32_t *areas, const 
         int32_t most = 0;
         for (int g = max(0, f - AROUND); g <= min(frames - 1, f + AROUND); g++) most = max(most, steady[g]);
         doubts[f] = steady[f] < most * HIDDEN_BELOW ? HIDDEN : 0;
-        if (areas[f] < sorted[frames / 2] * LOST_BELOW) doubts[f] |= NOT_FOUND;
+        if (areas[f] < sorted[frames / 2] * HARDLY_SEEN) doubts[f] |= NOT_FOUND;
         size_t at = (size_t)f * b->count;
         for (int w = 1; w < WAYS; w++)
             for (int v = 0; v < w; v++) if (are_apart(b, places[v] + at, places[w] + at)) doubts[f] |= APART;

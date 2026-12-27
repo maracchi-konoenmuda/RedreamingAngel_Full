@@ -26,7 +26,7 @@ bool place_of_dance(wchar_t path[MAX_PATH], char why[REASON_ROOM])
     bool fits = true;
     WIN32_FIND_DATAW found;
     HANDLE search = FindFirstFileW(all, &found);
-    for (BOOL more = search != INVALID_HANDLE_VALUE; more && fits; more = FindNextFileW(search, &found)) {
+    for (BOOL more = search != INVALID_HANDLE_VALUE; more; more = fits && FindNextFileW(search, &found)) {
         const wchar_t *ending = wcsrchr(found.cFileName, L'.');
         if (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY || !ending || _wcsicmp(ending, ENDING)) continue;    /* Windows finds a.txt1 too */
         fits = _snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%s\\%s", folder, found.cFileName) >= 0;
