@@ -21,11 +21,11 @@ The owner works on this computer meanwhile.
 
 ## Building and testing
 
-- A test counts once it was seen to fail: put its fault in, see it fail, take the fault out.
+- `test.cmd test_dance` builds, and runs that test alone.
+- A test counts once it was seen to fail: `sh tests/try_fault.sh <file> '<sed expression>' <test>` puts a fault in, says whether the test saw it, and puts the file back. If the run was killed, call the script without words: until then `test.cmd` refuses. Its first lines tell how to call it from PowerShell.
 - Done means: unless only text files changed, `test.cmd` ends with `0 of <all> tests failed` on the very commit that is handed over, so run it again after merging something in.
-- When a test fails, copy `build\tests\<test>.txt` at once: the next run writes over it. A failure that does not come back goes into #43, with the test's name.
-- `build.cmd` stops at the first fault and leaves the tests after it unbuilt: a test program that is missing means that the build failed.
-- The files in the working folder have CRLF. A script that edits one keeps that.
+- The last lines of a run name each failed test and the file that keeps its words. A failure that does not come back goes into #43, with both.
+- Files have LF, only `.cmd` files CRLF. A folder from before #46 needs this once, with a clean `git status`: `git rm -r -q --cached .`, then `git reset -q --hard`.
 - An answer of the shell above some 30,000 characters is cut to its beginning. Read long files one by one with the Read tool.
 
 ## Git and GitHub
