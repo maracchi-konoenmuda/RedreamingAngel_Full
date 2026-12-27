@@ -10,6 +10,7 @@
 #include "gpu.h"
 #include "keys.h"
 #include "marks.h"
+#include "picture.h"
 #include "private_files.h"
 #include "report.h"
 #include "screenshot.h"
@@ -262,21 +263,25 @@ static void draw_writing(ID3D12GraphicsCommandList *list, HWND window, int width
     else if (!keys_shown() && !notice.letters) words_draw(&faults, list, width, height);
 }
 
+struct writing { HWND window; int width, height; const struct words *corner; };
+
+static void write_over(ID3D12GraphicsCommandList *list, const void *with)
+{
+    const struct writing *w = with;
+    if (!bare) draw_writing(list, w->window, w->width, w->height, w->corner);
+    if (!w->corner) words_draw(&notice, list, w->width, w->height);
+}
+
 static void draw_all(HWND window, RECT inside, const struct words *corner)
 {
-    ID3D12GraphicsCommandList *list = gpu_begin(inside.right, inside.bottom, FLOOR_BACKGROUND);
-    float width_by_height = (float)inside.right / (float)inside.bottom;
-    struct camera_view view = camera_look(&camera);
-    bool from_below = view.eye[1] < 0;    /* then the floor's dots are before the dancers */
-    if (!from_below) floor_draw(list, &camera, width_by_height);
-    if (!bare) marks_draw(list, &camera, for_marks(window));    /* before the dancers, so that they are never hidden */
     const struct pose *poses[MOST_DANCERS] = { 0 };
     struct figure *worn[MOST_DANCERS] = { 0 };
     for (int i = 0; i < text->dancer_count; i++) if ((worn[i] = figures[i][dance_outfit(i)]) != NULL) poses[i] = dance_pose(i);
-    figures_draw(list, text->dancer_count, worn, poses, &camera, width_by_height);
-    if (from_below) floor_draw(list, &camera, width_by_height);
-    if (!bare) draw_writing(list, window, inside.right, inside.bottom, corner);
-    if (!corner) words_draw(&notice, list, inside.right, inside.bottom);
+    struct writing writing = { window, inside.right, inside.bottom, corner };
+    picture_draw(&(struct picture){
+        .width = inside.right, .height = inside.bottom, .camera = &camera, .dancers = text->dancer_count, .figures = worn, .poses = poses,
+        .with_marks = !bare, .marks = for_marks(window), .write = write_over, .with = &writing,
+    });
 }
 
 /* Gives back false when the window has no size, as while it is minimized. */
@@ -494,7 +499,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     camera = CAMERA_START;
     keys_start(KEYS, _countof(KEYS));
     HWND window = open_window();
-    gpu_start(window, report_hidden());
+    gpu_start(window, report_hidden(), FLOOR_BACKGROUND);
     floor_start();
     marks_start();
     axes_start();

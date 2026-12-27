@@ -40,18 +40,16 @@ ID3D12Resource *gpu_make_buffer(size_t size, D3D12_HEAP_TYPE type, D3D12_RESOURC
     return buffer;
 }
 
-ID3D12Resource *gpu_make_picture(DXGI_FORMAT format, UINT wide, UINT high, UINT mips, D3D12_RESOURCE_STATES state)
+ID3D12Resource *gpu_make_picture(DXGI_FORMAT format, UINT wide, UINT high, UINT mips, UINT samples, const D3D12_CLEAR_VALUE *empty, D3D12_RESOURCE_STATES state)
 {
     D3D12_HEAP_PROPERTIES heap = { .Type = D3D12_HEAP_TYPE_DEFAULT };
     D3D12_RESOURCE_DESC about = {
         .Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D, .Width = wide, .Height = high, .DepthOrArraySize = 1, .MipLevels = (UINT16)mips,
-        .Format = format, .SampleDesc = { 1, 0 }, .Flags = format == GPU_DEPTH_BITS ? D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL : 0,
+        .Format = format, .SampleDesc = { samples, 0 },
+        .Flags = !empty ? 0 : format == GPU_DEPTH_BITS ? D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL : D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET,
     };
-    if (format == GPU_ASIDE_FORMAT) about.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
-    D3D12_CLEAR_VALUE cleared = { .Format = format == GPU_DEPTH_BITS ? GPU_DEPTH_FORMAT : format };    /* the colors: 0 */
-    if (format == GPU_DEPTH_BITS) cleared.DepthStencil = (D3D12_DEPTH_STENCIL_VALUE){ 1, 0 };
     ID3D12Resource *picture;
-    gpu_must(ID3D12Device_CreateCommittedResource(gpu.device, &heap, D3D12_HEAP_FLAG_NONE, &about, state, about.Flags ? &cleared : NULL,
+    gpu_must(ID3D12Device_CreateCommittedResource(gpu.device, &heap, D3D12_HEAP_FLAG_NONE, &about, state, empty,
                                               &IID_ID3D12Resource, (void **)&picture), "get memory for a picture");
     return picture;
 }
@@ -121,7 +119,7 @@ ID3D12Resource *gpu_buffer(const void *data, size_t size)
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT wide, UINT high, UINT mips, bool packed)
 {
     if (texture_count == MOST_TEXTURES) report_stop("There are more than %d textures.", MOST_TEXTURES);
-    ID3D12Resource *texture = gpu_make_picture(format, wide, high, mips, D3D12_RESOURCE_STATE_COPY_DEST);
+    ID3D12Resource *texture = gpu_make_picture(format, wide, high, mips, 1, NULL, D3D12_RESOURCE_STATE_COPY_DEST);
     D3D12_RESOURCE_DESC about;
     ID3D12Resource_GetDesc(texture, &about);
     D3D12_PLACED_SUBRESOURCE_FOOTPRINT layouts[D3D12_REQ_MIP_LEVELS];

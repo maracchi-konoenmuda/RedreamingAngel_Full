@@ -108,7 +108,17 @@ static void heights(const wchar_t *data)
     }
 }
 
-/* What is colored are the dancers; every pixel of them has to be the same with markings and without, wherever the camera is. */
+/* A pixel at her edge is hers only in part: there the floor's marks may show. */
+static int wholly_hers(const struct picture *p, int x, int y)
+{
+    for (int i = 0; i < 9; i++) {
+        int across = x + i % 3 - 1, down = y + i / 3 - 1;
+        if (across >= 0 && down >= 0 && across < p->width && down < p->height && !colored(pixel(p, across, down))) return 0;
+    }
+    return 1;
+}
+
+/* What is colored are the dancers; every pixel that is wholly theirs has to be the same with markings and without, wherever the camera is. */
 static void none_is_hidden(const wchar_t *data)
 {
     static const char *const FROM[] = { "", "0 drag left 400 0\n", "0 drag left 720 0\n", "0 drag left 0 200\n", "0 drag left 0 -120\n", "0 drag left 720 -120\n" };
@@ -122,7 +132,7 @@ static void none_is_hidden(const wchar_t *data)
             for (int x = 0; x < with.width; x++) {
                 const unsigned char *a = pixel(&with, x, y), *b = pixel(&without, x, y);
                 int in_corner = (x > with.width - 168 && y < 168) || y >= with.height - TIMELINE;
-                if (colored(b)) { hers++; if (!in_corner) others += memcmp(a, b, 3) != 0; }
+                if (colored(b)) { hers++; if (!in_corner && wholly_hers(&without, x, y)) others += memcmp(a, b, 3) != 0; }
                 else if (memcmp(a, b, 3)) marked++;
             }
         check(hers > 1000 && !others, "no marking lies over a dancer, from any side, from above or from below");

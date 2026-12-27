@@ -208,7 +208,7 @@ void timeline_start(const struct dance_text *of, double seconds)
 {
     text = of;
     length = seconds;
-    pipeline = gpu_pipeline(timeline_vs, sizeof timeline_vs, timeline_ps, sizeof timeline_ps, 0);
+    pipeline = gpu_pipeline(timeline_vs, sizeof timeline_vs, timeline_ps, sizeof timeline_ps, GPU_ON_WINDOW);
 }
 
 void timeline_stop(void)

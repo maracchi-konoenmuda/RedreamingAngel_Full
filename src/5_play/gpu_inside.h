@@ -7,12 +7,13 @@
 #include <dxgi1_4.h>
 
 enum { GPU_FRAMES = 2 };    /* one is shown while the next is drawn */
+enum { GPU_SAMPLES = 4 };   /* for each pixel of the stage: what an edge covers of it is told in fourths */
 #define GPU_FORMAT DXGI_FORMAT_R8G8B8A8_UNORM
 #define GPU_ASIDE_FORMAT DXGI_FORMAT_R8_UNORM
 #define GPU_DEPTH_FORMAT DXGI_FORMAT_D32_FLOAT_S8X24_UINT
 #define GPU_DEPTH_BITS DXGI_FORMAT_R32G8X24_TYPELESS                    /* the same, to be drawn onto and read */
 #define GPU_DEPTH_AS_READ DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS
-enum { GPU_DEPTH_VIEW = 128 * GPU_TEXTURES, GPU_ASIDE_VIEW, GPU_VIEWS };    /* what the shaders may read: the sets of textures, and after them what was drawn */
+enum { GPU_DEPTH_VIEW = 128 * GPU_TEXTURES, GPU_HAIR_SHADE_VIEW, GPU_VIEWS };    /* what the shaders may read: the sets of textures, and after them what was drawn */
 
 extern struct gpu {
     ID3D12Device *device;
@@ -34,7 +35,8 @@ void gpu_memory_stop(void);
 void gpu_memory_begin(void);
 ID3D12DescriptorHeap *gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE type, UINT count, D3D12_DESCRIPTOR_HEAP_FLAGS flags);
 ID3D12Resource *gpu_make_buffer(size_t size, D3D12_HEAP_TYPE type, D3D12_RESOURCE_STATES state);
-ID3D12Resource *gpu_make_picture(DXGI_FORMAT format, UINT wide, UINT high, UINT mips, D3D12_RESOURCE_STATES state);
+ID3D12Resource *gpu_make_picture(DXGI_FORMAT format, UINT wide, UINT high, UINT mips, UINT samples,
+                                 const D3D12_CLEAR_VALUE *empty, D3D12_RESOURCE_STATES state);    /* empty: NULL, or it is drawn onto, and begins so */
 D3D12_CPU_DESCRIPTOR_HANDLE gpu_view_place(int view);
 void gpu_use_views(ID3D12GraphicsCommandList *list, enum gpu_root as, int first);
 
@@ -44,10 +46,10 @@ void gpu_pipeline_stop(void);
 void gpu_pipeline_begin(void);
 
 /* gpu_pictures.c */
-void gpu_pictures_start(void);
+void gpu_pictures_start(const float background[4]);
 void gpu_pictures_stop(void);
 void gpu_pictures_resize(int width, int height);
-void gpu_pictures_begin(const float background[4]);
+void gpu_pictures_begin(void);
 void gpu_pictures_end(ID3D12Resource *copy, const D3D12_PLACED_SUBRESOURCE_FOOTPRINT *layout);    /* copy: gets the window's picture; NULL if nobody wants it */
 void gpu_change(ID3D12GraphicsCommandList *in, ID3D12Resource *resource, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
 

@@ -42,7 +42,7 @@ struct vertex {              /* it lies so in a character's file too */
 struct joint { rows to_stage; };    /* from the mesh */
 
 struct head_values {         /* of the head that a part belongs to, on the stage; all 0 if it belongs to none */
-    float3 place;  float unused_0;
+    float3 place;  float number;      /* which of the dancers she is, from 0 */
     float3 faces;  float unused_1;    /* the three ways are 1 long */
     float3 left;   float unused_2;    /* hers */
     float3 top;    float unused_3;

@@ -14,9 +14,9 @@ static const float3 SHADE_IS_PINK = float3(0.13, 0.075, 0.08);    /* of the ligh
 
 /* ---- Where hair shades a face ---- */
 
-static const float SHADE_SIDE = 0.5;    /* m of the face's surroundings that hair_shade holds, from side to side */
+static const float SHADE_SIDE = 0.5;    /* m of the face's surroundings that her square of hair_shade holds, from side to side */
 
-/* Where a place is in hair_shade: -1 to 1 from its left to its right and from its lower edge to its upper one. */
+/* Where a place is in her square of hair_shade: -1 to 1 from its left to its right and from its lower edge to its upper one. */
 float2 before_the_face(float3 place)
 {
     float3 from_head = place - head.place;
@@ -37,11 +37,14 @@ float hair_shade_ps() : SV_Target { return 1; }
 float shade_of_hair(float3 place)
 {
     float2 at = before_the_face(place) * float2(0.5, -0.5) + 0.5;
-    float all = 0;
+    uint wide, high;
+    hair_shade.GetDimensions(wide, high);
+    float all = 0, squares = high / wide, edge = 0.5 / wide;    /* half a pixel inside of her square, so that nothing of the next one is seen */
     for (uint i = 0; i < 16; i++) {
         float2 way;
         sincos(i * 2.39996, way.y, way.x);    /* the golden angle: they lie evenly */
-        all += hair_shade.SampleLevel(bounded, at + way * sqrt((i + 0.5) / 16) * HAIR_SHADOW_SOFTNESS / SHADE_SIDE, 0);
+        float2 there = clamp(at + way * sqrt((i + 0.5) / 16) * HAIR_SHADOW_SOFTNESS / SHADE_SIDE, edge, 1 - edge);
+        all += hair_shade.SampleLevel(bounded, float2(there.x, (head.number + there.y) / squares), 0);
     }
     return all / 16;
 }

@@ -9,8 +9,8 @@ ConstantBuffer<head_values> head : register(b2);                    /* the one s
 StructuredBuffer<vertex> vertices : register(t0);
 StructuredBuffer<joint> joints : register(t1);
 Texture2D<float4> textures[TEXTURES_OF_MATERIAL] : register(t2);    /* TEXTURE_COLORS and so on */
-Texture2D<float> depths : register(t12);                            /* of all that hides what is behind it, but for the outlines */
-Texture2D<float> hair_shade : register(t13);                        /* where hair shades a face, as seen from straight before it: see face.hlsl */
+Texture2DMS<float, 4> depths : register(t12);                       /* of all that hides what is behind it, but for the outlines */
+Texture2D<float> hair_shade : register(t13);                        /* where hair shades each face, as seen from straight before it: see face.hlsl */
 SamplerState smooth : register(s0);
 SamplerState bounded : register(s1);                                /* stops at the texture's edges */
 
@@ -21,13 +21,13 @@ struct posed { float3 place, normal, tangent, across; };            /* across: t
 struct corner
 {
     float4 position : SV_Position;
-    float2 uv : UV;
-    float2 back_uv : BACK_UV;
-    float3 place : PLACE;
-    float3 normal : NORMAL;
-    float3 tangent : TANGENT;
-    float3 across : ACROSS;
-    float goes_round : GOES_ROUND;       /* how far the light does here */
+    sample float2 uv : UV;               /* sample: worked out for each sample of a pixel, so that what is painted and lit in steps is smooth too */
+    sample float2 back_uv : BACK_UV;
+    sample float3 place : PLACE;
+    sample float3 normal : NORMAL;
+    sample float3 tangent : TANGENT;
+    sample float3 across : ACROSS;
+    sample float goes_round : GOES_ROUND;       /* how far the light does here */
     nointerpolation uint4 marks : MARKS;
 };
 

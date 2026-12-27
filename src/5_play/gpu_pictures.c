@@ -1,79 +1,131 @@
-/* gpu_pictures.c: the pictures that are drawn onto: the window's, how far away all is, and the one aside.
- * In:     the window's size, and onto what is drawn next
+/* gpu_pictures.c: the pictures that are drawn onto, the window's among them, and what each is while it is drawn onto or read.
+ * In:     the window's size, and for each step of a picture what it reads and what it writes
  * Out:    pictures that can be drawn onto, and then read
- * Test:   tests/5_play/test_start.c */
+ * Test:   tests/5_play/test_smooth.c */
 #include "gpu_inside.h"
+#include "report.h"
 
-enum { ASIDE_SIDE = 1024 };               /* pixels; half a millimetre each, before a face */
+enum { WINDOW, STAGE, DEPTH, MARKS, HAIR_ROUGH, HAIR_SHADE, PICTURES };    /* the places of enum gpu_picture's bits */
+enum { HAIR_SIDE = 1024 };                /* pixels; half a millimetre each, before a face */
 
-static ID3D12DescriptorHeap *target_heap, *depth_heap;
-static UINT target_step, depth_step;
-static ID3D12Resource *targets[GPU_FRAMES], *depth, *aside;
-static enum gpu_onto drawn_onto;
-static bool depth_is_read;
+#define READ_BY_SHADERS D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE
 
-static D3D12_CPU_DESCRIPTOR_HANDLE target_place(UINT frame)
+/* The marks lie in the same memory as the depth. They are only compared and never read by a shader, so nothing changes for them. */
+static const struct kind {
+    DXGI_FORMAT format, drawn_as, read_as;    /* 0: it is not */
+    UINT samples;
+    int wide, high;                           /* pixels; 0: as the window */
+    D3D12_RESOURCE_STATES written, read;
+    int view;                                 /* where shaders find it; 0: they do not read it */
+} KINDS[PICTURES] = {
+    [WINDOW] = { .drawn_as = GPU_FORMAT, .samples = 1, .written = D3D12_RESOURCE_STATE_RENDER_TARGET },
+    [STAGE] = { GPU_FORMAT, GPU_FORMAT, 0, GPU_SAMPLES, 0, 0, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_RESOLVE_SOURCE, 0 },
+    [DEPTH] = { GPU_DEPTH_BITS, GPU_DEPTH_FORMAT, GPU_DEPTH_AS_READ, GPU_SAMPLES, 0, 0,
+                D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_DEPTH_READ | READ_BY_SHADERS, GPU_DEPTH_VIEW },
+    [HAIR_ROUGH] = { GPU_ASIDE_FORMAT, GPU_ASIDE_FORMAT, 0, GPU_SAMPLES, HAIR_SIDE, HAIR_SIDE * GPU_MOST_ASIDE,
+                     D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_RESOLVE_SOURCE, 0 },
+    [HAIR_SHADE] = { GPU_ASIDE_FORMAT, 0, GPU_ASIDE_FORMAT, 1, HAIR_SIDE, HAIR_SIDE * GPU_MOST_ASIDE,
+                     D3D12_RESOURCE_STATE_RESOLVE_DEST, READ_BY_SHADERS, GPU_HAIR_SHADE_VIEW },
+};
+
+static ID3D12DescriptorHeap *target_heap, *depth_heap;    /* a place for each picture, and in the first a second one for the window */
+static ID3D12Resource *pictures[PICTURES], *window_pictures[GPU_FRAMES];
+static D3D12_RESOURCE_STATES now[PICTURES];               /* what each is ready for */
+static unsigned drawn;                                    /* those that something was drawn onto in this picture */
+static float background[4];
+
+static D3D12_CPU_DESCRIPTOR_HANDLE place_in(ID3D12DescriptorHeap *heap, D3D12_DESCRIPTOR_HEAP_TYPE type, UINT number)
 {
     D3D12_CPU_DESCRIPTOR_HANDLE place;
-    ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(target_heap, &place);
-    place.ptr += (SIZE_T)frame * target_step;
+    ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(heap, &place);
+    place.ptr += (SIZE_T)number * ID3D12Device_GetDescriptorHandleIncrementSize(gpu.device, type);
     return place;
 }
 
-static void take_targets(void)
+static D3D12_CPU_DESCRIPTOR_HANDLE target_place(int picture)
+{
+    return place_in(target_heap, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, picture == WINDOW ? PICTURES + gpu.current : (UINT)picture);
+}
+
+static D3D12_CPU_DESCRIPTOR_HANDLE depth_place(bool only_read) { return place_in(depth_heap, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, only_read); }
+
+static int wide(int picture) { return KINDS[picture].wide ? KINDS[picture].wide : gpu.width; }
+static int high(int picture) { return KINDS[picture].high ? KINDS[picture].high : gpu.height; }
+
+static void take_window(void)
 {
     for (UINT i = 0; i < GPU_FRAMES; i++) {
-        gpu_must(IDXGISwapChain3_GetBuffer(gpu.chain, i, &IID_ID3D12Resource, (void **)&targets[i]), "get the window's pictures");
-        ID3D12Device_CreateRenderTargetView(gpu.device, targets[i], NULL, target_place(i));
+        gpu_must(IDXGISwapChain3_GetBuffer(gpu.chain, i, &IID_ID3D12Resource, (void **)&window_pictures[i]), "get the window's pictures");
+        ID3D12Device_CreateRenderTargetView(gpu.device, window_pictures[i], NULL, place_in(target_heap, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, PICTURES + i));
     }
     gpu.current = IDXGISwapChain3_GetCurrentBackBufferIndex(gpu.chain);
 }
 
-static D3D12_CPU_DESCRIPTOR_HANDLE depth_place(bool only_read)
+static void make_depth_places(void)
 {
-    D3D12_CPU_DESCRIPTOR_HANDLE place;
-    ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(depth_heap, &place);
-    if (only_read) place.ptr += depth_step;
-    return place;
+    D3D12_DEPTH_STENCIL_VIEW_DESC about = { .Format = GPU_DEPTH_FORMAT, .ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2DMS };
+    ID3D12Device_CreateDepthStencilView(gpu.device, pictures[DEPTH], &about, depth_place(false));
+    about.Flags = D3D12_DSV_FLAG_READ_ONLY_DEPTH;
+    ID3D12Device_CreateDepthStencilView(gpu.device, pictures[DEPTH], &about, depth_place(true));
 }
 
-static void make_depth(void)    /* how far away what is drawn is at each pixel, and its mark */
+static void make(int picture)
 {
-    depth = gpu_make_picture(GPU_DEPTH_BITS, (UINT)gpu.width, (UINT)gpu.height, 1, D3D12_RESOURCE_STATE_DEPTH_WRITE);
-    D3D12_DEPTH_STENCIL_VIEW_DESC drawn = { .Format = GPU_DEPTH_FORMAT, .ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D };
-    ID3D12Device_CreateDepthStencilView(gpu.device, depth, &drawn, depth_place(false));
-    drawn.Flags = D3D12_DSV_FLAG_READ_ONLY_DEPTH;
-    ID3D12Device_CreateDepthStencilView(gpu.device, depth, &drawn, depth_place(true));
+    const struct kind *k = &KINDS[picture];
+    D3D12_CLEAR_VALUE empty = { .Format = k->drawn_as };
+    if (picture == DEPTH) empty.DepthStencil = (D3D12_DEPTH_STENCIL_VALUE){ 1, 0 };
+    if (picture == STAGE) for (int i = 0; i < 4; i++) empty.Color[i] = background[i];
+    pictures[picture] = gpu_make_picture(k->format, (UINT)wide(picture), (UINT)high(picture), 1, k->samples, k->drawn_as ? &empty : NULL, k->written);
+    now[picture] = k->written;
+    if (picture == DEPTH) make_depth_places();
+    else if (k->drawn_as) ID3D12Device_CreateRenderTargetView(gpu.device, pictures[picture], NULL, target_place(picture));
+    if (!k->view) return;
     D3D12_SHADER_RESOURCE_VIEW_DESC read = {
-        .Format = GPU_DEPTH_AS_READ, .ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D,
-        .Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING, .Texture2D = { .MipLevels = 1 },
+        .Format = k->read_as, .ViewDimension = k->samples > 1 ? D3D12_SRV_DIMENSION_TEXTURE2DMS : D3D12_SRV_DIMENSION_TEXTURE2D,
+        .Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING,
     };
-    ID3D12Device_CreateShaderResourceView(gpu.device, depth, &read, gpu_view_place(GPU_DEPTH_VIEW));
+    if (k->samples == 1) read.Texture2D.MipLevels = 1;
+    ID3D12Device_CreateShaderResourceView(gpu.device, pictures[picture], &read, gpu_view_place(k->view));
 }
 
-static void make_aside(void)
+static bool has_windows_size(int picture) { return !KINDS[picture].wide; }
+
+/* fixed: also those whose size is not the window's. */
+static void make_all(bool fixed)
 {
-    aside = gpu_make_picture(GPU_ASIDE_FORMAT, ASIDE_SIDE, ASIDE_SIDE, 1, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-    ID3D12Device_CreateRenderTargetView(gpu.device, aside, NULL, target_place(GPU_FRAMES));
-    ID3D12Device_CreateShaderResourceView(gpu.device, aside, NULL, gpu_view_place(GPU_ASIDE_VIEW));
+    for (int i = 0; i < PICTURES; i++) if (KINDS[i].format && (fixed || has_windows_size(i))) make(i);
 }
 
-void gpu_pictures_start(void)
+static void release_all(bool fixed)
 {
-    target_heap = gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, GPU_FRAMES + 1, D3D12_DESCRIPTOR_HEAP_FLAG_NONE);
+    for (int i = 0; i < GPU_FRAMES; i++) ID3D12Resource_Release(window_pictures[i]);
+    for (int i = 0; i < PICTURES; i++) if (KINDS[i].format && (fixed || has_windows_size(i))) ID3D12Resource_Release(pictures[i]);
+}
+
+/* Any card for Direct3D 12 should be able to; one that is not says so here, and not by a wrong picture. */
+static void ask_for_samples(void)
+{
+    for (int i = 0; i < PICTURES; i++) {
+        if (KINDS[i].samples < 2) continue;
+        D3D12_FEATURE_DATA_MULTISAMPLE_QUALITY_LEVELS asked = { .Format = KINDS[i].drawn_as, .SampleCount = KINDS[i].samples };
+        if (FAILED(ID3D12Device_CheckFeatureSupport(gpu.device, D3D12_FEATURE_MULTISAMPLE_QUALITY_LEVELS, &asked, sizeof asked)) || !asked.NumQualityLevels)
+            report_stop("This graphics card cannot smooth edges: it does not take %u samples for each pixel (format %d).", KINDS[i].samples, KINDS[i].drawn_as);
+    }
+}
+
+void gpu_pictures_start(const float around[4])
+{
+    for (int i = 0; i < 4; i++) background[i] = around[i];
+    ask_for_samples();
+    target_heap = gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, PICTURES + GPU_FRAMES, D3D12_DESCRIPTOR_HEAP_FLAG_NONE);
     depth_heap = gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 2, D3D12_DESCRIPTOR_HEAP_FLAG_NONE);
-    target_step = ID3D12Device_GetDescriptorHandleIncrementSize(gpu.device, D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
-    depth_step = ID3D12Device_GetDescriptorHandleIncrementSize(gpu.device, D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
-    take_targets();
-    make_depth();
-    make_aside();
+    take_window();
+    make_all(true);
 }
 
 void gpu_pictures_stop(void)
 {
-    for (int i = 0; i < GPU_FRAMES; i++) ID3D12Resource_Release(targets[i]);
-    ID3D12Resource_Release(depth);
-    ID3D12Resource_Release(aside);
+    release_all(true);
     ID3D12DescriptorHeap_Release(target_heap);
     ID3D12DescriptorHeap_Release(depth_heap);
 }
@@ -81,13 +133,12 @@ void gpu_pictures_stop(void)
 void gpu_pictures_resize(int width, int height)
 {
     gpu_finish();
-    for (int i = 0; i < GPU_FRAMES; i++) ID3D12Resource_Release(targets[i]);
-    ID3D12Resource_Release(depth);
+    release_all(false);
     gpu.width = width;
     gpu.height = height;
     gpu_must(IDXGISwapChain3_ResizeBuffers(gpu.chain, 0, (UINT)width, (UINT)height, DXGI_FORMAT_UNKNOWN, 0), "change the pictures' size");
-    take_targets();
-    make_depth();
+    take_window();
+    make_all(false);
 }
 
 static void change_piece(ID3D12GraphicsCommandList *in, ID3D12Resource *resource, UINT piece, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
@@ -104,65 +155,77 @@ void gpu_change(ID3D12GraphicsCommandList *in, ID3D12Resource *resource, D3D12_R
     change_piece(in, resource, D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, before, after);
 }
 
-static void cover(int wide, int high)
+static void make_ready(int picture, D3D12_RESOURCE_STATES state)
 {
-    D3D12_VIEWPORT view = { 0, 0, (float)wide, (float)high, 0, 1 };
-    D3D12_RECT all = { 0, 0, wide, high };
+    if (picture == MARKS || now[picture] == state) return;
+    /* The depth is the first piece of its memory. */
+    change_piece(gpu.list, pictures[picture], picture == DEPTH ? 0 : D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, now[picture], state);
+    now[picture] = state;
+}
+
+static void cover(int left, int top, int across, int down)
+{
+    D3D12_VIEWPORT view = { (float)left, (float)top, (float)across, (float)down, 0, 1 };
+    D3D12_RECT all = { left, top, left + across, top + down };
     ID3D12GraphicsCommandList_RSSetViewports(gpu.list, 1, &view);
     ID3D12GraphicsCommandList_RSSetScissorRects(gpu.list, 1, &all);
 }
 
-static void draw_aside(void)
+/* Nobody wants what the last picture left there. The window's is written over as a whole. */
+static void empty(int picture)
 {
     static const float NOTHING[4] = { 0 };
-    D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(GPU_FRAMES);
-    gpu_change(gpu.list, aside, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
-    ID3D12GraphicsCommandList_ClearRenderTargetView(gpu.list, target, NOTHING, 0, NULL);
-    ID3D12GraphicsCommandList_OMSetRenderTargets(gpu.list, 1, &target, FALSE, NULL);
-    cover(ASIDE_SIDE, ASIDE_SIDE);
+    if (picture == DEPTH)
+        ID3D12GraphicsCommandList_ClearDepthStencilView(gpu.list, depth_place(false), D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 1, 0, 0, NULL);
+    else if (picture != MARKS && picture != WINDOW)
+        ID3D12GraphicsCommandList_ClearRenderTargetView(gpu.list, target_place(picture), picture == STAGE ? background : NOTHING, 0, NULL);
 }
 
-void gpu_draw_onto(enum gpu_onto onto)
+void gpu_step(unsigned reads, unsigned writes)
 {
-    const D3D12_RESOURCE_STATES read = D3D12_RESOURCE_STATE_DEPTH_READ | D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
-    if (drawn_onto == GPU_ONTO_ASIDE) {
-        gpu_change(gpu.list, aside, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-        cover(gpu.width, gpu.height);
+    int onto = -1;
+    for (int i = 0; i < PICTURES; i++) {
+        if (writes & 1u << i) make_ready(i, KINDS[i].written);
+        else if (reads & 1u << i) make_ready(i, KINDS[i].read);
+        if (writes & 1u << i && i != DEPTH && i != MARKS) onto = i;
     }
-    drawn_onto = onto;
-    if (onto == GPU_ONTO_ASIDE) {
-        draw_aside();
-        return;
-    }
-    bool reads = onto == GPU_ONTO_COLORS;
-    /* The marks, which are the second piece, stay as they are: faces leave them while the depth is read. */
-    if (reads != depth_is_read)
-        change_piece(gpu.list, depth, 0, reads ? D3D12_RESOURCE_STATE_DEPTH_WRITE : read, reads ? read : D3D12_RESOURCE_STATE_DEPTH_WRITE);
-    depth_is_read = reads;
-    D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(gpu.current), farthest = depth_place(reads);
-    ID3D12GraphicsCommandList_OMSetRenderTargets(gpu.list, onto != GPU_ONTO_DEPTH, &target, FALSE, &farthest);
-    if (reads) gpu_use_views(gpu.list, GPU_ROOT_DRAWN, GPU_DEPTH_VIEW);
+    bool with_depth = onto == STAGE || writes & GPU_DEPTH;
+    D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(max(onto, 0)), farthest = depth_place(now[DEPTH] != KINDS[DEPTH].written);
+    ID3D12GraphicsCommandList_OMSetRenderTargets(gpu.list, onto >= 0, onto >= 0 ? &target : NULL, FALSE, with_depth ? &farthest : NULL);
+    for (int i = 0; i < PICTURES; i++) if (writes & ~drawn & 1u << i) empty(i);
+    drawn |= writes;
+    cover(0, 0, wide(max(onto, 0)), high(max(onto, 0)));
 }
 
-void gpu_pictures_begin(const float background[4])
+void gpu_smooth(enum gpu_picture from, enum gpu_picture to)
 {
-    gpu_change(gpu.list, targets[gpu.current], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
-    gpu_draw_onto(GPU_ONTO_BOTH);
-    ID3D12GraphicsCommandList_ClearDepthStencilView(gpu.list, depth_place(false), D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 1, 0, 0, NULL);
-    ID3D12GraphicsCommandList_ClearRenderTargetView(gpu.list, target_place(gpu.current), background, 0, NULL);
-    cover(gpu.width, gpu.height);
+    int rough = 0, smooth = 0;
+    while (!(from & 1u << rough)) rough++;
+    while (!(to & 1u << smooth)) smooth++;
+    make_ready(rough, D3D12_RESOURCE_STATE_RESOLVE_SOURCE);
+    make_ready(smooth, D3D12_RESOURCE_STATE_RESOLVE_DEST);
+    ID3D12GraphicsCommandList_ResolveSubresource(gpu.list, pictures[smooth], 0, pictures[rough], 0, KINDS[rough].format);
+}
+
+void gpu_draw_aside(int which) { cover(0, which * HAIR_SIDE, HAIR_SIDE, HAIR_SIDE); }
+
+void gpu_pictures_begin(void)
+{
+    pictures[WINDOW] = window_pictures[gpu.current];
+    now[WINDOW] = D3D12_RESOURCE_STATE_PRESENT;
+    drawn = 0;
+    gpu_use_views(gpu.list, GPU_ROOT_DRAWN, GPU_DEPTH_VIEW);
 }
 
 void gpu_pictures_end(ID3D12Resource *copy, const D3D12_PLACED_SUBRESOURCE_FOOTPRINT *layout)
 {
-    ID3D12Resource *target = targets[gpu.current];
-    D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_RENDER_TARGET;
     if (copy) {
-        gpu_change(gpu.list, target, state, D3D12_RESOURCE_STATE_COPY_SOURCE);
-        state = D3D12_RESOURCE_STATE_COPY_SOURCE;
-        D3D12_TEXTURE_COPY_LOCATION from = { .pResource = target, .Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX };
+        make_ready(WINDOW, D3D12_RESOURCE_STATE_COPY_SOURCE);
+        D3D12_TEXTURE_COPY_LOCATION from = { .pResource = pictures[WINDOW], .Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX };
         D3D12_TEXTURE_COPY_LOCATION to = { .pResource = copy, .Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT, .PlacedFootprint = *layout };
         ID3D12GraphicsCommandList_CopyTextureRegion(gpu.list, &to, 0, 0, 0, &from, NULL);
     }
-    gpu_change(gpu.list, target, state, D3D12_RESOURCE_STATE_PRESENT);
+    /* The depth and the marks begin each list of commands in one state: when they do not, the debug layer now and then mixes them up. */
+    make_ready(DEPTH, KINDS[DEPTH].written);
+    make_ready(WINDOW, D3D12_RESOURCE_STATE_PRESENT);
 }

@@ -79,8 +79,8 @@ float3 enriched(float3 color, float facing, float facing_smooth)
 struct line_corner
 {
     float4 position : SV_Position;
-    float2 uv : UV;
-    float3 normal : NORMAL;
+    sample float2 uv : UV;
+    sample float3 normal : NORMAL;
     nointerpolation uint4 marks : MARKS;
 };
 

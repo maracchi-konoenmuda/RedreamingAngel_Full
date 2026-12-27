@@ -3,6 +3,7 @@
  * Out:    the characters, drawn into the picture
  * Test:   tests/5_play/test_look.c */
 #include "figure.h"
+#include "dance_text.h"
 #include "head.h"
 #include "report.h"
 #include "figure_vs.h"
@@ -23,6 +24,7 @@ enum { NOT_TAKEN = -1 };                      /* a texture that is not on the gr
 
 struct placed_paint { _Alignas(GPU_PLACED_AT) struct paint paint; };
 _Static_assert(TEXTURES_OF_MATERIAL == GPU_TEXTURES, "as many as the shaders get");
+_Static_assert(MOST_DANCERS <= GPU_MOST_ASIDE, "each has a square for the shade of her hair");
 _Static_assert(sizeof(struct camera_values) == 4 * GPU_CONSTANTS, "as many as the shaders get");
 
 struct figure {
@@ -230,16 +232,18 @@ static D3D12_GPU_VIRTUAL_ADDRESS place_joints(const struct part *part, const str
     return place;
 }
 
-static D3D12_GPU_VIRTUAL_ADDRESS place_head(const struct part *part, const struct matrix *places)
+static D3D12_GPU_VIRTUAL_ADDRESS place_head(const struct part *part, const struct matrix *places, int number)
 {
     D3D12_GPU_VIRTUAL_ADDRESS place;
     struct head_values *head = gpu_for_this_picture(sizeof *head, &place);
-    *head = head_of(part, places);
+    struct head_values values = head_of(part, places);    /* the graphics card's memory is slow to read */
+    values.number = (float)number;
+    *head = values;
     return place;
 }
 
-/* What this picture takes of her. */
-static void place_parts(struct figure *f, const struct pose *pose)
+/* What this picture takes of her. number: which of the dancers she is, from 0. */
+static void place_parts(struct figure *f, int number, const struct pose *pose)
 {
     for (uint32_t i = 0; i < f->her->part_count; i++) {
         const struct part *part = &f->her->parts[i];
@@ -249,25 +253,11 @@ static void place_parts(struct figure *f, const struct pose *pose)
         if (!there) continue;
         f->parts[i].vertices = place_vertices(f, i, pose->shapes);
         f->parts[i].joints = place_joints(part, pose->places);
-        f->parts[i].head = place_head(part, pose->places);
+        f->parts[i].head = place_head(part, pose->places, number);
     }
 }
 
-/* What is drawn, in this order; from HAIR_SHADE to EYES one figure after the other. */
-enum layer {
-    DEPTH,         /* how far away all is that hides what is behind it: the light along the edges asks for it */
-    HAIR_SHADE,    /* where her hair shades her face, before the face asks for it */
-    FACES,         /* what shows through bangs leaves her mark */
-    EYES,
-    BANGS_DEPTH,   /* only now, or they would hide the brows */
-    SOLID,         /* all others */
-    SEE_THROUGH,   /* bangs over what shows through them */
-    OUTLINES,
-    LAID_OVER,     /* last, or there would be nothing yet for it to lie over */
-    LAYERS,
-};
-
-static ID3D12PipelineState *pipeline_for(enum layer layer, const struct file_material *m)
+static ID3D12PipelineState *pipeline_for(enum figure_layer layer, const struct file_material *m)
 {
     bool both = m->both_sides != 0, laid = m->laid_over != 0, of_face = m->look == LOOK_FACE || m->look == LOOK_EYES;
     bool fades = m->fades && m->look == LOOK_DRAWN && !laid;
@@ -295,7 +285,7 @@ static void use_material(ID3D12GraphicsCommandList *list, const struct figure *f
 }
 
 /* mark: her own, other than 0. */
-static void draw_layer(ID3D12GraphicsCommandList *list, const struct figure *f, enum layer layer, UINT mark)
+static void draw_layer(ID3D12GraphicsCommandList *list, const struct figure *f, enum figure_layer layer, UINT mark)
 {
     const struct character *her = f->her;
     D3D12_INDEX_BUFFER_VIEW corners = { ID3D12Resource_GetGPUVirtualAddress(f->indices), f->indices_size, DXGI_FORMAT_R32_UINT };
@@ -319,18 +309,6 @@ static void draw_layer(ID3D12GraphicsCommandList *list, const struct figure *f, 
     }
 }
 
-static void draw_layers(ID3D12GraphicsCommandList *list, int count, struct figure *const *figures, UINT first_mark, enum layer first, enum layer last)
-{
-    static const enum gpu_onto ONTO[LAYERS] = {
-        [DEPTH] = GPU_ONTO_DEPTH, [HAIR_SHADE] = GPU_ONTO_ASIDE, [FACES] = GPU_ONTO_COLORS, [EYES] = GPU_ONTO_COLORS,
-        [BANGS_DEPTH] = GPU_ONTO_DEPTH, [SOLID] = GPU_ONTO_COLORS, [SEE_THROUGH] = GPU_ONTO_COLORS, [OUTLINES] = GPU_ONTO_BOTH, [LAID_OVER] = GPU_ONTO_BOTH,
-    };
-    for (enum layer layer = first; layer <= last; layer++) {
-        gpu_draw_onto(ONTO[layer]);
-        for (int i = 0; i < count; i++) if (figures[i]) draw_layer(list, figures[i], layer, first_mark + (UINT)i);
-    }
-}
-
 /* It goes round with the camera, so that she is lit alike from every side. All but straight from above or below there is no side,
  * and it comes to rest. */
 static struct vector light_seen_along(const float *forward)
@@ -345,7 +323,12 @@ static struct vector light_seen_along(const float *forward)
     return (struct vector){ light.x / length, light.y / length, light.z / length };
 }
 
-void figures_draw(ID3D12GraphicsCommandList *list, int count, struct figure *const *figures, const struct pose *const *poses,
+void figures_place(int count, struct figure *const *figures, const struct pose *const *poses)
+{
+    for (int i = 0; i < count; i++) if (figures[i]) place_parts(figures[i], i, poses[i]);
+}
+
+void figures_draw(ID3D12GraphicsCommandList *list, enum figure_layer layer, int count, struct figure *const *figures,
                   const struct camera *camera, float width_by_height)
 {
     struct camera_values values = camera_values(camera, width_by_height);
@@ -355,9 +338,10 @@ void figures_draw(ID3D12GraphicsCommandList *list, int count, struct figure *con
     values.own_2 = light.z;
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof values / 4, &values, 0);
     ID3D12GraphicsCommandList_IASetPrimitiveTopology(list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    for (int i = 0; i < count; i++) if (figures[i]) place_parts(figures[i], poses[i]);
-    draw_layers(list, count, figures, 1, DEPTH, DEPTH);
-    for (int i = 0; i < count; i++) draw_layers(list, 1, &figures[i], 1 + (UINT)i, HAIR_SHADE, EYES);
-    draw_layers(list, count, figures, 1, BANGS_DEPTH, LAID_OVER);
+    for (int i = 0; i < count; i++) {
+        if (!figures[i]) continue;
+        if (layer == HAIR_SHADE) gpu_draw_aside(i);
+        draw_layer(list, figures[i], layer, 1 + (UINT)i);
+    }
     ID3D12GraphicsCommandList_IASetPrimitiveTopology(list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 }

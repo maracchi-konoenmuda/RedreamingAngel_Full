@@ -43,7 +43,7 @@ void paper_close(struct paper *p)
     *p = (struct paper){ 0 };
 }
 
-void words_start(void) { pipeline = gpu_pipeline(words_vs, sizeof words_vs, words_ps, sizeof words_ps, GPU_BLENDED); }
+void words_start(void) { pipeline = gpu_pipeline(words_vs, sizeof words_vs, words_ps, sizeof words_ps, GPU_ON_WINDOW | GPU_BLENDED); }
 void words_stop(void) { ID3D12PipelineState_Release(pipeline); }
 
 struct words words_create(const wchar_t *const columns[], int count, int letter_height, int edge)

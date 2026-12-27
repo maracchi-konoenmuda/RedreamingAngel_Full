@@ -71,7 +71,7 @@ static void read_moments(void)    /* of the last picture in this frame, which is
     ID3D12Resource_Unmap(moments_read, 0, (&(D3D12_RANGE){ 0, 0 }));
 }
 
-void gpu_start(HWND window, bool watched)
+void gpu_start(HWND window, bool watched, const float background[4])
 {
     if (watched) {
         ID3D12Debug *debug;
@@ -124,7 +124,7 @@ void gpu_start(HWND window, bool watched)
     gpu_must(ID3D12GraphicsCommandList_Close(gpu.list), "close the list of commands");
     gpu_memory_start();
     gpu_pipeline_start();
-    gpu_pictures_start();
+    gpu_pictures_start(background);
     make_moments();
 }
 
@@ -151,7 +151,7 @@ void gpu_stop(void)
     ID3D12Device_Release(gpu.device);
 }
 
-ID3D12GraphicsCommandList *gpu_begin(int new_width, int new_height, const float background[4])
+ID3D12GraphicsCommandList *gpu_begin(int new_width, int new_height)
 {
     if (new_width != gpu.width || new_height != gpu.height) gpu_pictures_resize(new_width, new_height);
     gpu_wait_for(frames[gpu.current].done);
@@ -161,7 +161,7 @@ ID3D12GraphicsCommandList *gpu_begin(int new_width, int new_height, const float 
     ID3D12GraphicsCommandList_EndQuery(gpu.list, moments, D3D12_QUERY_TYPE_TIMESTAMP, 2 * gpu.current);
     gpu_memory_begin();
     gpu_pipeline_begin();
-    gpu_pictures_begin(background);
+    gpu_pictures_begin();
     ID3D12GraphicsCommandList_IASetPrimitiveTopology(gpu.list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
     return gpu.list;
 }

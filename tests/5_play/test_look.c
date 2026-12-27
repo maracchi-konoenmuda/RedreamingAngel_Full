@@ -307,6 +307,26 @@ static void edges(void)
     check(before_wall <= 1, "where she touches something, there is no edge");
 }
 
+/* In how many of these rows the outermost pixel of the line round her is neither the line nor what lies behind it: her right side is looked at. */
+static double soft_rows(const struct picture *a, const struct picture *b, const struct seen_camera *c, enum ball ball)
+{
+    double middle[3], side[3], x, y, side_x, side_y;
+    ball_middle(ball, middle);
+    memcpy(side, middle, sizeof side);
+    side[0] -= RADIUS;
+    project(a, c, middle, &x, &y);
+    project(a, c, side, &side_x, &side_y);
+    double radius = side_x - x;
+    int rows = 0, soft = 0;
+    for (int row = (int)(y - 0.6 * radius); row < y + 0.6 * radius; row++, rows++) {
+        double at = x + 1.15 * radius;
+        while (at > x && differs(a, b, at, row) == 0) at--;
+        double outermost = differs(a, b, at, row), further_in = fmax(differs(a, b, at - 1, row), differs(a, b, at - 2, row));
+        soft += outermost < 0.85 * further_in;
+    }
+    return (double)soft / rows;
+}
+
 static void outlines(void)
 {
     double none, at_4 = differing(&without[NEARER], &with[NEARER], &from[NEARER], LINE, 0.9, 1.15, 1, NULL);
@@ -314,6 +334,9 @@ static void outlines(void)
     printf("outline: %.2f pixels wide from %.2f m, %.2f from %.2f m\n", at_4, hypot(from[NEARER].eye[1] - 1, from[NEARER].eye[2]), at_1, hypot(from[CLOSEST].eye[1] - 1, from[CLOSEST].eye[2]));
     check(at_4 > 1.5 && at_4 < 3.5, "a line goes round her");
     check(at_1 > at_4 / 1.5 && at_1 < at_4 * 2, "from four times as close it is still less than twice as wide");
+    double soft = soft_rows(&without[NEARER], &with[NEARER], &from[NEARER], LINE);
+    printf("outline: soft on its outer side in %.0f of 100 rows\n", 100 * soft);
+    check(soft > 0.5, "the line's outer side is smooth too");
     differing(&without[NEARER], &with[NEARER], &from[NEARER], LINE, 0, 0.9, 1, &inside);
     check(inside <= 1, "it is not drawn on her");
     differing(&without[NEARER], &with[NEARER], &from[NEARER], LINE_MARKED_AWAY, 0, 1.1, 0, &none);
