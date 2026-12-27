@@ -26,8 +26,7 @@ static struct spent spent(const char **at, const char *what)
 static struct times times_written(int nth)
 {
     struct times t = { 0 };
-    const char *at = shown;
-    for (int i = 0; at && i <= nth; i++) at = strstr(i ? at + 1 : at, "pictures ");
+    const char *at = nth_shown("pictures ", nth);
     check(at && sscanf(at, "pictures %d in %lf s, %lf a second, %d too long", &t.pictures, &t.seconds, &t.a_second, &t.too_long) == 4, "the pictures are counted");
     t.apart = spent(&at, "apart");
     t.computer = spent(&at, "computer");

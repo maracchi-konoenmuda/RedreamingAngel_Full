@@ -221,20 +221,6 @@ static const struct spot LIT = { 0.47, 0.47, 0.747 }, LIT_TOO = { 0.62, 0.3, 0.7
 
 struct color_seen { double red, green, blue; };
 
-static void project(const struct picture *p, const struct seen_camera *c, const double at[3], double *right, double *down)
-{
-    double f[3], length = 0;
-    for (int i = 0; i < 3; i++) { f[i] = c->target[i] - c->eye[i]; length += f[i] * f[i]; }
-    for (int i = 0; i < 3; i++) f[i] /= sqrt(length);
-    double level = sqrt(f[0] * f[0] + f[2] * f[2]), r[3] = { f[2] / level, 0, -f[0] / level };
-    double u[3] = { f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0] };
-    double away = 0, across = 0, up = 0;
-    for (int i = 0; i < 3; i++) { double d = at[i] - c->eye[i]; away += d * f[i]; across += d * r[i]; up += d * u[i]; }
-    double pixels = p->height / (2 * tan(c->view * 3.14159265358979 / 360) * away);
-    *right = p->width / 2.0 + across * pixels;
-    *down = p->height / 2.0 - up * pixels;
-}
-
 static const unsigned char *pixel_at(const struct picture *p, double right, double down)
 {
     static const unsigned char NOTHING[3] = { 0 };

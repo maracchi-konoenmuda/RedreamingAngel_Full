@@ -35,8 +35,7 @@ struct drawn { int first, last, left, right; double from; char accepted[64], nam
 /* The sections as written down the nth time by the word "sections". Gives back how many. */
 static int sections_written(int nth, struct drawn *to, int most)
 {
-    const char *at = shown;
-    for (int i = 0; at && i <= nth; i++) at = strstr(i ? at + 1 : at, "timeline from ");
+    const char *at = nth_shown("timeline from ", nth);
     int count = 0;
     for (at = at ? strchr(at, '\n') : NULL; at && count < most && !strncmp(at + 1, "section ", 8); at = strchr(at + 1, '\n'), count++) {
         struct drawn *d = &to[count];
@@ -55,8 +54,7 @@ struct now { char song[16], time[16], section[64], under[64]; double at, hips; i
 static struct now now_written(int nth)
 {
     struct now n = { 0 };
-    const char *at = shown;
-    for (int i = 0; at && i <= nth; i++) at = strstr(i ? at + 1 : at, "\nsong ");
+    const char *at = nth_shown("\nsong ", nth);
     int read = at ? sscanf(at, "\nsong %15s %lf", n.song, &n.at) : 0;
     const char *hips = at ? strstr(at, " hips ") : NULL, *bar = at ? strstr(at, "\nbar ") : NULL;
     read += hips ? sscanf(hips, " hips %lf", &n.hips) : 0;

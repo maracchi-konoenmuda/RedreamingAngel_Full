@@ -97,13 +97,20 @@ static void show(const char *name, const wchar_t *data, const char *script)
     if (!clean) printf("%s ended with %d and wrote:\n%s\n", name, code, shown);
 }
 
+/* Where such words stand in shown.txt the nth time, counted from 0; NULL if they do not. */
+static const char *nth_shown(const char *words, int nth)
+{
+    const char *at = strstr(shown, words);
+    while (at && nth--) at = strstr(at + 1, words);
+    return at;
+}
+
 /* The camera as written the nth time, counted from 0. */
 struct seen_camera { double eye[3], target[3], view; };
 static struct seen_camera camera_written(int nth)
 {
     struct seen_camera c = { 0 };
-    const char *at = shown;
-    for (int i = 0; at && i <= nth; i++) at = strstr(i ? at + 1 : at, "camera eye ");
+    const char *at = nth_shown("camera eye ", nth);
     int read = at ? sscanf(at, "camera eye %lf %lf %lf target %lf %lf %lf view %lf",
         &c.eye[0], &c.eye[1], &c.eye[2], &c.target[0], &c.target[1], &c.target[2], &c.view) : 0;
     check(read == 7, "the camera is written down");
@@ -142,6 +149,21 @@ static struct picture open_picture(const char *name)
 static const unsigned char *pixel(const struct picture *p, int x, int y)
 {
     return p->pixels + ((size_t)y * p->width + x) * 3;
+}
+
+/* Where a place on the stage lies in the picture, in pixels. Worked out here anew, not as the program does it. */
+static void project(const struct picture *p, const struct seen_camera *c, const double at[3], double *right, double *down)
+{
+    double f[3], length = 0;
+    for (int i = 0; i < 3; i++) { f[i] = c->target[i] - c->eye[i]; length += f[i] * f[i]; }
+    for (int i = 0; i < 3; i++) f[i] /= sqrt(length);
+    double level = sqrt(f[0] * f[0] + f[2] * f[2]), r[3] = { f[2] / level, 0, -f[0] / level };
+    double u[3] = { f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0] };
+    double away = 0, across = 0, up = 0;
+    for (int i = 0; i < 3; i++) { double d = at[i] - c->eye[i]; away += d * f[i]; across += d * r[i]; up += d * u[i]; }
+    double pixels = p->height / (2 * tan(c->view * 3.14159265358979 / 360) * away);
+    *right = p->width / 2.0 + across * pixels;
+    *down = p->height / 2.0 - up * pixels;
 }
 
 static int same_picture(const struct picture *a, const struct picture *b)

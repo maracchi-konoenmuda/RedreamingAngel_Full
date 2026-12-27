@@ -12,8 +12,7 @@ struct moment { char song[16], clock[16]; double at, heard; struct { char does[1
 static struct moment moment_written(int nth)
 {
     struct moment m = { 0 };
-    const char *at = shown;
-    for (int i = 0; at && i <= nth; i++) at = strstr(i ? at + 1 : at, "\nsong ");
+    const char *at = nth_shown("\nsong ", nth);
     int read = at ? sscanf(at, "\nsong %15s %lf heard %lf by %15s", m.song, &m.at, &m.heard, m.clock) : 0;
     for (int who = 0; who < THREE; who++) {
         char line[32];
@@ -56,18 +55,12 @@ static int all_stand_on_marks(const struct moment *m)
 static double hips_x(int who, double at) { return MADE_UP[who].mark[0] + MADE_UP[who].from[0] + MADE_UP[who].goes[0] * (at - DANCED_FROM); }
 static double hips_z(int who, double at) { return MADE_UP[who].mark[1] + MADE_UP[who].from[1] + MADE_UP[who].goes[1] * (at - DANCED_FROM); }
 
-/* Which of the texture's colors is seen at a place on the stage, from where the camera is at first. */
+/* Which of the texture's colors is seen at a place on the stage. */
 static enum color color_at(const struct picture *p, const struct seen_camera *c, double x, double y, double z)
 {
-    double forward[3], length = 0, across, up;
-    for (int i = 0; i < 3; i++) { forward[i] = c->target[i] - c->eye[i]; length += forward[i] * forward[i]; }
-    for (int i = 0; i < 3; i++) forward[i] /= sqrt(length);
-    double from[3] = { x - c->eye[0], y - c->eye[1], z - c->eye[2] };
-    double away = from[0] * forward[0] + from[1] * forward[1] + from[2] * forward[2];
-    across = -from[0];    /* seen from the front, x grows to the left */
-    up = from[1] * -forward[2] + from[2] * forward[1];
-    double pixels = p->height / (2 * tan(c->view * 3.14159265358979 / 360) * away);
-    int right = (int)(p->width / 2.0 + across * pixels), down = (int)(p->height / 2.0 - up * pixels);
+    double across, below;
+    project(p, c, (double[3]){ x, y, z }, &across, &below);
+    int right = (int)across, down = (int)below;
     if (right < 0 || down < 0 || right >= p->width || down >= p->height) return NONE;
     const unsigned char *at = pixel(p, right, down);
     int blue = at[0] > 180, green = at[1] > 180, red = at[2] > 180, dark = (at[0] < 75) + (at[1] < 75) + (at[2] < 75);
