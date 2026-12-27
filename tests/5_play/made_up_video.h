@@ -34,6 +34,7 @@ struct made_up_video {
     int width, height, frames;
     int rate, rate_below;    /* so many frames in so many seconds; rate_below 0 is 1 */
     int key_every;           /* frames; 0: only the first is a key frame */
+    int broadcast;           /* 1: a transport stream, of which several can stand one behind the other in a file */
 };
 
 static void video_must(HRESULT result, const char *what)
@@ -120,7 +121,11 @@ static void write_a_video(const wchar_t *path, const struct made_up_video *v)
     video_must(CoInitializeEx(NULL, COINIT_MULTITHREADED), "start");
     video_must(MFStartup(MF_VERSION, MFSTARTUP_LITE), "start");
     IMFSinkWriter *writer;
-    video_must(MFCreateSinkWriterFromURL(path, NULL, NULL, &writer), "make the file");
+    IMFAttributes *container;
+    MFCreateAttributes(&container, 1);
+    IMFAttributes_SetGUID(container, &MF_TRANSCODE_CONTAINERTYPE, v && v->broadcast ? &MFTranscodeContainerType_MPEG2 : &MFTranscodeContainerType_MPEG4);
+    video_must(MFCreateSinkWriterFromURL(path, NULL, container, &writer), "make the file");
+    IMFAttributes_Release(container);
 
     DWORD loud, seen = 0;
     IMFMediaType *type = loud_type(&MFAudioFormat_AAC);
@@ -167,4 +172,18 @@ static void write_a_video(const wchar_t *path, const struct made_up_video *v)
     IMFSinkWriter_Release(writer);
     MFShutdown();
     CoUninitialize();
+}
+
+/* Two videos made for broadcasting, one behind the other in one file. */
+static void join_videos(const wchar_t *path, const wchar_t *first, const wchar_t *second)
+{
+    const wchar_t *const parts[] = { first, second };
+    FILE *whole = _wfopen(path, L"wb");
+    for (int i = 0; i < 2; i++) {
+        FILE *part = _wfopen(parts[i], L"rb");
+        if (!whole || !part) video_must(E_FAIL, "join the parts");
+        for (int byte; (byte = getc(part)) != EOF;) putc(byte, whole);
+        fclose(part);
+    }
+    fclose(whole);
 }
