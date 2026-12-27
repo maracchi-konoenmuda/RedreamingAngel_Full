@@ -6,6 +6,8 @@
 #include "report.h"
 
 enum { WINDOW, STAGE, DEPTH, MARKS, HAIR_ROUGH, HAIR_SHADE, SHADOW, GLOW, PICTURES = GLOW + GLOW_SIZES };    /* the places of enum gpu_picture's bits */
+static_assert(GPU_WINDOW == 1 << WINDOW && GPU_STAGE == 1 << STAGE && GPU_DEPTH == 1 << DEPTH && GPU_LEFT_MARKS == 1 << MARKS && GPU_HAIR_ROUGH == 1 << HAIR_ROUGH &&
+              GPU_HAIR_SHADE == 1 << HAIR_SHADE && GPU_SHADOW == 1 << SHADOW && GPU_GLOW == 1 << GLOW, "gpu.h names the same pictures, in the same order");
 enum { HAIR_SIDE = 1024 };                /* pixels; half a millimetre each, before a face */
 /* From the light the stage is 8 by 6 m (shadow.hlsli says why): 2 mm for each pixel. The edge of a shadow on a dancer is 10 mm wide,
  * five of them, so its steps are not seen. */

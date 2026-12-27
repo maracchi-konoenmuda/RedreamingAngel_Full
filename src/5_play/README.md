@@ -43,6 +43,7 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `timeline.c`, `timeline.hlsl` | the timeline along the bottom, and which moment lies under the mouse |
 | `private_files.c` | which private files are missing or cannot be used |
 | `gpu.c` | Direct3D 12: the device, and one picture after another in the window |
+| `gpu_inside.h` | what the files `gpu*.c` share, and nobody else needs |
 | `gpu_memory.c` | what lies in the graphics card's memory: buffers, textures, what each picture brings |
 | `gpu_pipeline.c` | what a shader is given, and how what it draws comes into the picture: what hides what |
 | `gpu_pictures.c` | the pictures that are drawn onto, and changing their size |
@@ -57,7 +58,12 @@ All keys and mouse moves stand in one table, `KEYS` in `controls.c`. A new key n
 
 ## The steps of a picture
 
-`STEPS` in `picture.c` lists them. The pictures that a step names are made ready for it by `gpu_pictures.c`: nothing else changes their state. A new step needs one line in the list, and a new picture to draw onto one line in `gpu_pictures.c`.
+`STEPS` in `picture.c` lists them. The pictures that a step names are made ready for it by `gpu_pictures.c`: nothing else changes their state. A new step needs one line in the list. A new picture to draw onto needs:
+
+- its bit in `enum gpu_picture` of `gpu.h`, before `GPU_GLOW`, whose sizes take the last bits;
+- its name in the list at the top of `gpu_pictures.c`, in the same place (the build stops if the two differ), and its line in `KINDS` there; if it holds no colors, `has_no_colors` names it too;
+- if shaders read it, its view in `gpu_inside.h`, before `GPU_GLOW_VIEW`: the views have the registers from `t12` on, in that order, so the register of the glow in `glow.hlsl` moves on by one;
+- if its format or its samples are not the stage's, a way `GPU_ON_...` in `gpu.h`, which `gpu_pipeline.c` turns into both.
 
 - **Shadows** come from one picture that the light takes of the stage: 8 by 6 m, 4096 by 3072 pixels, so 2 mm each. `shadow.hlsli` says why so large. A dancer who went further out would have no shadow there. Faces and eyes take no such shadow: the drawn look of a face says itself where the light goes.
 - **Glow** goes by the material, never by brightness. What glows writes so into the stage's fourth color, and only that is spread.
