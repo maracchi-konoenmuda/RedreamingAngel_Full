@@ -7,6 +7,7 @@
 #include <windows.h>
 
 enum { PICTURE_NAME = 64 };    /* letters, with the closing 0 */
+enum { KEY_WAS_DOWN = 1 << 30 };    /* in what Windows says of a key: it is held, and Windows repeats it */
 
 enum script_step {
     SCRIPT_GO_ON,      /* nothing more at this moment */

@@ -16,6 +16,7 @@ void dance_pause_or_go_on(void);
 void dance_go_to(double seconds, bool holds);
 void dance_let_go(void);
 void dance_go_to_section(int by);         /* to the first whole frame of the next (1) or of the one before (-1) */
+void dance_step(int by);                  /* pauses, and goes so many frames on, or back, but not beyond the first and the last */
 
 double dance_length(void);                /* s, from the song's beginning to the latest of three: the song's end, the last section's, and when they stand again */
 void dance_pass(double seconds);          /* so much time has passed */

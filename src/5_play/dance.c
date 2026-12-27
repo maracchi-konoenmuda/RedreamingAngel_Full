@@ -89,6 +89,14 @@ void dance_go_to_section(int by)
     dance_go_to(frame / FRAMES_A_SECOND, false);
 }
 
+void dance_step(int by)
+{
+    /* From the frame that is shown; once it is paused, the sound card may tell a moment a little later. */
+    int to = dance_text_frame(song_at()) + by, last = (int)ceil(dance_length() * FRAMES_A_SECOND - SAME_FRAME) - 1;
+    song_pause();
+    song_go_to((double)max(0, min(to, last)) / FRAMES_A_SECOND, false);
+}
+
 void dance_begin(void) { song_begin(); }
 
 void dance_pause_or_go_on(void)

@@ -21,7 +21,6 @@ enum { MARKER_ABOVE = 4 };                  /* over the sections, and still belo
 enum { BARS_IN_A_GROUP = 4, TICK = 4, LEAST_BETWEEN_TICKS = 5 };
 enum { SIGN = 22, LEGEND_FROM = 920 };      /* a sign's width in the legend; in narrower windows it would meet the writing */
 static const double UNITS_HIGH = 1080;      /* a higher window gets larger letters, as one sits farther from it */
-static const double SAME_FRAME = 1e-4;      /* of a frame; the clock is not exact to the last digit */
 static const double CLIP_SHARE = 0.75;      /* of the sign for an open way out; the spec does not say how long the way out is */
 
 static const char *const IN_WORDS[ACCEPTED_STATES] = { "open", "okayish", "accepted", "game's clip accepted, its way out open" };
@@ -245,8 +244,6 @@ static void time_in_words(double at, wchar_t to[16])
     swprintf_s(to, 16, L"%lld:%02lld.%02lld", hundredths / 6000, hundredths / 100 % 60, hundredths % 100);
 }
 
-static int frame_of(double at) { return (int)floor(at * FRAMES_A_SECOND + SAME_FRAME); }
-
 _Static_assert(sizeof(struct panel_values) <= 4 * GPU_CONSTANTS, "no more than the shaders get");
 
 /* What it lays is said here; the rest is for the caller: the marker, and what is lit. */
@@ -283,7 +280,7 @@ static void draw_writing(ID3D12GraphicsCommandList *list, double at, struct coun
         swprintf_s(words[1], _countof(words[1]), L"Beat %d", c.beat);
     }
     time_in_words(at, words[2]);
-    swprintf_s(words[3], _countof(words[3]), L"Frame %d", frame_of(at));
+    swprintf_s(words[3], _countof(words[3]), L"Frame %d", dance_text_frame(at));
     if (c.section >= 0) {
         wchar_t name[TEXT_ROOM + 1];
         wide(text->sections[c.section].name, name);
@@ -340,7 +337,7 @@ void timeline_write_down(struct timeline_window window, double at, const POINT *
     int under = section_under(mouse);
     wchar_t time[16];
     time_in_words(at, time);
-    report_line("bar %d beat %d time %ls frame %d marker %d section %s", c.bar, c.beat, time, frame_of(at), place_of(at),
+    report_line("bar %d beat %d time %ls frame %d marker %d section %s", c.bar, c.beat, time, dance_text_frame(at), place_of(at),
                 c.section >= 0 ? text->sections[c.section].name : "none");
     report_line("under the mouse: %s", under >= 0 ? text->sections[under].name : "nothing");
 }

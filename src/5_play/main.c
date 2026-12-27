@@ -8,6 +8,7 @@
 #include "figure.h"
 #include "floor.h"
 #include "gpu.h"
+#include "keys.h"
 #include "private_files.h"
 #include "report.h"
 #include "script.h"
@@ -23,7 +24,6 @@
 enum { WINDOW_WIDTH = 1280, WINDOW_HEIGHT = 720 };    /* the shape of the video, and fits on any screen */
 static const wchar_t FIRST_DANCE[] = L"dances\\redreaming-angel.txt";    /* unless --dance names another */
 enum { FRAME_DRAG_TIMER = 1 };
-enum { KEY_WAS_DOWN = 1 << 30 };           /* in what Windows says of a key */
 static const float GO_SPEED = 2;           /* m/s; across the stage in a few seconds */
 static const double SCRIPT_RATE = 60;      /* pictures a second in a hidden run, however long each takes */
 static const double LONGEST_STEP = 0.1;    /* s; after a halt the camera goes on from where it is, without a leap */
@@ -97,17 +97,38 @@ static void move_mouse(HWND window, LPARAM place)
     if (choosing) dance_go_to(timeline_moment(for_timeline(window), mouse.x), true);
 }
 
+/* What chooses a moment itself ends a drag along the timeline. */
+static void key_chooses(void)
+{
+    if (!choosing) return;
+    end_choosing();
+    ReleaseCapture();
+}
+
+static void begin_anew(void) { key_chooses(); dance_begin(); }
+static void next_section(void) { key_chooses(); dance_go_to_section(1); }
+static void section_before(void) { key_chooses(); dance_go_to_section(-1); }
+static void frame_back(void) { key_chooses(); dance_step(-1); }
+static void frame_on(void) { key_chooses(); dance_step(1); }
+static void camera_home(void) { camera = CAMERA_START; }
+
+/* All keys and mouse moves there are, in the order of the program's own list. A new key needs one line here, and nothing else but what it does. */
+static const struct key KEYS[] = {
+    { L"F6", L"begins dance and song from the beginning", VK_F6, begin_anew },
+    { L"Space", L"stops both, and goes on with both", VK_SPACE, dance_pause_or_go_on },
+    { L"F7", L"goes to the next section", VK_F7, next_section, KEY_ALONE },
+    { L"Shift+F7", L"goes to the section before", VK_F7, section_before, KEY_WITH_SHIFT },
+    { L",", L"stops, and goes one frame back; held down, on and on", VK_OEM_COMMA, frame_back, KEY_GOES_ON },
+    { L".", L"stops, and goes one frame on; held down, on and on", VK_OEM_PERIOD, frame_on, KEY_GOES_ON },
+    { L"Home", L"takes the camera back to where it began", VK_HOME, camera_home },
+};
+
 static LRESULT CALLBACK on_message(HWND window, UINT message, WPARAM w, LPARAM l)
 {
     switch (message) {
     case WM_KEYDOWN:
         held[w & 0xFF] = true;
-        if (w == VK_HOME) camera = CAMERA_START;
-        if (l & KEY_WAS_DOWN) return 0;                           /* Windows repeats a key that is held */
-        if (choosing && (w == VK_F6 || w == VK_F7)) { end_choosing(); ReleaseCapture(); }    /* the key has chosen */
-        if (w == VK_F6) dance_begin();
-        if (w == VK_F7) dance_go_to_section(held[VK_SHIFT] ? -1 : 1);
-        if (w == VK_SPACE) dance_pause_or_go_on();
+        keys_press(w, held[VK_SHIFT], l & KEY_WAS_DOWN);
         return 0;
     case WM_KEYUP: held[w & 0xFF] = false; return 0;
     case WM_SYSKEYUP: held[w & 0xFF] = false; break;              /* a key let go while Alt is held */
@@ -319,6 +340,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     }
     text = dance_text_open(dance);
     camera = CAMERA_START;
+    keys_start(KEYS, _countof(KEYS));
     HWND window = open_window();
     gpu_start(window, report_hidden());
     floor_start();

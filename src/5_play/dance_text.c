@@ -13,6 +13,7 @@ static const double SLOWEST = 20, FASTEST = 400;      /* beats a minute; no musi
 static const double LATEST_BEGIN = 600;               /* s; no song and no dance waits so long, so the file is wrong */
 static const float FARTHEST_MARK = 100;               /* m; far beyond the floor, so the file is wrong */
 enum { MOST_BEATS = 32, MOST_BARS = 1000 };           /* in a bar, and in a song of an hour */
+static const double SAME_FRAME = 1e-4;                /* of a frame; nor is it here */
 static const double SAME_BEAT = 1e-6;                 /* of a beat; the clock is not exact to the last digit */
 
 static struct dance_text text;
@@ -176,6 +177,8 @@ const struct dance_text *dance_text_open(const wchar_t *from)
             report_stop("%ls: %s has no line \"%s\".", path, text.dancers[i].name, marked[i] ? "file" : "mark");
     return &text;
 }
+
+int dance_text_frame(double at) { return (int)floor(at * FRAMES_A_SECOND + SAME_FRAME); }
 
 double dance_text_bar(const struct dance_text *t, int bar) { return t->first_bar + (bar - 1) * t->beats * 60 / t->tempo; }
 
