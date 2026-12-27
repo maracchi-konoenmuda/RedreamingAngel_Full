@@ -166,6 +166,27 @@ static void never_over_another(void)
     check(earlier_untouched(), "and they are as they were");
 }
 
+/* A .part file that the tool did not make may belong to a run that is going on: here a file of somebody's own, and then one more name of an earlier file. */
+static void never_over_a_part(void)
+{
+    static const char THEIRS[] = "another run's work";
+    count_files(INTO, L"*", 1);
+    write_file(INTO, L"Bea.dance.part", THEIRS, sizeof THEIRS);
+    for (int run = 0; run < 2; run++) {
+        check(separate(DANCE_ENDS_IN, INTO, ALL) == 1 && says("Bea.dance.part lies in the new folder already.") && says("Nothing was written."), "a .part file that is there stops it");
+        check(holds(INTO, L"Bea.dance.part", THEIRS, sizeof THEIRS), "that file is left as it is, byte for byte");
+        check(count_files(INTO, L"*", 0) == 1, "and nothing else is written");
+    }
+    count_files(INTO, L"*", 1);
+    check(CreateHardLinkW(L"build\\tests\\separate\\new\\Ada.character.part", L"build\\tests\\separate\\earlier\\Ada.character", NULL), "a file can have a second name");
+    check(separate(DANCE_ENDS_IN, INTO, ALL) == 1 && says("Ada.character.part lies in the new folder already."), "a second name of an earlier file stops it too");
+    check(earlier_untouched() && is_there(INTO, L"Ada.character.part"), "and that file is as it was, under both names");
+    count_files(INTO, L"*", 1);
+    check(separate(DANCE_ENDS_IN, INTO, ALL) == 0, "once it is gone, the tool goes on");
+    are_right("after a .part file");
+    check(count_files(INTO, L"*", 0) == 9, "and leaves no .part file of its own");
+}
+
 static void refuses(const char *dance, const char *files, const char *why)
 {
     count_files(INTO, L"*", 1);
@@ -228,6 +249,7 @@ int main(void)
     parts_them();
     again();
     never_over_another();
+    never_over_a_part();
     damaged();
     printf("%d passed, %d failed\n", passed, failed);
     return failed != 0;

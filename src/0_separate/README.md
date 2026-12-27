@@ -19,9 +19,11 @@ This was needed once, to bring over what the earlier project had made. It stays,
 
 ## What it takes care of
 
-- It writes over nothing. If a file is there already and is the same, it says so; if it differs, it stops.
+- It writes over nothing, and deletes nothing that it did not make. If a file is there already and is the same, it says so; if it differs, it stops.
 - It reads each new file back as the viewer does, and compares it with the earlier one: everything in it, and where every bone is and what the face does in each frame of the dance.
-- Until all files are written and compared they are called `.part`. If anything is wrong they are deleted, nothing else has been written, and it ends with 1. After a power cut `.part` files may be left: the next run writes them anew.
+- Until all files are written and compared they are called `.part`. If anything is wrong until then they are deleted, nothing else has been written, and it ends with 1.
+- Then they get their names, one after another. If Windows refuses one of them, it says so and ends with 1: the files before it have their names and are whole, the others are deleted, and another run adds them.
+- A `.part` file that is there already stops it: it may belong to another run that is going on. After a power cut some may be left; if no run is going on, delete them, and run it again.
 - The same earlier files always give the same bytes.
 - The list, `clips-that-are-gone.txt`, holds the game's names, and stays in `data/`.
 

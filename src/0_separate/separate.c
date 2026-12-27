@@ -1,7 +1,7 @@
 /* separate.c: parts the earlier project's characters: each outfit and each dance becomes a file of its own, and the clips of combat go.
  * In:     the files of characters and their outfits, what the name of the dance's clip ends in, and a folder for the new files
  * Out:    <name>.character or <name>.outfit, and <name>.dance, of each; clips-that-are-gone.txt; what was done. Ends with 1 if anything was wrong;
- *         then no file has been written
+ *         then no file has been written, unless one could not be given its name at the end: those before it have theirs, and are whole
  * Test:   tests/0_separate/test_separate.c */
 #include "compare.h"
 #include "list.h"
