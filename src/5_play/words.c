@@ -3,6 +3,7 @@
  * Out:    the panel, drawn into the picture
  * Test:   tests/5_play/test_start.c */
 #include "words.h"
+#include "layout.h"
 #include "report.h"
 #include "words_vs.h"
 #include "words_ps.h"
@@ -51,10 +52,12 @@ void words_start(const wchar_t *text, UINT dots_per_inch)
 void words_draw(ID3D12GraphicsCommandList *list, int width, int height)
 {
     if (!letters) return;
-    float constants[] = { (float)edge, (float)edge, (float)panel_width, (float)panel_height, (float)width, (float)height };
+    struct panel_values values = {
+        .corner = { (float)edge, (float)edge }, .size = { (float)panel_width, (float)panel_height }, .picture = { (float)width, (float)height },
+    };
     ID3D12GraphicsCommandList_SetPipelineState(list, pipeline);
-    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, 0, _countof(constants), constants, 0);
-    ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, 1, ID3D12Resource_GetGPUVirtualAddress(letters));
+    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof values / 4, &values, 0);
+    ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_BUFFER, ID3D12Resource_GetGPUVirtualAddress(letters));
     ID3D12GraphicsCommandList_DrawInstanced(list, 4, 1, 0, 0);
 }
 

@@ -4,6 +4,7 @@
  * Out:    the timeline, drawn into the picture; the moment that a place on it stands for
  * Test:   tests/5_play/test_timeline.c */
 #include "timeline.h"
+#include "layout.h"
 #include "report.h"
 #include "timeline_vs.h"
 #include "timeline_ps.h"
@@ -21,9 +22,6 @@ enum { SIGN = 22, LEGEND_FROM = 920 };      /* a sign's width in the legend; in 
 static const double UNITS_HIGH = 1080;      /* a higher window gets larger letters, as one sits farther from it */
 static const double SAME_FRAME = 1e-4;      /* of a frame; the clock is not exact to the last digit */
 static const double CLIP_SHARE = 0.75;      /* of the sign for an open way out; the spec does not say how long the way out is */
-
-/* What lies at a pixel; as in timeline.hlsl. */
-enum ground { PANEL, QUIET, SECTION, FINE_LINE, SIGN_OPEN, SIGN_OKAYISH, SIGN_ACCEPTED, NOTE };
 
 static const char *const IN_WORDS[ACCEPTED_STATES] = { "open", "okayish", "accepted", "game's clip accepted, its way out open" };
 
@@ -139,14 +137,14 @@ static void lay_out(struct timeline_window window)
     }
 }
 
-static void fill(struct paper *p, RECT r, enum ground ground)
+static void fill(struct paper *p, RECT r, uint ground)
 {
     for (int y = max(0, r.top); y < min(p->height, r.bottom); y++)
         for (int x = max(0, r.left); x < min(p->width, r.right); x++)
             p->pixels[y * p->width + x] = (p->pixels[y * p->width + x] & 0xFF) | (DWORD)ground << 8;
 }
 
-static void outline(struct paper *p, RECT r, enum ground ground)
+static void outline(struct paper *p, RECT r, uint ground)
 {
     int thick = max(1, px(1));
     fill(p, (RECT){ r.left, r.top, r.right, r.top + thick }, ground);
@@ -162,13 +160,13 @@ static void sign(struct paper *p, RECT r, enum accepted accepted)
     if (accepted == OKAYISH) {
         for (int y = r.top; y < r.bottom; y++)
             for (int x = r.left; x < r.right; x++)
-                if ((x + y) / stripe % 2) fill(p, (RECT){ x, y, x + 1, y + 1 }, SIGN_OKAYISH);
-        outline(p, r, SIGN_OKAYISH);
+                if ((x + y) / stripe % 2) fill(p, (RECT){ x, y, x + 1, y + 1 }, GROUND_OKAYISH);
+        outline(p, r, GROUND_OKAYISH);
         return;
     }
-    if (accepted != ACCEPTED) outline(p, r, SIGN_OPEN);
+    if (accepted != ACCEPTED) outline(p, r, GROUND_OPEN);
     if (accepted == WAY_OUT_OPEN) r.right = r.left + (int)lround((r.right - r.left) * CLIP_SHARE);
-    if (accepted != OPEN) fill(p, r, SIGN_ACCEPTED);
+    if (accepted != OPEN) fill(p, r, GROUND_ACCEPTED);
 }
 
 static void write(struct paper *p, HFONT with, const wchar_t *words, RECT r, UINT how)
@@ -188,7 +186,7 @@ static void draw_legend(struct paper *p)
         RECT words = { right - width_of(p->dc, WORDS[i]), px(WRITING_TOP), right, px(BARS_TOP) - px(2) };
         write(p, small_letters, WORDS[i], words, DT_LEFT);
         GdiFlush();
-        fill(p, words, QUIET);
+        fill(p, words, GROUND_QUIET);
         RECT box = { words.left - px(SIGN + 6), middle - half, words.left - px(6), middle - half + px(ACCEPTED_BOTTOM - ACCEPTED_TOP) };
         sign(p, box, STATES[i]);
         right = box.left - px(EDGE);
@@ -216,21 +214,21 @@ static void draw_still(void)
     GdiFlush();
     size_t count = (size_t)p.width * p.height;
     for (size_t i = 0; i < count; i++) p.pixels[i] &= 0xFF;    /* white on black: any color tells the coverage */
-    fill(&p, (RECT){ 0, px(BARS_TOP) - px(2), p.width, px(SECTIONS_TOP) }, QUIET);
+    fill(&p, (RECT){ 0, px(BARS_TOP) - px(2), p.width, px(SECTIONS_TOP) }, GROUND_QUIET);
 
     int bars = text->sections[text->section_count - 1].last;
     int thick = max(1, px(1));
     if (place_of(dance_text_bar(text, 1 + BARS_IN_A_GROUP)) - place_of(dance_text_bar(text, 1)) >= px(LEAST_BETWEEN_TICKS))
         for (int bar = 1; bar <= bars; bar += BARS_IN_A_GROUP) {
             int x = place_of(dance_text_bar(text, bar));
-            fill(&p, (RECT){ x, px(SECTIONS_TOP) - px(TICK) + px(1), x + thick, px(SECTIONS_TOP) }, FINE_LINE);
+            fill(&p, (RECT){ x, px(SECTIONS_TOP) - px(TICK) + px(1), x + thick, px(SECTIONS_TOP) }, GROUND_FINE_LINE);
         }
     for (int i = 0; i < text->section_count; i++) {
-        fill(&p, (RECT){ left_of(i), px(SECTIONS_TOP), right_of(i), px(SECTIONS_BOTTOM) }, SECTION);
+        fill(&p, (RECT){ left_of(i), px(SECTIONS_TOP), right_of(i), px(SECTIONS_BOTTOM) }, GROUND_SECTION);
         sign(&p, (RECT){ left_of(i), px(ACCEPTED_TOP), right_of(i), px(ACCEPTED_BOTTOM) }, text->sections[i].accepted);
     }
     draw_legend(&p);
-    fill(&p, (RECT){ 0, 0, p.width, thick }, FINE_LINE);
+    fill(&p, (RECT){ 0, 0, p.width, thick }, GROUND_FINE_LINE);
     for (size_t i = 0; i < count; i++) p.pixels[i] &= 0xFFFF;
     still = gpu_buffer(p.pixels, count * sizeof *p.pixels);
     paper_close(&p);
@@ -281,26 +279,30 @@ static void time_in_words(double at, wchar_t to[16])
 
 static int frame_of(double at) { return (int)floor(at * FRAMES_A_SECOND + SAME_FRAME); }
 
-static void draw_panel(ID3D12GraphicsCommandList *list, D3D12_GPU_VIRTUAL_ADDRESS pixels, RECT r, const float lit_and_marker[4])
+_Static_assert(sizeof(struct panel_values) <= 4 * GPU_CONSTANTS, "no more than the shaders get");
+
+/* What it lays is said here; the rest is for the caller: the marker, and what is lit. */
+static void draw_panel(ID3D12GraphicsCommandList *list, D3D12_GPU_VIRTUAL_ADDRESS pixels, RECT r, struct panel_values values)
 {
-    float constants[] = { (float)r.left, (float)r.top, (float)(r.right - r.left), (float)(r.bottom - r.top), (float)laid.width, (float)laid.height,
-                          lit_and_marker[0], lit_and_marker[1], lit_and_marker[2], lit_and_marker[3], (float)unit };
+    values.corner = (float2){ (float)r.left, (float)r.top };
+    values.size = (float2){ (float)(r.right - r.left), (float)(r.bottom - r.top) };
+    values.picture = (float2){ (float)laid.width, (float)laid.height };
+    values.unit = (float)unit;
     ID3D12GraphicsCommandList_SetPipelineState(list, pipeline);
-    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, _countof(constants), constants, 0);
+    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof values / 4, &values, 0);
     ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_BUFFER, pixels);
     ID3D12GraphicsCommandList_DrawInstanced(list, 4, 1, 0, 0);
 }
 
 /* The upper left part of the line's paper, laid at a place in the picture. */
-static void draw_line(ID3D12GraphicsCommandList *list, int x, int y, int width, int height, enum ground ground)
+static void draw_line(ID3D12GraphicsCommandList *list, int x, int y, int width, int height, uint ground)
 {
-    static const float NOTHING[4] = { 0, 0, -1, 0 };
     D3D12_GPU_VIRTUAL_ADDRESS place;
     GdiFlush();
     DWORD *to = gpu_for_this_picture((size_t)width * height * sizeof *to, &place);
     for (int row = 0; row < height; row++)
         for (int i = 0; i < width; i++) to[row * width + i] = (line.pixels[row * line.width + i] & 0xFF) | (DWORD)ground << 8;
-    draw_panel(list, place, (RECT){ x, y, x + width, y + height }, NOTHING);
+    draw_panel(list, place, (RECT){ x, y, x + width, y + height }, (struct panel_values){ .marker = NO_MARKER });
 }
 
 /* The numbers have fixed places, so that nothing in the line moves while they count. */
@@ -326,7 +328,7 @@ static void draw_writing(ID3D12GraphicsCommandList *list, double at, struct coun
         write(&line, letters, words[i], (RECT){ x, 0, max(x, room), height }, DT_LEFT | DT_END_ELLIPSIS);
         x += i < 4 ? width_of(line.dc, WIDEST[i]) + px(EDGE) : width_of(line.dc, words[4]);
     }
-    draw_line(list, 0, laid.height - px(PANEL_HEIGHT) + px(WRITING_TOP), min(laid.width, x), height, PANEL);
+    draw_line(list, 0, laid.height - px(PANEL_HEIGHT) + px(WRITING_TOP), min(laid.width, x), height, GROUND_PANEL);
 }
 
 /* The whole name of the section under the mouse, above the timeline. */
@@ -347,7 +349,7 @@ static void draw_note(ID3D12GraphicsCommandList *list, int section)
     write(&line, small_letters, about, (RECT){ px(GAP), middle, width - px(GAP), line.height - px(GAP) / 2 }, DT_LEFT | DT_END_ELLIPSIS);
     int x = (left_of(section) + right_of(section) - width) / 2;
     x = max(0, min(x, laid.width - width));
-    draw_line(list, x, laid.height - px(PANEL_HEIGHT) - line.height - px(GAP) / 2, width, line.height, NOTE);
+    draw_line(list, x, laid.height - px(PANEL_HEIGHT) - line.height - px(GAP) / 2, width, line.height, GROUND_NOTE);
 }
 
 void timeline_draw(ID3D12GraphicsCommandList *list, struct timeline_window window, double at, const POINT *mouse)
@@ -355,12 +357,9 @@ void timeline_draw(ID3D12GraphicsCommandList *list, struct timeline_window windo
     lay_out(window);
     if (!still) draw_still();
     struct count c = dance_text_count(text, at);
-    float lit_and_marker[4] = { 0, 0, (float)place_of(at), (float)(px(SECTIONS_TOP) - px(MARKER_ABOVE)) };
-    if (c.section >= 0) {
-        lit_and_marker[0] = (float)left_of(c.section);
-        lit_and_marker[1] = (float)right_of(c.section);
-    }
-    draw_panel(list, ID3D12Resource_GetGPUVirtualAddress(still), (RECT){ 0, laid.height - px(PANEL_HEIGHT), laid.width, laid.height }, lit_and_marker);
+    struct panel_values values = { .marker = (float)place_of(at), .marker_top = (float)(px(SECTIONS_TOP) - px(MARKER_ABOVE)) };
+    if (c.section >= 0) values.lit = (float2){ (float)left_of(c.section), (float)right_of(c.section) };
+    draw_panel(list, ID3D12Resource_GetGPUVirtualAddress(still), (RECT){ 0, laid.height - px(PANEL_HEIGHT), laid.width, laid.height }, values);
     draw_writing(list, at, c);
     int under = section_under(mouse);
     if (under >= 0) draw_note(list, under);

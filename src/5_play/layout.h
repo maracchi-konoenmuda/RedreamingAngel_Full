@@ -1,9 +1,10 @@
 /* layout.h: what C hands to the shaders, and where each value lies in it. It is written once, here, and both include it.
  * In:     nothing
- * Out:    the vertices, joints, paint, textures and camera, as C fills them in and as the shaders read them
+ * Out:    the vertices, joints, paint, textures, camera and panels, as C fills them in and as the shaders read them
  * Test:   tests/5_play/test_look.c
  *
- * No value may cross from one row of 16 bytes into the next, or C and the shaders would look for it in two places. */
+ * In the constants (camera_values, panel_values) no value may cross from one row of 16 bytes into the next, or C and the
+ * shaders would look for it in two places. What lies in buffers, as the vertices do, has no such rows. */
 #ifndef LAYOUT_H
 #define LAYOUT_H
 
@@ -83,5 +84,26 @@ struct camera_values {
     float3 forward;  float own_0;         /* own_0 to own_3: for each shader's own use */
     float own_1, own_2, own_3, unused;
 };
+
+struct panel_values {        /* a panel over the picture: the words, and the parts of the timeline */
+    float2 corner, size;     /* its upper left, and how large it is; pixels */
+    float2 picture;          /* the whole picture's size, in pixels */
+    float2 lit;              /* the rest is the timeline's: from where to where the current section goes; pixels from the panel's left */
+    float marker;            /* the current moment, in pixels from the panel's left; NO_MARKER for none */
+    float marker_top;        /* pixels from the panel's top */
+    float unit;              /* how many pixels a pixel of an ordinary screen has here */
+    float unused;
+};
+#define NO_MARKER -1
+
+/* What lies at a pixel of the timeline: above the lowest 8 bits, which say how much of it letters cover. */
+#define GROUND_PANEL 0
+#define GROUND_QUIET 1       /* the panel, under quieter letters */
+#define GROUND_SECTION 2
+#define GROUND_FINE_LINE 3
+#define GROUND_OPEN 4        /* the signs for what is accepted */
+#define GROUND_OKAYISH 5
+#define GROUND_ACCEPTED 6
+#define GROUND_NOTE 7        /* the note at the mouse */
 
 #endif
