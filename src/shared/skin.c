@@ -3,7 +3,7 @@
  * Out:    where these points are
  * Test:   tests/6_check/test_check.c */
 #include "skin.h"
-#include "body.h"
+#include "bone_name.h"
 #include "memory.h"
 #include <stdlib.h>
 #include <string.h>

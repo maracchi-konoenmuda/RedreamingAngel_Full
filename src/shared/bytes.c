@@ -25,12 +25,15 @@ bool bytes_put(struct bytes *b, const void *from, size_t size)
     return true;
 }
 
-bool bytes_begin(struct bytes *b)
+bool bytes_begin_with_room(struct bytes *b, size_t room)
 {
     const struct file_head none = { 0 };
-    *b = (struct bytes){ 0 };
-    return bytes_put(b, &none, sizeof none);
+    *b = (struct bytes){ .all = malloc(room), .room = room };
+    if (!b->all) b->room = 0;
+    return b->all && bytes_put(b, &none, sizeof none);
 }
+
+bool bytes_begin(struct bytes *b) { return bytes_begin_with_room(b, FIRST_ROOM); }
 
 enum { WAIT_FOR_NAME = 10000, BETWEEN_TRIES = 100 };    /* ms. A virus scanner or the search of Windows may hold a new file, or one in a new folder, for a moment */
 

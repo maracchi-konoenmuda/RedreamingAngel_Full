@@ -1,0 +1,18 @@
+/* bone_name.c: what the game calls the bones of its characters, and what of that is the same for all of them.
+ * In:     the name of a bone
+ * Out:    what it is called whoever has it, and on which side it is
+ * Test:   tests/6_check/test_check.c */
+#include "bone_name.h"
+#include <string.h>
+
+static const char OF_THE_BODY[] = "Bip";    /* so begins every bone of the body itself; a number follows */
+
+const char *name_on_body(const char *bone)
+{
+    if (strncmp(bone, OF_THE_BODY, sizeof OF_THE_BODY - 1)) return NULL;
+    bone += sizeof OF_THE_BODY - 1;
+    bone += strspn(bone, "0123456789");
+    return *bone == ' ' ? bone + 1 : NULL;
+}
+
+bool is_left(const char *bone) { return strstr(bone, " L ") || strstr(bone, "_L_"); }

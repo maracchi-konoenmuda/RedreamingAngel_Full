@@ -1,6 +1,6 @@
 # shared: what more than one step needs
 
-- **In:** the files of a character, of her other outfit and of her dance, and a moment; a dance's text file
+- **In:** the files of a character, of her other outfit and of her dance, and a moment; a dance's text file; what was read of the rehearsal video
 - **Out:** what is in them, or in plain words why they cannot be used; her pose at that moment, and its section, bar and beat
 
 Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
@@ -19,6 +19,16 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `dance_text.c` | reads a dance's text file, says what is wrong in it, and tells section, bar and beat of a moment |
 | `place.c` | where the project's folders and the dance's text file lie, wherever a program is started from |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip or a dance |
+| `bone_name.c` | what a bone is called whoever has it |
+| `shoulder.c` | how far a shoulder goes up with its arm in the game's clips |
+| `skin.c` | chooses points of her skin or clothes, and tells where they are in a pose |
+| `reading_file.c`, `bones.c` | read a `.reading`; the skeleton that GEM-X reads: what hangs on what |
+| `seen.c` | what the AI models saw of a dancer, from a `.reading` or from the earlier files: joints, how her feet go in the picture, where she is hidden |
+| `studio.c` | the camera of the rehearsal video, and where on the studio's floor a spot of its picture is |
+| `npz.c`, `inflate.c` | read the files of numbers in which the earlier readings are stored |
+| `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
+| `bytes.c` | puts a file together in memory, and writes it so that nobody sees it before it is whole |
+| `memory.c` | gives memory, and stops the program if there is none |
 | `vertex.h` | how vertices and stuffs lie in the file and in the graphics card's memory: both C and HLSL read it |
 
 ## The files
@@ -27,6 +37,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 |---|---|---|
 | `.character` | one character in her default outfit: bones, textures, materials, parts, face shapes, the game's clips in town, in menus, of moods and faces, and poses of the story; and settings for swinging, looking and driving | nothing |
 | `.outfit` | what is different in another outfit | the character's file that it was made with |
+| `.reading` | a dancer of the rehearsal video as the AI models read her: joints, turns and doubts; `reading_file.h` says how it is laid out | nothing |
 | `.dance` | what moves her, frame by frame, in one outfit. That of another outfit holds only what the default one's does not move | the character's or outfit's file that it was made for |
 
 Each says in its first bytes which kind and which version it is, and carries a checksum. A dance knows the checksum of the file it was made for, and is refused with any other. The dance of another outfit has to be as long as that of the default outfit, but does not say which one that is: so a new try at a section changes only the `.dance` file.

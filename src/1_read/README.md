@@ -42,7 +42,7 @@ Beyond the right column a value may be only at a moment that is in doubt, and ea
 
 | File | What it is |
 |---|---|
-| `<dancer>.reading` | where her joints are and how they are turned, in each frame: the three made one, and each by itself; her doubts. `files.h` says how it is laid out, and `reading.c` reads it |
+| `<dancer>.reading` | where her joints are and how they are turned, in each frame: the three made one, and each by itself; her doubts. `src/shared/reading_file.h` says how it is laid out, and `reading_file.c` reads it |
 | `over the video.mp4` | the video with each dancer's outline and joints in her color |
 | `doubts.txt` | from when until when somebody is hidden, was not found, or the three ways do not agree |
 | `without-a-name.txt` | who was followed but is nobody by name: a reflection, or a dancer who was lost and found again. It is not there if there is nobody |
@@ -74,9 +74,8 @@ What it cannot see, and only a look over the video shows: two dancers whom SAM 3
 | `mask.c` | an outline as runs of pixels |
 | `task.c` | what GEM-X is given: the box round her, and what is painted over |
 | `models.py` | starts SAM 3.1 and GEM-X |
-| `bones.c` | the skeleton that GEM-X reads: what hangs on what |
 | `body.c` | what GEM-X has read, one way; turned back if it was mirrored |
-| `reading.c` | makes one reading of the three; writes and reads a `.reading` |
+| `reading.c` | makes one reading of the three, which is a `.reading` |
 | `doubts.c` | where a reading is not to be trusted, and by which limits |
 | `lists.c` | tells and writes down the doubts, and who has no name |
 | `over.c` | lays it over the video |
@@ -85,4 +84,6 @@ What it cannot see, and only a look over the video shows: two dancers whom SAM 3
 | `compare.c` | how far two readings are apart, and the limit |
 | `run.c` | starts another program without a window |
 | `work.c` | the folder of a reading, and what of it is done |
-| `bytes.c`, `files.h` | how the files are written, and how they are laid out |
+| `files.h` | how the files are laid out |
+
+The skeleton that GEM-X reads (`bones.c`), what a `.reading` looks like and how files are written stand in [`src/shared/`](../shared/README.md).

@@ -1,0 +1,11 @@
+/* bone_name.h: what the game calls the bones of its characters, and what of that is the same for all of them.
+ * In:     the name of a bone
+ * Out:    what it is called whoever has it, and on which side it is
+ * Test:   tests/6_check/test_check.c */
+#pragma once
+#include <stdbool.h>
+
+enum { LEFT, RIGHT, SIDES };                             /* always her own */
+
+const char *name_on_body(const char *bone);              /* L Hand for Bip001 L Hand; NULL for what is not a bone of the body itself, such as hair */
+bool is_left(const char *bone);

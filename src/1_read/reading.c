@@ -1,6 +1,6 @@
-/* reading.c: a dancer as she was read: three ways, and those made one.
- * In:     her body as each of the three ways has it; or a .reading
- * Out:    a .reading; or what is in it
+/* reading.c: makes one reading of the three ways in which a dancer was read.
+ * In:     her body as each of the three ways has it
+ * Out:    the bytes of a .reading
  * Test:   tests/1_read/test_read.c */
 #include "reading.h"
 #include "doubts.h"
@@ -82,34 +82,4 @@ bool reading_make(const struct body ways[WAYS], const struct outlines *o, int da
         if (memcmp(ways[w].bones.names, ways->bones.names, sizeof ways->bones.names)) return refuse(why, "the three ways to read %s have not the same joints.", o->names[dancer]);
     }
     return put_reading(ways, o, dancer, lens, made) || refuse(why, "there is no memory for the reading.");
-}
-
-static bool take_joints(struct reader *from, size_t all, struct joints *j)
-{
-    j->places = take(from, all, sizeof *j->places, "the joints");
-    j->turns = j->places ? take(from, all, sizeof *j->turns, "the turns") : NULL;
-    return j->turns != NULL;
-}
-
-bool reading_open(const wchar_t *path, struct reading *r, char why[REASON_ROOM])
-{
-    struct reader from = { .why = why };
-    *r = (struct reading){ .file = file_open(path, &READING_FILE, &from) };
-    const struct file_reading *h = r->head = r->file ? take(&from, 1, sizeof *r->head, "its beginning") : NULL;
-    bool right = h && ((h->frames > 0 && h->joints > 0 && h->joints <= MOST_JOINTS && h->first >= 0 && ends(h->dancer, NAME_ROOM)) || refuse(why, "its numbers make no sense."));
-    const void *names = right ? take(&from, h->joints, NAME_ROOM, "the names") : NULL;
-    size_t frames = right ? h->frames : 0, all = right ? frames * h->joints : 0;
-    right = names && bones_know(&r->bones, names, h->joints, why) && (r->still = take(&from, h->joints, sizeof *r->still, "how she stands")) != NULL
-         && take_joints(&from, all, &r->one) && (r->doubts = take(&from, frames, sizeof *r->doubts, "the doubts")) != NULL
-         && (r->areas = take(&from, frames, sizeof *r->areas, "how much is seen")) != NULL;
-    for (int w = 0; right && w < WAYS; w++)
-        right = take_joints(&from, all, &r->ways[w]) && (r->points[w] = take(&from, all, sizeof **r->points, "the places in the picture")) != NULL;
-    if (!right) reading_close(r);
-    return right;
-}
-
-void reading_close(struct reading *r)
-{
-    file_close(r->file);
-    *r = (struct reading){ 0 };
 }

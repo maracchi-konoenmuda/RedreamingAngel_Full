@@ -57,7 +57,7 @@ What a fault is measured by, and when it is looked for at all, hangs on some sma
 | shoulders | an arm is raised from 80 degrees on, for 0.3 s or more, as a shoulder may come a little after it; what counts is the middle of 0.3 s round each frame | `by_herself.c` |
 | arms in another | a trunk is taken for 17 cm thick round its middle line, a leg for 12, an arm for 6 | `limits.h` |
 | jumps | those of one dancer with a quarter of a second or less between them are told as one, by the worst bone | `limits.h` |
-| hidden | less than 45 % of the dancer's outline is left, of the most within a second | `reading.c` |
+| hidden | less than 45 % of the dancer's outline is left, of the most within a second | `src/shared/seen.c` |
 
 The limits themselves stand in `limits.h`, each with its name.
 
@@ -81,12 +81,7 @@ The limits themselves stand in `limits.h`, each with its name.
 | `scene.c` | opens and measures the dancers, and opens the readings a section needs |
 | `body.c` | opens a dancer in one outfit and finds her joints |
 | `measure.c` | goes over the whole dance on all cores: where her joints are, how high her soles, how deep her arms are in clothes |
-| `skin.c` | chooses points of her skin or clothes, and tells where they are in a pose |
 | `clothes.c` | how far out clothes and body are round her hips, and how deep a point is in them |
 | `reading.c` | makes the readings of a dancer ready: her head, her feet, and where she is hidden |
-| `studio.c` | the camera of the rehearsal video, and where on the studio's floor a spot of its picture is |
-| `npz.c`, `inflate.c` | read the files of numbers in which the readings are stored |
-| `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
-| `memory.c` | gives memory, and stops the program if there is none |
 
-Where bones are at a moment is worked out by [`src/shared/pose.c`](../shared/README.md), as in the review room.
+Where bones are at a moment is worked out by `pose.c` of [`src/shared/`](../shared/README.md), as in the review room. From there come too what the AI models saw (`seen.c`), the points of her skin, the studio's camera, and the small work on rows of numbers.

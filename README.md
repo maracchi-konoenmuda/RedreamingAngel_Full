@@ -122,7 +122,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 
 | Also | |
 |---|---|
-| [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a dance's text, the files of a character and of her dance, and her pose |
+| [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a dance's text, the files of a character and of her dance, what was read of the video, and her pose |
 | [`dances/`](dances/) | one text file for each dance, with its sections and what is accepted |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |

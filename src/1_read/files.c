@@ -8,4 +8,3 @@ const struct file_kind PEOPLE_FILE = { "SUN PEOP", 1, "a file of the people that
 const struct file_kind OUTLINES_FILE = { "SUN OUTL", 1, "a file of the dancers' outlines" };
 const struct file_kind TASK_FILE = { "SUN TASK", 1, "a task for GEM-X" };
 const struct file_kind BODY_FILE = { "SUN GEMX", 1, "a body that GEM-X read" };
-const struct file_kind READING_FILE = { "SUN READ", 1, "a reading" };

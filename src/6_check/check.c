@@ -3,12 +3,15 @@
  * Out:    the faults, and what could not be looked at; ends with 0 only if everything was looked at and nothing is wrong, see README.md
  * Test:   tests/6_check/test_check.c */
 #include "checks.h"
+#include "memory.h"
 #include "place.h"
 #include <windows.h>
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+_Static_assert(CANNOT == NO_MEMORY, "one number for whatever keeps it from ending");
 
 static struct scene scene;
 enum { ALL_OF_THEM = -1, NO_SUCH = -2 };

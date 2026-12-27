@@ -4,29 +4,14 @@
  * Test:   tests/0_separate/test_separate.c */
 #include "write.h"
 #include "character_inside.h"
-#include <stdlib.h>
 #include <string.h>
 
-/* A new file is never larger than the earlier one: it holds nothing that is not in there, and its clips begin with less. */
-static bool begin(struct bytes *b, const struct earlier *e)
-{
-    *b = (struct bytes){ malloc(((const struct file_head *)e->her.file)->length), sizeof(struct file_head) };
-    return b->all != NULL;
-}
+/* A new file is never larger than the earlier one: it holds nothing that is not in there, and its clips begin with less. So with that much room nothing
+ * of what is put after this can fail. */
+static bool begin(struct bytes *b, const struct earlier *e) { return bytes_begin_with_room(b, ((const struct file_head *)e->her.file)->length); }
 
-static void put(struct bytes *b, const void *from, size_t size)
-{
-    memcpy(b->all + b->size, from, size);
-    b->size += size;
-}
+static void put(struct bytes *b, const void *from, size_t size) { bytes_put(b, from, size); }
 static void put_number(struct bytes *b, uint32_t number) { put(b, &number, sizeof number); }
-
-static void end(struct bytes *b, const struct file_kind *kind)
-{
-    struct file_head head = { .version = kind->version, .length = (uint32_t)b->size, .checksum = file_checksum(b->all + sizeof head, b->size - sizeof head) };
-    memcpy(head.mark, kind->mark, sizeof head.mark);
-    memcpy(b->all, &head, sizeof head);
-}
 
 /* Of each of her things, which of the default outfit's it is. The clips have other numbers now. */
 static void put_shared(struct bytes *b, const struct earlier *e, const struct earlier *defaults)
@@ -99,7 +84,7 @@ bool write_character(const struct earlier *e, const struct earlier *defaults, ui
     put(b, e->body, e->body_size);
     put_clips(b, e);
     put_rest(b, e);
-    end(b, defaults ? &OUTFIT_FILE : &CHARACTER_FILE);
+    bytes_put_head(b, defaults ? &OUTFIT_FILE : &CHARACTER_FILE);
     return true;
 }
 
@@ -109,12 +94,6 @@ bool write_dance(const struct earlier *e, uint32_t made_for, struct bytes *b)
     if (!begin(b, e)) return false;
     put(b, &(struct file_dance){ made_for, dance->head->frames, dance->head->tracks, dance->head->rate, dance->head->length, dance->head->leaves_outfit }, sizeof(struct file_dance));
     put(b, dance->tracks, dance->tracks_size);
-    end(b, &DANCE_FILE);
+    bytes_put_head(b, &DANCE_FILE);
     return true;
-}
-
-void bytes_free(struct bytes *made)
-{
-    free(made->all);
-    *made = (struct bytes){ 0 };
 }

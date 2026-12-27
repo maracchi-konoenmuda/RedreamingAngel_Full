@@ -6,6 +6,7 @@
 #include "even.h"
 #include "limits.h"
 #include "memory.h"
+#include "shoulder.h"
 #include <math.h>
 #include <stdlib.h>
 
@@ -40,8 +41,6 @@ void look_for_soles_in_floor(const struct scene *s, struct found *found)
 
 /* ---- Shoulders ---- */
 
-/* How high the game's animators have a shoulder go with its arm, over some 160 clips of each of the three. An arm at 0 hangs down, at 90 it is level. */
-static const double ARM_AT[] = { 0, 45, 60, 75, 90, 105, 120, 135, 150, 180 }, SHOULDER_RISES[_countof(ARM_AT)] = { 2, 2, 4.5, 8, 11, 15, 20, 26, 31, 35 };    /* degrees */
 static const double RAISED = 80;                   /* degrees; from here on an arm is raised: a little below level, where the shoulder begins to go up with it */
 enum { MAY_COME_LATE = FRAMES_A_SECOND * 3 / 10 };    /* frames; a shoulder may come after its arm by so many, so a raise that is shorter is not judged, and in a longer one the middle of so many counts */
 static const double DEGREES = 57.29577951308232;   /* in a radian */
@@ -66,7 +65,7 @@ static void shoulder_lacks(const struct measured *m, int side, float *low)
         struct vector neck = m->joints[NECK][f], spine = m->joints[SPINE1][f], shoulder = m->joints[upper][f];
         double arm = acos(cosine(from_to(shoulder, m->joints[fore][f]), from_to(neck, spine))) * DEGREES;
         raised[f] = arm > RAISED;
-        lacks[f] = between(arm, ARM_AT, SHOULDER_RISES, _countof(ARM_AT)) - (shoulder_lies(neck, spine, shoulder) - built);
+        lacks[f] = shoulder_rises(arm) - (shoulder_lies(neck, spine, shoulder) - built);
     }
     for (struct run r = { 0 }; next_run(raised, m->frames, &r);) {
         if (r.after - r.first < MAY_COME_LATE) continue;
