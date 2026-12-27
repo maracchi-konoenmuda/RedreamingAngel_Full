@@ -21,11 +21,18 @@ static void put_track(struct tracks *t, uint32_t which, struct track track)
     t->dance->clip.tracks[which] = track;
 }
 
+static uint32_t find_track(const struct clip *clip, int bone, uint32_t moves)    /* as many as there are if it has none of its own */
+{
+    uint32_t which = clip->borrowed;
+    while (which < clip->track_count && (clip->tracks[which].head.moves != moves || (int)clip->tracks[which].head.target != bone)) which++;
+    return which;
+}
+bool tracks_has(const struct tracks *t, int bone, uint32_t moves) { return find_track(&t->dance->clip, bone, moves) < t->dance->clip.track_count; }
+
 float *tracks_keys(struct tracks *t, int bone, uint32_t moves)
 {
     struct clip *clip = &t->dance->clip;
-    uint32_t which = clip->borrowed;
-    while (which < clip->track_count && (clip->tracks[which].head.moves != moves || (int)clip->tracks[which].head.target != bone)) which++;
+    uint32_t which = find_track(clip, bone, moves);
     if (which == clip->track_count) return NULL;
     for (int i = 0; i < t->count; i++) if (t->changed[i].which == which) return t->changed[i].keys;
     struct track was = clip->tracks[which], now = was;

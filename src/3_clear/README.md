@@ -34,7 +34,7 @@ An arm is too deep where the check finds it so: 97 % of it, from the elbow on, m
 
 ## The chest
 
-A section that was carried over still has the chest of the dance before it. So the order is: carry over, `clear --chest`, then hair and clothes ([#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21)), which hang on the chest and need it as it stays, then `clear` once more without `--chest`. Without `--chest` no bone of the chest is touched.
+A section that was carried over still has the chest of the dance before it. So the order is: carry over, `clear --chest`, then hair and clothes ([`src/3_swing/`](../3_swing/README.md)), which hang on the chest and need it as it stays, then `clear` once more without `--chest`. Without `--chest` no bone of the chest is touched.
 
     .\build\clear.exe --chest --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 
@@ -52,7 +52,7 @@ At both ends of the section all this goes over into the dance as it is, within 1
 
 - look at a cape, at ribbons or hair, or at another dancer: whether an arm came into one of the other two, the check says
 - put the arms into the `.motion`, the movement on the stored skeleton: that goes along as it was. A section carried over later on top of this dance does not bring uncleared arms back outside of its own frames
-- know how the skirt will swing. It goes by the dance as it is; once skirts swing by the new movement ([#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21)) the section is cleared once more
+- know how the skirt will swing. It goes by the dance as it is; once the skirts swing by the new movement ([`src/3_swing/`](../3_swing/README.md)) the section is cleared once more
 
 ## The files here
 

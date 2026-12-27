@@ -27,3 +27,16 @@ bool carries_all_of_her(const char *bone)
 }
 
 bool is_left(const char *bone) { return strstr(bone, " L ") || strstr(bone, "_L_"); }
+
+bool name_fits(const char *name, const char *asked)
+{
+    for (; *asked != '*'; name++, asked++) {
+        if (*asked != '?' && *asked != *name) return false;
+        if (!*name) return !*asked;
+    }
+    while (*asked == '*') asked++;
+    for (;; name++) {
+        if (name_fits(name, asked)) return true;
+        if (!*name) return false;
+    }
+}

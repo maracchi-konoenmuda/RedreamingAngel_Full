@@ -56,10 +56,17 @@ static double degrees_between(struct place a, struct place b) { return atan2(len
 
 /* ---- The body ---- */
 
+#ifndef MORE_BONES                                           /* a test may have more hang on them, and settings for it */
+#define MORE_BONES                                           /* such as TAIL, TIP, */
+#define MORE_BUILT { "", 0, { 0, 0, 0 } }                    /* and for each its name, its parent, where it is, and how it lies */
+#endif
+
 enum bone { ROOT, ALL, PELVIS, SPINE, SPINE1, SPINE2, NECK, HEAD, THIGH, CALF, FOOT, TOE, CLAVICLE, UPPER_ARM, FOREARM, HAND, FINGER, KNUCKLE, TWIST, TWIST3, EYE, KNEE_FIX, ELBOW, CHEST, CHEST1, CHEST2, CHEST3, CHEST4,
-            OF_LEFT, RIGHT = OF_LEFT - THIGH, SKIRT = OF_LEFT + RIGHT, HAIR, BONES, RIBBON = BONES, MOONLIT_BONES };
+            OF_LEFT, RIGHT = OF_LEFT - THIGH, SKIRT = OF_LEFT + RIGHT, HAIR, MORE_BONES BONES, RIBBON = BONES, MOONLIT_BONES };
 enum lies_as { AS_THE_ROOM, AS_A_LEG, AS_AN_ARM, AS_A_CHEST };           /* how its axes are turned as she is built */
-static const struct { const char *name; int parent; struct place at; enum lies_as lies; } BODY[OF_LEFT] = {    /* m; from THIGH on those of the left side, and the right one is its mirror picture */
+struct as_built { const char *name; int parent; struct place at; enum lies_as lies; };
+static const struct as_built MORE[] = { MORE_BUILT };
+static const struct as_built BODY[OF_LEFT] = {    /* m; from THIGH on those of the left side, and the right one is its mirror picture */
     [ROOT] = { "Bone_Root", -1, { 0, 0, 0 } }, [ALL] = { "", ROOT, { 0, 0.95, 0 } }, [PELVIS] = { " Pelvis", ALL, { 0, 0.95, 0 } }, [SPINE] = { " Spine", PELVIS, { 0, 1.05, 0 } },
     [SPINE1] = { " Spine1", SPINE, { 0, 1.15, 0 } }, [SPINE2] = { " Spine2", SPINE1, { 0, 1.25, 0 } }, [NECK] = { " Neck", SPINE2, { 0, 1.42, 0 } }, [HEAD] = { " Head", NECK, { 0, 1.5, 0 } },
     [THIGH] = { " L Thigh", PELVIS, { -0.1, 0.9, 0 }, AS_A_LEG }, [CALF] = { " L Calf", THIGH, { -0.1, 0.5, 0 }, AS_A_LEG }, [FOOT] = { " L Foot", CALF, { -0.1, 0.1, 0 }, AS_A_LEG },
@@ -84,20 +91,26 @@ static void build_body(const char *hips)
     for (int b = 0; b < MOONLIT_BONES; b++) {
         struct built *to = &built[b];
         int right = b >= OF_LEFT && b < SKIRT, of = right ? b - RIGHT : b;
-        if (b >= SKIRT) {
+        enum lies_as lies = b >= SKIRT ? AS_THE_ROOM : BODY[of].lies;
+        if (b > HAIR && b < BONES) {
+            const struct as_built *more = &MORE[b - HAIR - 1];
+            strcpy_s(to->name, sizeof to->name, more->name);
+            to->parent = more->parent;
+            to->at = more->at;
+            lies = more->lies;
+        } else if (b >= SKIRT) {
             strcpy_s(to->name, sizeof to->name, b == SKIRT ? "Ctr_Skirt_01" : b == HAIR ? "Ctr_Hair_01" : "Ctr_Ribbon_01");
             to->parent = b == HAIR ? HEAD : PELVIS;
             to->at = built[to->parent].at;
-            to->round = (struct turn){ 0, 0, 0, 1 };
         } else {
             sprintf_s(to->name, sizeof to->name, "%s%s", BODY[of].name[0] == ' ' || !BODY[of].name[0] ? hips : "", BODY[of].name);
             to->parent = BODY[of].parent + (right && BODY[of].parent >= THIGH ? RIGHT : 0);
             to->at = BODY[of].at;
             if (right) { on_the_right(to->name); to->at.x = -to->at.x; }
-            struct place ahead = { 0, 0, 1 }, back_along = { right ? -0.8 : 0.8, 0.6, 0 };
-            to->round = BODY[of].lies == AS_THE_ROOM ? (struct turn){ 0, 0, 0, 1 } : BODY[of].lies == AS_A_CHEST ? to_axes(by(ahead, -1), (struct place){ 0, 1, 0 }, (struct place){ 1, 0, 0 }) : BODY[of].lies == AS_A_LEG ? to_axes((struct place){ 0, 1, 0 }, ahead, (struct place){ 1, 0, 0 })
-                      : to_axes(back_along, by(ahead, -1), square_to(back_along, by(ahead, -1)));
         }
+        struct place ahead = { 0, 0, 1 }, back_along = { right ? -0.8 : 0.8, 0.6, 0 };
+        to->round = lies == AS_THE_ROOM ? (struct turn){ 0, 0, 0, 1 } : lies == AS_A_CHEST ? to_axes(by(ahead, -1), (struct place){ 0, 1, 0 }, (struct place){ 1, 0, 0 }) : lies == AS_A_LEG ? to_axes((struct place){ 0, 1, 0 }, ahead, (struct place){ 1, 0, 0 })
+                  : to_axes(back_along, by(ahead, -1), square_to(back_along, by(ahead, -1)));
         const struct built *on = to->parent < 0 ? NULL : &built[to->parent];
         to->place = on ? turned_by(undone(on->round), off(to->at, on->at)) : to->at;
         to->turn = on ? then(undone(on->round), to->round) : to->round;
@@ -172,9 +185,18 @@ static void put_whole_body(double larger, int moonlit)
     for (int i = 0; i < _countof(PARTS); i++) put_hung(&PARTS[i], larger, moonlit, i == FACE);
     put_shape("Smiles", FACE, 0.01);
 }
+static uint32_t (*settings_of)(int who, int moonlit, int put);    /* by which a test has settings for what swings on the three; it says how many there are, and puts them if it is asked to; NULL: none */
 static void put_counts_of(int moonlit, uint32_t clips)
 {
     put_number(moonlit ? MOONLIT_BONES : BONES); put_number(1); put_number(2); put_number(_countof(PARTS)); put_number(1); put_number(clips); put_number(0);
+}
+static void put_settings_of(int who, int moonlit)            /* and all that follows them */
+{
+    put_no_felt();
+    if (settings_of) settings_of(who, moonlit, 1);
+    put_looking();
+    put_number(0); put_number(0);
+    put_steps();
 }
 
 static uint32_t build_dancer(int who)
@@ -182,9 +204,10 @@ static uint32_t build_dancer(int who)
     file_size = 20;
     put_names(who, "Default");
     put_counts_of(0, 1);
+    if (settings_of) number_at(file_size - 4, settings_of(who, 0, 0));
     put_whole_body(LARGER[who], 0);
     put_clip("Stand", 1, 1, UINT32_MAX, 2, 0, 0);
-    put_no_rest();
+    put_settings_of(who, 0);
     return close_file(HER_MARK, MADE_UP_VERSION);
 }
 static uint32_t build_dancer_in_moonlit(int who, uint32_t goes_with)
@@ -193,12 +216,13 @@ static uint32_t build_dancer_in_moonlit(int who, uint32_t goes_with)
     put_names(who, "Moonlit");
     put_number(goes_with);
     put_counts_of(1, 1);
+    if (settings_of) number_at(file_size - 4, settings_of(who, 1, 0));
     for (uint32_t b = 0; b < BONES; b++) put_number(b);
     put_number(UINT32_MAX);                                  /* the ribbon is hers alone */
     put_number(0); put_number(0); put_number(0);             /* her texture, her shape and her clip */
     put_whole_body(LARGER[who], 1);
     put_clip("Stand", 1, 1, UINT32_MAX, 2, 0, 0);
-    put_no_rest();
+    put_settings_of(who, 1);
     return close_file(OUTFIT_MARK, MADE_UP_VERSION);
 }
 

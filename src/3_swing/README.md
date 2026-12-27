@@ -1,0 +1,67 @@
+# 3_swing: hair, capes and skirts that go along with the dance
+
+- **In:** the name of a section; the dance's text file, with its lines `hangs`; from `data/` what it names: the three in both outfits and their dances
+- **Out:** in `data/8_carried_over/<section>, swung/` the whole dance, with hair and clothes of this section anew, and a dance's text by which the review room shows it
+
+      build\swing.exe [--dancer <name>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+
+| Option | What it changes |
+|---|---|
+| `--dancer Lindverne` | only hers are worked out; the others stay as they are |
+| `--frames 1200-1440` | these frames of the timeline instead of the section's |
+| `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
+
+How long it took is printed for each of them and in all.
+
+## When
+
+After the arms and the chest, as both hair and clothes hang on them; and before the arms are cleared for good, as the skirt then lies where it will:
+
+    .\build\carry.exe "Build 1"
+    .\build\clear.exe --chest --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+    .\build\swing.exe --dance "data\8_carried_over\Build 1, cleared\redreaming-angel.txt" --into "data\8_carried_over\Build 1, swung" "Build 1"
+    .\build\clear.exe --dance "data\8_carried_over\Build 1, swung\redreaming-angel.txt" --into "data\8_carried_over\Build 1, done" "Build 1"
+
+It may be done as often as you like: what hung there before counts only up to the section's first frame.
+
+## Two ways to swing
+
+The game's own settings are made for walking. By them a skirt goes 3 to 5 degrees to and fro in a dance, and looks like cardboard. So there are two:
+
+| | [`src/shared/swing.c`](../shared/README.md#what-swings) | here |
+|---|---|---|
+| **when** | live, while the review room runs | once, and stored with the dance |
+| **what** | all that her clips leave still while she stands or is driven | in the dance: hair, capes and skirts, by the lines `hangs` |
+| **how** | as firmly as in the game | softer, by numbers found on the game's own clips of her |
+
+From the settings it takes only which bones hang in one line, how long and thick each piece is, how far it may turn, and which round bodies on her it is kept out of.
+
+## How it goes
+
+Each piece is drawn to where it would be if it had only gone along with what it hangs on, and is calmed and held by the air on its way. So it lags behind, swings on past, and comes to rest. As she leans it goes down, as far as she leans from how she stands. Four steps make a frame. In each, all is pushed out of her body and of the floor and set straight again, eight times.
+
+- **How deep it may be.** Some of it lies in a body even as she stands in the game. So deep it may always be; pushed out all the way it would stand off her in a bump.
+- **A skirt** (`ring`) keeps out between its strips as well.
+- **Evened out.** What slips off an arm does so within a frame or two. So each turn is evened out over the frames around it: 4 on either side, and 8 for what is `long`. That lets it back into an arm or a thigh by some centimetres at a few moments, in the earlier dance too.
+- **Tipping points.** Where cloth meets an arm or a leg, the hem of a cape may go to either side of it, and which one hangs by the last digit of a number. The same section gives the same bytes each time; but a dance that is otherwise by a hair may have a hem elsewhere for a second.
+
+**Where a section begins** it goes on from there. It is worked out from 150 frames earlier, beginning with where hair and clothes are in the dance and how fast they go; after so long nothing is left of how that began. If the dance before the section has them otherwise, as nobody worked them out there for this body, that is told, and goes over within 45 frames. The first section of the dance begins hanging still.
+
+**Where it ends** nothing goes over yet: the next section has its hair and clothes as they were. Working out that one too cures it, or joining ([#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22)). Behind the section's last frame the dance that is there counts, as evening out looks 8 frames ahead.
+
+**What stays.** Every frame outside the section, and all that does not hang, is the same bit by bit. One core gives the same bytes as all.
+
+## What hangs how
+
+That stands in the dance's text, for each dancer, and what each number means there above the dancers. The settings are asked by name, without the ending `_UI`. What only one outfit has, or has otherwise, is worked out for that; all else is stored with the default outfit and counts in both. A line that names nothing of hers is refused.
+
+## The files here
+
+| File | What it does |
+|---|---|
+| `swinging.c` | takes the command, goes through the dancers and says what came out |
+| `section.c` | one dancer in one outfit: the frames before the section, the section, and laying it on the dance |
+| `hanging.c` | which bones hang, on what, by which line, and how they hang as she stands |
+| `follow.c` | the steps: lagging behind, swinging on, setting straight, and evening out |
+| `spots.c` | the spots by which all that is kept out of her |
+| `stage.c` | where her bones are on the stage in each frame |

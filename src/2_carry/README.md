@@ -57,7 +57,7 @@ A foot whose last stand ends less than half a second before the section does cou
 
 - keep arms out of the clothes: [`src/3_clear/`](../3_clear/README.md) does that afterwards. A hidden dancer's arm is a guess of the AI model and may well lie in a skirt
 - have the chest go along with the new movement: `clear --chest` does that, in the same step
-- have hair and clothes swing by the new movement ([#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21))
+- have hair and clothes swing by the new movement: [`src/3_swing/`](../3_swing/README.md) does that, after `clear --chest`
 - keep two apart on the way in or out of a section, while the one dance goes over into the other: in "Verse 1, second half", carried over from the earlier readings, two come as near as 62 cm for half a second
 - find a good way from one section into the next ([#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22)): at both ends a foot may slide if the dance stands elsewhere there
 

@@ -59,6 +59,8 @@ The settings for swinging, looking and driving are taken over from the earlier p
 
 ## What swings
 
+What is stored with the dance is worked out by [`src/3_swing/`](../3_swing/README.md), softer; this is what swings live.
+
 `swing.c` takes a character, the clips she is in and her pose, and gives back the pose with what swings in it. It knows nothing of the viewer.
 
 - **What a clip keys stays keyed.** A bone swings only if neither it nor anything that hangs from it moves in the clip. The clips for standing and being driven key all but a few: in the default outfits only `Ctr_Wis_L_Forearm` of Lindverne is left to swing, in Moonlit 7 bones of Eldreda, 30 of Lindverne and 32 of Dracaene.

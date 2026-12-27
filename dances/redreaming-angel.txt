@@ -94,6 +94,14 @@ studio-floor 1.262 -0.12 3.53
 # For clearing arms, if her chest is to go along with the dance (clear --chest):
 #   clips      her file of the earlier project, which holds all clips the game's animators made for her; the one she wears
 #              Moonlit in is outfit-clips. In them it is seen how far her chest goes. Who has none is left as she is.
+# For hair and clothes that swing by the dance, src/3_swing, softer than by the game's settings, by which they hardly move:
+#   hangs      which of the game's settings name it (* is any letters); how it lies: strand is short and light and goes on in the line of the piece above,
+#              long goes to how all of it hangs, ring is a skirt, which is kept out of her between its strips too; then how fast it is drawn back (1/s),
+#              how much of its swinging on is calmed (0 to 1), how much the air holds it (1/s), how it is drawn down as she leans (m/s2), and how much
+#              further than the settings say it keeps off a body (m). The numbers were found on the game's own clips of her.
+#   hangs-too  bones that no settings name, though the game's animators moved them: which, as what of the lines above they hang, and which settings name
+#              the bodies that they are kept out of, if any
+# What no line names is small; it swings while the dance is shown.
 # At the end of Build 1 all three hop, and their left feet land just before the section ends. Without the two lines "foot"
 # that say so each would count as standing there all the time, where it lands.
 dancer        Eldreda
@@ -110,6 +118,16 @@ lost          6942-7026
 foot          2944-2954 left air
 foot          2955-2960 left stands
 reach         2862-2960 left hip
+hangs         Sunbringer_Cope       long    13  0.7   0.7  21  0.01
+hangs         Sunbringer_Cope2      long     9  0.55  0.6  14  0.01
+hangs         Sunbringer_StringB*   long    16  0.75  1.5  22  0
+hangs         Sunbringer_CopeString long    16  0.75  1.5  22  0
+hangs         Sunbringer_CopeF      strand  28  0.65  2.7  25  0
+hangs         Sunbringer_HairF      strand  32  0.95  1.4  21  0
+hangs         Sunbringer_HairSide*  strand  32  0.95  1.4  21  0
+hangs         Sunbringer_Ear        strand  32  0.95  1.4  21  0
+hangs         Sunbringer_Collar     strand  28  0.95  1.7  19  0
+hangs         Sunbringer_LegStar    strand  28  0.95  1.7  19  0
 
 dancer        Lindverne
 mark          -1 -0.85
@@ -124,6 +142,21 @@ shoulders     3.1
 foot          2944-2954 left air
 foot          2955-2960 left stands
 reach         2862-2960 left hip
+hangs         Lindverne_Skirt       ring    16  0.85  0.8  22  0.012
+hangs         Lindverne_HairD       long    15  0.6   0.6  24  0
+hangs         Lindverne_HairU       long    13  0.75  1.5  14  0
+hangs         Lindverne_HairF       strand  30  0.95  1.5  21  0
+hangs         Lindverne_HairT       strand  30  0.95  1.5  21  0
+hangs         Lindverne_HairSide*   strand  30  0.95  1.5  21  0
+hangs         Lindverne_*Flower     strand  23  0.9   1.3  21  0
+hangs         Lindverne_FootBow     strand  23  0.9   1.3  21  0
+# The long ends of the bow at her back. The game has no settings for them, and so no such name.
+hangs         Lindverne_Ribbon      long    13  0.7   1.2  18  0.01
+hangs-too     *_Wis_F_Hair*         Lindverne_HairF
+hangs-too     *_Wis_U?_Hair_01      Lindverne_HairF
+hangs-too     *_Wis_?_Skirt_A_04    Lindverne_FootBow
+hangs-too     *_Wis_B_String_*      Lindverne_Ribbon   Lindverne_Skirt
+hangs-too     *_Wis_?_String_C_*    Lindverne_Ribbon   Lindverne_Skirt
 
 dancer        Dracaene
 mark          0 0
@@ -136,3 +169,12 @@ lost          6942-7020
 foot          2944-2954 left air
 foot          2955-2960 left stands
 reach         2852-2960 left hip
+hangs         CampusLead_Skirt      ring    15  0.95  0.3  21  0.012
+# Softer than fits her own clips best: what follows her arm so gently goes no further than there.
+hangs         CampusLead_Wristband  strand  25  0.45  0.5  14  0
+hangs         CampusLead_HairB      strand  32  0.95  1.4  21  0
+hangs         CampusLead_HairF*     strand  32  0.95  1.4  21  0
+hangs         CampusLead_HairL      strand  32  0.95  1.4  21  0
+hangs         CampusLead_HairR*     strand  32  0.95  1.4  21  0
+hangs         CampusLead_HairT      strand  32  0.95  1.4  21  0
+hangs-too     *_Cpl_F_Hair*         CampusLead_HairF*

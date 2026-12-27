@@ -2,7 +2,8 @@
  * In:     a file such as the one in dances/, which also explains its words
  * Out:    what it says, and which bar, beat and section a moment is in
  * Test:   tests/5_play/test_timeline.c
- *         What only the check needs is tested by tests/6_check/test_check.c, and what only carrying over needs by tests/2_carry/test_carry.c. */
+ *         What only the check needs is tested by tests/6_check/test_check.c, and what only carrying over needs by tests/2_carry/test_carry.c.
+ *         What only swinging needs is tested by tests/3_swing/test_hang.c. */
 #pragma once
 #include "reason.h"
 #include <stdbool.h>
@@ -45,6 +46,11 @@ struct foot_text { struct frames frames; int dancer, side; enum foot_is is; doub
 enum reaches { REACHES_CHEEK, REACHES_HIP, REACHES_HAND, REACHES_WORDS };
 struct reach_text { struct frames frames; int dancer, side; enum reaches what; int other_side, other; char whose[TEXT_ROOM]; };    /* the last three only for a hand */
 
+/* Only for swinging, src/3_swing: what of a dancer hangs how softly. The dance's text file explains each line. A name may have * for any letters, and ? for one. */
+enum lies { LIES_STRAND, LIES_LONG, LIES_RING, LIES_WORDS };
+struct hangs_text { int dancer; char settings[TEXT_ROOM]; enum lies lies; double back, calmed, air, down, off; };    /* back, air: 1/s; calmed: of 1; down: m/s2; off: m */
+struct hangs_too_text { int dancer; char bones[TEXT_ROOM], like[TEXT_ROOM], bodies[TEXT_ROOM]; };                     /* like, bodies: names of settings; bodies: empty for none */
+
 struct dance_text {
     char name[TEXT_ROOM];
     double tempo, first_bar, begins;     /* beats a minute; when bar 1 and the dance begin, in seconds of the song */
@@ -71,6 +77,11 @@ struct dance_text {
     struct lost_text lost[MOST_LOOKED_UP];
     struct foot_text feet[MOST_LOOKED_UP];
     struct reach_text reaches[MOST_LOOKED_UP];
+
+    /* Only for swinging: */
+    int hangs_count, hangs_too_count;
+    struct hangs_text hangs[MOST_LOOKED_UP];
+    struct hangs_too_text hangs_too[MOST_LOOKED_UP];
 };
 
 /* NULL if something is wrong in it; why then says what, and in which line. A program reads one such file. */

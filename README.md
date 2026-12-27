@@ -99,6 +99,12 @@ brings that section, as it was read from the video, onto the three. The result g
 
 has shoulder, elbow and wrist give way wherever an arm of that section is deeper in skirt or hips than the check allows, in either outfit. Without `--dance` it takes the dance as it is. The result goes into a folder of its own, `data\8_carried_over\Build 1, cleared\`; what it could not cure it says. With `--chest`, once for a section that was just carried over, the chest lags behind the body and gives way to the arms too. More in [`src/3_clear/`](src/3_clear/README.md).
 
+## Having hair and clothes swing
+
+    .\build\swing.exe --dance "data\8_carried_over\Build 1, cleared\redreaming-angel.txt" "Build 1"
+
+has hair, capes and skirts of all three go along with the dance of that section, or of one of them with `--dancer Lindverne`. They go on from where they are when the section begins. The result goes into a folder of its own, `data\8_carried_over\Build 1, swung\`. More in [`src/3_swing/`](src/3_swing/README.md).
+
 ## Finding faults
 
     .\build\check.exe "Verse 1"
@@ -130,7 +136,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Reading | the dancers' movement is read from the video, section by section | [`src/1_read/`](src/1_read/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | [`src/2_carry/`](src/2_carry/README.md) |
 | Clothes | arms and hands are kept out of the clothes, and the chest goes along with the arms | [`src/3_clear/`](src/3_clear/README.md) |
-| Swing | hair and clothes swing in the dance too, not only while somebody stands or is driven | not here yet: [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21) |
+| Swing | hair and clothes swing by the dance | [`src/3_swing/`](src/3_swing/README.md) |
 | Joining | sections are put together, with faces | not here yet: [#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22) |
 | Playing | the review room shows the dance | [`src/5_play/`](src/5_play/README.md) |
 | Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |

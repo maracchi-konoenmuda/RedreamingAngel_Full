@@ -8,6 +8,7 @@
 struct tracks { struct dance *dance, *borrows; int count; struct changed_track *changed; };    /* borrows: NULL, or the dance of the other outfit */
 
 void tracks_begin(struct tracks *t, struct dance *dance, struct dance *borrows);
+bool tracks_has(const struct tracks *t, int bone, uint32_t moves);    /* whether this dance itself moves that bone so, and does not borrow it */
 /* The keys of what moves that bone so, one for each frame; NULL if this dance has nothing for it, or borrows it. Not to be asked for by two cores at once. */
 float *tracks_keys(struct tracks *t, int bone, uint32_t moves);
 /* How all keys that were asked for are in some frames, so that they can be put back. */
