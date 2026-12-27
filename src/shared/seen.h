@@ -19,7 +19,7 @@ struct seen {
     bool *hidden;                             /* behind another, or not found: what was read there is a guess */
 };
 
-bool seen_open(const wchar_t *path, struct seen *seen, char why[REASON_ROOM]);
+bool seen_open(const wchar_t *path, const char *dancer, struct seen *seen, char why[REASON_ROOM]);    /* dancer: whose reading it has to be */
 
 /* The outlines of a stretch of an earlier reading. dancers: of how many there are any. */
 struct seen_outlines { int pictures, dancers; double *areas; };          /* picture by picture, dancer by dancer: how many dots are hers */

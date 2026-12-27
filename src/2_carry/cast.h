@@ -27,10 +27,10 @@ struct cast {
     struct on_stage on_stage[MOST_DANCERS];
 };
 
-/* What is asked for. Folders are as they are opened; film: the movement that the section is laid into. */
+/* What is asked for. Folders are as they are opened; movement: the one that the section is laid into. */
 struct asked {
     const struct dance_text *text;
-    const wchar_t *data, *film, *reading;            /* reading: a folder of .reading files; NULL: the readings that the text names */
+    const wchar_t *data, *movement, *reading;        /* reading: a folder of .reading files; NULL: the readings that the text names */
     struct stretch stretch;
 };
 

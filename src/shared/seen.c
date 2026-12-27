@@ -91,11 +91,16 @@ static void take_way(const struct seen *s, const struct joints *from, const floa
     }
 }
 
-bool seen_open(const wchar_t *path, struct seen *s, char why[REASON_ROOM])
+bool seen_open(const wchar_t *path, const char *dancer, struct seen *s, char why[REASON_ROOM])
 {
     struct reading r;
     *s = (struct seen){ 0 };
     if (!reading_open(path, &r, why)) return false;
+    if (strncmp(r.head->dancer, dancer, NAME_ROOM)) {
+        refuse(why, "it is a reading of %.*s, and not of %s.", NAME_ROOM, r.head->dancer, dancer);
+        reading_close(&r);
+        return false;
+    }
     *s = (struct seen){ .begins = (double)r.head->first / FRAMES_A_SECOND, .pictures = r.head->frames, .joints = r.head->joints };
     s->names = room_for(s->joints, sizeof *s->names);
     memcpy(s->names, r.bones.names, s->joints * sizeof *s->names);

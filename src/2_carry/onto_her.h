@@ -3,7 +3,7 @@
  * Out:    how her bones go: steps as long as her legs make them, feet on the floor, hands that meet or are at her face as they are there, wrists that do not go round
  * Test:   tests/2_carry/test_carry.c */
 #pragma once
-#include "film.h"
+#include "movement.h"
 #include "onto_stored.h"
 #include "wrists.h"
 
@@ -17,11 +17,11 @@ struct onto {
     struct vec flat[SIDES];              /* which way is up as the stored figure's toes see it when that foot is flat on the floor */
 };
 
-/* present: her dance as it is now: what does not move in it is not to begin to. film: the movement; as_flat: a stretch of it that tells how feet lie. */
-void onto_begin(struct onto *o, const struct stored *stored, const struct on_stage *who, const struct clip *present, const struct film *film, struct frames as_flat);
+/* present: her dance as it is now: what does not move in it is not to begin to. as_flat: a stretch of the movement that tells how feet lie. */
+void onto_begin(struct onto *o, const struct stored *stored, const struct on_stage *who, const struct clip *present, const struct movement *movement, struct frames as_flat);
 void onto_end(struct onto *o);
 
 /* So many frames of the movement, worked out by themselves, as a dance of the game that goes round. */
-void onto_her(const struct onto *o, const struct film *film, struct frames of, struct moves *hers);
+void onto_her(const struct onto *o, const struct movement *movement, struct frames of, struct moves *hers);
 /* After an arm of hers was bent otherwise: what rounds its joints goes as it does when they are bent so. share: of each frame. */
 void onto_her_beside(const struct onto *o, const struct beside *beside, int side, const double *share, struct moves *hers);

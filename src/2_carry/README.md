@@ -3,7 +3,7 @@
 - **In:** the name of a section; the dance's text file from `dances/`; from `data/` what it names: the three in both outfits and their dances, the movement as it is stored and the figure on whose skeleton it is, the video's camera; and what was read of the section by [`src/1_read/`](../1_read/README.md)
 - **Out:** in `data/8_carried_over/<section>/` the whole dance with this section in it, and a dance's text by which the review room shows it
 
-      build\carry.exe [--frames <first>-<last>] [--reading <folder> | --earlier] [--film <folder>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+      build\carry.exe [--frames <first>-<last>] [--reading <folder> | --earlier] [--movement <folder>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
 It takes about 2 s for a section. At the end it says how to see the result, such as `build\RedreamingAngel.exe --dance "...\data\8_carried_over\Build 1\redreaming-angel.txt"`. `check.exe` takes the same `--dance`.
 
@@ -11,8 +11,8 @@ It takes about 2 s for a section. At the end it says how to see the result, such
 |---|---|
 | `--frames 2592-2960` | these frames of the timeline instead of the section's; 100 at least |
 | `--reading <folder>` | another folder with a `.reading` of each dancer than `data/7_read_again/<section>` |
-| `--earlier` | goes by the earlier readings, which the lines `reading` of the dance's text name |
-| `--film <folder>` | another movement to lay the section into than the one that the text names by `movement` |
+| `--earlier` | goes by the earlier readings, which the lines `reading` of the dance's text name. Frames that none of these lines covers do not go by the video: they stay as they are, and it says which |
+| `--movement <folder>` | another movement to lay the section into than the one that the text names by `movement` |
 | `--into <folder>` | another folder for what comes out |
 
 A second section goes on top of the first if `--dance` names the text that came out of that one.
@@ -23,7 +23,7 @@ A second section goes on top of the first if `--dance` names the text that came 
 
 | File | What it is |
 |---|---|
-| `<dancer>.motion` | the movement on the skeleton that it is stored on; `film.h` says how it is laid out |
+| `<dancer>.motion` | the movement on the skeleton that it is stored on; `movement.h` says how it is laid out |
 | `<dancer>.dance`, `<dancer>.Moonlit.dance` | the same on each one's own bones, for either outfit |
 | the dance's text | as it was, but for the lines `movement`, `dance` and `outfit-dance`, which name these |
 
@@ -76,7 +76,7 @@ A foot whose last stand ends less than half a second before the section does cou
 | `onto_her.c`, `wrists.c` | step 3 |
 | `reach.c`, `arm.c` | step 4: where the hands are to be, and one arm that is bent for it |
 | `bend.c` | a pose, and an arm or leg in it that is bent so that its end comes somewhere |
-| `stored.c`, `skeleton.c`, `film.c` | the stored figure, anybody's bones, and a movement as it is stored |
+| `stored.c`, `skeleton.c`, `movement.c` | the stored figure, anybody's bones, and a movement as it is stored |
 | `keep.c` | writes dances and the dance's text |
 | `exact.h` | places and turns, in doubles |
 

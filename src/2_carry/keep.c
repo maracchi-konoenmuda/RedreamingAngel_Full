@@ -73,19 +73,34 @@ bool keep_dance(const wchar_t *path, const struct character *her, const struct d
 
 /* ---- The dance's text ---- */
 
+void keep_name(wchar_t name[NAME_OF_DANCE], const char *dancer, enum outfit outfit) { swprintf_s(name, NAME_OF_DANCE, outfit == OUTFIT_MOONLIT ? L"%hs.Moonlit.dance" : L"%hs.dance", dancer); }
+
 /* What a line's word now says, or false if the line stays as it is. dancer: of which of them the line is, or -1. */
 static bool says_now(const char *word, const struct dance_text *text, int dancer, const wchar_t *folder, wchar_t says[2 * MAX_PATH])
 {
-    const char *name = dancer < 0 ? "" : text->dancers[dancer].name;
-    if (!strcmp(word, "movement")) wcscpy_s(says, 2 * MAX_PATH, folder);
-    else if (!strcmp(word, "dance")) swprintf_s(says, 2 * MAX_PATH, L"%s/%hs.dance", folder, name);
-    else if (!strcmp(word, "outfit-dance")) swprintf_s(says, 2 * MAX_PATH, L"%s/%hs.Moonlit.dance", folder, name);
-    else return false;
+    bool of_outfit = !strcmp(word, "outfit-dance"), is_dance = of_outfit || !strcmp(word, "dance");
+    wchar_t name[NAME_OF_DANCE];
+    if (!is_dance && strcmp(word, "movement")) return false;
+    wcscpy_s(says, 2 * MAX_PATH, folder);
+    if (!is_dance) return true;
+    keep_name(name, dancer < 0 ? "" : text->dancers[dancer].name, of_outfit ? OUTFIT_MOONLIT : OUTFIT_DEFAULT);
+    wcscat_s(says, 2 * MAX_PATH, L"/");
+    wcscat_s(says, 2 * MAX_PATH, name);
     return true;
+}
+
+/* A line with a file's name in it. before: what stands before that, and so many letters of it count. */
+static bool put_line(struct bytes *b, const char *before, size_t letters, const wchar_t *says, const char *ends, char *why)
+{
+    char said[4 * FILE_ROOM];
+    if (wcslen(says) >= FILE_ROOM || !WideCharToMultiByte(CP_UTF8, 0, says, -1, said, sizeof said, NULL, NULL))
+        return refuse(why, "the way from the data folder to %ls is too long for a dance's text; 127 letters are the most.", says);
+    return (bytes_put(b, before, letters) && bytes_put(b, said, strlen(said)) && bytes_put(b, ends, strlen(ends))) || refuse(why, "there is no memory for it.");
 }
 
 bool keep_text(const wchar_t *path, const wchar_t *source, const struct dance_text *text, const wchar_t *folder, char why[REASON_ROOM])
 {
+    static const char MOVEMENT[] = "movement ";
     FILE *file = _wfopen(source, L"rb");
     struct bytes b = { 0 };
     char line[4096], word[TEXT_ROOM];
@@ -93,15 +108,13 @@ bool keep_text(const wchar_t *path, const wchar_t *source, const struct dance_te
     bool right = file || refuse(why, "%ls cannot be read again.", source);
     while (right && fgets(line, sizeof line, file)) {
         wchar_t says[2 * MAX_PATH];
-        char said[4 * FILE_ROOM];
+        const char *ends = strchr(line, '\r') ? "\r\n" : "\n";
         int before = 0, value = 0;
         if (sscanf(line, " %n%63s %n", &before, word, &value) < 1) word[0] = 0;
-        if (!strcmp(word, "dancer")) dancer++;
-        if (says_now(word, text, dancer, folder, says)) {
-            if (wcslen(says) >= FILE_ROOM || !WideCharToMultiByte(CP_UTF8, 0, says, -1, said, sizeof said, NULL, NULL)) right = refuse(why, "the way from the data folder to %ls is too long for a dance's text; 127 letters are the most.", says);
-            const char *ends = strchr(line, '\r') ? "\r\n" : "\n";
-            right = right && ((bytes_put(&b, line, value) && bytes_put(&b, said, strlen(said)) && bytes_put(&b, ends, strlen(ends))) || refuse(why, "there is no memory for it."));
-        } else right = bytes_put(&b, line, strlen(line)) || refuse(why, "there is no memory for it.");
+        if (!strcmp(word, "dancer") && !++dancer && !text->movement[0]) right = put_line(&b, MOVEMENT, strlen(MOVEMENT), folder, ends, why);    /* it named none, and the command did */
+        if (!right) break;
+        if (says_now(word, text, dancer, folder, says)) right = put_line(&b, line, value, says, ends, why);
+        else right = bytes_put(&b, line, strlen(line)) || refuse(why, "there is no memory for it.");
     }
     if (file) fclose(file);
     right = right && bytes_keep_text(&b, path, why);

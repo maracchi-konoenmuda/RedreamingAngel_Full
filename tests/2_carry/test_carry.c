@@ -80,17 +80,17 @@ static void goes_as_read(const struct result *r)
 
 static void rest_stays(const struct result *r)
 {
-    int film = 1, dance = 1, fingers = 1, differ = 0;
+    int movement = 1, dance = 1, fingers = 1, differ = 0;
     for (int who = 0; who < THREE; who++) {
-        const struct bytes *was = &as_it_was.films[who], *is = &r->films[who];
-        film = film && was->size == is->size && !memcmp(was->at, is->at, 24);
-        for (int b = ALL; film && b < BONES; b++) for (int f = 0; f < FRAMES; f++) {
-            int same = !memcmp(film_at(was, b, f), film_at(is, b, f), 28);
-            if (f < FIRST || f > LAST) film = film && same;
+        const struct bytes *was = &as_it_was.movements[who], *is = &r->movements[who];
+        movement = movement && was->size == is->size && !memcmp(was->at, is->at, 24);
+        for (int b = ALL; movement && b < BONES; b++) for (int f = 0; f < FRAMES; f++) {
+            int same = !memcmp(movement_at(was, b, f), movement_at(is, b, f), 28);
+            if (f < FIRST || f > LAST) movement = movement && same;
             else if (goes_on(b)) fingers = fingers && same;
             else differ += !same;
         }
-        film = film && !memcmp(was->at + was->size - 64 - 4 * FRAMES, is->at + is->size - 64 - 4 * FRAMES, 64 + 4 * FRAMES);    /* the face */
+        movement = movement && !memcmp(was->at + was->size - 64 - 4 * FRAMES, is->at + is->size - 64 - 4 * FRAMES, 64 + 4 * FRAMES);    /* the face */
         for (int outfit = 0; outfit < 2; outfit++) for (uint32_t moves = 0; moves < 4; moves++) for (int b = 0; b < MOONLIT_BONES; b++) for (int f = 0; f < FRAMES; f++) {
             const float *before = track_at(&as_it_was.dances[who][outfit], moves, b, f), *after = track_at(&r->dances[who][outfit], moves, b, f);
             if (!before != !after) { dance = 0; break; }
@@ -101,7 +101,7 @@ static void rest_stays(const struct result *r)
             else differ += !same;
         }
     }
-    check(film && differ > 10000, "outside the section the stored movement is the same bit by bit, and in it it is not");
+    check(movement && differ > 10000, "outside the section the stored movement is the same bit by bit, and in it it is not");
     check(dance, "and so are the dances, in both outfits");
     check(fingers, "fingers, eyes, face, hair, skirt and ribbon stay in the section too");
 
@@ -119,14 +119,14 @@ static void rest_stays(const struct result *r)
 static void they_stood_on_one_leg(void)
 {
     double highest = -1;
-    check(carry_with("", "--film " HERE_NARROW "\\on-one-leg Two", "on-one-leg") == 0, "a section can begin where they stand on one leg");
+    check(carry_with("", "--movement " HERE_NARROW "\\on-one-leg Two", "on-one-leg") == 0, "a section can begin where they stand on one leg");
     struct result r = carried("on-one-leg");
-    for (int who = 0; who < THREE && r.films[who].at; who++) for (int f = frame_at(2.1); f <= frame_at(2.6); f++) {
+    for (int who = 0; who < THREE && r.movements[who].at; who++) for (int f = frame_at(2.1); f <= frame_at(2.6); f++) {
         struct posed p = pose(&r, who, 0, f);
         highest = max(highest, max(lowest_of_sole(&p, 0), lowest_of_sole(&p, 1)));
     }
     printf("  their soles are at most %.2f mm over the floor\n", highest * 1000);
-    check(r.films[0].at && highest < 0.006, "and they stand on the floor in it all the same");
+    check(r.movements[0].at && highest < 0.006, "and they stand on the floor in it all the same");
     free_result(&r);
 }
 
@@ -134,7 +134,7 @@ static void a_section(void)
 {
     check(carry("plain") == 0 && strstr(said, "The section is carried over."), "a section is carried over");
     struct result r = carried("plain");
-    if (!r.films[0].at || !r.dances[0][1].at) { check(0, "with a movement and a dance in both outfits for everybody"); exit(1); }
+    if (!r.movements[0].at || !r.dances[0][1].at) { check(0, "with a movement and a dance in both outfits for everybody"); exit(1); }
     build_body("Bip001");
     goes_as_read(&r);
     rest_stays(&r);
@@ -151,20 +151,50 @@ static void a_section(void)
     check(carry_with("set OMP_NUM_THREADS=1&& ", "Two", "one-core") == 0, "it can do with one core");
     struct result one = carried("one-core");
     int same = 1;
-    for (int who = 0; who < THREE; who++) same = same && same_bytes(one.films[who], r.films[who]) && same_bytes(one.dances[who][0], r.dances[who][0]) && same_bytes(one.dances[who][1], r.dances[who][1]);
+    for (int who = 0; who < THREE; who++) same = same && same_bytes(one.movements[who], r.movements[who]) && same_bytes(one.dances[who][0], r.dances[who][0]) && same_bytes(one.dances[who][1], r.dances[who][1]);
     check(same, "and comes to the same, bit by bit");
     free_result(&one);
 
     check(carry_with("", "--earlier Two", "earlier") == 0, "an earlier reading, named by the dance's text, can be carried over too");
     struct result earlier = carried("earlier");
     double apart = 0;
-    for (int who = 0; who < THREE && earlier.films[who].at; who++) for (int f = 0; f < FRAMES; f += 7) {
+    for (int who = 0; who < THREE && earlier.movements[who].at; who++) for (int f = 0; f < FRAMES; f += 7) {
         struct posed a = pose(&r, who, 0, f), b = pose(&earlier, who, 0, f);
         for (int k = 0; k < BONES; k++) apart = max(apart, length_of(off(a.at[k], b.at[k])));
     }
     check(apart < 0.0002, "and comes to the same if the same was read");
     free_result(&earlier);
     free_result(&r);
+}
+
+static int same_moves(const struct bytes *a, const struct bytes *b, int first, int last)    /* of the timeline; of the movement as it is stored */
+{
+    int same = a->at && b->at;
+    for (int k = ALL; same && k < BONES; k++) same = !memcmp(movement_at(a, k, first - 30), movement_at(b, k, first - 30), (size_t)(last - first + 1) * 28);
+    return same;
+}
+static void where_no_reading_is(void)
+{
+    static struct result r;
+    reading_frames = "300-450";
+    more_text = "reading 480-600 " READING_BEGINS " reading outlines.npz\n";
+    write_text();
+    check(carry_with("", "--earlier Two", "in-part") == 0 && strstr(said, "Two: frames 300 to 450") && strstr(said, "frames 270 to 299 ") && strstr(said, "frames 451 to 479 ") && strstr(said, "frames 480 to 509 stay as they are: ask for them by --frames") && strstr(said, "stay as they are"),
+          "of a section only that is carried over which the readings are of, and it says what is not");
+    r = carried("in-part");
+    int stays = 1, goes = 1;
+    for (int who = 0; who < THREE; who++) {
+        stays = stays && same_moves(&as_it_was.movements[who], &r.movements[who], 270, 299) && same_moves(&as_it_was.movements[who], &r.movements[who], 451, 509);
+        goes = goes && !same_moves(&as_it_was.movements[who], &r.movements[who], 350, 351);
+    }
+    check(stays && goes, "and there it stays as it is, bit by bit");
+    free_result(&r);
+    reading_frames = "300-350";
+    write_text();
+    check(carry_with("", "--earlier Two", "too-little") != 0 && strstr(said, "300 to 350") && strstr(said, "100 are needed"), "but not if that is too little");
+    more_text = "";
+    reading_frames = "260-600";
+    write_text();
 }
 
 /* ---- What was looked up ---- */
@@ -357,12 +387,21 @@ static void what_is_refused(void)
     check(refused("--frames 280-300 Two", "100 are needed") && refused("--frames 280 Two", "--frames needs"), "nor so few frames that nothing is left between its ends");
     check(refused("One", "cannot open it"), "nor one that was not read");
     check(refused("--reading " HERE_NARROW "\\7_read_again\\Two --frames 40-200 Two", "the frames asked for need"), "nor frames that the reading does not have");
-    check(carry_with("", "--frames 280-460 --film " HERE_NARROW "\\out\\plain Two", "frames") == 0 && strstr(said, "frames 280 to 460"), "but any other frames can be asked for, and another movement to lay them into");
+    check(carry_with("", "--frames 280-460 --movement " HERE_NARROW "\\out\\plain Two", "frames") == 0 && strstr(said, "frames 280 to 460"), "but any other frames can be asked for, and another movement to lay them into");
     struct bytes was = read_bytes("out\\plain", "Eldreda.motion"), is = read_bytes("out\\frames", "Eldreda.motion");
-    check(was.at && is.at && !memcmp(film_at(&was, PELVIS, 249), film_at(&is, PELVIS, 249), 28) && !memcmp(film_at(&was, CALF, 431), film_at(&is, CALF, 431), 28) && memcmp(film_at(&was, CALF, 340), film_at(&is, CALF, 340), 28),
+    check(was.at && is.at && !memcmp(movement_at(&was, PELVIS, 249), movement_at(&is, PELVIS, 249), 28) && !memcmp(movement_at(&was, CALF, 431), movement_at(&is, CALF, 431), 28) && memcmp(movement_at(&was, CALF, 340), movement_at(&is, CALF, 340), 28),
           "and only those are others then");
     free(was.at);
     free(is.at);
+
+    left_out = "movement ";
+    write_text();
+    left_out = "";
+    check(carry_with("", "--movement " HERE_NARROW "\\movement Two", "named") == 0, "a text without the movement is enough if the command says where it is");
+    struct bytes text = read_bytes("out\\named", "dance.txt");
+    check(text.at && strstr((char *)text.at, "\nmovement out/named\n"), "and the text that comes out names the one that came out");
+    free(text.at);
+    write_text();
 
     write_file(HERE, L"out\\plain\\kept.txt", "kept", 4);
     char command[512] = "\"build\\carry.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\out\\plain Two >" HERE_NARROW "\\said.txt 2>&1\"";
@@ -400,16 +439,25 @@ static void what_is_refused(void)
     check(found == _countof(WRONG) + 1, "and which line it cannot read");
 
     write_text();
+    CopyFileW(L"" HERE_NARROW "\\7_read_again\\Two\\Dracaene.reading", L"" HERE_NARROW "\\7_read_again\\Two\\Eldreda.reading", FALSE);
+    check(refused("Two", "it is a reading of Dracaene, and not of Eldreda"), "nor is somebody else's reading taken for hers");
+    write_readings();
+    static const char WITH_HOLE[] = "dances 0 220 one\ndances 320 400 two\n";
+    write_file(HERE, L"stretches.txt", WITH_HOLE, sizeof WITH_HOLE - 1);
+    check(refused("Two", "270 to 349"), "nor a list of stretches in which frames of the section are missing");
+    check(carry_with("", "--frames 360-500 Two", "no-hole") == 0, "unless they are elsewhere");
+    write_file(HERE, L"stretches.txt", STRETCHES, sizeof STRETCHES - 1);
+
     build_stored(0);
     write_file(HERE, L"stored.character", file_bytes, file_size);
     check(refused("Two", "no clip in which she dances"), "the stored figure has to show how the small bones go");
     build_stored(1);
     write_file(HERE, L"stored.character", file_bytes, file_size);
-    struct bytes film = read_bytes("movement", "Dracaene.motion");
-    write_file(HERE, L"movement\\Dracaene.motion", film.at, film.size - 4);
+    struct bytes movement = read_bytes("movement", "Dracaene.motion");
+    write_file(HERE, L"movement\\Dracaene.motion", movement.at, movement.size - 4);
     check(refused("Two", "it is not whole"), "and a movement that is not whole is not used");
-    write_file(HERE, L"movement\\Dracaene.motion", film.at, film.size);
-    free(film.at);
+    write_file(HERE, L"movement\\Dracaene.motion", movement.at, movement.size);
+    free(movement.at);
 }
 
 int main(void)
@@ -418,6 +466,7 @@ int main(void)
     as_it_was = read_result("movement", "6_characters_and_dance");
     a_section();
     they_stood_on_one_leg();
+    where_no_reading_is();
     where_they_are_hidden();
     lost_at_an_edge();
     which_foot_stands();

@@ -4,7 +4,7 @@
  * Test:   tests/2_carry/test_carry.c */
 #pragma once
 #include "beside.h"
-#include "film.h"
+#include "movement.h"
 #include "taken.h"
 
 struct on_stage {                        /* one dancer */
@@ -14,7 +14,7 @@ struct on_stage {                        /* one dancer */
     struct skeleton skeleton;            /* her own */
     struct moves stands;                 /* how she stands in the game; its first frame counts */
     struct taken taken;
-    struct film film;                    /* the movement as it is */
+    struct movement movement;            /* the movement as it is */
     const struct foot_text *said;        /* of her feet, in frames of the movement */
     int said_count;
     struct moves moves;                  /* what comes out, of the whole stretch */

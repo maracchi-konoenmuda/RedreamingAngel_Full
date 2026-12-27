@@ -35,7 +35,7 @@ static void begin_made(struct made *m, struct on_stage *who, const struct dancer
     struct frames longest = cast.stretches[0];
     const struct skeleton *s = &who->skeleton;
     for (int i = 1; i < cast.stretch_count; i++) if (cast.stretches[i].last - cast.stretches[i].first > longest.last - longest.first) longest = cast.stretches[i];
-    onto_begin(&m->onto, &cast.stored, who, &d->dance.clip, &who->film, longest);
+    onto_begin(&m->onto, &cast.stored, who, &d->dance.clip, &who->movement, longest);
     moves_begin(&m->hers, s, of.count);
     m->wanted = room_for(s->count, sizeof *m->wanted);
     for (int i = 0; i < s->count; i++) if (m->onto.same[i] >= 0 && who->moved[m->onto.same[i]]) m->wanted[i] = is_of_legs(s, i) ? WANTED_WHOLLY : WANTED_BY_SHARE;
@@ -49,7 +49,7 @@ static void make_hers(struct made *m, const struct on_stage *who, struct frames 
     int first = max(whole.first, of.first), last = min(whole.last, of.first + of.count - 1);
     struct moves there;
     if (first > last) return;
-    onto_her(&m->onto, &who->film, whole, &there);
+    onto_her(&m->onto, &who->movement, whole, &there);
     for (int i = 0; i < who->skeleton.count; i++) {
         if (m->onto.same[i] < 0) continue;
         memcpy(m->hers.places[i] + first - of.first, there.places[i] + first - whole.first, (last - first + 1) * sizeof(struct vec));
@@ -94,23 +94,25 @@ static void put_hands(struct made *made, const struct dance_text *text, struct s
 
 /* ---- The files ---- */
 
-static bool keep_film(const wchar_t *folder, const char *name, const struct film *film, char *why)
+static bool keep_movement(const wchar_t *folder, const char *name, const struct movement *movement, char *why)
 {
     wchar_t path[PATH_ROOM];
     swprintf_s(path, PATH_ROOM, L"%s\\%hs.motion", folder, name);
-    return bytes_keep_text(&(struct bytes){ film->bytes, film->size, film->size }, path, why);
+    return bytes_keep_text(&(struct bytes){ movement->bytes, movement->size, movement->size }, path, why);
 }
 
 static bool keep_all(const wchar_t *folder, struct made *made, const double *share, const struct asked *asked, char *why)
 {
-    wchar_t path[PATH_ROOM];
+    wchar_t path[PATH_ROOM], name[NAME_OF_DANCE];
     bool right = true;
     for (int i = 0; right && i < cast.count; i++) {
         const struct dancer *d = &cast.dancers[i];
         struct laid_in in = { &made[i].hers, made[i].wanted, share, asked->stretch.first };
-        swprintf_s(path, PATH_ROOM, L"%s\\%hs.dance", folder, d->text->name);
-        right = keep_film(folder, d->text->name, &cast.on_stage[i].film, why) && keep_dance(path, &d->character, &d->dance, &in, why);
-        swprintf_s(path, PATH_ROOM, L"%s\\%hs.Moonlit.dance", folder, d->text->name);
+        keep_name(name, d->text->name, OUTFIT_DEFAULT);
+        swprintf_s(path, PATH_ROOM, L"%s\\%s", folder, name);
+        right = keep_movement(folder, d->text->name, &cast.on_stage[i].movement, why) && keep_dance(path, &d->character, &d->dance, &in, why);
+        keep_name(name, d->text->name, OUTFIT_MOONLIT);
+        swprintf_s(path, PATH_ROOM, L"%s\\%s", folder, name);
         right = right && (!d->text->outfit || keep_dance(path, &d->outfit, &d->outfit_dance, &in, why));
     }
     return right;
@@ -155,7 +157,7 @@ static void carry(const struct asked *asked, struct made *made, double *share)
     for (i = 0; i < cast.count; i++) {
         struct on_stage *who = &cast.on_stage[i];
         shoes_on_floor(who, &cast.stored, cast.dancers[i].shoes, of);
-        film_put(&who->film, &cast.stored.skeleton, of.first, &who->moves, who->moved);
+        movement_put(&who->movement, &cast.stored.skeleton, of.first, &who->moves, who->moved);
         begin_made(&made[i], who, &cast.dancers[i], of);
     }
 #pragma omp parallel for schedule(dynamic)
@@ -170,7 +172,7 @@ static bool find_frames(const struct dance_text *text, const char *section, cons
 {
     int nth = dance_text_section(text, section), begins = dance_text_frame(text->begins), first, last, end = 0;
     if (frames) {
-        if (swscanf_s(frames, L"%d-%d%n", &first, &last, &end) != 2 || frames[end] || first < begins || last < first) return refuse(why, "--frames needs the first and the last frame of the timeline, as in 2592-2960.");
+        if (swscanf_s(frames, L"%d-%d%n", &first, &last, &end) != 2 || frames[end] || first < begins || last < first) return refuse(why, "--frames needs the first and the last frame of the timeline, as in 1200-1440.");
     } else {
         if (nth < 0) return refuse(why, "the dance has no section \"%s\"; for any other frames say --frames.", section);
         first = dance_text_first_frame(text, text->sections[nth].first);
@@ -183,25 +185,53 @@ static bool find_frames(const struct dance_text *text, const char *section, cons
 }
 
 /* How long the dance is stands in the file of the first dancer's movement; asked for before the readings are opened, as these have to cover it. */
-static bool end_with_dance(struct stretch *of, const wchar_t *film, const char *name, char *why)
+static bool end_with_dance(struct stretch *of, const wchar_t *folder, const char *name, char *why)
 {
     wchar_t path[PATH_ROOM];
-    char head[12];
-    uint32_t frames = 0;
-    swprintf_s(path, PATH_ROOM, L"%s\\%hs.motion", film, name);
-    FILE *file = _wfopen(path, L"rb");
-    bool right = file && fread(head, 1, sizeof head, file) == sizeof head;
-    if (file) fclose(file);
-    if (!right) return refuse(why, "%ls cannot be read.", path);
-    memcpy(&frames, head + 8, sizeof frames);
-    if ((uint32_t)of->first + LEAST_FRAMES > frames) return refuse(why, "the movement in %ls is over before.", path);
-    of->count = min(of->count, (int)frames - of->first);
+    swprintf_s(path, PATH_ROOM, L"%s\\%hs.motion", folder, name);
+    int frames = movement_frames(path);
+    if (!frames) return refuse(why, "%ls cannot be read, or is no movement.", path);
+    if (of->first + LEAST_FRAMES > frames) return refuse(why, "the movement in %ls is over before.", path);
+    of->count = min(of->count, frames - of->first);
     of->free_in = !of->first;
-    of->free_out = of->first + of->count == (int)frames;
+    of->free_out = of->first + of->count == frames;
     return true;
 }
 
-struct words { const wchar_t *data, *dance, *into, *frames, *reading, *film, *section; bool earlier; };
+/* The next frames of these, from first on, that lie in lines "reading" without a gap; false if there are none. */
+static bool next_read(const struct dance_text *t, int first, struct frames of, struct frames *read)
+{
+    bool found = false;
+    for (int k = 0; k < t->reading_count && first <= of.last; k++) {    /* one follows on the other */
+        struct frames f = t->readings[k].frames;
+        if (f.last < first || f.first > of.last) continue;
+        if (found && f.first > read->last + 1) break;
+        if (!found) read->first = max(f.first, first);
+        read->last = min(f.last, of.last);
+        found = true;
+    }
+    return found;
+}
+
+/* What no reading is of does not go by the video, and stays. Of more than one piece the longest is taken. */
+static bool keep_to_readings(const struct dance_text *t, struct stretch *of, char *why)
+{
+    int begins = dance_text_frame(t->begins);
+    struct frames all = { of->first + begins, of->first + of->count - 1 + begins }, taken = { 0, -1 }, piece;
+    for (int from = all.first; next_read(t, from, all, &piece); from = piece.last + 1) if (piece.last - piece.first > taken.last - taken.first) taken = piece;
+    if (taken.last < taken.first) return refuse(why, "the dance's text names no reading of these frames.");
+    if (taken.last - taken.first + 1 < LEAST_FRAMES) return refuse(why, "of these frames the dance's text names readings of %d to %d only, and %d are needed.", taken.first, taken.last, LEAST_FRAMES);
+    for (int from = all.first; from <= all.last; from = piece.last + 1) {
+        if (!next_read(t, from, all, &piece)) piece = (struct frames){ all.last + 1, all.last };
+        if (piece.first > from) printf("frames %d to %d stay as they are: the dance's text names no reading of them\n", from, piece.first - 1);
+        if (piece.first <= piece.last && piece.first != taken.first) printf("frames %d to %d stay as they are: ask for them by --frames, as they do not follow on the others that were read\n", piece.first, piece.last);
+        if (piece.first > piece.last) break;
+    }
+    *of = (struct stretch){ taken.first - begins, taken.last - taken.first + 1, of->free_in && taken.first == all.first, of->free_out && taken.last == all.last };
+    return true;
+}
+
+struct words { const wchar_t *data, *dance, *into, *frames, *reading, *movement, *section; bool earlier; };
 
 static bool full_path(const wchar_t *of, wchar_t path[MAX_PATH], char *why)
 {
@@ -224,9 +254,9 @@ static bool make_folder(const wchar_t *folder, const wchar_t *part, char *why)
 
 static bool run(const struct words *w, char *why)
 {
-    wchar_t data[MAX_PATH], dance[MAX_PATH], into[MAX_PATH], part[PATH_ROOM], film[PATH_ROOM], reading[PATH_ROOM], named[PATH_ROOM], path[PATH_ROOM], asked_into[PATH_ROOM];
+    wchar_t data[MAX_PATH], dance[MAX_PATH], into[MAX_PATH], part[PATH_ROOM], movement[PATH_ROOM], reading[PATH_ROOM], named[PATH_ROOM], path[PATH_ROOM], asked_into[PATH_ROOM];
     char section[4 * TEXT_ROOM], because[REASON_ROOM];
-    struct asked asked = { .data = data, .film = film, .reading = w->earlier ? NULL : reading };
+    struct asked asked = { .data = data, .movement = movement, .reading = w->earlier ? NULL : reading };
     if (!(w->data ? full_path(w->data, data, why) : place_beside(L"data", data, why)) || !(w->dance ? full_path(w->dance, dance, why) : place_of_dance(dance, why))) return false;
     if (!(asked.text = dance_text_open(dance, because))) return refuse(why, "%ls: %s", dance, because);
     if (!reach_can_be(asked.text, because)) return refuse(why, "%ls: %s", dance, because);
@@ -234,13 +264,13 @@ static bool run(const struct words *w, char *why)
     if (!find_frames(asked.text, section, w->frames, &asked.stretch, why)) return false;
     int nth = dance_text_section(asked.text, section);
     const char *name = nth < 0 ? section : asked.text->sections[nth].name;    /* as the dance's text writes it */
-    if (!w->film && !asked.text->movement[0]) return refuse(why, "the dance's text has no line \"movement\".");
-    if (w->film) wcscpy_s(film, PATH_ROOM, w->film); else swprintf_s(film, PATH_ROOM, L"%s\\%s", data, asked.text->movement);
+    if (!w->movement && !asked.text->movement[0]) return refuse(why, "the dance's text has no line \"movement\".");
+    if (w->movement) wcscpy_s(movement, PATH_ROOM, w->movement); else swprintf_s(movement, PATH_ROOM, L"%s\\%s", data, asked.text->movement);
     if (w->reading) wcscpy_s(reading, PATH_ROOM, w->reading); else swprintf_s(reading, PATH_ROOM, L"%s\\%s\\%hs", data, READ_AGAIN, name);
     swprintf_s(asked_into, PATH_ROOM, L"%s\\%s\\%hs", data, FOLDER, name);
     if (!full_path(w->into ? w->into : asked_into, into, why) || !from_data(data, into, named, why)) return false;
     if (is_there(into)) return refuse(why, "%ls is there already, and nothing is written over. Choose another folder by --into.", into);
-    if (!end_with_dance(&asked.stretch, film, asked.text->dancers[0].name, why) || !cast_open(&cast, &asked, why)) return false;
+    if (!end_with_dance(&asked.stretch, movement, asked.text->dancers[0].name, why) || (w->earlier && !keep_to_readings(asked.text, &asked.stretch, why)) || !cast_open(&cast, &asked, why)) return false;
 
     int begins = dance_text_frame(asked.text->begins) + asked.stretch.first;
     printf("%s: frames %d to %d, by %ls\n", name, begins, begins + asked.stretch.count - 1, asked.reading ? reading : L"the readings that the dance's text names");
@@ -269,14 +299,14 @@ int wmain(int count, wchar_t **word)
     setlocale(LC_CTYPE, ".UTF8");
     for (int i = 1; i < count && right; i++) {
         const wchar_t **option = !wcscmp(word[i], L"--data") ? &w.data : !wcscmp(word[i], L"--dance") ? &w.dance : !wcscmp(word[i], L"--into") ? &w.into
-                               : !wcscmp(word[i], L"--frames") ? &w.frames : !wcscmp(word[i], L"--reading") ? &w.reading : !wcscmp(word[i], L"--film") ? &w.film : NULL;
+                               : !wcscmp(word[i], L"--frames") ? &w.frames : !wcscmp(word[i], L"--reading") ? &w.reading : !wcscmp(word[i], L"--movement") ? &w.movement : NULL;
         if (option) { if (i + 1 < count) *option = word[++i]; else right = false; }
         else if (!wcscmp(word[i], L"--earlier")) w.earlier = true;
         else if (!w.section && wcsncmp(word[i], L"--", 2)) w.section = word[i];
         else right = false;
     }
     if (!right || !w.section || (w.earlier && w.reading)) {
-        printf("carry [--frames <first>-<last>] [--reading <folder of .reading files> | --earlier] [--film <folder of .motion files>] [--into <folder>] [--data <folder>] [--dance <file>] <section>\n"
+        printf("carry [--frames <first>-<last>] [--reading <folder of .reading files> | --earlier] [--movement <folder of .motion files>] [--into <folder>] [--data <folder>] [--dance <file>] <section>\n"
                "--earlier: by the readings that the dance's text names. What is not said is taken from data\\7_read_again\\<section>, from the movement that the text names, and put into data\\8_carried_over\\<section>\n");
         return 1;
     }

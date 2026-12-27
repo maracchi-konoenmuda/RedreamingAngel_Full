@@ -218,7 +218,7 @@ static void join_edges(struct on_stage *who, const struct skeleton *s, const str
 {
     struct moves near_by;                                   /* two frames before the stretch, and two after it */
     int n = of.count, last = n - 1;
-    film_take(&who->film, s, of.first - 2, n + 4, &near_by);
+    movement_take(&who->movement, s, of.first - 2, n + 4, &near_by);
     for (int i = 0; i < s->count; i++) {
         if (!who->moved[i] || beside_has(beside, i) || !who->moves.turns[i]) continue;
         const struct quat *is = near_by.turns[i];
@@ -263,7 +263,7 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
     int n = of.count;
     double *share = room_for(n, sizeof *share);
 
-    film_take(&who->film, s, of.first, n, &who->moves);
+    movement_take(&who->movement, s, of.first, n, &who->moves);
     who->moved = room_for(s->count, sizeof *who->moved);
     take_as_it_is(s, &who->moves, &is);
     take_world(s, &who->taken, is.world, of, world);
@@ -316,8 +316,8 @@ void onto_stored(struct on_stage *all, int count, const struct stored *stored, c
     for (int i = 0; i < count; i++) {
         struct moves ends[2];
         int hips = stored->skeleton.is[HIPS];
-        film_take(&all[i].film, &stored->skeleton, of.first, 1, &ends[0]);
-        film_take(&all[i].film, &stored->skeleton, of.first + of.count, 1, &ends[1]);
+        movement_take(&all[i].movement, &stored->skeleton, of.first, 1, &ends[0]);
+        movement_take(&all[i].movement, &stored->skeleton, of.first + of.count, 1, &ends[1]);
         ways[i] = (struct way){ .hips = all[i].taken.joints[AT_HIPS], .strides = leg / READ_LEG * all[i].larger, .legs = all[i].taken.legs_rounded, .larger = all[i].larger,
                                 .before = plus_times(all[i].mark, ends[0].places[hips][0], all[i].larger), .after = plus_times(all[i].mark, ends[1].places[hips][0], all[i].larger) };
         moves_free(&ends[0]);

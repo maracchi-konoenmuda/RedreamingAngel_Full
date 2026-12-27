@@ -40,14 +40,14 @@ static bool open_character(const wchar_t *data, struct dancer *d, char *why)
     return true;
 }
 
-static bool open_film(const wchar_t *folder, const char *name, const struct cast *cast, const struct dancer *d, struct film *film, char *why)
+static bool open_movement(const wchar_t *folder, const char *name, const struct cast *cast, const struct dancer *d, struct movement *movement, char *why)
 {
     path_of path, file;
     char because[REASON_ROOM];
     swprintf_s(file, PATH_ROOM, L"%hs.motion", name);
     if (!path_to(path, folder, file, why)) return false;
-    if (!film_open(path, &cast->stored.skeleton, film, because)) return blame(path, because, why);
-    if (film->frames != (int)d->dance.clip.frames) return refuse(why, "%ls has %d frames, and the dance of %s has %u.", path, film->frames, name, d->dance.clip.frames);
+    if (!movement_open(path, &cast->stored.skeleton, movement, because)) return blame(path, because, why);
+    if (movement->frames != (int)d->dance.clip.frames) return refuse(why, "%ls has %d frames, and the dance of %s has %u.", path, movement->frames, name, d->dance.clip.frames);
     return true;
 }
 
@@ -66,7 +66,7 @@ static bool open_dancer(struct cast *cast, int i, const struct asked *asked, cha
     d->reaching = (struct reaching){ .skeleton = &who->skeleton, .mark = who->mark };
     reach_spots(&d->character, &d->reaching);
     if (d->text->outfit) reach_spots(&d->outfit, &d->reaching);
-    return open_film(asked->film, d->text->name, cast, d, &who->film, why);
+    return open_movement(asked->movement, d->text->name, cast, d, &who->movement, why);
 }
 
 /* ---- What was read of them ---- */
@@ -84,7 +84,7 @@ static bool open_parts(const struct asked *asked, const struct studio *studio, s
         for (int i = 0; i < t->dancer_count; i++) {
             swprintf_s(file, PATH_ROOM, L"%hs.reading", t->dancers[i].name);
             if (!path_to(path, asked->reading, file, why)) return false;
-            if (!seen_open(path, &parts[i][0], because)) return blame(path, because, why);
+            if (!seen_open(path, t->dancers[i].name, &parts[i][0], because)) return blame(path, because, why);
         }
         return true;
     }
@@ -105,7 +105,7 @@ static bool open_parts(const struct asked *asked, const struct studio *studio, s
         ++*count;
         if (!right) return false;
     }
-    return *count || refuse(why, "the dance's text names no reading of these frames.");
+    return true;
 }
 
 static bool take_parts(struct cast *cast, const struct asked *asked, const struct studio *studio, const struct seen (*parts)[MOST_READINGS], int count, char *why)
@@ -141,6 +141,22 @@ static bool open_readings(struct cast *cast, const struct asked *asked, char *wh
 
 /* ---- All of it ---- */
 
+static bool are_whole(const struct cast *cast, const struct asked *asked, const wchar_t *path, char *why)    /* or some frames would not go onto anybody's own bones */
+{
+    int last = asked->stretch.first + asked->stretch.count - 1, begins = dance_text_frame(asked->text->begins);
+    for (int f = asked->stretch.first; f <= last;) {
+        int until = f, next = last + 1;
+        for (int i = 0; i < cast->stretch_count; i++) {
+            struct frames s = cast->stretches[i];
+            if (s.first <= f && s.last >= f) until = max(until, s.last + 1);
+            else if (s.first > f) next = min(next, s.first);
+        }
+        if (until == f) return refuse(why, "%ls: none of its stretches has the frames %d to %d of the timeline.", path, f + begins, next - 1 + begins);
+        f = until;
+    }
+    return true;
+}
+
 /* Lines "dances <first frame> <how many> <name>"; what others say is not of use here. Without a file it is one stretch. */
 static bool open_stretches(struct cast *cast, const struct asked *asked, int frames, char *why)
 {
@@ -161,7 +177,7 @@ static bool open_stretches(struct cast *cast, const struct asked *asked, int fra
         if (right) cast->stretches[cast->stretch_count++] = (struct frames){ first, first + count - 1 };
     }
     fclose(file);
-    return right && (cast->stretch_count || blame(path, "it has no line \"dances\".", why));
+    return right && (cast->stretch_count || blame(path, "it has no line \"dances\".", why)) && are_whole(cast, asked, path, why);
 }
 
 static bool says_enough(const struct dance_text *t, char *why)
@@ -179,7 +195,7 @@ bool cast_open(struct cast *cast, const struct asked *asked, char why[REASON_ROO
     if (!stored_open(path, &cast->stored, because)) return blame(path, because, why);
     cast->beside = beside_learn(&cast->stored);
     for (int i = 0; i < cast->count; i++) if (!open_dancer(cast, i, asked, why)) return false;
-    return open_stretches(cast, asked, cast->on_stage[0].film.frames, why) && open_readings(cast, asked, why);
+    return open_stretches(cast, asked, cast->on_stage[0].movement.frames, why) && open_readings(cast, asked, why);
 }
 
 void cast_close(struct cast *cast)
@@ -196,7 +212,7 @@ void cast_close(struct cast *cast)
         moves_free(&who->stands);
         moves_free(&who->moves);
         taken_free(&who->taken);
-        film_close(&who->film);
+        movement_close(&who->movement);
         free(who->moved);
     }
     if (cast->beside) beside_free(cast->beside);

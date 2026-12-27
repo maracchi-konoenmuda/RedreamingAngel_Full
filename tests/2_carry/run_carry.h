@@ -18,6 +18,7 @@ static const char *more_text = "";                           /* lines on top of 
 static const char *of_her[THREE] = { "", "", "" };           /* lines below a dancer's name */
 static const char *studio_floor = STUDIO_LARGER " 0 5.5";    /* the camera stands 5 m from their middle */
 static const char *dance_begins = SONG_BEGINS;               /* s of the song */
+static const char *reading_frames = "260-600";               /* that the earlier reading is used for */
 static const char *left_out = "";                            /* a word whose line is not there */
 
 static void write_text(void)
@@ -26,8 +27,8 @@ static void write_text(void)
     static const char *const MARKS[THREE] = { "1 -0.85", "-1 -0.85", "0 0" };
     int at = sprintf_s(text, sizeof text,
                        "# What is said here stays as it is.\nname Made up\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo 120\nbeats 4\nfirst-bar 0.5\nbegins %s\n"
-                       "section 1-2 open One\nsection 3-4 okayish Two\nsection 5-6 open Three\nstudio camera.json\nreading 260-600 " READING_BEGINS " reading outlines.npz\n"
-                       "stored-on stored.character\nmovement   movement\nstretches stretches.txt\nstudio-floor %s\n%s", dance_begins, studio_floor, more_text);
+                       "section 1-2 open One\nsection 3-4 okayish Two\nsection 5-6 open Three\nstudio camera.json\nreading %s " READING_BEGINS " reading outlines.npz\n"
+                       "stored-on stored.character\nmovement   movement\nstretches stretches.txt\nstudio-floor %s\n%s", dance_begins, reading_frames, studio_floor, more_text);
     for (int who = 0; who < THREE; who++) {
         const char *name = MADE_UP[who].name, *in = "6_characters_and_dance/";
         at += sprintf_s(text + at, sizeof text - at, "dancer %s\nmark %s\noutline %d\nfile %s%s.character\ndance %s%s.dance\noutfit %s%s.Moonlit.outfit\noutfit-dance %s%s.Moonlit.dance\n%s",
@@ -73,14 +74,14 @@ static struct bytes read_bytes(const char *folder, const char *name)
 }
 static int same_bytes(struct bytes a, struct bytes b) { return a.at && b.at && a.size == b.size && !memcmp(a.at, b.at, a.size); }
 
-struct result { struct bytes films[THREE], dances[THREE][2]; };
-static struct result read_result(const char *films, const char *dances)
+struct result { struct bytes movements[THREE], dances[THREE][2]; };
+static struct result read_result(const char *movements, const char *dances)
 {
     struct result r;
     for (int who = 0; who < THREE; who++) {
         char name[64];
         sprintf_s(name, sizeof name, "%s.motion", MADE_UP[who].name);
-        r.films[who] = read_bytes(films, name);
+        r.movements[who] = read_bytes(movements, name);
         sprintf_s(name, sizeof name, "%s.dance", MADE_UP[who].name);
         r.dances[who][0] = read_bytes(dances, name);
         sprintf_s(name, sizeof name, "%s.Moonlit.dance", MADE_UP[who].name);
@@ -90,7 +91,7 @@ static struct result read_result(const char *films, const char *dances)
 }
 static void free_result(struct result *r)
 {
-    for (int who = 0; who < THREE; who++) { free(r->films[who].at); free(r->dances[who][0].at); free(r->dances[who][1].at); }
+    for (int who = 0; who < THREE; who++) { free(r->movements[who].at); free(r->dances[who][0].at); free(r->dances[who][1].at); }
 }
 static struct result carried(const char *into)
 {
@@ -115,7 +116,7 @@ static const float *track_at(const struct bytes *dance, uint32_t moves, uint32_t
     }
     return NULL;
 }
-static const float *film_at(const struct bytes *film, int bone, int f) { return (const float *)(film->at + 24 + (size_t)(bone - ALL) * (64 + FRAMES * 28) + 64) + (size_t)f * 7; }
+static const float *movement_at(const struct bytes *movement, int bone, int f) { return (const float *)(movement->at + 24 + (size_t)(bone - ALL) * (64 + FRAMES * 28) + 64) + (size_t)f * 7; }
 
 /* Where all bones are, seen from her mark, and how they are turned in the room and against what they hang on. */
 struct posed { struct place at[MOONLIT_BONES]; struct turn round[MOONLIT_BONES], own[MOONLIT_BONES]; double larger; int moonlit; };
@@ -127,7 +128,7 @@ static struct posed pose(const struct result *r, int who, int outfit, int f)
         struct place place = by(built[b].place, p.larger);
         struct turn turn = built[b].turn;
         const float *to = NULL, *round = NULL;
-        if (outfit == STORED && b >= ALL && b < BONES) { to = film_at(&r->films[who], b, f); round = to + 3; }
+        if (outfit == STORED && b >= ALL && b < BONES) { to = movement_at(&r->movements[who], b, f); round = to + 3; }
         else if (outfit != STORED) {
             if (outfit) { to = track_at(&r->dances[who][1], 0, b, f); round = track_at(&r->dances[who][1], 1, b, f); }
             if (b < BONES && !to) to = track_at(&r->dances[who][0], 0, b, f);
@@ -176,10 +177,10 @@ static double elbow_bends(const struct posed *p, int right)    /* degrees; about
 
 /* ---- What goes in ---- */
 
+static const char STRETCHES[] = "dances 0 220 one\ngame 5 10 other\ndances 220 500 two\n";
 static void make_all(void)
 {
     static const wchar_t *const FOLDERS[] = { L"", L"\\6_characters_and_dance", L"\\movement", L"\\on-one-leg", L"\\reading", L"\\7_read_again", L"\\7_read_again\\Two", L"\\out" };
-    static const char STRETCHES[] = "dances 0 220 one\ngame 5 10 other\ndances 220 500 two\n";
     CreateDirectoryW(L"build\\tests", NULL);
     for (int i = 0; i < _countof(FOLDERS); i++) {
         wchar_t path[MAX_PATH];

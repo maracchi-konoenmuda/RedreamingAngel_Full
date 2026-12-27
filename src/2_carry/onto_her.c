@@ -34,11 +34,11 @@ static bool goes_in(const struct clip *present, int bone, uint32_t moves)
 }
 
 /* As many frames as asked for, with those in which it stands still before and after. */
-static void take_window(const struct onto *o, const struct film *film, struct frames of, struct moves *m)
+static void take_window(const struct onto *o, const struct movement *movement, struct frames of, struct moves *m)
 {
     struct moves cut;
     int count = of.last - of.first + 1;
-    film_take(film, o->from, of.first, count, &cut);
+    movement_take(movement, o->from, of.first, count, &cut);
     moves_begin(m, o->from, BEFORE + count + AFTER);
     for (int i = 0; i < o->from->count; i++) {
         if (!cut.places[i]) continue;
@@ -49,7 +49,7 @@ static void take_window(const struct onto *o, const struct film *film, struct fr
     moves_free(&cut);
 }
 
-static void find_same(struct onto *o, const struct clip *present, const struct film *film)
+static void find_same(struct onto *o, const struct clip *present, const struct movement *movement)
 {
     const struct skeleton *from = o->from, *to = o->to;
     o->same = room_for(to->count, sizeof *o->same);
@@ -57,7 +57,7 @@ static void find_same(struct onto *o, const struct clip *present, const struct f
     for (int part = 0; part < PARTS_OF_BODY; part++) o->same[to->is[part]] = from->is[part];
     for (int i = 0; i < to->count; i++) {
         int j = skeleton_find(from, to->names[i]), parent = to->parent[i];
-        if (o->same[i] >= 0 || j < 0 || film->bones[j] < 0 || of_body(to, i) || parent < 0 || o->same[parent] != from->parent[j]) continue;
+        if (o->same[i] >= 0 || j < 0 || movement->bones[j] < 0 || of_body(to, i) || parent < 0 || o->same[parent] != from->parent[j]) continue;
         double apart = 2 * acos(limit(fabs(alike(from->turn[j], to->turn[i])), 0, 1)) * DEGREES;
         if (long_is(minus(from->place[j], to->place[i])) < LIKE_PLACE && apart < LIKE_TURN && (goes_in(present, i, TRACK_POSITION) || goes_in(present, i, TRACK_TURN))) o->same[i] = j;
     }
@@ -68,12 +68,12 @@ static void find_same(struct onto *o, const struct clip *present, const struct f
 }
 
 /* Which way is up as the toes see it when the foot is flat on the floor: the mean of all frames in which it is, those of standing still among them. The stored figure's are bent up even so. */
-static void find_flat(struct onto *o, const struct film *film, struct frames as_flat)
+static void find_flat(struct onto *o, const struct movement *movement, struct frames as_flat)
 {
     struct moves m;
     struct posed they;
     struct vec sums[SIDES] = { 0 };
-    take_window(o, film, as_flat, &m);
+    take_window(o, movement, as_flat, &m);
     posed_begin(&they, o->from);
     for (int f = 0; f < m.frames; f++) {
         posed_take(&they, &m, f);
@@ -88,12 +88,12 @@ static void find_flat(struct onto *o, const struct film *film, struct frames as_
     moves_free(&m);
 }
 
-void onto_begin(struct onto *o, const struct stored *stored, const struct on_stage *who, const struct clip *present, const struct film *film, struct frames as_flat)
+void onto_begin(struct onto *o, const struct stored *stored, const struct on_stage *who, const struct clip *present, const struct movement *movement, struct frames as_flat)
 {
     const struct skeleton *from = &stored->skeleton, *to = &who->skeleton;
     struct posed they, she;
     *o = (struct onto){ .from = from, .to = to, .larger_hands = palm(to) / palm(from) };
-    find_same(o, present, film);
+    find_same(o, present, movement);
     posed_begin(&they, from);
     posed_begin(&she, to);
     posed_take(&they, &stored->clips[0], 0);
@@ -113,7 +113,7 @@ void onto_begin(struct onto *o, const struct stored *stored, const struct on_sta
     }
     if (!o->as_large) {    /* hers are flat as she was built. One foot of hers may have sunk in a little as she stands; the other says how high the ball is */
         double high = fmax(o->own[LEFT].high, o->own[RIGHT].high);
-        find_flat(o, film, as_flat);
+        find_flat(o, movement, as_flat);
         for (int side = 0; side < SIDES; side++) {
             o->own[side].high = high;
             o->own[side].up = turn_vec(back(to->round[to->is[on_side(TOE, side)]]), UPWARDS);
@@ -265,11 +265,11 @@ static void put_frame(const struct onto *o, const struct posed *she, int f, stru
     for (int i = 0; i < o->to->count; i++) if (o->same[i] >= 0) { hers->places[i][f] = she->place[i]; hers->turns[i][f] = she->turn[i]; }
 }
 
-void onto_her(const struct onto *o, const struct film *film, struct frames of, struct moves *hers)
+void onto_her(const struct onto *o, const struct movement *movement, struct frames of, struct moves *hers)
 {
     struct moves window, all;
     struct posed they, she;
-    take_window(o, film, of, &window);
+    take_window(o, movement, of, &window);
     int n = window.frames;
     double *down[SIDES] = { 0 }, *lower = room_for(n, sizeof *lower), *lacks = room_for(n, sizeof *lacks);
     moves_begin(&all, o->to, n);
