@@ -11,7 +11,7 @@ static bool read_dance(const struct character *her, const struct dance *in_defau
 {
     const struct file_dance *head = take(r, 1, sizeof *head, WHAT);
     if (!head) return false;
-    if (head->made_for != ((const struct file_head *)her->file)->checksum)
+    if (head->made_for != checksum_in_head(her->file))
         return refuse(r->why, "it was made for another version of her %s file.", her->defaults ? "outfit's" : "character's");
     *clip = (struct clip){ .frames = head->frames, .rate = head->rate, .length = head->length, .leaves_outfit = head->leaves_outfit != 0 };
     if (!clip_read_tracks(clip, head->tracks, her->bone_count, her->shape_count, WHAT, r)) return false;

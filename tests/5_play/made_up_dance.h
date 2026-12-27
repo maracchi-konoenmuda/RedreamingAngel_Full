@@ -327,8 +327,8 @@ static void build_moonlit_dance(int who, uint32_t made_for)
  * shape which of that file it is; the same of the clips has to follow, before the rest. */
 static void put_moonlit_counts(uint32_t clips)
 {
-    static const int32_t SHARED[] = { 0, 1, -1, 3, 2, -1,    -1, 0,    -1, 0 };    /* bones, textures, shapes */
-    put_number(6); put_number(2); put_number(2); put_number(6); put_number(2); put_number(clips); put_number(2);
+    static const int32_t SHARED[] = { 0, 1, -1, 3, 2, -1,    -1, 0,    -1, -1, 0 };    /* bones, textures, shapes */
+    put_number(6); put_number(2); put_number(2); put_number(6); put_number(3); put_number(clips); put_number(2);
     put(SHARED, sizeof SHARED);
 }
 static void put_moonlit_body(int who, int seen)
@@ -352,6 +352,7 @@ static void put_moonlit_body(int who, int seen)
     put_box("Loop", shown, 5, (double[]){ 0, 0, 0 }, (double[]){ 0.05, 0.05, 0.05 }, 0.75, 0.75, 0.75, 0);
     put_box("Face", shown, 1, (double[]){ 0, 0.2, 0 }, (double[]){ 0.05, 0.05, 0.05 }, 0.75, 0.75, 0.75, 0);
     put_shape("Nothing", 5, 0);
+    put_shape("Nothing either", 5, 0);
     put_shape("Out", 5, 0.2);
 }
 

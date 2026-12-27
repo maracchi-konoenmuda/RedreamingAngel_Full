@@ -10,6 +10,7 @@
 
 struct file_kind { char mark[9]; uint32_t version; const char *is; };    /* is: what it is called in a sentence */
 extern const struct file_kind CHARACTER_FILE, OUTFIT_FILE, DANCE_FILE;
+extern const struct file_kind EARLIER_FILE;    /* only src/0_separate reads it; everybody else is told what it is */
 
 struct reader { const uint8_t *next; size_t left; char *why; };    /* what is not read yet; why has REASON_ROOM letters */
 
@@ -17,6 +18,7 @@ struct reader { const uint8_t *next; size_t left; char *why; };    /* what is no
 const uint8_t *file_open(const wchar_t *path, const struct file_kind *kind, struct reader *r);
 void file_close(const uint8_t *file);                                /* NULL: nothing to do */
 uint32_t file_checksum(const uint8_t *bytes, size_t size);           /* of what follows the head */
+uint32_t checksum_in_head(const uint8_t *file);                      /* that which the file says it has; file_open found it to be right */
 
 const void *take(struct reader *r, size_t count, size_t size, const char *what);    /* the next so many things, or NULL if the file ends before */
 bool ends(const char *text, size_t room);                            /* whether a name has its closing 0 */

@@ -37,12 +37,11 @@ bool outfit_read_shared(struct character *c, struct reader *r)
 {
     static const char WHAT[] = "what it shares";
     const struct character *d = c->defaults;
-    const int32_t *bones, *textures, *shapes;
-    if (!(bones = take(r, c->bone_count, sizeof *bones, WHAT)) || !(textures = take(r, c->texture_count, sizeof *textures, WHAT))
-        || !(shapes = take(r, c->shape_count, sizeof *shapes, WHAT)) || !(c->clips_in_default = take(r, c->clip_count, sizeof *c->clips_in_default, WHAT))) return false;
-    return (c->bones_here = turn_round(bones, c->bone_count, d->bone_count, r->why)) != NULL
-        && (c->shapes_here = turn_round(shapes, c->shape_count, d->shape_count, r->why)) != NULL
-        && is_right(textures, c->texture_count, d->texture_count, r->why) && is_right(c->clips_in_default, c->clip_count, d->clip_count, r->why);
+    if (!(c->bones_in_default = take(r, c->bone_count, sizeof(int32_t), WHAT)) || !(c->textures_in_default = take(r, c->texture_count, sizeof(int32_t), WHAT))
+        || !(c->shapes_in_default = take(r, c->shape_count, sizeof(int32_t), WHAT)) || !(c->clips_in_default = take(r, c->clip_count, sizeof(int32_t), WHAT))) return false;
+    return (c->bones_here = turn_round(c->bones_in_default, c->bone_count, d->bone_count, r->why)) != NULL
+        && (c->shapes_here = turn_round(c->shapes_in_default, c->shape_count, d->shape_count, r->why)) != NULL
+        && is_right(c->textures_in_default, c->texture_count, d->texture_count, r->why) && is_right(c->clips_in_default, c->clip_count, d->clip_count, r->why);
 }
 
 bool outfit_join_clip(const struct character *c, struct clip *own, const struct clip *in_default, const char *what, char *why)

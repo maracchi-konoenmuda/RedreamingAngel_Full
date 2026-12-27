@@ -32,8 +32,9 @@ static void end(struct bytes *b, const struct file_kind *kind)
 static void put_shared(struct bytes *b, const struct earlier *e, const struct earlier *defaults)
 {
     const struct character *her = &e->her;
-    size_t others = (size_t)her->bone_count + her->texture_count + her->shape_count;
-    put(b, her->clips_in_default - others, others * sizeof *her->clips_in_default);    /* the four lists lie one after the other */
+    put(b, her->bones_in_default, her->bone_count * sizeof *her->bones_in_default);
+    put(b, her->textures_in_default, her->texture_count * sizeof *her->textures_in_default);
+    put(b, her->shapes_in_default, her->shape_count * sizeof *her->shapes_in_default);
     for (uint32_t i = 0; i < her->clip_count; i++) {
         int32_t like = her->clips_in_default[i];
         if (e->clips[i].fate == STAYS) put_number(b, (uint32_t)(like < 0 ? -1 : defaults->clips[like].number));
@@ -111,8 +112,6 @@ bool write_dance(const struct earlier *e, uint32_t made_for, struct bytes *b)
     end(b, &DANCE_FILE);
     return true;
 }
-
-uint32_t bytes_checksum(const struct bytes *made) { return ((const struct file_head *)made->all)->checksum; }
 
 void bytes_free(struct bytes *made)
 {

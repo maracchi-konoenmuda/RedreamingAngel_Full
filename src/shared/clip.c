@@ -3,6 +3,7 @@
  * Out:    the tracks, checked
  * Test:   tests/5_play/test_dance.c */
 #include "clip.h"
+#include <stdio.h>
 #include <stdlib.h>
 
 _Static_assert(sizeof(struct file_clip) == 288 && sizeof(struct file_dance) == 24 && sizeof(struct file_track) == 12, "as in the file");
@@ -12,6 +13,18 @@ uint32_t track_numbers(uint32_t moves)
     /* place, turn, size, shape; and what nothing here has a use for: way, turn as a whole, blink, seen, camera */
     static const uint8_t NUMBERS[TRACKS_KNOWN] = { 3, 4, 3, 1, 3, 4, 1, 1, 9 };
     return moves < TRACKS_KNOWN ? NUMBERS[moves] : 0;
+}
+
+void clip_call(char what[CALLED_ROOM], const char *name) { sprintf_s(what, CALLED_ROOM, "clip %s", name); }
+
+bool track_take(struct track *track, const char *what, struct reader *r)
+{
+    const struct file_track *head = take(r, 1, sizeof *head, what);
+    if (!head) return false;
+    uint32_t numbers = track_numbers(head->moves);
+    if (!numbers) return refuse(r->why, "%s moves something that is not known.", what);
+    *track = (struct track){ *head, take(r, head->keys, numbers * sizeof *track->keys, what) };
+    return track->keys != NULL;
 }
 
 static bool can_be_used(const struct track *track, uint32_t frames, uint32_t bones, uint32_t shapes, const char *what, char *why)
@@ -28,12 +41,7 @@ bool clip_read_tracks(struct clip *clip, uint32_t count, uint32_t bones, uint32_
     if (!(clip->tracks = calloc((size_t)count + 1, sizeof *clip->tracks))) return refuse(r->why, "there is no memory for it.");
     for (; clip->track_count < count; clip->track_count++) {
         struct track *track = &clip->tracks[clip->track_count];
-        const struct file_track *head = take(r, 1, sizeof *head, what);
-        if (!head) return false;
-        uint32_t numbers = track_numbers(head->moves);
-        if (!numbers) return refuse(r->why, "%s moves something that is not known.", what);
-        *track = (struct track){ *head, take(r, head->keys, numbers * sizeof *track->keys, what) };
-        if (!track->keys || !can_be_used(track, clip->frames, bones, shapes, what, r->why)) return false;
+        if (!track_take(track, what, r) || !can_be_used(track, clip->frames, bones, shapes, what, r->why)) return false;
     }
     return true;
 }

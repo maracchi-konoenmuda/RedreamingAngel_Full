@@ -288,10 +288,10 @@ static void find_beside(const wchar_t *what, wchar_t path[MAX_PATH])
 /* The one text file in dances/, unless --dance names another: no dance is named in the code. */
 static void find_dance(wchar_t path[MAX_PATH])
 {
-    static const wchar_t ENDING[] = L".txt";
-    wchar_t folder[MAX_PATH], all[MAX_PATH + 8];
+    static const wchar_t ALL[] = L"\\*", ENDING[] = L".txt";
+    wchar_t folder[MAX_PATH], all[MAX_PATH + _countof(ALL) + _countof(ENDING)];
     find_beside(L"dances", folder);
-    swprintf_s(all, _countof(all), L"%s\\*%s", folder, ENDING);
+    swprintf_s(all, _countof(all), L"%s%s%s", folder, ALL, ENDING);
     int count = 0;
     WIN32_FIND_DATAW found;
     HANDLE search = FindFirstFileW(all, &found);

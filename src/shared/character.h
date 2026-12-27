@@ -27,7 +27,8 @@ struct character {
     struct shape *shapes;
     struct clip *clips;
     const struct clip *stands;       /* the one in which she stands */
-    const int32_t *clips_in_default;             /* these three only if defaults is there. Of each of her clips, which of the default outfit's it is, or -1 */
+    /* These only if defaults is there. Of each of her things, which of the default outfit's it is, or -1: */
+    const int32_t *bones_in_default, *textures_in_default, *shapes_in_default, *clips_in_default;
     int32_t *bones_here, *shapes_here;           /* of each of the default outfit's bones and shapes, which of hers it is, or -1 */
     const uint8_t *rest;             /* what follows the clips, for swinging, looking and driving: not looked at yet */
     size_t rest_size;

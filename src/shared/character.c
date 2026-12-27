@@ -3,7 +3,6 @@
  * Out:    her bones, textures, materials, parts, face shapes and clips; the same of her in the other outfit
  * Test:   tests/5_play/test_dance.c */
 #include "character_inside.h"
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -41,11 +40,10 @@ static uint64_t size_of_texture(const struct file_texture *t)    /* 0 if there c
     return size;
 }
 
-/* shared: of each texture, which of the default outfit's it is, or -1; NULL if this is the default outfit. */
-static bool read_textures(struct character *c, const int32_t *shared, struct reader *r)
+static bool read_textures(struct character *c, struct reader *r)
 {
     for (uint32_t i = 0; i < c->texture_count; i++) {
-        c->textures[i].in_default = shared ? shared[i] : -1;
+        c->textures[i].in_default = c->defaults ? c->textures_in_default[i] : -1;
         if (c->textures[i].in_default >= 0) {
             c->textures[i].head = c->defaults->textures[c->textures[i].in_default].head;
             c->textures[i].bytes = c->defaults->textures[c->textures[i].in_default].bytes;
@@ -135,9 +133,8 @@ bool character_read_body(struct character *c, struct reader *r)
     c->clips = calloc((size_t)c->clip_count + 1, sizeof *c->clips);
     if (!c->textures || !c->parts || !c->shapes || !c->clips) return refuse(r->why, "there is no memory for it.");
 
-    const int32_t *shared = c->defaults ? (const int32_t *)r->next + c->bone_count : NULL;    /* outfit_read_shared sees to it that it is there */
     if (c->defaults && !outfit_read_shared(c, r)) return false;
-    if (!read_bones(c, r) || !read_textures(c, shared, r) || !read_materials(c, r)) return false;
+    if (!read_bones(c, r) || !read_textures(c, r) || !read_materials(c, r)) return false;
     for (uint32_t i = 0; i < c->part_count; i++) if (!read_part(c, &c->parts[i], r)) return false;
     for (uint32_t i = 0; i < c->shape_count; i++) if (!read_shape(c, &c->shapes[i], r)) return false;
     return true;
@@ -148,8 +145,8 @@ static bool read_clip(struct character *c, uint32_t number, struct reader *r)
     const struct file_clip *head = take(r, 1, sizeof *head, "a clip");
     if (!head) return false;
     if (!ends(head->name, sizeof head->name)) return refuse(r->why, "a clip has no proper name.");
-    char what[CLIP_NAME_ROOM + 8];
-    sprintf_s(what, sizeof what, "clip %s", head->name);
+    char what[CALLED_ROOM];
+    clip_call(what, head->name);
     struct clip *clip = &c->clips[number];
     *clip = (struct clip){ .head = head, .frames = head->frames, .rate = head->rate, .length = head->length, .goes_round = head->goes_round != 0,
                            .leaves_outfit = head->leaves_outfit != 0 };
@@ -177,7 +174,7 @@ static bool read_character(struct character *c, struct reader *r)
     if (c->defaults) {
         const uint32_t *goes_with = take(r, 1, sizeof *goes_with, "its first numbers");
         if (!goes_with) return false;
-        if (*goes_with != ((const struct file_head *)c->defaults->file)->checksum || strcmp(c->name, c->defaults->name))
+        if (*goes_with != checksum_in_head(c->defaults->file) || strcmp(c->name, c->defaults->name))
             return refuse(r->why, "it was not made together with the file of her default outfit.");
     }
     if (!character_read_body(c, r)) return false;

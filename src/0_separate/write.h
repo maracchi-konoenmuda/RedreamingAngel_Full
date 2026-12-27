@@ -11,5 +11,4 @@ struct bytes { uint8_t *all; size_t size; };
 bool write_character(const struct earlier *e, const struct earlier *defaults, uint32_t goes_with, struct bytes *made);
 bool write_dance(const struct earlier *e, uint32_t made_for, struct bytes *made);    /* made_for: the checksum of what write_character made of it */
 
-uint32_t bytes_checksum(const struct bytes *made);    /* that in the file's head */
 void bytes_free(struct bytes *made);

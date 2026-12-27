@@ -8,7 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const struct file_kind EARLIER_FILE = { "CHARACTR", 26, "a file of the earlier project" };
 _Static_assert(sizeof(struct file_earlier_clip) == 556, "as in the file");
 
 enum { GOES_WITH_AT = sizeof(struct file_head) + 2 * NAME_ROOM };    /* the checksum of the default outfit's file, or 0 */
@@ -30,16 +29,14 @@ static bool is_dance(const char *name, const char *dance)
     return length > end && !strcmp(name + length - end, dance);
 }
 
+/* Of a clip that goes, only where it ends counts: it need not make sense, as clip_read_tracks asks of one that stays. */
 static bool pass_tracks(struct earlier_clip *clip, struct reader *r)
 {
     clip->tracks = r->next;
-    for (uint32_t i = 0; i < clip->head->tracks; i++) {
-        const struct file_track *track = take(r, 1, sizeof *track, "a clip");
-        if (!track) return false;
-        uint32_t numbers = track_numbers(track->moves);
-        if (!numbers) return refuse(r->why, "clip %s moves something that is not known.", clip->head->name);
-        if (!take(r, track->keys, numbers * sizeof(float), "a clip")) return false;
-    }
+    char what[CALLED_ROOM];
+    struct track track;
+    clip_call(what, clip->head->name);
+    for (uint32_t i = 0; i < clip->head->tracks; i++) if (!track_take(&track, what, r)) return false;
     clip->tracks_size = (size_t)(r->next - clip->tracks);
     return true;
 }
@@ -62,8 +59,8 @@ static bool choose_fate(struct earlier *e, uint32_t number, const char *dance, c
 static bool take_tracks(struct earlier *e, const struct earlier *defaults, uint32_t number, char *why)
 {
     const struct earlier_clip *from = &e->clips[number];
-    char what[CLIP_NAME_ROOM + 8];
-    sprintf_s(what, sizeof what, "clip %s", from->head->name);
+    char what[CALLED_ROOM];
+    clip_call(what, from->head->name);
     struct clip *clip = &e->her.clips[number];
     *clip = (struct clip){ .frames = from->head->frames, .rate = from->head->rate, .length = from->head->length, .goes_round = from->head->goes_round != 0,
                            .leaves_outfit = from->head->leaves_outfit != 0 };
@@ -126,12 +123,11 @@ static bool read_earlier(struct earlier *e, const char *dance, const struct earl
     if (!(her->name = take(r, 2, NAME_ROOM, "its name")) || !(goes_with = take(r, 1, sizeof *goes_with, "its first numbers"))) return false;
     if (!ends(her->name, NAME_ROOM) || !ends(her->name + NAME_ROOM, NAME_ROOM)) return refuse(r->why, "she has no proper name.");
     if (!defaults && *goes_with) return refuse(r->why, "it is an outfit's file; the file of the character it belongs to has to be named before it.");
-    if (defaults && (*goes_with != ((const struct file_head *)defaults->her.file)->checksum || strcmp(her->name, defaults->her.name)))
+    if (defaults && (*goes_with != checksum_in_head(defaults->her.file) || strcmp(her->name, defaults->her.name)))
         return refuse(r->why, "it was not made together with the character's file that is named before it.");
     her->defaults = defaults ? &defaults->her : NULL;
     if (!character_read_body(her, r)) return false;
-    size_t shared = defaults ? ((size_t)her->bone_count + her->texture_count + her->shape_count + her->clip_count) * sizeof(int32_t) : 0;
-    e->body = (const uint8_t *)goes_with + sizeof *goes_with + COUNTS * sizeof(uint32_t) + shared;
+    e->body = (const uint8_t *)her->bones;
     e->body_size = (size_t)(r->next - e->body);
     return read_clips(e, dance, defaults, r) && rest_read(&e->rest, her->cloth_count, true, r) && number_states(e, r->why);
 }

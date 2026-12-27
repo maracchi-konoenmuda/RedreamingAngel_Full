@@ -192,8 +192,8 @@ static void wrong_dance(const wchar_t *data)
 
 static void wrong(const wchar_t *data)
 {
-    /* Where the file says what it shares: the checksum at 148, then seven counts, six bones, two textures, two shapes and four clips. */
-    enum { CHECKSUM = 148, BONES = 180, TEXTURES = 204, SHAPES = 212, CLIPS = 220, GOES_ROUND = 260, FRAMES = 268 };
+    /* Where the file says what it shares: the checksum at 148, then seven counts, six bones, two textures, three shapes and four clips. */
+    enum { CHECKSUM = 148, BONES = 180, TEXTURES = 204, SHAPES = 212, CLIPS = 224, GOES_ROUND = 260, FRAMES = 268 };
     static const char *const WHY[] = {
         "it is damaged: its checksum is wrong.", "it is cut off: ", "it was not made together with the file of her default outfit.",
         "it was not made together with the file of her default outfit.",

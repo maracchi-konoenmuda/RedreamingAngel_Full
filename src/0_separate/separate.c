@@ -13,7 +13,9 @@
 #include <wchar.h>
 
 static const wchar_t LIST[] = L"clips-that-are-gone.txt";
-enum { NAME_OF_FILE = 260, DANCE_ROOM = CLIP_NAME_ROOM };
+static const wchar_t CHARACTER[] = L".character", OUTFIT[] = L".outfit", DANCE[] = L".dance";
+enum { LONGEST_ENDING = _countof(CHARACTER) - 1 };    /* letters: of these three */
+enum { NAME_OF_FILE = _MAX_PATH };    /* letters, with the closing 0: Windows takes no longer name */
 
 struct outfit {                      /* a character in one outfit: before, and as it is read back from the new files */
     struct earlier before;
@@ -37,14 +39,27 @@ static bool name_of(const wchar_t *path, wchar_t name[NAME_OF_FILE])
     while (from > path && !wcschr(L"\\/:", from[-1])) from--;
     const wchar_t *end = wcsrchr(from, L'.');
     size_t length = end ? (size_t)(end - from) : wcslen(from);
-    if (!length || length + 16 > NAME_OF_FILE) return refuse(why, "it has no name that can be used.");
+    if (!length || length + LONGEST_ENDING >= NAME_OF_FILE) return refuse(why, "it has no name that can be used.");
     wcsncpy_s(name, NAME_OF_FILE, from, length);
     return true;
 }
 
-static void told(const wchar_t *name, size_t size, bool was_there)
+/* Puts it on the disk and says so. Gives back where it can be read, or NULL. */
+static const wchar_t *put(const wchar_t *name, const void *bytes, size_t size)
 {
-    printf("%ls: %zu bytes, %s\n", name, size, was_there ? "there already and the same" : "new");
+    bool was_there;
+    const wchar_t *path = output_put(name, bytes, size, &was_there, why);
+    if (path) printf("%ls: %zu bytes, %s\n", name, size, was_there ? "there already and the same" : "new");
+    return path;
+}
+
+/* The same with what write.c made, which is not needed any more then. is_made: false if there was no memory for it. */
+static const wchar_t *put_made(const wchar_t *name, bool is_made, struct bytes *made)
+{
+    const wchar_t *path = is_made ? put(name, made->all, made->size) : NULL;
+    if (!is_made) refuse(why, "there is no memory for it.");
+    bytes_free(made);
+    return path;
 }
 
 /* defaults: NULL, or the character it belongs to if this is another outfit. */
@@ -53,27 +68,21 @@ static bool separate(const wchar_t *path, const char *dance, const struct outfit
     wchar_t name[NAME_OF_FILE], file[NAME_OF_FILE], dance_file[NAME_OF_FILE];
     const struct earlier *earlier_defaults = defaults ? &defaults->before : NULL;
     struct bytes made = { 0 };
-    bool was_there;
     if (!name_of(path, name) || !earlier_open(path, dance, earlier_defaults, &o->before, why)) return false;
     const struct earlier *before = &o->before;
-    swprintf_s(file, NAME_OF_FILE, L"%s.%s", name, defaults ? L"outfit" : L"character");
-    swprintf_s(dance_file, NAME_OF_FILE, L"%s.dance", name);
+    swprintf_s(file, NAME_OF_FILE, L"%s%s", name, defaults ? OUTFIT : CHARACTER);
+    swprintf_s(dance_file, NAME_OF_FILE, L"%s%s", name, DANCE);
 
-    if (!write_character(before, earlier_defaults, defaults ? ((const struct file_head *)defaults->after.file)->checksum : 0, &made)) return refuse(why, "there is no memory for it.");
-    uint32_t checksum = bytes_checksum(&made);
-    const wchar_t *written = output_put(file, made.all, made.size, &was_there, why);
-    if (written) told(file, made.size, was_there);
-    bytes_free(&made);
+    bool is_made = write_character(before, earlier_defaults, defaults ? checksum_in_head(defaults->after.file) : 0, &made);
+    const wchar_t *written = put_made(file, is_made, &made);
     if (!written) return false;
     bool opened = defaults ? character_open_outfit(written, &defaults->after, &o->after, why) : character_open(written, &o->after, why);
     if (!opened || !compare_character(before, earlier_defaults, &o->after, why)) return false;
     printf("  %u clips stay; gone are %u that fight and %u that hold no movement\n", before->count[STAYS], before->count[FIGHTS], before->count[HOLDS_NOTHING]);
     printf("  read back and compared: bones, textures, materials, parts, face shapes, clips, swing and driving are the same\n");
 
-    if (!write_dance(before, checksum, &made)) return refuse(why, "there is no memory for it.");
-    written = output_put(dance_file, made.all, made.size, &was_there, why);
-    if (written) told(dance_file, made.size, was_there);
-    bytes_free(&made);
+    is_made = write_dance(before, checksum_in_head(o->after.file), &made);
+    written = put_made(dance_file, is_made, &made);
     if (!written || !dance_file_open(written, &o->after, defaults ? &defaults->dance : NULL, &o->dance, why) || !compare_dance(before, &o->after, &o->dance, why)) return false;
     printf("  read back and compared: in all %u frames every bone and every face shape is the same\n", o->dance.clip.frames);
     return list_add(&gone, before, file, dance_file) || refuse(why, "there is no memory for the list.");
@@ -98,16 +107,15 @@ static bool separate_all(int count, wchar_t **paths, const char *dance)
 
 static bool put_list(void)
 {
-    bool was_there;
-    if (!output_put(LIST, gone.text, gone.used, &was_there, why)) { printf("%s\n", why); return false; }
-    printf("%ls: %s\n", LIST, was_there ? "there already and the same" : "new");
-    return true;
+    if (put(LIST, gone.text, gone.used)) return true;
+    printf("%s\n", why);
+    return false;
 }
 
 int wmain(int count, wchar_t **words)
 {
     const wchar_t *dance = NULL, *into = NULL;
-    char dance_in_file[DANCE_ROOM];
+    char dance_in_file[CLIP_NAME_ROOM];
     int next = 1;
     setlocale(LC_CTYPE, ".UTF8");    /* names of files, as they are printed */
     for (; next + 1 < count && !wcsncmp(words[next], L"--", 2); next += 2) {
@@ -115,8 +123,8 @@ int wmain(int count, wchar_t **words)
         else if (!wcscmp(words[next], L"--into")) into = words[next + 1];
         else break;
     }
-    size_t length = dance ? wcstombs(dance_in_file, dance, DANCE_ROOM) : 0;
-    if (!into || !length || length >= DANCE_ROOM || next >= count || !wcsncmp(words[next], L"--", 2)) {
+    size_t length = dance ? wcstombs(dance_in_file, dance, CLIP_NAME_ROOM) : 0;
+    if (!into || !length || length >= CLIP_NAME_ROOM || next >= count || !wcsncmp(words[next], L"--", 2)) {
         printf("separate --dance <what the name of the dance's clip ends in> --into <folder> <character's file> [<file of her other outfit>] ...\n");
         return 1;
     }

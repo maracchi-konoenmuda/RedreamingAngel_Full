@@ -17,6 +17,12 @@ struct clip {
 
 uint32_t track_numbers(uint32_t moves);    /* how many a key has; 0 if there is no such track */
 
+enum { CALLED_ROOM = sizeof "clip " - 1 + CLIP_NAME_ROOM };
+void clip_call(char what[CALLED_ROOM], const char *name);    /* how a clip of that name is called in a sentence */
+
+/* The next track with all its keys, wherever it leads. what: as below. */
+bool track_take(struct track *track, const char *what, struct reader *r);
+
 /* Reads so many tracks of a clip that has its frames, rate and length already. bones, shapes: how many there are to be moved.
  * what: how the clip is called in a sentence. False if there is something wrong; the reader then says why. */
 bool clip_read_tracks(struct clip *clip, uint32_t count, uint32_t bones, uint32_t shapes, const char *what, struct reader *r);

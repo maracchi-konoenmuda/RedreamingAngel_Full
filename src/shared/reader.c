@@ -9,7 +9,7 @@
 const struct file_kind CHARACTER_FILE = { "SUN BODY", 1, "a character's file" };
 const struct file_kind OUTFIT_FILE = { "SUN OUTF", 1, "an outfit's file" };
 const struct file_kind DANCE_FILE = { "SUN DANC", 1, "a dance's file" };
-static const char EARLIER_MARK[] = "CHARACTR";
+const struct file_kind EARLIER_FILE = { "CHARACTR", 26, "a file of the earlier project" };
 
 _Static_assert(sizeof(struct file_head) == 20, "as in the file");
 
@@ -68,7 +68,7 @@ static bool check_kind(const struct file_head *head, const struct file_kind *kin
     static const struct file_kind *const KINDS[] = { &CHARACTER_FILE, &OUTFIT_FILE, &DANCE_FILE };
     if (has_mark(head, kind->mark))
         return head->version == kind->version || refuse(why, "it is of version %u, and version %u is needed.", head->version, kind->version);
-    if (has_mark(head, EARLIER_MARK)) return refuse(why, "it is an earlier file, which holds character and dance together; build\\separate.exe parts them.");
+    if (has_mark(head, EARLIER_FILE.mark)) return refuse(why, "it is an earlier file, which holds character and dance together; build\\separate.exe parts them.");
     for (int i = 0; i < _countof(KINDS); i++) if (has_mark(head, KINDS[i]->mark)) return refuse(why, "it is %s, not %s.", KINDS[i]->is, kind->is);
     return refuse(why, "it is not %s.", kind->is);
 }
@@ -92,6 +92,8 @@ const uint8_t *file_open(const wchar_t *path, const struct file_kind *kind, stru
     r->left = size - sizeof(struct file_head);
     return file;
 }
+
+uint32_t checksum_in_head(const uint8_t *file) { return ((const struct file_head *)file)->checksum; }
 
 void file_close(const uint8_t *file) { if (file) UnmapViewOfFile(file); }
 

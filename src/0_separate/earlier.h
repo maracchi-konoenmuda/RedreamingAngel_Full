@@ -4,7 +4,7 @@
  * Test:   tests/0_separate/test_separate.c
  *
  * It is laid out as form.h says of the new files, but for this:
- *     its mark is "CHARACTR", also for an outfit, and its version 26. Between names and counts every file has a number: 0 in that of the default outfit;
+ *     its mark and version are those of EARLIER_FILE, also for an outfit. Between names and counts every file has a number: 0 in that of the default outfit;
  *     a clip begins with file_earlier_clip, and the dance is one of the clips;
  *     what follows the clips says more: rest.c. */
 #pragma once
