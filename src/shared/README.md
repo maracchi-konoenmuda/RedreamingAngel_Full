@@ -14,6 +14,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `clip.c` | reads what moves her in a clip or a dance |
 | `reader.c` | opens a file of any of these kinds and checks that it is whole; gives out its things one after another |
 | `character_inside.h` | what those share who read a character or her dance |
+| `rest.c` | finds its way through what follows the clips: what is stored for swinging, looking and driving |
 | `reason.c` | says in plain words why a file cannot be used |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip or a dance |
 | `vertex.h` | how vertices and stuffs lie in the file and in the graphics card's memory: both C and HLSL read it |
@@ -28,4 +29,11 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 
 Each says in its first bytes which kind and which version it is, and carries a checksum. A dance knows the checksum of the file it was made for, and is refused with any other. The dance of another outfit has to be as long as that of the default outfit, but does not say which one that is: so a new try at a section changes only the `.dance` file.
 
-The settings for swinging, looking and driving are taken over from the earlier project as they are. Nothing reads them yet; [#15](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/15) and [#16](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/16) will.
+The settings for swinging, looking and driving are taken over from the earlier project as they are. Nothing reads those for swinging and looking yet; [#16](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/16) will.
+
+## How a character is driven
+
+- **A state** is one clip and what it is for: she stands, sets out, goes on, stops, turns back or turns on the spot; walking, running or sprinting. For each of its frames it says which feet stand.
+- **A move** leads from one state into another. It says in which frames of the clip it may, what she has to be asked for, where the other clip begins, and how long the one goes over into the other. Many a move may be made in one single frame only, such as when a foot lands.
+- **Both outfits** of a character have the same states. An outfit in which they differ is refused, as she can change while she is driven.
+- What the numbers say was worked out from the files of the three; `form.h` names those that are known, and those that are not.

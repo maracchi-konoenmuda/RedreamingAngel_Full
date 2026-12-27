@@ -10,7 +10,7 @@ _Static_assert(sizeof(struct file_clip) == 288 && sizeof(struct file_dance) == 2
 
 uint32_t track_numbers(uint32_t moves)
 {
-    /* place, turn, size, shape; and what nothing here has a use for: way, turn as a whole, blink, seen, camera */
+    /* place, turn, size, shape; way, turn as a whole; and what nothing here has a use for: blink, seen, camera */
     static const uint8_t NUMBERS[TRACKS_KNOWN] = { 3, 4, 3, 1, 3, 4, 1, 1, 9 };
     return moves < TRACKS_KNOWN ? NUMBERS[moves] : 0;
 }

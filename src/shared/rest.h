@@ -1,0 +1,26 @@
+/* rest.h: what follows the clips in a character's file: for swinging, looking and driving. Only what drives her is used so far.
+ * In:     a file, read up to there
+ * Out:    where each of its things lies
+ * Test:   tests/0_separate/test_separate.c */
+#pragma once
+#include "reader.h"
+
+struct rest {
+    const struct file_swing *swing;
+    const uint8_t *cloths;           /* all of them, one after the other */
+    size_t cloths_size;
+    const struct file_looking *looking;
+    const struct file_steps *steps;
+    uint32_t state_count, move_count;
+    const struct file_state **states;
+    const struct file_move *moves;
+};
+
+size_t rest_state_size(const struct file_state *state);             /* with its frames and extras */
+const uint32_t *rest_feet(const struct file_state *state);          /* of each of its frames, which feet stand: enum feet */
+
+/* Reads up to the last move. more: how many counts stand behind those of states and moves: none, but for an earlier file; counts: NULL, or where all
+ * of them are then. False if the file ends before; the reader then says why. */
+bool rest_read(struct rest *rest, uint32_t cloths, uint32_t more, const uint32_t **counts, struct reader *r);
+bool rest_ends(struct reader *r);                                   /* whether nothing follows any more; if something does, the reader says so */
+void rest_free(struct rest *rest);

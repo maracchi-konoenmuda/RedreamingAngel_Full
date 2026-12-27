@@ -93,9 +93,9 @@ static bool same_move(const struct file_move *a, const struct rest *before, cons
         && !strcmp(before->states[a->from]->name, after->states[b->from]->name) && !strcmp(before->states[a->to]->name, after->states[b->to]->name);
 }
 
-static bool compare_rest(const struct earlier *before, const struct character *after, const struct rest *b, char *why)
+static bool compare_rest(const struct earlier *before, const struct character *after, char *why)
 {
-    const struct rest *a = &before->rest;
+    const struct rest *a = &before->rest, *b = &after->rest;
     if (!same(a->swing, b->swing, 1, sizeof *a->swing) || a->cloths_size != b->cloths_size || !same(a->cloths, b->cloths, a->cloths_size, 1)
         || !same(a->looking, b->looking, 1, sizeof *a->looking) || !same(a->steps, b->steps, 1, sizeof *a->steps)) return refuse(why, "how she swings, looks and steps is not the same.");
     uint32_t number = 0;
@@ -116,12 +116,7 @@ static bool compare_rest(const struct earlier *before, const struct character *a
 
 bool compare_character(const struct earlier *before, const struct earlier *defaults, const struct character *after, char why[REASON_ROOM])
 {
-    struct rest rest = { 0 };
-    struct reader r = { after->rest, after->rest_size, why };
-    bool right = compare_body(&before->her, after, why) && compare_clips(before, defaults, after, why)
-              && rest_read(&rest, after->cloth_count, false, &r) && compare_rest(before, after, &rest, why);
-    rest_free(&rest);
-    return right;
+    return compare_body(&before->her, after, why) && compare_clips(before, defaults, after, why) && compare_rest(before, after, why);
 }
 
 bool compare_dance(const struct earlier *before, const struct character *her, const struct dance *after, char why[REASON_ROOM])
@@ -133,7 +128,7 @@ bool compare_dance(const struct earlier *before, const struct character *her, co
     uint32_t frame = 0;
     for (; frame < dance->frames; frame++) {
         double at = frame / (double)dance->rate;
-        const struct vector mark = { 0 };
+        const struct spot mark = { 0 };
         pose_take(&before->her, dance, at, &a);
         pose_take(her, &after->clip, at, &b);
         pose_place(&before->her, mark, &a);

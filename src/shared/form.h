@@ -11,9 +11,10 @@
  *     bones; textures: file_texture, its bytes, and up to 3 more to make them a multiple of 4; materials;
  *     parts: file_part, vertices, joints, indices, patches; shapes: file_shape, shifts;
  *     clips: file_clip, and its tracks: file_track and its keys;
- *     and what no program reads yet but src/0_separate, which only takes it over:
- *     file_swing; cloths: file_cloth, nodes, bumps, links, limits; file_looking; how many states and moves there are, 4 bytes each; file_steps;
- *     states: file_state, 4 bytes for each of its frames, and its extras; moves, by the state they begin in.
+ *     for swinging and looking, which no program reads yet but src/0_separate, that only takes it over:
+ *     file_swing; cloths: file_cloth, nodes, bumps, links, limits; file_looking;
+ *     for driving: how many states and moves there are, 4 bytes each; file_steps; states: file_state, 4 bytes for each of its frames (enum feet), and its
+ *     extras; moves, by the state they begin in: of those that fit, the first counts.
  *
  * The file of another outfit, .outfit, "SUN OUTF", is the same but for this: between names and counts stands the checksum of the character's file
  * that it goes with. After the counts it says of each bone, texture, shape and clip, in this order, which of those in that file it is, or -1,
@@ -107,11 +108,12 @@ struct file_dance {
     uint32_t leaves_outfit;
 };
 
-/* The first four are read. What the others move: way, turn as a whole, blink, seen, camera. */
-enum track_moves { TRACK_POSITION, TRACK_TURN, TRACK_SCALE, TRACK_SHAPE, TRACKS_USED, TRACKS_KNOWN = 9 };
+/* The first four are of her pose. A clip that takes her somewhere, or turns her as a whole, does so by her hips, and says it once more in the next two: how
+ * far she is from where the clip began, and turned round y. What the others move is not read: blink, seen, camera. */
+enum track_moves { TRACK_POSITION, TRACK_TURN, TRACK_SCALE, TRACK_SHAPE, TRACKS_OF_POSE, TRACK_WAY = TRACKS_OF_POSE, TRACK_WAY_TURN, TRACKS_USED, TRACKS_KNOWN = 9 };
 struct file_track { uint32_t moves, target, keys; };    /* target: a bone or shape; keys: one for each frame, or one for all. See track_numbers */
 
-/* ---- For swinging, looking and driving; taken over from the earlier project's files, and not read yet ---- */
+/* ---- For swinging and looking; taken over from the earlier project's files, and not read yet ---- */
 
 struct file_swing { int32_t unknown_number; float unknown[2]; };    /* the number is 1 for one of the three and -1 for the others */
 
@@ -122,10 +124,37 @@ struct file_link { int32_t nodes[2]; float unknown[2]; };
 struct file_limit { uint32_t unknown[8]; };                                             /* numbers and floats; only some cloths have any */
 
 struct file_looking { int32_t bones[4]; float unknown[6]; };                            /* how head and eyes turn to what she looks at */
-struct file_steps { int32_t bones[8]; float unknown[28]; };                             /* feet and paces */
 
-struct file_state { char name[NAME_ROOM]; uint32_t clip, kind, pace, frames, extras; };    /* pace: 0 to walk, 1 to run, 2 to sprint. After it, of each
-                                                                                           frame, which feet stand. No state that is left has extras */
+/* ---- For driving. What the numbers say was worked out from the files of the three: it holds for every state and move of theirs ---- */
+
+struct file_steps {
+    int32_t bones[8];                /* thigh, calf, foot and toes of the left leg, then of the right. The toes' bone is where the ball of the foot is */
+    float unknown[24];
+    float turns_back, turns_on_spot; /* radians: asked to go further aside than this she turns by a clip: when she runs, and when she stands and is to walk */
+    float unknown_2[2];
+};
+
+enum state_kind { STATE_STANDS, STATE_STARTS, STATE_GOES, STATE_STOPS, STATE_TURNS_BACK, STATE_TURNS_ON_SPOT, STATE_KINDS };
+enum pace { PACE_WALK, PACE_RUN, PACE_SPRINT, PACES };
+enum feet { FOOT_LEFT = 1, FOOT_RIGHT = 2 };                                               /* bits: those that stand */
+struct file_state { char name[NAME_ROOM]; uint32_t clip, kind, pace, frames, extras; };    /* After it, of each frame, which feet stand.
+                                                                                           No state that is left has extras */
 struct file_extra { uint32_t unknown[4]; };
-struct file_move { uint32_t from, first, last, when[3], to; float unknown[5]; };           /* from one state into another, while its clip is in these frames.
-                                                                                           when: the conditions, not worked out yet */
+
+/* What she is asked for; one of them at a time. */
+enum asks {
+    ASKS_NOTHING = 1, ASKS_WALK = 2, ASKS_RUN = 4, ASKS_SPRINT = 8,
+    ASKS_BACK = 16,                  /* to run or sprint, by more than turns_back aside of where she faces */
+    ASKS_LEFT = 32, ASKS_RIGHT = 64, /* while she stands: to walk, by more than turns_on_spot aside */
+};
+struct file_move {                   /* from one state into another */
+    uint32_t from, first, last;      /* while the clip of the one is in these frames */
+    uint32_t unknown_number;         /* 14 from running to sprinting and back, otherwise 0 */
+    uint32_t asked;                  /* enum asks: if she is asked for any of these */
+    uint32_t unknown_zero;
+    uint32_t to;
+    uint32_t at_one_frame;           /* 1: first is last */
+    float unknown_float;             /* 0 */
+    float begins, begins_by;         /* the other's clip begins at so many seconds, and so many more for each second of this one's */
+    float fades;                     /* s, in which the one goes over into the other */
+};

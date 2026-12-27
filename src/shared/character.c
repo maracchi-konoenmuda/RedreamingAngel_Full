@@ -1,6 +1,6 @@
 /* character.c: reads a character's file or an outfit's, and checks what could lead out of it.
  * In:     a .character file, and an .outfit file that goes with it; form.h says how they are laid out
- * Out:    her bones, textures, materials, parts, face shapes and clips; the same of her in the other outfit
+ * Out:    her bones, textures, materials, parts, face shapes and clips, and how she is driven; the same of her in the other outfit
  * Test:   tests/5_play/test_dance.c */
 #include "character_inside.h"
 #include <stdlib.h>
@@ -166,6 +166,35 @@ static bool read_clip(struct character *c, uint32_t number, struct reader *r)
     return outfit_join_clip(c, clip, in_default, what, r->why);
 }
 
+static bool check_states(const struct character *c, char *why)
+{
+    const struct rest *rest = &c->rest, *in_default = c->defaults ? &c->defaults->rest : NULL;
+    bool stands = false, same = !in_default || in_default->state_count == rest->state_count;
+    for (uint32_t i = 0; same && in_default && i < rest->state_count; i++) same = !strcmp(rest->states[i]->name, in_default->states[i]->name);
+    if (!same) return refuse(why, "she has other states in this outfit than in the default one.");    /* she can change while she is driven */
+    for (uint32_t i = 0; i < rest->state_count; i++) {
+        const struct file_state *state = rest->states[i];
+        if (state->clip >= c->clip_count) return refuse(why, "state %s has a clip that is not there.", state->name);
+        if (state->kind >= STATE_KINDS || state->pace >= PACES || !state->frames || state->frames > c->clips[state->clip].frames)
+            return refuse(why, "state %s makes no sense.", state->name);
+        stands |= state->kind == STATE_STANDS;
+    }
+    for (int i = 0; rest->state_count && i < _countof(rest->steps->bones); i++)
+        if (rest->steps->bones[i] < 0 || (uint32_t)rest->steps->bones[i] >= c->bone_count) return refuse(why, "a leg has a bone that is not there.");
+    return stands || !rest->state_count || refuse(why, "she has no state in which she stands.");
+}
+
+static bool check_moves(const struct rest *rest, char *why)
+{
+    for (uint32_t i = 0; i < rest->move_count; i++) {
+        const struct file_move *move = &rest->moves[i];
+        if (move->from >= rest->state_count || move->to >= rest->state_count) return refuse(why, "a move goes from or to a state that is not there.");
+        if (move->first > move->last || move->last >= rest->states[move->from]->frames || !(move->fades > 0) || !isfinite(move->begins) || !isfinite(move->begins_by))
+            return refuse(why, "a move from state %s makes no sense.", rest->states[move->from]->name);
+    }
+    return true;
+}
+
 static bool read_character(struct character *c, struct reader *r)
 {
     c->name = take(r, 2, NAME_ROOM, "its name");
@@ -180,9 +209,7 @@ static bool read_character(struct character *c, struct reader *r)
     if (!character_read_body(c, r)) return false;
     for (uint32_t i = 0; i < c->clip_count; i++) if (!read_clip(c, i, r)) return false;
     if (!c->stands) return refuse(r->why, "it holds no clip in which she stands.");
-    c->rest = r->next;
-    c->rest_size = r->left;
-    return true;
+    return rest_read(&c->rest, c->cloth_count, 0, NULL, r) && rest_ends(r) && check_states(c, r->why) && check_moves(&c->rest, r->why);
 }
 
 static bool open_either(const wchar_t *path, const struct character *defaults, struct character *c, char *why)
@@ -210,6 +237,7 @@ void character_close(struct character *c)
     free(c->clips);
     free(c->bones_here);
     free(c->shapes_here);
+    rest_free(&c->rest);
     file_close(c->file);
     *c = (struct character){ 0 };
 }

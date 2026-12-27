@@ -207,7 +207,7 @@ const struct pose *dance_pose(int dancer)
         pose_take(her, her->stands, standing, &d->stands);
         pose_mix(her, &d->now, &d->stands, share * share * (3 - 2 * share));
     }
-    pose_place(her, (struct vector){ text->dancers[dancer].mark_x, 0, text->dancers[dancer].mark_z }, &d->now);
+    pose_place(her, (struct spot){ text->dancers[dancer].mark_x, text->dancers[dancer].mark_z, 0 }, &d->now);
     return &d->now;
 }
 

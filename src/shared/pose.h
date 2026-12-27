@@ -17,4 +17,9 @@ void pose_free(struct pose *pose);
 /* Between two frames she is in between. What the clip does not move stays as it was built. */
 void pose_take(const struct character *character, const struct clip *clip, double seconds, struct pose *pose);
 void pose_mix(const struct character *character, struct pose *pose, const struct pose *to, float share);
-void pose_place(const struct character *character, struct vector mark, struct pose *pose);    /* fills places */
+void pose_place(const struct character *character, struct spot spot, struct pose *pose);    /* fills places */
+
+uint32_t pose_hips(const struct character *character);    /* the bone that carries all others: the one that hangs on the first */
+
+/* How far a clip has taken her from where it began, and turned her: the travel is in her pose too, at her hips. */
+struct spot clip_went(const struct clip *clip, double seconds);

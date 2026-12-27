@@ -7,7 +7,8 @@
  * From the middle on, their hair is turned, their skirts are aside and their faces are out.
  * In Moonlit the colors of their bodies are the other way round, a ribbon near the floor goes aside in the middle by a movement of its own,
  * and a loop on the hair has none. Dracaene's Moonlit dance moves nothing by itself, so her ribbon stays where it is.
- * What the game adds for swinging, looking and driving is there too, filled with numbers that count up: the viewer has to pass over it. */
+ * What the game adds for swinging and looking is there too, filled with numbers that count up: the viewer has to pass over it. What it adds for driving
+ * is there and right, but does little: made_up_driving.h makes up more. */
 #pragma once
 #include "made_up_bytes.h"
 
@@ -107,7 +108,7 @@ static void put_clip_tracks(enum made_up_clip clip, int moonlit)
     }
 }
 
-/* ---- For swinging, looking and driving: nobody knows yet what most of it says, so it is numbers that count up ---- */
+/* ---- For swinging, looking and driving: what nobody knows yet is numbers that count up ---- */
 
 static uint32_t counted;
 static void put_counted(int count) { for (int i = 0; i < count; i++) put_number(counted++); }
@@ -127,20 +128,29 @@ static void put_cloths(void)    /* two; the first has all four lists */
     put_cloth("Hair", 1, 0, 0, 0);
 }
 static void put_looking(void) { put_counted(10); }
-static void put_steps(void) { put_counted(36); }
+static void put_steps(void) { for (uint32_t i = 0; i < 8; i++) put_number(i % 4); put_counted(28); }
 
-static void put_state(const char *name, uint32_t clip, uint32_t frames, uint32_t extras)
+static void put_state(const char *name, uint32_t clip, uint32_t kind, uint32_t frames, uint32_t extras)
 {
     put_words(name, 64);
-    put_number(clip); put_number(2); put_number(1); put_number(frames); put_number(extras);
+    put_number(clip); put_number(kind); put_number(1); put_number(frames); put_number(extras);
     for (uint32_t i = 0; i < frames + 4 * extras; i++) put_number(7 * i + frames);
 }
 static void put_move(uint32_t from, uint32_t to, uint32_t which)
 {
-    put_number(from); put_number(which); put_number(which + 1);
-    put_number(0); put_number(100 + which); put_number(which % 3);
+    put_number(from); put_number(0); put_number(which % 2);
+    put_number(100 + which); put_number(2); put_number(which % 3);
     put_number(to);
-    for (uint32_t i = 0; i < 5; i++) put_float(which + 0.1 * i);
+    put_number(which); put_floats(4, (double[]){ which, 0, 0.1 * which, 0.1 });
+}
+
+/* For one who has nothing that swings, and cannot be driven. */
+static void put_no_rest(void)
+{
+    put_counted(3);
+    put_looking();
+    put_number(0); put_number(0);
+    put_steps();
 }
 
 /* What is left of it in the new files: three states and what leads from one to another. */
@@ -150,9 +160,9 @@ static void put_rest(const enum made_up_clip *order)
     put_looking();
     put_number(3); put_number(4);
     put_steps();
-    put_state("Idle", place_among(order, STAND), 61, 0);
-    put_state("Walk_Loop", place_among(order, WALK), 3, 0);
-    put_state("TurnAround", place_among(order, TURN), 2, 0);
+    put_state("Idle", place_among(order, STAND), 0, 61, 0);
+    put_state("Walk_Loop", place_among(order, WALK), 2, 3, 0);
+    put_state("TurnAround", place_among(order, TURN), 5, 2, 0);
     put_move(0, 1, 1);
     put_move(0, 2, 3);
     put_move(1, 2, 6);
