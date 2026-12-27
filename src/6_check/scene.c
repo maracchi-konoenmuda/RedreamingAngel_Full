@@ -3,13 +3,11 @@
  * Out:    what was measured of each dancer in each outfit, or why she cannot be looked at
  * Test:   tests/6_check/test_check.c */
 #include "scene.h"
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 enum { READ_AROUND = 2 * FRAMES_A_SECOND };    /* frames; a step that begins in one section ends no further into the next */
-static const double SAME_FRAME = 1e-6;    /* of a frame; a bar that begins this little after one begins with it, as in the viewer */
 
 void scene_open(struct scene *s, const struct dance_text *text, const wchar_t *data)
 {
@@ -43,11 +41,6 @@ static int longest_dance(const struct scene *s)
 }
 
 /* The dance's first frame is shown in this one of the timeline, which counts from the song's beginning; so they differ by it. */
-static int first_whole_frame(const struct scene *s, int bar)
-{
-    return (int)ceil(dance_text_bar(s->text, bar) * FRAMES_A_SECOND - SAME_FRAME) - dance_text_frame(s->text->begins);
-}
-
 struct frames scene_frames(const struct scene *s, struct frames timeline)
 {
     int begins = dance_text_frame(s->text->begins);
@@ -58,7 +51,8 @@ void scene_choose(struct scene *s, int section)
 {
     const struct section *it = &s->text->sections[section];
     int ends = longest_dance(s) - 1;
-    s->section = (struct frames){ section ? first_whole_frame(s, it->first) : 0, first_whole_frame(s, it->last + 1) - 1 };
+    s->section = scene_frames(s, (struct frames){ dance_text_first_frame(s->text, it->first), dance_text_first_frame(s->text, it->last + 1) - 1 });
+    if (!section) s->section.first = 0;
     if (section == s->text->section_count - 1 && ends >= s->section.first) s->section.last = ends;
     for (int i = 0; i < s->text->reading_count; i++) {
         struct frames frames = scene_frames(s, s->text->readings[i].frames);
@@ -68,15 +62,17 @@ void scene_choose(struct scene *s, int section)
     }
 }
 
+void scene_not(const struct scene *s, struct found *found, int outfit, const char *who, const char *why) { found_not(found, s->section.first, s->section.last, outfit, who, why); }
+
 const struct measured *scene_look(const struct scene *s, int dancer, int outfit, struct found *found)
 {
     const struct body *b = &s->bodies[dancer][outfit];
     const char *name = s->text->dancers[dancer].name;
-    if (outfit == OUTFIT_MOONLIT && !s->text->dancers[dancer].outfit) return NULL;
+    if (outfit == OUTFIT_MOONLIT && !s->text->dancers[dancer].outfit) { scene_not(s, found, outfit, name, "as the dance's text names no other outfit of hers"); return NULL; }
     if (!b->is_there) {
         char why[REASON_ROOM + 32];
         sprintf_s(why, sizeof why, "as she cannot be shown: %s", b->why);
-        found_not(found, s->section.first, s->section.last, outfit, name, why);
+        scene_not(s, found, outfit, name, why);
         return NULL;
     }
     const struct measured *m = &s->measured[dancer][outfit];

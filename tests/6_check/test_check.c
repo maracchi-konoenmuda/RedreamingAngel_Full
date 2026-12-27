@@ -1,84 +1,7 @@
 /* test_check.c: puts each fault once into a made-up dance in which nothing is wrong, and sees whether the check names it, its dancer and its moment.
  * In:     build/check.exe
  * Out:    what was wrong; ends with 1 if anything was */
-#include "made_up_reading.h"
-
-enum { ALL_WELL, FAULTS, NOT_ALL_MEASURED, CANNOT };    /* what the check ends with */
-static int passed, failed;
-static char said[1 << 20];
-
-static void check(int right, const char *what)
-{
-    if (right) passed++;
-    else { failed++; printf("FAILED: %s; it said:\n%s\n", what, said); }
-}
-
-/* Gives back what the check ended with; what it said is in said. */
-static int run_check(const char *options)
-{
-    char command[1024];
-    sprintf_s(command, sizeof command, "\"build\\check.exe %s >%ls\\said.txt 2>&1\"", options, HERE);
-    int code = system(command);
-    FILE *file = fopen("build\\tests\\check\\said.txt", "rb");
-    said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;
-    if (file) fclose(file);
-    return code;
-}
-static const char *more_text = "";                      /* lines that a test adds to the dance's text */
-static int look_again(const char *section)              /* at the dances that are there */
-{
-    char options[512], text[4096];
-    sprintf_s(text, sizeof text, "%s%s", STEPS_TEXT, more_text);
-    write_file(HERE, L"dance.txt", text, strlen(text));
-    sprintf_s(options, sizeof options, "%s --dance build\\tests\\check\\dance.txt --data build\\tests\\check", section);
-    return run_check(options);
-}
-static int look(const char *section)
-{
-    write_dances();
-    return look_again(section);
-}
-static int look_without(const wchar_t *file, const char *section)
-{
-    wchar_t path[MAX_PATH], aside_path[MAX_PATH];
-    swprintf_s(path, MAX_PATH, L"%ls\\%ls", HERE, file);
-    swprintf_s(aside_path, MAX_PATH, L"%ls.away", path);
-    MoveFileExW(path, aside_path, MOVEFILE_REPLACE_EXISTING);
-    int code = look_again(section);
-    MoveFileExW(aside_path, path, MOVEFILE_REPLACE_EXISTING);
-    return code;
-}
-
-/* The next line of what it said that holds all of these words, NULL if there is none; from goes on behind it. */
-static const char *line_with(const char **from, const char *a, const char *b, const char *c)
-{
-    static char line[2048];
-    for (const char *at = *from; *at; at = *from) {
-        size_t length = strcspn(at, "\n");
-        *from = at + length + (at[length] == '\n');
-        strncpy_s(line, sizeof line, at, min(length, sizeof line - 1));
-        if (strstr(line, a) && strstr(line, b) && strstr(line, c)) return line;
-    }
-    return NULL;
-}
-static int says(const char *a, const char *b, const char *c)
-{
-    const char *from = said;
-    return line_with(&from, a, b, c) != NULL;
-}
-
-/* Whether it names this fault in these frames of the dance, or up to so many earlier or later. */
-static int names(const char *much, const char *who, int first, int last, int within)
-{
-    const char *next = said;
-    for (const char *line; (line = line_with(&next, much, who, ", frame")) != NULL;) {
-        int from = 0, to = 0;
-        const char *frames = strstr(line, ", frame");
-        if (sscanf(frames, frames[7] == 's' ? ", frames %d to %d" : ", frame %d", &from, &to) == 1) to = from;
-        if (abs(from - BEGINS_IN - first) <= within && abs(to - BEGINS_IN - last) <= within) return 1;
-    }
-    return 0;
-}
+#include "run_check.h"
 
 static void soles(void)
 {
@@ -97,7 +20,8 @@ static void arms_in_clothes(void)
     aside(DRACAENE, R_HAND, 230, 231, -0.33, 0, 0);
     check(look("One") == FAULTS, "a hand in the skirt is a fault");
     check(names("8.0 cm", "Dracaene's left arm, default outfit", 200, 219, 0) && names("12.0 cm", "Dracaene's left arm, Moonlit", 200, 219, 0), "and named in both outfits, each by its own skirt");
-    check(!says("Dracaene's right arm", "frame", ""), "two frames are too short to be seen");
+    check(says("too short to count: 8.0 cm", "Dracaene's right arm, default outfit", "frames 260 to 261"), "two frames are too short to count, but are told");
+    check(says("2 FAULTS", "Arms in clothes", ""), "and do not count");
     check(says("ok", "Soles in the floor", ""), "what is well is said to be");
 }
 
@@ -105,11 +29,17 @@ static void jumps(void)
 {
     nothing_wrong();
     turn_from(ELDREDA, HAIR_TURNS, 150, 60);
+    turn_from(LINDVERNE, HAIR_TURNS, 50, 60);
+    turn_from(LINDVERNE, HAIR_TURNS, 67, 0);    /* back again, 15 frames after the first jump is over */
     turn_from(DRACAENE, RIBBON_TURNS, 400, -55);
     turn_from(DRACAENE, SKIRT_TURNS, 100, 45);
     check(look("1") == FAULTS && names("60.0 degrees", "Eldreda, Ctr_Hair_01, both outfits", 149, 150, 0), "hair that jumps is named with its bone");
+    check(names("60.0 degrees", "Lindverne, Ctr_Hair_01, both outfits", 49, 67, 0), "two jumps within a quarter of a second are told as one");
     check(!says("Dracaene, Ctr_", "frame", ""), "a skirt that turns within the limit is not; nor is what lies in another section");
     check(look("2") == FAULTS && names("55.0 degrees", "Dracaene, Ctr_Ribbon_01, Moonlit", 399, 400, 0), "what only Moonlit has is looked at too");
+    nothing_wrong();
+    for (int f = 200; f < FRAMES; f += 2) turn_only(LINDVERNE, HAIR_TURNS, f, 40);
+    check(look("2") == FAULTS && says("80.0 degrees", "Lindverne, Ctr_Hair_01, both outfits", ""), "hair that flips to and fro all the time jumps, though it goes equally fast");
 
     nothing_wrong();
     aside(LINDVERNE, ALL_OF_HER, 270, FRAMES - 1, 0, 0, 0.12);    /* the first frame of the second section is 240 */
@@ -138,6 +68,14 @@ static void shoulders(void)
     }
     check(look("1") == FAULTS && names("20.0 degrees", "Dracaene's left shoulder, both outfits", 220, 239, 20), "a shoulder that stays down under a raised arm is named");
     check(!says("Dracaene's right shoulder", "frames", ""), "one that goes up with it is not");
+
+    nothing_wrong();
+    raise(LINDVERNE, 0, 20, 219);
+    for (int f = 20; f < 220; f++) if (f < 100 || f >= 150) for (int b = L_UPPER_ARM; b <= L_FOREARM; b++) {    /* it goes along too, but for a while in the middle */
+        way[LINDVERNE][b][f][0] -= (float)(out * (cos(lies + up) - cos(lies)));
+        way[LINDVERNE][b][f][1] += (float)(out * (sin(lies + up) - sin(lies)));
+    }
+    check(look("1") == FAULTS && names("20.0 degrees", "Lindverne's left shoulder, both outfits", 100, 149, 2), "one that sinks while the arm stays up is named for that while");
 }
 
 static void steps(void)
@@ -166,6 +104,15 @@ static void two_of_them(void)
     }
     check(look("1") == FAULTS && names("14.0 cm", "Lindverne's right arm and Dracaene's trunk", 60, 66, 0), "a hand in another's trunk is named");
     check(names("6.0 cm", "Lindverne's right arm and Dracaene's left arm", 120, 126, 0), "and one in another's upper arm");
+
+    nothing_wrong();
+    for (int f = 60; f < 67; f++) for (int b = R_UPPER_ARM; b <= R_FINGER; b++) {                      /* from one side of the other's chest to its other side */
+        static const double ACROSS[] = { -0.4, 0.4, 0.7, 0.8 };
+        way[LINDVERNE][b][f][0] = (float)(1 + ACROSS[b - R_UPPER_ARM]);
+        way[LINDVERNE][b][f][1] = 1.2f;
+        way[LINDVERNE][b][f][2] = 0.85f;
+    }
+    check(look("1") == FAULTS && names("17.0 cm", "Lindverne's right arm and Dracaene's trunk", 60, 66, 0), "an upper arm in another's trunk is named too");
 }
 
 static void hands_held(void)
@@ -257,10 +204,10 @@ static void all_is_well(void)
     they_dance_the_same();
     write_reading();
     more_text = BY_VIDEO;
-    check(look("2") == ALL_WELL && says("ok", "Feet that slide", "") && says("ok", "Heads that sway", "") && says("Nothing is beyond a limit, and everything was looked at", "", ""),
+    check(look("2") == ALL_WELL && says("ok", "Skating", "") && says("ok", "Heads that sway", "") && says("Nothing is beyond a limit, and everything was looked at", "", ""),
           "where nothing is wrong and all is seen, all is well");
     check(look("\"Two, second half\"") == ALL_WELL && says("Two, second half", "bars 3 to 4", "frames 270 to 510"), "a section goes by its name too");
-    check(look("1") == NOT_ALL_MEASURED && says("NOT ALL SEEN", "Feet that slide", "") && says("NOT ALL SEEN", "Heads that sway", ""), "but where a dancer is hidden, it is not said to be");
+    check(look("1") == NOT_ALL_MEASURED && says("NOT ALL SEEN", "Skating", "") && says("NOT ALL SEEN", "Heads that sway", ""), "but where a dancer is hidden, it is not said to be");
     check(says("not looked at", "hidden behind another", "Lindverne, both outfits, 0:02.30 to 0:02.95") && !says("hidden", "Eldreda", ""), "it says who was hidden, and when");
 }
 
@@ -283,10 +230,19 @@ static void sliding_feet(void)
     check(look("2") == FAULTS, "a foot that slides while the dancer's stands is a fault");
     for (int d = 0; d < THREE; d++) for (int side = 0; side < 2; side++) {
         sprintf_s(who, sizeof who, "%s's %s foot, both outfits", MADE_UP[d].name, SIDE_NAMES[side]);
-        found += names("15.0 cm", who, 286, 414, 2);
+        found += names("15.0 cm", who, 300, 400, 12);
     }
     check(found == 5, "and both feet of every dancer are looked at");
     check(!says("Dracaene's left foot", "cm", "frames"), "one that slides as far as the dancer's is no fault");
+
+    nothing_wrong();
+    they_dance_the_same();
+    for (int f = 360; f < FRAMES; f++) way[ELDREDA][R_TOE][f][0] += (float)(0.14 * min(f - 360, 30) / 30);
+    aside(LINDVERNE, L_TOE, 220, FRAMES - 1, 0, 0.05, 0);
+    write_reading();
+    check(look("2") == FAULTS && names("14.0 cm", "Eldreda's right foot, both outfits", 360, 390, 5), "it is named for the moment in which it slides, not for as long as it stands");
+    check(says("not looked at", "that foot is never planted there", "Lindverne's left foot, both outfits, 0:04.50 to 0:08.50") && !says("not looked at", "Lindverne's right foot", ""),
+          "of a foot that is never on the floor it says so, though the other is");
 }
 
 static void swaying_heads(void)    /* it is looked for second by second, so its moment is told no nearer than that */
@@ -333,31 +289,37 @@ static void not_looked_at(void)
     check(look_without(MADE_UP[LINDVERNE].moonlit_dance, "2") == NOT_ALL_MEASURED && says("NOT ALL SEEN", "Arms in clothes", "") && says("not looked at", "Lindverne, Moonlit", "0:04.50 to 0:08.50"),
           "without her dance in Moonlit it says that she was not looked at in it");
     check(!says("ok ", "", ""), "and says of nothing that it is ok");
-    check(look_without(L"reading\\Lindverne-joints.npz", "2") == NOT_ALL_MEASURED && says("ok ", "Arms in clothes", "") && says("NOT ALL SEEN", "Feet that slide", "")
+    check(look_without(L"reading\\Lindverne-joints.npz", "2") == NOT_ALL_MEASURED && says("ok ", "Arms in clothes", "") && says("NOT ALL SEEN", "Skating", "")
               && says("NOT ALL SEEN", "Heads that sway", "") && says("not looked at", "Lindverne-joints.npz", "Lindverne, both outfits"), "nor held against her dancer without a reading of theirs");
     check(!says("not looked at", "Eldreda, both", ""), "the others are");
-    check(look_without(L"camera.json", "2") == NOT_ALL_MEASURED && says("NOT MEASURED", "Feet that slide", "") && says("not looked at", "camera.json", "Eldreda"), "nor is anyone without the camera");
+    check(look_without(L"camera.json", "2") == NOT_ALL_MEASURED && says("NOT MEASURED", "Skating", "") && says("not looked at", "camera.json", "Eldreda"), "nor is anyone without the camera");
     write_outlines(1);
     check(look_again("2") == NOT_ALL_MEASURED && says("NOT MEASURED", "Heads that sway", "") && says("not looked at", "outlines.npz", "damaged"), "nor with damaged outlines");
     write_outlines(0);
     more_text = STUDIO_LINE "reading 30-510 1.3 reading outlines.npz\n";
-    check(look_again("1") >= FAULTS && says("not looked at", "the reading has no pictures of it", "Eldreda, both outfits, 0:00.50 to 0:01.28"), "nor where the reading has not begun");
+    check(look_again("1") == NOT_ALL_MEASURED && says("not looked at", "the reading has no pictures of it", "Eldreda, both outfits, 0:00.50 to 0:01.28"), "nor where the reading has not begun");
     more_text = STUDIO_LINE "reading 270-400 " READING_BEGINS " reading outlines.npz\n";
     check(look_again("2") == NOT_ALL_MEASURED && says("not looked at", "does not go by the video", "Dracaene, both outfits, 0:06.68 to 0:08.50"), "nor where there is none");
     more_text = READING_LINE;
-    check(look_again("2") == NOT_ALL_MEASURED && says("NOT MEASURED", "Feet that slide", "") && says("not looked at", "no line \"studio\"", ""), "nor if the dance's text does not say where the camera is");
+    check(look_again("2") == NOT_ALL_MEASURED && says("NOT MEASURED", "Skating", "") && says("not looked at", "no line \"studio\"", ""), "nor if the dance's text does not say where the camera is");
     more_text = "";
-    check(look_again("2") == NOT_ALL_MEASURED && says("NOT MEASURED", "Feet that slide", "") && says("NOT MEASURED", "Heads that sway", ""), "or names no reading at all");
+    check(look_again("2") == NOT_ALL_MEASURED && says("NOT MEASURED", "Skating", "") && says("NOT MEASURED", "Heads that sway", ""), "or names no reading at all");
     more_text = BY_VIDEO;
     aside(DRACAENE, ALL_OF_HER, 0, FRAMES - 1, 0, 0.5, 0);
-    check(look("2") == NOT_ALL_MEASURED && says("not looked at", "no foot stands there", "Dracaene, both outfits") && says("not looked at", "both feet never stand still", "Dracaene, both outfits"),
-          "of a dancer who is in the air it says that no foot stood");
+    check(look("2") == NOT_ALL_MEASURED && says("not looked at", "never planted there", "Dracaene's left foot, both outfits") && says("not looked at", "both feet are never planted", "Dracaene, both outfits"),
+          "of a dancer who is in the air it says that no foot was planted");
     nothing_wrong();
 
     ends_after[ELDREDA] = 400;
     more_text = BY_VIDEO;
     check(look("2") == NOT_ALL_MEASURED && says("not looked at", "her dance is over before", "Eldreda, both outfits, 0:07.17 to 0:08.50"), "a dancer whose dance is over sooner is not looked at from there on");
     ends_after[ELDREDA] = FRAMES;
+
+    left_out = "outfit 6_characters_and_dance/Lindverne.Moonlit.outfit\noutfit-dance 6_characters_and_dance/Lindverne.Moonlit.dance\n";
+    check(look("2") == NOT_ALL_MEASURED && says("not looked at", "names no other outfit of hers", "Lindverne, Moonlit") && !says("ok ", "", ""), "and one who has no other outfit is not looked at in one");
+    left_out = "outline 3\n";
+    check(look("2") == NOT_ALL_MEASURED && says("not looked at", "no line \"outline\" for her", "Eldreda, both outfits"), "nor held against her dancer if the dance's text does not say which outline is hers");
+    left_out = "";
 
     check(run_check("all --dance build\\tests\\check\\dance.txt --data build\\tests\\check\\reading") == NOT_ALL_MEASURED && !says("ok ", "", "") && !says("NOT ALL SEEN", "", "")
               && says("NOT MEASURED", "Room between two", "") && says("not looked at", "Dracaene.character", "Dracaene, both outfits"), "with no dancer at all, nothing is measured, and nothing is ok");

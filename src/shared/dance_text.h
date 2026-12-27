@@ -1,7 +1,8 @@
 /* dance_text.h: a dance's own text file: its song, tempo, sections, dancers and readings. None of that stands in the code.
  * In:     a file such as the one in dances/, which also explains its words
  * Out:    what it says, and which bar, beat and section a moment is in
- * Test:   tests/5_play/test_timeline.c */
+ * Test:   tests/5_play/test_timeline.c
+ *         What only the check needs is tested by tests/6_check/test_check.c. */
 #pragma once
 #include "reason.h"
 #include <stdbool.h>
@@ -12,6 +13,7 @@ enum { MOST_FILES = 2 + 4 * MOST_DANCERS };                        /* the song, 
 enum { FRAMES_A_SECOND = 60 };                                         /* as the timeline counts them, from the song's beginning */
 enum { TEXT_ROOM = 64, FILE_ROOM = 128 };                          /* letters of a name and of a file's, with the closing 0 */
 
+enum outfit { OUTFIT_DEFAULT, OUTFIT_MOONLIT, OUTFITS };
 enum accepted { OPEN, OKAYISH, ACCEPTED, WAY_OUT_OPEN, ACCEPTED_STATES };
 
 struct section { char name[TEXT_ROOM]; int first, last; enum accepted accepted; };    /* its first and last bar */
@@ -24,8 +26,9 @@ struct dancer_text {
     int outline;                         /* which of the outlines in a reading is hers, from 1 on; 0 if it is not said */
 };
 
-/* A stretch of the dance that was made from a reading of the rehearsal video. Frames are the timeline's; so are those of struct frames. */
-struct frames { int first, last; };
+struct frames { int first, last; };      /* in this file always those of the timeline */
+
+/* A stretch of the dance that was made from a reading of the rehearsal video. */
 struct reading_text {
     struct frames frames;
     double begins;                       /* s of the song; when its first picture is */
@@ -53,6 +56,7 @@ const struct dance_text *dance_text_open(const wchar_t *path, char why[REASON_RO
 
 /* Times are kept in seconds: rounding every beat to a frame would drift. */
 double dance_text_bar(const struct dance_text *text, int bar);    /* when it begins, in seconds of the song */
+int dance_text_first_frame(const struct dance_text *text, int bar);    /* the first that belongs to it from its beginning on; in the one before, the last bar is still shown */
 
 struct count { int section, bar, beat; };    /* section: -1 outside of all of them, and bar is 0 before the first and after the last */
 struct count dance_text_count(const struct dance_text *text, double at);

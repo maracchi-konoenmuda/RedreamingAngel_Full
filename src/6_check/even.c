@@ -1,6 +1,6 @@
 /* even.c: evens out what shakes from picture to picture, and reads between the pictures.
- * In:     a row of numbers, one for each picture. Beyond both ends it goes on as in a mirror
- * Out:    as many
+ * In:     a row of numbers, one for each picture or frame
+ * Out:    the row evened out, or one number, or the next stretch of a row
  * Test:   tests/6_check/test_check.c */
 #include "even.h"
 #include "memory.h"
@@ -10,7 +10,7 @@
 
 static const double REACH = 4;    /* widths of the bell curve; what lies further away has less than a thousandth of the weight */
 
-static int mirrored(int i, int count)    /* 2 1 0 | 0 1 2 3 | 3 2 1 */
+static int mirrored(int i, int count)    /* beyond both ends: 2 1 0 | 0 1 2 3 | 3 2 1 */
 {
     int both = 2 * count;
     i = (i % both + both) % both;
@@ -84,4 +84,14 @@ double at_picture(const double *row, int count, double picture)
     if (picture >= count - 1) return row[count - 1];
     int before = (int)picture;
     return row[before] + (row[before + 1] - row[before]) * (picture - before);
+}
+
+bool next_run(const bool *there, int count, struct run *run)
+{
+    int i = run->after;
+    while (i < count && !there[i]) i++;
+    run->first = i;
+    while (i < count && there[i]) i++;
+    run->after = i;
+    return run->first < count;
 }

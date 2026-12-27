@@ -19,12 +19,14 @@ struct scene {
 
 void scene_open(struct scene *scene, const struct dance_text *text, const wchar_t *data);
 void scene_close(struct scene *scene);
-struct frames scene_frames(const struct scene *scene, struct frames timeline);    /* the same of the dance, whose first frame is 0 */
+struct frames scene_frames(const struct scene *scene, struct frames timeline);    /* the same, counted from the dance's first frame, which is 0 */
 /* Has the first section take in what is before it, and the last end with the dance. Opens the readings that go into it. */
 void scene_choose(struct scene *scene, int section);
 
-/* What was measured of her in this outfit; NULL if she cannot be looked at, or has no such outfit. What cannot be looked at goes into found. */
+/* What was measured of her in this outfit; NULL if she cannot be looked at. What cannot be looked at goes into found. */
 const struct measured *scene_look(const struct scene *scene, int dancer, int outfit, struct found *found);
+
+void scene_not(const struct scene *scene, struct found *found, int outfit, const char *who, const char *why);    /* it could not be looked at in the whole section */
 
 enum { SOMEBODY = -1 };
 void scene_whose(const struct scene *scene, int dancer, int side, const char *part, char who[WHO_ROOM]);    /* such as "<her name>'s left arm". side: LEFT, RIGHT, or SOMEBODY for neither */

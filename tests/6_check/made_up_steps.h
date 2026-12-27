@@ -46,12 +46,14 @@ static void aside(int who, enum bone bone, int first, int last, double x, double
         way[who][bone][f][2] += (float)z;
     }
 }
-static void turn_from(int who, int which, int from, double degrees)    /* round z, from that frame on */
+static void turn_only(int who, int which, int f, double degrees)    /* round z, in one frame */
 {
-    for (int f = from; f < FRAMES; f++) {
-        turned[who][which][f][2] = (float)sin(degrees * 3.14159265358979 / 360);
-        turned[who][which][f][3] = (float)cos(degrees * 3.14159265358979 / 360);
-    }
+    turned[who][which][f][2] = (float)sin(degrees * 3.14159265358979 / 360);
+    turned[who][which][f][3] = (float)cos(degrees * 3.14159265358979 / 360);
+}
+static void turn_from(int who, int which, int from, double degrees)    /* from that frame on */
+{
+    for (int f = from; f < FRAMES; f++) turn_only(who, which, f, degrees);
 }
 
 /* ---- What is seen of her ---- */

@@ -39,7 +39,6 @@ double dance_length(void);                /* s, from the song's beginning to the
 void dance_pass(double seconds);          /* so much time has passed */
 
 /* Dancers are counted in the order of the text. */
-enum outfit { OUTFIT_DEFAULT, OUTFIT_MOONLIT, OUTFITS };
 const struct character *dance_character(int dancer, enum outfit outfit);    /* NULL without its file */
 enum outfit dance_outfit(int dancer);                   /* that she wears now */
 const struct pose *dance_pose(int dancer);              /* as she is now, in that; only if her file is there */

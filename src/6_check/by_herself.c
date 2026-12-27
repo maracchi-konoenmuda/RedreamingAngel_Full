@@ -9,8 +9,6 @@
 #include <math.h>
 #include <stdlib.h>
 
-static void in_whole_section(const struct scene *s, struct found *found, int outfit, const char *who, const char *why) { found_not(found, s->section.first, s->section.last, outfit, who, why); }
-
 void look_for_arms_in_clothes(const struct scene *s, struct found *found)
 {
     for (int i = 0; i < s->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) {
@@ -19,7 +17,7 @@ void look_for_arms_in_clothes(const struct scene *s, struct found *found)
             char who[WHO_ROOM];
             scene_whose(s, i, side, "arm", who);
             if (m->arms[side]) found_along(found, m->arms[side], m->frames, SHORTEST_IN, outfit, who);
-            else in_whole_section(s, found, outfit, who, "as nothing of her hangs on the bones of that arm, or of skirt and hips");
+            else scene_not(s, found, outfit, who, "as nothing of her hangs on the bones of that arm, or of skirt and hips");
         }
     }
 }
@@ -31,7 +29,7 @@ void look_for_soles_in_floor(const struct scene *s, struct found *found)
         for (int side = 0; m && side < SIDES; side++) {
             char who[WHO_ROOM];
             scene_whose(s, i, side, "shoe", who);
-            if (!m->soles[side]) { in_whole_section(s, found, outfit, who, NO_SHOE); continue; }
+            if (!m->soles[side]) { scene_not(s, found, outfit, who, NO_SHOE); continue; }
             float *deep = room_for(m->frames, sizeof *deep);
             for (int f = 0; f < m->frames; f++) deep[f] = fmaxf(-m->soles[side][f], 0);
             found_along(found, deep, m->frames, 1, outfit, who);
@@ -44,8 +42,8 @@ void look_for_soles_in_floor(const struct scene *s, struct found *found)
 
 /* How high the game's animators have a shoulder go with its arm, over some 160 clips of each of the three. An arm at 0 hangs down, at 90 it is level. */
 static const double ARM_AT[] = { 0, 45, 60, 75, 90, 105, 120, 135, 150, 180 }, SHOULDER_RISES[_countof(ARM_AT)] = { 2, 2, 4.5, 8, 11, 15, 20, 26, 31, 35 };    /* degrees */
-static const double RAISED = 80;                   /* degrees; from here on an arm is raised */
-static const double SHORTEST_RAISED = 0.3;         /* s; a shoulder may come after its arm by less */
+static const double RAISED = 80;                   /* degrees; from here on an arm is raised: a little below level, where the shoulder begins to go up with it */
+enum { MAY_COME_LATE = FRAMES_A_SECOND * 3 / 10 };    /* frames; a shoulder may come after its arm by so many, so a raise that is shorter is not judged, and in a longer one the middle of so many counts */
 static const double DEGREES = 57.29577951308232;   /* in a radian */
 
 struct way { double x, y, z; };
@@ -58,46 +56,63 @@ static double cosine(struct way a, struct way b)
 /* How far the shoulder lies above the neck, seen along the back, in degrees. */
 static double shoulder_lies(struct vector neck, struct vector spine, struct vector shoulder) { return asin(cosine(from_to(neck, shoulder), from_to(spine, neck))) * DEGREES; }
 
+/* How much a shoulder lacks to be as high as the animators have it, frame by frame, in degrees; 0 where the arm is not raised for long enough. */
+static void shoulder_lacks(const struct measured *m, int side, float *low)
+{
+    int upper = joint_of(UPPER_ARM, side), fore = joint_of(FOREARM, side);
+    double built = shoulder_lies(m->built[NECK], m->built[SPINE1], m->built[upper]), *lacks = room_for(m->frames, sizeof *lacks), *even = room_for(m->frames, sizeof *even);
+    bool *raised = room_for(m->frames, sizeof *raised);
+    for (int f = 0; f < m->frames; f++) {
+        struct vector neck = m->joints[NECK][f], spine = m->joints[SPINE1][f], shoulder = m->joints[upper][f];
+        double arm = acos(cosine(from_to(shoulder, m->joints[fore][f]), from_to(neck, spine))) * DEGREES;
+        raised[f] = arm > RAISED;
+        lacks[f] = between(arm, ARM_AT, SHOULDER_RISES, _countof(ARM_AT)) - (shoulder_lies(neck, spine, shoulder) - built);
+    }
+    for (struct run r = { 0 }; next_run(raised, m->frames, &r);) {
+        if (r.after - r.first < MAY_COME_LATE) continue;
+        even_shakes(lacks + r.first, r.after - r.first, MAY_COME_LATE | 1, even);
+        for (int f = r.first; f < r.after; f++) low[f] = (float)fmax(even[f - r.first], 0);
+    }
+    free(lacks);
+    free(even);
+    free(raised);
+}
+
 void look_for_low_shoulders(const struct scene *s, struct found *found)
 {
     for (int i = 0; i < s->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) {
         const struct measured *m = scene_look(s, i, outfit, found);
-        if (!m) continue;
-        found_looked(found, 0, m->frames - 1);
-        bool *raised = room_for(m->frames, sizeof *raised);
-        double *lacks = room_for(m->frames, sizeof *lacks);
-        for (int side = 0; side < SIDES; side++) {
-            int upper = joint_of(UPPER_ARM, side), fore = joint_of(FOREARM, side);
+        for (int side = 0; m && side < SIDES; side++) {
             char who[WHO_ROOM];
             scene_whose(s, i, side, "shoulder", who);
-            double built = shoulder_lies(m->built[NECK], m->built[SPINE1], m->built[upper]);
-            for (int f = 0; f < m->frames; f++) {
-                struct vector neck = m->joints[NECK][f], spine = m->joints[SPINE1][f], shoulder = m->joints[upper][f];
-                double arm = acos(cosine(from_to(shoulder, m->joints[fore][f]), from_to(neck, spine))) * DEGREES;
-                raised[f] = arm > RAISED;
-                lacks[f] = between(arm, ARM_AT, SHOULDER_RISES, _countof(ARM_AT)) - (shoulder_lies(neck, spine, shoulder) - built);
-            }
-            for (struct run r = { 0 }; next_run(raised, m->frames, &r);)
-                if (r.after - r.first >= SHORTEST_RAISED * FRAMES_A_SECOND) found_add(found, middle_of(lacks + r.first, r.after - r.first), r.first, r.after - 1, outfit, who, "");
+            float *low = room_for(m->frames, sizeof *low);
+            shoulder_lacks(m, side, low);
+            found_along(found, low, m->frames, 1, outfit, who);
+            free(low);
         }
-        free(raised);
-        free(lacks);
     }
 }
 
 /* ---- Jumps ---- */
 
-/* How far a bone turns (degrees) or goes (m), as its parent sees it, from one frame to the next. */
-static double goes(const struct track *t, int f)
+/* How much more or less a bone turns (degrees) or goes (m) from one frame to the next than from the one before to it, as its parent sees it.
+ * Which way counts too: one that flips to and fro goes equally fast all the time, and jumps in each frame. at: its keys from the frame before on. */
+static double turn_jumps(const float *at)
 {
-    int numbers = (int)track_numbers(t->head.moves);
-    const float *a = &t->keys[(size_t)f * numbers], *b = a + numbers;
+    const float *a = at, *b = at + 4, *c = at + 8;
+    /* As turns, with x, y, z and w: b goes on to c as a went on to b if c is b * inverse(a) * b. */
+    double ab = (double)a[0] * b[0] + (double)a[1] * b[1] + (double)a[2] * b[2] + (double)a[3] * b[3], same = 0;
+    for (int k = 0; k < 4; k++) same += (2 * ab * b[k] - a[k]) * c[k];
+    return 2 * acos(fmin(fabs(same), 1)) * DEGREES;
+}
+static double place_jumps(const float *at)
+{
     double sum = 0;
-    for (int k = 0; k < numbers; k++) sum += t->head.moves == TRACK_TURN ? (double)a[k] * b[k] : ((double)b[k] - a[k]) * ((double)b[k] - a[k]);
-    return t->head.moves == TRACK_TURN ? 2 * acos(fmin(fabs(sum), 1)) * DEGREES : sqrt(sum);
+    for (int k = 0; k < 3; k++) { double by = (double)at[k + 6] - 2.0 * at[k + 3] + at[k]; sum += by * by; }
+    return sqrt(sum);
 }
 
-static void look_for_jumps(const struct scene *s, enum track_moves moves, struct found *found)
+static void look_for_jumps(const struct scene *s, enum track_moves moves, double (*jumps)(const float *at), struct found *found)
 {
     for (int i = 0; i < s->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) {
         const struct measured *m = scene_look(s, i, outfit, found);
@@ -109,14 +124,10 @@ static void look_for_jumps(const struct scene *s, enum track_moves moves, struct
         for (uint32_t k = 0; k < b->dance.clip.track_count; k++) {
             const struct track *t = &b->dance.clip.tracks[k];
             if (t->head.moves != (uint32_t)moves || (int)t->head.keys < m->frames) continue;    /* one key for all frames: it does not move */
-            double before = m->frames > 1 ? goes(t, 0) : 0;
-            for (int f = 1; f < m->frames - 1; f++) {
-                double now = goes(t, f);
-                found_add(found, fabs(now - before), f, f, outfit, who, b->character.bones[t->head.target].name);
-                before = now;
-            }
+            for (int f = 1; f < m->frames - 1; f++)
+                found_add(found, jumps(&t->keys[(size_t)(f - 1) * track_numbers(moves)]), f, f, outfit, who, b->character.bones[t->head.target].name);
         }
     }
 }
-void look_for_jumps_of_turn(const struct scene *s, struct found *found) { look_for_jumps(s, TRACK_TURN, found); }
-void look_for_jumps_of_place(const struct scene *s, struct found *found) { look_for_jumps(s, TRACK_POSITION, found); }
+void look_for_jumps_of_turn(const struct scene *s, struct found *found) { look_for_jumps(s, TRACK_TURN, turn_jumps, found); }
+void look_for_jumps_of_place(const struct scene *s, struct found *found) { look_for_jumps(s, TRACK_POSITION, place_jumps, found); }

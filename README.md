@@ -89,7 +89,7 @@ All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dan
 
     .\build\check.exe "Verse 1"
 
-looks over that section and lists its faults with moment and dancer: arms in clothes, soles in the floor, missing steps, sliding feet, swaying heads, low shoulders, too little room between two, and jumps. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
+looks over that section and lists its faults with moment and dancer: arms in clothes, soles in the floor, missing steps, sliding feet, swaying heads, low shoulders, too little room between two, arms in another dancer, and jumps. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
 
 ## Going about the stage
 

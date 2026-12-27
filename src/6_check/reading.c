@@ -17,12 +17,11 @@
 /* As filmed, from the picture turned left to right, and with more of the picture round her. What only one has wrong counts a third. */
 enum { AS_FILMED, MIRRORED, WIDE, WAYS };
 static const wchar_t *const ENDINGS[WAYS] = { L"-joints.npz", L"-mirror-joints.npz", L"-wide-joints.npz" };
-static const double LAST_COLUMN = 1919;            /* of the picture; the readings are all of 1920 pixels */
 
 static const double BALL_OVER_FLOOR = 0.03;        /* m; so high is the ball of a foot in a shoe that stands */
 static const double UP_IN_PICTURE = 1.5;           /* a way up the picture counts more, as the floor is seen at a slant */
 static const double LEAST_SEEN = 0.45;             /* of her outline; if there is less than that of the most within a second before and after, she is hidden */
-enum { SECOND_AROUND = 121, SHAKES = 5, ANKLE_SHAKES = 7 };    /* pictures; an ankle shakes more than the ball does in the picture */
+enum { SECOND_AROUND = 2 * FRAMES_A_SECOND + 1, SHAKES = 5, ANKLE_SHAKES = 7 };    /* pictures; an ankle shakes more than the ball does in the picture */
 static const double BALL_EVENED = 1.6, SPOT_EVENED = 2, ANKLE_EVENED = 2;    /* pictures; no more than takes the shaking away, or a quick step looks slow */
 
 enum { HIPS, SKULL, ANKLES, BALLS = ANKLES + SIDES, TIPS = BALLS + SIDES, WANTED = TIPS + SIDES };    /* those of the left foot come first */
@@ -43,7 +42,7 @@ static int find_joint(const struct array *names, const char *name)
     return -1;
 }
 
-static bool take_joints(const struct npz *z, bool is_mirrored, struct one_way *w, char *why)
+static bool take_joints(const struct npz *z, bool is_mirrored, double last_column, struct one_way *w, char *why)
 {
     struct array names = { 0 }, camera = { 0 }, points = { 0 };
     int at[WANTED];
@@ -62,7 +61,7 @@ static bool take_joints(const struct npz *z, bool is_mirrored, struct one_way *w
         const float *place = (const float *)camera.bytes, *point = (const float *)points.bytes;
         for (int p = 0; p < w->pictures; p++, place += 3 * names.shape[0], point += 3 * names.shape[0]) for (int i = 0; i < WANTED; i++) {
             for (int k = 0; k < 3; k++) w->places[p][i][k] = k == 0 && is_mirrored ? -place[3 * at[i]] : place[3 * at[i] + k];
-            w->spots[p][i][0] = is_mirrored ? LAST_COLUMN - point[3 * at[i]] : point[3 * at[i]];
+            w->spots[p][i][0] = is_mirrored ? last_column - point[3 * at[i]] : point[3 * at[i]];
             w->spots[p][i][1] = point[3 * at[i] + 1];
         }
     }
@@ -72,7 +71,7 @@ static bool take_joints(const struct npz *z, bool is_mirrored, struct one_way *w
     return w->is_there = right;
 }
 
-static bool open_way(const wchar_t *folder, const char *name, int way, struct one_way *w, char *why)
+static bool open_way(const wchar_t *folder, const char *name, int way, double last_column, struct one_way *w, char *why)
 {
     wchar_t path[2 * MAX_PATH], wide[TEXT_ROOM];
     struct npz z;
@@ -80,7 +79,7 @@ static bool open_way(const wchar_t *folder, const char *name, int way, struct on
     MultiByteToWideChar(CP_UTF8, 0, name, -1, wide, TEXT_ROOM);
     if (_snwprintf_s(path, _countof(path), _TRUNCATE, L"%s/%s%s", folder, wide, ENDINGS[way]) < 0) return refuse(why, "as the path of a reading of hers is too long");
     if (way != AS_FILMED && GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES) return true;    /* she was read only once */
-    bool right = npz_open(path, &z, wrong) && take_joints(&z, way == MIRRORED, w, wrong);
+    bool right = npz_open(path, &z, wrong) && take_joints(&z, way == MIRRORED, last_column, w, wrong);
     if (!right) refuse(why, "as %s%ls cannot be used: %s", name, ENDINGS[way], wrong);
     npz_close(&z);
     return right;
@@ -198,7 +197,7 @@ static bool open_dancer(const wchar_t *folder, const struct dancer_text *who, co
 {
     struct one_way ways[WAYS] = { 0 };
     bool right = true;
-    for (int way = 0; way < WAYS && right; way++) right = open_way(folder, who->name, way, &ways[way], r->why);
+    for (int way = 0; way < WAYS && right; way++) right = open_way(folder, who->name, way, studio->size[0] - 1, &ways[way], r->why);
     for (int way = MIRRORED; way < WAYS && right; way++)
         if (ways[way].is_there && ways[way].pictures != ways[AS_FILMED].pictures) right = refuse(r->why, "as %s%ls has not as many pictures as the first reading.", who->name, ENDINGS[way]);
     if (right && !who->outline) right = refuse(r->why, "as the dance's text has no line \"outline\" for her");

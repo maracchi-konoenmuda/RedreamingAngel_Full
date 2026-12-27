@@ -66,7 +66,7 @@ static const uint8_t PACKED_OUTLINES[] = {
 
 enum { PICTURES = 520 };
 #define READING_BEGINS "0.3"                                 /* s of the song: picture 0 is 12.4 frames before the dance begins */
-static const double PICTURES_BEFORE = (0.5069 - 0.3) * 60;
+static double picture_of_frame_0(void) { return (atof(BEGINS) - atof(READING_BEGINS)) * 60; }
 enum { HIPS_SEEN, HEAD_SEEN, L_FOOT_SEEN, R_FOOT_SEEN, L_BALL_SEEN, L_TIP_SEEN, R_BALL_SEEN, R_TIP_SEEN, SEEN };
 static const char *const SEEN_NAMES[SEEN] = { "Hips", "Head", "LeftFoot", "RightFoot", "LeftToeBase", "LeftToeEnd", "RightToeBase", "RightToeEnd" };
 static const enum bone SEEN_BONES[SEEN] = { PELVIS, HEAD, L_FOOT, R_FOOT, L_TOE, L_TOE, R_TOE, R_TOE };
@@ -146,7 +146,7 @@ static void write_joints(int who, const wchar_t *name, int mirrored)
     memset(names, 0, sizeof names);
     for (int i = 0; i < SEEN; i++) for (int k = 0; SEEN_NAMES[i][k]; k++) names[i][k] = (uint32_t)SEEN_NAMES[i][k];
     for (int p = 0; p < PICTURES; p++) for (int i = 0; i < SEEN; i++) {
-        double f = min(max(p - PICTURES_BEFORE, 0), FRAMES - 1), share = f - (int)f, at[3], seen[3];
+        double f = min(max(p - picture_of_frame_0(), 0), FRAMES - 1), share = f - (int)f, at[3], seen[3];
         int before = (int)f, after = min(before + 1, FRAMES - 1), own = mirrored && i >= L_FOOT_SEEN ? (i < L_BALL_SEEN ? L_FOOT_SEEN + R_FOOT_SEEN - i : (i + 2 - L_BALL_SEEN) % 4 + L_BALL_SEEN) : i;
         for (int k = 0; k < 3; k++) at[k] = theirs[who][own][before][k] * (1 - share) + theirs[who][own][after][k] * share;
         at[0] += MADE_UP[who].mark[0];

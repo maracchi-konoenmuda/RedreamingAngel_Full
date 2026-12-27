@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-enum { AT_ONCE = 64 };    /* frames that a core takes at a time */
+enum { AT_ONCE = 64 };    /* frames that a core takes at a time; more than in measure.c, as a frame is done much sooner here */
 enum { NAME_AT_MOST = WHO_ROOM / 2 - sizeof "'s right arm and " };    /* letters of a name that is told together with another */
 
 /* The two in the same outfit; false if one of them cannot be looked at. frames: as long as both dance. */
@@ -46,7 +46,6 @@ static const struct piece TRUNK[] = { { PELVIS, SPINE2 }, { SPINE2, NECK }, { NE
                           ARM[] = { { UPPER_ARM, FOREARM }, { FOREARM, HAND }, { HAND, FINGER } };
 struct limb { const char *name; const struct piece *pieces; int count, side; double thick; };
 static struct limb arm_of(int side) { return (struct limb){ side == LEFT ? "left arm" : "right arm", ARM, _countof(ARM), side, ARM_THICK }; }
-static struct limb lower_arm_of(int side) { return (struct limb){ side == LEFT ? "left arm" : "right arm", ARM + 1, _countof(ARM) - 1, side, ARM_THICK }; }
 
 static double times(struct vector a, struct vector b) { return (double)a.x * b.x + (double)a.y * b.y + (double)a.z * b.z; }
 static double within(double share) { return fmin(fmax(share, 0), 1); }
@@ -75,7 +74,7 @@ static double limbs_apart(const struct measured *mine, struct limb limb, const s
     return nearest;
 }
 
-/* one, other: which dancers they are; both: what was measured of them. held: NULL, or in which frames these two limbs may touch. */
+/* limb is of the first of the two, other of the second. held: NULL, or in which frames these two limbs may touch. */
 static void look_at_limbs(const struct scene *s, const int who[2], const struct measured *const both[2], struct limb limb, struct limb other, const bool *held, int frames, int outfit,
                           struct found *found)
 {
@@ -93,9 +92,9 @@ static void look_at_limbs(const struct scene *s, const int who[2], const struct 
 static void look_at_arms_in_body(const struct scene *s, const int who[2], const struct measured *const both[2], int frames, int outfit, struct found *found)
 {
     for (int side = 0; side < SIDES; side++) {
-        look_at_limbs(s, who, both, lower_arm_of(side), (struct limb){ "trunk", TRUNK, _countof(TRUNK), LEFT, TRUNK_THICK }, NULL, frames, outfit, found);
+        look_at_limbs(s, who, both, arm_of(side), (struct limb){ "trunk", TRUNK, _countof(TRUNK), LEFT, TRUNK_THICK }, NULL, frames, outfit, found);
         for (int leg = 0; leg < SIDES; leg++)
-            look_at_limbs(s, who, both, lower_arm_of(side), (struct limb){ leg == LEFT ? "left leg" : "right leg", LEG, _countof(LEG), leg, LEG_THICK }, NULL, frames, outfit, found);
+            look_at_limbs(s, who, both, arm_of(side), (struct limb){ leg == LEFT ? "left leg" : "right leg", LEG, _countof(LEG), leg, LEG_THICK }, NULL, frames, outfit, found);
     }
 }
 

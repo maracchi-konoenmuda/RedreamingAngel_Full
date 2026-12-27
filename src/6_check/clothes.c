@@ -1,5 +1,5 @@
 /* clothes.c: maps how far out a dancer's clothes and body are round her hips in one frame, and tells how deep a point is in them.
- * In:     points of her clothes and body, and points of an arm, as seen from her hips
+ * In:     points of her clothes and body, points of an arm, and her hips, all on the stage
  * Out:    m
  * Test:   tests/6_check/test_check.c */
 #include "clothes.h"

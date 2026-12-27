@@ -1,7 +1,8 @@
 /* dance_text.c: reads a dance's own text file, and counts its bars and beats.
  * In:     a file such as the one in dances/, which also explains its words
  * Out:    what it says, or in plain words what is wrong in it; and which bar, beat and section a moment is in
- * Test:   tests/5_play/test_timeline.c */
+ * Test:   tests/5_play/test_timeline.c
+ *         What only the check needs is tested by tests/6_check/test_check.c. */
 #include "dance_text.h"
 #include <windows.h>
 #include <math.h>
@@ -17,6 +18,7 @@ static const float FARTHEST_MARK = 100;               /* m; far beyond the floor
 enum { MOST_BEATS = 32, MOST_BARS = 1000 };           /* in a bar, and in a song of an hour */
 enum { MOST_OUTLINES = 64 };                          /* in a picture of a video; far more than dancers */
 static const double SAME_FRAME = 1e-4;                /* of a frame; nor is it here */
+static const double BEGINS_WITH_IT = 1e-6;            /* of a frame; a bar that begins this little after one begins with it. Less than SAME_BEAT, or the bar before would be counted there */
 static const double SAME_BEAT = 1e-6;                 /* of a beat; the clock is not exact to the last digit */
 
 static struct dance_text text;
@@ -262,6 +264,7 @@ int dance_text_last_frame(double end, double rate) { return (int)ceil(end * rate
 int dance_text_frame(double at) { return dance_text_frame_of(at, FRAMES_A_SECOND); }
 
 double dance_text_bar(const struct dance_text *t, int bar) { return t->first_bar + (bar - 1) * t->beats * 60 / t->tempo; }
+int dance_text_first_frame(const struct dance_text *t, int bar) { return (int)ceil(dance_text_bar(t, bar) * FRAMES_A_SECOND - BEGINS_WITH_IT); }
 
 struct count dance_text_count(const struct dance_text *t, double at)
 {

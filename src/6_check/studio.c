@@ -1,5 +1,5 @@
 /* studio.c: the camera of the rehearsal video, which stands still, and where on the studio's floor a spot of its picture is.
- * In:     its file, such as camera.json: focal, middle [x, y] in pixels; height in m; pitch, less than 0 as it looks up, and roll in degrees
+ * In:     its file, such as camera.json: size [across, down], focal, middle [x, y] in pixels; height in m; pitch, less than 0 as it looks up, and roll in degrees
  * Out:    m, with y up from the floor
  * Test:   tests/6_check/test_check.c */
 #include "studio.h"
@@ -32,7 +32,7 @@ bool studio_open(const wchar_t *path, struct studio *s, char why[REASON_ROOM])
     if (!file) return refuse(why, "it cannot be opened.");
     text[fread(text, 1, sizeof text - 1, file)] = 0;
     fclose(file);
-    if (!numbers_of(text, "\"focal\"", 1, &s->focal, why) || !numbers_of(text, "\"middle\"", 2, s->middle, why) || !numbers_of(text, "\"height\"", 1, &s->height, why)
+    if (!numbers_of(text, "\"size\"", 2, s->size, why) || !numbers_of(text, "\"focal\"", 1, &s->focal, why) || !numbers_of(text, "\"middle\"", 2, s->middle, why) || !numbers_of(text, "\"height\"", 1, &s->height, why)
         || !numbers_of(text, "\"pitch\"", 1, &pitch, why) || !numbers_of(text, "\"roll\"", 1, &roll, why)) return false;
     if (!(s->focal > 0)) return refuse(why, "\"focal\" has to be more than 0.");
     double cp = cos(pitch * RADIANS), sp = sin(pitch * RADIANS), cr = cos(roll * RADIANS), sr = sin(roll * RADIANS);
