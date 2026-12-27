@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe` and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe`, `build\check.exe` and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -85,6 +85,12 @@ The row below the sections shows what is accepted:
 
 All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dances/redreaming-angel.txt): song, video, tempo, sections and what is accepted of them, dancers, marks and files. Change it there; the program reads it when it starts, and names the line if something is wrong in it. The program plays the only text in `dances\`; `--dance <file>` plays another one, and is needed once there are several.
 
+## Finding faults
+
+    .\build\check.exe "Verse 1"
+
+looks over that section and lists its faults with moment and dancer: arms in clothes, soles in the floor, missing steps, sliding feet, swaying heads, low shoulders, too little room between two, and jumps. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
+
 ## Going about the stage
 
 | Mouse or key | The camera |
@@ -112,11 +118,11 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Clothes and swing | arms are kept out of the clothes; hair and clothes swing | not here yet: [#20](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/20), [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21) |
 | Joining | sections are put together, with faces | not here yet: [#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22) |
 | Playing | the review room shows the dance | [`src/5_play/`](src/5_play/README.md) |
-| Checking | faults of a section are found | not here yet: [#17](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/17) |
+| Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |
 
 | Also | |
 |---|---|
-| [`src/shared/`](src/shared/README.md) | what more than one step needs: reading the files of a character and of her dance, and her pose |
+| [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a dance's text, the files of a character and of her dance, and her pose |
 | [`dances/`](dances/) | one text file for each dance, with its sections and what is accepted |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |

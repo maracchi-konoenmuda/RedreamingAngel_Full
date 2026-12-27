@@ -1,0 +1,20 @@
+/* skin.h: points of a dancer's skin, clothes and shoes, and where they are in a pose: as the viewer draws them.
+ * In:     a character, and which points are wanted, by the bone that moves each most
+ * Out:    where these points are
+ * Test:   tests/6_check/test_check.c */
+#pragma once
+#include "character.h"
+
+struct point { struct vector place; uint32_t joints[4]; float weights[4]; bool left; };
+struct skin {
+    struct file_joint *joints;
+    struct point *points;
+    int joint_count, count;
+};
+
+/* Of points nearer to each other than same (m) in one part only one is taken; and of those only each so-manieth, in the order of where they are. */
+void skin_choose(const struct character *character, bool (*is_wanted)(const char *bone), double same, int each, struct skin *skin);
+void skin_free(struct skin *skin);
+
+/* places: of each bone, as pose_place gives them. moved: room for as many as there are joints. at: for as many as there are points. */
+void skin_place(const struct skin *skin, const struct matrix *places, struct matrix *moved, struct vector *at);

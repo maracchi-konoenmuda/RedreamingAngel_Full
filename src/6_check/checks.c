@@ -1,0 +1,21 @@
+/* checks.c: which checks there are, in the order in which they are told, and the limit of each.
+ * In:     nothing
+ * Out:    their list
+ * Test:   tests/6_check/test_check.c */
+#include "checks.h"
+#include "limits.h"
+#include <stdlib.h>
+
+const struct check CHECKS[] = {
+    { &ARM_IN_CLOTHES, look_for_arms_in_clothes },
+    { &SOLE_IN_FLOOR, look_for_soles_in_floor },
+    { &STEP_ALONG_FLOOR, look_for_missing_steps },
+    { &FOOT_SLIDES, look_for_sliding_feet },
+    { &HEAD_SWAYS, look_for_swaying_heads },
+    { &SHOULDER_LOW, look_for_low_shoulders },
+    { &ROOM_BETWEEN, look_for_room },
+    { &ARM_IN_ANOTHER, look_for_arms_in_another },
+    { &TURN_JUMPS, look_for_jumps_of_turn },
+    { &PLACE_JUMPS, look_for_jumps_of_place },
+};
+const int CHECK_COUNT = _countof(CHECKS);

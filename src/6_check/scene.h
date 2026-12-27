@@ -1,0 +1,30 @@
+/* scene.h: all that the checks look at: the dancers in both outfits as they were measured, and the section that is looked over.
+ * In:     the dance's text and the private files it names
+ * Out:    what was measured of each dancer in each outfit, or why she cannot be looked at
+ * Test:   tests/6_check/test_check.c */
+#pragma once
+#include "found.h"
+#include "measure.h"
+#include "reading.h"
+
+struct scene {
+    const struct dance_text *text;
+    struct frames section;           /* frames of the dance, the first is 0 */
+    struct body bodies[MOST_DANCERS][OUTFITS];
+    struct measured measured[MOST_DANCERS][OUTFITS];
+    const wchar_t *data;
+    bool is_read[MOST_READINGS];     /* only those that the chosen sections need */
+    struct reading readings[MOST_READINGS][MOST_DANCERS];
+};
+
+void scene_open(struct scene *scene, const struct dance_text *text, const wchar_t *data);
+void scene_close(struct scene *scene);
+struct frames scene_frames(const struct scene *scene, struct frames timeline);    /* the same of the dance, whose first frame is 0 */
+/* Has the first section take in what is before it, and the last end with the dance. Opens the readings that go into it. */
+void scene_choose(struct scene *scene, int section);
+
+/* What was measured of her in this outfit; NULL if she cannot be looked at, or has no such outfit. What cannot be looked at goes into found. */
+const struct measured *scene_look(const struct scene *scene, int dancer, int outfit, struct found *found);
+
+enum { SOMEBODY = -1 };
+void scene_whose(const struct scene *scene, int dancer, int side, const char *part, char who[WHO_ROOM]);    /* such as "<her name>'s left arm". side: LEFT, RIGHT, or SOMEBODY for neither */

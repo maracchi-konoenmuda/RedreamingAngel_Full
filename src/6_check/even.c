@@ -1,0 +1,87 @@
+/* even.c: evens out what shakes from picture to picture, and reads between the pictures.
+ * In:     a row of numbers, one for each picture. Beyond both ends it goes on as in a mirror
+ * Out:    as many
+ * Test:   tests/6_check/test_check.c */
+#include "even.h"
+#include "memory.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+static const double REACH = 4;    /* widths of the bell curve; what lies further away has less than a thousandth of the weight */
+
+static int mirrored(int i, int count)    /* 2 1 0 | 0 1 2 3 | 3 2 1 */
+{
+    int both = 2 * count;
+    i = (i % both + both) % both;
+    return i < count ? i : both - 1 - i;
+}
+
+void even_softly(const double *row, int count, double width, double *to)
+{
+    int reach = (int)(REACH * width + 0.5);
+    double *weights = room_for(2 * (size_t)reach + 1, sizeof *weights), all = 0;
+    for (int k = -reach; k <= reach; k++) all += weights[k + reach] = exp(-0.5 * k * k / (width * width));
+    for (int i = 0; i < count; i++) {
+        double sum = 0;
+        for (int k = -reach; k <= reach; k++) sum += weights[k + reach] * row[mirrored(i + k, count)];
+        to[i] = sum / all;
+    }
+    free(weights);
+}
+
+static int by_size(const void *a, const void *b) { double x = *(const double *)a, y = *(const double *)b; return x < y ? -1 : x > y; }
+static int by_size_short(const void *a, const void *b) { float x = *(const float *)a, y = *(const float *)b; return x < y ? -1 : x > y; }
+
+double middle_of(const double *row, int count)
+{
+    double *sorted = room_for(count, sizeof *sorted);
+    memcpy(sorted, row, count * sizeof *row);
+    qsort(sorted, count, sizeof *sorted, by_size);
+    double middle = (sorted[(count - 1) / 2] + sorted[count / 2]) / 2;
+    free(sorted);
+    return middle;
+}
+
+void even_shakes(const double *row, int count, int near_by, double *to)
+{
+    double *those = room_for(near_by, sizeof *those);
+    for (int i = 0; i < count; i++) {
+        for (int k = 0; k < near_by; k++) those[k] = row[mirrored(i + k - near_by / 2, count)];
+        to[i] = middle_of(those, near_by);
+    }
+    free(those);
+}
+
+void largest_near(const double *row, int count, int near_by, double *to)
+{
+    for (int i = 0; i < count; i++) {
+        to[i] = row[i];
+        for (int k = max(i - near_by / 2, 0); k <= min(i + near_by / 2, count - 1); k++) to[i] = fmax(to[i], row[k]);
+    }
+}
+
+double share_below(float *row, int count, double share)
+{
+    qsort(row, count, sizeof *row, by_size_short);
+    double at = share * (count - 1);
+    int before = (int)at;
+    return before + 1 < count ? row[before] + ((double)row[before + 1] - row[before]) * (at - before) : row[count - 1];
+}
+
+double between(double at, const double *places, const double *values, int count)
+{
+    if (at <= places[0]) return values[0];
+    int next = 1;
+    while (next < count && places[next] < at) next++;
+    if (next == count) return values[count - 1];
+    return values[next - 1] + (values[next] - values[next - 1]) * (at - places[next - 1]) / (places[next] - places[next - 1]);
+}
+
+double at_picture(const double *row, int count, double picture)
+{
+    if (picture <= 0) return row[0];
+    if (picture >= count - 1) return row[count - 1];
+    int before = (int)picture;
+    return row[before] + (row[before + 1] - row[before]) * (picture - before);
+}

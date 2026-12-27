@@ -1,0 +1,228 @@
+/* found.c: keeps what one check finds in a section, and what it could not look at, and says both.
+ * In:     a limit, a section, and what was measured, by dancer, outfit and frame
+ * Out:    lines of text: ok only if all of it was looked at and nothing is beyond the limit
+ * Test:   tests/6_check/test_check.c */
+#include "found.h"
+#include "memory.h"
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static const char *const IN_OUTFIT[OUTFITS + 1] = { "default outfit", "Moonlit", "both outfits" };
+static const double SAME = 0.05;     /* of what is said, which has one digit behind the point */
+
+void found_begin(struct found *f, const struct limit *limit, struct frames section) { *f = (struct found){ .limit = limit, .section = section }; }
+
+void found_end(struct found *f)
+{
+    free(f->faults);
+    free(f->unseen);
+    *f = (struct found){ 0 };
+}
+
+static bool touches(const struct found *f, int first, int last) { return first <= f->section.last && last >= f->section.first; }
+
+void found_looked(struct found *f, int first, int last)
+{
+    if (touches(f, first, last)) f->looked += min(last, f->section.last) - max(first, f->section.first) + 1;
+}
+
+/* How far beyond the limit; less than 0 if it is within. */
+static double beyond(const struct found *f, double much) { return f->limit->at_least ? f->limit->most - much : much - f->limit->most; }
+
+void found_add(struct found *f, double much, int first, int last, int outfit, const char *who, const char *what)
+{
+    struct fault it = { .much = much, .frames = { first, last }, .outfit = outfit };
+    strcpy_s(it.who, WHO_ROOM, who);
+    strcpy_s(it.what, WHO_ROOM, what);
+    if (touches(f, first, last) && (!f->most.who[0] || beyond(f, much) > beyond(f, f->most.much))) f->most = it;
+    if (!(beyond(f, much) > 0)) return;
+    f->faults = more_room(f->faults, f->fault_count, sizeof it);
+    f->faults[f->fault_count++] = it;
+}
+
+static int worst_of(const struct found *f, const float *much, int first, int last)
+{
+    int worst = first;
+    for (int i = first; i <= last; i++) if (beyond(f, much[i]) > beyond(f, much[worst])) worst = i;
+    return worst;
+}
+
+void found_along(struct found *f, const float *much, int count, int least, int outfit, const char *who)
+{
+    bool *is_beyond = room_for(count, sizeof *is_beyond), any = false;
+    for (int i = 0; i < count; i++) is_beyond[i] = beyond(f, much[i]) > 0;
+    for (struct run r = { 0 }; next_run(is_beyond, count, &r);) {
+        if (r.after - r.first < least) continue;
+        found_add(f, much[worst_of(f, much, r.first, r.after - 1)], r.first, r.after - 1, outfit, who, "");
+        any |= touches(f, r.first, r.after - 1);
+    }
+    free(is_beyond);
+    int first = max(f->section.first, 0), last = min(f->section.last, count - 1);
+    if (first > last) return;
+    found_looked(f, first, last);
+    if (any) return;
+    int worst = worst_of(f, much, first, last);    /* it may be beyond the limit, but too shortly to count */
+    double within = f->limit->at_least ? max(much[worst], f->limit->most) : min(much[worst], f->limit->most);
+    found_add(f, within, worst, worst, outfit, who, "");
+}
+
+void found_not(struct found *f, int first, int last, int outfit, const char *who, const char *why)
+{
+    if (!touches(f, first, last)) return;
+    struct unseen it = { .frames = { max(first, f->section.first), min(last, f->section.last) }, .outfit = outfit };
+    strcpy_s(it.who, WHO_ROOM, who);
+    strncpy_s(it.why, WHY_ROOM, why, _TRUNCATE);
+    f->unseen = more_room(f->unseen, f->unseen_count, sizeof it);
+    f->unseen[f->unseen_count++] = it;
+}
+
+bool next_run(const bool *there, int count, struct run *run)
+{
+    int i = run->after;
+    while (i < count && !there[i]) i++;
+    run->first = i;
+    while (i < count && there[i]) i++;
+    run->after = i;
+    return run->first < count;
+}
+
+/* ---- What it says ---- */
+
+static int by_who(const void *a, const void *b)
+{
+    const struct fault *x = a, *y = b;
+    int c = strcmp(x->who, y->who);
+    return c ? c : x->outfit != y->outfit ? x->outfit - y->outfit : x->frames.first != y->frames.first ? x->frames.first - y->frames.first : strcmp(x->what, y->what);
+}
+static int by_moment(const void *a, const void *b)
+{
+    const struct fault *x = a, *y = b;
+    return x->frames.first != y->frames.first ? x->frames.first - y->frames.first : by_who(a, b);
+}
+
+static bool is_new_in(const struct fault *those, int count, const char *what)
+{
+    for (int i = 0; i < count; i++) if (!strcmp(those[i].what, what)) return false;
+    return true;
+}
+
+/* Those of one dancer in one outfit that are as near to each other as the limit says are one, called after the worst. */
+static void join_near(struct found *f)
+{
+    if (f->limit->joins == NEVER || !f->fault_count) return;
+    qsort(f->faults, f->fault_count, sizeof *f->faults, by_who);
+    struct fault *joined = room_for(f->fault_count, sizeof *joined);
+    int left = 0, began = 0;
+    joined[0] = f->faults[0];
+    for (int i = 1; i < f->fault_count; i++) {
+        struct fault *one = &joined[left], next = f->faults[i];
+        if (strcmp(one->who, next.who) || one->outfit != next.outfit || next.frames.first > one->frames.last + f->limit->joins) { joined[++left] = next; began = i; continue; }
+        one->others += is_new_in(&f->faults[began], i - began, next.what);
+        one->frames.last = max(one->frames.last, next.frames.last);
+        if (beyond(f, next.much) <= beyond(f, one->much)) continue;
+        one->much = next.much;
+        strcpy_s(one->what, WHO_ROOM, next.what);
+    }
+    free(f->faults);
+    f->faults = joined;
+    f->fault_count = left + 1;
+}
+
+/* Only now, as a fault that lies across the border of two sections has to be whole in both. */
+static void leave_section(struct found *f)
+{
+    int left = 0;
+    for (int i = 0; i < f->fault_count; i++) if (touches(f, f->faults[i].frames.first, f->faults[i].frames.last)) f->faults[left++] = f->faults[i];
+    f->fault_count = left;
+}
+
+static bool same_fault(const struct found *f, const struct fault *a, const struct fault *b)
+{
+    return a->outfit != b->outfit && !strcmp(a->who, b->who) && !strcmp(a->what, b->what) && a->frames.first == b->frames.first && a->frames.last == b->frames.last
+        && fabs(a->much - b->much) * f->limit->units < SAME;
+}
+
+/* What is alike in both outfits is told once. */
+static void join_outfits(struct found *f)
+{
+    int left = 0;
+    for (int i = 0; i < f->fault_count; i++) {
+        int k = 0;
+        while (k < left && !same_fault(f, &f->faults[k], &f->faults[i])) k++;
+        if (k < left) f->faults[k].outfit = IN_BOTH;
+        else f->faults[left++] = f->faults[i];
+    }
+    f->fault_count = left;
+    left = 0;
+    for (int i = 0; i < f->unseen_count; i++) {
+        const struct unseen *it = &f->unseen[i];
+        int k = 0;
+        while (k < left && !(f->unseen[k].outfit != it->outfit && !strcmp(f->unseen[k].who, it->who) && !strcmp(f->unseen[k].why, it->why)
+                             && f->unseen[k].frames.first == it->frames.first && f->unseen[k].frames.last == it->frames.last)) k++;
+        if (k < left) f->unseen[k].outfit = IN_BOTH;
+        else f->unseen[left++] = *it;
+    }
+    f->unseen_count = left;
+}
+
+static void say_time(int frame)    /* rounded first, so that it never says 60 seconds */
+{
+    long long hundredths = llround(frame * 100.0 / FRAMES_A_SECOND);
+    printf("%lld:%02lld.%02lld", hundredths / 6000, hundredths / 100 % 60, hundredths % 100);
+}
+
+void say_moment(struct frames frames, const struct dance_text *text, bool with_frames)
+{
+    int first = frames.first + dance_text_frame(text->begins), last = frames.last + dance_text_frame(text->begins);
+    say_time(first);
+    if (last > first) { printf(" to "); say_time(last); }
+    if (with_frames) printf(last > first ? ", frames %d to %d" : ", frame %d", first, last);
+}
+
+static void say_fault(const struct found *f, const struct fault *it, const struct dance_text *text)
+{
+    double much = it->much * f->limit->units, most = f->limit->most * f->limit->units;
+    bool looks_like_it = much != most && fabs(much - most) < 0.05;    /* one digit more, so that a fault never reads as if it were just the limit */
+    printf("%.*f %s  %s%s%s", looks_like_it ? 2 : 1, much, f->limit->unit, it->who, it->what[0] ? ", " : "", it->what);
+    if (it->others) printf(" and %d more", it->others);
+    printf(", %s  ", IN_OUTFIT[it->outfit]);
+    say_moment(it->frames, text, true);
+    printf("\n");
+}
+
+/* On one line all that could not be looked at for the same reason. */
+static void say_unseen(struct found *f, const struct dance_text *text)
+{
+    for (int i = 0; i < f->unseen_count; i++) {
+        bool told = false;
+        for (int k = 0; k < i; k++) told |= !strcmp(f->unseen[k].why, f->unseen[i].why);
+        if (told) continue;
+        size_t length = strlen(f->unseen[i].why);    /* some end with a full stop */
+        printf("    not looked at, %.*s:", (int)(length && f->unseen[i].why[length - 1] == '.' ? length - 1 : length), f->unseen[i].why);
+        for (int k = i; k < f->unseen_count; k++) {
+            if (strcmp(f->unseen[k].why, f->unseen[i].why)) continue;
+            printf("%s %s, %s, ", k == i ? "" : ";", f->unseen[k].who, IN_OUTFIT[f->unseen[k].outfit]);
+            say_moment(f->unseen[k].frames, text, false);
+        }
+        printf("\n");
+    }
+}
+
+enum verdict found_say(struct found *f, const struct dance_text *text)
+{
+    join_near(f);
+    leave_section(f);
+    join_outfits(f);
+    if (f->fault_count) qsort(f->faults, f->fault_count, sizeof *f->faults, by_moment);
+    enum verdict verdict = f->fault_count ? FAULTS : f->unseen_count || !f->looked ? NOT_ALL_MEASURED : ALL_WELL;
+    char state[32];
+    if (f->fault_count) sprintf_s(state, sizeof state, "%d FAULT%s", f->fault_count, f->fault_count > 1 ? "S" : "");
+    else strcpy_s(state, sizeof state, verdict == ALL_WELL ? "ok" : f->looked ? "NOT ALL SEEN" : "NOT MEASURED");
+    printf("%-14s%s: at %s %g %s\n", state, f->limit->what, f->limit->at_least ? "least" : "most", f->limit->most * f->limit->units, f->limit->unit);
+    for (int i = 0; i < f->fault_count; i++) { printf("    "); say_fault(f, &f->faults[i], text); }
+    if (!f->fault_count && f->most.who[0] && f->most.much > 0) { printf("    the %s is ", f->limit->at_least ? "least" : "most"); say_fault(f, &f->most, text); }
+    say_unseen(f, text);
+    return verdict;
+}

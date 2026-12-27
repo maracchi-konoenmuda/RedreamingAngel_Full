@@ -1,0 +1,45 @@
+/* limits.h: every limit of the check, and why it is that much. README.md in this folder says which of them the owner has accepted.
+ * In:     nothing
+ * Out:    the limits and what belongs to them, each with a name
+ * Test:   tests/6_check/test_check.c
+ *
+ * The tries are those at the whole dance in the earlier project; the owner has looked at all of them, and the twelfth is the rough cut. */
+#pragma once
+#include "found.h"
+
+enum { JOINS_JUMPS = 15 };              /* frames; a quarter of a second: what hangs on one bone jumps with it, and swings on for a moment */
+
+/* The game's own clips for the three have an arm up to so deep in clothes or body. */
+static const struct limit ARM_IN_CLOTHES = { "Arms in clothes or body", 0.03, "cm", 100, .joins = NEVER };
+enum { SHORTEST_IN = 3 };               /* frames that an arm is in clothes or in another dancer; shorter than a twentieth of a second is not seen */
+
+/* The game's own clips have the tips of the toes up to so deep in the floor. What is looked at is the whole sole: in the game's own dance one goes
+ * down to 1.4 cm for a frame or two. */
+static const struct limit SOLE_IN_FLOOR = { "Soles in the floor", 0.01, "cm", 100, .joins = NEVER };
+
+/* The game's own dance has one step in which the front of the foot goes along the floor for 69 % of its way. Its heel does for 84 %, so this step is
+ * named, though nothing is wrong with it. */
+static const struct limit STEP_ALONG_FLOOR = { "Steps missing: feet that go along the floor instead of over it", 0.7, "% of the way", 100, .joins = NEVER };
+
+/* In the tenth try, where the owner saw a foot slide, it went 24 cm further than the dancer's; since then none that was good went over 5. */
+static const struct limit FOOT_SLIDES = { "Feet that slide while they stand, further than the dancer's", 0.1, "cm", 100, .joins = NEVER };
+
+/* This tells the ninth try, in which the heads swayed, from all others. */
+static const struct limit HEAD_SWAYS = { "Heads that sway while both feet stand, more than the dancer's, within a second", 0.015, "cm", 100, .joins = 0 };
+
+/* In the tenth try, where the owner missed the shoulders, they stayed 17 to 21 degrees lower than the game's animators have them. */
+static const struct limit SHOULDER_LOW = { "Shoulders that stay down under a raised arm", 16, "degrees", 1, .joins = NEVER };
+
+/* From hips to hips. This tells the eleventh try, in which an elbow had to give way, from the twelfth. */
+static const struct limit ROOM_BETWEEN = { "Room between two of them", 0.7, "cm", 100, .at_least = true, .joins = NEVER };
+
+/* Nothing of an arm may be in another dancer; so it is in the game's own dance and in all that the owner found good. */
+static const struct limit ARM_IN_ANOTHER = { "Arms in another dancer", 0, "cm", 100, .joins = NEVER };
+/* m; so thick are these round the line from joint to joint, about the least that they measure on the three */
+static const double TRUNK_THICK = 0.17, LEG_THICK = 0.12, ARM_THICK = 0.06;
+
+/* The most in the twelfth try was 49, where the owner saw nothing wrong. It holds for every bone; those of the body stay below 20. */
+static const struct limit TURN_JUMPS = { "Jumps in movement, hair or cloth: bones that turn faster or slower from one frame to the next", 50, "degrees", 1, .joins = JOINS_JUMPS };
+
+/* The most in the rough cut is 3.3, in a leap, and 1.9 in the game's own dance. */
+static const struct limit PLACE_JUMPS = { "Jumps in movement, hair or cloth: bones that go faster or slower from one frame to the next", 0.05, "cm", 100, .joins = JOINS_JUMPS };

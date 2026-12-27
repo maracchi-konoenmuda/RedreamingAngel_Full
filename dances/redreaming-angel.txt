@@ -39,11 +39,40 @@ section    105-112  open          Post-chorus 2
 section    113-120  way-out-open  Drop 2
 section    121-124  open          Ending
 
+# What the rest of this file up to the dancers says is only for the check of faults, src/6_check.
+#
+# The rehearsal video's camera, as it was measured.
+studio     3_measures/camera.json
+
+# The stretches of the dance that were made from a reading of the video. Of each: its first and last frame, as the
+# timeline counts them; the second of the song that the reading's first picture shows; its folder; and the file with
+# the outlines that it was read by. No name may have a blank in it. All other stretches do not go by the video:
+# hand in hand, both drops, and chorus 2, which repeats chorus 1.
+reading    0-779        0      2_readings/intro                     outlines-sam2.npz
+reading    780-1559     13     2_readings/verse-1-first             outlines-sam2.npz
+reading    1560-2088    26     2_readings/verse-1-second            outlines-sam2.npz
+reading    2221-2915    36.5   2_readings/pre-chorus-1-and-build-1  outlines-sam2.npz
+reading    2916-3663    47.5   2_readings/chorus-1-one              outlines-sam2.npz
+reading    3664-4413    60.5   2_readings/chorus-1-two              outlines-sam2.npz
+reading    4414-5158    73.5   2_readings/chorus-1-three            outlines-sam2.npz
+reading    5725-5789    94.5   2_readings/into-verse-2              outlines-sam2.npz
+reading    5790-6569    96.5   2_readings/verse-2-first             outlines-sam2.npz
+reading    6570-7349    109.5  2_readings/verse-2-second            outlines-sam2.npz
+reading    7350-8129    122.5  2_readings/pre-chorus-2              outlines-sam2.npz
+reading    8130-8636    135.5  2_readings/break                     outlines-sam2.npz
+reading    9515-10343   157.5  2_readings/post-chorus-2             outlines-sam2.npz
+reading    10894-11443  180.5  2_readings/ending                    outlines-sam2.npz
+
+# The frames in which they hold hands, so that arms touch because they are to.
+hold-hands 2075-2233
+
 # Each dancer, and below her name: her mark, in metres from the middle of the stage to the audience's left
 # and towards the audience; the file with her, and the one with her dance; and both once more for her Moonlit
-# outfit. They come out of src/0_separate. A new try at a section changes only her dance.
+# outfit. They come out of src/0_separate. A new try at a section changes only her dance. For the check of faults:
+# which of the outlines in the readings is hers.
 dancer        Eldreda
 mark          1 -0.85
+outline       3
 file          6_characters_and_dance/Eldreda.character
 dance         6_characters_and_dance/Eldreda.dance
 outfit        6_characters_and_dance/Eldreda.Moonlit.outfit
@@ -51,6 +80,7 @@ outfit-dance  6_characters_and_dance/Eldreda.Moonlit.dance
 
 dancer        Lindverne
 mark          -1 -0.85
+outline       2
 file          6_characters_and_dance/Lindverne.character
 dance         6_characters_and_dance/Lindverne.dance
 outfit        6_characters_and_dance/Lindverne.Moonlit.outfit
@@ -58,6 +88,7 @@ outfit-dance  6_characters_and_dance/Lindverne.Moonlit.dance
 
 dancer        Dracaene
 mark          0 0
+outline       1
 file          6_characters_and_dance/Dracaene.character
 dance         6_characters_and_dance/Dracaene.dance
 outfit        6_characters_and_dance/Dracaene.Moonlit.outfit
