@@ -32,7 +32,7 @@ The song, the video and the characters are private and not in this repository. W
 | R | repeats the section again and again, until it is pressed again |
 | V | changes all dancers into Moonlit; if all wear it already, back into their default outfits |
 | F2, F3, F4 | changes Eldreda, Lindverne or Dracaene alone into Moonlit, or back |
-| H | hides all lines, numbers and writing, so that only the stage and the dancers are left; again, and all of it is back |
+| H | hides all lines, numbers and writing, so that only the stage, the dancers and the rehearsal video are left; again, and all of it is back. For a clean picture of the dance alone, press F5 too |
 | F5 | hides the rehearsal video, so that the dance fills the window; again, and it is back |
 | F12 | saves a screenshot of what is seen as a `.png` |
 | F1 | shows the list of all keys and mouse moves, and hides it |
