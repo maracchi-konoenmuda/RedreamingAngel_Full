@@ -6,6 +6,8 @@
 #include <stdbool.h>
 #include <wchar.h>
 
+#define PROGRAM_NAME "RedreamingAngel"    /* the program's own, not a dance's: it stands over the box, and Windows knows its windows by it */
+
 void report_open(const wchar_t *folder);
 bool report_hidden(void);                    /* true in a hidden run */
 void report_line(const char *format, ...);

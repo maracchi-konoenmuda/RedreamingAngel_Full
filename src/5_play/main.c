@@ -69,7 +69,7 @@ static LRESULT CALLBACK on_message(HWND window, UINT message, WPARAM w, LPARAM l
 static HWND open_window(void)
 {
     WNDCLASSW kind = { .lpfnWndProc = on_message, .hInstance = GetModuleHandleW(NULL),
-                       .hCursor = LoadCursorW(NULL, IDC_ARROW), .lpszClassName = L"RedreamingAngel" };
+                       .hCursor = LoadCursorW(NULL, IDC_ARROW), .lpszClassName = L"" PROGRAM_NAME };
     RegisterClassW(&kind);
     wchar_t title[TEXT_ROOM];
     if (!MultiByteToWideChar(CP_UTF8, 0, text->name, -1, title, _countof(title))) title[0] = 0;

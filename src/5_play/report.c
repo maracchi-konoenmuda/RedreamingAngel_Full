@@ -40,6 +40,6 @@ void report_stop(const char *format, ...)
     _vsnprintf_s(reason, sizeof reason, _TRUNCATE, format, values);
     va_end(values);
     if (shown) report_line("stopped: %s", reason);
-    else MessageBoxA(NULL, reason, "ReDreaming Angel", MB_OK | MB_ICONERROR);
+    else MessageBoxA(NULL, reason, PROGRAM_NAME, MB_OK | MB_ICONERROR);
     exit(1);
 }
