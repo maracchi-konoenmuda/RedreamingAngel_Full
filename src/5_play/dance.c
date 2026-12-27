@@ -1,5 +1,6 @@
-/* dance.c: has the dancers stand and dance, by the moment of the song.
- * In:     the dance's text, the files it names, from the data folder; when to begin, to stop, to go on, where to go, how fast, and what to repeat
+/* dance.c: has the dancers stand and dance, by the moment of the song, or be driven while it is stopped.
+ * In:     the dance's text, the files it names, from the data folder; when to begin, to stop, to go on, where to go, how fast, and what to repeat;
+ *         what a driven one is asked for
  * Out:    the pose of each
  * Test:   tests/5_play/test_dance.c */
 #include "dance.h"
@@ -12,7 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static const double COMES_TO_STAND = 0.35;            /* s from the dance's end until they stand; as long as in the earlier viewer */
+static const double COMES_TO_STAND = 0.35;            /* s from the dance's end until they stand; as long as in the earlier viewer. Who is driven leaves the dance as softly */
 static const double DEGREES = 57.2957795;              /* in a radian */
 static const double FRAME = 1.0 / FRAMES_A_SECOND;     /* s; the last moment that can be gone to is so long before the end */
 static const double SAME_FRAME = 1e-6;                 /* of a frame; a bar that begins this little after one begins with it. Less than a beat's tolerance in dance_text.c */
@@ -198,7 +199,7 @@ void dance_ask(int dancer, struct asked asked)
     if (!driven->is_on) {
         if (!asked.goes || !drive_can(&d->character)) return;
         take_pose(d);
-        drive_begin(driven, &d->character, mark_of(dancer), song_state() == SONG_STILL ? stood : -1, &d->now, &d->other);
+        drive_begin(driven, &d->character, mark_of(dancer), song_state() == SONG_STILL ? 0 : (float)COMES_TO_STAND, stood, &d->now, &d->other);
     }
     driven->asked = asked;
 }
@@ -265,8 +266,8 @@ void dance_write_down(void)
         if (!d->is_there) { report_line("%s missing hips 0 0 0", name); continue; }
         const struct driven *driven = &dancers[i].driven;
         const char *does = driven->is_on ? drive_does(driven, &d->character) : dances ? "dances" : "stands";
-        const struct matrix *place = &dance_pose(i)->places[pose_hips(&d->character)];
-        report_line("%s %s hips %.4f %.4f %.4f wears %s", name, does, place->row[0][3], place->row[1][3], place->row[2][3],
+        struct vector hips = bone_place(&dance_pose(i)->places[pose_hips(&d->character)]);
+        report_line("%s %s hips %.4f %.4f %.4f wears %s", name, does, hips.x, hips.y, hips.z,
                     dancers[i].wears == OUTFIT_MOONLIT ? "Moonlit" : "default");
     }
 }
@@ -278,9 +279,9 @@ void dance_write_feet(void)
         if (!driven->is_on) continue;
         const struct character *her = &dressed(i)->character;
         const struct pose *pose = dance_pose(i);
-        struct vector left = feet_ball(her, pose, LEFT), right = feet_ball(her, pose, RIGHT);
-        report_line("feet %s %s left %.4f %.4f %.4f %s right %.4f %.4f %.4f %s faces %.1f", text->dancers[i].name, drive_does(driven, her),
-                    left.x, left.y, left.z, driven->feet[LEFT].held ? "stands" : "lifted", right.x, right.y, right.z,
-                    driven->feet[RIGHT].held ? "stands" : "lifted", short_way(driven->spot.turn) * DEGREES);
+        struct vector left = feet_ball(her, pose, LEFT), right = feet_ball(her, pose, RIGHT), hips = bone_place(&pose->places[pose_hips(her)]);
+        report_line("feet %s %s left %.4f %.4f %.4f %s right %.4f %.4f %.4f %s faces %.1f hips %.4f %.4f %.4f", text->dancers[i].name, drive_does(driven, her),
+                    left.x, left.y, left.z, driven->feet[LEFT].planted ? "planted" : "lifted", right.x, right.y, right.z,
+                    driven->feet[RIGHT].planted ? "planted" : "lifted", short_way(driven->spot.turn) * DEGREES, hips.x, hips.y, hips.z);
     }
 }

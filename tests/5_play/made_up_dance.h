@@ -128,7 +128,7 @@ static void put_cloths(void)    /* two; the first has all four lists */
     put_cloth("Hair", 1, 0, 0, 0);
 }
 static void put_looking(void) { put_counted(10); }
-static void put_steps(void) { for (uint32_t i = 0; i < 8; i++) put_number(i % 4); put_counted(28); }
+static void put_steps(void) { for (uint32_t i = 0; i < 8; i++) put_number(1 + i % 3); put_counted(28); }
 
 static void put_state(const char *name, uint32_t clip, uint32_t kind, uint32_t frames, uint32_t extras)
 {

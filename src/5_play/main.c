@@ -33,7 +33,6 @@ static const double SCRIPT_RATE = 60;      /* pictures a second in a hidden run,
 enum { FAULT_LETTERS = 20, FAULT_EDGE = 14 };    /* pixels, on a screen of 96 dots per inch */
 enum { MOST_WAITS = 3 };                   /* for the rehearsal video, for one picture. The second is for what the song went on by during the first, so its frame is
                                               nearly always there; a third for a computer that is busy. Then the moment waited for last is shown, or this could go on for ever */
-static const double LONGEST_STEP = 0.1;    /* s; after a halt the camera goes on from where it is, without a leap */
 
 static const struct dance_text *text;
 static struct figure *figures[MOST_DANCERS][OUTFITS];    /* all of them from the start, so that a change halts nothing; NULL for one whose file is not there */

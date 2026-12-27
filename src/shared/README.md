@@ -35,5 +35,5 @@ The settings for swinging, looking and driving are taken over from the earlier p
 
 - **A state** is one clip and what it is for: she stands, sets out, goes on, stops, turns back or turns on the spot; walking, running or sprinting. For each of its frames it says which feet stand.
 - **A move** leads from one state into another. It says in which frames of the clip it may, what she has to be asked for, where the other clip begins, and how long the one goes over into the other. Many a move may be made in one single frame only, such as when a foot lands.
-- **Both outfits** of a character have the same states. An outfit in which they differ is refused, as she can change while she is driven.
+- **Both outfits** of a character have the same states, by number and name. An outfit with others is refused, as she can change while she is driven.
 - What the numbers say was worked out from the files of the three; `form.h` names those that are known, and those that are not.

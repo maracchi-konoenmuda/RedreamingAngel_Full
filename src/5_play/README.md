@@ -22,7 +22,7 @@ What reads a character's files and works out her pose lies in [`src/shared/`](..
 | `dance_text.c` | reads a dance's text file, says what is wrong in it, and tells section, bar and beat of a moment |
 | `dance.c` | has the dancers stand on their marks and dance, in the outfit each wears, by the moment of the song; goes to another moment, section or frame, slows down and repeats |
 | `drive.c` | one dancer driven over the stage: goes from state to state as the game does, and takes her along by their clips |
-| `feet.c` | keeps a foot that stands where it is, and bends her legs for it |
+| `feet.c` | keeps a planted foot where it is, and bends her legs for it |
 | `song.c` | reads and plays the song, and keeps the moment of it |
 | `speaker.c` | hands sound to Windows and says what is heard; also the made-up sound card |
 | `video_file.c` | decodes the rehearsal video on a thread of its own, and keeps the frames around the one that is shown; knows nothing of Direct3D |
@@ -101,8 +101,8 @@ While the song is still or paused, `controls.c` asks the chosen dancer in each p
 
 - **Which clip she is in** follows from the states and moves in her file ([`src/shared/`](../shared/README.md#how-a-character-is-driven)). While one clip goes over into the next, both play on and are mixed.
 - **Where she goes** is what her clips have her go. The travel is in her hips there; it is taken off them, and added up as the spot she is at.
-- **Turning** to where she is asked to go is the viewer's own: up to 240 degrees a second walking and 360 running, round the foot that stands. More than 135 degrees while she runs, or 60 while she stands and is to walk, she turns by the game's clips.
-- **Her feet.** A foot that stands is held at its place on the floor until it lifts, and her legs bend for it; if a leg does not reach that far, she goes down a little. In the game's clips alone a foot that stands moves by up to 9 cm, and where one clip goes over into the next it would skate by far more.
+- **Turning** to where she is asked to go is the viewer's own: up to 240 degrees a second walking and 360 running, round the planted foot. More than 135 degrees while she runs, or 60 while she stands and is to walk, she turns by the game's clips.
+- **Her feet.** Which feet stand is written in the file for each frame. Such a foot is planted: it keeps its place on the floor until it lifts, and her legs bend for it; if a leg does not reach that far, she goes down a little. Once lifted it comes back to where the clips have it, in the air. How high a foot is comes from the heights in the clips, not from the mix of their bones: halfway between a leg before her and one behind her is one straight down, and that foot would go through the floor. In the game's clips alone a planted foot moves by up to 9 cm, and where one clip goes over into the next it would skate by far more.
 - **Out of the dance** she goes over from the pose and the place she is in there, in 0.35 s.
 - **On and on.** Nothing holds her back at the edge of the stage. But the light sees no further, so she has no shadow out there; and the camera does not follow her.
 
@@ -132,7 +132,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
 | `card none`, `card real` | there is no sound card; the computer's own plays |
 | `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, the rehearsal video, whether the list of keys is shown, and whether the markings are |
-| `feet` | writes down of each who is driven what she does, where the balls of her feet are, whether each `stands` or is `lifted`, and which way she `faces`: 0 degrees is towards the audience, 90 towards its left |
+| `feet` | writes down of each who is driven what she does, where the balls of her feet are, whether each is `planted` or `lifted`, which way she `faces`: 0 degrees is towards the audience, 90 towards its left; and where her `hips` are |
 | `keys` | writes down the list of keys |
 | `numbers` | writes down where in the picture the numbers of the stage are, and how large |
 | `record heard` | from now on, every sample that the made-up sound card plays goes into `heard.raw` |

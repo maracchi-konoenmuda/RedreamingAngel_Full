@@ -63,6 +63,41 @@ static void goes_as_the_camera_sees_it(const wchar_t *data)
     }
 }
 
+/* Standing, and asked to walk aside, she turns on the spot by the clip for that side, and never goes the long way round. */
+static void turns_the_short_way(const wchar_t *data)
+{
+    static const struct { const char *key; double faces; } SIDES[] = { { "A", 90 }, { "D", -90 } };    /* the audience's left is at 90 degrees */
+    for (int i = 0; i < _countof(SIDES); i++) {
+        char script[4096];
+        int used = sprintf_s(script, sizeof script, "0 key 1\n0 press Ctrl\n0 press %s\n", SIDES[i].key), wrong = 0, turned = 0;
+        for (int frame = 1; frame <= 120; frame++) used += sprintf_s(script + used, sizeof script - used, "%.5f feet\n", frame / 60.0);
+        show("drive-aside", data, script);
+        for (const char *at = shown; (at = strstr(at, " faces ")) != NULL; at++) {
+            double faces = atof(at + 7) / SIDES[i].faces;
+            wrong += faces < -0.02 || faces > 1.1;
+            turned = near_to(faces, 1, 0.02);
+        }
+        check(nth_shown("\nfeet Eldreda turns ", 0) && nth_shown("\nfeet Eldreda walks ", 0) && !wrong && turned, "standing, she turns on the spot to walk aside, the short way round");
+    }
+}
+
+/* Running, and asked to go the other way, she turns back by the clip for it; asked to go half aside, she runs on in a curve. */
+static void turns_back(const wchar_t *data)
+{
+    static const char *const RUNS_TO[] = { "0 key 1\n0 press S\n1 press W\n1 release S\n", "0 key 1\n0 press S\n1 press A\n1 release S\n" };
+    for (int aside = 0; aside < 2; aside++) {
+        char script[4096];
+        int used = sprintf_s(script, sizeof script, "%s", RUNS_TO[aside]), turns = 0;
+        for (int frame = 61; frame <= 130; frame++) used += sprintf_s(script + used, sizeof script - used, "%.5f feet\n", frame / 60.0);
+        show("drive-back", data, script);
+        for (const char *at = shown; (at = strstr(at, "\nfeet Eldreda turns ")) != NULL; at++) turns++;
+        const char *last = nth_shown(" faces ", 69);
+        double faces = last ? atof(last + 7) : NAN;
+        check(aside ? !turns && near_to(faces, 90, 1) : near_to(turns, 30, 3) && near_to(fabs(faces), 180, 1),
+              aside ? "running, she goes round a corner without a halt" : "and turns back by her clip, for as long as that takes");
+    }
+}
+
 /* One after the other, in one outfit and then in the other, in which bones and clips are numbered in another way. She changes while she runs. */
 static void drives_each_in_both_outfits(const wchar_t *data)
 {
@@ -100,8 +135,11 @@ static int same_moments(struct moment *a, const char *first, struct moment *b, c
 static void leaves_the_dance_alone(const wchar_t *data)
 {
     struct moment a[3], b[3];
-    check(same_moments(a, "0 key F6\n1 write\n2 write\n2 picture seen\n4 write\n", b, "0 key F6\n0.2 key 1\n0.2 press W\n0.4 press Shift\n1 write\n2 write\n2 picture seen\n2.5 key 2\n4 write\n", 3, data)
-          && all_dance_at(&b[1], 2, 0.002), "while the dance plays, the keys that choose and drive do nothing");
+    check(same_moments(a, "0 key F6\n1 write\n2 write\n2 picture seen\n4 write\n", b, "0 key 1\n0 key F6\n0.2 press W\n0.4 press Shift\n1 write\n2 write\n2 picture seen\n2.5 key 2\n4 write\n", 3, data)
+          && all_dance_at(&b[1], 2, 0.002), "while the dance plays, the keys that drive do nothing for the one who is chosen");
+    show("drive-chosen-late", data, "0 key 1\n0 key F6\n1 key 2\n1.5 key Space\n1.5 press W\n2.5 write\n");
+    struct moment late = moment_written(0);
+    check(does(&late, ELDREDA, "runs") && does(&late, LINDVERNE, "dances"), "nor does a key choose another then");
     check(same_moments(a, "3 key F6\n4 write\n5 write\n5 picture seen\n9 write\n", b, "0 key 1\n0 press D\n1 key 2\n2 key 3\n2.8 release D\n3 key F6\n4 write\n5 write\n5 picture seen\n9 write\n", 3, data)
           && all_dance_at(&b[1], 2, 0.002) && all_stand_on_marks(&b[2]), "after driving, F6 begins the dance exactly as without it, with all three on their marks");
     check(same_moments(a, "0 key F6\n1.5 key Space\n4 key Space\n4.5 write\n4.5 picture seen\n", b, "0 key F6\n1.5 key Space\n1.6 key 1\n1.6 press D\n3 release D\n4 key Space\n4.5 write\n4.5 picture seen\n", 1, data)
@@ -139,6 +177,7 @@ static void says_what_is_wrong(const wchar_t *data)
         { NO_SUCH_CLIP, "state Walk_Loop has a clip that is not there." }, { NO_SUCH_KIND, "state Walk_Loop makes no sense." }, { TOO_MANY_FRAMES, "state Walk_Loop makes no sense." },
         { NO_SUCH_LEG, "a leg has a bone that is not there." }, { NEVER_STANDS, "she has no state in which she stands." }, { MOVE_TO_NOWHERE, "a move goes from or to a state that is not there." },
         { WINDOW_TOO_LATE, "a move from state Idle makes no sense." }, { NO_FADE, "a move from state Idle makes no sense." }, { WAY_TOO_SHORT, "clip " },
+        { TWO_STANCES, "state Walk_Loop has another clip than the one in which she stands." }, { LOOSE_LEG, "a leg hangs on nothing." },
         { OTHER_STATES, "she has other states in this outfit than in the default one." },
     };
     for (int i = 0; i < _countof(FAULTS); i++) {
@@ -165,6 +204,8 @@ int main(void)
     runs_and_stops(data);
     has_three_paces(data);
     goes_as_the_camera_sees_it(data);
+    turns_the_short_way(data);
+    turns_back(data);
     drives_each_in_both_outfits(data);
     leaves_the_dance_alone(data);
     says_what_is_wrong(data);

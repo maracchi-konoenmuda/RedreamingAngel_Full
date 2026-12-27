@@ -9,22 +9,26 @@
 struct asked { bool goes; float way; enum pace pace; };                 /* way: as the turn of a spot */
 
 struct layer { int state; double at; float since, fades; };             /* s: in the state's clip; since it began to come in; until it is all there is */
-enum { MOST_LAYERS = 8 };                                               /* more than ever come in at once: a fade takes at most a quarter of a second */
+enum { MOST_LAYERS = 8 };                                               /* more than ever come in at once: a clip is hardly left again before it has come in */
 struct driven {
     bool is_on;
     struct asked asked;
     struct spot spot, was;           /* where she is; and where on her mark she was, in the dance */
     struct layer layers[MOST_LAYERS];    /* each covers those before it as it comes in; the last says what she does */
     int count;
-    float turns;                     /* radians a second, that she is turned by beside what her clips turn */
+    float turn_speed;                /* radians a second, that she is turned by beside what her clips turn */
+    float round_x, round_z;          /* m/s, that this takes her round the planted foot */
+    float leaves_dance;              /* s, in which she goes over from the dance; 0 if she stood */
     struct foot feet[FEET];
 };
+
+extern const double LONGEST_STEP;    /* s; after a halt she, and the camera, go on from where they are, without a leap */
 
 bool drive_can(const struct character *her);
 
 /* Before each of these, now holds her pose by the dance, or as she stands in it, not placed on the stage yet; she goes over from that into being driven.
- * other: room for one more pose. stands: she stood in it, for so many seconds; or -1, and she was in the middle of the dance. */
-void drive_begin(struct driven *d, const struct character *her, struct spot mark, double stands, const struct pose *now, struct pose *other);
+ * other: room for one more pose. stood: for so many seconds, if she was not in the dance; leaves_dance is 0 then. */
+void drive_begin(struct driven *d, const struct character *her, struct spot mark, float leaves_dance, double stood, const struct pose *now, struct pose *other);
 void drive_pass(struct driven *d, const struct character *her, double seconds, struct pose *now, struct pose *other);
 void drive_pose(const struct driven *d, const struct character *her, struct pose *now, struct pose *other);    /* places her too */
 

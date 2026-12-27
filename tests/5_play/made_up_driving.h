@@ -6,6 +6,8 @@
  * What the real files have and is easily got wrong: a clip's travel is in her hips, and once more as a way; a loop has a key beyond its end; out of some
  * states a move leads in one single frame only; a clip begins in the middle, by the moment of the one before; both feet stand for a moment in each step of
  * a walk; a stop from running begins before the foot has landed that stands in it, and has it a centimetre in the floor; she may turn back while the foot she is to turn on is in the air; and in Moonlit bones and clips stand in another order.
+ * As she sets out her left foot skims the floor at first, a quarter of a centimetre higher than when she stands.
+ * In her dance she stands with one foot before the other: out of it they have a way to go, and halfway between there and a clip the thighs alone would have her feet in the floor.
  * Her body is red at her right and cyan at her left; the yellow box is before her, and tells which way she faces. */
 #pragma once
 #include "made_up_dance.h"
@@ -13,7 +15,8 @@
 
 static const double PI = 3.14159265358979;
 static const double WALKS = 1.2, RUNS = 3.6, SPRINTS = 5.4;                        /* m/s */
-static const double HIPS_HIGH = 1, BONE_OF_LEG = 0.45, BALL_LOW = 0.095, BALL_AHEAD = 0.12, BESIDE = 0.1, LIFTED = 0.1, PRESSED = 0.01;    /* m; the ball, from the ankle: when she stands it is half a centimetre high */
+static const double HIPS_HIGH = 1, BONE_OF_LEG = 0.45, BALL_LOW = 0.095, BALL_AHEAD = 0.12, BESIDE = 0.1, LIFTED = 0.1, PRESSED = 0.01, SKIMS = 0.0025;    /* m; the ball, from the ankle: when she stands it is half a centimetre high */
+static const double ASTRIDE = 20 * 3.14159265358979 / 180;    /* radians, of each thigh in her dance: the left one forwards, the right one back */
 
 enum gait_clip { STANDING, WALK_START, WALKING, WALK_END_L, WALK_END_R, RUN_START, RUNNING, RUN_END_L, RUN_END_R, SPRINTING, BACK, ON_SPOT_L, ON_SPOT_R, GAITS };
 static const struct gait { const char *name; uint32_t kind, pace, frames; double turns; } GAIT[GAITS] = {    /* in the order of the states; turns: degrees */
@@ -28,7 +31,7 @@ struct step_at { double x, z, turn; struct { double x, z, turn, up; int stands; 
 
 static double part(double f, double from, double to) { return f <= from ? 0 : f >= to ? 1 : (f - from) / (to - from); }
 /* A foot goes from one place to another between two frames, and stands before and after. */
-static void swings(struct step_at *s, int foot, double f, double from, double to, double z0, double z1)
+static void steps(struct step_at *s, int foot, double f, double from, double to, double z0, double z1)
 {
     double p = part(f, from, to);
     s->foot[foot].z = z0 + (z1 - z0) * p;
@@ -36,7 +39,7 @@ static void swings(struct step_at *s, int foot, double f, double from, double to
     s->foot[foot].stands = p <= 0 || p >= 1;
 }
 
-/* A loop: each foot stands for so many frames, half a loop after the other, and is as far ahead as it lands as it is behind when it lifts. */
+/* A loop: each foot stands for so many frames, half a loop after the other, and is as far ahead when it lands as it is behind when it lifts. */
 static void goes(struct step_at *s, double f, double frames, double speed, double stands)
 {
     double a_frame = speed / 60, ahead = a_frame * min(stands, frames / 2) / 2;
@@ -44,7 +47,7 @@ static void goes(struct step_at *s, double f, double frames, double speed, doubl
     for (int foot = 0; foot < 2; foot++) {
         double landed = foot * frames / 2, since = f - landed;    /* the left foot lands in frame 0 */
         if (since < 0) { landed -= frames; since += frames; }
-        swings(s, foot, since, stands - 1, frames, a_frame * landed + ahead, a_frame * (landed + frames) + ahead);
+        steps(s, foot, since, stands - 1, frames, a_frame * landed + ahead, a_frame * (landed + frames) + ahead);
         if (since < stands) s->foot[foot].stands = 1;
     }
 }
@@ -76,8 +79,9 @@ static struct step_at step_at(enum gait_clip clip, double f)
     case WALK_START: case RUN_START: {
         double last = LEADS[clip].from, half = clip == WALK_START ? 0.3 : 0.6;
         s.z = half * part(f, 0, last);
-        swings(&s, 0, f, 0, last, 0, half + lands_ahead(LEADS[clip].loop));
-        if (clip == RUN_START) {    /* it goes on swinging in the loop */
+        steps(&s, 0, f, 0, last, 0, half + lands_ahead(LEADS[clip].loop));
+        if (f > 0 && f < last / 2) s.foot[0].up = SKIMS;
+        if (clip == RUN_START) {    /* it is still in the air as the loop begins */
             struct step_at then = step_at(RUNNING, 0);
             s.foot[1].z = (half + then.foot[1].z) * part(f, 8, last); s.foot[1].up = then.foot[1].up * part(f, 8, last); s.foot[1].stands = f <= 8;
         }
@@ -87,9 +91,9 @@ static struct step_at step_at(enum gait_clip clip, double f)
         int landed = clip == WALK_END_R || clip == RUN_END_R, walks = clip <= WALK_END_R;
         double ahead = lands_ahead(walks ? WALKING : RUNNING), end = walks ? ahead : 0.6;
         s.z = end * sin(PI / 2 * part(f, 0, 30));
-        swings(&s, !landed, f, 0, 20, walks ? -ahead : -0.06, end);
+        steps(&s, !landed, f, 0, 20, walks ? -ahead : -0.06, end);
         s.foot[!landed].stands = f >= 20;
-        swings(&s, landed, f, 25, 45, ahead, end);
+        steps(&s, landed, f, 25, 45, ahead, end);
         if (!walks) s.foot[landed].up -= PRESSED * (1 - part(f, 0, 15));
         break;
     }
@@ -158,7 +162,7 @@ static void put_foot_track(enum gait_clip clip, int foot, uint32_t bone, uint32_
     for (uint32_t f = 0; f < keys; f++) { struct step_at s = step_at(clip, f); put_turn(s.foot[foot].turn - s.turn); }
 }
 
-enum legged_fault { LEGS_RIGHT, NO_SUCH_CLIP, NO_SUCH_KIND, TOO_MANY_FRAMES, NO_SUCH_LEG, NEVER_STANDS, MOVE_TO_NOWHERE, WINDOW_TOO_LATE, NO_FADE, WAY_TOO_SHORT, OTHER_STATES, NO_STATES };
+enum legged_fault { LEGS_RIGHT, NO_SUCH_CLIP, NO_SUCH_KIND, TOO_MANY_FRAMES, NO_SUCH_LEG, NEVER_STANDS, MOVE_TO_NOWHERE, WINDOW_TOO_LATE, NO_FADE, WAY_TOO_SHORT, OTHER_STATES, NO_STATES, TWO_STANCES, LOOSE_LEG };
 static enum legged_fault legged_fault;
 
 static void put_gait_clip(enum gait_clip clip, int moonlit)
@@ -216,7 +220,7 @@ static void put_driving(int moonlit)
     int states = legged_fault == NO_STATES ? 0 : legged_fault == OTHER_STATES && moonlit ? GAITS - 1 : GAITS;
     put_number(states); put_number(states == GAITS ? GAIT_MOVE_COUNT : 0);
     for (int i = 0; i < 4; i++) put_number(left + i);
-    for (int i = 0; i < 4; i++) put_number(legged_fault == NO_SUCH_LEG ? 99 : right + i);
+    for (int i = 0; i < 4; i++) put_number(legged_fault == NO_SUCH_LEG ? 99 : legged_fault == LOOSE_LEG ? 0 : right + i);
     put_counted(24);
     put_float(135 * PI / 180); put_float(60 * PI / 180);
     put_counted(2);
@@ -224,7 +228,7 @@ static void put_driving(int moonlit)
         int wrong = c == WALKING;
         put_words(GAIT[c].name, 64);
         put_number(wrong && legged_fault == NO_SUCH_CLIP ? GAITS : place_of_clip(c, moonlit));
-        put_number(wrong && legged_fault == NO_SUCH_KIND ? 6 : c == STANDING && legged_fault == NEVER_STANDS ? 2 : GAIT[c].kind);
+        put_number(wrong && legged_fault == NO_SUCH_KIND ? 6 : wrong && legged_fault == TWO_STANCES ? 0 : c == STANDING && legged_fault == NEVER_STANDS ? 2 : GAIT[c].kind);
         put_number(GAIT[c].pace);
         uint32_t frames = GAIT[c].frames + (wrong && legged_fault == TOO_MANY_FRAMES ? 3 : 0);
         put_number(frames); put_number(0);
@@ -269,11 +273,17 @@ static uint32_t build_legged(int who, int moonlit, uint32_t goes_with)
 static void build_legged_dance(int who, int moonlit, uint32_t made_for, int turned)
 {
     const struct made_up *her = &MADE_UP[who];
-    begin_dance(made_for, DANCE_FRAMES, moonlit ? 0 : 2, (uint32_t)moonlit);
+    begin_dance(made_for, DANCE_FRAMES, moonlit ? 0 : 6, (uint32_t)moonlit);
     if (!moonlit) {
         put_track(0, 1, DANCE_FRAMES);
-        for (int i = 0; i < DANCE_FRAMES; i++) put_floats(3, (double[]){ her->from[0] + her->goes[0] * i / 60, HIPS_HIGH, her->from[1] + her->goes[1] * i / 60 });
+        for (int i = 0; i < DANCE_FRAMES; i++) put_floats(3, (double[]){ her->from[0] + her->goes[0] * i / 60, HIPS_HIGH - 2 * BONE_OF_LEG * (1 - cos(ASTRIDE)), her->from[1] + her->goes[1] * i / 60 });
         put_track(1, 1, 1); put_turn(turned ? -90 : 0);
+        for (int foot = 0; foot < 2; foot++) {    /* the thigh, and the foot by as much back, so that it is level */
+            double half = (foot ? ASTRIDE : -ASTRIDE) / 2;
+            uint32_t thigh = foot ? RIGHT_LEG : LEFT_LEG;
+            put_track(1, thigh, 1); put_floats(4, (double[]){ sin(half), 0, 0, cos(half) });
+            put_track(1, thigh + 2, 1); put_floats(4, (double[]){ -sin(half), 0, 0, cos(half) });
+        }
     }
     close_file(DANCE_MARK, MADE_UP_VERSION);
 }

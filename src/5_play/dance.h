@@ -1,5 +1,6 @@
-/* dance.h: the dancers on their marks: they stand, and dance to the song. The song's moment alone says how they are.
- * In:     the dance's text, the files it names, from the data folder; when to begin, to stop, to go on, where to go, how fast, and what to repeat
+/* dance.h: the dancers on their marks: they stand, and dance to the song. The song's moment alone says how they are, but for who is driven.
+ * In:     the dance's text, the files it names, from the data folder; when to begin, to stop, to go on, where to go, how fast, and what to repeat;
+ *         what a driven one is asked for
  * Out:    the pose of each
  * Test:   tests/5_play/test_dance.c */
 #pragma once
@@ -47,4 +48,4 @@ const struct pose *dance_pose(int dancer);              /* as she is now, in tha
 void dance_change_outfit(int dancer);     /* into the other one; there may be no such dancer */
 void dance_change_outfits(void);          /* all into Moonlit, unless all of them wear it already */
 void dance_write_down(void);
-void dance_write_feet(void);              /* a line for each who is driven: where the balls of her feet are, which stand, and which way she faces */
+void dance_write_feet(void);              /* a line for each who is driven: where the balls of her feet are, which are planted, which way she faces, and where her hips are */

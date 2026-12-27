@@ -177,10 +177,15 @@ static bool check_states(const struct character *c, char *why)
         if (state->clip >= c->clip_count) return refuse(why, "state %s has a clip that is not there.", state->name);
         if (state->kind >= STATE_KINDS || state->pace >= PACES || !state->frames || state->frames > c->clips[state->clip].frames)
             return refuse(why, "state %s makes no sense.", state->name);
-        stands |= state->kind == STATE_STANDS;
+        if (state->kind != STATE_STANDS) continue;
+        if (&c->clips[state->clip] != c->stands) return refuse(why, "state %s has another clip than the one in which she stands.", state->name);    /* or she would leap as she sets out */
+        stands = true;
     }
-    for (int i = 0; rest->state_count && i < _countof(rest->steps->bones); i++)
-        if (rest->steps->bones[i] < 0 || (uint32_t)rest->steps->bones[i] >= c->bone_count) return refuse(why, "a leg has a bone that is not there.");
+    for (int i = 0; rest->state_count && i < _countof(rest->steps->bones); i++) {
+        int32_t bone = rest->steps->bones[i];
+        if (bone < 0 || (uint32_t)bone >= c->bone_count) return refuse(why, "a leg has a bone that is not there.");
+        if (c->bones[bone].parent < 0) return refuse(why, "a leg hangs on nothing.");
+    }
     return stands || !rest->state_count || refuse(why, "she has no state in which she stands.");
 }
 
