@@ -25,6 +25,7 @@ expect() {   # expect stopped|let-through "what it is about" "words in the reaso
 
 good; expect let-through "a repo with nothing wrong" ""
 good; mkdir data; echo x > data/notes.txt; expect stopped "a private folder" "private"
+good; mkdir screenshots; echo x > screenshots/notes.txt; expect stopped "the folder of screenshots" "private"
 good; echo x > "Dance of three.MOTION"; expect stopped "a movement file" "private material"
 good; echo x > picture.png; expect stopped "a picture" "private material"
 good; printf 'a\0b' > thing.bin; expect stopped "a file that is not text" "not a text file"
