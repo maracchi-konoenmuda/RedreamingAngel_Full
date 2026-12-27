@@ -47,7 +47,7 @@ A frame is 1/60 s, counted from the beginning of the song. A step always lands o
 
 A repeated section goes from its last frame to its first bar without a gap, dance and song together. If you go elsewhere meanwhile, by F7, a click, a step or F6, the section you arrive in is repeated from then on. Before the first section, that one is repeated once it is reached; after the last one nothing is, and the dance ends.
 
-They can change at any moment, dancing or not: dance, song and camera go on as they were. Hair and clothes of Moonlit move as it is stored for them; parts for which nothing is stored swing while she stands or is driven, and follow the body in the dance until [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21).
+They can change at any moment, dancing or not: dance, song and camera go on as they were. Hair and clothes of Moonlit move as it is stored for them; parts for which nothing is stored swing by themselves, in the dance as well.
 
 Each has a file of her own and one with her dance, and the same once more for Moonlit. If her file or her dance is missing or damaged, the program names it, and the others dance. If only one of those for Moonlit is, it is named too, and she dances on in her default outfit.
 
@@ -70,7 +70,7 @@ F6 puts all three back on their marks and begins the dance. Space goes on with a
 
 The camera stays where it is, and she can run out of its sight; the arrow keys and the mouse take it after her. Beyond the edges of the stage she throws no shadow.
 
-Hair, capes, skirts and what dangles swing while she is driven, and while she stands before the dance or after it. Most of it the game's own clips move already, and that stays as it is. By itself swings only what they leave still: in the default outfits nothing on Eldreda and Dracaene, and on Lindverne one small part at her left forearm; in Moonlit 7 parts on Eldreda, 30 on Lindverne and 32 on Dracaene. These answer to how she moves, and come to rest when she does. In the dance itself, paused or not, nothing swings yet ([#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21)).
+Hair, capes, skirts and what dangles swing while she is driven, and while she stands before the dance or after it. Most of it the game's own clips move already, and that stays as it is. By itself swings only what they leave still: in the default outfits nothing on Eldreda and Dracaene, and on Lindverne one small part at her left forearm; in Moonlit 7 parts on Eldreda, 30 on Lindverne and 32 on Dracaene. These answer to how she moves, and come to rest when she does. In the dance most of it goes as it is stored: a section of it is worked out anew by [`build\swing.exe`](src/3_swing/README.md). The few small parts for which nothing is stored swing live there too, and hang still while it is paused.
 
 ## The timeline
 

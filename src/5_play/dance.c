@@ -10,6 +10,7 @@
 #include "song.h"
 #include <windows.h>
 #include <math.h>
+#include <omp.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -52,6 +53,7 @@ void dance_start(const struct dance_text *of, const wchar_t *data)
     wchar_t path[2 * MAX_PATH];
     char why[REASON_ROOM];
     text = of;
+    omp_set_nested(1);
     if (private_files_find(data, text->song, path) && !song_open(path, why)) private_files_cannot_use(text->song, why);
     for (int i = 0; i < text->dancer_count; i++) read_dancer(data, &text->dancers[i], &dancers[i]);
 }
@@ -187,11 +189,21 @@ static void pass(double seconds)
     song_stop();
 }
 
+/* After a jump what swings is worked out from long before: of all together, each and each outfit on a core of its own. */
+static void catch_up(const struct when *when)
+{
+    int i, count = 0, those[MOST_DANCERS];
+    for (i = 0; i < text->dancer_count; i++) if (is_there(i) && dancer_far_from(&dancers[i], when)) those[count++] = i;
+#pragma omp parallel for num_threads(MOST_DANCERS) if (count > 1)
+    for (i = 0; i < count; i++) dancer_go_on(&dancers[those[i]], when, mark_of(those[i]), 0);
+}
+
 void dance_pass(double seconds)
 {
     double slowed = seconds * dance_speed()->times;
     pass(song_state() == SONG_STILL ? slowed : seconds);    /* the song slows itself down */
     const struct when when = now();
+    catch_up(&when);
     for (int i = 0; i < text->dancer_count; i++) if (is_there(i)) dancer_go_on(&dancers[i], &when, mark_of(i), slowed);
 }
 
@@ -218,6 +230,7 @@ void dance_change_outfits(void)
 const struct pose *dance_pose(int dancer)
 {
     const struct when when = now();
+    catch_up(&when);
     return dancer_pose(&dancers[dancer], &when, mark_of(dancer));
 }
 

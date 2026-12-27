@@ -8,6 +8,8 @@
 const double COMES_TO_STAND = 0.35;                    /* as long as in the earlier viewer */
 static const double SAME_STEP = 1e-6;                  /* of a step; a moment this little after one belongs to it, whichever picture rate has led there */
 static const double SETTLES = 10;                      /* s, as in the earlier viewer: whatever was before, all has come to hang by then as it always does while she stands */
+static const int64_t MANY_STEPS = 100;                  /* for fewer it does not pay to wake another core: a picture brings one to three */
+static const int64_t GOES_BACK = 12;                   /* steps, a tenth of a second: so little the sound card's clock may waver; whatever goes back further is another moment */
 
 enum { CLIPS_OF_MOMENT = 2 };                          /* the dance, and the one in which she stands */
 
@@ -46,10 +48,10 @@ static void take_pose(struct dressed *d, const struct when *when, struct pose *p
     if (stands > 0 && stands < 1) pose_mix(her, pose, &d->other, stands);
 }
 
-/* Nothing swings in the dance itself yet. */
+/* What the dance keys goes by that; what it leaves still swings in it too. */
 static void clips_at(const struct dressed *d, const struct when *when, struct in_clip in[CLIPS_OF_MOMENT])
 {
-    in[0] = (struct in_clip){ NULL, 1 };
+    in[0] = (struct in_clip){ &d->dance.clip, 1 };
     in[1] = (struct in_clip){ d->character.stands, stands_by(when) };
 }
 
@@ -69,18 +71,24 @@ static void begin_swinging(struct dressed *d, const struct when *when, struct sp
     swing_begin(&d->character, mark, &d->now, step, d->hangs);
 }
 
+bool dancer_far_from(const struct dancer *d, const struct when *when)
+{
+    int64_t left = step_after(when->stood) - d->in[OUTFIT_DEFAULT].hangs->step;
+    return !d->driven.is_on && (!d->swings || left > MANY_STEPS || left < -GOES_BACK);
+}
+
 /* Up to the first step after the moment. Where there is nothing to go on from, as after a jump, it is worked out from so long before that it no longer matters
- * how it began, or from the end of the dance. Whoever goes to another moment lets go of her first. So it goes by the moment alone, as the rest of her does. */
+ * how it began. Whoever goes to another moment lets go of her first; where a section is repeated the song goes back by itself. So it goes by the moment alone, as the rest of her does. */
 static void keep_up(struct dancer *d, const struct when *when, struct spot mark)
 {
-    if (!when->only_stands && when->stood <= 0) { d->swings = false; return; }
     int64_t last = step_after(when->stood), first = last - (int64_t)(SETTLES / SWING_STEP);
-    if (!when->only_stands && first < 0) first = 0;
-    for (int i = 0; i < OUTFITS; i++) {
+    int i;
+#pragma omp parallel for num_threads(OUTFITS) if (dancer_far_from(d, when))
+    for (i = 0; i < OUTFITS; i++) {
         struct dressed *in = &d->in[i];
         if (!in->is_there) continue;
         struct when at = at_step(when, first);
-        if (!d->swings || in->hangs->step < first) begin_swinging(in, &at, mark, first);
+        if (!d->swings || in->hangs->step < first || in->hangs->step > last + GOES_BACK) begin_swinging(in, &at, mark, first);
         while (in->hangs->step < last) {
             struct in_clip clips[CLIPS_OF_MOMENT];
             at = at_step(when, in->hangs->step + 1);

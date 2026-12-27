@@ -3,7 +3,7 @@
 - **In:** the dance's text file from `dances/`, the files of the three, of their Moonlit outfits and of their dance in both, the song and the rehearsal video from `data/` (of the other private files only whether they are there), keys and mouse
 - **Out:** the window and the song; in a hidden run, text and pictures
 
-The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and once more if the picture had to wait for the rehearsal video after a jump. In the dance the pose of each of the three follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Only who is [driven](#driving) goes on from step to step, and so does what swings while somebody is driven or stands. Without sound, a timer goes on from that moment; in slow motion too, as the song is silent then.
+The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and once more if the picture had to wait for the rehearsal video after a jump. In the dance the pose of each of the three follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Only who is [driven](#driving) goes on from step to step, and so does what swings live. Without sound, a timer goes on from that moment; in slow motion too, as the song is silent then.
 
 A repeated section is handed to the sound card on and on, its beginning right after its end. So the song has no gap there, and the moment that is heard goes back by itself.
 
@@ -20,7 +20,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `keys.c` | does what the table says a key is for, and shows it as a list |
 | `camera.c`, `camera.hlsli` | the free camera; also says which way the stage lies |
 | `dance.c` | has the dancers stand on their marks and dance, in the outfit each wears, by the moment of the song; goes to another moment, section or frame, slows down and repeats |
-| `dancer.c` | one dancer in each of her outfits: takes her pose from the dance, from standing or from being driven, and has hair and clothes swing on her while she does not dance |
+| `dancer.c` | one dancer in each of her outfits: takes her pose from the dance, from standing or from being driven, and has swing on her what her dance or her clips leave still |
 | `drive.c` | one dancer driven over the stage: goes from state to state as the game does, and takes her along by their clips |
 | `feet.c` | keeps a planted foot where it is, and bends her legs for it |
 | `song.c` | reads and plays the song, and keeps the moment of it |
@@ -107,7 +107,7 @@ While the song is still or paused, `controls.c` asks the chosen dancer in each p
 - **In steps.** She is driven in the same steps of 8 ms in which hair and clothes swing, so her way is the same at any picture rate. What is shown lies between the last two steps, and decides nothing: a foot is planted, or a clip left, only by a whole step. After a halt no more than `LONGEST_STEP` is made up for.
 - **Hair and clothes** swing by [`swing.c`](../shared/README.md#what-swings), in both outfits all the time, so a change of outfit leaves them where they are.
 - **While she stands**, before the dance or after its end, they go by the moment alone, as all of her does. Where there is nothing to go on from, as at the start or after a jump, it is worked out from up to 10 s before. That takes about 0.15 s once at the start, and under 0.01 s after the end of this song.
-- **In the dance** nothing swings yet. Who is driven out of a paused dance begins to swing from how she is there.
+- **In the dance** hair and clothes go as they are stored with it, [`src/3_swing`](../3_swing/README.md). What is stored of nobody, as a hairpin or a collar, swings live. After a jump it is worked out from 10 seconds before, so a moment always looks the same; that takes some 50 ms, with a core for each dancer in each outfit, and for a step from frame to frame as well. Who is driven out of a paused dance begins to swing from how she is there.
 - **On and on.** Nothing holds her back at the edge of the stage. But the light sees no further, so she has no shadow out there; and the camera does not follow her.
 
 ## The dance's text file

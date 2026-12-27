@@ -92,8 +92,9 @@ static double most_apart(const struct line a[LINES], const struct line b[LINES],
 static int as_built(const struct run *run, int f, int who, int line) { struct line built = along(HANGS[line].end[0], HANGS[line].end[1], HANGS[line].end[2]); return apart(&run->of[f][who][line], &built) < 1e-4; }
 
 /* Degrees from one picture to the next, a tenth more than it comes to. A clip that spreads the cape by 60 in a tenth of a second turns it by 10, and it swings on beyond that.
- * In the dance everything is held as it was built; let loose, the end of the tail falls from there, and faster than anything does later. */
-static const double LEAP_DRIVEN = 15.5, LEAP_IN_LOOP = 12, LEAP_AT_REST = 3.5, LEAP_OUT_OF_DANCE = 19.2;
+ * Out of the dance the cape is let loose, and falls faster than anything does later.
+ * As the dance ends the one farthest from her mark is swept a metre back to it in a third of a second, and stops: the end of her tail lashes round. */
+static const double LEAP_DRIVEN = 15.5, LEAP_IN_LOOP = 12, LEAP_AT_REST = 3.5, LEAP_OUT_OF_DANCE = 19.2, LEAP_AT_THE_END = 24.5;
 
 /* ---- She stands ---- */
 
@@ -245,21 +246,41 @@ static void goes_on_after_a_halt(const wchar_t *data)
 
 /* ---- The dance ---- */
 
-static int all_as_built(const struct run *run, int f)    /* but for what the dance keys */
+/* The dance keys the cape and the end of the plait, and nothing else that hangs on them. */
+static int as_the_dance_has_it(const struct run *run, int f, int who)
 {
-    int right = 0;
-    for (int who = 0; who < THREE; who++)
-        for (int i = 0; i < HANGING; i++) right += i == CAPE_1 || i == PLAIT_2 || i == CAPE_2 || (as_built(run, f, who, i) && run->of[f][who][i].loose == 0);
-    return right == THREE * HANGING;
+    struct line spread = along(0, -cos(SPREAD * PI / 180), -sin(SPREAD * PI / 180));
+    const struct line *hers = run->of[f][who];
+    return hers[CAPE_1].loose == 0 && angle(&hers[CAPE_1], &spread) < 0.1 && hers[PLAIT_2].loose == 0 && as_built(run, f, who, PLAIT_1) && hers[TAIL_1].loose == 1 && hers[CAPE_2].loose == 1;
 }
+static int all_as_the_dance_has_it(const struct run *run, int f) { return as_the_dance_has_it(run, f, ELDREDA) && as_the_dance_has_it(run, f, LINDVERNE) && as_the_dance_has_it(run, f, DRACAENE); }
 
-static void nothing_swings_in_the_dance(const wchar_t *data)
+static void swings_in_the_dance(const wchar_t *data)
 {
     watch(&one, "swing-dance", data, 60, (struct event[]){ { 0, "key F6" }, { 1.5, "key Space" }, { 2, "key Space" }, { 2.5, "key -" }, { 3.5, "write" }, { 0 } });
     int wrong = 0;
-    for (int f = 1; f < one.count; f++)    /* what hangs on her turns with her hips alone, and in this dance these do not turn */
-        wrong += !as_built(&one, f, ELDREDA, TAIL_1) || !as_built(&one, f, DRACAENE, BOW) || one.of[f][LINDVERNE][TAIL_2].loose != 0;
-    check(!wrong, "nothing swings in the dance, whether it plays, is paused or slowed down");
+    double least = 90, moves = 0, paused = 0;
+    for (int f = 1; f < one.count; f++) wrong += !all_as_the_dance_has_it(&one, f);
+    check(!wrong, "in the dance what it keys goes by its keys, and what it leaves still swings, whether it plays, is paused or slowed down");
+    for (int f = 1; f < one.count; f++) least = min(least, angle(&one.of[f][ELDREDA][TAIL_1], &(struct line){ 0, { 0 }, { HANGS[TAIL_1].end[0], HANGS[TAIL_1].end[1], HANGS[TAIL_1].end[2] } }));
+    for (int f = 2; f < 90; f++) moves = max(moves, apart(&one.of[f][ELDREDA][TAIL_3], &one.of[1][ELDREDA][TAIL_3]));
+    for (int f = 95; f < 118; f++) paused = max(paused, most_apart(one.of[f][ELDREDA], one.of[f + 1][ELDREDA], LINES - 1));
+    printf("in the dance the tail hangs at least %.1f degrees from how it was built, its end moves by %.4f m, and paused by %.6f\n", least, moves, paused);
+    check(least > 5 && moves > 0.003, "it hangs by its weight there, and answers to how she dances");
+    check(paused == 0, "paused, it hangs still");
+}
+
+/* The song goes back by itself where a section is repeated; what was left behind at its end counts no longer. */
+static void swings_as_a_section_repeats(const wchar_t *data)
+{
+    double most = 0;
+    show("swing-repeats", data, "0 key F6\n1 key R\n2.75 swing\n");
+    read_run(&one);
+    show("swing-repeats-not", data, "0 key F6\n0.75 swing\n");
+    read_run(&other);
+    for (int who = 0; who < THREE; who++) most = max(most, most_apart(one.of[0][who], other.of[0][who], LINES - 1));
+    printf("repeated: %.6f m apart\n", most);
+    check(one.count == 1 && other.count == 1 && most < 0.0005, "as a section is repeated all hangs as it did the first time");
 }
 
 /* Out of the paused dance, to and fro, back by F6, and through the dance's end. */
@@ -267,13 +288,13 @@ static void never_leaps(const wchar_t *data)
 {
     watch(&one, "swing-leaves-dance", data, 60, (struct event[]){ { 0, "key F6" }, { 1.5, "key Space" }, { 1.6, "key 1" }, { 1.6, "press W" }, { 2.6, "release W" }, { 2.6, "press S" }, { 3.6, "release S" }, { 5, "press Shift" }, { 5, "press A" },
                                                                 { 6, "release A" }, { 8, "key F6" }, { 8.3, "write" }, { 0 } });
-    check(all_as_built(&one, 95), "in the paused dance all is as it was stored or built");
+    check(all_as_the_dance_has_it(&one, 95), "in the paused dance all is as the dance has it");
     check(largest_turn(&one, ELDREDA, 90, 479, LINES - 1) < LEAP_OUT_OF_DANCE, "nothing leaps as she is driven out of the paused dance, there and back");
-    check(one.of[300][ELDREDA][TAIL_1].loose == 1 && one.of[300][LINDVERNE][TAIL_1].loose == 0, "and it swings on her alone");
-    check(all_as_built(&one, 490), "once F6 has put her back on her mark, she dances as if she had never been driven");
+    check(one.of[300][ELDREDA][CAPE_1].loose > 0 && most_apart(one.of[300][LINDVERNE], one.of[100][LINDVERNE], LINES - 1) == 0, "and it swings on her alone");
+    check(all_as_the_dance_has_it(&one, 490) && most_apart(one.of[490][ELDREDA], one.of[10][ELDREDA], LINES - 1) < 0.0001, "once F6 has put her back on her mark, she dances as if she had never been driven");
 
     watch(&one, "swing-dance-ends", data, 60, (struct event[]){ { 0, "key F6" }, { 7, "write" }, { 0 } });
-    for (int who = 0; who < THREE; who++) check(largest_turn(&one, who, 2, one.count - 1, LINES - 1) < LEAP_OUT_OF_DANCE, "after the end of the dance she comes to stand without a leap");
+    for (int who = 0; who < THREE; who++) check(largest_turn(&one, who, 2, one.count - 1, LINES - 1) < LEAP_AT_THE_END, "after the end of the dance she comes to stand without a leap");
     double most = 0;
     show("swing-after-dance", data, "0 swing\n0 key F6\n14 swing\n");
     read_run(&other);
@@ -297,11 +318,11 @@ static void goes_by_the_moment(const wchar_t *data)
         back = max(back, most_apart(one.of[2][who], one.of[5][who], LINES - 1));
         differ = max(differ, most_apart(one.of[2][who], one.of[3][who], LINES - 1));
     }
-    printf("as she comes to stand: loose %.3f; there and back %.6f m apart, back and there %.6f, from frame to frame %.6f\n", one.of[0][ELDREDA][TAIL_1].loose, stepped, back, differ);
-    check(one.of[0][ELDREDA][TAIL_1].loose > 0 && one.of[0][ELDREDA][TAIL_1].loose < 1, "what swings is let loose little by little as she comes to stand");
+    printf("as she comes to stand: loose %.3f; there and back %.6f m apart, back and there %.6f, from frame to frame %.6f\n", one.of[0][ELDREDA][CAPE_1].loose, stepped, back, differ);
+    check(one.of[0][ELDREDA][CAPE_1].loose > 0 && one.of[0][ELDREDA][CAPE_1].loose < 1, "what the dance keyed is let loose little by little as she comes to stand");
     check(paused == 0, "paused as she comes to stand, nothing swings on");
     check(differ > 0.001 && stepped < 0.00005 && back < 0.00005, "and the same moment looks the same however one came there");
-    check(all_as_built(&one, 4), "a step back into the dance has all as the dance has it");
+    check(all_as_the_dance_has_it(&one, 4), "a step back into the dance has all as the dance has it");
 }
 
 /* ---- Files that are wrong ---- */
@@ -338,7 +359,8 @@ int main(void)
     is_slower_in_slow_motion(data);
     for (int who = 0; who < THREE; who++) changes_on_the_way(data, who);
     goes_on_after_a_halt(data);
-    nothing_swings_in_the_dance(data);
+    swings_in_the_dance(data);
+    swings_as_a_section_repeats(data);
     never_leaps(data);
     goes_by_the_moment(data);
     says_what_is_wrong(data);
