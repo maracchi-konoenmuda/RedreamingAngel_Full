@@ -227,7 +227,7 @@ static void sliding_feet(void)
     for (int d = 0; d < THREE; d++) for (int side = 0; side < 2; side++) { aside(d, TOES[side], 270, 285, 0, 0.1, 0); aside(d, TOES[side], 415, 430, 0, 0.1, 0); }
     write_reading();
     more_text = BY_VIDEO;
-    check(look("2") == FAULTS, "a foot that slides while the dancer's stands is a fault");
+    check(look("2") == FAULTS && says("5 FAULTS", "Skating", ""), "a foot that slides while the dancer's stands is a fault");
     for (int d = 0; d < THREE; d++) for (int side = 0; side < 2; side++) {
         sprintf_s(who, sizeof who, "%s's %s foot, both outfits", MADE_UP[d].name, SIDE_NAMES[side]);
         found += names("15.0 cm", who, 300, 400, 12);
