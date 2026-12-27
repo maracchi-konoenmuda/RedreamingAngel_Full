@@ -98,6 +98,8 @@ outfit        6_characters_and_dance/Eldreda.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Eldreda.Moonlit.dance
 shoulders     3.0
 lost          6942-7026
+foot          2944-2954 left air
+foot          2955-2960 left stands
 reach         2862-2960 left hip
 
 dancer        Lindverne
@@ -108,6 +110,8 @@ dance         6_characters_and_dance/Lindverne.dance
 outfit        6_characters_and_dance/Lindverne.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Lindverne.Moonlit.dance
 shoulders     3.1
+foot          2944-2954 left air
+foot          2955-2960 left stands
 reach         2862-2960 left hip
 
 dancer        Dracaene
@@ -118,4 +122,6 @@ dance         6_characters_and_dance/Dracaene.dance
 outfit        6_characters_and_dance/Dracaene.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Dracaene.Moonlit.dance
 lost          6942-7020
+foot          2944-2954 left air
+foot          2955-2960 left stands
 reach         2852-2960 left hip

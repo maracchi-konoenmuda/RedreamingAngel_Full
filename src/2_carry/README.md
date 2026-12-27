@@ -51,6 +51,8 @@ The text explains each of these lines where it stands.
 
 A hand that reaches something is on its way for a third of a second before and after. The shoulder girdle helps a little, 6 degrees at most, and then the arm bends: always at the elbow, and that one way only. Where the arm is too short, or would have to bend further than an elbow can, it says by how much. Two hands that both have a line for each other meet halfway.
 
+A foot whose last stand ends less than half a second before the section does counts as standing until the end, where the next section has it. If it leaves the floor in between, two lines say so, as for the hop at the end of Build 1: `foot 2944-2954 left air` and `foot 2955-2960 left stands`. Without them it stands in the wrong place for as long as that stand lasts.
+
 ## What it does not do yet
 
 - keep arms out of clothes, hair and chest ([#20](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/20)); a hidden dancer's arm is a guess of the AI model and may well lie in a skirt
