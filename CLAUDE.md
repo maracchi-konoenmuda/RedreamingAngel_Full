@@ -13,6 +13,12 @@ Do not look into any other files or folders in `C:\Users\zhipe\Desktop\Claude` u
 - `data/` is private and `build/` can be made again; neither is ever committed. A new result in `data/` gets its line in `docs/data-list.md`: what made it, and whether the owner accepted it.
 - `.githooks/pre-commit` checks this. Never go around it. In a new clone, switch it on with `git config core.hooksPath .githooks`.
 
+## Working here
+
+- Before you build, run, measure or merge, or brief a subagent: `docs/agents/working-on-a-ticket.md`.
+- Before you review a change: `CODING_STANDARDS.md`.
+- To compare look or swing with the earlier viewer: `docs/agents/earlier-viewer.md`.
+
 ## Agent skills
 
 ### Issue tracker

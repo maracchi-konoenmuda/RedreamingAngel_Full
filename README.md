@@ -98,5 +98,7 @@ The work flows from the rehearsal video to the stage. Folders in `src/` are numb
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |
 | [`docs/adr/`](docs/adr/) | decisions, and why they were made |
+| [`CODING_STANDARDS.md`](CODING_STANDARDS.md) | what a review of the code looks for |
+| [`docs/agents/`](docs/agents/) | how Claude works on a ticket here |
 | [`docs/data-list.md`](docs/data-list.md) | what the private files are |
 | `.githooks/` | the check that keeps private files out; switch it on with `git config core.hooksPath .githooks` |
