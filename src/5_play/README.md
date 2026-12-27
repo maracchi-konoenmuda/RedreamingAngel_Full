@@ -20,7 +20,10 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `speaker.c` | hands sound to Windows and says what is heard; also the made-up sound card |
 | `character.c` | reads a character's file of the earlier project, or an outfit's, which borrows from its character's what it does not hold itself; says what is wrong with it |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip |
-| `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, in passes: how far away everything is; for each of them the shadow of the hair, the face and the eyes; then for all of them the bangs, which let brows and eyes show through, the other colors, the outlines, and what lies over them |
+| `picture.c` | the list of all steps that make a picture, in order, each with what it reads and what it writes |
+| `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, one layer for each step that asks for it: their shadows, how far away they are, faces, eyes, bangs, the other colors, outlines, and what lies over them |
+| `shadow.hlsl`, `shadow.hlsli` | how far everything is from the light, and so where the light does not reach |
+| `glow.c`, `glow.hlsl` | spreads the light of what glows over the air around it |
 | `look.hlsl` | the drawn look of bodies, hair and clothes, and the outlines |
 | `face.hlsl` | the drawn look of faces and eyes: a map says where the light goes as the head turns; the shadow of the hair, the line and the bright spot of the nose |
 | `look.hlsli` | the light in steps and the color of outlines, which `look.hlsl` and `face.hlsl` share |
@@ -46,6 +49,14 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 ## Keys
 
 All keys and mouse moves stand in one table, `KEYS` in `main.c`. A new key needs one line in it: how the list names it, what it does in words, the key, and the function that does it. The list that F1 shows, and what a press does, both come from there. The README of the whole project lists the keys too.
+
+## The steps of a picture
+
+`STEPS` in `picture.c` lists them. The pictures that a step names are made ready for it by `gpu_pictures.c`: nothing else changes their state. A new step needs one line in the list, and a new picture to draw onto one line in `gpu_pictures.c`.
+
+- **Shadows** come from one picture that the light takes of the stage: 8 by 6 m, 4096 by 3072 pixels, so 2 mm each. `shadow.hlsli` says why so large. A dancer who went further out would have no shadow there. Faces and eyes take no such shadow: the drawn look of a face says itself where the light goes.
+- **Glow** goes by the material, never by brightness. What glows writes so into the stage's fourth color, and only that is spread.
+- **Edges** are drawn with four samples for each pixel. Timeline and writing come after they are put together, and stay as sharp as they are. A graphics card that cannot do this is told of at the start.
 
 ## Outfits
 
