@@ -42,7 +42,8 @@ struct file_material {
     int32_t face_map;                /* for LOOK_FACE and LOOK_EYES: a texture, see TEXTURE_FACE_MAP */
     int32_t eye_colors;              /* for LOOK_EYES: a texture of 16 by 16 colors; each piece of the eyes is multiplied by one */
     float nose_line[2];              /* for issue 6 */
-    uint32_t fades, shows_through;   /* for issue 6: bangs that let brows and eyes through */
+    uint32_t fades;                  /* 1: bangs that let through what shows_through. Only of a drawn look */
+    uint32_t shows_through;          /* 1: a brow or the like. Only of a face */
     uint8_t more_look[32];           /* what shines by itself after a texture of its own, and edges of a color of their own; no default outfit has them */
 };
 

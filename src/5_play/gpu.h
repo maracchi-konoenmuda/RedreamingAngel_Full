@@ -23,6 +23,10 @@ enum gpu_ways {
     GPU_ONE_SIDE = 8,    /* only triangles whose corners go clockwise */
     GPU_OTHER_SIDE = 16, /* only the others, and only where they are nearer than what is there */
     GPU_ASIDE = 32,      /* onto the picture aside */
+    /* Beside how far away it is, each pixel has a mark, 0 at first: the list's stencil reference. */
+    GPU_MARKS = 64,             /* leaves its mark */
+    GPU_WHERE_MARKED = 128,     /* only where its mark is */
+    GPU_WHERE_NOT_MARKED = 256, /* only where it is not */
 };
 
 void gpu_start(HWND window, bool watched);    /* watched: with Direct3D's debug layer, and not waiting for the screen */

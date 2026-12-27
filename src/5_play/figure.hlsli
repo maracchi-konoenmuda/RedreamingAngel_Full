@@ -5,6 +5,7 @@
 #include "camera.hlsli"
 
 ConstantBuffer<paint> material : register(b1);
+ConstantBuffer<head_values> head : register(b2);                    /* the one she has where this part belongs to it */
 StructuredBuffer<vertex> vertices : register(t0);
 StructuredBuffer<joint> joints : register(t1);
 Texture2D<float4> textures[TEXTURES_OF_MATERIAL] : register(t2);    /* TEXTURE_COLORS and so on */

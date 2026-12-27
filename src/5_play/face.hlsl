@@ -6,8 +6,6 @@
  * The formulas are the game's, as the earlier viewer has them. */
 #include "look.hlsli"
 
-ConstantBuffer<head_values> head : register(b2);
-
 /* Set by eye in the earlier viewer. */
 static const float HAIR_SHADOW_FALLS = 0.44;                      /* m, for what is marked most; what is, is marked a fiftieth of that or less */
 static const float HAIR_SHADOW_SOFTNESS = 0.0007;                 /* m, from its edge to either side */

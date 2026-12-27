@@ -5,7 +5,7 @@
  * All of them look at the audience, whichever way their heads are turned: so only the light tells how a head is turned. */
 #include "made_up_look.h"
 
-enum texture { GREY, MAP, EYE_COLORS_16, TEXTURES };
+enum texture { GREY, MAP, EYE_COLORS_16, LEVEL, HIDES_BELOW, TEXTURES };
 enum { TEXTURE_SIDE = 64 };
 enum { GREEN_EYE = 2 * 16 + 3, CLEAR_EYE = 2 * 16 + 9 };    /* which of the eyes' colors */
 
@@ -19,13 +19,15 @@ static void put_texture(enum texture which)
     for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) {
         uint8_t c[4] = { 170, 170, 170, 255 };
         if (which == MAP) { c[0] = (uint8_t)(255 * (x + 0.5) / TEXTURE_SIDE); c[1] = c[2] = 0; c[3] = y < TEXTURE_SIDE / 4 ? 0 : 255; }
+        if (which == LEVEL) c[0] = c[1] = c[2] = 128;                             /* no bumps, neither lighter nor darker */
+        if (which == HIDES_BELOW) { c[0] = y < TEXTURE_SIDE / 2 ? 255 : 0; c[1] = c[2] = 0; }
         /* A color for each number, the first in the last row: here only two are other than black. */
         if (which == EYE_COLORS_16) { c[0] = c[2] = 0; c[1] = y == 13 && x == GREEN_EYE % 16 ? 128 : 0; c[3] = y == 13 && x == CLEAR_EYE % 16 ? 0 : 255; }
         put(c, 4);
     }
 }
 
-enum material { FACE, EYE, MATERIALS, SHADES_FACE = -2 };    /* the last is none, but marks what throws the hair's shadow */
+enum material { FACE, EYE, BROW, BANGS, MATERIALS, SHADES_FACE = -2 };    /* the last is none, but marks what throws the hair's shadow */
 static void put_material(enum material which)
 {
     plain_material(GREY);
@@ -35,13 +37,18 @@ static void put_material(enum material which)
     set_three(stuff(1, HALF_SHADOW), 0.1, 0.1, 0.5);
     set_number(SKIN, 5);
     if (which == EYE) { set_number(LOOK, 3); set_number(EYE_COLORS, EYE_COLORS_16); set_number(LAID_OVER, 1); }
+    if (which == BROW) { set_number(SHOWS_THROUGH, 1); set_three(COLOR, 0, 1, 0); }
+    if (which == BANGS) {
+        set_number(LOOK, 1); set_number(FADES, 1); set_three(COLOR, 1, 0, 0); set_float(METALLIC, 0);
+        set_number(NORMALS, LEVEL); set_number(MADE_OF, LEVEL); set_number(FINISH, HIDES_BELOW);
+    }
     put(material, sizeof material);
 }
 
 /* ---- The faces ---- */
 
 enum { BY_MAP = 16, SECOND_STUFF = 1 };       /* what the third of a corner's marks says */
-enum face_of { AHEAD, TURNED_AWAY, TURNED_PAST, OWN_NUMBERS, OWN_NUMBERS_OTHERWISE, UNDER_THE_JAW, OF_OTHER_STUFF, EYED, FACES };
+enum face_of { AHEAD, TURNED_AWAY, TURNED_PAST, OWN_NUMBERS, OWN_NUMBERS_OTHERWISE, UNDER_THE_JAW, OF_OTHER_STUFF, EYED, LOOKING_AWAY, UNDER_BANGS, ASIDE_UNDER_BANGS, FACES };
 static const struct face {
     double head_turned;                       /* degrees, towards the light if more than 0 */
     uint8_t marked;
@@ -56,6 +63,9 @@ static const struct face {
     [UNDER_THE_JAW] = { 0, BY_MAP, 1 },
     [OF_OTHER_STUFF] = { 0, BY_MAP | SECOND_STUFF },
     [EYED] = { 0, BY_MAP },
+    [LOOKING_AWAY] = { 125, 0 },
+    [UNDER_BANGS] = { 0, BY_MAP },
+    [ASIDE_UNDER_BANGS] = { 92, BY_MAP },
 };
 enum { COLUMNS = 5 };
 static const double APART = 0.55, HALF_FACE = 0.2;    /* m */
@@ -103,6 +113,11 @@ static void put_square(const struct square *s)
 static const struct square ON_THEM[] = {
     { "Eye", EYED, EYE, 0, 0.1, 0.01, 0.08, GREEN_EYE },
     { "Eye", EYED, EYE, 0, -0.1, 0.01, 0.08, CLEAR_EYE },
+    /* The bangs reach further than the brow, and hide it below its middle. */
+    { "Eyebrows", UNDER_BANGS, BROW, -0.05, 0, 0.01, 0.06, 0 },
+    { "Hair", UNDER_BANGS, BANGS, 0, 0, 0.05, 0.13, 0 },
+    { "Eyebrows", ASIDE_UNDER_BANGS, BROW, -0.05, 0, 0.01, 0.06, 0 },
+    { "Hair", ASIDE_UNDER_BANGS, BANGS, 0, 0, 0.05, 0.13, 0 },
 };
 /* Hair before the middle of a face. The shadow it throws lies a mark of 128 lower and further from the light: 0.077 m each way. */
 static const struct square HAIR = { "HairShadow", AHEAD, SHADES_FACE, 0, 0.05, 0.05, 0.05, 128 };
@@ -173,12 +188,23 @@ static int as_without_hair(enum face_of face, double u, double v) { return alike
 
 static void hair_throws_its_shadow(void)
 {
-    /* The hair reaches from 0.375 to 0.625 across the face and from 0.5 to 0.75 upwards; its shadow lies 0.19 further left and lower. */
+    /* The hair reaches from 0.375 to 0.625 across the face and from 0.5 to 0.75 upwards; its shadow lies 0.19 further left and lower.
+     * On all these heads it is seen, as they are all hers; but each has its own light. */
     check(sum(shaded_at(AHEAD, 0.69, 0.43)) < brightness(AHEAD, 0.69, 0.43) - 100, "hair throws its shadow on the face, away from the light");
     check(as_without_hair(AHEAD, 0.45, 0.68), "right behind the hair, towards the light, there is none, nor is the hair seen by what throws it");
     check(as_without_hair(AHEAD, 0.69, 0.62) && as_without_hair(AHEAD, 0.5, 0.43), "it ends where the hair does");
-    check(as_without_hair(TURNED_AWAY, 0.45, 0.43) && as_without_hair(TURNED_AWAY, 0.4, 0.6), "looking away from the light, hair throws none");
+    check(!as_without_hair(AHEAD, 0.585, 0.53), "it falls shorter when the light comes from the side");
+    check(sum(at(LOOKING_AWAY, 0.17, 0.43)) > 450 && as_without_hair(LOOKING_AWAY, 0.17, 0.43), "looking away from the light, hair throws none");
     check(as_without_hair(OF_OTHER_STUFF, 0.69, 0.43), "it falls on skin alone");
+}
+
+static void brows_show_through_bangs(void)
+{
+    struct color_seen brow = at(UNDER_BANGS, 0.375, 0.58), bangs = at(UNDER_BANGS, 0.72, 0.58);
+    check(brow.green > 120 && brow.red < 60, "brows show through the bangs");
+    check(bangs.red > 120 && bangs.green < 40 && bangs.blue < 40, "the skin beside them does not");
+    check(alike(at(UNDER_BANGS, 0.375, 0.42), at(UNDER_BANGS, 0.72, 0.42), 1), "nor do brows where the bangs are painted to hide them");
+    check(alike(at(ASIDE_UNDER_BANGS, 0.375, 0.58), at(ASIDE_UNDER_BANGS, 0.72, 0.58), 1), "nor when the head looks aside");
 }
 
 int main(void)
@@ -192,5 +218,6 @@ int main(void)
     shadow_follows_the_light();
     eyes_lie_on_the_face();
     hair_throws_its_shadow();
+    brows_show_through_bangs();
     return finish();
 }

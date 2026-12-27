@@ -10,8 +10,8 @@
 #include <stdlib.h>
 
 enum { FRAMES = 2 };    /* one is shown while the next is drawn */
-static const DXGI_FORMAT FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM, DEPTH_FORMAT = DXGI_FORMAT_D32_FLOAT;
-static const DXGI_FORMAT DEPTH_BITS = DXGI_FORMAT_R32_TYPELESS, DEPTH_AS_READ = DXGI_FORMAT_R32_FLOAT;
+static const DXGI_FORMAT FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM, DEPTH_FORMAT = DXGI_FORMAT_D32_FLOAT_S8X24_UINT;
+static const DXGI_FORMAT DEPTH_BITS = DXGI_FORMAT_R32G8X24_TYPELESS, DEPTH_AS_READ = DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS;
 static const DXGI_FORMAT ASIDE_FORMAT = DXGI_FORMAT_R8_UNORM;
 enum { ASIDE_SIDE = 1024 };               /* pixels; half a millimetre each, before a face */
 enum { SMOOTHEST = 8 };                   /* samples of a texture seen from the side; more is hardly seen */
@@ -137,7 +137,7 @@ static D3D12_CPU_DESCRIPTOR_HANDLE view_place(int view)
     return place;
 }
 
-static void make_depth(void)    /* how far away what is drawn is, at each pixel */
+static void make_depth(void)    /* how far away what is drawn is at each pixel, and its mark */
 {
     depth = make_picture(DEPTH_BITS, (UINT)width, (UINT)height, 1, D3D12_RESOURCE_STATE_DEPTH_WRITE);
     D3D12_DEPTH_STENCIL_VIEW_DESC drawn = { .Format = DEPTH_FORMAT, .ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D };
@@ -345,6 +345,12 @@ void gpu_stop(void)
 
 ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const void *pixel, size_t pixel_size, unsigned ways)
 {
+    D3D12_DEPTH_STENCILOP_DESC marks = {
+        .StencilFailOp = D3D12_STENCIL_OP_KEEP, .StencilDepthFailOp = D3D12_STENCIL_OP_KEEP,
+        .StencilPassOp = ways & GPU_MARKS ? D3D12_STENCIL_OP_REPLACE : D3D12_STENCIL_OP_KEEP,
+        .StencilFunc = ways & GPU_WHERE_MARKED ? D3D12_COMPARISON_FUNC_EQUAL :
+                       ways & GPU_WHERE_NOT_MARKED ? D3D12_COMPARISON_FUNC_NOT_EQUAL : D3D12_COMPARISON_FUNC_ALWAYS,
+    };
     D3D12_GRAPHICS_PIPELINE_STATE_DESC about = {
         .pRootSignature = signature,
         .VS = { vertex, vertex_size },
@@ -362,6 +368,9 @@ ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const 
         .DepthStencilState = {
             .DepthEnable = (ways & (GPU_HIDDEN | GPU_HIDES)) != 0,
             .DepthWriteMask = ways & GPU_HIDES ? D3D12_DEPTH_WRITE_MASK_ALL : D3D12_DEPTH_WRITE_MASK_ZERO,
+            .StencilEnable = (ways & (GPU_MARKS | GPU_WHERE_MARKED | GPU_WHERE_NOT_MARKED)) != 0,
+            .StencilReadMask = 0xFF, .StencilWriteMask = ways & GPU_MARKS ? 0xFF : 0,
+            .FrontFace = marks, .BackFace = marks,
             .DepthFunc = ways & GPU_OTHER_SIDE ? D3D12_COMPARISON_FUNC_LESS : ways & GPU_HIDDEN ? D3D12_COMPARISON_FUNC_LESS_EQUAL : D3D12_COMPARISON_FUNC_ALWAYS,
         },
         .DSVFormat = ways & GPU_ASIDE ? DXGI_FORMAT_UNKNOWN : DEPTH_FORMAT,
@@ -407,13 +416,18 @@ ID3D12Resource *gpu_buffer(const void *data, size_t size)
     return buffer;
 }
 
-static void change(ID3D12GraphicsCommandList *in, ID3D12Resource *resource, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
+static void change_piece(ID3D12GraphicsCommandList *in, ID3D12Resource *resource, UINT piece, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
 {
     D3D12_RESOURCE_BARRIER barrier = {
         .Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION,
-        .Transition = { resource, D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, before, after },
+        .Transition = { resource, piece, before, after },
     };
     ID3D12GraphicsCommandList_ResourceBarrier(in, 1, &barrier);
+}
+
+static void change(ID3D12GraphicsCommandList *in, ID3D12Resource *resource, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
+{
+    change_piece(in, resource, D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, before, after);
 }
 
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT wide, UINT high, UINT mips, bool packed)
@@ -498,7 +512,9 @@ void gpu_draw_onto(enum gpu_onto onto)
         return;
     }
     bool reads = onto == GPU_ONTO_COLORS;
-    if (reads != depth_is_read) change(list, depth, reads ? D3D12_RESOURCE_STATE_DEPTH_WRITE : read, reads ? read : D3D12_RESOURCE_STATE_DEPTH_WRITE);
+    /* The marks, which are the second piece, stay as they are: faces leave them while the depth is read. */
+    if (reads != depth_is_read)
+        change_piece(list, depth, 0, reads ? D3D12_RESOURCE_STATE_DEPTH_WRITE : read, reads ? read : D3D12_RESOURCE_STATE_DEPTH_WRITE);
     depth_is_read = reads;
     D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(current), farthest = depth_place(reads);
     ID3D12GraphicsCommandList_OMSetRenderTargets(list, onto != GPU_ONTO_DEPTH, &target, FALSE, &farthest);
@@ -528,7 +544,7 @@ ID3D12GraphicsCommandList *gpu_begin(int new_width, int new_height, const float 
     D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(current);
     D3D12_CPU_DESCRIPTOR_HANDLE farthest = depth_place(false);
     gpu_draw_onto(GPU_ONTO_BOTH);
-    ID3D12GraphicsCommandList_ClearDepthStencilView(list, farthest, D3D12_CLEAR_FLAG_DEPTH, 1, 0, 0, NULL);
+    ID3D12GraphicsCommandList_ClearDepthStencilView(list, farthest, D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 1, 0, 0, NULL);
     ID3D12GraphicsCommandList_ClearRenderTargetView(list, target, background, 0, NULL);
     cover(width, height);
     ID3D12GraphicsCommandList_SetDescriptorHeaps(list, 1, &view_heap);
