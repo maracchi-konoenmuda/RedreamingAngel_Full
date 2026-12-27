@@ -4,7 +4,6 @@
  * Test:   tests/5_play/test_camera.c */
 #include "camera.h"
 #include <math.h>
-#include <string.h>
 
 static const float QUARTER = 1.57079633f;           /* 90 degrees */
 static const float TURN_PER_PIXEL = 0.005f;         /* a drag over a third of the window turns by some 120 degrees */
@@ -34,17 +33,16 @@ struct camera_view camera_look(const struct camera *c)
     return v;
 }
 
-void camera_constants(const struct camera *camera, float width_by_height, float *constants)
+struct camera_values camera_values(const struct camera *camera, float width_by_height)
 {
     struct camera_view v = camera_look(camera);
     float upwards = 1 / camera_half_height();
-    const float values[CAMERA_CONSTANTS] = {
-        v.eye[0], v.eye[1], v.eye[2], upwards / width_by_height,
-        v.right[0], v.right[1], v.right[2], upwards,
-        v.up[0], v.up[1], v.up[2], NEAR_PLANE,
-        v.forward[0], v.forward[1], v.forward[2],
+    return (struct camera_values){
+        .eye = { v.eye[0], v.eye[1], v.eye[2] }, .across = upwards / width_by_height,
+        .right = { v.right[0], v.right[1], v.right[2] }, .upwards = upwards,
+        .up = { v.up[0], v.up[1], v.up[2] }, .near_plane = NEAR_PLANE,
+        .forward = { v.forward[0], v.forward[1], v.forward[2] },
     };
-    memcpy(constants, values, sizeof values);
 }
 
 void camera_turn(struct camera *c, float pixels_right, float pixels_down)

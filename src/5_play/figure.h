@@ -1,7 +1,7 @@
-/* figure.h: the characters on the stage, in the colors of their textures. The drawn look is still to come (issue 5).
+/* figure.h: the characters on the stage: bodies, hair and clothes in the drawn look, faces in the colors of their textures (issue 6).
  * In:     characters, the pose of each and the camera
  * Out:    the characters, drawn into the picture
- * Test:   tests/5_play/test_dance.c */
+ * Test:   tests/5_play/test_look.c */
 #pragma once
 #include "camera.h"
 #include "gpu.h"
@@ -13,5 +13,7 @@ void figure_start(void);      /* what they share, before the first is made */
 void figure_stop(void);
 
 struct figure *figure_create(const struct character *character);    /* she must stay open as long as her figure */
-void figure_draw(ID3D12GraphicsCommandList *list, struct figure *figure, const struct pose *pose, const struct camera *camera, float width_by_height);
+/* All of them together, as light runs along the edge of one where she stands before another. A figure may be NULL: then her pose is not looked at. */
+void figures_draw(ID3D12GraphicsCommandList *list, int count, struct figure *const *figures, const struct pose *const *poses,
+                  const struct camera *camera, float width_by_height);
 void figure_free(struct figure *figure);                            /* NULL: nothing to do */

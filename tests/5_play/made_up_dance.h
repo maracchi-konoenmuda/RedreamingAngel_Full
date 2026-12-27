@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { DANCE_FRAMES = 241, CHARACTER_ROOM = 1 << 20, SONG_RATE = 8000 };
+enum { DANCE_FRAMES = 241, CHARACTER_ROOM = 4 << 20, SONG_RATE = 8000 };
 static const double DANCED_FROM = 0.5, DANCE_SECONDS = 4, SONG_SECONDS = 4.6;    /* s; the first and the last in the song */
 
 enum { ELDREDA, LINDVERNE, DRACAENE, THREE };

@@ -17,11 +17,10 @@ void floor_start(void)
 
 void floor_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, float width_by_height)
 {
-    float constants[CAMERA_CONSTANTS + 1];
-    camera_constants(camera, width_by_height, constants);
-    constants[CAMERA_CONSTANTS] = FLOOR_BACKGROUND[0];
+    struct camera_values values = camera_values(camera, width_by_height);
+    values.own_0 = FLOOR_BACKGROUND[0];
     ID3D12GraphicsCommandList_SetPipelineState(list, pipeline);
-    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, 0, _countof(constants), constants, 0);
+    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof values / 4, &values, 0);
     ID3D12GraphicsCommandList_DrawInstanced(list, 4, 1, 0, 0);
 }
 
