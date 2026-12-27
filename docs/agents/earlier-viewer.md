@@ -50,4 +50,5 @@ To bring it to a point, a turn, a tilt and a distance:
 ## What differs without being a fault
 
 - The stage: compare the dancers only.
-- Small parts for which no movement is stored swing there, and here follow the body until #16 and #21. Pull request #41 lists those of Moonlit. Hair, skirts, capes and tails have stored movement, and look the same in both.
+- In the dance, small parts for which no movement is stored swing there, and here follow the body until #21. Pull request #41 lists those of Moonlit. Hair, skirts, capes and tails have stored movement, and look the same in both.
+- While somebody stands or is driven, they swing in both. Standing, at the same moment of the clip and after 20 s in it, the places are the same to 0.2 mm (`swing` here, `report` there). Driven, the steps fall differently, so what hangs loosely lies some millimetres apart, and up to 5 cm at its fastest.

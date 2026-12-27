@@ -15,10 +15,12 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `reader.c` | opens a file of any of these kinds and checks that it is whole; gives out its things one after another |
 | `character_inside.h` | what those share who read a character or her dance |
 | `rest.c` | finds its way through what follows the clips: what is stored for swinging, looking and driving |
+| `cloths.c` | checks what is stored for swinging |
 | `reason.c` | says in plain words why a file cannot be used |
 | `dance_text.c` | reads a dance's text file, says what is wrong in it, and tells section, bar and beat of a moment |
 | `place.c` | where the project's folders and the dance's text file lie, wherever a program is started from |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip or a dance |
+| `swing.c` | works out where hair, clothes and what dangles hang, wherever her clips leave them still |
 | `vertex.h` | how vertices and stuffs lie in the file and in the graphics card's memory: both C and HLSL read it |
 
 ## The files
@@ -31,7 +33,17 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 
 Each says in its first bytes which kind and which version it is, and carries a checksum. A dance knows the checksum of the file it was made for, and is refused with any other. The dance of another outfit has to be as long as that of the default outfit, but does not say which one that is: so a new try at a section changes only the `.dance` file.
 
-The settings for swinging, looking and driving are taken over from the earlier project as they are. Nothing reads those for swinging and looking yet; [#16](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/16) will.
+The settings for swinging, looking and driving are taken over from the earlier project as they are. Nothing reads those for looking yet.
+
+## What swings
+
+`swing.c` takes a character, the clips she is in and her pose, and gives back the pose with what swings in it. It knows nothing of the viewer.
+
+- **What a clip keys stays keyed.** A bone swings only if neither it nor anything that hangs from it moves in the clip. Much of the hair, the capes and the skirts is keyed in the clips for standing and being driven, so these move as the game has them.
+- **From clip to clip.** While one clip goes over into the next, a bone that swings in the one and is keyed in the other goes over with them, and never jumps. One that is let loose goes on from where the clip had it, as fast as it was.
+- **Lines and settings.** What swings hangs in lines from node to node, each with a bone along it. The game's settings say of each how heavy it is, how much it is slowed down, how firmly it keeps the shape that the clip gives it, how far it may turn, what it is kept out of, and what it is tied to. Some of it sways by itself as well.
+- **Steps.** It goes on in steps of 8 ms, whatever the picture rate, and what is seen lies between the last two. In slow motion there are fewer steps, so it is slower with her.
+- **Memory.** All that is carried from step to step is one piece of memory without pointers for each character. So several cores can each have a dancer of their own, and a moment can be kept and gone on from.
 
 ## How a character is driven
 

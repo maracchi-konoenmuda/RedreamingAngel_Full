@@ -47,7 +47,7 @@ A frame is 1/60 s, counted from the beginning of the song. A step always lands o
 
 A repeated section goes from its last frame to its first bar without a gap, dance and song together. If you go elsewhere meanwhile, by F7, a click, a step or F6, the section you arrive in is repeated from then on. Before the first section, that one is repeated once it is reached; after the last one nothing is, and the dance ends.
 
-They can change at any moment, dancing or not: dance, song and camera go on as they were. Hair and clothes of Moonlit move as it is stored for them; parts for which nothing is stored follow the body, until swing is built ([#16](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/16), [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21)).
+They can change at any moment, dancing or not: dance, song and camera go on as they were. Hair and clothes of Moonlit move as it is stored for them; parts for which nothing is stored swing while she stands or is driven, and follow the body in the dance until [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21).
 
 Each has a file of her own and one with her dance, and the same once more for Moonlit. If her file or her dance is missing or damaged, the program names it, and the others dance. If only one of those for Moonlit is, it is named too, and she dances on in her default outfit.
 
@@ -68,7 +68,9 @@ She stops when you let go, as in the game: with the step she is in. If you choos
 
 F6 puts all three back on their marks and begins the dance. Space goes on with a stopped dance, and any jump or step moves on in it; then too all are back in their places in it. While the dance plays, these keys do nothing, so nobody can leave her place.
 
-The camera stays where it is, and she can run out of its sight; the arrow keys and the mouse take it after her. Beyond the edges of the stage she throws no shadow. Hair and clothes do not swing yet ([#16](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/16)).
+The camera stays where it is, and she can run out of its sight; the arrow keys and the mouse take it after her. Beyond the edges of the stage she throws no shadow.
+
+Hair, capes, skirts and what dangles swing while she is driven, and while she stands before the dance or after it. In much of this the game's own clips say how they move; the rest answers to how she moves, and comes to rest when she does. In the dance itself, paused or not, nothing swings yet ([#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21)).
 
 ## The timeline
 
@@ -115,7 +117,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Separating | the dance is taken out of the earlier project's characters, and the clips of combat go; needed once | [`src/0_separate/`](src/0_separate/README.md) |
 | Reading | the dancers' movement is read from the video, section by section | [`src/1_read/`](src/1_read/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | not here yet: [#19](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/19) |
-| Clothes and swing | arms are kept out of the clothes; hair and clothes swing | not here yet: [#20](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/20), [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21) |
+| Clothes and swing | arms are kept out of the clothes; hair and clothes swing in the dance too, not only while somebody stands or is driven | not here yet: [#20](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/20), [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21) |
 | Joining | sections are put together, with faces | not here yet: [#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22) |
 | Playing | the review room shows the dance | [`src/5_play/`](src/5_play/README.md) |
 | Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |
