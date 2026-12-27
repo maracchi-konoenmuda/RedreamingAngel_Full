@@ -47,7 +47,7 @@ static const struct step STEPS[] = {
     { "bodies, clothes and hair, with the shadows on them", GPU_SHADOW | GPU_DEPTH | GPU_LEFT_MARKS, GPU_STAGE, SOLID },
     { "bangs over what shows through them", GPU_SHADOW | GPU_DEPTH | GPU_LEFT_MARKS, GPU_STAGE, SEE_THROUGH },
     { "outlines", 0, GPU_STAGE | GPU_DEPTH, OUTLINES },
-    { "what is laid over a dancer: last, or there would be nothing yet for it to lie over", GPU_SHADOW | GPU_DEPTH, GPU_STAGE, LAID_OVER },
+    { "what is laid over a dancer: last, or there would be nothing yet for it to lie over", GPU_DEPTH, GPU_STAGE, LAID_OVER },
     { "the floor's dots, seen from below, before the dancers", 0, GPU_STAGE, NO_LAYER, draw_floor_before },
     { "the stage into the window, with smooth edges", GPU_STAGE, GPU_WINDOW },
     { "what glows on the stage, at half the size", GPU_STAGE, GLOW_1 },
