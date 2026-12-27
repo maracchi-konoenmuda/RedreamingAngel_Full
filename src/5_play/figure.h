@@ -17,6 +17,7 @@ struct figure *figure_create(const struct character *character, struct figure *i
 /* What of them is drawn; in which order, picture.c says. */
 enum figure_layer {
     NO_LAYER,
+    SHADOW_THROWN, /* all that keeps the light away, as the light sees it */
     DEPTH,         /* how far away all is that hides what is behind it, but for bangs */
     HAIR_SHADE,    /* where hair shades a face */
     FACES,

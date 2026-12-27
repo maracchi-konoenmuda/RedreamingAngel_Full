@@ -23,13 +23,19 @@ void gpu_pipeline_start(void)
         [GPU_ROOT_LAST_CONSTANTS] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV, .Descriptor = { .ShaderRegister = 2 } },
     };
     /* Sharp also where a surface is seen from the side. */
-    D3D12_STATIC_SAMPLER_DESC samplers[2] = { {
+    D3D12_STATIC_SAMPLER_DESC samplers[3] = { {
         .Filter = D3D12_FILTER_ANISOTROPIC, .MaxAnisotropy = SMOOTHEST, .MaxLOD = D3D12_FLOAT32_MAX, .ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER,
         .AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP, .AddressV = D3D12_TEXTURE_ADDRESS_MODE_WRAP, .AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP,
     } };
     samplers[1] = samplers[0];
     samplers[1].ShaderRegister = 1;
     samplers[1].AddressU = samplers[1].AddressV = samplers[1].AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+    /* Beyond the picture from the light everything is lit. */
+    samplers[2] = (D3D12_STATIC_SAMPLER_DESC){
+        .Filter = D3D12_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT, .MaxLOD = D3D12_FLOAT32_MAX, .ShaderRegister = 2,
+        .ComparisonFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL, .BorderColor = D3D12_STATIC_BORDER_COLOR_OPAQUE_WHITE,
+        .AddressU = D3D12_TEXTURE_ADDRESS_MODE_BORDER, .AddressV = D3D12_TEXTURE_ADDRESS_MODE_BORDER, .AddressW = D3D12_TEXTURE_ADDRESS_MODE_BORDER,
+    };
     D3D12_ROOT_SIGNATURE_DESC about = { .NumParameters = _countof(parameters), .pParameters = parameters,
                                         .NumStaticSamplers = _countof(samplers), .pStaticSamplers = samplers };
     ID3DBlob *bytes = NULL;
@@ -73,11 +79,11 @@ ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const 
             .FrontFace = marks, .BackFace = marks,
             .DepthFunc = ways & GPU_OTHER_SIDE ? D3D12_COMPARISON_FUNC_LESS : ways & GPU_HIDDEN ? D3D12_COMPARISON_FUNC_LESS_EQUAL : D3D12_COMPARISON_FUNC_ALWAYS,
         },
-        .DSVFormat = ways & (GPU_ASIDE | GPU_ON_WINDOW) ? DXGI_FORMAT_UNKNOWN : GPU_DEPTH_FORMAT,
+        .DSVFormat = ways & (GPU_ASIDE | GPU_ON_WINDOW) ? DXGI_FORMAT_UNKNOWN : ways & GPU_ON_SHADOW ? GPU_SHADOW_FORMAT : GPU_DEPTH_FORMAT,
         .PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE,
         .NumRenderTargets = pixel ? 1 : 0,
         .RTVFormats = { !pixel ? DXGI_FORMAT_UNKNOWN : ways & GPU_ASIDE ? GPU_ASIDE_FORMAT : GPU_FORMAT },
-        .SampleDesc = { ways & GPU_ON_WINDOW ? 1 : GPU_SAMPLES, 0 },
+        .SampleDesc = { ways & (GPU_ON_WINDOW | GPU_ON_SHADOW) ? 1 : GPU_SAMPLES, 0 },
     };
     ID3D12PipelineState *pipeline;
     gpu_must(ID3D12Device_CreateGraphicsPipelineState(gpu.device, &about, &IID_ID3D12PipelineState, (void **)&pipeline), "set up a shader");

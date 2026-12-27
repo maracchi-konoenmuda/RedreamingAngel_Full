@@ -13,7 +13,10 @@ enum { GPU_SAMPLES = 4 };   /* for each pixel of the stage: what an edge covers 
 #define GPU_DEPTH_FORMAT DXGI_FORMAT_D32_FLOAT_S8X24_UINT
 #define GPU_DEPTH_BITS DXGI_FORMAT_R32G8X24_TYPELESS                    /* the same, to be drawn onto and read */
 #define GPU_DEPTH_AS_READ DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS
-enum { GPU_DEPTH_VIEW = 128 * GPU_TEXTURES, GPU_HAIR_SHADE_VIEW, GPU_VIEWS };    /* what the shaders may read: the sets of textures, and after them what was drawn */
+#define GPU_SHADOW_FORMAT DXGI_FORMAT_D32_FLOAT
+#define GPU_SHADOW_BITS DXGI_FORMAT_R32_TYPELESS
+#define GPU_SHADOW_AS_READ DXGI_FORMAT_R32_FLOAT
+enum { GPU_DEPTH_VIEW = 128 * GPU_TEXTURES, GPU_HAIR_SHADE_VIEW, GPU_SHADOW_VIEW, GPU_VIEWS };    /* what the shaders may read: the sets of textures, and after them what was drawn */
 
 extern struct gpu {
     ID3D12Device *device;

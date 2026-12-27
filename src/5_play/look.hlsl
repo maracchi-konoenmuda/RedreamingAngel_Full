@@ -3,10 +3,12 @@
  * Out:    her color at each pixel
  * Test:   tests/5_play/test_look.c
  *
- * The formulas are the game's, as the earlier viewer has them. She casts no shadow on herself yet (issue 7). */
+ * The formulas are the game's, as the earlier viewer has them. */
 #include "look.hlsli"
+#include "shadow.hlsli"
 
 /* Set by eye in the earlier viewer. */
+static const float IN_SHADOW = 0;                  /* where light does not reach her, she is lit as if turned so far away from it: the first shadow */
 static const float EDGE_LIGHT = 1.6;               /* how strong it is */
 static const float EDGE_LIGHT_WIDTH = 0.004;       /* m */
 static const float EDGE_LIGHT_OWN_HUE = 0.35;      /* how far it leans from the light's hue to the stuff's own */
@@ -120,6 +122,8 @@ float3 drawn_look(corner c, bool front, uint number_of_sample)
 
     float facing = dot(normal, to_light);
     float light = lerp(facing, further_round(facing, normal), c.goes_round) + bump.b * 2 - 1;
+    float reached = reached_on_her(c.place, front ? smooth_normal : -smooth_normal);
+    light = lerp(min(light, IN_SHADOW), light, reached);
     float3 lit = light_by(steps_of(light, s.softness), s, is_skin, is_hair, metres);
 
     /* Where something shines by itself, the finish has that above a fifth, and the matcap below. */
@@ -130,7 +134,7 @@ float3 drawn_look(corner c, bool front, uint number_of_sample)
     float metal = material.metallic * of.g;
     float3 matt = color * 0.96 * (1 - metal);
     float3 shine = material.highlights * s.highlight * lerp(0.04, color, metal) * lit *
-                   shine_at(normal, to_eye, light, of.b, material.glossiness * finish.g, s);
+                   shine_at(normal, to_eye, light, of.b, material.glossiness * finish.g, s) * reached;
     float3 result = matt * lit + shine + max(0, shine - 1) + LIGHT_EVERYWHERE * color;
     if (material.glows) result += s.glow * max(0, 1.25 * (finish.b - 0.2)) * color;
 

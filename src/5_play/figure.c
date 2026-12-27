@@ -15,6 +15,7 @@
 #include "hair_shade_ps.h"
 #include "look_ps.h"
 #include "bangs_ps.h"
+#include "shadow_vs.h"
 #include "line_vs.h"
 #include "line_ps.h"
 #include <stdlib.h>
@@ -44,7 +45,7 @@ struct figure {
 
 static int white, clear;
 static ID3D12PipelineState *depth_only[2], *solid[2], *drawn[2], *laid_over[2], *faces[2], *eyes[2], *bangs[2], *see_through[2];    /* [1]: seen from both sides */
-static ID3D12PipelineState *outline, *face_outline, *hair_shade;
+static ID3D12PipelineState *outline, *face_outline, *hair_shade, *shadow;
 
 static bool is_seen(const struct character *her, const struct part *part, const struct file_patch *patch)
 {
@@ -142,6 +143,7 @@ void figure_start(void)
     outline = gpu_pipeline(line_vs, sizeof line_vs, line_ps, sizeof line_ps, GPU_OTHER_SIDE | GPU_HIDDEN | GPU_HIDES);
     face_outline = gpu_pipeline(line_vs, sizeof line_vs, face_line_ps, sizeof face_line_ps, GPU_OTHER_SIDE | GPU_HIDDEN | GPU_HIDES);
     hair_shade = gpu_pipeline(hair_shade_vs, sizeof hair_shade_vs, hair_shade_ps, sizeof hair_shade_ps, GPU_ASIDE);
+    shadow = gpu_pipeline(shadow_vs, sizeof shadow_vs, NULL, 0, GPU_ON_SHADOW | GPU_HIDDEN | GPU_HIDES);
     for (int both = 0; both < 2; both++) {
         unsigned side = both ? 0 : GPU_ONE_SIDE;
         depth_only[both] = gpu_pipeline(figure_vs, sizeof figure_vs, NULL, 0, side | GPU_HIDDEN | GPU_HIDES);
@@ -160,6 +162,7 @@ void figure_stop(void)
     ID3D12PipelineState_Release(outline);
     ID3D12PipelineState_Release(face_outline);
     ID3D12PipelineState_Release(hair_shade);
+    ID3D12PipelineState_Release(shadow);
     for (int both = 0; both < 2; both++) {
         ID3D12PipelineState_Release(depth_only[both]);
         ID3D12PipelineState_Release(drawn[both]);
@@ -262,6 +265,7 @@ static ID3D12PipelineState *pipeline_for(enum figure_layer layer, const struct f
     bool both = m->both_sides != 0, laid = m->laid_over != 0, of_face = m->look == LOOK_FACE || m->look == LOOK_EYES;
     bool fades = m->fades && m->look == LOOK_DRAWN && !laid;
     switch (layer) {
+    case SHADOW_THROWN: return !laid && m->look != LOOK_EYES ? shadow : NULL;
     case DEPTH: return !laid && !fades ? depth_only[both] : NULL;
     case FACES: return m->look == LOOK_FACE ? faces[both] : NULL;
     case EYES: return m->look == LOOK_EYES ? eyes[both] : NULL;
@@ -313,7 +317,7 @@ static void draw_layer(ID3D12GraphicsCommandList *list, const struct figure *f, 
  * and it comes to rest. */
 static struct vector light_seen_along(const float *forward)
 {
-    static const struct vector FROM_THE_FRONT = { 0.470f, 0.470f, 0.747f };
+    static const struct vector FROM_THE_FRONT = { LIGHT_FROM_THE_FRONT };
     static const float STEEP = 0.08f;                 /* so little aside is as good as straight from above */
     const struct vector l = FROM_THE_FRONT;
     float x = -forward[0], z = -forward[2], round = atan2f(x, z), aside = fminf(sqrtf(x * x + z * z) / STEEP, 1);

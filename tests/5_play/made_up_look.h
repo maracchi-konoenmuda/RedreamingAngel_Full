@@ -35,10 +35,12 @@ static void plain_material(uint32_t texture)
     }
 }
 
+static int who_is_made = ELDREDA;    /* whose file the next is */
+
 static void begin_character(void)
 {
     file_size = 20;
-    put_words(MADE_UP[ELDREDA].in_the_game, 64); put_words("Default", 64);
+    put_words(MADE_UP[who_is_made].in_the_game, 64); put_words("Default", 64);
     put_number(0);
 }
 
@@ -52,7 +54,7 @@ static void write_still(const wchar_t *folder)
     uint32_t head[3] = { 26, (uint32_t)file_size, made_up_checksum(file_bytes + 20, file_size - 20) };
     memcpy(file_bytes, "CHARACTR", 8);
     memcpy(file_bytes + 8, head, sizeof head);
-    write_file(folder, MADE_UP[ELDREDA].file, file_bytes, file_size);
+    write_file(folder, MADE_UP[who_is_made].file, file_bytes, file_size);
 }
 
 static const uint32_t NO_HEAD = UINT32_MAX;

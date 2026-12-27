@@ -46,7 +46,7 @@ ID3D12Resource *gpu_make_picture(DXGI_FORMAT format, UINT wide, UINT high, UINT 
     D3D12_RESOURCE_DESC about = {
         .Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D, .Width = wide, .Height = high, .DepthOrArraySize = 1, .MipLevels = (UINT16)mips,
         .Format = format, .SampleDesc = { samples, 0 },
-        .Flags = !empty ? 0 : format == GPU_DEPTH_BITS ? D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL : D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET,
+        .Flags = !empty ? 0 : format == GPU_DEPTH_BITS || format == GPU_SHADOW_BITS ? D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL : D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET,
     };
     ID3D12Resource *picture;
     gpu_must(ID3D12Device_CreateCommittedResource(gpu.device, &heap, D3D12_HEAP_FLAG_NONE, &about, state, empty,

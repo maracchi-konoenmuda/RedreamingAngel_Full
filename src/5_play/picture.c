@@ -29,7 +29,8 @@ static const struct step {
     enum figure_layer layer;                              /* of the dancers; or, if it is NO_LAYER: */
     void (*draw)(List *list, const struct picture *p);    /* NULL: what it writes is what it reads, made smooth */
 } STEPS[] = {
-    { "the floor, seen from above", 0, GPU_STAGE, NO_LAYER, draw_floor_behind },
+    { "how far from the light the dancers are", 0, GPU_SHADOW, SHADOW_THROWN },
+    { "the floor, seen from above, with the shadows on it", GPU_SHADOW, GPU_STAGE, NO_LAYER, draw_floor_behind },
     { "lines and numbers, which hide no dancer", 0, GPU_STAGE, NO_LAYER, draw_marks },
     { "how far away the dancers are, for the light along their edges", 0, GPU_DEPTH, DEPTH },
     { "where hair shades a face", 0, GPU_HAIR_ROUGH, HAIR_SHADE },
@@ -37,10 +38,10 @@ static const struct step {
     { "faces; what shows through bangs leaves her mark", GPU_DEPTH | GPU_HAIR_SHADE, GPU_STAGE | GPU_LEFT_MARKS, FACES },
     { "eyes", GPU_DEPTH, GPU_STAGE, EYES },
     { "how far away the bangs are: only now, or they would hide the brows", 0, GPU_DEPTH, BANGS_DEPTH },
-    { "bodies, clothes and hair", GPU_DEPTH | GPU_LEFT_MARKS, GPU_STAGE, SOLID },
-    { "bangs over what shows through them", GPU_DEPTH | GPU_LEFT_MARKS, GPU_STAGE, SEE_THROUGH },
+    { "bodies, clothes and hair, with the shadows on them", GPU_SHADOW | GPU_DEPTH | GPU_LEFT_MARKS, GPU_STAGE, SOLID },
+    { "bangs over what shows through them", GPU_SHADOW | GPU_DEPTH | GPU_LEFT_MARKS, GPU_STAGE, SEE_THROUGH },
     { "outlines", 0, GPU_STAGE | GPU_DEPTH, OUTLINES },
-    { "what is laid over a dancer: last, or there would be nothing yet for it to lie over", GPU_DEPTH, GPU_STAGE, LAID_OVER },
+    { "what is laid over a dancer: last, or there would be nothing yet for it to lie over", GPU_SHADOW | GPU_DEPTH, GPU_STAGE, LAID_OVER },
     { "the floor's dots, seen from below, before the dancers", 0, GPU_STAGE, NO_LAYER, draw_floor_before },
     { "the stage into the window, with smooth edges", GPU_STAGE, GPU_WINDOW, NO_LAYER, NULL },
     { "timeline and writing, as sharp as they are drawn", 0, GPU_WINDOW, NO_LAYER, draw_writing },

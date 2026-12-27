@@ -5,8 +5,11 @@
 #include "gpu_inside.h"
 #include "report.h"
 
-enum { WINDOW, STAGE, DEPTH, MARKS, HAIR_ROUGH, HAIR_SHADE, PICTURES };    /* the places of enum gpu_picture's bits */
+enum { WINDOW, STAGE, DEPTH, MARKS, HAIR_ROUGH, HAIR_SHADE, SHADOW, PICTURES };    /* the places of enum gpu_picture's bits */
 enum { HAIR_SIDE = 1024 };                /* pixels; half a millimetre each, before a face */
+/* From the light the stage is 8 by 6 m (shadow.hlsli says why): 2 mm for each pixel. The edge of a shadow on a dancer is 10 mm wide,
+ * five of them, so its steps are not seen. */
+enum { SHADOW_WIDE = 4096, SHADOW_HIGH = 3072 };
 
 #define READ_BY_SHADERS D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE
 
@@ -26,6 +29,8 @@ static const struct kind {
                      D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_RESOLVE_SOURCE, 0 },
     [HAIR_SHADE] = { GPU_ASIDE_FORMAT, 0, GPU_ASIDE_FORMAT, 1, HAIR_SIDE, HAIR_SIDE * GPU_MOST_ASIDE,
                      D3D12_RESOURCE_STATE_RESOLVE_DEST, READ_BY_SHADERS, GPU_HAIR_SHADE_VIEW },
+    [SHADOW] = { GPU_SHADOW_BITS, GPU_SHADOW_FORMAT, GPU_SHADOW_AS_READ, 1, SHADOW_WIDE, SHADOW_HIGH,
+                 D3D12_RESOURCE_STATE_DEPTH_WRITE, READ_BY_SHADERS, GPU_SHADOW_VIEW },
 };
 
 static ID3D12DescriptorHeap *target_heap, *depth_heap;    /* a place for each picture, and in the first a second one for the window */
@@ -47,7 +52,9 @@ static D3D12_CPU_DESCRIPTOR_HANDLE target_place(int picture)
     return place_in(target_heap, D3D12_DESCRIPTOR_HEAP_TYPE_RTV, picture == WINDOW ? PICTURES + gpu.current : (UINT)picture);
 }
 
-static D3D12_CPU_DESCRIPTOR_HANDLE depth_place(bool only_read) { return place_in(depth_heap, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, only_read); }
+enum depth_place { DRAWN_DEPTH, ONLY_READ_DEPTH, SHADOW_DEPTH, DEPTH_PLACES };
+static D3D12_CPU_DESCRIPTOR_HANDLE depth_place(enum depth_place which) { return place_in(depth_heap, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, which); }
+static bool has_no_colors(int picture) { return picture == DEPTH || picture == MARKS || picture == SHADOW; }
 
 static int wide(int picture) { return KINDS[picture].wide ? KINDS[picture].wide : gpu.width; }
 static int high(int picture) { return KINDS[picture].high ? KINDS[picture].high : gpu.height; }
@@ -64,20 +71,27 @@ static void take_window(void)
 static void make_depth_places(void)
 {
     D3D12_DEPTH_STENCIL_VIEW_DESC about = { .Format = GPU_DEPTH_FORMAT, .ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2DMS };
-    ID3D12Device_CreateDepthStencilView(gpu.device, pictures[DEPTH], &about, depth_place(false));
+    ID3D12Device_CreateDepthStencilView(gpu.device, pictures[DEPTH], &about, depth_place(DRAWN_DEPTH));
     about.Flags = D3D12_DSV_FLAG_READ_ONLY_DEPTH;
-    ID3D12Device_CreateDepthStencilView(gpu.device, pictures[DEPTH], &about, depth_place(true));
+    ID3D12Device_CreateDepthStencilView(gpu.device, pictures[DEPTH], &about, depth_place(ONLY_READ_DEPTH));
+}
+
+static void make_shadow_place(void)
+{
+    D3D12_DEPTH_STENCIL_VIEW_DESC about = { .Format = GPU_SHADOW_FORMAT, .ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D };
+    ID3D12Device_CreateDepthStencilView(gpu.device, pictures[SHADOW], &about, depth_place(SHADOW_DEPTH));
 }
 
 static void make(int picture)
 {
     const struct kind *k = &KINDS[picture];
     D3D12_CLEAR_VALUE empty = { .Format = k->drawn_as };
-    if (picture == DEPTH) empty.DepthStencil = (D3D12_DEPTH_STENCIL_VALUE){ 1, 0 };
+    if (has_no_colors(picture)) empty.DepthStencil = (D3D12_DEPTH_STENCIL_VALUE){ 1, 0 };
     if (picture == STAGE) for (int i = 0; i < 4; i++) empty.Color[i] = background[i];
     pictures[picture] = gpu_make_picture(k->format, (UINT)wide(picture), (UINT)high(picture), 1, k->samples, k->drawn_as ? &empty : NULL, k->written);
     now[picture] = k->written;
     if (picture == DEPTH) make_depth_places();
+    else if (picture == SHADOW) make_shadow_place();
     else if (k->drawn_as) ID3D12Device_CreateRenderTargetView(gpu.device, pictures[picture], NULL, target_place(picture));
     if (!k->view) return;
     D3D12_SHADER_RESOURCE_VIEW_DESC read = {
@@ -118,7 +132,7 @@ void gpu_pictures_start(const float around[4])
     for (int i = 0; i < 4; i++) background[i] = around[i];
     ask_for_samples();
     target_heap = gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, PICTURES + GPU_FRAMES, D3D12_DESCRIPTOR_HEAP_FLAG_NONE);
-    depth_heap = gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 2, D3D12_DESCRIPTOR_HEAP_FLAG_NONE);
+    depth_heap = gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, DEPTH_PLACES, D3D12_DESCRIPTOR_HEAP_FLAG_NONE);
     take_window();
     make_all(true);
 }
@@ -176,25 +190,28 @@ static void empty(int picture)
 {
     static const float NOTHING[4] = { 0 };
     if (picture == DEPTH)
-        ID3D12GraphicsCommandList_ClearDepthStencilView(gpu.list, depth_place(false), D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 1, 0, 0, NULL);
+        ID3D12GraphicsCommandList_ClearDepthStencilView(gpu.list, depth_place(DRAWN_DEPTH), D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 1, 0, 0, NULL);
+    else if (picture == SHADOW) ID3D12GraphicsCommandList_ClearDepthStencilView(gpu.list, depth_place(SHADOW_DEPTH), D3D12_CLEAR_FLAG_DEPTH, 1, 0, 0, NULL);
     else if (picture != MARKS && picture != WINDOW)
         ID3D12GraphicsCommandList_ClearRenderTargetView(gpu.list, target_place(picture), picture == STAGE ? background : NOTHING, 0, NULL);
 }
 
 void gpu_step(unsigned reads, unsigned writes)
 {
-    int onto = -1;
+    int onto = -1, as_large_as = 0;    /* the one with colors, if any */
     for (int i = 0; i < PICTURES; i++) {
         if (writes & 1u << i) make_ready(i, KINDS[i].written);
         else if (reads & 1u << i) make_ready(i, KINDS[i].read);
-        if (writes & 1u << i && i != DEPTH && i != MARKS) onto = i;
+        if (writes & 1u << i) as_large_as = i;
+        if (writes & 1u << i && !has_no_colors(i)) onto = i;
     }
-    bool with_depth = onto == STAGE || writes & GPU_DEPTH;
-    D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(max(onto, 0)), farthest = depth_place(now[DEPTH] != KINDS[DEPTH].written);
+    bool with_depth = onto == STAGE || writes & (GPU_DEPTH | GPU_SHADOW);
+    D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(max(onto, 0)), farthest = depth_place(
+        writes & GPU_SHADOW ? SHADOW_DEPTH : now[DEPTH] == KINDS[DEPTH].written ? DRAWN_DEPTH : ONLY_READ_DEPTH);
     ID3D12GraphicsCommandList_OMSetRenderTargets(gpu.list, onto >= 0, onto >= 0 ? &target : NULL, FALSE, with_depth ? &farthest : NULL);
     for (int i = 0; i < PICTURES; i++) if (writes & ~drawn & 1u << i) empty(i);
     drawn |= writes;
-    cover(0, 0, wide(max(onto, 0)), high(max(onto, 0)));
+    cover(0, 0, wide(as_large_as), high(as_large_as));
 }
 
 void gpu_smooth(enum gpu_picture from, enum gpu_picture to)
