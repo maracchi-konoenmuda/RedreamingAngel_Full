@@ -5,7 +5,7 @@
 #include <stdarg.h>
 
 enum { FRAMES = 240, RATE = 60 };    /* 4 s, so that it ends before the dance does */
-static const struct made_up_video REHEARSED = { .width = 320, .height = 180, .frames = FRAMES, .rate = RATE, .key_every = 48 };
+static const struct made_up_video REHEARSED = { .width = 320, .height = 180, .frames = FRAMES, .rate = RATE, .key_every = 48, .second = 1 };
 static const double WHOLE = 4.85;    /* s; the timeline goes from 0 to here, from 16 pixels right of the window's left to 16 left of its right */
 
 struct area { int left, top, width, height; };
@@ -84,8 +84,6 @@ static void run_looks(const char *name, const wchar_t *data, const struct made_u
     }
 }
 
-static struct moment looked(int nth) { return moment_written(nth); }
-
 /* ---- One clock ---- */
 
 static void plays_with_the_dance(const wchar_t *data)
@@ -100,7 +98,7 @@ static void plays_with_the_dance(const wchar_t *data)
     add("2.6 key Space");
     look(3, "and goes on with it");
     run_looks("video-plays", data, &REHEARSED, 0);
-    check(near_to(looked(1).at, 0.1, 0.0002) && near_to(looked(3).at, 2, 0.0002) && near_to(looked(4).at, 2.4, 0.0002), "the video does not hold up a hidden run");
+    check(near_to(moment_written(1).at, 0.1, 0.0002) && near_to(moment_written(3).at, 2, 0.0002) && near_to(moment_written(4).at, 2.4, 0.0002), "the video does not hold up a hidden run");
 }
 
 static void steps(const wchar_t *data)
@@ -114,7 +112,7 @@ static void steps(const wchar_t *data)
         if (i % SEEN_EVERY == 0 || i == STEPS - 1 || i == 2 * STEPS - 1) look(at, i < STEPS ? "every step back shows the frame before" : "every step on shows the next frame");
     }
     run_looks("video-steps", data, &REHEARSED, 0);
-    check(near_to(looked(look_count - 1).at, 3.4, 0.0002) && near_to(looked(look_count / 2 - 1).at, 3.4 - STEPS / 60.0, 0.0002), "as many steps on as back come to the same frame");
+    check(near_to(moment_written(look_count - 1).at, 3.4, 0.0002) && near_to(moment_written(look_count / 2 - 1).at, 3.4 - STEPS / 60.0, 0.0002), "as many steps on as back come to the same frame");
 }
 
 static void slow_motion(const wchar_t *data)
@@ -129,7 +127,7 @@ static void slow_motion(const wchar_t *data)
     add("3.1 key =\n3.1 key =");
     look(3.6, "and at full speed again");
     run_looks("video-slow", data, &REHEARSED, 0);
-    check(near_to(looked(0).at, 1.25, 0.0002) && near_to(looked(2).at, 1.75, 0.0002), "the dance is slow");
+    check(near_to(moment_written(0).at, 1.25, 0.0002) && near_to(moment_written(2).at, 1.75, 0.0002), "the dance is slow");
 }
 
 static void repeats(const wchar_t *data)
@@ -140,9 +138,10 @@ static void repeats(const wchar_t *data)
         for (int i = -2; i < 3; i++) look(2 * (round + 1) + i / 60.0, "where a section is repeated its last frame is followed by its first");
     look(5, "and it goes on so");
     add("5 key -");
-    for (int i = -3; i < 4; i++) look(8 + i / 60.0, "so it is in slow motion");
+    for (int i = -3; i < 4; i++) look(7 + i / 60.0, "so it is in slow motion");    /* at 5 s it is halfway, so at half speed it is there 2 s later */
     run_looks("video-repeats", data, &REHEARSED, 0);
-    check(near_to(looked(0).at, 0.5 + 2 - 2 / 60.0, 0.0003) && near_to(looked(3).at, 0.5 + 1 / 60.0, 0.0003), "the section is repeated");
+    check(near_to(moment_written(0).at, 0.5 + 2 - 2 / 60.0, 0.0003) && near_to(moment_written(3).at, 0.5 + 1 / 60.0, 0.0003), "the section is repeated");
+    check(near_to(moment_written(look_count - 7).at, 2.5 - 1.5 / 60, 0.0005) && near_to(moment_written(look_count - 1).at, 0.5 + 1.5 / 60, 0.0005), "also in slow motion");
 }
 
 static double x_of(double at) { return 16 + at * (640 - 32) / WHOLE; }
@@ -169,7 +168,7 @@ static void jumps(const wchar_t *data)
     add("2 mouse up %d 350", (int)x_of(0.7));
     look(2.3, "let go, it plays on from there");
     run_looks("video-jumps", data, &REHEARSED, 0);
-    check(looked(1).at > 2.49 && looked(4).at == 0 && near_to(looked(7).at, 2.1, 0.01) && near_to(looked(8).at, 0.7, 0.01), "the jumps go where they are meant to");
+    check(moment_written(1).at > 2.49 && moment_written(4).at == 0 && near_to(moment_written(7).at, 2.1, 0.01) && near_to(moment_written(8).at, 0.7, 0.01), "the jumps go where they are meant to");
 }
 
 static void beyond_its_end(const wchar_t *data)
@@ -185,7 +184,7 @@ static void beyond_its_end(const wchar_t *data)
     add("7.1 mouse up %d 350\n7.2 key F6", (int)x_of(4.4));
     look(7.2, "and one can go back from there");
     run_looks("video-ends", data, &REHEARSED, 0);
-    check(looked(1).at > 4.1 && looked(4).at > 4.3 && looked(5).at == 0, "the video is shorter than the song");
+    check(moment_written(1).at > 4.1 && moment_written(4).at > 4.3 && moment_written(5).at == 0, "the video is shorter than the song");
 }
 
 static void hides_and_comes_back(const wchar_t *data)
@@ -411,6 +410,7 @@ static void breaks_later(const wchar_t *data, const wchar_t *path)
 
 /* ---- Where it lies ---- */
 
+enum { NARROWEST_SEEN = 46 };    /* pixels; in a smaller one a square is no wider than a few pixels, and its corners have the colors of what is beside them too */
 enum { SEEN_FRAME = 17 };    /* its upper corners and its lower right one are white, its lower left one red */
 static const unsigned char BACKGROUND[3] = { 14, 14, 14 };
 
@@ -456,7 +456,7 @@ static void lies_in_the_left_half(const wchar_t *data)
         sprintf_s(what, sizeof what, "in a window of %d by %d it has its place in the left half", WINDOWS[i].width, WINDOWS[i].height);
         struct picture p = open_picture(name);
         int right = p.width == WINDOWS[i].width && p.height == WINDOWS[i].height;
-        if (a->width > 40) right = right && lies_at(&p, *a);
+        if (a->width >= NARROWEST_SEEN) right = right && lies_at(&p, *a);
         /* Nothing but the background is around it, neither of the video nor of the dance. */
         for (int y = 0; right && y < p.height; y++) for (int x = 0; x < p.width / 2; x++) {
             int inside = x >= a->left && x < a->left + a->width && y >= a->top && y < a->top + a->height;
@@ -499,8 +499,7 @@ static void dances_in_the_right_half(const wchar_t *data)
         char lines[256];
         sprintf_s(lines, sizeof lines, "0 size %d %d\n0 key F6\n1.5 key Space\n1.6 key H\n1.6 picture dances\n1.6 write\n", SIZES[i].width, SIZES[i].height);
         show("video-dance", data, lines);
-        struct picture p = open_picture("dances"), half = { p.width / 2, p.height, malloc((size_t)p.width / 2 * p.height * 3) };
-        for (int y = 0; y < p.height; y++) memcpy(half.pixels + (size_t)y * half.width * 3, pixel(&p, half.width, y), (size_t)half.width * 3);
+        struct picture p = open_picture("dances"), half = right_half(&p);
         struct seen_camera c = camera_written(0);
         double view = 2 * atan(tan(35 * 3.14159265358979 / 360) * p.height / SIZES[i].high) * 180 / 3.14159265358979;
         check(near_to(c.view, view, 0.051), "the view that is written reaches over the whole height");

@@ -152,6 +152,25 @@ static void bare(const wchar_t *data)
     check(!same_picture(&after, &seen), "but the window still says where it was saved");
 }
 
+/* Asked for in the same moment as a jump, so it too has to wait for the video's frame. */
+static void beside_the_video(const wchar_t *data)
+{
+    static const char BEGINNING[] = "Made up 0-00.00 no section.png";
+    wchar_t path[MAX_PATH];
+    swprintf_s(path, MAX_PATH, L"%s\\%s", data, REHEARSAL);
+    write_a_video(path, &(struct made_up_video){ .width = 320, .height = 180, .frames = 150, .rate = 60 });
+    clear("screenshot-video");
+    with_video = 1;
+    show("screenshot-video", data, "0 key F6\n0 key H\n1.85 key F12\n1.85 picture seen\n1.9 key F6\n1.9 key F12\n1.9 picture beginning\n1.9 key F5\n1.9 picture hidden\n");
+    with_video = 0;
+    struct picture saved = open_screenshot(SAVED), seen = open_picture("seen"), first = open_screenshot(BEGINNING), beginning = open_picture("beginning"), hidden = open_picture("hidden");
+    /* What the window says of a screenshot lies over the window alone, along its upper edge: above video and dancers. */
+    RECT a = difference(&saved, &seen), b = difference(&first, &beginning);
+    check(a.bottom < 100 && b.bottom < 100, "beside the rehearsal video it shows what is seen, also right after a jump");
+    RECT other = difference(&saved, &first);
+    check(other.left < 640 && other.bottom > 300 && !same_picture(&beginning, &hidden), "and the video in it");
+}
+
 /* A folder in which nothing new may be made, as Windows would refuse it on a disk that is not one's own. */
 static void refused(const wchar_t *data)
 {
@@ -175,6 +194,7 @@ int main(void)
     sizes(data);
     names(data);
     bare(data);
+    beside_the_video(data);
     refused(data);
     return finish();
 }

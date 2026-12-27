@@ -68,6 +68,26 @@ static void numbers(const wchar_t *data, const char *name, int width, int height
         }
 }
 
+/* The dance has the right half of the window then; written down is where the number is in the window. */
+static void numbers_beside_the_video(const wchar_t *data)
+{
+    with_video = 1;
+    show("marks-video", data, "0 size 1600 900\n0 write\n0 numbers\n0 picture beside\n");
+    with_video = 0;
+    struct seen_camera c = camera_written(0);
+    struct picture p = open_picture("beside"), half = right_half(&p);
+    static const struct { const char *words; double x; } ALL[] = { { "left 2 m", 2 }, { "left 1 m", 1 }, { "0", 0 }, { "right 1 m", -1 }, { "right 2 m", -2 } };
+    for (int i = 0; i < _countof(ALL); i++) {
+        struct number n = number_written(ALL[i].words, 0);
+        double right, down;
+        project(&half, &c, (const double[3]){ ALL[i].x, 0, 2.35 }, &right, &down);
+        check(written(&p, n), "beside the video a number is where it is said to be");
+        check(fabs(n.x - half.width - right) < 2 && fabs(n.y - down) < 2, "and stands at its place on the stage");
+    }
+    free(p.pixels);
+    free(half.pixels);
+}
+
 /* Of the numbers written the last time. */
 static int lie_on_each_other(void)
 {
@@ -167,6 +187,7 @@ int main(void)
     const wchar_t *data = made_up_data("marks");
     numbers(data, "marks-small", 1280, 720);
     numbers(data, "marks-large", 1920, 1080);
+    numbers_beside_the_video(data);
 
     show("marks-lines", data, "0 write\n0 picture front\n0 drag left 0 200\n0 wheel -2\n0 write\n0 picture above\n");
     struct seen_camera front = camera_written(0), above = camera_written(1);

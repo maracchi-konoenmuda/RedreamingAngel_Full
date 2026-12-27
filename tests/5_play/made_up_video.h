@@ -36,6 +36,7 @@ struct made_up_video {
     int key_every;           /* frames; 0: only the first is a key frame */
     int gap_from, gap_to;    /* the frames from the one up to before the other are left out, and as many from half a second after them on come twice: Windows tells the mean rate,
                                 which so stays the same. Both 0: none */
+    int second;              /* 1: another stream of pictures behind the first, all white */
     int broadcast;           /* 1: a transport stream, of which several can stand one behind the other in a file */
 };
 
@@ -59,6 +60,12 @@ static void paint_frame(uint8_t *nv12, int width, int height, int number)
         color[0] = y < height / 2 ? 128 : PATCHES[patch].cb;
         color[1] = y < height / 2 ? 128 : PATCHES[patch].cr;
     }
+}
+
+static void paint_white(uint8_t *nv12, int width, int height)
+{
+    memset(nv12, 235, (size_t)width * height);
+    memset(nv12 + width * height, 128, (size_t)width * height / 2);
 }
 
 static IMFMediaType *media_type(const GUID *major, const GUID *kind)
@@ -129,7 +136,7 @@ static void write_a_video(const wchar_t *path, const struct made_up_video *v)
     video_must(MFCreateSinkWriterFromURL(path, NULL, container, &writer), "make the file");
     IMFAttributes_Release(container);
 
-    DWORD loud, seen = 0;
+    DWORD loud, streams[2] = { 0 };
     IMFMediaType *type = loud_type(&MFAudioFormat_AAC);
     IMFMediaType_SetUINT32(type, &MF_MT_AUDIO_AVG_BYTES_PER_SECOND, 16000);
     video_must(IMFSinkWriter_AddStream(writer, type, &loud), "add a sound");
@@ -139,19 +146,19 @@ static void write_a_video(const wchar_t *path, const struct made_up_video *v)
     IMFMediaType_SetUINT32(type, &MF_MT_AUDIO_AVG_BYTES_PER_SECOND, 4 * LOUD_RATE);
     video_must(IMFSinkWriter_SetInputMediaType(writer, loud, type, NULL), "take the sound");
     IMFMediaType_Release(type);
-    if (v) {
+    for (int i = 0; v && i <= v->second; i++) {
         IMFAttributes *how;
         type = picture_type(v, &MFVideoFormat_H264);
         IMFMediaType_SetUINT32(type, &MF_MT_AVG_BITRATE, 4000000);
         IMFMediaType_SetUINT32(type, &MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_High);
         IMFMediaType_SetUINT32(type, &MF_MT_MAX_KEYFRAME_SPACING, (UINT)(v->key_every ? v->key_every : v->frames));
-        video_must(IMFSinkWriter_AddStream(writer, type, &seen), "add the pictures");
+        video_must(IMFSinkWriter_AddStream(writer, type, &streams[i]), "add the pictures");
         IMFMediaType_Release(type);
         MFCreateAttributes(&how, 2);
         IMFAttributes_SetUINT32(how, &CODECAPI_AVEncMPVDefaultBPictureCount, 2);
         IMFAttributes_SetUINT32(how, &CODECAPI_AVEncMPVGOPSize, (UINT)(v->key_every ? v->key_every : v->frames));
         type = picture_type(v, &MFVideoFormat_NV12);
-        video_must(IMFSinkWriter_SetInputMediaType(writer, seen, type, how), "take the pictures");
+        video_must(IMFSinkWriter_SetInputMediaType(writer, streams[i], type, how), "take the pictures");
         IMFMediaType_Release(type);
         IMFAttributes_Release(how);
     }
@@ -168,12 +175,16 @@ static void write_a_video(const wchar_t *path, const struct made_up_video *v)
             if (next >= v->gap_from && next < v->gap_to) continue;
             DWORD size = (DWORD)(v->width * v->height * 3 / 2);
             LONGLONG at = next * below * SECOND / v->rate, lasts = below * SECOND / v->rate;
+            if (v->second) {
+                paint_white(begin_sample(&buffer, size), v->width, v->height);
+                send_sample(writer, streams[1], buffer, size, at, lasts);
+            }
             int twice = next >= v->gap_to + v->rate / 2 && next < 2 * v->gap_to - v->gap_from + v->rate / 2;
             paint_frame(begin_sample(&buffer, size), v->width, v->height, next);
-            send_sample(writer, seen, buffer, size, at, twice ? lasts / 4 : lasts);
+            send_sample(writer, streams[0], buffer, size, at, twice ? lasts / 4 : lasts);
             if (!twice) continue;
             paint_frame(begin_sample(&buffer, size), v->width, v->height, next);
-            send_sample(writer, seen, buffer, size, at + lasts / 4, lasts - lasts / 4);
+            send_sample(writer, streams[0], buffer, size, at + lasts / 4, lasts - lasts / 4);
         }
     }
     video_must(IMFSinkWriter_Finalize(writer), "finish");

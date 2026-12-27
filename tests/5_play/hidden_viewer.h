@@ -158,6 +158,14 @@ static const unsigned char *pixel(const struct picture *p, int x, int y)
     return p->pixels + ((size_t)y * p->width + x) * 3;
 }
 
+/* Where the dance is while the video is shown. */
+static struct picture right_half(const struct picture *p)
+{
+    struct picture half = { p->width / 2, p->height, malloc((size_t)(p->width / 2) * p->height * 3) };
+    for (int y = 0; half.pixels && y < p->height; y++) memcpy(half.pixels + (size_t)y * half.width * 3, pixel(p, half.width, y), (size_t)half.width * 3);
+    return half;
+}
+
 /* Where a place on the stage lies in the picture, in pixels. Worked out here anew, not as the program does it. */
 static void project(const struct picture *p, const struct seen_camera *c, const double at[3], double *right, double *down)
 {
