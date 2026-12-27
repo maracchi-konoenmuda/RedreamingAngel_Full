@@ -102,7 +102,8 @@ float3 light_along_edges(float3 normal, float3 to_eye, float metres, float3 matt
 /* What is painted stands for the first stuff at 1, and for the last at 0. */
 uint stuff_number(float painted) { return uint(max(0, STUFFS - 1 - floor(STUFFS * saturate(painted)))); }
 
-float3 drawn_look(corner c, bool front, uint number_of_sample)
+/* The fourth says how much of it does not glow. */
+float4 drawn_look(corner c, bool front, uint number_of_sample)
 {
     float2 uv = front ? c.uv : c.back_uv;
     float3 color = textures[TEXTURE_COLORS].Sample(smooth, uv).rgb * material.color.rgb;
@@ -136,7 +137,8 @@ float3 drawn_look(corner c, bool front, uint number_of_sample)
     float3 shine = material.highlights * s.highlight * lerp(0.04, color, metal) * lit *
                    shine_at(normal, to_eye, light, of.b, material.glossiness * finish.g, s) * reached;
     float3 result = matt * lit + shine + max(0, shine - 1) + LIGHT_EVERYWHERE * color;
-    if (material.glows) result += s.glow * max(0, 1.25 * (finish.b - 0.2)) * color;
+    float3 glow = material.glows ? s.glow * max(0, 1.25 * (finish.b - 0.2)) : 0;
+    result += glow * color;
 
     float3 edge = light_along_edges(normal, to_eye, metres, matt, color, metal, s, is_skin) * (is_hair ? 0.2 : 1);
     uint across, down, samples;
@@ -144,10 +146,10 @@ float3 drawn_look(corner c, bool front, uint number_of_sample)
     float away = dot(c.place - eye, forward);
     float pixels_a_metre = 0.5 * down * camera.upwards / away;
     result += edge * before_a_gap(int2(c.position.xy), number_of_sample, away, clamp(EDGE_LIGHT_WIDTH * pixels_a_metre, 1, 24));
-    return as_seen(result);
+    return float4(as_seen(result), 1 - saturate(max(glow.r, max(glow.g, glow.b))));
 }
 
-float4 look_ps(corner c, bool front : SV_IsFrontFace, uint i : SV_SampleIndex) : SV_Target { return float4(drawn_look(c, front, i), 1); }
+float4 look_ps(corner c, bool front : SV_IsFrontFace, uint i : SV_SampleIndex) : SV_Target { return drawn_look(c, front, i); }
 
 /* Bangs, where a brow or an eye lies behind them: it is seen through them, the less the more one looks at her head from its side.
  * The finish says how much; from a little on it is at least a third. */
@@ -156,7 +158,7 @@ float4 bangs_ps(corner c, bool front : SV_IsFrontFace, uint i : SV_SampleIndex) 
     float through = 1 - saturate(textures[TEXTURE_FINISH].Sample(smooth, front ? c.uv : c.back_uv).r);
     through = min(3.5 * through, max(through, 0.33));
     through *= saturate((dot(head.faces, unit(eye - c.place)) - 0.3) / 0.7);
-    return float4(drawn_look(c, front, i), 1 - through);
+    return float4(drawn_look(c, front, i).rgb, 1 - through);
 }
 
 /* ---- The outline: the mesh again, inside out and a little larger ---- */

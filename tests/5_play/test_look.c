@@ -44,9 +44,13 @@ static void put_texture(enum texture which)
     }
 }
 
-/* Grey, in one step of light, without shine or outline; and what the ball is there for, if with. */
-static void put_material(enum ball ball, int with)
+/* What glows lights its neighbours too: so it does that in pictures of its own. */
+enum looks { WITHOUT, WITH, GLOWING };
+
+/* Grey, in one step of light, without shine or outline; and what the ball is there for, if these are its pictures. */
+static void put_material(enum ball ball, enum looks looks)
 {
+    int with = looks == ((ball == OWN_SHINE || ball == STUFF_BY_STUFF) ? GLOWING : WITH);
     plain_material(GREY);
     set_number(LOOK, 1);
     set_number(NORMALS, FLAT); set_number(MADE_OF, FIRST_STUFF); set_number(FINISH, NOTHING_FINISHED);
@@ -68,10 +72,10 @@ static void put_material(enum ball ball, int with)
         set_three(stuff(0, HIGHLIGHT), 0.3, 0.3, 0.3); set_number(FINISH, GLOSSY); set_number(MADE_OF, with ? FIRST_STUFF_METAL : FIRST_STUFF);
         break;
     case EDGE: case EDGE_BEFORE_WALL: set_three(stuff(0, RIM), on, on, on); break;
-    case OWN_SHINE: set_number(GLOWS, 1); set_number(FINISH, SHINES_BY_ITSELF); set_three(stuff(0, GLOW), 0.5 * on, 0, 0); break;
+    case OWN_SHINE: set_number(GLOWS, 1); set_number(FINISH, SHINES_BY_ITSELF); set_three(stuff(0, GLOW), 0.3 * on, 0, 0); break;
     case STUFF_BY_STUFF:
         set_number(GLOWS, 1); set_number(FINISH, SHINES_BY_ITSELF); set_number(MADE_OF, FIVE_STUFFS);
-        for (int i = 0; i < 5; i++) set_three(stuff(i, GLOW), i == 0 || i == 3 ? on : 0, i == 1 || i == 3 || i == 4 ? on : 0, i == 2 || i == 4 ? on : 0);
+        for (int i = 0; i < 5; i++) set_three(stuff(i, GLOW), i == 0 || i == 3 ? 0.3 * on : 0, i == 1 || i == 3 || i == 4 ? 0.3 * on : 0, i == 2 || i == 4 ? 0.3 * on : 0);
         break;
     case BUMPY: set_number(NORMALS, BUMPED); set_float(BUMPS, on); set_three(stuff(0, SHADOW), 0, 0, 0); set_three(stuff(0, HALF_SHADOW), 0, 0, 0); break;
     case FURTHER_ROUND: set_three(stuff(0, SHADOW), 0, 0, 0); break;
@@ -130,7 +134,7 @@ static void put_wall(enum ball behind, int looks_away, enum ball material_of)
 
 enum fault { FAULTLESS, NO_NORMALS, NO_SUCH_MATCAP };
 
-static const wchar_t *balls(const char *name, int with, enum fault fault)
+static const wchar_t *balls(const char *name, enum looks with, enum fault fault)
 {
     const wchar_t *folder = made_up_data(name);
     begin_character();
@@ -214,16 +218,18 @@ static int same_round(const struct picture *a, const struct picture *b, const st
 static const char SCRIPT[] = "0 size 1600 1200\n0 write\n0 picture far\n0 drag left 628 0\n0 write\n0 picture round\n0 drag left -628 0\n"
                              "0 wheel 6.5788\n0 write\n0 picture near\n0 wheel 13.1576\n0 write\n0 picture close\n";
 enum when { FAR_OFF, OTHER_SIDE, NEARER, CLOSEST, PICTURES };
-static struct picture without[PICTURES], with[PICTURES];
+static struct picture without[PICTURES], with[PICTURES], glowing;
 static struct seen_camera from[PICTURES];
 
 static void show_both(void)
 {
     static const char *const NAMES[PICTURES] = { "far", "round", "near", "close" };
-    show("look-without", balls("look", 0, FAULTLESS), SCRIPT);
+    show("look-without", balls("look", WITHOUT, FAULTLESS), SCRIPT);
     for (int i = 0; i < PICTURES; i++) without[i] = open_picture(NAMES[i]);
-    show("look-with", balls("look", 1, FAULTLESS), SCRIPT);
+    show("look-with", balls("look", WITH, FAULTLESS), SCRIPT);
     for (int i = 0; i < PICTURES; i++) { with[i] = open_picture(NAMES[i]); from[i] = camera_written(i); }
+    show("look-glowing", balls("look", GLOWING, FAULTLESS), SCRIPT);
+    glowing = open_picture(NAMES[FAR_OFF]);
 }
 
 static struct color_seen off(enum ball ball, struct spot s) { return seen_at(&without[FAR_OFF], &from[FAR_OFF], ball, s); }
@@ -273,8 +279,8 @@ static void shines(void)
     check(sum(on(METAL, bright)) < sum(off(METAL, bright)) / 2, "metal has little color but where it shines");
     struct color_seen metal = on(METAL_SHINE, bright), other = off(METAL_SHINE, bright), dull = off(METAL_SHINE, HALF);
     check(metal.red > 80 && metal.green < 0.5 * metal.red && other.green > dull.green + 30, "it shines in its own color, and everything else in the light's");
-    struct color_seen dark = off(OWN_SHINE, SHADOWED), glows = on(OWN_SHINE, SHADOWED);
-    check(glows.red > dark.red + 25 && fabs(glows.green - dark.green) < 3 && fabs(glows.blue - dark.blue) < 3, "what shines by itself does so in the shadow too");
+    struct color_seen dark = off(OWN_SHINE, SHADOWED), glows = seen_at(&glowing, &from[FAR_OFF], OWN_SHINE, SHADOWED);
+    check(glows.red > dark.red + 25 && glows.red - dark.red > 2 * (glows.green - dark.green) && glows.red - dark.red > 2 * (glows.blue - dark.blue), "what shines by itself does so in the shadow too");
 }
 
 static void stuffs(void)
@@ -284,9 +290,10 @@ static void stuffs(void)
     for (int i = 0; i < 5; i++) {
         double up = 3.141592654 * ((i + 0.5) / 5 - 0.5);
         struct spot s = { 0, sin(up), cos(up) };
-        struct color_seen before = off(STUFF_BY_STUFF, s), after = on(STUFF_BY_STUFF, s);
-        right += (after.red > before.red + 15) == (i == 0 || i == 3) && (after.green > before.green + 15) == (i == 1 || i == 3 || i == 4)
-              && (after.blue > before.blue + 15) == (i == 2 || i == 4);
+        struct color_seen before = off(STUFF_BY_STUFF, s), after = seen_at(&glowing, &from[FAR_OFF], STUFF_BY_STUFF, s);
+        /* It lights itself a little too, in the color that is seen there: in the hues that it glows in it gains more. */
+        double red = after.red - before.red, green = after.green - before.green, blue = after.blue - before.blue, enough = fmin(red, fmin(green, blue)) + 8;
+        right += (red > enough) == (i == 0 || i == 3) && (green > enough) == (i == 1 || i == 3 || i == 4) && (blue > enough) == (i == 2 || i == 4);
     }
     check(right == 5, "each of the five stuffs has values of its own");
     struct color_seen hair = on(HAIR, HALF), cloth = off(HAIR, HALF);
@@ -348,7 +355,7 @@ static void damaged(void)
 {
     static const enum fault FAULTS[] = { NO_NORMALS, NO_SUCH_MATCAP };
     for (int i = 0; i < 2; i++) {
-        show("look-damaged", balls("look-damaged", 1, FAULTS[i]), "0 write\n");
+        show("look-damaged", balls("look-damaged", WITH, FAULTS[i]), "0 write\n");
         check(strstr(shown, "damaged 5_characters/Eldreda.character: material 0 has a texture that is not there") != NULL, "a drawn look without one of its textures is refused");
     }
 }

@@ -51,6 +51,9 @@ struct head_values {         /* of the head that a part belongs to, on the stage
 /* To the light of the stage: along x, up, and towards the audience. */
 #define LIGHT_FROM_THE_FRONT 0.470f, 0.470f, 0.747f
 
+/* What glows is spread over so many pictures: one of half the size, one of half that, and so on. */
+#define GLOW_SIZES 7
+
 #define STUFFS 5
 struct stuff {               /* one of the stuffs that a texture is divided into, as skin and gold; it lies so in the file too */
     float3 half_shadow; float softness;      /* what the two shadows make of the light; how softly they begin */

@@ -7,6 +7,7 @@
 #include "dance.h"
 #include "figure.h"
 #include "floor.h"
+#include "glow.h"
 #include "gpu.h"
 #include "keys.h"
 #include "marks.h"
@@ -501,6 +502,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     HWND window = open_window();
     gpu_start(window, report_hidden(), FLOOR_BACKGROUND);
     floor_start();
+    glow_start();
     marks_start();
     axes_start();
     words_start();
@@ -527,6 +529,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     words_stop();
     axes_stop();
     marks_stop();
+    glow_stop();
     floor_stop();
     gpu_stop();
     return 0;

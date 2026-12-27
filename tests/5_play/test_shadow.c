@@ -4,10 +4,9 @@
  *
  * Where a shadow has to be follows from the light alone: it comes from (0.47, 0.47, 0.747): from the front, from above and,
  * as the audience sees it, from the left. */
-#include "made_up_look.h"
+#include "made_up_squares.h"
 
 static const double LIGHT[3] = { 0.47, 0.47, 0.747 };
-enum { PAINTED = 170 };
 enum { AS_PAINTED, DRAWN, MATERIALS };    /* the materials */
 
 /* A wall that shadows fall on, with a place on it for each; and what throws them. All face the audience. */
@@ -16,8 +15,6 @@ static const double SHADED_BY_HERSELF[3] = { 1.1, 1.3, -1.2 }, SHADED_BY_THE_OTH
 static const double OVER_THE_FLOOR[3] = { 0, 1, 0.6 };
 static const double HALF_WALL = 0.4, HALF_BLOCKER = 0.08, HALF_OVER_THE_FLOOR = 0.5;    /* m */
 
-struct square { double middle[3], half; int material; };
-
 static struct square before(const double place_on_wall[3])
 {
     struct square s = { .half = HALF_BLOCKER, .material = AS_PAINTED };
@@ -25,44 +22,13 @@ static struct square before(const double place_on_wall[3])
     return s;
 }
 
-static void put_square(int who, struct square s)
+static void make_material(int number)
 {
-    static const uint8_t MARKS[4] = { 0, 128, 0, 0 };
-    put_part_head("Square", 1, 4, 6, NO_HEAD);
-    for (int i = 0; i < 4; i++) {
-        double at[3] = { s.middle[0] + (i & 1 ? s.half : -s.half) - MADE_UP[who].mark[0], s.middle[1] + (i & 2 ? s.half : -s.half) - 1, s.middle[2] - MADE_UP[who].mark[1] };
-        put_vertex(at, (double[]){ 0.5, 0.5, 0.5, 0.5 }, (double[]){ 0, 0, 1 }, (double[]){ 1, 0, 0, 1 }, MARKS);
-    }
-    put_joint(1);
-    static const uint32_t CORNERS[6] = { 0, 1, 2, 1, 3, 2 };
-    put(CORNERS, sizeof CORNERS);
-    put_number(0); put_number(6); put_number(s.material);
-}
-
-static void write_squares(const wchar_t *folder, int who, int count, const struct square *squares)
-{
-    static const uint8_t GREY[4] = { PAINTED, PAINTED, PAINTED, 255 }, FLAT[4] = { 128, 128, 128, 255 }, NOTHING[4] = { 0, 0, 0, 255 };
-    who_is_made = who;
-    begin_character();
-    put_number(2); put_number(3); put_number(MATERIALS); put_number((uint32_t)count); put_number(0); put_number(2); put_number(0);
-    put_bone("Bone_Root", -1, 0);
-    put_bone(MADE_UP[who].hips, 0, 1);
-    for (int i = 0; i < 3; i++) {
-        put_words("made up", 64);
-        put_number(i ? 28 : 29); put_number(1); put_number(1); put_number(1); put_number(4);
-        put(i == 0 ? GREY : i == 1 ? FLAT : NOTHING, 4);
-    }
-    for (int i = 0; i < MATERIALS; i++) {
-        plain_material(0);
-        set_number(BOTH_SIDES, 1);
-        if (i == DRAWN) {
-            set_number(LOOK, 1); set_number(NORMALS, 1); set_number(MADE_OF, 2); set_number(FINISH, 2);
-            for (int k = 0; k < 5; k++) set_three(stuff(k, HALF_SHADOW), 0.5, 0.5, 0.5);
-        }
-        put(material, sizeof material);
-    }
-    for (int i = 0; i < count; i++) put_square(who, squares[i]);
-    write_still(folder);
+    plain_material(GREY);
+    set_number(BOTH_SIDES, 1);
+    if (number != DRAWN) return;
+    set_number(LOOK, 1); set_number(NORMALS, FLAT); set_number(MADE_OF, BLACK); set_number(FINISH, BLACK);
+    for (int k = 0; k < 5; k++) set_three(stuff(k, HALF_SHADOW), 0.5, 0.5, 0.5);
 }
 
 static const wchar_t *squares(void)
@@ -74,8 +40,8 @@ static const wchar_t *squares(void)
         before(SHADED_BY_HERSELF), before(PAINTED_WALL),
     };
     struct square of_the_other = before(SHADED_BY_THE_OTHER);
-    write_squares(folder, ELDREDA, _countof(hers), hers);
-    write_squares(folder, LINDVERNE, 1, &of_the_other);
+    write_squares(folder, ELDREDA, MATERIALS, make_material, _countof(hers), hers);
+    write_squares(folder, LINDVERNE, MATERIALS, make_material, 1, &of_the_other);
     return folder;
 }
 
@@ -125,11 +91,11 @@ static void on_the_dancers(void)
 {
     double lit = grey_at(FROM_THE_FRONT, LIT_THERE), by_herself = grey_at(FROM_THE_FRONT, SHADED_BY_HERSELF), by_the_other = grey_at(FROM_THE_FRONT, SHADED_BY_THE_OTHER);
     printf("wall: %.0f in the light, %.0f in her own shadow, %.0f in the other's\n", lit, by_herself, by_the_other);
-    check(lit > PAINTED - 10, "what faces the light is lit");
+    check(lit > GREY_OF[0] - 10, "what faces the light is lit");
     check(by_herself < lit - 30, "a dancer throws shadows on herself");
     check(by_the_other < lit - 30, "and on the others");
     check(grey_at(FROM_THE_FRONT, (double[3]){ 0.6, 1.6, -1.2 }) > lit - 2 && grey_at(FROM_THE_FRONT, (double[3]){ 1.25, 1.0, -1.2 }) > lit - 2, "what faces the light does not shade itself");
-    check(fabs(grey_at(FROM_THE_FRONT, PAINTED_WALL) - PAINTED) <= 1, "what has no drawn look has no shadow on it either");
+    check(fabs(grey_at(FROM_THE_FRONT, PAINTED_WALL) - GREY_OF[0]) <= 1, "what has no drawn look has no shadow on it either");
 }
 
 static double luminance(double grey) { grey /= 255; return grey <= 0.04045 ? grey / 12.92 : pow((grey + 0.055) / 1.055, 2.4); }

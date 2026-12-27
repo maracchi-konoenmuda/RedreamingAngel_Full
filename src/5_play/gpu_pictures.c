@@ -5,7 +5,7 @@
 #include "gpu_inside.h"
 #include "report.h"
 
-enum { WINDOW, STAGE, DEPTH, MARKS, HAIR_ROUGH, HAIR_SHADE, SHADOW, PICTURES };    /* the places of enum gpu_picture's bits */
+enum { WINDOW, STAGE, DEPTH, MARKS, HAIR_ROUGH, HAIR_SHADE, SHADOW, GLOW, PICTURES = GLOW + GLOW_SIZES };    /* the places of enum gpu_picture's bits */
 enum { HAIR_SIDE = 1024 };                /* pixels; half a millimetre each, before a face */
 /* From the light the stage is 8 by 6 m (shadow.hlsli says why): 2 mm for each pixel. The edge of a shadow on a dancer is 10 mm wide,
  * five of them, so its steps are not seen. */
@@ -20,9 +20,10 @@ static const struct kind {
     int wide, high;                           /* pixels; 0: as the window */
     D3D12_RESOURCE_STATES written, read;
     int view;                                 /* where shaders find it; 0: they do not read it */
+    int halved;                               /* so many times, from the window's size */
 } KINDS[PICTURES] = {
     [WINDOW] = { .drawn_as = GPU_FORMAT, .samples = 1, .written = D3D12_RESOURCE_STATE_RENDER_TARGET },
-    [STAGE] = { GPU_FORMAT, GPU_FORMAT, 0, GPU_SAMPLES, 0, 0, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_RESOLVE_SOURCE, 0 },
+    [STAGE] = { GPU_FORMAT, GPU_FORMAT, GPU_FORMAT, GPU_SAMPLES, 0, 0, D3D12_RESOURCE_STATE_RENDER_TARGET, READ_BY_SHADERS, GPU_STAGE_VIEW },
     [DEPTH] = { GPU_DEPTH_BITS, GPU_DEPTH_FORMAT, GPU_DEPTH_AS_READ, GPU_SAMPLES, 0, 0,
                 D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_DEPTH_READ | READ_BY_SHADERS, GPU_DEPTH_VIEW },
     [HAIR_ROUGH] = { GPU_ASIDE_FORMAT, GPU_ASIDE_FORMAT, 0, GPU_SAMPLES, HAIR_SIDE, HAIR_SIDE * GPU_MOST_ASIDE,
@@ -31,7 +32,11 @@ static const struct kind {
                      D3D12_RESOURCE_STATE_RESOLVE_DEST, READ_BY_SHADERS, GPU_HAIR_SHADE_VIEW },
     [SHADOW] = { GPU_SHADOW_BITS, GPU_SHADOW_FORMAT, GPU_SHADOW_AS_READ, 1, SHADOW_WIDE, SHADOW_HIGH,
                  D3D12_RESOURCE_STATE_DEPTH_WRITE, READ_BY_SHADERS, GPU_SHADOW_VIEW },
+#define GLOW_OF_SIZE(n) [GLOW + n] = { GPU_GLOW_FORMAT, GPU_GLOW_FORMAT, GPU_GLOW_FORMAT, 1, 0, 0, \
+                                       D3D12_RESOURCE_STATE_RENDER_TARGET, READ_BY_SHADERS, GPU_GLOW_VIEW + n, 1 + n }
+    GLOW_OF_SIZE(0), GLOW_OF_SIZE(1), GLOW_OF_SIZE(2), GLOW_OF_SIZE(3), GLOW_OF_SIZE(4), GLOW_OF_SIZE(5), GLOW_OF_SIZE(6),
 };
+static_assert(GLOW_SIZES == 7, "each size of the glow has its line in KINDS");
 
 static ID3D12DescriptorHeap *target_heap, *depth_heap;    /* a place for each picture, and in the first a second one for the window */
 static ID3D12Resource *pictures[PICTURES], *window_pictures[GPU_FRAMES];
@@ -56,8 +61,8 @@ enum depth_place { DRAWN_DEPTH, ONLY_READ_DEPTH, SHADOW_DEPTH, DEPTH_PLACES };
 static D3D12_CPU_DESCRIPTOR_HANDLE depth_place(enum depth_place which) { return place_in(depth_heap, D3D12_DESCRIPTOR_HEAP_TYPE_DSV, which); }
 static bool has_no_colors(int picture) { return picture == DEPTH || picture == MARKS || picture == SHADOW; }
 
-static int wide(int picture) { return KINDS[picture].wide ? KINDS[picture].wide : gpu.width; }
-static int high(int picture) { return KINDS[picture].high ? KINDS[picture].high : gpu.height; }
+static int wide(int picture) { return KINDS[picture].wide ? KINDS[picture].wide : max(1, gpu.width >> KINDS[picture].halved); }
+static int high(int picture) { return KINDS[picture].high ? KINDS[picture].high : max(1, gpu.height >> KINDS[picture].halved); }
 
 static void take_window(void)
 {

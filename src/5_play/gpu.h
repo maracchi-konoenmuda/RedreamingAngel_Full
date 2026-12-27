@@ -12,7 +12,7 @@ enum { GPU_CONSTANTS = 20 };              /* 32-bit values that each draw may ha
 enum { GPU_TEXTURES = 10 };               /* that each draw may use */
 enum { GPU_PLACED_AT = 256 };             /* bytes; every kind of buffer may begin at a multiple of this */
 
-/* What every shader may see: b0; the buffers t0 and t1; the textures from t2 on; how far away everything is, t12; GPU_HAIR_SHADE, t13; GPU_SHADOW, t14; and more constants, b1 and b2.
+/* What every shader may see: b0; the buffers t0 and t1; the textures from t2 on; how far away everything is, t12; GPU_HAIR_SHADE, t13; GPU_SHADOW, t14; GPU_STAGE, t15; the sizes of GPU_GLOW, from t16 on; and more constants, b1 and b2.
  * The samplers are s0, which goes on beyond a texture's edges, and s1, which stops there; and s2, which compares: 1 where what is given is the nearer one. */
 enum gpu_root { GPU_ROOT_CONSTANTS, GPU_ROOT_BUFFER, GPU_ROOT_SECOND_BUFFER, GPU_ROOT_TEXTURES, GPU_ROOT_DRAWN, GPU_ROOT_MORE_CONSTANTS, GPU_ROOT_LAST_CONSTANTS };
 
@@ -27,8 +27,11 @@ enum gpu_ways {
     GPU_MARKS = 64,             /* leaves its mark */
     GPU_WHERE_MARKED = 128,     /* only where its mark is */
     GPU_WHERE_NOT_MARKED = 256, /* only where it is not */
+    GPU_ON_WINDOW = 512,        /* onto GPU_WINDOW. */
     GPU_ON_SHADOW = 1024,       /* onto GPU_SHADOW, without colors */
-    GPU_ON_WINDOW = 512,        /* onto GPU_WINDOW. All others are for GPU_STAGE and GPU_DEPTH */
+    GPU_ON_GLOW = 2048,         /* onto any size of GPU_GLOW. All that are for none of these are for GPU_STAGE and GPU_DEPTH */
+    GPU_ADDED = 4096,           /* added to what is there */
+    GPU_LIGHTENS = 8192,        /* the same, but the less, the brighter it is there: so nothing turns into a white patch */
 };
 
 /* watched: with Direct3D's debug layer, and not waiting for the screen. background: the color where nothing is on the stage. */
@@ -50,12 +53,13 @@ ID3D12GraphicsCommandList *gpu_begin(int width, int height);
 /* What a picture is put together from. Each is empty when a picture begins, and the first step that writes it finds it so. */
 enum gpu_picture {
     GPU_WINDOW = 1,         /* what is shown */
-    GPU_STAGE = 2,          /* stage and dancers, with four samples for each pixel */
+    GPU_STAGE = 2,          /* stage and dancers, with four samples for each pixel. The fourth of its colors says how much there does not glow */
     GPU_DEPTH = 4,          /* how far away all is that hides what is behind it, with as many samples */
     GPU_LEFT_MARKS = 8,     /* the marks that GPU_MARKS leaves, beside it */
     GPU_HAIR_ROUGH = 16,    /* one number at each pixel: a square for each dancer, one below the other. With four samples */
     GPU_HAIR_SHADE = 32,    /* the same, smooth */
     GPU_SHADOW = 64,        /* how far away all is, seen from the light */
+    GPU_GLOW = 128,         /* what glows, at half the window's size. The next bits are the smaller sizes, GLOW_SIZES in all, each half of the one before */
 };
 enum { GPU_MOST_ASIDE = 8 };                             /* squares */
 void gpu_step(unsigned reads, unsigned writes);          /* what is drawn from now on reads and writes these; at most one of them with colors is written */

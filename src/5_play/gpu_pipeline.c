@@ -62,9 +62,11 @@ ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const 
         .VS = { vertex, vertex_size },
         .PS = { pixel, pixel_size },
         .BlendState.RenderTarget[0] = {
-            .BlendEnable = (ways & GPU_BLENDED) != 0,
-            .SrcBlend = D3D12_BLEND_SRC_ALPHA, .DestBlend = D3D12_BLEND_INV_SRC_ALPHA, .BlendOp = D3D12_BLEND_OP_ADD,
-            .SrcBlendAlpha = D3D12_BLEND_ZERO, .DestBlendAlpha = D3D12_BLEND_ONE, .BlendOpAlpha = D3D12_BLEND_OP_ADD,
+            .BlendEnable = (ways & (GPU_BLENDED | GPU_ADDED | GPU_LIGHTENS)) != 0,
+            .SrcBlend = ways & GPU_ADDED ? D3D12_BLEND_ONE : ways & GPU_LIGHTENS ? D3D12_BLEND_INV_DEST_COLOR : D3D12_BLEND_SRC_ALPHA,
+            .DestBlend = ways & (GPU_ADDED | GPU_LIGHTENS) ? D3D12_BLEND_ONE : D3D12_BLEND_INV_SRC_ALPHA, .BlendOp = D3D12_BLEND_OP_ADD,
+            /* On the stage this says how much does not glow, and what is drawn over something does not. */
+            .SrcBlendAlpha = D3D12_BLEND_ONE, .DestBlendAlpha = D3D12_BLEND_INV_SRC_ALPHA, .BlendOpAlpha = D3D12_BLEND_OP_ADD,
             .LogicOp = D3D12_LOGIC_OP_NOOP,
             .RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL,
         },
@@ -79,11 +81,11 @@ ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const 
             .FrontFace = marks, .BackFace = marks,
             .DepthFunc = ways & GPU_OTHER_SIDE ? D3D12_COMPARISON_FUNC_LESS : ways & GPU_HIDDEN ? D3D12_COMPARISON_FUNC_LESS_EQUAL : D3D12_COMPARISON_FUNC_ALWAYS,
         },
-        .DSVFormat = ways & (GPU_ASIDE | GPU_ON_WINDOW) ? DXGI_FORMAT_UNKNOWN : ways & GPU_ON_SHADOW ? GPU_SHADOW_FORMAT : GPU_DEPTH_FORMAT,
+        .DSVFormat = ways & (GPU_ASIDE | GPU_ON_WINDOW | GPU_ON_GLOW) ? DXGI_FORMAT_UNKNOWN : ways & GPU_ON_SHADOW ? GPU_SHADOW_FORMAT : GPU_DEPTH_FORMAT,
         .PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE,
         .NumRenderTargets = pixel ? 1 : 0,
-        .RTVFormats = { !pixel ? DXGI_FORMAT_UNKNOWN : ways & GPU_ASIDE ? GPU_ASIDE_FORMAT : GPU_FORMAT },
-        .SampleDesc = { ways & (GPU_ON_WINDOW | GPU_ON_SHADOW) ? 1 : GPU_SAMPLES, 0 },
+        .RTVFormats = { !pixel ? DXGI_FORMAT_UNKNOWN : ways & GPU_ASIDE ? GPU_ASIDE_FORMAT : ways & GPU_ON_GLOW ? GPU_GLOW_FORMAT : GPU_FORMAT },
+        .SampleDesc = { ways & (GPU_ON_WINDOW | GPU_ON_SHADOW | GPU_ON_GLOW) ? 1 : GPU_SAMPLES, 0 },
     };
     ID3D12PipelineState *pipeline;
     gpu_must(ID3D12Device_CreateGraphicsPipelineState(gpu.device, &about, &IID_ID3D12PipelineState, (void **)&pipeline), "set up a shader");
