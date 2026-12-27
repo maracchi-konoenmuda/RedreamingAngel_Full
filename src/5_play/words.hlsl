@@ -11,8 +11,7 @@ float4 words_vs(uint id : SV_VertexID) : SV_Position { return panel_corner(id); 
 
 float4 words_ps(float4 place : SV_Position) : SV_Target
 {
-    uint2 at = uint2(place.xy - panel.corner);
-    float letter = pixels[at.y * uint(panel.size.x) + at.x] / 255.0;
+    float letter = panel_pixel(panel_place(place.xy)) / 255.0;
     float grey = lerp(PANEL, LETTER, letter);
     return float4(grey, grey, grey, lerp(PANEL_COVERS, 1, letter));
 }

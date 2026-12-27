@@ -28,9 +28,8 @@ float4 timeline_vs(uint id : SV_VertexID) : SV_Position { return panel_corner(id
 
 float4 timeline_ps(float4 place : SV_Position) : SV_Target
 {
-    /* The card also works on pixels beside the panel's edges, two by two; what lies outside of the buffer must not be read. */
-    uint2 at = uint2(clamp(place.xy - panel.corner, 0, panel.size - 1));
-    uint pixel = pixels[at.y * uint(panel.size.x) + at.x];
+    uint2 at = panel_place(place.xy);
+    uint pixel = panel_pixel(at);
     uint ground = pixel >> 8;
     bool is_lit = ground == GROUND_SECTION && at.x >= uint(panel.lit.x) && at.x < uint(panel.lit.y);
     float3 letters = is_lit ? LIT_LETTERS : ground == GROUND_QUIET ? QUIET_LETTERS : LETTERS;

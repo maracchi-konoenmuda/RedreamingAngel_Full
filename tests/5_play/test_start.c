@@ -18,6 +18,37 @@ static int bright_pixels(const struct picture *p)   /* in the corner where the p
     return count;
 }
 
+/* The panel under the words begins 14 pixels from the corner. Its lower and right edges have to be whole wherever they lie, on
+ * an even or an odd pixel, and nothing may be drawn beyond them. */
+static void edges_of_words(const wchar_t *data)
+{
+    show("start-edges", data, "0 picture bare\n");
+    struct picture bare = open_picture("bare");
+    int seen[2] = { 0 };
+    for (int letters = 1; letters <= 6; letters++) {
+        char text[512];
+        int length = sprintf_s(text, sizeof text, "name A\nsong wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww%.*s\nvideo b\ntempo 60\nbeats 4\nfirst-bar 0\nbegins 0\nclip c\n"
+                                                  "section 1-2 open S\ndancer A\nmark 0 0\nfile d\n", letters, "iiiiii");
+        write_file(L"build\\tests\\start-edges", L"dance.txt", text, (size_t)length);
+        dance_file = L"build\\tests\\start-edges\\dance.txt";
+        show("start-edges", L"build\\tests\\no such folder", "0 picture words\n");
+        dance_file = NULL;
+        struct picture words = open_picture("words");
+        int right = 14, below = 14;
+        while (right < words.width && memcmp(pixel(&words, right, 16), pixel(&bare, right, 16), 3)) right++;
+        while (below < words.height - TIMELINE && memcmp(pixel(&words, 16, below), pixel(&bare, 16, below), 3)) below++;
+        int whole = right > 28 && below > 28;
+        for (int y = 0; y < words.height - TIMELINE; y++)
+            for (int x = 0; x < words.width; x++) {
+                int inside = x >= 14 && x < right && y >= 14 && y < below;
+                if (inside != (memcmp(pixel(&words, x, y), pixel(&bare, x, y), 3) != 0)) whole = 0;
+            }
+        check(whole, "the panel under the words is whole up to its edges, and ends there");
+        seen[right % 2] = 1;
+    }
+    check(seen[0] && seen[1], "both an even and an odd edge were tried");
+}
+
 int main(void)
 {
     show("start-without", L"build\\tests\\no such folder", "0 picture stage\n");
@@ -36,6 +67,8 @@ int main(void)
     struct picture with = open_picture("stage");
     check(missing_count() == 0, "with every file there, none is missing");
     check(bright_pixels(&with) == 0, "and nothing is written over the stage");
+
+    edges_of_words(data);
 
     wchar_t gone[MAX_PATH];
     swprintf_s(gone, MAX_PATH, L"%s\\1_source\\song.wav", data);
