@@ -1,19 +1,25 @@
-/* dance.h: the three on their marks: they stand, and dance to the song. The song's moment alone says how they are.
- * In:     their files, the marks and the song, from the data folder; when to begin, to stop and to go on
+/* dance.h: the dancers on their marks: they stand, and dance to the song. The song's moment alone says how they are.
+ * In:     the dance's text, the files it names, from the data folder; when to begin, to stop, to go on, and where to go
  * Out:    the pose of each
  * Test:   tests/5_play/test_dance.c */
 #pragma once
+#include "dance_text.h"
 #include "pose.h"
 
-enum { DANCERS = 3 };                     /* Eldreda, Lindverne, Dracaene */
-
-void dance_start(const wchar_t *data);    /* a file that is missing or damaged is told, and the others go on without it */
+void dance_start(const struct dance_text *text, const wchar_t *data);    /* a file that is missing or damaged is told, and the others go on without it */
 void dance_stop(void);
 
 void dance_begin(void);                   /* with the song, from the beginning */
 void dance_pause_or_go_on(void);
+
+/* With the song, whether it plays or is paused. While they stand, it is paused there. holds: it waits until dance_let_go. */
+void dance_go_to(double seconds, bool holds);
+void dance_let_go(void);
+void dance_go_to_section(int by);         /* 1: the next; -1: the one before */
+
+double dance_length(void);                /* s, from the song's beginning until they stand again */
 void dance_pass(double seconds);          /* so much time has passed */
 
-const struct character *dance_character(int dancer);    /* NULL without her file */
+const struct character *dance_character(int dancer);    /* in the order of the text; NULL without her file */
 const struct pose *dance_pose(int dancer);              /* as she is now; only if her file is there */
 void dance_write_down(void);

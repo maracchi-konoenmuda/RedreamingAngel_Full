@@ -1,0 +1,189 @@
+/* dance_text.c: reads a dance's own text file, and counts its bars and beats.
+ * In:     a file such as dances/redreaming-angel.txt, which also explains its words
+ * Out:    what it says, and which bar, beat and section a moment is in
+ * Test:   tests/5_play/test_timeline.c */
+#include "dance_text.h"
+#include "report.h"
+#include <windows.h>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+static const double SLOWEST = 20, FASTEST = 400;      /* beats a minute; no music is beyond */
+static const double LATEST_BEGIN = 600;               /* s; no song lasts so long, so the file is wrong */
+static const float FARTHEST_MARK = 100;               /* m; far beyond the floor, so the file is wrong */
+enum { MOST_BEATS = 32, MOST_BARS = 1000 };           /* in a bar, and in a song of an hour */
+static const double SAME_BEAT = 1e-6;                 /* of a beat; the clock is not exact to the last digit */
+
+static struct dance_text text;
+static const wchar_t *path;
+static int number;                                    /* of the line that is read */
+
+/* What a dance has to say once, in the order in which it is asked for if it is missing. */
+enum { NAME, SONG, VIDEO, TEMPO, BEATS, FIRST_BAR, CLIP, BEGINS, ONCE };
+static const char *const ONCE_WORDS[ONCE] = { "name", "song", "video", "tempo", "beats", "first-bar", "clip", "begins" };
+
+static const char *const ACCEPTED_WORDS[ACCEPTED_STATES] = { "open", "okayish", "accepted", "way-out-open" };
+
+__declspec(noreturn) static void wrong(const char *what)
+{
+    report_stop("%ls, line %d: %s", path, number, what);
+}
+
+static void take_words(char *to, const char *said)
+{
+    if (strcpy_s(to, TEXT_ROOM, said)) { to[0] = 0; wrong("this is too long; 63 letters are the most."); }
+}
+
+static const wchar_t *take_file(const char *said)
+{
+    if (text.file_count == MOST_FILES) wrong("the dance names too many files.");
+    wchar_t *file = text.files[text.file_count++];
+    if (!MultiByteToWideChar(CP_UTF8, 0, said, -1, file, FILE_ROOM)) wrong("the name of this file is too long.");
+    return file;
+}
+
+/* Exactly so many numbers, and nothing after them. */
+static bool numbers(const char *said, double *first, double *second)
+{
+    int end = 0;
+    int read = second ? sscanf(said, "%lf %lf %n", first, second, &end) : sscanf(said, "%lf %n", first, &end);
+    return read == (second ? 2 : 1) && end && !said[end] && isfinite(*first) && (!second || isfinite(*second));
+}
+
+static double one_number(const char *said, double least, double most, const char *needed)
+{
+    double value;
+    if (!numbers(said, &value, NULL) || value < least || value > most) wrong(needed);
+    return value;
+}
+
+static void take_once(int which, const char *said)
+{
+    switch (which) {
+    case NAME: take_words(text.name, said); break;
+    case CLIP: take_words(text.clip, said); break;
+    case SONG: text.song = take_file(said); break;
+    case VIDEO: text.video = take_file(said); break;
+    case TEMPO: text.tempo = one_number(said, SLOWEST, FASTEST, "tempo needs the beats a minute, from 20 to 400."); break;
+    case FIRST_BAR: text.first_bar = one_number(said, 0, LATEST_BEGIN, "first-bar needs the seconds at which bar 1 begins, from 0 to 600."); break;
+    case BEGINS: text.begins = one_number(said, 0, LATEST_BEGIN, "begins needs the seconds at which the dance begins, from 0 to 600."); break;
+    case BEATS:
+        text.beats = (int)one_number(said, 1, MOST_BEATS, "beats needs how many a bar has, from 1 to 32.");
+        if (strspn(said, "0123456789 ") != strlen(said)) wrong("beats needs a whole number.");
+    }
+}
+
+static void take_section(const char *said)
+{
+    if (text.section_count == MOST_SECTIONS) wrong("there are too many sections; 64 are the most.");
+    struct section *s = &text.sections[text.section_count];
+    char accepted[16];
+    int name = 0;
+    if (sscanf(said, "%d-%d %15s %n", &s->first, &s->last, accepted, &name) != 3 || !name || !said[name])
+        wrong("section needs its bars, what is accepted, and its name, as in: section 9-16 open Verse 1");
+    int due = text.section_count ? s[-1].last + 1 : 1;
+    char needed[128];
+    sprintf_s(needed, sizeof needed, "this section has to begin at bar %d, as sections leave no gap.", due);
+    if (s->first != due) wrong(needed);
+    if (s->last < s->first) wrong("this section ends before it begins.");
+    if (s->last > MOST_BARS) wrong("this section ends beyond bar 1000.");
+    int state = 0;
+    while (state < ACCEPTED_STATES && strcmp(accepted, ACCEPTED_WORDS[state])) state++;
+    if (state == ACCEPTED_STATES) wrong("what is accepted has to be open, okayish, accepted or way-out-open.");
+    s->accepted = (enum accepted)state;
+    take_words(s->name, said + name);
+    text.section_count++;
+}
+
+static bool marked[MOST_DANCERS];
+
+static void take_dancer(const char *said)
+{
+    if (text.dancer_count == MOST_DANCERS) wrong("there are too many dancers; 8 are the most.");
+    take_words(text.dancers[text.dancer_count++].name, said);
+}
+
+static void take_of_dancer(const char *word, const char *said)
+{
+    if (!text.dancer_count) wrong("a line \"dancer\" with a name has to come before this one.");
+    struct dancer_text *d = &text.dancers[text.dancer_count - 1];
+    if (!strcmp(word, "outfit")) { take_file(said); return; }
+    if (!strcmp(word, "file")) {
+        if (d->file) wrong("this dancer has a file already.");
+        d->file = take_file(said);
+        return;
+    }
+    double x, z;
+    if (!numbers(said, &x, &z) || fabs(x) > FARTHEST_MARK || fabs(z) > FARTHEST_MARK) wrong("mark needs two numbers of metres, none beyond 100.");
+    if (marked[text.dancer_count - 1]) wrong("this dancer has a mark already.");
+    marked[text.dancer_count - 1] = true;
+    d->mark_x = (float)x;
+    d->mark_z = (float)z;
+}
+
+static void take_line(char *line, bool said_once[ONCE])
+{
+    char *word = line + strspn(line, " \t"), *end = word + strcspn(word, " \t"), *said = end + strspn(end, " \t");
+    if (!*word || *word == '#') return;
+    *end = 0;
+    for (size_t last = strlen(said); last && strchr(" \t", said[last - 1]); last--) said[last - 1] = 0;
+    int which = 0;
+    while (which < ONCE && strcmp(word, ONCE_WORDS[which])) which++;
+    bool of_dancer = !strcmp(word, "mark") || !strcmp(word, "file") || !strcmp(word, "outfit");
+    char fault[TEXT_ROOM + 64];
+    if (which == ONCE && !of_dancer && strcmp(word, "section") && strcmp(word, "dancer")) {
+        _snprintf_s(fault, sizeof fault, _TRUNCATE, "there is no word \"%.60s\".", word);
+        wrong(fault);
+    }
+    if (!*said) {
+        sprintf_s(fault, sizeof fault, "nothing stands after \"%s\".", word);
+        wrong(fault);
+    }
+    if (which < ONCE) {
+        sprintf_s(fault, sizeof fault, "\"%s\" stands here a second time.", word);
+        if (said_once[which]) wrong(fault);
+        said_once[which] = true;
+        take_once(which, said);
+    } else if (of_dancer) take_of_dancer(word, said);
+    else if (!strcmp(word, "section")) take_section(said);
+    else take_dancer(said);
+}
+
+const struct dance_text *dance_text_open(const wchar_t *from)
+{
+    static const char MARK_OF_UTF8[] = "\xEF\xBB\xBF";    /* some editors put it before the first letter */
+    char line[512];
+    bool said_once[ONCE] = { 0 };
+    path = from;
+    FILE *in = _wfopen(path, L"r");
+    if (!in) report_stop("The dance's text file cannot be opened: %ls", path);
+    for (number = 1; fgets(line, sizeof line, in); number++) {
+        size_t length = strcspn(line, "\r\n");
+        if (!line[length] && !feof(in)) wrong("this line is too long.");
+        line[length] = 0;
+        take_line(number == 1 && !strncmp(line, MARK_OF_UTF8, 3) ? line + 3 : line, said_once);
+    }
+    fclose(in);
+
+    for (int i = 0; i < ONCE; i++) if (!said_once[i]) report_stop("%ls: a line \"%s\" is missing.", path, ONCE_WORDS[i]);
+    if (!text.section_count) report_stop("%ls: it names no section.", path);
+    if (!text.dancer_count) report_stop("%ls: it names no dancer.", path);
+    for (int i = 0; i < text.dancer_count; i++)
+        if (!marked[i] || !text.dancers[i].file)
+            report_stop("%ls: %s has no line \"%s\".", path, text.dancers[i].name, marked[i] ? "file" : "mark");
+    return &text;
+}
+
+double dance_text_bar(const struct dance_text *t, int bar) { return t->first_bar + (bar - 1) * t->beats * 60 / t->tempo; }
+
+struct count dance_text_count(const struct dance_text *t, double at)
+{
+    struct count c = { .section = -1 };
+    double beats = floor((at - t->first_bar) * t->tempo / 60 + SAME_BEAT);
+    if (beats < 0 || beats >= (double)t->sections[t->section_count - 1].last * t->beats) return c;
+    c.bar = (int)(beats / t->beats) + 1;
+    c.beat = (int)fmod(beats, t->beats) + 1;
+    for (int i = 0; i < t->section_count; i++) if (c.bar >= t->sections[i].first && c.bar <= t->sections[i].last) c.section = i;
+    return c;
+}

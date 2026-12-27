@@ -215,7 +215,7 @@ static void damaged(const wchar_t *data)
     struct { const char *name, *why; } faults[] = {
         { "dance-byte", "it is damaged: its checksum is wrong." }, { "dance-cut", "it is cut off: " }, { "dance-empty", "it is not a character's file." },
         { "dance-version", "it is of version 25, and version 26 is needed." }, { "dance-bone", "part Hair hangs on a bone that is not there." },
-        { "dance-none", "it holds no dance to ReDreaming Angel." },
+        { "dance-none", "it does not hold this dance." },
     };
     for (int i = 0; i < _countof(faults); i++) {
         build_character(ELDREDA, 1, i == 4 ? BONE_THAT_IS_NOT_THERE : i == 5 ? NO_DANCE : NO_FAULT);
@@ -239,13 +239,6 @@ static void damaged(const wchar_t *data)
     m = with_fault("dance-no-song", data, "missing 1_source/song.wav");
     check(!strcmp(m.clock, "timer") && all_dance_at(&m, 1.5, 0.002), "nor does a missing song keep them from it");
     write_song(data, 0);
-
-    write_file(data, L"5_characters\\together.txt", "1 2 Lindverne\n", 14);
-    m = with_fault("dance-together", data, "damaged 5_characters/together.txt: it does not say where Eldreda stands, where Dracaene stands, when the dance begins.");
-    check(near_to(m.her[LINDVERNE].hips[0], 1, 0.001), "who has a mark dances on it");
-    check(near_to(m.her[ELDREDA].hips[0], hips_x(ELDREDA, 2), 0.001) && near_to(m.her[DRACAENE].hips[0], hips_x(DRACAENE, 2), 0.001)
-          && near_to(m.her[ELDREDA].hips[2], 0, 0.001), "the others stand side by side, not inside one another");
-    write_together(data);
 
     show("dance-no-card", data, "0 card none\n0 key F6\n1.5 write\n");
     m = moment_written(0);

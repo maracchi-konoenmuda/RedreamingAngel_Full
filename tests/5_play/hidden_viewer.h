@@ -27,10 +27,19 @@ static int finish(void)
     return failed != 0;
 }
 
+/* Another dance than that of the data folder; without either, the viewer plays its own. */
+static const wchar_t *dance_file;
+
+/* Where the viewer is started from; without it, from the repo's folder. */
+static const wchar_t *started_in;
+
+/* The timeline lies along the lower edge of every picture: pixels, on an ordinary screen and up to 1080 pixels high. */
+enum { TIMELINE = 94 };
+
 /* Runs the viewer in build/tests/<name>/ and gives back its exit code. */
 static int run_viewer(const char *name, const wchar_t *data, const char *script)
 {
-    wchar_t path[MAX_PATH], command[4 * MAX_PATH];
+    wchar_t path[MAX_PATH], command[8 * MAX_PATH];
     swprintf_s(place, MAX_PATH, L"build\\tests\\%hs", name);
     CreateDirectoryW(place, NULL);
 
@@ -42,11 +51,23 @@ static int run_viewer(const char *name, const wchar_t *data, const char *script)
     swprintf_s(path, MAX_PATH, L"%s\\shown.txt", place);
     DeleteFileW(path);
 
-    swprintf_s(command, 4 * MAX_PATH, L"build\\RedreamingAngel.exe --hidden \"%s\\script.txt\" --out \"%s\" --data \"%s\"",
-               place, place, data);
+    wchar_t here[MAX_PATH] = L"";
+    if (started_in) {    /* then every path has to be a whole one */
+        GetCurrentDirectoryW(MAX_PATH, here);
+        wcscat_s(here, MAX_PATH, L"\\");
+    }
+    swprintf_s(command, _countof(command), L"\"%sbuild\\RedreamingAngel.exe\" --hidden \"%s%s\\script.txt\" --out \"%s%s\" --data \"%s%s\"",
+               here, here, place, here, place, here, data);
+    swprintf_s(path, MAX_PATH, L"%s\\dance.txt", data);
+    const wchar_t *dance = dance_file ? dance_file : GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES ? path : NULL;
+    if (dance) {
+        size_t used = wcslen(command);
+        swprintf_s(command + used, _countof(command) - used, L" --dance \"%s\"", dance);
+    }
+    swprintf_s(path, MAX_PATH, L"%s\\shown.txt", place);
     STARTUPINFOW how = { .cb = sizeof how };
     PROCESS_INFORMATION made;
-    if (!CreateProcessW(NULL, command, NULL, NULL, FALSE, 0, NULL, NULL, &how, &made)) {
+    if (!CreateProcessW(NULL, command, NULL, NULL, FALSE, 0, NULL, started_in, &how, &made)) {
         check(0, "the viewer starts");
         return -1;
     }
@@ -137,7 +158,6 @@ static const wchar_t *const PRIVATE_FILES[] = {
     L"5_characters\\Eldreda.character", L"5_characters\\Eldreda.Moonlit.outfit",
     L"5_characters\\Lindverne.form", L"5_characters\\Lindverne.Moonlit.outfit",
     L"5_characters\\Dracaene.form", L"5_characters\\Dracaene.Moonlit.outfit",
-    L"5_characters\\together.txt",
 };
 enum { PRIVATE_COUNT = sizeof PRIVATE_FILES / sizeof *PRIVATE_FILES };
 
@@ -157,7 +177,7 @@ static const wchar_t *made_up_data(const char *name)
         if (file) fclose(file);
     }
     for (int who = 0; who < THREE; who++) write_character(folder, who, 0, NO_FAULT);
-    write_together(folder);
+    write_dance(folder);
     write_song(folder, 0);
     return folder;
 }

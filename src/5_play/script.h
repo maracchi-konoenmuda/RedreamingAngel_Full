@@ -12,6 +12,7 @@ enum script_step {
     SCRIPT_GO_ON,      /* nothing more at this moment */
     SCRIPT_WRITE,      /* write down what is shown */
     SCRIPT_PICTURE,    /* save a picture of it */
+    SCRIPT_SECTIONS,   /* write down how the timeline shows them */
     SCRIPT_TIMES,      /* write down how long the pictures took */
     SCRIPT_END,
 };

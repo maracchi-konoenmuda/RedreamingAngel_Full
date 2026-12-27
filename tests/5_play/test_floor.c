@@ -26,11 +26,11 @@ static struct dot dot_near(const struct picture *p, double x, double y, int reac
     return d;
 }
 
-/* The axes x, y and z are drawn in the upper right corner; test_axes.c looks at them. */
-static int on_axes(const struct picture *p, double x, double y)
+/* The axes x, y and z are drawn in the upper right corner, and the timeline below; test_axes.c and test_timeline.c look at them. */
+static int on_others(const struct picture *p, double x, double y)
 {
     const int CORNER = 168;    /* pixels */
-    return x > p->width - CORNER && y < CORNER;
+    return (x > p->width - CORNER && y < CORNER) || y >= p->height - TIMELINE;
 }
 
 int main(void)
@@ -54,7 +54,7 @@ int main(void)
     for (int j = -down; j <= down; j++)
         for (int i = -across; i <= across; i++) {
             double x = p.width / 2.0 + i * metre / 2, y = p.height / 2.0 + j * metre / 2;
-            if (on_axes(&p, x + half / 2, y - half / 2)) continue;    /* the search for the dot would reach them */
+            if (on_others(&p, x + half / 2, y - half / 2) || on_others(&p, x, y + half / 2)) continue;    /* the search for the dot would reach them */
             struct dot d = dot_near(&p, x, y, half / 2, floor);
             if (d.peak == 0 || fabs(d.x - x) > 0.6 || fabs(d.y - y) > 0.6) misplaced++;
             if (i % 2 == 0 && j % 2 == 0) { if (d.peak < darkest_metre) darkest_metre = d.peak; }
@@ -69,7 +69,7 @@ int main(void)
         for (int x = 0; x < p.width; x++) {
             const unsigned char *at = pixel(&p, x, y);
             double u = (x + 0.5 - p.width / 2.0) / (metre / 2), v = (y + 0.5 - p.height / 2.0) / (metre / 2);
-            if (on_axes(&p, x, y)) continue;
+            if (on_others(&p, x, y)) continue;
             if (hypot(u - round(u), v - round(v)) > 0.12 && abs(at[1] - (int)floor) > 3) between++;
             if (at[0] != at[1] || at[1] != at[2]) colored++;
         }

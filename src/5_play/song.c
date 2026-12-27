@@ -12,6 +12,7 @@ static uint8_t *file;            /* NULL without a song */
 static struct sound sound;
 static enum song_state state;
 static bool heard;               /* the sound card is the clock, and not the timer */
+static bool holds;               /* it plays, but waits at a moment that is still being chosen */
 static double at;
 static double by_timer;         /* s that the timer has been the clock */
 
@@ -73,11 +74,12 @@ static void play(void)
 {
     heard = file && speaker_start(&sound, at);
     by_timer = 0;
+    holds = false;
     state = SONG_PLAYS;
 }
 
 void song_begin(void) { at = 0; play(); }
-void song_stop(void) { speaker_stop(); heard = false; state = SONG_STILL; }
+void song_stop(void) { speaker_stop(); heard = holds = false; state = SONG_STILL; }
 
 void song_pause(void)
 {
@@ -93,13 +95,31 @@ void song_pause(void)
 void song_go_on(void)
 {
     if (state != SONG_PAUSED) return;
+    if (holds) { state = SONG_PLAYS; return; }
     if (heard && speaker_go_on()) state = SONG_PLAYS;
     else play();
 }
 
+void song_go_to(double seconds, bool to_hold)
+{
+    if (heard) speaker_stop();
+    heard = false;
+    at = seconds;
+    holds = to_hold;
+    if (state == SONG_STILL) state = SONG_PAUSED;
+    if (state == SONG_PLAYS && !holds) play();
+}
+
+void song_let_go(void)
+{
+    if (!holds) return;
+    holds = false;
+    if (state == SONG_PLAYS) play();
+}
+
 void song_pass(double seconds)
 {
-    if (state != SONG_PLAYS) return;
+    if (state != SONG_PLAYS || holds) return;
     speaker_pass(seconds);
     double now;
     if (heard && speaker_at(&now)) { at = max(at, now); return; }    /* never back, by however little */

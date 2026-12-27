@@ -1,0 +1,58 @@
+# ReDreaming Angel: everything that belongs to this dance alone. The review room reads it when it starts.
+# A line is a word and what it says. Lines that begin with # are left out.
+
+name       ReDreaming Angel
+
+# Private files, as they are named in the data folder.
+song       1_source/song.wav
+video      1_source/rehearsal.mp4
+
+# Beats a minute, beats in a bar, and when bar 1 begins, in seconds of the song.
+# The sections' times follow from these and their bars; nothing is rounded.
+tempo      156
+beats      4
+first-bar  0.1095
+
+# The dance's clip in the dancers' files: what its name ends in, and when it begins, in seconds of the song.
+clip       _Together_ReDreamingAngel
+begins     0.011
+
+# The sections without a gap: first and last bar, what the owner has accepted, and the name.
+#   open           not accepted yet
+#   okayish        good enough for now
+#   accepted       all of it
+#   way-out-open   the game's clip is accepted, its way out into the next section is not
+section    1-8      open          Intro
+section    9-16     open          Verse 1
+section    17-24    open          Verse 1, second half
+section    25-28    open          Pre-chorus 1
+section    29-32    okayish       Build 1
+section    33-48    open          Chorus 1
+section    49-56    open          Post-chorus 1
+section    57-64    way-out-open  Drop 1
+section    65-72    open          Verse 2
+section    73-80    open          Verse 2, second half
+section    81-84    open          Pre-chorus 2
+section    85-87    open          Build 2
+section    88-92    open          Break
+section    93-104   open          Chorus 2
+section    105-112  open          Post-chorus 2
+section    113-120  way-out-open  Drop 2
+section    121-124  open          Ending
+
+# Each dancer, and below her name: her mark, in metres from the middle of the stage to the audience's left
+# and towards the audience; the file with her and her dance; and her other outfits.
+dancer     Eldreda
+mark       1 -0.85
+file       5_characters/Eldreda.character
+outfit     5_characters/Eldreda.Moonlit.outfit
+
+dancer     Lindverne
+mark       -1 -0.85
+file       5_characters/Lindverne.form
+outfit     5_characters/Lindverne.Moonlit.outfit
+
+dancer     Dracaene
+mark       0 0
+file       5_characters/Dracaene.form
+outfit     5_characters/Dracaene.Moonlit.outfit

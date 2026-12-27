@@ -1,5 +1,5 @@
 /* main.c: the review room: opens the window, takes keys and mouse, and shows the stage.
- * In:     the private files in data/, keys and mouse; or, hidden, a script (see README.md in this folder)
+ * In:     a dance's text file, the private files in data/, keys and mouse; or, hidden, a script (see README.md in this folder)
  * Out:    the window; or, hidden, shown.txt and pictures
  * Test:   tests/5_play/test_start.c */
 #include "axes.h"
@@ -11,7 +11,9 @@
 #include "private_files.h"
 #include "report.h"
 #include "script.h"
+#include "song.h"
 #include "speaker.h"
+#include "timeline.h"
 #include "times.h"
 #include "words.h"
 #include <shellapi.h>
@@ -19,6 +21,7 @@
 #include <windowsx.h>
 
 enum { WINDOW_WIDTH = 1280, WINDOW_HEIGHT = 720 };    /* the shape of the video, and fits on any screen */
+static const wchar_t FIRST_DANCE[] = L"dances\\redreaming-angel.txt";    /* unless --dance names another */
 enum { FRAME_DRAG_TIMER = 1 };
 enum { KEY_WAS_DOWN = 1 << 30 };           /* in what Windows says of a key */
 static const float GO_SPEED = 2;           /* m/s; across the stage in a few seconds */
@@ -26,17 +29,41 @@ static const double SCRIPT_RATE = 60;      /* pictures a second in a hidden run,
 static const double LONGEST_STEP = 0.1;    /* s; after a halt the camera goes on from where it is, without a leap */
 
 static struct camera camera;
-static struct figure *figures[DANCERS];     /* NULL for one whose file is not there */
+static const struct dance_text *text;
+static struct figure *figures[MOST_DANCERS];    /* NULL for one whose file is not there */
 static bool held[256];                     /* by virtual key */
-static UINT dragging;                      /* MK_LBUTTON or MK_RBUTTON, or 0 */
+static UINT dragging;                      /* MK_LBUTTON or MK_RBUTTON, or 0; on the stage, and not on the timeline */
+static bool choosing;                      /* a moment on the timeline, by dragging along it */
 static POINT mouse;
+static bool mouse_is_here;
 
 static bool next_picture(HWND window);
 
+/* In dots per inch. Hidden, it is the same on every computer. */
+static UINT letter_size(HWND window) { return report_hidden() ? 96 : GetDpiForWindow(window); }
+
+static struct timeline_window for_timeline(HWND window)
+{
+    RECT inside;
+    GetClientRect(window, &inside);
+    return (struct timeline_window){ inside.right, inside.bottom, letter_size(window) };
+}
+
+/* A drag belongs to where it began: along the timeline it leaves the camera alone, and on the stage the song. */
 static void begin_drag(HWND window, UINT button, LPARAM place)
 {
+    POINT at = { GET_X_LPARAM(place), GET_Y_LPARAM(place) };
+    if (choosing) return;
+    enum timeline_part part = dragging ? TIMELINE_NOT : timeline_hit(for_timeline(window), at);
+    if (part != TIMELINE_NOT) {
+        if (part != TIMELINE_MOMENTS || button != MK_LBUTTON) return;
+        choosing = true;
+        if (!report_hidden()) SetCapture(window);
+        dance_go_to(timeline_moment(for_timeline(window), at.x), true);
+        return;
+    }
     dragging = button;
-    mouse = (POINT){ GET_X_LPARAM(place), GET_Y_LPARAM(place) };
+    mouse = at;
     if (!report_hidden()) SetCapture(window);    /* so that a drag may leave the window */
 }
 
@@ -51,6 +78,25 @@ static void drag(HWND window, LPARAM place)
     else if (inside.bottom > 0) camera_slide(&camera, right, down, inside.bottom);
 }
 
+static void end_choosing(void)
+{
+    if (!choosing) return;
+    choosing = false;
+    dance_let_go();
+}
+
+static void move_mouse(HWND window, LPARAM place)
+{
+    if (dragging) { drag(window, place); return; }
+    mouse = (POINT){ GET_X_LPARAM(place), GET_Y_LPARAM(place) };
+    if (!mouse_is_here && !report_hidden()) {
+        TRACKMOUSEEVENT leaves = { sizeof leaves, TME_LEAVE, window, 0 };
+        TrackMouseEvent(&leaves);
+    }
+    mouse_is_here = true;
+    if (choosing) dance_go_to(timeline_moment(for_timeline(window), mouse.x), true);
+}
+
 static LRESULT CALLBACK on_message(HWND window, UINT message, WPARAM w, LPARAM l)
 {
     switch (message) {
@@ -58,7 +104,9 @@ static LRESULT CALLBACK on_message(HWND window, UINT message, WPARAM w, LPARAM l
         held[w & 0xFF] = true;
         if (w == VK_HOME) camera = CAMERA_START;
         if (l & KEY_WAS_DOWN) return 0;                           /* Windows repeats a key that is held */
+        if (choosing && (w == VK_F6 || w == VK_F7)) { end_choosing(); ReleaseCapture(); }    /* the key has chosen */
         if (w == VK_F6) dance_begin();
+        if (w == VK_F7) dance_go_to_section(held[VK_SHIFT] ? -1 : 1);
         if (w == VK_SPACE) dance_pause_or_go_on();
         return 0;
     case WM_KEYUP: held[w & 0xFF] = false; return 0;
@@ -73,10 +121,14 @@ static LRESULT CALLBACK on_message(HWND window, UINT message, WPARAM w, LPARAM l
     case WM_KILLFOCUS: memset(held, 0, sizeof held); return 0;    /* their release would go to another window */
     case WM_LBUTTONDOWN: begin_drag(window, MK_LBUTTON, l); return 0;
     case WM_RBUTTONDOWN: begin_drag(window, MK_RBUTTON, l); return 0;
-    case WM_MOUSEMOVE: if (dragging) drag(window, l); return 0;
-    case WM_LBUTTONUP: if (dragging == MK_LBUTTON) { dragging = 0; ReleaseCapture(); } return 0;
+    case WM_MOUSEMOVE: move_mouse(window, l); return 0;
+    case WM_MOUSELEAVE: mouse_is_here = false; return 0;
+    case WM_LBUTTONUP:
+        if (choosing) { end_choosing(); ReleaseCapture(); }
+        if (dragging == MK_LBUTTON) { dragging = 0; ReleaseCapture(); }
+        return 0;
     case WM_RBUTTONUP: if (dragging == MK_RBUTTON) { dragging = 0; ReleaseCapture(); } return 0;
-    case WM_CAPTURECHANGED: if ((HWND)l != window) dragging = 0; return 0;
+    case WM_CAPTURECHANGED: if ((HWND)l != window) { dragging = 0; end_choosing(); } return 0;
     case WM_MOUSEWHEEL: camera_closer(&camera, (float)GET_WHEEL_DELTA_WPARAM(w) / WHEEL_DELTA); return 0;
     case WM_DPICHANGED: {
         const RECT *wanted = (const RECT *)l;
@@ -115,8 +167,7 @@ static void go(double seconds)
               way * (float)(held[VK_UP] - held[VK_DOWN]));
 }
 
-/* In dots per inch. Hidden, it is the same on every computer. */
-static UINT letter_size(HWND window) { return report_hidden() ? 96 : GetDpiForWindow(window); }
+static const POINT *mouse_on_window(void) { return mouse_is_here && !dragging ? &mouse : NULL; }
 
 /* Gives back false when the window has no size, as while it is minimized. */
 static bool draw(HWND window, const wchar_t *picture)
@@ -129,21 +180,23 @@ static bool draw(HWND window, const wchar_t *picture)
     struct camera_view view = camera_look(&camera);
     bool from_below = view.eye[1] < 0;    /* then the floor's dots are before her */
     if (!from_below) floor_draw(list, &camera, width_by_height);
-    for (int i = 0; i < DANCERS; i++) if (figures[i]) figure_draw(list, figures[i], dance_pose(i), &camera, width_by_height);
+    for (int i = 0; i < text->dancer_count; i++) if (figures[i]) figure_draw(list, figures[i], dance_pose(i), &camera, width_by_height);
     if (from_below) floor_draw(list, &camera, width_by_height);
     axes_draw(list, &camera, inside.right, inside.bottom, letter_size(window));
+    timeline_draw(list, for_timeline(window), song_at(), mouse_on_window());
     words_draw(list, inside.right, inside.bottom);
     gpu_end(picture);
     return true;
 }
 
-static void write_down(double moment)
+static void write_down(HWND window, double moment)
 {
     struct camera_view v = camera_look(&camera);
     report_line("moment %.4f", moment);
     report_line("camera eye %.4f %.4f %.4f target %.4f %.4f %.4f view %.1f", v.eye[0], v.eye[1], v.eye[2],
                 camera.target[0], camera.target[1], camera.target[2], CAMERA_VIEW_DEGREES);
     dance_write_down();
+    timeline_write_down(for_timeline(window), song_at(), mouse_on_window());
 }
 
 static bool take_messages(void)    /* false once the window is closed */
@@ -167,7 +220,8 @@ static void run_hidden(HWND window, const wchar_t *folder)
         wchar_t path[MAX_PATH];
         switch (script_play(moment, window, name)) {
         case SCRIPT_END: return;
-        case SCRIPT_WRITE: write_down(moment); break;
+        case SCRIPT_WRITE: write_down(window, moment); break;
+        case SCRIPT_SECTIONS: timeline_write_sections(for_timeline(window)); break;
         case SCRIPT_TIMES: times_write_down(); break;
         case SCRIPT_PICTURE:
             if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%s\\%hs.bmp", folder, name) < 0) report_stop("The path of picture %s is too long.", name);
@@ -206,27 +260,28 @@ static void run_shown(HWND window)
 
 static void say_what_is_wrong(const wchar_t *data, UINT dpi)
 {
-    wchar_t names[1024], text[4096] = L"";
+    wchar_t names[MOST_FILES * (FILE_ROOM + 1)], says[4096] = L"";
     const wchar_t *unusable = private_files_unusable();
-    int count = private_files_missing(data, names, _countof(names));
-    if (count) _snwprintf_s(text, _countof(text), _TRUNCATE, L"Private files missing from %s:\n\n%s", data, names);
-    size_t used = wcslen(text);
+    int count = private_files_missing(data, text, names, _countof(names));
+    if (count) _snwprintf_s(says, _countof(says), _TRUNCATE, L"Private files missing from %s:\n\n%s", data, names);
+    size_t used = wcslen(says);
     if (unusable[0])
-        _snwprintf_s(text + used, _countof(text) - used, _TRUNCATE, L"%sPrivate files in %s that cannot be used:\n\n%s", used ? L"\n\n" : L"", data, unusable);
-    words_start(text, dpi);
+        _snwprintf_s(says + used, _countof(says) - used, _TRUNCATE, L"%sPrivate files in %s that cannot be used:\n\n%s", used ? L"\n\n" : L"", data, unusable);
+    words_start(says, dpi);
     wchar_t *next = NULL;
     for (wchar_t *name = wcstok_s(names, L"\n", &next); name; name = wcstok_s(NULL, L"\n", &next)) report_line("missing %ls", name);
 }
 
-static void default_data(wchar_t data[MAX_PATH])    /* beside build/, in which the program lies */
+/* Beside build/, in which the program lies, wherever it is started from. */
+static void find_beside(const wchar_t *what, wchar_t path[MAX_PATH])
 {
-    wchar_t program[MAX_PATH], beside[MAX_PATH + 16];
+    wchar_t program[MAX_PATH], beside[MAX_PATH + 64];
     DWORD length = GetModuleFileNameW(NULL, program, MAX_PATH);
     if (!length || length == MAX_PATH) report_stop("The program's own path is too long.");
     *wcsrchr(program, L'\\') = 0;
-    _snwprintf_s(beside, _countof(beside), _TRUNCATE, L"%s\\..\\data", program);
-    length = GetFullPathNameW(beside, MAX_PATH, data, NULL);
-    if (!length || length >= MAX_PATH) report_stop("The path of the data folder is too long.");
+    _snwprintf_s(beside, _countof(beside), _TRUNCATE, L"%s\\..\\%s", program, what);
+    length = GetFullPathNameW(beside, MAX_PATH, path, NULL);
+    if (!length || length >= MAX_PATH) report_stop("The path of %ls is too long.", what);
 }
 
 int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
@@ -236,39 +291,43 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
 
     int count;
     wchar_t **words = CommandLineToArgvW(GetCommandLineW(), &count);
-    const wchar_t *script = NULL, *folder = NULL, *data = NULL;
+    const wchar_t *script = NULL, *folder = NULL, *data = NULL, *dance = NULL;
     for (int i = 1; words && i < count; i += 2) {
         const wchar_t **option = !wcscmp(words[i], L"--hidden") ? &script : !wcscmp(words[i], L"--out") ? &folder
-                               : !wcscmp(words[i], L"--data") ? &data : NULL;
-        if (!option || i + 1 == count) report_stop("Options: --data <folder>, --hidden <script> --out <folder>.");
+                               : !wcscmp(words[i], L"--data") ? &data : !wcscmp(words[i], L"--dance") ? &dance : NULL;
+        if (!option || i + 1 == count) report_stop("Options: --dance <file>, --data <folder>, --hidden <script> --out <folder>.");
         *option = words[i + 1];
     }
     if (!script != !folder) report_stop("--hidden and --out belong together.");
-    wchar_t beside[MAX_PATH];
-    if (!data) { default_data(beside); data = beside; }
+    wchar_t own_data[MAX_PATH], own_dance[MAX_PATH];
+    if (!data) { find_beside(L"data", own_data); data = own_data; }
+    if (!dance) { find_beside(FIRST_DANCE, own_dance); dance = own_dance; }
 
     if (folder) {
         report_open(folder);
         script_open(script);
         speaker_choose(CARD_MADE_UP, 1);
     }
+    text = dance_text_open(dance);
     camera = CAMERA_START;
     HWND window = open_window();
     gpu_start(window, report_hidden());
     floor_start();
     axes_start();
     figure_start();
-    dance_start(data);
-    for (int i = 0; i < DANCERS; i++) if (dance_character(i)) figures[i] = figure_create(dance_character(i));
+    dance_start(text, data);
+    timeline_start(text, dance_length());
+    for (int i = 0; i < text->dancer_count; i++) if (dance_character(i)) figures[i] = figure_create(dance_character(i));
     say_what_is_wrong(data, letter_size(window));
 
     if (script) run_hidden(window, folder);
     else run_shown(window);
 
     gpu_finish();
-    for (int i = 0; i < DANCERS; i++) figure_free(figures[i]);
+    for (int i = 0; i < text->dancer_count; i++) figure_free(figures[i]);
     dance_stop();
     figure_stop();
+    timeline_stop();
     words_stop();
     axes_stop();
     floor_stop();

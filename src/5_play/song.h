@@ -15,6 +15,10 @@ void song_pause(void);
 void song_go_on(void);
 void song_stop(void);
 
+/* To a moment: on from there if it plays, and else paused there. holds: silent at that moment until song_let_go, as while one drags. */
+void song_go_to(double seconds, bool holds);
+void song_let_go(void);
+
 void song_pass(double seconds);  /* so much time has passed: looks anew which moment is heard */
 double song_at(void);            /* that moment, in seconds; it stays the same until time passes again */
 enum song_state song_state(void);

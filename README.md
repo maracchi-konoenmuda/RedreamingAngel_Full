@@ -2,7 +2,7 @@
 
 The three Sunbringers, Eldreda, Lindverne and Dracaene, dance the whole of the song ReDreaming Angel. This repository holds the review room, in which the dance is watched and judged, and later the tools that make it. The whole plan is [issue 1](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/1).
 
-**So far** all three dance the rough cut to the whole song, each from her own mark, in their default outfits and in the plain colors of their textures; the drawn look comes later. The stage is a dark grey floor with a dot every 0.5 m and a brighter one every 1 m, seen by a free camera. The ball in the upper right corner turns with it and shows the axes: red X goes to the audience's left, green Y up, blue Z towards the audience. From below, the floor is see-through and only its dots are left.
+**So far** all three dance the rough cut to the whole song, each from her own mark, in their default outfits and in the plain colors of their textures; the drawn look comes later. The stage is a dark grey floor with a dot every 0.5 m and a brighter one every 1 m, seen by a free camera. The ball in the upper right corner turns with it and shows the axes: red X goes to the audience's left, green Y up, blue Z towards the audience. From below, the floor is see-through and only its dots are left. A timeline along the bottom shows the sections of the song and which of them are accepted.
 
 ## Build and test
 
@@ -23,10 +23,30 @@ The song, the video and the characters are private and not in this repository. W
 |---|---|
 | F6 | puts all three on their marks, and begins dance and song from the beginning, at any time |
 | Space | stops both, and goes on with both |
+| F7 | goes to the next section |
+| Shift+F7 | goes to the section before |
+| click on the timeline, or drag along it | goes to that moment; the song is silent while you drag |
+
+A jump leaves the dance as it was: playing or paused. If it has not begun yet, or is over, it waits at that moment until you press Space.
 
 If the file of one of them is missing or damaged, the program names it, and the others dance.
 
 Without the song or a sound card they dance by a timer. When a sound card is there again, the song joins in within a second or so.
+
+## The timeline
+
+It shows bar numbers, the sections drawn to length, and a marker at the current moment; the current section is lit. Its upper line tells bar, beat, time, frame and section. A name that is too long for its section is shortened; put the mouse over it to see it whole.
+
+The row below the sections shows what is accepted:
+
+| Sign | What it means |
+|---|---|
+| empty | open |
+| striped | okayish |
+| full | accepted |
+| full, with an empty end | the game's clip is accepted, its way out into the next section is still open |
+
+All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dances/redreaming-angel.txt): song, video, tempo, sections and what is accepted of them, dancers, marks and files. Change it there; the program reads it when it starts, and names the line if something is wrong in it. `--dance <file>` plays another dance.
 
 ## Going about the stage
 
@@ -54,6 +74,7 @@ The work flows from the rehearsal video to the stage. Folders in `src/` are numb
 
 | Also | |
 |---|---|
+| [`dances/`](dances/) | one text file for each dance, with its sections and what is accepted |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |
 | [`docs/adr/`](docs/adr/) | decisions, and why they were made |

@@ -84,7 +84,7 @@ static int same_corner(const struct picture *a, const struct picture *b)
 static int colored_outside_corner(const struct picture *p)
 {
     int count = 0;
-    for (int y = 0; y < p->height; y++)
+    for (int y = 0; y < p->height - TIMELINE; y++)
         for (int x = 0; x < p->width; x++) {
             const unsigned char *at = pixel(p, x, y);
             if (y >= 2 * FROM_CORNER || x < p->width - 2 * FROM_CORNER) count += at[0] != at[1] || at[1] != at[2];

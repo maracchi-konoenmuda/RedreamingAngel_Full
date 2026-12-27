@@ -106,8 +106,9 @@ struct character {
     struct clip stands, dances;
 };
 
-/* If the file is damaged or something is missing in it, gives back false and says why in plain words. */
-bool character_open(const wchar_t *path, struct character *character, char why[REASON_ROOM]);
+/* dance: what the name of the clip that she dances ends in.
+ * If the file is damaged or something is missing in it, gives back false and says why in plain words. */
+bool character_open(const wchar_t *path, const char *dance, struct character *character, char why[REASON_ROOM]);
 void character_close(struct character *character);
 
 bool texture_is_packed(uint32_t format);                             /* 16 bytes for every 4 by 4 pixels */

@@ -1,6 +1,6 @@
 /* made_up_dance.h: the three made up of a few boxes each, with a made-up dance and song, in the format of the private files.
  * In:     where to write them, and who is to be seen
- * Out:    the three characters' files, together.txt and song.wav
+ * Out:    the three characters' files, song.wav and dance.txt
  *
  * Their hips go straight on and evenly while they dance, so that where they are tells which frame is shown.
  * Each goes a way of her own; Eldreda and Dracaene change places, and pass each other in the middle of the dance.
@@ -195,8 +195,12 @@ static void write_song(const wchar_t *folder, size_t left_out)
     free(file);
 }
 
-static void write_together(const wchar_t *folder)
-{
-    static const char TEXT[] = "0 0 Campus Lead\n-1.0 -0.85 Lindverne\n1.0 -0.85 Sunbringer\nsong 0.5 4.6\npart 0.5 Intro\n";
-    write_file(folder, L"5_characters\\together.txt", TEXT, sizeof TEXT - 1);
-}
+/* The dance's own text file. Two sections of a bar each, from 0.5 to 4.5 s. */
+static const char DANCE_TEXT[] =
+    "name Made up\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo 120\nbeats 4\nfirst-bar 0.5\n"
+    "clip _Together_ReDreamingAngel\nbegins 0.5\nsection 1-1 open One\nsection 2-2 okayish Two\n"
+    "dancer Eldreda\nmark 1 -0.85\nfile 5_characters/Eldreda.character\noutfit 5_characters/Eldreda.Moonlit.outfit\n"
+    "dancer Lindverne\nmark -1 -0.85\nfile 5_characters/Lindverne.form\noutfit 5_characters/Lindverne.Moonlit.outfit\n"
+    "dancer Dracaene\nmark 0 0\nfile 5_characters/Dracaene.form\noutfit 5_characters/Dracaene.Moonlit.outfit\n";
+
+static void write_dance(const wchar_t *folder) { write_file(folder, L"dance.txt", DANCE_TEXT, sizeof DANCE_TEXT - 1); }

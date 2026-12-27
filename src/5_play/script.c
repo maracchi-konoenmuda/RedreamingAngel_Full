@@ -15,7 +15,7 @@ enum { FURTHEST_DRAG = 10000 };            /* pixels; a mouse message holds 16 b
 static const struct { const char *name; WPARAM key; } KEYS[] = {
     { "Up", VK_UP }, { "Down", VK_DOWN }, { "Left", VK_LEFT }, { "Right", VK_RIGHT },
     { "PageUp", VK_PRIOR }, { "PageDown", VK_NEXT }, { "Home", VK_HOME }, { "Alt", VK_MENU },
-    { "F6", VK_F6 }, { "Space", VK_SPACE },
+    { "F6", VK_F6 }, { "F7", VK_F7 }, { "Shift", VK_SHIFT }, { "Space", VK_SPACE },
 };
 
 static FILE *script;
@@ -80,6 +80,20 @@ static void drag(HWND window)
     SendMessageW(window, left ? WM_LBUTTONUP : WM_RBUTTONUP, 0, to);
 }
 
+static void move_mouse(HWND window)
+{
+    static bool down;    /* the left button */
+    char what[8];
+    int x, y;
+    if (sscanf(rest, "%7s %d %d", what, &x, &y) != 3 || (strcmp(what, "to") && strcmp(what, "down") && strcmp(what, "up"))
+        || abs(x) > FURTHEST_DRAG || abs(y) > FURTHEST_DRAG)
+        report_stop("Script, line %d: mouse needs to, down or up, and a place in pixels.", number);
+    SendMessageW(window, WM_MOUSEMOVE, down ? MK_LBUTTON : 0, MAKELPARAM(x, y));
+    if (!strcmp(what, "to")) return;
+    down = !strcmp(what, "down");
+    SendMessageW(window, down ? WM_LBUTTONDOWN : WM_LBUTTONUP, down ? MK_LBUTTON : 0, MAKELPARAM(x, y));
+}
+
 static void resize(HWND window)
 {
     int width, height;
@@ -113,6 +127,7 @@ enum script_step script_play(double moment, HWND window, char picture[PICTURE_NA
             send_key(window, true);
             send_key(window, false);
         } else if (!strcmp(word, "drag")) drag(window);
+        else if (!strcmp(word, "mouse")) move_mouse(window);
         else if (!strcmp(word, "wheel")) {
             int notches;
             if (sscanf(rest, "%d", &notches) != 1 || abs(notches) > SHRT_MAX / WHEEL_DELTA)
@@ -121,6 +136,7 @@ enum script_step script_play(double moment, HWND window, char picture[PICTURE_NA
         } else if (!strcmp(word, "size")) resize(window);
         else if (!strcmp(word, "card")) choose_card();
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
+        else if (!strcmp(word, "sections")) return SCRIPT_SECTIONS;
         else if (!strcmp(word, "times")) return SCRIPT_TIMES;
         else if (!strcmp(word, "picture")) {
             if (sscanf_s(rest, "%s", picture, PICTURE_NAME) != 1 || strpbrk(picture, "\\/:")) report_stop("Script, line %d: picture needs a name.", number);

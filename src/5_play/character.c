@@ -20,9 +20,8 @@ _Static_assert(sizeof(struct file_clip) == 556 && sizeof(struct file_track) == 1
 enum { VERSION = 26 };                       /* the last one that the earlier project wrote */
 enum { MOST_THINGS = 4096 };                 /* of each kind; no character of the game has a tenth of it */
 enum { LARGEST_TEXTURE = 16384, MOST_MIPS = 15 };    /* pixels, what Direct3D 12 allows; so often it can be halved down to 1, itself counted */
-static const char DANCE_ENDS[] = "_Together_ReDreamingAngel";    /* what the name of her dance ends in */
 
-struct reader { const uint8_t *next; size_t left; char *why; };
+struct reader { const uint8_t *next; size_t left; char *why; const char *dance; };
 
 static bool refuse(char *why, const char *format, ...)
 {
@@ -211,10 +210,10 @@ static bool read_tracks(const struct character *c, const struct file_clip *head,
     return true;
 }
 
-static bool is_dance(const char *name)
+static bool is_dance(const char *name, const char *dance)
 {
-    size_t length = strlen(name), end = sizeof DANCE_ENDS - 1;
-    return length > end && !strcmp(name + length - end, DANCE_ENDS);
+    size_t length = strlen(name), end = strlen(dance);
+    return length > end && !strcmp(name + length - end, dance);
 }
 
 static bool read_clips(struct character *c, uint32_t count, struct reader *r)
@@ -225,11 +224,11 @@ static bool read_clips(struct character *c, uint32_t count, struct reader *r)
         if (!ends(head->name, sizeof head->name)) return refuse(r->why, "a clip has no proper name.");
         bool can = !head->why_not[0];
         struct clip *wanted = can && head->use == CLIP_STAND && !c->stands.head ? &c->stands
-                            : can && is_dance(head->name) && !c->dances.head ? &c->dances : NULL;
+                            : can && is_dance(head->name, r->dance) && !c->dances.head ? &c->dances : NULL;
         if (!read_tracks(c, head, wanted, r)) return false;
         if (c->stands.head && c->dances.head) return true;    /* the rest is not needed */
     }
-    return refuse(r->why, c->dances.head ? "it holds no clip in which she stands." : "it holds no dance to ReDreaming Angel.");
+    return refuse(r->why, c->dances.head ? "it holds no clip in which she stands." : "it does not hold this dance.");
 }
 
 static bool read_character(struct character *c, struct reader *r)
@@ -257,12 +256,12 @@ static bool read_character(struct character *c, struct reader *r)
     return read_clips(c, counts[5], r);
 }
 
-bool character_open(const wchar_t *path, struct character *c, char why[REASON_ROOM])
+bool character_open(const wchar_t *path, const char *dance, struct character *c, char why[REASON_ROOM])
 {
     size_t size;
     *c = (struct character){ 0 };
     if (!(c->file = open_file(path, &size, why))) return false;
-    struct reader r = { c->file + sizeof(struct file_head), size - sizeof(struct file_head), why };
+    struct reader r = { c->file + sizeof(struct file_head), size - sizeof(struct file_head), why, dance };
     if (check_head(c->file, size, why) && read_character(c, &r)) return true;
     character_close(c);
     return false;
