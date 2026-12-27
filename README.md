@@ -85,7 +85,7 @@ A screenshot goes into the folder `screenshots\`, beside `data\`, which git neve
 
 ## Where everything lies
 
-The work flows from the rehearsal video to the stage. Folders in `src/` are numbered in that order, and each has a README that says what goes in and comes out.
+The work flows from the rehearsal video to the stage. The folder of each step in `src/` is numbered in that order; `src/shared/` has no number, as more than one step needs it. Each has a README that says what goes in and comes out.
 
 | Step | What happens | Where |
 |---|---|---|

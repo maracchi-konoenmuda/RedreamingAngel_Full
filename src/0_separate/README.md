@@ -30,9 +30,11 @@ This was needed once, to bring over what the earlier project had made. It stays,
 | File | What it does |
 |---|---|
 | `separate.c` | goes from file to file, and says what it does |
-| `earlier.c` | reads the earlier form, and chooses what stays. Nothing else in the project knows that form |
-| `rest.c` | finds its way through what follows the clips: swinging, looking, driving |
+| `earlier.c` | reads the earlier form, and chooses what stays |
+| `rest.c` | finds its way through what follows the clips: swinging, looking, driving, and in an earlier file combat |
 | `write.c` | puts the new files together |
 | `compare.c` | compares the new files with the earlier one |
 | `output.c` | puts them on the disk |
 | `list.c` | writes the list |
+
+Only this folder reads the earlier form: `earlier.h` and `rest.c` say how it differs from the new one. `src/shared/` reads for it what is laid out alike in both, and knows the earlier mark, so that the viewer can say what such a file is.
