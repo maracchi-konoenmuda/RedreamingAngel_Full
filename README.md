@@ -2,7 +2,7 @@
 
 The three Sunbringers, Eldreda, Lindverne and Dracaene, dance the whole of the song ReDreaming Angel. This repository holds the review room, in which the dance is watched and judged, and later the tools that make it. The whole plan is [issue 1](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/1).
 
-**So far** all three dance the rough cut to the whole song, each from her own mark, in their default outfits. Bodies, hair and clothes have the drawn look: light in steps, shine, light along the edges and outlines. The shadow on a face follows the light as the head turns, the hair throws its shadow on it, and brows and lashes show through the bangs. The three blink and sing as it is stored with the dance. The stage is a dark grey floor with a dot every 0.5 m and a brighter one every 1 m, seen by a free camera. The ball in the upper right corner turns with it and shows the axes: red X goes to the audience's left, green Y up, blue Z towards the audience. From below, the floor is see-through and only its dots are left. A timeline along the bottom shows the sections of the song and which of them are accepted.
+**So far** all three dance the rough cut to the whole song, each from her own mark, in their default outfits. Bodies, hair and clothes have the drawn look: light in steps, shine, light along the edges and outlines. The shadow on a face follows the light as the head turns, the hair throws its shadow on it, and brows and lashes show through the bangs. The three blink and sing as it is stored with the dance. The stage is a dark grey floor with a dot every 0.5 m and a brighter one every 1 m, seen by a free camera. Distances are numbered in metres from the center, where Dracaene's mark is: left and right as the audience sees them, and towards front and back. The center line and the front edge are drawn, and at the back stands a faint grid with a line every 0.5 m, to compare heights and jumps. No number or line ever hides a dancer, not even from behind or from below. The ball in the upper right corner turns with it and shows the axes: red X goes to the audience's left, green Y up, blue Z towards the audience. From below, the floor is see-through and only its dots are left. A timeline along the bottom shows the sections of the song and which of them are accepted.
 
 ## Build and test
 
@@ -30,6 +30,8 @@ The song, the video and the characters are private and not in this repository. W
 | - | slows down: to half speed, and pressed again to a quarter; the song is silent then |
 | = | goes faster again, up to full speed; the song is heard again at the moment that is shown |
 | R | repeats the section again and again, until it is pressed again |
+| H | hides all lines, numbers and writing, so that only the stage and the dancers are left; again, and all of it is back |
+| F12 | saves a screenshot of what is seen as a `.png` |
 | F1 | shows the list of all keys and mouse moves, and hides it |
 | click on the timeline, or drag along it | goes to that moment; the song is silent while you drag |
 
@@ -68,6 +70,10 @@ All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dan
 | arrow keys | goes forwards, back, left and right, level with the floor |
 | Page Up, Page Down | goes up and down |
 | Home | goes back to where it began |
+
+The front edge lies 2 m before the center, the back wall 3.5 m behind it, and both sides 3 m from it: outside of all that the three reach in the rough cut. While H hides the timeline, the mouse turns the camera there too.
+
+A screenshot goes into the folder `screenshots\`, beside `data\`, which git never takes. Its name tells dance, time and section, and none is ever written over. In its corner stand time, frame, section, bar, beat, where the camera is and what it looks at; after H there is no writing in it at all. The window says for a moment where it was saved, or why it could not be.
 
 ## Where everything lies
 

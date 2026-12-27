@@ -28,6 +28,10 @@ for %%s in (floor axes words figure timeline) do (
     fxc /nologo /WX /O3 /T ps_5_1 /E %%s_ps /Vn %%s_ps /Fh build\obj\%%s_ps.h src\5_play\%%s.hlsl >nul || exit /b 1
 )
 
+fxc /nologo /WX /O3 /T vs_5_1 /E mark_line_vs /Vn mark_line_vs /Fh build\obj\mark_line_vs.h src\5_play\marks.hlsl >nul || exit /b 1
+fxc /nologo /WX /O3 /T ps_5_1 /E mark_line_ps /Vn mark_line_ps /Fh build\obj\mark_line_ps.h src\5_play\marks.hlsl >nul || exit /b 1
+fxc /nologo /WX /O3 /T vs_5_1 /E mark_number_vs /Vn mark_number_vs /Fh build\obj\mark_number_vs.h src\5_play\marks.hlsl >nul || exit /b 1
+fxc /nologo /WX /O3 /T ps_5_1 /E mark_number_ps /Vn mark_number_ps /Fh build\obj\mark_number_ps.h src\5_play\marks.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T ps_5_1 /E face_ps /Vn face_ps /Fh build\obj\face_ps.h src\5_play\face.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T vs_5_1 /E hair_shade_vs /Vn hair_shade_vs /Fh build\obj\hair_shade_vs.h src\5_play\face.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T ps_5_1 /E hair_shade_ps /Vn hair_shade_ps /Fh build\obj\hair_shade_ps.h src\5_play\face.hlsl >nul || exit /b 1
@@ -40,7 +44,7 @@ fxc /nologo /WX /O3 /T ps_5_1 /E line_ps /Vn line_ps /Fh build\obj\line_ps.h src
 
 set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
 cl %FLAGS% /Ibuild\obj /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c ^
-   /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib || exit /b 1
+   /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib windowscodecs.lib || exit /b 1
 
 for %%t in (tests\5_play\test_*.c tests\run_all.c) do (
     cl %FLAGS% /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO || exit /b 1

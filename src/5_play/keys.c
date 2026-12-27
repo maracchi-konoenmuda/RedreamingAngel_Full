@@ -8,7 +8,6 @@
 
 /* In units, as in the timeline: a pixel of an ordinary screen, and more on a higher window. */
 enum { LETTERS = 15, SMALLEST_LETTERS = 8, EDGE = 14 };    /* smaller ones cannot be read, and are cut off by the timeline instead */
-static const double UNITS_HIGH = 1080;
 enum { LIST_ROOM = 8192 };                                 /* letters in a column; some hundred lines */
 
 static const struct key *keys;
@@ -51,13 +50,9 @@ static void make(struct size size)
         _snwprintf_s(pressed + in_pressed, LIST_ROOM - in_pressed, _TRUNCATE, L"%s%s", keys[i].pressed, after);
         _snwprintf_s(what + in_what, LIST_ROOM - in_what, _TRUNCATE, L"%s%s", keys[i].what, after);
     }
-    double unit = max(size.dots_per_inch / 96.0, size.picture_height / UNITS_HIGH);
-    for (int letters = LETTERS;; letters--) {
-        forget();
-        list_of_keys = words_create((const wchar_t *const[]){ pressed, what }, 2, (int)(letters * unit), (int)(EDGE * unit));
-        bool fits = list_of_keys.edge + list_of_keys.width <= size.width && list_of_keys.edge + list_of_keys.height <= size.height;
-        if (fits || letters == SMALLEST_LETTERS) break;
-    }
+    forget();
+    list_of_keys = words_that_fit((const wchar_t *const[]){ pressed, what }, 2, LETTERS, SMALLEST_LETTERS, EDGE, words_unit(size.picture_height, size.dots_per_inch),
+                                  size.width, size.height);
     made_for = size;
 }
 

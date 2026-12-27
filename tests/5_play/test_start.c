@@ -10,10 +10,10 @@ static int missing_count(void)
     return count;
 }
 
-static int bright_pixels(const struct picture *p)   /* in the corner where the program writes */
+static int bright_pixels(const struct picture *p)   /* in the corner where the program writes, above the numbers of the back wall */
 {
     int count = 0;
-    for (int y = 0; y < 330 && y < p->height; y++)
+    for (int y = 0; y < 200 && y < p->height; y++)
         for (int x = 0; x < 500 && x < p->width; x++) count += pixel(p, x, y)[1] > 200;
     return count;
 }

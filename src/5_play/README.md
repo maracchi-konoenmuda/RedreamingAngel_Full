@@ -25,10 +25,12 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `face.hlsl` | the drawn look of faces and eyes: a map says where the light goes as the head turns; the shadow of the hair, the line and the bright spot of the nose |
 | `look.hlsli` | the light in steps and the color of outlines, which `look.hlsl` and `face.hlsl` share |
 | `head.c` | which way a head looks |
-| `layout.h` | how vertices, bones, materials, the camera and panels lie in memory: the one header that both C and HLSL read |
+| `layout.h` | how vertices, bones, materials, the camera, panels and marks lie in memory: the one header that both C and HLSL read |
 | `floor.c`, `floor.hlsl` | the floor and its dots; from below only the dots |
+| `marks.c`, `marks.hlsl` | tells where everything is: the numbers, the center line, the front edge and the back wall. They are drawn before the dancers, and so never hide one |
 | `axes.c`, `axes.hlsl` | the ball in the upper right corner with the axes x, y and z |
-| `words.c`, `words.hlsl` | words over the picture: what is wrong with the private files, and the list of keys |
+| `words.c`, `words.hlsl` | words over the picture: what is wrong with the private files, the list of keys, and what a screenshot says of itself |
+| `screenshot.c` | saves what is seen as a `.png` under a name of its own, and says what stands in its corner |
 | `panel.hlsli` | what the shaders of the words and of the timeline share |
 | `timeline.c`, `timeline.hlsl` | the timeline along the bottom, and which moment lies under the mouse |
 | `private_files.c` | which private files are missing or cannot be used |
@@ -66,8 +68,9 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `size 800 600` | gives the window another size |
 | `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
 | `card none`, `card real` | there is no sound card; the computer's own plays |
-| `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, and whether the list of keys is shown |
+| `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, whether the list of keys is shown, and whether the markings are |
 | `keys` | writes down the list of keys |
+| `numbers` | writes down where in the picture the numbers of the stage are, and how large |
 | `record heard` | from now on, every sample that the made-up sound card plays goes into `heard.raw` |
 | `sections` | writes down where the timeline shows each section, what is accepted of it, and its name, whole and as shown |
 | `times` | writes down how long the pictures took since the last `times`, or since the beginning |
@@ -75,7 +78,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 
 Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `Shift`, `Space`, `,`, `.`, `-`, `=`, every capital letter and digit, and `F1` to `F24`.
 
-`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, and where her hips are, in metres), `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there) and `keys` (`shown` or `hidden`); for each `keys` a line for each key; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
+`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, and where her hips are, in metres), `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there), `keys` and `markings` (each `shown` or `hidden`); for each `keys` a line for each key; for each `numbers` a line for each number that is seen, with its middle, its width and the height of its letters, in pixels; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each F12 `screenshot says` with the words in its corner, if it has any, and `notice` with what the window says of it; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
 
 ## Measuring
 

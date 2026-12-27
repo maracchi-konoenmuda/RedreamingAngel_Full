@@ -49,7 +49,8 @@ static int run_viewer(const char *name, const wchar_t *data, const char *script)
     fputs(script, file);
     fclose(file);
     swprintf_s(path, MAX_PATH, L"%s\\shown.txt", place);
-    DeleteFileW(path);
+    file = _wfopen(path, L"wb");    /* emptied and not deleted: a test may close the folder to new files */
+    if (file) fclose(file);
 
     wchar_t here[MAX_PATH] = L"";
     if (started_in) {    /* then every path has to be a whole one */

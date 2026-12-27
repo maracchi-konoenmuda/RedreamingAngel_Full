@@ -1,6 +1,6 @@
 /* layout.h: what C hands to the shaders, and where each value lies in it. It is written once, here, and both include it.
  * In:     nothing
- * Out:    the vertices, joints, paint, textures, camera and panels, as C fills them in and as the shaders read them
+ * Out:    the vertices, joints, paint, textures, camera, panels and marks, as C fills them in and as the shaders read them
  * Test:   tests/5_play/test_look.c
  *
  * In the constants (camera_values, head_values, panel_values) no value may cross from one row of 16 bytes into the next, or C and the
@@ -106,6 +106,16 @@ struct panel_values {        /* a panel over the picture: the words, and the par
     float unused;
 };
 #define NO_MARKER -1
+
+struct mark_line {           /* a line on the stage */
+    float3 from; float width;    /* m */
+    float3 to;   float light;    /* how much it covers of what is behind it */
+};
+struct mark_number {         /* a number of the stage, in the picture */
+    float2 corner, size;     /* pixels */
+    float first_row;         /* of its piece of the paper */
+    float smaller;           /* so many times as large as on the paper */
+};
 
 /* What lies at a pixel of the timeline: above the lowest 8 bits, which say how much of it letters cover. */
 #define GROUND_PANEL 0

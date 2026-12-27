@@ -19,7 +19,7 @@ while IFS= read -r file; do
 
     # 1. Nothing private.
     case "$lower" in
-        data/*|build/*) fault "$file" "this folder is private or can be made again" ;;
+        data/*|build/*|screenshots/*) fault "$file" "this folder is private or can be made again" ;;
         *.mp4|*.mkv|*.mov|*.webm|*.wav|*.mp3|*.flac|*.ogg|*.m4a|\
         *.npz|*.npy|*.pt|*.pth|*.pkl|*.safetensors|*.onnx|\
         *.motion|*.vmd|*.pmx|*.character|*.form|*.outfit|*.together|*.effects|*.dance|\

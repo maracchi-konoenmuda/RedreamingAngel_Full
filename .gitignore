@@ -1,5 +1,7 @@
 # Private: the video, the song, game data and all that is made from them. Listed in docs/data-list.md.
 /data/
+# The screenshots that F12 saves: they show private material.
+/screenshots/
 # Can be made again at any time.
 /build/
 # Claude's own worktrees and settings on this computer.
