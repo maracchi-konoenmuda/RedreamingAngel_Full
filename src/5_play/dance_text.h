@@ -42,3 +42,5 @@ struct count { int section, bar, beat; };    /* section: -1 outside of all of th
 struct count dance_text_count(const struct dance_text *text, double at);
 
 int dance_text_frame(double at);    /* which is shown at a moment, counted from 0 at the song's beginning */
+int dance_text_frame_of(double at, double rate);       /* the same, of a video with so many frames a second */
+int dance_text_last_frame(double end, double rate);    /* of those that are shown before a moment */

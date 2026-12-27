@@ -31,5 +31,5 @@ enum figure_layer {
  * They are placed once for each picture, before the first layer. */
 void figures_place(int count, struct figure *const *figures, const struct pose *const *poses);
 void figures_draw(ID3D12GraphicsCommandList *list, enum figure_layer layer, int count, struct figure *const *figures,
-                  const struct camera *camera, float width_by_height);
+                  const struct camera *camera, struct picture_size picture);
 void figure_free(struct figure *figure);                            /* NULL: nothing to do */

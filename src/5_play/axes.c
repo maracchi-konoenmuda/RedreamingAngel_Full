@@ -15,7 +15,7 @@ void axes_start(void)
 
 void axes_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct window_size window)
 {
-    struct camera_values values = camera_values(camera, width_by_height(window));
+    struct camera_values values = camera_values(camera, (struct picture_size){ window.width, window.height, window.height });
     values.own_0 = (float)window.width;
     values.own_1 = (float)window.height;
     values.own_2 = (float)window.dots_per_inch / USER_DEFAULT_SCREEN_DPI;

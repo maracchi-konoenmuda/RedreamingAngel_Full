@@ -9,5 +9,5 @@
 extern const float FLOOR_BACKGROUND[4];    /* the color around it */
 
 void floor_start(void);
-void floor_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, float width_by_height);
+void floor_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct picture_size picture);
 void floor_stop(void);

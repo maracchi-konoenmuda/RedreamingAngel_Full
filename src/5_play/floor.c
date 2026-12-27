@@ -15,9 +15,9 @@ void floor_start(void)
     pipeline = gpu_pipeline(floor_vs, sizeof floor_vs, floor_ps, sizeof floor_ps, GPU_BLENDED);
 }
 
-void floor_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, float width_by_height)
+void floor_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct picture_size picture)
 {
-    struct camera_values values = camera_values(camera, width_by_height);
+    struct camera_values values = camera_values(camera, picture);
     values.own_0 = FLOOR_BACKGROUND[0];
     ID3D12GraphicsCommandList_SetPipelineState(list, pipeline);
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof values / 4, &values, 0);

@@ -2,6 +2,7 @@
  * In:     a dance's text file, the private files in data/, keys and mouse; or, hidden, a script (see README.md in this folder)
  * Out:    the window; or, hidden, shown.txt and pictures
  * Test:   tests/5_play/test_start.c */
+#include "areas.h"
 #include "axes.h"
 #include "controls.h"
 #include "dance.h"
@@ -20,6 +21,7 @@
 #include "speaker.h"
 #include "timeline.h"
 #include "times.h"
+#include "video.h"
 #include "words.h"
 #include <shellapi.h>
 #include <stdio.h>
@@ -30,11 +32,14 @@ static const wchar_t FIRST_DANCE[] = L"dances\\redreaming-angel.txt";    /* unle
 enum { FRAME_DRAG_TIMER = 1 };
 static const double SCRIPT_RATE = 60;      /* pictures a second in a hidden run, however long each takes */
 enum { FAULT_LETTERS = 20, FAULT_EDGE = 14 };    /* pixels, on a screen of 96 dots per inch */
+enum { MOST_WAITS = 3 };                   /* for the rehearsal video, for one picture; then the moment waited for is shown, however long it took */
 static const double LONGEST_STEP = 0.1;    /* s; after a halt the camera goes on from where it is, without a leap */
 
 static const struct dance_text *text;
 static struct figure *figures[MOST_DANCERS][OUTFITS];    /* all of them from the start, so that a change halts nothing; NULL for one whose file is not there */
 static struct words faults;                /* of the private files; nothing if there are none */
+static wchar_t missing[MOST_FILES * (FILE_ROOM + 1)];    /* a line for each */
+static const wchar_t *data;                /* the folder of the private files */
 
 static bool next_picture(HWND window);
 
@@ -108,7 +113,7 @@ static void draw_all(struct window_size window, const struct words *corner)
     for (int i = 0; i < text->dancer_count; i++) if ((worn[i] = figures[i][dance_outfit(i)]) != NULL) poses[i] = dance_pose(i);
     struct writing writing = { window, corner };
     picture_draw(&(struct picture){
-        .window = window, .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses,
+        .window = window, .areas = areas_of(window), .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses,
         .with_marks = !controls_bare(), .write = write_over, .with = &writing,
     });
 }
@@ -137,7 +142,7 @@ static void write_down(HWND window, double moment)
     report_line("moment %.4f", moment);
     if (script_in_real_time()) report_line("clock %.4f", times_now());
     report_line("camera eye %.4f %.4f %.4f target %.4f %.4f %.4f view %.1f", v.eye[0], v.eye[1], v.eye[2],
-                target[0], target[1], target[2], CAMERA_VIEW_DEGREES);
+                target[0], target[1], target[2], camera_degrees(areas_picture(areas_of(window_size_of(window)))));
     wchar_t title[TEXT_ROOM];
     char in_utf8[3 * TEXT_ROOM];    /* a letter of 16 bits takes at most 3 bytes */
     GetWindowTextW(window, title, _countof(title));
@@ -145,6 +150,7 @@ static void write_down(HWND window, double moment)
     report_line("title %s", in_utf8);
     dance_write_down();
     timeline_write_down(window_size_of(window), song_at(), controls_mouse());
+    video_write_down();
     report_line("keys %s", keys_shown() && !controls_bare() ? "shown" : "hidden");
     report_line("markings %s", controls_bare() ? "hidden" : "shown");
 }
@@ -158,6 +164,44 @@ static bool take_messages(void)    /* false once the window is closed */
         DispatchMessageW(&message);
     }
     return true;
+}
+
+static void find_missing(void)
+{
+    const wchar_t *end;
+    private_files_missing(data, text, missing, _countof(missing));
+    for (const wchar_t *name = missing; *name; name = *end ? end + 1 : end) {
+        end = name + wcscspn(name, L"\n");
+        report_line("missing %.*ls", (int)(end - name), name);
+    }
+}
+
+static void say_what_is_wrong(HWND window)
+{
+    UINT dpi = window_size_of(window).dots_per_inch;
+    wchar_t says[4096] = L"";
+    const wchar_t *unusable = private_files_unusable();
+    if (missing[0]) _snwprintf_s(says, _countof(says), _TRUNCATE, L"Private files missing from %s:\n\n%s", data, missing);
+    size_t used = wcslen(says);
+    if (unusable[0])
+        _snwprintf_s(says + used, _countof(says) - used, _TRUNCATE, L"%sPrivate files in %s that cannot be used:\n\n%s", used ? L"\n\n" : L"", data, unusable);
+    if (says[0]) faults = words_create((const wchar_t *const[]){ says }, 1, MulDiv(FAULT_LETTERS, (int)dpi, 96), MulDiv(FAULT_EDGE, (int)dpi, 96));
+}
+
+/* Waits for the rehearsal video's frame of the song's moment. The song goes on meanwhile, so then its moment is taken anew: dance and video always
+ * show the same one. last: when the song's moment was taken; NULL in a hidden run, whose time stands still meanwhile. */
+static void settle(HWND window, double *last)
+{
+    size_t said = wcslen(private_files_unusable());
+    for (int waits = 1; video_wait_for(song_at(), dance_repeated()) && waits < MOST_WAITS; waits++) {
+        double now = times_now();
+        dance_pass(last ? now - *last : 0);
+        if (last) *last = now;
+    }
+    if (wcslen(private_files_unusable()) == said) return;
+    gpu_finish();    /* the words may still be under way to the window */
+    words_free(&faults);
+    say_what_is_wrong(window);
 }
 
 static void in_folder(const wchar_t *folder, const char *name, const wchar_t *kind, wchar_t path[MAX_PATH])
@@ -174,12 +218,13 @@ static void run_hidden(HWND window, const wchar_t *folder)
         char name[SCRIPT_NAME];
         wchar_t path[MAX_PATH];
         enum script_step step = script_play(moment, window, name);
+        settle(window, NULL);
         take_screenshot(window);
         switch (step) {
         case SCRIPT_END: return;
         case SCRIPT_WRITE: write_down(window, moment); break;
         case SCRIPT_KEYS: keys_write_down(); break;
-        case SCRIPT_NUMBERS: marks_write_down(controls_camera(), window_size_of(window)); break;
+        case SCRIPT_NUMBERS: marks_write_down(controls_camera(), window_size_of(window), areas_of(window_size_of(window))); break;
         case SCRIPT_SECTIONS: timeline_write_sections(window_size_of(window)); break;
         case SCRIPT_TIMES: times_write_down(); break;
         case SCRIPT_RECORD:
@@ -208,12 +253,15 @@ static void run_hidden(HWND window, const wchar_t *folder)
 static bool next_picture(HWND window)
 {
     static double last;
-    double now = times_now(), seconds = last ? now - last : 0;
-    last = now;
+    if (!last) last = times_now();
+    settle(window, &last);
     take_screenshot(window);
+    double now = times_now(), seconds = now - last;
+    last = now;
     shutter_pass(seconds);
     controls_pass(min(seconds, LONGEST_STEP));
     dance_pass(seconds);
+    settle(window, &last);
     return draw(window_size_of(window), NULL);
 }
 
@@ -222,20 +270,6 @@ static void run_shown(HWND window)
     ShowWindow(window, SW_SHOWDEFAULT);
     while (take_messages())
         if (!next_picture(window)) WaitMessage();
-}
-
-static void say_what_is_wrong(const wchar_t *data, UINT dpi)
-{
-    wchar_t names[MOST_FILES * (FILE_ROOM + 1)], says[4096] = L"";
-    const wchar_t *unusable = private_files_unusable();
-    int count = private_files_missing(data, text, names, _countof(names));
-    if (count) _snwprintf_s(says, _countof(says), _TRUNCATE, L"Private files missing from %s:\n\n%s", data, names);
-    size_t used = wcslen(says);
-    if (unusable[0])
-        _snwprintf_s(says + used, _countof(says) - used, _TRUNCATE, L"%sPrivate files in %s that cannot be used:\n\n%s", used ? L"\n\n" : L"", data, unusable);
-    if (says[0]) faults = words_create((const wchar_t *const[]){ says }, 1, MulDiv(FAULT_LETTERS, (int)dpi, 96), MulDiv(FAULT_EDGE, (int)dpi, 96));
-    wchar_t *next = NULL;
-    for (wchar_t *name = wcstok_s(names, L"\n", &next); name; name = wcstok_s(NULL, L"\n", &next)) report_line("missing %ls", name);
 }
 
 /* Beside build/, in which the program lies, wherever it is started from. */
@@ -257,7 +291,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
 
     int count;
     wchar_t **words = CommandLineToArgvW(GetCommandLineW(), &count);
-    const wchar_t *script = NULL, *folder = NULL, *data = NULL, *dance = NULL;
+    const wchar_t *script = NULL, *folder = NULL, *dance = NULL;
     for (int i = 1; words && i < count; i += 2) {
         const wchar_t **option = !wcscmp(words[i], L"--hidden") ? &script : !wcscmp(words[i], L"--out") ? &folder
                                : !wcscmp(words[i], L"--data") ? &data : !wcscmp(words[i], L"--dance") ? &dance : NULL;
@@ -292,7 +326,9 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     for (int i = 0; i < text->dancer_count; i++)
         for (int k = 0; k < OUTFITS; k++)
             if (dance_character(i, k)) figures[i][k] = figure_create(dance_character(i, k), k == OUTFIT_DEFAULT ? NULL : figures[i][OUTFIT_DEFAULT]);
-    say_what_is_wrong(data, window_size_of(window).dots_per_inch);
+    video_start(text, data);
+    find_missing();
+    say_what_is_wrong(window);
 
     if (script) run_hidden(window, folder);
     else run_shown(window);
@@ -300,6 +336,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     gpu_finish();
     for (int i = 0; i < text->dancer_count; i++)
         for (int k = 0; k < OUTFITS; k++) figure_free(figures[i][k]);
+    video_stop();
     dance_stop();
     figure_stop();
     timeline_stop();

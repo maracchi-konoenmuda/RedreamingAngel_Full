@@ -17,7 +17,7 @@ enum { GPU_FRAMES = 2 };    /* one is shown while the next is drawn */
 #define GPU_SHADOW_FORMAT DXGI_FORMAT_D32_FLOAT
 #define GPU_SHADOW_BITS DXGI_FORMAT_R32_TYPELESS
 #define GPU_SHADOW_AS_READ DXGI_FORMAT_R32_FLOAT
-enum { GPU_DEPTH_VIEW = 128 * GPU_TEXTURES, GPU_HAIR_SHADE_VIEW, GPU_SHADOW_VIEW, GPU_STAGE_VIEW, GPU_GLOW_VIEW, GPU_VIEWS = GPU_GLOW_VIEW + GLOW_SIZES };    /* what the shaders may read: the sets of textures, and after them what was drawn */
+enum { GPU_DEPTH_VIEW = 128 * GPU_TEXTURES, GPU_HAIR_SHADE_VIEW, GPU_SHADOW_VIEW, GPU_STAGE_VIEW, GPU_GLOW_VIEW, GPU_VIDEO_VIEW = GPU_GLOW_VIEW + GLOW_SIZES, GPU_VIEWS = GPU_VIDEO_VIEW + 2 };    /* what the shaders may read: the sets of textures, and after them what was drawn, and the video's frame */
 
 extern struct gpu {
     ID3D12Device *device;
@@ -25,7 +25,7 @@ extern struct gpu {
     IDXGISwapChain3 *chain;
     ID3D12GraphicsCommandList *list;    /* what the current picture is drawn with */
     UINT current;                       /* which of the frames is being drawn */
-    int width, height;
+    struct gpu_size window, stage;
 } gpu;
 
 /* gpu.c */
@@ -52,10 +52,13 @@ void gpu_pipeline_begin(void);
 /* gpu_pictures.c */
 void gpu_pictures_start(const float background[4]);
 void gpu_pictures_stop(void);
-void gpu_pictures_resize(int width, int height);
+void gpu_pictures_resize(struct gpu_size window, struct gpu_size stage);
 void gpu_pictures_begin(void);
 void gpu_pictures_end(ID3D12Resource *copy, const D3D12_PLACED_SUBRESOURCE_FOOTPRINT *layout);    /* copy: gets the window's picture; NULL if nobody wants it */
 void gpu_change(ID3D12GraphicsCommandList *in, ID3D12Resource *resource, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
+
+/* gpu_video.c */
+void gpu_video_stop(void);
 
 /* gpu_file.c */
 void gpu_write_file(const wchar_t *path, const unsigned char *pixels, int wide, int high, UINT row);

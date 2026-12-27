@@ -111,7 +111,8 @@ struct camera_values {
     float3 right;    float upwards;
     float3 up;       float near_plane;    /* m; nothing nearer to the eye is drawn */
     float3 forward;  float own_0;         /* own_0 to own_3: for each shader's own use */
-    float own_1, own_2, own_3, unused;
+    float own_1, own_2, own_3;
+    float view;                           /* the part of the picture's height that the camera's view reaches over; above and below it goes on */
 };
 
 struct panel_values {        /* a panel over the picture: the words, and the parts of the timeline */

@@ -332,9 +332,9 @@ void figures_place(int count, struct figure *const *figures, const struct pose *
 }
 
 void figures_draw(ID3D12GraphicsCommandList *list, enum figure_layer layer, int count, struct figure *const *figures,
-                  const struct camera *camera, float width_by_height)
+                  const struct camera *camera, struct picture_size picture)
 {
-    struct camera_values values = camera_values(camera, width_by_height);
+    struct camera_values values = camera_values(camera, picture);
     struct vector light = light_seen_along(&values.forward.x);
     values.own_0 = light.x;
     values.own_1 = light.y;

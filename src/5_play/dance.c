@@ -112,6 +112,7 @@ void dance_repeat_or_not(void)
     song_repeat(repeated_from(song_at()));
 }
 bool dance_repeats(void) { return repeats; }
+struct stretch dance_repeated(void) { return repeated_from(song_at()); }
 
 const struct speed *dance_speed(void) { return &SPEEDS[speed]; }
 void dance_change_speed(int by)

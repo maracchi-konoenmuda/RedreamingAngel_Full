@@ -174,7 +174,7 @@ line_corner line_vs(uint id : SV_VertexID)
     float3 normal = unit(aside.x * p.tangent + aside.y * p.across + sqrt(1 - min(1, dot(aside, aside))) * p.normal);
 
     /* Thin from close by, or it would be a bar; further off it grows, but less than what is seen shrinks. */
-    float height = dot(p.place - eye, forward) / camera.upwards;    /* m; half of what is seen there */
+    float height = dot(p.place - eye, forward) * (camera.view / camera.upwards);    /* m; half of what the camera's view takes in there */
     float width = lerp(0.00105 * saturate(10 * height), 0.005, saturate(height - 0.1));
     width = lerp(width, 0.0035, saturate(0.5 * height - 1.05)) * marks.r * material.line_width;
 

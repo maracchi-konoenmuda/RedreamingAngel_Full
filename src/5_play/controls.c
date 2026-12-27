@@ -3,12 +3,14 @@
  * Out:    where the camera is, what is hidden, and the dance told where to go on
  * Test:   tests/5_play/test_review.c */
 #include "controls.h"
+#include "areas.h"
 #include "dance.h"
 #include "keys.h"
 #include "report.h"
 #include "script.h"
 #include "shutter.h"
 #include "timeline.h"
+#include "video.h"
 #include <stdio.h>
 #include <windowsx.h>
 
@@ -48,10 +50,10 @@ static void drag(HWND window, LPARAM place)
 {
     POINT to = { GET_X_LPARAM(place), GET_Y_LPARAM(place) };
     float right = (float)(to.x - mouse.x), down = (float)(to.y - mouse.y);
-    int height = window_size_of(window).height;
+    struct window_size size = window_size_of(window);
     mouse = to;
     if (dragging == MK_LBUTTON) camera_turn(&camera, right, down);
-    else if (height > 0) camera_slide(&camera, right, down, height);
+    else if (size.width > 0 && size.height > 0) camera_slide(&camera, right, down, areas_picture(areas_of(size)).view);
 }
 
 static void end_choosing(void)
@@ -136,6 +138,7 @@ static const struct key KEYS[] = {
     { L"F2", changes[0], VK_F2, change_first },
     { L"F3", changes[1], VK_F3, change_second },
     { L"F4", changes[2], VK_F4, change_third },
+    { L"F5", L"hides the rehearsal video, so that the dance fills the window; and brings it back", VK_F5, video_show_or_not },
     { L"H", L"hides all lines, numbers and writing, and brings them back", 'H', show_or_hide_markings },
     { L"F12", L"saves a screenshot, with time, section, bar and camera in its corner", VK_F12, shutter_press },
     { L"Click or drag on the timeline", L"goes to that moment; the song is silent while you drag" },

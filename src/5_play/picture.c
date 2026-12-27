@@ -5,6 +5,7 @@
 #include "picture.h"
 #include "floor.h"
 #include "glow.h"
+#include "video.h"
 
 typedef ID3D12GraphicsCommandList List;
 
@@ -18,6 +19,7 @@ enum kind {
     DANCERS,     /* one layer of them */
     DRAWN,       /* by a function */
     SMOOTHED,    /* what it reads goes smooth into what it writes */
+    PLACED,      /* the same, from the stage to its place in the window */
     GLOW,        /* the light of what glows goes from one size to the next */
 };
 struct step {
@@ -31,13 +33,14 @@ struct step {
     };
 };
 
-static void draw_floor(List *list, const struct picture *p) { floor_draw(list, p->camera, width_by_height(p->window)); }
+static void draw_floor(List *list, const struct picture *p) { floor_draw(list, p->camera, areas_picture(p->areas)); }
 static void draw_floor_behind(List *list, const struct picture *p) { if (!from_below(p)) draw_floor(list, p); }
 static void draw_floor_before(List *list, const struct picture *p) { if (from_below(p)) draw_floor(list, p); }
-static void draw_marks(List *list, const struct picture *p) { if (p->with_marks) marks_draw(list, p->camera, p->window); }
+static void draw_marks(List *list, const struct picture *p) { if (p->with_marks) marks_draw(list, p->camera, p->window, p->areas); }
+static void draw_video(List *list, const struct picture *p) { video_draw(list, p->areas.video); }
 static void draw_writing(List *list, const struct picture *p) { p->write(list, p->with); }
 
-/* The sizes of what glows, from half the window's on. */
+/* The sizes of what glows, from half the stage's on. */
 enum { GLOW_1 = GPU_GLOW, GLOW_2 = GPU_GLOW << 1, GLOW_3 = GPU_GLOW << 2, GLOW_4 = GPU_GLOW << 3, GLOW_5 = GPU_GLOW << 4, GLOW_6 = GPU_GLOW << 5, GLOW_7 = GPU_GLOW << 6 };
 
 /* In this order. Each reads what those before it have written; gpu_pictures.c makes ready what it reads and writes.
@@ -57,7 +60,7 @@ static const struct step STEPS[] = {
     { "outlines", 0, GPU_STAGE | GPU_DEPTH, DANCERS, .layer = OUTLINES },
     { "what is laid over a dancer: last, or there would be nothing yet for it to lie over", GPU_DEPTH, GPU_STAGE, DANCERS, .layer = LAID_OVER },
     { "the floor's dots, seen from below, before the dancers", 0, GPU_STAGE, DRAWN, .draw = draw_floor_before },
-    { "the stage into the window, with smooth edges", GPU_STAGE, GPU_WINDOW, SMOOTHED },
+    { "the stage into the window, with smooth edges", GPU_STAGE, GPU_WINDOW, PLACED },
     { "what glows on the stage, at half the size", GPU_STAGE, GLOW_1, GLOW, .glow = { GLOW_TAKEN } },
     { "its light, at half that size", GLOW_1, GLOW_2, GLOW, .glow = { GLOW_SMALLER, 0 } },
     { "and so on", GLOW_2, GLOW_3, GLOW, .glow = { GLOW_SMALLER, 1 } },
@@ -71,22 +74,29 @@ static const struct step STEPS[] = {
     { "and so on", GLOW_4, GLOW_3, GLOW, .glow = { GLOW_LARGER, 3 } },
     { "and so on", GLOW_3, GLOW_2, GLOW, .glow = { GLOW_LARGER, 2 } },
     { "and so on", GLOW_2, GLOW_1, GLOW, .glow = { GLOW_LARGER, 1 } },
-    { "all of that light over the window", GLOW_1, GPU_WINDOW, GLOW, .glow = { GLOW_LAID, 0 } },
+    { "all of that light over the stage in the window", GLOW_1, GPU_WINDOW, GLOW, .glow = { GLOW_LAID, 0 } },
+    { "the rehearsal video beside it", 0, GPU_WINDOW, DRAWN, .draw = draw_video },
     { "timeline and writing, as sharp as they are drawn", 0, GPU_WINDOW, DRAWN, .draw = draw_writing },
 };
 
 void picture_draw(const struct picture *p)
 {
-    ID3D12GraphicsCommandList *list = gpu_begin(p->window.width, p->window.height);
+    struct picture_size stage = areas_picture(p->areas);
+    const struct area *dance = &p->areas.dance;
+    ID3D12GraphicsCommandList *list = gpu_begin((struct gpu_size){ p->window.width, p->window.height }, (struct gpu_size){ stage.width, stage.height });
     figures_place(p->dancers, p->figures, p->poses);
     for (int i = 0; i < _countof(STEPS); i++) {
         const struct step *s = &STEPS[i];
         if (s->kind == SMOOTHED) { gpu_smooth(s->reads, s->writes); continue; }
+        if (s->kind == PLACED) { gpu_smooth_into_window(dance->left, dance->top); continue; }
         gpu_step(s->reads, s->writes);
         switch (s->kind) {
-        case DANCERS: figures_draw(list, s->layer, p->dancers, p->figures, p->camera, width_by_height(p->window)); break;
+        case DANCERS: figures_draw(list, s->layer, p->dancers, p->figures, p->camera, stage); break;
         case DRAWN: s->draw(list, p); break;
-        case GLOW: glow_draw(list, s->glow, p->window.width, p->window.height); break;
+        case GLOW:
+            if (s->writes == GPU_WINDOW) gpu_draw_into(dance->left, dance->top, dance->width, dance->height);
+            glow_draw(list, s->glow, stage.width, stage.height);
+            break;
         }
     }
 }

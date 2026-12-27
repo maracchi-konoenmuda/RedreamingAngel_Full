@@ -3,11 +3,12 @@
  * Out:    lines and numbers, drawn into the picture before the dancers, so that they never hide one, wherever the camera is
  * Test:   tests/5_play/test_marks.c */
 #pragma once
+#include "areas.h"
 #include "camera.h"
 #include "gpu.h"
 #include "words.h"
 
 void marks_start(void);
 void marks_stop(void);
-void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct window_size window);
-void marks_write_down(const struct camera *camera, struct window_size window);    /* a line for each number that is seen, with where it is */
+void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct window_size window, struct areas areas);
+void marks_write_down(const struct camera *camera, struct window_size window, struct areas areas);    /* a line for each number that is seen, with where it is */
