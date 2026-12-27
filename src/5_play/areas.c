@@ -35,3 +35,5 @@ struct picture_size areas_picture(struct areas areas)
     int as_video = a.left ? max(1, a.width * SHAPE_HIGH / SHAPE_WIDE) : a.height;
     return (struct picture_size){ a.width, a.height, min(as_video, a.height) };
 }
+
+struct picture_size areas_picture_in(struct window_size window) { return areas_picture(areas_of(window)); }

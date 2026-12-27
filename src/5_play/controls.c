@@ -53,7 +53,7 @@ static void drag(HWND window, LPARAM place)
     struct window_size size = window_size_of(window);
     mouse = to;
     if (dragging == MK_LBUTTON) camera_turn(&camera, right, down);
-    else if (size.width > 0 && size.height > 0) camera_slide(&camera, right, down, areas_picture(areas_of(size)).view);
+    else if (size.width > 0 && size.height > 0) camera_slide(&camera, right, down, areas_picture_in(size).view_height);
 }
 
 static void end_choosing(void)

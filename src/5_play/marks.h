@@ -11,4 +11,4 @@
 void marks_start(void);
 void marks_stop(void);
 void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct window_size window, struct areas areas);
-void marks_write_down(const struct camera *camera, struct window_size window, struct areas areas);    /* a line for each number that is seen, with where it is */
+void marks_write_down(const struct camera *camera, struct window_size window);    /* a line for each number that is seen, with where it is */

@@ -2,12 +2,9 @@
  * In:     the frame's brightness, and its color at half the size
  * Out:    its colors in the window; at its own size pixel for pixel, and smaller without flicker
  * Test:   tests/5_play/test_video.c */
-struct placed {
-    int2 corner;                                     /* of its place, in the window's pixels */
-    float2 pixels;                                   /* of the frame, for one of the window */
-    int2 size;                                       /* of the frame */
-};
-ConstantBuffer<placed> video : register(b0);
+#include "layout.h"
+
+ConstantBuffer<video_place> video : register(b0);
 Texture2D<float2> brightness : register(t23);        /* the second is 0 */
 Texture2D<float2> color : register(t24);             /* blue, red */
 

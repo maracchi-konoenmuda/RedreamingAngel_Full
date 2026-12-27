@@ -15,3 +15,4 @@ struct areas areas_of(struct window_size window);
 /* The size of the dance's picture. Its height is that of the window, and beside the video it is higher than wide: there the camera's
  * view reaches over the height that a picture as wide would have in the video's shape. So as much of the stage is seen sideways as before. */
 struct picture_size areas_picture(struct areas areas);
+struct picture_size areas_picture_in(struct window_size window);    /* the same, for one who needs only that */

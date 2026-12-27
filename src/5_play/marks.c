@@ -157,8 +157,9 @@ void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, st
     ID3D12GraphicsCommandList_DrawInstanced(list, 4, (UINT)count, 0, 0);
 }
 
-void marks_write_down(const struct camera *camera, struct window_size window, struct areas areas)
+void marks_write_down(const struct camera *camera, struct window_size window)
 {
+    struct areas areas = areas_of(window);
     struct mark_number placed[NUMBER_COUNT];
     int which[NUMBER_COUNT], count = place_numbers(camera, window, areas_picture(areas), placed, which);
     for (int i = 0; i < count; i++) {

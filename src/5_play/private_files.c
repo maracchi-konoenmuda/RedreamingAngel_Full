@@ -22,15 +22,13 @@ void private_files_cannot_use(const wchar_t *name, const char *why)
 
 const wchar_t *private_files_unusable(void) { return unusable; }
 
-int private_files_missing(const wchar_t *data, const struct dance_text *text, wchar_t *names, size_t room)
+void private_files_missing(const wchar_t *data, const struct dance_text *text, wchar_t *names, size_t room)
 {
-    int count = 0;
     names[0] = 0;
     for (int i = 0; i < text->file_count; i++) {
         wchar_t path[2 * MAX_PATH];
         if (private_files_find(data, text->files[i], path)) continue;
-        if (count++) wcsncat_s(names, room, L"\n", _TRUNCATE);
+        if (names[0]) wcsncat_s(names, room, L"\n", _TRUNCATE);
         wcsncat_s(names, room, text->files[i], _TRUNCATE);
     }
-    return count;
 }

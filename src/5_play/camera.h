@@ -14,8 +14,8 @@ struct camera {
     float distance;
 };
 
-/* Of a picture, in pixels. The camera's view reaches over view of the height, in the middle; above and below it goes on at the same scale. */
-struct picture_size { int width, height, view; };
+/* Of a picture, in pixels. The camera's view reaches over view_height, in the middle; above and below it goes on at the same scale. */
+struct picture_size { int width, height, view_height; };
 
 struct camera_view { float eye[3], right[3], up[3], forward[3]; };
 

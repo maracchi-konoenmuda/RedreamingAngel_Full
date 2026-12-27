@@ -34,17 +34,17 @@ struct camera_view camera_look(const struct camera *c)
     return v;
 }
 
-float camera_degrees(struct picture_size p) { return 2 * atanf(camera_half_height() * (float)p.height / (float)p.view) * 90 / QUARTER; }
+float camera_degrees(struct picture_size p) { return 2 * atanf(camera_half_height() * (float)p.height / (float)p.view_height) * 90 / QUARTER; }
 
 struct camera_values camera_values(const struct camera *camera, struct picture_size picture)
 {
     struct camera_view v = camera_look(camera);
-    float view = (float)picture.view / (float)picture.height, upwards = view / camera_half_height();
+    float share = (float)picture.view_height / (float)picture.height, upwards = share / camera_half_height();
     return (struct camera_values){
         .eye = { v.eye[0], v.eye[1], v.eye[2] }, .across = upwards / ((float)picture.width / (float)picture.height),
         .right = { v.right[0], v.right[1], v.right[2] }, .upwards = upwards,
         .up = { v.up[0], v.up[1], v.up[2] }, .near_plane = NEAR_PLANE,
-        .forward = { v.forward[0], v.forward[1], v.forward[2] }, .view = view,
+        .forward = { v.forward[0], v.forward[1], v.forward[2] }, .view_share = share,
     };
 }
 
@@ -57,7 +57,7 @@ bool camera_sees(const struct camera *camera, const float place[3], struct pictu
         away += seen * v.forward[k]; right += seen * v.right[k]; up += seen * v.up[k];
     }
     if (away < TOO_NEAR) return false;
-    float metre = picture.view / (2 * camera_half_height() * away);
+    float metre = picture.view_height / (2 * camera_half_height() * away);
     *spot = (struct camera_spot){ picture.width / 2.0f + right * metre, picture.height / 2.0f - up * metre, metre };
     return spot->x >= 0 && spot->y >= 0 && spot->x <= picture.width && spot->y <= picture.height;
 }

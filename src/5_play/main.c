@@ -32,7 +32,8 @@ static const wchar_t FIRST_DANCE[] = L"dances\\redreaming-angel.txt";    /* unle
 enum { FRAME_DRAG_TIMER = 1 };
 static const double SCRIPT_RATE = 60;      /* pictures a second in a hidden run, however long each takes */
 enum { FAULT_LETTERS = 20, FAULT_EDGE = 14 };    /* pixels, on a screen of 96 dots per inch */
-enum { MOST_WAITS = 3 };                   /* for the rehearsal video, for one picture; then the moment waited for is shown, however long it took */
+enum { MOST_WAITS = 3 };                   /* for the rehearsal video, for one picture. The second is for what the song went on by during the first, so its frame is
+                                              nearly always there; a third for a computer that is busy. Then the moment waited for last is shown, or this could go on for ever */
 static const double LONGEST_STEP = 0.1;    /* s; after a halt the camera goes on from where it is, without a leap */
 
 static const struct dance_text *text;
@@ -142,7 +143,7 @@ static void write_down(HWND window, double moment)
     report_line("moment %.4f", moment);
     if (script_in_real_time()) report_line("clock %.4f", times_now());
     report_line("camera eye %.4f %.4f %.4f target %.4f %.4f %.4f view %.1f", v.eye[0], v.eye[1], v.eye[2],
-                target[0], target[1], target[2], camera_degrees(areas_picture(areas_of(window_size_of(window)))));
+                target[0], target[1], target[2], camera_degrees(areas_picture_in(window_size_of(window))));
     wchar_t title[TEXT_ROOM];
     char in_utf8[3 * TEXT_ROOM];    /* a letter of 16 bits takes at most 3 bytes */
     GetWindowTextW(window, title, _countof(title));
@@ -189,16 +190,17 @@ static void say_what_is_wrong(HWND window)
 }
 
 /* Waits for the rehearsal video's frame of the song's moment. The song goes on meanwhile, so then its moment is taken anew: dance and video always
- * show the same one. last: when the song's moment was taken; NULL in a hidden run, whose time stands still meanwhile. */
-static void settle(HWND window, double *last)
+ * show the same one. last: when the song's moment was taken; NULL in a hidden run, whose time stands still meanwhile, unless a real sound card says how far
+ * the song has come. */
+static void wait_for_frame(HWND window, double *last)
 {
-    size_t said = wcslen(private_files_unusable());
-    for (int waits = 1; video_wait_for(song_at(), dance_repeated()) && waits < MOST_WAITS; waits++) {
+    enum video_wait came = VIDEO_READY;
+    for (int waits = 1; (came = video_wait_for(song_at(), dance_repeated())) == VIDEO_WAITED && waits < MOST_WAITS; waits++) {
         double now = times_now();
         dance_pass(last ? now - *last : 0);
         if (last) *last = now;
     }
-    if (wcslen(private_files_unusable()) == said) return;
+    if (came != VIDEO_BROKEN) return;
     gpu_finish();    /* the words may still be under way to the window */
     words_free(&faults);
     say_what_is_wrong(window);
@@ -218,13 +220,13 @@ static void run_hidden(HWND window, const wchar_t *folder)
         char name[SCRIPT_NAME];
         wchar_t path[MAX_PATH];
         enum script_step step = script_play(moment, window, name);
-        settle(window, NULL);
+        wait_for_frame(window, NULL);
         take_screenshot(window);
         switch (step) {
         case SCRIPT_END: return;
         case SCRIPT_WRITE: write_down(window, moment); break;
         case SCRIPT_KEYS: keys_write_down(); break;
-        case SCRIPT_NUMBERS: marks_write_down(controls_camera(), window_size_of(window), areas_of(window_size_of(window))); break;
+        case SCRIPT_NUMBERS: marks_write_down(controls_camera(), window_size_of(window)); break;
         case SCRIPT_SECTIONS: timeline_write_sections(window_size_of(window)); break;
         case SCRIPT_TIMES: times_write_down(); break;
         case SCRIPT_RECORD:
@@ -254,14 +256,14 @@ static bool next_picture(HWND window)
 {
     static double last;
     if (!last) last = times_now();
-    settle(window, &last);
+    wait_for_frame(window, &last);
     take_screenshot(window);
     double now = times_now(), seconds = now - last;
     last = now;
     shutter_pass(seconds);
     controls_pass(min(seconds, LONGEST_STEP));
     dance_pass(seconds);
-    settle(window, &last);
+    wait_for_frame(window, &last);
     return draw(window_size_of(window), NULL);
 }
 

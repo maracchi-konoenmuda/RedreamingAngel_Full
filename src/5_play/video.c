@@ -52,29 +52,27 @@ bool video_beside(int *width, int *height)
     return usable && !hidden;
 }
 
-bool video_wait_for(double moment, struct stretch repeated)
+enum video_wait video_wait_for(double moment, struct stretch repeated)
 {
-    if (!usable || hidden) return false;
+    if (!usable || hidden) return VIDEO_READY;
     char why[REASON_ROOM];
     struct video_repeated frames = { dance_text_frame_of(repeated.from, about.rate), dance_text_last_frame(repeated.to, about.rate) };
     if (repeated.from == repeated.to) frames = (struct video_repeated){ 0 };
     double since = times_now();
     frame = video_file_take(dance_text_frame_of(moment, about.rate), frames, why);
     if (frame.waited) times_waited(since);
-    if (frame.bytes) return frame.waited;
+    if (frame.bytes) return frame.waited ? VIDEO_WAITED : VIDEO_READY;
     usable = false;
     private_files_cannot_use(name, why);
-    return false;
+    return VIDEO_BROKEN;
 }
 
 void video_draw(ID3D12GraphicsCommandList *list, struct area area)
 {
-    if (!usable || hidden || !area.width) return;
     if (frame.number != on_card) gpu_video_change(frame.bytes, about.row);
     on_card = frame.number;
-    gpu_draw_into(area.left, area.top, area.width, area.height);
-    const struct { int corner[2]; float pixels[2]; int size[2]; } place = {
-        { area.left, area.top }, { (float)about.width / (float)area.width, (float)about.height / (float)area.height }, { about.width, about.height } };
+    struct video_place place = {
+        .corner = { area.left, area.top }, .pixels = { (float)about.width / (float)area.width, (float)about.height / (float)area.height }, .size = { about.width, about.height } };
     ID3D12GraphicsCommandList_SetPipelineState(list, pipeline);
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof place / 4, &place, 0);
     ID3D12GraphicsCommandList_DrawInstanced(list, 3, 1, 0, 0);

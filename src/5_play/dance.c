@@ -141,7 +141,7 @@ void dance_go_to_section(int by)
 void dance_step(int by)
 {
     /* From the frame that is shown; once it is paused, the sound card may tell a moment a little later. */
-    int to = dance_text_frame(song_at()) + by, last = (int)ceil(dance_length() * FRAMES_A_SECOND - SAME_FRAME) - 1;
+    int to = dance_text_frame(song_at()) + by, last = dance_text_last_frame(dance_length(), FRAMES_A_SECOND);
     to = max(0, min(to, last));
     /* Two sections can share a frame. Where it is the repeated one's first, that one is meant: it is the one to go on with. */
     double from = repeated_from(song_at()).from;

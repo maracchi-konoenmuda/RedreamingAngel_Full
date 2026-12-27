@@ -11,7 +11,6 @@
 #include <mfapi.h>
 #include <mfidl.h>
 #include <mfreadwrite.h>
-#include <mferror.h>
 #include <math.h>
 #include <process.h>
 #include <stdio.h>
@@ -22,6 +21,7 @@
  * behind is for steps back. A frame of 1920 by 1080 takes 3 MB, so all of them take 300. Of a faster video there are as many frames, and less time. */
 enum { MOST_AHEAD = 60, MOST_BEHIND = MOST_AHEAD / 2, SLOTS = 1 + MOST_AHEAD + MOST_BEHIND };
 static const double FEW_BEHIND = 2 / 3.0;    /* only when less than this part is left, all that lack are decoded in one go: each time begins at a key frame, perhaps far before */
+static const double ENOUGH_AHEAD = 1 / 2.0;   /* of what is wanted ahead: half a second, more than a jump takes. With less, those behind have to wait */
 static const LONGLONG SECOND = 10000000;      /* in the 100 ns that Media Foundation counts */
 
 static SRWLOCK lock = SRWLOCK_INIT;           /* for all that both threads use: these */
@@ -89,7 +89,7 @@ static int next_to_decode(const struct wanted *w)
     int ready = 0, lack = 0, first = -1, behind = w->behind_to - w->behind_from + 1;
     while (ready < w->ahead_count && slot_of(w->ahead[ready]) >= 0) ready++;
     for (int n = w->behind_to; n >= w->behind_from; n--) if (slot_of(n) < 0) { first = n; lack++; }
-    if (filling_behind && lack && ready > w->ahead_count / 2) return first;
+    if (filling_behind && lack && ready > ENOUGH_AHEAD * w->ahead_count) return first;
     filling_behind = false;
     if (ready < w->ahead_count) return w->ahead[ready];
     filling_behind = behind - lack < FEW_BEHIND * behind;
