@@ -7,6 +7,7 @@
 #include "memory.h"
 #include "spots.h"
 #include "stage.h"
+#include "tight.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -156,16 +157,47 @@ static bool add_pieces(struct hanging *h, struct tracks *dance, const struct gro
         struct piece p = {
             .bone = bone, .parent = parent, .above = above, .root = above < 0 ? h->count : h->pieces[above].root, .depth = within ? h->pieces[above].depth + 1 : 0,
             .strip = within ? h->pieces[above].strip : (*strips)++, .how = g->how, .bodies = g->bodies, .place = stands->place[bone], .tip = end->is_end ? end->end : stands->place[end->bone],
-            .rest = stands->turn[bone], .leans = stands->round[parent], .thick = end->thick, .furthest = end->furthest,
+            .rest = stands->turn[bone], .leans = stands->round[parent], .thick = end->thick, .furthest = end->furthest, .with = -1,
         };
         p.goes_on = within && long_is(minus(h->pieces[above].tip, p.place)) < AT_ITS_END;
+        p.whole = p.tip;
         p.length = long_is(p.tip);
         p.at = plus(stands->at[bone], turn_vec(stands->round[bone], p.tip));
         p.round = stands->round[bone];
         if (!(p.length > 0)) return refuse(why, "\"%s\" ends where it begins, so nothing can be said of how it hangs.", her->bones[bone].name);
         h->pieces = more_room(h->pieces, h->count, sizeof *h->pieces);
         h->pieces[h->count++] = p;
+        if (p.how->lies == LIES_TIGHT) tight_hinge(h, h->count - 1, stands);
     }
+    return true;
+}
+
+static int bone_called(const struct character *her, const char *name)    /* -1 if there is none */
+{
+    int i = (int)her->bone_count;
+    while (--i >= 0 && strcmp(her->bones[i].name, name)) {}
+    return i;
+}
+
+/* What lies on another: it is pushed off her only as that is. In an outfit whose dance does not move them there is nothing to do. */
+static bool add_turning_with(struct hanging *h, struct tracks *dance, const struct turns_with_text *t, const struct standing *stands, char *why)
+{
+    int bone = bone_called(h->her, t->bone), other = bone_called(h->her, t->with), with = piece_of(h, other);
+    if (bone < 0 || !tracks_has(dance, bone, TRACK_TURN) || piece_of(h, bone) >= 0) return true;
+    if (with < 0 || h->pieces[with].above >= 0) return refuse(why, "\"%s\" is to turn with \"%s\", which is no strip that hangs.", t->bone, t->with);
+    struct piece p = h->pieces[with];
+    p.bone = bone;
+    p.parent = h->her->bones[bone].parent;
+    p.root = h->count;
+    p.strip = -1;
+    p.with = with;
+    p.place = stands->place[bone];
+    p.rest = stands->turn[bone];
+    p.tip = p.whole = END_UNNAMED;
+    p.length = long_is(p.tip);
+    p.bodies.count = 0;
+    h->pieces = more_room(h->pieces, h->count, sizeof *h->pieces);
+    h->pieces[h->count++] = p;
     return true;
 }
 
@@ -186,6 +218,7 @@ bool hanging_begin(struct hanging *h, const struct character *her, struct tracks
         used[g.of[next].how - text->hangs] = true;
         right = add_pieces(h, dance, &g.of[next], &stands, &strips, why);
     }
+    for (int i = 0; i < text->turns_with_count && right; i++) if (text->turns_with[i].dancer == dancer) right = add_turning_with(h, dance, &text->turns_with[i], &stands, why);
     if (right) spots_find(h, &stands);
     standing_end(&stands);
     for (int i = 0; i < g.count; i++) free(g.of[i].nodes);
@@ -199,5 +232,6 @@ void hanging_end(struct hanging *h)
     free(h->pieces);
     free(h->body);
     free(h->spots);
+    free(h->ties);
     *h = (struct hanging){ 0 };
 }

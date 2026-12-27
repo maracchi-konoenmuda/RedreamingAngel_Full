@@ -186,6 +186,7 @@ static void put_whole_body(double larger, int moonlit)
     put_shape("Smiles", FACE, 0.01);
 }
 static uint32_t (*settings_of)(int who, int moonlit, int put);    /* by which a test has settings for what swings on the three; it says how many there are, and puts them if it is asked to; NULL: none */
+static uint32_t (*more_clips)(int put);                      /* by which a test has clips for them in their default outfits, besides the one in which they stand; as above */
 static void put_counts_of(int moonlit, uint32_t clips)
 {
     put_number(moonlit ? MOONLIT_BONES : BONES); put_number(1); put_number(2); put_number(_countof(PARTS)); put_number(1); put_number(clips); put_number(0);
@@ -203,10 +204,11 @@ static uint32_t build_dancer(int who)
 {
     file_size = 20;
     put_names(who, "Default");
-    put_counts_of(0, 1);
+    put_counts_of(0, 1 + (more_clips ? more_clips(0) : 0));
     if (settings_of) number_at(file_size - 4, settings_of(who, 0, 0));
     put_whole_body(LARGER[who], 0);
     put_clip("Stand", 1, 1, UINT32_MAX, 2, 0, 0);
+    if (more_clips) more_clips(1);
     put_settings_of(who, 0);
     return close_file(HER_MARK, MADE_UP_VERSION);
 }
@@ -307,12 +309,14 @@ static void put_dance_track(uint32_t moves, int b, double larger)
     put_track(moves, (uint32_t)b, (uint32_t)keys);
     for (int f = 0; f < keys; f++) { struct turn t = turn_as_it_is(b, f); struct place p = by(place_as_it_is(b, f), larger); if (moves) put_floats(4, &t.x); else put_floats(3, &p.x); }
 }
+static int first_sized = BONES;                              /* by which a test has the dance say how large its last bones are */
 static void write_dance_of(int who, const uint32_t made_for[2])
 {
     now_who = who;
     now_moonlit = 0;
-    begin_dance(made_for[0], FRAMES, 2 * (BONES - ALL) + 1, 0);
+    begin_dance(made_for[0], FRAMES, 2 * (BONES - ALL) + (BONES - first_sized) + 1, 0);
     for (int b = ALL; b < BONES; b++) { put_dance_track(0, b, LARGER[who]); put_dance_track(1, b, LARGER[who]); }
+    for (int b = first_sized; b < BONES; b++) { put_track(2, (uint32_t)b, 1); put_floats(3, (double[]){ 1, 1, 1 }); }
     put_track(3, 0, FRAMES);
     for (int f = 0; f < FRAMES; f++) put_float(0.5 + 0.5 * sin(0.03 * f));
     close_file(DANCE_MARK, MADE_UP_VERSION);

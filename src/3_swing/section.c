@@ -6,6 +6,7 @@
 #include "follow.h"
 #include "memory.h"
 #include "stage.h"
+#include "tight.h"
 #include <stdlib.h>
 
 enum { RUN_UP = 150 };       /* frames; after them the longest cape goes as if it had begun long before: 0.4 degrees off at most, and mostly 0.01 */
@@ -28,6 +29,36 @@ static void join_before(const struct hanging *h, const struct stage *s, struct q
     }
 }
 
+/* What her thighs carry also begins elsewhere in each frame, and is as large as in her clips. */
+struct shift { struct vec place, size; };
+static bool lay_led(const struct hanging *h, const struct stage *s, const struct led *led, struct tracks *dance, const struct quat *turns, struct frames of, int first, bool joins, char *why)    /* first: of the section, in frames of the stage */
+{
+    for (int i = 0; i < h->count && led->of; i++) {
+        const struct piece *p = &h->pieces[i];
+        int lifted_as = p->with < 0 ? i : p->with;
+        if (!p->led) continue;
+        float *places = tracks_keys(dance, p->bone, TRACK_POSITION), *sizes = tracks_keys(dance, p->bone, TRACK_SCALE);
+        if (!places || !sizes) return refuse(why, "her dance does not say where \"%s\" is or how large, so a tight skirt cannot be laid on it.", h->her->bones[p->bone].name);
+        struct shift otherwise = { 0 };
+        for (int f = joins ? first - 1 : first; f <= first + of.last - of.first; f++) {
+            const struct led_piece *is = &led_at(led, f)[i];
+            struct vec place = tight_place(&h->pieces[lifted_as], is->place, goes_by(turns[(size_t)f * h->count + lifted_as], led_at(led, f)[lifted_as].turn));
+            if (f < first) {                         /* what is there against what would be, as for the turns */
+                const struct vec *at = stage_at(s, f);
+                otherwise = (struct shift){ minus(turn_vec(back(stage_round(s, f)[p->parent]), minus(at[p->bone], at[p->parent])), place), minus(s->size[(size_t)f * s->bones + p->bone], is->size) };
+                continue;
+            }
+            double left = fades(f - first + 1, 0, JOINS);
+            size_t key = (size_t)(of.first + f - first) * 3;
+            struct vec size = plus_times(is->size, otherwise.size, left);
+            place = plus_times(place, otherwise.place, left);
+            places[key] = (float)place.x, places[key + 1] = (float)place.y, places[key + 2] = (float)place.z;
+            sizes[key] = (float)size.x, sizes[key + 1] = (float)size.y, sizes[key + 2] = (float)size.z;
+        }
+    }
+    return true;
+}
+
 static void lay_on_dance(const struct hanging *h, struct tracks *dance, const struct quat *turns, int count, int first)    /* turns: from the section's first frame on */
 {
     for (int i = 0; i < h->count; i++) {
@@ -45,6 +76,8 @@ bool section_swing(const struct character *her, struct tracks *dance, const stru
 {
     struct hanging h;
     struct stage s;
+    struct led led;
+    bool right = true;
     *swung = (struct swung){ 0 };
     if (!hanging_begin(&h, her, dance, text, dancer, used, why)) { hanging_end(&h); return false; }
     swung->pieces = h.count;
@@ -52,18 +85,21 @@ bool section_swing(const struct character *her, struct tracks *dance, const stru
         int begins = of.first - 1 - RUN_UP;
         bool still = begins < within.first;
         if (still) begins = within.first - RUN_UP;    /* so long she stands in the first frame, until all hangs */
-        int count = of.last + EVENED_OVER - begins + 1, first = of.first - begins, last = of.last - begins;
+        int count = of.last + EVENED_OVER + LED_EVENED_OVER - begins + 1, first = of.first - begins, last = of.last - begins;
         struct quat *turns = room_for((size_t)count * h.count, sizeof *turns), *evened = room_for((size_t)count * h.count, sizeof *evened);
         stage_begin(&s, her, &dance->dance->clip, begins, count, within.first, within.last);
-        follow(&h, &s, still, dance->dance->clip.rate, turns);
+        right = led_find(&led, &h, &s, why);
+        if (right) follow(&h, &s, &led, still, dance->dance->clip.rate, turns);
         follow_even(&h, turns, count, evened);
+        if (right) right = lay_led(&h, &s, &led, dance, evened, of, first, of.first > within.first, why);    /* before anything of the turns goes over */
         if (of.first > within.first) join_before(&h, &s, evened, first, last, &swung->joins);
         for (int f = first; f <= last; f++) for (int i = 0; i < h.count; i++) swung->furthest = fmax(swung->furthest, goes_by(evened[(size_t)f * h.count + i], h.pieces[i].rest));
-        lay_on_dance(&h, dance, evened + (size_t)first * h.count, last - first + 1, of.first);
+        if (right) lay_on_dance(&h, dance, evened + (size_t)first * h.count, last - first + 1, of.first);
         stage_end(&s);
+        free(led.of);
         free(turns);
         free(evened);
     }
     hanging_end(&h);
-    return true;
+    return right;
 }

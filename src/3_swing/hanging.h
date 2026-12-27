@@ -21,6 +21,11 @@ struct piece {
     struct vec place, tip;                           /* m; where it begins, as the parent sees it, and where it ends, as it sees that itself */
     struct quat rest, leans;                         /* how it is turned as she stands; and how its parent is then, on the stage */
     double length, thick, furthest;                  /* m, m, rad */
+    /* Only for a tight skirt, which her thighs carry (led.h); place, rest, tip and length are then as they are at the moment: */
+    bool led;
+    struct vec whole;                                /* its tip, if it is as large as it was built */
+    struct vec outwards, hinge;                      /* which way is away from the middle of her, and the line about which it is lifted that way; as the parent sees them */
+    int with;                                        /* the piece that it lies on, and with which it is turned; -1 for all others */
     /* How it is at the moment, on the stage: */
     struct vec at, speed, goal;                      /* its end, and where that is drawn to; m, m/s */
     struct quat round, held;                         /* how it is turned, and how it would be if nothing swung */
@@ -29,14 +34,16 @@ struct piece {
 /* A spot on what hangs: between some ends, by a share of each; what is left of 1 goes to where the first of them begins. */
 enum { MOST_ENDS = 4 };
 struct end { int piece; double share; };
-struct spot_on { int of, count; struct end ends[MOST_ENDS]; double lowest, *deep; };    /* lowest: m, over the floor; deep: m, how deep it may be in each of its bodies */
+struct spot_on { int of, count; struct end ends[MOST_ENDS]; double lowest, *deep, down; };    /* lowest: m, over the floor; deep: m, how deep it may be in each of its bodies; down: for a tight skirt how far down its strips, of 1 */
+struct beside { int a, b; };                         /* two pieces of neighbouring strips of a skirt, equally far down */
 
 struct hanging {
     const struct character *her;
-    int count, body_count, spot_count;
+    int count, body_count, spot_count, tie_count;
     struct piece *pieces;
     struct body *body;
     struct spot_on *spots;
+    struct beside *ties;                             /* of a tight skirt */
 };
 
 /* Only what her dance in this outfit moves by itself: what it borrows from the default outfit hangs as it does there. used: of each line "hangs", whether something hangs by it. */

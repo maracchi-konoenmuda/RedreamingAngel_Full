@@ -234,8 +234,8 @@ static void one_more(int *count) { if (++*count > MOST_LOOKED_UP) wrong("there a
 
 static void take_hangs(const char *said)
 {
-    static const char *const LIES[LIES_WORDS] = { "strand", "long", "ring" };
-    static const char HANGS[] = "hangs needs the name of settings, strand, long or ring, and five numbers, as in: hangs Her_Skirt ring 15 0.95 0.3 21 0.012";
+    static const char *const LIES[LIES_WORDS] = { "strand", "long", "ring", "tight" };
+    static const char HANGS[] = "hangs needs the name of settings, strand, long, ring or tight, and five numbers, as in: hangs Her_Skirt ring 15 0.95 0.3 21 0.012";
     char lies[16];
     int end = 0;
     one_more(&text.hangs_count);
@@ -259,6 +259,15 @@ static void take_hangs_too(const char *said)
     if (line == text.hangs_count) wrong(HANGS_TOO);
 }
 
+static void take_turns_with(const char *said)
+{
+    int end = 0;
+    one_more(&text.turns_with_count);
+    struct turns_with_text *t = &text.turns_with[text.turns_with_count - 1];
+    if (sscanf(said, "%63s %63s %n", t->bone, t->with, &end) != 2 || !end || said[end]) wrong("turns-with needs a bone, and the one that it lies on, as in: turns-with Her_Belt_01 Her_Skirt_F_01");
+    t->dancer = text.dancer_count - 1;
+}
+
 static bool find_whose(void)
 {
     for (int i = 0; i < text.reach_count; i++) {
@@ -272,7 +281,7 @@ static bool find_whose(void)
 
 static const struct { const char *word; void (*take)(const char *said); } OF_DANCER[] = {
     { "lost", take_lost }, { "foot", take_foot }, { "reach", take_reach }, { "shoulders", take_shoulders },
-    { "hangs", take_hangs }, { "hangs-too", take_hangs_too },
+    { "hangs", take_hangs }, { "hangs-too", take_hangs_too }, { "turns-with", take_turns_with },
 };
 static int looked_up(const char *word)    /* which of these it is, or as many as there are */
 {

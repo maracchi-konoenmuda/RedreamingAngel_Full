@@ -5,6 +5,7 @@
 #include "follow.h"
 #include "memory.h"
 #include "spots.h"
+#include "tight.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -30,6 +31,13 @@ static void straighten(struct hanging *h, struct moment *m)
         struct piece *p = &h->pieces[i];
         struct vec begins = piece_begins(p, m->at, m->round), now = minus(p->at, begins);
         struct quat rest = drawn(h, p, m->round);
+        if (p->with >= 0) {                          /* it lies on that one, and goes as far from how it is drawn to be */
+            const struct piece *with = &h->pieces[p->with];
+            p->round = unit_quat(both(both(with->round, back(with->held)), rest));
+            p->at = plus(begins, turn_vec(p->round, p->tip));
+            lay(p, begins, m);
+            continue;
+        }
         struct vec wanted = turn_vec(rest, p->tip);
         if (long_is(now) < NEAR_NOTHING) now = wanted;
         double off = acos(limit(inner(unit_vec(wanted), unit_vec(now)), -1, 1));
@@ -62,7 +70,7 @@ static void begin_swinging(struct hanging *h, const struct vec *at_before, const
         struct piece *p = &h->pieces[i];
         p->round = m->round[p->bone];
         p->at = plus(m->at[p->bone], turn_vec(p->round, p->tip));
-        p->goal = goal_of(h, p, m->at[p->bone], m->round);
+        p->goal = goal_of(h, p, piece_begins(p, m->at, m->round), m->round);
         p->speed = times(minus(p->at, plus(at_before[p->bone], turn_vec(round_before[p->bone], p->tip))), rate);
     }
 }
@@ -107,13 +115,14 @@ static void note(const struct hanging *h, const struct quat *round, struct quat 
     }
 }
 
-void follow(struct hanging *h, const struct stage *s, bool still, double rate, struct quat *turns)
+void follow(struct hanging *h, const struct stage *s, const struct led *led, bool still, double rate, struct quat *turns)
 {
     struct moment m = { room_for(s->bones, sizeof *m.at), room_for(s->bones, sizeof *m.round), room_for(h->body_count, sizeof *m.lines) };
     struct vec *was = room_for(h->count, sizeof *was);
     double step = 1 / (rate * STEPS);
     int first = still ? 0 : 1;
     take_moment(s, 0, 0, &m);
+    led_take(led, h, first, 0);
     if (still) begin_still(h, &m);
     else {
         for (int i = 0; i < h->count; i++) h->pieces[i].round = m.round[h->pieces[i].bone];
@@ -126,11 +135,13 @@ void follow(struct hanging *h, const struct stage *s, bool still, double rate, s
         if (f == s->count - 1) break;
         for (int k = 1; k <= STEPS; k++) {
             take_moment(s, f, (double)k / STEPS, &m);
+            led_take(led, h, f, (double)k / STEPS);
             for (int i = 0; i < h->count; i++) was[i] = h->pieces[i].at;
-            for (int i = 0; i < h->count; i++) swing(h, &h->pieces[i], &m, step);
+            for (int i = 0; i < h->count; i++) if (h->pieces[i].with < 0) swing(h, &h->pieces[i], &m, step);
             for (int time = 0; time < TIMES; time++) {
                 spots_bodies(h, m.at, m.round, m.lines);
                 spots_push(h, m.lines, m.at, m.round);
+                tight_tie(h);
                 straighten(h, &m);
             }
             for (int i = 0; i < h->count; i++) h->pieces[i].speed = times(minus(h->pieces[i].at, was[i]), 1 / step);
@@ -144,7 +155,7 @@ void follow(struct hanging *h, const struct stage *s, bool still, double rate, s
 
 void follow_even(const struct hanging *h, const struct quat *turns, int count, struct quat *evened)
 {
-    static const double SLIPS[LIES_WORDS] = { [LIES_STRAND] = 1.5, [LIES_RING] = 1.5, [LIES_LONG] = 3 };    /* frames; what is long, her arms brush against */
+    static const double SLIPS[LIES_WORDS] = { [LIES_STRAND] = 1.5, [LIES_RING] = 1.5, [LIES_TIGHT] = 1.5, [LIES_LONG] = 3 };    /* frames; what is long, her arms brush against */
     static const double AS_FAR = 2.7;                /* times that; what is further away hardly counts */
     for (int i = 0; i < h->count; i++) {
         double wide = SLIPS[h->pieces[i].how->lies];

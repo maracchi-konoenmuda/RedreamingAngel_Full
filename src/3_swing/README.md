@@ -42,6 +42,7 @@ Each piece is drawn to where it would be if it had only gone along with what it 
 
 - **How deep it may be.** Some of it lies in a body even as she stands in the game. So deep it may always be; pushed out all the way it would stand off her in a bump.
 - **A skirt** (`ring`) keeps out between its strips as well.
+- **A short tight skirt** (`tight`) is carried by her thighs. Turned alone, as other skirts are, the top of a lifted thigh would cut it; in the game's clips its strips also slide up her hips and get shorter. So where they are is taken from all the moments of her own clips at which her thighs are much the same, and that alone is what they are drawn to. Where a thigh goes as in none of the clips, the skirt is lifted off it like a hinged flap. What lies on a strip (`turns-with`) goes with it. For this one, places and sizes are stored too.
 - **Evened out.** What slips off an arm does so within a frame or two. So each turn is evened out over the frames around it: 4 on either side, and 8 for what is `long`. That lets it back into an arm or a thigh by some centimetres at a few moments, in the earlier dance too.
 - **Tipping points.** Where cloth meets an arm or a leg, the hem of a cape may go to either side of it, and which one hangs by the last digit of a number. The same section gives the same bytes each time; but a dance that is otherwise by a hair may have a hem elsewhere for a second.
 
@@ -64,4 +65,6 @@ That stands in the dance's text, for each dancer, and what each number means the
 | `hanging.c` | which bones hang, on what, by which line, and how they hang as she stands |
 | `follow.c` | the steps: lagging behind, swinging on, setting straight, and evening out |
 | `spots.c` | the spots by which all that is kept out of her |
+| `led.c` | how her thighs carry a short tight skirt in the game's clips of her |
+| `tight.c` | lifts such a skirt off her, about where it hangs |
 | `stage.c` | where her bones are on the stage in each frame |

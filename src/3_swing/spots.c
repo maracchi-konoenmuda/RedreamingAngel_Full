@@ -4,11 +4,13 @@
  * Test:   tests/3_swing/test_hang.c */
 #include "spots.h"
 #include "memory.h"
+#include "tight.h"
 #include <stdlib.h>
 #include <string.h>
 
 static const double ALONG[] = { 0.33, 0.67 };                /* of a piece: so far along it there are spots too */
 static const double ACROSS[] = { 0.25, 0.5, 0.75 };          /* of the way from one strip of a skirt to the next */
+static const double DOWN[] = { 0.5, 1 };                     /* of a strip of a tight skirt: so far down there are spots */
 static const double OVER_FLOOR = 0.01;                       /* m; so much more than half its thickness */
 static const double LEAST_SQUARE = 0.15;                     /* a spot far up a piece moves that one's end by no more than if its share's square were so much */
 static const double ANY = 1e-4;                              /* of 1; a smaller share is none */
@@ -17,9 +19,9 @@ static const double A_POINT = 1e-10;                         /* m2; a body that 
 
 /* ---- Which there are ---- */
 
-static void add_spot(struct hanging *h, int of, int count, const struct end *ends)
+static void add_spot(struct hanging *h, int of, int count, const struct end *ends, double down)
 {
-    struct spot_on s = { .of = of, .count = count, .deep = room_for(h->pieces[of].bodies.count, sizeof *s.deep) };
+    struct spot_on s = { .of = of, .count = count, .down = down, .deep = room_for(h->pieces[of].bodies.count, sizeof *s.deep) };
     memcpy(s.ends, ends, count * sizeof *ends);
     h->spots = more_room(h->spots, h->spot_count, sizeof *h->spots);
     h->spots[h->spot_count++] = s;
@@ -37,27 +39,52 @@ static int piece_at(const struct hanging *h, int strip, int depth)
     return -1;
 }
 
-/* The strips of a skirt lie side by side, all round her: it keeps out between one and the next as well. */
-static void add_between(struct hanging *h, const struct hangs_text *how)
+/* The strips of a skirt lie side by side, all round her. Which pieces do: beside has room for all pieces. */
+static int side_by_side(const struct hanging *h, const struct hangs_text *how, struct beside *beside)
 {
     enum { RING = 3 };                                       /* fewer go round nothing */
     struct strip *strips = room_for(h->count, sizeof *strips);
     struct vec middle = { 0 };
-    int count = 0;
-    for (int i = 0; i < h->count; i++) if (h->pieces[i].how == how && !h->pieces[i].depth) { strips[count++].first = i; middle = plus(middle, h->pieces[i].at); }
+    int count = 0, pairs = 0;
+    for (int i = 0; i < h->count; i++) if (h->pieces[i].how == how && !h->pieces[i].depth && h->pieces[i].with < 0) { strips[count++].first = i; middle = plus(middle, h->pieces[i].at); }
     middle = times(middle, 1.0 / max(count, 1));
     for (int i = 0; i < count; i++) { struct vec at = h->pieces[strips[i].first].at; strips[i].way = atan2(at.x - middle.x, at.z - middle.z); }
     qsort(strips, count, sizeof *strips, by_way);
     for (int i = 0; count >= RING && i < count; i++) {
         int first = h->pieces[strips[i].first].strip, second = h->pieces[strips[(i + 1) % count].first].strip;
-        for (int depth = 0, a, b; (a = piece_at(h, first, depth)) >= 0 && (b = piece_at(h, second, depth)) >= 0; depth++) for (int k = 0; k < _countof(ACROSS); k++) {
-            double p = ACROSS[k];
-            const struct piece *one = &h->pieces[a], *other = &h->pieces[b];
-            add_spot(h, a, 2, (struct end[]){ { a, p }, { b, 1 - p } });
-            if (one->goes_on && other->goes_on) add_spot(h, a, 4, (struct end[]){ { a, p / 2 }, { b, (1 - p) / 2 }, { one->above, p / 2 }, { other->above, (1 - p) / 2 } });
-        }
+        for (int depth = 0, a, b; (a = piece_at(h, first, depth)) >= 0 && (b = piece_at(h, second, depth)) >= 0; depth++) beside[pairs++] = (struct beside){ a, b };
     }
     free(strips);
+    return pairs;
+}
+
+/* A skirt keeps out between one strip and the next as well. */
+static void add_ring(struct hanging *h, const struct hangs_text *how)
+{
+    struct beside *beside = room_for(h->count, sizeof *beside);
+    int count = side_by_side(h, how, beside);
+    for (int i = 0; i < count; i++) for (int k = 0; k < _countof(ACROSS); k++) {
+        double p = ACROSS[k];
+        int a = beside[i].a, b = beside[i].b;
+        const struct piece *one = &h->pieces[a], *other = &h->pieces[b];
+        add_spot(h, a, 2, (struct end[]){ { a, p }, { b, 1 - p } }, 0);
+        if (one->goes_on && other->goes_on) add_spot(h, a, 4, (struct end[]){ { a, p / 2 }, { b, (1 - p) / 2 }, { one->above, p / 2 }, { other->above, (1 - p) / 2 } }, 0);
+    }
+    free(beside);
+}
+static void add_tight(struct hanging *h, const struct hangs_text *how)
+{
+    struct beside *beside = room_for(h->count, sizeof *beside);
+    int count = side_by_side(h, how, beside);
+    for (int d = 0; d < _countof(DOWN); d++) {
+        for (int i = 0; i < h->count; i++) if (h->pieces[i].how == how && h->pieces[i].with < 0) add_spot(h, i, 1, &(struct end){ i, 1 }, DOWN[d]);
+        for (int i = 0; i < count; i++) for (int k = 0; k < _countof(ACROSS); k++) add_spot(h, beside[i].a, 2, (struct end[]){ { beside[i].a, 1 - ACROSS[k] }, { beside[i].b, ACROSS[k] } }, DOWN[d]);
+    }
+    for (int i = 0; i < count; i++) {
+        h->ties = more_room(h->ties, h->tie_count, sizeof *h->ties);
+        h->ties[h->tie_count++] = beside[i];
+    }
+    free(beside);
 }
 
 /* ---- Where they are ---- */
@@ -98,6 +125,7 @@ void spots_push(struct hanging *h, const struct line *lines, const struct vec *a
     for (int k = 0; k < h->spot_count; k++) {
         const struct spot_on *s = &h->spots[k];
         const struct piece *of = &h->pieces[s->of];
+        if (s->down > 0) { tight_lift(h, s, lines + of->bodies.first, at, round); continue; }
         struct vec fixed = fixed_part(h, s, at, round);
         double square = 0, high = spot_at(h, s, fixed).y;
         for (int i = 0; i < s->count; i++) square += s->ends[i].share * s->ends[i].share;
@@ -120,6 +148,7 @@ static void note_as_she_stands(struct hanging *h, const struct standing *stands)
     for (int k = 0; k < h->spot_count; k++) {
         struct spot_on *s = &h->spots[k];
         const struct piece *of = &h->pieces[s->of];
+        if (s->down > 0) { tight_note(h, s, lines + of->bodies.first, stands->at, stands->round); continue; }
         struct vec place = spot_at(h, s, fixed_part(h, s, stands->at, stands->round)), out;
         double far;
         s->lowest = fmin(place.y, of->thick + OVER_FLOOR);
@@ -134,14 +163,16 @@ void spots_find(struct hanging *h, const struct standing *stands)
         const struct piece *p = &h->pieces[i];
         int above = p->above;
         bool goes_on = p->goes_on;
-        add_spot(h, i, 1, &(struct end){ i, 1 });
-        for (int k = 0; k < _countof(ALONG) && p->how->lies != LIES_STRAND; k++) add_spot(h, i, goes_on ? 2 : 1, (struct end[]){ { i, ALONG[k] }, { above, 1 - ALONG[k] } });
+        if (p->how->lies == LIES_TIGHT) continue;
+        add_spot(h, i, 1, &(struct end){ i, 1 }, 0);
+        for (int k = 0; k < _countof(ALONG) && p->how->lies != LIES_STRAND; k++) add_spot(h, i, goes_on ? 2 : 1, (struct end[]){ { i, ALONG[k] }, { above, 1 - ALONG[k] } }, 0);
     }
     for (int i = 0; i < h->count; i++) {                     /* once for each skirt */
         const struct hangs_text *how = h->pieces[i].how;
         int first = 0;
         while (h->pieces[first].how != how) first++;
-        if (first == i && how->lies == LIES_RING) add_between(h, how);
+        if (first == i && how->lies == LIES_RING) add_ring(h, how);
+        if (first == i && how->lies == LIES_TIGHT) add_tight(h, how);
     }
     note_as_she_stands(h, stands);
 }
