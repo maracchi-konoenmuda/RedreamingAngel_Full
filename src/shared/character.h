@@ -16,6 +16,7 @@ struct part {
 };
 struct shape { const struct file_shape *head; const struct file_shift *shifts; };
 
+enum { MOST_THINGS = 4096 };         /* of each kind, bones among them; no character of the game has a tenth of it */
 struct character {
     const uint8_t *file;             /* the pointers lead into it; those of an outfit into that of the default outfit too */
     const struct character *defaults;    /* she in her default outfit, if this is another one */

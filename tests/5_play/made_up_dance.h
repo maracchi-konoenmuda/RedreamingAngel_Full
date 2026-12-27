@@ -7,8 +7,8 @@
  * From the middle on, their hair is turned, their skirts are aside and their faces are out.
  * In Moonlit the colors of their bodies are the other way round, a ribbon near the floor goes aside in the middle by a movement of its own,
  * and a loop on the hair has none. Dracaene's Moonlit dance moves nothing by itself, so her ribbon stays where it is.
- * What the game adds for swinging and looking is there too, filled with numbers that count up: the viewer has to pass over it. What it adds for driving
- * is there and right, but does little: made_up_driving.h makes up more. */
+ * What the game adds for looking is there too, filled with numbers that count up: the viewer has to pass over it. What it adds for swinging and driving
+ * is there and right, but does little: made_up_swinging.h and made_up_driving.h make up more. */
 #pragma once
 #include "made_up_bytes.h"
 
@@ -108,24 +108,36 @@ static void put_clip_tracks(enum made_up_clip clip, int moonlit)
     }
 }
 
-/* ---- For swinging, looking and driving: what nobody knows yet is numbers that count up ---- */
+/* ---- For swinging, looking and driving: what nothing reads yet is numbers that count up ---- */
 
 static uint32_t counted;
 static void put_counted(int count) { for (int i = 0; i < count; i++) put_number(counted++); }
 
-static void put_cloth(const char *name, uint32_t nodes, uint32_t bumps, uint32_t links, uint32_t limits)
+static void put_cloth(const char *name, uint32_t nodes, uint32_t bumps, uint32_t links, uint32_t sways, const double goes_along[4])
 {
     put_words(name, 64);
-    put_number(nodes); put_number(bumps); put_number(links); put_number(limits);
-    put_counted(4);
-    put_counted((int)(nodes * 19 + bumps * 9 + links * 4 + limits * 8));
+    put_number(nodes); put_number(bumps); put_number(links); put_number(sways);
+    put_floats(4, goes_along);
 }
-static void put_cloths(void)    /* two; the first has all four lists */
+/* The numbers that follow bone, parent and whether it is an end are in the order of the file: where the end is, where the flat side faces, and ten more. */
+static void put_node(uint32_t bone, int parent, uint32_t is_end, const double numbers[16])
 {
+    put_number(bone); put_number((uint32_t)parent); put_number(is_end);
+    put_floats(16, numbers);
+}
+static void put_no_felt(void) { put_number(UINT32_MAX); put_floats(2, (double[]){ 0, 0 }); }
+static void put_cloths(void)    /* two; the first has all four lists. Nothing hangs from any node, so nothing swings */
+{
+    static const double NODE[16] = { 0, 0, 0, 0, 0, 1, 0.01, 1, 1, 0.1, 0.5, 0.2, 0.2, 0.2, 1, 0.1 };
     counted = 1000;
-    put_counted(3);
-    put_cloth("Skirt", 3, 2, 2, 1);
-    put_cloth("Hair", 1, 0, 0, 0);
+    put_no_felt();
+    put_cloth("Skirt", 3, 2, 2, 1, (double[]){ 1, 0.5, 0.5, 0.5 });
+    for (uint32_t i = 0; i < 3; i++) put_node(i, -1, 0, NODE);
+    for (int i = 0; i < 2; i++) { put_number(1); put_floats(8, (double[]){ 0, 0, 0, 0.1, 0, 0.2, 0, 0.1 * i }); }
+    for (uint32_t i = 0; i < 2; i++) { put_number(i); put_number(i + 1); put_floats(2, (double[]){ 0.5, 0.25 }); }
+    put_number(1); put_floats(7, (double[]){ 2, -0.1, 0.1, -0.1, 0.1, 0, 0.5 });
+    put_cloth("Hair", 1, 0, 0, 0, (double[]){ 1, 0, 0, 0 });
+    put_node(1, -1, 0, NODE);
 }
 static void put_looking(void) { put_counted(10); }
 static void put_steps(void) { for (uint32_t i = 0; i < 8; i++) put_number(1 + i % 3); put_counted(28); }
@@ -147,7 +159,7 @@ static void put_move(uint32_t from, uint32_t to, uint32_t which)
 /* For one who has nothing that swings, and cannot be driven. */
 static void put_no_rest(void)
 {
-    put_counted(3);
+    put_no_felt();
     put_looking();
     put_number(0); put_number(0);
     put_steps();

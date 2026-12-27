@@ -8,18 +8,19 @@
 
 struct footing { char does[16]; double at[2][3], hips[3], faces; int stands[2]; };
 enum { MOST_FRAMES = 2000 };
+static double rate = 60;    /* pictures a second; each is one of these frames */
 static struct footing footing[MOST_FRAMES];
 static char lines[1 << 20];
 
 /* Plays a script, and writes the feet down in each frame up to its end. Gives back how many frames there are. */
 static int each_frame(const char *name, const wchar_t *data, const char *script, double until)
 {
-    size_t used = 0;
+    size_t used = (size_t)sprintf_s(lines, sizeof lines, "0 rate %g\n", rate);
     int frame = 0;
-    for (const char *line = script; *line || frame <= until * 60;) {
+    for (const char *line = script; *line || frame <= until * rate;) {
         double due = *line ? atof(line) : 1e9;
-        double middle = (frame + 0.5) / 60;    /* on its edge, rounding would put two in one picture */
-        if (due > middle && frame <= until * 60) { used += (size_t)sprintf_s(lines + used, sizeof lines - used, "%.5f feet\n", middle); frame++; continue; }
+        double middle = (frame + 0.5) / rate;    /* on its edge, rounding would put two in one picture */
+        if (due > middle && frame <= until * rate) { used += (size_t)sprintf_s(lines + used, sizeof lines - used, "%.5f feet\n", middle); frame++; continue; }
         const char *end = strchr(line, '\n');
         used += (size_t)sprintf_s(lines + used, sizeof lines - used, "%.*s\n", (int)(end - line), line);
         line = end + 1;
@@ -38,6 +39,7 @@ static int each_frame(const char *name, const wchar_t *data, const char *script,
 }
 
 static const double ON_FLOOR = 0.007;      /* m, of the ball; 2 mm more than when she stands, and the made-up feet are higher in the first frame in which they are lifted */
+static const double COMES_DOWN = 0.001;    /* m from one picture to the next; a foot that does so has not landed yet, and may still go on */
 
 /* The farthest that a foot is from where it began to stand, for as long as it does; m. */
 static double slides(int count, int *steps)
@@ -61,7 +63,7 @@ static double skates(int count, int *at_frame)
         for (int k = 0; k < 2; k++) {
             const double *at = footing[i].at[k];
             if (at[1] > ON_FLOOR) continue;
-            if (!i || footing[i - 1].at[k][1] > ON_FLOOR) { from[k][0] = at[0]; from[k][1] = at[2]; }
+            if (!i || footing[i - 1].at[k][1] > ON_FLOOR || footing[i - 1].at[k][1] > at[1] + COMES_DOWN) { from[k][0] = at[0]; from[k][1] = at[2]; }
             double goes = hypot(at[0] - from[k][0], at[2] - from[k][1]);
             if (goes > most) { most = goes; *at_frame = i; }
         }
@@ -174,12 +176,45 @@ static void keeps_her_feet(const wchar_t *data)
     }
 }
 
+/* The fastest that a foot goes from one picture to the next, m/s. */
+static double fastest_foot(int count)
+{
+    double most = 0;
+    for (int i = 1; i < count; i++)
+        for (int k = 0; k < 2; k++) {
+            const double *a = footing[i - 1].at[k], *b = footing[i].at[k];
+            most = max(most, sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]) + (b[2] - a[2]) * (b[2] - a[2])) * rate);
+        }
+    return most;
+}
+static const double FASTEST = 8;    /* m/s; sprinting, a made-up foot goes half a loop's way and more in 25 frames, 6.5 m/s */
+
+/* What is seen lies between two of the steps in which she is driven: a foot that lands between them must not be seen planted where it does not stay. */
+static void lands_where_it_stays(const wchar_t *data)
+{
+    static const double RATES[] = { 30, 60, 144 };
+    static const char *const STOPS[] = { "0 key 1\n0 press S\n1 release S\n", "0 key 1\n0 press S\n1.3 release S\n", "0 key 1\n0 press S\n0 press Shift\n1.4 release S\n", "0 key 1\n0 press S\n0 press Shift\n1.7 release S\n" };
+    for (int i = 0; i < _countof(RATES) * _countof(STOPS); i++) {
+        int steps;
+        rate = RATES[i / _countof(STOPS)];
+        int count = each_frame("drive-feet-lands", data, STOPS[i % _countof(STOPS)], 3);
+        double most = slides(count, &steps);
+        check(steps > 4 && most < SLIDES_NOT, "a foot that still moves as it lands stays where it is first seen planted, at any picture rate");
+        double fastest = fastest_foot(count);
+        check(fastest < FASTEST, "and no foot leaps, from the first picture on");
+        if (fastest >= FASTEST) printf("    at %.0f pictures a second, stop %d: %.1f m/s\n", rate, i % (int)_countof(STOPS), fastest);
+        if (steps <= 4 || most >= SLIDES_NOT) printf("    at %.0f pictures a second, stop %d: in %d steps the most is %.4f m\n", rate, i % (int)_countof(STOPS), steps, most);
+    }
+    rate = 60;
+}
+
 int main(void)
 {
     const wchar_t *data = made_up_data("feet");
     write_legged(data, ELDREDA, 0);
     write_legged(data, LINDVERNE, 1);
     keeps_her_feet(data);
+    lands_where_it_stays(data);
     goes_on_in_step(data);
     walks_in_a_circle(data);
     lifts_her_feet_out_of_the_dance(data);

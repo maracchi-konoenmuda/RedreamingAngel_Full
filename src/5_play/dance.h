@@ -48,3 +48,4 @@ void dance_change_outfit(int dancer);     /* into the other one; there may be no
 void dance_change_outfits(void);          /* all into Moonlit, unless all of them wear it already */
 void dance_write_down(void);
 void dance_write_feet(void);              /* a line for each who is driven: where the balls of her feet are, which are planted, which way she faces, and where her hips are */
+void dance_write_swing(void);             /* a line for each bone with settings for swinging: how much of the clips leaves it to swing, and from where to where it lies */

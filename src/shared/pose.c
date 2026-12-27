@@ -96,13 +96,23 @@ void pose_mix(const struct character *c, struct pose *pose, const struct pose *t
     for (uint32_t i = 0; i < c->shape_count; i++) pose->shapes[i] = mix(pose->shapes[i], to->shapes[i], share);
 }
 
-void pose_place(const struct character *c, struct spot spot, struct pose *pose)
+void pose_place_moved(const struct character *c, struct spot spot, uint32_t first, bool *moved, struct pose *pose)
 {
     const struct placement there = { { spot.x, 0, spot.z }, turn_round_up(spot.turn), { 1, 1, 1 } };
     const struct matrix stage = matrix_of(&there);
-    for (uint32_t i = 0; i < c->bone_count; i++) {
+    for (uint32_t i = first; i < c->bone_count; i++) {
         int32_t parent = c->bones[i].parent;
+        if (moved && !(moved[i] |= parent >= 0 && moved[parent])) continue;
         struct matrix own = matrix_of(&pose->placed[i]);
         pose->places[i] = combine(parent < 0 ? &stage : &pose->places[parent], &own);
     }
+}
+
+void pose_place(const struct character *c, struct spot spot, struct pose *pose) { pose_place_moved(c, spot, 0, NULL, pose); }
+
+struct turn pose_turned_on_stage(const struct character *c, struct spot spot, const struct pose *pose, int32_t bone)
+{
+    struct turn t = { .w = 1 };
+    for (; bone >= 0; bone = c->bones[bone].parent) t = combine_turns(pose->placed[bone].turn, t);
+    return combine_turns(turn_round_up(spot.turn), t);
 }

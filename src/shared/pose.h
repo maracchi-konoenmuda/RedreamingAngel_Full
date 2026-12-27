@@ -19,6 +19,10 @@ void pose_take(const struct character *character, const struct clip *clip, doubl
 void pose_mix(const struct character *character, struct pose *pose, const struct pose *to, float share);
 void pose_place(const struct character *character, struct spot spot, struct pose *pose);    /* fills places */
 
+/* Places again those bones, and what hangs on them. first: the first one that is marked; the marks are used up. NULL: all from there on. */
+void pose_place_moved(const struct character *character, struct spot spot, uint32_t first, bool *moved, struct pose *pose);
+struct turn pose_turned_on_stage(const struct character *character, struct spot spot, const struct pose *pose, int32_t bone);    /* bone: -1 for the stage at that spot */
+
 uint32_t pose_hips(const struct character *character);    /* the bone that carries all others: the one that hangs on the first */
 
 /* How far a clip has taken her from where it began, and turned her: the travel is in her pose too, at her hips. */

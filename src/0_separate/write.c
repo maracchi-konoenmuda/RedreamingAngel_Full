@@ -51,7 +51,7 @@ static void put_rest(struct bytes *b, const struct earlier *e)
     for (uint32_t i = 0; i < rest->state_count; i++) states += e->states[i] >= 0;
     for (uint32_t i = 0; i < rest->move_count; i++) moves += earlier_move_stays(e, &rest->moves[i]);
     put(b, rest->swing, sizeof *rest->swing);
-    put(b, rest->cloths, rest->cloths_size);
+    put(b, rest->cloth_bytes, rest->cloths_size);
     put(b, rest->looking, sizeof *rest->looking);
     put_number(b, states);
     put_number(b, moves);

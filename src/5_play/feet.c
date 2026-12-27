@@ -9,6 +9,7 @@ static const float PLANTED_FROM = 0.9f, PLANTED_UNTIL = 0.5f;    /* how much of 
 static const float NEAR_FLOOR = 0.05f;      /* m; the ball of a foot that stands is at most so high in the game's clips */
 static const float DOWN = 0.015f;           /* m; a ball this low touches the floor: standing, it is up to a centimetre high */
 static const float COMES_BACK = 0.15f;      /* s; in each such time a lifted foot comes two thirds of the way back to where the clips have it */
+static const float ROUNDED = 1e-6f;         /* m; what computing leaves out is less */
 static const float IS_BACK = 1e-4f;         /* m; nearer than anybody sees */
 static const float LIFTS = 0.25f, HIGHEST = 0.08f;    /* it comes back in the air: a quarter as high as it is aside, but not higher than this, m. Some of the
                                                          game's clips carry a foot along half a centimetre above the floor */
@@ -26,34 +27,36 @@ struct vector feet_ball(const struct character *her, const struct pose *pose, in
 
 static float towards(float from, float to, float most) { return from + fminf(fmaxf(to - from, -most), most); }
 
-static void come_back(struct foot *f, float seconds)
+static void come_back(struct foot *f, struct vector ball, float seconds)
 {
     float left = fmaxf(0, 1 - seconds / COMES_BACK), aside = left * hypotf(f->aside_x, f->aside_z);
     if (aside < IS_BACK) left = aside = 0;
     f->aside_x *= left; f->aside_z *= left;
+    f->at.x = ball.x + f->aside_x; f->at.z = ball.z + f->aside_z;
     f->lifts = towards(f->lifts, fminf(LIFTS * aside, HIGHEST), FOOT_RISES * seconds);
 }
 
 static void plant(struct foot *f, struct vector ball, float seconds)
 {
-    if (!f->planted) { f->x = ball.x + f->aside_x; f->z = ball.z + f->aside_z; }
+    if (!f->planted) { f->at.x = ball.x + f->aside_x; f->at.z = ball.z + f->aside_z; }
     f->planted = true;
-    f->aside_x = f->x - ball.x; f->aside_z = f->z - ball.z;
+    f->aside_x = f->at.x - ball.x; f->aside_z = f->at.z - ball.z;
     f->lifts = towards(f->lifts, 0, FOOT_RISES * seconds);
 }
 
-static bool is_moved(const struct foot *f) { return f->aside_x != 0 || f->aside_z != 0 || f->up != 0; }
+static struct vector is_moved_by(const struct foot *f, const int32_t *leg, const struct pose *pose) { return way_between(bone_place(&pose->places[leg[BALL]]), f->at); }
+static bool is_moved(const struct foot *f, const int32_t *leg, const struct pose *pose) { return vector_length(is_moved_by(f, leg, pose)) > ROUNDED; }
 
 static struct vector ankle_goes_to(const struct foot *f, const int32_t *leg, const struct pose *pose)
 {
-    struct vector ankle = bone_place(&pose->places[leg[FOOT]]);
-    return (struct vector){ ankle.x + f->aside_x, ankle.y + f->up, ankle.z + f->aside_z };
+    struct vector ankle = bone_place(&pose->places[leg[FOOT]]), by = is_moved_by(f, leg, pose);
+    return (struct vector){ ankle.x + by.x, ankle.y + by.y, ankle.z + by.z };
 }
 
 /* A leg that is straight already does not reach a foot that is planted away from where the clips have it. As anybody would, she goes down for it a little. */
 static float has_to_sink(const struct foot *f, const int32_t *leg, const struct pose *pose)
 {
-    if (!is_moved(f)) return 0;
+    if (!is_moved(f, leg, pose)) return 0;
     struct vector to = ankle_goes_to(f, leg, pose), hip = bone_place(&pose->places[leg[THIGH]]), at_knee = bone_place(&pose->places[leg[CALF]]), ankle = bone_place(&pose->places[leg[FOOT]]);
     float length = REACH * (vector_length(way_between(hip, at_knee)) + vector_length(way_between(at_knee, ankle)));
     float x = to.x - hip.x, z = to.z - hip.z;
@@ -67,17 +70,20 @@ void feet_pass(struct foot feet[FEET], const struct character *her, const struct
         struct vector ball = feet_ball(her, pose, i);
         float high = footing->high[i];
         if ((footing->stands[i] >= (f->planted ? PLANTED_UNTIL : PLANTED_FROM) && high < NEAR_FLOOR) || (footing->lands[i] && high < DOWN)) plant(f, ball, seconds);
-        else { f->planted = false; come_back(f, seconds); }
-        f->up = high - ball.y + f->lifts;
+        else { f->planted = false; come_back(f, ball, seconds); }
+        f->at.y = high + f->lifts;
         f->sinks = fmaxf(has_to_sink(f, leg_of(her, i), pose), f->sinks - HIPS_RISE * seconds);
     }
 }
 
-static struct turn turn_on_stage(const struct character *her, struct spot spot, const struct pose *pose, int32_t bone)
+void feet_between(const struct foot before[FEET], const struct foot after[FEET], float share, struct foot between[FEET])
 {
-    struct turn t = pose->placed[bone].turn;
-    while ((bone = her->bones[bone].parent) >= 0) t = combine_turns(pose->placed[bone].turn, t);
-    return combine_turns(turn_round_up(spot.turn), t);
+    for (int i = 0; i < FEET; i++) {
+        between[i] = after[i];
+        between[i].planted = before[i].planted && after[i].planted;
+        between[i].at = mix_vectors(before[i].at, after[i].at, share);
+        between[i].sinks = mix(before[i].sinks, after[i].sinks, share);
+    }
 }
 
 static float knee(float thigh, float calf, float away)    /* how far it is bent when the ankle is so far away from the hip; 0 is straight */
@@ -99,9 +105,9 @@ static void bend(const int32_t *leg, struct vector to, const struct character *h
     struct vector bent = turned(bends, calf);
     struct turn aims = turn_between((struct vector){ thigh.x + bent.x, thigh.y + bent.y, thigh.z + bent.z }, way_between(hip, to));
 
-    struct turn above = turn_on_stage(her, spot, pose, her->bones[leg[THIGH]].parent), foot = turn_on_stage(her, spot, pose, leg[FOOT]);
-    struct turn new_thigh = combine_turns(aims, turn_on_stage(her, spot, pose, leg[THIGH]));
-    struct turn new_calf = combine_turns(aims, combine_turns(bends, turn_on_stage(her, spot, pose, leg[CALF])));
+    struct turn above = pose_turned_on_stage(her, spot, pose, her->bones[leg[THIGH]].parent), foot = pose_turned_on_stage(her, spot, pose, leg[FOOT]);
+    struct turn new_thigh = combine_turns(aims, pose_turned_on_stage(her, spot, pose, leg[THIGH]));
+    struct turn new_calf = combine_turns(aims, combine_turns(bends, pose_turned_on_stage(her, spot, pose, leg[CALF])));
     pose->placed[leg[THIGH]].turn = combine_turns(turn_back(above), new_thigh);
     pose->placed[leg[CALF]].turn = combine_turns(turn_back(new_thigh), new_calf);
     pose->placed[leg[FOOT]].turn = combine_turns(turn_back(new_calf), foot);
@@ -110,11 +116,15 @@ static void bend(const int32_t *leg, struct vector to, const struct character *h
 void feet_bend_legs(const struct foot feet[FEET], const struct character *her, struct spot spot, struct pose *pose)
 {
     struct vector ankles[FEET];
+    bool bends[FEET];
     float sinks = fmaxf(feet[LEFT].sinks, feet[RIGHT].sinks);
-    if (!is_moved(&feet[LEFT]) && !is_moved(&feet[RIGHT]) && !(sinks > 0)) return;
-    for (int i = 0; i < FEET; i++) ankles[i] = ankle_goes_to(&feet[i], leg_of(her, i), pose);
+    for (int i = 0; i < FEET; i++) {
+        ankles[i] = ankle_goes_to(&feet[i], leg_of(her, i), pose);
+        bends[i] = is_moved(&feet[i], leg_of(her, i), pose) || sinks > 0;
+    }
+    if (!bends[LEFT] && !bends[RIGHT]) return;
     pose->placed[pose_hips(her)].position.y -= sinks;
     pose_place(her, spot, pose);
-    for (int i = 0; i < FEET; i++) if (is_moved(&feet[i]) || sinks > 0) bend(leg_of(her, i), ankles[i], her, spot, pose);
+    for (int i = 0; i < FEET; i++) if (bends[i]) bend(leg_of(her, i), ankles[i], her, spot, pose);
     pose_place(her, spot, pose);
 }
