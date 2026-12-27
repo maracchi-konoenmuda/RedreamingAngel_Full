@@ -109,7 +109,7 @@ looks over that section and lists its faults with moment and dancer: arms in clo
 
     .\build\flow.exe "Drop 1"
 
-shows each move of that section as a matrix, from key pose to key pose: which part of the body leads and how much later each other one begins, where the tsume, the breakdown and the settle lie, and how hair and clothes swing, for each dancer in both outfits. Beside it stands what the dance's text says of the move: its lead, and what its key pose tells; where text and dance differ it says so. `--against <another dance's text>` holds two versions of the dance against each other, `--into <file>` writes it all for other programs, and where no moves are written yet it proposes them. What it shows are differences to look at, never faults. What the lines and numbers mean stands in [`src/7_flow/`](src/7_flow/README.md).
+shows the moves of that section as one matrix, a row for each: its frames and key pose, what she does, which part of the body leads and which begins last, wind-back, tame, tsume, breakdown, settle and moving hold; and where one of the dancers goes otherwise. Below it stand what the key poses tell, how hair and clothes swing, and where the dance's text and the dance differ. `--move "<what she does>"` tells all of one move, for each dancer and each part of the body, and `--whole` of every one. `--against <another dance's text>` holds two versions of the dance against each other, `--into <file>` writes it all for other programs, and where no moves are written yet it proposes them. What it shows are differences to look at, never faults. What the lines and numbers mean stands in [`src/7_flow/`](src/7_flow/README.md).
 
 ## Going about the stage
 

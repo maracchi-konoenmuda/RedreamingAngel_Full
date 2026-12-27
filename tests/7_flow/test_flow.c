@@ -307,6 +307,145 @@ static void what_the_text_says(void)
     check(measure("One") == 0 && says("Beside \"Later\"", "", ""), "it may stand further down, and several may be open");
 }
 
+static int lines_said(void) { int count = 0; for (const char *c = said; *c; c++) count += *c == '\n'; return count; }
+
+static void all_on_one_screen(void)
+{
+    char swing[256];
+    two_steps();
+    check(overview("One") == 0 && says("frames", "key pose  what she does", "lead   last to begin  wind-back    tame  tsume        breakdown     settle  moving hold"), "what comes without asking is one matrix, with a head line");
+    check(says("100-138      1:4.6     Step to the side ", " hips   head +14 ", "") && !says("Overlap", "", "") && lines_said() < 40, "each move is one row: its frames, bar and beat of the key pose, what she does, lead, and the last to begin");
+    int until = (int)number_of(STEP, "", ELDREDA, "move", "moving hold until, frame"), from = (int)number_of(STEP, "", ELDREDA, "move", "moving hold from, frame");
+    int tsume = (int)number_of(STEP, "", ELDREDA, "move", "tsume from, frame"), ends = (int)number_of(STEP, "", ELDREDA, "move", "tsume until, frame");
+    char held[64], fast[64];
+    sprintf_s(held, sizeof held, " %d-%d ", from, until);
+    sprintf_s(fast, sizeof fast, " %d-%d ", tsume, ends);
+    check(says("100-138 ", fast, held), "and tsume and moving hold, as measured");
+    check(says("100-138      light, and on the beat", "", "") && says("What text and measurement disagree about: nothing", "", "") && !says("~ Not all", "", ""), "below it stands what the key poses tell, and that text and dance agree");
+    sprintf_s(swing, sizeof swing, "%.0f", number_of(STEP, "", ELDREDA, "Slow cape", "at rest after tsume, frames"));
+    check(says("Eldreda", "Lindverne", "Dracaene                   late  hanging most rest") && says("Slow cape                    20 ", "   60 ", swing), "one small table tells how all that hangs swings, one dancer beside the other");
+    check(strstr(said, "in Moonlit:\nRibbon") && says("Ribbon", "?", "") && says("rest: frames from the tsume of 100-138", "", ""), "with what only Moonlit has, and which moving hold it rests in");
+    check(says("nothing of 6 other things", "--whole names them", "") && !says("Tassel", "", ""), "what the dance does not key is only counted");
+
+    write_moves("dance.txt", "120", "move 100-138 hips Step to the side, and then further outwards until she is there at last\ntells a pose of which there is far more to be said than would fit into half of a line, however wide the screen may be\nmove 210-250 hips Second\ntells ready\n");
+    overview("One");
+    check(says("100-138 ", "Step to the side, and then further...  ", " hips ") && says("100-138      a pose of which", "may be", "") && !says("a pose of which", "ready", "") && says("210-250      ready", "", "") && says("Patterns to look at: nothing", "", ""), "what is too long for the row is cut between two words, and what the key pose tells is not cut");
+    write_moves("dance.txt", "120", STEP_LINES "move 211-250 hips Second\ntells ready\n");
+    overview("One");
+    check(says("100-138      light, and on the beat ", "211-250      ready", ""), "two short ones stand beside each other");
+
+    two_steps();
+    step(566, 574, 576, 1);
+    step(634, 636, 638, 0.12);
+    write_dances();
+    write_moves("dance.txt", "120", "move 556-594 hips First\nmove 620-655 hips Second\n");
+    overview("3");
+    check(says("rest: frames from the tsume of 556-594", "", ""), "of two moves in one moving hold it is the one that begins it");
+}
+
+static void who_goes_otherwise(void)
+{
+    two_steps();
+    go(DRACAENE, HEAD, 124, -0.15, 0, 0); go(DRACAENE, HEAD, 127, 0.15, 0, 0);
+    go(LINDVERNE, HEAD, 124, -0.15, 0, 0); go(LINDVERNE, HEAD, 132, 0.15, 0, 0);
+    write_dances();
+    overview("One");
+    check(says("100-138 ", " head +14~ ", "") && says("~ Not all of them", "", "") && says("100-138      last to begin: Lindverne head +22", "", ""), "where one of them goes otherwise a sign says so, and below who it is and how");
+    check(!says("last to begin:", "Dracaene", "") && !says("last to begin:", "Eldreda", ""), "three frames are nothing to tell");
+    two_steps();
+    go(ELDREDA, HEAD, 124, -0.15, 0, 0); go(ELDREDA, HEAD, 132, 0.15, 0, 0);
+    write_dances();
+    overview("One");
+    check(says("100-138 ", " head +14~ ", "") && says("100-138      last to begin: Eldreda head +22", "", ""), "what most of them do stands in the matrix, whoever comes first in the text");
+    check(says(" hips  ", "100-138", "") && !says("hips*", "", ""), "as the lead is that of the text there is no other sign");
+}
+
+static void signs_of_the_text(void)
+{
+    two_steps();
+    check(overview("Two") == 0 && says("300-346 ", " hips* ", "") && says("* What text and measurement disagree about", "", "") && says("300-346      lead: by the text hips", "Dracaene it is hands, 8 frames before", ""), "a lead that is measured otherwise has a sign, and stands in the list");
+    write_moves("dance.txt", "120", "move 100-165 hips Step to the side\n");
+    overview("One");
+    check(says("100-165      2:1.5* ", "", "") && says("100-165      key pose: by the text it is at 165", "", ""), "a key pose too");
+    write_moves("dance.txt", "120", "move 100-138 hips Step to the side\nmoving-hold 180\n");
+    overview("One");
+    check(says("100-138      1:4.6 ", "*", "") && says("100-138      moving hold: by the text it goes until 180; on Eldreda", "", ""), "and a moving hold");
+    stand_still();
+    one_after_another(112, (double[]){ 0, 0, 0, 1, 1, 0 });
+    write_dances();
+    write_moves("dance.txt", "120", "move 100-135 hips Step to the side\n");
+    overview("One");
+    check(says("Patterns to look at", "", "") && says("100-135      Cardboard on Lindverne?", "", ""), "a pattern is named with the frames of its move");
+}
+
+static void what_is_apart(void)
+{
+    static const char AGAINST[] = "One --against " HERE_NARROW "\\other.txt";
+    two_steps();
+    overview("Two");
+    check(says("300-346      like 100-138: ", "hands 0 | 8 (-8)", "") && !says("| none", "", ""), "of the move it is like it tells where they are more than a few frames apart, once for all three");
+    step(566, 574, 576, 1);
+    write_dances();
+    write_moves("dance.txt", "120", STEP_LINES "move 556-594 hips Again\nlike Step to the side\n");
+    overview("3");
+    check(says("556-594      like 100-138: nothing", "", ""), "and that they are not");
+
+    two_steps();
+    stand_still();
+    step(110, 121, 120, 1);
+    for (int who = 0; who < THREE; who++) go(who, L_FOOT, 118, 0, 0, 0.3);
+    folder = "other";
+    write_dances();
+    write_moves("other.txt", "120", "");
+    folder = "6_characters_and_dance";
+    overview(AGAINST);
+    check(says("100-138      in the other dance 100-138: nothing", "", ""), "against another dance three frames are nothing either");
+    check(says("swing in the same frames of the other dance: nothing", "", ""), "and what hangs swings the same");
+    stand_still();
+    step(110, 122, 120, 1);
+    for (int who = 0; who < THREE; who++) { tilt(who, SLOW_TILTS, 133, -30); tilt(who, SLOW_TILTS, 127, 30); }
+    folder = "other";
+    write_dances();
+    folder = "6_characters_and_dance";
+    overview(AGAINST);
+    check(says("in the other dance 100-138: hands 8 | 12 (-4)", "", ""), "four are told");
+    check(says("swing in the same frames of the other dance: ", "Slow cape late Eldreda 20 | 14 (+6)", ""), "and what swings otherwise");
+    folder = "other";
+    write_moves("other.txt", "150", "");
+    folder = "6_characters_and_dance";
+    overview(AGAINST);
+    check(says("in the other dance 100-138: ", "hands 8 | 15 (-7)", ""), "what goes by another tempo is counted in our beats");
+    stand_still();
+    one_after_another(108, (double[]){ 0, 20, 30, 40, 50, 60 });
+    folder = "other";
+    write_dances();
+    folder = "6_characters_and_dance";
+    overview(AGAINST);
+    check(says("in the other dance 100-138: ", "head ", "arms ") && strstr(said, ";\n             "), "what is too much for one line goes on in the next");
+    DeleteFileW(L"build\\tests\\flow\\other\\Eldreda.dance");
+    check(overview(AGAINST) == 2 && says("in the other dance 100-138: Eldreda is not there", "", ""), "who is missing there is named");
+}
+
+static void one_or_all(void)
+{
+    static char all[sizeof written];
+    two_steps();
+    overview("One");
+    strcpy_s(all, sizeof all, written);
+    check(run_measure("One", "--move \"step to the side\"") == 0 && says("Overlap", "", "") && says("hands", "+8 (0.27) ", "r") && says("Lead and key pose are as the text says.", "", "") && !says("Swing over the whole", "", "") && !says("what she does", "", ""), "one move is told whole when it is asked for by what she does");
+    check(*all && !strcmp(all, written), "and for other programs all is written whatever is shown");
+    measure("One");
+    check(!strcmp(all, written) && says("Swing over the whole section, frames", "", "") && !says("key pose  what she does", "", ""), "all moves can be told whole");
+    check(run_measure("all", "--move 300-346") == 0 && says(BACK, "", "") && says("Beside \"Step to the side\"", "", "") && !says("three, ", "", "") && says("frames 300 to 346", "", ""), "or by its frames, with the one it is like");
+    check(run_measure("One", "--move Hop") == 3 && says("No move there is called \"Hop\"", "", ""), "and it says when there is none");
+    write_moves("dance.txt", "120", "move 700-800 hips Too long\n");
+    check(overview("3") == 2 && says("700-800 was not measured of Dracaene: ", "her dance does not have all of these frames", ""), "a move beyond the end of the dance is named below the matrix");
+    step(566, 574, 576, 1);
+    write_dances();
+    write_moves("dance.txt", "120", "");
+    check(overview("3") == 0 && says("tells ", "open", "") && says(" open ", " hips ", "") && says("Not filled in yet: what she does in ", "", "") && !says("disagree", "", ""), "proposed moves stand in the matrix too, and are held against no text");
+}
+
 static void what_is_asked(void)
 {
     static char once[sizeof written];
@@ -343,7 +482,13 @@ int main(void)
     held_beside();
     proposals();
     what_the_text_says();
+    all_on_one_screen();
+    who_goes_otherwise();
+    signs_of_the_text();
+    what_is_apart();
+    one_or_all();
     what_is_asked();
+    check(widest > 100 && widest < 160, "no line of it is wider than a console of 160 letters");
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;
 }
