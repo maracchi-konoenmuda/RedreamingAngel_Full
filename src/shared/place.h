@@ -1,0 +1,13 @@
+/* place.h: where the project's folders and the dance's text file lie, wherever a program is started from.
+ * In:     where the program itself lies, which is build/
+ * Out:    paths, or in plain words why there is none
+ * Test:   tests/5_play/test_start.c */
+#pragma once
+#include "reason.h"
+#include <wchar.h>
+#include <windows.h>
+
+bool place_beside(const wchar_t *what, wchar_t path[MAX_PATH], char why[REASON_ROOM]);    /* what: a folder or file beside build/ */
+
+/* The one text file in dances/: no dance is named in the code. Refused if there is none, or more than one. */
+bool place_of_dance(wchar_t path[MAX_PATH], char why[REASON_ROOM]);

@@ -11,7 +11,7 @@ The rehearsal video follows from the same moment; [more on it below](#the-rehear
 
 All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/adr/0001-direct3d-12-on-windows-first.md)).
 
-What reads a character's files and works out her pose lies in [`src/shared/`](../shared/README.md), as other steps need it too.
+What reads a character's files, works out her pose and reads the dance's text file lies in [`src/shared/`](../shared/README.md), as other steps need it too.
 
 | File | What it does |
 |---|---|
@@ -19,7 +19,6 @@ What reads a character's files and works out her pose lies in [`src/shared/`](..
 | `controls.c` | holds the table of all keys, does what each is for, and what the mouse does; keeps the camera |
 | `keys.c` | does what the table says a key is for, and shows it as a list |
 | `camera.c`, `camera.hlsli` | the free camera; also says which way the stage lies |
-| `dance_text.c` | reads a dance's text file, says what is wrong in it, and tells section, bar and beat of a moment |
 | `dance.c` | has the dancers stand on their marks and dance, in the outfit each wears, by the moment of the song; goes to another moment, section or frame, slows down and repeats |
 | `song.c` | reads and plays the song, and keeps the moment of it |
 | `speaker.c` | hands sound to Windows and says what is heard; also the made-up sound card |

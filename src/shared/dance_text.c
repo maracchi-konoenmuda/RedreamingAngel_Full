@@ -1,11 +1,11 @@
 /* dance_text.c: reads a dance's own text file, and counts its bars and beats.
  * In:     a file such as the one in dances/, which also explains its words
- * Out:    what it says, and which bar, beat and section a moment is in
+ * Out:    what it says, or in plain words what is wrong in it; and which bar, beat and section a moment is in
  * Test:   tests/5_play/test_timeline.c */
 #include "dance_text.h"
-#include "report.h"
 #include <windows.h>
 #include <math.h>
+#include <setjmp.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -18,8 +18,9 @@ static const double SAME_FRAME = 1e-4;                /* of a frame; nor is it h
 static const double SAME_BEAT = 1e-6;                 /* of a beat; the clock is not exact to the last digit */
 
 static struct dance_text text;
-static const wchar_t *path;
 static int number;                                    /* of the line that is read */
+static char *reason;                                  /* what is wrong, once something is */
+static jmp_buf given_up;                              /* where reading ends then, from whatever depth */
 
 /* What a dance has to say once, in the order in which it is asked for if it is missing. */
 enum { NAME, SONG, VIDEO, TEMPO, BEATS, FIRST_BAR, BEGINS, ONCE };
@@ -29,7 +30,8 @@ static const char *const ACCEPTED_WORDS[ACCEPTED_STATES] = { "open", "okayish", 
 
 __declspec(noreturn) static void wrong(const char *what)
 {
-    report_stop("%ls, line %d: %s", path, number, what);
+    refuse(reason, "line %d: %s", number, what);
+    longjmp(given_up, 1);
 }
 
 static void take_words(char *to, const char *said)
@@ -166,32 +168,43 @@ static void take_line(char *line, bool said_once[ONCE])
     else take_dancer(said);
 }
 
-const struct dance_text *dance_text_open(const wchar_t *from)
+static bool read_lines(FILE *in, bool said_once[ONCE])
 {
     static const char MARK_OF_UTF8[] = "\xEF\xBB\xBF";    /* some editors put it before the first letter */
     char line[512];
-    bool said_once[ONCE] = { 0 };
-    path = from;
-    FILE *in = _wfopen(path, L"r");
-    if (!in) report_stop("The dance's text file cannot be opened: %ls", path);
+    if (setjmp(given_up)) return false;
     for (number = 1; fgets(line, sizeof line, in); number++) {
         size_t length = strcspn(line, "\r\n");
         if (!line[length] && !feof(in)) wrong("this line is too long.");
         line[length] = 0;
         take_line(number == 1 && !strncmp(line, MARK_OF_UTF8, 3) ? line + 3 : line, said_once);
     }
-    fclose(in);
+    return true;
+}
 
-    for (int i = 0; i < ONCE; i++) if (!said_once[i]) report_stop("%ls: a line \"%s\" is missing.", path, ONCE_WORDS[i]);
-    if (!text.section_count) report_stop("%ls: it names no section.", path);
-    if (!text.dancer_count) report_stop("%ls: it names no dancer.", path);
+static bool says_enough(const bool said_once[ONCE])
+{
+    for (int i = 0; i < ONCE; i++) if (!said_once[i]) return refuse(reason, "a line \"%s\" is missing.", ONCE_WORDS[i]);
+    if (!text.section_count) return refuse(reason, "it names no section.");
+    if (!text.dancer_count) return refuse(reason, "it names no dancer.");
     for (int i = 0; i < text.dancer_count; i++) {
         const struct dancer_text *d = &text.dancers[i];
         const char *lacks = !marked[i] ? "mark" : !d->file ? "file" : !d->dance ? "dance" : d->outfit && !d->outfit_dance ? "outfit-dance"
                           : !d->outfit && d->outfit_dance ? "outfit" : NULL;
-        if (lacks) report_stop("%ls: %s has no line \"%s\".", path, d->name, lacks);
+        if (lacks) return refuse(reason, "%s has no line \"%s\".", d->name, lacks);
     }
-    return &text;
+    return true;
+}
+
+const struct dance_text *dance_text_open(const wchar_t *path, char why[REASON_ROOM])
+{
+    bool said_once[ONCE] = { 0 };
+    reason = why;
+    FILE *in = _wfopen(path, L"r");
+    if (!in) { refuse(why, "it cannot be opened."); return NULL; }
+    bool read = read_lines(in, said_once);
+    fclose(in);
+    return read && says_enough(said_once) ? &text : NULL;
 }
 
 int dance_text_frame_of(double at, double rate) { return (int)floor(at * rate + SAME_FRAME); }

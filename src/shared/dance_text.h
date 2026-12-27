@@ -3,6 +3,7 @@
  * Out:    what it says, and which bar, beat and section a moment is in
  * Test:   tests/5_play/test_timeline.c */
 #pragma once
+#include "reason.h"
 #include <stdbool.h>
 #include <wchar.h>
 
@@ -33,8 +34,8 @@ struct dance_text {
     wchar_t files[MOST_FILES][FILE_ROOM];    /* all that are named, as seen from the data folder */
 };
 
-/* Stops the program if something is wrong in it, and says what and in which line. */
-const struct dance_text *dance_text_open(const wchar_t *path);
+/* NULL if something is wrong in it; why then says what, and in which line. A program reads one such file. */
+const struct dance_text *dance_text_open(const wchar_t *path, char why[REASON_ROOM]);
 
 /* Times are kept in seconds: rounding every beat to a frame would drift. */
 double dance_text_bar(const struct dance_text *text, int bar);    /* when it begins, in seconds of the song */

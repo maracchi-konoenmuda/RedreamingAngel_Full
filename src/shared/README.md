@@ -1,7 +1,7 @@
 # shared: what more than one step needs
 
-- **In:** the files of a character, of her other outfit and of her dance, and a moment
-- **Out:** what is in them, or in plain words why they cannot be used; and her pose at that moment
+- **In:** the files of a character, of her other outfit and of her dance, and a moment; a dance's text file
+- **Out:** what is in them, or in plain words why they cannot be used; her pose at that moment, and its section, bar and beat
 
 Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 
@@ -15,6 +15,8 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `reader.c` | opens a file of any of these kinds and checks that it is whole; gives out its things one after another |
 | `character_inside.h` | what those share who read a character or her dance |
 | `reason.c` | says in plain words why a file cannot be used |
+| `dance_text.c` | reads a dance's text file, says what is wrong in it, and tells section, bar and beat of a moment |
+| `place.c` | where the project's folders and the dance's text file lie, wherever a program is started from |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip or a dance |
 | `vertex.h` | how vertices and stuffs lie in the file and in the graphics card's memory: both C and HLSL read it |
 

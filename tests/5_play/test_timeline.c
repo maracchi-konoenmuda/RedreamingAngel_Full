@@ -358,7 +358,7 @@ static void damaged(void)
     refused_with("file 6_characters_and_dance/Dracaene.character\n", "", "Bea of the North has no line \"file\".");
 
     dance_file = L"build\\tests\\timeline-other-data\\nowhere.txt";
-    check(run_viewer("timeline-wrong", L"build\\tests\\timeline-other-data", "0 write\n") != 0 && strstr(shown, "The dance's text file cannot be opened: ")
+    check(run_viewer("timeline-wrong", L"build\\tests\\timeline-other-data", "0 write\n") != 0 && strstr(shown, "The dance's text file: it cannot be opened.")
           && strstr(shown, "nowhere.txt"), "a dance file that is not there is named");
     dance_file = NULL;
 }
@@ -423,7 +423,7 @@ static void too_long(void)
     wchar_t far_away[1500];
     swprintf_s(far_away, _countof(far_away), L"build\\tests\\timeline-other-data\\%hs.txt", letters(1200));
     dance_file = far_away;
-    check(run_viewer("timeline-wrong", L"build\\tests\\timeline-other-data", "0 write\n") != 0 && strstr(shown, "The dance's text file cannot be opened: "),
+    check(run_viewer("timeline-wrong", L"build\\tests\\timeline-other-data", "0 write\n") != 0 && strstr(shown, "The dance's text file: it cannot be opened."),
           "a path that is too long is told");
     dance_file = NULL;
 }
