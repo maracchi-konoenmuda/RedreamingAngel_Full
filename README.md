@@ -70,7 +70,7 @@ F6 puts all three back on their marks and begins the dance. Space goes on with a
 
 The camera stays where it is, and she can run out of its sight; the arrow keys and the mouse take it after her. Beyond the edges of the stage she throws no shadow.
 
-Hair, capes, skirts and what dangles swing while she is driven, and while she stands before the dance or after it. In much of this the game's own clips say how they move; the rest answers to how she moves, and comes to rest when she does. In the dance itself, paused or not, nothing swings yet ([#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21)).
+Hair, capes, skirts and what dangles swing while she is driven, and while she stands before the dance or after it. Most of it the game's own clips move already, and that stays as it is. By itself swings only what they leave still: in the default outfits nothing on Eldreda and Dracaene, and on Lindverne one small part at her left forearm; in Moonlit 7 parts on Eldreda, 30 on Lindverne and 32 on Dracaene. These answer to how she moves, and come to rest when she does. In the dance itself, paused or not, nothing swings yet ([#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21)).
 
 ## The timeline
 

@@ -15,4 +15,4 @@ What a review looks for. Each rule needs judgement; what `.githooks/pre-commit` 
 
 - **A test says what would be seen or heard**, not how the code gets there. The viewer is tested from outside, by a hidden run with made-up files.
 - **Made-up files hold the awkward cases of the real ones.** A section that begins in the middle of a frame, and a color with an alpha below 1, each hid a fault, because the made-up ones were all even.
-- **The result is the same on a busy computer.** A test takes its times from the hidden run, where each picture counts as 1/60 s. Where it has to use `card real`, it compares with the `clock` that the run writes down.
+- **The result is the same on a busy computer.** A test takes its times from the hidden run, where each picture counts as 1/60 s unless `rate` says otherwise. Where it has to use `card real`, it compares with the `clock` that the run writes down.
