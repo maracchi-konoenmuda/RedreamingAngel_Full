@@ -1,20 +1,14 @@
 #!/bin/sh
 # test_run_all.sh: lets run_all.exe run tiny made-up tests in a made-up folder, and reads what it says and keeps.
+# In:     build/tests/run_all.exe
+# Out:    what was wrong; ends with 1 if anything was
 # Run:    sh tests/test_run_all.sh, after build.cmd
 
+. "$(dirname "$0")/checks.sh" || exit 1
 runner=$(cd "$(dirname "$0")/../build/tests" && pwd)/run_all.exe
 place=$(mktemp -d) && trap 'rm -rf "$place"' EXIT
 cd "$place" && mkdir -p tests build/tests || exit 1
-passed=0; failed=0
-
-is_so() {   # is_so "what should be so" command...
-    what=$1; shift
-    if "$@" >/dev/null 2>&1; then passed=$((passed + 1))
-    else failed=$((failed + 1)); echo "FAILED: $what; it said:"; cat said.txt; fi
-}
 run() { "$runner" "$@" > said.txt 2>&1; code=$?; tr -d '\r' < said.txt > lines.txt; mv lines.txt said.txt; }
-says() { grep -qF -- "$1" said.txt; }
-silent_on() { ! says "$1"; }
 kept_words() { cat "build/tests/failed/test_bad-$1.txt" 2>/dev/null; }
 
 echo 'echo all is well' > tests/test_good.sh
@@ -58,5 +52,4 @@ rm tests/* build/tests/test_program.exe
 run
 is_so "a folder without tests does not pass" [ "$code" -ne 0 ]
 
-echo "$passed passed, $failed failed"
-[ "$failed" -eq 0 ]
+checks_end

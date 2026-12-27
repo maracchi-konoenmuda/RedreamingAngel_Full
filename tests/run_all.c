@@ -1,20 +1,23 @@
 /* run_all.c: runs the tests side by side, all or those that are named, and tells which of them failed.
  * In:     build/tests/test_*.exe and tests/test_*.sh, seen from the repo's root; names such as test_dance
  * Out:    what each test said, and at the end which failed; a failed test's words stay in build/tests/failed/
- *         ends with 0 if all passed, 1 if any failed, 2 if one could not be run or a name is not known
+ *         ends with 0 if all passed, 1 if any failed, 2 if one could not be run,
+ *         a name is not known, or there are no tests or too many
  * Test:   tests/test_run_all.sh */
 #include <windows.h>
 #include <stdbool.h>
 #include <stdio.h>
 
 enum { MOST_TESTS = 64 };                   /* far more than there are */
-enum { MOST_KEPT = 10000 };                 /* failures of one test; build/ is made again long before */
+enum { MOST_KEPT = 10000 };                 /* failures of one test; more than anybody lets lie, so that the search ends */
+enum { LARGEST_PLAIN_CODE = 0xFFFF };       /* a crash ends with a larger one, best known in hexadecimal */
 static const DWORD LONGEST_WAIT = 300000;   /* ms; the slowest test takes seconds, so this one hangs */
 
 struct test {
     wchar_t name[MAX_PATH], command[2 * MAX_PATH];
-    wchar_t said[MAX_PATH], kept[MAX_PATH];   /* files: its words of this run, and those of a failure */
-    HANDLE process, words;
+    wchar_t words_path[MAX_PATH];     /* what it says in this run */
+    wchar_t failure_path[MAX_PATH];   /* a copy of that, if it failed */
+    HANDLE process, words_file;
     bool failed;
 };
 static struct test tests[MOST_TESTS];
@@ -58,12 +61,12 @@ static void find_tests(const wchar_t *pattern, const wchar_t *before)
         struct test *test = &tests[count++];
         wcscpy_s(test->name, MAX_PATH, found.cFileName);
         swprintf_s(test->command, 2 * MAX_PATH, L"%s%s", before, found.cFileName);
-        swprintf_s(test->said, MAX_PATH, L"build\\tests\\%s.txt", found.cFileName);
+        swprintf_s(test->words_path, MAX_PATH, L"build\\tests\\%s.txt", found.cFileName);
     } while (FindNextFileW(search, &found));
     FindClose(search);
 }
 
-static void keep_only(int names, wchar_t **name)
+static void leave_only(int names, wchar_t **name)
 {
     bool wanted[MOST_TESTS] = { 0 }, all_known = true;
     for (int n = 0; n < names; n++) {
@@ -79,29 +82,29 @@ static void keep_only(int names, wchar_t **name)
         printf("\n");
         exit(2);
     }
-    int kept = 0;
-    for (int i = 0; i < count; i++) if (wanted[i]) tests[kept++] = tests[i];
-    count = kept;
+    int left = 0;
+    for (int i = 0; i < count; i++) if (wanted[i]) tests[left++] = tests[i];
+    count = left;
 }
 
 static void start(struct test *test)
 {
     SECURITY_ATTRIBUTES inherited = { sizeof inherited, NULL, TRUE };
-    test->words = CreateFileW(test->said, GENERIC_WRITE, FILE_SHARE_READ, &inherited, CREATE_ALWAYS, 0, NULL);
+    test->words_file = CreateFileW(test->words_path, GENERIC_WRITE, FILE_SHARE_READ, &inherited, CREATE_ALWAYS, 0, NULL);
     STARTUPINFOW how = { .cb = sizeof how, .dwFlags = STARTF_USESTDHANDLES,
-                         .hStdOutput = test->words, .hStdError = test->words };
+                         .hStdOutput = test->words_file, .hStdError = test->words_file };
     PROCESS_INFORMATION made;
     if (CreateProcessW(NULL, test->command, NULL, NULL, TRUE, 0, NULL, NULL, &how, &made)) {
         test->process = made.hProcess;
         CloseHandle(made.hThread);
     }
-    SetHandleInformation(test->words, HANDLE_FLAG_INHERIT, 0);   /* the next test has words of its own */
+    SetHandleInformation(test->words_file, HANDLE_FLAG_INHERIT, 0);   /* the next test has words of its own */
 }
 
-static void add_words(const struct test *test, const char *words)
+static void add_words(const struct test *test, const char *text)
 {
     DWORD written;
-    WriteFile(test->words, words, (DWORD)strlen(words), &written, NULL);
+    WriteFile(test->words_file, text, (DWORD)strlen(text), &written, NULL);
 }
 
 static void wait_for(struct test *test)   /* adds to its words how it ended, if not well */
@@ -114,10 +117,11 @@ static void wait_for(struct test *test)   /* adds to its words how it ended, if 
     } else {
         char ending[64];
         GetExitCodeProcess(test->process, &code);
-        sprintf_s(ending, sizeof ending, code > 0xFFFF ? "ended with 0x%08lX\n" : "ended with %lu\n", code);
-        if (code) add_words(test, ending);   /* a crash has a large code, best known in hexadecimal */
+        sprintf_s(ending, sizeof ending,
+                  code > LARGEST_PLAIN_CODE ? "ended with 0x%08lX\n" : "ended with %lu\n", code);
+        if (code) add_words(test, ending);
     }
-    CloseHandle(test->words);
+    CloseHandle(test->words_file);
     test->failed = code != 0;
 }
 
@@ -125,31 +129,31 @@ static void keep_words(struct test *test)   /* under the first free number, so t
 {
     CreateDirectoryW(L"build\\tests\\failed", NULL);
     for (int number = 1; number <= MOST_KEPT; number++) {
-        swprintf_s(test->kept, MAX_PATH, L"build\\tests\\failed\\%.*s-%d.txt",
+        swprintf_s(test->failure_path, MAX_PATH, L"build\\tests\\failed\\%.*s-%d.txt",
                    length_without_ending(test->name), test->name, number);
-        if (CopyFileW(test->said, test->kept, TRUE)) return;
+        if (CopyFileW(test->words_path, test->failure_path, TRUE)) return;
         if (GetLastError() != ERROR_FILE_EXISTS) break;
     }
-    wcscpy_s(test->kept, MAX_PATH, L"its words could not be kept");
+    wcscpy_s(test->failure_path, MAX_PATH, L"its words could not be kept");
 }
 
 static void tell(const struct test *test)
 {
     printf("%s %ls\n", test->failed ? "FAILED" : "passed", test->name);
-    FILE *said = _wfopen(test->said, L"r");
+    FILE *words = _wfopen(test->words_path, L"r");
     char line[1024];
-    while (said && fgets(line, sizeof line, said)) printf("    %s", line);
-    if (said) fclose(said);
+    while (words && fgets(line, sizeof line, words)) printf("    %s", line);
+    if (words) fclose(words);
 }
 
-int wmain(int words, wchar_t **word)
+int wmain(int arguments, wchar_t **argument)
 {
     wchar_t shell[MAX_PATH], before[2 * MAX_PATH];
     find_tests(L"build\\tests\\test_*.exe", L"build\\tests\\");
     find_shell(shell);
     swprintf_s(before, 2 * MAX_PATH, L"\"%s\" tests/", shell);
     find_tests(L"tests\\test_*.sh", before);
-    if (words > 1) keep_only(words - 1, word + 1);
+    if (arguments > 1) leave_only(arguments - 1, argument + 1);
 
     for (int i = 0; i < count; i++) start(&tests[i]);
     int failed = 0;
@@ -163,7 +167,7 @@ int wmain(int words, wchar_t **word)
     }
     printf("\n");
     for (int i = 0; i < count; i++)
-        if (tests[i].failed) printf("FAILED %ls: %ls\n", tests[i].name, tests[i].kept);
+        if (tests[i].failed) printf("FAILED %ls: %ls\n", tests[i].name, tests[i].failure_path);
     printf("%d of %d tests failed\n", failed, count);
     return !all_ran ? 2 : failed != 0;
 }

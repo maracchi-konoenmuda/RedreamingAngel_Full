@@ -2,9 +2,12 @@
 # try_fault.sh: puts a fault into a file, builds, runs one test, says whether the test saw it, and puts the file back.
 # In:     a file, the fault as a sed expression, and the name of a test; without these it only puts back what is left
 # Out:    ends with 0 if the test saw the fault, 1 if it did not see it, 2 if it did not build, 3 if none can be said
+#         without words: 0 if nothing is left behind now, 3 if something is or another run is going on
 # Test:   tests/test_try_fault.sh
 # Run:    sh tests/try_fault.sh src/5_play/camera.c 's/0\.005f/0.05f/' test_camera
 #         In PowerShell sh is "& 'C:\Program Files\Git\bin\sh.exe'", and a " in the expression is written \x22.
+#
+# The test has to pass without the fault: see that first. One that fails anyway counts here as one that saw the fault.
 #
 # A run that is stopped puts the file back at once. A run that is killed outright cannot, as nothing of it is left to
 # do so. So the file as it was and the file with the fault lie in build/fault/ from before the fault goes in until it
@@ -60,7 +63,7 @@ if [ -d "$kept" ]; then
     if [ -n "$other" ] && cat "/proc/$other/cmdline" 2>/dev/null | tr '\0' ' ' | grep -q try_fault; then
         echo "another fault is being tried in this folder; wait for its end"; exit 3
     fi
-    echo "an earlier run was killed"
+    echo "an earlier run was killed; its build may still be going on: if the next build fails, try again"
     put_back || exit 3
 fi
 [ $# -gt 0 ] || exit 0
@@ -79,8 +82,10 @@ cp "$kept/faulty" "$kept/next" && printf '%s\n' "$file" > "$kept/file" && mv -f 
     || { put_back; echo "the fault could not be put into $file"; exit 3; }
 
 run ./build.cmd
+in_build=   # what is to be said of build/
 if [ "$code" -ne 0 ]; then answer="it did not build with the fault, so the test did not run"; end=2
 else
+    in_build="what lies in build/ still holds the fault, until the next build"
     run build/tests/run_all.exe "$test"
     case $code in
         0) answer="the test did not see the fault"; end=1 ;;
@@ -91,5 +96,5 @@ fi
 put_back || end=3
 cat "$said"
 echo "$answer"
-echo "what lies in build/ still holds the fault, until the next build"
+[ -z "$in_build" ] || echo "$in_build"
 exit "$end"

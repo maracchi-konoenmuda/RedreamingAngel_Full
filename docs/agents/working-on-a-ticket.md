@@ -21,8 +21,8 @@ The owner works on this computer meanwhile.
 
 ## Building and testing
 
-- `test.cmd test_dance` builds, and runs that test alone.
-- A test counts once it was seen to fail: `sh tests/try_fault.sh <file> '<sed expression>' <test>` puts a fault in, says whether the test saw it, and puts the file back. If the run was killed, call the script without words: until then `test.cmd` refuses. Its first lines tell how to call it from PowerShell.
+- `test.cmd test_dance` builds, and runs that test alone. If tests cannot be built, the build names each of them.
+- A test counts once it was seen to fail: `sh tests/try_fault.sh <file> '<sed expression>' <test>` puts a fault in, says whether the test saw it, and puts the file back. The test has to pass without the fault first. If the run was killed, call the script without words: until then `test.cmd` refuses. The script's first lines tell how to call it from PowerShell.
 - Done means: unless only text files changed, `test.cmd` ends with `0 of <all> tests failed` on the very commit that is handed over, so run it again after merging something in.
 - The last lines of a run name each failed test and the file that keeps its words. A failure that does not come back goes into #43, with both.
 - Files have LF, only `.cmd` files CRLF. A folder from before #46 needs this once, with a clean `git status`: `git rm -r -q --cached .`, then `git reset -q --hard`.

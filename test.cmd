@@ -1,6 +1,6 @@
 @echo off
 rem test.cmd: builds everything, then runs all tests side by side, or only those that are named: test.cmd test_dance
-rem In:     what build.cmd needs, and Git for the test of the commit check
+rem In:     what build.cmd needs, and Git for the tests in tests\*.sh
 rem Out:    what each test said; ends with 0 only if all passed
 setlocal
 cd /d "%~dp0" || exit /b 1
