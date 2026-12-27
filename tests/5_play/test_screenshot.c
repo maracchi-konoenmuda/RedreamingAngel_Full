@@ -102,6 +102,19 @@ static void what_it_shows(const wchar_t *data)
     check(!light_in(&gone, (RECT){ 14, 14, 300, 200 }), "and no longer than that");
 }
 
+/* The camera begins straight before the middle, looking at it. A drag to one side and back leaves it there but for what rounding does. */
+static void in_the_middle(const wchar_t *data)
+{
+    clear("screenshot-middle");
+    show("screenshot-middle", data, "0 key F12\n0 picture a\n0 drag left 37 0\n0 drag left -37 0\n0 key F12\n0 picture b\n0 drag left 100 0\n0 key F12\n0 picture c\n");
+    for (int i = 0; i < 2; i++) {
+        const char *says = nth_shown("screenshot says ", i);
+        check(says && strstr(says, "Camera at 0.00, front ") && strstr(says, "Looks at 0.00, 0.00, 1.00 m high"), "exactly in the middle there is no side to name");
+    }
+    const char *says = nth_shown("screenshot says ", 2);
+    check(says && (strstr(says, "Camera at left ") || strstr(says, "Camera at right ")), "beside it there is");
+}
+
 static void sizes(const wchar_t *data)
 {
     static const int SIZES[][2] = { { 260, 220 }, { 320, 240 }, { 640, 360 }, { 1920, 1080 }, { 3840, 2160 } };
@@ -158,6 +171,7 @@ int main(void)
     const wchar_t *data = made_up_data("screenshot");
     for (int who = 0; who < THREE; who++) write_character(data, who, 1, NO_FAULT);
     what_it_shows(data);
+    in_the_middle(data);
     sizes(data);
     names(data);
     bare(data);

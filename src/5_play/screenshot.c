@@ -23,10 +23,20 @@ static void dance_name(const struct dance_text *text, wchar_t name[TEXT_ROOM])
     if (!MultiByteToWideChar(CP_UTF8, 0, text->name, -1, name, TEXT_ROOM)) wcscpy_s(name, TEXT_ROOM, L"Dance");
 }
 
-/* As the numbers on the stage say it. The audience sees +x at its left. */
+/* As the numbers on the stage say it. What is in the middle once it is rounded has no side. */
+static void side_in_words(float metres, const wchar_t *below, const wchar_t *above, wchar_t to[24])
+{
+    double rounded = round(fabs(metres) * 100) / 100;
+    if (rounded == 0) wcscpy_s(to, 24, L"0.00");
+    else swprintf_s(to, 24, L"%s %.2f", metres < 0 ? below : above, rounded);
+}
+
 static void place_in_words(const float p[3], wchar_t to[80])
 {
-    swprintf_s(to, 80, L"%s %.2f, %s %.2f, %.2f m high", p[0] < 0 ? L"right" : L"left", fabs(p[0]), p[2] < 0 ? L"back" : L"front", fabs(p[2]), p[1]);
+    wchar_t beside[24], before[24];
+    side_in_words(p[0], L"right", L"left", beside);    /* the audience sees +x at its left */
+    side_in_words(p[2], L"back", L"front", before);
+    swprintf_s(to, 80, L"%s, %s, %.2f m high", beside, before, p[1]);
 }
 
 void screenshot_about(const struct dance_text *text, double at, const struct camera *camera, wchar_t about[ABOUT_ROOM])
