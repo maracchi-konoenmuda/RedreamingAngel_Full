@@ -138,6 +138,7 @@ static void as_in_spec(const wchar_t *data)
     check(!strcmp(over.section, "none") && over.bar == 0 && !strcmp(over.song, "still"), "after the last bar there is no section and no bar");
 
     show("timeline-spec", data, "0 sections\n0 write\n");
+    check(strstr(shown, "\ntitle ReDreaming Angel\n") != NULL, "the window's title is ReDreaming Angel");
     struct drawn drawn[SECTIONS + 1];
     check(sections_written(0, drawn, SECTIONS + 1) == SECTIONS, "there are the spec's 17 sections");
     check(!strcmp(now_written(0).section, "none"), "before bar 1 there is no section");
@@ -276,7 +277,7 @@ static void looks(const wchar_t *data)
 
 /* Two dancers of other names on other marks, in 3/4 time, with a clip of another name, and one section of each state. */
 static const char OTHER[] =
-    "# another dance\n\nname Waltz\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo 180\nbeats 3\nfirst-bar 0.25\nclip _Alone\nbegins 0.75\n"
+    "# another dance\n\nname Frühling\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo 180\nbeats 3\nfirst-bar 0.25\nclip _Alone\nbegins 0.75\n"
     "section 1-1 open Begin\nsection 2-2 okayish Middle, the longest name of all\nsection 3-3 accepted More\nsection 4-4 way-out-open End\n"
     "dancer Ada\nmark 0.5 0.25\nfile 5_characters/Lindverne.form\ndancer Bea of the North\nmark -2 1\nfile 5_characters/Dracaene.form\n";
 
@@ -289,6 +290,7 @@ static void another_dance(void)
     dance_file = L"build\\tests\\timeline-other-data\\waltz.txt";
     show("timeline-other", data, "0 sections\n0 picture signs\n0 key F6\n1.75 write\n1.75 key F7\n1.75 write\n");
     dance_file = NULL;
+    check(strstr(shown, "\ntitle Frühling\n") != NULL, "the window's title is the dance's name");
     check(!strstr(shown, "missing ") && !strstr(shown, "damaged ") && !strstr(shown, "Eldreda"), "another dance needs its own files only");
     /* A bar of three beats lasts 1 s. At 1.75 s both are 1 s into their clip. */
     double ada[3] = { 0 }, bea[3] = { 0 };
@@ -340,7 +342,7 @@ static void damaged(void)
     refused_with("tempo 180", "tempo", "line 6: nothing stands after \"tempo\".");
     refused_with("beats 3", "beats 2.5", "line 7: beats needs a whole number.");
     refused_with("clip _Alone", "clop _Alone", "line 9: there is no word \"clop\".");
-    refused_with("begins 0.75", "name Waltz", "line 10: \"name\" stands here a second time.");
+    refused_with("begins 0.75", "name Frühling", "line 10: \"name\" stands here a second time.");
     refused_with("begins 0.75", "begins -1", "line 10: begins needs the seconds at which the dance begins, from 0 to 600.");
     refused_with("section 3-3", "section 4-4", "line 13: this section has to begin at bar 3, as sections leave no gap.");
     refused_with("section 3-3", "section 3-2", "line 13: this section ends before it begins.");
@@ -378,7 +380,7 @@ static void too_long(void)
     static const char NAME[] = "this is too long; 63 letters are the most.";
     char says[128];
     const struct { const char *piece, *before; int line; } names[] = {
-        { "name Waltz", "name ", 3 }, { "clip _Alone", "clip ", 9 }, { "open Begin", "open ", 11 }, { "dancer Ada", "dancer ", 15 },
+        { "name Frühling", "name ", 3 }, { "clip _Alone", "clip ", 9 }, { "open Begin", "open ", 11 }, { "dancer Ada", "dancer ", 15 },
     };
     for (int i = 0; i < _countof(names); i++) {
         sprintf_s(says, sizeof says, "line %d: %s", names[i].line, NAME);

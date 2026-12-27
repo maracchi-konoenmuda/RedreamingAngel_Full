@@ -147,8 +147,10 @@ static HWND open_window(void)
     WNDCLASSW kind = { .lpfnWndProc = on_message, .hInstance = GetModuleHandleW(NULL),
                        .hCursor = LoadCursorW(NULL, IDC_ARROW), .lpszClassName = L"RedreamingAngel" };
     RegisterClassW(&kind);
+    wchar_t title[TEXT_ROOM];
+    if (!MultiByteToWideChar(CP_UTF8, 0, text->name, -1, title, _countof(title))) title[0] = 0;
     /* A hidden window has no frame, so that a script's sizes are exactly those of the pictures. */
-    HWND window = CreateWindowExW(0, kind.lpszClassName, L"ReDreaming Angel", report_hidden() ? WS_POPUP : WS_OVERLAPPEDWINDOW,
+    HWND window = CreateWindowExW(0, kind.lpszClassName, title, report_hidden() ? WS_POPUP : WS_OVERLAPPEDWINDOW,
                                   CW_USEDEFAULT, CW_USEDEFAULT, WINDOW_WIDTH, WINDOW_HEIGHT, NULL, NULL, kind.hInstance, NULL);
     if (!window) report_stop("Windows could not open a window.");
     if (report_hidden()) return window;
@@ -178,7 +180,7 @@ static bool draw(HWND window, const wchar_t *picture)
     ID3D12GraphicsCommandList *list = gpu_begin(inside.right, inside.bottom, FLOOR_BACKGROUND);
     float width_by_height = (float)inside.right / (float)inside.bottom;
     struct camera_view view = camera_look(&camera);
-    bool from_below = view.eye[1] < 0;    /* then the floor's dots are before her */
+    bool from_below = view.eye[1] < 0;    /* then the floor's dots are before the dancers */
     if (!from_below) floor_draw(list, &camera, width_by_height);
     const struct pose *poses[MOST_DANCERS] = { 0 };
     for (int i = 0; i < text->dancer_count; i++) if (figures[i]) poses[i] = dance_pose(i);
@@ -197,6 +199,11 @@ static void write_down(HWND window, double moment)
     report_line("moment %.4f", moment);
     report_line("camera eye %.4f %.4f %.4f target %.4f %.4f %.4f view %.1f", v.eye[0], v.eye[1], v.eye[2],
                 camera.target[0], camera.target[1], camera.target[2], CAMERA_VIEW_DEGREES);
+    wchar_t title[TEXT_ROOM];
+    char in_utf8[3 * TEXT_ROOM];    /* a letter of 16 bits takes at most 3 bytes */
+    GetWindowTextW(window, title, _countof(title));
+    WideCharToMultiByte(CP_UTF8, 0, title, -1, in_utf8, sizeof in_utf8, NULL, NULL);
+    report_line("title %s", in_utf8);
     dance_write_down();
     timeline_write_down(for_timeline(window), song_at(), mouse_on_window());
 }
