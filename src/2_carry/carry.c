@@ -225,7 +225,9 @@ static bool keep_to_readings(const struct dance_text *t, struct stretch *of, cha
     for (int from = all.first; from <= all.last; from = piece.last + 1) {
         if (!next_read(t, from, all, &piece)) piece = (struct frames){ all.last + 1, all.last };
         if (piece.first > from) printf("frames %d to %d stay as they are: the dance's text names no reading of them\n", from, piece.first - 1);
-        if (piece.first <= piece.last && piece.first != taken.first) printf("frames %d to %d stay as they are: ask for them by --frames, as they do not follow on the others that were read\n", piece.first, piece.last);
+        if (piece.first <= piece.last && piece.first != taken.first)
+            printf("frames %d to %d stay as they are: %s\n", piece.first, piece.last, piece.last - piece.first + 1 < LEAST_FRAMES ? "they do not follow on the others that were read, and are too few by themselves"
+                                                                                       : "ask for them by --frames, as they do not follow on the others that were read");
         if (piece.first > piece.last) break;
     }
     *of = (struct stretch){ taken.first - begins, taken.last - taken.first + 1, of->free_in && taken.first == all.first, of->free_out && taken.last == all.last };

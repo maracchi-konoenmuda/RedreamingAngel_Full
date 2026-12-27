@@ -179,7 +179,7 @@ static void where_no_reading_is(void)
     reading_frames = "300-450";
     more_text = "reading 480-600 " READING_BEGINS " reading outlines.npz\n";
     write_text();
-    check(carry_with("", "--earlier Two", "in-part") == 0 && strstr(said, "Two: frames 300 to 450") && strstr(said, "frames 270 to 299 ") && strstr(said, "frames 451 to 479 ") && strstr(said, "frames 480 to 509 stay as they are: ask for them by --frames") && strstr(said, "stay as they are"),
+    check(carry_with("", "--earlier Two", "in-part") == 0 && strstr(said, "Two: frames 300 to 450") && strstr(said, "frames 270 to 299 ") && strstr(said, "frames 451 to 479 ") && strstr(said, "frames 480 to 509 stay as they are: they do not follow on the others that were read, and are too few by themselves") && strstr(said, "stay as they are"),
           "of a section only that is carried over which the readings are of, and it says what is not");
     r = carried("in-part");
     int stays = 1, goes = 1;
