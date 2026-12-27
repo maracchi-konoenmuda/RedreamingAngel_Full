@@ -11,14 +11,7 @@
 #include "mark_number_ps.h"
 #include <math.h>
 
-/* All of it has to lie outside of where the three dance. Over the whole song, measured five times a second at everything of them that is
- * shown in the default outfits, they reach from -2.47 to 2.62 m sideways, from 2.71 m behind the center to 1.39 m before it, and 2.09 m up.
- * So nobody steps over the front edge or through the wall, and no foot comes onto a number. */
-#define SIDE 3.0f          /* m, to both sides */
-#define FRONT 2.0f
-#define WALL (-3.5f)       /* leaves half a metre and more for what swings behind them */
-#define WALL_TOP 2.5f      /* half a metre above the highest hand */
-#define STEP 0.5f          /* from one of the wall's lines to the next */
+#define STEP 0.5f          /* m, from one of the wall's lines to the next */
 
 /* How light a line is laid over the stage: the wall's are faint, and every whole metre is easier to find. */
 static const float HALF_METRE = 0.13f, METRE = 0.28f, CENTER = 0.42f, EDGE = 0.75f;
@@ -29,9 +22,9 @@ static struct mark_line lines[MOST_LINES];
 static int line_count;
 
 /* Beside the front edge and the sides, where nobody dances. The audience sees +x at its left. */
-#define BEFORE_EDGE (FRONT + 0.35f)
-#define BESIDE (SIDE + 0.4f)
-#define AT_WALL (SIDE + 0.4f)
+#define BEFORE_EDGE (STAGE_FRONT + 0.35f)
+#define BESIDE (STAGE_SIDE + 0.4f)
+#define AT_WALL (STAGE_SIDE + 0.4f)
 static const struct number { const wchar_t *words; float place[3]; } NUMBERS[] = {
     { L"left 3 m", { 3, 0, BEFORE_EDGE } }, { L"left 2 m", { 2, 0, BEFORE_EDGE } }, { L"left 1 m", { 1, 0, BEFORE_EDGE } },
     { L"0", { 0, 0, BEFORE_EDGE } },
@@ -40,7 +33,7 @@ static const struct number { const wchar_t *words; float place[3]; } NUMBERS[] =
     { L"0", { BESIDE, 0, 0 } }, { L"0", { -BESIDE, 0, 0 } },
     { L"back 1 m", { BESIDE, 0, -1 } }, { L"back 1 m", { -BESIDE, 0, -1 } }, { L"back 2 m", { BESIDE, 0, -2 } }, { L"back 2 m", { -BESIDE, 0, -2 } },
     { L"back 3 m", { BESIDE, 0, -3 } }, { L"back 3 m", { -BESIDE, 0, -3 } },
-    { L"1 m high", { AT_WALL, 1, WALL } }, { L"1 m high", { -AT_WALL, 1, WALL } }, { L"2 m high", { AT_WALL, 2, WALL } }, { L"2 m high", { -AT_WALL, 2, WALL } },
+    { L"1 m high", { AT_WALL, 1, STAGE_WALL } }, { L"1 m high", { -AT_WALL, 1, STAGE_WALL } }, { L"2 m high", { AT_WALL, 2, STAGE_WALL } }, { L"2 m high", { -AT_WALL, 2, STAGE_WALL } },
 };
 enum { NUMBER_COUNT = _countof(NUMBERS) };
 
@@ -66,10 +59,10 @@ static void add_line(float x0, float y0, float z0, float x1, float y1, float z1,
 static void lay_lines(void)
 {
     line_count = 0;
-    for (int i = 0; i * STEP <= WALL_TOP; i++) add_line(-SIDE, i * STEP, WALL, SIDE, i * STEP, WALL, THIN, i % 2 ? HALF_METRE : METRE);
-    for (int i = 0; i * STEP <= 2 * SIDE; i++) add_line(i * STEP - SIDE, 0, WALL, i * STEP - SIDE, WALL_TOP, WALL, THIN, i % 2 ? HALF_METRE : METRE);
-    add_line(0, 0, WALL, 0, 0, FRONT, THIN, CENTER);
-    add_line(-SIDE, 0, FRONT, SIDE, 0, FRONT, THICK, EDGE);
+    for (int i = 0; i * STEP <= STAGE_TOP; i++) add_line(-STAGE_SIDE, i * STEP, STAGE_WALL, STAGE_SIDE, i * STEP, STAGE_WALL, THIN, i % 2 ? HALF_METRE : METRE);
+    for (int i = 0; i * STEP <= 2 * STAGE_SIDE; i++) add_line(i * STEP - STAGE_SIDE, 0, STAGE_WALL, i * STEP - STAGE_SIDE, STAGE_TOP, STAGE_WALL, THIN, i % 2 ? HALF_METRE : METRE);
+    add_line(0, 0, STAGE_WALL, 0, 0, STAGE_FRONT, THIN, CENTER);
+    add_line(-STAGE_SIDE, 0, STAGE_FRONT, STAGE_SIDE, 0, STAGE_FRONT, THICK, EDGE);
 }
 
 static void draw_paper(void)
