@@ -10,7 +10,7 @@
 #include <string.h>
 
 static const double SLOWEST = 20, FASTEST = 400;      /* beats a minute; no music is beyond */
-static const double LATEST_BEGIN = 600;               /* s; no song lasts so long, so the file is wrong */
+static const double LATEST_BEGIN = 600;               /* s; no song and no dance waits so long, so the file is wrong */
 static const float FARTHEST_MARK = 100;               /* m; far beyond the floor, so the file is wrong */
 enum { MOST_BEATS = 32, MOST_BARS = 1000 };           /* in a bar, and in a song of an hour */
 static const double SAME_BEAT = 1e-6;                 /* of a beat; the clock is not exact to the last digit */
@@ -32,7 +32,9 @@ __declspec(noreturn) static void wrong(const char *what)
 
 static void take_words(char *to, const char *said)
 {
-    if (strcpy_s(to, TEXT_ROOM, said)) { to[0] = 0; wrong("this is too long; 63 letters are the most."); }
+    /* Looked at first, as strcpy_s ends the program without a word when there is no room. */
+    if (strlen(said) >= TEXT_ROOM) wrong("this is too long; 63 letters are the most.");
+    strcpy_s(to, TEXT_ROOM, said);
 }
 
 static const wchar_t *take_file(const char *said)

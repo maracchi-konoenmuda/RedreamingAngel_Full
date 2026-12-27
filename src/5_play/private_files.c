@@ -29,8 +29,8 @@ int private_files_missing(const wchar_t *data, const struct dance_text *text, wc
     for (int i = 0; i < text->file_count; i++) {
         wchar_t path[2 * MAX_PATH];
         if (private_files_find(data, text->files[i], path)) continue;
-        if (count++) wcscat_s(names, room, L"\n");
-        wcscat_s(names, room, text->files[i]);
+        if (count++) wcsncat_s(names, room, L"\n", _TRUNCATE);
+        wcsncat_s(names, room, text->files[i], _TRUNCATE);
     }
     return count;
 }
