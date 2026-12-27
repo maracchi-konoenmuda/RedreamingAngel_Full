@@ -1,0 +1,81 @@
+# 2_carry: a section, carried over onto the three
+
+- **In:** the name of a section; the dance's text file from `dances/`; from `data/` what it names: the three in both outfits and their dances, the movement as it is stored and the figure on whose skeleton it is, the video's camera; and what was read of the section by [`src/1_read/`](../1_read/README.md)
+- **Out:** in `data/8_carried_over/<section>/` the whole dance with this section in it, and a dance's text by which the review room shows it
+
+      build\carry.exe [--frames <first>-<last>] [--reading <folder> | --earlier] [--film <folder>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+
+It takes about 2 s for a section. At the end it says how to see the result, such as `build\RedreamingAngel.exe --dance "...\data\8_carried_over\Build 1\redreaming-angel.txt"`. `check.exe` takes the same `--dance`.
+
+| Option | What it changes |
+|---|---|
+| `--frames 2592-2960` | these frames of the timeline instead of the section's; 100 at least |
+| `--reading <folder>` | another folder with a `.reading` of each dancer than `data/7_read_again/<section>` |
+| `--earlier` | goes by the earlier readings, which the lines `reading` of the dance's text name |
+| `--film <folder>` | another movement to lay the section into than the one that the text names by `movement` |
+| `--into <folder>` | another folder for what comes out |
+
+A second section goes on top of the first if `--dance` names the text that came out of that one.
+
+**Nothing is written over.** A folder that is there already is refused, and the new one gets its name once all of it is written. Outside the section every number of the dance stays as it was, bit by bit. Within it, so does what no reading gives: fingers, eyes, face, hair, skirts and chest.
+
+## What comes out
+
+| File | What it is |
+|---|---|
+| `<dancer>.motion` | the movement on the skeleton that it is stored on; `film.h` says how it is laid out |
+| `<dancer>.dance`, `<dancer>.Moonlit.dance` | the same on each one's own bones, for either outfit |
+| the dance's text | as it was, but for the lines `movement`, `dance` and `outfit-dance`, which name these |
+
+## The steps
+
+1. **Onto the skeleton that the movement is stored on.** What was read is evened out, laid on the studio's floor and set onto our stage. Every bone is turned as the dancer's; shoulders, elbows and wrists are put right by how the game's animators have them. Feet that stand are held where they stand, and the hips go with the foot that carries them. At both ends the section gives way softly to what is there.
+2. **Shoes onto their soles.** Of the shoes as they are drawn, in both outfits, no sole goes into the floor, and none that stands floats over it.
+3. **Onto each one's own bones.** Limbs keep their own length; feet stand where they stood, and hands that meet or touch a face still do.
+4. **Hands that reach something**, if the dance's text says so.
+
+Steps 1 to 3 are what the earlier project did in Python and C#. The movement goes over a skeleton that none of the three has, because all the rest of the dance is stored on it, and a section has to go over into that.
+
+## What the dance's text says of it
+
+The text explains each of these lines where it stands.
+
+| Line | What for |
+|---|---|
+| `stored-on`, `movement`, `stretches` | the files that the movement lies in |
+| `studio-floor` | how the studio's floor lies on our stage |
+| `shoulders` | somebody's shoulders go so much higher than they were read |
+| `lost` | from when until when a dancer cannot be seen at all: how far away they seem to be then does not count |
+| `foot` | which foot stands, is in the air, or is lifted and how high, where the reading has it wrong |
+| `reach` | from when until when a hand is at a cheek, at a hip, or in another dancer's hand |
+
+A hand that reaches something is on its way for a third of a second before and after. The shoulder girdle helps a little, 6 degrees at most, and then the arm bends: always at the elbow, and that one way only. Where the arm is too short, or would have to bend further than an elbow can, it says by how much. Two hands that both have a line for each other meet halfway.
+
+## What it does not do yet
+
+- keep arms out of clothes, hair and chest ([#20](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/20)); a hidden dancer's arm is a guess of the AI model and may well lie in a skirt
+- have hair and clothes swing by the new movement ([#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21))
+- find a good way from one section into the next ([#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22)): at both ends a foot may slide if the dance stands elsewhere there
+
+## The files here
+
+| File | What it does |
+|---|---|
+| `carry.c` | takes the command, runs the steps and says what it did |
+| `cast.c` | opens all that is needed |
+| `taken.c` | makes a reading ready: evened out, on the floor, all parts of the video joined |
+| `onto_stored.c` | step 1 |
+| `ways.c` | where each dancer goes on our stage |
+| `stands.c` | which foot stands when |
+| `feet.c`, `footwork.c`, `legs.c` | set feet down and hold them, and have hips and legs go along |
+| `limbs.c` | shoulders, elbows and shaking hands |
+| `beside.c` | the small bones round the joints, as the clips of the stored figure have them |
+| `shoes.c` | step 2 |
+| `onto_her.c`, `wrists.c` | step 3 |
+| `reach.c` | step 4 |
+| `bend.c` | a pose, and an arm or leg in it that is bent so that its end comes somewhere |
+| `stored.c`, `skeleton.c`, `film.c` | the stored figure, anybody's bones, and a movement as it is stored |
+| `keep.c` | writes dances and the dance's text |
+| `exact.h` | places and turns, in doubles |
+
+All is worked out in doubles. Each dancer, and each stretch of the dance, is worked out by a core of its own; with one core the same comes out, bit by bit ([decision 3](../../docs/adr/0003-plain-c-on-all-cores-first.md)).

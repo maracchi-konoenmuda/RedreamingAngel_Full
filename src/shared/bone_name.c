@@ -7,12 +7,23 @@
 
 static const char OF_THE_BODY[] = "Bip";    /* so begins every bone of the body itself; a number follows */
 
-const char *name_on_body(const char *bone)
+static const char *behind_number(const char *bone)
 {
     if (strncmp(bone, OF_THE_BODY, sizeof OF_THE_BODY - 1)) return NULL;
     bone += sizeof OF_THE_BODY - 1;
-    bone += strspn(bone, "0123456789");
-    return *bone == ' ' ? bone + 1 : NULL;
+    return bone + strspn(bone, "0123456789");
+}
+
+const char *name_on_body(const char *bone)
+{
+    const char *behind = behind_number(bone);
+    return behind && *behind == ' ' ? behind + 1 : NULL;
+}
+
+bool carries_all_of_her(const char *bone)
+{
+    const char *behind = behind_number(bone);
+    return behind && !*behind;
 }
 
 bool is_left(const char *bone) { return strstr(bone, " L ") || strstr(bone, "_L_"); }

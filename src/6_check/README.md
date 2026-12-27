@@ -50,7 +50,7 @@ What a fault is measured by, and when it is looked for at all, hangs on some sma
 | Of | What counts | Where it stands |
 |---|---|---|
 | arms in clothes | how deep 97 % of the points of an arm are at most, so that a finger's tip in a fold is nothing | `measure.c` |
-| soles | what lies within 4.5 cm above the lowest point of the shoe as she was built | `measure.c` |
+| soles | what lies within 4.5 cm above the lowest point of the shoe as she was built | `src/shared/skin.c` |
 | steps | a foot steps if it goes 15 cm or further, faster than 0.35 m/s; it goes along the floor where its sole is less than 4 mm above it; the dancer draws theirs in if their ankle rises less than 2 cm | `by_video.c` |
 | skating | the dancer's foot is planted once it is slower than 0.26 m/s, until it is faster than 0.48, for a tenth of a second or more; hers if its sole is less than 3 cm above the floor. The moment that is told holds nine tenths of the slide | `by_video.c` |
 | heads that sway | both feet stand for 0.4 s or more: the dancer's as above, hers with the soles less than 1 cm above the floor and slower than 0.2 m/s | `by_video.c` |

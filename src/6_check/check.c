@@ -25,13 +25,10 @@ static int stop(const char *why)
 static int section_called(const struct dance_text *text, const wchar_t *asked)
 {
     char name[4 * TEXT_ROOM];
-    wchar_t *end;
     if (!_wcsicmp(asked, L"all")) return ALL_OF_THEM;
-    long number = wcstol(asked, &end, 10);
-    if (!*end && number >= 1 && number <= text->section_count) return (int)number - 1;
-    WideCharToMultiByte(CP_UTF8, 0, asked, -1, name, sizeof name, NULL, NULL);
-    for (int i = 0; i < text->section_count; i++) if (!_stricmp(name, text->sections[i].name)) return i;
-    return NO_SUCH;
+    if (!WideCharToMultiByte(CP_UTF8, 0, asked, -1, name, sizeof name, NULL, NULL)) return NO_SUCH;
+    int section = dance_text_section(text, name);
+    return section < 0 ? NO_SUCH : section;
 }
 
 static int say_sections(const struct dance_text *text)

@@ -17,18 +17,30 @@ static int mirrored(int i, int count)    /* beyond both ends: 2 1 0 | 0 1 2 3 | 
     return i < count ? i : both - 1 - i;
 }
 
-void even_softly(const double *row, int count, double width, double *to)
+void even_by(const double *rows, int count, int each, const double *weights, int reach, bool held, double *to)
+{
+    double all = 0;
+    for (int k = 0; k <= 2 * reach; k++) all += weights[k];
+    for (int i = 0; i < count; i++) for (int column = 0; column < each; column++) {
+        double sum = 0;
+        for (int k = -reach; k <= reach; k++) {
+            int from = held ? max(0, min(i + k, count - 1)) : mirrored(i + k, count);
+            sum += weights[k + reach] * rows[(size_t)from * each + column];
+        }
+        to[(size_t)i * each + column] = sum / all;
+    }
+}
+
+void even_columns(const double *rows, int count, int each, double width, bool held, double *to)
 {
     int reach = (int)(REACH * width + 0.5);
-    double *weights = room_for(2 * (size_t)reach + 1, sizeof *weights), all = 0;
-    for (int k = -reach; k <= reach; k++) all += weights[k + reach] = exp(-0.5 * k * k / (width * width));
-    for (int i = 0; i < count; i++) {
-        double sum = 0;
-        for (int k = -reach; k <= reach; k++) sum += weights[k + reach] * row[mirrored(i + k, count)];
-        to[i] = sum / all;
-    }
+    double *weights = room_for(2 * (size_t)reach + 1, sizeof *weights);
+    for (int k = -reach; k <= reach; k++) weights[k + reach] = exp(-0.5 * k * k / (width * width));
+    even_by(rows, count, each, weights, reach, held, to);
     free(weights);
 }
+
+void even_softly(const double *row, int count, double width, double *to) { even_columns(row, count, 1, width, false, to); }
 
 static int by_size(const void *a, const void *b) { double x = *(const double *)a, y = *(const double *)b; return x < y ? -1 : x > y; }
 static int by_size_short(const void *a, const void *b) { float x = *(const float *)a, y = *(const float *)b; return x < y ? -1 : x > y; }
@@ -67,6 +79,17 @@ double share_below(float *row, int count, double share)
     double at = share * (count - 1);
     int before = (int)at;
     return before + 1 < count ? row[before] + ((double)row[before + 1] - row[before]) * (at - before) : row[count - 1];
+}
+
+double share_of(const double *row, int count, double share)
+{
+    double *sorted = room_for(count, sizeof *sorted), at = share * (count - 1);
+    memcpy(sorted, row, count * sizeof *row);
+    qsort(sorted, count, sizeof *sorted, by_size);
+    int before = (int)at;
+    double value = before + 1 < count ? sorted[before] + (sorted[before + 1] - sorted[before]) * (at - before) : sorted[count - 1];
+    free(sorted);
+    return value;
 }
 
 double between(double at, const double *places, const double *values, int count)

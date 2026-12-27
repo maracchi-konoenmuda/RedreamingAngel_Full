@@ -1,0 +1,172 @@
+/* made_up_dancing.h: what the dancers of the rehearsal video do, and what the AI models would have read of it, as both kinds of reading have it.
+ * In:     where to write it, and what a test changes in how they dance
+ * Out:    where their joints are at any time, on our stage's axes; the .reading files, and those of an earlier reading
+ *
+ * They stand; from 0.9 s of the section on they step aside to their right, left foot last to land, turn, go down in their knees and lift an arm; and then back.
+ * They are built like the figure of the AI model. The camera stands FAR_AWAY before the middle of the studio. */
+#pragma once
+#include "made_up_body.h"
+#include "../6_check/made_up_studio.h"
+
+/* s of the song. The outlines have the second dancer nearly gone in pictures 120 to 159: from 5.9 to 6.55 s. */
+#define SONG_BEGINS "0.5069"
+#define READING_BEGINS "3.9"
+static const double SECTION_BEGINS = 4.5;
+
+enum joint { J_HIPS, J_SPINE1, J_SPINE2, J_CHEST, J_NECK1, J_NECK2, J_HEAD, J_SHOULDER, J_ARM, J_FOREARM, J_HAND, J_LEG, J_SHIN, J_FOOT, J_BALL, J_TIPS, J_LEFT_END,
+             J_RIGHT = J_LEFT_END - J_SHOULDER, JOINTS = J_LEFT_END + J_RIGHT };
+static const char *const JOINT_NAMES[J_LEFT_END] = { "Hips", "Spine1", "Spine2", "Chest", "Neck1", "Neck2", "Head", "Shoulder", "Arm", "ForeArm", "Hand", "Leg", "Shin", "Foot", "ToeBase", "ToeEnd" };
+struct dancing { struct place at[JOINTS]; struct turn turned[JOINTS]; };    /* turned: from a figure that stands with its arms held out */
+
+static struct changes {                                      /* all 0: nothing is */
+    double sinks;                                            /* m */
+    double creeps;                                           /* m; so long_now their right foot goes back while it seems to stand, from 1.95 to 2.95 s of the section on */
+    double wrong_away;                                       /* so many of 1 farther away they seem to be from 2 to 2.5 s */
+    double jumps_when_hidden;                                /* m aside, while the second one is hidden */
+    double circles;                                          /* so often their right arm goes round, from 1.45 to 1.95 s */
+    double twisted;                                          /* degrees that the right hand is turned about the forearm */
+    double hands_up;                                         /* degrees that the hands are bent */
+} they;
+
+static double soft(double x) { x = min(max(x, 0), 1); return x * x * (3 - 2 * x); }
+static double from_to(double t, double from, double to) { return soft((t - from) / (to - from)); }
+static const double ASIDE = 0.3, TURNED = 20, DOWN = 0.05, HIPS_HIGH = 0.965;    /* m, degrees, m, m */
+static const double THERE_FROM = 2.05, THERE_UNTIL = 2.65;    /* s of the section: they stand still in between */
+
+static struct place between(struct place a, struct place b, double share) { return one_long(sum(by(a, 1 - share), by(b, share))); }
+
+/* A limb that begins there: how its two halves are turned. rests: how it lies in the figure that stands; hinge: about what it bends then. */
+static struct turn lies_now(struct place rests, struct place hinge, struct place now, struct place hinge_now)
+{
+    struct turn was = to_axes(rests, square_to(hinge, rests), hinge), is = to_axes(now, square_to(hinge_now, now), hinge_now);
+    return then(is, undone(was));
+}
+
+static struct dancing they_dance(double t)                   /* t: s of the section; where they are is seen from their mark */
+{
+    struct dancing d;
+    double there = from_to(t, 0.9, 2) - from_to(t, 2.7, 3.6), lifted = from_to(t, 1, 2) - from_to(t, 2.7, 3.7);
+    struct turn whole = round_about((struct place){ 0, 1, 0 }, TURNED * there);
+    struct place hips = { ASIDE * there, HIPS_HIGH - (DOWN + they.sinks) * there, 0 };
+    for (int j = 0; j < JOINTS; j++) { d.turned[j] = whole; d.at[j] = hips; }
+    static const double OVER_HIPS[J_SHOULDER] = { 0, 0.1, 0.2, 0.3, 0.45, 0.5, 0.55 };
+    for (int j = 0; j < J_SHOULDER; j++) d.at[j].y += OVER_HIPS[j];
+    for (int right = 0; right < 2; right++) {
+        int from = right * J_RIGHT;
+        double way = right ? 1 : -1, step = right ? from_to(t, 0.9, 1.4) - from_to(t, 3.2, 3.6) : from_to(t, 1.5, 2) - from_to(t, 2.7, 3.1);
+        struct place rests = { way, 0, 0 }, hinge = { 0, -way, 0 };
+        /* the arms: hanging, and the left one lifted */
+        double up = right ? 0 : lifted;
+        struct place u = between((struct place){ way * 0.15, -0.98, 0.05 }, (struct place){ -0.9, 0.1, 0.4 }, up), v = between((struct place){ way * 0.1, -0.85, 0.45 }, (struct place){ -0.5, 0.3, 0.8 }, up);
+        struct place bends = one_long(square_to(u, v));
+        struct turn round = round_about((struct place){ 1, 0, 0 }, right ? 360 * they.circles * from_to(t, 1.45, 1.95) : 0);
+        u = turned_by(round, u);
+        v = turned_by(round, v);
+        bends = turned_by(round, bends);
+        d.turned[from + J_ARM] = then(whole, lies_now(rests, hinge, u, bends));
+        d.turned[from + J_FOREARM] = d.turned[from + J_HAND] = then(whole, lies_now(rests, hinge, v, bends));
+        d.turned[from + J_HAND] = then(d.turned[from + J_HAND], round_about((struct place){ 0, 0, 1 }, way * they.hands_up));
+        if (right) d.turned[from + J_HAND] = then(d.turned[from + J_HAND], round_about((struct place){ 1, 0, 0 }, they.twisted));
+        d.at[from + J_SHOULDER] = sum(hips, turned_by(whole, (struct place){ way * 0.03, 0.42, 0 }));
+        d.at[from + J_ARM] = sum(hips, turned_by(whole, (struct place){ way * 0.16, 0.42, 0 }));
+        d.at[from + J_FOREARM] = sum(d.at[from + J_ARM], by(turned_by(whole, u), 0.26));
+        d.at[from + J_HAND] = sum(d.at[from + J_FOREARM], by(turned_by(whole, v), 0.24));
+        /* the legs: from the hips to a foot that points ahead all the time */
+        double high = 0.1 * sin(3.14159265358979 * step), creeps = right ? they.creeps * from_to(t, 1.95, 2.95) : 0;
+        struct place hip = sum(hips, turned_by(whole, (struct place){ way * 0.09, -0.082, 0 })), ankle = { way * 0.09 + ASIDE * step, 0.083 + high, -creeps * (t < 3.2 ? 1 : step) };
+        struct place leg = off(ankle, hip), along = one_long(leg), ahead = { 0, 0, 1 };
+        double long_now = length_of(leg), a = 0.415, b = 0.385, x = (a * a - b * b + long_now * long_now) / (2 * long_now), y = sqrt(max(a * a - x * x, 0));
+        struct place out = one_long(off(ahead, by(along, times_each(ahead, along)))), knee = sum(hip, sum(by(along, x), by(out, y))), about = square_to(along, out);
+        d.at[from + J_LEG] = hip;
+        d.at[from + J_SHIN] = knee;
+        d.at[from + J_FOOT] = ankle;
+        d.at[from + J_BALL] = sum(ankle, (struct place){ 0, -0.048, 0.13 });
+        d.at[from + J_TIPS] = sum(ankle, (struct place){ 0, -0.064, 0.2 });
+        d.turned[from + J_LEG] = lies_now((struct place){ 0, -1, 0 }, (struct place){ -1, 0, 0 }, one_long(off(knee, hip)), about);
+        d.turned[from + J_SHIN] = lies_now((struct place){ 0, -1, 0 }, (struct place){ -1, 0, 0 }, one_long(off(ankle, knee)), about);
+        for (int j = J_FOOT; j <= J_TIPS; j++) d.turned[from + j] = (struct turn){ 0, 0, 0, 1 };
+    }
+    return d;
+}
+
+/* ---- As it was read ---- */
+
+#define STUDIO_LARGER "1.1"
+static float places[PICTURES][JOINTS][3], points[PICTURES][JOINTS][3];
+static double turns[PICTURES][JOINTS][4];
+
+static double picture_seconds(int picture) { return atof(READING_BEGINS) + picture / 60.0 - SECTION_BEGINS; }
+static int is_hidden(int who, int picture) { return who == LINDVERNE && picture >= 120 && picture < 160; }
+
+static void read_her(int who)
+{
+    static const struct place AXES[2] = { { -1, 0, 0 }, { 0, 1, 0 } };    /* the figure of the AI model has its left at x, and looks along z */
+    for (int p = 0; p < PICTURES; p++) {
+        double t = picture_seconds(p);
+        double hips[3];
+        struct dancing d = they_dance(t);
+        for (int j = 0; j < JOINTS; j++) {
+            double at[3] = { MADE_UP[who].mark[0] / atof(STUDIO_LARGER) + d.at[j].x, d.at[j].y, MADE_UP[who].mark[1] / atof(STUDIO_LARGER) + d.at[j].z }, seen[3], axes[3][3];
+            if (is_hidden(who, p)) at[0] += they.jumps_when_hidden;
+            seen_by_camera(at, seen);
+            if (!j) memcpy(hips, seen, sizeof hips);
+            for (int k = 0; k < 3; k++) places[p][j][k] = (float)(seen[k] + (t >= 2 && t < 2.5 ? hips[k] * they.wrong_away : 0));
+            points[p][j][0] = (float)(seen[0] / seen[2] * FOCAL + MIDDLE[0]);
+            points[p][j][1] = (float)(seen[1] / seen[2] * FOCAL + MIDDLE[1]);
+            points[p][j][2] = 1;
+            for (int k = 0; k < 2; k++) {                    /* a direction is seen as from the camera itself */
+                struct place way = turned_by(d.turned[j], AXES[k]);
+                seen_by_camera((double[]){ way.x, way.y + HIGH, way.z + FAR_AWAY }, axes[k]);
+            }
+            struct place x = { axes[0][0], axes[0][1], axes[0][2] }, y = { axes[1][0], axes[1][1], axes[1][2] };
+            struct turn turned = to_axes(x, y, square_to(x, y));
+            memcpy(turns[p][j], &turned, sizeof turned);
+        }
+    }
+}
+
+static void joint_name(int j, char name[64]) { sprintf_s(name, 64, "%s%s", j < J_SHOULDER ? "" : j < J_LEFT_END ? "Left" : "Right", JOINT_NAMES[j < J_LEFT_END ? j : j - J_RIGHT]); }
+
+static void write_new_reading(int who)
+{
+    wchar_t file[64];
+    char name[64];
+    file_size = 20;
+    put_words(MADE_UP[who].name, 64);
+    put_number((uint32_t)floor(atof(READING_BEGINS) * 60 + 0.5)); put_number(PICTURES); put_number(JOINTS);
+    put_floats(3, (double[]){ FOCAL, MIDDLE[0], MIDDLE[1] });
+    for (int j = 0; j < JOINTS; j++) { joint_name(j, name); put_words(name, 64); }
+    for (int j = 0; j < JOINTS; j++) put_floats(3, (double[]){ 0, 0, 0 });
+    for (int way = -1; way < 3; way++) {                     /* those made one, and then each of the three */
+        put(places, sizeof places);
+        for (int p = 0; p < PICTURES; p++) for (int j = 0; j < JOINTS; j++) put_floats(4, turns[p][j]);
+        if (way >= 0) { put(points, sizeof points); continue; }
+        for (int p = 0; p < PICTURES; p++) put_number(is_hidden(who, p));
+        for (int p = 0; p < PICTURES; p++) put_number(1000);
+    }
+    close_file("SUN READ", 1);
+    swprintf_s(file, _countof(file), L"7_read_again\\Two\\%hs.reading", MADE_UP[who].name);
+    write_file(HERE, file, file_bytes, file_size);
+}
+static void write_earlier_reading(int who)
+{
+    static uint32_t names[JOINTS][24];
+    wchar_t file[64];
+    char name[64], shape[2][32];
+    memset(names, 0, sizeof names);
+    for (int j = 0; j < JOINTS; j++) { joint_name(j, name); for (int k = 0; name[k]; k++) names[j][k] = (uint32_t)name[k]; }
+    sprintf_s(shape[0], sizeof shape[0], "(%d,)", JOINTS);
+    sprintf_s(shape[1], sizeof shape[1], "(%d, %d, 3)", PICTURES, JOINTS);
+    file_size = 0;
+    put_array("names.npy", "<U24", shape[0], names, sizeof names);
+    put_array("points.npy", "<f4", shape[1], points, sizeof points);
+    put_array("camera.npy", "<f4", shape[1], places, sizeof places);
+    shape[1][strlen(shape[1]) - 2] = '4';
+    put_array("turned.npy", "<f8", shape[1], turns, sizeof turns);
+    swprintf_s(file, _countof(file), L"reading\\%hs-joints.npz", MADE_UP[who].name);
+    close_npz(HERE, file);
+}
+static void write_readings(void)
+{
+    for (int who = 0; who < THREE; who++) { read_her(who); write_new_reading(who); write_earlier_reading(who); }
+}

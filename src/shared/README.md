@@ -20,8 +20,9 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `place.c` | where the project's folders and the dance's text file lie, wherever a program is started from |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip or a dance |
 | `bone_name.c` | what a bone is called whoever has it |
+| `earlier_form.h` | how a clip begins in a character's file of the earlier project |
 | `shoulder.c` | how far a shoulder goes up with its arm in the game's clips |
-| `skin.c` | chooses points of her skin or clothes, and tells where they are in a pose |
+| `skin.c` | chooses points of her skin, clothes, soles or face, and tells where they are in a pose |
 | `reading_file.c`, `bones.c` | read a `.reading`; the skeleton that GEM-X reads: what hangs on what |
 | `seen.c` | what the AI models saw of a dancer, from a `.reading` or from the earlier files: joints, how her feet go in the picture, where she is hidden |
 | `studio.c` | the camera of the rehearsal video, and where on the studio's floor a spot of its picture is |

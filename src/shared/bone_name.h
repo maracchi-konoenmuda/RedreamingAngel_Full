@@ -8,4 +8,5 @@
 enum { LEFT, RIGHT, SIDES };                             /* always her own */
 
 const char *name_on_body(const char *bone);              /* L Hand for Bip001 L Hand; NULL for what is not a bone of the body itself, such as hair */
+bool carries_all_of_her(const char *bone);              /* whether it is the one at her hips on which all others hang: Bip001 */
 bool is_left(const char *bone);

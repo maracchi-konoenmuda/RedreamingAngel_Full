@@ -10,21 +10,8 @@
  *     another in combat; and a gauge of combat, which ends the file. Nothing is left of these in the new ones. */
 #pragma once
 #include "character.h"
+#include "earlier_form.h"
 #include "rest.h"
-
-enum { BUTTON_ROOM = 64, WHY_NOT_ROOM = 128 };
-struct file_earlier_clip {
-    char name[CLIP_NAME_ROOM], plain[NAME_ROOM], group[NAME_ROOM], button[BUTTON_ROOM];
-    char why_not[WHY_NOT_ROOM];      /* why it cannot be played: it holds no movement, or it is made for another outfit; empty if it can */
-    uint32_t use, goes_round;
-    int32_t then;
-    uint32_t frames, tracks;
-    float rate, length;
-    uint32_t leaves_outfit;
-    char becomes[NAME_ROOM];         /* whom she turns into, and when; no other dancer does */
-    float gone_at;
-    uint32_t fights, shows_cat;
-};
 
 enum fate { STAYS, IS_THE_DANCE, FIGHTS, HOLDS_NOTHING, FATES };
 

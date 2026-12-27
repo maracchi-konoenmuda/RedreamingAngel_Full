@@ -13,34 +13,20 @@
 #include <string.h>
 
 static const double SAME_POINT = 0.001;    /* m; where a seam cuts the skin its points are there twice */
-static const double SAME_ON_SOLE = 0.0001; /* m; of a sole each millimetre counts */
-static const float SOLE_THICK = 0.045f;    /* m; what is so little over the lowest point of a shoe is its sole */
 enum { AT_ONCE = 16 };                     /* frames that a core takes at a time; the cores are of two speeds */
 
 static const double OF_THE_ARM = 0.97;     /* so many of an arm's points are no deeper than what is told: a finger's tip in a fold is nothing */
 enum { EACH_OF_ARMS = 5 };                 /* each fifth point of an arm; they are a few millimetres apart */
 
-/* The game calls a foot's bones Bip001 L Foot, and what hangs on it Skn_L_Shoe_01 and the like. */
 static bool holds_one(const char *bone, const char *const *those, int count)
 {
     for (int i = 0; i < count; i++) if (strstr(bone, those[i])) return true;
     return false;
 }
-static bool moves_shoe(const char *bone)
-{
-    static const char *const THOSE[] = { "L Foot", "L Toe", "R Foot", "R Toe", "_L_Foot", "_L_Toe", "_L_Heel", "_L_Shoe", "_R_Foot", "_R_Toe", "_R_Heel", "_R_Shoe" };
-    return holds_one(bone, THOSE, _countof(THOSE));
-}
 static bool moves_arm(const char *bone)    /* from the elbow on */
 {
     static const char *const THOSE[] = { "L Forearm", "L Hand", "L Finger", "R Forearm", "R Hand", "R Finger" }, *const HANGS_ON_IT[] = { "_ForeArm", "_Forearm" };
     return name_on_body(bone) ? holds_one(bone, THOSE, _countof(THOSE)) : holds_one(bone, HANGS_ON_IT, _countof(HANGS_ON_IT));
-}
-static bool moves_clothes(const char *bone)    /* and the body under them, from the waist to the middle of the thighs */
-{
-    static const char *const THOSE[] = { "Skirt", "Dress", "Pelvis", "Thigh_Twist" };
-    const char *name = name_on_body(bone);
-    return holds_one(bone, THOSE, _countof(THOSE)) || (name && !strcmp(name, "Spine"));
 }
 
 /* The points that are looked at, and room for them while the frames are gone over, for each core its own. */
@@ -70,16 +56,6 @@ static float lowest_of(const struct skin *shoes, const struct vector *at, int si
     float lowest = FLT_MAX;
     for (int i = 0; i < shoes->count; i++) if (is_of(&shoes->points[i], side)) lowest = fminf(lowest, at[i].y);
     return lowest;
-}
-
-/* Of a shoe only its sole is left. */
-static void leave_soles(struct skin *shoes, struct at_work *w)
-{
-    skin_place(shoes, w->pose.places, w->moved[SHOES], w->at[SHOES]);
-    const float lowest[SIDES] = { lowest_of(shoes, w->at[SHOES], LEFT), lowest_of(shoes, w->at[SHOES], RIGHT) };
-    int left = 0;
-    for (int i = 0; i < shoes->count; i++) if (w->at[SHOES][i].y < lowest[is_of(&shoes->points[i], LEFT) ? LEFT : RIGHT] + SOLE_THICK) shoes->points[left++] = shoes->points[i];
-    shoes->count = left;
 }
 
 static float arm_in_clothes(const struct skin *arms, const struct at_work *w, struct vector hips, int side)
@@ -115,13 +91,12 @@ void measure(const struct body *b, struct spot mark, struct measured *m)
     struct skin skins[KINDS];
     struct at_work w;
     *m = (struct measured){ .frames = (int)b->dance.clip.frames };
-    skin_choose(&b->character, moves_shoe, SAME_ON_SOLE, 1, &skins[SHOES]);
+    skin_choose_soles(&b->character, &skins[SHOES]);
     skin_choose(&b->character, moves_arm, SAME_POINT, EACH_OF_ARMS, &skins[ARMS]);
-    skin_choose(&b->character, moves_clothes, SAME_POINT, 1, &skins[CLOTHES]);
+    skin_choose(&b->character, skin_is_clothes, SAME_POINT, 1, &skins[CLOTHES]);
     work_begin(&b->character, skins, &w);
     pose_take(&b->character, &NOTHING_MOVES, 0, &w.pose);
     pose_place(&b->character, (struct spot){ 0 }, &w.pose);
-    leave_soles(&skins[SHOES], &w);
     for (int joint = 0; joint < JOINTS; joint++) {
         m->built[joint] = bone_place(&w.pose.places[b->joints[joint]]);
         m->joints[joint] = room_for(m->frames, sizeof *m->joints[joint]);

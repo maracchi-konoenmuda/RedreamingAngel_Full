@@ -14,7 +14,13 @@ struct skin {
 
 /* Of points nearer to each other than same (m) in one part only one is taken; and of those only each so-manieth, in the order of where they are. */
 void skin_choose(const struct character *character, bool (*is_wanted)(const char *bone), double same, int each, struct skin *skin);
+bool skin_is_clothes(const char *bone);    /* to be wanted: clothes and the body under them, from the waist to the middle of the thighs */
+/* The soles of her shoes as she was built, as fine as they are: each millimetre of them counts. */
+void skin_choose_soles(const struct character *character, struct skin *skin);
+/* All that is painted in such a way, as her face is. */
+void skin_choose_look(const struct character *character, enum look look, struct skin *skin);
 void skin_free(struct skin *skin);
 
 /* places: of each bone, as pose_place gives them. moved: room for as many as there are joints. at: for as many as there are points. */
 void skin_place(const struct skin *skin, const struct matrix *places, struct matrix *moved, struct vector *at);
+void skin_as_built(const struct character *character, const struct skin *skin, struct vector *at);    /* where they are if nothing moves her */

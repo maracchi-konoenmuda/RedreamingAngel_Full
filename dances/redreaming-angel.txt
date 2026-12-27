@@ -39,7 +39,8 @@ section    105-112  open          Post-chorus 2
 section    113-120  way-out-open  Drop 2
 section    121-124  open          Ending
 
-# What the rest of this file up to the dancers says is only for the check of faults, src/6_check.
+# What the rest of this file up to the dancers says is only for carrying over, src/2_carry, and for the check of faults,
+# src/6_check.
 #
 # The rehearsal video's camera, as it was measured.
 studio     3_measures/camera.json
@@ -66,10 +67,28 @@ reading    10894-11443  180.5  2_readings/ending                    outlines-sam
 # The frames in which they hold hands, so that arms touch because they are to.
 hold-hands 2075-2233
 
+# Where a section is carried over to: the figure on whose skeleton the movement is stored; the folder with the movement
+# as it is now, one .motion for each dancer; and the stretches in which it goes from there onto each one's own bones.
+stored-on    5_characters/skeleton-of-the-movement/Sunna.character
+movement     4_movement/3_shoes_on_floor
+stretches    4_movement/stretches.txt
+
+# How the studio's floor lies on our stage: so many times as large, as the three are taller than their dancers; and
+# where its middle lies there, in metres to the audience's left and towards the audience.
+studio-floor 1.262 -0.12 3.53
+
 # Each dancer, and below her name: her mark, in metres from the middle of the stage to the audience's left
 # and towards the audience; the file with her, and the one with her dance; and both once more for her Moonlit
 # outfit. They come out of src/0_separate. A new try at a section changes only her dance. For the check of faults:
 # which of the outlines in the readings is hers.
+# For carrying over, all in frames as the timeline counts them, and as many lines of each as are needed:
+#   shoulders  so many degrees higher they go than they were read, as on her they come out lower
+#   lost       from when until when she cannot be seen at all, so that nothing that was read there counts for where she is
+#   foot       from when until when a foot stands, is in the air, or is lifted by so many metres, where the reading is
+#              wrong: foot 2600-2620 left stands, foot 2600-2620 left air, foot 2600-2620 right lifted 0.08
+#   reach      from when until when a hand is at her cheek, at her hip, or in the hand of another dancer; it is on its
+#              way for a third of a second before and after: reach 2600-2650 left cheek, reach 2600-2650 right hip,
+#              reach 2600-2650 left hand right Dracaene. If the other has such a line too, both hands meet halfway.
 dancer        Eldreda
 mark          1 -0.85
 outline       3
@@ -77,6 +96,9 @@ file          6_characters_and_dance/Eldreda.character
 dance         6_characters_and_dance/Eldreda.dance
 outfit        6_characters_and_dance/Eldreda.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Eldreda.Moonlit.dance
+shoulders     3.0
+lost          6942-7026
+reach         2862-2960 left hip
 
 dancer        Lindverne
 mark          -1 -0.85
@@ -85,6 +107,8 @@ file          6_characters_and_dance/Lindverne.character
 dance         6_characters_and_dance/Lindverne.dance
 outfit        6_characters_and_dance/Lindverne.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Lindverne.Moonlit.dance
+shoulders     3.1
+reach         2862-2960 left hip
 
 dancer        Dracaene
 mark          0 0
@@ -93,3 +117,5 @@ file          6_characters_and_dance/Dracaene.character
 dance         6_characters_and_dance/Dracaene.dance
 outfit        6_characters_and_dance/Dracaene.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Dracaene.Moonlit.dance
+lost          6942-7020
+reach         2852-2960 left hip

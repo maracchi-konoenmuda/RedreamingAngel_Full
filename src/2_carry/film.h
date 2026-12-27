@@ -1,0 +1,25 @@
+/* film.h: a movement as it is stored: a .motion, on the skeleton of a figure that is not in the dance.
+ * In:     the file
+ * Out:    how the bones go in some of its frames; and the bytes of a new file, in which these frames are others and all else is the same bit by bit
+ * Test:   tests/2_carry/test_carry.c
+ *
+ * A .motion is little-endian: "MOTION01"; how many frames, 4 bytes; how many a second, a float; how many bones and how many shapes of the face, 4 bytes each.
+ * Then of each bone its name, NAME_ROOM letters, and for each frame where it is and how it is turned as its parent sees it: 7 floats, x y z and x y z w.
+ * Then of each shape its name, and for each frame a float: how much there is of it. */
+#pragma once
+#include "dance_text.h"
+#include "skeleton.h"
+
+struct film {
+    uint8_t *bytes;
+    size_t size;
+    int frames, bone_count;
+    int *bones;                  /* of each bone of the skeleton, which of those in the film it is, or -1 */
+};
+
+bool film_open(const wchar_t *path, const struct skeleton *s, struct film *film, char why[REASON_ROOM]);
+void film_close(struct film *film);
+
+/* Of the bones that are in the film: frames from first on, so many. Before its beginning and beyond its end it stays as it is there. */
+void film_take(const struct film *film, const struct skeleton *s, int first, int count, struct moves *m);
+void film_put(struct film *film, const struct skeleton *s, int first, const struct moves *m, const bool *moved);    /* only the bones that moved; the first frame of m is first */

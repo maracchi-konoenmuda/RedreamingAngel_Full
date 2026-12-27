@@ -2,7 +2,7 @@
  * In:     a file such as the one in dances/, which also explains its words
  * Out:    what it says, or in plain words what is wrong in it; and which bar, beat and section a moment is in
  * Test:   tests/5_play/test_timeline.c
- *         What only the check needs is tested by tests/6_check/test_check.c. */
+ *         What only the check needs is tested by tests/6_check/test_check.c, and what only carrying over needs by tests/2_carry/test_carry.c. */
 #include "dance_text.h"
 #include <windows.h>
 #include <math.h>
@@ -17,6 +17,8 @@ static const double LATEST_READING = 3600;            /* s; no song is so long *
 static const float FARTHEST_MARK = 100;               /* m; far beyond the floor, so the file is wrong */
 enum { MOST_BEATS = 32, MOST_BARS = 1000 };           /* in a bar, and in a song of an hour */
 enum { MOST_OUTLINES = 64 };                          /* in a picture of a video; far more than dancers */
+static const double LARGEST = 10;                     /* times that a studio may be laid out on the stage */
+static const double HIGHEST_FOOT = 2, MOST_SHOULDERS = 45;    /* m, and degrees; nobody lifts a foot or a shoulder so far */
 static const double SAME_FRAME = 1e-4;                /* of a frame; nor is it here */
 static const double BEGINS_WITH_IT = 1e-6;            /* of a frame; a bar that begins this little after one begins with it. Less than SAME_BEAT, or the bar before would be counted there */
 static const double SAME_BEAT = 1e-6;                 /* of a beat; the clock is not exact to the last digit */
@@ -26,9 +28,9 @@ static int number;                                    /* of the line that is rea
 static char *reason;                                  /* what is wrong, once something is */
 static jmp_buf given_up;                              /* where reading ends then, from whatever depth */
 
-/* What a dance has to say once, in the order in which it is asked for if it is missing. The last can be left out. */
-enum { NAME, SONG, VIDEO, TEMPO, BEATS, FIRST_BAR, BEGINS, NEEDED, STUDIO = NEEDED, ONCE };
-static const char *const ONCE_WORDS[ONCE] = { "name", "song", "video", "tempo", "beats", "first-bar", "begins", "studio" };
+/* What a dance has to say once, in the order in which it is asked for if it is missing. From studio on it can be left out. */
+enum { NAME, SONG, VIDEO, TEMPO, BEATS, FIRST_BAR, BEGINS, NEEDED, STUDIO = NEEDED, STORED_ON, MOVEMENT, STRETCHES, STUDIO_FLOOR, ONCE };
+static const char *const ONCE_WORDS[ONCE] = { "name", "song", "video", "tempo", "beats", "first-bar", "begins", "studio", "stored-on", "movement", "stretches", "studio-floor" };
 
 static const char *const ACCEPTED_WORDS[ACCEPTED_STATES] = { "open", "okayish", "accepted", "way-out-open" };
 
@@ -79,6 +81,14 @@ static int one_whole_number(const char *said, int least, int most, const char *n
     return value;
 }
 
+static void take_studio_floor(const char *said)
+{
+    int end = 0;
+    if (sscanf(said, "%lf %lf %lf %n", &text.studio_larger, &text.studio_x, &text.studio_z, &end) != 3 || !end || said[end]
+        || !(text.studio_larger > 0 && text.studio_larger <= LARGEST && fabs(text.studio_x) <= FARTHEST_MARK && fabs(text.studio_z) <= FARTHEST_MARK))
+        wrong("studio-floor needs how many times as large it lies on our stage, and where its middle is there, x and z in metres, as in: studio-floor 1.262 -0.12 3.53");
+}
+
 static void take_once(int which, const char *said)
 {
     switch (which) {
@@ -90,6 +100,10 @@ static void take_once(int which, const char *said)
     case BEGINS: text.begins = one_number(said, 0, LATEST_BEGIN, "begins needs the seconds at which the dance begins, from 0 to 600."); break;
     case BEATS: text.beats = one_whole_number(said, 1, MOST_BEATS, "beats needs how many a bar has, from 1 to 32.", "beats needs a whole number."); break;
     case STUDIO: take_name_of_file(text.studio, said); break;
+    case STORED_ON: take_name_of_file(text.stored_on, said); break;
+    case MOVEMENT: take_name_of_file(text.movement, said); break;
+    case STRETCHES: take_name_of_file(text.stretches, said); break;
+    case STUDIO_FLOOR: take_studio_floor(said); break;
     }
 }
 
@@ -141,6 +155,99 @@ static void take_hold(const char *said)
         wrong("hold-hands needs its first and its last frame, as in: hold-hands 2075-2233");
 }
 
+/* ---- What was looked up for a dancer, or is wanted otherwise than it was read ---- */
+
+static int one_of(const char *word, const char *const *words, int count)    /* count if it is none of them */
+{
+    int i = 0;
+    while (i < count && strcmp(word, words[i])) i++;
+    return i;
+}
+static const char *const SIDE_WORDS[] = { "left", "right" };
+
+/* The frames with which such a line begins. Gives back what stands behind them. */
+static const char *take_frames(const char *said, struct frames *f, const int *count, const char *needed)
+{
+    int end = 0;
+    if (*count == MOST_LOOKED_UP) wrong("there are too many such lines; 256 are the most.");
+    if (sscanf(said, "%d-%d %n", &f->first, &f->last, &end) != 2 || !end || f->first < 0 || f->last <= f->first) wrong(needed);
+    return said + end;
+}
+
+static void take_lost(const char *said)
+{
+    static const char LOST[] = "lost needs the first and the last frame in which she cannot be seen, as in: lost 6942-7020";
+    struct lost_text *l = &text.lost[text.lost_count];
+    if (*take_frames(said, &l->frames, &text.lost_count, LOST)) wrong(LOST);
+    l->dancer = text.dancer_count - 1;
+    text.lost_count++;
+}
+
+static void take_foot(const char *said)
+{
+    static const char *const FOOT_IS[FOOT_WORDS] = { "stands", "air", "lifted" };
+    static const char FOOT[] = "foot needs its frames, which foot, and stands, air, or lifted and how many metres high, as in: foot 2600-2650 left lifted 0.06";
+    struct foot_text *f = &text.feet[text.foot_count];
+    char side[16], is[16];
+    int end = 0;
+    said = take_frames(said, &f->frames, &text.foot_count, FOOT);
+    if (sscanf(said, "%15s %15s %n", side, is, &end) != 2 || !end) wrong(FOOT);
+    f->side = one_of(side, SIDE_WORDS, _countof(SIDE_WORDS));
+    f->is = (enum foot_is)one_of(is, FOOT_IS, FOOT_WORDS);
+    if (f->side == _countof(SIDE_WORDS) || f->is == FOOT_WORDS || (f->is != FOOT_LIFTED && said[end])) wrong(FOOT);
+    if (f->is == FOOT_LIFTED) f->high = one_number(said + end, 0, HIGHEST_FOOT, FOOT);
+    f->dancer = text.dancer_count - 1;
+    text.foot_count++;
+}
+
+static void take_reach(const char *said)
+{
+    static const char *const WHAT[REACHES_WORDS] = { "cheek", "hip", "hand" };
+    static const char REACH[] = "reach needs its frames, which hand, and cheek, hip, or hand with the side and the name of another dancer, as in: reach 2600-2650 left hand right Dracaene";
+    struct reach_text *r = &text.reaches[text.reach_count];
+    char side[16], what[16], other[16];
+    int end = 0, name = 0;
+    said = take_frames(said, &r->frames, &text.reach_count, REACH);
+    if (sscanf(said, "%15s %15s %n", side, what, &end) != 2 || !end) wrong(REACH);
+    r->side = one_of(side, SIDE_WORDS, _countof(SIDE_WORDS));
+    r->what = (enum reaches)one_of(what, WHAT, REACHES_WORDS);
+    if (r->side == _countof(SIDE_WORDS) || r->what == REACHES_WORDS || (r->what != REACHES_HAND && said[end])) wrong(REACH);
+    if (r->what == REACHES_HAND) {
+        if (sscanf(said + end, "%15s %n", other, &name) != 1 || !name || !said[end + name]) wrong(REACH);
+        r->other_side = one_of(other, SIDE_WORDS, _countof(SIDE_WORDS));
+        if (r->other_side == _countof(SIDE_WORDS)) wrong(REACH);
+        take_words(r->whose, said + end + name);    /* she may come further down in the file */
+    }
+    r->dancer = text.dancer_count - 1;
+    text.reach_count++;
+}
+
+static void take_shoulders(const char *said)
+{
+    text.dancers[text.dancer_count - 1].shoulders = (float)one_number(said, -MOST_SHOULDERS, MOST_SHOULDERS, "shoulders needs by how many degrees they are to go higher, up to 45.");
+}
+
+static bool find_whose(void)
+{
+    for (int i = 0; i < text.reach_count; i++) {
+        struct reach_text *r = &text.reaches[i];
+        if (r->what != REACHES_HAND) continue;
+        for (r->other = 0; r->other < text.dancer_count && strcmp(text.dancers[r->other].name, r->whose);) r->other++;
+        if (r->other == text.dancer_count || r->other == r->dancer) return refuse(reason, "a hand of %s is to reach one of %s, who is no other dancer.", text.dancers[r->dancer].name, r->whose);
+    }
+    return true;
+}
+
+static const struct { const char *word; void (*take)(const char *said); } OF_DANCER[] = {
+    { "lost", take_lost }, { "foot", take_foot }, { "reach", take_reach }, { "shoulders", take_shoulders },
+};
+static int looked_up(const char *word)    /* which of these it is, or as many as there are */
+{
+    int i = 0;
+    while (i < _countof(OF_DANCER) && strcmp(word, OF_DANCER[i].word)) i++;
+    return i;
+}
+
 static bool marked[MOST_DANCERS];
 
 /* The files of a dancer, and what is said if one is named twice. */
@@ -155,7 +262,7 @@ static int file_of_dancer(const char *word)    /* -1 if the word is none of thes
     for (int i = 0; i < _countof(HER_FILES); i++) if (!strcmp(word, HER_FILES[i].word)) return i;
     return -1;
 }
-static bool is_of_dancer(const char *word) { return !strcmp(word, "mark") || !strcmp(word, "outline") || file_of_dancer(word) >= 0; }
+static bool is_of_dancer(const char *word) { return !strcmp(word, "mark") || !strcmp(word, "outline") || file_of_dancer(word) >= 0 || looked_up(word) < _countof(OF_DANCER); }
 
 static void take_dancer(const char *said)
 {
@@ -167,7 +274,8 @@ static void take_of_dancer(const char *word, const char *said)
 {
     if (!text.dancer_count) wrong("a line \"dancer\" with a name has to come before this one.");
     struct dancer_text *d = &text.dancers[text.dancer_count - 1];
-    int which = file_of_dancer(word);
+    int which = file_of_dancer(word), other = looked_up(word);
+    if (other < _countof(OF_DANCER)) { OF_DANCER[other].take(said); return; }
     if (which >= 0) {
         const wchar_t **file = (const wchar_t **)((char *)d + HER_FILES[which].place);
         if (*file) wrong(HER_FILES[which].twice);
@@ -245,7 +353,7 @@ static bool says_enough(const bool said_once[ONCE])
                           : !d->outfit && d->outfit_dance ? "outfit" : NULL;
         if (lacks) return refuse(reason, "%s has no line \"%s\".", d->name, lacks);
     }
-    return true;
+    return find_whose();
 }
 
 const struct dance_text *dance_text_open(const wchar_t *path, char why[REASON_ROOM])
@@ -257,6 +365,15 @@ const struct dance_text *dance_text_open(const wchar_t *path, char why[REASON_RO
     bool read = read_lines(in, said_once);
     fclose(in);
     return read && says_enough(said_once) ? &text : NULL;
+}
+
+int dance_text_section(const struct dance_text *t, const char *asked)
+{
+    char *end;
+    long nth = strtol(asked, &end, 10);
+    if (end != asked && !*end) return nth >= 1 && nth <= t->section_count ? (int)nth - 1 : -1;
+    for (int i = 0; i < t->section_count; i++) if (!_stricmp(asked, t->sections[i].name)) return i;
+    return -1;
 }
 
 int dance_text_frame_of(double at, double rate) { return (int)floor(at * rate + SAME_FRAME); }

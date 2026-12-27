@@ -1,0 +1,221 @@
+/* feet.c: sets the feet down where they stand, keeps them there, and has the hips and the legs go along.
+ * In:     where the ankles and hips are as read, which foot stands when, and what the dance's text says of feet that are lifted
+ * Out:    where they are to be
+ * Test:   tests/2_carry/test_carry.c */
+#include "feet.h"
+#include "even.h"
+#include "footwork.h"
+#include "legs.h"
+#include "memory.h"
+#include <stdlib.h>
+#include <string.h>
+
+enum { AT_ONCE_THERE = 30, SHORT_STAND = 8 };        /* frames: a foot that stands so soon after the beginning stands from the beginning on; else it stands there for so long */
+enum { LONG_STAND = 40, LEAVES_AIR = 24, IN_AIR = 4 };    /* frames: a longer stand at an end where the foot is in the air beyond is cut by so many, and so many are left for the air */
+const double FOOT_IS_UP = 0.04;
+enum { OF_STAND = 5 };                               /* one part of so many at each end of a stand does not count for where it is */
+static const double NO_STEP = 0.04, LIFTS = 0.012, LIFTS_MORE = 0.09, LONGEST = 0.6;    /* m; a longer way is a step, and lifted at least so much, and so many times its length more, up to that length */
+static const double SET_EVENED = 1.3, STANDS_EVENED = 4, HIPS_EVENED = 7, STANDS_LEAST = 0.04;    /* frames, frames, frames, of 1 */
+static const double LIFT_ROUND = 1.2;                /* the smaller, the longer a lifted foot stays near the top */
+
+/* ---- Set down ---- */
+
+static struct stands with_ends(const struct stands *s, struct stretch of, const struct ends *ends, int side)
+{
+    struct stands to = { room_for((size_t)s->count + 4, sizeof *to.runs) };
+    int n = of.count;
+    if (!of.free_in && s->count && s->runs[0].first > AT_ONCE_THERE) to.runs[to.count++] = (struct run){ 0, SHORT_STAND + 1 };
+    for (int i = 0; i < s->count; i++) to.runs[to.count++] = s->runs[i];
+    if (!to.count && !of.free_in) to.runs[to.count++] = (struct run){ 0, SHORT_STAND + 1 };
+    if (!to.count) return to;
+    if (to.runs[0].first <= AT_ONCE_THERE) to.runs[0].first = 0;
+    struct run *last = &to.runs[to.count - 1];
+    if (last->after >= n - AT_ONCE_THERE + 1) last->after = n;
+    else if (!of.free_out) { to.runs[to.count++] = (struct run){ n - SHORT_STAND - 1, n }; last++; }
+    if (!of.free_out && ends->last[side].y > ends->floor + FOOT_IS_UP && last->after - 1 - last->first > LONG_STAND) {
+        last->after = n - LEAVES_AIR + 1;
+        to.runs[to.count++] = (struct run){ n - IN_AIR, n };
+    }
+    if (!of.free_in && ends->first[side].y > ends->floor + FOOT_IS_UP && to.runs[0].after - 1 - to.runs[0].first > LONG_STAND) {
+        memmove(to.runs + 1, to.runs, to.count++ * sizeof *to.runs);
+        to.runs[1].first = LEAVES_AIR;
+        to.runs[0] = (struct run){ 0, IN_AIR + 1 };
+    }
+    return to;
+}
+
+static struct vec stands_where(const struct vec *ball, struct run r, double floor_is)
+{
+    int last = r.after - 1, off = (last - r.first) / OF_STAND, count = 0;
+    struct vec sum = { 0 };
+    for (int f = r.first + off; f <= last - off; f++, count++) sum = plus(sum, ball[f]);
+    return (struct vec){ sum.x / count, floor_is, sum.z / count };
+}
+
+/* From one stand to the next what is added goes over evenly, and a step is lifted at least a little. */
+static void step_over(const struct vec *ball, struct vec *by, int w, int u, double floor_is)
+{
+    struct vec from = by[w], to = by[u];
+    double way = max(u - w, 1), up = -INFINITY;
+    for (int f = w; f <= u; f++) {
+        by[f] = plus_times(from, minus(to, from), eased((f - w) / way));
+        up = fmax(up, ball[f].y + by[f].y - floor_is);
+    }
+    double far = long_is(minus(plus(ball[u], by[u]), plus(ball[w], by[w]))), needed = far > NO_STEP ? LIFTS + LIFTS_MORE * fmin(far, LONGEST) : 0;
+    for (int f = w; f <= u && up < needed; f++) by[f].y += (needed - fmax(up, 0)) * pow(sin(HALF_ROUND * (f - w) / way), 2);
+}
+
+/* How far the ball of a foot is to be moved in each frame; and how much it stands. */
+static void set_foot_down(const struct vec *ball, const struct stands *own, struct stretch of, const struct ends *ends, int side, const struct foot_text *said, int said_count,
+                          struct vec *by, double *stands)
+{
+    int n = of.count;
+    struct stands all = with_ends(own, of, ends, side);
+    struct vec *raw = room_for(n, sizeof *raw);
+    double *on = room_for(n, sizeof *on);
+    for (int i = 0; i < all.count; i++) {
+        struct run r = all.runs[i];
+        struct vec spot = !i && !of.free_in ? ends->first[side] : i == all.count - 1 && !of.free_out ? ends->last[side] : stands_where(ball, r, ends->floor);
+        for (int f = r.first; f < r.after; f++) { raw[f] = minus(spot, ball[f]); on[f] = 1; }
+        if (i) step_over(ball, raw, all.runs[i - 1].after - 1, r.first, ends->floor);
+    }
+    for (int i = 0; i < said_count; i++) {
+        int first = max(said[i].frames.first - of.first, 0), last = min(said[i].frames.last - of.first, n - 1);
+        if (said[i].side != side || said[i].is != FOOT_LIFTED) continue;
+        for (int f = first; f <= last; f++) {
+            double goal = ends->floor + said[i].high * pow(sin(HALF_ROUND * (f - first) / max(last - first, 1)), LIFT_ROUND);
+            raw[f].y += fmax(goal - (ball[f].y + raw[f].y), 0);
+        }
+    }
+    if (all.count) {
+        struct run first = all.runs[0], last = all.runs[all.count - 1];
+        for (int f = 0; f < first.first; f++) raw[f] = raw[first.first];
+        for (int f = last.after; f < n; f++) raw[f] = raw[last.after - 1];
+    }
+    even_columns(&raw->x, n, 3, SET_EVENED, false, &by->x);
+    even_softly(on, n, STANDS_EVENED, stands);
+    for (int f = 0; f < n; f++) stands[f] += STANDS_LEAST;
+    free(all.runs);
+    free(raw);
+    free(on);
+}
+
+void feet_set_down(const struct skeleton *s, struct vec *const ankles[SIDES], struct vec *hips, struct quat *const feet[SIDES], const struct stands stands[SIDES], struct stretch of,
+                   const struct ends *ends, const struct foot_text *said, int said_count)
+{
+    int n = of.count;
+    struct vec *by[SIDES], *ball = room_for(n, sizeof *ball), *raw = room_for(n, sizeof *raw), *along = room_for(n, sizeof *along);
+    double *on[SIDES];
+    for (int side = 0; side < SIDES; side++) {
+        by[side] = room_for(n, sizeof *by[side]);
+        on[side] = room_for(n, sizeof *on[side]);
+        for (int f = 0; f < n; f++) ball[f] = plus(ankles[side][f], turn_vec(feet[side][f], s->place[s->is[on_side(TOE, side)]]));
+        set_foot_down(ball, &stands[side], of, ends, side, said, said_count, by[side], on[side]);
+    }
+    for (int f = 0; f < n; f++) raw[f] = times(plus(times(by[LEFT][f], on[LEFT][f]), times(by[RIGHT][f], on[RIGHT][f])), 1 / (on[LEFT][f] + on[RIGHT][f]));
+    even_columns(&raw->x, n, 3, HIPS_EVENED, false, &along->x);
+    for (int f = 0; f < n; f++) {
+        hips[f] = plus(hips[f], along[f]);
+        for (int side = 0; side < SIDES; side++) ankles[side][f] = plus(ankles[side][f], by[side][f]);
+    }
+    for (int side = 0; side < SIDES; side++) { free(by[side]); free(on[side]); }
+    free(ball);
+    free(raw);
+    free(along);
+}
+
+/* ---- Hips over the feet ---- */
+
+void hips_over_feet(const struct skeleton *s, struct vec *hips, struct vec *const offs[SIDES], struct vec *const ankles[SIDES], int count)
+{
+    enum { TIMES = 90 };
+    static const double STRETCHED = 0.996, OVER = 0.9, UP = 0.25;    /* of a leg's length; how much of what is missing they go each time, over the floor and up */
+    static const double PUSH_EVENED = 4, WAY_EVENED = 3;             /* frames */
+    struct vec *go = room_for(count, sizeof *go), *push = room_for(count, sizeof *push), *even = room_for(count, sizeof *even);
+    double legs[SIDES];
+    for (int side = 0; side < SIDES; side++) legs[side] = long_is(s->place[s->is[on_side(CALF, side)]]) + long_is(s->place[s->is[on_side(FOOT, side)]]);
+    for (int time = 0; time < TIMES; time++) {
+        for (int f = 0; f < count; f++) {
+            push[f] = (struct vec){ 0 };
+            for (int side = 0; side < SIDES; side++) {
+                struct vec way = minus(ankles[side][f], plus(plus(hips[f], go[f]), offs[side][f]));
+                double far = long_is(way), lacks = fmax(far - legs[side] * STRETCHED, 0) / far;
+                push[f] = plus(push[f], (struct vec){ way.x * lacks * OVER, way.y * lacks * UP, way.z * lacks * OVER });
+            }
+        }
+        even_columns(&push->x, count, 3, PUSH_EVENED, false, &even->x);
+        for (int f = 0; f < count; f++) go[f] = plus(go[f], even[f]);
+    }
+    even_columns(&go->x, count, 3, WAY_EVENED, false, &even->x);
+    for (int f = 0; f < count; f++) hips[f] = plus(hips[f], even[f]);
+    free(go);
+    free(push);
+    free(even);
+}
+
+/* ---- On her feet ---- */
+
+void stand_on_feet(const struct skeleton *s, struct moves *m, const struct soles *soles, struct stretch of, const struct foot_text *said, int said_count)
+{
+    int n = m->frames;
+    struct vec *at = room_for(s->count, sizeof *at), *hips = room_for(n, sizeof *hips), *spots[SIDES][SPOTS], *ankles[SIDES], *offs[SIDES], *moved[MOVED], *hip = room_for(n, sizeof *hip);
+    struct quat *round = room_for(s->count, sizeof *round), *pelvis = room_for(n, sizeof *pelvis), *thighs[SIDES], *feet[SIDES];
+    bool *in_air[SIDES];
+    for (int k = 0; k < MOVED; k++) moved[k] = room_for(n, sizeof *moved[k]);
+    for (int side = 0; side < SIDES; side++) {
+        for (int spot = 0; spot < SPOTS; spot++) spots[side][spot] = room_for(n, sizeof(struct vec));
+        ankles[side] = room_for(n, sizeof *ankles[side]);
+        offs[side] = room_for(n, sizeof *offs[side]);
+        thighs[side] = room_for(n, sizeof *thighs[side]);
+        feet[side] = room_for(n, sizeof *feet[side]);
+    }
+    for (int f = 0; f < n; f++) {
+        skeleton_pose(s, m, f, at, round);
+        hips[f] = at[s->is[PELVIS]];
+        pelvis[f] = round[s->is[PELVIS]];
+        for (int side = 0; side < SIDES; side++) {
+            int foot = s->is[on_side(FOOT, side)], thigh = s->is[on_side(THIGH, side)];
+            ankles[side][f] = at[foot];
+            feet[side][f] = round[foot];
+            thighs[side][f] = round[thigh];
+            offs[side][f] = minus(at[thigh], hips[f]);
+            for (int spot = 0; spot < SPOTS; spot++) spots[side][spot][f] = plus(at[foot], turn_vec(round[foot], soles->spots[side][spot]));
+        }
+    }
+    for (int side = 0; side < SIDES; side++) in_air[side] = room_for(n, sizeof *in_air[side]);
+    for (int i = 0; i < said_count; i++) for (int f = max(said[i].frames.first - of.first, 0); f <= min(said[i].frames.last - of.first, n - 1); f++) in_air[said[i].side][f] = said[i].is != FOOT_STANDS;
+    footwork_solve(spots, hips, n, in_air, moved);
+    for (int side = 0; side < SIDES; side++) free(in_air[side]);
+    for (int f = 0; f < n; f++) {
+        hips[f] = plus(hips[f], moved[MOVED_HIPS][f]);
+        for (int side = 0; side < SIDES; side++) ankles[side][f] = plus(ankles[side][f], moved[side][f]);
+    }
+    hips_within_reach(s, hips, offs, ankles, n);
+    for (int side = 0; side < SIDES; side++) {
+        for (int f = 0; f < n; f++) hip[f] = plus(hips[f], offs[side][f]);
+        knee_soften(s, side, hip, ankles[side], n);
+        struct quat *thigh = moves_turn(m, s, s->is[on_side(THIGH, side)]), *calf = moves_turn(m, s, s->is[on_side(CALF, side)]), *foot = moves_turn(m, s, s->is[on_side(FOOT, side)]);
+        for (int f = 0; f < n; f++) {
+            struct quat upper = thighs[side][f], lower;
+            leg_bend(s, side, &upper, &lower, hip[f], ankles[side][f]);
+            thigh[f] = unit_quat(both(back(pelvis[f]), upper));
+            calf[f] = unit_quat(both(back(upper), lower));
+            foot[f] = unit_quat(both(back(lower), feet[side][f]));
+        }
+    }
+    struct vec *to = moves_place(m, s, s->is[HIPS]);
+    for (int f = 0; f < n; f++) to[f] = hips[f];
+    for (int side = 0; side < SIDES; side++) {
+        for (int spot = 0; spot < SPOTS; spot++) free(spots[side][spot]);
+        free(ankles[side]);
+        free(offs[side]);
+        free(thighs[side]);
+        free(feet[side]);
+    }
+    for (int k = 0; k < MOVED; k++) free(moved[k]);
+    free(at);
+    free(hips);
+    free(hip);
+    free(round);
+    free(pelvis);
+}

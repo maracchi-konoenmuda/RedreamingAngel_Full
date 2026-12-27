@@ -5,6 +5,7 @@
 #include "skin.h"
 #include "bone_name.h"
 #include "memory.h"
+#include "pose.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -53,18 +54,80 @@ static void choose_in_part(const struct character *c, const struct part *part, b
     free(those);
 }
 
-void skin_choose(const struct character *c, bool (*is_wanted)(const char *bone), double same, int each, struct skin *s)
+static void begin_skin(const struct character *c, struct skin *s)
 {
     size_t vertices = 0, joints = 0;
     for (uint32_t i = 0; i < c->part_count; i++) { vertices += c->parts[i].head->vertices; joints += c->parts[i].head->joints; }
     *s = (struct skin){ .joints = room_for(joints, sizeof *s->joints), .points = room_for(vertices, sizeof *s->points) };
+}
+static void add_joints(struct skin *s, const struct part *part)
+{
+    memcpy(s->joints + s->joint_count, part->joints, part->head->joints * sizeof *part->joints);
+    s->joint_count += (int)part->head->joints;
+}
+
+void skin_choose(const struct character *c, bool (*is_wanted)(const char *bone), double same, int each, struct skin *s)
+{
+    begin_skin(c, s);
     for (uint32_t i = 0; i < c->part_count; i++) {
         const struct part *part = &c->parts[i];
         if (part->head->shown != PART_SHOWN) continue;
         choose_in_part(c, part, is_wanted, same, each, s);
-        memcpy(s->joints + s->joint_count, part->joints, part->head->joints * sizeof *part->joints);
-        s->joint_count += (int)part->head->joints;
+        add_joints(s, part);
     }
+}
+
+void skin_choose_look(const struct character *c, enum look look, struct skin *s)
+{
+    begin_skin(c, s);
+    for (uint32_t i = 0; i < c->part_count; i++) {
+        const struct part *part = &c->parts[i];
+        bool *wanted = room_for(part->head->vertices, sizeof *wanted);
+        for (uint32_t k = 0; k < part->head->patches && part->head->shown == PART_SHOWN; k++) {
+            const struct file_patch *patch = &part->patches[k];
+            if (patch->material >= c->material_count || c->materials[patch->material].look != (uint32_t)look) continue;
+            for (uint32_t n = 0; n < patch->count; n++) wanted[part->indices[patch->first + n]] = true;
+        }
+        for (uint32_t v = 0; v < part->head->vertices; v++) if (wanted[v]) add_point(s, c, part, &part->vertices[v]);
+        add_joints(s, part);
+        free(wanted);
+    }
+}
+
+void skin_as_built(const struct character *c, const struct skin *s, struct vector *at)
+{
+    static const struct clip NOTHING_MOVES = { .rate = 1, .length = 1 };
+    struct pose built;
+    struct matrix *moved = room_for(s->joint_count, sizeof *moved);
+    if (!pose_create(c, &built)) stop_for_memory();
+    pose_take(c, &NOTHING_MOVES, 0, &built);
+    pose_place(c, (struct spot){ 0 }, &built);
+    skin_place(s, built.places, moved, at);
+    pose_free(&built);
+    free(moved);
+}
+
+/* The game calls a foot's bones Bip001 L Foot, and what hangs on it Skn_L_Shoe_01 and the like. */
+static bool moves_shoe(const char *bone)
+{
+    static const char *const THOSE[] = { "L Foot", "L Toe", "R Foot", "R Toe", "_L_Foot", "_L_Toe", "_L_Heel", "_L_Shoe", "_R_Foot", "_R_Toe", "_R_Heel", "_R_Shoe" };
+    for (int i = 0; i < _countof(THOSE); i++) if (strstr(bone, THOSE[i])) return true;
+    return false;
+}
+
+void skin_choose_soles(const struct character *c, struct skin *s)
+{
+    static const double SAME = 0.0001;    /* m */
+    static const float THICK = 0.045f;    /* m; what is so little over the lowest point of a shoe is its sole */
+    float lowest[2] = { INFINITY, INFINITY };
+    int left = 0;
+    skin_choose(c, moves_shoe, SAME, 1, s);
+    struct vector *at = room_for(s->count, sizeof *at);
+    skin_as_built(c, s, at);
+    for (int i = 0; i < s->count; i++) lowest[s->points[i].left] = fminf(lowest[s->points[i].left], at[i].y);
+    for (int i = 0; i < s->count; i++) if (at[i].y < lowest[s->points[i].left] + THICK) s->points[left++] = s->points[i];
+    s->count = left;
+    free(at);
 }
 
 void skin_free(struct skin *s)
@@ -87,4 +150,12 @@ void skin_place(const struct skin *s, const struct matrix *places, struct matrix
         }
         at[i] = (struct vector){ sum[0], sum[1], sum[2] };
     }
+}
+
+bool skin_is_clothes(const char *bone)
+{
+    static const char *const THOSE[] = { "Skirt", "Dress", "Pelvis", "Thigh_Twist" };
+    const char *name = name_on_body(bone);
+    for (int i = 0; i < _countof(THOSE); i++) if (strstr(bone, THOSE[i])) return true;
+    return name && !strcmp(name, "Spine");
 }

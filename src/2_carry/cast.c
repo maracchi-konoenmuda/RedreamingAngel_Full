@@ -1,0 +1,204 @@
+/* cast.c: opens all that a section is carried over from: the figure on whose skeleton the movement is stored, the dancers and their dances, and the readings.
+ * In:     the dance's text and the private files it names
+ * Out:    all of it, ready to be worked with; or in plain words what is wrong with which file
+ * Test:   tests/2_carry/test_carry.c */
+#include "cast.h"
+#include "memory.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef wchar_t path_of[PATH_ROOM];
+
+/* path is also what is told if something is wrong with the file. */
+static bool path_to(path_of path, const wchar_t *folder, const wchar_t *file, char *why)
+{
+    return _snwprintf_s(path, PATH_ROOM, _TRUNCATE, L"%s/%s", folder, file) > 0 || refuse(why, "the path of %ls is too long.", file);
+}
+static bool blame(const wchar_t *path, const char *because, char *why) { return refuse(why, "%ls: %s", path, because); }
+
+/* ---- The dancers ---- */
+
+static double leg_against(const struct skeleton *her, const struct skeleton *stored) { return thousandth(her->leg / stored->leg); }
+
+static bool open_character(const wchar_t *data, struct dancer *d, char *why)
+{
+    path_of path;
+    char because[REASON_ROOM];
+    const struct dancer_text *t = d->text;
+    if (!path_to(path, data, t->file, why)) return false;
+    if (!character_open(path, &d->character, because)) return blame(path, because, why);
+    if (!path_to(path, data, t->dance, why)) return false;
+    if (!dance_file_open(path, &d->character, NULL, &d->dance, because)) return blame(path, because, why);
+    shoes_take(&d->character, d->shoes);
+    if (!t->outfit) return true;
+    if (!path_to(path, data, t->outfit, why)) return false;
+    if (!character_open_outfit(path, &d->character, &d->outfit, because)) return blame(path, because, why);
+    if (!path_to(path, data, t->outfit_dance, why)) return false;
+    if (!dance_file_open(path, &d->outfit, &d->dance, &d->outfit_dance, because)) return blame(path, because, why);
+    shoes_take(&d->outfit, d->shoes);
+    return true;
+}
+
+static bool open_film(const wchar_t *folder, const char *name, const struct cast *cast, const struct dancer *d, struct film *film, char *why)
+{
+    path_of path, file;
+    char because[REASON_ROOM];
+    swprintf_s(file, PATH_ROOM, L"%hs.motion", name);
+    if (!path_to(path, folder, file, why)) return false;
+    if (!film_open(path, &cast->stored.skeleton, film, because)) return blame(path, because, why);
+    if (film->frames != (int)d->dance.clip.frames) return refuse(why, "%ls has %d frames, and the dance of %s has %u.", path, film->frames, name, d->dance.clip.frames);
+    return true;
+}
+
+static bool open_dancer(struct cast *cast, int i, const struct asked *asked, char *why)
+{
+    struct dancer *d = &cast->dancers[i];
+    struct on_stage *who = &cast->on_stage[i];
+    char because[REASON_ROOM];
+    d->text = &asked->text->dancers[i];
+    if (!open_character(asked->data, d, why)) return false;
+    if (!skeleton_open(&d->character, &cast->stored.skeleton, &who->skeleton, because)) return refuse(why, "%s: %s", d->text->name, because);
+    clip_moves(d->character.stands, &who->skeleton, &who->stands);
+    who->larger = leg_against(&who->skeleton, &cast->stored.skeleton);
+    who->shoulders = d->text->shoulders;
+    who->mark = (struct vec){ d->text->mark_x, 0, d->text->mark_z };
+    d->reaching = (struct reaching){ .skeleton = &who->skeleton, .mark = who->mark };
+    reach_spots(&d->character, &d->reaching);
+    if (d->text->outfit) reach_spots(&d->outfit, &d->reaching);
+    return open_film(asked->film, d->text->name, cast, d, &who->film, why);
+}
+
+/* ---- What was read of them ---- */
+
+static bool open_parts(const struct asked *asked, const struct studio *studio, struct seen (*parts)[MOST_READINGS], int *count, char *why)
+{
+    const struct dance_text *t = asked->text;
+    int begins = dance_text_frame(t->begins);
+    struct frames f = { asked->stretch.first + begins, asked->stretch.first + asked->stretch.count - 1 + begins };
+    path_of path, file;
+    char because[REASON_ROOM];
+    *count = 0;
+    if (asked->reading) {
+        *count = 1;
+        for (int i = 0; i < t->dancer_count; i++) {
+            swprintf_s(file, PATH_ROOM, L"%hs.reading", t->dancers[i].name);
+            if (!path_to(path, asked->reading, file, why)) return false;
+            if (!seen_open(path, &parts[i][0], because)) return blame(path, because, why);
+        }
+        return true;
+    }
+    for (int k = 0; k < t->reading_count; k++) {
+        const struct reading_text *r = &t->readings[k];
+        struct seen_outlines outlines;
+        path_of folder;
+        if (r->frames.last < f.first || r->frames.first > f.last) continue;
+        if (!path_to(folder, asked->data, r->folder, why) || !path_to(path, folder, r->outlines, why)) return false;
+        if (!seen_outlines_open(path, &outlines, because)) return blame(path, because, why);
+        bool right = true;
+        for (int i = 0; right && i < t->dancer_count; i++) {
+            struct seen *seen = &parts[i][*count];
+            right = seen_open_earlier(folder, t->dancers[i].name, &outlines, t->dancers[i].outline, studio, true, seen, because) || blame(folder, because, why);
+            seen->begins = r->begins;
+        }
+        seen_outlines_free(&outlines);
+        ++*count;
+        if (!right) return false;
+    }
+    return *count || refuse(why, "the dance's text names no reading of these frames.");
+}
+
+static bool take_parts(struct cast *cast, const struct asked *asked, const struct studio *studio, const struct seen (*parts)[MOST_READINGS], int count, char *why)
+{
+    char because[REASON_ROOM];
+    for (int i = 0; i < cast->count; i++) {
+        struct frames lost[MOST_LOST];
+        int lost_count = 0;
+        for (int k = 0; k < asked->text->lost_count; k++) {
+            if (asked->text->lost[k].dancer != i) continue;
+            if (lost_count == MOST_LOST) return refuse(why, "%s has more than %d lines \"lost\".", cast->dancers[i].text->name, MOST_LOST);
+            lost[lost_count++] = asked->text->lost[k].frames;
+        }
+        if (!taken_make(parts[i], count, studio, asked->text->begins, asked->stretch, lost, lost_count, &cast->on_stage[i].taken, because))
+            return refuse(why, "the reading of %s: %s", cast->dancers[i].text->name, because);
+    }
+    return true;
+}
+
+static bool open_readings(struct cast *cast, const struct asked *asked, char *why)
+{
+    struct seen (*parts)[MOST_READINGS] = room_for(cast->count, sizeof *parts);
+    struct studio studio;
+    path_of path;
+    char because[REASON_ROOM];
+    int count = 0;
+    bool right = path_to(path, asked->data, asked->text->studio, why) && (studio_open(path, &studio, because) || blame(path, because, why));
+    right = right && open_parts(asked, &studio, parts, &count, why) && take_parts(cast, asked, &studio, parts, count, why);
+    for (int i = 0; i < cast->count; i++) for (int k = 0; k < count; k++) seen_free(&parts[i][k]);
+    free(parts);
+    return right;
+}
+
+/* ---- All of it ---- */
+
+/* Lines "dances <first frame> <how many> <name>"; what others say is not of use here. Without a file it is one stretch. */
+static bool open_stretches(struct cast *cast, const struct asked *asked, int frames, char *why)
+{
+    path_of path;
+    char line[512];
+    int first, count;
+    if (!asked->text->stretches[0]) {
+        cast->stretches[cast->stretch_count++] = (struct frames){ 0, frames - 1 };
+        return true;
+    }
+    if (!path_to(path, asked->data, asked->text->stretches, why)) return false;
+    FILE *file = _wfopen(path, L"r");
+    if (!file) return blame(path, "it cannot be opened.", why);
+    bool right = true;
+    while (right && fgets(line, sizeof line, file)) {
+        if (sscanf(line, "dances %d %d", &first, &count) != 2) continue;
+        right = (first >= 0 && count > 1 && first + count <= frames && cast->stretch_count < _countof(cast->stretches)) || blame(path, "one of its stretches is not in the dance.", why);
+        if (right) cast->stretches[cast->stretch_count++] = (struct frames){ first, first + count - 1 };
+    }
+    fclose(file);
+    return right && (cast->stretch_count || blame(path, "it has no line \"dances\".", why));
+}
+
+static bool says_enough(const struct dance_text *t, char *why)
+{
+    const char *lacks = !t->studio[0] ? "studio" : !t->stored_on[0] ? "stored-on" : t->studio_larger <= 0 ? "studio-floor" : NULL;
+    return !lacks || refuse(why, "the dance's text has no line \"%s\".", lacks);
+}
+
+bool cast_open(struct cast *cast, const struct asked *asked, char why[REASON_ROOM])
+{
+    path_of path;
+    char because[REASON_ROOM];
+    *cast = (struct cast){ .count = asked->text->dancer_count };
+    if (!says_enough(asked->text, why) || !path_to(path, asked->data, asked->text->stored_on, why)) return false;
+    if (!stored_open(path, &cast->stored, because)) return blame(path, because, why);
+    cast->beside = beside_learn(&cast->stored);
+    for (int i = 0; i < cast->count; i++) if (!open_dancer(cast, i, asked, why)) return false;
+    return open_stretches(cast, asked, cast->on_stage[0].film.frames, why) && open_readings(cast, asked, why);
+}
+
+void cast_close(struct cast *cast)
+{
+    for (int i = 0; i < cast->count; i++) {
+        struct dancer *d = &cast->dancers[i];
+        struct on_stage *who = &cast->on_stage[i];
+        dance_file_close(&d->outfit_dance);
+        character_close(&d->outfit);
+        dance_file_close(&d->dance);
+        character_close(&d->character);
+        shoes_free(d->shoes);
+        skeleton_free(&who->skeleton);
+        moves_free(&who->stands);
+        moves_free(&who->moves);
+        taken_free(&who->taken);
+        film_close(&who->film);
+        free(who->moved);
+    }
+    if (cast->beside) beside_free(cast->beside);
+    stored_close(&cast->stored);
+}
