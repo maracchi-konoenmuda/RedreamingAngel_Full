@@ -1,6 +1,6 @@
 # The private files
 
-What is in `data/`. The files themselves are on the owner's computer only and never in git. They were copied on 2026-12-26 from the earlier project, "12-20-2026 Sunna in C", and each copy was compared with its original by checksum. `data/checksums.txt` lists every file with its checksum and where it came from.
+What is in `data/`. The files themselves are on the owner's computer only and never in git. Those in the folders 1 to 5 were copied on 2026-12-26 from the earlier project, "12-20-2026 Sunna in C", and each copy was compared with its original by checksum. `data/checksums.txt` lists each of them with its checksum and where it came from.
 
 | Folder | Files | Size | What it is | Made by | Accepted by the owner |
 |---|---|---|---|---|---|
@@ -9,6 +9,7 @@ What is in `data/`. The files themselves are on the owner's computer only and ne
 | `3_measures/` | 13 | 0.2 MB | camera, dancers' profiles, joint ranges, bars, notes | measured from the video and the game's clips | no |
 | `4_movement/` | 23 | 374 MB | the whole dance as movement, after each step | the earlier Python tools | build 1 only, as "okayish" |
 | `5_characters/` | 9 | 1402 MB | the three in both outfits, with the rough cut of the dance; the stage | the earlier extractor and tools | the game's own clips, but not how they go over into the next part |
+| `6_characters_and_dance/` | 13 | 886 MB | the three in both outfits without the clips of combat; their dance, a file for each outfit; `clips-that-are-gone.txt`, the list of what went | `build\separate.exe` from `5_characters/`, [as below](#how-6_characters_and_dance-was-made) | not yet |
 
 ## Good to know
 
@@ -16,6 +17,18 @@ What is in `data/`. The files themselves are on the owner's computer only and ne
 - From 36.5 to 87 s each dancer was read three ways: as filmed, `-mirror` and `-wide`. The rest was read once.
 - The movement is stored on Sunna's skeleton, hence `skeleton-of-the-movement/Sunna.character`. She is not in the dance.
 - `5_characters/together.txt` is no longer read: the marks and the beginning of the dance stand in `dances/redreaming-angel.txt`.
-- The characters' files still hold combat clips. They go when the dance is separated from the characters.
+- The viewer reads the characters and their dance from `6_characters_and_dance/` alone. Their earlier files in `5_characters/`, with dance and combat still in them, are kept until the owner has seen the result.
 - Some older notes in `3_measures/notes/` are out of date where `camera.json` or `song-bars.md` says otherwise.
 - Not copied: Kei's motion, the raw game data, and the characters as they were before faces and seams.
+
+## How `6_characters_and_dance/` was made
+
+In PowerShell, in the project's folder, after `.\build.cmd`. It can be run again: it gives the same files, and writes over none.
+
+    $from = "data\5_characters"
+    .\build\separate.exe --dance _Together_ReDreamingAngel --into data\6_characters_and_dance `
+        $from\Eldreda.character $from\Eldreda.Moonlit.outfit `
+        $from\Lindverne.form $from\Lindverne.Moonlit.outfit `
+        $from\Dracaene.form $from\Dracaene.Moonlit.outfit
+
+What goes and what stays, and how it is checked: [`src/0_separate/`](../src/0_separate/README.md). The form of the files: [`src/shared/form.h`](../src/shared/form.h).

@@ -7,7 +7,7 @@ How to get the same moment and the same camera in both viewers, to compare look 
     build\sunna_viewer.exe --script s.txt --character Sunbringer --assets <rough cut> --choices <own file> --pictures <own folder>
 
 - It lies in `C:\Users\zhipe\Desktop\Claude\12-20-2026 Sunna in C`. `--script` keeps it hidden; `--window` would show it.
-- `<rough cut>` is `.claude\worktrees\trio-dances-the-whole-song\build\rough-cut\assets` in that folder. Its characters are ours, byte for byte. The `assets\` of the main folder there hold an older dance.
+- `<rough cut>` is `.claude\worktrees\trio-dances-the-whole-song\build\rough-cut\assets` in that folder. Its characters are those of our `5_characters/`, byte for byte. The `assets\` of the main folder there hold an older dance.
 - `--choices` is a file in which it remembers the outfit: a fresh one for each run. Without `--choices` and `--pictures` it writes into its own folder.
 - `--without-glow` leaves the glow out.
 - Paths of pictures and reports are relative to the folder in which it is started. Runs side by side each need a folder of their own.
