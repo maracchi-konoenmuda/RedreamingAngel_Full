@@ -32,6 +32,19 @@ bool bytes_begin(struct bytes *b)
     return bytes_put(b, &none, sizeof none);
 }
 
+enum { WAIT_FOR_NAME = 10000, BETWEEN_TRIES = 100 };    /* ms. A virus scanner or the search of Windows may hold a new file, or one in a new folder, for a moment */
+
+bool file_name_it(const wchar_t *part, const wchar_t *path, char why[REASON_ROOM])
+{
+    for (int waited = 0;; waited += BETWEEN_TRIES) {
+        if (MoveFileExW(part, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true;
+        DWORD error = GetLastError();
+        bool held = error == ERROR_ACCESS_DENIED || error == ERROR_SHARING_VIOLATION;
+        if (!held || waited >= WAIT_FOR_NAME) return refuse(why, "%ls cannot be given its name (error %lu).", part, error);
+        Sleep(BETWEEN_TRIES);
+    }
+}
+
 bool bytes_keep_text(const struct bytes *b, const wchar_t *path, char why[REASON_ROOM])
 {
     wchar_t part[2 * MAX_PATH];
@@ -41,7 +54,7 @@ bool bytes_keep_text(const struct bytes *b, const wchar_t *path, char why[REASON
     bool whole = fwrite(b->all, 1, b->size, file) == b->size && !fflush(file);
     whole = !fclose(file) && whole;
     if (!whole) return refuse(why, "%ls cannot be written whole. Is the disk full?", part);
-    return MoveFileExW(part, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) || refuse(why, "%ls cannot be given its name (error %lu).", part, GetLastError());
+    return file_name_it(part, path, why);
 }
 
 bool bytes_keep(struct bytes *b, const wchar_t *path, const struct file_kind *kind, char why[REASON_ROOM])

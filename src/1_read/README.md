@@ -20,6 +20,22 @@ Nobody wears a reading before `over the video.mp4` was looked at.
 
 ffmpeg and the two models are programs of others. `models.py` only starts the models: it hands over what C has decided, and refuses every connection to another computer. Everything else is C.
 
+## Does the same come out as before?
+
+    build\read.exe --like <folder of an earlier reading> --from <the second it begins at> --order <its dancers, with commas between them>
+
+An earlier reading is one of `data/2_readings/` with all three ways. Its files say neither when it begins nor whose outline comes first; [`docs/data-list.md`](../../docs/data-list.md) does. The same frames are read again by the same outlines, and then compared: each way, and the three made one. `compared.txt` has every number, and the program ends with 1 if they are not the same.
+
+The owner accepted this limit on 2026-12-27:
+
+| | 95 of 100 values within | all others within |
+|---|---|---|
+| joints, against the hips | 2 mm | 20 mm |
+| place of the hips | 5 mm | 50 mm |
+| turn of each joint | 0.5 degrees | 5 degrees |
+
+Beyond the right column a value may be only at a moment that is in doubt, and each such moment is told. The smallest mistakes that were tried, such as a frame too late or one of the three ways missing, are four times as large as the left column.
+
 ## What comes out
 
 | File | What it is |
@@ -54,9 +70,13 @@ ffmpeg and the two models are programs of others. `models.py` only starts the mo
 | `task.c` | what GEM-X is given: the box round her, and what is painted over |
 | `models.py` | starts SAM 3.1 and GEM-X |
 | `bones.c` | the skeleton that GEM-X reads: what hangs on what |
+| `body.c` | what GEM-X has read, one way; turned back if it was mirrored |
 | `reading.c` | makes one reading of the three; writes and reads a `.reading` |
 | `doubts.c` | where a reading is not to be trusted, and by which limits |
 | `over.c` | lays it over the video |
+| `like.c` | reads an earlier reading again by its outlines |
+| `earlier.c` | the files of the earlier project |
+| `compare.c` | how far two readings are apart, and the limit |
 | `run.c` | starts another program without a window |
 | `work.c` | the folder of a reading, and what of it is done |
 | `bytes.c`, `files.h` | how the files are written, and how they are laid out |

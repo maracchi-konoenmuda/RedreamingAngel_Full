@@ -3,6 +3,7 @@
  * Out:    a video of that stretch: each dancer's outline and joints in her color; pale, and with a red mark over her, where the reading is in doubt
  * Test:   tests/1_read/test_read.c */
 #include "over.h"
+#include "bytes.h"
 #include "dance_text.h"
 #include "run.h"
 #include <windows.h>
@@ -126,5 +127,5 @@ bool over_make(const struct over *o, char why[REASON_ROOM])
     bool shown = program_end(&shows, why), taken = program_end(&takes, why);
     if (!shown || !taken) return false;
     if (frame < o->outlines->head.frames) return refuse(why, "the video ended after %d of %d frames.", frame, o->outlines->head.frames);
-    return MoveFileExW(part, o->into, MOVEFILE_REPLACE_EXISTING) || refuse(why, "%ls cannot be given its name (error %lu).", part, GetLastError());
+    return file_name_it(part, o->into, why);
 }

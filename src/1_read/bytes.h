@@ -16,3 +16,4 @@ bool bytes_put(struct bytes *b, const void *from, size_t size);         /* false
 bool bytes_keep(struct bytes *b, const wchar_t *path, const struct file_kind *kind, char why[REASON_ROOM]);    /* writes the file over one of that name */
 bool bytes_keep_text(const struct bytes *b, const wchar_t *path, char why[REASON_ROOM]);                        /* the same without a head */
 void bytes_free(struct bytes *b);
+bool file_name_it(const wchar_t *part, const wchar_t *path, char why[REASON_ROOM]);    /* a file or a folder that is whole gets its real name */

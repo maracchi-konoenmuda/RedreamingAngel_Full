@@ -33,3 +33,4 @@ In PowerShell, in the project's folder, after `.\build.cmd`. It can be run again
         $from\Dracaene.form $from\Dracaene.Moonlit.outfit
 
 What goes and what stays, and how it is checked: [`src/0_separate/`](../src/0_separate/README.md). The form of the files: [`src/shared/form.h`](../src/shared/form.h).
+- Of `2_readings/`, four have all three ways: `pre-chorus-1-and-build-1` begins at 36.5 s, `chorus-1-one` at 47.5, `chorus-1-two` at 60.5 and `chorus-1-three` at 73.5. Their outlines are in the order Dracaene, Lindverne, Eldreda.

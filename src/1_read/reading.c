@@ -1,5 +1,5 @@
 /* reading.c: a dancer as she was read: three ways, and those made one.
- * In:     the three files of GEM-X; or a .reading
+ * In:     her body as each of the three ways has it; or a .reading
  * Out:    a .reading; or what is in it
  * Test:   tests/1_read/test_read.c */
 #include "reading.h"
@@ -8,102 +8,6 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-
-static const double REBUILT_WITHIN = 0.005;    /* m, on the mean of a stretch. The earlier readings were within 0.001: the model bends a little at the joints. Above it bones.c is wrong */
-
-struct body {                                  /* one way, turned back if it was mirrored */
-    int frames;
-    struct bones bones;
-    float (*still)[3], (*points)[3];
-    double (*places)[3], (*turned)[4];
-};
-
-static void body_free(struct body *b)
-{
-    free(b->still);
-    free(b->points);
-    free(b->places);
-    free(b->turned);
-    *b = (struct body){ 0 };
-}
-
-/* The turns put together have to lead to where the model has the joints. */
-static bool turns_fit(const struct body *b, const float (*places)[3], char *why)
-{
-    int joints = b->bones.count;
-    for (int j = 1; j < joints; j++) {
-        int parent = b->bones.parent[j];
-        double off = 0, bone[3], there[3];
-        for (int k = 0; k < 3; k++) bone[k] = (double)b->still[j][k] - b->still[parent][k];
-        for (int f = 0; f < b->frames; f++) {
-            const float (*p)[3] = places + (size_t)f * joints;
-            double sum = 0;
-            turn_place(b->turned[(size_t)f * joints + parent], bone, there);
-            for (int k = 0; k < 3; k++) { double d = p[parent][k] + there[k] - p[j][k]; sum += d * d; }
-            off += sqrt(sum) / b->frames;
-        }
-        if (!(off <= REBUILT_WITHIN)) return refuse(why, "its turns do not lead to its joints: %s is off by %.1f mm.", b->bones.names[j], off * 1000);
-    }
-    return true;
-}
-
-/* In a mirror left is right, and what turns one way turns the other. */
-static void turn_back(struct body *b)
-{
-    int joints = b->bones.count;
-    double (*places)[3] = malloc(joints * sizeof *places), (*turned)[4] = malloc(joints * sizeof *turned);
-    float (*points)[3] = malloc(joints * sizeof *points);
-    for (int f = 0; places && turned && points && f < b->frames; f++) {
-        size_t at = (size_t)f * joints;
-        memcpy(places, b->places + at, joints * sizeof *places);
-        memcpy(turned, b->turned + at, joints * sizeof *turned);
-        memcpy(points, b->points + at, joints * sizeof *points);
-        for (int j = 0; j < joints; j++) {
-            int other = b->bones.other[j];
-            for (int k = 0; k < 3; k++) b->places[at + j][k] = k ? places[other][k] : -places[other][k];
-            for (int k = 0; k < 4; k++) b->turned[at + j][k] = k == 1 || k == 2 ? -turned[other][k] : turned[other][k];
-            for (int k = 0; k < 3; k++) b->points[at + j][k] = k ? points[other][k] : PICTURE_WIDE - 1 - points[other][k];
-        }
-    }
-    free(places);
-    free(turned);
-    free(points);
-}
-
-static bool all_finite(const float *numbers, size_t count)
-{
-    for (size_t i = 0; i < count; i++) if (!isfinite(numbers[i])) return false;
-    return true;
-}
-
-static bool body_open(const wchar_t *path, enum way way, int frames, struct body *b, char *why)
-{
-    struct reader r = { .why = why };
-    const uint8_t *file = file_open(path, &BODY_FILE, &r);
-    const int32_t *head = file ? take(&r, 2, sizeof *head, "its beginning") : NULL;
-    bool right = head && (head[0] == frames || refuse(why, "it has %d frames, and %d are needed.", head[0], frames))
-              && ((head[1] > 0 && head[1] <= MOST_JOINTS) || refuse(why, "it has %d joints.", head[1]));
-    size_t joints = right ? head[1] : 0, all = joints * frames;
-    const void *names = right ? take(&r, joints, NAME_ROOM, "the names") : NULL;
-    const float (*still)[3] = names ? take(&r, joints, sizeof *still, "how she stands") : NULL, (*places)[3] = still ? take(&r, all, sizeof *places, "the joints") : NULL;
-    const float (*against)[3] = places ? take(&r, all, sizeof *against, "the turns") : NULL, (*points)[3] = against ? take(&r, all, sizeof *points, "the places in the picture") : NULL;
-    right = points && bones_know(&b->bones, names, (int)joints, why)
-         && ((all_finite(*still, joints * 3) && all_finite(*places, 3 * 3 * all)) || refuse(why, "it holds something that is no number."));
-    if (right) {
-        *b = (struct body){ frames, b->bones, malloc(joints * sizeof *b->still), malloc(all * sizeof *b->points), malloc(all * sizeof *b->places), malloc(all * sizeof *b->turned) };
-        right = (b->still && b->points && b->places && b->turned) || refuse(why, "there is no memory for it.");
-    }
-    if (right) {
-        memcpy(b->still, still, joints * sizeof *still);
-        memcpy(b->points, points, all * sizeof *points);
-        for (size_t i = 0; i < all; i++) for (int k = 0; k < 3; k++) b->places[i][k] = places[i][k];
-        for (int f = 0; f < frames; f++) bones_turn(&b->bones, against + f * joints, b->turned + f * joints);
-        right = turns_fit(b, places, why);
-        if (right && way == MIRRORED) turn_back(b);
-    }
-    file_close(file);
-    return right;
-}
 
 static double middle_of_three(double a, double b, double c) { return max(min(a, b), min(max(a, b), c)); }
 
@@ -171,18 +75,13 @@ static bool put_reading(const struct body ways[WAYS], const struct outlines *o, 
     return right;
 }
 
-bool reading_make(const wchar_t *const bodies[WAYS], const struct outlines *o, int dancer, const struct lens *lens, struct bytes *made, char why[REASON_ROOM])
+bool reading_make(const struct body ways[WAYS], const struct outlines *o, int dancer, const struct lens *lens, struct bytes *made, char why[REASON_ROOM])
 {
-    struct body ways[WAYS] = { 0 };
-    bool right = true;
-    char because[REASON_ROOM];
-    for (int w = 0; right && w < WAYS; w++) {
-        right = body_open(bodies[w], (enum way)w, o->head.frames, &ways[w], because) || refuse(why, "%ls: %s", bodies[w], because);
-        right = right && (!memcmp(ways[w].bones.names, ways->bones.names, sizeof ways->bones.names) || refuse(why, "%ls: its joints are not those of the others.", bodies[w]));
+    for (int w = 0; w < WAYS; w++) {
+        if (ways[w].frames != o->head.frames) return refuse(why, "%s was read in %d frames, and there are outlines of %d.", o->names[dancer], ways[w].frames, o->head.frames);
+        if (memcmp(ways[w].bones.names, ways->bones.names, sizeof ways->bones.names)) return refuse(why, "the three ways to read %s have not the same joints.", o->names[dancer]);
     }
-    right = right && (put_reading(ways, o, dancer, lens, made) || refuse(why, "there is no memory for the reading."));
-    for (int w = 0; w < WAYS; w++) body_free(&ways[w]);
-    return right;
+    return put_reading(ways, o, dancer, lens, made) || refuse(why, "there is no memory for the reading.");
 }
 
 static bool take_joints(struct reader *from, size_t all, struct joints *j)

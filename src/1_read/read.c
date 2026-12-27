@@ -1,8 +1,10 @@
 /* read.c: reads a section of the rehearsal video again: who is where, by SAM 3.1, and how each body moves, by GEM-X, each dancer three ways.
- * In:     the name of a section; the dance's text file; in data/ the video, the song, 3_measures/camera.json, 7_read_again/models.txt and who-is-who.txt
+ *         With --like it reads the frames of an earlier reading by the same outlines, and says whether the same comes out.
+ * In:     the name of a section, or the folder of an earlier reading; the dance's text file; in data/ the video, the song, 3_measures/camera.json, 7_read_again/models.txt and who-is-who.txt
  * Out:    in 7_read_again/<section>/: a .reading of each dancer, their outlines, the moments of doubt, and the reading laid over the video
  * Test:   tests/1_read/test_read.c */
 #include "doubts.h"
+#include "like.h"
 #include "over.h"
 #include "place.h"
 #include "run.h"
@@ -27,6 +29,8 @@ static struct {
     struct lens lens;
     wchar_t data[MAX_PATH], video[PATH_ROOM], song[PATH_ROOM], models[MAX_PATH], launcher[MAX_PATH], log[PATH_ROOM];
     wchar_t outlines[PATH_ROOM], readings[MOST_DANCERS][PATH_ROOM];
+    bool is_like;                        /* an earlier reading is read again, and no section */
+    struct earlier earlier;
 } now;
 
 static void say(const char *what)
@@ -66,16 +70,16 @@ static bool find_all(const wchar_t *data, const wchar_t *dance, char *why)
 }
 
 /* What the folder is of, in words: the frames, and which video. Its size and time tell it from another one. */
-static bool begin_work(const char *section, const wchar_t *into, char *why)
+static bool begin_work(const char *name, const wchar_t *into, char *why)
 {
     WIN32_FILE_ATTRIBUTE_DATA video;
     wchar_t folder[PATH_ROOM];
     char read_from[1024];
     GetFileAttributesExW(now.video, GetFileExInfoStandard, &video);
     ULONGLONG size = (ULONGLONG)video.nFileSizeHigh << 32 | video.nFileSizeLow;
-    sprintf_s(read_from, sizeof read_from, "%s: frames %d to %d of a video of %llu bytes, by a lens of %.2f px with its middle at %.2f, %.2f\n", section, now.stretch.first,
+    sprintf_s(read_from, sizeof read_from, "%s: frames %d to %d of a video of %llu bytes, by a lens of %.2f px with its middle at %.2f, %.2f\n", name, now.stretch.first,
               now.stretch.first + now.stretch.frames - 1, size, now.lens.focal, now.lens.middle_x, now.lens.middle_y);
-    swprintf_s(folder, PATH_ROOM, L"%s\\%s\\%hs", now.data, FOLDER, section);
+    swprintf_s(folder, PATH_ROOM, L"%s\\%s\\%hs", now.data, FOLDER, name);
     if (!work_begin(&now.work, into ? into : folder, read_from, why)) return false;
     work_path(&now.work, false, now.log, L"log.txt");
     work_path(&now.work, false, now.outlines, L"dancers.outlines");
@@ -96,7 +100,7 @@ static bool take_pictures(wchar_t pictures[PATH_ROOM], char *why)
         swprintf_s(command, COMMAND_ROOM, L"ffmpeg -v error -nostdin -y -ss %.6f -threads 3 -i \"%s\" -frames:v %d -q:v 2 -start_number 0 \"%s\\%%05d.jpg\"",
                    (double)now.stretch.first / FRAMES_A_SECOND, now.video, now.stretch.frames, part);
         if (!program_run(command, now.log, why)) return false;
-        if (!MoveFileExW(part, pictures, 0)) return refuse(why, "%ls cannot be given its name (error %lu).", part, GetLastError());
+        if (!file_name_it(part, pictures, why)) return false;
     }
     now.stretch.frames = min(now.stretch.frames, work_count(pictures, L"*.jpg"));    /* fewer if the video is over before */
     return now.stretch.frames >= LEAST_FRAMES || refuse(why, "the video has only %d frames there, and %d are needed.", now.stretch.frames, LEAST_FRAMES);
@@ -203,17 +207,26 @@ static bool read_bodies(const struct outlines *o, const wchar_t *pictures, char 
     return program_run(command, now.log, why);
 }
 
+static bool make_reading(const struct outlines *o, int dancer, char *why)
+{
+    struct body ways[WAYS] = { 0 };
+    struct bytes made = { 0 };
+    char because[REASON_ROOM];
+    bool right = true;
+    for (int w = 0; right && w < WAYS; w++) {
+        wchar_t body[PATH_ROOM];
+        work_path(&now.work, true, body, L"%d.body", dancer * WAYS + w);
+        right = body_open(body, (enum way)w, o->head.frames, &ways[w], because) || refuse(why, "%ls: %s", body, because);
+    }
+    right = right && reading_make(ways, o, dancer, &now.lens, &made, why) && bytes_keep(&made, now.readings[dancer], &READING_FILE, why);
+    for (int w = 0; w < WAYS; w++) body_free(&ways[w]);
+    bytes_free(&made);
+    return right;
+}
+
 static bool make_readings(const struct outlines *o, char *why)
 {
-    for (int i = 0; i < o->head.dancers; i++) {
-        wchar_t bodies[WAYS][PATH_ROOM];
-        struct bytes made = { 0 };
-        if (work_is_there(now.readings[i])) continue;
-        for (int w = 0; w < WAYS; w++) work_path(&now.work, true, bodies[w], L"%d.body", i * WAYS + w);
-        bool right = reading_make((const wchar_t *[WAYS]){ bodies[0], bodies[1], bodies[2] }, o, i, &now.lens, &made, why) && bytes_keep(&made, now.readings[i], &READING_FILE, why);
-        bytes_free(&made);
-        if (!right) return false;
-    }
+    for (int i = 0; i < o->head.dancers; i++) if (!work_is_there(now.readings[i]) && !make_reading(o, i, why)) return false;
     return true;
 }
 
@@ -223,19 +236,36 @@ static bool are_read(void)
     return work_is_there(now.outlines);
 }
 
-static bool read_all(char *why)
+static bool find_dancers(wchar_t pictures[PATH_ROOM], char *why)
 {
     static struct who_is_who who;
-    wchar_t pictures[PATH_ROOM], people[PATH_ROOM], list[PATH_ROOM];
+    wchar_t people[PATH_ROOM], list[PATH_ROOM];
     char because[REASON_ROOM];
-    struct outlines o;
     /* Asked for first, so that nobody waits for the models only to be told that a name is missing. */
     if (!from_data(FOLDER, L"who-is-who.txt", list, why)) return false;
     if (!plan_who(list, now.text, now.stretch, &who, because)) return refuse(why, "who-is-who.txt: %s", because);
     if (!take_pictures(pictures, why)) return false;
     if (!plan_who(list, now.text, now.stretch, &who, because)) return refuse(why, "who-is-who.txt: %s", because);    /* the video may be over before */
     work_path(&now.work, true, people, L"people");
-    if (!find_people(pictures, people, why) || !name_dancers(people, &who, why) || !outlines_open(now.outlines, &o, why)) return false;
+    return find_people(pictures, people, why) && name_dancers(people, &who, why);
+}
+
+static bool take_earlier_outlines(wchar_t pictures[PATH_ROOM], char *why)
+{
+    struct bytes made = { 0 };
+    int frames = now.stretch.frames;
+    if (!take_pictures(pictures, why)) return false;
+    if (now.stretch.frames != frames) return refuse(why, "the video has only %d of the %d frames of the earlier reading.", now.stretch.frames, frames);
+    bool right = work_is_there(now.outlines) || (earlier_outlines(&now.earlier, now.text, &made, why) && bytes_keep(&made, now.outlines, &OUTLINES_FILE, why));
+    bytes_free(&made);
+    return right;
+}
+
+static bool read_all(char *why)
+{
+    wchar_t pictures[PATH_ROOM];
+    struct outlines o;
+    if (!(now.is_like ? take_earlier_outlines(pictures, why) : find_dancers(pictures, why)) || !outlines_open(now.outlines, &o, why)) return false;
     bool right = read_bodies(&o, pictures, why) && make_readings(&o, why);
     outlines_close(&o);
     return right;
@@ -303,7 +333,7 @@ static bool show(char *why)
 /* The pictures and all that was needed on the way: some 200 MB for each ten seconds. */
 static void clear_away(void)
 {
-    static const wchar_t *const FOLDERS[] = { L"pictures", L"pictures.part", L"every-second" };
+    static const wchar_t *const FOLDERS[] = { L"pictures", L"pictures.part", L"every-second", L"unpacked" };
     for (int i = 0; i < _countof(FOLDERS); i++) {
         wchar_t path[PATH_ROOM];
         work_path(&now.work, true, path, FOLDERS[i]);
@@ -312,49 +342,79 @@ static void clear_away(void)
     work_empty(now.work.inside);
 }
 
+static bool compare(char *why)
+{
+    struct outlines o;
+    if (!outlines_open(now.outlines, &o, why)) return false;
+    bool same = like_compare(&now.earlier, &o, &now.lens, &now.work, now.readings, why);
+    outlines_close(&o);
+    return same;
+}
+
+/* What it is given, a section or an earlier reading, is planned already. */
+static bool read_stretch(const char *name, char *why)
+{
+    printf("%s: %.3f to %.3f s, into %ls\n", name, (double)now.stretch.first / FRAMES_A_SECOND, (double)(now.stretch.first + now.stretch.frames - 1) / FRAMES_A_SECOND, now.work.folder);
+    if (are_read()) say("it was read already; to read it again, delete that folder, or choose another by --into");
+    else if (!read_all(why)) return false;
+    if (!show(why)) return false;
+    bool same = !now.is_like || compare(why);
+    clear_away();
+    return same;
+}
+
 static bool read_section(const char *asked_for, int around, const wchar_t *into, char *why)
 {
     const struct section *found = plan_section(now.text, asked_for, around, &now.stretch, why);
     if (!found) return false;
     const char *section = found->name;    /* as the dance's text file writes it */
     if (!begin_work(section, into, why)) return false;
-    printf("%s, with what is around it: %.3f to %.3f s, into %ls\n", section, (double)now.stretch.first / FRAMES_A_SECOND,
-           (double)(now.stretch.first + now.stretch.frames - 1) / FRAMES_A_SECOND, now.work.folder);
-    if (are_read()) say("it was read already; to read it again, delete that folder, or choose another by --into");
-    else if (!read_all(why)) return false;
-    if (!show(why)) return false;
-    clear_away();
-    return true;
+    return read_stretch(section, why);
+}
+
+static bool read_like(const wchar_t *folder, double from, const wchar_t *order, const wchar_t *into, char *why)
+{
+    char name[TEXT_ROOM];
+    now.is_like = true;
+    if (!like_plan(&now.earlier, folder, from, order, now.text, &now.stretch, name, why) || !begin_work(name, into, why)) return false;
+    work_path(&now.work, true, now.earlier.room, L"unpacked");
+    wcscpy_s(now.earlier.log, PATH_ROOM, now.log);
+    return read_stretch(name, why);
 }
 
 int wmain(int count, wchar_t **words)
 {
-    const wchar_t *data = NULL, *dance = NULL, *into = NULL, *around = NULL;
+    const wchar_t *data = NULL, *dance = NULL, *into = NULL, *around = NULL, *like = NULL, *from = NULL, *order = NULL;
     char why[REASON_ROOM], section[TEXT_ROOM];
     int next = 1;
     setlocale(LC_CTYPE, ".UTF8");
     for (; next + 1 < count && !wcsncmp(words[next], L"--", 2); next += 2) {
         const wchar_t **option = !wcscmp(words[next], L"--data") ? &data : !wcscmp(words[next], L"--dance") ? &dance
-                               : !wcscmp(words[next], L"--into") ? &into : !wcscmp(words[next], L"--around") ? &around : NULL;
+                               : !wcscmp(words[next], L"--into") ? &into : !wcscmp(words[next], L"--around") ? &around
+                               : !wcscmp(words[next], L"--like") ? &like : !wcscmp(words[next], L"--from") ? &from : !wcscmp(words[next], L"--order") ? &order : NULL;
         if (!option) break;
         *option = words[next + 1];
     }
     int frames = around ? _wtoi(around) : AROUND_AT_FIRST;
     bool is_number = !around || (*around && wcsspn(around, L"0123456789") == wcslen(around));
-    if (next + 1 != count || !wcsncmp(words[next], L"--", 2) || !is_number || frames > MOST_AROUND
-        || !WideCharToMultiByte(CP_UTF8, 0, words[next], -1, section, sizeof section, NULL, NULL)) {
-        printf("read [--around <frames before and after, up to %d; %d if nothing is said>] [--into <folder>] [--data <folder>] [--dance <file>] <section>\n", MOST_AROUND, AROUND_AT_FIRST);
+    bool is_section = !like && !from && !order && next + 1 == count && wcsncmp(words[next], L"--", 2) && is_number && frames <= MOST_AROUND
+                   && WideCharToMultiByte(CP_UTF8, 0, words[next], -1, section, sizeof section, NULL, NULL);
+    bool is_like = like && from && _wtof(from) >= 0 && order && !around && next == count;
+    if (!is_section && !is_like) {
+        printf("read [--around <frames before and after, up to %d; %d if nothing is said>] [--into <folder>] [--data <folder>] [--dance <file>] <section>\n"
+               "read --like <folder of an earlier reading> --from <the second it begins at> --order <its dancers, with commas> [--into <folder>] [--data <folder>] [--dance <file>]\n",
+               MOST_AROUND, AROUND_AT_FIRST);
         return 1;
     }
     /* What Python is told: write nothing beside the models, for they are not ours, and look for nothing outside of this computer. */
     SetEnvironmentVariableW(L"PYTHONDONTWRITEBYTECODE", L"1");
     SetEnvironmentVariableW(L"PYTHONIOENCODING", L"utf-8");
     SetEnvironmentVariableW(L"HF_HUB_OFFLINE", L"1");
-    bool right = find_all(data, dance, why) && read_section(section, frames, into, why);
+    bool right = find_all(data, dance, why) && (is_like ? read_like(like, _wtof(from), order, into, why) : read_section(section, frames, into, why));
     printf("%s\n", right ? "The reading is whole." : why);
     if (now.work.lock) {
         work_end(&now.work);
-        if (!right) printf("The reading is not finished. The same command goes on from here.\n");
+        if (!right && !are_read()) printf("The reading is not finished. The same command goes on from here.\n");
     }
     return !right;
 }

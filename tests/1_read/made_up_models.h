@@ -140,12 +140,13 @@ static void turn(const double t[4], const double v[3], double to[3])    /* by a 
 
 /* How each way is wrong, in its own manner: the arm by so much, and the hips by so much too far away along their line of sight. */
 enum { FILMED, MIRROR, CROP };
+static double arm_off;    /* what a test adds to the arm */
 static const double ARM_OFF[3] = { 0.06, -0.02, -0.04 }, FARTHER[3] = { 1, 1.01, 1.05 };
 
 /* Only the left arm turns, about one axis; so all that hangs on it has the same turn. */
 static void pose_of(int who, int frame, int way, double places[][3], double turns[][4])
 {
-    double arm = true_arm(who, frame) + ARM_OFF[way], hips[3];
+    double arm = true_arm(who, frame) + ARM_OFF[way] + arm_off, hips[3];
     if (who == ADA && way == CROP && frame >= APART_FROM && frame <= APART_TO) arm += 2;
     true_hips(who, hips);
     for (int i = 0; i < 3; i++) places[0][i] = hips[i] * FARTHER[way];
