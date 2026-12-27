@@ -58,7 +58,7 @@ At both ends of the section all this goes over into the dance as it is, within 1
 
 | File | What it does |
 |---|---|
-| `clear.c` | takes the command, opens the three, asks what each arm is to keep to, and says what was done and what is left |
+| `clear.c` | takes the command, asks what each arm is to keep to, and says what was done and what is left |
 | `arms.c` | finds the runs of frames in which an arm is too deep, has it give way, and lays that on her dance |
 | `give_way.c` | works out how a stiff arm gives way over a run of frames: the least, the most even, and out of the clothes |
 | `solve.c` | solves the equations for that |
@@ -68,6 +68,7 @@ At both ends of the section all this goes over into the dance as it is, within 1
 | `chest.c` | one side of her chest: how it lags behind, and how far it may go |
 | `own_clips.c` | how the bones of her chest go in her own clips, from her file of the earlier project |
 | `worn.c` | a dancer in one outfit: how deep her arms are, how far out her clothes |
-| `tracks.c` | the keys of a dance, changed in place |
+
+The command, the files and the keys of a dance (`anew.c`, `tracks.c`) come from [`src/shared/`](../shared/README.md).
 
 `give_way.c` minimises what the earlier project's Python did, with the same weights, by another method (Gauss-Newton): it takes a second and not a quarter of a minute on a graphics card, and gives the same bytes on one core as on all.
