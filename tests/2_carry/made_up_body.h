@@ -9,7 +9,11 @@
 #include "../0_separate/made_up_earlier.h"
 #include <math.h>
 
-static const wchar_t HERE[] = L"build\\tests\\carry";
+#ifndef OWN_FOLDER
+#define OWN_FOLDER "carry"                                   /* tests run side by side, so that each has its own */
+#endif
+#define HERE_NARROW "build\\tests\\" OWN_FOLDER
+static const wchar_t HERE[] = L"" HERE_NARROW;
 static const double LARGER[THREE] = { 1, 1.1, 1.2 };         /* than the stored figure */
 enum { FRAMES = 720 };                                       /* of the dance, 12 s */
 

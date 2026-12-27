@@ -16,7 +16,6 @@
 
 enum { LEAST_FRAMES = 100 };             /* a section goes over into what is around it at both ends, and something has to be left between */
 enum { EDGE = 12 };                      /* frames at both ends in which a dancer's own bones give way to the dance as it is; the movement does it by itself, but what was worked out for them alone does not */
-static const double SHORT_NOT_TOLD = 0.001;    /* m */
 static const wchar_t FOLDER[] = L"8_carried_over", READ_AGAIN[] = L"7_read_again";
 
 static struct cast cast;
@@ -61,33 +60,35 @@ static void make_hers(struct made *m, const struct on_stage *who, struct frames 
 
 /* ---- Hands that reach something ---- */
 
-static void tell_reach(const struct reach_text *r, const struct dance_text *text, double off)
+static void tell_reach(const struct reach_text *r, const struct dance_text *text, const struct reached *is, int begins)
 {
     static const char *const WHAT[REACHES_WORDS] = { "their cheek", "their hip", "the hand of" }, *const SIDE[SIDES] = { "left", "right" };
-    printf("  the %s hand of %s is at %s%s%s from %d to %d", SIDE[r->side], text->dancers[r->dancer].name, WHAT[r->what], r->what == REACHES_HAND ? " " : "", r->what == REACHES_HAND ? r->whose : "",
-           r->frames.first, r->frames.last);
-    if (off > SHORT_NOT_TOLD) printf(", but for up to %.1f cm: the arm does not stretch or bend so far", off * 100);
+    bool never = is->held.last < is->held.first;
+    printf("  the %s hand of %s is %sat %s%s%s", SIDE[r->side], text->dancers[r->dancer].name, never ? "never wholly " : "", WHAT[r->what], r->what == REACHES_HAND ? " " : "", r->what == REACHES_HAND ? r->whose : "");
+    if (never) { printf(": the section goes over into what is around it there\n"); return; }
+    printf(" from %d to %d", is->held.first + begins, is->held.last + begins);
+    if (is->off > SHORT_NOT_TOLD) printf(", but for up to %.1f cm: %s", is->off * 100, is->too_short ? "the arm does not stretch or bend so far" : "another line has that hand, or the one it goes to, elsewhere");
     printf("\n");
 }
 
 static void put_hands(struct made *made, const struct dance_text *text, struct stretch of, const double *share)
 {
     struct reaching all[MOST_DANCERS] = { 0 };
-    static struct reach_text lines[MOST_LOOKED_UP], told[MOST_LOOKED_UP];
-    static double off[MOST_LOOKED_UP];
+    static struct reach_text lines[MOST_LOOKED_UP];
+    static struct reached reached[MOST_LOOKED_UP];
     int count = 0, begins = dance_text_frame(text->begins) + of.first;
     for (int i = 0; i < text->reach_count; i++) {
         const struct reach_text *r = &text->reaches[i];
         if (r->frames.last < begins || r->frames.first > begins + of.count - 1) continue;
-        told[count] = lines[count] = *r;
+        lines[count] = *r;
         lines[count].frames = (struct frames){ r->frames.first - begins, r->frames.last - begins };
         count++;
     }
     if (!count) return;
     for (int i = 0; i < cast.count; i++) { all[i] = cast.dancers[i].reaching; all[i].moves = &made[i].hers; }
-    reach_put(all, cast.count, lines, count, share, of.count, off);
+    reach_put(all, cast.count, lines, count, share, of.count, reached);
     for (int i = 0; i < cast.count; i++) for (int side = 0; side < SIDES; side++) if (all[i].share[side]) onto_her_beside(&made[i].onto, cast.beside, side, all[i].share[side], &made[i].hers);
-    for (int i = 0; i < count; i++) tell_reach(&told[i], text, off[i]);
+    for (int i = 0; i < count; i++) tell_reach(&lines[i], text, &reached[i], begins);
     reach_free(all, cast.count);
 }
 
@@ -228,6 +229,7 @@ static bool run(const struct words *w, char *why)
     struct asked asked = { .data = data, .film = film, .reading = w->earlier ? NULL : reading };
     if (!(w->data ? full_path(w->data, data, why) : place_beside(L"data", data, why)) || !(w->dance ? full_path(w->dance, dance, why) : place_of_dance(dance, why))) return false;
     if (!(asked.text = dance_text_open(dance, because))) return refuse(why, "%ls: %s", dance, because);
+    if (!reach_can_be(asked.text, because)) return refuse(why, "%ls: %s", dance, because);
     if (!WideCharToMultiByte(CP_UTF8, 0, w->section, -1, section, sizeof section, NULL, NULL)) return refuse(why, "the name of the section is too long.");
     if (!find_frames(asked.text, section, w->frames, &asked.stretch, why)) return false;
     int nth = dance_text_section(asked.text, section);

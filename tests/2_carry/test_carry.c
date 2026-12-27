@@ -119,7 +119,7 @@ static void rest_stays(const struct result *r)
 static void they_stood_on_one_leg(void)
 {
     double highest = -1;
-    check(carry_with("", "--film build\\tests\\carry\\on-one-leg Two", "on-one-leg") == 0, "a section can begin where they stand on one leg");
+    check(carry_with("", "--film " HERE_NARROW "\\on-one-leg Two", "on-one-leg") == 0, "a section can begin where they stand on one leg");
     struct result r = carried("on-one-leg");
     for (int who = 0; who < THREE && r.films[who].at; who++) for (int f = frame_at(2.1); f <= frame_at(2.6); f++) {
         struct posed p = pose(&r, who, 0, f);
@@ -243,120 +243,6 @@ static void which_foot_stands(void)
     of_her[DRACAENE] = "";
 }
 
-static double goes_round(struct turn t)                      /* degrees about the bone itself, from -180 to 180 */
-{
-    double by = 2 * atan2(t.x, t.w) * 180 / 3.14159265358979;
-    return by > 180 ? by - 360 : by < -180 ? by + 360 : by;
-}
-
-static void what_a_hand_reaches(void)
-{
-    static struct result r, plain;
-    carry("plain");
-    plain = carried("plain");
-    of_her[ELDREDA] = "reach 380-410 left cheek\nreach 380-410 right hip\n";
-    of_her[LINDVERNE] = "reach 380-410 right hip\nreach 380-410 left cheek\n";
-    of_her[DRACAENE] = "reach 380-410 left hip\nreach 380-410 right cheek\n";
-    check(carry("reach") == 0 && strstr(said, "the left hand of Eldreda is at their cheek from 380 to 410"), "the dance's text can say what a hand reaches, and it is told");
-    r = carried("reach");
-    double most = 0, before = 1, girdle = 0, fastest = 0, untouched = 0, least_elbow = 1000, most_elbow = 0, aside = 0;
-    for (int who = 0; who < THREE; who++) for (int outfit = 0; outfit < 2; outfit++) {
-        struct place palms[2] = { 0 };
-        for (int f = FIRST; f <= LAST; f++) {
-            struct posed p = pose(&r, who, outfit, f), was = pose(&plain, who, outfit, f);
-            for (int right = 0; right < 2; right++) {
-                int cheek = right == (who == DRACAENE), bone = right * RIGHT;
-                struct place spot = cheek ? HER_CHEEK : HER_HIP;
-                if (right) spot.x = -spot.x;
-                struct place goal = hangs(&p, cheek ? HEAD : PELVIS, spot), is = palm(&p, right);
-                if (f >= 350 && f <= 380) most = max(most, length_of(off(is, goal)));
-                if (f == 320) before = min(before, length_of(off(is, goal)));
-                if (f < 325 || f > 405) untouched = max(untouched, length_of(off(is, palm(&was, right))));
-                if (f == 365) girdle = max(girdle, degrees_between(off(p.at[UPPER_ARM + bone], p.at[CLAVICLE + bone]), off(was.at[UPPER_ARM + bone], was.at[CLAVICLE + bone])));
-                if (f > 325 && f < 405) fastest = max(fastest, length_of(off(is, palms[right])));
-                palms[right] = is;
-                least_elbow = min(least_elbow, elbow_bends(&p, right));
-                most_elbow = max(most_elbow, elbow_bends(&p, right));
-                aside = max(aside, hypot(p.own[FOREARM + bone].x, p.own[FOREARM + bone].y));
-            }
-        }
-    }
-    printf("  palms %.2f mm off cheek and hip, %.1f cm before; the shoulder girdle turns %.1f degrees; %.1f cm a frame at most; elbows %.1f to %.1f degrees\n", most * 1000, before * 100, girdle, fastest * 100, least_elbow, most_elbow);
-    check(most < 0.001 && before > 0.05, "a palm is at her cheek or hip as long as the text says, on either side of all three");
-    check(girdle > 0.5 && girdle < 6.5, "the shoulder girdle helps, but only a little");
-    check(fastest < 0.12, "the hand comes and goes softly");
-    check(untouched < 0.00002, "and goes as it was read otherwise");
-    check(least_elbow > -0.01 && most_elbow < 151 && aside < 0.0001, "the elbow bends one way only");
-    free_result(&r);
-
-    /* On the way her arm goes round once, so that there is no shortest way to the cheek all the time. */
-    of_her[ELDREDA] = "reach 380-410 right cheek\n";
-    of_her[LINDVERNE] = of_her[DRACAENE] = "";
-    they.circles = 1;
-    write_readings();
-    carry("circles");
-    r = carried("circles");
-    double turns_most = 0;
-    for (int f = FIRST + 1; f <= LAST; f++) {
-        struct posed one = pose(&r, ELDREDA, 0, f - 1), next = pose(&r, ELDREDA, 0, f);
-        for (int b = UPPER_ARM + RIGHT; b <= TWIST3 + RIGHT; b++) {
-            if (is_finger(b)) continue;
-            struct turn by_now = then(undone(one.round[b]), next.round[b]);
-            turns_most = max(turns_most, 2 * atan2(sqrt(by_now.x * by_now.x + by_now.y * by_now.y + by_now.z * by_now.z), fabs(by_now.w)) * 180 / 3.14159265358979);
-        }
-    }
-    printf("  an arm that goes round turns %.1f degrees a frame at most\n", turns_most);
-    check(turns_most > 10 && turns_most < 45, "a hand gets there softly from an arm that goes round, too");
-    free_result(&r);
-    they.circles = 0;
-
-    /* A hand that is turned far the one way, and has to be turned the other way at the hip: it goes there as a wrist can. */
-    double farthest = 0, twists_most = 0, was_at = 0, is_at = 0;
-    of_her[ELDREDA] = "reach 380-410 right hip\n";
-    they.twisted = 110;
-    write_readings();
-    carry("twisted");
-    r = carried("twisted");
-    for (int f = FIRST + 1; f <= LAST; f++) {
-        struct posed one = pose(&r, ELDREDA, 0, f - 1), next = pose(&r, ELDREDA, 0, f);
-        double now = goes_round(next.own[HAND + RIGHT]);
-        farthest = max(farthest, fabs(now));
-        twists_most = max(twists_most, fabs(goes_round(next.own[TWIST3 + RIGHT]) - goes_round(one.own[TWIST3 + RIGHT])));
-        if (f == 320) was_at = now;
-        if (f == 365) is_at = now;
-    }
-    printf("  a hand goes from %.0f to %.0f degrees round, %.0f at most, and the forearm goes along by %.1f a frame\n", was_at, is_at, farthest, twists_most);
-    check(farthest < 126 && fabs(is_at - was_at) > 180, "a hand never goes further round than a wrist can");
-    check(twists_most < 15, "and the bones in the forearm go along softly");
-    free_result(&r);
-    they.twisted = 0;
-    write_readings();
-
-    of_her[ELDREDA] = "reach 380-410 left hand right Dracaene\n";    /* Eldreda stands to the audience's left; so her right hand is nearer */
-    of_her[LINDVERNE] = "";
-    of_her[DRACAENE] = "";
-    of_her[ELDREDA] = "reach 380-410 left hand right Dracaene\n";
-    check(carry("too-far") == 0 && strstr(said, "the hand of Dracaene from 380 to 410, but for up to ") && strstr(said, "the arm does not stretch or bend so far"), "it says by how much an arm is too short");
-    of_her[ELDREDA] = "reach 380-410 left hand right Dracaene\n";
-    of_her[DRACAENE] = "reach 380-410 right hand left Eldreda\n";
-    check(carry("hands") == 0, "two can hold hands");
-    r = carried("hands");
-    double met = 0, apart = 1, moved = 1;
-    for (int f = 350; f <= 380; f += 5) {
-        struct place marks = { MADE_UP[ELDREDA].mark[0] - MADE_UP[DRACAENE].mark[0], 0, MADE_UP[ELDREDA].mark[1] - MADE_UP[DRACAENE].mark[1] };
-        struct posed one = pose(&r, ELDREDA, 0, f), other = pose(&r, DRACAENE, 0, f), one_was = pose(&plain, ELDREDA, 0, f), other_was = pose(&plain, DRACAENE, 0, f);
-        met = max(met, length_of(off(sum(palm(&one, 0), marks), palm(&other, 1))));
-        apart = min(apart, length_of(off(sum(palm(&one_was, 0), marks), palm(&other_was, 1))));
-        moved = min(moved, min(length_of(off(palm(&one, 0), palm(&one_was, 0))), length_of(off(palm(&other, 1), palm(&other_was, 1)))));
-    }
-    printf("  held hands are %.2f mm apart, %.1f cm before, and each goes at least %.1f cm\n", met * 1000, apart * 100, moved * 100);
-    check(met < 0.002 && apart > 0.1, "their palms meet");
-    check(moved > 0.05, "and both go towards each other");
-    free_result(&r);
-    free_result(&plain);
-    of_her[ELDREDA] = of_her[DRACAENE] = "";
-}
-
 /* ---- What belongs to the dance ---- */
 
 static void what_the_text_says(void)
@@ -402,8 +288,8 @@ static void what_is_refused(void)
     check(refused("Four", "the dance has no section \"Four\"") && refused("", "carry [--frames") && refused("Two --quick", "carry [--frames"), "a section that is not there is not carried over");
     check(refused("--frames 280-300 Two", "100 are needed") && refused("--frames 280 Two", "--frames needs"), "nor so few frames that nothing is left between its ends");
     check(refused("One", "cannot open it"), "nor one that was not read");
-    check(refused("--reading build\\tests\\carry\\7_read_again\\Two --frames 40-200 Two", "the frames asked for need"), "nor frames that the reading does not have");
-    check(carry_with("", "--frames 280-460 --film build\\tests\\carry\\out\\plain Two", "frames") == 0 && strstr(said, "frames 280 to 460"), "but any other frames can be asked for, and another movement to lay them into");
+    check(refused("--reading " HERE_NARROW "\\7_read_again\\Two --frames 40-200 Two", "the frames asked for need"), "nor frames that the reading does not have");
+    check(carry_with("", "--frames 280-460 --film " HERE_NARROW "\\out\\plain Two", "frames") == 0 && strstr(said, "frames 280 to 460"), "but any other frames can be asked for, and another movement to lay them into");
     struct bytes was = read_bytes("out\\plain", "Eldreda.motion"), is = read_bytes("out\\frames", "Eldreda.motion");
     check(was.at && is.at && !memcmp(film_at(&was, PELVIS, 249), film_at(&is, PELVIS, 249), 28) && !memcmp(film_at(&was, CALF, 431), film_at(&is, CALF, 431), 28) && memcmp(film_at(&was, CALF, 340), film_at(&is, CALF, 340), 28),
           "and only those are others then");
@@ -411,7 +297,7 @@ static void what_is_refused(void)
     free(is.at);
 
     write_file(HERE, L"out\\plain\\kept.txt", "kept", 4);
-    char command[512] = "\"build\\carry.exe --data build\\tests\\carry --dance build\\tests\\carry\\dance.txt --into build\\tests\\carry\\out\\plain Two >build\\tests\\carry\\said.txt 2>&1\"";
+    char command[512] = "\"build\\carry.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\out\\plain Two >" HERE_NARROW "\\said.txt 2>&1\"";
     struct bytes before = read_bytes("out\\plain", "Eldreda.dance");
     int code = system(command);
     struct bytes after = read_bytes("out\\plain", "Eldreda.dance"), kept = read_bytes("out\\plain", "kept.txt"), told = read_bytes("", "said.txt");
@@ -460,25 +346,12 @@ static void what_is_refused(void)
 
 int main(void)
 {
-    static const wchar_t *const FOLDERS[] = { L"", L"\\6_characters_and_dance", L"\\movement", L"\\on-one-leg", L"\\reading", L"\\7_read_again", L"\\7_read_again\\Two", L"\\out" };
-    static const char STRETCHES[] = "dances 0 220 one\ngame 5 10 other\ndances 220 500 two\n";
-    CreateDirectoryW(L"build\\tests", NULL);
-    for (int i = 0; i < _countof(FOLDERS); i++) {
-        wchar_t path[MAX_PATH];
-        swprintf_s(path, MAX_PATH, L"%ls%ls", HERE, FOLDERS[i]);
-        CreateDirectoryW(path, NULL);
-    }
-    write_bodies();
-    write_camera_into(HERE);
-    write_outlines_into(HERE, L"reading\\outlines.npz", 0);
-    write_file(HERE, L"stretches.txt", STRETCHES, sizeof STRETCHES - 1);
-    write_readings();
+    make_all();
     as_it_was = read_result("movement", "6_characters_and_dance");
     a_section();
     they_stood_on_one_leg();
     where_they_are_hidden();
     which_foot_stands();
-    what_a_hand_reaches();
     what_the_text_says();
     what_is_refused();
     printf("%d passed, %d failed\n", passed, failed);

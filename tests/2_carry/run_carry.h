@@ -36,15 +36,15 @@ static void write_text(void)
     write_file(HERE, L"dance.txt", text, strlen(text));
 }
 
-/* What it ended with; into names a folder in build\tests\carry\out, which is made anew. */
+/* What it ended with; into names a folder in out\, which is made anew. */
 static int carry_with(const char *before, const char *options, const char *into)
 {
     char command[1024];
-    sprintf_s(command, sizeof command, "\"for %%d in (%s %s.part) do @if exist build\\tests\\carry\\out\\%%d rd /s /q build\\tests\\carry\\out\\%%d\"", into, into);
+    sprintf_s(command, sizeof command, "\"for %%d in (%s %s.part) do @if exist " HERE_NARROW "\\out\\%%d rd /s /q " HERE_NARROW "\\out\\%%d\"", into, into);
     system(command);
-    sprintf_s(command, sizeof command, "\"%sbuild\\carry.exe --data build\\tests\\carry --dance build\\tests\\carry\\dance.txt --into build\\tests\\carry\\out\\%s %s >build\\tests\\carry\\said.txt 2>&1\"", before, into, options);
+    sprintf_s(command, sizeof command, "\"%sbuild\\carry.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", before, into, options);
     int code = system(command);
-    FILE *file = fopen("build\\tests\\carry\\said.txt", "rb");
+    FILE *file = fopen(HERE_NARROW "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;
     if (file) fclose(file);
     return code;
@@ -58,7 +58,7 @@ static struct bytes read_bytes(const char *folder, const char *name)
 {
     char path[MAX_PATH];
     struct bytes b = { 0 };
-    sprintf_s(path, sizeof path, "build\\tests\\carry\\%s\\%s", folder, name);
+    sprintf_s(path, sizeof path, HERE_NARROW "\\%s\\%s", folder, name);
     FILE *file = fopen(path, "rb");
     if (!file) return b;
     fseek(file, 0, SEEK_END);
@@ -171,6 +171,25 @@ static double elbow_bends(const struct posed *p, int right)    /* degrees; about
 {
     struct turn t = p->own[FOREARM + right * RIGHT];
     return 2 * atan2(t.w < 0 ? -t.z : t.z, fabs(t.w)) * 180 / 3.14159265358979;
+}
+
+/* ---- What goes in ---- */
+
+static void make_all(void)
+{
+    static const wchar_t *const FOLDERS[] = { L"", L"\\6_characters_and_dance", L"\\movement", L"\\on-one-leg", L"\\reading", L"\\7_read_again", L"\\7_read_again\\Two", L"\\out" };
+    static const char STRETCHES[] = "dances 0 220 one\ngame 5 10 other\ndances 220 500 two\n";
+    CreateDirectoryW(L"build\\tests", NULL);
+    for (int i = 0; i < _countof(FOLDERS); i++) {
+        wchar_t path[MAX_PATH];
+        swprintf_s(path, MAX_PATH, L"%ls%ls", HERE, FOLDERS[i]);
+        CreateDirectoryW(path, NULL);
+    }
+    write_bodies();
+    write_camera_into(HERE);
+    write_outlines_into(HERE, L"reading\\outlines.npz", 0);
+    write_file(HERE, L"stretches.txt", STRETCHES, sizeof STRETCHES - 1);
+    write_readings();
 }
 
 enum { FIRST = 240, LAST = 479 };                            /* the section, in frames of the dance */

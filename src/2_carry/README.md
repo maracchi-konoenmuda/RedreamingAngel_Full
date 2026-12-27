@@ -49,7 +49,7 @@ The text explains each of these lines where it stands.
 | `foot` | which foot stands, is in the air, or is lifted and how high, where the reading has it wrong |
 | `reach` | from when until when a hand is at a cheek, at a hip, or in another dancer's hand |
 
-A hand that reaches something is on its way for a third of a second before and after. The shoulder girdle helps a little, 6 degrees at most, and then the arm bends: always at the elbow, and that one way only. Where the arm is too short, or would have to bend further than an elbow can, it says by how much. Two hands that both have a line for each other meet halfway.
+A hand that reaches something is on its way for a third of a second before and after. The shoulder girdle helps a little, 6 degrees at most, and then the arm bends: always at the elbow, and that one way only. Where the arm is too short, or would have to bend further than an elbow can, it says by how much. Two hands that both have a line for each other meet halfway, in the frames in which both lines hold; in the others the one goes to where the other is in the end, whatever that one does itself. Three hands that each go to the next in a ring are refused.
 
 A foot whose last stand ends less than half a second before the section does counts as standing until the end, where the next section has it. If it leaves the floor in between, two lines say so, as for the hop at the end of Build 1: `foot 2944-2954 left air` and `foot 2955-2960 left stands`. Without them it stands in the wrong place for as long as that stand lasts.
 
@@ -74,7 +74,7 @@ A foot whose last stand ends less than half a second before the section does cou
 | `beside.c` | the small bones round the joints, as the clips of the stored figure have them |
 | `shoes.c` | step 2 |
 | `onto_her.c`, `wrists.c` | step 3 |
-| `reach.c` | step 4 |
+| `reach.c`, `arm.c` | step 4: where the hands are to be, and one arm that is bent for it |
 | `bend.c` | a pose, and an arm or leg in it that is bent so that its end comes somewhere |
 | `stored.c`, `skeleton.c`, `film.c` | the stored figure, anybody's bones, and a movement as it is stored |
 | `keep.c` | writes dances and the dance's text |
