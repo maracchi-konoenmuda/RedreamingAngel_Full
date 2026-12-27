@@ -25,9 +25,19 @@ The song, the video and the characters are private and not in this repository. W
 | Space | stops both, and goes on with both |
 | F7 | goes to the next section, to its first whole frame |
 | Shift+F7 | goes to the section before, to its first whole frame |
+| , (comma) | stops, and goes one frame back; held down, it goes on and on |
+| . (full stop) | stops, and goes one frame on; held down, it goes on and on |
+| - | slows down: to half speed, and pressed again to a quarter; the song is silent then |
+| = | goes faster again, up to full speed; the song is heard again at the moment that is shown |
+| R | repeats the section again and again, until it is pressed again |
+| F1 | shows the list of all keys and mouse moves, and hides it |
 | click on the timeline, or drag along it | goes to that moment; the song is silent while you drag |
 
-A jump leaves the dance as it was: playing or paused. If it has not begun yet, or is over, it waits at that moment until you press Space.
+A jump leaves the dance as it was: playing or paused. If it has not begun yet, or is over, it waits at that moment until you press Space. It keeps its speed as well.
+
+A frame is 1/60 s, counted from the beginning of the song. A step always lands on a whole one, and stops at the first and at the last of the dance.
+
+A repeated section goes from its last frame to its first bar without a gap, dance and song together. If you go elsewhere meanwhile, by F7, a click, a step or F6, the section you arrive in is repeated from then on. Before the first section, that one is repeated once it is reached; after the last one nothing is, and the dance ends.
 
 If the file of one of them is missing or damaged, the program names it, and the others dance.
 
@@ -35,7 +45,7 @@ Without the song or a sound card they dance by a timer. When a sound card is the
 
 ## The timeline
 
-It shows bar numbers, the sections drawn to length, and a marker at the current moment; the current section is lit. Its upper line tells bar, beat, time, frame and section. A name that is too long for its section is shortened; put the mouse over it to see it whole.
+It shows bar numbers, the sections drawn to length, and a marker at the current moment; the current section is lit. Its upper line tells bar, beat, frame, time, speed, whether the section is repeated, and the section. A name that is too long for its section is shortened; put the mouse over it to see it whole.
 
 The row below the sections shows what is accepted:
 
