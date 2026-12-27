@@ -53,7 +53,7 @@ Speeds and ways are in lengths of her own leg, so that size makes no difference,
 
 A move that is `like` another is shown beside that one, `here | there (difference)`. With `--against` each move stands beside the one of the same name in the other dance, by that dance's own frames and tempo; if there is none, beside the same frames.
 
-Where no moves are written, it **proposes lines** from key pose to key pose, with lead and moving hold as measured, and the words `open`. They can be put into the text as they are. On Drop 1, where the moves are known, it finds 17 of the 20 key poses, misses three small ones, and takes one settle for a moving hold: its lines are to begin with, not to be believed.
+Where no moves are written, it **proposes lines** from key pose to key pose, with lead and moving hold as measured, and the words `open`. They can be put into the text as they are. On Drop 1, where the moves are known, it finds 15 of the 19 key poses inside the section to a quarter of a beat, sets two half a beat too early or too late, misses two small ones, and takes the settle of the largest move for a moving hold. Its lines are to begin with, not to be believed.
 
 ## What may be a fault
 
@@ -68,7 +68,7 @@ Where no moves are written, it **proposes lines** from key pose to key pose, wit
 What it does not look for, as it cannot be measured soundly:
 
 - **Underwater:** the tsume of Drop 1's own moves takes up as large a share of a move as one that only eases out and in, so this share does not tell them apart
-- **Floating:** the hips alone do not tell where the center of mass is, and in Drop 1 the feet are often so near together that any place of it is over both
+- **Floating:** that needs the center of mass, and the hips alone do not tell where it is
 - **Turntable:** a foot may swivel on its ball, and how much of a turn comes from that is not to be seen in the bones
 - **Skating:** that is [`check.exe`](../6_check/README.md)'s
 
