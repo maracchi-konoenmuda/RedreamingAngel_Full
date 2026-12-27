@@ -8,6 +8,7 @@
 #include "memory.h"
 #include "onto_her.h"
 #include "place.h"
+#include "result.h"
 #include <windows.h>
 #include <locale.h>
 #include <stdio.h>
@@ -118,21 +119,6 @@ static bool keep_all(const wchar_t *folder, struct made *made, const double *sha
     return right;
 }
 
-/* As a dance's text names a folder: from the data folder, with /. */
-static bool from_data(const wchar_t *data, const wchar_t *folder, wchar_t to[PATH_ROOM], char *why)
-{
-    size_t same = 0, ends = 0;
-    for (; data[same] && towlower(data[same]) == towlower(folder[same]); same++) if (data[same] == L'\\') ends = same + 1;
-    if (!data[same] && (folder[same] == L'\\' || !folder[same])) ends = same + (folder[same] != 0);
-    if (!ends) return refuse(why, "%ls is on another drive than the data folder, so that a dance's text cannot name it.", folder);
-    to[0] = 0;
-    if (data[same] || ends <= same) for (const wchar_t *p = data + ends - (data[ends - 1] != L'\\'); p && *p; p = wcschr(p + 1, L'\\')) wcscat_s(to, PATH_ROOM, L"../");
-    if (wcslen(to) + wcslen(folder + ends) >= FILE_ROOM) return refuse(why, "the way from the data folder to %ls is too long for a dance's text; choose another folder by --into.", folder);
-    wcscat_s(to, PATH_ROOM, folder + ends);
-    for (wchar_t *p = to; *p; p++) if (*p == L'\\') *p = L'/';
-    return true;
-}
-
 /* ---- A section ---- */
 
 static void carry(const struct asked *asked, struct made *made, double *share)
@@ -171,17 +157,10 @@ static void carry(const struct asked *asked, struct made *made, double *share)
 
 static bool find_frames(const struct dance_text *text, const char *section, const wchar_t *frames, struct stretch *of, char *why)
 {
-    int nth = dance_text_section(text, section), begins = dance_text_frame(text->begins), first, last, end = 0;
-    if (frames) {
-        if (swscanf_s(frames, L"%d-%d%n", &first, &last, &end) != 2 || frames[end] || first < begins || last < first) return refuse(why, "--frames needs the first and the last frame of the timeline, as in 1200-1440.");
-    } else {
-        if (nth < 0) return refuse(why, "the dance has no section \"%s\"; for any other frames say --frames.", section);
-        first = dance_text_first_frame(text, text->sections[nth].first);
-        last = dance_text_first_frame(text, text->sections[nth].last + 1) - 1;
-        if (!nth) first = begins;
-        if (nth == text->section_count - 1) last = INT_MAX;    /* to the end of the dance */
-    }
-    *of = (struct stretch){ .first = max(first - begins, 0), .count = last == INT_MAX ? INT_MAX : last - max(first, begins) + 1 };
+    int begins = dance_text_frame(text->begins);
+    struct frames f;
+    if (!result_frames(text, section, frames, &f, why)) return false;
+    *of = (struct stretch){ .first = max(f.first - begins, 0), .count = f.last == INT_MAX ? INT_MAX : f.last - max(f.first, begins) + 1 };
     return of->count >= LEAST_FRAMES || refuse(why, "these are only %d frames, and %d are needed.", of->count, LEAST_FRAMES);
 }
 
@@ -236,31 +215,12 @@ static bool keep_to_readings(const struct dance_text *t, struct stretch *of, cha
 
 struct words { const wchar_t *data, *dance, *into, *frames, *reading, *movement, *section; bool earlier; };
 
-static bool full_path(const wchar_t *of, wchar_t path[MAX_PATH], char *why)
-{
-    DWORD length = GetFullPathNameW(of, MAX_PATH, path, NULL);
-    if (!length || length >= MAX_PATH) return refuse(why, "the path of %ls is not valid.", of);
-    if (length > 3 && (path[length - 1] == L'\\' || path[length - 1] == L'/')) path[length - 1] = 0;
-    return true;
-}
-static bool is_there(const wchar_t *path) { return GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES; }
-
-static bool make_folder(const wchar_t *folder, const wchar_t *part, char *why)
-{
-    wchar_t above[PATH_ROOM];
-    wcscpy_s(above, PATH_ROOM, folder);
-    wchar_t *last = wcsrchr(above, L'\\');
-    if (last) { *last = 0; CreateDirectoryW(above, NULL); }
-    if (is_there(part)) return refuse(why, "%ls is left from a run that was broken off, or another one is at work there. If none is, delete that folder.", part);
-    return CreateDirectoryW(part, NULL) || refuse(why, "%ls cannot be made (error %lu).", part, GetLastError());
-}
-
 static bool run(const struct words *w, char *why)
 {
     wchar_t data[MAX_PATH], dance[MAX_PATH], into[MAX_PATH], part[PATH_ROOM], movement[PATH_ROOM], reading[PATH_ROOM], named[PATH_ROOM], path[PATH_ROOM], asked_into[PATH_ROOM];
     char section[4 * TEXT_ROOM], because[REASON_ROOM];
     struct asked asked = { .data = data, .movement = movement, .reading = w->earlier ? NULL : reading };
-    if (!(w->data ? full_path(w->data, data, why) : place_beside(L"data", data, why)) || !(w->dance ? full_path(w->dance, dance, why) : place_of_dance(dance, why))) return false;
+    if (!(w->data ? result_path(w->data, data, why) : place_beside(L"data", data, why)) || !(w->dance ? result_path(w->dance, dance, why) : place_of_dance(dance, why))) return false;
     if (!(asked.text = dance_text_open(dance, because))) return refuse(why, "%ls: %s", dance, because);
     if (!reach_can_be(asked.text, because)) return refuse(why, "%ls: %s", dance, because);
     if (!WideCharToMultiByte(CP_UTF8, 0, w->section, -1, section, sizeof section, NULL, NULL)) return refuse(why, "the name of the section is too long.");
@@ -271,8 +231,8 @@ static bool run(const struct words *w, char *why)
     if (w->movement) wcscpy_s(movement, PATH_ROOM, w->movement); else swprintf_s(movement, PATH_ROOM, L"%s\\%s", data, asked.text->movement);
     if (w->reading) wcscpy_s(reading, PATH_ROOM, w->reading); else swprintf_s(reading, PATH_ROOM, L"%s\\%s\\%hs", data, READ_AGAIN, name);
     swprintf_s(asked_into, PATH_ROOM, L"%s\\%s\\%hs", data, FOLDER, name);
-    if (!full_path(w->into ? w->into : asked_into, into, why) || !from_data(data, into, named, why)) return false;
-    if (is_there(into)) return refuse(why, "%ls is there already, and nothing is written over. Choose another folder by --into.", into);
+    if (!result_path(w->into ? w->into : asked_into, into, why) || !result_named(data, into, named, why)) return false;
+    if (result_is_there(into)) return refuse(why, "%ls is there already, and nothing is written over. Choose another folder by --into.", into);
     if (!end_with_dance(&asked.stretch, movement, asked.text->dancers[0].name, why) || (w->earlier && !keep_to_readings(asked.text, &asked.stretch, why)) || !cast_open(&cast, &asked, why)) return false;
 
     int begins = dance_text_frame(asked.text->begins) + asked.stretch.first;
@@ -284,9 +244,9 @@ static bool run(const struct words *w, char *why)
     /* It gets its name once all of it is there. */
     swprintf_s(part, PATH_ROOM, L"%s.part", into);
     const wchar_t *file = wcsrchr(dance, L'\\');
-    bool right = make_folder(into, part, why) && keep_all(part, made, share, &asked, why);
+    bool right = result_begin(into, part, why) && keep_all(part, made, share, &asked, why);
     swprintf_s(path, PATH_ROOM, L"%s%s", part, file ? file : dance);
-    right = right && keep_text(path, dance, asked.text, named, why) && file_name_it(part, into, why);
+    right = right && keep_text(path, dance, asked.text, named, true, why) && file_name_it(part, into, why);
     for (int i = 0; i < cast.count; i++) { onto_end(&made[i].onto); moves_free(&made[i].hers); free(made[i].wanted); }
     free(share);
     cast_close(&cast);

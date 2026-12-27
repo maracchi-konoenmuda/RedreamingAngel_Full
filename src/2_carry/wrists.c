@@ -8,7 +8,6 @@
 #include <stdlib.h>
 
 static const double FREELY = 90, AT_MOST = 125;      /* degrees that a hand turns about the forearm as it was read, and that it ever does */
-static const double GO_ALONG[PARTS_OF_WRIST] = { 0.24, 0.49 };    /* so much of it the two bones in the forearm go along, as in all clips of the game */
 static const double EVENED = 0.7;                    /* frames; the sigma of a bell curve */
 enum { REACH = 9 };                                  /* frames before and after that are looked at */
 

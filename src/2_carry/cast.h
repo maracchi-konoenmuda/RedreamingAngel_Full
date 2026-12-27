@@ -6,9 +6,8 @@
 #include "dance_file.h"
 #include "onto_stored.h"
 #include "reach.h"
+#include "result.h"
 #include "shoes.h"
-
-enum { PATH_ROOM = 2 * 260 };                        /* letters; 260 is MAX_PATH of Windows */
 
 struct dancer {
     const struct dancer_text *text;

@@ -55,7 +55,8 @@ A foot whose last stand ends less than half a second before the section does cou
 
 ## What it does not do yet
 
-- keep arms out of clothes, hair and chest ([#20](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/20)); a hidden dancer's arm is a guess of the AI model and may well lie in a skirt
+- keep arms out of the clothes: [`src/3_clear/`](../3_clear/README.md) does that afterwards. A hidden dancer's arm is a guess of the AI model and may well lie in a skirt
+- have the chest go along with the new movement: `clear --chest` does that, in the same step
 - have hair and clothes swing by the new movement ([#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21))
 - keep two apart on the way in or out of a section, while the one dance goes over into the other: in "Verse 1, second half", carried over from the earlier readings, two come as near as 62 cm for half a second
 - find a good way from one section into the next ([#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22)): at both ends a foot may slide if the dance stands elsewhere there
@@ -77,8 +78,8 @@ A foot whose last stand ends less than half a second before the section does cou
 | `onto_her.c`, `wrists.c` | step 3 |
 | `reach.c`, `arm.c` | step 4: where the hands are to be, and one arm that is bent for it |
 | `bend.c` | a pose, and an arm or leg in it that is bent so that its end comes somewhere |
-| `stored.c`, `skeleton.c`, `movement.c` | the stored figure, anybody's bones, and a movement as it is stored |
-| `keep.c` | writes dances and the dance's text |
-| `exact.h` | places and turns, in doubles |
+| `stored.c`, `movement.c` | the stored figure, and a movement as it is stored |
+
+Anybody's bones (`skeleton.c`), places and turns in doubles (`exact.h`) and what writes the result (`keep.c`, `result.c`) come from [`src/shared/`](../shared/README.md).
 
 All is worked out in doubles. Each dancer, and each stretch of the dance, is worked out by a core of its own; with one core the same comes out, bit by bit ([decision 3](../../docs/adr/0003-plain-c-on-all-cores-first.md)).

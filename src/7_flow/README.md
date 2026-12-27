@@ -26,7 +26,7 @@ All its words are those of [`GLOSSARY.md`](../../GLOSSARY.md). Each move has two
 
 Moves stand in the order of the dance. No two are called the same. `open` in place of what she does, or of what the key pose tells, means that nobody has filled it in yet, and the program names it. A line that cannot be read stops every program that reads the text, with the line's number and what is wrong. A move belongs to the section in which its key pose lies; one for the section's first beat may lie up to a quarter of a beat before that.
 
-`carry.exe` copies these lines as they are.
+`carry.exe` and `clear.exe` copy these lines as they are.
 
 ## What it says
 

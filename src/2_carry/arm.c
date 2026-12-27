@@ -3,19 +3,18 @@
  * Out:    the same with that arm bent; and by how much it is too short
  * Test:   tests/2_carry/test_reach.c */
 #include "arm.h"
+#include "touch.h"
 #include "wrists.h"
 #include <stdlib.h>
 
 static const double GIRDLE_SHARE = 0.15, GIRDLE_MOST = 6;    /* of the angle by which the arm turns, and degrees at most: more looks like a shrug */
 static const double BENT_LEAST = 4, BENT_MOST = 150;         /* degrees that an elbow is bent at least and at most, as in the earlier project's held hands */
-static const double PALM = 0.75, DEEP = 0.018;       /* the middle of a palm: that share of the way from wrist to knuckle, and m below that; the skin is there or up to 7 mm deeper */
 enum { TRIES = 8 };                                  /* the hand goes on as the forearm does, and that goes by where the hand is: so often it is worked out */
 
-/* In all figures an arm's bones lie along -x, an elbow bends about z, and a palm looks along y. */
-static const struct vec PALM_LOOKS = { 0, 1, 0 };
+/* In all figures an arm's bones lie along -x, and an elbow bends about z. */
 static struct quat lies(struct vec along, struct vec hinge) { struct vec x = times(along, -1); return turn_of_axes(x, across(hinge, x), hinge); }
 
-struct vec arm_grip(const struct skeleton *s, int side) { return plus_times(times(s->place[s->is[on_side(FINGER, side)]], PALM), PALM_LOOKS, DEEP); }
+struct vec arm_grip(const struct skeleton *s, int side) { return touch_palm(s->place[s->is[on_side(FINGER, side)]]); }
 struct vec palm_at(const struct posed *p, int side)
 {
     int hand = p->s->is[on_side(HAND, side)];

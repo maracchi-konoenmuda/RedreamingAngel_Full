@@ -47,14 +47,14 @@ static const struct piece TRUNK[] = { { PELVIS, SPINE2 }, { SPINE2, NECK }, { NE
 struct limb { const char *name; const struct piece *pieces; int count, side; double thick; };
 static struct limb arm_of(int side) { return (struct limb){ side == LEFT ? "left arm" : "right arm", ARM, _countof(ARM), side, ARM_THICK }; }
 
-static double times(struct vector a, struct vector b) { return (double)a.x * b.x + (double)a.y * b.y + (double)a.z * b.z; }
+static double along(struct vector a, struct vector b) { return (double)a.x * b.x + (double)a.y * b.y + (double)a.z * b.z; }
 static double within(double share) { return fmin(fmax(share, 0), 1); }
 
 /* How near two straight pieces come to each other, from a to b and from c to d. */
 static double pieces_apart(struct vector a, struct vector b, struct vector c, struct vector d)
 {
     struct vector one = way_between(a, b), other = way_between(c, d), start = way_between(c, a);
-    double oo = times(one, one), tt = times(other, other), ot = times(one, other), os = times(one, start), ts = times(other, start), room = oo * tt - ot * ot;
+    double oo = along(one, one), tt = along(other, other), ot = along(one, other), os = along(one, start), ts = along(other, start), room = oo * tt - ot * ot;
     double on_one = room > 1e-12 ? within((ot * ts - os * tt) / room) : 0;    /* if they go the same way, any place will do */
     double on_other = tt > 0 ? within((ot * on_one + ts) / tt) : 0;
     on_one = oo > 0 ? within((ot * on_other - os) / oo) : 0;

@@ -4,7 +4,6 @@
  * Test:   tests/6_check/test_check.c */
 #include "measure.h"
 #include "clothes.h"
-#include "even.h"
 #include "memory.h"
 #include "pose.h"
 #include "skin.h"
@@ -12,22 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const double SAME_POINT = 0.001;    /* m; where a seam cuts the skin its points are there twice */
 enum { AT_ONCE = 16 };                     /* frames that a core takes at a time; the cores are of two speeds */
-
-static const double OF_THE_ARM = 0.97;     /* so many of an arm's points are no deeper than what is told: a finger's tip in a fold is nothing */
-enum { EACH_OF_ARMS = 5 };                 /* each fifth point of an arm; they are a few millimetres apart */
-
-static bool holds_one(const char *bone, const char *const *those, int count)
-{
-    for (int i = 0; i < count; i++) if (strstr(bone, those[i])) return true;
-    return false;
-}
-static bool moves_arm(const char *bone)    /* from the elbow on */
-{
-    static const char *const THOSE[] = { "L Forearm", "L Hand", "L Finger", "R Forearm", "R Hand", "R Finger" }, *const HANGS_ON_IT[] = { "_ForeArm", "_Forearm" };
-    return name_on_body(bone) ? holds_one(bone, THOSE, _countof(THOSE)) : holds_one(bone, HANGS_ON_IT, _countof(HANGS_ON_IT));
-}
 
 /* The points that are looked at, and room for them while the frames are gone over, for each core its own. */
 enum { SHOES, ARMS, CLOTHES, KINDS };
@@ -49,20 +33,11 @@ static void work_end(struct at_work *w)
     free(w->deep);
 }
 
-static bool is_of(const struct point *p, int side) { return p->left == (side == LEFT); }
-
 static float lowest_of(const struct skin *shoes, const struct vector *at, int side)
 {
     float lowest = FLT_MAX;
-    for (int i = 0; i < shoes->count; i++) if (is_of(&shoes->points[i], side)) lowest = fminf(lowest, at[i].y);
+    for (int i = 0; i < shoes->count; i++) if (point_is_of(&shoes->points[i], side)) lowest = fminf(lowest, at[i].y);
     return lowest;
-}
-
-static float arm_in_clothes(const struct skin *arms, const struct at_work *w, struct vector hips, int side)
-{
-    int count = 0;
-    for (int i = 0; i < arms->count; i++) if (is_of(&arms->points[i], side)) w->deep[count++] = (float)clothes_depth(&w->clothes, w->at[ARMS][i], hips);
-    return (float)share_below(w->deep, count, OF_THE_ARM);
 }
 
 static void measure_frame(const struct body *b, struct spot mark, const struct skin skins[KINDS], int f, struct at_work *w, struct measured *m)
@@ -75,13 +50,13 @@ static void measure_frame(const struct body *b, struct spot mark, const struct s
     clothes_take(&w->clothes, w->at[CLOTHES], skins[CLOTHES].count, hips);
     for (int side = 0; side < SIDES; side++) {
         if (m->soles[side]) m->soles[side][f] = lowest_of(&skins[SHOES], w->at[SHOES], side);
-        if (m->arms[side]) m->arms[side][f] = arm_in_clothes(&skins[ARMS], w, hips, side);
+        if (m->arms[side]) m->arms[side][f] = (float)clothes_arm_depth(&w->clothes, &skins[ARMS], w->at[ARMS], hips, side, w->deep);
     }
 }
 
 static bool has_side(const struct skin *s, int side)
 {
-    for (int i = 0; i < s->count; i++) if (is_of(&s->points[i], side)) return true;
+    for (int i = 0; i < s->count; i++) if (point_is_of(&s->points[i], side)) return true;
     return false;
 }
 
@@ -92,8 +67,7 @@ void measure(const struct body *b, struct spot mark, struct measured *m)
     struct at_work w;
     *m = (struct measured){ .frames = (int)b->dance.clip.frames };
     skin_choose_soles(&b->character, &skins[SHOES]);
-    skin_choose(&b->character, moves_arm, SAME_POINT, EACH_OF_ARMS, &skins[ARMS]);
-    skin_choose(&b->character, skin_is_clothes, SAME_POINT, 1, &skins[CLOTHES]);
+    clothes_choose(&b->character, &skins[ARMS], &skins[CLOTHES]);
     work_begin(&b->character, skins, &w);
     pose_take(&b->character, &NOTHING_MOVES, 0, &w.pose);
     pose_place(&b->character, (struct spot){ 0 }, &w.pose);

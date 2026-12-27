@@ -43,7 +43,6 @@ void look_for_soles_in_floor(const struct scene *s, struct found *found)
 
 static const double RAISED = 80;                   /* degrees; from here on an arm is raised: a little below level, where the shoulder begins to go up with it */
 enum { MAY_COME_LATE = FRAMES_A_SECOND * 3 / 10 };    /* frames; a shoulder may come after its arm by so many, so a raise that is shorter is not judged, and in a longer one the middle of so many counts */
-static const double DEGREES = 57.29577951308232;   /* in a radian */
 
 struct way { double x, y, z; };
 static struct way from_to(struct vector a, struct vector b) { return (struct way){ (double)b.x - a.x, (double)b.y - a.y, (double)b.z - a.z }; }

@@ -261,7 +261,8 @@ static int file_of_dancer(const char *word)    /* -1 if the word is none of thes
     for (int i = 0; i < _countof(HER_FILES); i++) if (!strcmp(word, HER_FILES[i].word)) return i;
     return -1;
 }
-static bool is_of_dancer(const char *word) { return !strcmp(word, "mark") || !strcmp(word, "outline") || file_of_dancer(word) >= 0 || looked_up(word) < _countof(OF_DANCER); }
+static int clips_of(const char *word) { return !strcmp(word, "clips") ? OUTFIT_DEFAULT : !strcmp(word, "outfit-clips") ? OUTFIT_MOONLIT : -1; }    /* of which outfit */
+static bool is_of_dancer(const char *word) { return clips_of(word) >= 0 || !strcmp(word, "mark") || !strcmp(word, "outline") || file_of_dancer(word) >= 0 || looked_up(word) < _countof(OF_DANCER); }
 
 static void take_dancer(const char *said)
 {
@@ -279,6 +280,12 @@ static void take_of_dancer(const char *word, const char *said)
         const wchar_t **file = (const wchar_t **)((char *)d + HER_FILES[which].place);
         if (*file) wrong(HER_FILES[which].twice);
         *file = take_file(said);
+        return;
+    }
+    int clips = clips_of(word);
+    if (clips >= 0) {
+        if (d->clips[clips][0]) wrong(clips ? "this dancer has clips for her outfit already." : "this dancer has clips already.");
+        take_name_of_file(d->clips[clips], said);
         return;
     }
     if (!strcmp(word, "outline")) {
@@ -354,7 +361,8 @@ static bool says_enough(const bool said_once[ONCE])
     for (int i = 0; i < text.dancer_count; i++) {
         const struct dancer_text *d = &text.dancers[i];
         const char *lacks = !marked[i] ? "mark" : !d->file ? "file" : !d->dance ? "dance" : d->outfit && !d->outfit_dance ? "outfit-dance"
-                          : !d->outfit && d->outfit_dance ? "outfit" : NULL;
+                          : !d->outfit && d->outfit_dance ? "outfit"
+                          : d->outfit && d->clips[OUTFIT_DEFAULT][0] && !d->clips[OUTFIT_MOONLIT][0] ? "outfit-clips" : d->clips[OUTFIT_MOONLIT][0] && !d->clips[OUTFIT_DEFAULT][0] ? "clips" : NULL;
         if (lacks) return refuse(reason, "%s has no line \"%s\".", d->name, lacks);
     }
     return find_whose() && dance_moves_find_like(&text, reason);

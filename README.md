@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe`, `build\carry.exe`, `build\check.exe`, `build\flow.exe` and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe`, `build\carry.exe`, `build\clear.exe`, `build\check.exe`, `build\flow.exe` and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -93,6 +93,12 @@ All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dan
 
 brings that section, as it was read from the video, onto the three. The result goes into a folder of its own, `data\8_carried_over\Build 1\`, and at the end stands the command that shows it in the review room; the dance as it is does not change. How it is done, and what the dance's text can say of feet and hands, stands in [`src/2_carry/`](src/2_carry/README.md).
 
+## Getting arms out of the clothes
+
+    .\build\clear.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+
+has shoulder, elbow and wrist give way wherever an arm of that section is deeper in skirt or hips than the check allows, in either outfit. Without `--dance` it takes the dance as it is. The result goes into a folder of its own, `data\8_carried_over\Build 1, cleared\`; what it could not cure it says. With `--chest`, once for a section that was just carried over, the chest lags behind the body and gives way to the arms too. More in [`src/3_clear/`](src/3_clear/README.md).
+
 ## Finding faults
 
     .\build\check.exe "Verse 1"
@@ -129,7 +135,8 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Separating | the dance is taken out of the earlier project's characters, and the clips of combat go; needed once | [`src/0_separate/`](src/0_separate/README.md) |
 | Reading | the dancers' movement is read from the video, section by section | [`src/1_read/`](src/1_read/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | [`src/2_carry/`](src/2_carry/README.md) |
-| Clothes and swing | arms are kept out of the clothes; hair and clothes swing in the dance too, not only while somebody stands or is driven | not here yet: [#20](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/20), [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21) |
+| Clothes | arms and hands are kept out of the clothes, and the chest goes along with the arms | [`src/3_clear/`](src/3_clear/README.md) |
+| Swing | hair and clothes swing in the dance too, not only while somebody stands or is driven | not here yet: [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21) |
 | Joining | sections are put together, with faces | not here yet: [#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22) |
 | Playing | the review room shows the dance | [`src/5_play/`](src/5_play/README.md) |
 | Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |

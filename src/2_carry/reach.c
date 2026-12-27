@@ -6,17 +6,16 @@
 #include "arm.h"
 #include "memory.h"
 #include "skin.h"
+#include "touch.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 static const double SAME_POINT = 0.001;              /* m: points of the skin that lie nearer to each other are asked for once */
-enum { COMES = 20 };                                 /* frames before and after in which the hand is on its way; a third of a second, as a dancer's is */
 enum { RING_MOST = SIDES * MOST_DANCERS };           /* hands that can go one to the other */
 const double SHORT_NOT_TOLD = 0.001;
 
-/* Of the left side; x to her right, as she is built. Which part of her skin it is, and to where the elbow goes. */
-static const struct vec OUT[REACHES_HAND] = { { -0.85, -0.1, 0.5 }, { -0.95, 0, 0.3 } };
+/* Of the left side; x to her right, as she is built: to where the elbow goes. */
 static const struct vec ELBOW[REACHES_WORDS] = { { -0.5, -1, 0.7 }, { -1, 0, -0.7 }, { 0, -0.4, -1 } };
 static const double CHEEK_UNDER_EYE = 0.9, CHEEK_THICK = 0.3;  /* of the way from eye to eye: so far under them the middle of a cheek is, give or take */
 static const double HIP_OVER_LEG = 0.2, HIP_THICK = 0.04;    /* of the length of a leg, and m: so far over its joint a hand on a hip lies, give or take; a skirt begins below */
@@ -33,7 +32,7 @@ static void find_spots(const struct character *c, const struct skin *skin, enum 
     skin_as_built(c, skin, at);
     for (int side = 0; side < SIDES; side++) {
         struct spot_on_her *spot = &her->spots[what][side];
-        struct vec out = unit_vec(for_side(OUT[what], side)), had = plus(turn_vec(s->round[bone], spot->at), s->at[bone]);
+        struct vec out = touch_out(what, side), had = plus(turn_vec(s->round[bone], spot->at), s->at[bone]);
         double most = long_is(spot->out) > 0 ? inner(had, out) : -INFINITY, middle = s->at[s->is[on_side(THIGH, side)]].y + HIP_OVER_LEG * s->leg, thick = HIP_THICK;
         if (what == REACHES_CHEEK) {
             struct vec eye = s->at[s->is[EYE]], other = s->at[s->is[on_side(EYE, RIGHT)]];
@@ -113,17 +112,13 @@ static struct vec meeting(const struct posed *poses, const struct reaching *all,
     return at;
 }
 
-static double is_there(const struct reach_text *r, int f)     /* 1 while the hand is held, 0 before it comes and after it has gone */
-{
-    double outside = fmax(fmax(r->frames.first - f, f - r->frames.last), 0);
-    return eased(1 - outside / COMES);
-}
+static double is_there(const struct reach_text *r, int f) { return touch_there(r->frames, f); }
 
 /* How much of 1 a hand goes to where both meet, and not to where the other hand is: while both lines hold. If hers holds longer than the other's, she goes over softly from the one to the other. */
 static double both_go(const struct reach_text *r, const struct reach_text *other, int f)
 {
     struct frames both = { max(r->frames.first, other->frames.first), min(r->frames.last, other->frames.last) };
-    int softly = min(both.last - both.first, COMES);
+    int softly = min(both.last - both.first, TOUCH_COMES);
     double share = 1;
     f = max(r->frames.first, min(f, r->frames.last));        /* on its way there, and back, it goes as where it is held first, and last */
     if (f < both.first || f > both.last) return 0;
