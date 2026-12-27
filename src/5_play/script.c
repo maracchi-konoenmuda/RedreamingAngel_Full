@@ -16,7 +16,7 @@ enum { FURTHEST_DRAG = 10000 };            /* pixels; a mouse message holds 16 b
 static const struct { const char *name; WPARAM key; } KEYS[] = {
     { "Up", VK_UP }, { "Down", VK_DOWN }, { "Left", VK_LEFT }, { "Right", VK_RIGHT },
     { "PageUp", VK_PRIOR }, { "PageDown", VK_NEXT }, { "Home", VK_HOME }, { "Alt", VK_MENU },
-    { "Shift", VK_SHIFT }, { "Space", VK_SPACE },
+    { "Shift", VK_SHIFT }, { "Ctrl", VK_CONTROL }, { "Space", VK_SPACE },
     { ",", VK_OEM_COMMA }, { ".", VK_OEM_PERIOD }, { "-", VK_OEM_MINUS }, { "=", VK_OEM_PLUS },
 };
 
@@ -145,6 +145,7 @@ enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
         } else if (!strcmp(word, "size")) resize(window);
         else if (!strcmp(word, "card")) choose_card();
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
+        else if (!strcmp(word, "feet")) return SCRIPT_FEET;
         else if (!strcmp(word, "keys")) return SCRIPT_KEYS;
         else if (!strcmp(word, "numbers")) return SCRIPT_NUMBERS;
         else if (!strcmp(word, "sections")) return SCRIPT_SECTIONS;

@@ -48,6 +48,7 @@ static void write_still(const wchar_t *folder)
 {
     put_clip("Stand", 1, 1, UINT32_MAX, 61, 1, 0);
     put_track(0, 1, 1); put_floats(3, (double[]){ 0, 1, 0 });
+    put_no_rest();
     uint32_t hers = close_file(HER_MARK, MADE_UP_VERSION);
     write_file(folder, MADE_UP[who_is_made].file, file_bytes, file_size);
     begin_dance(hers, 2, 1, 0);

@@ -6,7 +6,8 @@
  * It is laid out as form.h says of the new files, but for this:
  *     its mark and version are those of EARLIER_FILE, also for an outfit. Between names and counts every file has a number: 0 in that of the default outfit;
  *     a clip begins with file_earlier_clip, and the dance is one of the clips;
- *     what follows the clips says more: rest.c. */
+ *     what follows the clips says more: beside the counts of states and moves two more, of forms; after the moves the forms, by which one dancer becomes
+ *     another in combat; and a gauge of combat, which ends the file. Nothing is left of these in the new ones. */
 #pragma once
 #include "character.h"
 #include "rest.h"
@@ -44,6 +45,7 @@ struct earlier {
     const uint8_t *body;             /* from the bones to the shapes, as it lies in the file */
     size_t body_size;
     struct rest rest;
+    uint32_t form_count;             /* how many others she can become in combat */
     int32_t *states;                 /* of each state, which it is in the new file, or -1 */
 };
 

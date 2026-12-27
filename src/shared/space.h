@@ -9,6 +9,7 @@ struct vector { float x, y, z; };
 struct turn { float x, y, z, w; };              /* a quaternion, 1 long */
 struct matrix { float row[3][4]; };             /* each row times (x, y, z, 1) gives one of the new x, y and z */
 struct placement { struct vector position; struct turn turn; struct vector scale; };    /* as seen from the parent */
+struct spot { float x, z, turn; };              /* on the floor, and which way she faces there: 0 is towards the audience, +z, and a quarter turn on is +x */
 
 static inline float mix(float a, float b, float share) { return a + (b - a) * share; }
 
@@ -17,9 +18,13 @@ static inline struct vector cross(struct vector a, struct vector b)
     return (struct vector){ a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x };
 }
 
+static inline float dot(struct vector a, struct vector b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+static inline float vector_length(struct vector v) { return sqrtf(dot(v, v)); }
+static inline struct vector way_between(struct vector from, struct vector to) { return (struct vector){ to.x - from.x, to.y - from.y, to.z - from.z }; }
+
 static inline struct vector unit_vector(struct vector v)
 {
-    float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    float length = vector_length(v);
     return length > 0 ? (struct vector){ v.x / length, v.y / length, v.z / length } : v;
 }
 
@@ -49,7 +54,53 @@ static inline struct matrix matrix_of(const struct placement *p)
     } };
 }
 
-/* What first the inner one does and then the outer one. */
+static inline struct vector bone_place(const struct matrix *m) { return (struct vector){ m->row[0][3], m->row[1][3], m->row[2][3] }; }
+
+static inline struct turn turn_about(struct vector axis, float angle)    /* axis: 1 long */
+{
+    float s = sinf(angle / 2);
+    return (struct turn){ axis.x * s, axis.y * s, axis.z * s, cosf(angle / 2) };
+}
+static inline struct turn turn_round_up(float angle) { return (struct turn){ .y = sinf(angle / 2), .w = cosf(angle / 2) }; }
+/* The least turn that takes one way into another; there is none if they are opposite. */
+static inline struct turn turn_between(struct vector from, struct vector to)
+{
+    struct vector c = cross(from, to);
+    float w = vector_length(from) * vector_length(to) + dot(from, to), length = sqrtf(dot(c, c) + w * w);
+    return length > 0 ? (struct turn){ c.x / length, c.y / length, c.z / length, w / length } : (struct turn){ .w = 1 };
+}
+static inline float turned_by(struct turn t) { return 2 * atan2f(t.y, t.w); }    /* the other way round, of a turn round y */
+
+/* Of turns, spots and matrices: what first the inner one does and then the outer one. */
+static inline struct turn combine_turns(struct turn outer, struct turn inner)
+{
+    return (struct turn){ outer.w * inner.x + outer.x * inner.w + outer.y * inner.z - outer.z * inner.y,
+                          outer.w * inner.y - outer.x * inner.z + outer.y * inner.w + outer.z * inner.x,
+                          outer.w * inner.z + outer.x * inner.y - outer.y * inner.x + outer.z * inner.w,
+                          outer.w * inner.w - outer.x * inner.x - outer.y * inner.y - outer.z * inner.z };
+}
+static inline struct turn turn_back(struct turn t) { return (struct turn){ -t.x, -t.y, -t.z, t.w }; }
+static inline struct vector turned(struct turn t, struct vector v)
+{
+    struct turn q = combine_turns(combine_turns(t, (struct turn){ v.x, v.y, v.z, 0 }), turn_back(t));
+    return (struct vector){ q.x, q.y, q.z };
+}
+
+static const float WHOLE_TURN = 6.28318531f;     /* radians */
+static inline float short_way(float angle) { return remainderf(angle, WHOLE_TURN); }    /* between half of one to the one side and to the other */
+
+static inline struct spot combine_spots(struct spot outer, struct spot inner)
+{
+    float sine = sinf(outer.turn), cosine = cosf(outer.turn);
+    return (struct spot){ outer.x + cosine * inner.x + sine * inner.z, outer.z - sine * inner.x + cosine * inner.z, outer.turn + inner.turn };
+}
+/* What combine_spots makes into the spot again, with the one it is seen from as the outer one. */
+static inline struct spot spot_seen_from(struct spot from, struct spot spot)
+{
+    float sine = sinf(from.turn), cosine = cosf(from.turn), x = spot.x - from.x, z = spot.z - from.z;
+    return (struct spot){ cosine * x - sine * z, sine * x + cosine * z, short_way(spot.turn - from.turn) };
+}
+
 static inline struct matrix combine(const struct matrix *outer, const struct matrix *inner)
 {
     struct matrix m;

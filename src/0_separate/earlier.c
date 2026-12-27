@@ -10,6 +10,12 @@
 
 _Static_assert(sizeof(struct file_earlier_clip) == 556, "as in the file");
 
+struct form { uint8_t unknown[128]; };            /* a move leads into it as into a state; their numbers go on after the states' */
+struct other_form { uint8_t unknown[216]; };
+struct gauge { char name[NAME_ROOM]; uint32_t marks; uint8_t unknown[24]; };
+struct gauge_mark { uint8_t unknown[24]; };
+enum { FORMS, OTHER_FORMS, COUNTS_OF_COMBAT };    /* beside those of states and moves */
+
 enum { GOES_WITH_AT = sizeof(struct file_head) + 2 * NAME_ROOM };    /* the checksum of the default outfit's file, or 0 */
 
 bool earlier_is_outfit(const wchar_t *path)
@@ -114,7 +120,7 @@ static bool number_states(struct earlier *e, char *why)
         e->states[i] = e->clips[rest->states[i]->clip].fate == STAYS ? count++ : -1;
     }
     for (uint32_t i = 0; i < rest->move_count; i++)
-        if (rest->moves[i].from >= rest->state_count || (rest->moves[i].to >= rest->state_count && rest->moves[i].to - rest->state_count >= rest->form_count))
+        if (rest->moves[i].from >= rest->state_count || (rest->moves[i].to >= rest->state_count && rest->moves[i].to - rest->state_count >= e->form_count))
             return refuse(why, "a move goes from or to a state that is not there.");
     return true;
 }
@@ -122,6 +128,22 @@ static bool number_states(struct earlier *e, char *why)
 bool earlier_move_stays(const struct earlier *e, const struct file_move *move)
 {
     return e->states[move->from] >= 0 && move->to < e->rest.state_count && e->states[move->to] >= 0;
+}
+
+static bool pass_combat(const uint32_t counts[COUNTS_OF_COMBAT], struct reader *r)
+{
+    static const char WHAT[] = "what belongs to combat";
+    if (!take(r, counts[FORMS], sizeof(struct form), WHAT) || !take(r, counts[OTHER_FORMS], sizeof(struct other_form), WHAT)) return false;
+    const struct gauge *gauge = take(r, 1, sizeof *gauge, WHAT);
+    return gauge && take(r, gauge->marks, sizeof(struct gauge_mark), WHAT);
+}
+
+static bool read_rest(struct earlier *e, struct reader *r)
+{
+    const uint32_t *counts;
+    if (!rest_read(&e->rest, e->her.cloth_count, COUNTS_OF_COMBAT, &counts, r)) return false;
+    e->form_count = counts[2 + FORMS];
+    return pass_combat(counts + 2, r) && rest_ends(r);
 }
 
 static bool read_earlier(struct earlier *e, const struct wanted *wanted, const struct earlier *defaults, struct reader *r)
@@ -137,7 +159,7 @@ static bool read_earlier(struct earlier *e, const struct wanted *wanted, const s
     if (!character_read_body(her, r)) return false;
     e->body = (const uint8_t *)her->bones;
     e->body_size = (size_t)(r->next - e->body);
-    return read_clips(e, wanted, defaults, r) && rest_read(&e->rest, her->cloth_count, true, r) && number_states(e, r->why);
+    return read_clips(e, wanted, defaults, r) && read_rest(e, r) && number_states(e, r->why);
 }
 
 bool earlier_open(const wchar_t *path, const struct wanted *wanted, const struct earlier *defaults, struct earlier *e, char why[REASON_ROOM])

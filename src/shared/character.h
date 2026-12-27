@@ -1,9 +1,10 @@
 /* character.h: a character: what is seen of her in one of her outfits, and the game's clips for her. Her dance is a file of its own: dance_file.h.
  * In:     a .character file, and an .outfit file that goes with it; form.h says how they are laid out
- * Out:    her bones, textures, materials, parts, face shapes and clips; the same of her in the other outfit
+ * Out:    her bones, textures, materials, parts, face shapes and clips, and how she is driven; the same of her in the other outfit
  * Test:   tests/5_play/test_dance.c */
 #pragma once
 #include "clip.h"
+#include "rest.h"
 
 struct texture { const struct file_texture *head; const uint8_t *bytes; int32_t in_default; };    /* which of the default outfit's it is, or -1 */
 struct part {
@@ -30,8 +31,7 @@ struct character {
     /* These only if defaults is there. Of each of her things, which of the default outfit's it is, or -1: */
     const int32_t *bones_in_default, *textures_in_default, *shapes_in_default, *clips_in_default;
     int32_t *bones_here, *shapes_here;           /* of each of the default outfit's bones and shapes, which of hers it is, or -1 */
-    const uint8_t *rest;             /* what follows the clips, for swinging, looking and driving: not looked at yet */
-    size_t rest_size;
+    struct rest rest;                /* for swinging, looking and driving. Without a state she cannot be driven */
 };
 
 /* If the file is damaged or something is missing in it, gives back false and says why in plain words. */

@@ -66,12 +66,12 @@ static void put_earlier_rest(const int *order)
     put_looking();
     put_number(STATES); put_number(MOVES); put_number(FORMS); put_number(OTHER_FORMS);
     put_steps();
-    put_state("Idle", earlier_fault == STATE_WITHOUT_CLIP ? EARLIER_CLIPS : earlier_place(order, STAND), 61, 0);
-    put_state("Hit", earlier_place(order, ATTACK), 2, 1);
-    put_state("Walk_Loop", earlier_place(order, WALK), 3, 0);
-    put_state("Dodge", earlier_place(order, DODGE), 0, 0);
-    put_state("TurnAround", earlier_place(order, TURN), 2, 0);
-    put_state("Empty", earlier_place(order, EMPTY), 2, 0);
+    put_state("Idle", earlier_fault == STATE_WITHOUT_CLIP ? EARLIER_CLIPS : earlier_place(order, STAND), 0, 61, 0);
+    put_state("Hit", earlier_place(order, ATTACK), 2, 2, 1);
+    put_state("Walk_Loop", earlier_place(order, WALK), 2, 3, 0);
+    put_state("Dodge", earlier_place(order, DODGE), 2, 0, 0);
+    put_state("TurnAround", earlier_place(order, TURN), 5, 2, 0);
+    put_state("Empty", earlier_place(order, EMPTY), 2, 2, 0);
     put_move(0, 2, 1); put_move(0, 1, 2); put_move(0, 4, 3); put_move(0, STATES + 1, 4);
     put_move(1, 0, 5);
     put_move(2, 4, 6); put_move(2, 3, 7);

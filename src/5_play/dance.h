@@ -1,10 +1,11 @@
-/* dance.h: the dancers on their marks: they stand, and dance to the song. The song's moment alone says how they are.
- * In:     the dance's text, the files it names, from the data folder; when to begin, to stop, to go on, where to go, how fast, and what to repeat
+/* dance.h: the dancers on their marks: they stand, and dance to the song. The song's moment alone says how they are, but for who is driven.
+ * In:     the dance's text, the files it names, from the data folder; when to begin, to stop, to go on, where to go, how fast, and what to repeat;
+ *         what a driven one is asked for
  * Out:    the pose of each
  * Test:   tests/5_play/test_dance.c */
 #pragma once
 #include "dance_text.h"
-#include "pose.h"
+#include "drive.h"
 #include "speaker.h"
 
 void dance_start(const struct dance_text *text, const wchar_t *data);    /* a file that is missing or damaged is told, and the others go on without it */
@@ -30,6 +31,10 @@ void dance_repeat_or_not(void);
 bool dance_repeats(void);
 struct stretch dance_repeated(void);      /* in the song, from the moment on; none if both ends are 0 */
 
+/* Only while the song is still or paused: from then on she is driven, and goes on as she is asked until she is asked for something else. Once the song goes
+ * on or to another moment, all are back in the dance, or on their marks. */
+void dance_ask(int dancer, struct asked asked);
+
 double dance_length(void);                /* s, from the song's beginning to the latest of three: the song's end, the last section's, and when they stand again */
 void dance_pass(double seconds);          /* so much time has passed */
 
@@ -43,3 +48,4 @@ const struct pose *dance_pose(int dancer);              /* as she is now, in tha
 void dance_change_outfit(int dancer);     /* into the other one; there may be no such dancer */
 void dance_change_outfits(void);          /* all into Moonlit, unless all of them wear it already */
 void dance_write_down(void);
+void dance_write_feet(void);              /* a line for each who is driven: where the balls of her feet are, which are planted, which way she faces, and where her hips are */

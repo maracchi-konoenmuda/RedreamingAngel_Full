@@ -26,13 +26,20 @@ void pose_free(struct pose *pose)
     *pose = (struct pose){ 0 };
 }
 
+struct between { const float *a, *b; float share; };    /* two keys, and how far from the one to the other */
+static struct between keys_at(const struct track *track, double frame)
+{
+    uint32_t numbers = track_numbers(track->head.moves), last = track->head.keys - 1;
+    uint32_t before = frame < last ? (uint32_t)frame : last, after = before < last ? before + 1 : last;
+    return (struct between){ &track->keys[(size_t)before * numbers], &track->keys[(size_t)after * numbers], before < last ? (float)(frame - before) : 0 };
+}
+
 static void take_track(const struct track *track, double frame, struct pose *pose)
 {
-    if (track->head.moves >= TRACKS_USED) return;
-    uint32_t target = track->head.target, numbers = track_numbers(track->head.moves), last = track->head.keys - 1;
-    uint32_t before = frame < last ? (uint32_t)frame : last, after = before < last ? before + 1 : last;
-    float share = before < last ? (float)(frame - before) : 0;
-    const float *a = &track->keys[(size_t)before * numbers], *b = &track->keys[(size_t)after * numbers];
+    if (track->head.moves >= TRACKS_OF_POSE) return;
+    uint32_t target = track->head.target;
+    struct between k = keys_at(track, frame);
+    const float *a = k.a, *b = k.b, share = k.share;
 
     switch (track->head.moves) {
     case TRACK_POSITION:
@@ -58,6 +65,27 @@ void pose_take(const struct character *c, const struct clip *clip, double second
     for (uint32_t i = 0; i < clip->track_count; i++) take_track(&clip->tracks[i], fmax(inside, 0) * clip->rate, pose);
 }
 
+uint32_t pose_hips(const struct character *c)
+{
+    uint32_t i = 1;
+    while (i + 1 < c->bone_count && c->bones[i].parent != 0) i++;
+    return i;
+}
+
+struct spot clip_went(const struct clip *clip, double seconds)
+{
+    struct spot spot = { 0 };
+    double frame = fmin(fmax(seconds, 0), clip->length) * clip->rate;
+    for (uint32_t i = 0; i < clip->track_count; i++) {
+        const struct track *track = &clip->tracks[i];
+        if (track->head.moves != TRACK_WAY && track->head.moves != TRACK_WAY_TURN) continue;
+        struct between k = keys_at(track, frame);
+        if (track->head.moves == TRACK_WAY) { spot.x = mix(k.a[0], k.b[0], k.share); spot.z = mix(k.a[2], k.b[2], k.share); }
+        else spot.turn = turned_by(mix_turns((struct turn){ k.a[0], k.a[1], k.a[2], k.a[3] }, (struct turn){ k.b[0], k.b[1], k.b[2], k.b[3] }, k.share));
+    }
+    return spot;
+}
+
 void pose_mix(const struct character *c, struct pose *pose, const struct pose *to, float share)
 {
     for (uint32_t i = 0; i < c->bone_count; i++) {
@@ -68,9 +96,10 @@ void pose_mix(const struct character *c, struct pose *pose, const struct pose *t
     for (uint32_t i = 0; i < c->shape_count; i++) pose->shapes[i] = mix(pose->shapes[i], to->shapes[i], share);
 }
 
-void pose_place(const struct character *c, struct vector mark, struct pose *pose)
+void pose_place(const struct character *c, struct spot spot, struct pose *pose)
 {
-    const struct matrix stage = { { { 1, 0, 0, mark.x }, { 0, 1, 0, mark.y }, { 0, 0, 1, mark.z } } };
+    const struct placement there = { { spot.x, 0, spot.z }, turn_round_up(spot.turn), { 1, 1, 1 } };
+    const struct matrix stage = matrix_of(&there);
     for (uint32_t i = 0; i < c->bone_count; i++) {
         int32_t parent = c->bones[i].parent;
         struct matrix own = matrix_of(&pose->placed[i]);
