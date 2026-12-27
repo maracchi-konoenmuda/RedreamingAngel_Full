@@ -84,7 +84,7 @@ The file named by `video` in the dance's text file begins with the song. So the 
 - **Decoding.** Windows' Media Foundation decodes on the processor. Only the stream of moving pictures is chosen, so the video's sound is not even read. A frame's number is worked out from its time, counted from the time of the first frame, as that is not 0.
 - **Ahead and behind.** The decoding thread keeps up to 60 frames ahead, in the order in which they will be shown: where a section is repeated, its beginning follows its end. It keeps 30 behind for steps back. That takes about 300 MB for a video of 1920 by 1080. So playing, slow motion, steps and repeats do not wait. Where a video leaves frames out, the one before them stays until the next one's time.
 - **The file itself** is read into memory as a whole at the start, as the song is: 94 MB more for this video. So a disk that halts for a while halts neither the picture nor the dance.
-- **After a jump** the frame is not there yet, and Windows can only begin at a key frame before it. The picture waits for it, about 0.2 s, and never shows a wrong one. The song goes on meanwhile, so its moment is then taken anew, for video and dance alike (`settle` in `main.c`). While the timeline is dragged only the latest place is gone to. In a hidden run such a wait counts as no time.
+- **After a jump** the frame is not there yet, and Windows can only begin at a key frame before it. The picture waits for it, about 0.2 s, and never shows a wrong one. The song goes on meanwhile, so its moment is then taken anew, for video and dance alike (`settle` in `main.c`). While the timeline is dragged only the latest place is gone to. In a hidden run such a wait counts as no time; with `card real`, where the song goes on by the clock, it does.
 - **Into the window.** Brightness and color of a frame go to the graphics card only when another frame is shown. `video.hlsl` turns them into the window's colors (BT.709, limited range). Made smaller, each pixel is the mean of all that lies in it; at its own size, which a window of 3840 by 2160 gives a video of 1920 by 1080, it is sharp to the pixel.
 - **Its place.** `areas.c` gives video and dance half of the window each. The video keeps its shape and lies above the timeline's place, also while H hides that. The camera's 35 degrees reach over the height that a 16:9 picture as wide as the dance's half would have; what is above and below is seen as well.
 - **Hidden by F5**, nothing is decoded, copied or drawn, and the picture is the same as without a video. The same goes for a video that is missing or cannot be used, also when that turns out only while it plays.
@@ -144,8 +144,8 @@ For each `times`, `shown.txt` says of the pictures since the one before:
 | Line | What it says |
 |---|---|
 | `pictures` | how many, in how many seconds, how many a second, and how many took longer than 1/60 s |
-| `apart` | the time from one picture to the next. A hidden run does not wait for the screen, so this is all that a picture takes |
-| `computer` | how long the program worked on a picture, without waiting for the graphics card and without handing the picture to Windows |
+| `apart` | the time from one picture to the next. A hidden run does not wait for the screen, so this is all that a picture takes, and after a jump also the wait for the video's frame |
+| `computer` | how long the program worked on a picture, without waiting for the graphics card or for the video's frame, and without handing the picture to Windows |
 | `card` | how long the graphics card worked on it |
 
 Each of the last three gives the average, the longest, and when the longest was, in seconds since the counting began. For 60 pictures a second, `apart` has to stay below 16.7 ms. The debug layer watches meanwhile, so the program itself is rather faster than this. With `card real` a hidden run waits for the clock, and `apart` then says nothing of the work.

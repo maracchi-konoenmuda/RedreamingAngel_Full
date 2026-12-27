@@ -8,10 +8,10 @@
 #include "gpu.h"
 #include "private_files.h"
 #include "report.h"
+#include "times.h"
 #include "video_file.h"
 #include "video_ps.h"
 #include "video_vs.h"
-#include <math.h>
 
 static ID3D12PipelineState *pipeline;
 static const wchar_t *name;
@@ -58,7 +58,9 @@ bool video_wait_for(double moment, struct stretch repeated)
     char why[REASON_ROOM];
     struct video_repeated frames = { dance_text_frame_of(repeated.from, about.rate), dance_text_last_frame(repeated.to, about.rate) };
     if (repeated.from == repeated.to) frames = (struct video_repeated){ 0 };
+    double since = times_now();
     frame = video_file_take(dance_text_frame_of(moment, about.rate), frames, why);
+    if (frame.waited) times_waited(since);
     if (frame.bytes) return frame.waited;
     usable = false;
     private_files_cannot_use(name, why);
