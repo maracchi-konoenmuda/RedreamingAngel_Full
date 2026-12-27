@@ -9,6 +9,7 @@
 #include "floor.h"
 #include "gpu.h"
 #include "keys.h"
+#include "marks.h"
 #include "private_files.h"
 #include "report.h"
 #include "script.h"
@@ -36,6 +37,7 @@ static struct words faults;                /* of the private files; nothing if t
 static bool held[256];                     /* by virtual key */
 static UINT dragging;                      /* MK_LBUTTON or MK_RBUTTON, or 0; on the stage, and not on the timeline */
 static bool choosing;                      /* a moment on the timeline, by dragging along it */
+static bool bare;                          /* only the stage and the dancers are shown, without any marking or writing */
 static POINT mouse;
 static bool mouse_is_here;
 
@@ -51,12 +53,18 @@ static struct timeline_window for_timeline(HWND window)
     return (struct timeline_window){ inside.right, inside.bottom, letter_size(window) };
 }
 
+static struct marks_window for_marks(HWND window)
+{
+    struct timeline_window whole = for_timeline(window);
+    return (struct marks_window){ whole.width, whole.height, whole.dots_per_inch };
+}
+
 /* A drag belongs to where it began: along the timeline it leaves the camera alone, and on the stage the song. */
 static void begin_drag(HWND window, UINT button, LPARAM place)
 {
     POINT at = { GET_X_LPARAM(place), GET_Y_LPARAM(place) };
     if (choosing) return;
-    enum timeline_part part = dragging ? TIMELINE_NOT : timeline_hit(for_timeline(window), at);
+    enum timeline_part part = dragging || bare ? TIMELINE_NOT : timeline_hit(for_timeline(window), at);
     if (part != TIMELINE_NOT) {
         if (part != TIMELINE_MOMENTS || button != MK_LBUTTON) return;
         choosing = true;
@@ -114,11 +122,25 @@ static void frame_back(void) { key_chooses(); dance_step(-1); }
 static void frame_on(void) { key_chooses(); dance_step(1); }
 static void slower(void) { dance_change_speed(-1); }
 static void faster(void) { dance_change_speed(1); }
+
+static void show_or_hide_markings(void)
+{
+    key_chooses();    /* the timeline goes away under the mouse */
+    bare = !bare;
+}
+
+/* While the markings are hidden, F1 brings them back with the list: who does not remember H finds it there. */
+static void show_or_hide_list(void)
+{
+    if (!bare || !keys_shown()) keys_show_or_not();
+    bare = false;
+}
+
 static void camera_home(void) { camera = CAMERA_START; }
 
 /* All keys and mouse moves there are, in the order of the program's own list. A new key needs one line here, and nothing else but what it does. */
 static const struct key KEYS[] = {
-    { L"F1", L"shows this list, and hides it", VK_F1, keys_show_or_not },
+    { L"F1", L"shows this list, and hides it", VK_F1, show_or_hide_list },
     { L"F6", L"begins dance and song from the beginning", VK_F6, begin_anew },
     { L"Space", L"stops both, and goes on with both", VK_SPACE, dance_pause_or_go_on },
     { L"F7", L"goes to the next section", VK_F7, next_section, KEY_ALONE },
@@ -128,6 +150,7 @@ static const struct key KEYS[] = {
     { L"-", L"slows down to half and to a quarter; the song is silent then", VK_OEM_MINUS, slower },
     { L"=", L"goes faster again, up to full speed", VK_OEM_PLUS, faster },
     { L"R", L"repeats the section, until it is pressed again", 'R', dance_repeat_or_not },
+    { L"H", L"hides all lines, numbers and writing, and brings them back", 'H', show_or_hide_markings },
     { L"Click or drag on the timeline", L"goes to that moment; the song is silent while you drag" },
     { L"Mouse over a section", L"tells its whole name, and what is accepted" },
     { L"Drag with the left button", L"turns the camera round the point it looks at" },
@@ -205,7 +228,17 @@ static void go(double seconds)
               way * (float)(held[VK_UP] - held[VK_DOWN]));
 }
 
-static const POINT *mouse_on_window(void) { return mouse_is_here && !dragging ? &mouse : NULL; }
+static const POINT *mouse_on_window(void) { return mouse_is_here && !dragging && !bare ? &mouse : NULL; }
+
+/* What lies over the stage and the dancers. */
+static void draw_writing(ID3D12GraphicsCommandList *list, HWND window, int width, int height)
+{
+    axes_draw(list, &camera, width, height, letter_size(window));
+    struct timeline_window whole = for_timeline(window);
+    if (keys_shown()) keys_draw(list, width, timeline_top(whole), width, height, letter_size(window));
+    timeline_draw(list, whole, (struct timeline_now){ song_at(), dance_speed()->name, dance_repeats(), mouse_on_window() });
+    if (!keys_shown()) words_draw(&faults, list, width, height);    /* they would lie on each other */
+}
 
 /* Gives back false when the window has no size, as while it is minimized. */
 static bool draw(HWND window, const wchar_t *picture)
@@ -218,15 +251,12 @@ static bool draw(HWND window, const wchar_t *picture)
     struct camera_view view = camera_look(&camera);
     bool from_below = view.eye[1] < 0;    /* then the floor's dots are before the dancers */
     if (!from_below) floor_draw(list, &camera, width_by_height);
+    if (!bare) marks_draw(list, &camera, for_marks(window));    /* before the dancers, so that they are never hidden */
     const struct pose *poses[MOST_DANCERS] = { 0 };
     for (int i = 0; i < text->dancer_count; i++) if (figures[i]) poses[i] = dance_pose(i);
     figures_draw(list, text->dancer_count, figures, poses, &camera, width_by_height);
     if (from_below) floor_draw(list, &camera, width_by_height);
-    axes_draw(list, &camera, inside.right, inside.bottom, letter_size(window));
-    struct timeline_window whole = for_timeline(window);
-    if (keys_shown()) keys_draw(list, inside.right, timeline_top(whole), inside.right, inside.bottom, letter_size(window));
-    timeline_draw(list, whole, (struct timeline_now){ song_at(), dance_speed()->name, dance_repeats(), mouse_on_window() });
-    if (!keys_shown()) words_draw(&faults, list, inside.right, inside.bottom);    /* they would lie on each other */
+    if (!bare) draw_writing(list, window, inside.right, inside.bottom);
     gpu_end(picture);
     return true;
 }
@@ -244,7 +274,8 @@ static void write_down(HWND window, double moment)
     report_line("title %s", in_utf8);
     dance_write_down();
     timeline_write_down(for_timeline(window), song_at(), mouse_on_window());
-    report_line("keys %s", keys_shown() ? "shown" : "hidden");
+    report_line("keys %s", keys_shown() && !bare ? "shown" : "hidden");
+    report_line("markings %s", bare ? "hidden" : "shown");
 }
 
 static bool take_messages(void)    /* false once the window is closed */
@@ -275,6 +306,7 @@ static void run_hidden(HWND window, const wchar_t *folder)
         case SCRIPT_END: return;
         case SCRIPT_WRITE: write_down(window, moment); break;
         case SCRIPT_KEYS: keys_write_down(); break;
+        case SCRIPT_NUMBERS: marks_write_down(&camera, for_marks(window)); break;
         case SCRIPT_SECTIONS: timeline_write_sections(for_timeline(window)); break;
         case SCRIPT_TIMES: times_write_down(); break;
         case SCRIPT_RECORD:
@@ -372,6 +404,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     HWND window = open_window();
     gpu_start(window, report_hidden());
     floor_start();
+    marks_start();
     axes_start();
     words_start();
     figure_start();
@@ -392,6 +425,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     words_free(&faults);
     words_stop();
     axes_stop();
+    marks_stop();
     floor_stop();
     gpu_stop();
     return 0;
