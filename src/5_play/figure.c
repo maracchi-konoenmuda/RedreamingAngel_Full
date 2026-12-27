@@ -323,9 +323,7 @@ static struct vector light_seen_along(const float *forward)
     const struct vector l = FROM_THE_FRONT;
     float x = -forward[0], z = -forward[2], round = atan2f(x, z), aside = fminf(sqrtf(x * x + z * z) / STEEP, 1);
     float c = cosf(round) * aside, s = sinf(round) * aside;
-    struct vector light = { l.x * c + l.z * s, l.y, l.z * c - l.x * s };
-    float length = sqrtf(light.x * light.x + light.y * light.y + light.z * light.z);
-    return (struct vector){ light.x / length, light.y / length, light.z / length };
+    return unit_vector((struct vector){ l.x * c + l.z * s, l.y, l.z * c - l.x * s });
 }
 
 void figures_place(int count, struct figure *const *figures, const struct pose *const *poses)

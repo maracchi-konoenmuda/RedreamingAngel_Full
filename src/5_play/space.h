@@ -12,6 +12,17 @@ struct placement { struct vector position; struct turn turn; struct vector scale
 
 static inline float mix(float a, float b, float share) { return a + (b - a) * share; }
 
+static inline struct vector cross(struct vector a, struct vector b)
+{
+    return (struct vector){ a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x };
+}
+
+static inline struct vector unit_vector(struct vector v)
+{
+    float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
+    return length > 0 ? (struct vector){ v.x / length, v.y / length, v.z / length } : v;
+}
+
 static inline struct vector mix_vectors(struct vector a, struct vector b, float share)
 {
     return (struct vector){ mix(a.x, b.x, share), mix(a.y, b.y, share), mix(a.z, b.z, share) };
