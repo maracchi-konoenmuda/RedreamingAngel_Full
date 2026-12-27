@@ -110,6 +110,8 @@ static void next_section(void) { key_chooses(); dance_go_to_section(1); }
 static void section_before(void) { key_chooses(); dance_go_to_section(-1); }
 static void frame_back(void) { key_chooses(); dance_step(-1); }
 static void frame_on(void) { key_chooses(); dance_step(1); }
+static void slower(void) { dance_change_speed(-1); }
+static void faster(void) { dance_change_speed(1); }
 static void camera_home(void) { camera = CAMERA_START; }
 
 /* All keys and mouse moves there are, in the order of the program's own list. A new key needs one line here, and nothing else but what it does. */
@@ -120,6 +122,9 @@ static const struct key KEYS[] = {
     { L"Shift+F7", L"goes to the section before", VK_F7, section_before, KEY_WITH_SHIFT },
     { L",", L"stops, and goes one frame back; held down, on and on", VK_OEM_COMMA, frame_back, KEY_GOES_ON },
     { L".", L"stops, and goes one frame on; held down, on and on", VK_OEM_PERIOD, frame_on, KEY_GOES_ON },
+    { L"-", L"slows down to half and to a quarter; the song is silent then", VK_OEM_MINUS, slower },
+    { L"=", L"goes faster again, up to full speed", VK_OEM_PLUS, faster },
+    { L"R", L"repeats the section, until it is pressed again", 'R', dance_repeat_or_not },
     { L"Home", L"takes the camera back to where it began", VK_HOME, camera_home },
 };
 
@@ -240,21 +245,30 @@ static bool take_messages(void)    /* false once the window is closed */
     return true;
 }
 
+static void in_folder(const wchar_t *folder, const char *name, const wchar_t *kind, wchar_t path[MAX_PATH])
+{
+    if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%s\\%hs.%s", folder, name, kind) < 0) report_stop("The path of %s is too long.", name);
+}
+
 static void run_hidden(HWND window, const wchar_t *folder)
 {
     double began = times_now();
     times_begin();
     for (int frame = 0; take_messages();) {
         double moment = frame / SCRIPT_RATE;
-        char name[PICTURE_NAME];
+        char name[SCRIPT_NAME];
         wchar_t path[MAX_PATH];
         switch (script_play(moment, window, name)) {
         case SCRIPT_END: return;
         case SCRIPT_WRITE: write_down(window, moment); break;
         case SCRIPT_SECTIONS: timeline_write_sections(for_timeline(window)); break;
         case SCRIPT_TIMES: times_write_down(); break;
+        case SCRIPT_RECORD:
+            in_folder(folder, name, L"raw", path);
+            speaker_record(path);
+            break;
         case SCRIPT_PICTURE:
-            if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%s\\%hs.bmp", folder, name) < 0) report_stop("The path of picture %s is too long.", name);
+            in_folder(folder, name, L"bmp", path);
             if (!draw(window, path)) report_stop("Picture %s: the window has no size.", name);
             report_line("picture %s", name);
             break;

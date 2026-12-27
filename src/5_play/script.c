@@ -122,7 +122,7 @@ static void choose_card(void)
 
 bool script_in_real_time(void) { return real_time; }
 
-enum script_step script_play(double moment, HWND window, char picture[PICTURE_NAME])
+enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
 {
     for (;;) {
         if (!waiting && !ended) { waiting = read_line(); ended = !waiting; }
@@ -147,9 +147,9 @@ enum script_step script_play(double moment, HWND window, char picture[PICTURE_NA
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
         else if (!strcmp(word, "sections")) return SCRIPT_SECTIONS;
         else if (!strcmp(word, "times")) return SCRIPT_TIMES;
-        else if (!strcmp(word, "picture")) {
-            if (sscanf_s(rest, "%s", picture, PICTURE_NAME) != 1 || strpbrk(picture, "\\/:")) report_stop("Script, line %d: picture needs a name.", number);
-            return SCRIPT_PICTURE;
+        else if (!strcmp(word, "picture") || !strcmp(word, "record")) {
+            if (sscanf_s(rest, "%s", name, SCRIPT_NAME) != 1 || strpbrk(name, "\\/:")) report_stop("Script, line %d: %s needs a name.", number, word);
+            return !strcmp(word, "picture") ? SCRIPT_PICTURE : SCRIPT_RECORD;
         } else report_stop("Script, line %d: there is no word \"%s\".", number, word);
     }
 }

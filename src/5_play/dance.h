@@ -1,5 +1,5 @@
 /* dance.h: the dancers on their marks: they stand, and dance to the song. The song's moment alone says how they are.
- * In:     the dance's text, the files it names, from the data folder; when to begin, to stop, to go on, and where to go
+ * In:     the dance's text, the files it names, from the data folder; when to begin, to stop, to go on, where to go, how fast, and what to repeat
  * Out:    the pose of each
  * Test:   tests/5_play/test_dance.c */
 #pragma once
@@ -17,6 +17,16 @@ void dance_go_to(double seconds, bool holds);
 void dance_let_go(void);
 void dance_go_to_section(int by);         /* to the first whole frame of the next (1) or of the one before (-1) */
 void dance_step(int by);                  /* pauses, and goes so many frames on, or back, but not beyond the first and the last */
+
+/* Slower (-1) or faster (1), within these. But at full speed a timer is the clock, and the song is silent. */
+struct speed { double times; const wchar_t *name; };
+const struct speed *dance_speed(void);
+void dance_change_speed(int by);
+
+/* The section of the moment is played again and again, from the bar it begins on, and so is every other that is gone to after that.
+ * Before the first section that one is next; after the last there is none, and the dance ends. */
+void dance_repeat_or_not(void);
+bool dance_repeats(void);
 
 double dance_length(void);                /* s, from the song's beginning to the latest of three: the song's end, the last section's, and when they stand again */
 void dance_pass(double seconds);          /* so much time has passed */
