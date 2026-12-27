@@ -2,7 +2,7 @@
 
 The three Sunbringers, Eldreda, Lindverne and Dracaene, dance the whole of the song ReDreaming Angel. This repository holds the review room, in which the dance is watched and judged, and later the tools that make it. The whole plan is [issue 1](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/1).
 
-**So far** all three dance the rough cut to the whole song, each from her own mark, in their default outfits. Bodies, hair and clothes have the drawn look: light in steps, shine, light along the edges and outlines. The shadow on a face follows the light as the head turns, the hair throws its shadow on it, and brows and lashes show through the bangs. The three blink and sing as it is stored with the dance. The stage is a dark grey floor with a dot every 0.5 m and a brighter one every 1 m, seen by a free camera. Distances are numbered in metres from the center, where Dracaene's mark is: left and right as the audience sees them, and towards front and back. The center line and the front edge are drawn, and at the back stands a faint grid with a line every 0.5 m, to compare heights and jumps. No number or line ever hides a dancer, not even from behind or from below. The ball in the upper right corner turns with it and shows the axes: red X goes to the audience's left, green Y up, blue Z towards the audience. From below, the floor is see-through and only its dots are left. A timeline along the bottom shows the sections of the song and which of them are accepted.
+**So far** all three dance the rough cut to the whole song, each from her own mark, in their default outfits or in Moonlit. Bodies, hair and clothes have the drawn look: light in steps, shine, light along the edges and outlines. The shadow on a face follows the light as the head turns, the hair throws its shadow on it, and brows and lashes show through the bangs. The three blink and sing as it is stored with the dance. The stage is a dark grey floor with a dot every 0.5 m and a brighter one every 1 m, seen by a free camera. Distances are numbered in metres from the center, where Dracaene's mark is: left and right as the audience sees them, and towards front and back. The center line and the front edge are drawn, and at the back stands a faint grid with a line every 0.5 m, to compare heights and jumps. No number or line ever hides a dancer, not even from behind or from below. The ball in the upper right corner turns with it and shows the axes: red X goes to the audience's left, green Y up, blue Z towards the audience. From below, the floor is see-through and only its dots are left. A timeline along the bottom shows the sections of the song and which of them are accepted.
 
 ## Build and test
 
@@ -30,6 +30,8 @@ The song, the video and the characters are private and not in this repository. W
 | - | slows down: to half speed, and pressed again to a quarter; the song is silent then |
 | = | goes faster again, up to full speed; the song is heard again at the moment that is shown |
 | R | repeats the section again and again, until it is pressed again |
+| V | changes all three into Moonlit; if all wear it already, back into their default outfits |
+| F2, F3, F4 | changes Eldreda, Lindverne or Dracaene alone into Moonlit, or back |
 | H | hides all lines, numbers and writing, so that only the stage and the dancers are left; again, and all of it is back |
 | F12 | saves a screenshot of what is seen as a `.png` |
 | F1 | shows the list of all keys and mouse moves, and hides it |
@@ -41,7 +43,9 @@ A frame is 1/60 s, counted from the beginning of the song. A step always lands o
 
 A repeated section goes from its last frame to its first bar without a gap, dance and song together. If you go elsewhere meanwhile, by F7, a click, a step or F6, the section you arrive in is repeated from then on. Before the first section, that one is repeated once it is reached; after the last one nothing is, and the dance ends.
 
-If the file of one of them is missing or damaged, the program names it, and the others dance.
+They can change at any moment, dancing or not: dance, song and camera go on as they were. Hair and clothes of Moonlit move as it is stored for them; parts for which nothing is stored follow the body, until swing is built ([#16](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/16), [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21)).
+
+If the file of one of them is missing or damaged, the program names it, and the others dance. If only her Moonlit file is, it is named too, and she dances on in her default outfit.
 
 Without the song or a sound card they dance by a timer. When a sound card is there again, the song joins in within a second or so.
 

@@ -1,6 +1,6 @@
 # 5_play: the review room
 
-- **In:** the dance's text file from `dances/`, the files of the three and the song from `data/` (of the other private files only whether they are there), keys and mouse
+- **In:** the dance's text file from `dances/`, the files of the three, their Moonlit outfits and the song from `data/` (of the other private files only whether they are there), keys and mouse
 - **Out:** the window and the song; in a hidden run, text and pictures
 
 The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and the pose of each of the three follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Without sound, a timer goes on from that moment; in slow motion too, as the song is silent then.
@@ -15,10 +15,10 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `keys.c` | does what the table says a key is for, and shows it as a list |
 | `camera.c`, `camera.hlsli` | the free camera; also says which way the stage lies |
 | `dance_text.c` | reads a dance's text file, says what is wrong in it, and tells section, bar and beat of a moment |
-| `dance.c` | has the dancers stand on their marks and dance, by the moment of the song; goes to another moment, section or frame, slows down and repeats |
+| `dance.c` | has the dancers stand on their marks and dance, in the outfit each wears, by the moment of the song; goes to another moment, section or frame, slows down and repeats |
 | `song.c` | reads and plays the song, and keeps the moment of it |
 | `speaker.c` | hands sound to Windows and says what is heard; also the made-up sound card |
-| `character.c` | reads a character's file of the earlier project, and says what is wrong with it |
+| `character.c` | reads a character's file of the earlier project, or an outfit's, which borrows from its character's what it does not hold itself; says what is wrong with it |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip |
 | `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, in passes: how far away everything is; for each of them the shadow of the hair, the face and the eyes; then for all of them the bangs, which let brows and eyes show through, the other colors, the outlines, and what lies over them |
 | `look.hlsl` | the drawn look of bodies, hair and clothes, and the outlines |
@@ -42,6 +42,10 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 ## Keys
 
 All keys and mouse moves stand in one table, `KEYS` in `main.c`. A new key needs one line in it: how the list names it, what it does in words, the key, and the function that does it. The list that F1 shows, and what a press does, both come from there. The README of the whole project lists the keys too.
+
+## Outfits
+
+Both outfits of each dancer are read and given to the graphics card when the program starts, so a change is there in the next picture and halts nothing. An outfit's file holds only what differs from the default: its own shapes and textures, and the movement of its own bones. The rest comes from the character's file, so an outfit is refused if it was made for another version of that file.
 
 ## The dance's text file
 
@@ -78,7 +82,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 
 Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `Shift`, `Space`, `,`, `.`, `-`, `=`, every capital letter and digit, and `F1` to `F24`.
 
-`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, and where her hips are, in metres), `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there), `keys` and `markings` (each `shown` or `hidden`); for each `keys` a line for each key; for each `numbers` a line for each number that is seen, with its middle, its width and the height of its letters, in pixels; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each F12 `screenshot says` with the words in its corner, if it has any, and `notice` with what the window says of it; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
+`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, where her hips are, in metres, and whether she `wears` `default` or `Moonlit`), `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there), `keys` and `markings` (each `shown` or `hidden`); for each `keys` a line for each key; for each `numbers` a line for each number that is seen, with its middle, its width and the height of its letters, in pixels; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each F12 `screenshot says` with the words in its corner, if it has any, and `notice` with what the window says of it; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
 
 ## Measuring
 
