@@ -1,31 +1,40 @@
 /* figure.c: puts characters on the graphics card, and draws each as her pose has her.
  * In:     characters, the pose of each and the camera
  * Out:    the characters, drawn into the picture
- * Test:   tests/5_play/test_dance.c */
+ * Test:   tests/5_play/test_look.c */
 #include "figure.h"
 #include "report.h"
 #include "figure_vs.h"
 #include "figure_ps.h"
 #include "figure_eyes_ps.h"
+#include "look_ps.h"
+#include "line_vs.h"
+#include "line_ps.h"
 #include <stdlib.h>
 #include <string.h>
 
 enum { NOT_TAKEN = -1 };                      /* a texture that is not on the graphics card yet */
 
-/* What figure.hlsl takes for each patch, as b1. */
-struct paint { float color[4], piece[4]; UINT has_back; };
-_Static_assert(sizeof(struct paint) == 4 * GPU_MORE_CONSTANTS, "as many as the shaders get");
+struct placed_paint { _Alignas(GPU_PLACED_AT) struct paint paint; };
+_Static_assert(TEXTURES_OF_MATERIAL == GPU_TEXTURES, "as many as the shaders get");
+_Static_assert(sizeof(struct camera_values) == 4 * GPU_CONSTANTS, "as many as the shaders get");
 
 struct figure {
     const struct character *her;
     ID3D12Resource *vertices, *indices;       /* of all parts, one after the other */
+    ID3D12Resource *paints;                   /* a placed_paint for each material */
     UINT indices_size;
-    struct { size_t first_vertex, first_index; bool has_shapes; } *parts;
-    int *textures;                            /* of each of her textures, where the shaders find it */
+    struct {
+        size_t first_vertex, first_index;
+        bool has_shapes, is_there;            /* the second and the next are of this picture */
+        D3D12_GPU_VIRTUAL_ADDRESS vertices, joints;
+    } *parts;
+    int *textures;                            /* of each of her textures, its number on the graphics card */
+    int *texture_sets;                        /* of each material that is seen */
 };
 
-static int white;
-static ID3D12PipelineState *solid[2], *laid_over[2], *eyes[2];    /* [1]: seen from both sides */
+static int white, clear;
+static ID3D12PipelineState *depth_only[2], *solid[2], *drawn[2], *laid_over[2], *eyes[2], *outline;    /* [1]: seen from both sides */
 
 static bool is_seen(const struct character *her, const struct part *part, const struct file_patch *patch)
 {
@@ -44,7 +53,7 @@ static void take_parts(struct figure *f)
     }
     for (uint32_t i = 0; i < her->shape_count; i++) f->parts[her->shapes[i].head->part].has_shapes = true;
 
-    struct file_vertex *all = malloc((vertex_count + 1) * sizeof *all);
+    struct vertex *all = malloc((vertex_count + 1) * sizeof *all);
     uint32_t *corners = malloc((index_count + 1) * sizeof *corners);
     if (!all || !corners) report_stop("There is no memory for a character.");
     for (uint32_t i = 0; i < her->part_count; i++) {
@@ -59,9 +68,9 @@ static void take_parts(struct figure *f)
     free(corners);
 }
 
-static int take_texture(struct figure *f, int32_t number)
+static int take_texture(struct figure *f, int32_t number, int if_none)
 {
-    if (number < 0) return white;
+    if (number < 0) return if_none;
     if (f->textures[number] == NOT_TAKEN) {
         const struct texture *texture = &f->her->textures[number];
         const struct file_texture *t = texture->head;
@@ -70,13 +79,55 @@ static int take_texture(struct figure *f, int32_t number)
     return f->textures[number];
 }
 
+static void take_material(struct figure *f, uint32_t number, struct paint *paint)
+{
+    const struct file_material *m = &f->her->materials[number];
+    *paint = (struct paint){
+        .color = m->color, .piece = m->piece, .has_back = m->look < LOOK_FACE,    /* faces and eyes keep other things there */
+        .skin = m->skin, .glows = m->glows, .matcaps_painted = m->matcaps_painted,
+        .bumps = m->bumps, .metallic = m->metallic, .glossiness = m->glossiness, .highlights = m->highlights,
+        .line_width = m->line_width, .line_back = m->line_back,
+    };
+    memcpy(paint->stuffs, m->stuffs, sizeof paint->stuffs);
+    int set[GPU_TEXTURES];
+    for (int i = 0; i < GPU_TEXTURES; i++) set[i] = white;
+    set[TEXTURE_COLORS] = take_texture(f, m->texture, white);
+    if (m->look == LOOK_EYES) set[TEXTURE_EYE_COLORS] = take_texture(f, m->eye_colors, white);
+    if (m->look == LOOK_DRAWN) {
+        set[TEXTURE_NORMALS] = take_texture(f, m->normals, white);
+        set[TEXTURE_MADE_OF] = take_texture(f, m->made_of, white);
+        set[TEXTURE_FINISH] = take_texture(f, m->finish, white);
+        for (int i = 0; i < STUFFS; i++) set[TEXTURE_MATCAPS + i] = take_texture(f, m->matcaps[i], clear);    /* clear: it changes nothing */
+    }
+    f->texture_sets[number] = gpu_texture_set(set);
+}
+
+static void take_materials(struct figure *f)
+{
+    const struct character *her = f->her;
+    bool *seen = calloc((size_t)her->material_count + 1, sizeof *seen);
+    struct placed_paint *paints = calloc((size_t)her->material_count + 1, sizeof *paints);
+    if (!seen || !paints) report_stop("There is no memory for a character.");
+    for (uint32_t i = 0; i < her->part_count; i++)
+        for (uint32_t k = 0; k < her->parts[i].head->patches; k++)
+            if (is_seen(her, &her->parts[i], &her->parts[i].patches[k])) seen[her->parts[i].patches[k].material] = true;
+    for (uint32_t i = 0; i < her->material_count; i++) if (seen[i]) take_material(f, i, &paints[i].paint);
+    f->paints = gpu_buffer(paints, ((size_t)her->material_count + 1) * sizeof *paints);
+    free(seen);
+    free(paints);
+}
+
 void figure_start(void)
 {
-    static const uint8_t ONE_WHITE_PIXEL[4] = { 255, 255, 255, 255 };
+    static const uint8_t ONE_WHITE_PIXEL[4] = { 255, 255, 255, 255 }, ONE_CLEAR_PIXEL[4] = { 0 };
     white = gpu_texture(ONE_WHITE_PIXEL, DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, false);
+    clear = gpu_texture(ONE_CLEAR_PIXEL, DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, false);
+    outline = gpu_pipeline(line_vs, sizeof line_vs, line_ps, sizeof line_ps, GPU_OTHER_SIDE | GPU_HIDDEN | GPU_HIDES);
     for (int both = 0; both < 2; both++) {
         unsigned side = both ? 0 : GPU_ONE_SIDE;
-        solid[both] = gpu_pipeline(figure_vs, sizeof figure_vs, figure_ps, sizeof figure_ps, side | GPU_HIDDEN | GPU_HIDES);
+        depth_only[both] = gpu_pipeline(figure_vs, sizeof figure_vs, NULL, 0, side | GPU_HIDDEN | GPU_HIDES);
+        solid[both] = gpu_pipeline(figure_vs, sizeof figure_vs, figure_ps, sizeof figure_ps, side | GPU_HIDDEN);
+        drawn[both] = gpu_pipeline(figure_vs, sizeof figure_vs, look_ps, sizeof look_ps, side | GPU_HIDDEN);
         laid_over[both] = gpu_pipeline(figure_vs, sizeof figure_vs, figure_ps, sizeof figure_ps, side | GPU_HIDDEN | GPU_BLENDED);
         eyes[both] = gpu_pipeline(figure_vs, sizeof figure_vs, figure_eyes_ps, sizeof figure_eyes_ps, side | GPU_HIDDEN | GPU_BLENDED);
     }
@@ -84,7 +135,10 @@ void figure_start(void)
 
 void figure_stop(void)
 {
+    ID3D12PipelineState_Release(outline);
     for (int both = 0; both < 2; both++) {
+        ID3D12PipelineState_Release(depth_only[both]);
+        ID3D12PipelineState_Release(drawn[both]);
         ID3D12PipelineState_Release(solid[both]);
         ID3D12PipelineState_Release(laid_over[both]);
         ID3D12PipelineState_Release(eyes[both]);
@@ -98,17 +152,11 @@ struct figure *figure_create(const struct character *her)
     f->her = her;
     f->parts = calloc((size_t)her->part_count + 1, sizeof *f->parts);
     f->textures = malloc(((size_t)her->texture_count + 1) * sizeof *f->textures);
-    if (!f->parts || !f->textures) report_stop("There is no memory for a character.");
+    f->texture_sets = calloc((size_t)her->material_count + 1, sizeof *f->texture_sets);
+    if (!f->parts || !f->textures || !f->texture_sets) report_stop("There is no memory for a character.");
     for (uint32_t i = 0; i < her->texture_count; i++) f->textures[i] = NOT_TAKEN;
     take_parts(f);
-    for (uint32_t i = 0; i < her->part_count; i++)
-        for (uint32_t k = 0; k < her->parts[i].head->patches; k++) {
-            const struct file_patch *patch = &her->parts[i].patches[k];
-            if (!is_seen(her, &her->parts[i], patch)) continue;
-            const struct file_material *m = &her->materials[patch->material];
-            take_texture(f, m->texture);
-            if (m->look == LOOK_EYES) take_texture(f, m->eye_colors);
-        }
+    take_materials(f);
     return f;
 }
 
@@ -118,7 +166,9 @@ void figure_free(struct figure *f)
     ID3D12Resource_Release(f->vertices);
     ID3D12Resource_Release(f->indices);
     free(f->parts);
+    ID3D12Resource_Release(f->paints);
     free(f->textures);
+    free(f->texture_sets);
     free(f);
 }
 
@@ -127,17 +177,17 @@ static D3D12_GPU_VIRTUAL_ADDRESS place_vertices(const struct figure *f, uint32_t
 {
     const struct character *her = f->her;
     const struct part *part = &her->parts[number];
-    if (!f->parts[number].has_shapes) return ID3D12Resource_GetGPUVirtualAddress(f->vertices) + f->parts[number].first_vertex * sizeof(struct file_vertex);
+    if (!f->parts[number].has_shapes) return ID3D12Resource_GetGPUVirtualAddress(f->vertices) + f->parts[number].first_vertex * sizeof(struct vertex);
     D3D12_GPU_VIRTUAL_ADDRESS place;
-    size_t size = part->head->vertices * sizeof(struct file_vertex);
-    struct file_vertex *shifted = malloc(size + 1);    /* the graphics card's memory is slow to read */
+    size_t size = part->head->vertices * sizeof(struct vertex);
+    struct vertex *shifted = malloc(size + 1);    /* the graphics card's memory is slow to read */
     if (!shifted) report_stop("There is no memory for a face.");
     memcpy(shifted, part->vertices, size);
     for (uint32_t i = 0; i < her->shape_count; i++) {
         const struct shape *shape = &her->shapes[i];
         if (shape->head->part != number || shapes[i] == 0) continue;
         for (uint32_t k = 0; k < shape->head->shifts; k++) {
-            struct vector *p = &shifted[shape->shifts[k].vertex].position, by = shape->shifts[k].by;
+            float3 *p = &shifted[shape->shifts[k].vertex].position, by = shape->shifts[k].by;
             *p = (struct vector){ p->x + by.x * shapes[i], p->y + by.y * shapes[i], p->z + by.z * shapes[i] };
         }
     }
@@ -149,49 +199,97 @@ static D3D12_GPU_VIRTUAL_ADDRESS place_vertices(const struct figure *f, uint32_t
 static D3D12_GPU_VIRTUAL_ADDRESS place_joints(const struct part *part, const struct matrix *places)
 {
     D3D12_GPU_VIRTUAL_ADDRESS place;
-    struct matrix *joints = gpu_for_this_picture(part->head->joints * sizeof *joints, &place);
-    for (uint32_t i = 0; i < part->head->joints; i++) joints[i] = combine(&places[part->joints[i].bone], &part->joints[i].from_mesh);
+    struct joint *joints = gpu_for_this_picture(part->head->joints * sizeof *joints, &place);
+    for (uint32_t i = 0; i < part->head->joints; i++) joints[i].to_stage = combine(&places[part->joints[i].bone], &part->joints[i].from_mesh);
     return place;
 }
 
-static void draw_patch(ID3D12GraphicsCommandList *list, struct figure *f, uint32_t part, const struct file_patch *patch)
+/* What this picture takes of her. */
+static void place_parts(struct figure *f, const struct pose *pose)
 {
-    const struct file_material *m = &f->her->materials[patch->material];
-    struct paint paint = { .has_back = m->look < LOOK_FACE };    /* faces and eyes keep other things there */
-    memcpy(paint.color, m->color, sizeof paint.color);
-    memcpy(paint.piece, m->piece, sizeof paint.piece);
-    bool both = m->both_sides != 0;
-    ID3D12GraphicsCommandList_SetPipelineState(list, !m->laid_over ? solid[both] : m->look == LOOK_EYES ? eyes[both] : laid_over[both]);
-    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_MORE_CONSTANTS, GPU_MORE_CONSTANTS, &paint, 0);
-    gpu_use_texture(list, GPU_ROOT_TEXTURE, take_texture(f, m->texture));
-    gpu_use_texture(list, GPU_ROOT_SECOND_TEXTURE, m->look == LOOK_EYES ? take_texture(f, m->eye_colors) : white);
-    ID3D12GraphicsCommandList_DrawIndexedInstanced(list, patch->count, 1, (UINT)(f->parts[part].first_index + patch->first), 0, 0);
+    for (uint32_t i = 0; i < f->her->part_count; i++) {
+        const struct part *part = &f->her->parts[i];
+        bool there = false;
+        for (uint32_t k = 0; k < part->head->patches; k++) there |= is_seen(f->her, part, &part->patches[k]);
+        f->parts[i].is_there = there;
+        if (!there) continue;
+        f->parts[i].vertices = place_vertices(f, i, pose->shapes);
+        f->parts[i].joints = place_joints(part, pose->places);
+    }
 }
 
-void figure_draw(ID3D12GraphicsCommandList *list, struct figure *f, const struct pose *pose, const struct camera *camera, float width_by_height)
+/* All is drawn once in each of these, in this order. */
+enum layer {
+    DEPTH,         /* how far away all is that hides what is behind it: the light along the edges asks for it */
+    SOLID,
+    OUTLINES,
+    LAID_OVER,     /* last, or there would be nothing yet for it to lie over */
+};
+
+static ID3D12PipelineState *pipeline_for(enum layer layer, const struct file_material *m)
+{
+    bool both = m->both_sides != 0;
+    if ((layer == LAID_OVER) != (m->laid_over != 0)) return NULL;
+    switch (layer) {
+    case DEPTH: return depth_only[both];
+    case SOLID: return m->look == LOOK_DRAWN ? drawn[both] : solid[both];
+    case OUTLINES: return m->look == LOOK_DRAWN && m->line_width > 0 ? outline : NULL;
+    default: return m->look == LOOK_EYES ? eyes[both] : laid_over[both];
+    }
+}
+
+static void draw_layer(ID3D12GraphicsCommandList *list, const struct figure *f, enum layer layer)
 {
     const struct character *her = f->her;
-    float constants[CAMERA_CONSTANTS];
-    camera_constants(camera, width_by_height, constants);
-    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, _countof(constants), constants, 0);
     D3D12_INDEX_BUFFER_VIEW corners = { ID3D12Resource_GetGPUVirtualAddress(f->indices), f->indices_size, DXGI_FORMAT_R32_UINT };
     ID3D12GraphicsCommandList_IASetIndexBuffer(list, &corners);
-    ID3D12GraphicsCommandList_IASetPrimitiveTopology(list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    /* What lies over something comes last, or there would be nothing yet for it to lie over. */
-    for (uint32_t over = 0; over < 2; over++)
-        for (uint32_t i = 0; i < her->part_count; i++) {
-            const struct part *part = &her->parts[i];
-            bool placed = false;
-            for (uint32_t k = 0; k < part->head->patches; k++) {
-                const struct file_patch *patch = &part->patches[k];
-                if (!is_seen(her, part, patch) || (her->materials[patch->material].laid_over != 0) != (over != 0)) continue;
-                if (!placed) {
-                    ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_BUFFER, place_vertices(f, i, pose->shapes));
-                    ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_SECOND_BUFFER, place_joints(part, pose->places));
-                    placed = true;
-                }
-                draw_patch(list, f, i, patch);
-            }
+    for (uint32_t i = 0; i < her->part_count; i++) {
+        if (!f->parts[i].is_there) continue;
+        ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_BUFFER, f->parts[i].vertices);
+        ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_SECOND_BUFFER, f->parts[i].joints);
+        for (uint32_t k = 0; k < her->parts[i].head->patches; k++) {
+            const struct file_patch *patch = &her->parts[i].patches[k];
+            if (!is_seen(her, &her->parts[i], patch)) continue;
+            ID3D12PipelineState *pipeline = pipeline_for(layer, &her->materials[patch->material]);
+            if (!pipeline) continue;
+            ID3D12GraphicsCommandList_SetPipelineState(list, pipeline);
+            ID3D12GraphicsCommandList_SetGraphicsRootConstantBufferView(list, GPU_ROOT_MORE_CONSTANTS,
+                ID3D12Resource_GetGPUVirtualAddress(f->paints) + patch->material * sizeof(struct placed_paint));
+            gpu_use_texture_set(list, f->texture_sets[patch->material]);
+            ID3D12GraphicsCommandList_DrawIndexedInstanced(list, patch->count, 1, (UINT)(f->parts[i].first_index + patch->first), 0, 0);
         }
+    }
+}
+
+/* It goes round with the camera, so that she is lit alike from every side. All but straight from above or below there is no side,
+ * and it comes to rest. */
+static struct vector light_seen_along(const float *forward)
+{
+    static const struct vector FROM_THE_FRONT = { 0.470f, 0.470f, 0.747f };
+    static const float STEEP = 0.08f;                 /* so little aside is as good as straight from above */
+    const struct vector l = FROM_THE_FRONT;
+    float x = -forward[0], z = -forward[2], round = atan2f(x, z), aside = fminf(sqrtf(x * x + z * z) / STEEP, 1);
+    float c = cosf(round) * aside, s = sinf(round) * aside;
+    struct vector light = { l.x * c + l.z * s, l.y, l.z * c - l.x * s };
+    float length = sqrtf(light.x * light.x + light.y * light.y + light.z * light.z);
+    return (struct vector){ light.x / length, light.y / length, light.z / length };
+}
+
+void figures_draw(ID3D12GraphicsCommandList *list, int count, struct figure *const *figures, const struct pose *const *poses,
+                  const struct camera *camera, float width_by_height)
+{
+    static const enum gpu_onto ONTO[] = { [DEPTH] = GPU_ONTO_DEPTH, [SOLID] = GPU_ONTO_COLORS, [OUTLINES] = GPU_ONTO_BOTH, [LAID_OVER] = GPU_ONTO_BOTH };
+    struct camera_values values = camera_values(camera, width_by_height);
+    struct vector light = light_seen_along(&values.forward.x);
+    values.own_0 = light.x;
+    values.own_1 = light.y;
+    values.own_2 = light.z;
+    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof values / 4, &values, 0);
+    ID3D12GraphicsCommandList_IASetPrimitiveTopology(list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    for (int i = 0; i < count; i++) if (figures[i]) place_parts(figures[i], poses[i]);
+    for (enum layer layer = DEPTH; layer <= LAID_OVER; layer++) {
+        gpu_draw_onto(ONTO[layer]);
+        for (int i = 0; i < count; i++) if (figures[i]) draw_layer(list, figures[i], layer);
+    }
     ID3D12GraphicsCommandList_IASetPrimitiveTopology(list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 }

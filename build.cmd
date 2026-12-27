@@ -29,6 +29,9 @@ for %%s in (floor axes words figure timeline) do (
 )
 
 fxc /nologo /WX /O3 /T ps_5_1 /E figure_eyes_ps /Vn figure_eyes_ps /Fh build\obj\figure_eyes_ps.h src\5_play\figure.hlsl >nul || exit /b 1
+fxc /nologo /WX /O3 /T ps_5_1 /E look_ps /Vn look_ps /Fh build\obj\look_ps.h src\5_play\look.hlsl >nul || exit /b 1
+fxc /nologo /WX /O3 /T vs_5_1 /E line_vs /Vn line_vs /Fh build\obj\line_vs.h src\5_play\look.hlsl >nul || exit /b 1
+fxc /nologo /WX /O3 /T ps_5_1 /E line_ps /Vn line_ps /Fh build\obj\line_ps.h src\5_play\look.hlsl >nul || exit /b 1
 
 set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
 cl %FLAGS% /Ibuild\obj /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c ^

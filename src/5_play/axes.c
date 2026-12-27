@@ -15,13 +15,12 @@ void axes_start(void)
 
 void axes_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, int width, int height, UINT dots_per_inch)
 {
-    float constants[CAMERA_CONSTANTS + 3];
-    camera_constants(camera, (float)width / (float)height, constants);
-    constants[CAMERA_CONSTANTS] = (float)width;
-    constants[CAMERA_CONSTANTS + 1] = (float)height;
-    constants[CAMERA_CONSTANTS + 2] = (float)dots_per_inch / 96;
+    struct camera_values values = camera_values(camera, (float)width / (float)height);
+    values.own_0 = (float)width;
+    values.own_1 = (float)height;
+    values.own_2 = (float)dots_per_inch / 96;
     ID3D12GraphicsCommandList_SetPipelineState(list, pipeline);
-    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, 0, _countof(constants), constants, 0);
+    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof values / 4, &values, 0);
     ID3D12GraphicsCommandList_DrawInstanced(list, 4, 1, 0, 0);
 }
 

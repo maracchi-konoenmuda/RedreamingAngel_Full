@@ -180,7 +180,9 @@ static bool draw(HWND window, const wchar_t *picture)
     struct camera_view view = camera_look(&camera);
     bool from_below = view.eye[1] < 0;    /* then the floor's dots are before her */
     if (!from_below) floor_draw(list, &camera, width_by_height);
-    for (int i = 0; i < text->dancer_count; i++) if (figures[i]) figure_draw(list, figures[i], dance_pose(i), &camera, width_by_height);
+    const struct pose *poses[MOST_DANCERS] = { 0 };
+    for (int i = 0; i < text->dancer_count; i++) if (figures[i]) poses[i] = dance_pose(i);
+    figures_draw(list, text->dancer_count, figures, poses, &camera, width_by_height);
     if (from_below) floor_draw(list, &camera, width_by_height);
     axes_draw(list, &camera, inside.right, inside.bottom, letter_size(window));
     timeline_draw(list, for_timeline(window), song_at(), mouse_on_window());

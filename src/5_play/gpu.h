@@ -8,30 +8,39 @@
 #include <d3d12.h>
 #include <stdbool.h>
 
-enum { GPU_CONSTANTS = 20, GPU_MORE_CONSTANTS = 9 };    /* 32-bit values that each draw may hand to its shaders as b0 and b1 */
+enum { GPU_CONSTANTS = 20 };              /* 32-bit values that each draw may hand to its shaders as b0 */
+enum { GPU_TEXTURES = 10 };               /* that each draw may use */
+enum { GPU_PLACED_AT = 256 };             /* bytes; every kind of buffer may begin at a multiple of this */
 
-/* What every shader may see: b0, the buffers t0 and t1, the textures t2 and t3, and b1. */
-enum gpu_root { GPU_ROOT_CONSTANTS, GPU_ROOT_BUFFER, GPU_ROOT_SECOND_BUFFER, GPU_ROOT_TEXTURE, GPU_ROOT_SECOND_TEXTURE, GPU_ROOT_MORE_CONSTANTS };
+/* What every shader may see: b0; the buffers t0 and t1; the textures from t2 on; how far away everything is, t12; and more constants, b1.
+ * The samplers are s0, which goes on beyond a texture's edges, and s1, which stops there. */
+enum gpu_root { GPU_ROOT_CONSTANTS, GPU_ROOT_BUFFER, GPU_ROOT_SECOND_BUFFER, GPU_ROOT_TEXTURES, GPU_ROOT_DEPTH, GPU_ROOT_MORE_CONSTANTS };
 
 enum gpu_ways {
     GPU_BLENDED = 1,     /* drawn over the picture by its alpha */
     GPU_HIDDEN = 2,      /* not drawn where something nearer hides it */
     GPU_HIDES = 4,       /* hides what is farther away */
     GPU_ONE_SIDE = 8,    /* only triangles whose corners go clockwise */
+    GPU_OTHER_SIDE = 16, /* only the others, and only where they are nearer than what is there */
 };
 
 void gpu_start(HWND window, bool watched);    /* watched: with Direct3D's debug layer, and not waiting for the screen */
 void gpu_finish(void);                        /* waits until nothing is being drawn, before anything drawn is released */
 void gpu_stop(void);                          /* also reports what the debug layer had to say */
 
+/* pixel: NULL if only the depth is drawn, and no colors. */
 ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const void *pixel, size_t pixel_size, unsigned ways);
 ID3D12Resource *gpu_buffer(const void *data, size_t size);
 
 /* Before the first picture. Gives back a number to use it by; textures stay until gpu_stop. packed: 16 bytes for every 4 by 4 pixels. */
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT width, UINT height, UINT mips, bool packed);
-void gpu_use_texture(ID3D12GraphicsCommandList *list, enum gpu_root as, int texture);
+int gpu_texture_set(const int textures[GPU_TEXTURES]);    /* those that are used together; gives back a number to use them by */
+void gpu_use_texture_set(ID3D12GraphicsCommandList *list, int set);
 
 /* Between the two, parts of the stage draw into the list. The window must have a size. */
 ID3D12GraphicsCommandList *gpu_begin(int width, int height, const float background[4]);
+/* What is drawn from now on. At first both are, colors and depth. */
+enum gpu_onto { GPU_ONTO_BOTH, GPU_ONTO_DEPTH, GPU_ONTO_COLORS };    /* the last: shaders may read the depth meanwhile, as t12 */
+void gpu_draw_onto(enum gpu_onto onto);
 void *gpu_for_this_picture(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place);    /* memory to write to, which shaders see at that place */
 void gpu_end(const wchar_t *picture);         /* the path to save it at, or NULL */

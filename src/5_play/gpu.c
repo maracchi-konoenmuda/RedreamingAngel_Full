@@ -11,10 +11,12 @@
 
 enum { FRAMES = 2 };    /* one is shown while the next is drawn */
 static const DXGI_FORMAT FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM, DEPTH_FORMAT = DXGI_FORMAT_D32_FLOAT;
+static const DXGI_FORMAT DEPTH_BITS = DXGI_FORMAT_R32_TYPELESS, DEPTH_AS_READ = DXGI_FORMAT_R32_FLOAT;
 enum { SMOOTHEST = 8 };                   /* samples of a texture seen from the side; more is hardly seen */
 enum { MOST_TEXTURES = 256 };             /* the three have some 10 each in every outfit */
+enum { MOST_SETS = 128 };                 /* of textures; one for each material, and the three have some 8 each */
+enum { VIEWS = MOST_SETS * GPU_TEXTURES + 1 };    /* what the shaders may read: the sets, and after them the depth */
 enum { PICTURE_ROOM = 4 << 20 };          /* bytes; a character's face and joints take a tenth of it */
-enum { PLACED_AT = 256 };                 /* bytes; every kind of buffer may begin at a multiple of this */
 
 static ID3D12Device *device;
 static ID3D12CommandQueue *queue;
@@ -26,10 +28,11 @@ static ID3D12Fence *fence;
 static ID3D12InfoQueue *messages;    /* only when watched */
 static HANDLE fence_reached;
 static UINT64 fence_last;
-static ID3D12DescriptorHeap *depth_heap, *texture_heap;
+static ID3D12DescriptorHeap *depth_heap, *view_heap;
 static ID3D12Resource *depth, *textures[MOST_TEXTURES];
-static int texture_count;
-static UINT texture_step;
+static int texture_count, set_count;
+static UINT view_step, depth_step;
+static enum gpu_onto drawn_onto;
 static struct {
     ID3D12CommandAllocator *allocator;
     ID3D12Resource *target, *room;         /* room: what gpu_for_this_picture gives out */
@@ -98,31 +101,48 @@ static void take_targets(void)
     current = IDXGISwapChain3_GetCurrentBackBufferIndex(chain);
 }
 
-static ID3D12Resource *make_picture(DXGI_FORMAT format, UINT wide, UINT high, UINT mips, D3D12_RESOURCE_FLAGS flags, D3D12_RESOURCE_STATES state)
+static ID3D12Resource *make_picture(DXGI_FORMAT format, UINT wide, UINT high, UINT mips, D3D12_RESOURCE_STATES state)
 {
     D3D12_HEAP_PROPERTIES heap = { .Type = D3D12_HEAP_TYPE_DEFAULT };
     D3D12_RESOURCE_DESC about = {
         .Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D, .Width = wide, .Height = high, .DepthOrArraySize = 1, .MipLevels = (UINT16)mips,
-        .Format = format, .SampleDesc = { 1, 0 }, .Flags = flags,
+        .Format = format, .SampleDesc = { 1, 0 }, .Flags = format == DEPTH_BITS ? D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL : 0,
     };
-    D3D12_CLEAR_VALUE cleared = { .Format = format, .DepthStencil = { 1, 0 } };
+    D3D12_CLEAR_VALUE cleared = { .Format = DEPTH_FORMAT, .DepthStencil = { 1, 0 } };
     ID3D12Resource *picture;
-    must(ID3D12Device_CreateCommittedResource(device, &heap, D3D12_HEAP_FLAG_NONE, &about, state, flags ? &cleared : NULL,
+    must(ID3D12Device_CreateCommittedResource(device, &heap, D3D12_HEAP_FLAG_NONE, &about, state, format == DEPTH_BITS ? &cleared : NULL,
                                               &IID_ID3D12Resource, (void **)&picture), "get memory for a picture");
     return picture;
 }
 
-static D3D12_CPU_DESCRIPTOR_HANDLE depth_place(void)
+static D3D12_CPU_DESCRIPTOR_HANDLE depth_place(bool only_read)
 {
     D3D12_CPU_DESCRIPTOR_HANDLE place;
     ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(depth_heap, &place);
+    if (only_read) place.ptr += depth_step;
+    return place;
+}
+
+static D3D12_CPU_DESCRIPTOR_HANDLE view_place(int view)
+{
+    D3D12_CPU_DESCRIPTOR_HANDLE place;
+    ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(view_heap, &place);
+    place.ptr += (SIZE_T)view * view_step;
     return place;
 }
 
 static void make_depth(void)    /* how far away what is drawn is, at each pixel */
 {
-    depth = make_picture(DEPTH_FORMAT, (UINT)width, (UINT)height, 1, D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL, D3D12_RESOURCE_STATE_DEPTH_WRITE);
-    ID3D12Device_CreateDepthStencilView(device, depth, NULL, depth_place());
+    depth = make_picture(DEPTH_BITS, (UINT)width, (UINT)height, 1, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+    D3D12_DEPTH_STENCIL_VIEW_DESC drawn = { .Format = DEPTH_FORMAT, .ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D };
+    ID3D12Device_CreateDepthStencilView(device, depth, &drawn, depth_place(false));
+    drawn.Flags = D3D12_DSV_FLAG_READ_ONLY_DEPTH;
+    ID3D12Device_CreateDepthStencilView(device, depth, &drawn, depth_place(true));
+    D3D12_SHADER_RESOURCE_VIEW_DESC read = {
+        .Format = DEPTH_AS_READ, .ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D,
+        .Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING, .Texture2D = { .MipLevels = 1 },
+    };
+    ID3D12Device_CreateShaderResourceView(device, depth, &read, view_place(VIEWS - 1));
 }
 
 static void resize(int new_width, int new_height)
@@ -139,25 +159,27 @@ static void resize(int new_width, int new_height)
 
 static void make_signature(void)
 {
-    D3D12_DESCRIPTOR_RANGE first = { .RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV, .NumDescriptors = 1, .BaseShaderRegister = 2 }, second = first;
-    second.BaseShaderRegister = 3;
+    D3D12_DESCRIPTOR_RANGE first = { .RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV, .NumDescriptors = GPU_TEXTURES, .BaseShaderRegister = 2 };
+    D3D12_DESCRIPTOR_RANGE last = { .RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV, .NumDescriptors = 1, .BaseShaderRegister = 2 + GPU_TEXTURES };
     /* Each says its register, also 0: the compiler leaves a union that is not named as it finds it. */
     D3D12_ROOT_PARAMETER parameters[] = {
         [GPU_ROOT_CONSTANTS] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS, .Constants = { .Num32BitValues = GPU_CONSTANTS } },
         [GPU_ROOT_BUFFER] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV, .Descriptor = { .ShaderRegister = 0 } },
         [GPU_ROOT_SECOND_BUFFER] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV, .Descriptor = { .ShaderRegister = 1 } },
-        [GPU_ROOT_TEXTURE] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE, .DescriptorTable = { 1, &first } },
-        [GPU_ROOT_SECOND_TEXTURE] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE, .DescriptorTable = { 1, &second } },
-        [GPU_ROOT_MORE_CONSTANTS] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS,
-                                      .Constants = { .ShaderRegister = 1, .Num32BitValues = GPU_MORE_CONSTANTS } },
+        [GPU_ROOT_TEXTURES] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE, .DescriptorTable = { 1, &first } },
+        [GPU_ROOT_DEPTH] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE, .DescriptorTable = { 1, &last } },
+        [GPU_ROOT_MORE_CONSTANTS] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV, .Descriptor = { .ShaderRegister = 1 } },
     };
-    /* Sharp also where a surface is seen from the side; textures go on beyond their edges. */
-    D3D12_STATIC_SAMPLER_DESC smooth = {
+    /* Sharp also where a surface is seen from the side. */
+    D3D12_STATIC_SAMPLER_DESC samplers[2] = { {
         .Filter = D3D12_FILTER_ANISOTROPIC, .MaxAnisotropy = SMOOTHEST, .MaxLOD = D3D12_FLOAT32_MAX, .ComparisonFunc = D3D12_COMPARISON_FUNC_NEVER,
         .AddressU = D3D12_TEXTURE_ADDRESS_MODE_WRAP, .AddressV = D3D12_TEXTURE_ADDRESS_MODE_WRAP, .AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP,
-    };
+    } };
+    samplers[1] = samplers[0];
+    samplers[1].ShaderRegister = 1;
+    samplers[1].AddressU = samplers[1].AddressV = samplers[1].AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
     D3D12_ROOT_SIGNATURE_DESC about = { .NumParameters = _countof(parameters), .pParameters = parameters,
-                                        .NumStaticSamplers = 1, .pStaticSamplers = &smooth };
+                                        .NumStaticSamplers = _countof(samplers), .pStaticSamplers = samplers };
     ID3DBlob *bytes = NULL;
     must(D3D12SerializeRootSignature(&about, D3D_ROOT_SIGNATURE_VERSION_1, &bytes, NULL), "describe the shaders' inputs");
     must(ID3D12Device_CreateRootSignature(device, 0, ID3D10Blob_GetBufferPointer(bytes), ID3D10Blob_GetBufferSize(bytes),
@@ -247,9 +269,10 @@ void gpu_start(HWND window, bool watched)
     screen_paced = !watched;
 
     target_heap = make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, FRAMES, D3D12_DESCRIPTOR_HEAP_FLAG_NONE);
-    depth_heap = make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 1, D3D12_DESCRIPTOR_HEAP_FLAG_NONE);
-    texture_heap = make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, MOST_TEXTURES, D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE);
-    texture_step = ID3D12Device_GetDescriptorHandleIncrementSize(device, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+    depth_heap = make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, 2, D3D12_DESCRIPTOR_HEAP_FLAG_NONE);
+    view_heap = make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, VIEWS, D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE);
+    view_step = ID3D12Device_GetDescriptorHandleIncrementSize(device, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+    depth_step = ID3D12Device_GetDescriptorHandleIncrementSize(device, D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
     target_step = ID3D12Device_GetDescriptorHandleIncrementSize(device, D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
     take_targets();
     make_depth();
@@ -285,7 +308,7 @@ void gpu_stop(void)
     ID3D12Resource_Release(depth);
     ID3D12DescriptorHeap_Release(target_heap);
     ID3D12DescriptorHeap_Release(depth_heap);
-    ID3D12DescriptorHeap_Release(texture_heap);
+    ID3D12DescriptorHeap_Release(view_heap);
     IDXGISwapChain3_Release(chain);
     ID3D12Fence_Release(fence);
     CloseHandle(fence_reached);
@@ -311,17 +334,17 @@ ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const 
             .RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL,
         },
         .SampleMask = UINT_MAX,
-        .RasterizerState = { .FillMode = D3D12_FILL_MODE_SOLID, .CullMode = ways & GPU_ONE_SIDE ? D3D12_CULL_MODE_BACK : D3D12_CULL_MODE_NONE,
-                             .DepthClipEnable = TRUE },
+        .RasterizerState = { .FillMode = D3D12_FILL_MODE_SOLID, .DepthClipEnable = TRUE,
+                             .CullMode = ways & GPU_ONE_SIDE ? D3D12_CULL_MODE_BACK : ways & GPU_OTHER_SIDE ? D3D12_CULL_MODE_FRONT : D3D12_CULL_MODE_NONE },
         .DepthStencilState = {
             .DepthEnable = (ways & (GPU_HIDDEN | GPU_HIDES)) != 0,
             .DepthWriteMask = ways & GPU_HIDES ? D3D12_DEPTH_WRITE_MASK_ALL : D3D12_DEPTH_WRITE_MASK_ZERO,
-            .DepthFunc = ways & GPU_HIDDEN ? D3D12_COMPARISON_FUNC_LESS_EQUAL : D3D12_COMPARISON_FUNC_ALWAYS,
+            .DepthFunc = ways & GPU_OTHER_SIDE ? D3D12_COMPARISON_FUNC_LESS : ways & GPU_HIDDEN ? D3D12_COMPARISON_FUNC_LESS_EQUAL : D3D12_COMPARISON_FUNC_ALWAYS,
         },
         .DSVFormat = DEPTH_FORMAT,
         .PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE,
-        .NumRenderTargets = 1,
-        .RTVFormats = { FORMAT },
+        .NumRenderTargets = pixel ? 1 : 0,
+        .RTVFormats = { pixel ? FORMAT : DXGI_FORMAT_UNKNOWN },
         .SampleDesc = { 1, 0 },
     };
     ID3D12PipelineState *pipeline;
@@ -351,7 +374,7 @@ static void change(ID3D12Resource *resource, D3D12_RESOURCE_STATES before, D3D12
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT wide, UINT high, UINT mips, bool packed)
 {
     if (texture_count == MOST_TEXTURES) report_stop("There are more than %d textures.", MOST_TEXTURES);
-    ID3D12Resource *texture = make_picture(format, wide, high, mips, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+    ID3D12Resource *texture = make_picture(format, wide, high, mips, D3D12_RESOURCE_STATE_COPY_DEST);
     D3D12_RESOURCE_DESC about;
     ID3D12Resource_GetDesc(texture, &about);
     D3D12_PLACED_SUBRESOURCE_FOOTPRINT layouts[D3D12_REQ_MIP_LEVELS];
@@ -382,27 +405,45 @@ int gpu_texture(const void *data, DXGI_FORMAT format, UINT wide, UINT high, UINT
     wait_for(mark());
     ID3D12Resource_Release(copy);
 
-    D3D12_CPU_DESCRIPTOR_HANDLE view;
-    ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(texture_heap, &view);
-    view.ptr += (SIZE_T)texture_count * texture_step;
-    ID3D12Device_CreateShaderResourceView(device, texture, NULL, view);
     textures[texture_count] = texture;
     return texture_count++;
 }
 
-void gpu_use_texture(ID3D12GraphicsCommandList *to, enum gpu_root as, int texture)
+int gpu_texture_set(const int together[GPU_TEXTURES])
+{
+    if (set_count == MOST_SETS) report_stop("There are more than %d materials.", MOST_SETS);
+    for (int i = 0; i < GPU_TEXTURES; i++)
+        ID3D12Device_CreateShaderResourceView(device, textures[together[i]], NULL, view_place(set_count * GPU_TEXTURES + i));
+    return set_count++;
+}
+
+static void use_views(ID3D12GraphicsCommandList *to, enum gpu_root as, int first)
 {
     D3D12_GPU_DESCRIPTOR_HANDLE place;
-    ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart(texture_heap, &place);
-    place.ptr += (UINT64)texture * texture_step;
+    ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart(view_heap, &place);
+    place.ptr += (UINT64)first * view_step;
     ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(to, as, place);
+}
+
+void gpu_use_texture_set(ID3D12GraphicsCommandList *to, int set) { use_views(to, GPU_ROOT_TEXTURES, set * GPU_TEXTURES); }
+
+void gpu_draw_onto(enum gpu_onto onto)
+{
+    const D3D12_RESOURCE_STATES read = D3D12_RESOURCE_STATE_DEPTH_READ | D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+    bool reads = onto == GPU_ONTO_COLORS;
+    if (reads != (drawn_onto == GPU_ONTO_COLORS))
+        change(depth, reads ? D3D12_RESOURCE_STATE_DEPTH_WRITE : read, reads ? read : D3D12_RESOURCE_STATE_DEPTH_WRITE);
+    D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(current), farthest = depth_place(reads);
+    ID3D12GraphicsCommandList_OMSetRenderTargets(list, onto != GPU_ONTO_DEPTH, &target, FALSE, &farthest);
+    if (reads) use_views(list, GPU_ROOT_DEPTH, VIEWS - 1);
+    drawn_onto = onto;
 }
 
 void *gpu_for_this_picture(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place)
 {
     size_t at = frames[current].room_used;
     if (size > PICTURE_ROOM - at) report_stop("A picture needs more than %d bytes.", PICTURE_ROOM);
-    frames[current].room_used = min((at + size + PLACED_AT - 1) & ~(size_t)(PLACED_AT - 1), PICTURE_ROOM);
+    frames[current].room_used = min((at + size + GPU_PLACED_AT - 1) & ~(size_t)(GPU_PLACED_AT - 1), PICTURE_ROOM);
     *place = ID3D12Resource_GetGPUVirtualAddress(frames[current].room) + at;
     return frames[current].room_place + at;
 }
@@ -421,13 +462,13 @@ ID3D12GraphicsCommandList *gpu_begin(int new_width, int new_height, const float 
     D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(current);
     D3D12_VIEWPORT view = { 0, 0, (float)width, (float)height, 0, 1 };
     D3D12_RECT all = { 0, 0, width, height };
-    D3D12_CPU_DESCRIPTOR_HANDLE farthest = depth_place();
-    ID3D12GraphicsCommandList_OMSetRenderTargets(list, 1, &target, FALSE, &farthest);
+    D3D12_CPU_DESCRIPTOR_HANDLE farthest = depth_place(false);
+    gpu_draw_onto(GPU_ONTO_BOTH);
     ID3D12GraphicsCommandList_ClearDepthStencilView(list, farthest, D3D12_CLEAR_FLAG_DEPTH, 1, 0, 0, NULL);
     ID3D12GraphicsCommandList_ClearRenderTargetView(list, target, background, 0, NULL);
     ID3D12GraphicsCommandList_RSSetViewports(list, 1, &view);
     ID3D12GraphicsCommandList_RSSetScissorRects(list, 1, &all);
-    ID3D12GraphicsCommandList_SetDescriptorHeaps(list, 1, &texture_heap);
+    ID3D12GraphicsCommandList_SetDescriptorHeaps(list, 1, &view_heap);
     ID3D12GraphicsCommandList_SetGraphicsRootSignature(list, signature);
     ID3D12GraphicsCommandList_IASetPrimitiveTopology(list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
     return list;

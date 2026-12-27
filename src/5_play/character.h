@@ -11,8 +11,8 @@
  *     clips: file_clip, and its tracks: file_track and its keys.
  * What follows, for swinging, looking and driving, is not read. */
 #pragma once
+#include "layout.h"
 #include "report.h"
-#include "space.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -26,30 +26,24 @@ struct file_bone { char name[NAME_ROOM]; int32_t parent; struct placement built;
 
 struct file_texture { char name[NAME_ROOM]; uint32_t format, width, height, mips, size; };    /* format: a DXGI_FORMAT */
 
-enum look { LOOK_FACE = 2, LOOK_EYES = 3, LOOKS = 4 };    /* the others need nothing of their own yet */
+enum look { LOOK_AS_PAINTED, LOOK_DRAWN, LOOK_FACE, LOOK_EYES, LOOKS };    /* faces and eyes are still as painted (issue 6) */
 
 struct file_material {
     char name[NAME_ROOM];
     int32_t texture;                 /* its colors; -1 for none */
     uint32_t laid_over;              /* 1: lies over what is behind it, as much as its alpha says */
     uint32_t both_sides;             /* 1: is seen from behind too */
-    float color[4];                  /* multiplies the texture */
-    float piece[4];                  /* the piece of the texture that is used: width and height, left and first row */
+    float4 color, piece;             /* as in paint */
     uint32_t look;
-    uint8_t drawn_look[712];         /* for issue 5 */
+    int32_t normals, made_of, finish, matcaps[STUFFS];    /* textures; -1 for none. A drawn look has the first three */
+    uint32_t skin, glows, matcaps_painted;                /* these and the next as in paint */
+    float bumps, metallic, glossiness, highlights, line_width, line_back;
+    struct stuff stuffs[STUFFS];
+    int32_t face_map;                /* for issue 6 */
     int32_t eye_colors;              /* for LOOK_EYES: a texture of 16 by 16 colors; each piece of the eyes is multiplied by one */
-    uint8_t more_look[48];
-};
-
-struct file_vertex {                 /* figure.hlsl has it too */
-    struct vector position;
-    float uv[2], back_uv[2];         /* into the texture, as seen from the front and from behind */
-    uint16_t joints[4];              /* of its part */
-    float weights[4];                /* together 1 */
-    struct vector normal;
-    float tangent[4];
-    uint8_t marks[4];                /* the first says which of the eye_colors */
-    float line_normal[2];
+    float nose_line[2];              /* for issue 6 */
+    uint32_t fades, shows_through;   /* for issue 6: bangs that let brows and eyes through */
+    uint8_t more_look[32];           /* what shines by itself after a texture of its own, and edges of a color of their own; no default outfit has them */
 };
 
 struct file_joint { uint32_t bone; struct matrix from_mesh; };    /* from_mesh: from where the vertices are given to how the bone sees them */
@@ -86,7 +80,7 @@ struct file_track { uint32_t moves, target, keys; };    /* target: a bone or sha
 struct texture { const struct file_texture *head; const uint8_t *bytes; };
 struct part {
     const struct file_part *head;
-    const struct file_vertex *vertices;
+    const struct vertex *vertices;
     const struct file_joint *joints;
     const uint32_t *indices;         /* clockwise as seen from the front */
     const struct file_patch *patches;

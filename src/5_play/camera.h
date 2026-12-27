@@ -5,6 +5,7 @@
  *
  * The stage is in metres, y up, left-handed as in the game. The audience is at +z and sees +x at its left. */
 #pragma once
+#include "layout.h"
 
 struct camera {
     float target[3];
@@ -18,9 +19,7 @@ extern const struct camera CAMERA_START;
 extern const float CAMERA_VIEW_DEGREES;    /* from the top of the picture to its bottom */
 
 struct camera_view camera_look(const struct camera *camera);
-/* What camera.hlsli takes. After these a shader may get values of its own. */
-enum { CAMERA_CONSTANTS = 15 };
-void camera_constants(const struct camera *camera, float width_by_height, float *constants);
+struct camera_values camera_values(const struct camera *camera, float width_by_height);    /* what camera.hlsli takes; own_0 to own_3 are 0 */
 float camera_half_height(void);            /* half the picture's height, 1 m before the eye, in metres */
 
 void camera_turn(struct camera *camera, float pixels_right, float pixels_down);
