@@ -22,21 +22,13 @@ void glow_start(void)
     lay = gpu_pipeline(glow_vs, sizeof glow_vs, glow_lay_ps, sizeof glow_lay_ps, GPU_ON_WINDOW | GPU_LIGHTENS);
 }
 
-static int size_of(unsigned picture)    /* from 0, the largest */
+void glow_draw(ID3D12GraphicsCommandList *list, struct glow_step step, int width, int height)
 {
-    int size = 0;
-    while (picture > (unsigned)GPU_GLOW << size) size++;
-    return size;
-}
-
-void glow_draw(ID3D12GraphicsCommandList *list, unsigned reads, unsigned writes, int width, int height)
-{
-    bool from_stage = reads == GPU_STAGE, to_window = writes == GPU_WINDOW, shrinks = !from_stage && !to_window && writes > reads;
-    int smallest = size_of(shrinks ? writes : from_stage ? GPU_GLOW : reads);
+    ID3D12PipelineState *const ways[] = { [GLOW_TAKEN] = take, [GLOW_SMALLER] = smaller, [GLOW_LARGER] = larger, [GLOW_LAID] = lay };
+    int smallest = step.reads + (step.way == GLOW_SMALLER);
     if (smallest > 0 && min(width, height) >> (smallest + 1) < SMALLEST) return;
-    uint32_t level = from_stage ? 0 : (uint32_t)size_of(reads);
-    ID3D12GraphicsCommandList_SetPipelineState(list, from_stage ? take : to_window ? lay : shrinks ? smaller : larger);
-    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, 1, &level, 0);
+    ID3D12GraphicsCommandList_SetPipelineState(list, ways[step.way]);
+    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, 1, &step.reads, 0);
     ID3D12GraphicsCommandList_DrawInstanced(list, 3, 1, 0, 0);
 }
 
