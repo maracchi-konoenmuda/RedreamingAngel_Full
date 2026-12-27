@@ -19,8 +19,8 @@ call "%VS%\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
 
 if not exist build\obj mkdir build\obj
 if not exist build\tests mkdir build\tests
-rem A test whose source is gone must not run on.
-del /q build\tests\test_*.exe 2>nul
+rem A test whose source is gone, or that cannot be built, must not run on.
+del /q build\tests\test_*.exe build\tests\run_all.exe 2>nul
 
 rem Shaders become headers, so that the program is one file. Each: its file, vs or ps, and its name without that.
 for %%s in (
@@ -40,7 +40,16 @@ cl %FLAGS% /Ibuild\obj /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\Redreaming
    /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib windowscodecs.lib ^
    mfplat.lib mfreadwrite.lib mfuuid.lib || exit /b 1
 
-for %%t in (tests\5_play\test_*.c tests\run_all.c) do (
-    cl %FLAGS% /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO || exit /b 1
+rem The tests are compiled side by side. What the compiler says of one lies in build\obj\<test>.said, which goes once
+rem that test is built: those that are left failed. findstr ends when the last compiler has let go of the pipe.
+del /q build\obj\*.said 2>nul
+set "SOURCES=tests\5_play\test_*.c tests\run_all.c"
+for %%t in (%SOURCES%) do echo %%t was not compiled>build\obj\%%~nt.said
+(for %%t in (%SOURCES%) do @start "" /b cmd /c "cl %FLAGS% /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO >build\obj\%%~nt.said 2>&1 && del build\obj\%%~nt.said") | findstr "^"
+if exist build\obj\*.said (
+    type build\obj\*.said 2>nul
+    echo The tests named here could not be built.
+    exit /b 1
 )
 echo Built build\RedreamingAngel.exe
+exit /b 0
