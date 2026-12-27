@@ -19,13 +19,15 @@ enum kind {
     DANCERS,     /* one layer of them */
     DRAWN,       /* by a function */
     SMOOTHED,    /* what it reads goes smooth into what it writes */
-    PLACED,      /* the same, from the stage to its place in the window */
     GLOW,        /* the light of what glows goes from one size to the next */
 };
+/* Where in the window a step writes, if it writes that. */
+enum where { ALL_OVER, IN_DANCE_AREA, IN_VIDEO_AREA };
 struct step {
     const char *what;
     unsigned reads, writes;
     enum kind kind;
+    enum where where;
     union {
         enum figure_layer layer;
         void (*draw)(List *list, const struct picture *p);
@@ -60,7 +62,7 @@ static const struct step STEPS[] = {
     { "outlines", 0, GPU_STAGE | GPU_DEPTH, DANCERS, .layer = OUTLINES },
     { "what is laid over a dancer: last, or there would be nothing yet for it to lie over", GPU_DEPTH, GPU_STAGE, DANCERS, .layer = LAID_OVER },
     { "the floor's dots, seen from below, before the dancers", 0, GPU_STAGE, DRAWN, .draw = draw_floor_before },
-    { "the stage into the window, with smooth edges", GPU_STAGE, GPU_WINDOW, PLACED },
+    { "the stage into the window, with smooth edges", GPU_STAGE, GPU_WINDOW, SMOOTHED, IN_DANCE_AREA },
     { "what glows on the stage, at half the size", GPU_STAGE, GLOW_1, GLOW, .glow = { GLOW_TAKEN } },
     { "its light, at half that size", GLOW_1, GLOW_2, GLOW, .glow = { GLOW_SMALLER, 0 } },
     { "and so on", GLOW_2, GLOW_3, GLOW, .glow = { GLOW_SMALLER, 1 } },
@@ -74,29 +76,32 @@ static const struct step STEPS[] = {
     { "and so on", GLOW_4, GLOW_3, GLOW, .glow = { GLOW_LARGER, 3 } },
     { "and so on", GLOW_3, GLOW_2, GLOW, .glow = { GLOW_LARGER, 2 } },
     { "and so on", GLOW_2, GLOW_1, GLOW, .glow = { GLOW_LARGER, 1 } },
-    { "all of that light over the stage in the window", GLOW_1, GPU_WINDOW, GLOW, .glow = { GLOW_LAID, 0 } },
-    { "the rehearsal video beside it", 0, GPU_WINDOW, DRAWN, .draw = draw_video },
+    { "all of that light over the stage in the window", GLOW_1, GPU_WINDOW, GLOW, IN_DANCE_AREA, .glow = { GLOW_LAID, 0 } },
+    { "the rehearsal video beside it", 0, GPU_WINDOW, DRAWN, IN_VIDEO_AREA, .draw = draw_video },
     { "timeline and writing, as sharp as they are drawn", 0, GPU_WINDOW, DRAWN, .draw = draw_writing },
 };
+
+static struct area area_of(enum where where, const struct picture *p)
+{
+    return where == IN_DANCE_AREA ? p->areas.dance : where == IN_VIDEO_AREA ? p->areas.video : (struct area){ 0, 0, p->window.width, p->window.height };
+}
 
 void picture_draw(const struct picture *p)
 {
     struct picture_size stage = areas_picture(p->areas);
-    const struct area *dance = &p->areas.dance;
     ID3D12GraphicsCommandList *list = gpu_begin((struct gpu_size){ p->window.width, p->window.height }, (struct gpu_size){ stage.width, stage.height });
     figures_place(p->dancers, p->figures, p->poses);
     for (int i = 0; i < _countof(STEPS); i++) {
         const struct step *s = &STEPS[i];
-        if (s->kind == SMOOTHED) { gpu_smooth(s->reads, s->writes); continue; }
-        if (s->kind == PLACED) { gpu_smooth_into_window(dance->left, dance->top); continue; }
+        struct area area = area_of(s->where, p);
+        if (!area.width) continue;    /* no video is shown */
+        if (s->kind == SMOOTHED) { gpu_smooth(s->reads, s->writes, area.left, area.top); continue; }
         gpu_step(s->reads, s->writes);
+        if (s->writes == GPU_WINDOW) gpu_draw_into(area.left, area.top, area.width, area.height);
         switch (s->kind) {
         case DANCERS: figures_draw(list, s->layer, p->dancers, p->figures, p->camera, stage); break;
         case DRAWN: s->draw(list, p); break;
-        case GLOW:
-            if (s->writes == GPU_WINDOW) gpu_draw_into(dance->left, dance->top, dance->width, dance->height);
-            glow_draw(list, s->glow, stage.width, stage.height);
-            break;
+        case GLOW: glow_draw(list, s->glow, stage.width, stage.height); break;
         }
     }
 }

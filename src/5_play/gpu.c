@@ -151,11 +151,11 @@ void gpu_stop(void)
     ID3D12Device_Release(gpu.device);
 }
 
-static bool same_size(struct gpu_size a, struct gpu_size b) { return a.width == b.width && a.height == b.height; }
+bool gpu_same_size(struct gpu_size a, struct gpu_size b) { return a.width == b.width && a.height == b.height; }
 
 ID3D12GraphicsCommandList *gpu_begin(struct gpu_size window, struct gpu_size stage)
 {
-    if (!same_size(window, gpu.window) || !same_size(stage, gpu.stage)) gpu_pictures_resize(window, stage);
+    if (!gpu_same_size(window, gpu.window) || !gpu_same_size(stage, gpu.stage)) gpu_pictures_resize(window, stage);
     gpu_wait_for(frames[gpu.current].done);
     if (frames[gpu.current].done) read_moments();
     gpu_must(ID3D12CommandAllocator_Reset(frames[gpu.current].allocator), "begin a picture");

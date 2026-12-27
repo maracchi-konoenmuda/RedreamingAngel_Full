@@ -56,7 +56,7 @@ void gpu_video_change(const uint8_t *frame, size_t row);     /* for what is draw
 /* Between the two, parts of the stage draw into the list. The window must have a size, and so must the stage's picture, which goes into the window or a part of it. */
 struct gpu_size { int width, height; };
 ID3D12GraphicsCommandList *gpu_begin(struct gpu_size window, struct gpu_size stage);
-/* What a picture is put together from. Each is empty when a picture begins, and the first step that writes it finds it so. */
+/* What a picture is put together from. Each is empty when a picture begins, the window and the stage in the background's color, and the first step that writes it finds it so. */
 enum gpu_picture {
     GPU_WINDOW = 1,         /* what is shown */
     GPU_STAGE = 2,          /* stage and dancers, with four samples for each pixel. The fourth of its colors says how much there does not glow */
@@ -69,8 +69,7 @@ enum gpu_picture {
 };
 enum { GPU_MOST_ASIDE = 8 };                             /* squares */
 void gpu_step(unsigned reads, unsigned writes);          /* what is drawn from now on reads and writes these; at most one of them with colors is written */
-void gpu_smooth(enum gpu_picture from, enum gpu_picture to);    /* each pixel gets the mean of its samples */
-void gpu_smooth_into_window(int left, int top);          /* the same, from the stage to a place in the window; around it is the background */
+void gpu_smooth(enum gpu_picture from, enum gpu_picture to, int left, int top);    /* each pixel gets the mean of its samples. left, top: where it comes to lie, in a larger picture */
 void gpu_draw_into(int left, int top, int width, int height);    /* from now on into this part, in pixels, and as if it were the whole */
 void gpu_draw_aside(int which);                          /* from now on into this square, counted from 0 */
 void *gpu_for_this_picture(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place);    /* memory to write to, which shaders see at that place */

@@ -31,6 +31,7 @@ extern struct gpu {
 /* gpu.c */
 void gpu_must(HRESULT result, const char *what);    /* or the program stops, and says that Direct3D could not do it */
 void gpu_wait_for(UINT64 mark);
+bool gpu_same_size(struct gpu_size a, struct gpu_size b);
 UINT64 gpu_mark(void);                              /* is reached once the card has done all it was given until now */
 
 /* gpu_memory.c */
