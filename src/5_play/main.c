@@ -28,7 +28,6 @@
 #include <stdlib.h>
 
 enum { WINDOW_WIDTH = 1280, WINDOW_HEIGHT = 720 };    /* the shape of the video, and fits on any screen */
-static const wchar_t FIRST_DANCE[] = L"dances\\redreaming-angel.txt";    /* unless --dance names another */
 enum { FRAME_DRAG_TIMER = 1 };
 static const double SCRIPT_RATE = 60;      /* pictures a second in a hidden run, however long each takes */
 enum { FAULT_LETTERS = 20, FAULT_EDGE = 14 };    /* pixels, on a screen of 96 dots per inch */
@@ -286,6 +285,27 @@ static void find_beside(const wchar_t *what, wchar_t path[MAX_PATH])
     if (!length || length >= MAX_PATH) report_stop("The path of %ls is too long.", what);
 }
 
+/* The one text file in dances/, unless --dance names another: no dance is named in the code. */
+static void find_dance(wchar_t path[MAX_PATH])
+{
+    static const wchar_t ENDING[] = L".txt";
+    wchar_t folder[MAX_PATH], all[MAX_PATH + 8];
+    find_beside(L"dances", folder);
+    swprintf_s(all, _countof(all), L"%s\\*%s", folder, ENDING);
+    int count = 0;
+    WIN32_FIND_DATAW found;
+    HANDLE search = FindFirstFileW(all, &found);
+    for (BOOL more = search != INVALID_HANDLE_VALUE; more; more = FindNextFileW(search, &found)) {
+        const wchar_t *ending = wcsrchr(found.cFileName, L'.');
+        if (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY || !ending || _wcsicmp(ending, ENDING)) continue;    /* Windows finds a.txt1 too */
+        if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%s\\%s", folder, found.cFileName) < 0) report_stop("The path of %ls is too long.", found.cFileName);
+        count++;
+    }
+    if (search != INVALID_HANDLE_VALUE) FindClose(search);
+    if (!count) report_stop("There is no dance's text file in %ls. --dance <file> names one that lies elsewhere.", folder);
+    if (count > 1) report_stop("There are %d dances' text files in %ls. --dance <file> names the one to play.", count, folder);
+}
+
 int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
 {
     (void)self; (void)before; (void)line; (void)how;
@@ -303,7 +323,6 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     if (!script != !folder) report_stop("--hidden and --out belong together.");
     wchar_t own_data[MAX_PATH], own_dance[MAX_PATH], screenshots[MAX_PATH];
     if (!data) { find_beside(L"data", own_data); data = own_data; }
-    if (!dance) { find_beside(FIRST_DANCE, own_dance); dance = own_dance; }
 
     if (!folder) find_beside(L"screenshots", screenshots);
     else if (!GetFullPathNameW(folder, _countof(screenshots), screenshots, NULL)) report_stop("The path of %ls is not valid.", folder);
@@ -312,6 +331,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
         script_open(script);
         speaker_choose(CARD_MADE_UP, 1);
     }
+    if (!dance) { find_dance(own_dance); dance = own_dance; }    /* after report_open, so that a hidden run opens no box */
     text = dance_text_open(dance);
     shutter_start(text, screenshots);
     controls_start(text);

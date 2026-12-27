@@ -95,7 +95,7 @@ The dance is a file of its own for each outfit; that of Moonlit holds only what 
 
 ## The dance's text file
 
-Nothing that belongs to one dance stands in the code. [`dances/redreaming-angel.txt`](../../dances/redreaming-angel.txt) explains each of its words, and is the pattern for another dance. It is found from where the program lies, however that is started; `--dance <file>` names another.
+Nothing that belongs to one dance stands in the code. The one in [`dances/`](../../dances/) explains each of its words, and is the pattern for another dance. The program plays the only `.txt` that lies there, whatever its name; if there is none, or more than one, it stops and says so. `--dance <file>` names one. The folder is found from where the program lies, however that is started.
 
 Times are kept in seconds and turned into frames last. At 156 beats a minute a beat is 23.077 frames long, so rounding it would drift.
 

@@ -49,6 +49,35 @@ static void edges_of_words(const wchar_t *data)
     check(seen[0] && seen[1], "both an even and an odd edge were tried");
 }
 
+/* Without --dance the viewer plays the one text in dances/, beside the folder it lies in, whatever its name. */
+static void finds_its_dance(const wchar_t *data)
+{
+    static const wchar_t HOME[] = L"build\\tests\\start-home", DANCES[] = L"build\\tests\\start-home\\dances";
+    static const char TEXT[] = "name A Polka\nsong a\nvideo b\ntempo 60\nbeats 4\nfirst-bar 0\nbegins 0\nsection 1-2 open S\ndancer A\nmark 0 0\nfile d\ndance e\n";
+    CreateDirectoryW(HOME, NULL);
+    CreateDirectoryW(DANCES, NULL);
+    CreateDirectoryW(L"build\\tests\\start-home\\build", NULL);
+    DeleteFileW(L"build\\tests\\start-home\\dances\\polka.txt");
+    DeleteFileW(L"build\\tests\\start-home\\dances\\waltz.TXT");
+    viewer = L"build\\tests\\start-home\\build\\viewer.exe";
+    check(CopyFileW(L"build\\RedreamingAngel.exe", viewer, FALSE), "the viewer can be copied");
+    write_file(DANCES, L"notes.md", TEXT, sizeof TEXT - 1);
+
+    check(run_viewer("start-none", data, "0 write\n") != 0 && strstr(shown, "stopped: There is no dance's text file in ") && strstr(shown, "--dance <file> names one"),
+          "without any dance it stops, and says how to name one");
+    write_file(DANCES, L"polka.txt", TEXT, sizeof TEXT - 1);
+    show("start-one", data, "0 write\n");
+    check(strstr(shown, "\ntitle A Polka\n") != NULL, "it plays the only one there is");
+    write_file(DANCES, L"waltz.TXT", TEXT, sizeof TEXT - 1);
+    check(run_viewer("start-two", data, "0 write\n") != 0 && strstr(shown, "stopped: There are 2 dances' text files in ") && strstr(shown, "--dance <file> names the one to play"),
+          "of several it chooses none by itself, and says so");
+    dance_file = L"build\\tests\\start-home\\dances\\polka.txt";
+    show("start-named", data, "0 write\n");
+    check(strstr(shown, "\ntitle A Polka\n") != NULL, "it plays the one that is named");
+    dance_file = NULL;
+    viewer = L"build\\RedreamingAngel.exe";
+}
+
 int main(void)
 {
     show("start-without", L"build\\tests\\no such folder", "0 picture stage\n");
@@ -69,6 +98,7 @@ int main(void)
     check(bright_pixels(&with) == 0, "and nothing is written over the stage");
 
     edges_of_words(data);
+    finds_its_dance(L"build\\tests\\no such folder");
 
     wchar_t gone[MAX_PATH];
     swprintf_s(gone, MAX_PATH, L"%s\\1_source\\song.wav", data);

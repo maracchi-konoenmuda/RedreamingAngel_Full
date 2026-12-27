@@ -31,6 +31,9 @@ static int finish(void)
 /* Another dance than that of the data folder; without either, the viewer plays its own. */
 static const wchar_t *dance_file;
 
+/* Another copy of the viewer than that in build/. */
+static const wchar_t *viewer = L"build\\RedreamingAngel.exe";
+
 /* Where the viewer is started from; without it, from the repo's folder. */
 static const wchar_t *started_in;
 
@@ -58,8 +61,8 @@ static int run_viewer(const char *name, const wchar_t *data, const char *script)
         GetCurrentDirectoryW(MAX_PATH, here);
         wcscat_s(here, MAX_PATH, L"\\");
     }
-    swprintf_s(command, _countof(command), L"\"%sbuild\\RedreamingAngel.exe\" --hidden \"%s%s\\script.txt\" --out \"%s%s\" --data \"%s%s\"",
-               here, here, place, here, place, here, data);
+    swprintf_s(command, _countof(command), L"\"%s%s\" --hidden \"%s%s\\script.txt\" --out \"%s%s\" --data \"%s%s\"",
+               here, viewer, here, place, here, place, here, data);
     swprintf_s(path, MAX_PATH, L"%s\\dance.txt", data);
     const wchar_t *dance = dance_file ? dance_file : GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES ? path : NULL;
     if (dance) {

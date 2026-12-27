@@ -66,7 +66,7 @@ The row below the sections shows what is accepted:
 | full | accepted |
 | full, with an empty end | the game's clip is accepted, its way out into the next section is still open |
 
-All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dances/redreaming-angel.txt): song, video, tempo, sections and what is accepted of them, dancers, marks and files. Change it there; the program reads it when it starts, and names the line if something is wrong in it. `--dance <file>` plays another dance.
+All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dances/redreaming-angel.txt): song, video, tempo, sections and what is accepted of them, dancers, marks and files. Change it there; the program reads it when it starts, and names the line if something is wrong in it. The program plays the only text in `dances\`; `--dance <file>` plays another one, and is needed once there are several.
 
 ## Going about the stage
 
