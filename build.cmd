@@ -22,32 +22,17 @@ if not exist build\tests mkdir build\tests
 rem A test whose source is gone must not run on.
 del /q build\tests\test_*.exe 2>nul
 
-rem Shaders become headers, so that the program is one file.
-for %%s in (floor axes words figure timeline) do (
-    fxc /nologo /WX /O3 /T vs_5_1 /E %%s_vs /Vn %%s_vs /Fh build\obj\%%s_vs.h src\5_play\%%s.hlsl >nul || exit /b 1
-    fxc /nologo /WX /O3 /T ps_5_1 /E %%s_ps /Vn %%s_ps /Fh build\obj\%%s_ps.h src\5_play\%%s.hlsl >nul || exit /b 1
+rem Shaders become headers, so that the program is one file. Each: its file, vs or ps, and its name without that.
+for %%s in (
+    "floor vs floor" "floor ps floor" "axes vs axes" "axes ps axes" "words vs words" "words ps words"
+    "figure vs figure" "figure ps figure" "figure ps laid_over" "timeline vs timeline" "timeline ps timeline"
+    "marks vs mark_line" "marks ps mark_line" "marks vs mark_number" "marks ps mark_number"
+    "face ps face" "face vs hair_shade" "face ps hair_shade" "face ps face_line" "face ps eyes"
+    "look ps look" "look ps bangs" "look vs line" "look ps line" "shadow vs shadow"
+    "glow vs glow" "glow ps glow_take" "glow ps glow_smaller" "glow ps glow_larger" "glow ps glow_lay"
+) do for /f "tokens=1-3" %%f in (%%s) do (
+    fxc /nologo /WX /O3 /T %%g_5_1 /E %%h_%%g /Vn %%h_%%g /Fh build\obj\%%h_%%g.h src\5_play\%%f.hlsl >nul || exit /b 1
 )
-
-fxc /nologo /WX /O3 /T vs_5_1 /E mark_line_vs /Vn mark_line_vs /Fh build\obj\mark_line_vs.h src\5_play\marks.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E mark_line_ps /Vn mark_line_ps /Fh build\obj\mark_line_ps.h src\5_play\marks.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T vs_5_1 /E mark_number_vs /Vn mark_number_vs /Fh build\obj\mark_number_vs.h src\5_play\marks.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E mark_number_ps /Vn mark_number_ps /Fh build\obj\mark_number_ps.h src\5_play\marks.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E laid_over_ps /Vn laid_over_ps /Fh build\obj\laid_over_ps.h src\5_play\figure.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E face_ps /Vn face_ps /Fh build\obj\face_ps.h src\5_play\face.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T vs_5_1 /E hair_shade_vs /Vn hair_shade_vs /Fh build\obj\hair_shade_vs.h src\5_play\face.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E hair_shade_ps /Vn hair_shade_ps /Fh build\obj\hair_shade_ps.h src\5_play\face.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E face_line_ps /Vn face_line_ps /Fh build\obj\face_line_ps.h src\5_play\face.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E eyes_ps /Vn eyes_ps /Fh build\obj\eyes_ps.h src\5_play\face.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E look_ps /Vn look_ps /Fh build\obj\look_ps.h src\5_play\look.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E bangs_ps /Vn bangs_ps /Fh build\obj\bangs_ps.h src\5_play\look.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T vs_5_1 /E shadow_vs /Vn shadow_vs /Fh build\obj\shadow_vs.h src\5_play\shadow.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T vs_5_1 /E glow_vs /Vn glow_vs /Fh build\obj\glow_vs.h src\5_play\glow.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E glow_take_ps /Vn glow_take_ps /Fh build\obj\glow_take_ps.h src\5_play\glow.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E glow_smaller_ps /Vn glow_smaller_ps /Fh build\obj\glow_smaller_ps.h src\5_play\glow.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E glow_larger_ps /Vn glow_larger_ps /Fh build\obj\glow_larger_ps.h src\5_play\glow.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E glow_lay_ps /Vn glow_lay_ps /Fh build\obj\glow_lay_ps.h src\5_play\glow.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T vs_5_1 /E line_vs /Vn line_vs /Fh build\obj\line_vs.h src\5_play\look.hlsl >nul || exit /b 1
-fxc /nologo /WX /O3 /T ps_5_1 /E line_ps /Vn line_ps /Fh build\obj\line_ps.h src\5_play\look.hlsl >nul || exit /b 1
 
 set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
 cl %FLAGS% /Ibuild\obj /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c ^
