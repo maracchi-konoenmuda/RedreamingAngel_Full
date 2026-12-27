@@ -367,6 +367,7 @@ static void write_down(HWND window, double moment)
 {
     struct camera_view v = camera_look(&camera);
     report_line("moment %.4f", moment);
+    if (script_in_real_time()) report_line("clock %.4f", times_now());
     report_line("camera eye %.4f %.4f %.4f target %.4f %.4f %.4f view %.1f", v.eye[0], v.eye[1], v.eye[2],
                 camera.target[0], camera.target[1], camera.target[2], CAMERA_VIEW_DEGREES);
     wchar_t title[TEXT_ROOM];
