@@ -4,9 +4,6 @@
  * Test:   tests/5_play/test_dance.c */
 #include "character_inside.h"
 #include <windows.h>
-#include <dxgiformat.h>
-#include <stdarg.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -18,16 +15,7 @@ _Static_assert(sizeof(struct file_part) == 112 && sizeof(struct file_shape) == 7
 _Static_assert(sizeof(struct file_clip) == 556 && sizeof(struct file_track) == 12, "as in the file");
 
 enum { VERSION = 26 };                       /* the last one that the earlier project wrote */
-enum { LARGEST_TEXTURE = 16384, MOST_MIPS = 15 };    /* pixels, what Direct3D 12 allows; so often it can be halved down to 1, itself counted */
-
-bool refuse(char *why, const char *format, ...)
-{
-    va_list values;
-    va_start(values, format);
-    _vsnprintf_s(why, REASON_ROOM, _TRUNCATE, format, values);
-    va_end(values);
-    return false;
-}
+enum { LARGEST_TEXTURE = 16384, MOST_MIPS = 15 };    /* pixels, what graphics cards allow; so often it can be halved down to 1, itself counted */
 
 const void *take(struct reader *r, size_t count, size_t size, const char *what)
 {
@@ -99,12 +87,12 @@ static bool read_bones(struct character *c, struct reader *r)
     return true;
 }
 
-bool texture_is_packed(uint32_t format) { return format == DXGI_FORMAT_BC7_UNORM || format == DXGI_FORMAT_BC7_UNORM_SRGB || format == DXGI_FORMAT_BC6H_UF16; }
+bool texture_is_packed(uint32_t format) { return format == PACKED_LINEAR || format == PACKED_SRGB || format == PACKED_BRIGHT; }
 
 static uint64_t size_of_texture(const struct file_texture *t)    /* 0 if there can be no such texture */
 {
     bool packed = texture_is_packed(t->format);
-    if (!packed && t->format != DXGI_FORMAT_R8G8B8A8_UNORM && t->format != DXGI_FORMAT_R8G8B8A8_UNORM_SRGB) return 0;
+    if (!packed && t->format != COLORS_LINEAR && t->format != COLORS_SRGB) return 0;
     if (!t->width || !t->height || t->width > LARGEST_TEXTURE || t->height > LARGEST_TEXTURE || (packed && (t->width % 4 || t->height % 4))) return 0;
     if (!t->mips || t->mips > MOST_MIPS || !(max(t->width, t->height) >> (t->mips - 1))) return 0;
     uint64_t size = 0;

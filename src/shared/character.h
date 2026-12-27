@@ -15,8 +15,8 @@
  * of each bone, texture, shape and clip, in this order, which of those in that file it is, or -1. Of the textures only those with -1 follow,
  * and in a clip only what the default outfit's has not. */
 #pragma once
-#include "layout.h"
-#include "report.h"
+#include "reason.h"
+#include "vertex.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -28,7 +28,11 @@ struct file_head { char kind[8]; uint32_t version, length, checksum; };    /* th
 
 struct file_bone { char name[NAME_ROOM]; int32_t parent; struct placement built; };    /* a parent, or -1, comes before its children */
 
-struct file_texture { char name[NAME_ROOM]; uint32_t format, width, height, mips, size; };    /* format: a DXGI_FORMAT */
+struct file_texture { char name[NAME_ROOM]; uint32_t format, width, height, mips, size; };
+enum texture_format {                /* the numbers that Direct3D has for them */
+    COLORS_LINEAR = 28, COLORS_SRGB = 29,        /* red, green, blue and alpha, a byte each */
+    PACKED_BRIGHT = 95, PACKED_LINEAR = 98, PACKED_SRGB = 99,    /* BC6H and BC7 */
+};
 
 enum look { LOOK_AS_PAINTED, LOOK_DRAWN, LOOK_FACE, LOOK_EYES, LOOKS };
 

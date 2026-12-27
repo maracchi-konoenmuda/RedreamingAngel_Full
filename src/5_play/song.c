@@ -21,7 +21,7 @@ static struct stretch again;     /* what is repeated */
 static const double SAME_MOMENT = 1e-6;  /* s; the timer is not exact to the last digit */
 static const double ASKS_AGAIN = 1;    /* s; the sound card may be busy for a moment, or be plugged in later */
 
-static bool refuse(char why[REASON_ROOM], const char *reason)
+static bool give_up(char why[REASON_ROOM], const char *reason)
 {
     strcpy_s(why, REASON_ROOM, reason);
     free(file);
@@ -33,13 +33,13 @@ static bool refuse(char why[REASON_ROOM], const char *reason)
 static bool find_sound(size_t size, char why[REASON_ROOM])
 {
     static const char NOT_ONE[] = "it is not a WAV file with 16-bit sound.";
-    if (size < 12 || memcmp(file, "RIFF", 4) || memcmp(file + 8, "WAVE", 4)) return refuse(why, NOT_ONE);
+    if (size < 12 || memcmp(file, "RIFF", 4) || memcmp(file + 8, "WAVE", 4)) return give_up(why, NOT_ONE);
     sound = (struct sound){ 0 };
     for (size_t place = 12; !sound.samples && size - place >= 8;) {
         uint32_t piece;
         memcpy(&piece, file + place + 4, sizeof piece);
         const uint8_t *inside = file + place + 8;
-        if (piece > size - place - 8) return refuse(why, "it is cut off.");
+        if (piece > size - place - 8) return give_up(why, "it is cut off.");
         if (!memcmp(file + place, "fmt ", 4) && piece >= sizeof(PCMWAVEFORMAT)) memcpy(&sound.format, inside, sizeof(PCMWAVEFORMAT));
         if (!memcmp(file + place, "data", 4)) { sound.samples = inside; sound.size = piece; }
         size_t step = 8 + (size_t)piece + (piece & 1);
@@ -48,7 +48,7 @@ static bool find_sound(size_t size, char why[REASON_ROOM])
     }
     const WAVEFORMATEX *f = &sound.format;
     if (!sound.samples || f->wFormatTag != WAVE_FORMAT_PCM || f->wBitsPerSample != 16 || !f->nChannels || f->nBlockAlign != 2 * f->nChannels || !f->nSamplesPerSec)
-        return refuse(why, NOT_ONE);
+        return give_up(why, NOT_ONE);
     sound.size -= sound.size % f->nBlockAlign;
     return true;
 }
@@ -56,14 +56,14 @@ static bool find_sound(size_t size, char why[REASON_ROOM])
 bool song_open(const wchar_t *path, char why[REASON_ROOM])
 {
     FILE *in = _wfopen(path, L"rb");
-    if (!in) return refuse(why, "Windows cannot open it.");
+    if (!in) return give_up(why, "Windows cannot open it.");
     _fseeki64(in, 0, SEEK_END);
     long long size = _ftelli64(in);
     rewind(in);
     file = size >= 0 ? malloc((size_t)size + 1) : NULL;
     bool read = file && fread(file, 1, (size_t)size, in) == (size_t)size;
     fclose(in);
-    return read ? find_sound((size_t)size, why) : refuse(why, "Windows cannot read it.");
+    return read ? find_sound((size_t)size, why) : give_up(why, "Windows cannot read it.");
 }
 
 void song_close(void)

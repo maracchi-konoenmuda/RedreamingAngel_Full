@@ -1,0 +1,10 @@
+/* reason.h: why a file cannot be used, in plain words.
+ * In:     words and values, as printf takes them
+ * Out:    one sentence
+ * Test:   tests/5_play/test_dance.c */
+#pragma once
+#include <stdbool.h>
+
+enum { REASON_ROOM = 256 };    /* letters */
+
+bool refuse(char why[REASON_ROOM], const char *format, ...);    /* always gives back false. What is too long is cut off */

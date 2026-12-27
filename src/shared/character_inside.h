@@ -13,7 +13,6 @@ struct shared { const int32_t *bones, *textures, *shapes, *clips, *bones_here, *
 /* defaults: NULL while a default outfit is read. */
 struct reader { const uint8_t *next; size_t left; char *why; const char *dance; const struct character *defaults; struct shared shared; };
 
-bool refuse(char *why, const char *format, ...);                                           /* always gives back false */
 const void *take(struct reader *r, size_t count, size_t size, const char *what);    /* the next so many things, or NULL if the file ends before */
 
 bool outfit_read_shared(const struct character *c, struct reader *r);        /* after the counts: what it shares with the default outfit */

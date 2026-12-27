@@ -6,7 +6,7 @@
  * A frame is its brightness, a byte for each pixel, row after row; behind that its color, two bytes (blue, red) for every 2 by 2 pixels.
  * Every row takes the same number of bytes. The file's sound is never read. */
 #pragma once
-#include "report.h"
+#include "reason.h"
 #include <stdbool.h>
 #include <stdint.h>
 

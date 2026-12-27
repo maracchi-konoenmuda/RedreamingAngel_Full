@@ -1,6 +1,6 @@
 @echo off
 rem build.cmd: builds the viewer and its tests into build\.
-rem In:     src\5_play, tests; Visual Studio's C++ tools and a Windows SDK
+rem In:     src, tests; Visual Studio's C++ tools and a Windows SDK
 rem Out:    build\RedreamingAngel.exe, build\tests\*.exe
 setlocal
 cd /d "%~dp0" || exit /b 1
@@ -32,11 +32,11 @@ for %%s in (
     "glow vs glow" "glow ps glow_take" "glow ps glow_smaller" "glow ps glow_larger" "glow ps glow_lay"
     "video vs video" "video ps video"
 ) do for /f "tokens=1-3" %%f in (%%s) do (
-    fxc /nologo /WX /O3 /T %%g_5_1 /E %%h_%%g /Vn %%h_%%g /Fh build\obj\%%h_%%g.h src\5_play\%%f.hlsl >nul || exit /b 1
+    fxc /nologo /WX /O3 /I src\shared /T %%g_5_1 /E %%h_%%g /Vn %%h_%%g /Fh build\obj\%%h_%%g.h src\5_play\%%f.hlsl >nul || exit /b 1
 )
 
 set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
-cl %FLAGS% /Ibuild\obj /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c ^
+cl %FLAGS% /Ibuild\obj /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib windowscodecs.lib ^
    mfplat.lib mfreadwrite.lib mfuuid.lib || exit /b 1
 

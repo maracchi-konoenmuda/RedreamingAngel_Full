@@ -7,6 +7,7 @@
  * right after a jump too: Windows leaves aside what an .mp4 says about when it begins, so the times count from the first frame's. */
 #define COBJMACROS
 #include "video_file.h"
+#include "report.h"
 #include <windows.h>
 #include <mfapi.h>
 #include <mfidl.h>

@@ -25,6 +25,8 @@
 enum { NOT_TAKEN = -1 };                      /* a texture that is not on the graphics card yet */
 
 struct placed_paint { _Alignas(GPU_PLACED_AT) struct paint paint; };
+_Static_assert(COLORS_LINEAR == DXGI_FORMAT_R8G8B8A8_UNORM && COLORS_SRGB == DXGI_FORMAT_R8G8B8A8_UNORM_SRGB && PACKED_BRIGHT == DXGI_FORMAT_BC6H_UF16
+               && PACKED_LINEAR == DXGI_FORMAT_BC7_UNORM && PACKED_SRGB == DXGI_FORMAT_BC7_UNORM_SRGB, "a character's file has Direct3D's numbers");
 _Static_assert(TEXTURES_OF_MATERIAL == GPU_TEXTURES, "as many as the shaders get");
 _Static_assert(MOST_DANCERS <= GPU_MOST_ASIDE, "each has a square for the shade of her hair");
 _Static_assert(sizeof(struct camera_values) == 4 * GPU_CONSTANTS, "as many as the shaders get");

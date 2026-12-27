@@ -11,6 +11,8 @@ The rehearsal video follows from the same moment; [more on it below](#the-rehear
 
 All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/adr/0001-direct3d-12-on-windows-first.md)).
 
+What reads a character's files and works out her pose lies in [`src/shared/`](../shared/README.md), as other steps need it too.
+
 | File | What it does |
 |---|---|
 | `main.c` | opens the window and runs picture after picture, shown or hidden |
@@ -21,10 +23,6 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `dance.c` | has the dancers stand on their marks and dance, in the outfit each wears, by the moment of the song; goes to another moment, section or frame, slows down and repeats |
 | `song.c` | reads and plays the song, and keeps the moment of it |
 | `speaker.c` | hands sound to Windows and says what is heard; also the made-up sound card |
-| `character.c` | reads a character's file of the earlier project, or an outfit's; says what is wrong with it |
-| `outfit.c` | what an outfit's file borrows from its character's, as it does not hold it itself |
-| `character_inside.h` | what these two share |
-| `pose.c`, `space.h` | where a character's bones are at a moment of a clip |
 | `video_file.c` | decodes the rehearsal video on a thread of its own, and keeps the frames around the one that is shown; knows nothing of Direct3D |
 | `video.c`, `video.hlsl` | which frame of the video belongs to the moment, and draws it; knows nothing of how it is decoded |
 | `areas.c` | where in the window the video and the dance lie |
@@ -37,7 +35,7 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `face.hlsl` | the drawn look of faces and eyes: a map says where the light goes as the head turns; the shadow of the hair, the line and the bright spot of the nose |
 | `look.hlsli` | the light in steps and the color of outlines, which `look.hlsl` and `face.hlsl` share |
 | `head.c` | which way a head looks |
-| `layout.h` | how vertices, bones, materials, the camera, panels and marks lie in memory: the one header that both C and HLSL read |
+| `layout.h` | how bones, materials, the camera, panels and marks lie in memory. C and HLSL both read it, and `vertex.h` of `src/shared/`, which it includes |
 | `floor.c`, `floor.hlsl` | the floor and its dots; from below only the dots |
 | `marks.c`, `marks.hlsl` | tells where everything is: the numbers, the center line, the front edge and the back wall. They are drawn before the dancers, and so never hide one |
 | `axes.c`, `axes.hlsl` | the ball in the upper right corner with the axes x, y and z |

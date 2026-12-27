@@ -3,7 +3,7 @@
  * Out:    sound, and the moment of the song
  * Test:   tests/5_play/test_dance.c */
 #pragma once
-#include "report.h"
+#include "reason.h"
 #include "speaker.h"
 
 enum song_state { SONG_STILL, SONG_PLAYS, SONG_PAUSED };

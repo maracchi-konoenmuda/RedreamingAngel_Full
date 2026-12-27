@@ -98,6 +98,7 @@ The work flows from the rehearsal video to the stage. Folders in `src/` are numb
 
 | Also | |
 |---|---|
+| [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a character's files, and her pose |
 | [`dances/`](dances/) | one text file for each dance, with its sections and what is accepted |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |
