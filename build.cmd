@@ -44,7 +44,7 @@ fxc /nologo /WX /O3 /T ps_5_1 /E line_ps /Vn line_ps /Fh build\obj\line_ps.h src
 
 set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
 cl %FLAGS% /Ibuild\obj /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c ^
-   /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib || exit /b 1
+   /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib windowscodecs.lib || exit /b 1
 
 for %%t in (tests\5_play\test_*.c tests\run_all.c) do (
     cl %FLAGS% /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO || exit /b 1

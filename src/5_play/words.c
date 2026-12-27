@@ -10,6 +10,8 @@
 
 enum { MOST_COLUMNS = 2 };                 /* the list of keys has as many */
 
+static const double UNITS_HIGH = 1080;
+
 static ID3D12PipelineState *pipeline;
 
 HFONT paper_font(int height)
@@ -67,6 +69,17 @@ struct words words_create(const wchar_t *const columns[], int count, int letter_
     paper_close(&p);
     DeleteObject(font);
     return w;
+}
+
+double words_unit(int picture_height, UINT dots_per_inch) { return max(dots_per_inch / 96.0, picture_height / UNITS_HIGH); }
+
+struct words words_that_fit(const wchar_t *const columns[], int count, int letters, int smallest, int edge, double unit, int width, int height)
+{
+    for (;; letters--) {
+        struct words w = words_create(columns, count, (int)(letters * unit), (int)(edge * unit));
+        if (letters <= smallest || (w.edge + w.width <= width && w.edge + w.height <= height)) return w;
+        words_free(&w);
+    }
 }
 
 void words_draw(const struct words *w, ID3D12GraphicsCommandList *list, int width, int height)

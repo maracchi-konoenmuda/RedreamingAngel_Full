@@ -53,4 +53,6 @@ enum gpu_onto {
 };
 void gpu_draw_onto(enum gpu_onto onto);
 void *gpu_for_this_picture(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place);    /* memory to write to, which shaders see at that place */
+/* Ends the picture without showing it in the window, and hands it to take: red, green, blue and one more byte; the top row first. */
+void gpu_end_unseen(void (*take)(const unsigned char *pixels, int width, int height, UINT row_bytes));
 void gpu_end(const wchar_t *picture);         /* the path to save it at, or NULL */

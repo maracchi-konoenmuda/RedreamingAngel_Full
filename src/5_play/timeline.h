@@ -17,6 +17,8 @@ enum timeline_part { TIMELINE_NOT, TIMELINE_WRITING, TIMELINE_MOMENTS };
 enum timeline_part timeline_hit(struct timeline_window window, POINT place);
 double timeline_moment(struct timeline_window window, int x);         /* never before the song's beginning or beyond the length */
 
+void time_in_words(double at, wchar_t to[16]);                         /* minutes, seconds and hundredths, as 1:23.45 */
+
 int timeline_top(struct timeline_window window);                      /* pixels from the window's upper edge */
 
 /* speed: in words. mouse: NULL while it is elsewhere */

@@ -12,6 +12,7 @@
 #include "marks.h"
 #include "private_files.h"
 #include "report.h"
+#include "screenshot.h"
 #include "script.h"
 #include "song.h"
 #include "speaker.h"
@@ -19,6 +20,7 @@
 #include "times.h"
 #include "words.h"
 #include <shellapi.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <windowsx.h>
 
@@ -28,6 +30,8 @@ enum { FRAME_DRAG_TIMER = 1 };
 static const float GO_SPEED = 2;           /* m/s; across the stage in a few seconds */
 static const double SCRIPT_RATE = 60;      /* pictures a second in a hidden run, however long each takes */
 enum { FAULT_LETTERS = 20, FAULT_EDGE = 14 };    /* pixels, on a screen of 96 dots per inch */
+enum { CORNER_LETTERS = 15, SMALLEST_LETTERS = 9, CORNER_EDGE = 10 };    /* units, as the list of keys has them: what a screenshot says of itself */
+static const double NOTICE_SECONDS = 5;    /* long enough to read a path */
 static const double LONGEST_STEP = 0.1;    /* s; after a halt the camera goes on from where it is, without a leap */
 
 static struct camera camera;
@@ -37,6 +41,11 @@ static struct words faults;                /* of the private files; nothing if t
 static bool held[256];                     /* by virtual key */
 static UINT dragging;                      /* MK_LBUTTON or MK_RBUTTON, or 0; on the stage, and not on the timeline */
 static bool choosing;                      /* a moment on the timeline, by dragging along it */
+static struct words notice;                /* where the last screenshot was saved, for a moment */
+static double notice_left;                 /* s */
+static bool screenshot_wanted;
+static wchar_t screenshots[MAX_PATH];      /* the folder for them */
+static wchar_t said[SAID_ROOM];
 static bool bare;                          /* only the stage and the dancers are shown, without any marking or writing */
 static POINT mouse;
 static bool mouse_is_here;
@@ -125,6 +134,7 @@ static void faster(void) { dance_change_speed(1); }
 
 static void show_or_hide_markings(void)
 {
+    notice_left = 0;
     key_chooses();    /* the timeline goes away under the mouse */
     bare = !bare;
 }
@@ -132,10 +142,12 @@ static void show_or_hide_markings(void)
 /* While the markings are hidden, F1 brings them back with the list: who does not remember H finds it there. */
 static void show_or_hide_list(void)
 {
+    notice_left = 0;
     if (!bare || !keys_shown()) keys_show_or_not();
     bare = false;
 }
 
+static void want_screenshot(void) { screenshot_wanted = true; }    /* of the picture that is seen now */
 static void camera_home(void) { camera = CAMERA_START; }
 
 /* All keys and mouse moves there are, in the order of the program's own list. A new key needs one line here, and nothing else but what it does. */
@@ -151,6 +163,7 @@ static const struct key KEYS[] = {
     { L"=", L"goes faster again, up to full speed", VK_OEM_PLUS, faster },
     { L"R", L"repeats the section, until it is pressed again", 'R', dance_repeat_or_not },
     { L"H", L"hides all lines, numbers and writing, and brings them back", 'H', show_or_hide_markings },
+    { L"F12", L"saves a screenshot, with time, section, bar and camera in its corner", VK_F12, want_screenshot },
     { L"Click or drag on the timeline", L"goes to that moment; the song is silent while you drag" },
     { L"Mouse over a section", L"tells its whole name, and what is accepted" },
     { L"Drag with the left button", L"turns the camera round the point it looks at" },
@@ -230,22 +243,20 @@ static void go(double seconds)
 
 static const POINT *mouse_on_window(void) { return mouse_is_here && !dragging && !bare ? &mouse : NULL; }
 
-/* What lies over the stage and the dancers. */
-static void draw_writing(ID3D12GraphicsCommandList *list, HWND window, int width, int height)
+/* What lies over the stage and the dancers. corner: in a screenshot, in place of the list and of all that is said to the one at the window. */
+static void draw_writing(ID3D12GraphicsCommandList *list, HWND window, int width, int height, const struct words *corner)
 {
     axes_draw(list, &camera, width, height, letter_size(window));
     struct timeline_window whole = for_timeline(window);
-    if (keys_shown()) keys_draw(list, width, timeline_top(whole), width, height, letter_size(window));
+    if (!corner && keys_shown() && !notice.letters) keys_draw(list, width, timeline_top(whole), width, height, letter_size(window));
     timeline_draw(list, whole, (struct timeline_now){ song_at(), dance_speed()->name, dance_repeats(), mouse_on_window() });
-    if (!keys_shown()) words_draw(&faults, list, width, height);    /* they would lie on each other */
+    /* All of these begin in the same corner; one at a time can be read. */
+    if (corner) words_draw(corner, list, width, height);
+    else if (!keys_shown() && !notice.letters) words_draw(&faults, list, width, height);
 }
 
-/* Gives back false when the window has no size, as while it is minimized. */
-static bool draw(HWND window, const wchar_t *picture)
+static void draw_all(HWND window, RECT inside, const struct words *corner)
 {
-    RECT inside;
-    GetClientRect(window, &inside);
-    if (inside.right <= 0 || inside.bottom <= 0) return false;
     ID3D12GraphicsCommandList *list = gpu_begin(inside.right, inside.bottom, FLOOR_BACKGROUND);
     float width_by_height = (float)inside.right / (float)inside.bottom;
     struct camera_view view = camera_look(&camera);
@@ -256,9 +267,75 @@ static bool draw(HWND window, const wchar_t *picture)
     for (int i = 0; i < text->dancer_count; i++) if (figures[i]) poses[i] = dance_pose(i);
     figures_draw(list, text->dancer_count, figures, poses, &camera, width_by_height);
     if (from_below) floor_draw(list, &camera, width_by_height);
-    if (!bare) draw_writing(list, window, inside.right, inside.bottom);
+    if (!bare) draw_writing(list, window, inside.right, inside.bottom, corner);
+    if (!corner) words_draw(&notice, list, inside.right, inside.bottom);
+}
+
+/* Gives back false when the window has no size, as while it is minimized. */
+static bool has_size(HWND window, RECT *inside)
+{
+    GetClientRect(window, inside);
+    return inside->right > 0 && inside->bottom > 0;
+}
+
+static bool draw(HWND window, const wchar_t *picture)
+{
+    RECT inside;
+    if (!has_size(window, &inside)) return false;
+    draw_all(window, inside, NULL);
     gpu_end(picture);
     return true;
+}
+
+static void end_notice(void)
+{
+    if (notice.letters) gpu_finish();
+    words_free(&notice);
+    notice_left = 0;
+}
+
+static void pass_notice(double seconds)
+{
+    notice_left -= seconds;
+    if (notice.letters && notice_left <= 0) end_notice();
+}
+
+static void report_words(const char *what, const wchar_t *words, const char *between)    /* in one line */
+{
+    char line[3 * SAID_ROOM], in_utf8[3 * SAID_ROOM];
+    size_t used = 0;
+    WideCharToMultiByte(CP_UTF8, 0, words, -1, in_utf8, sizeof in_utf8, NULL, NULL);
+    line[0] = 0;
+    for (char *next = NULL, *piece = strtok_s(in_utf8, "\n", &next); piece; piece = strtok_s(NULL, "\n", &next))
+        used += (size_t)max(0, _snprintf_s(line + used, sizeof line - used, _TRUNCATE, "%s%s", used ? between : "", piece));
+    report_line("%s %s", what, line);
+}
+
+static void take_pixels(const unsigned char *pixels, int width, int height, UINT row_bytes)
+{
+    screenshot_save(screenshots, text, song_at(), pixels, width, height, row_bytes, said);
+}
+
+/* Draws what is seen once more, with the corner's words, and does not show that in the window. Without markings there are no words. */
+static void save_screenshot(HWND window)
+{
+    RECT inside;
+    if (!screenshot_wanted || !has_size(window, &inside)) return;
+    screenshot_wanted = false;
+    wchar_t about[ABOUT_ROOM];
+    screenshot_about(text, song_at(), &camera, about);
+    double unit = words_unit(inside.bottom, letter_size(window));
+    struct words corner = words_that_fit((const wchar_t *const[]){ about }, 1, CORNER_LETTERS, SMALLEST_LETTERS, CORNER_EDGE, unit, inside.right, inside.bottom);
+    draw_all(window, inside, &corner);
+    gpu_end_unseen(take_pixels);
+    gpu_finish();
+    words_free(&corner);
+    if (!bare) report_words("screenshot says", about, " | ");
+
+    end_notice();
+    notice = words_that_fit((const wchar_t *const[]){ said }, 1, CORNER_LETTERS, SMALLEST_LETTERS, CORNER_EDGE, unit, inside.right, inside.bottom);
+    notice_left = NOTICE_SECONDS;
+    report_words("notice", said, " ");
 }
 
 static void write_down(HWND window, double moment)
@@ -302,7 +379,9 @@ static void run_hidden(HWND window, const wchar_t *folder)
         double moment = frame / SCRIPT_RATE;
         char name[SCRIPT_NAME];
         wchar_t path[MAX_PATH];
-        switch (script_play(moment, window, name)) {
+        enum script_step step = script_play(moment, window, name);
+        save_screenshot(window);
+        switch (step) {
         case SCRIPT_END: return;
         case SCRIPT_WRITE: write_down(window, moment); break;
         case SCRIPT_KEYS: keys_write_down(); break;
@@ -321,6 +400,7 @@ static void run_hidden(HWND window, const wchar_t *folder)
         case SCRIPT_GO_ON:
             if (draw(window, NULL)) times_picture();
             go(1 / SCRIPT_RATE);
+            pass_notice(1 / SCRIPT_RATE);
             frame++;
             double since = times_now();
             while (script_in_real_time() && times_now() - began < frame / SCRIPT_RATE) Sleep(1);
@@ -336,6 +416,8 @@ static bool next_picture(HWND window)
     static double last;
     double now = times_now(), seconds = last ? now - last : 0;
     last = now;
+    save_screenshot(window);
+    pass_notice(seconds);
     go(min(seconds, LONGEST_STEP));
     dance_pass(seconds);
     return draw(window, NULL);
@@ -393,6 +475,8 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     if (!data) { find_beside(L"data", own_data); data = own_data; }
     if (!dance) { find_beside(FIRST_DANCE, own_dance); dance = own_dance; }
 
+    if (!folder) find_beside(L"screenshots", screenshots);
+    else if (!GetFullPathNameW(folder, _countof(screenshots), screenshots, NULL)) report_stop("The path of %ls is not valid.", folder);
     if (folder) {
         report_open(folder);
         script_open(script);
@@ -423,6 +507,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     timeline_stop();
     keys_stop();
     words_free(&faults);
+    words_free(&notice);
     words_stop();
     axes_stop();
     marks_stop();

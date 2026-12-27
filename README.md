@@ -31,6 +31,7 @@ The song, the video and the characters are private and not in this repository. W
 | = | goes faster again, up to full speed; the song is heard again at the moment that is shown |
 | R | repeats the section again and again, until it is pressed again |
 | H | hides all lines, numbers and writing, so that only the stage and the dancers are left; again, and all of it is back |
+| F12 | saves a screenshot of what is seen as a `.png` |
 | F1 | shows the list of all keys and mouse moves, and hides it |
 | click on the timeline, or drag along it | goes to that moment; the song is silent while you drag |
 
@@ -71,6 +72,8 @@ All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dan
 | Home | goes back to where it began |
 
 The front edge lies 2 m before the center, the back wall 3.5 m behind it, and both sides 3 m from it: outside of all that the three reach in the rough cut. While H hides the timeline, the mouse turns the camera there too.
+
+A screenshot goes into the folder `screenshots\`, beside `data\`, which git never takes. Its name tells dance, time and section, and none is ever written over. In its corner stand time, frame, section, bar, beat, where the camera is and what it looks at; after H there is no writing in it at all. The window says for a moment where it was saved, or why it could not be.
 
 ## Where everything lies
 

@@ -553,36 +553,37 @@ ID3D12GraphicsCommandList *gpu_begin(int new_width, int new_height, const float 
     return list;
 }
 
-static void save(ID3D12Resource *copy, UINT row, const wchar_t *path)
+static const wchar_t *save_at;    /* the file that gpu_end was asked for */
+
+static void save(const unsigned char *pixels, int wide, int high, UINT row)
 {
-    const unsigned char *pixels;
-    must(ID3D12Resource_Map(copy, 0, NULL, (void **)&pixels), "read the picture back");
-    DWORD line = ((DWORD)width * 3 + 3) & ~3u;    /* a .bmp's rows end on 4 bytes */
-    BITMAPINFOHEADER info = { .biSize = sizeof info, .biWidth = width, .biHeight = height, .biPlanes = 1, .biBitCount = 24 };
+    const wchar_t *path = save_at;
+    DWORD line = ((DWORD)wide * 3 + 3) & ~3u;    /* a .bmp's rows end on 4 bytes */
+    BITMAPINFOHEADER info = { .biSize = sizeof info, .biWidth = wide, .biHeight = high, .biPlanes = 1, .biBitCount = 24 };
     BITMAPFILEHEADER start = { .bfType = 0x4D42, .bfOffBits = sizeof start + sizeof info };
-    start.bfSize = start.bfOffBits + line * (DWORD)height;
+    start.bfSize = start.bfOffBits + line * (DWORD)high;
 
     unsigned char *bytes = calloc(line, 1);
     FILE *file = _wfopen(path, L"wb");
     if (!file || !bytes) report_stop("Cannot write the picture %ls.", path);
     bool written = fwrite(&start, sizeof start, 1, file) == 1 && fwrite(&info, sizeof info, 1, file) == 1;
-    for (int y = height - 1; y >= 0; y--) {       /* the bottom row comes first */
+    for (int y = high - 1; y >= 0; y--) {       /* the bottom row comes first */
         const unsigned char *from = pixels + (size_t)y * row;
-        for (int x = 0; x < width; x++)
+        for (int x = 0; x < wide; x++)
             for (int color = 0; color < 3; color++) bytes[x * 3 + color] = from[x * 4 + 2 - color];
         written = written && fwrite(bytes, line, 1, file) == 1;
     }
     if (fclose(file) || !written) report_stop("Cannot write the picture %ls.", path);
     free(bytes);
-    ID3D12Resource_Unmap(copy, 0, (&(D3D12_RANGE){ 0, 0 }));
 }
 
-void gpu_end(const wchar_t *picture)
+/* take: gets the pixels; NULL if nobody wants them. */
+static void end(bool shown, void (*take)(const unsigned char *pixels, int width, int height, UINT row_bytes))
 {
     ID3D12Resource *target = frames[current].target, *copy = NULL;
     D3D12_PLACED_SUBRESOURCE_FOOTPRINT layout = { 0 };
     D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_RENDER_TARGET;
-    if (picture) {
+    if (take) {
         layout.Footprint = (D3D12_SUBRESOURCE_FOOTPRINT){
             FORMAT, (UINT)width, (UINT)height, 1,
             ((UINT)width * 4 + D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1) & ~(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u) };
@@ -599,14 +600,27 @@ void gpu_end(const wchar_t *picture)
     must(ID3D12GraphicsCommandList_Close(list), "finish a picture");
     ID3D12CommandList *lists[] = { (ID3D12CommandList *)list };
     ID3D12CommandQueue_ExecuteCommandLists(queue, 1, lists);
-    double since = times_now();
-    must(IDXGISwapChain3_Present(chain, screen_paced, 0), "show a picture");
-    times_waited(since);
+    if (shown) {
+        double since = times_now();
+        must(IDXGISwapChain3_Present(chain, screen_paced, 0), "show a picture");
+        times_waited(since);
+    }
     frames[current].done = mark();
     if (copy) {
         wait_for(frames[current].done);
-        save(copy, layout.Footprint.RowPitch, picture);
+        const unsigned char *pixels;
+        must(ID3D12Resource_Map(copy, 0, NULL, (void **)&pixels), "read the picture back");
+        take(pixels, width, height, layout.Footprint.RowPitch);
+        ID3D12Resource_Unmap(copy, 0, (&(D3D12_RANGE){ 0, 0 }));
         ID3D12Resource_Release(copy);
     }
     current = IDXGISwapChain3_GetCurrentBackBufferIndex(chain);
+}
+
+void gpu_end_unseen(void (*take)(const unsigned char *pixels, int width, int height, UINT row_bytes)) { end(false, take); }
+
+void gpu_end(const wchar_t *picture)
+{
+    save_at = picture;
+    end(true, picture ? save : NULL);
 }

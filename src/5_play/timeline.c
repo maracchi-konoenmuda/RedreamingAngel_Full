@@ -244,7 +244,7 @@ static int section_under(const POINT *mouse)    /* -1 for none */
     return dance_text_count(text, timeline_moment(laid, mouse->x)).section;
 }
 
-static void time_in_words(double at, wchar_t to[16])
+void time_in_words(double at, wchar_t to[16])
 {
     long long hundredths = llround(at * 100);    /* rounded first, so that it never says 60 seconds */
     swprintf_s(to, 16, L"%lld:%02lld.%02lld", hundredths / 6000, hundredths / 100 % 60, hundredths % 100);
