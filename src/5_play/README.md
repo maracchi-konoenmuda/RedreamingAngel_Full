@@ -11,7 +11,8 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 
 | File | What it does |
 |---|---|
-| `main.c` | opens the window, takes keys and mouse, and runs picture after picture; holds the table of all keys |
+| `main.c` | opens the window and runs picture after picture, shown or hidden |
+| `controls.c` | holds the table of all keys, does what each is for, and what the mouse does; keeps the camera |
 | `keys.c` | does what the table says a key is for, and shows it as a list |
 | `camera.c`, `camera.hlsli` | the free camera; also says which way the stage lies |
 | `dance_text.c` | reads a dance's text file, says what is wrong in it, and tells section, bar and beat of a moment |
@@ -35,6 +36,7 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `marks.c`, `marks.hlsl` | tells where everything is: the numbers, the center line, the front edge and the back wall. They are drawn before the dancers, and so never hide one |
 | `axes.c`, `axes.hlsl` | the ball in the upper right corner with the axes x, y and z |
 | `words.c`, `words.hlsl` | words over the picture: what is wrong with the private files, the list of keys, and what a screenshot says of itself |
+| `shutter.c` | takes a screenshot when F12 is pressed, and says for a moment where it is |
 | `screenshot.c` | saves what is seen as a `.png` under a name of its own, and says what stands in its corner |
 | `panel.hlsli` | what the shaders of the words and of the timeline share |
 | `timeline.c`, `timeline.hlsl` | the timeline along the bottom, and which moment lies under the mouse |
@@ -50,7 +52,7 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 
 ## Keys
 
-All keys and mouse moves stand in one table, `KEYS` in `main.c`. A new key needs one line in it: how the list names it, what it does in words, the key, and the function that does it. The list that F1 shows, and what a press does, both come from there. The README of the whole project lists the keys too.
+All keys and mouse moves stand in one table, `KEYS` in `controls.c`. A new key needs one line in it: how the list names it, what it does in words, the key, and the function that does it. The list that F1 shows, and what a press does, both come from there. The README of the whole project lists the keys too.
 
 ## The steps of a picture
 
