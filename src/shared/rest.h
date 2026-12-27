@@ -11,12 +11,14 @@ struct cloth {
     const struct file_bump *bumps;
     const struct file_link *links;
     const struct file_sway *sways;
+    uint32_t first;                  /* how many nodes the cloths before it have */
 };
 
 struct rest {
     const struct file_swing *swing;
     uint32_t cloth_count;
     struct cloth *cloths;
+    uint32_t node_count;             /* of all cloths */
     const uint8_t *cloth_bytes;      /* all of them as they lie in the file */
     size_t cloths_size;
     const struct file_looking *looking;

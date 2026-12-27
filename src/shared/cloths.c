@@ -4,7 +4,11 @@
  * Test:   tests/5_play/test_swing.c */
 #include "character_inside.h"
 
-static const float FURTHEST = 1000;          /* m, and also the most that a number without a unit may be: far beyond what any cloth has */
+/* The most of each lies far beyond what any cloth has. */
+static const float FURTHEST = 1000;          /* m */
+static const float HEAVIEST = 1000;          /* mass, and times its own weight */
+static const float LONGEST_SWAY = 1000;      /* s */
+static const float MOST_ROUNDS = 10;         /* that a sway has gone at 0 s; of each only what is beyond a whole one counts, and some have 1.03 */
 static const float LIGHTEST = 0.001f;        /* mass; it is divided by */
 static const float MOST_TURN = 4;            /* radians; more than half a turn says nothing */
 static const float SHORTEST_SWAY = 0.001f;   /* s; it is divided by */
@@ -20,7 +24,8 @@ static bool are_shares(const float *numbers, int count)
     for (int i = 0; i < count; i++) if (!(numbers[i] >= 0 && numbers[i] < 1)) return false;
     return true;
 }
-static bool is_length(float m) { return m >= 0 && m <= FURTHEST; }
+static bool is_between(float number, float least, float most) { return number >= least && number <= most; }
+static bool is_length(float m) { return is_between(m, 0, FURTHEST); }
 static bool is_bone(const struct character *c, int32_t bone) { return bone >= 0 && (uint32_t)bone < c->bone_count; }
 static bool is_node(const struct cloth *cloth, int32_t node) { return node >= 0 && (uint32_t)node < cloth->head->nodes; }
 
@@ -41,15 +46,16 @@ static bool hangs_right(const struct character *c, const struct cloth *cloth, in
 
 static bool makes_sense(const struct file_node *n)
 {
-    return within_space(n->end) && within_space(n->facing) && is_length(n->radius) && n->mass >= LIGHTEST && n->mass <= FURTHEST && within(&n->drop, 1, FURTHEST)
-        && within(&n->follows, 1, 1) && are_shares((float[]){ n->slowing, n->to_pose, n->straight, n->flat, n->turns_back }, 5) && n->furthest > 0 && n->furthest <= MOST_TURN;
+    return within_space(n->end) && within_space(n->facing) && is_length(n->radius) && is_between(n->mass, LIGHTEST, HEAVIEST) && is_between(n->drop, 0, HEAVIEST)
+        && is_between(n->follows, 0, 1) && are_shares((float[]){ n->slowing, n->to_pose, n->straight, n->flat, n->turns_back }, 5) && n->furthest > 0 && n->furthest <= MOST_TURN;
 }
 
 static bool check_cloth(const struct character *c, const struct cloth *cloth, char *why)
 {
     const struct file_cloth *head = cloth->head;
     if (!ends(head->name, NAME_ROOM)) return refuse(why, "a piece of what swings has no proper name.");
-    if (head->nodes > MOST_THINGS || !within((float[]){ head->weight, head->sideways, head->up, head->turning }, 4, FURTHEST)) return refuse(why, "what swings as %s makes no sense.", head->name);
+    if (head->nodes > MOST_THINGS || !is_between(head->weight, 0, HEAVIEST) || !is_between(head->sideways, 0, 1) || !is_between(head->up, 0, 1) || !is_between(head->turning, 0, 1))
+        return refuse(why, "what swings as %s makes no sense.", head->name);
     for (uint32_t i = 0; i < head->nodes; i++)
         if (!hangs_right(c, cloth, (int32_t)i) || !makes_sense(&cloth->nodes[i])) return refuse(why, "node %u of %s cannot swing as it says.", i, head->name);
     for (uint32_t i = 0; i < head->bumps; i++) {
@@ -64,8 +70,8 @@ static bool check_cloth(const struct character *c, const struct cloth *cloth, ch
     }
     for (uint32_t i = 0; i < head->sways; i++) {
         const struct file_sway *s = &cloth->sways[i];
-        if (!is_node(cloth, s->node) || cloth->nodes[s->node].is_end || !(s->seconds >= SHORTEST_SWAY && s->seconds <= FURTHEST)
-            || !within((float[]){ s->up[0], s->up[1], s->sideways[0], s->sideways[1], s->up_starts, s->sideways_starts }, 6, MOST_TURN))
+        if (!is_node(cloth, s->node) || cloth->nodes[s->node].is_end || !is_between(s->seconds, SHORTEST_SWAY, LONGEST_SWAY)
+            || !within((float[]){ s->up[0], s->up[1], s->sideways[0], s->sideways[1] }, 4, MOST_TURN) || !within((float[]){ s->up_starts, s->sideways_starts }, 2, MOST_ROUNDS))
             return refuse(why, "%s sways in a way that makes no sense.", head->name);
     }
     return true;
@@ -74,7 +80,7 @@ static bool check_cloth(const struct character *c, const struct cloth *cloth, ch
 bool cloths_check(const struct character *c, char *why)
 {
     const struct file_swing *felt = c->rest.swing;
-    if (felt->bone != -1 && (!is_bone(c, felt->bone) || !is_length(felt->way) || !is_length(felt->turn))) return refuse(why, "how much of her movement reaches what swings makes no sense.");
+    if (felt->bone != -1 && (!is_bone(c, felt->bone) || !is_length(felt->way) || !is_between(felt->turn, 0, MOST_TURN))) return refuse(why, "how much of her movement reaches what swings makes no sense.");
     for (uint32_t i = 0; i < c->rest.cloth_count; i++) if (!check_cloth(c, &c->rest.cloths[i], why)) return false;
     return true;
 }

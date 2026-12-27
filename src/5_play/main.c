@@ -213,8 +213,9 @@ static void run_hidden(HWND window, const wchar_t *folder)
 {
     double began = times_now();
     times_begin();
-    double moment = 0, rate = script_rate(), since_rate = 0;    /* the last: the moment from which on there are so many pictures a second */
-    for (int frame = 0; take_messages();) {
+    double moment = 0, rate = script_rate(), rate_began = 0;    /* the last: the moment from which on there are so many pictures a second */
+    int at_rate = 0;    /* pictures since then */
+    while (take_messages()) {
         char name[SCRIPT_NAME];
         wchar_t path[MAX_PATH];
         enum script_step step = script_play(moment, window, name);
@@ -240,10 +241,10 @@ static void run_hidden(HWND window, const wchar_t *folder)
             break;
         case SCRIPT_GO_ON:
             if (draw(window_size_of(window), NULL)) times_picture();
-            if (rate != script_rate()) { rate = script_rate(); since_rate = moment; frame = 0; }
+            if (rate != script_rate()) { rate = script_rate(); rate_began = moment; at_rate = 0; }
             controls_pass(1 / rate);
             shutter_pass(1 / rate);
-            moment = since_rate + ++frame / rate;    /* not added up picture by picture, so that it stays exact */
+            moment = rate_began + ++at_rate / rate;    /* not added up picture by picture, so that it stays exact */
             double since = times_now();
             while (script_in_real_time() && times_now() - began < moment) Sleep(1);
             times_waited(since);

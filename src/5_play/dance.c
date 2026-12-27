@@ -258,15 +258,14 @@ void dance_write_swing(void)
     for (int i = 0; i < text->dancer_count; i++) {
         if (!is_there(i)) continue;
         const struct pose *pose = dance_pose(i);
-        const struct swing_node *hangs = swing_nodes(dressed(i)->hangs);
         const struct rest *rest = &dressed(i)->character.rest;
-        for (uint32_t k = 0; k < rest->cloth_count; hangs += rest->cloths[k++].head->nodes)
+        for (uint32_t k = 0; k < rest->cloth_count; k++)
             for (uint32_t n = 0; n < rest->cloths[k].head->nodes; n++) {
                 const struct file_node *node = &rest->cloths[k].nodes[n];
                 if (node->parent < 0) continue;
                 int32_t bone = rest->cloths[k].nodes[node->parent].bone;
                 struct vector from = bone_place(&pose->places[bone]), to = place_from(&pose->places[node->bone], node->end);
-                report_line("swing %s %.3f from %.5f %.5f %.5f to %.5f %.5f %.5f %s", text->dancers[i].name, dancers[i].swings ? hangs[node->parent].loose : 0, from.x, from.y, from.z,
+                report_line("swing %s %.3f from %.5f %.5f %.5f to %.5f %.5f %.5f %s", text->dancers[i].name, dancers[i].swings ? swing_loose(dressed(i)->hangs, &rest->cloths[k], node->parent) : 0, from.x, from.y, from.z,
                             to.x, to.y, to.z, dressed(i)->character.bones[bone].name);
             }
     }

@@ -13,7 +13,7 @@
 
 static const DWORD LONGEST_RUN = 120000;    /* ms; a run takes a second, so this one hangs */
 static int passed, failed;
-static char shown[1 << 22];         /* what the last run wrote in shown.txt */
+static char shown[1 << 22];         /* what the last run wrote in shown.txt: 4 MB, as test_swing.c has it write some 30 lines of 100 letters for each of up to 1000 pictures */
 static wchar_t place[MAX_PATH];    /* the folder of the last run */
 
 static void check(int right, const char *what)

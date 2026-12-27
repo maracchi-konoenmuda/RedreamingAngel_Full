@@ -25,7 +25,7 @@ static int number;            /* of the line that was read last */
 static double due;            /* its moment */
 static char word[16], rest[128];
 static bool real_time;
-static double pictures = 60;  /* a second */
+static double rate = 60;      /* pictures a second, until a script says otherwise: as many as an ordinary screen shows, and frames of the dance */
 static bool waiting, ended;   /* the line is read, but not played yet; there are no more */
 
 void script_open(const wchar_t *path)
@@ -113,19 +113,19 @@ static void resize(HWND window)
 
 static void choose_card(void)
 {
-    double rate = 1;
+    double runs = 1;
     bool real = !strcmp(rest, "real"), none = !strcmp(rest, "none");
-    if (!real && !none && (sscanf(rest, "%lf", &rate) != 1 || !(rate > 0)))
+    if (!real && !none && (sscanf(rest, "%lf", &runs) != 1 || !(runs > 0)))
         report_stop("Script, line %d: card needs real, none, or how fast a made-up one runs.", number);
-    speaker_choose(real ? CARD_REAL : none ? CARD_NONE : CARD_MADE_UP, rate);
+    speaker_choose(real ? CARD_REAL : none ? CARD_NONE : CARD_MADE_UP, runs);
     real_time = real;
 }
 
 static void choose_rate(void)
 {
-    if (sscanf(rest, "%lf", &pictures) != 1 || !(pictures >= 1)) report_stop("Script, line %d: rate needs how many pictures a second there are, 1 or more.", number);
+    if (sscanf(rest, "%lf", &rate) != 1 || !(rate >= 1)) report_stop("Script, line %d: rate needs how many pictures a second there are, 1 or more.", number);
 }
-double script_rate(void) { return pictures; }
+double script_rate(void) { return rate; }
 
 bool script_in_real_time(void) { return real_time; }
 

@@ -38,7 +38,7 @@ struct swing_state {
 static inline struct swing_node *swing_nodes(const struct swing_state *state) { return (struct swing_node *)(state + 1); }
 size_t swing_state_size(const struct character *her);    /* bytes */
 
-/* In all of these, pose is hers as the clips have it, placed on the stage at spot. */
+/* In all of these, pose is hers as the clips have it; for the first two it is placed on the stage at spot already, and all leave it placed there. */
 
 /* From here on all that swings hangs still, where the clips have it. step: its number; what sways by itself goes by that. */
 void swing_begin(const struct character *her, struct spot spot, const struct pose *pose, int64_t step, struct swing_state *state);
@@ -46,3 +46,4 @@ void swing_begin(const struct character *her, struct spot spot, const struct pos
 void swing_step(const struct character *her, const struct in_clip *in, int count, struct spot spot, struct pose *pose, struct swing_state *state);
 /* Puts what swings into the pose, as it hangs between the step before (0) and the last one (1). */
 void swing_show(const struct character *her, const struct swing_state *state, float share, struct spot spot, struct pose *pose);
+float swing_loose(const struct swing_state *state, const struct cloth *cloth, int32_t node);    /* how much of the clips leaves the bone of this node to swing, from 0 to 1 */

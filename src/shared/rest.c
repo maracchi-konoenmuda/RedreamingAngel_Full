@@ -27,6 +27,8 @@ static bool read_cloths(struct rest *rest, uint32_t cloths, struct reader *r)
         const struct file_cloth *head = cloth->head = take(r, 1, sizeof *head, WHAT);
         if (!head || !(cloth->nodes = take(r, head->nodes, sizeof *cloth->nodes, WHAT)) || !(cloth->bumps = take(r, head->bumps, sizeof *cloth->bumps, WHAT))
             || !(cloth->links = take(r, head->links, sizeof *cloth->links, WHAT)) || !(cloth->sways = take(r, head->sways, sizeof *cloth->sways, WHAT))) return false;
+        cloth->first = rest->node_count;
+        rest->node_count += head->nodes;
     }
     rest->cloths_size = (size_t)(r->next - rest->cloth_bytes);
     return true;

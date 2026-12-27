@@ -39,7 +39,7 @@ The settings for swinging, looking and driving are taken over from the earlier p
 
 `swing.c` takes a character, the clips she is in and her pose, and gives back the pose with what swings in it. It knows nothing of the viewer.
 
-- **What a clip keys stays keyed.** A bone swings only if neither it nor anything that hangs from it moves in the clip. Much of the hair, the capes and the skirts is keyed in the clips for standing and being driven, so these move as the game has them.
+- **What a clip keys stays keyed.** A bone swings only if neither it nor anything that hangs from it moves in the clip. The clips for standing and being driven key all but a few: in the default outfits only `Ctr_Wis_L_Forearm` of Lindverne is left to swing, in Moonlit 7 bones of Eldreda, 30 of Lindverne and 32 of Dracaene.
 - **From clip to clip.** While one clip goes over into the next, a bone that swings in the one and is keyed in the other goes over with them, and never jumps. One that is let loose goes on from where the clip had it, as fast as it was.
 - **Lines and settings.** What swings hangs in lines from node to node, each with a bone along it. The game's settings say of each how heavy it is, how much it is slowed down, how firmly it keeps the shape that the clip gives it, how far it may turn, what it is kept out of, and what it is tied to. Some of it sways by itself as well.
 - **Steps.** It goes on in steps of 8 ms, whatever the picture rate, and what is seen lies between the last two. In slow motion there are fewer steps, so it is slower with her.

@@ -145,7 +145,7 @@ struct file_sway {                   /* one of its bones goes to and fro by itse
     int32_t node;
     float seconds;                   /* once there and back */
     float up[2], sideways[2];        /* radians, from where the clip has it: between which two angles; up is where its flat side faces */
-    float up_starts, sideways_starts;    /* which share of the way there and back it has gone at 0 s */
+    float up_starts, sideways_starts;    /* how many times it has gone there and back at 0 s; only what is beyond a whole one counts */
 };
 
 /* ---- For looking; taken over from the earlier project's files, and not read yet ---- */

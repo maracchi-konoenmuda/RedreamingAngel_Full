@@ -23,9 +23,9 @@ static struct vector direction(struct vector v, struct vector otherwise)
     float length = vector_length(v);
     return length > NO_LENGTH ? scaled(v, 1 / length) : otherwise;
 }
-static struct vector any_across(struct vector v)    /* v: 1 long */
+static struct vector any_across(struct vector v)    /* v: 1 long. Of these two axes, the one that lies further from it */
 {
-    return direction(cross(v, fabsf(v.x) < 0.5f ? (struct vector){ 1, 0, 0 } : (struct vector){ 0, 1, 0 }), (struct vector){ 0, 0, 1 });
+    return direction(cross(v, fabsf(v.x) < fabsf(v.y) ? (struct vector){ 1, 0, 0 } : (struct vector){ 0, 1, 0 }), (struct vector){ 0, 0, 1 });
 }
 
 static struct turn share_of_turn(struct turn t, float share)    /* the short way round */
@@ -43,9 +43,7 @@ static struct vector place_of_node(const struct pose *pose, const struct file_no
 
 size_t swing_state_size(const struct character *her)
 {
-    size_t nodes = 0;
-    for (uint32_t i = 0; i < her->rest.cloth_count; i++) nodes += her->rest.cloths[i].head->nodes;
-    return sizeof(struct swing_state) + nodes * sizeof(struct swing_node);
+    return sizeof(struct swing_state) + her->rest.node_count * sizeof(struct swing_node);
 }
 
 /* Which node a line begins with, and which one a bone lies along. Where a line parts, that is the first. */
@@ -74,10 +72,10 @@ static void find_loose(const struct character *her, const struct in_clip *in, in
 {
     bool keyed[MOST_THINGS];
     for (int k = 0; k < count; k++) {
-        struct swing_node *nodes = swing_nodes(state);
         mark_keyed(her, in[k].clip, keyed);
-        for (uint32_t i = 0; i < her->rest.cloth_count; nodes += her->rest.cloths[i++].head->nodes) {
+        for (uint32_t i = 0; i < her->rest.cloth_count; i++) {
             const struct cloth *cloth = &her->rest.cloths[i];
+            struct swing_node *nodes = swing_nodes(state) + cloth->first;
             if (!k) find_lines(cloth, nodes);
             for (uint32_t n = 0; n < cloth->head->nodes; n++) {
                 float here = nodes[n].along >= 0 && !keyed[cloth->nodes[n].bone] ? 1.0f : 0.0f;
@@ -99,14 +97,13 @@ static float swaying(const float between[2], float starts, float seconds, int64_
 /* Turns it in the pose, as if the clip did, and what hangs on it swings after that. */
 static void sway(const struct character *her, const struct swing_state *state, struct spot spot, struct pose *pose)
 {
-    const struct swing_node *nodes = swing_nodes(state);
     bool any = false;
-    for (uint32_t i = 0; i < her->rest.cloth_count; nodes += her->rest.cloths[i++].head->nodes) {
+    for (uint32_t i = 0; i < her->rest.cloth_count; i++) {
         const struct cloth *cloth = &her->rest.cloths[i];
         for (uint32_t k = 0; k < cloth->head->sways; k++) {
             const struct file_sway *own = &cloth->sways[k];
             const struct file_node *node = &cloth->nodes[own->node];
-            const struct swing_node *now = &nodes[own->node];
+            const struct swing_node *now = &swing_nodes(state)[cloth->first + own->node];
             if (!(now->loose > 0)) continue;
             const struct file_node *next = &cloth->nodes[now->along];
             struct vector line = next->is_end ? next->end : her->bones[next->bone].built.position, nowhere = { 0 };
@@ -128,7 +125,7 @@ static float not_felt(float moved, float most)    /* the share of a movement tha
 }
 
 /* Has everything go along with so much of her movement as is not felt. */
-static void go_along(const struct character *her, uint32_t nodes, struct spot spot, const struct pose *pose, struct swing_state *state)
+static void go_along(const struct character *her, struct spot spot, const struct pose *pose, struct swing_state *state)
 {
     const struct file_swing *felt = her->rest.swing;
     if (felt->bone < 0) return;
@@ -136,7 +133,7 @@ static void go_along(const struct character *her, uint32_t nodes, struct spot sp
     struct turn turn = pose_turned_on_stage(her, spot, pose, felt->bone), by = combine_turns(turn, turn_back(state->felt_turn));
     struct vector from = state->felt_at, to = sum(from, scaled(way, not_felt(vector_length(way), felt->way)));
     by = share_of_turn(by, not_felt(angle_of(by), felt->turn));
-    for (uint32_t i = 0; i < nodes; i++) {
+    for (uint32_t i = 0; i < her->rest.node_count; i++) {
         struct swing_node *n = &swing_nodes(state)[i];
         n->at = sum(to, turned(by, way_between(from, n->at)));
         n->posed = sum(to, turned(by, way_between(from, n->posed)));
@@ -302,14 +299,11 @@ static void swing_cloth(const struct character *her, const struct cloth *cloth, 
 
 void swing_step(const struct character *her, const struct in_clip *in, int count, struct spot spot, struct pose *pose, struct swing_state *state)
 {
-    uint32_t nodes = 0;
-    for (uint32_t i = 0; i < her->rest.cloth_count; i++) nodes += her->rest.cloths[i].head->nodes;
     state->step++;
     find_loose(her, in, count, state);
     sway(her, state, spot, pose);
-    go_along(her, nodes, spot, pose, state);
-    struct swing_node *of_cloth = swing_nodes(state);
-    for (uint32_t i = 0; i < her->rest.cloth_count; of_cloth += her->rest.cloths[i++].head->nodes) swing_cloth(her, &her->rest.cloths[i], spot, pose, of_cloth);
+    go_along(her, spot, pose, state);
+    for (uint32_t i = 0; i < her->rest.cloth_count; i++) swing_cloth(her, &her->rest.cloths[i], spot, pose, swing_nodes(state) + her->rest.cloths[i].first);
 }
 
 void swing_begin(const struct character *her, struct spot spot, const struct pose *pose, int64_t step, struct swing_state *state)
@@ -334,3 +328,5 @@ void swing_show(const struct character *her, const struct swing_state *state, fl
             if (n->loose > 0 || n->was_loose > 0) pose->placed[her->rest.cloths[i].nodes[k].bone].turn = mix_turns(n->before, n->now, share);
     pose_place(her, spot, pose);
 }
+
+float swing_loose(const struct swing_state *state, const struct cloth *cloth, int32_t node) { return swing_nodes(state)[cloth->first + node].loose; }
