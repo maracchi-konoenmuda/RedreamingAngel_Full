@@ -26,7 +26,7 @@ struct file_bone { char name[NAME_ROOM]; int32_t parent; struct placement built;
 
 struct file_texture { char name[NAME_ROOM]; uint32_t format, width, height, mips, size; };    /* format: a DXGI_FORMAT */
 
-enum look { LOOK_AS_PAINTED, LOOK_DRAWN, LOOK_FACE, LOOK_EYES, LOOKS };    /* faces and eyes are still as painted (issue 6) */
+enum look { LOOK_AS_PAINTED, LOOK_DRAWN, LOOK_FACE, LOOK_EYES, LOOKS };
 
 struct file_material {
     char name[NAME_ROOM];
@@ -39,7 +39,7 @@ struct file_material {
     uint32_t skin, glows, matcaps_painted;                /* these and the next as in paint */
     float bumps, metallic, glossiness, highlights, line_width, line_back;
     struct stuff stuffs[STUFFS];
-    int32_t face_map;                /* for issue 6 */
+    int32_t face_map;                /* for LOOK_FACE and LOOK_EYES: a texture, see TEXTURE_FACE_MAP */
     int32_t eye_colors;              /* for LOOK_EYES: a texture of 16 by 16 colors; each piece of the eyes is multiplied by one */
     float nose_line[2];              /* for issue 6 */
     uint32_t fades, shows_through;   /* for issue 6: bangs that let brows and eyes through */
@@ -49,12 +49,13 @@ struct file_material {
 struct file_joint { uint32_t bone; struct matrix from_mesh; };    /* from_mesh: from where the vertices are given to how the bone sees them */
 struct file_patch { uint32_t first, count, material; };         /* indices that share a material; or a material that is none of hers: never seen */
 
+#define NO_BONE UINT32_MAX
 enum { PART_SHOWN = 1 };             /* others are weapons and the like */
 struct file_part {
     char name[NAME_ROOM];
     uint32_t shown, vertices, joints, indices, patches;
-    uint32_t head;
-    struct vector faces, top;
+    uint32_t head;                   /* the bone of the head it belongs to, or NO_BONE */
+    struct vector faces, top;        /* as that bone sees them: the way the head looks, and up */
 };
 
 struct file_shape { char name[NAME_ROOM]; uint32_t part, shifts; };    /* such as a face that shuts its eyes */

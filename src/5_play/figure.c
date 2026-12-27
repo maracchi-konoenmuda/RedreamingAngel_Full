@@ -3,10 +3,12 @@
  * Out:    the characters, drawn into the picture
  * Test:   tests/5_play/test_look.c */
 #include "figure.h"
+#include "head.h"
 #include "report.h"
 #include "figure_vs.h"
 #include "figure_ps.h"
-#include "figure_eyes_ps.h"
+#include "face_ps.h"
+#include "eyes_ps.h"
 #include "look_ps.h"
 #include "line_vs.h"
 #include "line_ps.h"
@@ -27,14 +29,14 @@ struct figure {
     struct {
         size_t first_vertex, first_index;
         bool has_shapes, is_there;            /* the second and the next are of this picture */
-        D3D12_GPU_VIRTUAL_ADDRESS vertices, joints;
+        D3D12_GPU_VIRTUAL_ADDRESS vertices, joints, head;
     } *parts;
     int *textures;                            /* of each of her textures, its number on the graphics card */
     int *texture_sets;                        /* of each material that is seen */
 };
 
 static int white, clear;
-static ID3D12PipelineState *depth_only[2], *solid[2], *drawn[2], *laid_over[2], *eyes[2], *outline;    /* [1]: seen from both sides */
+static ID3D12PipelineState *depth_only[2], *solid[2], *drawn[2], *laid_over[2], *faces[2], *eyes[2], *outline;    /* [1]: seen from both sides */
 
 static bool is_seen(const struct character *her, const struct part *part, const struct file_patch *patch)
 {
@@ -92,6 +94,7 @@ static void take_material(struct figure *f, uint32_t number, struct paint *paint
     int set[GPU_TEXTURES];
     for (int i = 0; i < GPU_TEXTURES; i++) set[i] = white;
     set[TEXTURE_COLORS] = take_texture(f, m->texture, white);
+    if (m->look == LOOK_FACE || m->look == LOOK_EYES) set[TEXTURE_FACE_MAP] = take_texture(f, m->face_map, white);
     if (m->look == LOOK_EYES) set[TEXTURE_EYE_COLORS] = take_texture(f, m->eye_colors, white);
     if (m->look == LOOK_DRAWN) {
         set[TEXTURE_NORMALS] = take_texture(f, m->normals, white);
@@ -129,7 +132,8 @@ void figure_start(void)
         solid[both] = gpu_pipeline(figure_vs, sizeof figure_vs, figure_ps, sizeof figure_ps, side | GPU_HIDDEN);
         drawn[both] = gpu_pipeline(figure_vs, sizeof figure_vs, look_ps, sizeof look_ps, side | GPU_HIDDEN);
         laid_over[both] = gpu_pipeline(figure_vs, sizeof figure_vs, figure_ps, sizeof figure_ps, side | GPU_HIDDEN | GPU_BLENDED);
-        eyes[both] = gpu_pipeline(figure_vs, sizeof figure_vs, figure_eyes_ps, sizeof figure_eyes_ps, side | GPU_HIDDEN | GPU_BLENDED);
+        faces[both] = gpu_pipeline(figure_vs, sizeof figure_vs, face_ps, sizeof face_ps, side | GPU_HIDDEN);
+        eyes[both] = gpu_pipeline(figure_vs, sizeof figure_vs, eyes_ps, sizeof eyes_ps, side | GPU_HIDDEN | GPU_BLENDED);
     }
 }
 
@@ -141,6 +145,7 @@ void figure_stop(void)
         ID3D12PipelineState_Release(drawn[both]);
         ID3D12PipelineState_Release(solid[both]);
         ID3D12PipelineState_Release(laid_over[both]);
+        ID3D12PipelineState_Release(faces[both]);
         ID3D12PipelineState_Release(eyes[both]);
     }
 }
@@ -204,6 +209,14 @@ static D3D12_GPU_VIRTUAL_ADDRESS place_joints(const struct part *part, const str
     return place;
 }
 
+static D3D12_GPU_VIRTUAL_ADDRESS place_head(const struct part *part, const struct matrix *places)
+{
+    D3D12_GPU_VIRTUAL_ADDRESS place;
+    struct head_values *head = gpu_for_this_picture(sizeof *head, &place);
+    *head = head_of(part, places);
+    return place;
+}
+
 /* What this picture takes of her. */
 static void place_parts(struct figure *f, const struct pose *pose)
 {
@@ -215,6 +228,7 @@ static void place_parts(struct figure *f, const struct pose *pose)
         if (!there) continue;
         f->parts[i].vertices = place_vertices(f, i, pose->shapes);
         f->parts[i].joints = place_joints(part, pose->places);
+        f->parts[i].head = place_head(part, pose->places);
     }
 }
 
@@ -232,7 +246,7 @@ static ID3D12PipelineState *pipeline_for(enum layer layer, const struct file_mat
     if ((layer == LAID_OVER) != (m->laid_over != 0)) return NULL;
     switch (layer) {
     case DEPTH: return depth_only[both];
-    case SOLID: return m->look == LOOK_DRAWN ? drawn[both] : solid[both];
+    case SOLID: return m->look == LOOK_DRAWN ? drawn[both] : m->look == LOOK_FACE ? faces[both] : solid[both];
     case OUTLINES: return m->look == LOOK_DRAWN && m->line_width > 0 ? outline : NULL;
     default: return m->look == LOOK_EYES ? eyes[both] : laid_over[both];
     }
@@ -247,6 +261,7 @@ static void draw_layer(ID3D12GraphicsCommandList *list, const struct figure *f, 
         if (!f->parts[i].is_there) continue;
         ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_BUFFER, f->parts[i].vertices);
         ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_SECOND_BUFFER, f->parts[i].joints);
+        ID3D12GraphicsCommandList_SetGraphicsRootConstantBufferView(list, GPU_ROOT_LAST_CONSTANTS, f->parts[i].head);
         for (uint32_t k = 0; k < her->parts[i].head->patches; k++) {
             const struct file_patch *patch = &her->parts[i].patches[k];
             if (!is_seen(her, &her->parts[i], patch)) continue;

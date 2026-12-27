@@ -12,9 +12,9 @@ enum { GPU_CONSTANTS = 20 };              /* 32-bit values that each draw may ha
 enum { GPU_TEXTURES = 10 };               /* that each draw may use */
 enum { GPU_PLACED_AT = 256 };             /* bytes; every kind of buffer may begin at a multiple of this */
 
-/* What every shader may see: b0; the buffers t0 and t1; the textures from t2 on; how far away everything is, t12; and more constants, b1.
+/* What every shader may see: b0; the buffers t0 and t1; the textures from t2 on; how far away everything is, t12; and more constants, b1 and b2.
  * The samplers are s0, which goes on beyond a texture's edges, and s1, which stops there. */
-enum gpu_root { GPU_ROOT_CONSTANTS, GPU_ROOT_BUFFER, GPU_ROOT_SECOND_BUFFER, GPU_ROOT_TEXTURES, GPU_ROOT_DEPTH, GPU_ROOT_MORE_CONSTANTS };
+enum gpu_root { GPU_ROOT_CONSTANTS, GPU_ROOT_BUFFER, GPU_ROOT_SECOND_BUFFER, GPU_ROOT_TEXTURES, GPU_ROOT_DEPTH, GPU_ROOT_MORE_CONSTANTS, GPU_ROOT_LAST_CONSTANTS };
 
 enum gpu_ways {
     GPU_BLENDED = 1,     /* drawn over the picture by its alpha */

@@ -3,7 +3,7 @@
  * Out:    the vertices, joints, paint, textures, camera and panels, as C fills them in and as the shaders read them
  * Test:   tests/5_play/test_look.c
  *
- * In the constants (camera_values, panel_values) no value may cross from one row of 16 bytes into the next, or C and the
+ * In the constants (camera_values, head_values, panel_values) no value may cross from one row of 16 bytes into the next, or C and the
  * shaders would look for it in two places. What lies in buffers, as the vertices do, has no such rows. */
 #ifndef LAYOUT_H
 #define LAYOUT_H
@@ -32,12 +32,21 @@ struct vertex {              /* it lies so in a character's file too */
     float3 normal;
     float4 tangent;          /* the way u grows; the fourth says to which side v does: 1 or -1 */
     four_of_8_bits marks;    /* how thick the outline is; how far it is pushed back, half is not; MARK_HAIR; how far the light goes round.
-                                In eyes the first says which of the eye colors */
+                                In eyes the first says which of the eye colors; in faces the third says which stuff, and MARK_BY_MAP */
     float2 line_normal;      /* the way the outline is pushed, along tangent and v */
 };
 #define MARK_HAIR 32
+#define MARK_STUFF 3         /* in a face: skin, line, or the last for all others */
+#define MARK_BY_MAP 16       /* the face map says how far round the head the light may go here; else back_uv does */
 
 struct joint { rows to_stage; };    /* from the mesh */
+
+struct head_values {         /* of the head that a part belongs to, on the stage; all 0 if it belongs to none */
+    float3 place;  float unused_0;
+    float3 faces;  float unused_1;    /* the three ways are 1 long */
+    float3 left;   float unused_2;    /* hers */
+    float3 top;    float unused_3;
+};
 
 #define STUFFS 5
 struct stuff {               /* one of the stuffs that a texture is divided into, as skin and gold; it lies so in the file too */
@@ -74,6 +83,8 @@ struct paint {               /* of one material */
 #define TEXTURE_MADE_OF 2       /* red: which stuff, the first from 0.8 up; green: metal; blue: where it shines */
 #define TEXTURE_FINISH 3        /* green: gloss; blue: where the matcap is seen, or where it shines by itself */
 #define TEXTURE_MATCAPS 4       /* of each stuff a picture of a ball made of it */
+#define TEXTURE_FACE_MAP 1      /* of faces and eyes, which have no bumps. Red: how far round her head the light may go before a point is in shadow;
+                                   green: how softly the shadow begins; blue: the spot on her nose; alpha: 0 where it is the way she faces that counts */
 #define TEXTURE_EYE_COLORS 9
 #define TEXTURES_OF_MATERIAL 10
 

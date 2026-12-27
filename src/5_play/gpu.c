@@ -170,6 +170,7 @@ static void make_signature(void)
         [GPU_ROOT_TEXTURES] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE, .DescriptorTable = { 1, &first } },
         [GPU_ROOT_DEPTH] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE, .DescriptorTable = { 1, &last } },
         [GPU_ROOT_MORE_CONSTANTS] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV, .Descriptor = { .ShaderRegister = 1 } },
+        [GPU_ROOT_LAST_CONSTANTS] = { .ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV, .Descriptor = { .ShaderRegister = 2 } },
     };
     /* Sharp also where a surface is seen from the side. */
     D3D12_STATIC_SAMPLER_DESC samplers[2] = { {
