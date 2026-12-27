@@ -20,8 +20,11 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `speaker.c` | hands sound to Windows and says what is heard; also the made-up sound card |
 | `character.c` | reads a character's file of the earlier project, and says what is wrong with it |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip |
-| `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, in passes over all of them: how far away everything is, then the colors, then the outlines, then what lies over them; faces and eyes in the plain colors of their textures |
+| `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, in passes: how far away everything is; for each of them the shadow of the hair, the face and the eyes; then for all of them the bangs, which let brows and eyes show through, the other colors, the outlines, and what lies over them |
 | `look.hlsl` | the drawn look of bodies, hair and clothes, and the outlines |
+| `face.hlsl` | the drawn look of faces and eyes: a map says where the light goes as the head turns; the shadow of the hair, the line and the bright spot of the nose |
+| `look.hlsli` | the light in steps and the color of outlines, which `look.hlsl` and `face.hlsl` share |
+| `head.c` | which way a head looks |
 | `layout.h` | how vertices, bones, materials, the camera and panels lie in memory: the one header that both C and HLSL read |
 | `floor.c`, `floor.hlsl` | the floor and its dots; from below only the dots |
 | `axes.c`, `axes.hlsl` | the ball in the upper right corner with the axes x, y and z |

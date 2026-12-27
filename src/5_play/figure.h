@@ -1,4 +1,4 @@
-/* figure.h: the characters on the stage: bodies, hair and clothes in the drawn look, faces in the colors of their textures (issue 6).
+/* figure.h: the characters on the stage: bodies, hair, clothes, faces and eyes in the drawn look.
  * In:     characters, the pose of each and the camera
  * Out:    the characters, drawn into the picture
  * Test:   tests/5_play/test_look.c */
