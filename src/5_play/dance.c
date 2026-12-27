@@ -1,5 +1,5 @@
 /* dance.c: has the dancers stand and dance, by the moment of the song.
- * In:     the dance's text, the files it names, from the data folder; when to begin, to stop, to go on, and where to go
+ * In:     the dance's text, the files it names, from the data folder; when to begin, to stop, to go on, where to go, how fast, and what to repeat
  * Out:    the pose of each
  * Test:   tests/5_play/test_dance.c */
 #include "dance.h"
@@ -15,6 +15,11 @@ static const char HIPS[] = "Bip";                     /* so begins the name of t
 static const double COMES_TO_STAND = 0.35;            /* s from the dance's end until they stand; as long as in the earlier viewer */
 static const double FRAME = 1.0 / FRAMES_A_SECOND;     /* s; the last moment that can be gone to is so long before the end */
 static const double SAME_FRAME = 1e-6;                 /* of a frame; a bar that begins this little after one begins with it. Less than a beat's tolerance in dance_text.c */
+
+static const struct speed SPEEDS[] = { { 0.25, L"Quarter speed" }, { 0.5, L"Half speed" }, { 1, L"Full speed" } };
+enum { FULL_SPEED = _countof(SPEEDS) - 1 };
+static int speed = FULL_SPEED;
+static bool repeats;
 
 static const struct dance_text *text;
 static struct dancer {
@@ -73,7 +78,36 @@ double dance_length(void)
     return max(sections, max(song_length(), dance_ends() + COMES_TO_STAND));
 }
 
-void dance_go_to(double seconds, bool holds) { song_go_to(max(0, min(seconds, dance_length() - FRAME)), holds); }
+/* The section that is repeated from a moment on; -1 for none. */
+static int repeated_section(double at)
+{
+    if (!repeats) return -1;
+    return at < text->first_bar ? 0 : dance_text_count(text, at).section;
+}
+
+static struct stretch repeated_from(double at)
+{
+    int section = repeated_section(at);
+    if (section < 0) return (struct stretch){ 0 };
+    return (struct stretch){ dance_text_bar(text, text->sections[section].first), dance_text_bar(text, text->sections[section].last + 1) };
+}
+
+void dance_repeat_or_not(void)
+{
+    repeats = !repeats;
+    song_repeat(repeated_from(song_at()));
+}
+bool dance_repeats(void) { return repeats; }
+
+const struct speed *dance_speed(void) { return &SPEEDS[speed]; }
+void dance_change_speed(int by)
+{
+    speed = max(0, min(speed + by, FULL_SPEED));
+    song_set_speed(SPEEDS[speed].times);
+}
+
+static void go_to(double seconds, bool holds) { song_go_to(seconds, holds, repeated_from(seconds)); }
+void dance_go_to(double seconds, bool holds) { go_to(max(0, min(seconds, dance_length() - FRAME)), holds); }
 void dance_let_go(void) { song_let_go(); }
 
 void dance_go_to_section(int by)
@@ -89,7 +123,15 @@ void dance_go_to_section(int by)
     dance_go_to(frame / FRAMES_A_SECOND, false);
 }
 
-void dance_begin(void) { song_begin(); }
+void dance_step(int by)
+{
+    /* From the frame that is shown; once it is paused, the sound card may tell a moment a little later. */
+    int to = dance_text_frame(song_at()) + by, last = (int)ceil(dance_length() * FRAMES_A_SECOND - SAME_FRAME) - 1;
+    song_pause();
+    go_to((double)max(0, min(to, last)) / FRAMES_A_SECOND, false);
+}
+
+void dance_begin(void) { song_begin(repeated_from(0)); }
 
 void dance_pause_or_go_on(void)
 {
@@ -99,7 +141,7 @@ void dance_pause_or_go_on(void)
 
 void dance_pass(double seconds)
 {
-    if (song_state() == SONG_STILL) { stood += seconds; return; }
+    if (song_state() == SONG_STILL) { stood += seconds * dance_speed()->times; return; }
     song_pass(seconds);
     if (song_at() < dance_length()) return;
     stood = song_at() - dance_ends();
@@ -130,6 +172,8 @@ void dance_write_down(void)
 {
     bool dances = song_state() != SONG_STILL && song_at() <= dance_ends();
     song_write_down();
+    int repeated = repeated_section(song_at());
+    report_line("speed %.2f repeat %s", dance_speed()->times, !repeats ? "off" : repeated < 0 ? "no section" : text->sections[repeated].name);
     for (int i = 0; i < text->dancer_count; i++) {
         const struct dancer *d = &dancers[i];
         const char *name = text->dancers[i].name;

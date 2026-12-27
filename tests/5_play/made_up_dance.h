@@ -182,8 +182,9 @@ static void write_character(const wchar_t *folder, int who, int seen, enum made_
     write_file(folder, MADE_UP[who].file, file_bytes, file_size);
 }
 
-/* All of it silent, so that no test is heard. */
-static void write_song(const wchar_t *folder, size_t left_out)
+/* All of it silent, so that no test is heard; or numbered: a sample then says which it is, which only the made-up sound card may play. */
+static int numbered_sample(int which) { return which - 20000; }
+static void write_a_song(const wchar_t *folder, size_t left_out, int numbered)
 {
     uint32_t size = (uint32_t)(SONG_SECONDS * SONG_RATE) * 2;
     uint8_t *file = calloc(1, 44 + size);
@@ -191,9 +192,14 @@ static void write_song(const wchar_t *folder, size_t left_out)
     uint32_t numbers[] = { 36 + size, 16, 1 | 1 << 16, SONG_RATE, SONG_RATE * 2, 2 | 16 << 16, size };
     memcpy(file, "RIFF", 4); memcpy(file + 4, &numbers[0], 4); memcpy(file + 8, "WAVEfmt ", 8);
     memcpy(file + 16, &numbers[1], 20); memcpy(file + 36, "data", 4); memcpy(file + 40, &numbers[6], 4);
+    for (uint32_t i = 0; numbered && i < size / 2; i++) {
+        int16_t sample = (int16_t)numbered_sample((int)i);
+        memcpy(file + 44 + 2 * i, &sample, 2);
+    }
     write_file(folder, L"1_source\\song.wav", file, 44 + size - left_out);
     free(file);
 }
+static void write_song(const wchar_t *folder, size_t left_out) { write_a_song(folder, left_out, 0); }
 
 /* The dance's own text file. Two sections of a bar each, from 0.5 to 4.5 s. */
 static const char DANCE_TEXT[] =

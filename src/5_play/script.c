@@ -12,10 +12,12 @@ static const double SAME_MOMENT = 1e-6;    /* s; moments such as 0.1 are not exa
 enum { DRAG_START = 100 };                 /* pixels from the corner; only the way from here counts */
 enum { FURTHEST_DRAG = 10000 };            /* pixels; a mouse message holds 16 bits */
 
+/* Letters, digits and F1 to F24 need no line here. */
 static const struct { const char *name; WPARAM key; } KEYS[] = {
     { "Up", VK_UP }, { "Down", VK_DOWN }, { "Left", VK_LEFT }, { "Right", VK_RIGHT },
     { "PageUp", VK_PRIOR }, { "PageDown", VK_NEXT }, { "Home", VK_HOME }, { "Alt", VK_MENU },
-    { "F6", VK_F6 }, { "F7", VK_F7 }, { "Shift", VK_SHIFT }, { "Space", VK_SPACE },
+    { "Shift", VK_SHIFT }, { "Space", VK_SPACE },
+    { ",", VK_OEM_COMMA }, { ".", VK_OEM_PERIOD }, { "-", VK_OEM_MINUS }, { "=", VK_OEM_PLUS },
 };
 
 static FILE *script;
@@ -53,16 +55,23 @@ static WPARAM key_named(const char *name)
 {
     for (int i = 0; i < _countof(KEYS); i++)
         if (!strcmp(KEYS[i].name, name)) return KEYS[i].key;
+    if (!name[1] && (name[0] >= 'A' && name[0] <= 'Z' || name[0] >= '0' && name[0] <= '9')) return name[0];    /* Windows numbers these as their letters */
+    int number_of_f;
+    char after;
+    if (sscanf(name, "F%d%c", &number_of_f, &after) == 1 && number_of_f >= 1 && number_of_f <= 24) return VK_F1 + number_of_f - 1;
     report_stop("Script, line %d: there is no key \"%s\".", number, name);
 }
 
 static void send_key(HWND window, bool down)
 {
-    static bool alt;    /* while it is held, Windows sends every key by another message */
+    static bool alt;            /* while it is held, Windows sends every key by another message */
+    static bool is_down[256];
     WPARAM key = key_named(rest);
     if (key == VK_MENU) alt = down;
     bool with_alt = alt || key == VK_MENU;
-    SendMessageW(window, down ? with_alt ? WM_SYSKEYDOWN : WM_KEYDOWN : with_alt ? WM_SYSKEYUP : WM_KEYUP, key, 0);
+    SendMessageW(window, down ? with_alt ? WM_SYSKEYDOWN : WM_KEYDOWN : with_alt ? WM_SYSKEYUP : WM_KEYUP, key,
+                 down && is_down[key] ? KEY_WAS_DOWN : 0);
+    is_down[key] = down;
 }
 
 static void drag(HWND window)
@@ -113,7 +122,7 @@ static void choose_card(void)
 
 bool script_in_real_time(void) { return real_time; }
 
-enum script_step script_play(double moment, HWND window, char picture[PICTURE_NAME])
+enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
 {
     for (;;) {
         if (!waiting && !ended) { waiting = read_line(); ended = !waiting; }
@@ -136,11 +145,12 @@ enum script_step script_play(double moment, HWND window, char picture[PICTURE_NA
         } else if (!strcmp(word, "size")) resize(window);
         else if (!strcmp(word, "card")) choose_card();
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
+        else if (!strcmp(word, "keys")) return SCRIPT_KEYS;
         else if (!strcmp(word, "sections")) return SCRIPT_SECTIONS;
         else if (!strcmp(word, "times")) return SCRIPT_TIMES;
-        else if (!strcmp(word, "picture")) {
-            if (sscanf_s(rest, "%s", picture, PICTURE_NAME) != 1 || strpbrk(picture, "\\/:")) report_stop("Script, line %d: picture needs a name.", number);
-            return SCRIPT_PICTURE;
+        else if (!strcmp(word, "picture") || !strcmp(word, "record")) {
+            if (sscanf_s(rest, "%s", name, SCRIPT_NAME) != 1 || strpbrk(name, "\\/:")) report_stop("Script, line %d: %s needs a name.", number, word);
+            return !strcmp(word, "picture") ? SCRIPT_PICTURE : SCRIPT_RECORD;
         } else report_stop("Script, line %d: there is no word \"%s\".", number, word);
     }
 }

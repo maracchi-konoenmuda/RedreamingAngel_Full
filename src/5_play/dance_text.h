@@ -39,3 +39,5 @@ double dance_text_bar(const struct dance_text *text, int bar);    /* when it beg
 
 struct count { int section, bar, beat; };    /* section: -1 outside of all of them, and bar is 0 before the first and after the last */
 struct count dance_text_count(const struct dance_text *text, double at);
+
+int dance_text_frame(double at);    /* which is shown at a moment, counted from 0 at the song's beginning */

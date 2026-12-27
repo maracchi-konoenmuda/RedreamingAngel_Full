@@ -8,6 +8,7 @@
 #include "figure.h"
 #include "floor.h"
 #include "gpu.h"
+#include "keys.h"
 #include "private_files.h"
 #include "report.h"
 #include "script.h"
@@ -23,14 +24,15 @@
 enum { WINDOW_WIDTH = 1280, WINDOW_HEIGHT = 720 };    /* the shape of the video, and fits on any screen */
 static const wchar_t FIRST_DANCE[] = L"dances\\redreaming-angel.txt";    /* unless --dance names another */
 enum { FRAME_DRAG_TIMER = 1 };
-enum { KEY_WAS_DOWN = 1 << 30 };           /* in what Windows says of a key */
 static const float GO_SPEED = 2;           /* m/s; across the stage in a few seconds */
 static const double SCRIPT_RATE = 60;      /* pictures a second in a hidden run, however long each takes */
+enum { FAULT_LETTERS = 20, FAULT_EDGE = 14 };    /* pixels, on a screen of 96 dots per inch */
 static const double LONGEST_STEP = 0.1;    /* s; after a halt the camera goes on from where it is, without a leap */
 
 static struct camera camera;
 static const struct dance_text *text;
 static struct figure *figures[MOST_DANCERS];    /* NULL for one whose file is not there */
+static struct words faults;                /* of the private files; nothing if there are none */
 static bool held[256];                     /* by virtual key */
 static UINT dragging;                      /* MK_LBUTTON or MK_RBUTTON, or 0; on the stage, and not on the timeline */
 static bool choosing;                      /* a moment on the timeline, by dragging along it */
@@ -97,17 +99,51 @@ static void move_mouse(HWND window, LPARAM place)
     if (choosing) dance_go_to(timeline_moment(for_timeline(window), mouse.x), true);
 }
 
+/* What chooses a moment itself ends a drag along the timeline. */
+static void key_chooses(void)
+{
+    if (!choosing) return;
+    end_choosing();
+    ReleaseCapture();
+}
+
+static void begin_anew(void) { key_chooses(); dance_begin(); }
+static void next_section(void) { key_chooses(); dance_go_to_section(1); }
+static void section_before(void) { key_chooses(); dance_go_to_section(-1); }
+static void frame_back(void) { key_chooses(); dance_step(-1); }
+static void frame_on(void) { key_chooses(); dance_step(1); }
+static void slower(void) { dance_change_speed(-1); }
+static void faster(void) { dance_change_speed(1); }
+static void camera_home(void) { camera = CAMERA_START; }
+
+/* All keys and mouse moves there are, in the order of the program's own list. A new key needs one line here, and nothing else but what it does. */
+static const struct key KEYS[] = {
+    { L"F1", L"shows this list, and hides it", VK_F1, keys_show_or_not },
+    { L"F6", L"begins dance and song from the beginning", VK_F6, begin_anew },
+    { L"Space", L"stops both, and goes on with both", VK_SPACE, dance_pause_or_go_on },
+    { L"F7", L"goes to the next section", VK_F7, next_section, KEY_ALONE },
+    { L"Shift+F7", L"goes to the section before", VK_F7, section_before, KEY_WITH_SHIFT },
+    { L", (comma)", L"stops, and goes one frame back; held down, on and on", VK_OEM_COMMA, frame_back, KEY_GOES_ON },
+    { L". (full stop)", L"stops, and goes one frame on; held down, on and on", VK_OEM_PERIOD, frame_on, KEY_GOES_ON },
+    { L"-", L"slows down to half and to a quarter; the song is silent then", VK_OEM_MINUS, slower },
+    { L"=", L"goes faster again, up to full speed", VK_OEM_PLUS, faster },
+    { L"R", L"repeats the section, until it is pressed again", 'R', dance_repeat_or_not },
+    { L"Click or drag on the timeline", L"goes to that moment; the song is silent while you drag" },
+    { L"Mouse over a section", L"tells its whole name, and what is accepted" },
+    { L"Drag with the left button", L"turns the camera round the point it looks at" },
+    { L"Drag with the right button", L"moves the camera sideways, up and down" },
+    { L"Wheel", L"brings the camera closer, or takes it away" },
+    { L"Arrow keys", L"move the camera forwards, back, left and right, while held" },
+    { L"Page Up, Page Down", L"move the camera up and down, while held" },
+    { L"Home", L"takes the camera back to where it began", VK_HOME, camera_home },
+};
+
 static LRESULT CALLBACK on_message(HWND window, UINT message, WPARAM w, LPARAM l)
 {
     switch (message) {
     case WM_KEYDOWN:
         held[w & 0xFF] = true;
-        if (w == VK_HOME) camera = CAMERA_START;
-        if (l & KEY_WAS_DOWN) return 0;                           /* Windows repeats a key that is held */
-        if (choosing && (w == VK_F6 || w == VK_F7)) { end_choosing(); ReleaseCapture(); }    /* the key has chosen */
-        if (w == VK_F6) dance_begin();
-        if (w == VK_F7) dance_go_to_section(held[VK_SHIFT] ? -1 : 1);
-        if (w == VK_SPACE) dance_pause_or_go_on();
+        keys_press(w, held[VK_SHIFT], l & KEY_WAS_DOWN);
         return 0;
     case WM_KEYUP: held[w & 0xFF] = false; return 0;
     case WM_SYSKEYUP: held[w & 0xFF] = false; break;              /* a key let go while Alt is held */
@@ -187,8 +223,10 @@ static bool draw(HWND window, const wchar_t *picture)
     figures_draw(list, text->dancer_count, figures, poses, &camera, width_by_height);
     if (from_below) floor_draw(list, &camera, width_by_height);
     axes_draw(list, &camera, inside.right, inside.bottom, letter_size(window));
-    timeline_draw(list, for_timeline(window), song_at(), mouse_on_window());
-    words_draw(list, inside.right, inside.bottom);
+    struct timeline_window whole = for_timeline(window);
+    if (keys_shown()) keys_draw(list, inside.right, timeline_top(whole), inside.right, inside.bottom, letter_size(window));
+    timeline_draw(list, whole, (struct timeline_now){ song_at(), dance_speed()->name, dance_repeats(), mouse_on_window() });
+    if (!keys_shown()) words_draw(&faults, list, inside.right, inside.bottom);    /* they would lie on each other */
     gpu_end(picture);
     return true;
 }
@@ -206,6 +244,7 @@ static void write_down(HWND window, double moment)
     report_line("title %s", in_utf8);
     dance_write_down();
     timeline_write_down(for_timeline(window), song_at(), mouse_on_window());
+    report_line("keys %s", keys_shown() ? "shown" : "hidden");
 }
 
 static bool take_messages(void)    /* false once the window is closed */
@@ -219,21 +258,31 @@ static bool take_messages(void)    /* false once the window is closed */
     return true;
 }
 
+static void in_folder(const wchar_t *folder, const char *name, const wchar_t *kind, wchar_t path[MAX_PATH])
+{
+    if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%s\\%hs.%s", folder, name, kind) < 0) report_stop("The path of %s is too long.", name);
+}
+
 static void run_hidden(HWND window, const wchar_t *folder)
 {
     double began = times_now();
     times_begin();
     for (int frame = 0; take_messages();) {
         double moment = frame / SCRIPT_RATE;
-        char name[PICTURE_NAME];
+        char name[SCRIPT_NAME];
         wchar_t path[MAX_PATH];
         switch (script_play(moment, window, name)) {
         case SCRIPT_END: return;
         case SCRIPT_WRITE: write_down(window, moment); break;
+        case SCRIPT_KEYS: keys_write_down(); break;
         case SCRIPT_SECTIONS: timeline_write_sections(for_timeline(window)); break;
         case SCRIPT_TIMES: times_write_down(); break;
+        case SCRIPT_RECORD:
+            in_folder(folder, name, L"raw", path);
+            speaker_record(path);
+            break;
         case SCRIPT_PICTURE:
-            if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%s\\%hs.bmp", folder, name) < 0) report_stop("The path of picture %s is too long.", name);
+            in_folder(folder, name, L"bmp", path);
             if (!draw(window, path)) report_stop("Picture %s: the window has no size.", name);
             report_line("picture %s", name);
             break;
@@ -276,7 +325,7 @@ static void say_what_is_wrong(const wchar_t *data, UINT dpi)
     size_t used = wcslen(says);
     if (unusable[0])
         _snwprintf_s(says + used, _countof(says) - used, _TRUNCATE, L"%sPrivate files in %s that cannot be used:\n\n%s", used ? L"\n\n" : L"", data, unusable);
-    words_start(says, dpi);
+    if (says[0]) faults = words_create((const wchar_t *const[]){ says }, 1, MulDiv(FAULT_LETTERS, (int)dpi, 96), MulDiv(FAULT_EDGE, (int)dpi, 96));
     wchar_t *next = NULL;
     for (wchar_t *name = wcstok_s(names, L"\n", &next); name; name = wcstok_s(NULL, L"\n", &next)) report_line("missing %ls", name);
 }
@@ -319,10 +368,12 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     }
     text = dance_text_open(dance);
     camera = CAMERA_START;
+    keys_start(KEYS, _countof(KEYS));
     HWND window = open_window();
     gpu_start(window, report_hidden());
     floor_start();
     axes_start();
+    words_start();
     figure_start();
     dance_start(text, data);
     timeline_start(text, dance_length());
@@ -337,6 +388,8 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     dance_stop();
     figure_stop();
     timeline_stop();
+    keys_stop();
+    words_free(&faults);
     words_stop();
     axes_stop();
     floor_stop();

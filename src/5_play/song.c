@@ -14,8 +14,11 @@ static enum song_state state;
 static bool heard;               /* the sound card is the clock, and not the timer */
 static bool holds;               /* it plays, but waits at a moment that is still being chosen */
 static double at;
-static double by_timer;         /* s that the timer has been the clock */
+static double by_timer;          /* s that the timer has been the clock */
+static double speed = 1;
+static struct stretch again;     /* what is repeated */
 
+static const double SAME_MOMENT = 1e-6;  /* s; the timer is not exact to the last digit */
 static const double ASKS_AGAIN = 1;    /* s; the sound card may be busy for a moment, or be plugged in later */
 
 static bool refuse(char why[REASON_ROOM], const char *reason)
@@ -72,22 +75,21 @@ void song_close(void)
 
 static void play(void)
 {
-    heard = file && speaker_start(&sound, at);
+    heard = file && speed == 1 && speaker_start(&sound, at, again);
     by_timer = 0;
     holds = false;
     state = SONG_PLAYS;
 }
 
-void song_begin(void) { at = 0; play(); }
+void song_begin(struct stretch repeated) { at = 0; again = repeated; play(); }
 void song_stop(void) { speaker_stop(); heard = holds = false; state = SONG_STILL; }
 
 void song_pause(void)
 {
     if (state != SONG_PLAYS) return;
-    double now;
     if (heard) {
         speaker_pause();
-        if (speaker_at(&now)) at = max(at, now);    /* a sound card that is gone is seen to once she goes on */
+        speaker_at(&at);    /* a sound card that is gone is seen to once she goes on */
     }
     state = SONG_PAUSED;
 }
@@ -100,11 +102,17 @@ void song_go_on(void)
     else play();
 }
 
-void song_go_to(double seconds, bool to_hold)
+static void fall_silent(void)
 {
     if (heard) speaker_stop();
     heard = false;
+}
+
+void song_go_to(double seconds, bool to_hold, struct stretch repeated)
+{
+    fall_silent();
     at = seconds;
+    again = repeated;
     holds = to_hold;
     if (state == SONG_STILL) state = SONG_PAUSED;
     if (state == SONG_PLAYS && !holds) play();
@@ -117,15 +125,35 @@ void song_let_go(void)
     if (state == SONG_PLAYS) play();
 }
 
+/* From the moment that is heard on: by the timer if nothing is heard, or else once more by the sound card. */
+static void start_anew(void)
+{
+    if (heard) speaker_at(&at);
+    fall_silent();
+    if (state == SONG_PLAYS && !holds) play();
+}
+
+void song_repeat(struct stretch repeated)
+{
+    again = repeated;
+    if (heard && !speaker_repeat(again)) start_anew();
+}
+
+void song_set_speed(double times)
+{
+    bool was_full = speed == 1;
+    speed = times;
+    if (was_full != (speed == 1)) start_anew();
+}
+
 void song_pass(double seconds)
 {
     if (state != SONG_PLAYS || holds) return;
     speaker_pass(seconds);
-    double now;
-    if (heard && speaker_at(&now)) { at = max(at, now); return; }    /* never back, by however little */
-    at += seconds;
+    if (heard && speaker_at(&at)) return;
+    at = stretch_repeating(again, at + seconds * speed, SAME_MOMENT);
     by_timer += seconds;
-    if (heard || (file && by_timer >= ASKS_AGAIN)) play();    /* the sound card is gone, as when headphones are pulled out: on by another, or by the timer */
+    if (heard || (file && speed == 1 && by_timer >= ASKS_AGAIN)) play();    /* the sound card is gone, as when headphones are pulled out: on by another, or by the timer */
 }
 
 double song_at(void) { return at; }
