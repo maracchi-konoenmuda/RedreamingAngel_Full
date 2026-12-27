@@ -73,13 +73,6 @@ void feet_pass(struct foot feet[FEET], const struct character *her, const struct
     }
 }
 
-static struct turn turn_on_stage(const struct character *her, struct spot spot, const struct pose *pose, int32_t bone)
-{
-    struct turn t = pose->placed[bone].turn;
-    while ((bone = her->bones[bone].parent) >= 0) t = combine_turns(pose->placed[bone].turn, t);
-    return combine_turns(turn_round_up(spot.turn), t);
-}
-
 static float knee(float thigh, float calf, float away)    /* how far it is bent when the ankle is so far away from the hip; 0 is straight */
 {
     return acosf(fminf(fmaxf((away * away - thigh * thigh - calf * calf) / (2 * thigh * calf), -1), 1));
@@ -99,9 +92,9 @@ static void bend(const int32_t *leg, struct vector to, const struct character *h
     struct vector bent = turned(bends, calf);
     struct turn aims = turn_between((struct vector){ thigh.x + bent.x, thigh.y + bent.y, thigh.z + bent.z }, way_between(hip, to));
 
-    struct turn above = turn_on_stage(her, spot, pose, her->bones[leg[THIGH]].parent), foot = turn_on_stage(her, spot, pose, leg[FOOT]);
-    struct turn new_thigh = combine_turns(aims, turn_on_stage(her, spot, pose, leg[THIGH]));
-    struct turn new_calf = combine_turns(aims, combine_turns(bends, turn_on_stage(her, spot, pose, leg[CALF])));
+    struct turn above = pose_turned_on_stage(her, spot, pose, her->bones[leg[THIGH]].parent), foot = pose_turned_on_stage(her, spot, pose, leg[FOOT]);
+    struct turn new_thigh = combine_turns(aims, pose_turned_on_stage(her, spot, pose, leg[THIGH]));
+    struct turn new_calf = combine_turns(aims, combine_turns(bends, pose_turned_on_stage(her, spot, pose, leg[CALF])));
     pose->placed[leg[THIGH]].turn = combine_turns(turn_back(above), new_thigh);
     pose->placed[leg[CALF]].turn = combine_turns(turn_back(new_thigh), new_calf);
     pose->placed[leg[FOOT]].turn = combine_turns(turn_back(new_calf), foot);

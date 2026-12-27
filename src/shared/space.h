@@ -43,6 +43,8 @@ static inline struct turn mix_turns(struct turn a, struct turn b, float share)
     return (struct turn){ t.x / length, t.y / length, t.z / length, t.w / length };
 }
 
+static inline struct turn unit_turn(struct turn t) { return mix_turns(t, t, 0); }    /* 1 long again, after what computing left out */
+
 static inline struct matrix matrix_of(const struct placement *p)
 {
     struct turn q = p->turn;
@@ -54,6 +56,11 @@ static inline struct matrix matrix_of(const struct placement *p)
     } };
 }
 
+static inline struct vector place_from(const struct matrix *m, struct vector v)    /* of a place seen from there */
+{
+    return (struct vector){ m->row[0][0] * v.x + m->row[0][1] * v.y + m->row[0][2] * v.z + m->row[0][3], m->row[1][0] * v.x + m->row[1][1] * v.y + m->row[1][2] * v.z + m->row[1][3],
+                            m->row[2][0] * v.x + m->row[2][1] * v.y + m->row[2][2] * v.z + m->row[2][3] };
+}
 static inline struct vector bone_place(const struct matrix *m) { return (struct vector){ m->row[0][3], m->row[1][3], m->row[2][3] }; }
 
 static inline struct turn turn_about(struct vector axis, float angle)    /* axis: 1 long */
