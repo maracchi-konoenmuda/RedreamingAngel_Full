@@ -5,7 +5,7 @@ For whoever builds, reviews or merges a ticket. A subagent does not see the sess
 ## Private files
 
 - `data\` lies in the main folder alone. From a worktree, give the viewer `--data "<main folder>\data"`, and only read there.
-- The repo is public and the material is not: pictures of the dance stay on this computer, out of commits, issues and pull requests.
+- The repo is public and the material is not: pictures of the dance and of the rehearsal video stay on this computer, out of commits, issues and pull requests.
 - Pictures for the owner go into `build\pictures\issue-<number>\` of the worktree, and into the main folder's `build\pictures\` before the worktree is removed.
 - Throw-away scripts lie in the session's scratchpad.
 

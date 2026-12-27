@@ -27,13 +27,13 @@ How to get the same moment and the same camera in both viewers, to compare look 
 
 ## The same moment
 
-- **Ours:** `key F6` at 0, then `write` and `picture` at a whole number of 1/60 s. The line `song` tells the moment that is shown.
+- **Ours:** `key F5` and `key F6` at 0, then `write` and `picture` at a whole number of 1/60 s. F5 hides the rehearsal video, which else takes the left half of the window and changes the camera's angle. The line `song` tells the moment that is shown.
 - **Earlier:** wait until 2 s before the moment in one step, then in steps of 1/60 s, so that what swings there has come to where it belongs.
 - They agree if `song` and `song:` differ by less than 2 ms.
 
 ## The same camera
 
-Both see 35 degrees from top to bottom. Use a square picture, and cut it afterwards.
+Both see 35 degrees from top to bottom, ours once F5 has hidden the video: `camera` then ends with `view 35.0`. Use a square picture, and cut it afterwards.
 
 - **Ours** follows from `src/5_play/camera.c`: 0.005 rad a pixel, 0.9 a notch of the wheel. `wheel` takes whole notches only, so set ours first and bring the other to it.
 - **Earlier:** after F6 the camera glides to its place. Set it 1.8 s later or more; after that it stays there, so one run can take many moments. In a square picture it then stands 7.46 m from the point (0, 0.95, -0.5), 4 degrees above it.
