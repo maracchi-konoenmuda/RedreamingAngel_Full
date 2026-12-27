@@ -5,12 +5,12 @@
  * All of them look at the audience, whichever way their heads are turned: so only the light tells how a head is turned. */
 #include "made_up_look.h"
 
-enum texture { GREY, MAP, EYE_COLORS_16, LEVEL, HIDES_BELOW, TEXTURES };
+enum texture { GREY, MAP, EYE_COLORS_16, LEVEL, HIDES_BELOW, LINED, TEXTURES };
 enum { TEXTURE_SIDE = 64 };
 enum { GREEN_EYE = 2 * 16 + 3, CLEAR_EYE = 2 * 16 + 9 };    /* which of the eyes' colors */
 
 /* The map says how far round the head the light may go before a point is in shadow: none at u = 0, the most at u = 1.
- * Below, it hands over to the way a point faces. */
+ * Below, it hands over to the way a point faces; above lies the bright spot of the nose. */
 static void put_texture(enum texture which)
 {
     put_words("made up", 64);
@@ -18,7 +18,8 @@ static void put_texture(enum texture which)
     put_number(which == GREY ? 29 : 28); put_number(side); put_number(side); put_number(1); put_number(side * side * 4);
     for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) {
         uint8_t c[4] = { 170, 170, 170, 255 };
-        if (which == MAP) { c[0] = (uint8_t)(255 * (x + 0.5) / TEXTURE_SIDE); c[1] = c[2] = 0; c[3] = y < TEXTURE_SIDE / 4 ? 0 : 255; }
+        if (which == MAP) { c[0] = (uint8_t)(255 * (x + 0.5) / TEXTURE_SIDE); c[1] = 0; c[2] = y < 3 * TEXTURE_SIDE / 4 ? 0 : 255; c[3] = y < TEXTURE_SIDE / 4 ? 0 : 255; }
+        if (which == LINED) c[3] = x < TEXTURE_SIDE / 2 ? 0 : 255;                /* the nose's line is on her right half */
         if (which == LEVEL) c[0] = c[1] = c[2] = 128;                             /* no bumps, neither lighter nor darker */
         if (which == HIDES_BELOW) { c[0] = y < TEXTURE_SIDE / 2 ? 255 : 0; c[1] = c[2] = 0; }
         /* A color for each number, the first in the last row: here only two are other than black. */
@@ -27,7 +28,7 @@ static void put_texture(enum texture which)
     }
 }
 
-enum material { FACE, EYE, BROW, BANGS, MATERIALS, SHADES_FACE = -2 };    /* the last is none, but marks what throws the hair's shadow */
+enum material { FACE, LINED_FACE, EYE, BROW, BANGS, MATERIALS, SHADES_FACE = -2 };    /* the last is none, but marks what throws the hair's shadow */
 static void put_material(enum material which)
 {
     plain_material(GREY);
@@ -36,6 +37,10 @@ static void put_material(enum material which)
     set_three(stuff(0, HALF_SHADOW), 0.5, 0.3, 0.3);
     set_three(stuff(1, HALF_SHADOW), 0.1, 0.1, 0.5);
     set_number(SKIN, 5);
+    set_three(stuff(0, LINE_COLOR), 1, 0, 0);
+    set_three(stuff(1, LINE_COLOR), 0, 0, 1);
+    if (which == FACE) set_float(LINE_WIDTH, 1);
+    if (which == LINED_FACE) { set_number(TEXTURE, LINED); set_float(NOSE_LINE, 1); set_float(NOSE_LINE + 4, 0.8); }    /* seen from below, and from her height */
     if (which == EYE) { set_number(LOOK, 3); set_number(EYE_COLORS, EYE_COLORS_16); set_number(LAID_OVER, 1); }
     if (which == BROW) { set_number(SHOWS_THROUGH, 1); set_three(COLOR, 0, 1, 0); }
     if (which == BANGS) {
@@ -48,7 +53,7 @@ static void put_material(enum material which)
 /* ---- The faces ---- */
 
 enum { BY_MAP = 16, SECOND_STUFF = 1 };       /* what the third of a corner's marks says */
-enum face_of { AHEAD, TURNED_AWAY, TURNED_PAST, OWN_NUMBERS, OWN_NUMBERS_OTHERWISE, UNDER_THE_JAW, OF_OTHER_STUFF, EYED, LOOKING_AWAY, UNDER_BANGS, ASIDE_UNDER_BANGS, FACES };
+enum face_of { AHEAD, TURNED_AWAY, TURNED_PAST, OWN_NUMBERS, OWN_NUMBERS_OTHERWISE, UNDER_THE_JAW, OF_OTHER_STUFF, EYED, LOOKING_AWAY, UNDER_BANGS, ASIDE_UNDER_BANGS, WITH_NOSE, ASIDE_WITH_NOSE, FACES };
 static const struct face {
     double head_turned;                       /* degrees, towards the light if more than 0 */
     uint8_t marked;
@@ -66,6 +71,8 @@ static const struct face {
     [LOOKING_AWAY] = { 125, 0 },
     [UNDER_BANGS] = { 0, BY_MAP },
     [ASIDE_UNDER_BANGS] = { 92, BY_MAP },
+    [WITH_NOSE] = { 0, BY_MAP },
+    [ASIDE_WITH_NOSE] = { 92, BY_MAP },
 };
 enum { COLUMNS = 5 };
 static const double APART = 0.55, HALF_FACE = 0.2;    /* m */
@@ -88,7 +95,7 @@ static void put_head(enum face_of face)
 }
 
 /* What is on a face, or before it. Every one has the same head and marks as the face, but for its first mark. */
-struct square { const char *name; enum face_of face; enum material material; double left, up, before, half; uint8_t first_mark; };    /* m from the face's middle; left: hers */
+struct square { const char *name; enum face_of face; enum material material; double left, up, before, half; uint8_t first_mark; int turned_round; };    /* m from the face's middle; left: hers */
 
 /* u grows to her left and v upwards. */
 static void put_square(const struct square *s)
@@ -105,7 +112,7 @@ static void put_square(const struct square *s)
         put_vertex(at, (double[]){ 1 - (i & 1), i >> 1, 0.9, 0.1 }, f->turned_from_light ? away : toward, (double[]){ 1, 0, 0, 1 }, marks);
     }
     put_joint(1);
-    put((uint32_t[]){ 0, 1, 2, 1, 3, 2 }, 6 * sizeof(uint32_t));
+    put(s->turned_round ? (uint32_t[]){ 0, 2, 1, 1, 2, 3 } : (uint32_t[]){ 0, 1, 2, 1, 3, 2 }, 6 * sizeof(uint32_t));
     put_number(0); put_number(6); put_number(s->material);
 }
 
@@ -113,6 +120,9 @@ static void put_square(const struct square *s)
 static const struct square ON_THEM[] = {
     { "Eye", EYED, EYE, 0, 0.1, 0.01, 0.08, GREEN_EYE },
     { "Eye", EYED, EYE, 0, -0.1, 0.01, 0.08, CLEAR_EYE },
+    /* Seen from behind, a face is its own outline. These lie beside theirs. */
+    { "Face", AHEAD, FACE, 0.275, 0, 0, 0.04, 255, 1 },
+    { "Face", OF_OTHER_STUFF, FACE, 0.275, 0, 0, 0.04, 255, 1 },
     /* The bangs reach further than the brow, and hide it below its middle. */
     { "Eyebrows", UNDER_BANGS, BROW, -0.05, 0, 0.01, 0.06, 0 },
     { "Hair", UNDER_BANGS, BANGS, 0, 0, 0.05, 0.13, 0 },
@@ -133,7 +143,7 @@ static const wchar_t *faces(const char *name, int with_hair)
     for (int i = 0; i < FACES; i++) put_head(i);
     for (int i = 0; i < TEXTURES; i++) put_texture(i);
     for (int i = 0; i < MATERIALS; i++) put_material(i);
-    for (int i = 0; i < FACES; i++) put_square(&(struct square){ "Face", i, FACE, .half = HALF_FACE });
+    for (int i = 0; i < FACES; i++) put_square(&(struct square){ "Face", i, i == WITH_NOSE || i == ASIDE_WITH_NOSE ? LINED_FACE : FACE, .half = HALF_FACE });
     for (int i = 0; i < MORE; i++) put_square(&ON_THEM[i]);
     if (with_hair) put_square(&HAIR);
     write_still(folder);
@@ -207,6 +217,20 @@ static void brows_show_through_bangs(void)
     check(alike(at(ASIDE_UNDER_BANGS, 0.375, 0.58), at(ASIDE_UNDER_BANGS, 0.72, 0.58), 1), "nor when the head looks aside");
 }
 
+static void faces_have_outlines(void)
+{
+    struct color_seen skin = at(AHEAD, 1.19, 0.5), other = at(OF_OTHER_STUFF, 1.19, 0.5);
+    check(skin.red > 60 && skin.blue < 20 && other.blue > 60 && other.red < 20, "a face has an outline, in the color of its stuff");
+}
+
+static void noses_are_seen(void)
+{
+    check(brightness(WITH_NOSE, 0.3, 0.6) < brightness(WITH_NOSE, 0.6, 0.6) - 100, "the line of the nose is seen by who looks at it squarely");
+    check(alike(at(ASIDE_WITH_NOSE, 0.45, 0.6), at(ASIDE_WITH_NOSE, 0.6, 0.6), 1), "and not from its side");
+    check(brightness(AHEAD, 0.3, 0.85) > brightness(AHEAD, 0.3, 0.7) + 15, "there is a bright spot on the nose");
+    check(alike(at(TURNED_PAST, 0.6, 0.85), at(TURNED_PAST, 0.6, 0.7), 1), "but not when the light comes from the side");
+}
+
 int main(void)
 {
     static const char SCRIPT[] = "0 size 1600 1200\n0 write\n0 picture faces\n";
@@ -219,5 +243,7 @@ int main(void)
     eyes_lie_on_the_face();
     hair_throws_its_shadow();
     brows_show_through_bangs();
+    faces_have_outlines();
+    noses_are_seen();
     return finish();
 }

@@ -73,7 +73,7 @@ struct paint {               /* of one material */
     float bumps, metallic, glossiness, highlights;    /* how much there is of each */
     float line_width;        /* so many times as thick as the usual outline */
     float line_back;         /* m; so far marks may push it back */
-    float2 unused;
+    float2 nose_line;        /* how squarely one must look at her for it, seen from below and from her height; 1 is straight at her */
     struct stuff stuffs[STUFFS];
 };
 

@@ -9,6 +9,7 @@
 #include "figure_ps.h"
 #include "face_ps.h"
 #include "eyes_ps.h"
+#include "face_line_ps.h"
 #include "hair_shade_vs.h"
 #include "hair_shade_ps.h"
 #include "look_ps.h"
@@ -40,7 +41,7 @@ struct figure {
 
 static int white, clear;
 static ID3D12PipelineState *depth_only[2], *solid[2], *drawn[2], *laid_over[2], *faces[2], *eyes[2], *bangs[2], *see_through[2];    /* [1]: seen from both sides */
-static ID3D12PipelineState *outline, *hair_shade;
+static ID3D12PipelineState *outline, *face_outline, *hair_shade;
 
 static bool is_seen(const struct character *her, const struct part *part, const struct file_patch *patch)
 {
@@ -97,7 +98,7 @@ static void take_material(struct figure *f, uint32_t number, struct paint *paint
         .color = m->color, .piece = m->piece, .has_back = m->look < LOOK_FACE,    /* faces and eyes keep other things there */
         .skin = m->skin, .glows = m->glows, .matcaps_painted = m->matcaps_painted,
         .bumps = m->bumps, .metallic = m->metallic, .glossiness = m->glossiness, .highlights = m->highlights,
-        .line_width = m->line_width, .line_back = m->line_back,
+        .line_width = m->line_width, .line_back = m->line_back, .nose_line = m->nose_line,
     };
     memcpy(paint->stuffs, m->stuffs, sizeof paint->stuffs);
     int set[GPU_TEXTURES];
@@ -135,6 +136,7 @@ void figure_start(void)
     white = gpu_texture(ONE_WHITE_PIXEL, DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, false);
     clear = gpu_texture(ONE_CLEAR_PIXEL, DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, false);
     outline = gpu_pipeline(line_vs, sizeof line_vs, line_ps, sizeof line_ps, GPU_OTHER_SIDE | GPU_HIDDEN | GPU_HIDES);
+    face_outline = gpu_pipeline(line_vs, sizeof line_vs, face_line_ps, sizeof face_line_ps, GPU_OTHER_SIDE | GPU_HIDDEN | GPU_HIDES);
     hair_shade = gpu_pipeline(hair_shade_vs, sizeof hair_shade_vs, hair_shade_ps, sizeof hair_shade_ps, GPU_ASIDE);
     for (int both = 0; both < 2; both++) {
         unsigned side = both ? 0 : GPU_ONE_SIDE;
@@ -152,6 +154,7 @@ void figure_start(void)
 void figure_stop(void)
 {
     ID3D12PipelineState_Release(outline);
+    ID3D12PipelineState_Release(face_outline);
     ID3D12PipelineState_Release(hair_shade);
     for (int both = 0; both < 2; both++) {
         ID3D12PipelineState_Release(depth_only[both]);
@@ -272,7 +275,9 @@ static ID3D12PipelineState *pipeline_for(enum layer layer, const struct file_mat
     case BANGS_DEPTH: return fades ? depth_only[both] : NULL;
     case SOLID: return laid || of_face ? NULL : fades ? bangs[both] : m->look == LOOK_DRAWN ? drawn[both] : solid[both];
     case SEE_THROUGH: return fades ? see_through[both] : NULL;
-    case OUTLINES: return !laid && m->look == LOOK_DRAWN && m->line_width > 0 ? outline : NULL;
+    case OUTLINES:
+        if (laid || !(m->line_width > 0)) return NULL;
+        return m->look == LOOK_DRAWN ? outline : m->look == LOOK_FACE ? face_outline : NULL;
     case LAID_OVER: return laid && !of_face ? laid_over[both] : NULL;
     default: return NULL;
     }

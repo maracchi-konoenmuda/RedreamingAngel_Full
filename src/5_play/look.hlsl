@@ -176,6 +176,7 @@ line_corner line_vs(uint id : SV_VertexID)
     c.position = in_picture(p.place + (way.x * right + way.y * up) * width + back);
     c.uv = in_texture(v.uv);
     c.normal = normal;
+    c.marks = marks_of(v);
     return c;
 }
 

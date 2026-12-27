@@ -31,6 +31,7 @@ for %%s in (floor axes words figure timeline) do (
 fxc /nologo /WX /O3 /T ps_5_1 /E face_ps /Vn face_ps /Fh build\obj\face_ps.h src\5_play\face.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T vs_5_1 /E hair_shade_vs /Vn hair_shade_vs /Fh build\obj\hair_shade_vs.h src\5_play\face.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T ps_5_1 /E hair_shade_ps /Vn hair_shade_ps /Fh build\obj\hair_shade_ps.h src\5_play\face.hlsl >nul || exit /b 1
+fxc /nologo /WX /O3 /T ps_5_1 /E face_line_ps /Vn face_line_ps /Fh build\obj\face_line_ps.h src\5_play\face.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T ps_5_1 /E eyes_ps /Vn eyes_ps /Fh build\obj\eyes_ps.h src\5_play\face.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T ps_5_1 /E look_ps /Vn look_ps /Fh build\obj\look_ps.h src\5_play\look.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T ps_5_1 /E bangs_ps /Vn bangs_ps /Fh build\obj\bangs_ps.h src\5_play\look.hlsl >nul || exit /b 1

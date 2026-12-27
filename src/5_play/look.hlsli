@@ -81,6 +81,7 @@ struct line_corner
     float4 position : SV_Position;
     float2 uv : UV;
     float3 normal : NORMAL;
+    nointerpolation uint4 marks : MARKS;
 };
 
 /* As dark as the color of what it goes round is rich. */

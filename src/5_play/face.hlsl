@@ -7,6 +7,7 @@
 #include "look.hlsli"
 
 /* Set by eye in the earlier viewer. */
+static const float SPOT_ON_NOSE = 0.5;                            /* of the game's: our light is brighter than white already */
 static const float HAIR_SHADOW_FALLS = 0.44;                      /* m, for what is marked most; what is, is marked a fiftieth of that or less */
 static const float HAIR_SHADOW_SOFTNESS = 0.0007;                 /* m, from its edge to either side */
 static const float3 SHADE_IS_PINK = float3(0.13, 0.075, 0.08);    /* of the light, that a face has in shadow too: or it would turn grey */
@@ -108,14 +109,35 @@ float3 enriched_bright(float3 color, float facing)
 
 uint stuff_of(uint4 marks) { return min(marks.b & MARK_STUFF, 2); }
 
+/* The alpha of the colors says where the line lies; it is seen only by who looks squarely at it. */
+float nose_line_seen(float3 to_eye)
+{
+    float squarely = lerp(material.nose_line.x, material.nose_line.y, saturate((dot(head.top, to_eye) + 0.85) * 4 / 3));
+    return saturate(50 * (dot(head.faces, to_eye) - squarely));
+}
+
+/* The bright spot: while the light is before the face, and the less the more one looks from its side. */
+float nose_spot_seen(float3 to_eye)
+{
+    float ahead = dot(head.faces, to_light), from_left = dot(head.left, to_light);
+    float aside = from_left / max(length(float2(ahead, from_left)), 1e-4);
+    float there = ahead > 0 ? min(saturate((aside + 0.8) / 0.3), saturate((0.8 - aside) / 0.2)) : 0;
+    return there * saturate((1.2 - abs(dot(head.left, to_eye))) / 1.1);
+}
+
 float4 face_ps(corner c) : SV_Target
 {
     uint number = stuff_of(c.marks);
     stuff s = material.stuffs[number];
     bool is_skin = number == 0 && c.marks.a < 128;
-    float3 color = textures[TEXTURE_COLORS].Sample(smooth, c.uv).rgb * material.color.rgb;
+    float metres = length(eye - c.place);
+    float3 to_eye = (eye - c.place) / metres;
+    float4 painted = textures[TEXTURE_COLORS].Sample(smooth, c.uv);
+    float3 color = painted.rgb * material.color.rgb;
+    if (nose_line_seen(to_eye) > painted.a) color *= lerp(s.line_color * line_on(color, 1), 1, painted.a);
     float shaded = is_skin ? smoothstep(0.35, 0.7, dot(head.faces, to_light)) * shade_of_hair(c.place) : 0;
-    float3 light = light_on_face(c, s, is_skin, length(eye - c.place), shaded);
+    float3 light = light_on_face(c, s, is_skin, metres, shaded);
+    light += SPOT_ON_NOSE * LIGHT * s.half_shadow * saturate(textures[TEXTURE_FACE_MAP].Sample(smooth, c.uv).b) * nose_spot_seen(to_eye);
     if (!is_skin) color = enriched_bright(color, dot(unit(c.normal), to_light));
     return float4(as_seen(color * (0.96 * light + LIGHT_EVERYWHERE)), 1);
 }
@@ -130,4 +152,12 @@ float4 eyes_ps(corner c) : SV_Target
     float3 color = enriched_bright(seen.rgb * 2 * tint.rgb, dot(unit(c.normal), to_light));
     float3 light = light_on_face(c, material.stuffs[0], false, length(eye - c.place), 0);
     return float4(as_seen(color * (0.96 * light + LIGHT_EVERYWHERE)), seen.a * tint.a);
+}
+
+/* ---- The outline ---- */
+
+float4 face_line_ps(line_corner c) : SV_Target
+{
+    float3 color = textures[TEXTURE_COLORS].Sample(smooth, c.uv).rgb;
+    return float4(as_seen(line_round(c, color, material.stuffs[stuff_of(c.marks)].line_color)), 1);
 }
