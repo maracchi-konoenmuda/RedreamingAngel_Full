@@ -11,7 +11,7 @@ Texture2D<float3> sizes[GLOW_SIZES] : register(t16);
 SamplerState to_edge : register(s1);
 
 static const float SPREAD = 0.75;                    /* how much of each larger ring of light is seen in the next smaller one */
-static const float STRENGTH = 0.45;
+static const float STRENGTH = 0.45;                  /* of all rings together, over the picture. No measure stands behind it: it is for the eye to judge */
 
 struct place { float4 position : SV_Position; float2 at : AT; };
 

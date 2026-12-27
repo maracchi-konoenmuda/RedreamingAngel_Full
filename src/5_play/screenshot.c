@@ -11,6 +11,7 @@
 #include <wincodec.h>
 
 enum { MOST_OF_A_NAME = 999 };             /* of the same moment; then something else is wrong */
+enum { SIDE_ROOM = 24, PLACE_ROOM = 80 };  /* letters: "right 12.34", and two of these with a height; the rest is to spare */
 
 static void section_name(const struct dance_text *text, double at, const wchar_t *otherwise, wchar_t name[TEXT_ROOM])
 {
@@ -24,24 +25,24 @@ static void dance_name(const struct dance_text *text, wchar_t name[TEXT_ROOM])
 }
 
 /* As the numbers on the stage say it. What is in the middle once it is rounded has no side. */
-static void side_in_words(float metres, const wchar_t *below, const wchar_t *above, wchar_t to[24])
+static void side_in_words(float metres, const wchar_t *below, const wchar_t *above, wchar_t to[SIDE_ROOM])
 {
-    double rounded = round(fabs(metres) * 100) / 100;
-    if (rounded == 0) wcscpy_s(to, 24, L"0.00");
-    else swprintf_s(to, 24, L"%s %.2f", metres < 0 ? below : above, rounded);
+    double rounded = round(fabs(metres) * 100) / 100;    /* to whole centimetres, as it is written */
+    if (rounded == 0) wcscpy_s(to, SIDE_ROOM, L"0.00");
+    else swprintf_s(to, SIDE_ROOM, L"%s %.2f", metres < 0 ? below : above, rounded);
 }
 
-static void place_in_words(const float p[3], wchar_t to[80])
+static void place_in_words(const float p[3], wchar_t to[PLACE_ROOM])
 {
-    wchar_t beside[24], before[24];
+    wchar_t beside[SIDE_ROOM], before[SIDE_ROOM];
     side_in_words(p[0], L"right", L"left", beside);    /* the audience sees +x at its left */
     side_in_words(p[2], L"back", L"front", before);
-    swprintf_s(to, 80, L"%s, %s, %.2f m high", beside, before, p[1]);
+    swprintf_s(to, PLACE_ROOM, L"%s, %s, %.2f m high", beside, before, p[1]);
 }
 
 void screenshot_about(const struct dance_text *text, double at, const struct camera *camera, wchar_t about[ABOUT_ROOM])
 {
-    wchar_t dance[TEXT_ROOM], time[16], section[TEXT_ROOM], bar[40] = L"Outside of all bars", eye[80], target[80];
+    wchar_t dance[TEXT_ROOM], time[16], section[TEXT_ROOM], bar[40] = L"Outside of all bars", eye[PLACE_ROOM], target[PLACE_ROOM];
     struct count c = dance_text_count(text, at);
     dance_name(text, dance);
     time_in_words(at, time);

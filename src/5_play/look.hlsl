@@ -13,6 +13,9 @@ static const float EDGE_LIGHT = 1.6;               /* how strong it is */
 static const float EDGE_LIGHT_WIDTH = 0.004;       /* m */
 static const float EDGE_LIGHT_OWN_HUE = 0.35;      /* how far it leans from the light's hue to the stuff's own */
 static const float GAP_BEHIND_EDGE = 0.03;         /* m; with less than that behind it, a silhouette is none */
+static const float EDGE_LIGHT_LEAST = 1, EDGE_LIGHT_MOST = 24;    /* pixels: from far away it is still seen, and close up it does not reach for gaps far off */
+static const uint WAYS_TO_A_GAP = 8;               /* all round, so that an edge is found whichever way it runs */
+static const float WAY_TO_WAY = 0.785398;          /* rad; an eighth of a turn */
 
 /* ---- Hair ---- */
 
@@ -63,9 +66,9 @@ float before_a_gap(int2 pixel, uint sample_of_it, float metres, float width)
     uint across, down, samples;
     depths.GetDimensions(across, down, samples);
     float furthest = 0;
-    [unroll] for (uint i = 0; i < 8; i++) {
+    [unroll] for (uint i = 0; i < WAYS_TO_A_GAP; i++) {
         float2 way;
-        sincos(i * 0.785398, way.y, way.x);
+        sincos(i * WAY_TO_WAY, way.y, way.x);
         int2 there = clamp(int2(round(pixel + way * width)), 0, int2(across, down) - 1);
         furthest = max(furthest, metres_away(depths.Load(there, sample_of_it)));
     }
@@ -145,7 +148,7 @@ float4 drawn_look(corner c, bool front, uint number_of_sample)
     depths.GetDimensions(across, down, samples);
     float away = dot(c.place - eye, forward);
     float pixels_a_metre = 0.5 * down * camera.upwards / away;
-    result += edge * before_a_gap(int2(c.position.xy), number_of_sample, away, clamp(EDGE_LIGHT_WIDTH * pixels_a_metre, 1, 24));
+    result += edge * before_a_gap(int2(c.position.xy), number_of_sample, away, clamp(EDGE_LIGHT_WIDTH * pixels_a_metre, EDGE_LIGHT_LEAST, EDGE_LIGHT_MOST));
     return float4(as_seen(result), 1 - saturate(max(glow.r, max(glow.g, glow.b))));
 }
 
