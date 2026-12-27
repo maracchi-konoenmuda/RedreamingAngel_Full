@@ -203,7 +203,7 @@ static void take_foot(const char *said)
 static void take_reach(const char *said)
 {
     static const char *const WHAT[REACHES_WORDS] = { "cheek", "hip", "hand" };
-    static const char REACH[] = "reach needs its frames, which hand, and cheek, hip, or hand with the side and the name of another dancer, as in: reach 2600-2650 left hand right Dracaene";
+    static const char REACH[] = "reach needs its frames, which hand, and cheek, hip, or hand with the side and the name of another dancer, as in: reach 2600-2650 left hand right <her name>";
     struct reach_text *r = &text.reaches[text.reach_count];
     char side[16], what[16], other[16];
     int end = 0, name = 0;
