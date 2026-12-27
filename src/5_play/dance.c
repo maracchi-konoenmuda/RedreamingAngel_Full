@@ -141,8 +141,11 @@ void dance_step(int by)
 {
     /* From the frame that is shown; once it is paused, the sound card may tell a moment a little later. */
     int to = dance_text_frame(song_at()) + by, last = (int)ceil(dance_length() * FRAMES_A_SECOND - SAME_FRAME) - 1;
+    to = max(0, min(to, last));
+    /* Two sections can share a frame. Where it is the repeated one's first, that one is meant: it is the one to go on with. */
+    double from = repeated_from(song_at()).from;
     song_pause();
-    go_to((double)max(0, min(to, last)) / FRAMES_A_SECOND, false);
+    go_to(dance_text_frame(from) == to ? from : (double)to / FRAMES_A_SECOND, false);
 }
 
 void dance_begin(void) { song_begin(repeated_from(0)); }

@@ -173,6 +173,25 @@ static void repeats_and_jumps(const wchar_t *data)
     check(dances_at(&next, 1, 0.0002) && !strcmp(next.repeat, "One"), "but the next section that is played is");
 }
 
+/* Here bar 2 begins at 2.505 s, within frame 150. At half speed two pictures show that frame: of section One at 2.5 s, of section Two at 2.5083 s. */
+static void repeats_from_within_a_frame(const wchar_t *data)
+{
+    char text[sizeof DANCE_TEXT + 2];
+    int before = (int)(strstr(DANCE_TEXT, "first-bar 0.5") - DANCE_TEXT) + 13;
+    int length = sprintf_s(text, sizeof text, "%.*s05%s", before, DANCE_TEXT, DANCE_TEXT + before);
+    write_file(data, L"within.txt", text, (size_t)length);
+    dance_file = L"build\\tests\\review-data\\within.txt";
+    show("review-within", data, "0 key F6\n0 key -\n5.016666 key R\n5.016666 key Space\n5.016666 write\n5.016666 key .\n5.016666 key ,\n5.016666 write\n5.016666 key Space\n5.516666 write\n"
+                                "5.516666 key R\n5.516666 key F6\n10.533332 key R\n10.533332 key ,\n10.533332 write\n10.533332 key .\n10.533332 write\n");
+    dance_file = NULL;
+    struct now begins = now_written(0), again = now_written(1), goes_on = now_written(2), earlier = now_written(3), edge = now_written(4);
+    check(begins.frame == 150 && near_to(begins.at, 2.5083, 0.0001) && !strcmp(begins.section, "Two") && !strcmp(begins.repeat, "Two"), "a section that begins within a frame is shown and repeated from there");
+    check(again.frame == 150 && !strcmp(again.section, "Two") && !strcmp(again.repeat, "Two"), "a step on and one back come to the same frame of the same section");
+    check(near_to(goes_on.at, 2.755, 0.0002) && !strcmp(goes_on.repeat, "Two"), "and Space goes on from where it begins");
+    check(earlier.frame == 149 && !strcmp(earlier.section, "One") && !strcmp(earlier.repeat, "One"), "a frame earlier it is the section before");
+    check(edge.frame == 150 && !strcmp(edge.section, "One") && !strcmp(edge.repeat, "One"), "whose last frame is this one too");
+}
+
 /* A real one is handed sound by a thread of its own. The song is silent here. */
 static void real_card(void)
 {
@@ -249,6 +268,7 @@ int main(void)
     speeds(data);
     repeats(data);
     repeats_and_jumps(data);
+    repeats_from_within_a_frame(data);
     real_card();
     shown_beside_the_time(data);
     list_of_keys(data);
