@@ -16,7 +16,9 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `speaker.c` | hands sound to Windows and says what is heard; also the made-up sound card |
 | `character.c` | reads a character's file of the earlier project, and says what is wrong with it |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip |
-| `figure.c`, `figure.hlsl` | draws each character in the colors of her textures |
+| `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, in passes over all of them: how far away everything is, then the colors, then the outlines, then what lies over them; faces and eyes in the plain colors of their textures |
+| `look.hlsl` | the drawn look of bodies, hair and clothes, and the outlines |
+| `layout.h` | how vertices, bones, materials and the camera lie in memory: the one header that both C and HLSL read |
 | `floor.c`, `floor.hlsl` | the floor and its dots; from below only the dots |
 | `axes.c`, `axes.hlsl` | the ball in the upper right corner with the axes x, y and z |
 | `words.c`, `words.hlsl` | words over the picture |
