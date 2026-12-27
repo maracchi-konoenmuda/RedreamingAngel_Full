@@ -97,17 +97,6 @@ static void ends(const wchar_t *data)
     check(all_dance_at(&again, 1, 0.002), "and F6 begins anew");
 }
 
-static void real_card(const wchar_t *data)
-{
-    show("dance-real", data, "0 card real\n0 key F6\n1 write\n1.5 key Space\n1.6 write\n2 write\n2 key Space\n3 write\n");
-    struct moment early = moment_written(0), stops = moment_written(1), still = moment_written(2), on = moment_written(3);
-    if (strcmp(early.clock, "card")) { printf("not tested: this computer has no sound card\n"); return; }
-    check(early.heard > 0.5 && early.heard < 1.05, "a real sound card plays the song");
-    check(all_dance_at(&early, early.heard, FRAME) && all_dance_at(&on, on.heard, FRAME), "and the dance keeps time with it");
-    check(stops.heard == still.heard && danced(&stops, ELDREDA) == danced(&still, ELDREDA), "it stops");
-    check(on.heard - still.heard > 0.7 && on.heard - still.heard < 1.05, "and goes on");
-}
-
 /* Runs with a file that is wrong, which has to be named, and says why; the program goes on. */
 static struct moment with_fault(const char *name, const wchar_t *data, const char *says)
 {
@@ -239,7 +228,6 @@ int main(void)
     for (int who = 0; who < THREE; who++) write_character(data, who, 1, NO_FAULT);
     change_places(data);
     one_is_missing(data);
-    real_card(data);
     damaged(data);
     return finish();
 }

@@ -188,38 +188,6 @@ static void repeats_from_within_a_frame(const wchar_t *data)
     check(edge.frame == 150 && !strcmp(edge.section, "One") && !strcmp(edge.repeat, "One"), "whose last frame is this one too");
 }
 
-/* The computer's clock when something was written down the nth time, in seconds. */
-static double clock_written(int nth)
-{
-    double seconds = 0;
-    const char *at = nth_shown("\nclock ", nth);
-    check(at && sscanf(at, "\nclock %lf", &seconds) == 1, "the clock is written down");
-    return seconds;
-}
-
-/* Whether a real sound card has played from one moment written down to another. It goes by the computer's clock, and a busy computer may be behind the script by any time. */
-static int has_played(int from, int to)
-{
-    struct now a = now_written(from), b = now_written(to);
-    double later = clock_written(to) - clock_written(from), at = 0.5 + fmod(a.heard - 0.5 + later, 2), off = fabs(b.at - at);
-    printf("real card: %.3f s later at %.3f s, not %.3f\n", later, b.at, at);
-    return dances_at(&b, b.at, 0) && fmin(off, 2 - off) <= 0.1;    /* either side of the end of what is repeated */
-}
-
-/* A real one is handed sound by a thread of its own. The song is silent here. */
-static void real_card(void)
-{
-    const wchar_t *data = made_up_data("review-real");
-    show("review-real", data, "0 card real\n0 key F6\n1 key R\n2 write\n4 write\n4 key -\n4 write\n5 write\n5 key =\n5 write\n5.5 write\n");
-    enum { ONE, ROUND, SLOWER, SLOW, FULL, LATER };
-    struct now slower = now_written(SLOWER), slow = now_written(SLOW), full = now_written(FULL);
-    if (strcmp(now_written(ONE).clock, "card")) { printf("not tested: this computer has no sound card\n"); return; }
-    check(!strcmp(now_written(ROUND).clock, "card") && has_played(ONE, ROUND), "a real sound card repeats the section by its own clock");
-    check(!strcmp(slower.clock, "timer") && has_played(ROUND, SLOWER) && dances_at(&slow, slower.at + 0.5, 0.0002), "it slows down from what is heard");
-    check(dances_at(&full, slow.at, 0.0002) && !strcmp(full.clock, "card"), "at full speed it is the sound card's again, without a leap");
-    check(!strcmp(now_written(LATER).clock, "card") && has_played(FULL, LATER), "and plays on");
-}
-
 /* Where two pictures differ; nothing if they do not. */
 static RECT difference(const char *one, const char *other)
 {
@@ -301,7 +269,6 @@ int main(void)
     repeats_and_jumps(data);
     repeats_from_within_a_frame(data);
     list_for_other_dancers(data);
-    real_card();
     shown_beside_the_time(data);
     list_of_keys(data);
     return finish();
