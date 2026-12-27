@@ -34,7 +34,11 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `panel.hlsli` | what the shaders of the words and of the timeline share |
 | `timeline.c`, `timeline.hlsl` | the timeline along the bottom, and which moment lies under the mouse |
 | `private_files.c` | which private files are missing or cannot be used |
-| `gpu.c` | Direct3D 12: device, textures, what hides what, pictures in the window, pictures as files |
+| `gpu.c` | Direct3D 12: the device, and one picture after another in the window |
+| `gpu_memory.c` | what lies in the graphics card's memory: buffers, textures, what each picture brings |
+| `gpu_pipeline.c` | what a shader is given, and how what it draws comes into the picture: what hides what |
+| `gpu_pictures.c` | the pictures that are drawn onto, and changing their size |
+| `gpu_file.c` | a picture as a file |
 | `script.c` | plays the script of a hidden run |
 | `report.c` | writes down what is shown, or why the program stops |
 | `times.c` | counts pictures, and how long they take |

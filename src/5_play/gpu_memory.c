@@ -1,0 +1,187 @@
+/* gpu_memory.c: what lies in the graphics card's memory: buffers, textures, and room for what each picture brings.
+ * In:     what the parts of the stage want to have there
+ * Out:    buffers and textures that shaders can read
+ * Test:   tests/5_play/test_look.c */
+#include "gpu_inside.h"
+#include "report.h"
+#include <string.h>
+
+enum { MOST_TEXTURES = 256 };             /* the three have some 10 each in every outfit */
+enum { MOST_SETS = 128 };                 /* of textures; one for each material, and the three have some 8 each */
+enum { PICTURE_ROOM = 4 << 20 };          /* bytes; a character's face and joints take a tenth of it */
+_Static_assert(GPU_DEPTH_VIEW == MOST_SETS * GPU_TEXTURES, "what is drawn is read from behind the sets");
+
+static ID3D12GraphicsCommandList *copying;    /* its own, as something may be copied while a picture is put together */
+static ID3D12CommandAllocator *copying_from;
+static ID3D12DescriptorHeap *view_heap;       /* what the shaders may read */
+static ID3D12Resource *textures[MOST_TEXTURES];
+static int texture_count, set_count;
+static UINT view_step;
+static struct { ID3D12Resource *memory; unsigned char *place; size_t used; } rooms[GPU_FRAMES];    /* what gpu_for_this_picture gives out */
+
+ID3D12DescriptorHeap *gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE type, UINT count, D3D12_DESCRIPTOR_HEAP_FLAGS flags)
+{
+    D3D12_DESCRIPTOR_HEAP_DESC about = { .Type = type, .NumDescriptors = count, .Flags = flags };
+    ID3D12DescriptorHeap *heap;
+    gpu_must(ID3D12Device_CreateDescriptorHeap(gpu.device, &about, &IID_ID3D12DescriptorHeap, (void **)&heap), "make a heap");
+    return heap;
+}
+
+ID3D12Resource *gpu_make_buffer(size_t size, D3D12_HEAP_TYPE type, D3D12_RESOURCE_STATES state)
+{
+    D3D12_HEAP_PROPERTIES heap = { .Type = type };
+    D3D12_RESOURCE_DESC about = {
+        .Dimension = D3D12_RESOURCE_DIMENSION_BUFFER, .Width = size, .Height = 1, .DepthOrArraySize = 1, .MipLevels = 1,
+        .SampleDesc = { 1, 0 }, .Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR,
+    };
+    ID3D12Resource *buffer;
+    gpu_must(ID3D12Device_CreateCommittedResource(gpu.device, &heap, D3D12_HEAP_FLAG_NONE, &about, state, NULL,
+                                              &IID_ID3D12Resource, (void **)&buffer), "get memory");
+    return buffer;
+}
+
+ID3D12Resource *gpu_make_picture(DXGI_FORMAT format, UINT wide, UINT high, UINT mips, D3D12_RESOURCE_STATES state)
+{
+    D3D12_HEAP_PROPERTIES heap = { .Type = D3D12_HEAP_TYPE_DEFAULT };
+    D3D12_RESOURCE_DESC about = {
+        .Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D, .Width = wide, .Height = high, .DepthOrArraySize = 1, .MipLevels = (UINT16)mips,
+        .Format = format, .SampleDesc = { 1, 0 }, .Flags = format == GPU_DEPTH_BITS ? D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL : 0,
+    };
+    if (format == GPU_ASIDE_FORMAT) about.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
+    D3D12_CLEAR_VALUE cleared = { .Format = format == GPU_DEPTH_BITS ? GPU_DEPTH_FORMAT : format };    /* the colors: 0 */
+    if (format == GPU_DEPTH_BITS) cleared.DepthStencil = (D3D12_DEPTH_STENCIL_VALUE){ 1, 0 };
+    ID3D12Resource *picture;
+    gpu_must(ID3D12Device_CreateCommittedResource(gpu.device, &heap, D3D12_HEAP_FLAG_NONE, &about, state, about.Flags ? &cleared : NULL,
+                                              &IID_ID3D12Resource, (void **)&picture), "get memory for a picture");
+    return picture;
+}
+
+void gpu_memory_start(void)
+{
+    view_heap = gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, GPU_VIEWS, D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE);
+    view_step = ID3D12Device_GetDescriptorHandleIncrementSize(gpu.device, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+    for (int i = 0; i < GPU_FRAMES; i++) {
+        rooms[i].memory = gpu_make_buffer(PICTURE_ROOM, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+        gpu_must(ID3D12Resource_Map(rooms[i].memory, 0, (&(D3D12_RANGE){ 0, 0 }), (void **)&rooms[i].place), "write to memory");
+    }
+    gpu_must(ID3D12Device_CreateCommandAllocator(gpu.device, D3D12_COMMAND_LIST_TYPE_DIRECT, &IID_ID3D12CommandAllocator, (void **)&copying_from),
+             "make room for copying");
+    gpu_must(ID3D12Device_CreateCommandList(gpu.device, 0, D3D12_COMMAND_LIST_TYPE_DIRECT, copying_from, NULL,
+                                            &IID_ID3D12GraphicsCommandList, (void **)&copying), "make a list for copying");
+    gpu_must(ID3D12GraphicsCommandList_Close(copying), "close the list for copying");
+}
+
+void gpu_memory_stop(void)
+{
+    for (int i = 0; i < GPU_FRAMES; i++) ID3D12Resource_Release(rooms[i].memory);
+    for (int i = 0; i < texture_count; i++) ID3D12Resource_Release(textures[i]);
+    ID3D12GraphicsCommandList_Release(copying);
+    ID3D12CommandAllocator_Release(copying_from);
+    ID3D12DescriptorHeap_Release(view_heap);
+}
+
+void gpu_memory_begin(void)
+{
+    rooms[gpu.current].used = 0;
+    ID3D12GraphicsCommandList_SetDescriptorHeaps(gpu.list, 1, &view_heap);
+}
+
+static void begin_to_copy(void)
+{
+    gpu_must(ID3D12CommandAllocator_Reset(copying_from), "begin to copy");
+    gpu_must(ID3D12GraphicsCommandList_Reset(copying, copying_from, NULL), "begin to copy");
+}
+
+/* Waits until it is copied, so that what it was copied from can be released. */
+static void copy_now(void)
+{
+    gpu_must(ID3D12GraphicsCommandList_Close(copying), "copy");
+    ID3D12CommandList *lists[] = { (ID3D12CommandList *)copying };
+    ID3D12CommandQueue_ExecuteCommandLists(gpu.queue, 1, lists);
+    gpu_wait_for(gpu_mark());
+}
+
+/* In the card's own memory, as it is read for every picture and the way there from the computer's is slow. Direct3D itself
+ * takes a buffer from D3D12_RESOURCE_STATE_COMMON to what it is used for, and back after each list of commands. */
+ID3D12Resource *gpu_buffer(const void *data, size_t size)
+{
+    ID3D12Resource *copy = gpu_make_buffer(size, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+    ID3D12Resource *buffer = gpu_make_buffer(size, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_STATE_COMMON);
+    void *place;
+    gpu_must(ID3D12Resource_Map(copy, 0, (&(D3D12_RANGE){ 0, 0 }), &place), "write to memory");
+    memcpy(place, data, size);
+    ID3D12Resource_Unmap(copy, 0, NULL);
+    begin_to_copy();
+    ID3D12GraphicsCommandList_CopyBufferRegion(copying, buffer, 0, copy, 0, size);
+    copy_now();
+    ID3D12Resource_Release(copy);
+    return buffer;
+}
+
+int gpu_texture(const void *data, DXGI_FORMAT format, UINT wide, UINT high, UINT mips, bool packed)
+{
+    if (texture_count == MOST_TEXTURES) report_stop("There are more than %d textures.", MOST_TEXTURES);
+    ID3D12Resource *texture = gpu_make_picture(format, wide, high, mips, D3D12_RESOURCE_STATE_COPY_DEST);
+    D3D12_RESOURCE_DESC about;
+    ID3D12Resource_GetDesc(texture, &about);
+    D3D12_PLACED_SUBRESOURCE_FOOTPRINT layouts[D3D12_REQ_MIP_LEVELS];
+    UINT64 size;
+    ID3D12Device_GetCopyableFootprints(gpu.device, &about, 0, mips, 0, layouts, NULL, NULL, &size);
+    ID3D12Resource *copy = gpu_make_buffer((size_t)size, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+    unsigned char *place;
+    gpu_must(ID3D12Resource_Map(copy, 0, (&(D3D12_RANGE){ 0, 0 }), (void **)&place), "write to memory");
+
+    begin_to_copy();
+    const unsigned char *from = data;
+    for (UINT mip = 0; mip < mips; mip++) {
+        UINT across = max(wide >> mip, 1), rows = max(high >> mip, 1);
+        size_t row = packed ? (size_t)(across + 3) / 4 * 16 : (size_t)across * 4;
+        if (packed) rows = (rows + 3) / 4;
+        for (UINT y = 0; y < rows; y++, from += row) memcpy(place + layouts[mip].Offset + (size_t)y * layouts[mip].Footprint.RowPitch, from, row);
+        D3D12_TEXTURE_COPY_LOCATION source = { .pResource = copy, .Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT, .PlacedFootprint = layouts[mip] };
+        D3D12_TEXTURE_COPY_LOCATION target = { .pResource = texture, .Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX, .SubresourceIndex = mip };
+        ID3D12GraphicsCommandList_CopyTextureRegion(copying, &target, 0, 0, 0, &source, NULL);
+    }
+    ID3D12Resource_Unmap(copy, 0, NULL);
+    gpu_change(copying, texture, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    copy_now();
+    ID3D12Resource_Release(copy);
+
+    textures[texture_count] = texture;
+    return texture_count++;
+}
+
+D3D12_CPU_DESCRIPTOR_HANDLE gpu_view_place(int view)
+{
+    D3D12_CPU_DESCRIPTOR_HANDLE place;
+    ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(view_heap, &place);
+    place.ptr += (SIZE_T)view * view_step;
+    return place;
+}
+
+void gpu_use_views(ID3D12GraphicsCommandList *to, enum gpu_root as, int first)
+{
+    D3D12_GPU_DESCRIPTOR_HANDLE place;
+    ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart(view_heap, &place);
+    place.ptr += (UINT64)first * view_step;
+    ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(to, as, place);
+}
+
+int gpu_texture_set(const int together[GPU_TEXTURES])
+{
+    if (set_count == MOST_SETS) report_stop("There are more than %d materials.", MOST_SETS);
+    for (int i = 0; i < GPU_TEXTURES; i++)
+        ID3D12Device_CreateShaderResourceView(gpu.device, textures[together[i]], NULL, gpu_view_place(set_count * GPU_TEXTURES + i));
+    return set_count++;
+}
+
+void gpu_use_texture_set(ID3D12GraphicsCommandList *to, int set) { gpu_use_views(to, GPU_ROOT_TEXTURES, set * GPU_TEXTURES); }
+
+void *gpu_for_this_picture(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place)
+{
+    size_t at = rooms[gpu.current].used;
+    if (size > PICTURE_ROOM - at) report_stop("A picture needs more than %d bytes.", PICTURE_ROOM);
+    rooms[gpu.current].used = min((at + size + GPU_PLACED_AT - 1) & ~(size_t)(GPU_PLACED_AT - 1), PICTURE_ROOM);
+    *place = ID3D12Resource_GetGPUVirtualAddress(rooms[gpu.current].memory) + at;
+    return rooms[gpu.current].place + at;
+}
