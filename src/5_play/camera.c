@@ -10,11 +10,11 @@ static const float TURN_PER_PIXEL = 0.005f;         /* a drag over a third of th
 static const float CLOSER_PER_NOTCH = 0.9f;     /* seven notches halve the distance */
 static const float NEAREST = 0.2f, FARTHEST = 60;   /* m; a hand fills the picture, and the whole stage is small in it */
 static const float NEAR_PLANE = 0.05f;              /* m; nearer than the camera ever comes to what it looks at */
+static const float TOO_NEAR = 0.1f;                 /* m; what is written at such a place would cover the whole picture */
+
 const float CAMERA_VIEW_DEGREES = 35;               /* narrow, so that bodies are not stretched at the edges */
 /* From the audience, at the height of its eyes; all three and the room for their steps are in the picture. */
 const struct camera CAMERA_START = { .target = { 0, 1, 0 }, .tilt = 0.09f, .distance = 8 };
-
-static const float TOO_NEAR = 0.1f;                 /* m; what is written at such a place would cover the whole picture */
 
 static float between(float low, float value, float high) { return value < low ? low : value > high ? high : value; }
 

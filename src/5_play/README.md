@@ -18,7 +18,9 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `dance.c` | has the dancers stand on their marks and dance, in the outfit each wears, by the moment of the song; goes to another moment, section or frame, slows down and repeats |
 | `song.c` | reads and plays the song, and keeps the moment of it |
 | `speaker.c` | hands sound to Windows and says what is heard; also the made-up sound card |
-| `character.c` | reads a character's file of the earlier project, or an outfit's, which borrows from its character's what it does not hold itself; says what is wrong with it |
+| `character.c` | reads a character's file of the earlier project, or an outfit's; says what is wrong with it |
+| `outfit.c` | what an outfit's file borrows from its character's, as it does not hold it itself |
+| `character_inside.h` | what these two share |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip |
 | `picture.c` | the list of all steps that make a picture, in order, each with what it reads and what it writes |
 | `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, one layer for each step that asks for it: their shadows, how far away they are, faces, eyes, bangs, the other colors, outlines, and what lies over them |
