@@ -13,12 +13,12 @@ void axes_start(void)
     pipeline = gpu_pipeline(axes_vs, sizeof axes_vs, axes_ps, sizeof axes_ps, GPU_ON_WINDOW | GPU_BLENDED);
 }
 
-void axes_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, int width, int height, UINT dots_per_inch)
+void axes_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct window_size window)
 {
-    struct camera_values values = camera_values(camera, (float)width / (float)height);
-    values.own_0 = (float)width;
-    values.own_1 = (float)height;
-    values.own_2 = (float)dots_per_inch / 96;
+    struct camera_values values = camera_values(camera, width_by_height(window));
+    values.own_0 = (float)window.width;
+    values.own_1 = (float)window.height;
+    values.own_2 = (float)window.dots_per_inch / USER_DEFAULT_SCREEN_DPI;
     ID3D12GraphicsCommandList_SetPipelineState(list, pipeline);
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof values / 4, &values, 0);
     ID3D12GraphicsCommandList_DrawInstanced(list, 4, 1, 0, 0);

@@ -4,6 +4,7 @@
  * Test:   tests/5_play/test_review.c */
 #pragma once
 #include "gpu.h"
+#include "words.h"
 #include <stdbool.h>
 
 enum {
@@ -20,6 +21,6 @@ void keys_press(WPARAM key, bool with_shift, bool again);    /* again: it is hel
 
 void keys_show_or_not(void);                                 /* at first the list is not shown */
 bool keys_shown(void);
-/* width, height: of the room for the list, from the picture's upper left corner. Its letters are smaller where they would not fit. */
-void keys_draw(ID3D12GraphicsCommandList *list, int width, int height, int picture_width, int picture_height, UINT dots_per_inch);
+/* height: of the room for the list, from the window's upper edge. Its letters are smaller where they would not fit. */
+void keys_draw(ID3D12GraphicsCommandList *list, struct window_size window, int height);
 void keys_write_down(void);                                  /* a line for each */

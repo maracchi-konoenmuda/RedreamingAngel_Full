@@ -50,7 +50,7 @@ static float widths[NUMBER_COUNT];         /* pixels of the paper */
 
 /* They grow with the stage, but can always be read; and seen from very far away they get small, or they would lie on each other. */
 static const float LETTERS = 0.13f;        /* m */
-static const float SMALLEST = 15, LARGEST = 40;    /* pixels, on a screen of 96 dots per inch and up to 1080 pixels high */
+static const float SMALLEST = 15, LARGEST = 40;    /* units, as words.h has them */
 static const float MOST_OF_A_METRE = 0.25f;
 static const float FROM_SIDE = 4;          /* pixels; a number that would be cut off at the picture's side is moved in */
 
@@ -109,7 +109,7 @@ void marks_stop(void)
 }
 
 /* Where a number lies in the picture. Gives back false if its place is not seen. */
-static bool place_number(int i, const struct camera *camera, struct marks_window window, struct mark_number *n)
+static bool place_number(int i, const struct camera *camera, struct window_size window, struct mark_number *n)
 {
     struct camera_view v = camera_look(camera);
     float seen[3], away = 0, right = 0, up = 0;
@@ -120,7 +120,7 @@ static bool place_number(int i, const struct camera *camera, struct marks_window
     float x = window.width / 2.0f + right * metre, y = window.height / 2.0f - up * metre;
     if (x < 0 || y < 0 || x > window.width || y > window.height) return false;
 
-    float unit = max(window.dots_per_inch / 96.0f, window.height / 1080.0f);
+    float unit = (float)words_unit(window);
     float letters = min(max(LETTERS * metre, SMALLEST * unit), min(LARGEST * unit, MOST_OF_A_METRE * metre));
     float smaller = letters / PAPER_LETTERS, width = widths[i] * smaller, height = PAPER_ROW * smaller;
     float inside = window.width - width / 2 - FROM_SIDE;
@@ -130,7 +130,7 @@ static bool place_number(int i, const struct camera *camera, struct marks_window
 }
 
 /* Those that are seen, and which they are. A number that would lie on one before it in the list is left out. */
-static int place_numbers(const struct camera *camera, struct marks_window window, struct mark_number placed[NUMBER_COUNT], int which[NUMBER_COUNT])
+static int place_numbers(const struct camera *camera, struct window_size window, struct mark_number placed[NUMBER_COUNT], int which[NUMBER_COUNT])
 {
     int count = 0;
     for (int i = 0; i < NUMBER_COUNT; i++) {
@@ -148,9 +148,9 @@ static int place_numbers(const struct camera *camera, struct marks_window window
     return count;
 }
 
-void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct marks_window window)
+void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct window_size window)
 {
-    struct camera_values values = camera_values(camera, (float)window.width / (float)window.height);
+    struct camera_values values = camera_values(camera, width_by_height(window));
     values.own_0 = (float)window.width;
     values.own_1 = (float)window.height;
     ID3D12GraphicsCommandList_SetPipelineState(list, line_pipeline);
@@ -170,7 +170,7 @@ void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, st
     ID3D12GraphicsCommandList_DrawInstanced(list, 4, (UINT)count, 0, 0);
 }
 
-void marks_write_down(const struct camera *camera, struct marks_window window)
+void marks_write_down(const struct camera *camera, struct window_size window)
 {
     struct mark_number placed[NUMBER_COUNT];
     int which[NUMBER_COUNT], count = place_numbers(camera, window, placed, which);

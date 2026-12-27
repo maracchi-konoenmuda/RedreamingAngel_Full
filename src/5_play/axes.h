@@ -5,7 +5,8 @@
 #pragma once
 #include "camera.h"
 #include "gpu.h"
+#include "words.h"
 
 void axes_start(void);
-void axes_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, int width, int height, UINT dots_per_inch);
+void axes_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct window_size window);
 void axes_stop(void);

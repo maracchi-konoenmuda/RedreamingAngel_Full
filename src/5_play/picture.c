@@ -8,7 +8,6 @@
 
 typedef ID3D12GraphicsCommandList List;
 
-static float width_by_height(const struct picture *p) { return (float)p->width / (float)p->height; }
 static bool from_below(const struct picture *p)
 {
     struct camera_view v = camera_look(p->camera);
@@ -32,10 +31,10 @@ struct step {
     };
 };
 
-static void draw_floor(List *list, const struct picture *p) { floor_draw(list, p->camera, width_by_height(p)); }
+static void draw_floor(List *list, const struct picture *p) { floor_draw(list, p->camera, width_by_height(p->window)); }
 static void draw_floor_behind(List *list, const struct picture *p) { if (!from_below(p)) draw_floor(list, p); }
 static void draw_floor_before(List *list, const struct picture *p) { if (from_below(p)) draw_floor(list, p); }
-static void draw_marks(List *list, const struct picture *p) { if (p->with_marks) marks_draw(list, p->camera, p->marks); }
+static void draw_marks(List *list, const struct picture *p) { if (p->with_marks) marks_draw(list, p->camera, p->window); }
 static void draw_writing(List *list, const struct picture *p) { p->write(list, p->with); }
 
 /* The sizes of what glows, from half the window's on. */
@@ -78,16 +77,16 @@ static const struct step STEPS[] = {
 
 void picture_draw(const struct picture *p)
 {
-    ID3D12GraphicsCommandList *list = gpu_begin(p->width, p->height);
+    ID3D12GraphicsCommandList *list = gpu_begin(p->window.width, p->window.height);
     figures_place(p->dancers, p->figures, p->poses);
     for (int i = 0; i < _countof(STEPS); i++) {
         const struct step *s = &STEPS[i];
         if (s->kind == SMOOTHED) { gpu_smooth(s->reads, s->writes); continue; }
         gpu_step(s->reads, s->writes);
         switch (s->kind) {
-        case DANCERS: figures_draw(list, s->layer, p->dancers, p->figures, p->camera, width_by_height(p)); break;
+        case DANCERS: figures_draw(list, s->layer, p->dancers, p->figures, p->camera, width_by_height(p->window)); break;
         case DRAWN: s->draw(list, p); break;
-        case GLOW: glow_draw(list, s->glow, p->width, p->height); break;
+        case GLOW: glow_draw(list, s->glow, p->window.width, p->window.height); break;
         }
     }
 }

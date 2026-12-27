@@ -54,33 +54,17 @@ static bool mouse_is_here;
 
 static bool next_picture(HWND window);
 
-/* In dots per inch. Hidden, it is the same on every computer. */
-static UINT letter_size(HWND window) { return report_hidden() ? 96 : GetDpiForWindow(window); }
-
-static struct timeline_window for_timeline(HWND window)
-{
-    RECT inside;
-    GetClientRect(window, &inside);
-    return (struct timeline_window){ inside.right, inside.bottom, letter_size(window) };
-}
-
-static struct marks_window for_marks(HWND window)
-{
-    struct timeline_window whole = for_timeline(window);
-    return (struct marks_window){ whole.width, whole.height, whole.dots_per_inch };
-}
-
 /* A drag belongs to where it began: along the timeline it leaves the camera alone, and on the stage the song. */
 static void begin_drag(HWND window, UINT button, LPARAM place)
 {
     POINT at = { GET_X_LPARAM(place), GET_Y_LPARAM(place) };
     if (choosing) return;
-    enum timeline_part part = dragging || bare ? TIMELINE_NOT : timeline_hit(for_timeline(window), at);
+    enum timeline_part part = dragging || bare ? TIMELINE_NOT : timeline_hit(window_size_of(window), at);
     if (part != TIMELINE_NOT) {
         if (part != TIMELINE_MOMENTS || button != MK_LBUTTON) return;
         choosing = true;
         if (!report_hidden()) SetCapture(window);
-        dance_go_to(timeline_moment(for_timeline(window), at.x), true);
+        dance_go_to(timeline_moment(window_size_of(window), at.x), true);
         return;
     }
     dragging = button;
@@ -92,11 +76,10 @@ static void drag(HWND window, LPARAM place)
 {
     POINT to = { GET_X_LPARAM(place), GET_Y_LPARAM(place) };
     float right = (float)(to.x - mouse.x), down = (float)(to.y - mouse.y);
-    RECT inside;
-    GetClientRect(window, &inside);
+    int height = window_size_of(window).height;
     mouse = to;
     if (dragging == MK_LBUTTON) camera_turn(&camera, right, down);
-    else if (inside.bottom > 0) camera_slide(&camera, right, down, inside.bottom);
+    else if (height > 0) camera_slide(&camera, right, down, height);
 }
 
 static void end_choosing(void)
@@ -115,7 +98,7 @@ static void move_mouse(HWND window, LPARAM place)
         TrackMouseEvent(&leaves);
     }
     mouse_is_here = true;
-    if (choosing) dance_go_to(timeline_moment(for_timeline(window), mouse.x), true);
+    if (choosing) dance_go_to(timeline_moment(window_size_of(window), mouse.x), true);
 }
 
 /* What chooses a moment itself ends a drag along the timeline. */
@@ -264,50 +247,44 @@ static void go(double seconds)
 static const POINT *mouse_on_window(void) { return mouse_is_here && !dragging && !bare ? &mouse : NULL; }
 
 /* What lies over the stage and the dancers. corner: in a screenshot, in place of the list and of all that is said to the one at the window. */
-static void draw_writing(ID3D12GraphicsCommandList *list, HWND window, int width, int height, const struct words *corner)
+static void draw_writing(ID3D12GraphicsCommandList *list, struct window_size window, const struct words *corner)
 {
-    axes_draw(list, &camera, width, height, letter_size(window));
-    struct timeline_window whole = for_timeline(window);
-    if (!corner && keys_shown() && !notice.letters) keys_draw(list, width, timeline_top(whole), width, height, letter_size(window));
-    timeline_draw(list, whole, (struct timeline_now){ song_at(), dance_speed()->name, dance_repeats(), mouse_on_window() });
+    axes_draw(list, &camera, window);
+    if (!corner && keys_shown() && !notice.letters) keys_draw(list, window, timeline_top(window));
+    timeline_draw(list, window, (struct timeline_now){ song_at(), dance_speed()->name, dance_repeats(), mouse_on_window() });
     /* All of these begin in the same corner; one at a time can be read. */
-    if (corner) words_draw(corner, list, width, height);
-    else if (!keys_shown() && !notice.letters) words_draw(&faults, list, width, height);
+    if (corner) words_draw(corner, list, window.width, window.height);
+    else if (!keys_shown() && !notice.letters) words_draw(&faults, list, window.width, window.height);
 }
 
-struct writing { HWND window; int width, height; const struct words *corner; };
+struct writing { struct window_size window; const struct words *corner; };
 
 static void write_over(ID3D12GraphicsCommandList *list, const void *with)
 {
     const struct writing *w = with;
-    if (!bare) draw_writing(list, w->window, w->width, w->height, w->corner);
-    if (!w->corner) words_draw(&notice, list, w->width, w->height);
+    if (!bare) draw_writing(list, w->window, w->corner);
+    if (!w->corner) words_draw(&notice, list, w->window.width, w->window.height);
 }
 
-static void draw_all(HWND window, RECT inside, const struct words *corner)
+static void draw_all(struct window_size window, const struct words *corner)
 {
     const struct pose *poses[MOST_DANCERS] = { 0 };
     struct figure *worn[MOST_DANCERS] = { 0 };
     for (int i = 0; i < text->dancer_count; i++) if ((worn[i] = figures[i][dance_outfit(i)]) != NULL) poses[i] = dance_pose(i);
-    struct writing writing = { window, inside.right, inside.bottom, corner };
+    struct writing writing = { window, corner };
     picture_draw(&(struct picture){
-        .width = inside.right, .height = inside.bottom, .camera = &camera, .dancers = text->dancer_count, .figures = worn, .poses = poses,
-        .with_marks = !bare, .marks = for_marks(window), .write = write_over, .with = &writing,
+        .window = window, .camera = &camera, .dancers = text->dancer_count, .figures = worn, .poses = poses,
+        .with_marks = !bare, .write = write_over, .with = &writing,
     });
 }
 
 /* Gives back false when the window has no size, as while it is minimized. */
-static bool has_size(HWND window, RECT *inside)
-{
-    GetClientRect(window, inside);
-    return inside->right > 0 && inside->bottom > 0;
-}
+static bool has_size(struct window_size w) { return w.width > 0 && w.height > 0; }
 
-static bool draw(HWND window, const wchar_t *picture)
+static bool draw(struct window_size window, const wchar_t *picture)
 {
-    RECT inside;
-    if (!has_size(window, &inside)) return false;
-    draw_all(window, inside, NULL);
+    if (!has_size(window)) return false;
+    draw_all(window, NULL);
     gpu_end(picture);
     return true;
 }
@@ -342,23 +319,21 @@ static void take_pixels(const unsigned char *pixels, int width, int height, UINT
 }
 
 /* Draws what is seen once more, with the corner's words, and does not show that in the window. Without markings there are no words. */
-static void save_screenshot(HWND window)
+static void save_screenshot(struct window_size window)
 {
-    RECT inside;
-    if (!screenshot_wanted || !has_size(window, &inside)) return;
+    if (!screenshot_wanted || !has_size(window)) return;
     screenshot_wanted = false;
     wchar_t about[ABOUT_ROOM];
     screenshot_about(text, song_at(), &camera, about);
-    double unit = words_unit(inside.bottom, letter_size(window));
-    struct words corner = words_that_fit((const wchar_t *const[]){ about }, 1, CORNER_LETTERS, SMALLEST_LETTERS, CORNER_EDGE, unit, inside.right, inside.bottom);
-    draw_all(window, inside, &corner);
+    struct words corner = words_that_fit((const wchar_t *const[]){ about }, 1, CORNER_LETTERS, SMALLEST_LETTERS, CORNER_EDGE, window, window.height);
+    draw_all(window, &corner);
     gpu_end_unseen(take_pixels);
     gpu_finish();
     words_free(&corner);
     if (!bare) report_words("screenshot says", about, " | ");
 
     end_notice();
-    notice = words_that_fit((const wchar_t *const[]){ said }, 1, CORNER_LETTERS, SMALLEST_LETTERS, CORNER_EDGE, unit, inside.right, inside.bottom);
+    notice = words_that_fit((const wchar_t *const[]){ said }, 1, CORNER_LETTERS, SMALLEST_LETTERS, CORNER_EDGE, window, window.height);
     notice_left = NOTICE_SECONDS;
     report_words("notice", said, " ");
 }
@@ -376,7 +351,7 @@ static void write_down(HWND window, double moment)
     WideCharToMultiByte(CP_UTF8, 0, title, -1, in_utf8, sizeof in_utf8, NULL, NULL);
     report_line("title %s", in_utf8);
     dance_write_down();
-    timeline_write_down(for_timeline(window), song_at(), mouse_on_window());
+    timeline_write_down(window_size_of(window), song_at(), mouse_on_window());
     report_line("keys %s", keys_shown() && !bare ? "shown" : "hidden");
     report_line("markings %s", bare ? "hidden" : "shown");
 }
@@ -406,13 +381,13 @@ static void run_hidden(HWND window, const wchar_t *folder)
         char name[SCRIPT_NAME];
         wchar_t path[MAX_PATH];
         enum script_step step = script_play(moment, window, name);
-        save_screenshot(window);
+        save_screenshot(window_size_of(window));
         switch (step) {
         case SCRIPT_END: return;
         case SCRIPT_WRITE: write_down(window, moment); break;
         case SCRIPT_KEYS: keys_write_down(); break;
-        case SCRIPT_NUMBERS: marks_write_down(&camera, for_marks(window)); break;
-        case SCRIPT_SECTIONS: timeline_write_sections(for_timeline(window)); break;
+        case SCRIPT_NUMBERS: marks_write_down(&camera, window_size_of(window)); break;
+        case SCRIPT_SECTIONS: timeline_write_sections(window_size_of(window)); break;
         case SCRIPT_TIMES: times_write_down(); break;
         case SCRIPT_RECORD:
             in_folder(folder, name, L"raw", path);
@@ -420,11 +395,11 @@ static void run_hidden(HWND window, const wchar_t *folder)
             break;
         case SCRIPT_PICTURE:
             in_folder(folder, name, L"bmp", path);
-            if (!draw(window, path)) report_stop("Picture %s: the window has no size.", name);
+            if (!draw(window_size_of(window), path)) report_stop("Picture %s: the window has no size.", name);
             report_line("picture %s", name);
             break;
         case SCRIPT_GO_ON:
-            if (draw(window, NULL)) times_picture();
+            if (draw(window_size_of(window), NULL)) times_picture();
             go(1 / SCRIPT_RATE);
             pass_notice(1 / SCRIPT_RATE);
             frame++;
@@ -442,11 +417,11 @@ static bool next_picture(HWND window)
     static double last;
     double now = times_now(), seconds = last ? now - last : 0;
     last = now;
-    save_screenshot(window);
+    save_screenshot(window_size_of(window));
     pass_notice(seconds);
     go(min(seconds, LONGEST_STEP));
     dance_pass(seconds);
-    return draw(window, NULL);
+    return draw(window_size_of(window), NULL);
 }
 
 static void run_shown(HWND window)
@@ -525,7 +500,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     for (int i = 0; i < text->dancer_count; i++)
         for (int k = 0; k < OUTFITS; k++)
             if (dance_character(i, k)) figures[i][k] = figure_create(dance_character(i, k), k == OUTFIT_DEFAULT ? NULL : figures[i][OUTFIT_DEFAULT]);
-    say_what_is_wrong(data, letter_size(window));
+    say_what_is_wrong(data, window_size_of(window).dots_per_inch);
 
     if (script) run_hidden(window, folder);
     else run_shown(window);

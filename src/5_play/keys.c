@@ -4,7 +4,6 @@
  * Test:   tests/5_play/test_review.c */
 #include "keys.h"
 #include "report.h"
-#include "words.h"
 
 /* In units, as in the timeline: a pixel of an ordinary screen, and more on a higher window. */
 enum { LETTERS = 15, SMALLEST_LETTERS = 8, EDGE = 14 };    /* smaller ones cannot be read, and are cut off by the timeline instead */
@@ -16,7 +15,8 @@ static bool shown;
 
 /* What it was drawn for; it is made anew only when that changes. */
 static struct words list_of_keys;
-static struct size { int width, height, picture_height; UINT dots_per_inch; } made_for;
+static struct window_size made_for;
+static int made_for_height;
 
 void keys_start(const struct key *table, int how_many) { keys = table; count = how_many; }
 
@@ -40,7 +40,7 @@ void keys_press(WPARAM key, bool with_shift, bool again)
 void keys_show_or_not(void) { shown = !shown; }
 bool keys_shown(void) { return shown; }
 
-static void make(struct size size)
+static void make(struct window_size window, int height)
 {
     static wchar_t pressed[LIST_ROOM], what[LIST_ROOM];
     pressed[0] = what[0] = 0;
@@ -52,16 +52,15 @@ static void make(struct size size)
         _snwprintf_s(what + in_what, LIST_ROOM - in_what, _TRUNCATE, L"%s%s", before, keys[i].what);
     }
     forget();
-    list_of_keys = words_that_fit((const wchar_t *const[]){ pressed, what }, 2, LETTERS, SMALLEST_LETTERS, EDGE, words_unit(size.picture_height, size.dots_per_inch),
-                                  size.width, size.height);
-    made_for = size;
+    list_of_keys = words_that_fit((const wchar_t *const[]){ pressed, what }, 2, LETTERS, SMALLEST_LETTERS, EDGE, window, height);
+    made_for = window;
+    made_for_height = height;
 }
 
-void keys_draw(ID3D12GraphicsCommandList *list, int width, int height, int picture_width, int picture_height, UINT dots_per_inch)
+void keys_draw(ID3D12GraphicsCommandList *list, struct window_size window, int height)
 {
-    struct size size = { width, height, picture_height, dots_per_inch };
-    if (!list_of_keys.letters || memcmp(&size, &made_for, sizeof size)) make(size);
-    words_draw(&list_of_keys, list, picture_width, picture_height);
+    if (!list_of_keys.letters || height != made_for_height || memcmp(&window, &made_for, sizeof window)) make(window, height);
+    words_draw(&list_of_keys, list, window.width, window.height);
 }
 
 void keys_write_down(void)

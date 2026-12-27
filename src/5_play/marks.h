@@ -5,10 +5,9 @@
 #pragma once
 #include "camera.h"
 #include "gpu.h"
-
-struct marks_window { int width, height; UINT dots_per_inch; };
+#include "words.h"
 
 void marks_start(void);
 void marks_stop(void);
-void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct marks_window window);
-void marks_write_down(const struct camera *camera, struct marks_window window);    /* a line for each number that is seen, with where it is */
+void marks_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct window_size window);
+void marks_write_down(const struct camera *camera, struct window_size window);    /* a line for each number that is seen, with where it is */

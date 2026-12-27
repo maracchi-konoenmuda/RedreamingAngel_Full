@@ -10,7 +10,7 @@
 
 enum { MOST_COLUMNS = 2 };                 /* the list of keys has as many */
 
-static const double UNITS_HIGH = 1080;
+static const double UNITS_HIGH = 1080;      /* pixels, as most screens have; a higher window gets larger letters, as one sits farther from it */
 
 static ID3D12PipelineState *pipeline;
 
@@ -71,13 +71,21 @@ struct words words_create(const wchar_t *const columns[], int count, int letter_
     return w;
 }
 
-double words_unit(int picture_height, UINT dots_per_inch) { return max(dots_per_inch / 96.0, picture_height / UNITS_HIGH); }
-
-struct words words_that_fit(const wchar_t *const columns[], int count, int letters, int smallest, int edge, double unit, int width, int height)
+struct window_size window_size_of(HWND window)
 {
+    RECT inside;
+    GetClientRect(window, &inside);
+    return (struct window_size){ inside.right, inside.bottom, report_hidden() ? USER_DEFAULT_SCREEN_DPI : GetDpiForWindow(window) };
+}
+
+double words_unit(struct window_size w) { return max(w.dots_per_inch / (double)USER_DEFAULT_SCREEN_DPI, w.height / UNITS_HIGH); }
+
+struct words words_that_fit(const wchar_t *const columns[], int count, int letters, int smallest, int edge, struct window_size window, int height)
+{
+    double unit = words_unit(window);
     for (;; letters--) {
         struct words w = words_create(columns, count, (int)(letters * unit), (int)(edge * unit));
-        if (letters <= smallest || (w.edge + w.width <= width && w.edge + w.height <= height)) return w;
+        if (letters <= smallest || (w.edge + w.width <= window.width && w.edge + w.height <= height)) return w;
         words_free(&w);
     }
 }

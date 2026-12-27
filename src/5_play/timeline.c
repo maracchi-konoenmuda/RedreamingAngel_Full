@@ -20,7 +20,6 @@ enum { NAME_EDGE = 5 };                     /* between a section's rim and its n
 enum { MARKER_ABOVE = 4 };                  /* over the sections, and still below the bars' numbers */
 enum { BARS_IN_A_GROUP = 4, TICK = 4, LEAST_BETWEEN_TICKS = 5 };
 enum { SIGN = 22, LEGEND_FROM = 1100 };      /* a sign's width in the legend; in narrower windows it would meet the writing */
-static const double UNITS_HIGH = 1080;      /* a higher window gets larger letters, as one sits farther from it */
 static const double CLIP_SHARE = 0.75;      /* of the sign for an open way out; the spec does not say how long the way out is */
 
 static const char *const IN_WORDS[ACCEPTED_STATES] = { "open", "okayish", "accepted", "game's clip accepted, its way out open" };
@@ -30,7 +29,7 @@ static double length;
 static ID3D12PipelineState *pipeline;
 
 /* All that follows is for one size of the window. */
-static struct timeline_window laid;
+static struct window_size laid;
 static double unit;                         /* pixels */
 static HFONT letters, small_letters;
 static wchar_t shortened[MOST_SECTIONS][TEXT_ROOM + 1];
@@ -91,12 +90,12 @@ static int right_of(int section)    /* a fine gap parts it from the next */
     return max(left_of(section) + 1, next - max(1, px(1)));
 }
 
-static void lay_out(struct timeline_window window)
+static void lay_out(struct window_size window)
 {
     if (!memcmp(&window, &laid, sizeof laid) && letters) return;
     forget_layout();
     laid = window;
-    unit = max(window.dots_per_inch / 96.0, window.height / UNITS_HIGH);
+    unit = words_unit(window);
     letters = paper_font(px(LETTERS));
     small_letters = paper_font(px(SMALL_LETTERS));
     line = paper_open(letters, max(1, window.width), px(2 * (LETTERS + GAP) + GAP));
@@ -217,13 +216,13 @@ void timeline_stop(void)
     ID3D12PipelineState_Release(pipeline);
 }
 
-int timeline_top(struct timeline_window window)
+int timeline_top(struct window_size window)
 {
     lay_out(window);
     return window.height - px(PANEL_HEIGHT);
 }
 
-enum timeline_part timeline_hit(struct timeline_window window, POINT place)
+enum timeline_part timeline_hit(struct window_size window, POINT place)
 {
     lay_out(window);
     int down = place.y - timeline_top(window);
@@ -231,7 +230,7 @@ enum timeline_part timeline_hit(struct timeline_window window, POINT place)
     return down < px(BARS_TOP) ? TIMELINE_WRITING : TIMELINE_MOMENTS;
 }
 
-double timeline_moment(struct timeline_window window, int x)
+double timeline_moment(struct window_size window, int x)
 {
     lay_out(window);
     double room = max(1, window.width - 2 * px(EDGE));
@@ -327,7 +326,7 @@ static void draw_note(ID3D12GraphicsCommandList *list, int section)
     draw_line(list, x, laid.height - px(PANEL_HEIGHT) - line.height - px(GAP) / 2, width, line.height, GROUND_NOTE);
 }
 
-void timeline_draw(ID3D12GraphicsCommandList *list, struct timeline_window window, struct timeline_now now)
+void timeline_draw(ID3D12GraphicsCommandList *list, struct window_size window, struct timeline_now now)
 {
     lay_out(window);
     if (!still) draw_still();
@@ -340,7 +339,7 @@ void timeline_draw(ID3D12GraphicsCommandList *list, struct timeline_window windo
     if (under >= 0) draw_note(list, under);
 }
 
-void timeline_write_down(struct timeline_window window, double at, const POINT *mouse)
+void timeline_write_down(struct window_size window, double at, const POINT *mouse)
 {
     lay_out(window);
     struct count c = dance_text_count(text, at);
@@ -352,7 +351,7 @@ void timeline_write_down(struct timeline_window window, double at, const POINT *
     report_line("under the mouse: %s", under >= 0 ? text->sections[under].name : "nothing");
 }
 
-void timeline_write_sections(struct timeline_window window)
+void timeline_write_sections(struct window_size window)
 {
     report_line("timeline from %d", timeline_top(window));
     for (int i = 0; i < text->section_count; i++) {
