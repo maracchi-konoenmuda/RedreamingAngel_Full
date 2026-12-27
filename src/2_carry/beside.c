@@ -13,10 +13,12 @@
 
 /* The joints of a side, and what is made of how each is turned: a line of three numbers. */
 static const enum part_of_body JOINTS_BENT[] = { CLAVICLE, UPPER_ARM, FOREARM, HAND, THIGH, CALF, FOOT };
-enum { BENT = _countof(JOINTS_BENT), ELBOW = 2, KNEE = 5, NUMBERS = 1 + 6 * BENT + 6, GOES = 6 };    /* 1, the lines, their squares, forearm by hand, thigh by calf. GOES: place and turn */
-static const double KEPT_SMALL = 0.02 * 0.05;        /* for each frame: so much a large weight costs, or two joints that always bend together would get any */
+enum { BENT = _countof(JOINTS_BENT), ELBOW = 2, KNEE = 5, NUMBERS = 1 + 6 * BENT + 6, PLACE_AND_TURN = 6 };    /* 1, the lines, their squares, forearm by hand, thigh by calf; and what comes out: three each */
+/* For each frame: so much a large weight costs, or two joints that always bend together would get any. Both are numbers of the earlier project, without a reason: how much it holds back a weight, and of
+ * how many of 1 of the frames. The larger, the less the small bones go along. */
+static const double HELD_BACK = 0.02, OF_FRAMES = 0.05;
 
-struct small_bone { int bone, side; double weights[NUMBERS][GOES], least[GOES], most[GOES]; };    /* it goes no further than in the clips */
+struct small_bone { int bone, side; double weights[NUMBERS][PLACE_AND_TURN], least[PLACE_AND_TURN], most[PLACE_AND_TURN]; };    /* it goes no further than in the clips */
 struct beside { int count; struct small_bone *bones; };
 
 static bool is_small(const char *name, int side)
@@ -62,18 +64,18 @@ static void solve_for(const double (*a)[NUMBERS], double *x)
 static void learn_bone(const struct stored *stored, const double (*rows)[NUMBERS], const double (*apart)[NUMBERS], struct small_bone *b)
 {
     const struct skeleton *s = &stored->skeleton;
-    double sums[GOES][NUMBERS] = { 0 };
-    for (int g = 0; g < GOES; g++) { b->least[g] = INFINITY; b->most[g] = -INFINITY; }
+    double sums[PLACE_AND_TURN][NUMBERS] = { 0 };
+    for (int g = 0; g < PLACE_AND_TURN; g++) { b->least[g] = INFINITY; b->most[g] = -INFINITY; }
     for (int c = 0; c < stored->clip_count; c++) for (int f = 0; f < stored->clips[c].frames; f++, rows++) {
         struct vec place = place_of(s, &stored->clips[c], b->bone, f), line = line_of(both(back(s->turn[b->bone]), turn_in(s, &stored->clips[c], b->bone, f)));
-        const double goes[GOES] = { place.x, place.y, place.z, line.x, line.y, line.z };
-        for (int g = 0; g < GOES; g++) {
+        const double goes[PLACE_AND_TURN] = { place.x, place.y, place.z, line.x, line.y, line.z };
+        for (int g = 0; g < PLACE_AND_TURN; g++) {
             b->least[g] = fmin(b->least[g], goes[g]);
             b->most[g] = fmax(b->most[g], goes[g]);
             for (int i = 0; i < NUMBERS; i++) sums[g][i] += (*rows)[i] * goes[g];
         }
     }
-    for (int g = 0; g < GOES; g++) {
+    for (int g = 0; g < PLACE_AND_TURN; g++) {
         solve_for(apart, sums[g]);
         for (int i = 0; i < NUMBERS; i++) b->weights[i][g] = sums[g][i];
     }
@@ -91,7 +93,7 @@ struct beside *beside_learn(const struct stored *stored)
         for (int c = 0; c < stored->clip_count; c++) for (int f = 0; f < stored->clips[c].frames; f++) bent(s, &stored->clips[c], side, f, rows[row++]);
         memset(apart, 0, NUMBERS * sizeof *apart);
         for (row = 0; row < frames; row++) for (int i = 0; i < NUMBERS; i++) for (int k = 0; k <= i; k++) apart[i][k] += rows[row][i] * rows[row][k];
-        for (int i = 0; i < NUMBERS; i++) apart[i][i] += KEPT_SMALL * frames;
+        for (int i = 0; i < NUMBERS; i++) apart[i][i] += HELD_BACK * OF_FRAMES * frames;
         take_apart(apart);
         for (int i = 0; i < s->count; i++) {
             if (!is_small(s->names[i], side)) continue;
@@ -119,9 +121,9 @@ void beside_follow(const struct beside *all, const struct skeleton *s, struct mo
         for (int side = 0; side < SIDES; side++) bent(s, m, side, f, numbers[side]);
         for (int i = 0; i < all->count; i++) {
             const struct small_bone *b = &all->bones[i];
-            double goes[GOES] = { 0 };
-            for (int k = 0; k < NUMBERS; k++) for (int g = 0; g < GOES; g++) goes[g] += numbers[b->side][k] * b->weights[k][g];
-            for (int g = 0; g < GOES; g++) goes[g] = limit(goes[g], b->least[g], b->most[g]);
+            double goes[PLACE_AND_TURN] = { 0 };
+            for (int k = 0; k < NUMBERS; k++) for (int g = 0; g < PLACE_AND_TURN; g++) goes[g] += numbers[b->side][k] * b->weights[k][g];
+            for (int g = 0; g < PLACE_AND_TURN; g++) goes[g] = limit(goes[g], b->least[g], b->most[g]);
             m->places[b->bone][f] = vec_of(goes);
             m->turns[b->bone][f] = unit_quat(both(s->turn[b->bone], turn_of(vec_of(goes + 3))));
         }

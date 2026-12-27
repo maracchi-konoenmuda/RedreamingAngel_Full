@@ -27,7 +27,8 @@ enum { SHORTEST = 5, GAP = 4 };                              /* frames: no short
 static const double CLEARS = 0.022, FAST = 0.8;              /* m that a foot in the air clears the floor by where it is faster than so many m/s */
 enum { FALL_EVENED = 6, FALL_AROUND = 4, LEAN_EVENED = 15 }; /* frames before and after */
 
-/* How much each is asked for. A number is in m, or m/s where a speed is asked for, or m/s2. */
+/* How much each is asked for. A number is in m, or m/s where a speed is asked for, or m/s2. They are those of the earlier project, which gives no reason for their size, and only count against each
+ * other: with more for what stands, or less for what is smooth, a foot is held better and the leg jerks; the other way round it slides. What comes first stands far above the rest, as it has to win. */
 static const double STAND = 60, STAY = 0.6, FOOT_SMOOTH = 0.012, ALIKE = 1.2, HIPS_WITH = 2, HIPS_WITH_UP = 0.5, HIPS_STAY = 0.3, HIPS_SMOOTH = 0.03, NOT_IN_FLOOR = 40;
 enum { PUSHES = 6 };                                         /* times; whatever is in the floor is pushed out, and then it is looked at again */
 static const double STILL_IN = 0.0015;                       /* m; so little in the floor is none */

@@ -26,6 +26,7 @@ struct skeleton {
 /* like: NULL, or whose names are to be used where hers are the same but for a word that marks whose they are. */
 bool skeleton_open(const struct character *c, const struct skeleton *like, struct skeleton *s, char why[REASON_ROOM]);
 void skeleton_free(struct skeleton *s);
+double leg_long(const struct skeleton *s, int side);               /* m, from hip to ankle along the bones */
 int skeleton_find(const struct skeleton *s, const char *name);    /* -1 if there is none */
 
 /* Of each bone that moves, where it is and how it is turned in each frame, as its parent sees it. NULL for one that stays as it was built. */

@@ -14,7 +14,6 @@ static const double SNAPS = 12;                                 /* degrees that 
 enum { SOFTEN_TIMES = 4, AROUND_SNAP = 20 };                    /* rounds; frames before and after a snap that are looked at */
 
 static double bone_long(const struct skeleton *s, int part, int side) { return long_is(s->place[s->is[on_side(part, side)]]); }
-static double leg_long(const struct skeleton *s, int side) { return bone_long(s, CALF, side) + bone_long(s, FOOT, side); }
 
 void bell(double *weights, int count)
 {

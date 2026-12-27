@@ -12,6 +12,8 @@ static const char OF_ALL[] = "Bip";
 static const char *const NAMES[OF_ONE_SIDE] = { OF_ALL, "Pelvis", "Spine", "Spine1", "Spine2", "Neck", "Head", "Thigh", "Calf", "Foot", "Toe0", "Clavicle", "UpperArm", "Forearm",
                                                 "Hand", "Finger2", "Finger21", "Skn_%c_Eye" };
 
+double leg_long(const struct skeleton *s, int side) { return long_is(s->place[s->is[on_side(CALF, side)]]) + long_is(s->place[s->is[on_side(FOOT, side)]]); }
+
 int skeleton_find(const struct skeleton *s, const char *name)
 {
     for (int i = 0; i < s->count; i++) if (!strcmp(s->names[i], name)) return i;
@@ -68,7 +70,7 @@ bool skeleton_open(const struct character *c, const struct skeleton *like, struc
     }
     if (!find_parts(s, why)) { skeleton_free(s); return false; }
     find_needed(s);
-    for (int side = 0; side < SIDES; side++) s->leg += (long_is(s->place[s->is[on_side(CALF, side)]]) + long_is(s->place[s->is[on_side(FOOT, side)]])) / SIDES;
+    for (int side = 0; side < SIDES; side++) s->leg += leg_long(s, side) / SIDES;
     return true;
 }
 

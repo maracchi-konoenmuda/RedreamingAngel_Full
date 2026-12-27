@@ -25,7 +25,7 @@ struct dancer_text {
     const wchar_t *file, *dance;         /* she in her default outfit, and her dance in it */
     const wchar_t *outfit, *outfit_dance;    /* the same in Moonlit; NULL if she has no other outfit */
     int outline;                         /* which of the outlines in a reading is hers, from 1 on; 0 if it is not said */
-    float shoulders;                     /* degrees; so much higher they are to go, as they come out lower on her than on the stored skeleton */
+    float shoulders;                     /* degrees; so much higher they go than usual in the game's clips for arms that are lifted so high, as they come out lower on her than on the stored skeleton */
 };
 
 struct frames { int first, last; };      /* in this file always those of the timeline */
@@ -54,9 +54,11 @@ struct dance_text {
     const wchar_t *song, *video;
     wchar_t files[MOST_FILES][FILE_ROOM];    /* all that the review room shows, as seen from the data folder */
 
-    /* Only for the check: */
+    /* For the check and for carrying over: */
     wchar_t studio[FILE_ROOM];           /* the camera of the rehearsal video; empty if it is not said */
     struct reading_text readings[MOST_READINGS];
+
+    /* Only for the check: */
     struct frames holds[MOST_HOLDS];     /* they hold hands there */
 
     /* Only for carrying over: */

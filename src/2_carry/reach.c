@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+static const double SAME_POINT = 0.001;              /* m: points of the skin that lie nearer to each other are asked for once */
 enum { COMES = 20 };                                 /* frames before and after in which the hand is on its way; a third of a second, as a dancer's is */
 enum { RING_MOST = SIDES * MOST_DANCERS };           /* hands that can go one to the other */
 const double SHORT_NOT_TOLD = 0.001;
@@ -55,7 +56,7 @@ void reach_spots(const struct character *c, struct reaching *her)
     skin_choose_look(c, LOOK_FACE, &skin);
     find_spots(c, &skin, REACHES_CHEEK, HEAD, her);
     skin_free(&skin);
-    skin_choose(c, skin_is_clothes, 0.001, 1, &skin);
+    skin_choose(c, skin_is_clothes, SAME_POINT, 1, &skin);
     find_spots(c, &skin, REACHES_HIP, PELVIS, her);
     skin_free(&skin);
 }

@@ -16,7 +16,8 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `character_inside.h` | what those share who read a character or her dance |
 | `rest.c` | finds its way through what follows the clips: what is stored for swinging, looking and driving |
 | `reason.c` | says in plain words why a file cannot be used |
-| `dance_text.c` | reads a dance's text file, says what is wrong in it, and tells section, bar and beat of a moment |
+| `dance_text.c` | reads a dance's text file, and says what is wrong in it |
+| `dance_count.c` | tells section, bar, beat and frame of a moment |
 | `place.c` | where the project's folders and the dance's text file lie, wherever a program is started from |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip or a dance |
 | `bone_name.c` | what a bone is called whoever has it |

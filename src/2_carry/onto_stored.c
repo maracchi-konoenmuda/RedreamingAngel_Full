@@ -12,10 +12,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* All these numbers are those of the earlier project, which gives no reason for their size; the accepted sections were made with them.
+ * Coming in or going out over fewer frames she is seen to be pulled from the one dance into the other, over more less of the section is as it was read. */
 static const double COMES_FROM = 2, COMES = 34, GOES = 42, GONE_BEFORE = 8;    /* frames: the reading comes in after the first, over the second, and goes out over the third; it is gone so many before the end */
-static const double GOES_LATER = 0.6;                                          /* of how much later a bone comes in than her hips */
-static const double HAND_CALMED = 0.035;                                       /* s; an upper arm half as much */
-enum { SPEED_IN = 12, SPEED_OUT = 10, SPEED_LASTS = 18 };                      /* frames in which what is left of a difference at the edges goes, and of another speed there */
+static const double GOES_LATER = 0.6;                                          /* of how much later a bone comes in than her hips. By 1 the hands would not be gone by the end */
+static const double NECK_WITH_HEAD = 0.5;                                      /* of the way from the chest to the head, by which a neck is turned: the reading has it too stiff */
+static const double HAND_CALMED = 0.035;                                       /* s; an upper arm half as much. By more a quick hand gets round corners, by less it goes on shaking */
+enum { SPEED_IN = 12, SPEED_OUT = 10, SPEED_LASTS = 18 };                      /* frames in which what is left of a difference at the edges goes, and of another speed there: over fewer it is seen as a jerk */
 
 /* So many frames after her hips each bone goes over, hips first and hands last. */
 static double comes_later(int part)
@@ -92,7 +95,7 @@ static struct quat held_out(const struct skeleton *s, int part)
 static void take_world(const struct skeleton *s, const struct taken *t, struct quat *const as_it_is[PARTS_OF_BODY], struct stretch of, struct quat *world[PARTS_OF_BODY])
 {
     struct quat *neck = room_for(t->count, sizeof *neck);
-    for (int f = 0; f < t->count; f++) neck[f] = mix_quats(near_to(t->turns[SPINE2][f], t->turns[HEAD][f]), t->turns[HEAD][f], 0.5);    /* the reading has it too stiff */
+    for (int f = 0; f < t->count; f++) neck[f] = mix_quats(near_to(t->turns[SPINE2][f], t->turns[HEAD][f]), t->turns[HEAD][f], NECK_WITH_HEAD);
     for (int part = 0; part < PARTS_OF_BODY; part++) {
         const struct quat *read = part == NECK ? neck : t->turns[part];
         if (!read) continue;
@@ -123,9 +126,8 @@ static void legs_end(struct legs_at *l)
 /* As large as the stored figure's legs are, and on the floor. */
 static struct vec as_read(const struct on_stage *who, const struct figure *figure, const struct vec *added, int joint, int f)
 {
-    double larger = long_is(figure->s->place[figure->s->is[on_side(CALF, LEFT)]]) + long_is(figure->s->place[figure->s->is[on_side(FOOT, LEFT)]]);
+    double larger = leg_long(figure->s, LEFT) / READ_LEG;
     double high = figure->s->at[figure->s->is[on_side(FOOT, LEFT)]].y + figure->lift;
-    larger /= READ_LEG;
     struct vec v = who->taken.joints[joint][f], by = times(minus(added[f], who->mark), 1 / who->larger);
     return (struct vec){ v.x * larger + by.x, high + larger * (v.y - READ_ANKLE * who->taken.feet), v.z * larger + by.z };
 }
@@ -274,8 +276,8 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
 
     legs_begin(&l, n);
     take_legs(who, figure, added, world[PELVIS], &l);
-    stands_find(&who->taken, (long_is(s->place[s->is[on_side(CALF, LEFT)]]) + long_is(s->place[s->is[on_side(FOOT, LEFT)]])) / READ_LEG, of, who->said, who->said_count, stands);
-    feet_set_down(s, l.ankles, l.hips, (struct quat *[SIDES]){ world[on_side(FOOT, LEFT)], world[on_side(FOOT, RIGHT)] }, stands, of, &is.ends, who->said, who->said_count);
+    stands_find(&who->taken, leg_long(s, LEFT) / READ_LEG, &who->said, stands);
+    feet_set_down(s, l.ankles, l.hips, (struct quat *[SIDES]){ world[on_side(FOOT, LEFT)], world[on_side(FOOT, RIGHT)] }, stands, &is.ends, &who->said);
     for (int f = 0; f < n; f++) {
         double begins = of.free_in ? 0 : 1 - eased((f - COMES_FROM) / COMES), ends = of.free_out ? 0 : eased((f - (n - GOES)) / (GOES - GONE_BEFORE));
         l.hips[f] = plus(times(l.hips[f], 1 - begins - ends), times(is.hips[f], begins + ends));
@@ -292,7 +294,7 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
         turns_calm(moves_turn(&who->moves, s, s->is[on_side(part, side)]), n, part == UPPER_ARM ? HAND_CALMED / 2 : HAND_CALMED);
     memcpy(moves_place(&who->moves, s, s->is[HIPS]), l.hips, n * sizeof *l.hips);
     take_soles(figure, who, &soles);
-    stand_on_feet(s, &who->moves, &soles, of, who->said, who->said_count);
+    stand_on_feet(s, &who->moves, &soles, &who->said);
     for (int i = 0; i < s->count; i++) {
         if (beside_has(beside, i)) who->moved[i] = true;
         if (who->moved[i] && who->moves.turns[i]) turns_same_way_round(who->moves.turns[i], n);
@@ -312,13 +314,12 @@ void onto_stored(struct on_stage *all, int count, const struct stored *stored, c
     struct figure figure;
     struct way ways[MOST_DANCERS];
     take_figure(stored, &figure);
-    double leg = long_is(stored->skeleton.place[stored->skeleton.is[on_side(CALF, LEFT)]]) + long_is(stored->skeleton.place[stored->skeleton.is[on_side(FOOT, LEFT)]]);
     for (int i = 0; i < count; i++) {
         struct moves ends[2];
         int hips = stored->skeleton.is[HIPS];
         movement_take(&all[i].movement, &stored->skeleton, of.first, 1, &ends[0]);
         movement_take(&all[i].movement, &stored->skeleton, of.first + of.count, 1, &ends[1]);
-        ways[i] = (struct way){ .hips = all[i].taken.joints[AT_HIPS], .strides = leg / READ_LEG * all[i].larger, .legs = all[i].taken.legs_rounded, .larger = all[i].larger,
+        ways[i] = (struct way){ .hips = all[i].taken.joints[AT_HIPS], .strides = leg_long(&stored->skeleton, LEFT) / READ_LEG * all[i].larger, .legs = all[i].taken.legs_rounded, .larger = all[i].larger,
                                 .before = plus_times(all[i].mark, ends[0].places[hips][0], all[i].larger), .after = plus_times(all[i].mark, ends[1].places[hips][0], all[i].larger) };
         moves_free(&ends[0]);
         moves_free(&ends[1]);

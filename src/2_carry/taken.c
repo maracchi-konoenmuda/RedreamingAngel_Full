@@ -4,13 +4,18 @@
  * Test:   tests/2_carry/test_carry.c */
 #include "taken.h"
 #include "even.h"
+#include "limbs.h"
 #include "memory.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-/* The figure of the AI model as it stands: its hips are 0.965 m over the floor, and these so far under them. */
-const double READ_LEG = 0.415 + 0.385, READ_ANKLE = 0.965 - 0.882;
+/* The figure of the AI model as it stands: how far its hips are over the floor, and how far under them these lie; its thigh and its shin. All m. */
+#define HIPS_HIGH 0.965
+#define ANKLE_UNDER 0.882
+#define BALL_UNDER 0.930
+#define TIPS_UNDER 0.946
+const double READ_LEG = 0.415 + 0.385, READ_ANKLE = HIPS_HIGH - ANKLE_UNDER;
 
 /* Which joint of the reading turns which bone, and over how many pictures that is evened out: the sigma of a bell curve. */
 static const struct { enum part_of_body part; const char *joint; double evened; } READ[] = {    /* from THIGH on Left or Right stands before the name */
@@ -19,16 +24,18 @@ static const struct { enum part_of_body part; const char *joint; double evened; 
 };
 static const char *const SIDE_NAMES[SIDES] = { "Left", "Right" };
 static const char *const LEG_NAMES[LEG_JOINTS_OF_ONE] = { "Hips", "Leg", "Foot", "ToeBase", "ToeEnd" };
-static const double HIGH[LEG_JOINTS_OF_ONE] = { [AT_ANKLE] = 0.965 - 0.882, [AT_BALL] = 0.965 - 0.930, [AT_TIPS] = 0.965 - 0.946 };    /* m over the floor as it stands */
+static const double HIGH[LEG_JOINTS_OF_ONE] = { [AT_ANKLE] = HIPS_HIGH - ANKLE_UNDER, [AT_BALL] = HIPS_HIGH - BALL_UNDER, [AT_TIPS] = HIPS_HIGH - TIPS_UNDER };    /* m over the floor as it stands */
 
+/* The numbers from here on are those of the earlier project, which gives no reason for their size. The accepted sections were made with them, and another number moves those.
+ * What it does otherwise: evened over more pictures a quick step or a stop is lost, over fewer the reading's shaking stays. */
 static const double SIGHT_EVENED = 1.8, REST_EVENED = 1.6;     /* pictures: the way of sight to her hips, and her joints against these */
 enum { AWAY_SHAKES = 7 }; static const double AWAY_EVENED = 5;    /* pictures; how far away she is shakes more */
-enum { FLOOR_SHAKES = 41 }; static const double FLOOR_EVENED = 14;    /* pictures; how high her lowest foot is over the floor: slowly, so that a leap stays one */
-enum { BY_BEFORE = 7 };                                        /* pictures; so many before and after say how far away she is where she is lost */
+enum { FLOOR_SHAKES = 41 }; static const double FLOOR_EVENED = 14;    /* pictures; how high her lowest foot is over the floor: slowly, so that a leap, which is shorter, stays one */
+enum { BY_BEFORE = 7 };                                        /* pictures; so many before and after say how far away she is where she is lost: enough that a single wrong one does not count */
 enum { HIDDEN_JOINS = 8, HIDDEN_BESIDE = 6, WAY_SPEED = 4 };   /* pictures: a shorter one between two in which she is hidden belongs to them; and so many more on each side are not trusted;
-                                                                  and over so many her speed there is taken */
+                                                                  and over so many her speed there is taken. The more, the more of what was seen well is lost */
 static const double WAY_EVENED = 2;                            /* pictures */
-static const double GIVES_AWAY = 24, GIVES_FROM = 3;           /* pictures; so slowly one part of the video goes over into the next, and it begins so many after that begins */
+static const double GIVES_AWAY = 24, GIVES_FROM = 3;           /* pictures; so slowly one part of the video goes over into the next, and it begins so many after that begins. Parts overlap by 30, and both have to fit in there */
 
 /* ---- One part of the video ---- */
 
@@ -183,17 +190,12 @@ static struct quat turn_on_stage(const struct studio *studio, const double *turn
     return turn_of_axes(axes[0], axes[1], axes[2]);
 }
 
-static void same_way_round(struct quat *turns, int n)    /* none of them written down the other way than the one before it */
-{
-    for (int i = 1; i < n; i++) turns[i] = near_to(turns[i], turns[i - 1]);
-}
-
 static struct quat *take_turns(const struct seen *s, const struct studio *studio, int joint, double evened)
 {
     int n = s->pictures;
     struct quat *raw = room_for(n, sizeof *raw), *to = room_for(n, sizeof *to);
     for (int p = 0; p < n; p++) raw[p] = turn_on_stage(studio, s->one.turns[(size_t)p * s->joints + joint]);
-    same_way_round(raw, n);
+    turns_same_way_round(raw, n);
     even_columns(&raw->x, n, 4, evened, false, &to->x);
     for (int p = 0; p < n; p++) to[p] = unit_quat(to[p]);
     free(raw);
@@ -276,7 +278,7 @@ static struct quat *join_turn(const struct joined *all, int bone)
         *sum = (struct quat){ sum->x + q.x * by, sum->y + q.y * by, sum->z + q.z * by, sum->w + q.w * by };
     }
     for (int p = 0; p < all->pictures; p++) to[p] = unit_quat(to[p]);
-    same_way_round(to, all->pictures);
+    turns_same_way_round(to, all->pictures);
     return to;
 }
 

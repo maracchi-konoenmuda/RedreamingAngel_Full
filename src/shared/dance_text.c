@@ -1,6 +1,6 @@
-/* dance_text.c: reads a dance's own text file, and counts its bars and beats.
+/* dance_text.c: reads a dance's own text file.
  * In:     a file such as the one in dances/, which also explains its words
- * Out:    what it says, or in plain words what is wrong in it; and which bar, beat and section a moment is in
+ * Out:    what it says, or in plain words what is wrong in it
  * Test:   tests/5_play/test_timeline.c
  *         What only the check needs is tested by tests/6_check/test_check.c, and what only carrying over needs by tests/2_carry/test_carry.c. */
 #include "dance_text.h"
@@ -19,9 +19,6 @@ enum { MOST_BEATS = 32, MOST_BARS = 1000 };           /* in a bar, and in a song
 enum { MOST_OUTLINES = 64 };                          /* in a picture of a video; far more than dancers */
 static const double LARGEST = 10;                     /* times that a studio may be laid out on the stage */
 static const double HIGHEST_FOOT = 2, MOST_SHOULDERS = 45;    /* m, and degrees; nobody lifts a foot or a shoulder so far */
-static const double SAME_FRAME = 1e-4;                /* of a frame; nor is it here */
-static const double BEGINS_WITH_IT = 1e-6;            /* of a frame; a bar that begins this little after one begins with it. Less than SAME_BEAT, or the bar before would be counted there */
-static const double SAME_BEAT = 1e-6;                 /* of a beat; the clock is not exact to the last digit */
 
 static struct dance_text text;
 static int number;                                    /* of the line that is read */
@@ -86,7 +83,7 @@ static void take_studio_floor(const char *said)
     int end = 0;
     if (sscanf(said, "%lf %lf %lf %n", &text.studio_larger, &text.studio_x, &text.studio_z, &end) != 3 || !end || said[end]
         || !(text.studio_larger > 0 && text.studio_larger <= LARGEST && fabs(text.studio_x) <= FARTHEST_MARK && fabs(text.studio_z) <= FARTHEST_MARK))
-        wrong("studio-floor needs how many times as large it lies on our stage, and where its middle is there, x and z in metres, as in: studio-floor 1.262 -0.12 3.53");
+        wrong("studio-floor needs how many times as large it lies on our stage, and where its middle is there, x and z in metres, as in: studio-floor 1.1 0.5 2");
 }
 
 static void take_once(int which, const char *said)
@@ -138,7 +135,7 @@ static void take_reading(const char *said)
     int end = 0;
     if (sscanf(said, "%d-%d %lf %127s %127s %n", &r->frames.first, &r->frames.last, &r->begins, folder, outlines, &end) != 5 || !end || said[end]
         || !(r->begins >= 0 && r->begins <= LATEST_READING))
-        wrong("reading needs its frames, the second of its first picture, its folder and the file with the outlines, as in: reading 0-779 0 2_readings/intro outlines.npz");
+        wrong("reading needs its frames, the second of its first picture, its folder and the file with the outlines, as in: reading 600-1199 10 readings/part-2 outlines.npz");
     if (r->frames.first < 0 || r->frames.last < r->frames.first) wrong("this reading ends before it begins.");
     if (text.reading_count && r->frames.first <= r[-1].frames.last) wrong("this reading begins before the one above it ends.");
     take_name_of_file(r->folder, folder);
@@ -152,7 +149,7 @@ static void take_hold(const char *said)
     struct frames *f = &text.holds[text.hold_count++];
     int end = 0;
     if (sscanf(said, "%d-%d %n", &f->first, &f->last, &end) != 2 || !end || said[end] || f->first < 0 || f->last < f->first)
-        wrong("hold-hands needs its first and its last frame, as in: hold-hands 2075-2233");
+        wrong("hold-hands needs its first and its last frame, as in: hold-hands 1200-1290");
 }
 
 /* ---- What was looked up for a dancer, or is wanted otherwise than it was read ---- */
@@ -176,7 +173,7 @@ static const char *take_frames(const char *said, struct frames *f, const int *co
 
 static void take_lost(const char *said)
 {
-    static const char LOST[] = "lost needs the first and the last frame in which she cannot be seen, as in: lost 6942-7020";
+    static const char LOST[] = "lost needs the first and the last frame in which she cannot be seen, as in: lost 1200-1290";
     struct lost_text *l = &text.lost[text.lost_count];
     if (*take_frames(said, &l->frames, &text.lost_count, LOST)) wrong(LOST);
     l->dancer = text.dancer_count - 1;
@@ -374,22 +371,4 @@ int dance_text_section(const struct dance_text *t, const char *asked)
     if (end != asked && !*end) return nth >= 1 && nth <= t->section_count ? (int)nth - 1 : -1;
     for (int i = 0; i < t->section_count; i++) if (!_stricmp(asked, t->sections[i].name)) return i;
     return -1;
-}
-
-int dance_text_frame_of(double at, double rate) { return (int)floor(at * rate + SAME_FRAME); }
-int dance_text_last_frame(double end, double rate) { return (int)ceil(end * rate - SAME_FRAME) - 1; }
-int dance_text_frame(double at) { return dance_text_frame_of(at, FRAMES_A_SECOND); }
-
-double dance_text_bar(const struct dance_text *t, int bar) { return t->first_bar + (bar - 1) * t->beats * 60 / t->tempo; }
-int dance_text_first_frame(const struct dance_text *t, int bar) { return (int)ceil(dance_text_bar(t, bar) * FRAMES_A_SECOND - BEGINS_WITH_IT); }
-
-struct count dance_text_count(const struct dance_text *t, double at)
-{
-    struct count c = { .section = -1 };
-    double beats = floor((at - t->first_bar) * t->tempo / 60 + SAME_BEAT);
-    if (beats < 0 || beats >= (double)t->sections[t->section_count - 1].last * t->beats) return c;
-    c.bar = (int)(beats / t->beats) + 1;
-    c.beat = (int)fmod(beats, t->beats) + 1;
-    for (int i = 0; i < t->section_count; i++) if (c.bar >= t->sections[i].first && c.bar <= t->sections[i].last) c.section = i;
-    return c;
 }

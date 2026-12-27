@@ -9,11 +9,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { LEAVES = 200 };                               /* frames in which they go over from where they are to the studio's places, and back at the end */
-static const double ADDED_EVENED = 60;               /* frames */
-static const double NEAREST = 0.80;                  /* m from hips to hips for two who are as large as the stored figure; larger ones need more */
-enum { PUSHES = 120, PUSH_REACHES = 60 };            /* times; frames before and after */
-static const double PUSH_EVENED = 20;                /* frames */
+/* All these numbers are those of the earlier project, which gives no reason for their size; the accepted sections were made with them. */
+enum { LEAVES = 200 };                               /* frames in which they go over from where they are to the studio's places, and back at the end: the fewer, the faster they slide there */
+static const double ADDED_EVENED = 60;               /* frames: a second, longer than a step */
+static const double NEAREST = 0.80;                  /* m from hips to hips for two who are as large as the stored figure; larger ones need more. The check of faults calls less than 0.70 a fault */
+/* Times; frames before and after. Each time a little of what is missing is made up for, so with fewer more stays missing; the second is three times PUSH_EVENED, where hardly anything of a bell curve is left. */
+enum { PUSHES = 120, PUSH_REACHES = 60 };
+static const double PUSH_EVENED = 20;                /* frames: the fewer, the more suddenly they are pushed apart */
 
 static struct vec over_floor(struct vec v) { return (struct vec){ v.x, 0, v.z }; }
 

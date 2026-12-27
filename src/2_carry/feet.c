@@ -10,12 +10,18 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { AT_ONCE_THERE = 30, SHORT_STAND = 8 };        /* frames: a foot that stands so soon after the beginning stands from the beginning on; else it stands there for so long */
-enum { LONG_STAND = 40, LEAVES_AIR = 24, IN_AIR = 4 };    /* frames: a longer stand at an end where the foot is in the air beyond is cut by so many, and so many are left for the air */
-const double FOOT_IS_UP = 0.04;
-enum { OF_STAND = 5 };                               /* one part of so many at each end of a stand does not count for where it is */
-static const double NO_STEP = 0.04, LIFTS = 0.012, LIFTS_MORE = 0.09, LONGEST = 0.6;    /* m; a longer way is a step, and lifted at least so much, and so many times its length more, up to that length */
-static const double SET_EVENED = 1.3, STANDS_EVENED = 4, HIPS_EVENED = 7, STANDS_LEAST = 0.04;    /* frames, frames, frames, of 1 */
+/* All these numbers are those of the earlier project, which gives no reason for their size; the accepted sections were made with them. */
+
+/* Frames. A foot that stands so soon after the beginning stands from the beginning on; else it stands there for so long. The larger the first, the more true steps near an end are lost. */
+enum { AT_ONCE_THERE = 30, SHORT_STAND = 8 };
+/* Frames. A longer stand at an end where the foot is in the air beyond is cut by so many, and so many are left for the air. The first is more than the second, so that something of the stand is left. */
+enum { LONG_STAND = 40, LEAVES_AIR = 24, IN_AIR = 4 };
+const double FOOT_IS_UP = 0.04;                      /* with less a foot that is hardly lifted beyond an end is given such frames, too */
+enum { OF_STAND = 5 };                               /* one part of so many at each end of a stand does not count for where it is, as the foot comes and goes there */
+/* m. A longer way is a step, and lifted at least so much, and so many times its length more, up to that length. With nothing it goes along the floor if it was read so. */
+static const double NO_STEP = 0.04, LIFTS = 0.012, LIFTS_MORE = 0.09, LONGEST = 0.6;
+/* Frames, and of 1 the last. The less it is evened, the more the hips go with each small thing that a foot is moved by; and by the last a foot counts a little even if both are in the air. */
+static const double SET_EVENED = 1.3, STANDS_EVENED = 4, HIPS_EVENED = 7, STANDS_LEAST = 0.04;
 static const double LIFT_ROUND = 1.2;                /* the smaller, the longer a lifted foot stays near the top */
 
 /* ---- Set down ---- */
@@ -66,9 +72,10 @@ static void step_over(const struct vec *ball, struct vec *by, int w, int u, doub
 }
 
 /* How far the ball of a foot is to be moved in each frame; and how much it stands. */
-static void set_foot_down(const struct vec *ball, const struct stands *own, struct stretch of, const struct ends *ends, int side, const struct foot_text *said, int said_count,
+static void set_foot_down(const struct vec *ball, const struct stands *own, const struct ends *ends, int side, const struct said_of_feet *said,
                           struct vec *by, double *stands)
 {
+    struct stretch of = said->of;
     int n = of.count;
     struct stands all = with_ends(own, of, ends, side);
     struct vec *raw = room_for(n, sizeof *raw);
@@ -84,11 +91,12 @@ static void set_foot_down(const struct vec *ball, const struct stands *own, stru
         for (int f = 0; f < first.first; f++) raw[f] = raw[first.first];
         for (int f = last.after; f < n; f++) raw[f] = raw[last.after - 1];
     }
-    for (int i = 0; i < said_count; i++) {
-        int first = max(said[i].frames.first - of.first, 0), last = min(said[i].frames.last - of.first, n - 1);
-        if (said[i].side != side || said[i].is != FOOT_LIFTED) continue;
+    for (int i = 0; i < said->count; i++) {
+        const struct foot_text *line = &said->lines[i];
+        int first = max(line->frames.first - of.first, 0), last = min(line->frames.last - of.first, n - 1);
+        if (line->side != side || line->is != FOOT_LIFTED) continue;
         for (int f = first; f <= last; f++) {
-            double goal = ends->floor + said[i].high * pow(sin(HALF_ROUND * (f - first) / max(last - first, 1)), LIFT_ROUND);
+            double goal = ends->floor + line->high * pow(sin(HALF_ROUND * (f - first) / max(last - first, 1)), LIFT_ROUND);
             raw[f].y += fmax(goal - (ball[f].y + raw[f].y), 0);
         }
     }
@@ -100,17 +108,17 @@ static void set_foot_down(const struct vec *ball, const struct stands *own, stru
     free(on);
 }
 
-void feet_set_down(const struct skeleton *s, struct vec *const ankles[SIDES], struct vec *hips, struct quat *const feet[SIDES], const struct stands stands[SIDES], struct stretch of,
-                   const struct ends *ends, const struct foot_text *said, int said_count)
+void feet_set_down(const struct skeleton *s, struct vec *const ankles[SIDES], struct vec *hips, struct quat *const feet[SIDES], const struct stands stands[SIDES],
+                   const struct ends *ends, const struct said_of_feet *said)
 {
-    int n = of.count;
+    int n = said->of.count;
     struct vec *by[SIDES], *ball = room_for(n, sizeof *ball), *raw = room_for(n, sizeof *raw), *along = room_for(n, sizeof *along);
     double *on[SIDES];
     for (int side = 0; side < SIDES; side++) {
         by[side] = room_for(n, sizeof *by[side]);
         on[side] = room_for(n, sizeof *on[side]);
         for (int f = 0; f < n; f++) ball[f] = plus(ankles[side][f], turn_vec(feet[side][f], s->place[s->is[on_side(TOE, side)]]));
-        set_foot_down(ball, &stands[side], of, ends, side, said, said_count, by[side], on[side]);
+        set_foot_down(ball, &stands[side], ends, side, said, by[side], on[side]);
     }
     for (int f = 0; f < n; f++) raw[f] = times(plus(times(by[LEFT][f], on[LEFT][f]), times(by[RIGHT][f], on[RIGHT][f])), 1 / (on[LEFT][f] + on[RIGHT][f]));
     even_columns(&raw->x, n, 3, HIPS_EVENED, false, &along->x);
@@ -133,7 +141,7 @@ void hips_over_feet(const struct skeleton *s, struct vec *hips, struct vec *cons
     static const double PUSH_EVENED = 4, WAY_EVENED = 3;             /* frames */
     struct vec *go = room_for(count, sizeof *go), *push = room_for(count, sizeof *push), *even = room_for(count, sizeof *even);
     double legs[SIDES];
-    for (int side = 0; side < SIDES; side++) legs[side] = long_is(s->place[s->is[on_side(CALF, side)]]) + long_is(s->place[s->is[on_side(FOOT, side)]]);
+    for (int side = 0; side < SIDES; side++) legs[side] = leg_long(s, side);
     for (int time = 0; time < TIMES; time++) {
         for (int f = 0; f < count; f++) {
             push[f] = (struct vec){ 0 };
@@ -155,7 +163,7 @@ void hips_over_feet(const struct skeleton *s, struct vec *hips, struct vec *cons
 
 /* ---- On her feet ---- */
 
-void stand_on_feet(const struct skeleton *s, struct moves *m, const struct soles *soles, struct stretch of, const struct foot_text *said, int said_count)
+void stand_on_feet(const struct skeleton *s, struct moves *m, const struct soles *soles, const struct said_of_feet *said)
 {
     int n = m->frames;
     struct vec *at = room_for(s->count, sizeof *at), *hips = room_for(n, sizeof *hips), *spots[SIDES][SPOTS], *ankles[SIDES], *offs[SIDES], *moved[MOVED], *hip = room_for(n, sizeof *hip);
@@ -183,7 +191,10 @@ void stand_on_feet(const struct skeleton *s, struct moves *m, const struct soles
         }
     }
     for (int side = 0; side < SIDES; side++) in_air[side] = room_for(n, sizeof *in_air[side]);
-    for (int i = 0; i < said_count; i++) for (int f = max(said[i].frames.first - of.first, 0); f <= min(said[i].frames.last - of.first, n - 1); f++) in_air[said[i].side][f] = said[i].is != FOOT_STANDS;
+    for (int i = 0; i < said->count; i++) {
+        const struct foot_text *line = &said->lines[i];
+        for (int f = max(line->frames.first - said->of.first, 0); f <= min(line->frames.last - said->of.first, n - 1); f++) in_air[line->side][f] = line->is != FOOT_STANDS;
+    }
     footwork_solve(spots, hips, n, in_air, moved);
     for (int side = 0; side < SIDES; side++) free(in_air[side]);
     for (int f = 0; f < n; f++) {

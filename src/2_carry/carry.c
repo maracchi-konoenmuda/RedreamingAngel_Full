@@ -141,12 +141,13 @@ static void carry(const struct asked *asked, struct made *made, double *share)
     const struct dance_text *text = asked->text;
     static struct foot_text feet[MOST_DANCERS][MOST_LOOKED_UP];
     int begins = dance_text_frame(text->begins);
+    for (int i = 0; i < cast.count; i++) cast.on_stage[i].said.of = of;
     for (int k = 0; k < text->foot_count; k++) {
         struct on_stage *who = &cast.on_stage[text->feet[k].dancer];
-        struct foot_text *own = feet[text->feet[k].dancer], *foot = &own[who->said_count++];
+        struct foot_text *own = feet[text->feet[k].dancer], *foot = &own[who->said.count++];
         *foot = text->feet[k];
         foot->frames = (struct frames){ foot->frames.first - begins, foot->frames.last - begins };
-        who->said = own;
+        who->said.lines = own;
     }
     for (int f = 0; f < of.count; f++) share[f] = (of.free_in ? 1 : eased((f + 1.0) / (EDGE + 1))) * (of.free_out ? 1 : eased((of.count - f) / (EDGE + 1.0)));
     onto_stored(cast.on_stage, cast.count, &cast.stored, cast.beside, of, text);

@@ -8,6 +8,9 @@
 
 struct stands { struct run *runs; int count; };    /* one after another */
 
-/* larger: how long her leg is on the skeleton that the movement is stored on, against the AI model's. said: of her feet, in frames of the movement. */
-void stands_find(const struct taken *t, double larger, struct stretch of, const struct foot_text *said, int said_count, struct stands feet[SIDES]);
+/* What the dance's text says of her feet, in frames of the movement; and the stretch of it that is carried over. */
+struct said_of_feet { struct stretch of; const struct foot_text *lines; int count; };
+
+/* larger: how long her leg is on the skeleton that the movement is stored on, against the AI model's. */
+void stands_find(const struct taken *t, double larger, const struct said_of_feet *said, struct stands feet[SIDES]);
 void stands_free(struct stands feet[SIDES]);

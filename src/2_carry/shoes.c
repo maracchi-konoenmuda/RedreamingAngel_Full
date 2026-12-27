@@ -1,6 +1,6 @@
 /* shoes.c: step 2: sets the shoes on the floor, each on the sole that is drawn, of her own body and in every outfit.
  * In:     the movement on the stored skeleton; the soles of a dancer as she stands
- * Out:    the movement with feet that stand flat: not tilted to the side, the toes flat if the heel is up, and no point of a sole under the floor
+ * Out:    the movement with feet that stand flat: not tilted to the side, the toes flat if the heel is up, and no point of a sole deeper in the floor than when she just stands
  * Test:   tests/2_carry/test_carry.c */
 #include "shoes.h"
 #include "even.h"
@@ -15,7 +15,10 @@ static const double MAY_BE_IN = 0.002;               /* m that a sole may be in 
 static const double FLAT = 5, TIPPED = 14;           /* degrees: a shoe that is tipped up less than the first stands flat, and one tipped more than the second stays as the dancer has it */
 static const double UPRIGHT = 22, LEANS = 44;        /* degrees: the same of a tilt to the side, by how far the shoe is tipped up */
 static const double TOES_GO = 8;                     /* degrees; toes so far up go with the foot */
-static const double ON_FLOOR = 0.025, OFF_FLOOR = 0.065, STANDS = 0.14, GOES = 0.45;    /* m, m, m/s, m/s: which shoe stands */
+static const double ON_FLOOR = 0.025, OFF_FLOOR = 0.065, STANDS = 0.14, SLIDES = 0.45;    /* m, m, m/s, m/s: a shoe stands that is lower than the first and slower than the third, and none that is higher or faster than the others */
+enum { STANDS_WIDE = 3 };                            /* frames: one stands as much as in the frame before or after, so that it is wholly on the floor as soon as it stands */
+/* The earlier project gives no reason for the size of these, nor of the four numbers above; the accepted sections were made with them. The more they are evened
+ * out, the longer before and after a shoe is raised for one frame in which it is in the floor. */
 static const double BALL_EVENED = 1.2, STANDS_EVENED = 2.5, RAISE_EVENED = 1.8, AGAIN_EVENED = 1.1, LEAST_NEARLY = 0.001;    /* frames, and m at last */
 enum { EDGE = 12, AGAIN = 12 };                      /* frames in which it comes in and goes out; times that what is raised is evened out */
 
@@ -101,9 +104,9 @@ static double *shoe_stands(const struct setting *s, const struct vec *ball, cons
     for (int f = 0; f < n; f++) {
         int before = max(f - 1, 0), after = min(f + 1, n - 1);
         double goes = hypot(even[after].x - even[before].x, even[after].z - even[before].z) / max(after - before, 1) * FRAMES_A_SECOND * s->larger;
-        stands[f] = fades(over_floor(s, ball[f].y, lowest(s, foot[f], toes[f])), ON_FLOOR, OFF_FLOOR) * fades(goes, STANDS, GOES);
+        stands[f] = fades(over_floor(s, ball[f].y, lowest(s, foot[f], toes[f])), ON_FLOOR, OFF_FLOOR) * fades(goes, STANDS, SLIDES);
     }
-    largest_near(stands, n, 3, most);
+    largest_near(stands, n, STANDS_WIDE, most);
     even_softly(most, n, STANDS_EVENED, stands);
     for (int f = 0; f < n; f++) stands[f] *= share[f];
     free(even);

@@ -61,7 +61,7 @@ static void find_foot(const struct taken *t, double larger, int side, bool *on, 
     free(even);
 }
 
-void stands_find(const struct taken *t, double larger, struct stretch of, const struct foot_text *said, int said_count, struct stands feet[SIDES])
+void stands_find(const struct taken *t, double larger, const struct said_of_feet *said, struct stands feet[SIDES])
 {
     int n = t->count;
     bool *on = room_for(n, sizeof *on);
@@ -76,9 +76,10 @@ void stands_find(const struct taken *t, double larger, struct stretch of, const 
             if (before && r.first - before->after < HOLE && hypot(goes.x, goes.z) < SAME_SPOT && highest(high, before->after, r.first + 1) < NOT_UP) before->after = r.after;
             else add(&all, r.first, r.after);
         }
-        for (int i = 0; i < said_count; i++) {
-            int first = max(said[i].frames.first - of.first, 0), after = min(said[i].frames.last + 1 - of.first, n);
-            if (said[i].side == side && first < after) look_up(&all, first, after, said[i].is == FOOT_STANDS);
+        for (int i = 0; i < said->count; i++) {
+            const struct foot_text *line = &said->lines[i];
+            int first = max(line->frames.first - said->of.first, 0), after = min(line->frames.last + 1 - said->of.first, n);
+            if (line->side == side && first < after) look_up(&all, first, after, line->is == FOOT_STANDS);
         }
         for (int i = 0; i < all.count; i++) {
             if (joined.count && all.runs[i].first - joined.runs[joined.count - 1].after <= JOINS) joined.runs[joined.count - 1].after = all.runs[i].after;
