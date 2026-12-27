@@ -45,10 +45,11 @@ static void make(struct size size)
     static wchar_t pressed[LIST_ROOM], what[LIST_ROOM];
     pressed[0] = what[0] = 0;
     for (int i = 0; i < count; i++) {
-        const wchar_t *after = i + 1 < count ? L"\n" : L"";
+        if (!keys[i].what[0]) continue;
+        const wchar_t *before = i > 0 ? L"\n" : L"";
         size_t in_pressed = wcslen(pressed), in_what = wcslen(what);
-        _snwprintf_s(pressed + in_pressed, LIST_ROOM - in_pressed, _TRUNCATE, L"%s%s", keys[i].pressed, after);
-        _snwprintf_s(what + in_what, LIST_ROOM - in_what, _TRUNCATE, L"%s%s", keys[i].what, after);
+        _snwprintf_s(pressed + in_pressed, LIST_ROOM - in_pressed, _TRUNCATE, L"%s%s", before, keys[i].pressed);
+        _snwprintf_s(what + in_what, LIST_ROOM - in_what, _TRUNCATE, L"%s%s", before, keys[i].what);
     }
     forget();
     list_of_keys = words_that_fit((const wchar_t *const[]){ pressed, what }, 2, LETTERS, SMALLEST_LETTERS, EDGE, words_unit(size.picture_height, size.dots_per_inch),
@@ -65,5 +66,5 @@ void keys_draw(ID3D12GraphicsCommandList *list, int width, int height, int pictu
 
 void keys_write_down(void)
 {
-    for (int i = 0; i < count; i++) report_line("key %ls: %ls", keys[i].pressed, keys[i].what);
+    for (int i = 0; i < count; i++) if (keys[i].what[0]) report_line("key %ls: %ls", keys[i].pressed, keys[i].what);
 }

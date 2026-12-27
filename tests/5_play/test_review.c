@@ -260,6 +260,20 @@ static void list_of_keys(const wchar_t *data)
     check(!difference("with", "large-again").right, "and as large as before when the window is");
 }
 
+/* The names are the dance's own. */
+static void list_for_other_dancers(const wchar_t *data)
+{
+    static const char TWO[] = "name Duet\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo 120\nbeats 4\nfirst-bar 0.5\nclip _Duet\nbegins 0.5\nsection 1-1 open One\n"
+                              "dancer Ada\nmark 1 0\nfile 5_characters/Eldreda.character\noutfit 5_characters/Eldreda.Moonlit.outfit\ndancer Bea of the North\nmark -1 0\nfile 5_characters/Lindverne.form\n";
+    write_file(data, L"duet.txt", TWO, sizeof TWO - 1);
+    dance_file = L"build\\tests\\review-data\\duet.txt";
+    show("review-keys-of-two", data, "0 keys\n");
+    dance_file = NULL;
+    check(strstr(shown, "\nkey F2: changes Ada into Moonlit, or back\n") != NULL, "the list names the dancer whom a key changes");
+    check(!strstr(shown, "\nkey F3: ") && !strstr(shown, "\nkey F4: ") && !strstr(shown, "three"), "and tells of no key for one without another outfit, or who is not there");
+    check(strstr(shown, "\nkey V: ") && strstr(shown, "\nkey H: "), "the other keys are as they were");
+}
+
 int main(void)
 {
     const wchar_t *data = made_up_data("review");
@@ -269,6 +283,7 @@ int main(void)
     repeats(data);
     repeats_and_jumps(data);
     repeats_from_within_a_frame(data);
+    list_for_other_dancers(data);
     real_card();
     shown_beside_the_time(data);
     list_of_keys(data);

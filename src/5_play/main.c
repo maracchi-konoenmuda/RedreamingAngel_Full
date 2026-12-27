@@ -155,6 +155,17 @@ static void show_or_hide_list(void)
 static void want_screenshot(void) { screenshot_wanted = true; }    /* of the picture that is seen now */
 static void camera_home(void) { camera = CAMERA_START; }
 
+/* What F2 to F4 say in the list. Empty for one who is not in this dance or has no other outfit: no line then. */
+static wchar_t changes[3][2 * TEXT_ROOM];
+static void name_who_changes(void)
+{
+    for (int i = 0; i < min(text->dancer_count, _countof(changes)); i++) {
+        wchar_t name[TEXT_ROOM];
+        if (text->dancers[i].outfit && MultiByteToWideChar(CP_UTF8, 0, text->dancers[i].name, -1, name, TEXT_ROOM))
+            swprintf_s(changes[i], _countof(changes[i]), L"changes %s into Moonlit, or back", name);
+    }
+}
+
 /* All keys and mouse moves there are, in the order of the program's own list. A new key needs one line here, and nothing else but what it does. */
 static const struct key KEYS[] = {
     { L"F1", L"shows this list, and hides it", VK_F1, show_or_hide_list },
@@ -167,10 +178,10 @@ static const struct key KEYS[] = {
     { L"-", L"slows down to half and to a quarter; the song is silent then", VK_OEM_MINUS, slower },
     { L"=", L"goes faster again, up to full speed", VK_OEM_PLUS, faster },
     { L"R", L"repeats the section, until it is pressed again", 'R', dance_repeat_or_not },
-    { L"V", L"changes all three into Moonlit; if all wear it already, back", 'V', dance_change_outfits },
-    { L"F2", L"changes Eldreda into Moonlit, or back", VK_F2, change_first },
-    { L"F3", L"changes Lindverne into Moonlit, or back", VK_F3, change_second },
-    { L"F4", L"changes Dracaene into Moonlit, or back", VK_F4, change_third },
+    { L"V", L"changes all dancers into Moonlit; if all wear it already, back", 'V', dance_change_outfits },
+    { L"F2", changes[0], VK_F2, change_first },
+    { L"F3", changes[1], VK_F3, change_second },
+    { L"F4", changes[2], VK_F4, change_third },
     { L"H", L"hides all lines, numbers and writing, and brings them back", 'H', show_or_hide_markings },
     { L"F12", L"saves a screenshot, with time, section, bar and camera in its corner", VK_F12, want_screenshot },
     { L"Click or drag on the timeline", L"goes to that moment; the song is silent while you drag" },
@@ -498,6 +509,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     }
     text = dance_text_open(dance);
     camera = CAMERA_START;
+    name_who_changes();
     keys_start(KEYS, _countof(KEYS));
     HWND window = open_window();
     gpu_start(window, report_hidden(), FLOOR_BACKGROUND);

@@ -30,7 +30,7 @@ The song, the video and the characters are private and not in this repository. W
 | - | slows down: to half speed, and pressed again to a quarter; the song is silent then |
 | = | goes faster again, up to full speed; the song is heard again at the moment that is shown |
 | R | repeats the section again and again, until it is pressed again |
-| V | changes all three into Moonlit; if all wear it already, back into their default outfits |
+| V | changes all dancers into Moonlit; if all wear it already, back into their default outfits |
 | F2, F3, F4 | changes Eldreda, Lindverne or Dracaene alone into Moonlit, or back |
 | H | hides all lines, numbers and writing, so that only the stage and the dancers are left; again, and all of it is back |
 | F12 | saves a screenshot of what is seen as a `.png` |

@@ -11,7 +11,7 @@ enum {
     KEY_WITH_SHIFT = 2,
     KEY_GOES_ON = 4,       /* does it again and again while it is held */
 };
-/* pressed, what: as the list says it. key and does: nothing for what is seen to elsewhere, as the mouse and what is held. */
+/* pressed, what: as the list says it; it leaves out what says nothing. key and does: nothing for what is seen to elsewhere, as the mouse and what is held. */
 struct key { const wchar_t *pressed, *what; WPARAM key; void (*does)(void); int how; };
 
 void keys_start(const struct key *table, int count);
