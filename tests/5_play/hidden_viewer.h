@@ -13,7 +13,7 @@
 
 static const DWORD LONGEST_RUN = 120000;    /* ms; a run takes a second, so this one hangs */
 static int passed, failed;
-static char shown[65536];          /* what the last run wrote in shown.txt */
+static char shown[1 << 18];         /* what the last run wrote in shown.txt */
 static wchar_t place[MAX_PATH];    /* the folder of the last run */
 
 static void check(int right, const char *what)

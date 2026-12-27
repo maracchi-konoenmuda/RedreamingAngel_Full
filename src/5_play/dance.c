@@ -12,8 +12,8 @@
 #include <stdio.h>
 #include <string.h>
 
-static const char HIPS[] = "Bip";                     /* so begins the name of the bone that carries all others: Bip001, Bip002, Bip003 */
 static const double COMES_TO_STAND = 0.35;            /* s from the dance's end until they stand; as long as in the earlier viewer */
+static const double DEGREES = 57.2957795;              /* in a radian */
 static const double FRAME = 1.0 / FRAMES_A_SECOND;     /* s; the last moment that can be gone to is so long before the end */
 static const double SAME_FRAME = 1e-6;                 /* of a frame; a bar that begins this little after one begins with it. Less than a beat's tolerance in dance_text.c */
 
@@ -27,10 +27,9 @@ struct dressed {                                      /* a dancer in one of her 
     bool is_there;
     struct character character;
     struct dance dance;
-    struct pose now, stands;
-    uint32_t hips;
+    struct pose now, other;
 };
-static struct dancer { struct dressed in[OUTFITS]; enum outfit wears; } dancers[MOST_DANCERS];    /* without her default outfit she is not there */
+static struct dancer { struct dressed in[OUTFITS]; enum outfit wears; struct driven driven; } dancers[MOST_DANCERS];    /* without her default outfit she is not there */
 static double stood;                                  /* s since they began to stand, while the song is still */
 
 /* She in one outfit, and her dance in it: without one of the two files the other is of no use. defaults: NULL, or she in her default outfit, if this is another. */
@@ -45,8 +44,7 @@ static void read_dressed(const wchar_t *data, const wchar_t *file, const wchar_t
     d->is_there = found && dance_file_open(dance_path, &d->character, defaults ? &defaults->dance : NULL, &d->dance, why);
     if (found && !d->is_there) private_files_cannot_use(dance, why);
     if (!d->is_there) { character_close(&d->character); return; }
-    if (!pose_create(&d->character, &d->now) || !pose_create(&d->character, &d->stands)) report_stop("There is no memory for a dancer.");
-    while (d->hips + 1 < d->character.bone_count && strncmp(d->character.bones[d->hips].name, HIPS, sizeof HIPS - 1)) d->hips++;
+    if (!pose_create(&d->character, &d->now) || !pose_create(&d->character, &d->other)) report_stop("There is no memory for a dancer.");
 }
 
 static void read_dancer(const wchar_t *data, const struct dancer_text *who, struct dancer *d)
@@ -73,7 +71,7 @@ void dance_stop(void)
             struct dressed *d = &dancers[i].in[outfit];
             if (!d->is_there) continue;
             pose_free(&d->now);
-            pose_free(&d->stands);
+            pose_free(&d->other);
             dance_file_close(&d->dance);
             character_close(&d->character);
             d->is_there = false;
@@ -128,7 +126,13 @@ void dance_change_speed(int by)
     song_set_speed(SPEEDS[speed].times);
 }
 
-static void go_to(double seconds, bool holds) { song_go_to(seconds, holds, repeated_from(seconds)); }
+static void nobody_is_driven(void) { for (int i = 0; i < text->dancer_count; i++) dancers[i].driven.is_on = false; }
+
+static void go_to(double seconds, bool holds)
+{
+    nobody_is_driven();
+    song_go_to(seconds, holds, repeated_from(seconds));
+}
 void dance_go_to(double seconds, bool holds) { go_to(max(0, min(seconds, dance_length() - FRAME)), holds); }
 void dance_let_go(void) { song_let_go(); }
 
@@ -156,16 +160,62 @@ void dance_step(int by)
     go_to(dance_text_frame(from) == to ? from : (double)to / FRAMES_A_SECOND, false);
 }
 
-void dance_begin(void) { song_begin(repeated_from(0)); }
+void dance_begin(void)
+{
+    nobody_is_driven();
+    song_begin(repeated_from(0));
+}
 
 void dance_pause_or_go_on(void)
 {
-    if (song_state() == SONG_PLAYS) song_pause();
-    else song_go_on();
+    if (song_state() == SONG_PLAYS) { song_pause(); return; }
+    song_go_on();
+    if (song_state() == SONG_PLAYS) nobody_is_driven();
+}
+
+/* As the moment of the song has her, seen from her mark. Before her first frame she waits in it. After the last she comes to stand, softly at both ends. */
+static void take_pose(struct dressed *d)
+{
+    const struct character *her = &d->character;
+    double after = song_state() == SONG_STILL ? COMES_TO_STAND : song_at() - dance_ends();
+    double standing = song_state() == SONG_STILL ? stood : after;
+    if (after < COMES_TO_STAND) pose_take(her, &d->dance.clip, song_at() - text->begins, &d->now);
+    else pose_take(her, her->stands, standing, &d->now);
+    if (after > 0 && after < COMES_TO_STAND) {
+        float share = (float)(after / COMES_TO_STAND);
+        pose_take(her, her->stands, standing, &d->other);
+        pose_mix(her, &d->now, &d->other, share * share * (3 - 2 * share));
+    }
+}
+
+static struct spot mark_of(int dancer) { return (struct spot){ text->dancers[dancer].mark_x, text->dancers[dancer].mark_z, 0 }; }
+
+void dance_ask(int dancer, struct asked asked)
+{
+    if (song_state() == SONG_PLAYS || dancer >= text->dancer_count || !is_there(dancer)) return;
+    struct driven *driven = &dancers[dancer].driven;
+    struct dressed *d = dressed(dancer);
+    if (!driven->is_on) {
+        if (!asked.goes || !drive_can(&d->character)) return;
+        take_pose(d);
+        drive_begin(driven, &d->character, mark_of(dancer), song_state() == SONG_STILL ? stood : -1, &d->now, &d->other);
+    }
+    driven->asked = asked;
+}
+
+static void drive(double seconds)
+{
+    for (int i = 0; i < text->dancer_count; i++) {
+        if (!dancers[i].driven.is_on) continue;
+        struct dressed *d = dressed(i);
+        take_pose(d);
+        drive_pass(&dancers[i].driven, &d->character, seconds, &d->now, &d->other);
+    }
 }
 
 void dance_pass(double seconds)
 {
+    if (song_state() != SONG_PLAYS) drive(seconds * dance_speed()->times);
     if (song_state() == SONG_STILL) { stood += seconds * dance_speed()->times; return; }
     song_pass(seconds);
     if (song_at() < dance_length()) return;
@@ -193,21 +243,13 @@ void dance_change_outfits(void)
     for (int i = 0; i < text->dancer_count; i++) if (dancers[i].in[OUTFIT_MOONLIT].is_there) dancers[i].wears = all ? OUTFIT_DEFAULT : OUTFIT_MOONLIT;
 }
 
-/* Before her first frame she waits in it. After the last she comes to stand on her mark, softly at both ends. */
 const struct pose *dance_pose(int dancer)
 {
     struct dressed *d = dressed(dancer);
-    const struct character *her = &d->character;
-    double after = song_state() == SONG_STILL ? COMES_TO_STAND : song_at() - dance_ends();
-    double standing = song_state() == SONG_STILL ? stood : after;
-    if (after < COMES_TO_STAND) pose_take(her, &d->dance.clip, song_at() - text->begins, &d->now);
-    else pose_take(her, her->stands, standing, &d->now);
-    if (after > 0 && after < COMES_TO_STAND) {
-        float share = (float)(after / COMES_TO_STAND);
-        pose_take(her, her->stands, standing, &d->stands);
-        pose_mix(her, &d->now, &d->stands, share * share * (3 - 2 * share));
-    }
-    pose_place(her, (struct spot){ text->dancers[dancer].mark_x, text->dancers[dancer].mark_z, 0 }, &d->now);
+    const struct driven *driven = &dancers[dancer].driven;
+    take_pose(d);
+    if (driven->is_on) drive_pose(driven, &d->character, &d->now, &d->other);
+    else pose_place(&d->character, mark_of(dancer), &d->now);
     return &d->now;
 }
 
@@ -221,8 +263,24 @@ void dance_write_down(void)
         const struct dressed *d = dressed(i);
         const char *name = text->dancers[i].name;
         if (!d->is_there) { report_line("%s missing hips 0 0 0", name); continue; }
-        const struct matrix *place = &dance_pose(i)->places[d->hips];
-        report_line("%s %s hips %.4f %.4f %.4f wears %s", name, dances ? "dances" : "stands", place->row[0][3], place->row[1][3], place->row[2][3],
+        const struct driven *driven = &dancers[i].driven;
+        const char *does = driven->is_on ? drive_does(driven, &d->character) : dances ? "dances" : "stands";
+        const struct matrix *place = &dance_pose(i)->places[pose_hips(&d->character)];
+        report_line("%s %s hips %.4f %.4f %.4f wears %s", name, does, place->row[0][3], place->row[1][3], place->row[2][3],
                     dancers[i].wears == OUTFIT_MOONLIT ? "Moonlit" : "default");
+    }
+}
+
+void dance_write_feet(void)
+{
+    for (int i = 0; i < text->dancer_count; i++) {
+        const struct driven *driven = &dancers[i].driven;
+        if (!driven->is_on) continue;
+        const struct character *her = &dressed(i)->character;
+        const struct pose *pose = dance_pose(i);
+        struct vector left = feet_ball(her, pose, LEFT), right = feet_ball(her, pose, RIGHT);
+        report_line("feet %s %s left %.4f %.4f %.4f %s right %.4f %.4f %.4f %s faces %.1f", text->dancers[i].name, drive_does(driven, her),
+                    left.x, left.y, left.z, driven->feet[LEFT].held ? "stands" : "lifted", right.x, right.y, right.z,
+                    driven->feet[RIGHT].held ? "stands" : "lifted", short_way(driven->spot.turn) * DEGREES);
     }
 }

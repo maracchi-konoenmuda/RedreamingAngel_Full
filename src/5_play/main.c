@@ -224,6 +224,7 @@ static void run_hidden(HWND window, const wchar_t *folder)
         switch (step) {
         case SCRIPT_END: return;
         case SCRIPT_WRITE: write_down(window, moment); break;
+        case SCRIPT_FEET: dance_write_feet(); break;
         case SCRIPT_KEYS: keys_write_down(); break;
         case SCRIPT_NUMBERS: marks_write_down(controls_camera(), window_size_of(window)); break;
         case SCRIPT_SECTIONS: timeline_write_sections(window_size_of(window)); break;

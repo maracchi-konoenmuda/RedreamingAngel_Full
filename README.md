@@ -2,7 +2,7 @@
 
 The three Sunbringers, Eldreda, Lindverne and Dracaene, dance the whole of the song ReDreaming Angel. This repository holds the review room, in which the dance is watched and judged, and later the tools that make it. The whole plan is [issue 1](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/1).
 
-**So far** all three dance the rough cut to the whole song, each from her own mark, in their default outfits or in Moonlit. The rehearsal video plays beside them, always with the frame of the same moment. Bodies, hair and clothes have the drawn look: light in steps, shine, light along the edges and outlines. The shadow on a face follows the light as the head turns, the hair throws its shadow on it, and brows and lashes show through the bangs. The three blink and sing as it is stored with the dance. The light comes from the front, above and the audience's left, and each throws her shadow on the floor, on herself and on the other two; it hangs on the light and the stage alone, so it stays put while the camera moves. What is made to glow, such as parts of the clothes and Dracaene's weapon, lights the air around it. All edges are smooth. The stage is a dark grey floor with a dot every 0.5 m and a brighter one every 1 m, which can be seen in shadow too, by a free camera. Distances are numbered in metres from the center, where Dracaene's mark is: left and right as the audience sees them, and towards front and back. The center line and the front edge are drawn, and at the back stands a faint grid with a line every 0.5 m, to compare heights and jumps. No number or line ever hides a dancer, not even from behind or from below. The ball in the upper right corner turns with it and shows the axes: red X goes to the audience's left, green Y up, blue Z towards the audience. From below, the floor is see-through and only its dots are left. A timeline along the bottom shows the sections of the song and which of them are accepted.
+**So far** all three dance the rough cut to the whole song, each from her own mark, in their default outfits or in Moonlit. The rehearsal video plays beside them, always with the frame of the same moment. Bodies, hair and clothes have the drawn look: light in steps, shine, light along the edges and outlines. The shadow on a face follows the light as the head turns, the hair throws its shadow on it, and brows and lashes show through the bangs. The three blink and sing as it is stored with the dance. The light comes from the front, above and the audience's left, and each throws her shadow on the floor, on herself and on the other two; it hangs on the light and the stage alone, so it stays put while the camera moves. What is made to glow, such as parts of the clothes and Dracaene's weapon, lights the air around it. All edges are smooth. The stage is a dark grey floor with a dot every 0.5 m and a brighter one every 1 m, which can be seen in shadow too, by a free camera. Distances are numbered in metres from the center, where Dracaene's mark is: left and right as the audience sees them, and towards front and back. The center line and the front edge are drawn, and at the back stands a faint grid with a line every 0.5 m, to compare heights and jumps. No number or line ever hides a dancer, not even from behind or from below. The ball in the upper right corner turns with it and shows the axes: red X goes to the audience's left, green Y up, blue Z towards the audience. From below, the floor is see-through and only its dots are left. While the dance is stopped, each of the three can be driven over the stage by WASD, by the game's own clips for walking, running and sprinting in town. A timeline along the bottom shows the sections of the song and which of them are accepted.
 
 ## Build and test
 
@@ -52,6 +52,23 @@ They can change at any moment, dancing or not: dance, song and camera go on as t
 Each has a file of her own and one with her dance, and the same once more for Moonlit. If her file or her dance is missing or damaged, the program names it, and the others dance. If only one of those for Moonlit is, it is named too, and she dances on in her default outfit.
 
 Without the song or a sound card they dance by a timer. When a sound card is there again, the song joins in within a second or so.
+
+## Driving a dancer
+
+While the dance is stopped, or has not begun yet, you can choose one of the three and drive her over the stage, by the game's own in-town clips.
+
+| Key | What it does |
+|---|---|
+| 1, 2, 3 | chooses Eldreda, Lindverne or Dracaene |
+| W, A, S, D | drives her away from the camera, to its left, towards it and to its right, while held; two together, half way between. She runs |
+| Ctrl with these | she walks |
+| Shift with these | she sprints |
+
+She stops when you let go, as in the game: with the step she is in. If you choose another, the first stops and stays where she is. In slow motion she is slower too, and V and F2 to F4 change her outfit on the way.
+
+F6 puts all three back on their marks and begins the dance. Space goes on with a stopped dance, and any jump or step moves on in it; then too all are back in their places in it. While the dance plays, these keys do nothing, so nobody can leave her place.
+
+The camera stays where it is, and she can run out of its sight; the arrow keys and the mouse take it after her. Beyond the edges of the stage she throws no shadow. Hair and clothes do not swing yet ([#16](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/16)).
 
 ## The timeline
 

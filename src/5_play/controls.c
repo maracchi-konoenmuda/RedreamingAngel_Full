@@ -1,6 +1,6 @@
 /* controls.c: the table of all keys, what each does, and what the mouse does.
  * In:     the window's messages of keys and mouse
- * Out:    where the camera is, what is hidden, and the dance told where to go on
+ * Out:    where the camera is, what is hidden, and the dance told where to go on, and who is driven where
  * Test:   tests/5_play/test_review.c */
 #include "controls.h"
 #include "areas.h"
@@ -9,6 +9,7 @@
 #include "report.h"
 #include "script.h"
 #include "shutter.h"
+#include "song.h"
 #include "timeline.h"
 #include "video.h"
 #include <stdio.h>
@@ -22,6 +23,7 @@ static bool held[256];                     /* by virtual key */
 static UINT dragging;                      /* MK_LBUTTON or MK_RBUTTON, or 0; on the stage, and not on the timeline */
 static bool choosing;                      /* a moment on the timeline, by dragging along it */
 static POINT mouse;
+static int chosen = -1;                    /* the dancer whom the keys drive; -1 for none */
 static bool mouse_is_here;
 
 const struct camera *controls_camera(void) { return &camera; }
@@ -94,6 +96,17 @@ static void change_first(void) { dance_change_outfit(0); }
 static void change_second(void) { dance_change_outfit(1); }
 static void change_third(void) { dance_change_outfit(2); }
 
+static const struct asked NOTHING = { 0 };
+static void choose(int dancer)
+{
+    if (song_state() == SONG_PLAYS || chosen == dancer) return;
+    if (chosen >= 0) dance_ask(chosen, NOTHING);    /* she stops where she is */
+    chosen = dancer;
+}
+static void choose_first(void) { choose(0); }
+static void choose_second(void) { choose(1); }
+static void choose_third(void) { choose(2); }
+
 static void show_or_hide_markings(void)
 {
     shutter_end_notice();
@@ -111,15 +124,21 @@ static void show_or_hide_list(void)
 
 static void camera_home(void) { camera = CAMERA_START; }
 
-/* What F2 to F4 say in the list. Empty for one who is not in this dance or has no other outfit: no line then. */
-static wchar_t changes[3][2 * TEXT_ROOM];
-static void name_who_changes(const struct dance_text *text)
+/* What F2 to F4 say in the list. Empty for one who is not in this dance or has no other outfit: no line then. And one line for the keys that choose. */
+static wchar_t changes[3][2 * TEXT_ROOM], choosing_keys[16], chooses[4 * TEXT_ROOM];
+static void name_the_dancers(const struct dance_text *text)
 {
-    for (int i = 0; i < min(text->dancer_count, _countof(changes)); i++) {
+    int count = min(text->dancer_count, _countof(changes));
+    wcscpy_s(chooses, _countof(chooses), L"while the dance is stopped: chooses");
+    for (int i = 0; i < count; i++) {
         wchar_t name[TEXT_ROOM];
-        if (text->dancers[i].outfit && MultiByteToWideChar(CP_UTF8, 0, text->dancers[i].name, -1, name, TEXT_ROOM))
-            swprintf_s(changes[i], _countof(changes[i]), L"changes %s into Moonlit, or back", name);
+        if (!MultiByteToWideChar(CP_UTF8, 0, text->dancers[i].name, -1, name, TEXT_ROOM)) continue;
+        if (text->dancers[i].outfit) swprintf_s(changes[i], _countof(changes[i]), L"changes %s into Moonlit, or back", name);
+        size_t keys_used = wcslen(choosing_keys), used = wcslen(chooses);
+        swprintf_s(choosing_keys + keys_used, _countof(choosing_keys) - keys_used, L"%s%d", i ? L", " : L"", i + 1);
+        swprintf_s(chooses + used, _countof(chooses) - used, L"%s %s", !i ? L"" : i == count - 1 ? L" or" : L",", name);
     }
+    wcscat_s(chooses, _countof(chooses), L", to drive her");
 }
 
 /* All keys and mouse moves there are, in the order of the program's own list. A new key needs one line here, and nothing else but what it does. */
@@ -138,6 +157,10 @@ static const struct key KEYS[] = {
     { L"F2", changes[0], VK_F2, change_first },
     { L"F3", changes[1], VK_F3, change_second },
     { L"F4", changes[2], VK_F4, change_third },
+    { choosing_keys, chooses, '1', choose_first },
+    { L"", L"", '2', choose_second },
+    { L"", L"", '3', choose_third },
+    { L"W, A, S, D", L"drive her away from the camera, left, towards it and right: she runs. With Ctrl she walks, with Shift she sprints" },
     { L"F5", L"hides the rehearsal video, so that the dance fills the window; and brings it back", VK_F5, video_show_or_not },
     { L"H", L"hides all lines, numbers and writing, and brings them back", 'H', show_or_hide_markings },
     { L"F12", L"saves a screenshot, with time, section, bar and camera in its corner", VK_F12, shutter_press },
@@ -154,7 +177,7 @@ static const struct key KEYS[] = {
 void controls_start(const struct dance_text *text)
 {
     camera = CAMERA_START;
-    name_who_changes(text);
+    name_the_dancers(text);
     keys_start(KEYS, _countof(KEYS));
 }
 
@@ -183,9 +206,21 @@ bool controls_message(HWND window, UINT message, WPARAM w, LPARAM l)
     return false;
 }
 
+/* W is away from the camera, and D to its right. */
+static void drive_by_keys(void)
+{
+    if (chosen < 0) return;
+    int right = held['D'] - held['A'], away = held['W'] - held['S'];
+    struct asked asked = { .goes = right || away, .pace = held[VK_CONTROL] ? PACE_WALK : held[VK_SHIFT] ? PACE_SPRINT : PACE_RUN };
+    float sine = sinf(camera.turn), cosine = cosf(camera.turn);
+    if (asked.goes) asked.way = atan2f((float)-right * cosine - (float)away * sine, (float)right * sine - (float)away * cosine);
+    dance_ask(chosen, asked);
+}
+
 void controls_pass(double seconds)
 {
     float way = GO_SPEED * (float)seconds;
+    drive_by_keys();
     camera_go(&camera, way * (float)(held[VK_RIGHT] - held[VK_LEFT]), way * (float)(held[VK_PRIOR] - held[VK_NEXT]),
               way * (float)(held[VK_UP] - held[VK_DOWN]));
 }

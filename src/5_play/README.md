@@ -3,7 +3,7 @@
 - **In:** the dance's text file from `dances/`, the files of the three, of their Moonlit outfits and of their dance in both, the song and the rehearsal video from `data/` (of the other private files only whether they are there), keys and mouse
 - **Out:** the window and the song; in a hidden run, text and pictures
 
-The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and once more if the picture had to wait for the rehearsal video after a jump. The pose of each of the three follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Without sound, a timer goes on from that moment; in slow motion too, as the song is silent then.
+The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and once more if the picture had to wait for the rehearsal video after a jump. The pose of each of the three follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Only who is [driven](#driving) goes on from picture to picture. Without sound, a timer goes on from that moment; in slow motion too, as the song is silent then.
 
 A repeated section is handed to the sound card on and on, its beginning right after its end. So the song has no gap there, and the moment that is heard goes back by itself.
 
@@ -21,6 +21,8 @@ What reads a character's files and works out her pose lies in [`src/shared/`](..
 | `camera.c`, `camera.hlsli` | the free camera; also says which way the stage lies |
 | `dance_text.c` | reads a dance's text file, says what is wrong in it, and tells section, bar and beat of a moment |
 | `dance.c` | has the dancers stand on their marks and dance, in the outfit each wears, by the moment of the song; goes to another moment, section or frame, slows down and repeats |
+| `drive.c` | one dancer driven over the stage: goes from state to state as the game does, and takes her along by their clips |
+| `feet.c` | keeps a foot that stands where it is, and bends her legs for it |
 | `song.c` | reads and plays the song, and keeps the moment of it |
 | `speaker.c` | hands sound to Windows and says what is heard; also the made-up sound card |
 | `video_file.c` | decodes the rehearsal video on a thread of its own, and keeps the frames around the one that is shown; knows nothing of Direct3D |
@@ -93,6 +95,17 @@ Both outfits of each dancer are read and given to the graphics card when the pro
 
 The dance is a file of its own for each outfit; that of Moonlit holds only what the default outfit's dance does not move. A dance is refused if it was made for another version of the character or outfit. Without her dance a dancer is not there; without her Moonlit file or the dance for it she keeps her default outfit. What the files hold: [`src/shared/`](../shared/README.md). They come out of [`src/0_separate/`](../0_separate/README.md).
 
+## Driving
+
+While the song is still or paused, `controls.c` asks the chosen dancer in each picture for what the keys say: whether she is to go, which way, and at which pace. `dance.c` keeps for each whether she is driven. As soon as the song goes on or to another moment, nobody is any more: then the moment alone says again how each of them is, so nothing of the driving is left in the dance.
+
+- **Which clip she is in** follows from the states and moves in her file ([`src/shared/`](../shared/README.md#how-a-character-is-driven)). While one clip goes over into the next, both play on and are mixed.
+- **Where she goes** is what her clips have her go. The travel is in her hips there; it is taken off them, and added up as the spot she is at.
+- **Turning** to where she is asked to go is the viewer's own: up to 240 degrees a second walking and 360 running, round the foot that stands. More than 135 degrees while she runs, or 60 while she stands and is to walk, she turns by the game's clips.
+- **Her feet.** A foot that stands is held at its place on the floor until it lifts, and her legs bend for it; if a leg does not reach that far, she goes down a little. In the game's clips alone a foot that stands moves by up to 9 cm, and where one clip goes over into the next it would skate by far more.
+- **Out of the dance** she goes over from the pose and the place she is in there, in 0.35 s.
+- **On and on.** Nothing holds her back at the edge of the stage. But the light sees no further, so she has no shadow out there; and the camera does not follow her.
+
 ## The dance's text file
 
 Nothing that belongs to one dance stands in the code. The one in [`dances/`](../../dances/) explains each of its words, and is the pattern for another dance. The program plays the only `.txt` that lies there, whatever its name; if there is none, or more than one, it stops and says so. `--dance <file>` names one. The folder is found from where the program lies, however that is started.
@@ -119,6 +132,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
 | `card none`, `card real` | there is no sound card; the computer's own plays |
 | `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, the rehearsal video, whether the list of keys is shown, and whether the markings are |
+| `feet` | writes down of each who is driven what she does, where the balls of her feet are, whether each `stands` or is `lifted`, and which way she `faces`: 0 degrees is towards the audience, 90 towards its left |
 | `keys` | writes down the list of keys |
 | `numbers` | writes down where in the picture the numbers of the stage are, and how large |
 | `record heard` | from now on, every sample that the made-up sound card plays goes into `heard.raw` |
@@ -126,9 +140,9 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `times` | writes down how long the pictures took since the last `times`, or since the beginning |
 | `picture above` | saves what is shown as `above.bmp` |
 
-Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `Shift`, `Space`, `,`, `.`, `-`, `=`, every capital letter and digit, and `F1` to `F24`.
+Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `Shift`, `Ctrl`, `Space`, `,`, `.`, `-`, `=`, every capital letter and digit, and `F1` to `F24`.
 
-`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `clock` (only with `card real`: the computer's, in seconds), `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, where her hips are, in metres, and whether she `wears` `default` or `Moonlit`), `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there), `video` (`shown` with the `frame` of the moment, counted from 0 at the video's own rate; `hidden`; or `none`, if there is none that can be used), `keys` and `markings` (each `shown` or `hidden`); for each `keys` a line for each key; for each `numbers` a line for each number that is seen, with its middle, its width and the height of its letters, in pixels; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each F12 `screenshot says` with the words in its corner, if it has any, and `notice` with what the window says of it; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
+`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `clock` (only with `card real`: the computer's, in seconds), `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, or, when she is driven, `walks`, `runs`, `sprints`, `stops` or `turns`; where her hips are, in metres, and whether she `wears` `default` or `Moonlit`), `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there), `video` (`shown` with the `frame` of the moment, counted from 0 at the video's own rate; `hidden`; or `none`, if there is none that can be used), `keys` and `markings` (each `shown` or `hidden`); for each `feet` a line for each who is driven; for each `keys` a line for each key; for each `numbers` a line for each number that is seen, with its middle, its width and the height of its letters, in pixels; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each F12 `screenshot says` with the words in its corner, if it has any, and `notice` with what the window says of it; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
 
 ## Measuring
 
