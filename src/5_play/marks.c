@@ -111,21 +111,14 @@ void marks_stop(void)
 /* Where a number lies in the picture. Gives back false if its place is not seen. */
 static bool place_number(int i, const struct camera *camera, struct window_size window, struct mark_number *n)
 {
-    struct camera_view v = camera_look(camera);
-    float seen[3], away = 0, right = 0, up = 0;
-    for (int k = 0; k < 3; k++) seen[k] = NUMBERS[i].place[k] - v.eye[k];
-    for (int k = 0; k < 3; k++) { away += seen[k] * v.forward[k]; right += seen[k] * v.right[k]; up += seen[k] * v.up[k]; }
-    if (away < 0.1f) return false;
-    float metre = window.height / (2 * camera_half_height() * away);    /* in pixels, there */
-    float x = window.width / 2.0f + right * metre, y = window.height / 2.0f - up * metre;
-    if (x < 0 || y < 0 || x > window.width || y > window.height) return false;
-
+    struct camera_spot spot;
+    if (!camera_sees(camera, NUMBERS[i].place, window.width, window.height, &spot)) return false;
     float unit = (float)words_unit(window);
-    float letters = min(max(LETTERS * metre, SMALLEST * unit), min(LARGEST * unit, MOST_OF_A_METRE * metre));
+    float letters = min(max(LETTERS * spot.metre, SMALLEST * unit), min(LARGEST * unit, MOST_OF_A_METRE * spot.metre));
     float smaller = letters / PAPER_LETTERS, width = widths[i] * smaller, height = PAPER_ROW * smaller;
     float inside = window.width - width / 2 - FROM_SIDE;
-    x = max(min(x, inside), width / 2 + FROM_SIDE);
-    *n = (struct mark_number){ .corner = { x - width / 2, y - height / 2 }, .size = { width, height }, .first_row = (float)(i * PAPER_ROW), .smaller = smaller };
+    float x = max(min(spot.x, inside), width / 2 + FROM_SIDE);
+    *n = (struct mark_number){ .corner = { x - width / 2, spot.y - height / 2 }, .size = { width, height }, .first_row = (float)(i * PAPER_ROW), .smaller = smaller };
     return true;
 }
 

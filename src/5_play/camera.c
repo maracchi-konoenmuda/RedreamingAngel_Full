@@ -10,10 +10,11 @@ static const float TURN_PER_PIXEL = 0.005f;         /* a drag over a third of th
 static const float CLOSER_PER_NOTCH = 0.9f;     /* seven notches halve the distance */
 static const float NEAREST = 0.2f, FARTHEST = 60;   /* m; a hand fills the picture, and the whole stage is small in it */
 static const float NEAR_PLANE = 0.05f;              /* m; nearer than the camera ever comes to what it looks at */
-
 const float CAMERA_VIEW_DEGREES = 35;               /* narrow, so that bodies are not stretched at the edges */
 /* From the audience, at the height of its eyes; all three and the room for their steps are in the picture. */
 const struct camera CAMERA_START = { .target = { 0, 1, 0 }, .tilt = 0.09f, .distance = 8 };
+
+static const float TOO_NEAR = 0.1f;                 /* m; what is written at such a place would cover the whole picture */
 
 static float between(float low, float value, float high) { return value < low ? low : value > high ? high : value; }
 
@@ -43,6 +44,20 @@ struct camera_values camera_values(const struct camera *camera, float width_by_h
         .up = { v.up[0], v.up[1], v.up[2] }, .near_plane = NEAR_PLANE,
         .forward = { v.forward[0], v.forward[1], v.forward[2] },
     };
+}
+
+bool camera_sees(const struct camera *camera, const float place[3], int width, int height, struct camera_spot *spot)
+{
+    struct camera_view v = camera_look(camera);
+    float away = 0, right = 0, up = 0;
+    for (int k = 0; k < 3; k++) {
+        float seen = place[k] - v.eye[k];
+        away += seen * v.forward[k]; right += seen * v.right[k]; up += seen * v.up[k];
+    }
+    if (away < TOO_NEAR) return false;
+    float metre = height / (2 * camera_half_height() * away);
+    *spot = (struct camera_spot){ width / 2.0f + right * metre, height / 2.0f - up * metre, metre };
+    return spot->x >= 0 && spot->y >= 0 && spot->x <= width && spot->y <= height;
 }
 
 void camera_turn(struct camera *c, float pixels_right, float pixels_down)
