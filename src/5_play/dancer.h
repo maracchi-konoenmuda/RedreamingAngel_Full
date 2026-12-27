@@ -12,7 +12,7 @@ struct dressed {                         /* she in one of her outfits */
     bool is_there;
     struct character character;
     struct dance dance;
-    struct pose now, other;
+    struct pose now, other, after;       /* after: only while she is driven, as her clips have her at the last step */
     struct swing_state *hangs;           /* what swings on her, at the last step */
 };
 
@@ -22,7 +22,7 @@ struct dancer {
     enum outfit wears;
     bool swings;                         /* hangs holds something to go on from: while she stands or is driven */
     struct driven driven, before;        /* at the last step, and at the one before it: what is seen lies between the two */
-    struct driven shown;                 /* at the moment */
+    struct driven shown;                 /* at the moment, between those */
     double driven_for;                   /* s */
     int64_t steps;                       /* since she is driven */
 };

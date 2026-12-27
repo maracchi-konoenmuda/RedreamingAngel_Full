@@ -7,19 +7,20 @@
 
 const double COMES_TO_STAND = 0.35;                    /* as long as in the earlier viewer */
 static const double SAME_STEP = 1e-6;                  /* of a step; a moment this little after one belongs to it, whichever picture rate has led there */
-enum { STEPS_TO_SETTLE = 1250 };                       /* 10 s, as in the earlier viewer: whatever was before, all has come to hang by then as it always does while she stands */
+static const double SETTLES = 10;                      /* s, as in the earlier viewer: whatever was before, all has come to hang by then as it always does while she stands */
 
 enum { CLIPS_OF_MOMENT = 2 };                          /* the dance, and the one in which she stands */
 
 bool dressed_make_room(struct dressed *d)
 {
     d->hangs = calloc(1, swing_state_size(&d->character));
-    return pose_create(&d->character, &d->now) && pose_create(&d->character, &d->other) && d->hangs;
+    return pose_create(&d->character, &d->now) && pose_create(&d->character, &d->other) && pose_create(&d->character, &d->after) && d->hangs;
 }
 void dressed_free_room(struct dressed *d)
 {
     pose_free(&d->now);
     pose_free(&d->other);
+    pose_free(&d->after);
     free(d->hangs);
     d->hangs = NULL;
 }
@@ -36,13 +37,13 @@ static float stands_by(const struct when *when)        /* the share of standing;
 }
 
 /* Not placed yet: as seen from her mark. Before the first frame of her dance she waits in it. */
-static void take_pose(struct dressed *d, const struct when *when)
+static void take_pose(struct dressed *d, const struct when *when, struct pose *pose)
 {
     const struct character *her = &d->character;
     float stands = stands_by(when);
-    if (stands < 1) pose_take(her, &d->dance.clip, when->danced, &d->now);
-    if (stands > 0) pose_take(her, her->stands, when->stood, stands < 1 ? &d->other : &d->now);
-    if (stands > 0 && stands < 1) pose_mix(her, &d->now, &d->other, stands);
+    if (stands < 1) pose_take(her, &d->dance.clip, when->danced, pose);
+    if (stands > 0) pose_take(her, her->stands, when->stood, stands < 1 ? &d->other : pose);
+    if (stands > 0 && stands < 1) pose_mix(her, pose, &d->other, stands);
 }
 
 /* Nothing swings in the dance itself yet. */
@@ -63,7 +64,7 @@ static float share_of_step(double seconds, int64_t last) { return (float)fmin(fm
 
 static void begin_swinging(struct dressed *d, const struct when *when, struct spot mark, int64_t step)
 {
-    take_pose(d, when);
+    take_pose(d, when, &d->now);
     pose_place(&d->character, mark, &d->now);
     swing_begin(&d->character, mark, &d->now, step, d->hangs);
 }
@@ -73,7 +74,7 @@ static void begin_swinging(struct dressed *d, const struct when *when, struct sp
 static void keep_up(struct dancer *d, const struct when *when, struct spot mark)
 {
     if (!when->only_stands && when->stood <= 0) { d->swings = false; return; }
-    int64_t last = step_after(when->stood), first = last - STEPS_TO_SETTLE;
+    int64_t last = step_after(when->stood), first = last - (int64_t)(SETTLES / SWING_STEP);
     if (!when->only_stands && first < 0) first = 0;
     for (int i = 0; i < OUTFITS; i++) {
         struct dressed *in = &d->in[i];
@@ -84,7 +85,7 @@ static void keep_up(struct dancer *d, const struct when *when, struct spot mark)
             struct in_clip clips[CLIPS_OF_MOMENT];
             at = at_step(when, in->hangs->step + 1);
             clips_at(in, &at, clips);
-            take_pose(in, &at);
+            take_pose(in, &at, &in->now);
             pose_place(&in->character, mark, &in->now);
             swing_step(&in->character, clips, CLIPS_OF_MOMENT, mark, &in->now, in->hangs);
         }
@@ -96,7 +97,7 @@ static void keep_up(struct dancer *d, const struct when *when, struct spot mark)
 
 static void pose_driven(struct dressed *in, const struct driven *driven, const struct when *when)
 {
-    take_pose(in, when);
+    take_pose(in, when, &in->now);
     drive_pose(driven, &in->character, &in->now, &in->other);
 }
 
@@ -104,7 +105,7 @@ static void drive_on(struct dancer *d, const struct when *when)    /* by a step 
 {
     struct dressed *hers = worn(d);
     d->before = d->driven;
-    take_pose(hers, when);
+    take_pose(hers, when, &hers->now);
     drive_pass(&d->driven, &hers->character, SWING_STEP, &hers->now, &hers->other);
     for (int i = 0; i < OUTFITS; i++) {    /* in both, so that nothing begins to swing as she changes */
         struct dressed *in = &d->in[i];
@@ -118,14 +119,13 @@ static void drive_on(struct dancer *d, const struct when *when)    /* by a step 
     d->steps++;
 }
 
+static float share_of_drive(const struct dancer *d) { return share_of_step(d->driven_for, d->steps); }
+
 static void drive(struct dancer *d, const struct when *when, double seconds)
 {
-    struct dressed *hers = worn(d);
     d->driven_for += fmin(seconds, LONGEST_STEP);
     for (int64_t last = step_after(d->driven_for); d->steps < last;) drive_on(d, when);
-    d->shown = d->before;
-    take_pose(hers, when);
-    drive_pass(&d->shown, &hers->character, share_of_step(d->driven_for, d->steps) * SWING_STEP, &hers->now, &hers->other);
+    d->shown = drive_between(&d->before, &d->driven, share_of_drive(d));
 }
 
 void dancer_ask(struct dancer *d, const struct when *when, struct spot mark, struct asked asked)
@@ -136,7 +136,7 @@ void dancer_ask(struct dancer *d, const struct when *when, struct spot mark, str
         keep_up(d, when, mark);
         for (int i = 0; i < OUTFITS && !d->swings; i++) if (d->in[i].is_there) begin_swinging(&d->in[i], when, mark, 0);
         d->swings = true;
-        take_pose(hers, when);
+        take_pose(hers, when, &hers->now);
         drive_begin(&d->driven, &hers->character, mark, when->only_stands ? 0 : (float)COMES_TO_STAND, when->stood, &hers->now, &hers->other);
         d->before = d->shown = d->driven;
         d->driven_for = 0;
@@ -157,12 +157,16 @@ const struct pose *dancer_pose(struct dancer *d, const struct when *when, struct
 {
     struct dressed *hers = worn(d);
     if (d->driven.is_on) {
-        pose_driven(hers, &d->shown, when);
-        swing_show(&hers->character, hers->hangs, share_of_step(d->driven_for, d->steps), d->shown.spot, &hers->now);
+        take_pose(hers, when, &hers->after);
+        drive_clips_pose(&d->driven, &hers->character, &hers->after, &hers->other);
+        take_pose(hers, when, &hers->now);
+        drive_clips_pose(&d->before, &hers->character, &hers->now, &hers->other);
+        drive_pose_between(&d->shown, &hers->character, share_of_drive(d), &hers->now, &hers->after);
+        swing_show(&hers->character, hers->hangs, share_of_drive(d), d->shown.spot, &hers->now);
         return &hers->now;
     }
     keep_up(d, when, mark);    /* the moment may be another since time passed last */
-    take_pose(hers, when);
+    take_pose(hers, when, &hers->now);
     if (d->swings) swing_show(&hers->character, hers->hangs, share_of_step(when->stood, hers->hangs->step), mark, &hers->now);
     else pose_place(&hers->character, mark, &hers->now);
     return &hers->now;

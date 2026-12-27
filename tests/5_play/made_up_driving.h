@@ -3,6 +3,7 @@
  * Out:    the files of the three and of their Moonlit outfits, and the dances of both, in place of those of made_up_dance.h
  *
  * They walk 1.2 m a second, run 3.6 and sprint 5.4. In each clip a foot that stands keeps its spot, to the digit: whatever a foot slides, the viewer did.
+ * But for one: stopping from a run, the second foot still goes on by 3 cm after the frame in which it lands, as in the game's clips.
  * What the real files have and is easily got wrong: a clip's travel is in her hips, and once more as a way; a loop has a key beyond its end; out of some
  * states a move leads in one single frame only; a clip begins in the middle, by the moment of the one before; both feet stand for a moment in each step of
  * a walk; a stop from running begins before the foot has landed that stands in it, and has it a centimetre in the floor; she may turn back while the foot she is to turn on is in the air; and in Moonlit bones and clips stand in another order.
@@ -13,10 +14,9 @@
 #include "made_up_swinging.h"
 #include <math.h>
 
-static const double PI = 3.14159265358979;
 static const double WALKS = 1.2, RUNS = 3.6, SPRINTS = 5.4;                        /* m/s */
 static const double HIPS_HIGH = 1, BONE_OF_LEG = 0.45, BALL_LOW = 0.095, BALL_AHEAD = 0.12, BESIDE = 0.1, LIFTED = 0.1, PRESSED = 0.01, SKIMS = 0.0025;    /* m; the ball, from the ankle: when she stands it is half a centimetre high */
-static const double ASTRIDE = 20 * 3.14159265358979 / 180;    /* radians, of each thigh in her dance: the left one forwards, the right one back */
+static const double ASTRIDE = 20 * PI / 180;    /* radians, of each thigh in her dance: the left one forwards, the right one back */
 
 enum gait_clip { STANDING, WALK_START, WALKING, WALK_END_L, WALK_END_R, RUN_START, RUNNING, RUN_END_L, RUN_END_R, SPRINTING, BACK, ON_SPOT_L, ON_SPOT_R, GAITS };
 static const struct gait { const char *name; uint32_t kind, pace, frames; double turns; } GAIT[GAITS] = {    /* in the order of the states; turns: degrees */
@@ -92,7 +92,7 @@ static struct step_at step_at(enum gait_clip clip, double f)
         double ahead = lands_ahead(walks ? WALKING : RUNNING), end = walks ? ahead : 0.6;
         s.z = end * sin(PI / 2 * part(f, 0, 30));
         steps(&s, !landed, f, 0, 20, walks ? -ahead : -0.06, end);
-        s.foot[!landed].stands = f >= 20;
+        s.foot[!landed].stands = f >= (walks ? 20 : 19);    /* from running, it still moves in the frame in which it lands */
         steps(&s, landed, f, 25, 45, ahead, end);
         if (!walks) s.foot[landed].up -= PRESSED * (1 - part(f, 0, 15));
         break;

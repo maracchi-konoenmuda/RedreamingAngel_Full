@@ -11,6 +11,8 @@
 #include "made_up_dance.h"
 #include <math.h>
 
+#define PI 3.14159265358979
+
 static int swinging;    /* whether made_up_driving.h puts them in */
 
 enum hanging { TAIL_1, TAIL_2, TAIL_3, CAPE_1, CAPE_2, PLAIT_1, PLAIT_2, BOW, FLAP_LEFT, FLAP_RIGHT, HANGING };
@@ -25,7 +27,7 @@ static const double BODY_HALF = 0.12, TAIL_HALF = 0.02;    /* m: what the tail i
 static const double SPREAD = 60, PLAITED = 25;             /* degrees, round x: how the cape is keyed where it is, and the plait at most */
 static const double SWAY_SECONDS = 2, SWAYS_UP = 0.2, SWAYS_SIDEWAYS = 0.1;    /* s; radians to each side */
 static double tie_holds = 0.9;                             /* how strongly the flaps are tied together */
-static enum hanging_fault { HANGS_RIGHT, NO_SUCH_BONE, HANGS_FROM_LATER, NO_MASS, WHOLE_SHARE, BUMP_ON_NOTHING, TIED_TO_ITSELF, SWAYS_AT_ONCE, FELT_BY_NOTHING, CLOTH_WITHOUT_NAME, WEIGHS_NOTHING_KNOWN } hanging_fault;
+static enum hanging_fault { HANGS_RIGHT, NO_SUCH_BONE, HANGS_FROM_LATER, NO_MASS, WHOLE_SHARE, BUMP_ON_NOTHING, TIED_TO_ITSELF, SWAYS_AT_ONCE, FELT_BY_NOTHING, CLOTH_WITHOUT_NAME, WEIGHS_NOTHING_KNOWN, TWICE_AS_FAR } hanging_fault;
 
 static void put_hanging_bones(uint32_t first)
 {
@@ -38,7 +40,7 @@ static void put_hanging_bones(uint32_t first)
 
 static uint32_t hanging_tracks(int cape_is_keyed) { return cape_is_keyed ? 2 : 1; }
 static double plaited(uint32_t frame) { return PLAITED * sin(frame * 0.1); }    /* degrees */
-static void put_turned_back(double degrees) { double half = degrees * 3.14159265358979 / 360; put_floats(4, (double[]){ sin(half), 0, 0, cos(half) }); }
+static void put_turned_back(double degrees) { double half = degrees * PI / 360; put_floats(4, (double[]){ sin(half), 0, 0, cos(half) }); }
 static void put_hanging_tracks(uint32_t first, uint32_t keys, int cape_is_keyed)
 {
     put_track(1, first + PLAIT_2, keys);
@@ -63,7 +65,7 @@ static void put_line(uint32_t bone, uint32_t bones, int from, const double *end,
 static void put_a_line(const char *name, uint32_t bone, uint32_t bones, const double *end, struct made_up_settings s, uint32_t bumps, uint32_t sways)
 {
     put_cloth(hanging_fault == CLOTH_WITHOUT_NAME ? "a name that has no end: 64 letters and more, where 64 are the most" : name, bones + 1, bumps, 0, sways,
-              (double[]){ hanging_fault == WEIGHS_NOTHING_KNOWN ? NAN : 1, 0.2, 0, 0.2 });
+              (double[]){ hanging_fault == WEIGHS_NOTHING_KNOWN ? NAN : 1, hanging_fault == TWICE_AS_FAR ? 2 : 0.2, 0, 0.2 });
     put_line(bone, bones, 0, end, s);
 }
 

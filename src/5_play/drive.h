@@ -28,9 +28,14 @@ bool drive_can(const struct character *her);
 
 /* Before each of these, now holds her pose by the dance, or as she stands in it, not placed on the stage yet; she goes over from that into being driven.
  * other: room for one more pose. stood: for so many seconds, if she was not in the dance; leaves_dance is 0 then. */
-void drive_begin(struct driven *d, const struct character *her, struct spot mark, float leaves_dance, double stood, const struct pose *now, struct pose *other);
+void drive_begin(struct driven *d, const struct character *her, struct spot mark, float leaves_dance, double stood, struct pose *now, struct pose *other);
 void drive_pass(struct driven *d, const struct character *her, double seconds, struct pose *now, struct pose *other);
 void drive_pose(const struct driven *d, const struct character *her, struct pose *now, struct pose *other);    /* places her too */
+
+/* As she is between two passes that follow each other, a share of the way from the one to the other: what is seen decides nothing that the next pass could decide otherwise. */
+struct driven drive_between(const struct driven *before, const struct driven *after, float share);
+void drive_clips_pose(const struct driven *d, const struct character *her, struct pose *now, struct pose *other);    /* her pose by the clips alone, seen from her spot: not placed, and no leg is bent */
+void drive_pose_between(const struct driven *between, const struct character *her, float share, struct pose *now, const struct pose *after);    /* now: her pose by the clips before, and then the one between. Places her too */
 
 /* Which clips she is in, and by how much, for what swings on her. in: has room for MOST_LAYERS more than the first count, which say it of the dance that she leaves, or of standing in it.
  * Gives back how many there are then. */

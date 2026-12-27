@@ -38,7 +38,7 @@ static void take_way_off(const struct character *her, struct spot went, struct p
     hips->turn = combine_turns(turn_round_up(-went.turn), hips->turn);
 }
 
-void drive_begin(struct driven *d, const struct character *her, struct spot mark, float leaves_dance, double stood, const struct pose *now, struct pose *other)
+void drive_begin(struct driven *d, const struct character *her, struct spot mark, float leaves_dance, double stood, struct pose *now, struct pose *other)
 {
     *d = (struct driven){ .is_on = true, .leaves_dance = leaves_dance };
     int idle = 0;
@@ -58,6 +58,7 @@ void drive_begin(struct driven *d, const struct character *her, struct spot mark
     d->spot = combine_spots(mark, d->was);
     d->layers[d->count++] = (struct layer){ AS_IN_DANCE };    /* always the first, and below another */
     d->layers[d->count++] = standing;
+    drive_pass(d, her, 0, now, other);    /* so that her feet are somewhere from the beginning */
 }
 
 /* What is left of the turn that her clip makes by itself. */
@@ -150,7 +151,7 @@ static void steer(struct driven *d, const struct character *her, float seconds)
     d->turn_speed += fminf(fmaxf(turn_wanted(d, her, most, seconds) - d->turn_speed, -change), change);
     float turn = d->turn_speed * seconds, softly = fminf(seconds / CHANGES_FEET, 1);
     const struct foot *on = d->feet[LEFT].planted ? &d->feet[LEFT] : d->feet[RIGHT].planted ? &d->feet[RIGHT] : NULL;
-    struct spot round = { on ? on->x : d->spot.x, on ? on->z : d->spot.z, 0 }, from_there = spot_seen_from(round, d->spot);
+    struct spot round = { on ? on->at.x : d->spot.x, on ? on->at.z : d->spot.z, 0 }, from_there = spot_seen_from(round, d->spot);
     round.turn = turn;
     struct spot to = combine_spots(round, from_there);
     d->round_x += ((to.x - d->spot.x) / seconds - d->round_x) * softly;
@@ -184,7 +185,6 @@ static void mix_layers(const struct driven *d, const struct character *her, stru
         if (footing) { pose_place(her, d->spot, into); look_at_feet(her, l, share, into, footing); }
         if (i) pose_mix(her, now, other, share);
     }
-    pose_place(her, d->spot, now);
 }
 
 static void step(struct driven *d, const struct character *her, double seconds)
@@ -203,19 +203,37 @@ static void step(struct driven *d, const struct character *her, double seconds)
 
 void drive_pass(struct driven *d, const struct character *her, double seconds, struct pose *now, struct pose *other)
 {
-    seconds = fmin(seconds, LONGEST_STEP);
     int steps = (int)ceil(seconds * clip_of(her, last_layer(d))->rate / STEP);
     for (int i = 0; i < steps; i++) step(d, her, seconds / steps);
 
     struct footing footing = { 0 };
     mix_layers(d, her, now, other, &footing);
+    pose_place(her, d->spot, now);
     feet_pass(d->feet, her, now, &footing, (float)seconds);
 }
 
 void drive_pose(const struct driven *d, const struct character *her, struct pose *now, struct pose *other)
 {
-    mix_layers(d, her, now, other, NULL);
+    drive_clips_pose(d, her, now, other);
+    pose_place(her, d->spot, now);
     feet_bend_legs(d->feet, her, d->spot, now);
+}
+
+void drive_clips_pose(const struct driven *d, const struct character *her, struct pose *now, struct pose *other) { mix_layers(d, her, now, other, NULL); }
+
+struct driven drive_between(const struct driven *before, const struct driven *after, float share)
+{
+    struct driven between = *after;
+    between.spot = (struct spot){ mix(before->spot.x, after->spot.x, share), mix(before->spot.z, after->spot.z, share), before->spot.turn + short_way(after->spot.turn - before->spot.turn) * share };
+    feet_between(before->feet, after->feet, share, between.feet);
+    return between;
+}
+
+void drive_pose_between(const struct driven *between, const struct character *her, float share, struct pose *now, const struct pose *after)
+{
+    pose_mix(her, now, after, share);
+    pose_place(her, between->spot, now);
+    feet_bend_legs(between->feet, her, between->spot, now);
 }
 
 int drive_clips(const struct driven *d, const struct character *her, struct in_clip in[], int count)

@@ -8,8 +8,8 @@
 enum { LEFT, RIGHT, FEET };
 struct foot {
     bool planted;
-    float x, z;                      /* where the ball of the foot is planted */
-    float aside_x, aside_z, up;      /* m, that it is moved by from where the mix of the clips has it */
+    struct vector at;                /* where the ball of the foot is to be. While it is planted, x and z stay as they are */
+    float aside_x, aside_z;          /* m, that this is from where the mix of the clips has it */
     float lifts;                     /* m of that, to come back through the air */
     float sinks;                     /* m, that her hips go down so that the leg reaches it */
 };
@@ -22,4 +22,6 @@ struct footing { float stands[FEET]; bool lands[FEET]; float high[FEET]; };
 
 /* So much time has passed. pose: the mix of the clips, placed. */
 void feet_pass(struct foot feet[FEET], const struct character *her, const struct pose *pose, const struct footing *footing, float seconds);
+/* As the feet are between two passes that follow each other, a share of the way from the one to the other. Nothing is decided there: planted is a foot that is so in both. */
+void feet_between(const struct foot before[FEET], const struct foot after[FEET], float share, struct foot between[FEET]);
 void feet_bend_legs(const struct foot feet[FEET], const struct character *her, struct spot spot, struct pose *pose);    /* and places her anew */
