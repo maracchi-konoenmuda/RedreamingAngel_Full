@@ -221,10 +221,10 @@ static void shown_beside_the_time(const wchar_t *data)
 static void list_of_keys(const wchar_t *data)
 {
     /* Written out here anew: all that can be pressed or moved. */
-    static const char *const ALL[] = { "F1", "F6", "Space", "F7", "Shift+F7", ", (comma)", ". (full stop)", "-", "=", "R", "Click or drag on the timeline", "Mouse over a section",
+    static const char *const ALL[] = { "F1", "F6", "Space", "F7", "Shift+F7", ", (comma)", ". (full stop)", "-", "=", "R", "V", "F2", "F3", "F4", "Click or drag on the timeline", "Mouse over a section",
                                        "Drag with the left button", "Drag with the right button", "Wheel", "Arrow keys", "Page Up, Page Down", "Home" };
     show("review-keys", data, "0 write\n0 keys\n0 picture without\n0 press F1\n0 press F1\n0 press F1\n0 write\n0 picture with\n0 release F1\n0 key F1\n0 write\n0 picture again\n"
-                              "0 size 640 360\n0 picture small-without\n0 key F1\n0 picture small-with\n0 size 1280 720\n0 picture large-again\n");
+                              "0 size 720 450\n0 picture small-without\n0 key F1\n0 picture small-with\n0 size 1280 720\n0 picture large-again\n");
     for (int i = 0; i < _countof(ALL); i++) {
         char line[80];
         sprintf_s(line, sizeof line, "\nkey %s: ", ALL[i]);
@@ -237,7 +237,7 @@ static void list_of_keys(const wchar_t *data)
     check(large.right > 400 && large.bottom > 300 && large.left >= 14 && large.top >= 14 && large.bottom <= 626, "it is shown over the stage, and not over the timeline");
     check(!difference("without", "again").right, "and is gone when it is hidden");
     /* What is too large ends exactly at the timeline, which is drawn over it. */
-    check(little.right > 200 && little.right < 640 && little.bottom > 150 && little.bottom < 360 - 94, "in a small window it gets smaller, so that all of it fits");
+    check(little.right > 200 && little.right < 720 && little.bottom > 150 && little.bottom < 450 - 94, "in a small window it gets smaller, so that all of it fits");
     check(!difference("with", "large-again").right, "and as large as before when the window is");
 }
 

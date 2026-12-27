@@ -12,7 +12,8 @@ struct figure;                /* one character on the graphics card */
 void figure_start(void);      /* what they share, before the first is made */
 void figure_stop(void);
 
-struct figure *figure_create(const struct character *character);    /* she must stay open as long as her figure */
+/* She must stay open as long as her figure. in_default: NULL, or the figure of her default outfit if this is another one: they share textures. */
+struct figure *figure_create(const struct character *character, struct figure *in_default);
 /* All of them together, as light runs along the edge of one where she stands before another. A figure may be NULL: then her pose is not looked at. */
 void figures_draw(ID3D12GraphicsCommandList *list, int count, struct figure *const *figures, const struct pose *const *poses,
                   const struct camera *camera, float width_by_height);

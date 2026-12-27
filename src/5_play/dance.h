@@ -31,6 +31,13 @@ bool dance_repeats(void);
 double dance_length(void);                /* s, from the song's beginning to the latest of three: the song's end, the last section's, and when they stand again */
 void dance_pass(double seconds);          /* so much time has passed */
 
-const struct character *dance_character(int dancer);    /* in the order of the text; NULL without her file */
-const struct pose *dance_pose(int dancer);              /* as she is now; only if her file is there */
+/* Dancers are counted in the order of the text. */
+enum outfit { OUTFIT_DEFAULT, OUTFIT_MOONLIT, OUTFITS };
+const struct character *dance_character(int dancer, enum outfit outfit);    /* NULL without its file */
+enum outfit dance_outfit(int dancer);                   /* that she wears now */
+const struct pose *dance_pose(int dancer);              /* as she is now, in that; only if her file is there */
+
+/* The song and where they are in the dance stay as they are. Who has no Moonlit outfit keeps her default one. */
+void dance_change_outfit(int dancer);     /* into the other one; there may be no such dancer */
+void dance_change_outfits(void);          /* all into Moonlit, unless all of them wear it already */
 void dance_write_down(void);

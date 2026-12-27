@@ -6,7 +6,8 @@
 #include <stdbool.h>
 #include <wchar.h>
 
-enum { MOST_DANCERS = 8, MOST_SECTIONS = 64, MOST_FILES = 32 };    /* far more than any dance has yet */
+enum { MOST_DANCERS = 8, MOST_SECTIONS = 64 };    /* far more than any dance has yet */
+enum { MOST_FILES = 2 + 2 * MOST_DANCERS };                        /* the song, the video, and two of each dancer */
 enum { FRAMES_A_SECOND = 60 };                                         /* as the timeline counts them, from the song's beginning */
 enum { TEXT_ROOM = 64, FILE_ROOM = 128 };                          /* letters of a name and of a file's, with the closing 0 */
 
@@ -17,7 +18,7 @@ struct section { char name[TEXT_ROOM]; int first, last; enum accepted accepted; 
 struct dancer_text {
     char name[TEXT_ROOM];
     float mark_x, mark_z;                /* m; to the audience's left, and towards the audience */
-    const wchar_t *file;
+    const wchar_t *file, *outfit;        /* she in her default outfit, and in Moonlit; NULL if she has no other outfit */
 };
 
 struct dance_text {

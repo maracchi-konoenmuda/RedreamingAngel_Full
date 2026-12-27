@@ -22,23 +22,32 @@ static int speed = FULL_SPEED;
 static bool repeats;
 
 static const struct dance_text *text;
-static struct dancer {
+struct dressed {                                      /* a dancer in one of her outfits */
     bool is_there;
     struct character character;
     struct pose now, stands;
     uint32_t hips;
-} dancers[MOST_DANCERS];
+};
+static struct dancer { struct dressed in[OUTFITS]; enum outfit wears; } dancers[MOST_DANCERS];    /* without her default outfit she is not there */
 static double stood;                                  /* s since they began to stand, while the song is still */
 
-static void read_dancer(const wchar_t *data, const struct dancer_text *who, struct dancer *d)
+/* defaults: NULL, or she in her default outfit, if this is another. */
+static void read_dressed(const wchar_t *data, const wchar_t *file, const struct character *defaults, struct dressed *d)
 {
     wchar_t path[2 * MAX_PATH];
     char why[REASON_ROOM];
-    if (!private_files_find(data, who->file, path)) return;
-    d->is_there = character_open(path, text->clip, &d->character, why);
-    if (!d->is_there) { private_files_cannot_use(who->file, why); return; }
-    if (!pose_create(&d->character, &d->now) || !pose_create(&d->character, &d->stands)) report_stop("There is no memory for %s.", who->name);
+    if (!private_files_find(data, file, path)) return;
+    d->is_there = defaults ? character_open_outfit(path, defaults, &d->character, why) : character_open(path, text->clip, &d->character, why);
+    if (!d->is_there) { private_files_cannot_use(file, why); return; }
+    if (!pose_create(&d->character, &d->now) || !pose_create(&d->character, &d->stands)) report_stop("There is no memory for a dancer.");
     while (d->hips + 1 < d->character.bone_count && strncmp(d->character.bones[d->hips].name, HIPS, sizeof HIPS - 1)) d->hips++;
+}
+
+static void read_dancer(const wchar_t *data, const struct dancer_text *who, struct dancer *d)
+{
+    struct dressed *defaults = &d->in[OUTFIT_DEFAULT];
+    read_dressed(data, who->file, NULL, defaults);
+    if (defaults->is_there && who->outfit) read_dressed(data, who->outfit, &defaults->character, &d->in[OUTFIT_MOONLIT]);
 }
 
 void dance_start(const struct dance_text *of, const wchar_t *data)
@@ -54,20 +63,25 @@ void dance_stop(void)
 {
     song_close();
     for (int i = 0; i < text->dancer_count; i++) {
-        struct dancer *d = &dancers[i];
-        if (!d->is_there) continue;
-        pose_free(&d->now);
-        pose_free(&d->stands);
-        character_close(&d->character);
-        d->is_there = false;
+        for (int outfit = OUTFITS - 1; outfit >= 0; outfit--) {    /* the default last, as the other leads into it */
+            struct dressed *d = &dancers[i].in[outfit];
+            if (!d->is_there) continue;
+            pose_free(&d->now);
+            pose_free(&d->stands);
+            character_close(&d->character);
+            d->is_there = false;
+        }
     }
 }
 
-/* In seconds of the song. Whose clip is shorter waits in its last frame, so that all end together. */
+static bool is_there(int dancer) { return dancers[dancer].in[OUTFIT_DEFAULT].is_there; }
+static struct dressed *dressed(int dancer) { return &dancers[dancer].in[dancers[dancer].wears]; }
+
+/* In seconds of the song. Whose clip is shorter waits in its last frame, so that all end together. In each outfit a clip is as long. */
 static double dance_ends(void)
 {
     double longest = 0;
-    for (int i = 0; i < text->dancer_count; i++) if (dancers[i].is_there) longest = max(longest, dancers[i].character.dances.head->length);
+    for (int i = 0; i < text->dancer_count; i++) if (is_there(i)) longest = max(longest, dancers[i].in[OUTFIT_DEFAULT].character.dances.head->length);
     return longest > 0 ? text->begins + longest : 0;
 }
 
@@ -148,12 +162,30 @@ void dance_pass(double seconds)
     song_stop();
 }
 
-const struct character *dance_character(int dancer) { return dancers[dancer].is_there ? &dancers[dancer].character : NULL; }
+const struct character *dance_character(int dancer, enum outfit outfit)
+{
+    struct dressed *d = &dancers[dancer].in[outfit];
+    return d->is_there ? &d->character : NULL;
+}
+enum outfit dance_outfit(int dancer) { return dancers[dancer].wears; }
+
+void dance_change_outfit(int dancer)
+{
+    if (dancer >= text->dancer_count || !dancers[dancer].in[OUTFIT_MOONLIT].is_there) return;
+    dancers[dancer].wears = dancers[dancer].wears == OUTFIT_MOONLIT ? OUTFIT_DEFAULT : OUTFIT_MOONLIT;
+}
+
+void dance_change_outfits(void)
+{
+    bool all = true;
+    for (int i = 0; i < text->dancer_count; i++) if (dancers[i].in[OUTFIT_MOONLIT].is_there) all &= dancers[i].wears == OUTFIT_MOONLIT;
+    for (int i = 0; i < text->dancer_count; i++) if (dancers[i].in[OUTFIT_MOONLIT].is_there) dancers[i].wears = all ? OUTFIT_DEFAULT : OUTFIT_MOONLIT;
+}
 
 /* Before her first frame she waits in it. After the last she comes to stand on her mark, softly at both ends. */
 const struct pose *dance_pose(int dancer)
 {
-    struct dancer *d = &dancers[dancer];
+    struct dressed *d = dressed(dancer);
     const struct character *her = &d->character;
     double after = song_state() == SONG_STILL ? COMES_TO_STAND : song_at() - dance_ends();
     double standing = song_state() == SONG_STILL ? stood : after;
@@ -175,7 +207,7 @@ void dance_write_down(void)
     int repeated = repeated_section(song_at());
     report_line("speed %.2f repeat %s", dance_speed()->times, !repeats ? "off" : repeated < 0 ? "no section" : text->sections[repeated].name);
     for (int i = 0; i < text->dancer_count; i++) {
-        const struct dancer *d = &dancers[i];
+        const struct dressed *d = dressed(i);
         const char *name = text->dancers[i].name;
         if (!d->is_there) { report_line("%s missing hips 0 0 0", name); continue; }
         const struct matrix *place = &dance_pose(i)->places[d->hips];

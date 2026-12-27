@@ -31,7 +31,7 @@ static const double LONGEST_STEP = 0.1;    /* s; after a halt the camera goes on
 
 static struct camera camera;
 static const struct dance_text *text;
-static struct figure *figures[MOST_DANCERS];    /* NULL for one whose file is not there */
+static struct figure *figures[MOST_DANCERS][OUTFITS];    /* all of them from the start, so that a change halts nothing; NULL for one whose file is not there */
 static struct words faults;                /* of the private files; nothing if there are none */
 static bool held[256];                     /* by virtual key */
 static UINT dragging;                      /* MK_LBUTTON or MK_RBUTTON, or 0; on the stage, and not on the timeline */
@@ -114,6 +114,9 @@ static void frame_back(void) { key_chooses(); dance_step(-1); }
 static void frame_on(void) { key_chooses(); dance_step(1); }
 static void slower(void) { dance_change_speed(-1); }
 static void faster(void) { dance_change_speed(1); }
+static void change_first(void) { dance_change_outfit(0); }
+static void change_second(void) { dance_change_outfit(1); }
+static void change_third(void) { dance_change_outfit(2); }
 static void camera_home(void) { camera = CAMERA_START; }
 
 /* All keys and mouse moves there are, in the order of the program's own list. A new key needs one line here, and nothing else but what it does. */
@@ -128,6 +131,10 @@ static const struct key KEYS[] = {
     { L"-", L"slows down to half and to a quarter; the song is silent then", VK_OEM_MINUS, slower },
     { L"=", L"goes faster again, up to full speed", VK_OEM_PLUS, faster },
     { L"R", L"repeats the section, until it is pressed again", 'R', dance_repeat_or_not },
+    { L"V", L"changes all three into Moonlit; if all wear it already, back", 'V', dance_change_outfits },
+    { L"F2", L"changes Eldreda into Moonlit, or back", VK_F2, change_first },
+    { L"F3", L"changes Lindverne into Moonlit, or back", VK_F3, change_second },
+    { L"F4", L"changes Dracaene into Moonlit, or back", VK_F4, change_third },
     { L"Click or drag on the timeline", L"goes to that moment; the song is silent while you drag" },
     { L"Mouse over a section", L"tells its whole name, and what is accepted" },
     { L"Drag with the left button", L"turns the camera round the point it looks at" },
@@ -219,8 +226,9 @@ static bool draw(HWND window, const wchar_t *picture)
     bool from_below = view.eye[1] < 0;    /* then the floor's dots are before the dancers */
     if (!from_below) floor_draw(list, &camera, width_by_height);
     const struct pose *poses[MOST_DANCERS] = { 0 };
-    for (int i = 0; i < text->dancer_count; i++) if (figures[i]) poses[i] = dance_pose(i);
-    figures_draw(list, text->dancer_count, figures, poses, &camera, width_by_height);
+    struct figure *worn[MOST_DANCERS] = { 0 };
+    for (int i = 0; i < text->dancer_count; i++) if ((worn[i] = figures[i][dance_outfit(i)]) != NULL) poses[i] = dance_pose(i);
+    figures_draw(list, text->dancer_count, worn, poses, &camera, width_by_height);
     if (from_below) floor_draw(list, &camera, width_by_height);
     axes_draw(list, &camera, inside.right, inside.bottom, letter_size(window));
     struct timeline_window whole = for_timeline(window);
@@ -377,14 +385,17 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     figure_start();
     dance_start(text, data);
     timeline_start(text, dance_length());
-    for (int i = 0; i < text->dancer_count; i++) if (dance_character(i)) figures[i] = figure_create(dance_character(i));
+    for (int i = 0; i < text->dancer_count; i++)
+        for (int k = 0; k < OUTFITS; k++)
+            if (dance_character(i, k)) figures[i][k] = figure_create(dance_character(i, k), k == OUTFIT_DEFAULT ? NULL : figures[i][OUTFIT_DEFAULT]);
     say_what_is_wrong(data, letter_size(window));
 
     if (script) run_hidden(window, folder);
     else run_shown(window);
 
     gpu_finish();
-    for (int i = 0; i < text->dancer_count; i++) figure_free(figures[i]);
+    for (int i = 0; i < text->dancer_count; i++)
+        for (int k = 0; k < OUTFITS; k++) figure_free(figures[i][k]);
     dance_stop();
     figure_stop();
     timeline_stop();

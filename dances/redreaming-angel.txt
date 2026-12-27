@@ -41,7 +41,7 @@ section    113-120  way-out-open  Drop 2
 section    121-124  open          Ending
 
 # Each dancer, and below her name: her mark, in metres from the middle of the stage to the audience's left
-# and towards the audience; the file with her and her dance; and her other outfits.
+# and towards the audience; the file with her and her dance; and the one with her Moonlit outfit.
 dancer     Eldreda
 mark       1 -0.85
 file       5_characters/Eldreda.character

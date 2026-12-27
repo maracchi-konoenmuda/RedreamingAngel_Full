@@ -28,12 +28,12 @@ void pose_free(struct pose *pose)
 
 static void take_track(const struct track *track, double frame, struct pose *pose)
 {
-    uint32_t target = track->head->target, numbers = track_numbers(track->head->moves), last = track->head->keys - 1;
+    uint32_t target = track->head.target, numbers = track_numbers(track->head.moves), last = track->head.keys - 1;
     uint32_t before = frame < last ? (uint32_t)frame : last, after = before < last ? before + 1 : last;
     float share = before < last ? (float)(frame - before) : 0;
     const float *a = &track->keys[(size_t)before * numbers], *b = &track->keys[(size_t)after * numbers];
 
-    switch (track->head->moves) {
+    switch (track->head.moves) {
     case TRACK_POSITION:
         pose->placed[target].position = mix_vectors((struct vector){ a[0], a[1], a[2] }, (struct vector){ b[0], b[1], b[2] }, share);
         break;

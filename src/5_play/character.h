@@ -1,15 +1,19 @@
 /* character.h: a character's file of the earlier project, read as it is: what is seen of her, how she stands and her dance.
- * In:     a .character file
- * Out:    her bones, textures, materials, parts and face shapes, and two of her clips
+ * In:     a .character file, and an .outfit file that goes with it
+ * Out:    her bones, textures, materials, parts and face shapes, and two of her clips; the same of her in the other outfit
  * Test:   tests/5_play/test_dance.c
  *
  * The file is little-endian and holds the structures named file_ below as they are, each list without gaps:
- *     file_head; her name and her outfit's, 64 letters each; a number that is 0 in her default outfit;
+ *     file_head; her name and her outfit's, 64 letters each; a number that is 0 in the file of her default outfit;
  *     how many bones, textures, materials, parts, shapes, clips and cloths there are; then
  *     bones; textures: file_texture, its bytes, and up to 3 more to make them a multiple of 4; materials;
  *     parts: file_part, vertices, joints, indices, patches; shapes: file_shape, shifts;
  *     clips: file_clip, and its tracks: file_track and its keys.
- * What follows, for swinging, looking and driving, is not read. */
+ * What follows, for swinging, looking and driving, is not read.
+ *
+ * The file of another outfit is the same but for this: the number is the checksum of the file of her default outfit. After the counts it says
+ * of each bone, texture, shape and clip, in this order, which of those in that file it is, or -1. Of the textures only those with -1 follow,
+ * and in a clip only what the default outfit's has not. */
 #pragma once
 #include "layout.h"
 #include "report.h"
@@ -44,7 +48,7 @@ struct file_material {
     float2 nose_line;                /* as in paint */
     uint32_t fades;                  /* 1: bangs that let through what shows_through. Only of a drawn look */
     uint32_t shows_through;          /* 1: a brow or the like. Only of a face */
-    uint8_t more_look[32];           /* what shines by itself after a texture of its own, and edges of a color of their own; no default outfit has them */
+    uint8_t more_look[32];           /* what shines by itself after a texture of its own, and edges of a color of their own; no outfit of the three has them */
 };
 
 struct file_joint { uint32_t bone; struct matrix from_mesh; };    /* from_mesh: from where the vertices are given to how the bone sees them */
@@ -80,7 +84,7 @@ struct file_clip {
 enum track_moves { TRACK_POSITION, TRACK_TURN, TRACK_SCALE, TRACK_SHAPE, TRACKS_USED, TRACKS_KNOWN = 9 };
 struct file_track { uint32_t moves, target, keys; };    /* target: a bone or shape; keys: one for each frame, or one for all */
 
-struct texture { const struct file_texture *head; const uint8_t *bytes; };
+struct texture { const struct file_texture *head; const uint8_t *bytes; int32_t in_default; };    /* which of the default outfit's it is, or -1 */
 struct part {
     const struct file_part *head;
     const struct vertex *vertices;
@@ -89,12 +93,13 @@ struct part {
     const struct file_patch *patches;
 };
 struct shape { const struct file_shape *head; const struct file_shift *shifts; };
-struct track { const struct file_track *head; const float *keys; };
-struct clip { const struct file_clip *head; struct track *tracks; uint32_t track_count; };
+struct track { struct file_track head; const float *keys; };
+struct clip { const struct file_clip *head; uint32_t number, track_count; struct track *tracks; };    /* number: which clip of the file it is */
 
 struct character {
-    const uint8_t *file;             /* the pointers lead into it */
-    uint32_t bone_count, texture_count, material_count, part_count, shape_count;
+    const uint8_t *file;             /* the pointers lead into it; those of an outfit into that of the default outfit too */
+    const char *name;                /* in the game */
+    uint32_t bone_count, texture_count, material_count, part_count, shape_count, clip_count;
     const struct file_bone *bones;
     struct texture *textures;
     const struct file_material *materials;
@@ -106,6 +111,9 @@ struct character {
 /* dance: what the name of the clip that she dances ends in.
  * If the file is damaged or something is missing in it, gives back false and says why in plain words. */
 bool character_open(const wchar_t *path, const char *dance, struct character *character, char why[REASON_ROOM]);
+/* The same for her in another outfit. What moves her in the default outfit moves her in this one too, and what only this one has goes by
+ * its own movement. defaults: she in her default outfit, who has to stay open as long. */
+bool character_open_outfit(const wchar_t *path, const struct character *defaults, struct character *character, char why[REASON_ROOM]);
 void character_close(struct character *character);
 
 bool texture_is_packed(uint32_t format);                             /* 16 bytes for every 4 by 4 pixels */

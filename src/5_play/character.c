@@ -1,6 +1,6 @@
 /* character.c: reads a character's file of the earlier project, and checks what could lead out of it.
- * In:     a .character file
- * Out:    her bones, textures, materials, parts and face shapes, and two of her clips
+ * In:     a .character file, and an .outfit file that goes with it
+ * Out:    her bones, textures, materials, parts and face shapes, and two of her clips; the same of her in the other outfit
  * Test:   tests/5_play/test_dance.c */
 #include "character.h"
 #include <windows.h>
@@ -21,7 +21,11 @@ enum { VERSION = 26 };                       /* the last one that the earlier pr
 enum { MOST_THINGS = 4096 };                 /* of each kind; no character of the game has a tenth of it */
 enum { LARGEST_TEXTURE = 16384, MOST_MIPS = 15 };    /* pixels, what Direct3D 12 allows; so often it can be halved down to 1, itself counted */
 
-struct reader { const uint8_t *next; size_t left; char *why; const char *dance; };
+/* Of an outfit: which of the default outfit's each of its things is, or -1. */
+struct shared { const int32_t *bones, *textures, *shapes, *clips; };
+
+/* defaults: NULL while a default outfit is read. */
+struct reader { const uint8_t *next; size_t left; char *why; const char *dance; const struct character *defaults; struct shared shared; };
 
 static bool refuse(char *why, const char *format, ...)
 {
@@ -122,6 +126,12 @@ static uint64_t size_of_texture(const struct file_texture *t)    /* 0 if there c
 static bool read_textures(struct character *c, struct reader *r)
 {
     for (uint32_t i = 0; i < c->texture_count; i++) {
+        c->textures[i].in_default = r->defaults ? r->shared.textures[i] : -1;
+        if (c->textures[i].in_default >= 0) {
+            c->textures[i].head = r->defaults->textures[c->textures[i].in_default].head;
+            c->textures[i].bytes = r->defaults->textures[c->textures[i].in_default].bytes;
+            continue;
+        }
         const struct file_texture *head = c->textures[i].head = take(r, 1, sizeof *head, "a texture");
         if (!head) return false;
         if (!head->size || size_of_texture(head) != head->size) return refuse(r->why, "texture %u is of no kind or size that can be.", i);
@@ -205,17 +215,18 @@ static bool read_tracks(const struct character *c, const struct file_clip *head,
         if (!wanted->tracks) return refuse(r->why, "there is no memory for it.");
     }
     for (uint32_t i = 0; i < head->tracks; i++) {
-        struct track track;
-        if (!(track.head = take(r, 1, sizeof *track.head, "a clip"))) return false;
-        uint32_t numbers = track_numbers(track.head->moves);
+        const struct file_track *track = take(r, 1, sizeof *track, "a clip");
+        if (!track) return false;
+        uint32_t numbers = track_numbers(track->moves);
         if (!numbers) return refuse(r->why, "clip %s moves something that is not known.", head->name);
-        if (!(track.keys = take(r, track.head->keys, numbers * sizeof *track.keys, "a clip"))) return false;
-        if (!wanted || track.head->moves >= TRACKS_USED) continue;
-        if (track.head->target >= (track.head->moves == TRACK_SHAPE ? c->shape_count : c->bone_count))
+        const float *keys = take(r, track->keys, numbers * sizeof *keys, "a clip");
+        if (!keys) return false;
+        if (!wanted || track->moves >= TRACKS_USED) continue;
+        if (track->target >= (track->moves == TRACK_SHAPE ? c->shape_count : c->bone_count))
             return refuse(r->why, "clip %s moves what is not there.", head->name);
-        if (track.head->keys != 1 && track.head->keys != head->frames)
+        if (track->keys != 1 && track->keys != head->frames)
             return refuse(r->why, "clip %s has not a key for each of its frames.", head->name);
-        wanted->tracks[wanted->track_count++] = track;
+        wanted->tracks[wanted->track_count++] = (struct track){ *track, keys };
     }
     return true;
 }
@@ -226,19 +237,92 @@ static bool is_dance(const char *name, const char *dance)
     return length > end && !strcmp(name + length - end, dance);
 }
 
-static bool read_clips(struct character *c, uint32_t count, struct reader *r)
+static bool read_clips(struct character *c, struct reader *r)
 {
-    for (uint32_t i = 0; i < count; i++) {
+    for (uint32_t i = 0; i < c->clip_count; i++) {
         const struct file_clip *head = take(r, 1, sizeof *head, "a clip");
         if (!head) return false;
         if (!ends(head->name, sizeof head->name)) return refuse(r->why, "a clip has no proper name.");
         bool can = !head->why_not[0];
         struct clip *wanted = can && head->use == CLIP_STAND && !c->stands.head ? &c->stands
                             : can && is_dance(head->name, r->dance) && !c->dances.head ? &c->dances : NULL;
+        if (wanted) wanted->number = i;
         if (!read_tracks(c, head, wanted, r)) return false;
         if (c->stands.head && c->dances.head) return true;    /* the rest is not needed */
     }
     return refuse(r->why, c->dances.head ? "it holds no clip in which she stands." : "it does not hold this dance.");
+}
+
+/* Fills in where each of the default outfit's things is in this one, or -1. */
+static bool turn_round(const int32_t *in_default, uint32_t count, uint32_t default_count, int32_t *in_outfit, char *why)
+{
+    for (uint32_t i = 0; i < default_count; i++) in_outfit[i] = -1;
+    for (uint32_t i = 0; i < count; i++) {
+        int32_t there = in_default[i];
+        if (there == -1) continue;
+        if (there < 0 || (uint32_t)there >= default_count || in_outfit[there] != -1)
+            return refuse(why, "it shares something with the default outfit that is not there.");
+        in_outfit[there] = (int32_t)i;
+    }
+    return true;
+}
+
+/* The default outfit's tracks, as far as this one has what they move, and after them its own. */
+static bool join_clip(struct clip *own, const struct clip *defaults, const int32_t *bones, const int32_t *shapes, char *why)
+{
+    const struct file_clip *a = own->head, *b = defaults->head;
+    if (strcmp(a->name, b->name) || a->use != b->use || a->goes_round != b->goes_round)
+        return refuse(why, "clip %s is not that of the default outfit.", a->name);
+    if (a->frames != b->frames || a->rate != b->rate || a->length != b->length)
+        return refuse(why, "clip %s is not as long as that of the default outfit.", a->name);
+    struct track *all = calloc((size_t)own->track_count + defaults->track_count + 1, sizeof *all);
+    if (!all) return refuse(why, "there is no memory for it.");
+    uint32_t count = 0;
+    for (uint32_t i = 0; i < defaults->track_count; i++) {
+        struct track track = defaults->tracks[i];
+        int32_t target = (track.head.moves == TRACK_SHAPE ? shapes : bones)[track.head.target];
+        if (target < 0) continue;
+        track.head.target = (uint32_t)target;
+        all[count++] = track;
+    }
+    if (own->track_count) memcpy(all + count, own->tracks, own->track_count * sizeof *all);
+    free(own->tracks);
+    own->tracks = all;
+    own->track_count += count;
+    return true;
+}
+
+/* Of the clips of the outfit only those that she uses in her default outfit. */
+static bool read_outfit_clips(struct character *c, struct reader *r)
+{
+    static int32_t bones[MOST_THINGS], shapes[MOST_THINGS], others[MOST_THINGS];
+    const struct character *d = r->defaults;
+    if (!turn_round(r->shared.bones, c->bone_count, d->bone_count, bones, r->why)
+        || !turn_round(r->shared.shapes, c->shape_count, d->shape_count, shapes, r->why)
+        || !turn_round(r->shared.clips, c->clip_count, d->clip_count, others, r->why)) return false;
+    for (uint32_t i = 0; i < c->clip_count; i++) {
+        const struct file_clip *head = take(r, 1, sizeof *head, "a clip");
+        if (!head) return false;
+        if (!ends(head->name, sizeof head->name)) return refuse(r->why, "a clip has no proper name.");
+        const struct clip *like = r->shared.clips[i] == (int32_t)d->stands.number ? &d->stands : r->shared.clips[i] == (int32_t)d->dances.number ? &d->dances : NULL;
+        struct clip *wanted = !like ? NULL : like == &d->stands ? &c->stands : &c->dances;
+        if (wanted) wanted->number = i;
+        if (!read_tracks(c, head, wanted, r)) return false;
+        if (wanted && !join_clip(wanted, like, bones, shapes, r->why)) return false;
+        if (c->stands.head && c->dances.head) return true;
+    }
+    return refuse(r->why, c->dances.head ? "it holds no clip in which she stands." : "it does not hold this dance.");
+}
+
+/* What an outfit says of itself before all else: that it goes with the default outfit, and what it shares with that. */
+static bool read_shared(const struct character *c, struct reader *r)
+{
+    static int32_t textures[MOST_THINGS];
+    if (!(r->shared.bones = take(r, c->bone_count, sizeof(int32_t), "what it shares"))
+        || !(r->shared.textures = take(r, c->texture_count, sizeof(int32_t), "what it shares"))
+        || !(r->shared.shapes = take(r, c->shape_count, sizeof(int32_t), "what it shares"))
+        || !(r->shared.clips = take(r, c->clip_count, sizeof(int32_t), "what it shares"))) return false;
+    return turn_round(r->shared.textures, c->texture_count, r->defaults->texture_count, textures, r->why);
 }
 
 static bool read_character(struct character *c, struct reader *r)
@@ -247,34 +331,51 @@ static bool read_character(struct character *c, struct reader *r)
     const uint32_t *outfit = names ? take(r, 1, sizeof *outfit, "its first numbers") : NULL;
     const uint32_t *counts = outfit ? take(r, 7, sizeof *counts, "its first numbers") : NULL;
     if (!counts) return false;
-    if (*outfit) return refuse(r->why, "it is an outfit's file, not a character's.");
+    if (!ends(names, NAME_ROOM)) return refuse(r->why, "she has no proper name.");
+    c->name = names;
+    if (!r->defaults && *outfit) return refuse(r->why, "it is an outfit's file, not a character's.");
+    if (r->defaults && !*outfit) return refuse(r->why, "it is a character's file, not an outfit's.");
+    if (r->defaults && (*outfit != ((const struct file_head *)r->defaults->file)->checksum || strcmp(names, r->defaults->name)))
+        return refuse(r->why, "it was not made together with the file of her default outfit.");
     for (int i = 0; i < 7; i++) if (counts[i] > MOST_THINGS) return refuse(r->why, "it claims to hold more than any character has.");
     c->bone_count = counts[0];
     c->texture_count = counts[1];
     c->material_count = counts[2];
     c->part_count = counts[3];
     c->shape_count = counts[4];
+    c->clip_count = counts[5];
     c->textures = calloc((size_t)c->texture_count + 1, sizeof *c->textures);
     c->parts = calloc((size_t)c->part_count + 1, sizeof *c->parts);
     c->shapes = calloc((size_t)c->shape_count + 1, sizeof *c->shapes);
     if (!c->textures || !c->parts || !c->shapes) return refuse(r->why, "there is no memory for it.");
 
     if (!c->bone_count) return refuse(r->why, "she has no bones.");
+    if (r->defaults && !read_shared(c, r)) return false;
     if (!read_bones(c, r) || !read_textures(c, r) || !read_materials(c, r)) return false;
     for (uint32_t i = 0; i < c->part_count; i++) if (!read_part(c, &c->parts[i], r)) return false;
     for (uint32_t i = 0; i < c->shape_count; i++) if (!read_shape(c, &c->shapes[i], r)) return false;
-    return read_clips(c, counts[5], r);
+    return r->defaults ? read_outfit_clips(c, r) : read_clips(c, r);
 }
 
-bool character_open(const wchar_t *path, const char *dance, struct character *c, char why[REASON_ROOM])
+static bool open_either(const wchar_t *path, const char *dance, const struct character *defaults, struct character *c, char *why)
 {
     size_t size;
     *c = (struct character){ 0 };
     if (!(c->file = open_file(path, &size, why))) return false;
-    struct reader r = { c->file + sizeof(struct file_head), size - sizeof(struct file_head), why, dance };
+    struct reader r = { c->file + sizeof(struct file_head), size - sizeof(struct file_head), why, dance, defaults };
     if (check_head(c->file, size, why) && read_character(c, &r)) return true;
     character_close(c);
     return false;
+}
+
+bool character_open(const wchar_t *path, const char *dance, struct character *c, char why[REASON_ROOM])
+{
+    return open_either(path, dance, NULL, c, why);
+}
+
+bool character_open_outfit(const wchar_t *path, const struct character *defaults, struct character *c, char why[REASON_ROOM])
+{
+    return open_either(path, NULL, defaults, c, why);
 }
 
 void character_close(struct character *c)

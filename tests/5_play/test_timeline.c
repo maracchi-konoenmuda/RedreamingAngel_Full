@@ -350,6 +350,8 @@ static void damaged(void)
     refused_with("mark -2 1\n", "", "Bea of the North has no line \"mark\".");
     refused_with("dancer Ada\n", "", "line 15: a line \"dancer\" with a name has to come before this one.");
 
+    refused_with("mark -2 1", "outfit a\noutfit b", "line 20: this dancer has an outfit already.");
+
     dance_file = L"build\\tests\\timeline-other-data\\nowhere.txt";
     check(run_viewer("timeline-wrong", L"build\\tests\\timeline-other-data", "0 write\n") != 0 && strstr(shown, "The dance's text file cannot be opened: ")
           && strstr(shown, "nowhere.txt"), "a dance file that is not there is named");
@@ -391,7 +393,7 @@ static void too_long(void)
     refused_if_long("section 2-2 okayish", "section 2-2 ", 400, "", "line 12: ");
     refused_if_long("tempo 180", "tempo ", 600, "", "line 6: this line is too long.");
 
-    /* 63 letters everywhere, and as many files as may be, all with the longest name and none of them there. */
+    /* 63 letters everywhere, and as many dancers and files as may be, all with the longest name and none of them there. */
     static char text[8192];
     sprintf_s(text, sizeof text, "name %s\ntempo 180\nbeats 3\nfirst-bar 0.25\nbegins 0.75\n", letters(63));
     size_t used = strlen(text);
@@ -401,13 +403,18 @@ static void too_long(void)
     used += sprintf_s(text + used, sizeof text - used, "%s\nsong ", letters(127));
     used += sprintf_s(text + used, sizeof text - used, "%s\nvideo ", letters(127));
     used += sprintf_s(text + used, sizeof text - used, "%s\n", letters(127));
-    for (int i = 3; i < 32; i++) used += sprintf_s(text + used, sizeof text - used, "outfit %s\n", letters(127));
+    used += sprintf_s(text + used, sizeof text - used, "outfit %s\n", letters(127));
+    for (int i = 1; i < 8; i++) {
+        used += sprintf_s(text + used, sizeof text - used, "dancer %s\nmark 0 0\n", letters(63));
+        used += sprintf_s(text + used, sizeof text - used, "file %s\n", letters(127));
+        used += sprintf_s(text + used, sizeof text - used, "outfit %s\n", letters(127));
+    }
     write_file(L"build\\tests\\timeline-other-data", L"wrong.txt", text, used);
     dance_file = L"build\\tests\\timeline-other-data\\wrong.txt";
     show("timeline-longest", L"build\\tests\\timeline-other-data", "0 key F7\n0 mouse to 640 690\n0 write\n0 sections\n0 picture longest\n");
     int count = 0;
     for (const char *at = shown; (at = strstr(at, "missing aaa")) != NULL; at++) count++;
-    check(count == 32 && !strcmp(now_written(0).section, letters(63)), "the longest names are all taken");
+    check(count == 2 + 2 * 8 && !strcmp(now_written(0).section, letters(63)), "the longest names are all taken");
 
     wchar_t far_away[1500];
     swprintf_s(far_away, _countof(far_away), L"build\\tests\\timeline-other-data\\%hs.txt", letters(1200));

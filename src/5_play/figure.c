@@ -27,6 +27,7 @@ _Static_assert(sizeof(struct camera_values) == 4 * GPU_CONSTANTS, "as many as th
 
 struct figure {
     const struct character *her;
+    struct figure *in_default;                /* NULL, or that whose textures this one shares */
     ID3D12Resource *vertices, *indices;       /* of all parts, one after the other */
     ID3D12Resource *paints;                   /* a placed_paint for each material */
     UINT indices_size;
@@ -85,6 +86,7 @@ static int take_texture(struct figure *f, int32_t number, int if_none)
     if (number < 0) return if_none;
     if (f->textures[number] == NOT_TAKEN) {
         const struct texture *texture = &f->her->textures[number];
+        if (f->in_default && texture->in_default >= 0) return f->textures[number] = take_texture(f->in_default, texture->in_default, if_none);
         const struct file_texture *t = texture->head;
         f->textures[number] = gpu_texture(texture->bytes, (DXGI_FORMAT)t->format, t->width, t->height, t->mips, texture_is_packed(t->format));
     }
@@ -168,11 +170,12 @@ void figure_stop(void)
     }
 }
 
-struct figure *figure_create(const struct character *her)
+struct figure *figure_create(const struct character *her, struct figure *in_default)
 {
     struct figure *f = calloc(1, sizeof *f);
     if (!f) report_stop("There is no memory for a character.");
     f->her = her;
+    f->in_default = in_default;
     f->parts = calloc((size_t)her->part_count + 1, sizeof *f->parts);
     f->textures = malloc(((size_t)her->texture_count + 1) * sizeof *f->textures);
     f->texture_sets = calloc((size_t)her->material_count + 1, sizeof *f->texture_sets);

@@ -40,7 +40,6 @@ static void take_words(char *to, const char *said)
 
 static const wchar_t *take_file(const char *said)
 {
-    if (text.file_count == MOST_FILES) wrong("the dance names too many files.");
     wchar_t *file = text.files[text.file_count++];
     if (!MultiByteToWideChar(CP_UTF8, 0, said, -1, file, FILE_ROOM)) wrong("the name of this file is too long.");
     return file;
@@ -111,7 +110,11 @@ static void take_of_dancer(const char *word, const char *said)
 {
     if (!text.dancer_count) wrong("a line \"dancer\" with a name has to come before this one.");
     struct dancer_text *d = &text.dancers[text.dancer_count - 1];
-    if (!strcmp(word, "outfit")) { take_file(said); return; }
+    if (!strcmp(word, "outfit")) {
+        if (d->outfit) wrong("this dancer has an outfit already.");
+        d->outfit = take_file(said);
+        return;
+    }
     if (!strcmp(word, "file")) {
         if (d->file) wrong("this dancer has a file already.");
         d->file = take_file(said);
