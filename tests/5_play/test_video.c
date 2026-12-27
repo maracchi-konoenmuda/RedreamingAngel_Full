@@ -260,8 +260,7 @@ static void real_card(const wchar_t *data)
     run_looks("video-real", data, &REHEARSED, 1);
 }
 
-/* ---- What is not to change ---- */
-
+/* A file of the last run, or of one that is going on. */
 static size_t read_whole(const char *name, uint8_t *bytes, size_t room)
 {
     wchar_t path[MAX_PATH];
@@ -271,6 +270,53 @@ static size_t read_whole(const char *name, uint8_t *bytes, size_t room)
     if (file) fclose(file);
     return size;
 }
+
+/* How often moments were written down so far, in a run that is still going on. */
+static int moments_so_far(void)
+{
+    static char text[65536];
+    size_t size = read_whole("shown.txt", (uint8_t *)text, sizeof text - 1);
+    text[size] = 0;
+    int count = 0;
+    for (const char *at = text; (at = strstr(at, "moment ")) != NULL; at++) count++;
+    return count;
+}
+
+/* Writes over the whole video once the viewer has shown its first look. Ends with 1 if that was done before the second. */
+static DWORD WINAPI spoil(void *path)
+{
+    static const char NOTHING[4096] = { 0 };
+    for (int tries = 0; tries < 1000 && moments_so_far() < 1; tries++) Sleep(5);
+    HANDLE file = CreateFileW(path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_WRITE_THROUGH, NULL);
+    if (file == INVALID_HANDLE_VALUE) return 0;
+    DWORD size = GetFileSize(file, NULL), done;
+    for (DWORD at = 0; at < size; at += sizeof NOTHING) WriteFile(file, NOTHING, min((DWORD)sizeof NOTHING, size - at), &done, NULL);
+    CloseHandle(file);
+    return moments_so_far() == 1;
+}
+
+/* The disk may halt at any time, or the file go away: once the viewer runs, it has no need of it. */
+static void needs_no_disk(const wchar_t *data, wchar_t *path)
+{
+    begin();
+    add("0 card real\n0 key F6");
+    look(0.1, "the video plays");
+    add("1.5 key F7");
+    look(1.6, "and goes on after a jump, though its file is written over");
+    DeleteFileW(L"build\\tests\\video-no-disk\\shown.txt");
+    CreateDirectoryW(L"build\\tests\\video-no-disk", NULL);
+    swprintf_s(place, MAX_PATH, L"build\\tests\\video-no-disk");
+    HANDLE thread = CreateThread(NULL, 0, spoil, path, 0, NULL);
+    run_looks("video-no-disk", data, &REHEARSED, 1);
+    DWORD spoiled = 0;
+    WaitForSingleObject(thread, INFINITE);
+    GetExitCodeThread(thread, &spoiled);
+    CloseHandle(thread);
+    check(spoiled, "its file can be written over while the viewer runs");
+    write_a_video(path, &REHEARSED);
+}
+
+/* ---- What is not to change ---- */
 
 /* The video has a loud sound of its own. */
 static void sounds_like_the_song_alone(const wchar_t *data, const wchar_t *path)
@@ -484,6 +530,7 @@ int main(void)
     beyond_its_end(data);
     hides_and_comes_back(data);
     real_card(data);
+    needs_no_disk(data, path);
     lies_in_the_left_half(data);
     has_its_colors(data);
     dances_in_the_right_half(data);

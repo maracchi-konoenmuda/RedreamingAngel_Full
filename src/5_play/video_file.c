@@ -135,9 +135,38 @@ static bool read_layout(void)
     return true;
 }
 
+/* The whole file, in memory: a disk may halt for seconds, and the picture is not to halt with it. The memory goes with the stream. */
+static bool read_whole(IStream **stream)
+{
+    HANDLE file = CreateFileW(file_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+    if (file == INVALID_HANDLE_VALUE) return fail("Windows cannot open it", HRESULT_FROM_WIN32(GetLastError()));
+    LARGE_INTEGER size = { 0 };
+    GetFileSizeEx(file, &size);
+    HGLOBAL memory = size.QuadPart && !size.HighPart ? GlobalAlloc(GMEM_MOVEABLE, (SIZE_T)size.QuadPart) : NULL;    /* a stream over memory holds no more than 4 GB */
+    uint8_t *bytes = memory ? GlobalLock(memory) : NULL;
+    DWORD done = 0;
+    bool read = bytes && ReadFile(file, bytes, size.LowPart, &done, NULL) && done == size.LowPart;
+    if (bytes) GlobalUnlock(memory);
+    CloseHandle(file);
+    if (!read || FAILED(CreateStreamOnHGlobal(memory, TRUE, stream))) {
+        if (memory) GlobalFree(memory);
+        return fail(!size.QuadPart ? "it is empty" : memory ? "Windows cannot read it" : "there is not enough memory for it", S_OK);
+    }
+    IStream_SetSize(*stream, (ULARGE_INTEGER){ .QuadPart = (ULONGLONG)size.QuadPart });    /* the memory can be a few bytes larger */
+    return true;
+}
+
 static bool open_reader(void)
 {
-    HRESULT result = MFCreateSourceReaderFromURL(file_path, NULL, &reader);
+    IStream *stream;
+    IMFByteStream *bytes;
+    if (!read_whole(&stream)) return false;
+    HRESULT result = MFCreateMFByteStreamOnStreamEx((IUnknown *)stream, &bytes);
+    IStream_Release(stream);
+    if (SUCCEEDED(result)) {
+        result = MFCreateSourceReaderFromByteStream(bytes, NULL, &reader);
+        IMFByteStream_Release(bytes);
+    }
     if (FAILED(result)) return fail("it is no video that Windows can read", result);
     IMFSourceReader_SetStreamSelection(reader, (DWORD)MF_SOURCE_READER_ALL_STREAMS, FALSE);
     result = IMFSourceReader_SetStreamSelection(reader, (DWORD)MF_SOURCE_READER_FIRST_VIDEO_STREAM, TRUE);
