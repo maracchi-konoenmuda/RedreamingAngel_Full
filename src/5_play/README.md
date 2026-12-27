@@ -26,6 +26,7 @@ All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/
 | `picture.c` | the list of all steps that make a picture, in order, each with what it reads and what it writes |
 | `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, one layer for each step that asks for it: their shadows, how far away they are, faces, eyes, bangs, the other colors, outlines, and what lies over them |
 | `shadow.hlsl`, `shadow.hlsli` | how far everything is from the light, and so where the light does not reach |
+| `disc.hlsli` | places spread evenly over a disc, for the soft edges of shadows and of the hair's shade on a face |
 | `glow.c`, `glow.hlsl` | spreads the light of what glows over the air around it |
 | `look.hlsl` | the drawn look of bodies, hair and clothes, and the outlines |
 | `face.hlsl` | the drawn look of faces and eyes: a map says where the light goes as the head turns; the shadow of the hair, the line and the bright spot of the nose |

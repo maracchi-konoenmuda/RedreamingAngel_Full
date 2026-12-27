@@ -5,6 +5,7 @@
  *
  * The formulas are the game's, as the earlier viewer has them. */
 #include "look.hlsli"
+#include "disc.hlsli"
 
 /* Set by eye in the earlier viewer. */
 static const float SPOT_ON_NOSE = 0.5;                            /* of the game's: our light is brighter than white already */
@@ -33,20 +34,19 @@ float4 hair_shade_vs(uint id : SV_VertexID) : SV_Position
 
 float hair_shade_ps() : SV_Target { return 1; }
 
-/* The mean over a small disc, so that the pixels of hair_shade are not seen. */
+/* The mean over a small disc, so that the pixels of hair_shade are not seen: these are 0.5 mm wide, and the 16 places 0.3 mm apart. */
+static const uint LOOKS_FOR_HAIR = 16;
 float shade_of_hair(float3 place)
 {
     float2 at = before_the_face(place) * float2(0.5, -0.5) + 0.5;
     uint wide, high;
     hair_shade.GetDimensions(wide, high);
     float all = 0, squares = high / wide, edge = 0.5 / wide;    /* half a pixel inside of her square, so that nothing of the next one is seen */
-    for (uint i = 0; i < 16; i++) {
-        float2 way;
-        sincos(i * 2.39996, way.y, way.x);    /* the golden angle: they lie evenly */
-        float2 there = clamp(at + way * sqrt((i + 0.5) / 16) * HAIR_SHADOW_SOFTNESS / SHADE_SIDE, edge, 1 - edge);
+    for (uint i = 0; i < LOOKS_FOR_HAIR; i++) {
+        float2 there = clamp(at + on_disc(i, LOOKS_FOR_HAIR) * HAIR_SHADOW_SOFTNESS / SHADE_SIDE, edge, 1 - edge);
         all += hair_shade.SampleLevel(bounded, float2(there.x, (head.number + there.y) / squares), 0);
     }
-    return all / 16;
+    return all / LOOKS_FOR_HAIR;
 }
 
 /* ---- The light on a face ---- */

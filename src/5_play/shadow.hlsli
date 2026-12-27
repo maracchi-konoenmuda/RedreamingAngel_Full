@@ -6,6 +6,7 @@
  * All of it hangs on the light and the stage alone, never on the camera: so a shadow stays where it is while the camera moves.
  * That is also why its softness is taken from places that are always the same, and not from ones that change from pixel to pixel. */
 #include "layout.h"
+#include "disc.hlsli"
 
 Texture2D<float> from_light : register(t14);
 SamplerComparisonState nearer : register(s2);                         /* 1 where what is compared is nearer to the light, or beyond the picture */
@@ -24,21 +25,16 @@ static const float SOFT_ON_HER = 0.005;            /* m to either side */
 static const float OFF_SURFACE = 0.005;            /* m; what is so close does not shade itself */
 /* On the floor: the softer, the higher above it what throws the shadow. */
 static const float SOFT_ON_FLOOR = 0.012, SOFTER_BY_METRE = 0.11, SOFTEST = 0.16;      /* m to either side */
+/* So many places are looked at. On her they lie 2.6 mm apart, about as far as the light's pixels. On the floor each is a step of grey, and with 48
+ * a step is 2 % of the light. How far away what throws the shadow is, is only a mean, and needs fewer. */
 static const uint LOOKS_ON_HER = 12, LOOKS_FOR_WHAT_THROWS = 32, LOOKS_ON_FLOOR = 48;
+static const float FULLY_TURNED_TO_LIGHT = 0.25;   /* the cosine; between a right angle to the light and this, 14 degrees on, its shadows fade in */
 
 /* Across and down from 0 to 1, and how far from the light. */
 float3 in_light(float3 place)
 {
     float2 aside = (float2(dot(place, LIGHTS_RIGHT), dot(place, LIGHTS_UP)) - LIGHT_LOOKS_AT) / LIGHT_SEES;
     return float3(aside.x + 0.5, 0.5 - aside.y, (LIGHT_FROM - dot(place, STAGE_LIGHT)) / LIGHT_REACHES);
-}
-
-/* Places spread evenly over a disc of radius 1. */
-float2 on_disc(uint i, uint count)
-{
-    float2 way;
-    sincos(i * 2.399963, way.y, way.x);
-    return way * sqrt((i + 0.5) / count);
 }
 
 /* 1: all of the light, 0: none. normal: the way that the seen side faces. */
@@ -49,7 +45,7 @@ float reached_on_her(float3 place, float3 normal)
     [unroll] for (uint i = 0; i < LOOKS_ON_HER; i++)
         reached += from_light.SampleCmpLevelZero(nearer, at.xy + on_disc(i, LOOKS_ON_HER) * SOFT_ON_HER / LIGHT_SEES, saturate(at.z));
     /* The drawn light goes round with the camera, and this one does not. Where she faces away from this one, only the drawn light counts. */
-    return lerp(1, reached / LOOKS_ON_HER, smoothstep(0, 0.25, dot(normal, STAGE_LIGHT)));
+    return lerp(1, reached / LOOKS_ON_HER, smoothstep(0, FULLY_TURNED_TO_LIGHT, dot(normal, STAGE_LIGHT)));
 }
 
 /* How far away what throws a shadow there is, on average; 0: nothing does. at: as in_light gives it. */
