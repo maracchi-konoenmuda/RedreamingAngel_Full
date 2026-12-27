@@ -42,6 +42,7 @@ static LONGLONG lasts;                        /* the whole video; 0 if it does n
 static int next_number;                       /* of the frame that comes next; -1 after a jump, until one has come */
 static int jumped_to;                         /* the frame that the last jump was for; it comes out at a key frame before it */
 static bool filling_behind;
+static IMFSample *before;                     /* the frame that was read last; NULL after a jump. Where the video leaves some out, it stays */
 
 static HANDLE thread;
 static wchar_t *file_path;
@@ -204,7 +205,7 @@ static bool copy_frame(IMFSample *sample, uint8_t *to)
     return SUCCEEDED(result) || fail("a decoded frame cannot be read", result);
 }
 
-/* Keeps a frame under every number from first to last that is wanted. More than one: the video leaves some out, and shows this one next. */
+/* Keeps a frame under every number from first to last that is wanted. */
 static bool keep(IMFSample *sample, int first, int last)
 {
     AcquireSRWLockExclusive(&lock);
@@ -226,6 +227,12 @@ static bool keep(IMFSample *sample, int first, int last)
     return true;
 }
 
+static void forget_before(void)
+{
+    if (before) IMFSample_Release(before);
+    before = NULL;
+}
+
 static void end_reached(int count)
 {
     AcquireSRWLockExclusive(&lock);
@@ -236,7 +243,8 @@ static void end_reached(int count)
 
 static LONGLONG time_of(int number) { return began_at + (LONGLONG)((double)number / found.rate * (double)SECOND); }
 
-/* Reads the next frame, and keeps it if it is wanted. target: the one that this is for. Sets landed to false if it is behind that already. */
+/* Reads the next frame, and keeps it if it is wanted; and the one before it for all that are left out between the two.
+ * target: the one that this is for. Sets landed to false if it is behind that already. */
 static bool go_on(int target, bool *landed)
 {
     IMFSample *sample;
@@ -247,16 +255,19 @@ static bool go_on(int target, bool *landed)
         if (next_number <= 0) *landed = false;
         else end_reached(next_number);
         next_number = -1;
+        forget_before();
         return true;
     }
     int number = max(0, (int)floor((double)(at - began_at) * found.rate / (double)SECOND + 0.5));
-    bool good = true;
-    if (next_number < 0 && number > target) *landed = false;
-    else {
-        good = keep(sample, next_number < 0 ? number : min(next_number, number), number);
-        next_number = max(next_number, number + 1);
+    if (next_number < 0 && number > target) {
+        *landed = false;
+        IMFSample_Release(sample);
+        return true;
     }
-    IMFSample_Release(sample);
+    bool good = (!before || keep(before, next_number, number - 1)) && keep(sample, number, number);
+    next_number = max(next_number, number + 1);
+    forget_before();
+    before = sample;
     return good;
 }
 
@@ -265,9 +276,10 @@ static bool jump_to(int target)
 {
     LONGLONG to = time_of(target);
     jumped_to = target;
+    forget_before();
     if (lasts) to = min(to, lasts);
-    for (LONGLONG before = 0;; before = before ? 2 * before : SECOND) {
-        PROPVARIANT position = { .vt = VT_I8, .hVal.QuadPart = max(0, to - before) };
+    for (LONGLONG earlier = 0;; earlier = earlier ? 2 * earlier : SECOND) {
+        PROPVARIANT position = { .vt = VT_I8, .hVal.QuadPart = max(0, to - earlier) };
         HRESULT result = IMFSourceReader_SetCurrentPosition(reader, &GUID_NULL, &position);
         if (FAILED(result)) return fail("one cannot jump in it", result);
         bool landed = true, from_beginning = !position.hVal.QuadPart;
@@ -303,9 +315,8 @@ static bool take_first(void)
     if (came == BROKEN) return false;
     if (came == ENDED) return fail("it has no frames", S_OK);
     next_number = 1;
-    bool good = keep(sample, 0, 0);
-    IMFSample_Release(sample);
-    return good;
+    before = sample;
+    return keep(sample, 0, 0);
 }
 
 static unsigned __stdcall run(void *unused)
@@ -320,6 +331,7 @@ static unsigned __stdcall run(void *unused)
         WakeAllConditionVariable(&frame_came);
         decode();
     }
+    forget_before();
     if (reader) IMFSourceReader_Release(reader);
     if (SUCCEEDED(started)) MFShutdown();
     if (SUCCEEDED(com)) CoUninitialize();
@@ -371,8 +383,8 @@ struct video_frame video_file_take(int number, struct video_repeated repeated, c
         frame.waited = true;
         SleepConditionVariableSRW(&frame_came, &lock, INFINITE, 0);
     }
-    if (failed) strcpy_s(why, REASON_ROOM, reason);
-    else frame.bytes = slots[slot].bytes;
+    if (slot < 0) strcpy_s(why, REASON_ROOM, reason);
+    else frame.bytes = slots[slot].bytes;    /* also if decoding failed further ahead: up to there all is well */
     ReleaseSRWLockExclusive(&lock);
     return frame;
 }

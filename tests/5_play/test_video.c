@@ -54,12 +54,14 @@ static void look(double at, const char *what)
     looks[look_count++] = what;
 }
 
-/* The frame of a moment of the song, as the moment is written: with four digits. */
+/* The frame that belongs to a moment of the song, as the moment is written: with four digits. */
 static int frame_of(double at, const struct made_up_video *v)
 {
     int frame = (int)floor(at * v->rate / max(1, v->rate_below) + 0.01);
     return min(frame, v->frames - 1);
 }
+/* What is to be seen for it. */
+static int seen_for(int frame, const struct made_up_video *v) { return frame >= v->gap_from && frame < v->gap_to ? v->gap_from - 1 : frame; }
 
 /* Every look shows the frame of its moment, the dancers are in the same one, and the viewer says which frame it is. */
 static void run_looks(const char *name, const wchar_t *data, const struct made_up_video *v, int may_be_off)
@@ -73,9 +75,9 @@ static void run_looks(const char *name, const wchar_t *data, const struct made_u
         struct moment m = moment_written(i);
         const char *line = nth_shown("\nvideo ", i);
         if (line) sscanf(line, "\nvideo shown frame %d", &written);
-        int seen = number_seen(&p, IN_SMALL_WINDOW), wanted = frame_of(m.at, v);
+        int seen = number_seen(&p, IN_SMALL_WINDOW), wanted = seen_for(frame_of(m.at, v), v);
         int together = m.at < DANCED_FROM || m.at > DANCED_FROM + DANCE_SECONDS || strcmp(m.her[0].does, "dances") || all_dance_at(&m, m.at, 0.0005);
-        int right = seen >= 0 && abs(seen - wanted) <= may_be_off && written == seen && together;
+        int right = seen >= 0 && abs(seen - wanted) <= may_be_off && seen_for(written, v) == seen && abs(written - frame_of(m.at, v)) <= may_be_off && together;
         if (!right) printf("%s, look %d: frame %d is seen and %d written at %.4f s, not %d\n", name, i, seen, written, m.at, wanted);
         check(right, looks[i]);
         free(p.pixels);
@@ -222,6 +224,30 @@ static void other_rates(const wchar_t *data, const wchar_t *path)
     }
 }
 
+/* Where frames are left out, the one before them stays until the next one's time. The key frames lie so that a jump into the gap comes from before it. */
+static void left_out(const wchar_t *data, const wchar_t *path)
+{
+    static const struct made_up_video GAP = { .width = 320, .height = 180, .frames = FRAMES, .rate = RATE, .key_every = 48, .gap_from = 125, .gap_to = 140 };
+    write_a_video(path, &GAP);
+    begin();
+    add("0 key F6");
+    look(1, "a video that leaves frames out");
+    look(2.066667, "shows the last one before the gap");
+    look(2.1, "goes on showing it in the gap");
+    look(2.316667, "up to its end");
+    look(2.333333, "and then the next one at its own time");
+    add("2.4 key Space\n2.4 key F6\n2.5 mouse down %d 350\n2.5 key Space", (int)x_of(2.2));
+    look(2.5, "so it does after a jump into the gap");
+    add("2.6 mouse up %d 350\n2.7 mouse down %d 350\n2.7 mouse up %d 350", (int)x_of(2.2), (int)x_of(2.4), (int)x_of(2.4));
+    add("2.7 key Space");
+    for (int i = 0; i < 24; i++) {
+        double at = 2.8 + i / 60.0;
+        add("%.6f key ,", at);
+        if (i % 3 == 0) look(at, "and stepping back into it");
+    }
+    run_looks("video-gap", data, &GAP, 0);
+}
+
 /* By the clock of a real sound card. The song is silent, so nothing is heard. */
 static void real_card(const wchar_t *data)
 {
@@ -321,11 +347,12 @@ static void breaks_later(const wchar_t *data, const wchar_t *path)
     write_a_video(PARTS[0], &LARGE);
     write_a_video(PARTS[1], &SMALL);
     join_videos(path, PARTS[0], PARTS[1]);
-    show("video-breaks", data, "0 key F6\n0.5 write\n2.6 key H\n3 picture broken\n3 write\n3.1 key F6\n3.2 key F5\n4.1 write\n");
+    show("video-breaks", data, "0 key F6\n0.5 write\n1.9 write\n1.966667 write\n2.1 write\n2.6 key H\n3 picture broken\n3 write\n3.1 key F6\n3.2 key F5\n4.1 write\n");
     struct picture broken = open_picture("broken");
-    struct moment later = moment_written(1), anew = moment_written(2);
+    struct moment later = moment_written(4), anew = moment_written(5);
     const char *said = strstr(shown, "damaged 1_source/rehearsal.mp4: "), *none = strstr(shown, "\nvideo none\n");
     check(strstr(shown, "\nvideo shown frame 30\n") != NULL, "a video that can be decoded only at first plays at first");
+    check(strstr(shown, "\nvideo shown frame 114\n") && strstr(shown, "\nvideo shown frame 118\n") && said && strstr(shown, "frame 118\n") < said, "and up to where it breaks, however early that is noticed");
     check(said && none && said < none && !strstr(said + 1, "damaged "), "then what is wrong is told, once");
     check(all_dance_at(&later, 3, 0.0005) && all_dance_at(&anew, 1, 0.0005), "the dance goes on without it");
     DeleteFileW(path);
@@ -467,6 +494,7 @@ int main(void)
     write_a_video(path, &REHEARSED);
     hidden(data);
     other_rates(data, path);
+    left_out(data, path);
     free(alone.pixels);
     return finish();
 }

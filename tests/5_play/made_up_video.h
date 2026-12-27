@@ -34,6 +34,8 @@ struct made_up_video {
     int width, height, frames;
     int rate, rate_below;    /* so many frames in so many seconds; rate_below 0 is 1 */
     int key_every;           /* frames; 0: only the first is a key frame */
+    int gap_from, gap_to;    /* the frames from the one up to before the other are left out, and as many from half a second after them on come twice: Windows tells the mean rate,
+                                which so stays the same. Both 0: none */
     int broadcast;           /* 1: a transport stream, of which several can stand one behind the other in a file */
 };
 
@@ -163,9 +165,15 @@ static void write_a_video(const wchar_t *path, const struct made_up_video *v)
         for (int i = 0; i < samples; i++) sound[2 * i] = sound[2 * i + 1] = (int16_t)(30000 * sin(2 * 3.14159265 * 440 * i / LOUD_RATE));
         send_sample(writer, loud, buffer, (DWORD)samples * 4, tenth * SECOND / 10, SECOND / 10);
         for (; v && next < v->frames && (LONGLONG)next * below * 10 < (LONGLONG)(tenth + 1) * v->rate; next++) {
+            if (next >= v->gap_from && next < v->gap_to) continue;
             DWORD size = (DWORD)(v->width * v->height * 3 / 2);
+            LONGLONG at = next * below * SECOND / v->rate, lasts = below * SECOND / v->rate;
+            int twice = next >= v->gap_to + v->rate / 2 && next < 2 * v->gap_to - v->gap_from + v->rate / 2;
             paint_frame(begin_sample(&buffer, size), v->width, v->height, next);
-            send_sample(writer, seen, buffer, size, next * below * SECOND / v->rate, below * SECOND / v->rate);
+            send_sample(writer, seen, buffer, size, at, twice ? lasts / 4 : lasts);
+            if (!twice) continue;
+            paint_frame(begin_sample(&buffer, size), v->width, v->height, next);
+            send_sample(writer, seen, buffer, size, at + lasts / 4, lasts - lasts / 4);
         }
     }
     video_must(IMFSinkWriter_Finalize(writer), "finish");
