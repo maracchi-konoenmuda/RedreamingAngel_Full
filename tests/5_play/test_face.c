@@ -29,11 +29,11 @@ static void put_texture(enum texture which)
 }
 
 enum material { FACE, LINED_FACE, EYE, BROW, BANGS, MATERIALS, SHADES_FACE = -2 };    /* the last is none, but marks what throws the hair's shadow */
-static void put_material(enum material which)
+static void put_material(enum material which, int without_map)
 {
     plain_material(GREY);
     set_number(LOOK, 2);
-    set_number(FACE_MAP, MAP);
+    set_number(FACE_MAP, without_map ? -1 : MAP);
     set_three(stuff(0, HALF_SHADOW), 0.5, 0.3, 0.3);
     set_three(stuff(1, HALF_SHADOW), 0.1, 0.1, 0.5);
     set_number(SKIN, 5);
@@ -100,7 +100,7 @@ struct square { const char *name; enum face_of face; enum material material; dou
 /* u grows to her left and v upwards. */
 static void put_square(const struct square *s)
 {
-    const struct face *f = &ALL[s->face];
+    const struct face *f = &ALL[s->face % FACES];
     const uint8_t marks[4] = { s->first_mark, 128, f->marked, 0 };
     const double toward[3] = { 0, 0, 1 }, away[3] = { -0.72, -0.62, 0.31 };
     double middle[3];
@@ -132,20 +132,22 @@ static const struct square ON_THEM[] = {
 /* Hair before the middle of a face. The shadow it throws lies a mark of 128 lower and further from the light: 0.077 m each way. */
 static const struct square HAIR = { "HairShadow", AHEAD, SHADES_FACE, 0, 0.05, 0.05, 0.05, 128 };
 
-static const wchar_t *faces(const char *name, int with_hair)
+enum fault { NONE, NO_MAP, NO_SUCH_HEAD };
+static const wchar_t *faces(const char *name, int with_hair, enum fault fault)
 {
     enum { MORE = sizeof ON_THEM / sizeof *ON_THEM };
     const wchar_t *folder = made_up_data(name);
     begin_character();
-    put_number(FIRST_HEAD + FACES); put_number(TEXTURES); put_number(MATERIALS); put_number(FACES + MORE + with_hair); put_number(0); put_number(2); put_number(0);
+    put_number(FIRST_HEAD + FACES); put_number(TEXTURES); put_number(MATERIALS); put_number(FACES + MORE + with_hair + (fault == NO_SUCH_HEAD)); put_number(0); put_number(2); put_number(0);
     put_bone("Bone_Root", -1, 0);
     put_bone(MADE_UP[ELDREDA].hips, 0, 1);
     for (int i = 0; i < FACES; i++) put_head(i);
     for (int i = 0; i < TEXTURES; i++) put_texture(i);
-    for (int i = 0; i < MATERIALS; i++) put_material(i);
+    for (int i = 0; i < MATERIALS; i++) put_material(i, fault == NO_MAP && i == FACE);
     for (int i = 0; i < FACES; i++) put_square(&(struct square){ "Face", i, i == WITH_NOSE || i == ASIDE_WITH_NOSE ? LINED_FACE : FACE, .half = HALF_FACE });
     for (int i = 0; i < MORE; i++) put_square(&ON_THEM[i]);
     if (with_hair) put_square(&HAIR);
+    if (fault == NO_SUCH_HEAD) put_square(&(struct square){ "Mask", FACES, FACE, .half = HALF_FACE });
     write_still(folder);
     return folder;
 }
@@ -231,13 +233,21 @@ static void noses_are_seen(void)
     check(alike(at(TURNED_PAST, 0.6, 0.85), at(TURNED_PAST, 0.6, 0.7), 1), "but not when the light comes from the side");
 }
 
+static void damaged(void)
+{
+    show("face-damaged", faces("face-damaged", 0, NO_MAP), "0 write\n");
+    check(strstr(shown, "damaged 5_characters/Eldreda.character: material 0 has a texture that is not there") != NULL, "a face without its map is refused");
+    show("face-damaged", faces("face-damaged", 0, NO_SUCH_HEAD), "0 write\n");
+    check(strstr(shown, "damaged 5_characters/Eldreda.character: part Mask belongs to a head that is not there") != NULL, "a part of a head that is not there is refused");
+}
+
 int main(void)
 {
     static const char SCRIPT[] = "0 size 1600 1200\n0 write\n0 picture faces\n";
-    show("face", faces("face", 0), SCRIPT);
+    show("face", faces("face", 0, NONE), SCRIPT);
     plain = open_picture("faces");
     from = camera_written(0);
-    show("face-haired", faces("face", 1), SCRIPT);
+    show("face-haired", faces("face", 1, NONE), SCRIPT);
     haired = open_picture("faces");
     shadow_follows_the_light();
     eyes_lie_on_the_face();
@@ -245,5 +255,6 @@ int main(void)
     brows_show_through_bangs();
     faces_have_outlines();
     noses_are_seen();
+    damaged();
     return finish();
 }

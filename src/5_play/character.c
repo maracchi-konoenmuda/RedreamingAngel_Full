@@ -132,10 +132,11 @@ static bool read_textures(struct character *c, struct reader *r)
 
 static bool no_texture(const struct character *c, int32_t texture) { return texture < 0 || (uint32_t)texture >= c->texture_count; }
 
-/* A drawn look needs its three textures, but not every stuff has a matcap. */
+/* A drawn look needs its three textures, but not every stuff has a matcap; a face and eyes need the face's map. */
 static bool lacks_texture(const struct character *c, const struct file_material *m)
 {
     if ((m->texture != -1 && no_texture(c, m->texture)) || (m->look == LOOK_EYES && no_texture(c, m->eye_colors))) return true;
+    if ((m->look == LOOK_FACE || m->look == LOOK_EYES) && no_texture(c, m->face_map)) return true;
     if (m->look != LOOK_DRAWN) return false;
     for (int i = 0; i < STUFFS; i++) if (m->matcaps[i] != -1 && no_texture(c, m->matcaps[i])) return true;
     return no_texture(c, m->normals) || no_texture(c, m->made_of) || no_texture(c, m->finish);
@@ -157,6 +158,7 @@ static bool read_part(const struct character *c, struct part *part, struct reade
     const struct file_part *head = part->head = take(r, 1, sizeof *head, "a part");
     if (!head) return false;
     if (!ends(head->name, NAME_ROOM)) return refuse(r->why, "a part has no proper name.");
+    if (head->head != NO_BONE && head->head >= c->bone_count) return refuse(r->why, "part %s belongs to a head that is not there.", head->name);
     if (!(part->vertices = take(r, head->vertices, sizeof *part->vertices, "a part"))
         || !(part->joints = take(r, head->joints, sizeof *part->joints, "a part"))
         || !(part->indices = take(r, head->indices, sizeof *part->indices, "a part"))
