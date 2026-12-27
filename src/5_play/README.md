@@ -65,7 +65,7 @@ All keys and mouse moves stand in one table, `KEYS` in `controls.c`. A new key n
 - if shaders read it, its view in `gpu_inside.h`, before `GPU_GLOW_VIEW`: the views have the registers from `t12` on, in that order, so the register of the glow in `glow.hlsl` moves on by one;
 - if its format or its samples are not the stage's, a way `GPU_ON_...` in `gpu.h`, which `gpu_pipeline.c` turns into both.
 
-- **Shadows** come from one picture that the light takes of the stage: 8 by 6 m, 4096 by 3072 pixels, so 2 mm each. `shadow.hlsli` says why so large. A dancer who went further out would have no shadow there. Faces and eyes take no such shadow: the drawn look of a face says itself where the light goes.
+- **Shadows** come from one picture that the light takes of the stage: 8.0 by 5.9 m, 4096 by 3072 pixels, so 2 mm each. `shadow.hlsli` works that out from the sizes of the stage in `layout.h`: when these grow, so do the pixels. A dancer who went further out would have no shadow there. Faces and eyes take no such shadow: the drawn look of a face says itself where the light goes.
 - **Glow** goes by the material, never by brightness. What glows writes so into the stage's fourth color, and only that is spread.
 - **Edges** are drawn with four samples for each pixel. Timeline and writing come after they are put together, and stay as sharp as they are. A graphics card that cannot do this is told of at the start.
 

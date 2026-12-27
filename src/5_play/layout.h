@@ -50,7 +50,8 @@ struct head_values {         /* of the head that a part belongs to, on the stage
 
 /* The stage, in m from its middle. All of it lies outside of where the three dance: over the whole song, measured five times a second at
  * everything of them that is shown in the default outfits, they reach from -2.47 to 2.62 m sideways, from 2.71 m behind the middle to 1.39 m
- * before it, and 2.09 m up. So nobody steps over the front edge or through the wall, and no foot comes onto a number. */
+ * before it, and 2.09 m up. So nobody steps over the front edge or through the wall, and no foot comes onto a number.
+ * Its light sees just this much (shadow.hlsli): whoever went further out would have no shadow there. */
 #define STAGE_SIDE 3.0f      /* to both sides */
 #define STAGE_FRONT 2.0f
 #define STAGE_WALL (-3.5f)   /* leaves half a metre and more for what swings behind them */

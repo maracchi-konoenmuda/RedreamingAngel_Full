@@ -15,10 +15,10 @@ SamplerComparisonState nearer : register(s2);                         /* 1 where
 static const float3 STAGE_LIGHT = normalize(float3(LIGHT_FROM_THE_FRONT));
 static const float3 LIGHTS_RIGHT = normalize(cross(float3(0, 1, 0), STAGE_LIGHT)), LIGHTS_UP = cross(STAGE_LIGHT, LIGHTS_RIGHT);
 
-/* The three dance within 3 m to either side, from 3.2 m behind the middle to 2 m before it, and up to 2.4 m high; their marks,
- * and how far each goes from hers, say so. From the light that is 7.9 m wide and 5.7 m high, and from 4.0 m before the middle to 3.8 m behind it. */
-static const float2 LIGHT_LOOKS_AT = float2(0.32, 1.30), LIGHT_SEES = float2(8, 6);    /* m */
-static const float LIGHT_FROM = 4.1, LIGHT_REACHES = 8;                                /* m */
+/* It sees the whole stage and no more: a box, of which it is told here how far it goes across, up and towards the light. */
+static const float3 STAGE_MIDDLE = float3(0, STAGE_TOP, STAGE_FRONT + STAGE_WALL) / 2, STAGE_SIZE = float3(2 * STAGE_SIDE, STAGE_TOP, STAGE_FRONT - STAGE_WALL);
+static const float2 LIGHT_SEES = float2(dot(abs(LIGHTS_RIGHT), STAGE_SIZE), dot(abs(LIGHTS_UP), STAGE_SIZE));    /* m: 8.0 and 5.9 */
+static const float LIGHT_REACHES = dot(abs(STAGE_LIGHT), STAGE_SIZE);                                            /* m: 8.1 */
 
 /* On her: narrow, as the sun's. */
 static const float SOFT_ON_HER = 0.005;            /* m to either side */
@@ -33,8 +33,8 @@ static const float FULLY_TURNED_TO_LIGHT = 0.25;   /* the cosine; between a righ
 /* Across and down from 0 to 1, and how far from the light. */
 float3 in_light(float3 place)
 {
-    float2 aside = (float2(dot(place, LIGHTS_RIGHT), dot(place, LIGHTS_UP)) - LIGHT_LOOKS_AT) / LIGHT_SEES;
-    return float3(aside.x + 0.5, 0.5 - aside.y, (LIGHT_FROM - dot(place, STAGE_LIGHT)) / LIGHT_REACHES);
+    place -= STAGE_MIDDLE;
+    return 0.5 + float3(dot(place, LIGHTS_RIGHT) / LIGHT_SEES.x, -dot(place, LIGHTS_UP) / LIGHT_SEES.y, -dot(place, STAGE_LIGHT) / LIGHT_REACHES);
 }
 
 /* 1: all of the light, 0: none. normal: the way that the seen side faces. */
