@@ -3,41 +3,18 @@
  * Out:    what was wrong; ends with 1 if anything was
  *
  * The square is as bright as painted and the floor behind it is dark, so each pixel of an edge says how much of it is covered. */
-#include "made_up_look.h"
+#include "made_up_squares.h"
 
 static const double HALF_SIDE = 0.5, LEANS = 0.17, MIDDLE[3] = { 0, 1, 0 };    /* m and rad */
-enum { PAINTED = 170 };
 enum { BESIDE = 6 };    /* pixels to each side of an edge that are looked at */
 
-static void put_square(void)
-{
-    static const uint8_t MARKS[4] = { 0, 128, 0, 0 };
-    put_part_head("Square", 1, 4, 6, NO_HEAD);
-    for (int i = 0; i < 4; i++) {
-        double x = i & 1 ? HALF_SIDE : -HALF_SIDE, y = i & 2 ? HALF_SIDE : -HALF_SIDE;
-        double at[3] = { MIDDLE[0] - 1 + x * cos(LEANS) - y * sin(LEANS), MIDDLE[1] - 1 + x * sin(LEANS) + y * cos(LEANS), MIDDLE[2] + 0.85 };
-        put_vertex(at, (double[]){ 0.5, 0.5, 0.5, 0.5 }, (double[]){ 0, 0, 1 }, (double[]){ 1, 0, 0, 1 }, MARKS);
-    }
-    put_joint(1);
-    static const uint32_t CORNERS[6] = { 0, 1, 2, 1, 3, 2 };
-    put(CORNERS, sizeof CORNERS);
-    put_number(0); put_number(6); put_number(0);
-}
+static void make_material(int number) { (void)number; plain_material(GREY); }
 
 static const wchar_t *one_square(void)
 {
     const wchar_t *folder = made_up_data("smooth");
-    begin_character();
-    put_number(2); put_number(1); put_number(1); put_number(1); put_number(0); put_number(2); put_number(0);
-    put_bone("Bone_Root", -1, 0);
-    put_bone(MADE_UP[ELDREDA].hips, 0, 1);
-    put_words("made up", 64);
-    put_number(29); put_number(1); put_number(1); put_number(1); put_number(4);
-    put((uint8_t[]){ PAINTED, PAINTED, PAINTED, 255 }, 4);
-    plain_material(0);
-    put(material, sizeof material);
-    put_square();
-    write_still(folder);
+    struct square leaning = { { MIDDLE[0], MIDDLE[1], MIDDLE[2] }, HALF_SIDE, 0, LEANS };
+    write_squares(folder, ELDREDA, 1, make_material, 1, &leaning);
     return folder;
 }
 
@@ -53,7 +30,7 @@ static double left_edge(const struct picture *p, int y, int about, int *in_part)
 {
     double floor = pixel(p, about - BESIDE, y)[1], covered = 0;
     for (int x = about - BESIDE; x < about + BESIDE; x++) {
-        double share = (pixel(p, x, y)[1] - floor) / (PAINTED - floor);
+        double share = (pixel(p, x, y)[1] - floor) / (GREY_OF[0] - floor);
         covered += share;
         *in_part += share > 0.1 && share < 0.9;
     }

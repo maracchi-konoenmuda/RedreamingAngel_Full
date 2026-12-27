@@ -51,9 +51,7 @@ static void write_still(const wchar_t *folder)
     put_track(0, 1, 1); put_floats(3, (double[]){ 0, 1, 0 });
     put_clip("Stand", 1, 1, 61, 1);
     put_track(0, 1, 1); put_floats(3, (double[]){ 0, 1, 0 });
-    uint32_t head[3] = { 26, (uint32_t)file_size, made_up_checksum(file_bytes + 20, file_size - 20) };
-    memcpy(file_bytes, "CHARACTR", 8);
-    memcpy(file_bytes + 8, head, sizeof head);
+    close_character();
     write_file(folder, MADE_UP[who_is_made].file, file_bytes, file_size);
 }
 

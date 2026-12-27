@@ -4,7 +4,7 @@
  * Test:   it is used by them */
 #include "made_up_look.h"
 
-struct square { double middle[3], half; int material; };    /* m, on the stage */
+struct square { double middle[3], half; int material; double leans; };    /* m, on the stage; rad, towards the audience's left */
 enum { GREY, FLAT, BLACK, WHITE, BLUE, SQUARES_TEXTURES };
 static const uint8_t GREY_OF[4] = { 170, 170, 170, 255 };
 
@@ -13,7 +13,8 @@ static void put_square(int who, struct square s)
     static const uint8_t MARKS[4] = { 0, 128, 0, 0 };
     put_part_head("Square", 1, 4, 6, NO_HEAD);
     for (int i = 0; i < 4; i++) {
-        double at[3] = { s.middle[0] + (i & 1 ? s.half : -s.half) - MADE_UP[who].mark[0], s.middle[1] + (i & 2 ? s.half : -s.half) - 1, s.middle[2] - MADE_UP[who].mark[1] };
+        double x = i & 1 ? s.half : -s.half, y = i & 2 ? s.half : -s.half;
+        double at[3] = { s.middle[0] + x * cos(s.leans) - y * sin(s.leans) - MADE_UP[who].mark[0], s.middle[1] + x * sin(s.leans) + y * cos(s.leans) - 1, s.middle[2] - MADE_UP[who].mark[1] };
         put_vertex(at, (double[]){ 0.5, 0.5, 0.5, 0.5 }, (double[]){ 0, 0, 1 }, (double[]){ 1, 0, 0, 1 }, MARKS);
     }
     put_joint(1);

@@ -1,9 +1,7 @@
 /* test_review.c: steps by frame, slows down and repeats a section, all of a made-up dance, and looks at the list of keys.
  * In:     build/RedreamingAngel.exe
  * Out:    what was wrong; ends with 1 if anything was */
-#include "hidden_viewer.h"
-
-static const double FRAME = 1 / 60.0;
+#include "seen_dance.h"
 
 struct now { char song[16], clock[16], repeat[64], section[64]; double at, heard, speed, hips; int bar, beat, frame; };
 
@@ -19,8 +17,6 @@ static struct now now_written(int nth)
     check(read == 11, "song, dancers and timeline are written down");
     return n;
 }
-
-static int near_to(double a, double b, double by) { return fabs(a - b) <= by; }
 
 /* The song's moment and Eldreda's place agree; her hips go to the right and evenly, with 0.5 m/s from 0.5 s on. */
 static int dances_at(const struct now *n, double at, double by) { return near_to(n->at, at, by) && near_to(n->hips, 0.5 * (min(max(n->at, 0.5), 4.5) - 0.5), 0.001); }
