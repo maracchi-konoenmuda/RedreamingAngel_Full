@@ -56,10 +56,12 @@ static void steps(const wchar_t *data)
     check(!strcmp(over.song, "still") && is_frame_of_end(&from_over, 290), "after the end, a step back shows the last frame");
 
     show("review-held", data, "0 key F7\n0 press .\n0 write\n0.5 press .\n0.55 press .\n0.6 press .\n0.6 write\n0.6 release .\n1 write\n1 press F7\n1 press F7\n1 write\n1 release F7\n"
-                              "1 press Shift\n1 press F7\n1 press F7\n1 write\n");
+                              "1 press Shift\n1 press F7\n1 press F7\n1 write\n1 release Shift\n1 press -\n1 press -\n1 press R\n1 press R\n1 write\n");
     struct now once = now_written(0), held = now_written(1), released = now_written(2), next = now_written(3), earlier = now_written(4);
     check(is_frame(&once, 31) && is_frame(&held, 34) && is_frame(&released, 34), "held down, it goes on stepping, until it is let go");
     check(is_frame(&next, 150) && is_frame(&earlier, 30), "a held F7 still goes one section only");
+    struct now other_keys = now_written(5);
+    check(other_keys.speed == 0.5 && !strcmp(other_keys.repeat, "One"), "nor do the other keys do it again while they are held");
 }
 
 /* What the made-up sound card played, as the numbers of the song's samples: -1 for silence. In order, each stretch without a gap in it. */
@@ -183,6 +185,62 @@ static void real_card(void)
     check(dances_at(&full, 0.5 + fmod(slow.at + 0.5 - 0.5, 2), 0.25) && !strcmp(full.clock, "card"), "and plays on");
 }
 
+/* Where two pictures differ; nothing if they do not. */
+static RECT difference(const char *one, const char *other)
+{
+    struct picture a = open_picture(one), b = open_picture(other);
+    RECT r = { a.width, a.height, 0, 0 };
+    check(a.pixels && b.pixels && a.width == b.width && a.height == b.height, "both pictures are there, of one size");
+    if (a.pixels && b.pixels && a.width == b.width && a.height == b.height)
+        for (int y = 0; y < a.height; y++)
+            for (int x = 0; x < a.width; x++)
+                if (memcmp(pixel(&a, x, y), pixel(&b, x, y), 3)) {
+                    r.left = min(r.left, x); r.top = min(r.top, y);
+                    r.right = max(r.right, x + 1); r.bottom = max(r.bottom, y + 1);
+                }
+    free(a.pixels);
+    free(b.pixels);
+    return r.right ? r : (RECT){ 0 };
+}
+
+/* The written line lies from 626 + 7 to 626 + 28; the time ends about 275 pixels from the left. */
+static void shown_beside_the_time(const wchar_t *data)
+{
+    show("review-line", data, "0 key F7\n0 picture full\n0 key -\n0 picture half\n0 key -\n0 picture quarter\n0 key =\n0 key =\n0 picture full-again\n"
+                              "0 key R\n0 picture repeat\n0 key R\n0 picture off\n");
+    static const char *const OTHERS[] = { "half", "quarter", "repeat" };
+    for (int i = 0; i < _countof(OTHERS); i++) {
+        RECT r = difference("full", OTHERS[i]);
+        check(r.right > r.left && r.top >= 633 && r.bottom <= 654 && r.left >= 220 && r.left < 420, "speed and repeat are shown, right of the time");
+        if (!(r.right > r.left && r.top >= 633 && r.bottom <= 654 && r.left >= 220 && r.left < 420)) printf("%s: %ld,%ld to %ld,%ld\n", OTHERS[i], r.left, r.top, r.right, r.bottom);
+    }
+    check(difference("half", "quarter").right, "half and quarter are told apart");
+    check(!difference("full", "full-again").right && !difference("full", "off").right, "and shown no longer once they are over");
+}
+
+static void list_of_keys(const wchar_t *data)
+{
+    /* Written out here anew: all that can be pressed or moved. */
+    static const char *const ALL[] = { "F1", "F6", "Space", "F7", "Shift+F7", ", (comma)", ". (full stop)", "-", "=", "R", "Click or drag on the timeline", "Mouse over a section",
+                                       "Drag with the left button", "Drag with the right button", "Wheel", "Arrow keys", "Page Up, Page Down", "Home" };
+    show("review-keys", data, "0 write\n0 keys\n0 picture without\n0 press F1\n0 press F1\n0 press F1\n0 write\n0 picture with\n0 release F1\n0 key F1\n0 write\n0 picture again\n"
+                              "0 size 640 360\n0 picture small-without\n0 key F1\n0 picture small-with\n0 size 1280 720\n0 picture large-again\n");
+    for (int i = 0; i < _countof(ALL); i++) {
+        char line[80];
+        sprintf_s(line, sizeof line, "\nkey %s: ", ALL[i]);
+        const char *at = nth_shown(line, 0);
+        check(at && at[strlen(line)] >= ' ', "the list tells every key and mouse move, and what it does");
+        if (!at) printf("not in the list: %s\n", ALL[i]);
+    }
+    check(nth_shown("\nkeys hidden", 1) && nth_shown("\nkeys shown", 0) && !nth_shown("\nkeys shown", 1), "F1 shows it and hides it, once for each press");
+    RECT large = difference("without", "with"), little = difference("small-without", "small-with");
+    check(large.right > 400 && large.bottom > 300 && large.left >= 14 && large.top >= 14 && large.bottom <= 626, "it is shown over the stage, and not over the timeline");
+    check(!difference("without", "again").right, "and is gone when it is hidden");
+    /* What is too large ends exactly at the timeline, which is drawn over it. */
+    check(little.right > 200 && little.right < 640 && little.bottom > 150 && little.bottom < 360 - 94, "in a small window it gets smaller, so that all of it fits");
+    check(!difference("with", "large-again").right, "and as large as before when the window is");
+}
+
 int main(void)
 {
     const wchar_t *data = made_up_data("review");
@@ -192,5 +250,7 @@ int main(void)
     repeats(data);
     repeats_and_jumps(data);
     real_card();
+    shown_beside_the_time(data);
+    list_of_keys(data);
     return finish();
 }

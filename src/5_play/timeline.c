@@ -1,6 +1,6 @@
 /* timeline.c: lays out the timeline and draws it. The large still part is made anew only when the window changes;
  *             the marker and the lit section are the shader's, and only the written line is made for each picture.
- * In:     a dance's text, the moment of the song, and where the mouse is
+ * In:     a dance's text, the moment of the song, speed and repeat, and where the mouse is
  * Out:    the timeline, drawn into the picture; the moment that a place on it stands for
  * Test:   tests/5_play/test_timeline.c */
 #include "timeline.h"
@@ -19,7 +19,7 @@ enum { LETTERS = 15, SMALL_LETTERS = 13 };
 enum { NAME_EDGE = 5 };                     /* between a section's rim and its name */
 enum { MARKER_ABOVE = 4 };                  /* over the sections, and still below the bars' numbers */
 enum { BARS_IN_A_GROUP = 4, TICK = 4, LEAST_BETWEEN_TICKS = 5 };
-enum { SIGN = 22, LEGEND_FROM = 920 };      /* a sign's width in the legend; in narrower windows it would meet the writing */
+enum { SIGN = 22, LEGEND_FROM = 1100 };      /* a sign's width in the legend; in narrower windows it would meet the writing */
 static const double UNITS_HIGH = 1080;      /* a higher window gets larger letters, as one sits farther from it */
 static const double CLIP_SHARE = 0.75;      /* of the sign for an open way out; the spec does not say how long the way out is */
 
@@ -217,10 +217,16 @@ void timeline_stop(void)
     ID3D12PipelineState_Release(pipeline);
 }
 
+int timeline_top(struct timeline_window window)
+{
+    lay_out(window);
+    return window.height - px(PANEL_HEIGHT);
+}
+
 enum timeline_part timeline_hit(struct timeline_window window, POINT place)
 {
     lay_out(window);
-    int down = place.y - (window.height - px(PANEL_HEIGHT));
+    int down = place.y - timeline_top(window);
     if (down < 0 || place.y >= window.height || place.x < 0 || place.x >= window.width) return TIMELINE_NOT;
     return down < px(BARS_TOP) ? TIMELINE_WRITING : TIMELINE_MOMENTS;
 }
@@ -271,27 +277,31 @@ static void draw_line(ID3D12GraphicsCommandList *list, int x, int y, int width, 
 }
 
 /* The numbers have fixed places, so that nothing in the line moves while they count. */
-static void draw_writing(ID3D12GraphicsCommandList *list, double at, struct count c)
+static void draw_writing(ID3D12GraphicsCommandList *list, const struct timeline_now *now, struct count c)
 {
-    static const wchar_t *const WIDEST[] = { L"Bar 000", L"Beat 0", L"0:00.00", L"Frame 00000" };
-    wchar_t words[5][TEXT_ROOM + 64] = { L"Bar \x2013", L"Beat \x2013" };
+    enum { BAR, BEAT, FRAME, TIME, SPEED, REPEAT, SECTION, WORDS };
+    static const wchar_t *const WIDEST[WORDS] = { L"Bar 000", L"Beat 0", L"Frame 00000", L"0:00.00", L"Quarter speed", L"Repeat" };
+    wchar_t words[WORDS][TEXT_ROOM + 64] = { L"Bar \x2013", L"Beat \x2013" };
     if (c.bar) {
-        swprintf_s(words[0], _countof(words[0]), L"Bar %d", c.bar);
-        swprintf_s(words[1], _countof(words[1]), L"Beat %d", c.beat);
+        swprintf_s(words[BAR], _countof(words[BAR]), L"Bar %d", c.bar);
+        swprintf_s(words[BEAT], _countof(words[BEAT]), L"Beat %d", c.beat);
     }
-    time_in_words(at, words[2]);
-    swprintf_s(words[3], _countof(words[3]), L"Frame %d", dance_text_frame(at));
+    swprintf_s(words[FRAME], _countof(words[FRAME]), L"Frame %d", dance_text_frame(now->at));
+    time_in_words(now->at, words[TIME]);
+    wcscpy_s(words[SPEED], _countof(words[SPEED]), now->speed);
+    if (now->repeats) wcscpy_s(words[REPEAT], _countof(words[REPEAT]), L"Repeat");
     if (c.section >= 0) {
         wchar_t name[TEXT_ROOM + 1];
         wide(text->sections[c.section].name, name);
-        swprintf_s(words[4], _countof(words[4]), L"%s: %hs", name, IN_WORDS[text->sections[c.section].accepted]);
+        swprintf_s(words[SECTION], _countof(words[SECTION]), L"%s: %hs", name, IN_WORDS[text->sections[c.section].accepted]);
     }
     int height = px(BARS_TOP - 2) - px(WRITING_TOP), room = laid.width - px(EDGE), x = px(EDGE);
     PatBlt(line.dc, 0, 0, line.width, line.height, BLACKNESS);
     SelectObject(line.dc, letters);
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < WORDS; i++) {
+        if (i == REPEAT && !now->repeats) continue;
         write(&line, letters, words[i], (RECT){ x, 0, max(x, room), height }, DT_LEFT | DT_END_ELLIPSIS);
-        x += i < 4 ? width_of(line.dc, WIDEST[i]) + px(EDGE) : width_of(line.dc, words[4]);
+        x += i < SECTION ? width_of(line.dc, WIDEST[i]) + px(EDGE) : width_of(line.dc, words[i]);
     }
     draw_line(list, 0, laid.height - px(PANEL_HEIGHT) + px(WRITING_TOP), min(laid.width, x), height, GROUND_PANEL);
 }
@@ -317,16 +327,16 @@ static void draw_note(ID3D12GraphicsCommandList *list, int section)
     draw_line(list, x, laid.height - px(PANEL_HEIGHT) - line.height - px(GAP) / 2, width, line.height, GROUND_NOTE);
 }
 
-void timeline_draw(ID3D12GraphicsCommandList *list, struct timeline_window window, double at, const POINT *mouse)
+void timeline_draw(ID3D12GraphicsCommandList *list, struct timeline_window window, struct timeline_now now)
 {
     lay_out(window);
     if (!still) draw_still();
-    struct count c = dance_text_count(text, at);
-    struct panel_values values = { .marker = (float)place_of(at), .marker_top = (float)(px(SECTIONS_TOP) - px(MARKER_ABOVE)) };
+    struct count c = dance_text_count(text, now.at);
+    struct panel_values values = { .marker = (float)place_of(now.at), .marker_top = (float)(px(SECTIONS_TOP) - px(MARKER_ABOVE)) };
     if (c.section >= 0) values.lit = (float2){ (float)left_of(c.section), (float)right_of(c.section) };
     draw_panel(list, ID3D12Resource_GetGPUVirtualAddress(still), (RECT){ 0, laid.height - px(PANEL_HEIGHT), laid.width, laid.height }, values);
-    draw_writing(list, at, c);
-    int under = section_under(mouse);
+    draw_writing(list, &now, c);
+    int under = section_under(now.mouse);
     if (under >= 0) draw_note(list, under);
 }
 
@@ -344,8 +354,7 @@ void timeline_write_down(struct timeline_window window, double at, const POINT *
 
 void timeline_write_sections(struct timeline_window window)
 {
-    lay_out(window);
-    report_line("timeline from %d", window.height - px(PANEL_HEIGHT));
+    report_line("timeline from %d", timeline_top(window));
     for (int i = 0; i < text->section_count; i++) {
         const struct section *s = &text->sections[i];
         char named[4 * TEXT_ROOM];

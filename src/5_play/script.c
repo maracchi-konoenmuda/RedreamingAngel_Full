@@ -145,6 +145,7 @@ enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
         } else if (!strcmp(word, "size")) resize(window);
         else if (!strcmp(word, "card")) choose_card();
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
+        else if (!strcmp(word, "keys")) return SCRIPT_KEYS;
         else if (!strcmp(word, "sections")) return SCRIPT_SECTIONS;
         else if (!strcmp(word, "times")) return SCRIPT_TIMES;
         else if (!strcmp(word, "picture") || !strcmp(word, "record")) {

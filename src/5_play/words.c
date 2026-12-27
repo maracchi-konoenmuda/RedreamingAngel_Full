@@ -1,5 +1,5 @@
 /* words.c: Windows draws the letters once; words.hlsl lays them over every picture.
- * In:     text, and how large the screen draws letters
+ * In:     text, and how large its letters are to be
  * Out:    the panel, drawn into the picture
  * Test:   tests/5_play/test_start.c */
 #include "words.h"
@@ -8,11 +8,9 @@
 #include "words_vs.h"
 #include "words_ps.h"
 
-enum { LETTER_HEIGHT = 20, EDGE = 14 };    /* pixels, on a screen of 96 dots per inch */
+enum { MOST_COLUMNS = 2 };                 /* the list of keys has as many */
 
 static ID3D12PipelineState *pipeline;
-static ID3D12Resource *letters;            /* NULL while there is nothing to say */
-static int panel_width, panel_height, edge;
 
 HFONT paper_font(int height)
 {
@@ -43,46 +41,48 @@ void paper_close(struct paper *p)
     *p = (struct paper){ 0 };
 }
 
-void words_start(const wchar_t *text, UINT dots_per_inch)
+void words_start(void) { pipeline = gpu_pipeline(words_vs, sizeof words_vs, words_ps, sizeof words_ps, GPU_BLENDED); }
+void words_stop(void) { ID3D12PipelineState_Release(pipeline); }
+
+struct words words_create(const wchar_t *const columns[], int count, int letter_height, int edge)
 {
-    if (!text[0]) return;
-    edge = MulDiv(EDGE, (int)dots_per_inch, 96);
-    HFONT font = paper_font(MulDiv(LETTER_HEIGHT, (int)dots_per_inch, 96));
-    RECT area = { 0 };
+    HFONT font = paper_font(letter_height);
+    struct words w = { .width = edge, .edge = edge };
+    RECT areas[MOST_COLUMNS] = { 0 };
     struct paper p = paper_open(font, 1, 1);    /* only to measure */
-    DrawTextW(p.dc, text, -1, &area, DT_CALCRECT | DT_NOPREFIX);
+    for (int i = 0; i < count; i++) {
+        DrawTextW(p.dc, columns[i], -1, &areas[i], DT_CALCRECT | DT_NOPREFIX);
+        OffsetRect(&areas[i], w.width, edge);
+        w.width = areas[i].right + edge;
+        w.height = max(w.height, areas[i].bottom + edge);
+    }
     paper_close(&p);
-    panel_width = area.right + 2 * edge;
-    panel_height = area.bottom + 2 * edge;
 
-    p = paper_open(font, panel_width, panel_height);
-    OffsetRect(&area, edge, edge);
-    DrawTextW(p.dc, text, -1, &area, DT_NOPREFIX);
+    p = paper_open(font, w.width, w.height);
+    for (int i = 0; i < count; i++) DrawTextW(p.dc, columns[i], -1, &areas[i], DT_NOPREFIX);
     GdiFlush();
-    size_t count = (size_t)panel_width * panel_height;
-    for (size_t i = 0; i < count; i++) p.pixels[i] &= 0xFF;    /* white on black: any color tells the coverage */
-
-    letters = gpu_buffer(p.pixels, count * sizeof *p.pixels);
-    pipeline = gpu_pipeline(words_vs, sizeof words_vs, words_ps, sizeof words_ps, GPU_BLENDED);
+    size_t pixels = (size_t)w.width * w.height;
+    for (size_t i = 0; i < pixels; i++) p.pixels[i] &= 0xFF;    /* white on black: any color tells the coverage */
+    w.letters = gpu_buffer(p.pixels, pixels * sizeof *p.pixels);
     paper_close(&p);
     DeleteObject(font);
+    return w;
 }
 
-void words_draw(ID3D12GraphicsCommandList *list, int width, int height)
+void words_draw(const struct words *w, ID3D12GraphicsCommandList *list, int width, int height)
 {
-    if (!letters) return;
+    if (!w->letters) return;
     struct panel_values values = {
-        .corner = { (float)edge, (float)edge }, .size = { (float)panel_width, (float)panel_height }, .picture = { (float)width, (float)height },
+        .corner = { (float)w->edge, (float)w->edge }, .size = { (float)w->width, (float)w->height }, .picture = { (float)width, (float)height },
     };
     ID3D12GraphicsCommandList_SetPipelineState(list, pipeline);
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof values / 4, &values, 0);
-    ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_BUFFER, ID3D12Resource_GetGPUVirtualAddress(letters));
+    ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_BUFFER, ID3D12Resource_GetGPUVirtualAddress(w->letters));
     ID3D12GraphicsCommandList_DrawInstanced(list, 4, 1, 0, 0);
 }
 
-void words_stop(void)
+void words_free(struct words *w)
 {
-    if (!letters) return;
-    ID3D12Resource_Release(letters);
-    ID3D12PipelineState_Release(pipeline);
+    if (w->letters) ID3D12Resource_Release(w->letters);
+    *w = (struct words){ 0 };
 }

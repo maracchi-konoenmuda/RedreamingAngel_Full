@@ -13,6 +13,7 @@ enum script_step {
     SCRIPT_GO_ON,      /* nothing more at this moment */
     SCRIPT_WRITE,      /* write down what is shown */
     SCRIPT_PICTURE,    /* save a picture of it */
+    SCRIPT_KEYS,       /* write down the list of keys */
     SCRIPT_SECTIONS,   /* write down how the timeline shows them */
     SCRIPT_RECORD,     /* write down what the made-up sound card plays */
     SCRIPT_TIMES,      /* write down how long the pictures took */
