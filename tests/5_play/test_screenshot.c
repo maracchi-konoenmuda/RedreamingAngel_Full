@@ -104,7 +104,7 @@ static void what_it_shows(const wchar_t *data)
 
 static void sizes(const wchar_t *data)
 {
-    static const int SIZES[][2] = { { 320, 240 }, { 640, 360 }, { 1920, 1080 }, { 3840, 2160 } };
+    static const int SIZES[][2] = { { 260, 220 }, { 320, 240 }, { 640, 360 }, { 1920, 1080 }, { 3840, 2160 } };
     for (int i = 0; i < _countof(SIZES); i++) {
         char script[256];
         clear("screenshot-sizes");
