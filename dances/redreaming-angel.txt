@@ -39,6 +39,69 @@ section    105-112  open          Post-chorus 2
 section    113-120  way-out-open  Drop 2
 section    121-124  open          Ending
 
+# The moves of the dance, as they are meant; they hold for all three. A move goes from one key pose to the next. Here stands only
+# what a person has to say; how it goes in the dance itself, src/7_flow measures, and it says where the two differ. They stand
+# in the order of the dance. Of each:
+#   move         from the frame of the key pose before it to that of its own, as the timeline counts them; its lead: hips,
+#                chest, head, arms, hands or feet; and in a few words what she does
+#   tells        what the key pose at its end tells
+#   moving-hold  until which frame she keeps that pose alive, if she does
+#   like         if it is meant to go as another one, what she does in that: the two are then held against each other
+# The word "open" stands for what she does, or what the key pose tells, where nobody has filled it in yet:
+#   move 600-623 hips Step to the side
+#   moving-hold 641
+#
+# Drop 1 is the guide to how everything flows, but no proof: a move of another kind has numbers of its own. The game made
+# this dance and the owner fitted it to the three. What the key poses tell is Claude's reading of the pictures, and not the
+# owner's words.
+move         5155-5175 hips Right knee up, open palm out
+tells        light and playful, on the beat
+move         5175-5199 feet Right foot down, arms low
+tells        gathers for the next
+move         5199-5220 hips Left knee up, palm to the other side
+tells        the answer to the first
+like         Right knee up, open palm out
+move         5220-5242 feet Left foot down
+tells        gathers
+like         Right foot down, arms low
+move         5242-5264 chest Right knee up again
+tells        the third in the row
+like         Right knee up, open palm out
+move         5264-5285 feet Right foot down again
+tells        gathers
+like         Right foot down, arms low
+move         5285-5308 hips Weight shift to one side, forearms before the chest
+tells        small and close to herself
+move         5308-5335 hips Weight shift back, hands before the chest
+tells        the calm before the turn
+move         5335-5355 chest Turn to profile, leaning forward, hands low
+tells        a silhouette, to be read from the side
+moving-hold  5373
+move         5373-5430 hips Arms over the head and round, to the other profile
+tells        opens wide and shows the other side; the largest move
+move         5430-5452 arms One arm high, the other low
+tells        waves, while the legs stay calm
+move         5452-5473 chest The arms change
+tells        the same with the other arm
+move         5473-5494 chest The arms change again
+tells        the same once more
+like         The arms change
+move         5494-5513 hips Left foot up behind her
+tells        ends the waves
+move         5513-5539 arms Left foot down, hands to the chest
+tells        back to herself
+move         5539-5562 feet Weight shift
+tells        gathers
+move         5562-5596 hands Step, the hands go along
+tells        gathers
+move         5596-5633 feet Step, beginning to turn to the front
+tells        gathers for the last
+move         5633-5659 hands To the front on a wide base, knees bent, one hand open beside the head
+tells        the finishing pose: a silhouette, to be read as a still picture
+move         5659-5684 hands The hands change sides over the same base
+tells        the same pose, kept alive
+moving-hold  5700
+
 # What the rest of this file up to the dancers says is only for carrying over, src/2_carry, for clearing arms, src/3_clear, and for the check of faults,
 # src/6_check.
 #

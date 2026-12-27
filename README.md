@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe`, `build\carry.exe`, `build\clear.exe`, `build\check.exe` and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe`, `build\carry.exe`, `build\clear.exe`, `build\check.exe`, `build\flow.exe` and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -111,6 +111,12 @@ has hair, capes and skirts of all three go along with the dance of that section,
 
 looks over that section and lists its faults with moment and dancer: arms in clothes, soles in the floor, missing steps, sliding feet, swaying heads, low shoulders, too little room between two, arms in another dancer, and jumps. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
 
+## Measuring the moves
+
+    .\build\flow.exe "Drop 1"
+
+shows each move of that section as a matrix, from key pose to key pose: which part of the body leads and how much later each other one begins, where the tsume, the breakdown and the settle lie, and how hair and clothes swing, for each dancer in both outfits. Beside it stands what the dance's text says of the move: its lead, and what its key pose tells; where text and dance differ it says so. `--against <another dance's text>` holds two versions of the dance against each other, `--into <file>` writes it all for other programs, and where no moves are written yet it proposes them. What it shows are differences to look at, never faults. What the lines and numbers mean stands in [`src/7_flow/`](src/7_flow/README.md).
+
 ## Going about the stage
 
 | Mouse or key | The camera |
@@ -140,11 +146,12 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Joining | sections are put together, with faces | not here yet: [#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22) |
 | Playing | the review room shows the dance | [`src/5_play/`](src/5_play/README.md) |
 | Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |
+| Flow | the moves of a section are measured, and held against what they are meant to be | [`src/7_flow/`](src/7_flow/README.md) |
 
 | Also | |
 |---|---|
 | [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a dance's text, the files of a character and of her dance, what was read of the video, and her pose |
-| [`dances/`](dances/) | one text file for each dance, with its sections and what is accepted |
+| [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |
 | [`docs/adr/`](docs/adr/) | decisions, and why they were made |
