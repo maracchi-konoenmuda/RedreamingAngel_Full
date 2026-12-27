@@ -68,10 +68,31 @@ static struct vec in_the_studio(const struct studio *s, struct vec seen)    /* f
     return vec_of(to);
 }
 
+static int first_frame(const struct seen *s) { return (int)floor(s->begins * FRAMES_A_SECOND + 0.5); }    /* of the timeline */
+
+/* While she is lost she goes from as far away as she was before to as far as she is after it. If the reading has only one of the two, she stays as far away as that says. */
+static void away_while_lost(double *row, int n, struct frames lost)
+{
+    int from = max(lost.first, 0), until = min(lost.last, n - 1), before = min(BY_BEFORE, from + 1), after = min(BY_BEFORE, n - until);
+    if (from > until) return;                                /* it is of another part */
+    double was = 0, is = 0;
+    if (before == BY_BEFORE) was = middle_of(row + from - BY_BEFORE + 1, BY_BEFORE); else if (from) was = middle_of(row, from);
+    if (after == BY_BEFORE) is = middle_of(row + until, BY_BEFORE); else if (until < n - 1) is = middle_of(row + until + 1, n - 1 - until);
+    if (!from) was = is;
+    if (until == n - 1) is = was;
+    for (int p = from; p <= until; p++) row[p] = was + (is - was) * eased((double)(p - from) / max(until - from, 1));
+}
+static bool is_never_seen(const struct seen *s, const struct frames *lost, int lost_count)
+{
+    int begins = first_frame(s);
+    for (int i = 0; i < lost_count; i++) if (lost[i].first <= begins && lost[i].last >= begins + s->pictures - 1) return true;
+    return false;
+}
+
 /* Where her hips are: the way of sight is seen well and how far away she is badly, so each is evened out by itself. */
 static void take_hips(const struct seen *s, int hips, const struct frames *lost, int lost_count, struct vec *to)
 {
-    int n = s->pictures, begins = (int)floor(s->begins * FRAMES_A_SECOND + 0.5);
+    int n = s->pictures, begins = first_frame(s);
     double *row[3], *even = room_for(n, sizeof *even);
     for (int k = 0; k < 3; k++) row[k] = room_for(n, sizeof *row[k]);
     for (int p = 0; p < n; p++) {
@@ -80,12 +101,7 @@ static void take_hips(const struct seen *s, int hips, const struct frames *lost,
         row[1][p] = v.y / v.z;
         row[2][p] = v.z;
     }
-    for (int i = 0; i < lost_count; i++) {
-        int from = lost[i].first - begins, until = lost[i].last - begins;
-        if (from < BY_BEFORE - 1 || until + BY_BEFORE > n || until <= from) continue;    /* it is of another part */
-        double before = middle_of(row[2] + from - BY_BEFORE + 1, BY_BEFORE), after = middle_of(row[2] + until, BY_BEFORE);
-        for (int p = from; p <= until; p++) row[2][p] = before + (after - before) * eased((double)(p - from) / (until - from));
-    }
+    for (int i = 0; i < lost_count; i++) away_while_lost(row[2], n, (struct frames){ lost[i].first - begins, lost[i].last - begins });
     even_softly(row[0], n, SIGHT_EVENED, even);
     memcpy(row[0], even, n * sizeof *even);
     even_softly(row[1], n, SIGHT_EVENED, even);
@@ -188,6 +204,8 @@ static bool take_part(const struct seen *s, const struct studio *studio, const s
 {
     struct joint_numbers numbers;
     if (!find_joints(s, &numbers, why)) return false;
+    if (is_never_seen(s, lost, lost_count))
+        return refuse(why, "it goes from frame %d to %d, and by a line \"lost\" nobody is seen in any of them: so nothing says how far away they are.", first_frame(s), first_frame(s) + s->pictures - 1);
     int n = s->pictures;
     enum { LOOKED_AT = LEG_JOINTS + SIDES };    /* the knees too, for how long her legs are */
     struct vec *hips = room_for(n, sizeof *hips), *raw = room_for(n, sizeof *raw), *joints[LOOKED_AT];

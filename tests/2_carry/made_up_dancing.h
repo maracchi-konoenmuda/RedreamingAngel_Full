@@ -21,10 +21,11 @@ struct dancing { struct place at[JOINTS]; struct turn turned[JOINTS]; };    /* t
 static struct changes {                                      /* all 0: nothing is */
     double sinks;                                            /* m */
     double creeps;                                           /* m; so long_now their right foot goes back while it seems to stand, from 1.95 to 2.95 s of the section on */
-    double wrong_away;                                       /* so many of 1 farther away they seem to be from 2 to 2.5 s */
+    double wrong_away, wrong_from, wrong_until;              /* so many of 1 farther away they seem to be; s of the section */
     double jumps_when_hidden;                                /* m aside, while the second one is hidden */
     double circles;                                          /* so often their right arm goes round, from 1.45 to 1.95 s */
     double twisted;                                          /* degrees that the right hand is turned about the forearm */
+    double later;                                            /* s; so much later in the song all of it is, in the .reading files */
     double hands_up;                                         /* degrees that the hands are bent */
 } they;
 
@@ -110,7 +111,7 @@ static void read_her(int who)
             if (is_hidden(who, p)) at[0] += they.jumps_when_hidden;
             seen_by_camera(at, seen);
             if (!j) memcpy(hips, seen, sizeof hips);
-            for (int k = 0; k < 3; k++) places[p][j][k] = (float)(seen[k] + (t >= 2 && t < 2.5 ? hips[k] * they.wrong_away : 0));
+            for (int k = 0; k < 3; k++) places[p][j][k] = (float)(seen[k] + (t >= they.wrong_from && t < they.wrong_until ? hips[k] * they.wrong_away : 0));
             points[p][j][0] = (float)(seen[0] / seen[2] * FOCAL + MIDDLE[0]);
             points[p][j][1] = (float)(seen[1] / seen[2] * FOCAL + MIDDLE[1]);
             points[p][j][2] = 1;
@@ -133,7 +134,7 @@ static void write_new_reading(int who)
     char name[64];
     file_size = 20;
     put_words(MADE_UP[who].name, 64);
-    put_number((uint32_t)floor(atof(READING_BEGINS) * 60 + 0.5)); put_number(PICTURES); put_number(JOINTS);
+    put_number((uint32_t)floor((atof(READING_BEGINS) + they.later) * 60 + 0.5)); put_number(PICTURES); put_number(JOINTS);
     put_floats(3, (double[]){ FOCAL, MIDDLE[0], MIDDLE[1] });
     for (int j = 0; j < JOINTS; j++) { joint_name(j, name); put_words(name, 64); }
     for (int j = 0; j < JOINTS; j++) put_floats(3, (double[]){ 0, 0, 0 });

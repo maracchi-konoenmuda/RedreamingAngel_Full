@@ -79,6 +79,11 @@ static void set_foot_down(const struct vec *ball, const struct stands *own, stru
         for (int f = r.first; f < r.after; f++) { raw[f] = minus(spot, ball[f]); on[f] = 1; }
         if (i) step_over(ball, raw, all.runs[i - 1].after - 1, r.first, ends->floor);
     }
+    if (all.count) {
+        struct run first = all.runs[0], last = all.runs[all.count - 1];
+        for (int f = 0; f < first.first; f++) raw[f] = raw[first.first];
+        for (int f = last.after; f < n; f++) raw[f] = raw[last.after - 1];
+    }
     for (int i = 0; i < said_count; i++) {
         int first = max(said[i].frames.first - of.first, 0), last = min(said[i].frames.last - of.first, n - 1);
         if (said[i].side != side || said[i].is != FOOT_LIFTED) continue;
@@ -86,11 +91,6 @@ static void set_foot_down(const struct vec *ball, const struct stands *own, stru
             double goal = ends->floor + said[i].high * pow(sin(HALF_ROUND * (f - first) / max(last - first, 1)), LIFT_ROUND);
             raw[f].y += fmax(goal - (ball[f].y + raw[f].y), 0);
         }
-    }
-    if (all.count) {
-        struct run first = all.runs[0], last = all.runs[all.count - 1];
-        for (int f = 0; f < first.first; f++) raw[f] = raw[first.first];
-        for (int f = last.after; f < n; f++) raw[f] = raw[last.after - 1];
     }
     even_columns(&raw->x, n, 3, SET_EVENED, false, &by->x);
     even_softly(on, n, STANDS_EVENED, stands);

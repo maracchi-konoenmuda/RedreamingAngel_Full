@@ -182,7 +182,7 @@ static void where_they_are_hidden(void)
     check(sideways < 0.08, "what is read of her there does not say where she is");
     free_result(&r);
 
-    they = (struct changes){ .wrong_away = 0.15 };
+    they = (struct changes){ .wrong_away = 0.15, .wrong_from = 2, .wrong_until = 2.5 };
     write_readings();
     carry("wrong-away");
     r = carried("wrong-away");
@@ -197,6 +197,41 @@ static void where_they_are_hidden(void)
     free_result(&r);
     of_her[ELDREDA] = "";
     they = (struct changes){ 0 };
+}
+
+/* The reading goes from frame 234 to 753 of the timeline. */
+static double farthest_ahead(const char *lost, const char *frames, int first, int last)
+{
+    double most = 0;
+    of_her[ELDREDA] = lost;
+    write_text();
+    check(carry_with("", frames, "lost-at-an-edge") == 0, "somebody can be lost where the reading begins or ends");
+    struct result r = carried("lost-at-an-edge");
+    for (int f = first; f < last; f++) most = max(most, fabs(bone_at(&r, ELDREDA, 0, f - 30, PELVIS).z));
+    free_result(&r);
+    of_her[ELDREDA] = "";
+    return most;
+}
+static void lost_at_an_edge(void)
+{
+    static const char FIRST_OF_IT[] = "--frames 235-460 Two", LAST_OF_IT[] = "--frames 520-752 --reading " HERE_NARROW "\\7_read_again\\Two Three";
+    they = (struct changes){ .wrong_away = 0.15, .wrong_from = -0.5, .wrong_until = 0.9 };
+    write_readings();
+    double unsaid = farthest_ahead("", FIRST_OF_IT, 290, 345), before = farthest_ahead("lost 200-330\n", FIRST_OF_IT, 290, 345), near_by = farthest_ahead("lost 238-330\n", FIRST_OF_IT, 290, 345);
+    printf("  lost at the beginning: %.1f and %.1f cm off, and %.1f cm if it is not said\n", before * 100, near_by * 100, unsaid * 100);
+    check(unsaid > 0.15 && before < 0.06, "if it began before the reading does, it counts how far away she is after it");
+    check(near_by < 0.06, "or if hardly anything of the reading is before it");
+    they = (struct changes){ .wrong_away = 0.15, .wrong_from = 6, .wrong_until = 10 };
+    write_readings();
+    unsaid = farthest_ahead("", LAST_OF_IT, 650, 700);
+    double after = farthest_ahead("lost 628-800\n", LAST_OF_IT, 650, 700);
+    printf("  lost at the end: %.1f cm off, and %.1f cm if it is not said\n", after * 100, unsaid * 100);
+    check(unsaid > 0.15 && after < 0.06, "and if it ends after the reading does, how far away she was before it");
+    of_her[ELDREDA] = "lost 200-800\n";
+    check(carry("lost-in-all") != 0 && strstr(said, "Eldreda") && strstr(said, "lost"), "if they are lost in all of the reading it is refused");
+    of_her[ELDREDA] = "";
+    they = (struct changes){ 0 };
+    write_readings();
 }
 
 static double foot_goes(const struct result *r, int who, int bone, double from, double to)
@@ -240,6 +275,39 @@ static void which_foot_stands(void)
     printf("  a foot that is said to be lifted 10 cm is %.1f cm up\n", up * 100);
     check(fabs(up - 0.1) < 0.012 && still < 0.005, "and one that stands is lifted as high as the text says");
     free_result(&r);
+    of_her[DRACAENE] = "";
+}
+
+/* Where the dance ends no stand follows on the last one, and where it begins none is before the first. */
+static void lifted_at_its_ends(void)
+{
+    static struct result r;
+    double up[2];
+    they.later = 3.2;                                        /* so that the dance is over while they still stand there */
+    write_readings();
+    for (int is_said = 0; is_said < 2; is_said++) {
+        of_her[DRACAENE] = is_said ? "foot 690-749 left air\nfoot 700-740 left lifted 0.1\n" : "foot 690-749 left air\n";
+        write_text();
+        check(carry_with("", "--frames 520-749 --reading " HERE_NARROW "\\7_read_again\\Two Three", "to-the-end") == 0, "a section can be the last of the dance");
+        r = carried("to-the-end");
+        up[is_said] = bone_at(&r, DRACAENE, STORED, 720 - 30, TOE).y - 0.04;
+        free_result(&r);
+    }
+    printf("  after the last stand a foot that is said to be lifted 10 cm is %.1f cm up, and %.1f if it is not said\n", up[1] * 100, up[0] * 100);
+    check(fabs(up[1] - 0.1) < 0.012 && up[0] < 0.05, "a foot is lifted as high as the text says after it stood for the last time, too");
+    they.later = 0;
+    write_readings();
+
+    dance_begins = "4.2";                                    /* its first frame is 252 */
+    of_her[DRACAENE] = "foot 252-300 left air\nfoot 257-293 left lifted 0.1\n";
+    write_text();
+    check(carry_with("", "--frames 252-460 Two", "from-the-beginning") == 0, "a section can be the first of the dance");
+    r = carried("from-the-beginning");
+    up[0] = bone_at(&r, DRACAENE, STORED, 275 - 252, TOE).y - 0.04;
+    printf("  and before the first stand it is %.1f cm up\n", up[0] * 100);
+    check(fabs(up[0] - 0.1) < 0.012, "and before it stands for the first time");
+    free_result(&r);
+    dance_begins = SONG_BEGINS;
     of_her[DRACAENE] = "";
 }
 
@@ -351,7 +419,9 @@ int main(void)
     a_section();
     they_stood_on_one_leg();
     where_they_are_hidden();
+    lost_at_an_edge();
     which_foot_stands();
+    lifted_at_its_ends();
     what_the_text_says();
     what_is_refused();
     printf("%d passed, %d failed\n", passed, failed);
