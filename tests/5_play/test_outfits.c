@@ -132,7 +132,6 @@ static void at_any_moment(const wchar_t *data)
     check(all_seen_in("round", &c, 0.75, MOONLIT, MOONLIT, MOONLIT), "in Moonlit");
 }
 
-static void number_at(size_t at, uint32_t n) { memcpy(file_bytes + at, &n, sizeof n); }
 /* Where the clip of that name begins in the file that was built last. */
 static size_t clip_at(const char *name)
 {
@@ -170,13 +169,12 @@ static void with_wrong_outfit(const wchar_t *data, const char *says)
 /* The same if only her dance in it is wrong. */
 static void wrong_dance(const wchar_t *data)
 {
-    enum { LENGTH = 36, TARGET = 48 };    /* in the file; see test_dance.c */
     static const char *const WHY[] = { "it was made for another version of her outfit's file.", "the dance is not as long as that of the default outfit.", "the dance moves what is not there." };
     uint32_t outfit = build_outfit(ELDREDA, 1, build_character(ELDREDA, 1, NO_FAULT));
     for (int i = 0; i < _countof(WHY); i++) {
         build_moonlit_dance(ELDREDA, i == 0 ? outfit + 1 : outfit);
-        if (i == 1) memcpy(file_bytes + LENGTH, &(float){ 3 }, 4);
-        if (i == 2) number_at(TARGET, 6);
+        if (i == 1) memcpy(file_bytes + AT_LENGTH, &(float){ 3 }, 4);
+        if (i == 2) number_at(AT_TARGET, 6);
         close_file(DANCE_MARK, MADE_UP_VERSION);
         write_file(data, MADE_UP[ELDREDA].moonlit_dance, file_bytes, file_size);
         char says[256];

@@ -152,23 +152,19 @@ static void refused(const wchar_t *data, const char *name, const wchar_t *file, 
     write_character(data, ELDREDA, 1, NO_FAULT);
 }
 
-static void number_at(size_t at, uint32_t n) { memcpy(file_bytes + at, &n, sizeof n); }
-
 static void damaged_dance(const wchar_t *data)
 {
-    /* Behind the head: whose it is, frames, tracks, rate, length and whether it leaves the outfit; then the first track: what it moves, of which bone, how many keys. */
-    enum { MADE_FOR = 20, FRAMES = 24, TRACKS = 28, LENGTH = 36, MOVES = 44, TARGET = 48, KEYS = 52 };
     const wchar_t *dance = MADE_UP[ELDREDA].dance;
     uint32_t hers = build_character(ELDREDA, 1, NO_FAULT);
     static const struct { size_t at; uint32_t number; const char *name, *why; } FAULTS[] = {
-        { MADE_FOR, 1, "dance-of-other", "it was made for another version of her character's file." },
-        { FRAMES, 240, "dance-frames", "the dance has not a key for each of its frames." },
-        { FRAMES, 0, "dance-frameless", "the dance makes no sense." },
-        { LENGTH, 0, "dance-short", "the dance makes no sense." },
-        { TRACKS, 6, "dance-tracks", "it ends in the middle of the dance." },
-        { MOVES, 9, "dance-moves", "the dance moves something that is not known." },
-        { TARGET, 4, "dance-target", "the dance moves what is not there." },
-        { KEYS, 2, "dance-keys", "the dance has not a key for each of its frames." },
+        { AT_MADE_FOR, 1, "dance-of-other", "it was made for another version of her character's file." },
+        { AT_FRAMES, 240, "dance-frames", "the dance has not a key for each of its frames." },
+        { AT_FRAMES, 0, "dance-frameless", "the dance makes no sense." },
+        { AT_LENGTH, 0, "dance-short", "the dance makes no sense." },
+        { AT_TRACKS, 6, "dance-tracks", "it ends in the middle of the dance." },
+        { AT_MOVES, 9, "dance-moves", "the dance moves something that is not known." },
+        { AT_TARGET, 4, "dance-target", "the dance moves what is not there." },
+        { AT_KEYS, 2, "dance-keys", "the dance has not a key for each of its frames." },
     };
     for (int i = 0; i < _countof(FAULTS); i++) {
         build_dance(ELDREDA, hers);

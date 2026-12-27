@@ -9,13 +9,9 @@
  * and a loop on the hair has none. Dracaene's Moonlit dance moves nothing by itself, so her ribbon stays where it is.
  * What the game adds for swinging, looking and driving is there too, filled with numbers that count up: the viewer has to pass over it. */
 #pragma once
-#include <windows.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include "made_up_bytes.h"
 
-enum { DANCE_FRAMES = 241, CHARACTER_ROOM = 4 << 20, SONG_RATE = 8000 };
+enum { DANCE_FRAMES = 241, SONG_RATE = 8000 };
 static const double DANCED_FROM = 0.5, DANCE_SECONDS = 4, SONG_SECONDS = 4.6;    /* s; the first and the last in the song */
 
 enum { ELDREDA, LINDVERNE, DRACAENE, THREE };
@@ -33,25 +29,6 @@ static const struct made_up {
     { "Lindverne", "Lindverne", "Bip002", MADE_UP_FILES(L"Lindverne"), { -1, -0.85 }, { 0, -0.5 }, { 0, 0.25 }, 0.3, 2 },
     { "Dracaene", "Campus Lead", "Bip003", MADE_UP_FILES(L"Dracaene"), { 0, 0 }, { 2.5, 0 }, { -0.75, 0 }, 0.25, 1 },
 };
-
-static uint8_t file_bytes[CHARACTER_ROOM];
-static size_t file_size;
-
-static void put(const void *bytes, size_t size)
-{
-    if (file_size + size > sizeof file_bytes) { printf("the made-up character is too large\n"); exit(1); }
-    memcpy(file_bytes + file_size, bytes, size);
-    file_size += size;
-}
-static void put_number(uint32_t n) { put(&n, sizeof n); }
-static void put_float(double f) { float value = (float)f; put(&value, sizeof value); }
-static void put_floats(int count, const double *f) { for (int i = 0; i < count; i++) put_float(f[i]); }
-static void put_words(const char *text, size_t room)
-{
-    char words[128] = { 0 };
-    strcpy_s(words, sizeof words, text);
-    put(words, room);
-}
 
 static void put_bone(const char *name, int parent, double y)
 {
@@ -182,16 +159,6 @@ static void put_rest(const enum made_up_clip *order)
     put_move(2, 0, 8);
 }
 
-static uint32_t made_up_checksum(const uint8_t *bytes, size_t size)    /* CRC-32, bit by bit */
-{
-    uint32_t sum = UINT32_MAX;
-    for (size_t i = 0; i < size; i++) {
-        sum ^= bytes[i];
-        for (int bit = 0; bit < 8; bit++) sum = sum >> 1 ^ (sum & 1 ? 0xEDB88320u : 0);
-    }
-    return ~sum;
-}
-
 /* 8 by 8 pixels: Eldreda has red and cyan in the upper half, green and yellow in the lower. 29: RGBA, sRGB. */
 static void put_colors(const char *name, int change)
 {
@@ -217,14 +184,6 @@ static void put_shape(const char *name, uint32_t part, double out)
     for (uint32_t i = 0; i < 8; i++) { put_number(i); put_floats(3, (double[]){ 0, 0, out }); }
 }
 
-/* Writes the file's head, and gives back the checksum in it. */
-static uint32_t close_file(const char *mark, uint32_t version)
-{
-    uint32_t head[3] = { version, (uint32_t)file_size, made_up_checksum(file_bytes + 20, file_size - 20) };
-    memcpy(file_bytes, mark, 8);
-    memcpy(file_bytes + 8, head, sizeof head);
-    return head[2];
-}
 static const char HER_MARK[] = "SUN BODY", OUTFIT_MARK[] = "SUN OUTF", DANCE_MARK[] = "SUN DANC";
 enum { MADE_UP_VERSION = 1 };
 
@@ -302,6 +261,9 @@ static void put_moonlit_dance_tracks(int who)
     for (int i = 0; i < DANCE_FRAMES; i++) put_floats(3, (double[]){ i < 120 ? 0 : 0.4, -0.8, 0 });
 }
 
+/* Where a dance's file says these: behind its head whose it is, frames, tracks and length; then of the first track what it moves, of which bone, how many keys. */
+enum { AT_MADE_FOR = 20, AT_FRAMES = 24, AT_TRACKS = 28, AT_LENGTH = 36, AT_MOVES = 44, AT_TARGET = 48, AT_KEYS = 52 };
+
 /* made_for: the checksum of her file, or of that of her outfit. */
 static void begin_dance(uint32_t made_for, uint32_t frames, uint32_t tracks, uint32_t leaves_outfit)
 {
@@ -374,15 +336,6 @@ static uint32_t build_outfit(int who, int seen, uint32_t goes_with)
     }
     put_rest(IN_MOONLIT);
     return close_file(OUTFIT_MARK, MADE_UP_VERSION);
-}
-
-static void write_file(const wchar_t *folder, const wchar_t *name, const void *bytes, size_t size)
-{
-    wchar_t path[MAX_PATH];
-    swprintf_s(path, MAX_PATH, L"%s\\%s", folder, name);
-    FILE *file = _wfopen(path, L"wb");
-    if (!file || fwrite(bytes, 1, size, file) != size) { printf("cannot write %ls\n", path); exit(1); }
-    fclose(file);
 }
 
 /* Her file and that of her Moonlit outfit, which goes with it, and her dance in both. */
