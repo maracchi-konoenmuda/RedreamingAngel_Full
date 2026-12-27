@@ -32,6 +32,7 @@ fxc /nologo /WX /O3 /T vs_5_1 /E mark_line_vs /Vn mark_line_vs /Fh build\obj\mar
 fxc /nologo /WX /O3 /T ps_5_1 /E mark_line_ps /Vn mark_line_ps /Fh build\obj\mark_line_ps.h src\5_play\marks.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T vs_5_1 /E mark_number_vs /Vn mark_number_vs /Fh build\obj\mark_number_vs.h src\5_play\marks.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T ps_5_1 /E mark_number_ps /Vn mark_number_ps /Fh build\obj\mark_number_ps.h src\5_play\marks.hlsl >nul || exit /b 1
+fxc /nologo /WX /O3 /T ps_5_1 /E laid_over_ps /Vn laid_over_ps /Fh build\obj\laid_over_ps.h src\5_play\figure.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T ps_5_1 /E face_ps /Vn face_ps /Fh build\obj\face_ps.h src\5_play\face.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T vs_5_1 /E hair_shade_vs /Vn hair_shade_vs /Fh build\obj\hair_shade_vs.h src\5_play\face.hlsl >nul || exit /b 1
 fxc /nologo /WX /O3 /T ps_5_1 /E hair_shade_ps /Vn hair_shade_ps /Fh build\obj\hair_shade_ps.h src\5_play\face.hlsl >nul || exit /b 1

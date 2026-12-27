@@ -8,6 +8,7 @@
 #include "report.h"
 #include "figure_vs.h"
 #include "figure_ps.h"
+#include "laid_over_ps.h"
 #include "face_ps.h"
 #include "eyes_ps.h"
 #include "face_line_ps.h"
@@ -149,7 +150,7 @@ void figure_start(void)
         depth_only[both] = gpu_pipeline(figure_vs, sizeof figure_vs, NULL, 0, side | GPU_HIDDEN | GPU_HIDES);
         solid[both] = gpu_pipeline(figure_vs, sizeof figure_vs, figure_ps, sizeof figure_ps, side | GPU_HIDDEN);
         drawn[both] = gpu_pipeline(figure_vs, sizeof figure_vs, look_ps, sizeof look_ps, side | GPU_HIDDEN);
-        laid_over[both] = gpu_pipeline(figure_vs, sizeof figure_vs, figure_ps, sizeof figure_ps, side | GPU_HIDDEN | GPU_BLENDED);
+        laid_over[both] = gpu_pipeline(figure_vs, sizeof figure_vs, laid_over_ps, sizeof laid_over_ps, side | GPU_HIDDEN | GPU_BLENDED);
         faces[both] = gpu_pipeline(figure_vs, sizeof figure_vs, face_ps, sizeof face_ps, side | GPU_HIDDEN | GPU_MARKS);
         bangs[both] = gpu_pipeline(figure_vs, sizeof figure_vs, look_ps, sizeof look_ps, side | GPU_HIDDEN | GPU_WHERE_NOT_MARKED);
         see_through[both] = gpu_pipeline(figure_vs, sizeof figure_vs, bangs_ps, sizeof bangs_ps, side | GPU_HIDDEN | GPU_WHERE_MARKED | GPU_BLENDED);

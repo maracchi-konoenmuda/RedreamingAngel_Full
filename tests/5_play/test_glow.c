@@ -4,10 +4,11 @@
 #include "made_up_squares.h"
 
 /* All of them white. The second and third have all that glows but for one thing each: the material does not ask for it, or its finish does not there. */
-enum { GLOWING, NOT_ASKED_FOR, NOT_THERE, AS_PAINTED, MATERIALS };
-static const char *const NAMES[MATERIALS] = { "what glows", "what the material does not let glow", "where the finish lets nothing glow", "what is only painted bright" };
+enum { GLOWING, NOT_ASKED_FOR, NOT_THERE, AS_PAINTED, PAINTED_THIN, MATERIALS };
+static const char *const NAMES[MATERIALS] = { "what glows", "what the material does not let glow", "where the finish lets nothing glow", "what is only painted bright",
+                                               "what is painted with an alpha that nothing asks for" };
 static const double HALF = 0.15, HEIGHT = 1.6, DEEP = 0.3;    /* m */
-static double across_of(int number) { return -1.8 + 1.2 * number; }
+static double across_of(int number) { return -2.3 + 1.2 * number; }
 
 enum { BACKGROUND = 14 };    /* of 255 */
 
@@ -17,7 +18,8 @@ static void make_material(int number)
 {
     plain_material(WHITE);
     set_number(BOTH_SIDES, 1);
-    if (number == AS_PAINTED) return;
+    if (number == PAINTED_THIN) set_float(COLOR + 12, 0.25);
+    if (number == AS_PAINTED || number == PAINTED_THIN) return;
     set_number(LOOK, 1); set_number(NORMALS, FLAT); set_number(MADE_OF, BLACK);
     set_number(FINISH, number == NOT_THERE ? BLACK : BLUE);
     set_number(GLOWS, number == GLOWING ? glows : number != NOT_ASKED_FOR);

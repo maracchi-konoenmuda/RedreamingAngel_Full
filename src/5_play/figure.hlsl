@@ -21,8 +21,13 @@ corner figure_vs(uint id : SV_VertexID)
     return c;
 }
 
-float4 figure_ps(corner c, bool front : SV_IsFrontFace) : SV_Target
+float4 as_painted(corner c, bool front)
 {
     float4 seen = textures[TEXTURE_COLORS].Sample(smooth, front || !material.has_back ? c.uv : c.back_uv) * material.color;
     return float4(as_seen(seen.rgb), seen.a);
 }
+
+/* Solid, whatever its alpha says: the stage would take that for a glow. */
+float4 figure_ps(corner c, bool front : SV_IsFrontFace) : SV_Target { return float4(as_painted(c, front).rgb, 1); }
+
+float4 laid_over_ps(corner c, bool front : SV_IsFrontFace) : SV_Target { return as_painted(c, front); }
