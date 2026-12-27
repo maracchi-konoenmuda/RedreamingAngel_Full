@@ -21,6 +21,9 @@ static const char *dance_begins = SONG_BEGINS;               /* s of the song */
 static const char *reading_frames = "260-600";               /* that the earlier reading is used for */
 static const char *left_out = "";                            /* a word whose line is not there */
 
+/* What the text says of a move. Carrying over changes nothing of it. */
+#define MOVES_TEXT "move       290-345 hips Step to the side\ntells      light, on the beat\nmoving-hold 360\nmove 400-460 feet Step back\nlike Step to the side\n"
+
 static void write_text(void)
 {
     char text[8192];
@@ -28,7 +31,7 @@ static void write_text(void)
     int at = sprintf_s(text, sizeof text,
                        "# What is said here stays as it is.\nname Made up\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo 120\nbeats 4\nfirst-bar 0.5\nbegins %s\n"
                        "section 1-2 open One\nsection 3-4 okayish Two\nsection 5-6 open Three\nstudio camera.json\nreading %s " READING_BEGINS " reading outlines.npz\n"
-                       "stored-on stored.character\nmovement   movement\nstretches stretches.txt\nstudio-floor %s\n%s", dance_begins, reading_frames, studio_floor, more_text);
+                       "stored-on stored.character\nmovement   movement\nstretches stretches.txt\nstudio-floor %s\n" MOVES_TEXT "%s", dance_begins, reading_frames, studio_floor, more_text);
     for (int who = 0; who < THREE; who++) {
         const char *name = MADE_UP[who].name, *in = "6_characters_and_dance/";
         at += sprintf_s(text + at, sizeof text - at, "dancer %s\nmark %s\noutline %d\nfile %s%s.character\ndance %s%s.dance\noutfit %s%s.Moonlit.outfit\noutfit-dance %s%s.Moonlit.dance\n%s",

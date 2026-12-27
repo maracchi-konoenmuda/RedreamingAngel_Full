@@ -1,7 +1,7 @@
 @echo off
 rem build.cmd: builds the viewer, the tools of the steps before it, the check, and the tests into build\.
 rem In:     src, tests; Visual Studio's C++ tools and a Windows SDK
-rem Out:    build\RedreamingAngel.exe, build\separate.exe, build\read.exe, build\carry.exe, build\check.exe, build\tests\*.exe
+rem Out:    build\RedreamingAngel.exe, build\separate.exe, build\read.exe, build\carry.exe, build\check.exe, build\flow.exe, build\tests\*.exe
 setlocal
 cd /d "%~dp0" || exit /b 1
 
@@ -46,17 +46,20 @@ cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\separate.pdb /Febuild\separat
 cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\read.pdb /Febuild\read.exe src\1_read\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO || exit /b 1
 
-rem Carrying over and the check work on all cores, by OpenMP.
+rem Carrying over, the check and the measuring of the moves work on all cores, by OpenMP.
 cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\carry.pdb /Febuild\carry.exe src\2_carry\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO || exit /b 1
 
 cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\check.pdb /Febuild\check.exe src\6_check\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO || exit /b 1
 
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\flow.pdb /Febuild\flow.exe src\7_flow\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO || exit /b 1
+
 rem The tests are compiled side by side. What the compiler says of one lies in build\obj\<test>.said, which goes once
 rem that test is built: those that are left failed. findstr ends when the last compiler has let go of the pipe.
 del /q build\obj\*.said 2>nul
-set "SOURCES=tests\0_separate\test_*.c tests\1_read\test_*.c tests\2_carry\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\run_all.c"
+set "SOURCES=tests\0_separate\test_*.c tests\1_read\test_*.c tests\2_carry\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\7_flow\test_*.c tests\run_all.c"
 for %%t in (%SOURCES%) do echo %%t was not compiled>build\obj\%%~nt.said
 (for %%t in (%SOURCES%) do @start "" /b cmd /c "cl %FLAGS% /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO >build\obj\%%~nt.said 2>&1 && del build\obj\%%~nt.said") | findstr "^"
 if exist build\obj\*.said (
@@ -64,5 +67,5 @@ if exist build\obj\*.said (
     echo The tests named here could not be built.
     exit /b 1
 )
-echo Built build\RedreamingAngel.exe, build\separate.exe, build\read.exe, build\carry.exe and build\check.exe
+echo Built build\RedreamingAngel.exe, build\separate.exe, build\read.exe, build\carry.exe, build\check.exe and build\flow.exe
 exit /b 0

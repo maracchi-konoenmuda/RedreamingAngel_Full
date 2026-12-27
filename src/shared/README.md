@@ -18,6 +18,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `cloths.c` | checks what is stored for swinging |
 | `reason.c` | says in plain words why a file cannot be used |
 | `dance_text.c` | reads a dance's text file, and says what is wrong in it |
+| `dance_moves.c` | reads what that text says of the moves: from which key pose to which, by which lead, and what the key pose tells |
 | `dance_count.c` | tells section, bar, beat and frame of a moment |
 | `place.c` | where the project's folders and the dance's text file lie, wherever a program is started from |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip or a dance |

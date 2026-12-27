@@ -2,8 +2,10 @@
  * In:     a file such as the one in dances/, which also explains its words
  * Out:    what it says, or in plain words what is wrong in it
  * Test:   tests/5_play/test_timeline.c
- *         What only the check needs is tested by tests/6_check/test_check.c, and what only carrying over needs by tests/2_carry/test_carry.c. */
+ *         What only the check needs is tested by tests/6_check/test_check.c, and what only carrying over needs by tests/2_carry/test_carry.c.
+ *         The moves are read by dance_moves.c. */
 #include "dance_text.h"
+#include "memory.h"
 #include <windows.h>
 #include <math.h>
 #include <setjmp.h>
@@ -308,6 +310,11 @@ static void take_line(char *line, bool said_once[ONCE])
     while (which < ONCE && strcmp(word, ONCE_WORDS[which])) which++;
     while (often < _countof(OFTEN) && strcmp(word, OFTEN[often].word)) often++;
     char fault[TEXT_ROOM + 64];
+    const char *of_move;
+    if (dance_moves_take(&text, word, said, &of_move)) {
+        if (of_move) wrong(of_move);
+        return;
+    }
     if (which == ONCE && often == _countof(OFTEN) && !is_of_dancer(word)) {
         _snprintf_s(fault, sizeof fault, _TRUNCATE, "there is no word \"%.60s\".", word);
         wrong(fault);
@@ -350,18 +357,35 @@ static bool says_enough(const bool said_once[ONCE])
                           : !d->outfit && d->outfit_dance ? "outfit" : NULL;
         if (lacks) return refuse(reason, "%s has no line \"%s\".", d->name, lacks);
     }
-    return find_whose();
+    return find_whose() && dance_moves_find_like(&text, reason);
+}
+
+/* The text is read in one place, over and over. What was read moves out of it, so that a program can hold two dances against each other. */
+static const wchar_t *same_file(const struct dance_text *t, const wchar_t *file) { return file ? t->files[0] + (file - text.files[0]) : NULL; }
+static const struct dance_text *moved_out(void)
+{
+    struct dance_text *t = room_for(1, sizeof *t);
+    *t = text;
+    t->song = same_file(t, text.song);
+    t->video = same_file(t, text.video);
+    for (int i = 0; i < t->dancer_count; i++) for (int k = 0; k < _countof(HER_FILES); k++) {
+        const wchar_t **file = (const wchar_t **)((char *)&t->dancers[i] + HER_FILES[k].place);
+        *file = same_file(t, *file);
+    }
+    return t;
 }
 
 const struct dance_text *dance_text_open(const wchar_t *path, char why[REASON_ROOM])
 {
     bool said_once[ONCE] = { 0 };
+    memset(&text, 0, sizeof text);
+    memset(marked, 0, sizeof marked);
     reason = why;
     FILE *in = _wfopen(path, L"r");
     if (!in) { refuse(why, "it cannot be opened."); return NULL; }
     bool read = read_lines(in, said_once);
     fclose(in);
-    return read && says_enough(said_once) ? &text : NULL;
+    return read && says_enough(said_once) ? moved_out() : NULL;
 }
 
 int dance_text_section(const struct dance_text *t, const char *asked)

@@ -2,7 +2,8 @@
  * In:     a file such as the one in dances/, which also explains its words
  * Out:    what it says, and which bar, beat and section a moment is in
  * Test:   tests/5_play/test_timeline.c
- *         What only the check needs is tested by tests/6_check/test_check.c, and what only carrying over needs by tests/2_carry/test_carry.c. */
+ *         What only the check needs is tested by tests/6_check/test_check.c, what only carrying over needs by tests/2_carry/test_carry.c, and the moves by
+ *         tests/7_flow/test_flow.c. */
 #pragma once
 #include "reason.h"
 #include <stdbool.h>
@@ -44,6 +45,19 @@ struct foot_text { struct frames frames; int dancer, side; enum foot_is is; doub
 enum reaches { REACHES_CHEEK, REACHES_HIP, REACHES_HAND, REACHES_WORDS };
 struct reach_text { struct frames frames; int dancer, side; enum reaches what; int other_side, other; char whose[TEXT_ROOM]; };    /* the last three only for a hand */
 
+/* A move of the dance, as it is meant; it holds for all of the dancers. What it is in the dance itself, src/7_flow measures. */
+enum body_part { PART_HIPS, PART_CHEST, PART_HEAD, PART_ARMS, PART_HANDS, PART_FEET, BODY_PARTS };
+extern const char *const PART_WORDS[BODY_PARTS];
+extern const char LEFT_OPEN[];       /* stands for words that nobody has filled in yet */
+enum { NO_FRAME = -1, NO_MOVE = -1, MOST_MOVES = 1024, MOVE_ROOM = 256 };    /* moves: one for each beat, and some 500 beats are in a song; room: letters, with the closing 0 */
+struct move_text {
+    struct frames frames;            /* from the key pose before it to its own */
+    enum body_part lead;
+    int held;                        /* the last frame of the moving hold after it; NO_FRAME if there is none */
+    char name[MOVE_ROOM], tells[MOVE_ROOM], like_what[MOVE_ROOM];    /* what she does; what its key pose tells; the last two may be empty */
+    int like;                        /* which of the moves it is like; NO_MOVE if that is not said */
+};
+
 struct dance_text {
     char name[TEXT_ROOM];
     double tempo, first_bar, begins;     /* beats a minute; when bar 1 and the dance begin, in seconds of the song */
@@ -70,10 +84,19 @@ struct dance_text {
     struct lost_text lost[MOST_LOOKED_UP];
     struct foot_text feet[MOST_LOOKED_UP];
     struct reach_text reaches[MOST_LOOKED_UP];
+
+    /* Only for src/7_flow: */
+    int move_count;
+    struct move_text moves[MOST_MOVES];
 };
 
-/* NULL if something is wrong in it; why then says what, and in which line. A program reads one such file. */
+/* NULL if something is wrong in it; why then says what, and in which line. What it gives back stays until the program ends. */
 const struct dance_text *dance_text_open(const wchar_t *path, char why[REASON_ROOM]);
+
+/* A line that belongs to the moves: false if the word is none of theirs. fault: what is wrong in it, or NULL. */
+bool dance_moves_take(struct dance_text *text, const char *word, const char *said, const char **fault);
+bool dance_moves_find_like(struct dance_text *text, char why[REASON_ROOM]);    /* once all lines are read */
+int dance_move_called(const struct dance_text *text, const char *name);       /* which move this is; NO_MOVE if none does */
 
 int dance_text_section(const struct dance_text *text, const char *asked);    /* by its number, from 1 on, or its name; -1 if there is none */
 

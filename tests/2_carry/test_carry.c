@@ -142,6 +142,7 @@ static void a_section(void)
     struct bytes text = read_bytes("out\\plain", "dance.txt"), was = read_bytes("", "dance.txt");
     check(text.at && strstr((char *)text.at, "movement   out/plain\n") && strstr((char *)text.at, "\ndance out/plain/Dracaene.dance\n") && strstr((char *)text.at, "\noutfit-dance out/plain/Eldreda.Moonlit.dance\n")
           && strstr((char *)text.at, "# What is said here stays as it is.\n") && strstr((char *)text.at, "\noutfit 6_characters_and_dance/Eldreda.Moonlit.outfit\n"), "a dance's text names what came out, and says the rest as before");
+    check(text.at && strstr((char *)text.at, MOVES_TEXT), "its moves are still in it, word by word");
     write_file(HERE, L"dance.txt", text.at, text.size);
     check(carry_with("", "Two", "once-more") == 0, "and the next section can be carried over from there");
     free(text.at);
