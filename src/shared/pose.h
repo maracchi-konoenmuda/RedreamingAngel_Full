@@ -1,5 +1,5 @@
 /* pose.h: how a character is at one moment: where her bones are, and what her face does.
- * In:     a character, one of her clips and a moment of it
+ * In:     a character, one of her clips or her dance, and a moment of it
  * Out:    the place of each bone, and how much there is of each face shape
  * Test:   tests/5_play/test_dance.c */
 #pragma once

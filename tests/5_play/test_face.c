@@ -138,7 +138,7 @@ static const wchar_t *faces(const char *name, int with_hair, enum fault fault)
     enum { MORE = sizeof ON_THEM / sizeof *ON_THEM };
     const wchar_t *folder = made_up_data(name);
     begin_character();
-    put_number(FIRST_HEAD + FACES); put_number(TEXTURES); put_number(MATERIALS); put_number(FACES + MORE + with_hair + (fault == NO_SUCH_HEAD)); put_number(0); put_number(2); put_number(0);
+    put_number(FIRST_HEAD + FACES); put_number(TEXTURES); put_number(MATERIALS); put_number(FACES + MORE + with_hair + (fault == NO_SUCH_HEAD)); put_number(0); put_number(1); put_number(0);
     put_bone("Bone_Root", -1, 0);
     put_bone(MADE_UP[ELDREDA].hips, 0, 1);
     for (int i = 0; i < FACES; i++) put_head(i);
@@ -236,9 +236,9 @@ static void noses_are_seen(void)
 static void damaged(void)
 {
     show("face-damaged", faces("face-damaged", 0, NO_MAP), "0 write\n");
-    check(strstr(shown, "damaged 5_characters/Eldreda.character: material 0 has a texture that is not there") != NULL, "a face without its map is refused");
+    check(strstr(shown, "damaged 6_characters_and_dance/Eldreda.character: material 0 has a texture that is not there") != NULL, "a face without its map is refused");
     show("face-damaged", faces("face-damaged", 0, NO_SUCH_HEAD), "0 write\n");
-    check(strstr(shown, "damaged 5_characters/Eldreda.character: part Mask belongs to a head that is not there") != NULL, "a part of a head that is not there is refused");
+    check(strstr(shown, "damaged 6_characters_and_dance/Eldreda.character: part Mask belongs to a head that is not there") != NULL, "a part of a head that is not there is refused");
 }
 
 int main(void)

@@ -87,8 +87,8 @@ static void moves_as_stored(const wchar_t *data)
               "the hair of Moonlit goes by the movement of the default outfit");
         check(beside_hips(&early, &c, who, 1.5, 0, 0.4, 0.1) == RIGHT[who] && beside_hips(&late, &c, who, 3, 0.4, 0.4, 0.1) == RIGHT[who], "and so does the skirt");
         check(beside_hips(&early, &c, who, 1.5, 0, 1.2, 0.1) != RIGHT[who] && beside_hips(&late, &c, who, 3, 0, 1.2, 0.25) == RIGHT[who], "and the face");
-        check(beside_hips(&early, &c, who, 1.5, 0, 0.2, 0.05) == LEFT[who] && beside_hips(&late, &c, who, 3, 0.4, 0.2, 0.05) == LEFT[who],
-              "what only Moonlit has goes by its own movement");
+        check(beside_hips(&early, &c, who, 1.5, 0, 0.2, 0.05) == LEFT[who] && beside_hips(&late, &c, who, 3, who == DRACAENE ? 0 : 0.4, 0.2, 0.05) == LEFT[who],
+              "what only Moonlit has goes by its own movement, or stays where it is if there is none");
         check(beside_hips(&early, &c, who, 1.5, 0, 1.9, 0.05) == RIGHT[who] && beside_hips(&late, &c, who, 3, -0.3, 1.6, 0.05) == RIGHT[who],
               "and what has none follows what it hangs on");
     }
@@ -140,6 +140,20 @@ static size_t clip_at(const char *name)
     return 0;
 }
 
+/* A new try at the dance changes only the file of the dance: it is danced in both outfits, and nothing is refused. */
+static void a_new_try(const wchar_t *data)
+{
+    new_try = 0.25;
+    build_dance(ELDREDA, build_character(ELDREDA, 1, NO_FAULT));
+    new_try = 0;
+    write_file(data, MADE_UP[ELDREDA].dance, file_bytes, file_size);
+    show("outfits-new-try", data, "0 key F6\n1.5 write\n1.5 key V\n1.5 write\n");
+    struct moment before = moment_written(0), in_moonlit = moment_written(1);
+    check(!strstr(shown, "damaged ") && near_to(before.her[ELDREDA].hips[0], hips_x(ELDREDA, 1.5) + 0.25, 0.001), "a new try at her dance needs no other file");
+    check(near_to(in_moonlit.her[ELDREDA].hips[0], hips_x(ELDREDA, 1.5) + 0.25, 0.001) && written_to_wear(1, ELDREDA, "Moonlit"), "and she dances it in Moonlit too");
+    write_character(data, ELDREDA, 1, NO_FAULT);
+}
+
 /* An outfit that is wrong is named with what is wrong; she dances on in her default one, and the others change. */
 static void with_wrong_outfit(const wchar_t *data, const char *says)
 {
@@ -153,21 +167,42 @@ static void with_wrong_outfit(const wchar_t *data, const char *says)
     check(all_seen_in("back", &c, 1.5, DEFAULT, DEFAULT, DEFAULT), "V puts the others back without her");
 }
 
+/* The same if only her dance in it is wrong. */
+static void wrong_dance(const wchar_t *data)
+{
+    enum { LENGTH = 36, TARGET = 48 };    /* in the file; see test_dance.c */
+    static const char *const WHY[] = { "it was made for another version of her outfit's file.", "the dance is not as long as that of the default outfit.", "the dance moves what is not there." };
+    uint32_t outfit = build_outfit(ELDREDA, 1, build_character(ELDREDA, 1, NO_FAULT));
+    for (int i = 0; i < _countof(WHY); i++) {
+        build_moonlit_dance(ELDREDA, i == 0 ? outfit + 1 : outfit);
+        if (i == 1) memcpy(file_bytes + LENGTH, &(float){ 3 }, 4);
+        if (i == 2) number_at(TARGET, 6);
+        close_file(DANCE_MARK, MADE_UP_VERSION);
+        write_file(data, MADE_UP[ELDREDA].moonlit_dance, file_bytes, file_size);
+        char says[256];
+        sprintf_s(says, sizeof says, "damaged 6_characters_and_dance/Eldreda.Moonlit.dance: %s", WHY[i]);
+        with_wrong_outfit(data, says);
+    }
+    wchar_t path[MAX_PATH];
+    swprintf_s(path, MAX_PATH, L"%s\\%s", data, MADE_UP[ELDREDA].moonlit_dance);
+    DeleteFileW(path);
+    with_wrong_outfit(data, "missing 6_characters_and_dance/Eldreda.Moonlit.dance");
+    write_character(data, ELDREDA, 1, NO_FAULT);
+}
+
 static void wrong(const wchar_t *data)
 {
-    /* Where the file says what it shares: the checksum at 148, then seven counts, six bones, two textures, two shapes and three clips. */
-    enum { CHECKSUM = 148, BONES = 180, TEXTURES = 204, SHAPES = 212, CLIPS = 220, GOES_ROUND = 452, FRAMES = 460 };
+    /* Where the file says what it shares: the checksum at 148, then seven counts, six bones, two textures, two shapes and four clips. */
+    enum { CHECKSUM = 148, BONES = 180, TEXTURES = 204, SHAPES = 212, CLIPS = 220, GOES_ROUND = 260, FRAMES = 268 };
     static const char *const WHY[] = {
         "it is damaged: its checksum is wrong.", "it is cut off: ", "it was not made together with the file of her default outfit.",
         "it was not made together with the file of her default outfit.",
         "it shares something with the default outfit that is not there.", "it shares something with the default outfit that is not there.",
         "it shares something with the default outfit that is not there.", "it shares something with the default outfit that is not there.",
-        "it does not hold this dance.", "clip Stand is not that of the default outfit.", "clip Stand is not as long as that of the default outfit.",
-        "it is a character's file, not an outfit's.",
+        "it holds no clip in which she stands.", "clip Stand is not that of the default outfit.", "clip Stand is not as long as that of the default outfit.",
+        "it is a character's file, not an outfit's file.",
     };
-    uint32_t checksum;
-    build_character(ELDREDA, 1, NO_FAULT);
-    memcpy(&checksum, file_bytes + 16, sizeof checksum);
+    uint32_t checksum = build_character(ELDREDA, 1, NO_FAULT);
     for (int i = 0; i < _countof(WHY); i++) {
         if (i == 11) build_character(ELDREDA, 1, NO_FAULT);
         else build_outfit(ELDREDA, 1, checksum);
@@ -177,20 +212,22 @@ static void wrong(const wchar_t *data)
         if (i == 5) number_at(BONES, 1);    /* as the next */
         if (i == 6) number_at(TEXTURES + 4, 1);
         if (i == 7) number_at(SHAPES + 4, UINT32_MAX - 1);
-        if (i == 8) number_at(CLIPS, UINT32_MAX);
+        if (i == 8) number_at(CLIPS + 8, UINT32_MAX)    /* the clip Stand */;
         if (i == 9) number_at(clip_at("Stand") + GOES_ROUND, 0);
         if (i == 10) number_at(clip_at("Stand") + FRAMES, 60);
-        if (i >= 2) close_character();
+        if (i >= 2 && i < 11) close_file(OUTFIT_MARK, MADE_UP_VERSION);
         if (i == 0) file_bytes[file_size / 2] ^= 1;
         write_file(data, MADE_UP[ELDREDA].moonlit, file_bytes, i == 1 ? file_size / 2 : file_size);
         char says[256];
-        sprintf_s(says, sizeof says, "damaged 5_characters/Eldreda.Moonlit.outfit: %s", WHY[i]);
+        sprintf_s(says, sizeof says, "damaged 6_characters_and_dance/Eldreda.Moonlit.outfit: %s", WHY[i]);
         with_wrong_outfit(data, says);
     }
     wchar_t path[MAX_PATH];
     swprintf_s(path, MAX_PATH, L"%s\\%s", data, MADE_UP[ELDREDA].moonlit);
     DeleteFileW(path);
-    with_wrong_outfit(data, "missing 5_characters/Eldreda.Moonlit.outfit");
+    with_wrong_outfit(data, "missing 6_characters_and_dance/Eldreda.Moonlit.outfit");
+    write_character(data, ELDREDA, 1, NO_FAULT);
+    wrong_dance(data);
 
     write_character(data, ELDREDA, 1, NO_FAULT);
     swprintf_s(path, MAX_PATH, L"%s\\%s", data, MADE_UP[ELDREDA].file);
@@ -198,7 +235,7 @@ static void wrong(const wchar_t *data)
     show("outfits-nobody", data, "0 key F6\n1.5 key F2\n1.5 key V\n1.5 write\n1.5 picture all\n");
     struct seen_camera c = camera_written(0);
     struct picture all = open_picture("all");
-    check(strstr(shown, "missing 5_characters/Eldreda.character") && strstr(shown, "\nEldreda missing ") && !strstr(shown, "damaged "), "she whose own file is missing is not there in Moonlit either");
+    check(strstr(shown, "missing 6_characters_and_dance/Eldreda.character") && strstr(shown, "\nEldreda missing ") && !strstr(shown, "damaged "), "she whose own file is missing is not there in Moonlit either");
     check(seen_in(&all, &c, ELDREDA, 1.5) == NEITHER && seen_in(&all, &c, LINDVERNE, 1.5) == MOONLIT, "but the others are");
     write_character(data, ELDREDA, 1, NO_FAULT);
 }
@@ -212,6 +249,7 @@ int main(void)
     moves_as_stored(data);
     write_a_song(data, 0, 1);
     at_any_moment(data);
+    a_new_try(data);
     wrong(data);
     return finish();
 }

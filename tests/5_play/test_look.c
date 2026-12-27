@@ -138,7 +138,7 @@ static const wchar_t *balls(const char *name, enum looks with, enum fault fault)
 {
     const wchar_t *folder = made_up_data(name);
     begin_character();
-    put_number(3); put_number(TEXTURES); put_number(BALLS); put_number(BALLS); put_number(0); put_number(2); put_number(0);
+    put_number(3); put_number(TEXTURES); put_number(BALLS); put_number(BALLS); put_number(0); put_number(1); put_number(0);
     put_bone("Bone_Root", -1, 0);
     put_bone(MADE_UP[ELDREDA].hips, 0, 1);
     put_words("Sizeless", 64); put_number(1); put_floats(10, (double[]){ 0, 0, 0, 0, 0, 0, 1, 0, 0, 0 });
@@ -356,7 +356,7 @@ static void damaged(void)
     static const enum fault FAULTS[] = { NO_NORMALS, NO_SUCH_MATCAP };
     for (int i = 0; i < 2; i++) {
         show("look-damaged", balls("look-damaged", WITH, FAULTS[i]), "0 write\n");
-        check(strstr(shown, "damaged 5_characters/Eldreda.character: material 0 has a texture that is not there") != NULL, "a drawn look without one of its textures is refused");
+        check(strstr(shown, "damaged 6_characters_and_dance/Eldreda.character: material 0 has a texture that is not there") != NULL, "a drawn look without one of its textures is refused");
     }
 }
 

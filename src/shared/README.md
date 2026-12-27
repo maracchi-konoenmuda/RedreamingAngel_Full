@@ -1,15 +1,31 @@
 # shared: what more than one step needs
 
-- **In:** the files of a character, of her other outfit and of her dance
-- **Out:** what is in them, or in plain words why they cannot be used; and her pose at a moment
+- **In:** the files of a character, of her other outfit and of her dance, and a moment
+- **Out:** what is in them, or in plain words why they cannot be used; and her pose at that moment
 
 Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 
 | File | What it does |
 |---|---|
-| `character.c` | reads a character's file of the earlier project, or an outfit's; says what is wrong with it |
-| `outfit.c` | what an outfit's file borrows from its character's, as it does not hold it itself |
-| `character_inside.h` | what these two share |
+| `form.h` | **the form of the files, written down number by number**: what lies where, and what of it is not known yet |
+| `character.c` | reads a character's file or an outfit's, and checks it |
+| `outfit.c` | puts an outfit together with the default one, with which it shares most |
+| `dance_file.c` | reads the dance of one character in one outfit |
+| `clip.c` | reads what moves her in a clip or a dance |
+| `reader.c` | opens a file of any of these kinds and checks that it is whole; gives out its things one after another |
+| `character_inside.h` | what those share who read a character or her dance |
 | `reason.c` | says in plain words why a file cannot be used |
-| `pose.c`, `space.h` | where a character's bones are at a moment of a clip |
+| `pose.c`, `space.h` | where a character's bones are at a moment of a clip or a dance |
 | `vertex.h` | how vertices and stuffs lie in the file and in the graphics card's memory: both C and HLSL read it |
+
+## The files
+
+| Kind | What it holds | What it hangs on |
+|---|---|---|
+| `.character` | one character in her default outfit: bones, textures, materials, parts, face shapes, the game's clips in town, in menus, of moods and faces; and settings for swinging, looking and driving | nothing |
+| `.outfit` | what is different in another outfit | the character's file that it was made with |
+| `.dance` | what moves her, frame by frame, in one outfit. That of another outfit holds only what the default one's does not move | the character's or outfit's file that it was made for |
+
+Each says in its first bytes which kind and which version it is, and carries a checksum. A dance knows the checksum of the file it was made for, and is refused with any other. The dance of another outfit has to be as long as that of the default outfit, but does not say which one that is: so a new try at a section changes only the `.dance` file.
+
+The settings for swinging, looking and driving are taken over from the earlier project as they are. Nothing reads them yet; [#15](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/15) and [#16](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/16) will.

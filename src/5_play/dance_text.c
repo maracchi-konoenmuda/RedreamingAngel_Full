@@ -1,11 +1,12 @@
 /* dance_text.c: reads a dance's own text file, and counts its bars and beats.
- * In:     a file such as dances/redreaming-angel.txt, which also explains its words
+ * In:     a file such as the one in dances/, which also explains its words
  * Out:    what it says, and which bar, beat and section a moment is in
  * Test:   tests/5_play/test_timeline.c */
 #include "dance_text.h"
 #include "report.h"
 #include <windows.h>
 #include <math.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -21,8 +22,8 @@ static const wchar_t *path;
 static int number;                                    /* of the line that is read */
 
 /* What a dance has to say once, in the order in which it is asked for if it is missing. */
-enum { NAME, SONG, VIDEO, TEMPO, BEATS, FIRST_BAR, CLIP, BEGINS, ONCE };
-static const char *const ONCE_WORDS[ONCE] = { "name", "song", "video", "tempo", "beats", "first-bar", "clip", "begins" };
+enum { NAME, SONG, VIDEO, TEMPO, BEATS, FIRST_BAR, BEGINS, ONCE };
+static const char *const ONCE_WORDS[ONCE] = { "name", "song", "video", "tempo", "beats", "first-bar", "begins" };
 
 static const char *const ACCEPTED_WORDS[ACCEPTED_STATES] = { "open", "okayish", "accepted", "way-out-open" };
 
@@ -64,7 +65,6 @@ static void take_once(int which, const char *said)
 {
     switch (which) {
     case NAME: take_words(text.name, said); break;
-    case CLIP: take_words(text.clip, said); break;
     case SONG: text.song = take_file(said); break;
     case VIDEO: text.video = take_file(said); break;
     case TEMPO: text.tempo = one_number(said, SLOWEST, FASTEST, "tempo needs the beats a minute, from 20 to 400."); break;
@@ -100,6 +100,19 @@ static void take_section(const char *said)
 
 static bool marked[MOST_DANCERS];
 
+/* The files of a dancer, and what is said if one is named twice. */
+static const struct { const char *word, *twice; size_t place; } HER_FILES[] = {
+    { "file", "this dancer has a file already.", offsetof(struct dancer_text, file) },
+    { "dance", "this dancer has a dance already.", offsetof(struct dancer_text, dance) },
+    { "outfit", "this dancer has an outfit already.", offsetof(struct dancer_text, outfit) },
+    { "outfit-dance", "this dancer has a dance for her outfit already.", offsetof(struct dancer_text, outfit_dance) },
+};
+static int file_of_dancer(const char *word)    /* -1 if the word is none of these */
+{
+    for (int i = 0; i < _countof(HER_FILES); i++) if (!strcmp(word, HER_FILES[i].word)) return i;
+    return -1;
+}
+
 static void take_dancer(const char *said)
 {
     if (text.dancer_count == MOST_DANCERS) wrong("there are too many dancers; 8 are the most.");
@@ -110,14 +123,11 @@ static void take_of_dancer(const char *word, const char *said)
 {
     if (!text.dancer_count) wrong("a line \"dancer\" with a name has to come before this one.");
     struct dancer_text *d = &text.dancers[text.dancer_count - 1];
-    if (!strcmp(word, "outfit")) {
-        if (d->outfit) wrong("this dancer has an outfit already.");
-        d->outfit = take_file(said);
-        return;
-    }
-    if (!strcmp(word, "file")) {
-        if (d->file) wrong("this dancer has a file already.");
-        d->file = take_file(said);
+    int which = file_of_dancer(word);
+    if (which >= 0) {
+        const wchar_t **file = (const wchar_t **)((char *)d + HER_FILES[which].place);
+        if (*file) wrong(HER_FILES[which].twice);
+        *file = take_file(said);
         return;
     }
     double x, z;
@@ -136,7 +146,7 @@ static void take_line(char *line, bool said_once[ONCE])
     for (size_t last = strlen(said); last && strchr(" \t", said[last - 1]); last--) said[last - 1] = 0;
     int which = 0;
     while (which < ONCE && strcmp(word, ONCE_WORDS[which])) which++;
-    bool of_dancer = !strcmp(word, "mark") || !strcmp(word, "file") || !strcmp(word, "outfit");
+    bool of_dancer = !strcmp(word, "mark") || file_of_dancer(word) >= 0;
     char fault[TEXT_ROOM + 64];
     if (which == ONCE && !of_dancer && strcmp(word, "section") && strcmp(word, "dancer")) {
         _snprintf_s(fault, sizeof fault, _TRUNCATE, "there is no word \"%.60s\".", word);
@@ -175,9 +185,12 @@ const struct dance_text *dance_text_open(const wchar_t *from)
     for (int i = 0; i < ONCE; i++) if (!said_once[i]) report_stop("%ls: a line \"%s\" is missing.", path, ONCE_WORDS[i]);
     if (!text.section_count) report_stop("%ls: it names no section.", path);
     if (!text.dancer_count) report_stop("%ls: it names no dancer.", path);
-    for (int i = 0; i < text.dancer_count; i++)
-        if (!marked[i] || !text.dancers[i].file)
-            report_stop("%ls: %s has no line \"%s\".", path, text.dancers[i].name, marked[i] ? "file" : "mark");
+    for (int i = 0; i < text.dancer_count; i++) {
+        const struct dancer_text *d = &text.dancers[i];
+        const char *lacks = !marked[i] ? "mark" : !d->file ? "file" : !d->dance ? "dance" : d->outfit && !d->outfit_dance ? "outfit-dance"
+                          : !d->outfit && d->outfit_dance ? "outfit" : NULL;
+        if (lacks) report_stop("%ls: %s has no line \"%s\".", path, d->name, lacks);
+    }
     return &text;
 }
 

@@ -109,8 +109,8 @@ static int colored(const unsigned char *at) { return max(at[0], max(at[1], at[2]
 /* Beside each other at the wall: a line of it, and one who is 2 m high from the floor to the top of her hair. */
 static void heights(const wchar_t *data)
 {
-    static const char AT_WALL[] = "name Tall\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo 120\nbeats 4\nfirst-bar 0.5\nclip _Together_ReDreamingAngel\n"
-                                  "begins 0.5\nsection 1-1 open One\ndancer Eldreda\nmark 0.25 -3.5\nfile 5_characters/Eldreda.character\n";
+    static const char AT_WALL[] = "name Tall\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo 120\nbeats 4\nfirst-bar 0.5\n"
+                                  "begins 0.5\nsection 1-1 open One\ndancer Eldreda\nmark 0.25 -3.5\n" HER_FILE_LINES("Eldreda");
     write_file(L"build\\tests\\marks-data", L"tall.txt", AT_WALL, sizeof AT_WALL - 1);
     dance_file = L"build\\tests\\marks-data\\tall.txt";
     show("marks-heights", data, "0 write\n0 picture tall\n0 wheel 4\n0 drag left 150 60\n0 write\n0 picture aside\n");

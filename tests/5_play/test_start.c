@@ -27,8 +27,8 @@ static void edges_of_words(const wchar_t *data)
     int seen[2] = { 0 };
     for (int letters = 1; letters <= 6; letters++) {
         char text[512];
-        int length = sprintf_s(text, sizeof text, "name A\nsong wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww%.*s\nvideo b\ntempo 60\nbeats 4\nfirst-bar 0\nbegins 0\nclip c\n"
-                                                  "section 1-2 open S\ndancer A\nmark 0 0\nfile d\n", letters, "iiiiii");
+        int length = sprintf_s(text, sizeof text, "name A\nsong wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww%.*s\nvideo b\ntempo 60\nbeats 4\nfirst-bar 0\nbegins 0\n"
+                                                  "section 1-2 open S\ndancer A\nmark 0 0\nfile d\ndance e\n", letters, "iiiiii");
         write_file(L"build\\tests\\start-edges", L"dance.txt", text, (size_t)length);
         dance_file = L"build\\tests\\start-edges\\dance.txt";
         show("start-edges", L"build\\tests\\no such folder", "0 picture words\n");

@@ -279,8 +279,8 @@ static void list_of_keys(const wchar_t *data)
 /* The names are the dance's own. */
 static void list_for_other_dancers(const wchar_t *data)
 {
-    static const char TWO[] = "name Duet\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo 120\nbeats 4\nfirst-bar 0.5\nclip _Duet\nbegins 0.5\nsection 1-1 open One\n"
-                              "dancer Ada\nmark 1 0\nfile 5_characters/Eldreda.character\noutfit 5_characters/Eldreda.Moonlit.outfit\ndancer Bea of the North\nmark -1 0\nfile 5_characters/Lindverne.form\n";
+    static const char TWO[] = "name Duet\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo 120\nbeats 4\nfirst-bar 0.5\nbegins 0.5\nsection 1-1 open One\n"
+                              "dancer Ada\nmark 1 0\n" HER_LINES("Eldreda") "dancer Bea of the North\nmark -1 0\n" HER_FILE_LINES("Lindverne");
     write_file(data, L"duet.txt", TWO, sizeof TWO - 1);
     dance_file = L"build\\tests\\review-data\\duet.txt";
     show("review-keys-of-two", data, "0 keys\n");

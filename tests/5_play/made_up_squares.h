@@ -29,7 +29,7 @@ static void write_squares(const wchar_t *folder, int who, int materials, void (*
     static const uint8_t COLORS[SQUARES_TEXTURES][4] = { [FLAT] = { 128, 128, 128, 255 }, [BLACK] = { 0, 0, 0, 255 }, [WHITE] = { 255, 255, 255, 255 }, [BLUE] = { 0, 0, 255, 255 } };
     who_is_made = who;
     begin_character();
-    put_number(2); put_number(SQUARES_TEXTURES); put_number((uint32_t)materials); put_number((uint32_t)count); put_number(0); put_number(2); put_number(0);
+    put_number(2); put_number(SQUARES_TEXTURES); put_number((uint32_t)materials); put_number((uint32_t)count); put_number(0); put_number(1); put_number(0);
     put_bone("Bone_Root", -1, 0);
     put_bone(MADE_UP[who].hips, 0, 1);
     for (int i = 0; i < SQUARES_TEXTURES; i++) {

@@ -49,7 +49,7 @@ A repeated section goes from its last frame to its first bar without a gap, danc
 
 They can change at any moment, dancing or not: dance, song and camera go on as they were. Hair and clothes of Moonlit move as it is stored for them; parts for which nothing is stored follow the body, until swing is built ([#16](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/16), [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21)).
 
-If the file of one of them is missing or damaged, the program names it, and the others dance. If only her Moonlit file is, it is named too, and she dances on in her default outfit.
+Each has a file of her own and one with her dance, and the same once more for Moonlit. If her file or her dance is missing or damaged, the program names it, and the others dance. If only one of those for Moonlit is, it is named too, and she dances on in her default outfit.
 
 Without the song or a sound card they dance by a timer. When a sound card is there again, the song joins in within a second or so.
 
@@ -98,7 +98,7 @@ The work flows from the rehearsal video to the stage. Folders in `src/` are numb
 
 | Also | |
 |---|---|
-| [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a character's files, and her pose |
+| [`src/shared/`](src/shared/README.md) | what more than one step needs: reading the files of a character and of her dance, and her pose |
 | [`dances/`](dances/) | one text file for each dance, with its sections and what is accepted |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |

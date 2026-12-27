@@ -1,5 +1,5 @@
 /* pose.c: takes a character's pose from a clip, and works out where her bones are.
- * In:     a character, one of her clips and a moment of it
+ * In:     a character, one of her clips or her dance, and a moment of it
  * Out:    the place of each bone, and how much there is of each face shape
  * Test:   tests/5_play/test_dance.c */
 #include "pose.h"
@@ -28,6 +28,7 @@ void pose_free(struct pose *pose)
 
 static void take_track(const struct track *track, double frame, struct pose *pose)
 {
+    if (track->head.moves >= TRACKS_USED) return;
     uint32_t target = track->head.target, numbers = track_numbers(track->head.moves), last = track->head.keys - 1;
     uint32_t before = frame < last ? (uint32_t)frame : last, after = before < last ? before + 1 : last;
     float share = before < last ? (float)(frame - before) : 0;
@@ -53,8 +54,8 @@ void pose_take(const struct character *c, const struct clip *clip, double second
 {
     for (uint32_t i = 0; i < c->bone_count; i++) pose->placed[i] = c->bones[i].built;
     memset(pose->shapes, 0, c->shape_count * sizeof *pose->shapes);
-    double inside = clip->head->goes_round ? fmod(seconds, clip->head->length) : fmin(seconds, clip->head->length);
-    for (uint32_t i = 0; i < clip->track_count; i++) take_track(&clip->tracks[i], fmax(inside, 0) * clip->head->rate, pose);
+    double inside = clip->goes_round ? fmod(seconds, clip->length) : fmin(seconds, clip->length);
+    for (uint32_t i = 0; i < clip->track_count; i++) take_track(&clip->tracks[i], fmax(inside, 0) * clip->rate, pose);
 }
 
 void pose_mix(const struct character *c, struct pose *pose, const struct pose *to, float share)

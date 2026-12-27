@@ -1,6 +1,6 @@
 /* made_up_look.h: what the tests of the drawn look share: a character made up of materials and parts, and colors read from a picture.
  * In:     what a test makes up: textures, materials and the places of corners
- * Out:    Eldreda's file, in which she stands still; the colors at places in a picture */
+ * Out:    Eldreda's file, and a dance in which she stands still; the colors at places in a picture */
 #pragma once
 #include "hidden_viewer.h"
 
@@ -40,19 +40,20 @@ static int who_is_made = ELDREDA;    /* whose file the next is */
 static void begin_character(void)
 {
     file_size = 20;
-    put_words(MADE_UP[who_is_made].in_the_game, 64); put_words("Default", 64);
-    put_number(0);
+    put_names(who_is_made, "Default");
 }
 
 /* What follows the parts: she stands still, also when she dances. */
 static void write_still(const wchar_t *folder)
 {
-    put_clip("Someone_Together_ReDreamingAngel", 5, 0, 2, 1);
+    put_clip("Stand", 1, 1, UINT32_MAX, 61, 1, 0);
     put_track(0, 1, 1); put_floats(3, (double[]){ 0, 1, 0 });
-    put_clip("Stand", 1, 1, 61, 1);
-    put_track(0, 1, 1); put_floats(3, (double[]){ 0, 1, 0 });
-    close_character();
+    uint32_t hers = close_file(HER_MARK, MADE_UP_VERSION);
     write_file(folder, MADE_UP[who_is_made].file, file_bytes, file_size);
+    begin_dance(hers, 2, 1, 0);
+    put_track(0, 1, 1); put_floats(3, (double[]){ 0, 1, 0 });
+    close_file(DANCE_MARK, MADE_UP_VERSION);
+    write_file(folder, MADE_UP[who_is_made].dance, file_bytes, file_size);
 }
 
 static const uint32_t NO_HEAD = UINT32_MAX;

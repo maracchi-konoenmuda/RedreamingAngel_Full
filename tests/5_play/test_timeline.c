@@ -75,7 +75,7 @@ static double grey(const struct picture *p, int x, int y)
     return (at[0] * 0.114 + at[1] * 0.587 + at[2] * 0.299);
 }
 
-/* ReDreaming Angel, as it comes without --dance. */
+/* ReDreaming Angel, as it comes without --dance: the only text in dances/. */
 static const wchar_t *data_without_dance(void)
 {
     const wchar_t *data = made_up_data("timeline-own");
@@ -273,17 +273,17 @@ static void looks(const wchar_t *data)
     check(strstr(shown, "timeline from 1972\n") != NULL, "in a very large window it is twice as high");
 }
 
-/* Two dancers of other names on other marks, in 3/4 time, with a clip of another name, and one section of each state. */
+/* Two dancers of other names on other marks, in 3/4 time, without other outfits, and one section of each state. */
 static const char OTHER[] =
-    "# another dance\n\nname Frühling\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo 180\nbeats 3\nfirst-bar 0.25\nclip _Alone\nbegins 0.75\n"
+    "# another dance\n\nname Frühling\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo 180\nbeats 3\nfirst-bar 0.25\n# its dance\nbegins 0.75\n"
     "section 1-1 open Begin\nsection 2-2 okayish Middle, the longest name of all\nsection 3-3 accepted More\nsection 4-4 way-out-open End\n"
-    "dancer Ada\nmark 0.5 0.25\nfile 5_characters/Lindverne.form\ndancer Bea of the North\nmark -2 1\nfile 5_characters/Dracaene.form\n";
+    "dancer Ada\nmark 0.5 0.25\n" HER_FILE_LINES("Lindverne") "dancer Bea of the North\nmark -2 1\n" HER_FILE_LINES("Dracaene");
 
 static void another_dance(void)
 {
     const wchar_t *data = made_up_data("timeline-other");
-    write_character(data, LINDVERNE, 1, NO_DANCE);
-    write_character(data, DRACAENE, 1, NO_DANCE);
+    write_character(data, LINDVERNE, 1, NO_FAULT);
+    write_character(data, DRACAENE, 1, NO_FAULT);
     write_file(data, L"waltz.txt", OTHER, sizeof OTHER - 1);
     dance_file = L"build\\tests\\timeline-other-data\\waltz.txt";
     show("timeline-other", data, "0 sections\n0 picture signs\n0 key F6\n1.75 write\n1.75 key F7\n1.75 write\n");
@@ -339,18 +339,23 @@ static void damaged(void)
     refused_with("tempo 180", "tempo fast", "line 6: tempo needs the beats a minute, from 20 to 400.");
     refused_with("tempo 180", "tempo", "line 6: nothing stands after \"tempo\".");
     refused_with("beats 3", "beats 2.5", "line 7: beats needs a whole number.");
-    refused_with("clip _Alone", "clop _Alone", "line 9: there is no word \"clop\".");
+    refused_with("# its dance", "clip _Alone", "line 9: there is no word \"clip\".");
     refused_with("begins 0.75", "name Frühling", "line 10: \"name\" stands here a second time.");
     refused_with("begins 0.75", "begins -1", "line 10: begins needs the seconds at which the dance begins, from 0 to 600.");
     refused_with("section 3-3", "section 4-4", "line 13: this section has to begin at bar 3, as sections leave no gap.");
     refused_with("section 3-3", "section 3-2", "line 13: this section ends before it begins.");
     refused_with("accepted More", "fine More", "line 13: what is accepted has to be open, okayish, accepted or way-out-open.");
     refused_with("open Begin", "open", "line 11: section needs its bars, what is accepted, and its name");
-    refused_with("mark -2 1", "mark -2", "line 19: mark needs two numbers of metres, none beyond 100.");
+    refused_with("mark -2 1", "mark -2", "line 20: mark needs two numbers of metres, none beyond 100.");
     refused_with("mark -2 1\n", "", "Bea of the North has no line \"mark\".");
     refused_with("dancer Ada\n", "", "line 15: a line \"dancer\" with a name has to come before this one.");
 
-    refused_with("mark -2 1", "outfit a\noutfit b", "line 20: this dancer has an outfit already.");
+    refused_with("mark -2 1", "outfit a\noutfit b", "line 21: this dancer has an outfit already.");
+    refused_with("mark -2 1", "dance a\ndance b", "line 21: this dancer has a dance already.");
+    refused_with("mark -2 1", "mark -2 1\noutfit a", "Bea of the North has no line \"outfit-dance\".");
+    refused_with("mark -2 1", "mark -2 1\noutfit-dance a", "Bea of the North has no line \"outfit\".");
+    refused_with("dance 6_characters_and_dance/Dracaene.dance\n", "", "Bea of the North has no line \"dance\".");
+    refused_with("file 6_characters_and_dance/Dracaene.character\n", "", "Bea of the North has no line \"file\".");
 
     dance_file = L"build\\tests\\timeline-other-data\\nowhere.txt";
     check(run_viewer("timeline-wrong", L"build\\tests\\timeline-other-data", "0 write\n") != 0 && strstr(shown, "The dance's text file cannot be opened: ")
@@ -380,7 +385,7 @@ static void too_long(void)
     static const char NAME[] = "this is too long; 63 letters are the most.";
     char says[128];
     const struct { const char *piece, *before; int line; } names[] = {
-        { "name Frühling", "name ", 3 }, { "clip _Alone", "clip ", 9 }, { "open Begin", "open ", 11 }, { "dancer Ada", "dancer ", 15 },
+        { "name Frühling", "name ", 3 }, { "open Begin", "open ", 11 }, { "dancer Ada", "dancer ", 15 },
     };
     for (int i = 0; i < _countof(names); i++) {
         sprintf_s(says, sizeof says, "line %d: %s", names[i].line, NAME);
@@ -388,7 +393,7 @@ static void too_long(void)
         refused_if_long(names[i].piece, names[i].before, 400, "", says);
     }
     refused_if_long("song 1_source/song.wav", "song ", 128, "", "line 4: the name of this file is too long.");
-    refused_if_long("file 5_characters/Dracaene.form", "outfit ", 400, "", "line 20: the name of this file is too long.");
+    refused_if_long("file 6_characters_and_dance/Dracaene.character", "outfit ", 400, "", "line 21: the name of this file is too long.");
     refused_if_long("tempo 180", "", 400, " 180", "line 6: there is no word \"aaaa");
     refused_if_long("section 2-2 okayish", "section 2-2 ", 400, "", "line 12: ");
     refused_if_long("tempo 180", "tempo ", 600, "", "line 6: this line is too long.");
@@ -397,24 +402,23 @@ static void too_long(void)
     static char text[8192];
     sprintf_s(text, sizeof text, "name %s\ntempo 180\nbeats 3\nfirst-bar 0.25\nbegins 0.75\n", letters(63));
     size_t used = strlen(text);
-    used += sprintf_s(text + used, sizeof text - used, "clip %s\nsection 1-1000 way-out-open ", letters(63));
+    used += sprintf_s(text + used, sizeof text - used, "section 1-1000 way-out-open ");
     used += sprintf_s(text + used, sizeof text - used, "%s\ndancer ", letters(63));
     used += sprintf_s(text + used, sizeof text - used, "%s\nmark 0 0\nfile ", letters(63));
     used += sprintf_s(text + used, sizeof text - used, "%s\nsong ", letters(127));
     used += sprintf_s(text + used, sizeof text - used, "%s\nvideo ", letters(127));
     used += sprintf_s(text + used, sizeof text - used, "%s\n", letters(127));
-    used += sprintf_s(text + used, sizeof text - used, "outfit %s\n", letters(127));
-    for (int i = 1; i < 8; i++) {
-        used += sprintf_s(text + used, sizeof text - used, "dancer %s\nmark 0 0\n", letters(63));
-        used += sprintf_s(text + used, sizeof text - used, "file %s\n", letters(127));
-        used += sprintf_s(text + used, sizeof text - used, "outfit %s\n", letters(127));
+    static const char *const HERS[] = { "file", "dance", "outfit", "outfit-dance" };
+    for (int i = 0; i < 8; i++) {
+        if (i) used += sprintf_s(text + used, sizeof text - used, "dancer %s\nmark 0 0\n", letters(63));
+        for (int k = i ? 0 : 1; k < _countof(HERS); k++) used += sprintf_s(text + used, sizeof text - used, "%s %s\n", HERS[k], letters(127));
     }
     write_file(L"build\\tests\\timeline-other-data", L"wrong.txt", text, used);
     dance_file = L"build\\tests\\timeline-other-data\\wrong.txt";
     show("timeline-longest", L"build\\tests\\timeline-other-data", "0 key F7\n0 mouse to 640 690\n0 write\n0 sections\n0 picture longest\n");
     int count = 0;
     for (const char *at = shown; (at = strstr(at, "missing aaa")) != NULL; at++) count++;
-    check(count == 2 + 2 * 8 && !strcmp(now_written(0).section, letters(63)), "the longest names are all taken");
+    check(count == 2 + 4 * 8 && !strcmp(now_written(0).section, letters(63)), "the longest names are all taken");
 
     wchar_t far_away[1500];
     swprintf_s(far_away, _countof(far_away), L"build\\tests\\timeline-other-data\\%hs.txt", letters(1200));

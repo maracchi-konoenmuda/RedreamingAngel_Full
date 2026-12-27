@@ -13,8 +13,7 @@ tempo      156
 beats      4
 first-bar  0.1095
 
-# The dance's clip in the dancers' files: what its name ends in, and when it begins, in seconds of the song.
-clip       _Together_ReDreamingAngel
+# When the dancers' files of the dance begin, in seconds of the song.
 begins     0.011
 
 # The sections without a gap: first and last bar, what the owner has accepted, and the name.
@@ -41,18 +40,25 @@ section    113-120  way-out-open  Drop 2
 section    121-124  open          Ending
 
 # Each dancer, and below her name: her mark, in metres from the middle of the stage to the audience's left
-# and towards the audience; the file with her and her dance; and the one with her Moonlit outfit.
-dancer     Eldreda
-mark       1 -0.85
-file       5_characters/Eldreda.character
-outfit     5_characters/Eldreda.Moonlit.outfit
+# and towards the audience; the file with her, and the one with her dance; and both once more for her Moonlit
+# outfit. They come out of src/0_separate. A new try at a section changes only her dance.
+dancer        Eldreda
+mark          1 -0.85
+file          6_characters_and_dance/Eldreda.character
+dance         6_characters_and_dance/Eldreda.dance
+outfit        6_characters_and_dance/Eldreda.Moonlit.outfit
+outfit-dance  6_characters_and_dance/Eldreda.Moonlit.dance
 
-dancer     Lindverne
-mark       -1 -0.85
-file       5_characters/Lindverne.form
-outfit     5_characters/Lindverne.Moonlit.outfit
+dancer        Lindverne
+mark          -1 -0.85
+file          6_characters_and_dance/Lindverne.character
+dance         6_characters_and_dance/Lindverne.dance
+outfit        6_characters_and_dance/Lindverne.Moonlit.outfit
+outfit-dance  6_characters_and_dance/Lindverne.Moonlit.dance
 
-dancer     Dracaene
-mark       0 0
-file       5_characters/Dracaene.form
-outfit     5_characters/Dracaene.Moonlit.outfit
+dancer        Dracaene
+mark          0 0
+file          6_characters_and_dance/Dracaene.character
+dance         6_characters_and_dance/Dracaene.dance
+outfit        6_characters_and_dance/Dracaene.Moonlit.outfit
+outfit-dance  6_characters_and_dance/Dracaene.Moonlit.dance

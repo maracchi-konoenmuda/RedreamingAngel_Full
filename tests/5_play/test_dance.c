@@ -117,44 +117,97 @@ static struct moment with_fault(const char *name, const wchar_t *data, const cha
     return moment_written(0);
 }
 
+/* Without her own file, or without her dance, she is not there. */
 static void one_is_missing(const wchar_t *data)
 {
     static const char *const RUNS[THREE] = { "dance-no-eldreda", "dance-no-lindverne", "dance-no-dracaene" };
-    static const char *const SAYS[THREE] = { "missing 5_characters/Eldreda.character", "missing 5_characters/Lindverne.form", "missing 5_characters/Dracaene.form" };
-    for (int gone = 0; gone < THREE; gone++) {
+    static const char *const ENDINGS[] = { "character", "dance" };
+    for (int run = 0; run < 2 * THREE; run++) {
+        int gone = run % THREE;
+        const char *ending = ENDINGS[run / THREE];
         wchar_t path[MAX_PATH];
-        swprintf_s(path, MAX_PATH, L"%s\\%s", data, MADE_UP[gone].file);
+        char says[128];
+        swprintf_s(path, MAX_PATH, L"%s\\%s", data, run < THREE ? MADE_UP[gone].file : MADE_UP[gone].dance);
         DeleteFileW(path);
-        struct moment m = with_fault(RUNS[gone], data, SAYS[gone]);
+        sprintf_s(says, sizeof says, "missing 6_characters_and_dance/%s.%s\n", MADE_UP[gone].name, ending);
+        struct moment m = with_fault(RUNS[gone], data, says);
         struct picture stage = open_picture("stage");
         struct seen_camera c = camera_written(0);
-        check(!strcmp(m.her[gone].does, "missing") && !is_seen(&stage, &c, gone, 1.5), "she whose file is missing is not there");
+        check(!strcmp(m.her[gone].does, "missing") && !is_seen(&stage, &c, gone, 1.5) && !strstr(shown, "damaged "), "she whose file is missing is not there");
         for (int who = 0; who < THREE; who++)
             if (who != gone) check(near_to(danced(&m, who), 1.5, 0.002) && is_seen(&stage, &c, who, 1.5), "the others dance their own parts");
         write_character(data, gone, 1, NO_FAULT);
     }
 }
 
+/* What is wrong with a file of hers is told, and she is not there; the others dance. */
+static void refused(const wchar_t *data, const char *name, const wchar_t *file, size_t size, const char *why)
+{
+    char says[256];
+    write_file(data, file, file_bytes, size);
+    sprintf_s(says, sizeof says, "damaged 6_characters_and_dance/%ls: %s", wcschr(file, L'\\') + 1, why);
+    struct moment m = with_fault(name, data, says);
+    check(!strcmp(m.her[ELDREDA].does, "missing") && near_to(danced(&m, LINDVERNE), 1.5, 0.002) && !strcmp(m.song, "plays") && near_to(m.heard, 1.5, 0.001),
+          "without her, the others dance and the song plays on");
+    write_character(data, ELDREDA, 1, NO_FAULT);
+}
+
+static void number_at(size_t at, uint32_t n) { memcpy(file_bytes + at, &n, sizeof n); }
+
+static void damaged_dance(const wchar_t *data)
+{
+    /* Behind the head: whose it is, frames, tracks, rate, length and whether it leaves the outfit; then the first track: what it moves, of which bone, how many keys. */
+    enum { MADE_FOR = 20, FRAMES = 24, TRACKS = 28, LENGTH = 36, MOVES = 44, TARGET = 48, KEYS = 52 };
+    const wchar_t *dance = MADE_UP[ELDREDA].dance;
+    uint32_t hers = build_character(ELDREDA, 1, NO_FAULT);
+    static const struct { size_t at; uint32_t number; const char *name, *why; } FAULTS[] = {
+        { MADE_FOR, 1, "dance-of-other", "it was made for another version of her character's file." },
+        { FRAMES, 240, "dance-frames", "the dance has not a key for each of its frames." },
+        { FRAMES, 0, "dance-frameless", "the dance makes no sense." },
+        { LENGTH, 0, "dance-short", "the dance makes no sense." },
+        { TRACKS, 6, "dance-tracks", "it ends in the middle of the dance." },
+        { MOVES, 9, "dance-moves", "the dance moves something that is not known." },
+        { TARGET, 4, "dance-target", "the dance moves what is not there." },
+        { KEYS, 2, "dance-keys", "the dance has not a key for each of its frames." },
+    };
+    for (int i = 0; i < _countof(FAULTS); i++) {
+        build_dance(ELDREDA, hers);
+        number_at(FAULTS[i].at, FAULTS[i].number);
+        close_file(DANCE_MARK, MADE_UP_VERSION);
+        refused(data, FAULTS[i].name, dance, file_size, FAULTS[i].why);
+    }
+    build_dance(ELDREDA, hers);
+    file_bytes[file_size / 2] ^= 1;
+    refused(data, "dance-byte", dance, file_size, "it is damaged: its checksum is wrong.");
+    build_dance(ELDREDA, hers);
+    refused(data, "dance-cut", dance, file_size / 2, "it is cut off: ");
+    build_character(ELDREDA, 1, NO_FAULT);
+    refused(data, "dance-swapped", dance, file_size, "it is a character's file, not a dance's file.");
+}
+
 static void damaged(const wchar_t *data)
 {
     struct moment m;
-    static const char HER[] = "damaged 5_characters/Eldreda.character: ";
-    char says[256];
-    struct { const char *name, *why; } faults[] = {
-        { "dance-byte", "it is damaged: its checksum is wrong." }, { "dance-cut", "it is cut off: " }, { "dance-empty", "it is not a character's file." },
-        { "dance-version", "it is of version 25, and version 26 is needed." }, { "dance-bone", "part Hair hangs on a bone that is not there." },
-        { "dance-none", "it does not hold this dance." },
-    };
-    for (int i = 0; i < _countof(faults); i++) {
-        build_character(ELDREDA, 1, i == 4 ? BONE_THAT_IS_NOT_THERE : i == 5 ? NO_DANCE : NO_FAULT);
-        if (i == 0) file_bytes[file_size / 2] ^= 1;
-        if (i == 3) file_bytes[8] = 25;
-        write_file(data, MADE_UP[ELDREDA].file, file_bytes, i == 1 ? file_size / 2 : i == 2 ? 0 : file_size);
-        sprintf_s(says, sizeof says, "%s%s", HER, faults[i].why);
-        m = with_fault(faults[i].name, data, says);
-        check(!strcmp(m.her[ELDREDA].does, "missing") && !strcmp(m.song, "plays") && near_to(m.heard, 1.5, 0.001), "without her, the song plays on");
-    }
-    write_character(data, ELDREDA, 1, NO_FAULT);
+    const wchar_t *hers = MADE_UP[ELDREDA].file;
+    build_character(ELDREDA, 1, NO_FAULT);
+    file_bytes[file_size / 2] ^= 1;
+    refused(data, "dance-byte", hers, file_size, "it is damaged: its checksum is wrong.");
+    build_character(ELDREDA, 1, NO_FAULT);
+    refused(data, "dance-cut", hers, file_size / 2, "it is cut off: ");
+    refused(data, "dance-empty", hers, 0, "it is not a character's file.");
+    build_character(ELDREDA, 1, NO_FAULT);
+    close_file(HER_MARK, 2);
+    refused(data, "dance-version", hers, file_size, "it is of version 2, and version 1 is needed.");
+    build_character(ELDREDA, 1, NO_FAULT);
+    close_file("CHARACTR", 26);
+    refused(data, "dance-earlier", hers, file_size, "it is an earlier file, which holds character and dance together; build\\separate.exe parts them.");
+    build_dance(ELDREDA, 1);
+    refused(data, "dance-swapped", hers, file_size, "it is a dance's file, not a character's file.");
+    build_character(ELDREDA, 1, BONE_THAT_IS_NOT_THERE);
+    refused(data, "dance-bone", hers, file_size, "part Hair hangs on a bone that is not there.");
+    build_character(ELDREDA, 1, NO_STANDING);
+    refused(data, "dance-none", hers, file_size, "it holds no clip in which she stands.");
+    damaged_dance(data);
 
     write_song(data, 1000);
     m = with_fault("dance-song", data, "damaged 1_source/song.wav: it is cut off.");

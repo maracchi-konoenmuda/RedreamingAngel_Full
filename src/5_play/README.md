@@ -1,6 +1,6 @@
 # 5_play: the review room
 
-- **In:** the dance's text file from `dances/`, the files of the three, their Moonlit outfits, the song and the rehearsal video from `data/` (of the other private files only whether they are there), keys and mouse
+- **In:** the dance's text file from `dances/`, the files of the three, of their Moonlit outfits and of their dance in both, the song and the rehearsal video from `data/` (of the other private files only whether they are there), keys and mouse
 - **Out:** the window and the song; in a hidden run, text and pictures
 
 The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and once more if the picture had to wait for the rehearsal video after a jump. The pose of each of the three follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Without sound, a timer goes on from that moment; in slow motion too, as the song is silent then.
@@ -91,11 +91,13 @@ The file named by `video` in the dance's text file begins with the song. So the 
 
 Both outfits of each dancer are read and given to the graphics card when the program starts, so a change is there in the next picture and halts nothing. An outfit's file holds only what differs from the default: its own shapes and textures, and the movement of its own bones. The rest comes from the character's file, so an outfit is refused if it was made for another version of that file.
 
+The dance is a file of its own for each outfit; that of Moonlit holds only what the default outfit's dance does not move. A dance is refused if it was made for another version of the character or outfit. Without her dance a dancer is not there; without her Moonlit file or the dance for it she keeps her default outfit. What the files hold: [`src/shared/`](../shared/README.md).
+
 ## The dance's text file
 
 Nothing that belongs to one dance stands in the code. [`dances/redreaming-angel.txt`](../../dances/redreaming-angel.txt) explains each of its words, and is the pattern for another dance. It is found from where the program lies, however that is started; `--dance <file>` names another.
 
-Times are kept in seconds and turned into frames last. A beat of ReDreaming Angel is 23.077 frames long, so rounding it would drift.
+Times are kept in seconds and turned into frames last. At 156 beats a minute a beat is 23.077 frames long, so rounding it would drift.
 
 ## Hidden runs
 
