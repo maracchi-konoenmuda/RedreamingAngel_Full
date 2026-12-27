@@ -5,11 +5,13 @@
 #include "section.h"
 #include "follow.h"
 #include "memory.h"
+#include "moved_off.h"
 #include "stage.h"
 #include "tight.h"
 #include <stdlib.h>
 
 enum { RUN_UP = 150 };       /* frames; after them the longest cape goes as if it had begun long before: 0.4 degrees off at most, and mostly 0.01 */
+enum { MOVED_OVER = 24 };     /* frames beyond the section, and before it, in which hair is moved off her too: what is moved in one counts for the next few */
 enum { JOINS = 45 };         /* frames in which what the dance has otherwise before the section goes over into it, as in the joins of the earlier project */
 
 static double goes_by(struct quat a, struct quat b) { return long_is(line_of(both(a, back(b)))); }    /* rad, from one to the other */
@@ -72,34 +74,54 @@ static void lay_on_dance(const struct hanging *h, struct tracks *dance, const st
     }
 }
 
-bool section_swing(const struct character *her, struct tracks *dance, const struct dance_text *text, int dancer, struct frames of, struct frames within, bool *used, struct swung *swung, char why[REASON_ROOM])
+bool section_begin(struct swinging *s, const struct character *her, struct tracks *dance, const struct dance_text *text, int dancer, struct frames of, struct frames within, enum what_hangs what, bool *used, char why[REASON_ROOM])
 {
-    struct hanging h;
-    struct stage s;
-    struct led led;
-    bool right = true;
-    *swung = (struct swung){ 0 };
-    if (!hanging_begin(&h, her, dance, text, dancer, used, why)) { hanging_end(&h); return false; }
-    swung->pieces = h.count;
-    if (h.count) {
-        int begins = of.first - 1 - RUN_UP;
-        bool still = begins < within.first;
-        if (still) begins = within.first - RUN_UP;    /* so long she stands in the first frame, until all hangs */
-        int count = of.last + EVENED_OVER + LED_EVENED_OVER - begins + 1, first = of.first - begins, last = of.last - begins;
-        struct quat *turns = room_for((size_t)count * h.count, sizeof *turns), *evened = room_for((size_t)count * h.count, sizeof *evened);
-        stage_begin(&s, her, &dance->dance->clip, begins, count, within.first, within.last);
-        right = led_find(&led, &h, &s, why);
-        if (right) follow(&h, &s, &led, still, dance->dance->clip.rate, turns);
-        follow_even(&h, turns, count, evened);
-        if (right) right = lay_led(&h, &s, &led, dance, evened, of, first, of.first > within.first, why);    /* before anything of the turns goes over */
-        if (of.first > within.first) join_before(&h, &s, evened, first, last, &swung->joins);
-        for (int f = first; f <= last; f++) for (int i = 0; i < h.count; i++) swung->furthest = fmax(swung->furthest, goes_by(evened[(size_t)f * h.count + i], h.pieces[i].rest));
-        if (right) lay_on_dance(&h, dance, evened + (size_t)first * h.count, last - first + 1, of.first);
-        stage_end(&s);
-        free(led.of);
+    int begins = of.first - 1 - RUN_UP, ends = of.last + EVENED_OVER + (what == HAIR_ON_HER ? MOVED_OVER : LED_EVENED_OVER);
+    *s = (struct swinging){ .text = text, .dance = dance, .dancer = dancer, .of = of, .within = within, .still = begins < within.first };
+    if (s->still) begins = within.first - RUN_UP;    /* so long she stands in the first frame, until all hangs */
+    s->first = of.first - begins;
+    s->last = of.last - begins;
+    if (!hanging_begin(&s->hangs, her, dance, text, dancer, what == HAIR_ON_HER, used, why)) return false;
+    if (s->hangs.count) stage_begin(&s->stage, her, &dance->dance->clip, begins, ends - begins + 1, within.first, within.last);
+    return true;
+}
+
+bool section_work_out(struct swinging *s, struct swung *swung, char why[REASON_ROOM])
+{
+    struct hanging *h = &s->hangs;
+    struct on_her on_her = { 0 };
+    *swung = (struct swung){ .pieces = h->count };
+    if (!h->count) return true;
+    bool hair = h->pieces[0].how->lies == LIES_ON_HER, right = hair ? on_her_begin(&on_her, h, &s->stage, s->text, s->dancer, why) : led_find(&s->led, h, &s->stage, why);
+    if (right) {
+        struct quat *turns = room_for((size_t)s->stage.count * h->count, sizeof *turns);
+        s->turns = room_for((size_t)s->stage.count * h->count, sizeof *s->turns);
+        follow(h, &s->stage, &s->led, hair ? &on_her : NULL, s->still, s->dance->dance->clip.rate, turns);
+        follow_even(h, turns, s->stage.count, s->turns);
+        if (hair) swung->moved = moved_off(h, &on_her, max(s->first - MOVED_OVER, 0), s->stage.count - 1, s->turns);
         free(turns);
-        free(evened);
     }
-    hanging_end(&h);
+    on_her_end(&on_her);
     return right;
+}
+
+bool section_lay(struct swinging *s, struct swung *swung, char why[REASON_ROOM])
+{
+    const struct hanging *h = &s->hangs;
+    bool goes_on = s->of.first > s->within.first;
+    if (!h->count) return true;
+    if (!lay_led(h, &s->stage, &s->led, s->dance, s->turns, s->of, s->first, goes_on, why)) return false;    /* before anything of the turns goes over */
+    if (goes_on) join_before(h, &s->stage, s->turns, s->first, s->last, &swung->joins);
+    for (int f = s->first; f <= s->last; f++) for (int i = 0; i < h->count; i++) swung->furthest = fmax(swung->furthest, goes_by(s->turns[(size_t)f * h->count + i], h->pieces[i].rest));
+    lay_on_dance(h, s->dance, s->turns + (size_t)s->first * h->count, s->last - s->first + 1, s->of.first);
+    return true;
+}
+
+void section_end(struct swinging *s)
+{
+    if (s->hangs.count) stage_end(&s->stage);
+    hanging_end(&s->hangs);
+    free(s->led.of);
+    free(s->turns);
+    *s = (struct swinging){ 0 };
 }

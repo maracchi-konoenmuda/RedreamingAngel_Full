@@ -1,0 +1,10 @@
+/* moved_off.h: evened out, long hair gets a little too near to her again: what is still in her is moved off once more, coming and going over a few frames.
+ * In:     the hair, what it lies on, and how each piece is turned in each frame
+ * Out:    the turns, so that all points of the locks are off her
+ * Test:   tests/3_swing/test_hair.c */
+#pragma once
+#include "follow.h"
+#include "on_her.h"
+
+/* Only the frames from first to last. turns: of each frame all pieces. Gives back how far a piece was moved at most, in m. */
+double moved_off(const struct hanging *hair, const struct on_her *o, int first, int last, struct quat *turns);

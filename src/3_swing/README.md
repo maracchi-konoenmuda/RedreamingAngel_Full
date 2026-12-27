@@ -11,7 +11,7 @@
 | `--frames 1200-1440` | these frames of the timeline instead of the section's |
 | `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
 
-How long it took is printed for each of them and in all.
+How long it took is printed for each of them and in all, and how much of it went to long hair. That is most of it: Drop 1, 12 seconds of the dance, takes about half a minute with it and 4 seconds without.
 
 ## When
 
@@ -43,8 +43,11 @@ Each piece is drawn to where it would be if it had only gone along with what it 
 - **How deep it may be.** Some of it lies in a body even as she stands in the game. So deep it may always be; pushed out all the way it would stand off her in a bump.
 - **A skirt** (`ring`) keeps out between its strips as well.
 - **A short tight skirt** (`tight`) is carried by her thighs. Turned alone, as other skirts are, the top of a lifted thigh would cut it; in the game's clips its strips also slide up her hips and get shorter. So where they are is taken from all the moments of her own clips at which her thighs are much the same, and that alone is what they are drawn to. Where a thigh goes as in none of the clips, the skirt is lifted off it like a hinged flap. What lies on a strip (`turns-with`) goes with it. For this one, places and sizes are stored too.
+- **Long hair that lies on her** (`on-her`) comes last, when the clothes that it lies on hang where they will. It is kept off her as she is drawn, triangle by triangle, and not off round bodies; and off the back of her cape, whatever the front of that does. Six steps make a frame. After it is evened out it is moved off once more where it still lies too near, so that it does not go into her even at the moments when cloth does.
 - **Evened out.** What slips off an arm does so within a frame or two. So each turn is evened out over the frames around it: 4 on either side, and 8 for what is `long`. That lets it back into an arm or a thigh by some centimetres at a few moments, in the earlier dance too.
 - **Tipping points.** Where cloth meets an arm or a leg, the hem of a cape may go to either side of it, and which one hangs by the last digit of a number. The same section gives the same bytes each time; but a dance that is otherwise by a hair may have a hem elsewhere for a second.
+
+- **How near it comes to the earlier hair and clothes.** From the same body, nearly all hangs within hundredths of a degree of them on the average. A cape in the air, and still more the long hair, which lies on that cape, depart further, and by the last digits alone: let her body turn otherwise by a hundred-thousandth, and in Drop 1 the long hair hangs a degree elsewhere on the average, and a single lock for a moment as far as it can go.
 
 **Where a section begins** it goes on from there. It is worked out from 150 frames earlier, beginning with where hair and clothes are in the dance and how fast they go; after so long nothing is left of how that began. If the dance before the section has them otherwise, as nobody worked them out there for this body, that is told, and goes over within 45 frames. The first section of the dance begins hanging still.
 
@@ -67,4 +70,8 @@ That stands in the dance's text, for each dancer, and what each number means the
 | `spots.c` | the spots by which all that is kept out of her |
 | `led.c` | how her thighs carry a short tight skirt in the game's clips of her |
 | `tight.c` | lifts such a skirt off her, about where it hangs |
+| `on_her.c` | the points of long hair that are kept off her and her cape, and how what pushes them turns the pieces |
+| `surface.c` | what the hair lies on: the triangles of her and of her cape as they are drawn in a frame |
+| `near.c` | the triangle that is nearest to a point, by a grid |
+| `moved_off.c` | moves evened-out hair off her for good |
 | `stage.c` | where her bones are on the stage in each frame |

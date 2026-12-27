@@ -14,9 +14,13 @@
 /* The ends of bones that no settings name: as those of the bones round them. All of them lie along x, away from where they hang. */
 static const struct vec END_UNNAMED = { -0.05, 0, 0 };       /* m */
 static const double FURTHEST_UNNAMED = 1;                    /* rad */
+/* Hair that lies on her. Its ends are drawn back more softly than its roots, by how much softer the settings have them. */
+static const double SOFTER_ENDS = 0.8;                       /* of 1; how much of that counts */
+static const double FURTHEST_ON_HER = 1.1;                   /* rad, against the piece above */
+static const double SINKS = 14;                              /* m/s2; so a lock comes down that an arm or a turn has lifted */
 static const double AT_ITS_END = 1e-4;                       /* m; what begins so near to where another ends goes on from it */
 
-struct node { int bone, parent; bool is_end; struct vec end; double thick, furthest; };    /* parent: a node, or -1 */
+struct node { int bone, parent; bool is_end; struct vec end; double thick, furthest, to_pose; };    /* parent: a node, or -1 */
 struct group { const struct hangs_text *how; char settings[NAME_ROOM]; int node_count; struct node *nodes; struct bodies bodies; bool done; };
 struct groups { int count; struct group *of; };
 
@@ -58,18 +62,18 @@ static const struct hangs_text *line_for(const struct dance_text *text, int danc
     return NULL;
 }
 
-static void take_cloths(struct hanging *h, struct groups *g, const struct dance_text *text, int dancer)
+static void take_cloths(struct hanging *h, struct groups *g, const struct dance_text *text, int dancer, bool on_her)
 {
     const struct rest *rest = &h->her->rest;
     for (uint32_t i = 0; i < rest->cloth_count; i++) {
         const struct cloth *cloth = &rest->cloths[i];
         struct group one = { .node_count = (int)cloth->head->nodes, .nodes = NULL };
         settings_of(one.settings, cloth->head->name);
-        if (!(one.how = line_for(text, dancer, one.settings, true))) continue;
+        if (!(one.how = line_for(text, dancer, one.settings, true)) || (one.how->lies == LIES_ON_HER) != on_her) continue;
         one.nodes = room_for(one.node_count, sizeof *one.nodes);
         for (int n = 0; n < one.node_count; n++) {
             const struct file_node *from = &cloth->nodes[n];
-            one.nodes[n] = (struct node){ from->bone, from->parent, from->is_end != 0, exactly(from->end), from->radius, from->furthest };
+            one.nodes[n] = (struct node){ from->bone, from->parent, from->is_end != 0, exactly(from->end), from->radius, from->furthest, from->to_pose };
         }
         one.bodies = take_bodies(h, cloth, one.how->lies != LIES_STRAND);
         g->of = more_room(g->of, g->count, sizeof *g->of);
@@ -135,6 +139,8 @@ static int next_group(const struct character *her, const struct groups *g)
     return -1;
 }
 
+static double firmness(const struct node *end) { return -log(1 - limit(end->to_pose, 1e-3, 0.999)); }    /* a share of the way back in one of the game's steps, as how fast that is */
+
 static int piece_of(const struct hanging *h, int bone)
 {
     for (int i = 0; i < h->count; i++) if (h->pieces[i].bone == bone) return i;
@@ -155,9 +161,9 @@ static bool add_pieces(struct hanging *h, struct tracks *dance, const struct gro
         int above = piece_of(h, parent);
         bool within = node->parent >= 0 && above >= 0;
         struct piece p = {
-            .bone = bone, .parent = parent, .above = above, .root = above < 0 ? h->count : h->pieces[above].root, .depth = within ? h->pieces[above].depth + 1 : 0,
+            .bone = bone, .parent = parent, .above = above, .root = above < 0 ? h->count : h->pieces[above].root, .depth = within ? h->pieces[above].depth + 1 : 0, .down = above < 0 ? 0 : h->pieces[above].down + 1,
             .strip = within ? h->pieces[above].strip : (*strips)++, .how = g->how, .bodies = g->bodies, .place = stands->place[bone], .tip = end->is_end ? end->end : stands->place[end->bone],
-            .rest = stands->turn[bone], .leans = stands->round[parent], .thick = end->thick, .furthest = end->furthest, .with = -1,
+            .rest = stands->turn[bone], .leans = stands->round[parent], .thick = end->thick, .furthest = end->furthest, .back = g->how->back, .with = -1,
         };
         p.goes_on = within && long_is(minus(h->pieces[above].tip, p.place)) < AT_ITS_END;
         p.whole = p.tip;
@@ -165,6 +171,12 @@ static bool add_pieces(struct hanging *h, struct tracks *dance, const struct gro
         p.at = plus(stands->at[bone], turn_vec(stands->round[bone], p.tip));
         p.round = stands->round[bone];
         if (!(p.length > 0)) return refuse(why, "\"%s\" ends where it begins, so nothing can be said of how it hangs.", her->bones[bone].name);
+        if (g->how->lies == LIES_ON_HER) {
+            p.firm = firmness(end);
+            p.back *= pow(p.firm / (above < 0 ? p.firm : h->pieces[p.root].firm), SOFTER_ENDS);
+            p.furthest = FURTHEST_ON_HER;
+            p.sinks = SINKS;
+        }
         h->pieces = more_room(h->pieces, h->count, sizeof *h->pieces);
         h->pieces[h->count++] = p;
         if (p.how->lies == LIES_TIGHT) tight_hinge(h, h->count - 1, stands);
@@ -201,15 +213,15 @@ static bool add_turning_with(struct hanging *h, struct tracks *dance, const stru
     return true;
 }
 
-bool hanging_begin(struct hanging *h, const struct character *her, struct tracks *dance, const struct dance_text *text, int dancer, bool *used, char why[REASON_ROOM])
+bool hanging_begin(struct hanging *h, const struct character *her, struct tracks *dance, const struct dance_text *text, int dancer, bool on_her, bool *used, char why[REASON_ROOM])
 {
     struct groups g = { 0 };
     struct standing stands;
     int strips = 0;
     bool right = true;
     *h = (struct hanging){ .her = her };
-    take_cloths(h, &g, text, dancer);
-    for (int i = 0; i < text->hangs_too_count; i++) if (text->hangs_too[i].dancer == dancer) take_unnamed(h, &g, text, &text->hangs_too[i]);
+    take_cloths(h, &g, text, dancer, on_her);
+    for (int i = 0; i < text->hangs_too_count && !on_her; i++) if (text->hangs_too[i].dancer == dancer) take_unnamed(h, &g, text, &text->hangs_too[i]);
     standing_begin(&stands, her);
     for (int left = g.count; right && left; left--) {
         int next = next_group(her, &g);
@@ -218,7 +230,7 @@ bool hanging_begin(struct hanging *h, const struct character *her, struct tracks
         used[g.of[next].how - text->hangs] = true;
         right = add_pieces(h, dance, &g.of[next], &stands, &strips, why);
     }
-    for (int i = 0; i < text->turns_with_count && right; i++) if (text->turns_with[i].dancer == dancer) right = add_turning_with(h, dance, &text->turns_with[i], &stands, why);
+    for (int i = 0; i < text->turns_with_count && right && !on_her; i++) if (text->turns_with[i].dancer == dancer) right = add_turning_with(h, dance, &text->turns_with[i], &stands, why);
     if (right) spots_find(h, &stands);
     standing_end(&stands);
     for (int i = 0; i < g.count; i++) free(g.of[i].nodes);

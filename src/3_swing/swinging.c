@@ -6,6 +6,7 @@
 #include "section.h"
 #include <windows.h>
 #include <locale.h>
+#include <omp.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -13,7 +14,7 @@ static const wchar_t SWUNG[] = L", swung";           /* what its folder has behi
 static const char *const OUTFIT[OUTFITS] = { "default outfit", "Moonlit" };
 
 static struct anew all;
-struct of_her { bool asked, right; struct tracks tracks[OUTFITS]; struct swung swung[OUTFITS]; double seconds; char why[REASON_ROOM]; };
+struct of_her { bool asked, right; struct tracks tracks[OUTFITS]; struct swung swung[OUTFITS][WHAT_HANGS]; double seconds, seconds_hair; int failed_in; char why[REASON_ROOM]; };
 static struct of_her hers[MOST_DANCERS];
 static bool used[MOST_LOOKED_UP];                    /* of each line "hangs" */
 
@@ -25,20 +26,41 @@ static double now(void)                              /* s */
     return (double)ticks.QuadPart / each.QuadPart;
 }
 
-/* The default outfit first: Moonlit has from there all that both have. */
+static struct frames whole_of(const struct dancer *d, int outfit) { return (struct frames){ 0, (int)d->dances[outfit].clip.frames - 1 }; }
+
+/* Clothes and short hair. The default outfit first: Moonlit has from there all that both have. */
 static void swing_one(int i)
 {
     struct of_her *she = &hers[i];
     struct dancer *d = &all.dancers[i];
     double begins = now();
-    char because[REASON_ROOM];
-    she->right = true;
     for (int o = 0; o < d->outfits && she->right; o++) {
-        struct frames whole = { 0, (int)d->dances[o].clip.frames - 1 };
-        she->right = section_swing(&d->characters[o], &she->tracks[o], all.text, i, all.of, whole, used, &she->swung[o], because) || refuse(she->why, "%s, %s: %s", d->text->name, OUTFIT[o], because);
+        struct swinging s;
+        she->right = section_begin(&s, &d->characters[o], &she->tracks[o], all.text, i, all.of, whole_of(d, o), ALL_BUT_HAIR_ON_HER, used, she->why) && section_work_out(&s, &she->swung[o][0], she->why) && section_lay(&s, &she->swung[o][0], she->why);
+        section_end(&s);
+        if (!she->right) she->failed_in = o;
     }
-    for (int o = d->outfits - 1; o >= 0; o--) tracks_settle(&she->tracks[o]);
     she->seconds = now() - begins;
+}
+
+/* Long hair that lies on all that, in both outfits at the same time: that takes longest by far. */
+static void swing_hair(int i)
+{
+    struct of_her *she = &hers[i];
+    struct dancer *d = &all.dancers[i];
+    struct swinging s[OUTFITS] = { 0 };
+    struct { bool right; char why[REASON_ROOM]; } is[OUTFITS] = { 0 };
+    double begins = now();
+    int o;
+    for (o = 0; o < d->outfits; o++) is[o].right = section_begin(&s[o], &d->characters[o], &she->tracks[o], all.text, i, all.of, whole_of(d, o), HAIR_ON_HER, used, is[o].why);
+#pragma omp parallel for schedule(static, 1) num_threads(OUTFITS)
+    for (o = 0; o < d->outfits; o++) if (is[o].right) is[o].right = section_work_out(&s[o], &she->swung[o][1], is[o].why);
+    for (o = 0; o < d->outfits; o++) {
+        if (is[o].right) is[o].right = section_lay(&s[o], &she->swung[o][1], is[o].why);
+        if (!is[o].right && she->right) { she->right = false; she->failed_in = o; strcpy_s(she->why, REASON_ROOM, is[o].why); }
+        section_end(&s[o]);
+    }
+    she->seconds_hair = now() - begins;
 }
 
 /* A line that names nothing is a slip of the pen, and what it was meant for would stay still without a word. */
@@ -55,13 +77,18 @@ static void tell(int i)
     const struct of_her *she = &hers[i];
     const char *name = all.text->dancers[i].name;
     for (int o = 0; o < all.dancers[i].outfits; o++) {
-        const struct swung *s = &she->swung[o];
-        if (!s->pieces) { printf("  %s, %s: %s\n", name, OUTFIT[o], o && she->swung[0].pieces ? "all that swings is that of the default outfit" : "the dance's text names nothing of hers that is worked out"); continue; }
-        printf("  %s, %s: %d bone%s, up to %.0f degrees from how she stands", name, OUTFIT[o], s->pieces, s->pieces == 1 ? " swings" : "s swing", s->furthest * DEGREES);
-        if (s->joins * DEGREES >= 1) printf("; where the section begins the dance has one %.0f degrees otherwise, which dies away", s->joins * DEGREES);
+        const struct swung *s = she->swung[o];
+        int bones = s[0].pieces + s[1].pieces;
+        double joins = fmax(s[0].joins, s[1].joins) * DEGREES;
+        if (!bones) { printf("  %s, %s: %s\n", name, OUTFIT[o], o && she->swung[0][0].pieces + she->swung[0][1].pieces ? "all that swings is that of the default outfit" : "the dance's text names nothing of hers that is worked out"); continue; }
+        printf("  %s, %s: %d bone%s, up to %.0f degrees from how she stands", name, OUTFIT[o], bones, bones == 1 ? " swings" : "s swing", fmax(s[0].furthest, s[1].furthest) * DEGREES);
+        if (s[1].pieces) printf("; %d of them are hair that lies on her, moved off her at last by up to %.1f cm", s[1].pieces, 100 * s[1].moved);
+        if (joins >= 1) printf("; where the section begins the dance has one %.0f degrees otherwise, which dies away", joins);
         printf("\n");
     }
-    printf("  %s took %.1f s\n", name, she->seconds);
+    printf("  %s took %.1f s", name, she->seconds + she->seconds_hair);
+    if (she->swung[0][1].pieces + she->swung[1][1].pieces) printf(", %.1f s of it for the hair that lies on her", she->seconds_hair);
+    printf("\n");
 }
 
 static bool ask_for(const wchar_t *dancer, char *why)    /* NULL: for all */
@@ -83,8 +110,10 @@ static bool run(const struct anew_words *words, const wchar_t *dancer, char *why
     count = all.text->dancer_count;
     for (i = 0; i < count; i++) for (int o = 0; o < all.dancers[i].outfits; o++) tracks_begin(&hers[i].tracks[o], &all.dancers[i].dances[o], o + 1 < all.dancers[i].outfits ? &all.dancers[i].dances[o + 1] : NULL);
 #pragma omp parallel for schedule(dynamic, 1)
-    for (i = 0; i < count; i++) if (hers[i].asked) swing_one(i);
-    for (i = 0; i < count; i++) if (hers[i].asked && !hers[i].right) return refuse(why, "%s", hers[i].why);
+    for (i = 0; i < count; i++) if (hers[i].asked) { hers[i].right = true; swing_one(i); }
+    for (i = 0; i < count; i++) if (hers[i].asked && hers[i].right) swing_hair(i);
+    for (i = 0; i < count; i++) for (int o = all.dancers[i].outfits - 1; o >= 0; o--) tracks_settle(&hers[i].tracks[o]);
+    for (i = 0; i < count; i++) if (hers[i].asked && !hers[i].right) return refuse(why, "%s, %s: %s", all.text->dancers[i].name, OUTFIT[hers[i].failed_in], hers[i].why);
     if (!all_lines_used(why)) return false;
     printf("%s: frames %d to %d\n", all.section, all.of.first + all.begins, all.of.last + all.begins);
     for (i = 0; i < count; i++) if (hers[i].asked) tell(i);
@@ -100,6 +129,7 @@ int wmain(int count, wchar_t **word)
     char why[REASON_ROOM];
     bool right = true;
     setlocale(LC_CTYPE, ".UTF8");
+    omp_set_nested(1);                               /* within one outfit the frames go side by side too */
     for (int i = 1; i < count && right; i++) {
         if (!wcscmp(word[i], L"--dancer") && i + 1 < count) dancer = word[++i];
         else right = anew_take_word(&w, count, word, &i);

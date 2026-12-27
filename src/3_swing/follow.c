@@ -6,14 +6,17 @@
 #include "memory.h"
 #include "spots.h"
 #include "tight.h"
+#include <omp.h>
 #include <stdlib.h>
 #include <string.h>
 
-enum { STEPS = 4, TIMES = 8 };                       /* so many steps to a frame, and so often in each it is pushed out and set straight again */
+enum { STEPS = 4, STEPS_ON_HER = 6, TIMES = 8 };     /* so many steps to a frame, and so often in each it is pushed out and set straight again */
+enum { LOOKED_AGAIN = 4 };                           /* of those times, for hair, only each so-manieth looks anew where it is too near to her */
+enum { SHARED_BY = 4 };                              /* hair goes by so small steps that more than each so-manieth core would only wait; and the other outfit wants some too */
+static const double SHARES_SPEED = 8;                /* 1/s; so fast a lock takes on the speed of those beside it, or each would swing to its own rhythm */
+static const double NO_PUSH = 1e-6;                  /* m/s */
 static const double NEAR_NOTHING = 1e-6;             /* m; an end so near to where it begins shows no way */
 static const struct vec DOWNWARDS = { 0, -1, 0 };
-
-struct moment { struct vec *at; struct quat *round; struct line *lines; };    /* all her bones, and what hangs is laid on them as it is worked out */
 
 /* What is long goes to how all of it hangs, and not on in the line of the piece above: or it would fly up in a turn and stay there, and a skirt would stand out like a board. A short strand does go on. */
 static struct quat drawn(struct hanging *h, struct piece *p, const struct quat *round)
@@ -22,10 +25,12 @@ static struct quat drawn(struct hanging *h, struct piece *p, const struct quat *
     return p->how->lies == LIES_STRAND ? unit_quat(both(round[p->parent], p->rest)) : p->held;
 }
 
+/* From where a piece is turned to where its end is, the shortest way. One that lies on her goes on from the one above, as it may turn far; else it is from how it is drawn to be. */
+static struct quat turns_from(const struct piece *p, struct quat rest, const struct quat *round) { return p->how->lies == LIES_ON_HER ? unit_quat(both(round[p->parent], p->rest)) : rest; }
+
 static void lay(const struct piece *p, struct vec begins, struct moment *m) { m->at[p->bone] = begins; m->round[p->bone] = p->round; }
 
-/* Turns each piece to where its end was moved to, but not further than it may, and has it end as far away as it is long. */
-static void straighten(struct hanging *h, struct moment *m)
+void follow_straighten(struct hanging *h, struct moment *m)
 {
     for (int i = 0; i < h->count; i++) {
         struct piece *p = &h->pieces[i];
@@ -38,8 +43,9 @@ static void straighten(struct hanging *h, struct moment *m)
             lay(p, begins, m);
             continue;
         }
+        if (long_is(now) < NEAR_NOTHING) now = turn_vec(rest, p->tip);
+        rest = turns_from(p, rest, m->round);
         struct vec wanted = turn_vec(rest, p->tip);
-        if (long_is(now) < NEAR_NOTHING) now = wanted;
         double off = acos(limit(inner(unit_vec(wanted), unit_vec(now)), -1, 1));
         struct quat by = off > p->furthest ? turn_of(times(unit_vec(across(wanted, now)), p->furthest)) : shortest(wanted, now);
         p->round = unit_quat(both(by, rest));
@@ -60,7 +66,7 @@ static void begin_still(struct hanging *h, struct moment *m)
         p->speed = (struct vec){ 0 };
         lay(p, begins, m);
     }
-    straighten(h, m);
+    follow_straighten(h, m);
 }
 
 /* Where the dance has it in two frames, the second of which m is in; and as fast as from the one to the other. */
@@ -83,15 +89,36 @@ static void swing(struct hanging *h, struct piece *p, struct moment *m, double s
     struct vec begins = piece_begins(p, m->at, m->round), goal = goal_of(h, p, begins, m->round), goes = times(minus(goal, p->goal), 1 / step);
     struct quat rest = p->how->lies == LIES_STRAND ? unit_quat(both(m->round[p->parent], p->rest)) : p->held;
     struct vec down_as_she_stood = turn_vec(both(m->round[root->parent], back(root->leans)), DOWNWARDS);
-    double calmed = 2 * how->calmed * how->back;
-    struct vec push = plus(plus(times(minus(goal, p->at), how->back * how->back), times(goes, calmed)), times(minus(DOWNWARDS, down_as_she_stood), how->down));
-    p->speed = times(plus_times(p->speed, push, step), 1 / (1 + step * (calmed + how->air) + step * step * how->back * how->back));
+    double calmed = 2 * how->calmed * p->back;
+    struct vec push = plus(plus(times(minus(goal, p->at), p->back * p->back), times(goes, calmed)), times(minus(DOWNWARDS, down_as_she_stood), how->down));
+    push.y -= p->sinks * fmax(unit_vec(minus(p->at, begins)).y - unit_vec(minus(goal, begins)).y, 0);
+    p->speed = times(plus_times(p->speed, push, step), 1 / (1 + step * (calmed + how->air) + step * step * p->back * p->back));
     p->at = plus_times(p->at, p->speed, step);
     p->goal = goal;
     struct vec now = minus(p->at, begins);
-    p->round = unit_quat(both(shortest(minus(goal, begins), now), rest));
+    rest = turns_from(p, rest, m->round);
+    p->round = unit_quat(both(shortest(turn_vec(rest, p->tip), now), rest));
     p->at = plus_times(begins, unit_vec(now), p->length);
     lay(p, begins, m);
+}
+
+/* A speed after something came in the way and pushed so fast: what goes against the push is stopped, and no more is taken on. So an arm lifts what hangs, and does not throw it. */
+static struct vec checked(struct vec speed, struct vec pushed)
+{
+    double far = long_is(pushed);
+    if (far < NO_PUSH) return speed;
+    struct vec way = times(pushed, 1 / far);
+    return plus_times(speed, way, fmax(fmin(far, -inner(speed, way)), 0));
+}
+/* Locks that lie side by side drag one another along: each piece takes on some of the mean speed of all that are as far down as it. */
+static void share_speed(struct hanging *h, double step)
+{
+    for (int down = 0, count = 1; count; down++) {
+        struct vec sum = { 0 };
+        count = 0;
+        for (int i = 0; i < h->count; i++) if (h->pieces[i].down == down) { sum = plus(sum, h->pieces[i].speed); count++; }
+        for (int i = 0; i < h->count; i++) if (h->pieces[i].down == down) h->pieces[i].speed = mix_vecs(h->pieces[i].speed, times(sum, 1.0 / count), fmin(SHARES_SPEED * step, 1));
+    }
 }
 
 static struct quat mixed(struct quat a, struct quat b, double share)
@@ -115,14 +142,16 @@ static void note(const struct hanging *h, const struct quat *round, struct quat 
     }
 }
 
-void follow(struct hanging *h, const struct stage *s, const struct led *led, bool still, double rate, struct quat *turns)
+void follow(struct hanging *h, const struct stage *s, const struct led *led, const struct on_her *on_her, bool still, double rate, struct quat *turns)
 {
-    struct moment m = { room_for(s->bones, sizeof *m.at), room_for(s->bones, sizeof *m.round), room_for(h->body_count, sizeof *m.lines) };
-    struct vec *was = room_for(h->count, sizeof *was);
-    double step = 1 / (rate * STEPS);
-    int first = still ? 0 : 1;
+    struct moment m = { room_for(s->bones, sizeof *m.at), room_for(s->bones, sizeof *m.round) };
+    struct line *lines = room_for(h->body_count, sizeof *lines);
+    struct vec *was = room_for(h->count, sizeof *was), *freely = room_for(h->count, sizeof *freely);
+    struct keeper *keeps = on_her ? keeper_begin(on_her, false, max(omp_get_num_procs() / SHARED_BY, 1), h->pieces[0].how->off) : NULL;
+    int first = still ? 0 : 1, steps = on_her ? STEPS_ON_HER : STEPS;
+    double step = 1 / (rate * steps);
     take_moment(s, 0, 0, &m);
-    led_take(led, h, first, 0);
+    if (led) led_take(led, h, first, 0);
     if (still) begin_still(h, &m);
     else {
         for (int i = 0; i < h->count; i++) h->pieces[i].round = m.round[h->pieces[i].bone];
@@ -133,29 +162,41 @@ void follow(struct hanging *h, const struct stage *s, const struct led *led, boo
     for (int f = first; ; f++) {
         note(h, stage_round(s, f), turns + (size_t)f * h->count);
         if (f == s->count - 1) break;
-        for (int k = 1; k <= STEPS; k++) {
-            take_moment(s, f, (double)k / STEPS, &m);
-            led_take(led, h, f, (double)k / STEPS);
+        for (int k = 1; k <= steps; k++) {
+            double part = (double)k / steps;
+            take_moment(s, f, part, &m);
+            if (led) led_take(led, h, f, part);
             for (int i = 0; i < h->count; i++) was[i] = h->pieces[i].at;
             for (int i = 0; i < h->count; i++) if (h->pieces[i].with < 0) swing(h, &h->pieces[i], &m, step);
+            for (int i = 0; i < h->count; i++) freely[i] = h->pieces[i].at;
             for (int time = 0; time < TIMES; time++) {
-                spots_bodies(h, m.at, m.round, m.lines);
-                spots_push(h, m.lines, m.at, m.round);
+                if (keeps) {
+                    if (time % LOOKED_AGAIN) keeper_again(keeps, m.at, m.round); else keeper_meet(keeps, f, f + 1, part, m.at, m.round);
+                    keeper_push(keeps, h);
+                }
+                spots_bodies(h, m.at, m.round, lines);
+                spots_push(h, lines, m.at, m.round);
                 tight_tie(h);
-                straighten(h, &m);
+                follow_straighten(h, &m);
             }
-            for (int i = 0; i < h->count; i++) h->pieces[i].speed = times(minus(h->pieces[i].at, was[i]), 1 / step);
+            for (int i = 0; i < h->count; i++) {
+                struct piece *p = &h->pieces[i];
+                p->speed = keeps ? checked(times(minus(freely[i], was[i]), 1 / step), times(minus(p->at, freely[i]), 1 / step)) : times(minus(p->at, was[i]), 1 / step);
+            }
+            if (keeps) share_speed(h, step);
         }
     }
     free(m.at);
     free(m.round);
-    free(m.lines);
+    free(lines);
     free(was);
+    free(freely);
+    if (keeps) keeper_end(keeps);
 }
 
 void follow_even(const struct hanging *h, const struct quat *turns, int count, struct quat *evened)
 {
-    static const double SLIPS[LIES_WORDS] = { [LIES_STRAND] = 1.5, [LIES_RING] = 1.5, [LIES_TIGHT] = 1.5, [LIES_LONG] = 3 };    /* frames; what is long, her arms brush against */
+    static const double SLIPS[LIES_WORDS] = { [LIES_STRAND] = 1.5, [LIES_RING] = 1.5, [LIES_TIGHT] = 1.5, [LIES_LONG] = 3, [LIES_ON_HER] = 3 };    /* frames; what is long, her arms brush against */
     static const double AS_FAR = 2.7;                /* times that; what is further away hardly counts */
     for (int i = 0; i < h->count; i++) {
         double wide = SLIPS[h->pieces[i].how->lies];

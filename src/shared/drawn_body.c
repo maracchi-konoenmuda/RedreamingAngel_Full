@@ -93,8 +93,7 @@ void drawn_body_free(struct drawn_body *b)
 
 static void shares(double *to, double a, double b, double c) { to[0] = a; to[1] = b; to[2] = c; }
 
-/* The place on a triangle that is nearest: a corner, on an edge, or within it. */
-static void nearest_on(struct vec place, struct vec a, struct vec b, struct vec c, double *share)
+void drawn_body_on_triangle(struct vec place, struct vec a, struct vec b, struct vec c, double *share)
 {
     struct vec ab = minus(b, a), ac = minus(c, a), from_a = minus(place, a), from_b = minus(place, b), from_c = minus(place, c);
     double b_a = inner(ab, from_a), c_a = inner(ac, from_a), b_b = inner(ab, from_b), c_b = inner(ac, from_b), b_c = inner(ab, from_c), c_c = inner(ac, from_c);
@@ -119,7 +118,7 @@ bool drawn_body_nearest(const struct drawn_body *b, const struct vector *at, str
         double near_by = n->far + LONGEST_EDGE, share[3];
         if (fabs(p.x - place.x) > near_by || fabs(p.y - place.y) > near_by || fabs(p.z - place.z) > near_by) continue;
         struct vec q = exactly(at[b->corners[t][1]]), r = exactly(at[b->corners[t][2]]);
-        nearest_on(place, p, q, r, share);
+        drawn_body_on_triangle(place, p, q, r, share);
         struct vec way = minus(plus(plus(times(p, share[0]), times(q, share[1])), times(r, share[2])), place);
         double far = long_is(way);
         if (far >= n->far) continue;

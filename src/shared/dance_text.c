@@ -234,8 +234,8 @@ static void one_more(int *count) { if (++*count > MOST_LOOKED_UP) wrong("there a
 
 static void take_hangs(const char *said)
 {
-    static const char *const LIES[LIES_WORDS] = { "strand", "long", "ring", "tight" };
-    static const char HANGS[] = "hangs needs the name of settings, strand, long, ring or tight, and five numbers, as in: hangs Her_Skirt ring 15 0.95 0.3 21 0.012";
+    static const char *const LIES[LIES_WORDS] = { "strand", "long", "ring", "tight", "on-her" };
+    static const char HANGS[] = "hangs needs the name of settings, strand, long, ring, tight or on-her, and five numbers, as in: hangs Her_Skirt ring 15 0.95 0.3 21 0.012";
     char lies[16];
     int end = 0;
     one_more(&text.hangs_count);
@@ -268,6 +268,18 @@ static void take_turns_with(const char *said)
     t->dancer = text.dancer_count - 1;
 }
 
+static void take_lies_on(const char *said, bool only_behind)
+{
+    one_more(&text.lies_on_count);
+    struct lies_on_text *l = &text.lies_on[text.lies_on_count - 1];
+    if (!said[0] || strlen(said) >= sizeof l->bones) wrong("lies-on and lies-on-back-of need the bones that carry what hair lies on, up to 255 letters in a line, as in: lies-on *Spine* *Hand");
+    strcpy_s(l->bones, sizeof l->bones, said);
+    l->only_behind = only_behind;
+    l->dancer = text.dancer_count - 1;
+}
+static void take_lies_on_all(const char *said) { take_lies_on(said, false); }
+static void take_lies_on_back(const char *said) { take_lies_on(said, true); }
+
 static bool find_whose(void)
 {
     for (int i = 0; i < text.reach_count; i++) {
@@ -281,7 +293,7 @@ static bool find_whose(void)
 
 static const struct { const char *word; void (*take)(const char *said); } OF_DANCER[] = {
     { "lost", take_lost }, { "foot", take_foot }, { "reach", take_reach }, { "shoulders", take_shoulders },
-    { "hangs", take_hangs }, { "hangs-too", take_hangs_too }, { "turns-with", take_turns_with },
+    { "hangs", take_hangs }, { "hangs-too", take_hangs_too }, { "turns-with", take_turns_with }, { "lies-on", take_lies_on_all }, { "lies-on-back-of", take_lies_on_back },
 };
 static int looked_up(const char *word)    /* which of these it is, or as many as there are */
 {

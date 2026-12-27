@@ -166,7 +166,7 @@ static void what_is_refused(void)
     check(refused("--dancer Somebody Two", "Somebody"), "so is a dancer who is not there");
     check(refused("", "swing ["), "it says how it is called");
     check(text_refused("hangs Her_Tale long 13 0.7 0.7 21 0\n", "Her_Tale"), "a line that names nothing of hers is told");
-    check(text_refused("hangs Her_Tail loose 13 0.7 0.7 21 0\n", "strand, long, ring or tight"), "so is a way to hang that there is not");
+    check(text_refused("hangs Her_Tail loose 13 0.7 0.7 21 0\n", "strand, long, ring, tight or on-her"), "so is a way to hang that there is not");
     check(text_refused("hangs Her_Tail long 13 0.7 0.7 21\n", "five numbers"), "and one that lacks a number");
     check(text_refused("hangs-too Ctr_Bow_01 Her_Bow\n", "hangs-too needs"), "and a bone that is to hang as something that no line names");
     for (int who = 0; who < THREE; who++) of_her[who] = "";

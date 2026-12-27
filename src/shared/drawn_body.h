@@ -21,6 +21,8 @@ void drawn_body_free(struct drawn_body *body);
 struct nearest { int triangle; double share[3], far; struct vec way; };
 bool drawn_body_nearest(const struct drawn_body *body, const struct vector *at, struct vec place, double within, struct nearest *nearest);
 
+void drawn_body_on_triangle(struct vec place, struct vec a, struct vec b, struct vec c, double *share);    /* the place on one triangle that is nearest: a corner, on an edge, or within it. share: of each corner */
+
 /* Whether places are in her: a line straight ahead from there comes out of her once more often than it goes in. So she may be open anywhere but in front. */
 struct ahead_of { struct vec middle, aside, up, ahead; };    /* where that is and which way it goes: three ways, each 1 long and square to the others */
 struct look_ahead;                                           /* room for one core */

@@ -1,0 +1,118 @@
+/* test_hair.c: long hair that lies on made-up dancers and on a cape: whether it is kept off both as they are drawn, by what the dance's text says it lies on.
+ * In:     build/swing.exe, and made-up dancers with a round body, a cape and three locks, who bend down, and whose cape is lifted
+ * Out:    ends with 1 if anything is wrong */
+#define OWN_FOLDER "hair"
+#define MOST_POINTS 1200
+#define MORE_PARTS { "Body", SPINE2, 0 }, { "Cape", CAPE, 0 }, { "Lock 1", LOCKS, 0 }, { "Lock 2", LOCKS + 1, 0 }, { "Lock 3", LOCKS + 2, 0 }, { "Lock tip 1", LOCK_TIPS, 0 }, { "Lock tip 2", LOCK_TIPS + 1, 0 }, { "Lock tip 3", LOCK_TIPS + 2, 0 },
+#define EVEN_MORE_BONES CAPE, LOCKS, LOCK_TIPS = LOCKS + 3, AFTER_TIPS = LOCK_TIPS + 2,
+#define LOCK(name, on, x, y) { name, on, { x, y, -0.12 }, AS_A_LEG }
+#define EVEN_MORE_BUILT { "Ctr_Cape_01", SPINE2, { 0, 1.4, -0.1 }, AS_THE_ROOM }, LOCK("Ctr_L_Lock_01", HEAD, -0.06, 1.45), LOCK("Ctr_M_Lock_01", HEAD, 0, 1.45), LOCK("Ctr_R_Lock_01", HEAD, 0.06, 1.45), \
+    LOCK("Ctr_L_Lock_02", LOCKS, -0.06, 1.3), LOCK("Ctr_M_Lock_02", LOCKS + 1, 0, 1.3), LOCK("Ctr_R_Lock_02", LOCKS + 2, 0.06, 1.3),
+#include "made_up_hanging.h"
+#include "../3_clear/made_up_egg.h"
+
+static const struct place BODY_MIDDLE = { 0, 1.2, 0 }, BODY_WIDE = { 0.14, 0.22, 0.08 };    /* m, as she is built */
+static const double PIECE_LONG = 0.15, CAPE_AT = -0.1, CAPE_HALF = 0.16, CAPE_TOP = 1.4, CAPE_LONG = 0.45;
+enum { HER_BODY = FACE + 1, HER_CAPE, HER_LOCKS, COLUMNS = 5, ROWS = 10 };    /* of PARTS; the cape has so many points */
+
+static void shape_them(void)
+{
+    struct hung *cape = &PARTS[HER_CAPE];
+    make_egg(&PARTS[HER_BODY], BODY_MIDDLE, BODY_WIDE);
+    cape->corners = malloc(2 * COLUMNS * ROWS * sizeof *cape->corners);
+    for (int d = 0; d < ROWS; d++) for (int a = 0; a < COLUMNS; a++) {
+        int is = cape->count;
+        cape->at[cape->count++] = (struct place){ CAPE_HALF * (2.0 * a / (COLUMNS - 1) - 1), CAPE_TOP - CAPE_LONG * d / (ROWS - 1), CAPE_AT };
+        if (d == ROWS - 1 || a == COLUMNS - 1) continue;
+        int two[2][3] = { { is, is + 1, is + COLUMNS }, { is + 1, is + COLUMNS + 1, is + COLUMNS } };    /* as seen from behind her they face there */
+        for (int i = 0; i < 2; i++) memcpy(cape->corners[cape->triangles++], two[i], sizeof two[i]);
+    }
+    for (int i = 0; i < 6; i++) for (int down = 0; down <= 4; down++) for (int side = -1; side <= 1; side++) {
+        struct hung *lock = &PARTS[HER_LOCKS + i];
+        lock->at[lock->count++] = sum(built[LOCKS + i].at, (struct place){ 0.01 * side, -PIECE_LONG * down / 4, 0 });
+    }
+}
+
+static uint32_t settings_for_hair(int who, int moonlit, int put)
+{
+    (void)moonlit;
+    if (!put) return 1;
+    put_cloth("Her_Long_Hair", 9, 0, 0, 0, (double[]){ 1, 0.5, 0.5, 0.5 });
+    for (int i = 0; i < 3; i++) put_line_of(who, 3 * i, LOCKS + i, LOCK_TIPS - LOCKS, 2, (double[]){ -PIECE_LONG, 0, 0 }, 0, 3);
+    return 1;
+}
+#define HAIR_HANGS "hangs Her_Long_Hair on-her 12 0.4 0.4 10 0.012\n"
+
+/* First the cape is thrown up behind her, faster than what is evened out goes along; later she bends down, and her hair falls onto her back. */
+enum { CAPE_UP = 280, CAPE_DOWN = 340, BENDS = 410 };
+static const double LIFTED = 45, BENT = 80;                  /* degrees */
+static int lifts_and_bends(int who, int moonlit, int b, int f, struct turn *own)
+{
+    (void)who; (void)moonlit;
+    double degrees = b == CAPE ? LIFTED * (from_to(f, CAPE_UP, CAPE_UP + 6) - from_to(f, CAPE_DOWN, CAPE_DOWN + 6)) : b == ALL ? BENT * from_to(f, BENDS, BENDS + 30) : 0;
+    if (b != CAPE && b != ALL) return b >= LOCKS && b < LOCKS + 6 ? (*own = built[b].turn, STANDS_OTHERWISE) : 0;
+    *own = then(round_about((struct place){ 1, 0, 0 }, degrees), built[b].turn);
+    return MOVES;
+}
+
+static struct place seen_as_built(const struct posed *p, int bone, struct place at)    /* where in the room it would be if that bone were as it was built */
+{
+    return sum(built[bone].at, turned_by(built[bone].round, by(turned_by(undone(p->round[bone]), off(at, p->at[bone])), 1 / p->larger)));
+}
+/* The least that any point of the locks is off, in m; below 0: it is in her, or in front of the cape. */
+static void how_near(const struct result *r, int who, int first, int last, double *body, double *cape)
+{
+    *body = *cape = 1;
+    for (int f = first; f <= last; f++) {
+        struct posed p = pose(r, who, 0, f);
+        for (int i = 0; i < 6; i++) for (int k = 0; k < PARTS[HER_LOCKS + i].count; k++) {
+            struct place at = hangs(&p, LOCKS + i, PARTS[HER_LOCKS + i].at[k]), in = off(seen_as_built(&p, SPINE2, at), BODY_MIDDLE), on = seen_as_built(&p, CAPE, at);
+            double times_out = length_of((struct place){ in.x / BODY_WIDE.x, in.y / BODY_WIDE.y, in.z / BODY_WIDE.z });
+            *body = min(*body, length_of(in) * (1 - 1 / times_out));
+            if (fabs(on.x) < CAPE_HALF / 2 && on.y < CAPE_TOP - 0.05 && on.y > CAPE_TOP - CAPE_LONG + 0.05) *cape = min(*cape, CAPE_AT - on.z);
+        }
+    }
+}
+
+int main(void)
+{
+    settings_of = settings_for_hair;
+    danced = lifts_and_bends;
+    build_body("Bip001");
+    shape_them();
+    make_all();
+    as_it_was = read_result("movement", "6_characters_and_dance");
+    of_her[ELDREDA] = HAIR_HANGS "lies-on *Spine*\nlies-on-back-of Ctr_Cape_*\n";
+    of_her[LINDVERNE] = HAIR_HANGS "lies-on *Spine* *Pelvis\n";
+    of_her[DRACAENE] = HAIR_HANGS "lies-on *Hand\n";
+    write_text();
+    check(run_on("dance.txt", "", "Two", "lies") == 0 && strstr(said, "6 of them are hair that lies on her"), "long hair is worked out");
+    struct result r = carried("lies");
+    double body, cape, was;
+    how_near(&as_it_was, ELDREDA, CAPE_UP + 20, CAPE_DOWN, &body, &was);
+    check(was < -0.03, "the test itself: the cape goes through the hair as it was");
+    how_near(&r, ELDREDA, CAPE_UP, CAPE_DOWN, &body, &cape);
+    if (cape < 0.006) printf("  %.4f m off the cape\n", cape);
+    check(cape >= 0.006, "a cape that is lifted takes the hair along on its back");
+    how_near(&r, LINDVERNE, BENDS, LAST, &body, &cape);
+    how_near(&r, DRACAENE, BENDS, LAST, &was, &cape);
+    if (body < 0.006 || was > -0.005) printf("  %.4f m off her, and %.4f where nothing says that it lies on her\n", body, was);
+    check(body >= 0.006, "bent down, her hair falls onto her back and stays on it");
+    check(was < -0.005, "which only the lines of the dance's text say");
+    double apart = 0, before = 0, swings_on = 0;
+    for (int f = CAPE_DOWN + 15; f < CAPE_DOWN + 40; f++) swings_on = max(swings_on, turned_from_standing(&r, ELDREDA, 0, f, LOCKS + 1));
+    if (swings_on < 0.7) printf("  %.2f degrees\n", swings_on);
+    check(swings_on >= 0.7, "and once the cape is down again the hair still sways, as it was pushed and not only moved");
+    for (int b = LOCKS; b < LOCKS + 6; b++) { apart = max(apart, turned_from_standing(&r, ELDREDA, 0, BENDS - 1, b)); before = max(before, turned_from_standing(&r, ELDREDA, 0, FIRST + 20, b)); }
+    if (apart > 3 || before > 0.5) printf("  %.2f degrees, and %.2f before\n", apart, before);
+    check(before <= 0.5 && apart <= 3, "as she stands it hangs as it does then");
+    check(else_as_it_was(&r, ELDREDA, FIRST, LAST), "nothing changes but the hair, and that only in the section");
+    check(run_on("dance.txt", "set OMP_THREAD_LIMIT=1&& ", "Two", "one-core") == 0, "one core does it too");
+    struct result alone = carried("one-core");
+    check(same_dances(&alone, &r), "one core gives the same bytes as all of them");
+    of_her[DRACAENE] = HAIR_HANGS;
+    write_text();
+    check(run_on("dance.txt", "", "Two", "refused") && strstr(said, "lies-on"), "hair that lies on nobody knows what is refused");
+    printf("%d passed, %d failed\n", passed, failed);
+    return failed > 0;
+}

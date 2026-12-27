@@ -47,10 +47,11 @@ enum reaches { REACHES_CHEEK, REACHES_HIP, REACHES_HAND, REACHES_WORDS };
 struct reach_text { struct frames frames; int dancer, side; enum reaches what; int other_side, other; char whose[TEXT_ROOM]; };    /* the last three only for a hand */
 
 /* Only for swinging, src/3_swing: what of a dancer hangs how softly. The dance's text file explains each line. A name may have * for any letters, and ? for one. */
-enum lies { LIES_STRAND, LIES_LONG, LIES_RING, LIES_TIGHT, LIES_WORDS };
+enum lies { LIES_STRAND, LIES_LONG, LIES_RING, LIES_TIGHT, LIES_ON_HER, LIES_WORDS };
 struct hangs_text { int dancer; char settings[TEXT_ROOM]; enum lies lies; double back, calmed, air, down, off; };    /* back, air: 1/s; calmed: of 1; down: m/s2; off: m */
 struct hangs_too_text { int dancer; char bones[TEXT_ROOM], like[TEXT_ROOM], bodies[TEXT_ROOM]; };                     /* like, bodies: names of settings; bodies: empty for none */
 struct turns_with_text { int dancer; char bone[TEXT_ROOM], with[TEXT_ROOM]; };    /* it lies on the other, and is pushed off her only as that is */
+struct lies_on_text { int dancer; bool only_behind; char bones[4 * TEXT_ROOM]; };    /* what long hair lies on: all that these bones carry; or only what of that faces away from her */
 
 /* A move of the dance, as it is meant; it holds for all of the dancers. What it is in the dance itself, src/7_flow measures. */
 enum body_part { PART_HIPS, PART_CHEST, PART_HEAD, PART_ARMS, PART_HANDS, PART_FEET, BODY_PARTS };
@@ -93,10 +94,11 @@ struct dance_text {
     struct reach_text reaches[MOST_LOOKED_UP];
 
     /* Only for swinging: */
-    int hangs_count, hangs_too_count, turns_with_count;
+    int hangs_count, hangs_too_count, turns_with_count, lies_on_count;
     struct hangs_text hangs[MOST_LOOKED_UP];
     struct hangs_too_text hangs_too[MOST_LOOKED_UP];
     struct turns_with_text turns_with[MOST_LOOKED_UP];
+    struct lies_on_text lies_on[MOST_LOOKED_UP];
 
     /* Only for src/7_flow: */
     int move_count;

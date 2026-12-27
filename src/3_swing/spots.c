@@ -163,7 +163,7 @@ void spots_find(struct hanging *h, const struct standing *stands)
         const struct piece *p = &h->pieces[i];
         int above = p->above;
         bool goes_on = p->goes_on;
-        if (p->how->lies == LIES_TIGHT) continue;
+        if (p->how->lies == LIES_TIGHT || p->how->lies == LIES_ON_HER) continue;
         add_spot(h, i, 1, &(struct end){ i, 1 }, 0);
         for (int k = 0; k < _countof(ALONG) && p->how->lies != LIES_STRAND; k++) add_spot(h, i, goes_on ? 2 : 1, (struct end[]){ { i, ALONG[k] }, { above, 1 - ALONG[k] } }, 0);
     }

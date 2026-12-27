@@ -14,13 +14,16 @@ struct bodies { int first, count; };                 /* of struct hanging */
 struct piece {
     int bone, parent;                                /* of her; the parent carries where it begins */
     int above, root;                                 /* pieces: the one it hangs on, or -1, and the first of all those above it, or itself */
-    int depth, strip;                                /* how many are above it; pieces of one line have the same strip */
+    int depth, strip;                                /* how many are above it by the same settings; pieces of one line have the same strip */
+    int down;                                        /* how many are above it in all */
     bool goes_on;                                    /* it begins where the one above ends, and does not branch off */
     const struct hangs_text *how;
     struct bodies bodies;
     struct vec place, tip;                           /* m; where it begins, as the parent sees it, and where it ends, as it sees that itself */
     struct quat rest, leans;                         /* how it is turned as she stands; and how its parent is then, on the stage */
     double length, thick, furthest;                  /* m, m, rad */
+    double firm;                                     /* only for hair that lies on her: how firmly the settings have it, 1 for each step of the game */
+    double back, sinks;                              /* 1/s: how fast it is drawn back; m/s2: how it comes down if it is higher than it is drawn to be */
     /* Only for a tight skirt, which her thighs carry (led.h); place, rest, tip and length are then as they are at the moment: */
     bool led;
     struct vec whole;                                /* its tip, if it is as large as it was built */
@@ -47,7 +50,8 @@ struct hanging {
 };
 
 /* Only what her dance in this outfit moves by itself: what it borrows from the default outfit hangs as it does there. used: of each line "hangs", whether something hangs by it. */
-bool hanging_begin(struct hanging *h, const struct character *her, struct tracks *dance, const struct dance_text *text, int dancer, bool *used, char why[REASON_ROOM]);
+/* on_her: only the long hair that lies on her, or only all else. */
+bool hanging_begin(struct hanging *h, const struct character *her, struct tracks *dance, const struct dance_text *text, int dancer, bool on_her, bool *used, char why[REASON_ROOM]);
 void hanging_end(struct hanging *h);
 
 struct vec piece_begins(const struct piece *p, const struct vec *at, const struct quat *round);    /* at, round: of each of her bones, on the stage */
