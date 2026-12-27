@@ -5,6 +5,7 @@
  * Test:   tests/5_play/test_timeline.c */
 #include "timeline.h"
 #include "layout.h"
+#include "words.h"
 #include "report.h"
 #include "timeline_vs.h"
 #include "timeline_ps.h"
@@ -36,39 +37,9 @@ static HFONT letters, small_letters;
 static wchar_t shortened[MOST_SECTIONS][TEXT_ROOM + 1];
 static ID3D12Resource *still;               /* NULL until it is drawn */
 
-struct paper { HDC dc; HBITMAP bitmap; HGDIOBJ old_bitmap, old_font; DWORD *pixels; int width, height; };
 static struct paper line;                   /* for the written line and the note, picture after picture */
 
 static int px(double units) { return (int)lround(units * unit); }
-
-static struct paper paper_open(int width, int height)
-{
-    struct paper p = { .width = width, .height = height, .dc = CreateCompatibleDC(NULL) };
-    BITMAPINFO about = { .bmiHeader = { sizeof(BITMAPINFOHEADER), width, -height, 1, 32 } };
-    p.bitmap = CreateDIBSection(p.dc, &about, DIB_RGB_COLORS, (void **)&p.pixels, NULL, 0);
-    if (!p.bitmap) report_stop("Windows could not draw the timeline.");
-    p.old_bitmap = SelectObject(p.dc, p.bitmap);
-    p.old_font = SelectObject(p.dc, letters);
-    SetTextColor(p.dc, RGB(255, 255, 255));
-    SetBkMode(p.dc, TRANSPARENT);
-    return p;
-}
-
-static void paper_close(struct paper *p)
-{
-    if (!p->dc) return;
-    SelectObject(p->dc, p->old_bitmap);
-    SelectObject(p->dc, p->old_font);
-    DeleteObject(p->bitmap);
-    DeleteDC(p->dc);
-    *p = (struct paper){ 0 };
-}
-
-static HFONT font(int units)
-{
-    return CreateFontW(-px(units), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
-                       CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Segoe UI");
-}
 
 static int width_of(HDC dc, const wchar_t *words)
 {
@@ -127,9 +98,9 @@ static void lay_out(struct timeline_window window)
     forget_layout();
     laid = window;
     unit = max(window.dots_per_inch / 96.0, window.height / UNITS_HIGH);
-    letters = font(LETTERS);
-    small_letters = font(SMALL_LETTERS);
-    line = paper_open(max(1, window.width), px(2 * (LETTERS + GAP) + GAP));
+    letters = paper_font(px(LETTERS));
+    small_letters = paper_font(px(SMALL_LETTERS));
+    line = paper_open(letters, max(1, window.width), px(2 * (LETTERS + GAP) + GAP));
     SelectObject(line.dc, small_letters);
     for (int i = 0; i < text->section_count; i++) {
         wide(text->sections[i].name, shortened[i]);
@@ -195,7 +166,7 @@ static void draw_legend(struct paper *p)
 
 static void draw_still(void)
 {
-    struct paper p = paper_open(laid.width, px(PANEL_HEIGHT));
+    struct paper p = paper_open(letters, laid.width, px(PANEL_HEIGHT));
     int numbered_to = 0;    /* no bar's number begins before the last one's end */
     for (int i = 0; i < text->section_count; i++) {
         int left = left_of(i), right = right_of(i);
@@ -265,10 +236,7 @@ double timeline_moment(struct timeline_window window, int x)
 static int section_under(const POINT *mouse)    /* -1 for none */
 {
     if (!mouse || timeline_hit(laid, *mouse) != TIMELINE_MOMENTS) return -1;
-    double at = timeline_moment(laid, mouse->x);
-    for (int i = 0; i < text->section_count; i++)
-        if (at >= dance_text_bar(text, text->sections[i].first) && at < dance_text_bar(text, text->sections[i].last + 1)) return i;
-    return -1;
+    return dance_text_count(text, timeline_moment(laid, mouse->x)).section;
 }
 
 static void time_in_words(double at, wchar_t to[16])
