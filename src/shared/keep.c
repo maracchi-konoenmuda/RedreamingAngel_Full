@@ -32,7 +32,7 @@ static bool put_track(struct bytes *b, const struct track *track, int bone, cons
 {
     struct file_track head = track->head;
     int each = (int)track_numbers(head.moves), wide = each * (int)sizeof(float);
-    bool still = head.keys == 1, goes = bone >= 0 && in->wanted[bone] != NOT_WANTED && (head.moves == TRACK_POSITION ? in->hers->places[bone] != NULL : head.moves == TRACK_TURN && in->hers->turns[bone]);
+    bool still = head.keys == 1, goes = in && bone >= 0 && in->wanted[bone] != NOT_WANTED && (head.moves == TRACK_POSITION ? in->hers->places[bone] != NULL : head.moves == TRACK_TURN && in->hers->turns[bone]);
     if (still && goes) {
         bool differs = false;
         for (int f = 0; f < in->hers->frames && !differs; f++) {
@@ -76,11 +76,11 @@ bool keep_dance(const wchar_t *path, const struct character *her, const struct d
 void keep_name(wchar_t name[NAME_OF_DANCE], const char *dancer, enum outfit outfit) { swprintf_s(name, NAME_OF_DANCE, outfit == OUTFIT_MOONLIT ? L"%hs.Moonlit.dance" : L"%hs.dance", dancer); }
 
 /* What a line's word now says, or false if the line stays as it is. dancer: of which of them the line is, or -1. */
-static bool says_now(const char *word, const struct dance_text *text, int dancer, const wchar_t *folder, wchar_t says[2 * MAX_PATH])
+static bool says_now(const char *word, const struct dance_text *text, int dancer, const wchar_t *folder, bool movement, wchar_t says[2 * MAX_PATH])
 {
     bool of_outfit = !strcmp(word, "outfit-dance"), is_dance = of_outfit || !strcmp(word, "dance");
     wchar_t name[NAME_OF_DANCE];
-    if (!is_dance && strcmp(word, "movement")) return false;
+    if (!is_dance && (!movement || strcmp(word, "movement"))) return false;
     wcscpy_s(says, 2 * MAX_PATH, folder);
     if (!is_dance) return true;
     keep_name(name, dancer < 0 ? "" : text->dancers[dancer].name, of_outfit ? OUTFIT_MOONLIT : OUTFIT_DEFAULT);
@@ -98,7 +98,7 @@ static bool put_line(struct bytes *b, const char *before, size_t letters, const 
     return (bytes_put(b, before, letters) && bytes_put(b, said, strlen(said)) && bytes_put(b, ends, strlen(ends))) || refuse(why, "there is no memory for it.");
 }
 
-bool keep_text(const wchar_t *path, const wchar_t *source, const struct dance_text *text, const wchar_t *folder, char why[REASON_ROOM])
+bool keep_text(const wchar_t *path, const wchar_t *source, const struct dance_text *text, const wchar_t *folder, bool movement, char why[REASON_ROOM])
 {
     static const char MOVEMENT[] = "movement ";
     FILE *file = _wfopen(source, L"rb");
@@ -111,9 +111,9 @@ bool keep_text(const wchar_t *path, const wchar_t *source, const struct dance_te
         const char *ends = strchr(line, '\r') ? "\r\n" : "\n";
         int before = 0, value = 0;
         if (sscanf(line, " %n%63s %n", &before, word, &value) < 1) word[0] = 0;
-        if (!strcmp(word, "dancer") && !++dancer && !text->movement[0]) right = put_line(&b, MOVEMENT, strlen(MOVEMENT), folder, ends, why);    /* it named none, and the command did */
+        if (!strcmp(word, "dancer") && !++dancer && movement && !text->movement[0]) right = put_line(&b, MOVEMENT, strlen(MOVEMENT), folder, ends, why);    /* it named none, and the command did */
         if (!right) break;
-        if (says_now(word, text, dancer, folder, says)) right = put_line(&b, line, value, says, ends, why);
+        if (says_now(word, text, dancer, folder, movement, says)) right = put_line(&b, line, value, says, ends, why);
         else right = bytes_put(&b, line, strlen(line)) || refuse(why, "there is no memory for it.");
     }
     if (file) fclose(file);

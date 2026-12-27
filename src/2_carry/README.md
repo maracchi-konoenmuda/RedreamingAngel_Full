@@ -77,8 +77,8 @@ A foot whose last stand ends less than half a second before the section does cou
 | `onto_her.c`, `wrists.c` | step 3 |
 | `reach.c`, `arm.c` | step 4: where the hands are to be, and one arm that is bent for it |
 | `bend.c` | a pose, and an arm or leg in it that is bent so that its end comes somewhere |
-| `stored.c`, `skeleton.c`, `movement.c` | the stored figure, anybody's bones, and a movement as it is stored |
-| `keep.c` | writes dances and the dance's text |
-| `exact.h` | places and turns, in doubles |
+| `stored.c`, `movement.c` | the stored figure, and a movement as it is stored |
+
+Anybody's bones (`skeleton.c`), places and turns in doubles (`exact.h`) and what writes the result (`keep.c`, `result.c`) come from [`src/shared/`](../shared/README.md).
 
 All is worked out in doubles. Each dancer, and each stretch of the dance, is worked out by a core of its own; with one core the same comes out, bit by bit ([decision 3](../../docs/adr/0003-plain-c-on-all-cores-first.md)).

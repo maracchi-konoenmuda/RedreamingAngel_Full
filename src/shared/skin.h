@@ -3,9 +3,12 @@
  * Out:    where these points are
  * Test:   tests/6_check/test_check.c */
 #pragma once
+#include "bone_name.h"
 #include "character.h"
 
 struct point { struct vector place; uint32_t joints[4]; float weights[4]; bool left; };
+/* Which side of her: LEFT or RIGHT of bone_name.h. */
+static inline bool point_is_of(const struct point *p, int side) { return p->left == (side == LEFT); }
 struct skin {
     struct file_joint *joints;
     struct point *points;

@@ -13,11 +13,11 @@
 enum wanted { NOT_WANTED, WANTED_BY_SHARE, WANTED_WHOLLY };
 struct laid_in { const struct moves *hers; const enum wanted *wanted; const double *share; int first; };
 
-/* her: in the outfit whose dance it is; the bones of hers are those of her default outfit. */
+/* her: in the outfit whose dance it is; the bones of hers are those of her default outfit. in: NULL to write the dance as it is. */
 bool keep_dance(const wchar_t *path, const struct character *her, const struct dance *dance, const struct laid_in *in, char why[REASON_ROOM]);
 
 enum { NAME_OF_DANCE = TEXT_ROOM + 16 };             /* letters */
 void keep_name(wchar_t name[NAME_OF_DANCE], const char *dancer, enum outfit outfit);    /* of the file of a dance */
 
-/* The text as it is, but its dances and its movement are now those of a folder, as seen from the data folder. */
-bool keep_text(const wchar_t *path, const wchar_t *source, const struct dance_text *text, const wchar_t *folder, char why[REASON_ROOM]);
+/* The text as it is, but its dances are now those of a folder, as seen from the data folder. movement: so is its movement. */
+bool keep_text(const wchar_t *path, const wchar_t *source, const struct dance_text *text, const wchar_t *folder, bool movement, char why[REASON_ROOM]);

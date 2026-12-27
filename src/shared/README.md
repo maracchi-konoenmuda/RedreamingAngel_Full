@@ -25,6 +25,12 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `earlier_form.h` | how a clip begins in a character's file of the earlier project |
 | `shoulder.c` | how far a shoulder goes up with its arm in the game's clips |
 | `skin.c` | chooses points of her skin, clothes, soles or face, and tells where they are in a pose |
+| `clothes.c` | how far out clothes and body are round her hips, and how deep an arm is in them |
+| `touch.h` | where the middle of a palm is, when a hand is where a line `reach` has it, and which way is out there |
+| `skeleton.c` | anybody's bones in doubles, by names that are the same for everybody |
+| `exact.h` | places and turns in doubles |
+| `keep.c` | writes a dance with a section that goes otherwise, and a dance's text that names it |
+| `result.c` | which frames are asked for, and the folder of its own that a result goes into |
 | `reading_file.c`, `bones.c` | read a `.reading`; the skeleton that GEM-X reads: what hangs on what |
 | `seen.c` | what the AI models saw of a dancer, from a `.reading` or from the earlier files: joints, how her feet go in the picture, where she is hidden |
 | `studio.c` | the camera of the rehearsal video, and where on the studio's floor a spot of its picture is |

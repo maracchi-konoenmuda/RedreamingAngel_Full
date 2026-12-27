@@ -4,8 +4,9 @@
  * Test:   tests/2_carry/test_carry.c */
 #pragma once
 #include "skeleton.h"
+#include "touch.h"
 
-enum { PARTS_OF_WRIST = 2 };             /* the two bones in a forearm that go along with a hand that turns, the upper one first */
+/* which: of the two bones in a forearm that go along with a hand that turns, the upper one first. */
 int wrist_part(const struct skeleton *s, int side, int which);    /* -1 if she has none */
 
 /* built: how the hand was built. along: those two; NULL for one that she has not. */
