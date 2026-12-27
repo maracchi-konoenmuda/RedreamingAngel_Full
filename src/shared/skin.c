@@ -94,6 +94,49 @@ void skin_choose_look(const struct character *c, enum look look, struct skin *s)
     }
 }
 
+double point_carried(const struct character *c, const struct skin *s, int point, bool (*carries)(const char *bone))
+{
+    double sum = 0;
+    for (int k = 0; k < 4; k++) if (s->points[point].weights[k] > 0 && carries(c->bones[s->joints[s->points[point].joints[k]].bone].name)) sum += s->points[point].weights[k];
+    return sum;
+}
+
+void skin_choose_carried(const struct character *c, bool (*carries)(const char *bone), double share, struct skin *s, int *kept)
+{
+    begin_skin(c, s);
+    for (uint32_t i = 0; i < c->part_count; i++) {
+        const struct part *part = &c->parts[i];
+        if (part->head->shown != PART_SHOWN) continue;
+        int joints = s->joint_count;
+        add_joints(s, part);
+        for (uint32_t v = 0; v < part->head->vertices; v++) {
+            s->joint_count = joints;         /* add_point counts them from there */
+            add_point(s, c, part, &part->vertices[v]);
+            bool stays = point_carried(c, s, s->count - 1, carries) > share;
+            s->count -= !stays;
+            if (kept) *kept++ = stays ? s->count - 1 : -1;
+        }
+        s->joint_count = joints + (int)part->head->joints;
+    }
+}
+
+void skin_one_of_each(const struct character *c, double same, struct skin *s)
+{
+    struct vector *at = room_for(s->count, sizeof *at);
+    struct candidate *those = room_for(s->count, sizeof *those);
+    bool *stays = room_for(s->count, sizeof *stays);
+    skin_as_built(c, s, at);
+    for (int i = 0; i < s->count; i++) those[i] = (struct candidate){ { lrint(at[i].x / same), lrint(at[i].y / same), lrint(at[i].z / same) }, (uint32_t)i };
+    qsort(those, s->count, sizeof *those, by_place);
+    for (int i = 0; i < s->count; i++) stays[those[i].vertex] = !i || memcmp(those[i].at, those[i - 1].at, sizeof those[i].at);
+    int left = 0;
+    for (int i = 0; i < s->count; i++) if (stays[i]) s->points[left++] = s->points[i];
+    s->count = left;
+    free(at);
+    free(those);
+    free(stays);
+}
+
 void skin_as_built(const struct character *c, const struct skin *s, struct vector *at)
 {
     static const struct clip NOTHING_MOVES = { .rate = 1, .length = 1 };
@@ -137,19 +180,27 @@ void skin_free(struct skin *s)
     *s = (struct skin){ 0 };
 }
 
+static struct vector place_point(const struct point *p, const struct matrix *moved)
+{
+    float sum[3] = { 0 };
+    for (int k = 0; k < 4; k++) {
+        if (!(p->weights[k] > 0)) continue;
+        const struct matrix *m = &moved[p->joints[k]];
+        for (int j = 0; j < 3; j++) sum[j] += p->weights[k] * (m->row[j][0] * p->place.x + m->row[j][1] * p->place.y + m->row[j][2] * p->place.z + m->row[j][3]);
+    }
+    return (struct vector){ sum[0], sum[1], sum[2] };
+}
+
 void skin_place(const struct skin *s, const struct matrix *places, struct matrix *moved, struct vector *at)
 {
     for (int i = 0; i < s->joint_count; i++) moved[i] = combine(&places[s->joints[i].bone], &s->joints[i].from_mesh);
-    for (int i = 0; i < s->count; i++) {
-        const struct point *p = &s->points[i];
-        float sum[3] = { 0 };
-        for (int k = 0; k < 4; k++) {
-            if (!(p->weights[k] > 0)) continue;
-            const struct matrix *m = &moved[p->joints[k]];
-            for (int j = 0; j < 3; j++) sum[j] += p->weights[k] * (m->row[j][0] * p->place.x + m->row[j][1] * p->place.y + m->row[j][2] * p->place.z + m->row[j][3]);
-        }
-        at[i] = (struct vector){ sum[0], sum[1], sum[2] };
-    }
+    for (int i = 0; i < s->count; i++) at[i] = place_point(&s->points[i], moved);
+}
+
+void skin_place_these(const struct skin *s, const struct matrix *places, const int *these, int count, struct matrix *moved, struct vector *at)
+{
+    for (int i = 0; i < s->joint_count; i++) moved[i] = combine(&places[s->joints[i].bone], &s->joints[i].from_mesh);
+    for (int i = 0; i < count; i++) at[these[i]] = place_point(&s->points[these[i]], moved);
 }
 
 bool skin_is_clothes(const char *bone)

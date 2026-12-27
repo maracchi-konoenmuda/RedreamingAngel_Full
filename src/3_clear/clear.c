@@ -1,9 +1,12 @@
 /* clear.c: keeps the dancers' arms out of their clothes and bodies in a section of a dance: where one is too deep, shoulder, elbow and wrist give way.
+ *          If it is asked for, their chests go along with the dance too.
  * In:     the name of a section; a dance's text, and in data/ what it names: characters and dances
  * Out:    in a folder of its own: the dance of each in each outfit, the movement as it is stored, and a dance's text that names them
- * Test:   tests/3_clear/test_clear.c */
+ * Test:   tests/3_clear/test_clear.c
+ *         What only the chest needs is tested by tests/3_clear/test_chest.c. */
 #include "arms.h"
 #include "even.h"
+#include "goes_along.h"
 #include "keep.h"
 #include "memory.h"
 #include "place.h"
@@ -145,6 +148,53 @@ static void clear(const struct dance_text *text, struct frames of, int begins)  
     if (!gave_way) printf(left ? "  no arm is changed\n" : "  no arm is too deep in clothes or body, and none is changed\n");
 }
 
+/* ---- Her chest ---- */
+
+static void tell_chest(const char *who, const char *outfit, const struct went_along *w)
+{
+    printf("  %s's chest, %s, lags behind and gives way: set back by up to %.1f cm, turned inwards by up to %.0f degrees on the left and %.0f on the right; the elbows go out by up to %.0f and %.0f degrees\n",
+           who, outfit, w->set_back * 100, w->turned[LEFT] * DEGREES, w->turned[RIGHT] * DEGREES, w->elbow[LEFT] * DEGREES, w->elbow[RIGHT] * DEGREES);
+}
+
+static bool open_clips(const wchar_t *data, const wchar_t *file, const struct own_clips *defaults, struct own_clips *own, char *why)
+{
+    wchar_t path[PATH_ROOM];
+    char because[REASON_ROOM];
+    swprintf_s(path, PATH_ROOM, L"%s/%s", data, file);
+    return own_clips_open(path, defaults, own, because) || refuse(why, "%ls: %s", path, because);
+}
+
+/* Of each who says where her own clips are. Her elbows may go out, so all is measured anew afterwards. */
+static bool chests_go_along(const wchar_t *data, const struct dance_text *text, struct frames of, int begins, char *why)
+{
+    bool any = false, right = true;
+    for (int i = 0; right && i < text->dancer_count; i++) {
+        struct dancer *d = &dancers[i];
+        struct own_clips own[OUTFITS] = { 0 };
+        if (!d->text->clips[OUTFIT_DEFAULT][0]) continue;
+        for (int o = 0; right && o < d->outfits; o++) {
+            struct worn *w = &d->worn[o];
+            struct went_along went;
+            char because[REASON_ROOM];
+            if (!d->text->clips[o][0]) break;
+            right = open_clips(data, d->text->clips[o], o ? &own[0] : NULL, &own[o], why);
+            if (!right) break;
+            if (!chest_goes_along(w, &own[o], of.first - w->first, of.last - of.first + 1, &went, because)) { right = refuse(why, "%s, %s: %s", d->text->name, OUTFIT[o], because); break; }
+            tell_chest(d->text->name, OUTFIT[o], &went);
+            any = true;
+        }
+        for (int o = OUTFITS - 1; o >= 0; o--) own_clips_close(&own[o]);
+        for (int side = 0; right && side < SIDES; side++) {
+            struct arm_asked asked = ask_begin(d->worn[0].count);
+            ask(text, i, side, of, begins, &asked);
+            for (int o = 0; o < d->outfits; o++) worn_measure(&d->worn[o], side, 0, d->worn[o].count, NULL);
+            tell_left(d, side, &asked, of, d->worn[0].first + begins);
+            ask_end(&asked);
+        }
+    }
+    return right && (any || refuse(why, "the dance's text has no line \"clips\" for any dancer, and --chest needs one."));
+}
+
 static bool keep_dances(const wchar_t *folder, const struct dance_text *text, char *why)
 {
     for (int i = 0; i < text->dancer_count; i++) for (int o = dancers[i].outfits - 1; o >= 0; o--) tracks_settle(&dancers[i].worn[o].tracks);
@@ -169,7 +219,7 @@ static bool keep_movement(const wchar_t *data, const wchar_t *folder, const stru
     return true;
 }
 
-struct words { const wchar_t *data, *dance, *into, *frames, *section; };
+struct words { const wchar_t *data, *dance, *into, *frames, *section; bool chest; };
 
 static bool run(const struct words *w, char *why)
 {
@@ -201,6 +251,9 @@ static bool run(const struct words *w, char *why)
     if (right) {
         printf("%s: frames %d to %d\n", name, of.first + begins, of.last + begins);
         clear(text, of, begins);
+        right = !w->chest || chests_go_along(data, text, of, begins, why);
+    }
+    if (right) {
         const wchar_t *file = wcsrchr(dance, L'\\');
         swprintf_s(part, PATH_ROOM, L"%s.part", into);
         swprintf_s(path, PATH_ROOM, L"%s%s", part, file ? file : dance);
@@ -219,12 +272,13 @@ int wmain(int count, wchar_t **word)
     setlocale(LC_CTYPE, ".UTF8");
     for (int i = 1; i < count && right; i++) {
         const wchar_t **option = !wcscmp(word[i], L"--data") ? &w.data : !wcscmp(word[i], L"--dance") ? &w.dance : !wcscmp(word[i], L"--into") ? &w.into : !wcscmp(word[i], L"--frames") ? &w.frames : NULL;
-        if (option) { if (i + 1 < count) *option = word[++i]; else right = false; }
+        if (!wcscmp(word[i], L"--chest")) w.chest = true;
+        else if (option) { if (i + 1 < count) *option = word[++i]; else right = false; }
         else if (!w.section && wcsncmp(word[i], L"--", 2)) w.section = word[i];
         else right = false;
     }
     if (!right || !w.section) {
-        printf("clear [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] <section>\nWhat is not said is put into data\\8_carried_over\\<section>, cleared\n");
+        printf("clear [--chest] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] <section>\nWhat is not said is put into data\\8_carried_over\\<section>, cleared\n");
         return 1;
     }
     right = run(&w, why);

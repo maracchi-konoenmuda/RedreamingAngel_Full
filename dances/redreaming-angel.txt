@@ -91,6 +91,9 @@ studio-floor 1.262 -0.12 3.53
 #   reach      from when until when a hand is at her cheek, at her hip, or in the hand of another dancer; it is on its
 #              way for a third of a second before and after: reach 2600-2650 left cheek, reach 2600-2650 right hip,
 #              reach 2600-2650 left hand right Dracaene. If the other has such a line too, both hands meet halfway.
+# For clearing arms, if her chest is to go along with the dance (clear --chest):
+#   clips      her file of the earlier project, which holds all clips the game's animators made for her; the one she wears
+#              Moonlit in is outfit-clips. In them it is seen how far her chest goes. Who has none is left as she is.
 # At the end of Build 1 all three hop, and their left feet land just before the section ends. Without the two lines "foot"
 # that say so each would count as standing there all the time, where it lands.
 dancer        Eldreda
@@ -100,6 +103,8 @@ file          6_characters_and_dance/Eldreda.character
 dance         6_characters_and_dance/Eldreda.dance
 outfit        6_characters_and_dance/Eldreda.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Eldreda.Moonlit.dance
+clips         5_characters/Eldreda.character
+outfit-clips  5_characters/Eldreda.Moonlit.outfit
 shoulders     3.0
 lost          6942-7026
 foot          2944-2954 left air
@@ -113,6 +118,8 @@ file          6_characters_and_dance/Lindverne.character
 dance         6_characters_and_dance/Lindverne.dance
 outfit        6_characters_and_dance/Lindverne.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Lindverne.Moonlit.dance
+clips         5_characters/Lindverne.form
+outfit-clips  5_characters/Lindverne.Moonlit.outfit
 shoulders     3.1
 foot          2944-2954 left air
 foot          2955-2960 left stands

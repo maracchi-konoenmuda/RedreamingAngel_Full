@@ -97,7 +97,7 @@ brings that section, as it was read from the video, onto the three. The result g
 
     .\build\clear.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 
-has shoulder, elbow and wrist give way wherever an arm of that section is deeper in skirt or hips than the check allows, in either outfit. Without `--dance` it takes the dance as it is. The result goes into a folder of its own, `data\8_carried_over\Build 1, cleared\`; what it could not cure it says. More in [`src/3_clear/`](src/3_clear/README.md).
+has shoulder, elbow and wrist give way wherever an arm of that section is deeper in skirt or hips than the check allows, in either outfit. Without `--dance` it takes the dance as it is. The result goes into a folder of its own, `data\8_carried_over\Build 1, cleared\`; what it could not cure it says. With `--chest`, once for a section that was just carried over, the chest lags behind the body and gives way to the arms too. More in [`src/3_clear/`](src/3_clear/README.md).
 
 ## Finding faults
 
@@ -129,7 +129,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Separating | the dance is taken out of the earlier project's characters, and the clips of combat go; needed once | [`src/0_separate/`](src/0_separate/README.md) |
 | Reading | the dancers' movement is read from the video, section by section | [`src/1_read/`](src/1_read/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | [`src/2_carry/`](src/2_carry/README.md) |
-| Clothes | arms and hands are kept out of the clothes, and the chest goes along with the arms | [`src/3_clear/`](src/3_clear/README.md); the chest is not here yet: [#20](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/20) |
+| Clothes | arms and hands are kept out of the clothes, and the chest goes along with the arms | [`src/3_clear/`](src/3_clear/README.md) |
 | Swing | hair and clothes swing in the dance too, not only while somebody stands or is driven | not here yet: [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21) |
 | Joining | sections are put together, with faces | not here yet: [#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22) |
 | Playing | the review room shows the dance | [`src/5_play/`](src/5_play/README.md) |

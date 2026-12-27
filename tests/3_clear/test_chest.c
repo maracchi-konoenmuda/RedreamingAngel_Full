@@ -1,0 +1,313 @@
+/* test_chest.c: has a made-up dancer's chest go along with a section, and looks from outside whether it lags behind, gives way to an arm and comes to rest again.
+ * In:     build/clear.exe, and a made-up dancer with a body and a chest of round shapes, whose own clips say by a simple rule how far it goes
+ * Out:    ends with 1 if anything is wrong */
+#define OWN_FOLDER "chest"
+#define PROGRAM "clear"
+#define MOST_POINTS 1200
+#define MORE_WORN { "Left upper sleeve", UPPER_ARM, 0 }, { "Body", SPINE2, 0 }, { "Left chest", CHEST1, 0 }, { "Right chest", CHEST1 + RIGHT, 0 },
+#include "lay_arm.h"
+
+/* ---- Her shape ---- */
+
+enum { UPPER_SLEEVE = SLEEVES + 4, HER_BODY, HER_CHEST };    /* of PARTS */
+static const struct place BODY_MIDDLE = { 0, 1.25, 0 }, BODY_WIDE = { 0.12, 0.2, 0.08 }, CHEST_MIDDLE = { -0.07, 1.3, 0.07 };    /* m, as she is built; of the left side */
+static const double CHEST_WIDE = 0.05;
+
+/* A closed surface like an egg, whose triangles all look outwards. */
+static void make_egg(struct hung *part, struct place middle, struct place wide)
+{
+    enum { DOWN = 16, ROUND = 24 };
+    part->count = part->triangles = 0;
+    part->corners = malloc(2 * DOWN * ROUND * sizeof *part->corners);
+    for (int d = 0; d <= DOWN; d++) for (int r = 0; r < ROUND; r++) {
+        double down = d * 3.14159265358979 / DOWN, round = r * 2 * 3.14159265358979 / ROUND;
+        part->at[part->count++] = sum(middle, (struct place){ wide.x * sin(down) * sin(round), wide.y * cos(down), wide.z * sin(down) * cos(round) });
+    }
+    for (int d = 0; d < DOWN; d++) for (int r = 0; r < ROUND; r++) {
+        int a = d * ROUND + r, b = d * ROUND + (r + 1) % ROUND, two[2][3] = { { a, a + ROUND, b }, { b, a + ROUND, b + ROUND } };
+        for (int i = 0; i < 2; i++) {
+            struct place p = part->at[two[i][0]], q = part->at[two[i][1]], s = part->at[two[i][2]];
+            if (times_each(square_to(off(q, p), off(s, p)), off(by(sum(sum(p, q), s), 1 / 3.0), middle)) < 0) { int kept = two[i][1]; two[i][1] = two[i][2]; two[i][2] = kept; }
+            memcpy(part->corners[part->triangles++], two[i], sizeof two[i]);
+        }
+    }
+}
+static void shape_her(void)
+{
+    struct place along = { -0.8, -0.6, 0 }, across = { along.y, -along.x, 0 };
+    struct hung *sleeve = &PARTS[UPPER_SLEEVE];
+    for (int k = 0; k < 15; k++) for (int way = 0; way < 12; way++) {
+        double round = way * 3.14159265358979 / 6;
+        sleeve->at[sleeve->count++] = sum(sum(BODY[UPPER_ARM].at, by(along, 0.05 + k * 0.2 / 14)), sum(by(across, 0.035 * cos(round)), (struct place){ 0, 0, 0.035 * sin(round) }));
+    }
+    make_egg(&PARTS[HER_BODY], BODY_MIDDLE, BODY_WIDE);
+    make_egg(&PARTS[HER_CHEST], CHEST_MIDDLE, (struct place){ CHEST_WIDE, CHEST_WIDE, CHEST_WIDE });
+    make_egg(&PARTS[HER_CHEST + 1], (struct place){ -CHEST_MIDDLE.x, CHEST_MIDDLE.y, CHEST_MIDDLE.z }, (struct place){ CHEST_WIDE, CHEST_WIDE, CHEST_WIDE });
+}
+
+/* ---- Her own clips: for each radian that the first bone turns about its y and z, each of the four goes by so much ---- */
+
+static const double TURNS_ALONG[4] = { 1, 0.5, 0.7, 0.75 }, GOES_ASIDE[4] = { 0.05, 0.06, 0.07, 0.08 }, GOES_AHEAD[4] = { 0.14, 0.15, 0.16, 0.17 }, GOES_UP = 0.09;
+static const double CALM = 0.1, FIGHTING = 0.18, WORKED_OUT = 0.5;    /* rad; how far it goes in a clip of each kind */
+enum { CLIP_FRAMES = 120 };
+
+static void put_chest_clip(const char *name, double as_far, int fights, uint32_t frames, double bent)    /* bent: the rule is another one */
+{
+    put_earlier_clip(name, "", 5, 0, UINT32_MAX, frames, 16, 0, fights);
+    for (int side = 0; side <= RIGHT; side += RIGHT) for (int k = 0; k < 4; k++) for (uint32_t moves = 0; moves < 2; moves++) {
+        const struct built *b = &built[CHEST1 + k + side];
+        put_track(moves, CHEST1 + k + side, frames);
+        for (uint32_t f = 0; f < frames; f++) {
+            double y = as_far * sin(f * 2 * 3.14159265358979 / 60), z = as_far * sin(f * 2 * 3.14159265358979 / 24), length = sqrt(y * y + z * z) * TURNS_ALONG[k];
+            struct turn t = length > 0 ? then(b->turn, round_about((struct place){ 0, y, z }, length * 180 / 3.14159265358979)) : b->turn;
+            struct place p = sum(b->place, (struct place){ GOES_ASIDE[k] * y * bent, GOES_UP * z * bent, GOES_AHEAD[k] * z * bent });
+            if (moves) put_floats(4, &t.x); else put_floats(3, &p.x);
+        }
+    }
+}
+static void write_clips(void)
+{
+    build_body(MADE_UP[ELDREDA].hips);
+    file_size = 20;
+    put_names(ELDREDA, "Default");
+    put_number(0);
+    put_counts_of(0, 4);
+    put_whole_body(LARGER[ELDREDA], 0);
+    put_earlier_clip("Stand", "", 1, 1, UINT32_MAX, 2, 0, 0, 0);
+    put_chest_clip("Walk", CALM, 0, CLIP_FRAMES, 1);
+    put_chest_clip("Attack", FIGHTING, 1, CLIP_FRAMES, 1);
+    put_chest_clip("Dance", WORKED_OUT, 0, FRAMES, 3);       /* as long as the dance: it was worked out and says nothing */
+    uint32_t goes_with = close_file("CHARACTR", 26);
+    write_file(HERE, L"Eldreda.clips", file_bytes, file_size);
+    file_size = 20;
+    put_names(ELDREDA, "Moonlit");
+    put_number(goes_with);
+    put_counts_of(1, 2);
+    for (uint32_t b = 0; b < BONES; b++) put_number(b);
+    put_number(UINT32_MAX);
+    put_number(0); put_number(0); put_number(2); put_number(0);    /* her texture, her shape and her clips */
+    put_whole_body(LARGER[ELDREDA], 1);
+    put_earlier_clip("Attack", "", 5, 0, UINT32_MAX, CLIP_FRAMES, 0, 0, 1);    /* all that moves in it is in the other file */
+    put_earlier_clip("Stand", "", 1, 1, UINT32_MAX, 2, 0, 0, 0);
+    close_file("CHARACTR", 26);
+    write_file(HERE, L"Eldreda.Moonlit.clips", file_bytes, file_size);
+}
+#define HER_CLIPS_ARE "clips Eldreda.clips\noutfit-clips Eldreda.Moonlit.clips\n"
+
+/* ---- What comes out ---- */
+
+static struct place line_of(const struct result *r, int outfit, int f, int bone)    /* rad; how a bone is turned from how it was built */
+{
+    struct posed p = pose(r, ELDREDA, outfit, f);
+    struct turn t = then(undone(built[bone].turn), p.own[bone]);
+    if (t.w < 0) t = (struct turn){ -t.x, -t.y, -t.z, -t.w };
+    double sine = sqrt(t.x * t.x + t.y * t.y + t.z * t.z), by_much = sine < 1e-9 ? 2 : 2 * atan2(sine, t.w) / sine;
+    return (struct place){ t.x * by_much, t.y * by_much, t.z * by_much };
+}
+static struct place gone(const struct result *r, int outfit, int f, int bone)       /* m; from where it was built, as its parent sees it */
+{
+    const float *k = track_at(&r->dances[ELDREDA][outfit], 0, bone, f);
+    if (!k) { printf("she has no movement of her own there\n"); exit(1); }
+    return off(by((struct place){ k[0], k[1], k[2] }, 1 / LARGER[ELDREDA]), built[bone].place);
+}
+
+static double in_chest(const struct posed *p, int part)     /* m; how deep one part of her left arm is in the left side */
+{
+    double most = -1;
+    for (int k = 0; k < PARTS[part].count; k++)
+        most = max(most, CHEST_WIDE * p->larger - length_of(off(hangs(p, PARTS[part].bone, PARTS[part].at[k]), hangs(p, CHEST1, CHEST_MIDDLE))));
+    return most;
+}
+static double most_in(const struct result *r, int outfit, double (*deep)(const struct posed *p, int part), int part)
+{
+    double most = -1;
+    for (int f = 340; f < 380; f++) { struct posed p = pose(r, ELDREDA, outfit, f); most = max(most, deep(&p, part)); }
+    return most;
+}
+
+static int is_chest(int b) { return (b >= CHEST && b <= CHEST4) || (b >= CHEST + RIGHT && b <= CHEST4 + RIGHT); }
+static int same_but_for(const struct result *r, int (*may)(int bone), int first, int last)    /* bit by bit; may: which bones go otherwise in these frames */
+{
+    static const int NUMBERS[] = { 3, 4 };
+    for (int outfit = 0; outfit < 2; outfit++) for (int b = ALL; b < MOONLIT_BONES; b++) for (uint32_t moves = 0; moves < 2; moves++) for (int f = 0; f < FRAMES; f++) {
+        const float *was = track_at(&as_it_was.dances[ELDREDA][outfit], moves, b, f), *is = track_at(&r->dances[ELDREDA][outfit], moves, b, f);
+        if (may(b) && f >= first && f <= last) continue;
+        if (!was != !is || (is && memcmp(was, is, NUMBERS[moves] * sizeof *is))) return 0;
+    }
+    return 1;
+}
+
+/* ---- The tests ---- */
+
+enum { SHAKES_FROM = 300, TURNS_FOR = 30, SHAKES_UNTIL = SHAKES_FROM + TURNS_FOR };
+static const double SHAKES = 90;                             /* degrees; so far her body turns, and stays there */
+static int shakes_from = SHAKES_FROM;
+static int shake(int who, int moonlit, int b, int f, struct turn *own)
+{
+    (void)moonlit;
+    if (who != ELDREDA || b != SPINE1) return 0;
+    *own = then(built[b].turn, round_about((struct place){ 0, 1, 0 }, SHAKES * from_to(f, shakes_from, shakes_from + TURNS_FOR)));
+    return MOVES;
+}
+
+static void it_lags_behind(void)
+{
+    danced = shake;
+    elbow_goes = NULL;
+    write_all(ELDREDA, HER_CLIPS_ARE);
+    check(run_on("dance.txt", "", "Two", "arms-only") == 0, "a section is cleared without a word on her chest");
+    struct result r = carried("arms-only");
+    check(same_dances(&r, &as_it_was), "and her chest stays as it is");
+    free_result(&r);
+
+    check(run_on("dance.txt", "", "--chest Two", "lags") == 0 && strstr(said, "Eldreda's chest, Moonlit"), "with --chest her chest goes along, in either outfit");
+    r = carried("lags");
+    check(same_but_for(&r, is_chest, FIRST, LAST) && same_dance(&r, &as_it_was, LINDVERNE), "nothing changes but the bones of her chest, and only in the section; who has no line \"clips\" is left as she is");
+    for (int outfit = 0; outfit < 2; outfit++) {
+        double before = 0, first = 0, furthest = 0, after = 0, off_rule = 0, jump = 0;
+        for (int f = FIRST; f <= LAST; f++) for (int side = 0; side <= RIGHT; side += RIGHT) {
+            struct place line = line_of(&r, outfit, f, CHEST1 + side), was = line_of(&r, outfit, f - 1, CHEST1 + side);
+            double as_far = length_of(line);
+            if (f < SHAKES_FROM) before = max(before, as_far);
+            if (f == SHAKES_FROM + 10) first = line.y;
+            if (f > SHAKES_UNTIL + 60) after = max(after, as_far);
+            furthest = max(furthest, fabs(line.y));
+            jump = max(jump, length_of(off(line, was)));
+            for (int k = 0; k < 4; k++) {
+                struct place goes = gone(&r, outfit, f, CHEST1 + k + side), turned = line_of(&r, outfit, f, CHEST1 + k + side);
+                off_rule = max(off_rule, max(length_of(off(goes, (struct place){ GOES_ASIDE[k] * line.y, GOES_UP * line.z, GOES_AHEAD[k] * line.z })), length_of(off(turned, by(line, TURNS_ALONG[k])))));
+            }
+        }
+        if (failed) printf("  before %.5f, first %.4f, furthest %.4f, after %.5f, off the rule %.6f, jump %.4f\n", before, first, furthest, after, off_rule, jump);
+        check(before < 1e-3, "while she stands still it is as she stands");
+        check(first < -0.005, "when her body turns to one side it stays behind on the other");
+        check(furthest > CALM * 1.2 && furthest <= FIGHTING + 1e-4, "it goes as far as in her clips of combat, and no further than in any clip of hers");
+        check(after < 0.01, "and a second later it has come to rest");
+        check(off_rule < 5e-4, "all four go together as in her own clips, whatever the clip of the dance itself says");
+        check(jump < 0.1, "it does not jump");
+    }
+    check(run_on("dance.txt", "set OMP_THREAD_LIMIT=1&& ", "--chest Two", "lags-one-core") == 0, "one core does it too");
+    struct result alone = carried("lags-one-core");
+    check(same_dances(&alone, &r), "and gives the same bytes as all of them");
+    free_result(&r); free_result(&alone);
+}
+
+/* Her body is turning as the section begins. */
+static void where_a_section_begins(void)
+{
+    shakes_from = FIRST - 15;
+    danced = shake;
+    elbow_goes = NULL;
+    write_all(ELDREDA, HER_CLIPS_ARE);
+    shakes_from = SHAKES_FROM;
+    check(run_on("dance.txt", "", "--chest Two", "begins") == 0 && run_on("dance.txt", "", "--chest --frames 30-749 Two", "begins-all") == 0, "a section begins while her body turns");
+    struct result r = carried("begins"), all = carried("begins-all");
+    double jump = 0, apart = 0, moves = 0;
+    for (int f = FIRST; f <= LAST; f++) {
+        struct place line = line_of(&r, 0, f, CHEST1);
+        if (f < FIRST + 2) jump = max(jump, length_of(off(line, line_of(&r, 0, f - 1, CHEST1))));
+        if (f >= FIRST + 15 && f < LAST - 15) { moves = max(moves, length_of(line)); apart = max(apart, length_of(off(line, line_of(&all, 0, f, CHEST1)))); }
+    }
+    printf("  goes over by %.4f in the first two frames; %.6f apart of %.4f\n", jump, apart, moves);
+    check(jump < 0.02, "her chest goes over from how it is before the section, and does not jump");
+    check(moves > 0.02 && apart < 1e-3, "and a few frames further in it goes as if the section had begun long before");
+    free_result(&r); free_result(&all);
+}
+
+static const struct lies ACROSS_HER = { { -0.54, -0.65, 0.63 }, { 0.93, 0.36, 0.02 } }, AT_HER_SIDE = { { 0.35, -0.75, 0.56 }, { 0, -0.2, 0.98 } }, INTO_HER = { { -0.54, -0.65, 0.42 }, { 0.93, 0.36, 0.02 } };
+
+static void it_gives_way(void)
+{
+    they_dance_so(ELDREDA, 0, ACROSS_HER, 300, 420, HER_CLIPS_ARE);
+    double was = most_in(&as_it_was, 0, in_chest, SLEEVES);
+    check(run_on("dance.txt", "", "--chest Two", "forearm") == 0, "a forearm lies across her chest");
+    struct result r = carried("forearm");
+    for (int outfit = 0; outfit < 2; outfit++) {
+        double is = most_in(&r, outfit, in_chest, SLEEVES), alike = 0, turned = 0, other = 0, jump = 0, early = 0;
+        struct place back_by = gone(&r, outfit, 360, CHEST1);
+        for (int f = FIRST; f <= LAST; f++) {
+            struct place first = gone(&r, outfit, f, CHEST1);
+            for (int k = 1; k < 4; k++) alike = max(alike, length_of(off(gone(&r, outfit, f, CHEST1 + k), first)));
+            jump = max(jump, length_of(off(first, gone(&r, outfit, f - 1, CHEST1))));
+            turned = max(turned, length_of(line_of(&r, outfit, f, CHEST)));
+            struct posed unmoved = pose(&as_it_was, ELDREDA, outfit, f);
+            if (f < 360 && in_chest(&unmoved, SLEEVES) < 0 && in_chest(&unmoved, SLEEVES + 1) < 0) early = max(early, -first.z);
+            other = max(other, max(length_of(gone(&r, outfit, f, CHEST1 + RIGHT)), length_of(line_of(&r, outfit, f, CHEST + RIGHT))));
+        }
+        if (failed) printf("  %.4f m deep before, %.4f now; set back %.4f %.4f %.4f, not alike by %.6f, turned %.4f, the other side %.5f, jump %.4f\n", was, is, back_by.x, back_by.y, back_by.z, alike, turned, other, jump);
+        check(was > 0.012 && is < 0.0075, "her chest gives way until the forearm only touches it");
+        check(back_by.z < -0.004 && length_of(back_by) <= 0.0201 && fabs(back_by.x) < 0.3 * -back_by.z, "it is set back, hardly sideways, and by 2 cm at most");
+        check(alike < 1e-5 && turned < 1e-3, "as one piece, and without turning");
+        check(other < 2e-3, "the other side stays where it is");
+        check(jump < 0.004 && early > 1e-4, "it comes and goes smoothly, and begins a little before the arm is there");
+    }
+    check(same_but_for(&r, is_chest, FIRST, LAST), "the arm stays where it is, as the chest was enough");
+    free_result(&r);
+
+    they_dance_so(ELDREDA, 0, AT_HER_SIDE, 300, 420, HER_CLIPS_ARE);
+    was = most_in(&as_it_was, 0, in_chest, UPPER_SLEEVE);
+    check(run_on("dance.txt", "", "--chest Two", "upper-arm") == 0, "an upper arm is pressed against her chest");
+    r = carried("upper-arm");
+    double is = most_in(&r, 0, in_chest, UPPER_SLEEVE), most = 0, sideways = 0;
+    for (int f = FIRST; f <= LAST; f++) { struct place line = line_of(&r, 0, f, CHEST); most = max(most, line.y); sideways = max(sideways, max(fabs(line.x), fabs(line.z))); }
+    if (failed) printf("  %.4f m deep before, %.4f now; turned by %.4f, and %.5f about other lines\n", was, is, most, sideways);
+    check(most > 0.03 && most <= 0.2619 && sideways < 1e-3, "the side turns inwards, by 15 degrees at most");
+    check(is < was - 0.002, "and the arm is less deep in it");
+    free_result(&r);
+}
+
+static int goes_out(int b) { return is_chest(b) || b == UPPER_ARM || b == HAND || b == TWIST || b == TWIST3; }
+static void an_elbow_goes_out(void)
+{
+    they_dance_so(ELDREDA, 0, INTO_HER, 300, 420, HER_CLIPS_ARE);
+    double was = most_in(&as_it_was, 0, in_chest, SLEEVES), off_by = 0, turned = 0, jump = 0, furthest = 0, aside = 0;
+    check(run_on("dance.txt", "", "--chest Two", "elbow") == 0, "a forearm is deeper in her chest than that can give way");
+    struct result r = carried("elbow"), arms;
+    check(run_on("dance.txt", "", "Two", "elbow-arms") == 0, "the arms alone are cleared too");
+    arms = carried("elbow-arms");
+    was = most_in(&arms, 0, in_chest, SLEEVES);
+    double is = most_in(&r, 0, in_chest, SLEEVES);
+    for (int f = FIRST; f <= LAST; f++) {
+        struct posed a = pose(&arms, ELDREDA, 0, f), b = pose(&r, ELDREDA, 0, f), before = pose(&r, ELDREDA, 0, f - 1), arm_before = pose(&arms, ELDREDA, 0, f - 1);
+        off_by = max(off_by, length_of(off(a.at[HAND], b.at[HAND])));
+        turned = max(turned, length_of((struct place){ 2 * (a.round[HAND].x - b.round[HAND].x), 2 * (a.round[HAND].y - b.round[HAND].y), 2 * (a.round[HAND].z - b.round[HAND].z) }));
+        double out = length_of(off(a.at[FOREARM], b.at[FOREARM]));
+        furthest = max(furthest, out);
+        aside = max(aside, b.at[FOREARM].x - a.at[FOREARM].x);
+        jump = max(jump, fabs(out - length_of(off(arm_before.at[FOREARM], before.at[FOREARM]))));
+    }
+    printf("  %.4f m deep before, %.4f now; the elbow goes by %.4f m, %.4f in one frame; the hand is %.6f m off and turned by %.6f\n", was, is, furthest, jump, off_by, turned);
+    check(was > 0.025 && is < was - 0.005 && furthest > 0.01, "the elbow goes out, and the forearm with it");
+    check(aside < 1e-4, "away from her, and never towards her");
+    check(off_by < 1e-4 && turned < 1e-3, "while the hand stays where and as it is");
+    check(jump < 0.004, "and that without a jump");
+    check(same_but_for(&r, goes_out, FIRST, LAST), "nothing else changes");
+    free_result(&r); free_result(&arms);
+}
+
+static void what_is_refused(void)
+{
+    write_all(ELDREDA, "");
+    check(run_on("dance.txt", "", "--chest Two", "refused") && strstr(said, "no line \"clips\"") && !read_bytes("out\\refused", "dance.txt").at, "without a line \"clips\" it is refused, and nothing is written");
+    write_all(ELDREDA, "clips Eldreda.Moonlit.clips\noutfit-clips Eldreda.clips\n");
+    check(run_on("dance.txt", "", "--chest Two", "refused") && strstr(said, "it is an outfit's file"), "so is an outfit's file for her default outfit");
+    write_all(ELDREDA, "clips Eldreda.clips\noutfit-clips Eldreda.clips\n");
+    check(run_on("dance.txt", "", "--chest Two", "refused") && strstr(said, "was not made together"), "and one that does not go with the other");
+    write_all(ELDREDA, "clips Eldreda.clips\n");
+    check(run_on("dance.txt", "", "--chest Two", "refused") && strstr(said, "Eldreda has no line \"outfit-clips\""), "and clips for one outfit only");
+}
+
+int main(void)
+{
+    hang_clothes();
+    shape_her();
+    make_all();
+    write_clips();
+    it_lags_behind();
+    where_a_section_begins();
+    it_gives_way();
+    an_elbow_goes_out();
+    what_is_refused();
+    printf("%d passed, %d failed\n", passed, failed);
+    return failed > 0;
+}

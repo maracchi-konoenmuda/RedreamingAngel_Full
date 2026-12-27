@@ -1,9 +1,9 @@
-# 3_clear: arms and hands, kept out of the clothes
+# 3_clear: arms and hands, kept out of the clothes, and a chest that goes along with them
 
-- **In:** the name of a section; the dance's text file; from `data/` what it names: the three in both outfits and their dances. No reading is needed: any dance will do, the rough cut too
+- **In:** the name of a section; the dance's text file; from `data/` what it names: the three in both outfits and their dances; for `--chest` also their files of the earlier project. No reading is needed: any dance will do, the rough cut too
 - **Out:** in `data/8_carried_over/<section>, cleared/` the whole dance with the arms of this section out of clothes and body, and a dance's text by which the review room shows it
 
-      build\clear.exe [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+      build\clear.exe [--chest] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
 It takes about 1.5 s for a section, and 13 s for the whole song. To clear a section that was carried over, name the dance's text that came out of that:
 
@@ -11,6 +11,7 @@ It takes about 1.5 s for a section, and 13 s for the whole song. To clear a sect
 
 | Option | What it changes |
 |---|---|
+| `--chest` | once the arms are cleared, the chest goes along with the dance, [as below](#the-chest). For a section that was just carried over, and once only |
 | `--frames 1200-1440` | these frames of the timeline instead of the section's |
 | `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
 
@@ -31,6 +32,22 @@ An arm is too deep where the check finds it so: 97 % of it, from the elbow on, m
 
 **What it leaves it says**, each with dancer, arm, outfit, depth and frames: `STILL TOO DEEP`. Mostly that is where a section begins or ends while the arm is in the clothes in the next section too: it would have to jump there. It is given 1 cm of way for each 4 frames. `--frames` with some frames on both sides, or the next section, cures it.
 
+## The chest
+
+A section that was carried over still has the chest of the dance before it. So the order is: carry over, `clear --chest`, then hair and clothes ([#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21)), which hang on the chest and need it as it stays, then `clear` once more without `--chest`. Without `--chest` no bone of the chest is touched.
+
+    .\build\clear.exe --chest --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+
+The rule and its numbers are those of the earlier project, whose outcome the owner has accepted. Each outfit is worked out for itself, by the skins as they are drawn:
+
+1. **It lags behind** her body, swings on and comes to rest. How far the four bones of each side go, and how they go together, is learned each time from all clips that the game's animators made for her, combat too. No bone goes further than in one of these. For this the dance's text names her files of the earlier project, by `clips` and `outfit-clips`; whoever has no such lines is left as she is.
+2. **It gives way.** Where a forearm or a hand is more than 5 mm in her, that side is set back as one piece, by 2 cm at most and hardly sideways. For an upper arm it turns inwards, by 15 degrees at most. Both come and go over a few frames.
+3. **The elbow goes out** where the arm is too deep even so, by 15 degrees at most about the line from shoulder to hand. The hand stays where and as it is.
+
+At both ends of the section all this goes over into the dance as it is, within 12 frames. It takes about 5 s for Build 1, and up to a minute and a half for a long section with arms at the chest all the time.
+
+**Only once:** nothing tells an elbow that already went out from one that the dancer has there. So with `--chest` a second time it may go out further, by up to 15 degrees again. To do it anew, begin with the section as it was carried over.
+
 ## What it does not do
 
 - look at a cape, at ribbons or hair, or at another dancer: whether an arm came into one of the other two, the check says
@@ -46,6 +63,10 @@ An arm is too deep where the check finds it so: 97 % of it, from the elbow on, m
 | `give_way.c` | works out how a stiff arm gives way over a run of frames: the least, the most even, and out of the clothes |
 | `solve.c` | solves the equations for that |
 | `rounding.c` | the small bones round elbow and shoulder |
+| `goes_along.c` | the chest gives way to the arms, and elbows go out |
+| `shots.c` | her body, chest and arms in each frame: how deep an arm is in her as she is drawn |
+| `chest.c` | one side of her chest: how it lags behind, and how far it may go |
+| `own_clips.c` | how the bones of her chest go in her own clips, from her file of the earlier project |
 | `worn.c` | a dancer in one outfit: how deep her arms are, how far out her clothes |
 | `tracks.c` | the keys of a dance, changed in place |
 

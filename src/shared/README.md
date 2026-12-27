@@ -26,6 +26,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `shoulder.c` | how far a shoulder goes up with its arm in the game's clips |
 | `skin.c` | chooses points of her skin, clothes, soles or face, and tells where they are in a pose |
 | `clothes.c` | how far out clothes and body are round her hips, and how deep an arm is in them |
+| `drawn_body.c` | the surface of her body as it is drawn: which of its triangles are seen from outside, whether a place is in her, and where on her it is nearest to. Which bones carry the part that is meant is for the caller to say |
 | `touch.h` | where the middle of a palm is, when a hand is where a line `reach` has it, and which way is out there |
 | `skeleton.c` | anybody's bones in doubles, by names that are the same for everybody |
 | `exact.h` | places and turns in doubles |
