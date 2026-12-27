@@ -43,28 +43,23 @@ struct head_values {         /* of the head that a part belongs to, on the stage
 /* What glows is spread over so many pictures: one of half the size, one of half that, and so on. */
 #define GLOW_SIZES 7
 
-struct paint {               /* of one material */
-    float4 color;            /* multiplies the texture */
-    float4 piece;            /* the piece of the textures that is used: width and height, left and first row */
-    uint has_back;           /* 1: from behind she has another place in the textures */
-    uint skin;               /* which of the stuffs is skin; STUFFS for none */
-    uint glows;              /* 1: the finish says where it shines by itself, and there no matcap is seen */
-    uint matcaps_painted;    /* 1: the finish says where the matcaps are seen */
-    float bumps, metallic, glossiness, highlights;    /* how much there is of each */
-    float line_width;        /* so many times as thick as the usual outline */
-    float line_back;         /* m; so far marks may push it back */
-    float2 nose_line;        /* how squarely one must look at her for it, seen from below and from her height; 1 is straight at her */
+struct paint {               /* of one material. What each value says stands in src/shared/form.h, at the one of the same name in file_material */
+    float4 color, piece;
+    uint has_back;           /* 1: from behind she has another place in the textures. Not from the file: faces and eyes have none */
+    uint skin, glows, matcaps_painted;
+    float bumps, metallic, glossiness, highlights;
+    float line_width, line_back;
+    float2 nose_line;
     struct stuff stuffs[STUFFS];
 };
 
-/* The textures of a material, in this order. */
+/* The textures of a material, in this order. What their colors say stands in src/shared/form.h too. */
 #define TEXTURE_COLORS 0
-#define TEXTURE_NORMALS 1       /* red, green: the way it faces; blue: lighter or darker than its place would have it */
-#define TEXTURE_MADE_OF 2       /* red: which stuff, the first from 0.8 up; green: metal; blue: where it shines */
-#define TEXTURE_FINISH 3        /* green: gloss; blue: where the matcap is seen, or where it shines by itself */
-#define TEXTURE_MATCAPS 4       /* of each stuff a picture of a ball made of it */
-#define TEXTURE_FACE_MAP 1      /* of faces and eyes, which have no bumps. Red: how far round her head the light may go before a point is in shadow;
-                                   green: how softly the shadow begins; blue: the spot on her nose; alpha: 0 where it is the way she faces that counts */
+#define TEXTURE_NORMALS 1
+#define TEXTURE_MADE_OF 2
+#define TEXTURE_FINISH 3
+#define TEXTURE_MATCAPS 4       /* one of each stuff */
+#define TEXTURE_FACE_MAP 1      /* of faces and eyes, which have no bumps */
 #define TEXTURE_EYE_COLORS 9
 #define TEXTURES_OF_MATERIAL 10
 

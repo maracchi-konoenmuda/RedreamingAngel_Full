@@ -44,22 +44,34 @@ enum look { LOOK_AS_PAINTED, LOOK_DRAWN, LOOK_FACE, LOOK_EYES, LOOKS };
 
 struct file_material {
     char name[NAME_ROOM];
-    int32_t texture;                 /* its colors; -1 for none */
+    int32_t texture;                 /* its colors; -1 for none. In faces the alpha says where the line of the nose lies: 0 where it is drawn whole */
     uint32_t laid_over;              /* 1: lies over what is behind it, as much as its alpha says */
     uint32_t both_sides;             /* 1: is seen from behind too */
-    float4 color, piece;             /* as in paint */
-    uint32_t look;
-    int32_t normals, made_of, finish, matcaps[STUFFS];    /* textures; -1 for none. A drawn look has the first three */
-    uint32_t skin, glows, matcaps_painted;                /* these and the next as in paint */
-    float bumps, metallic, glossiness, highlights, line_width, line_back;
+    float4 color;                    /* multiplies the texture */
+    float4 piece;                    /* the piece of the textures that is used: width and height, left and first row; the whole is 1 by 1 */
+    uint32_t look;                   /* enum look */
+
+    /* Textures, -1 for none. A drawn look has the first three. */
+    int32_t normals;                 /* red, green: the way it faces; blue: lighter or darker than its place would have it */
+    int32_t made_of;                 /* red: which stuff, the first from 0.8 up, the last below 0.2; green: metal; blue: where it shines */
+    int32_t finish;                  /* red: of bangs, how much they cover; green: gloss; blue: what glows and matcaps_painted say */
+    int32_t matcaps[STUFFS];         /* of each stuff a picture of a ball made of it */
+
+    uint32_t skin;                   /* which of the stuffs is skin; STUFFS for none */
+    uint32_t glows;                  /* 1: the finish says where it shines by itself, and there no matcap is seen */
+    uint32_t matcaps_painted;        /* 1: the finish says where the matcaps are seen; 0: everywhere */
+    float bumps, metallic, glossiness, highlights;    /* how much there is of each; they multiply what the textures say */
+    float line_width;                /* of the outline: so many times as thick as the usual one; 0 for none */
+    float line_back;                 /* m; so far a vertex's marks may push the outline back */
     struct stuff stuffs[STUFFS];
-    int32_t face_map;                /* for LOOK_FACE and LOOK_EYES: a texture, see TEXTURE_FACE_MAP */
+    int32_t face_map;                /* a texture, for LOOK_FACE and LOOK_EYES. Red: how far round her head the light may go before a point is in shadow;
+                                        green: how softly the shadow begins; blue: the spot on her nose; alpha: 0 where it is the way she faces that counts */
     int32_t eye_colors;              /* for LOOK_EYES: a texture of 16 by 16 colors; each piece of the eyes is multiplied by one */
-    float2 nose_line;                /* as in paint */
+    float2 nose_line;                /* how squarely one must look at her for it, seen from below and from her height; 1 is straight at her */
     uint32_t fades;                  /* 1: bangs that let through what shows_through. Only of a drawn look */
     uint32_t shows_through;          /* 1: a brow or the like. Only of a face */
     uint8_t more_look[32];           /* what shines by itself after a texture of its own, and edges of a color of their own; no outfit of the three has them */
-};    /* paint and TEXTURE_FACE_MAP: src/5_play/layout.h */
+};
 
 struct file_joint { uint32_t bone; struct matrix from_mesh; };    /* from_mesh: from where the vertices are given to how the bone sees them */
 struct file_patch { uint32_t first, count, material; };         /* indices that share a material; or a material that is none of hers: never seen. See SHADES_FACE */
