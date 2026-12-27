@@ -47,9 +47,10 @@ struct file_material {
 };
 
 struct file_joint { uint32_t bone; struct matrix from_mesh; };    /* from_mesh: from where the vertices are given to how the bone sees them */
-struct file_patch { uint32_t first, count, material; };         /* indices that share a material; or a material that is none of hers: never seen */
+struct file_patch { uint32_t first, count, material; };         /* indices that share a material; or a material that is none of hers: never seen. See SHADES_FACE */
 
 #define NO_BONE UINT32_MAX
+#define SHADES_FACE (UINT32_MAX - 1)    /* a patch with this for a material is never seen: its shadow falls on the face */
 enum { PART_SHOWN = 1 };             /* others are weapons and the like */
 struct file_part {
     char name[NAME_ROOM];

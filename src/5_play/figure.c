@@ -9,6 +9,8 @@
 #include "figure_ps.h"
 #include "face_ps.h"
 #include "eyes_ps.h"
+#include "hair_shade_vs.h"
+#include "hair_shade_ps.h"
 #include "look_ps.h"
 #include "line_vs.h"
 #include "line_ps.h"
@@ -36,11 +38,17 @@ struct figure {
 };
 
 static int white, clear;
-static ID3D12PipelineState *depth_only[2], *solid[2], *drawn[2], *laid_over[2], *faces[2], *eyes[2], *outline;    /* [1]: seen from both sides */
+static ID3D12PipelineState *depth_only[2], *solid[2], *drawn[2], *laid_over[2], *faces[2], *eyes[2];    /* [1]: seen from both sides */
+static ID3D12PipelineState *outline, *hair_shade;
 
 static bool is_seen(const struct character *her, const struct part *part, const struct file_patch *patch)
 {
     return part->head->shown == PART_SHOWN && patch->material < her->material_count && patch->count;
+}
+
+static bool shades_face(const struct part *part, const struct file_patch *patch)
+{
+    return part->head->shown == PART_SHOWN && patch->material == SHADES_FACE && patch->count;
 }
 
 static void take_parts(struct figure *f)
@@ -126,6 +134,7 @@ void figure_start(void)
     white = gpu_texture(ONE_WHITE_PIXEL, DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, false);
     clear = gpu_texture(ONE_CLEAR_PIXEL, DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, false);
     outline = gpu_pipeline(line_vs, sizeof line_vs, line_ps, sizeof line_ps, GPU_OTHER_SIDE | GPU_HIDDEN | GPU_HIDES);
+    hair_shade = gpu_pipeline(hair_shade_vs, sizeof hair_shade_vs, hair_shade_ps, sizeof hair_shade_ps, GPU_ASIDE);
     for (int both = 0; both < 2; both++) {
         unsigned side = both ? 0 : GPU_ONE_SIDE;
         depth_only[both] = gpu_pipeline(figure_vs, sizeof figure_vs, NULL, 0, side | GPU_HIDDEN | GPU_HIDES);
@@ -140,6 +149,7 @@ void figure_start(void)
 void figure_stop(void)
 {
     ID3D12PipelineState_Release(outline);
+    ID3D12PipelineState_Release(hair_shade);
     for (int both = 0; both < 2; both++) {
         ID3D12PipelineState_Release(depth_only[both]);
         ID3D12PipelineState_Release(drawn[both]);
@@ -223,7 +233,7 @@ static void place_parts(struct figure *f, const struct pose *pose)
     for (uint32_t i = 0; i < f->her->part_count; i++) {
         const struct part *part = &f->her->parts[i];
         bool there = false;
-        for (uint32_t k = 0; k < part->head->patches; k++) there |= is_seen(f->her, part, &part->patches[k]);
+        for (uint32_t k = 0; k < part->head->patches; k++) there |= is_seen(f->her, part, &part->patches[k]) || shades_face(part, &part->patches[k]);
         f->parts[i].is_there = there;
         if (!there) continue;
         f->parts[i].vertices = place_vertices(f, i, pose->shapes);
@@ -232,24 +242,38 @@ static void place_parts(struct figure *f, const struct pose *pose)
     }
 }
 
-/* All is drawn once in each of these, in this order. */
+/* All is drawn once in each of these, in this order; from HAIR_SHADE to EYES one figure after the other. */
 enum layer {
     DEPTH,         /* how far away all is that hides what is behind it: the light along the edges asks for it */
-    SOLID,
+    HAIR_SHADE,    /* where her hair shades her face, before the face asks for it */
+    FACES,
+    EYES,
+    SOLID,         /* all others */
     OUTLINES,
     LAID_OVER,     /* last, or there would be nothing yet for it to lie over */
+    LAYERS,
 };
 
 static ID3D12PipelineState *pipeline_for(enum layer layer, const struct file_material *m)
 {
-    bool both = m->both_sides != 0;
-    if ((layer == LAID_OVER) != (m->laid_over != 0)) return NULL;
+    bool both = m->both_sides != 0, laid = m->laid_over != 0, of_face = m->look == LOOK_FACE || m->look == LOOK_EYES;
     switch (layer) {
-    case DEPTH: return depth_only[both];
-    case SOLID: return m->look == LOOK_DRAWN ? drawn[both] : m->look == LOOK_FACE ? faces[both] : solid[both];
-    case OUTLINES: return m->look == LOOK_DRAWN && m->line_width > 0 ? outline : NULL;
-    default: return m->look == LOOK_EYES ? eyes[both] : laid_over[both];
+    case DEPTH: return !laid ? depth_only[both] : NULL;
+    case FACES: return m->look == LOOK_FACE ? faces[both] : NULL;
+    case EYES: return m->look == LOOK_EYES ? eyes[both] : NULL;
+    case SOLID: return laid || of_face ? NULL : m->look == LOOK_DRAWN ? drawn[both] : solid[both];
+    case OUTLINES: return !laid && m->look == LOOK_DRAWN && m->line_width > 0 ? outline : NULL;
+    case LAID_OVER: return laid && !of_face ? laid_over[both] : NULL;
+    default: return NULL;
     }
+}
+
+/* What shades a face has no material. */
+static void use_material(ID3D12GraphicsCommandList *list, const struct figure *f, uint32_t material)
+{
+    ID3D12GraphicsCommandList_SetGraphicsRootConstantBufferView(list, GPU_ROOT_MORE_CONSTANTS,
+        ID3D12Resource_GetGPUVirtualAddress(f->paints) + material * sizeof(struct placed_paint));
+    gpu_use_texture_set(list, f->texture_sets[material]);
 }
 
 static void draw_layer(ID3D12GraphicsCommandList *list, const struct figure *f, enum layer layer)
@@ -264,15 +288,25 @@ static void draw_layer(ID3D12GraphicsCommandList *list, const struct figure *f, 
         ID3D12GraphicsCommandList_SetGraphicsRootConstantBufferView(list, GPU_ROOT_LAST_CONSTANTS, f->parts[i].head);
         for (uint32_t k = 0; k < her->parts[i].head->patches; k++) {
             const struct file_patch *patch = &her->parts[i].patches[k];
-            if (!is_seen(her, &her->parts[i], patch)) continue;
-            ID3D12PipelineState *pipeline = pipeline_for(layer, &her->materials[patch->material]);
+            bool seen = is_seen(her, &her->parts[i], patch), shades = layer == HAIR_SHADE && shades_face(&her->parts[i], patch);
+            ID3D12PipelineState *pipeline = shades ? hair_shade : seen ? pipeline_for(layer, &her->materials[patch->material]) : NULL;
             if (!pipeline) continue;
             ID3D12GraphicsCommandList_SetPipelineState(list, pipeline);
-            ID3D12GraphicsCommandList_SetGraphicsRootConstantBufferView(list, GPU_ROOT_MORE_CONSTANTS,
-                ID3D12Resource_GetGPUVirtualAddress(f->paints) + patch->material * sizeof(struct placed_paint));
-            gpu_use_texture_set(list, f->texture_sets[patch->material]);
+            if (seen) use_material(list, f, patch->material);
             ID3D12GraphicsCommandList_DrawIndexedInstanced(list, patch->count, 1, (UINT)(f->parts[i].first_index + patch->first), 0, 0);
         }
+    }
+}
+
+static void draw_layers(ID3D12GraphicsCommandList *list, int count, struct figure *const *figures, enum layer first, enum layer last)
+{
+    static const enum gpu_onto ONTO[LAYERS] = {
+        [DEPTH] = GPU_ONTO_DEPTH, [HAIR_SHADE] = GPU_ONTO_ASIDE, [FACES] = GPU_ONTO_COLORS, [EYES] = GPU_ONTO_COLORS,
+        [SOLID] = GPU_ONTO_COLORS, [OUTLINES] = GPU_ONTO_BOTH, [LAID_OVER] = GPU_ONTO_BOTH,
+    };
+    for (enum layer layer = first; layer <= last; layer++) {
+        gpu_draw_onto(ONTO[layer]);
+        for (int i = 0; i < count; i++) if (figures[i]) draw_layer(list, figures[i], layer);
     }
 }
 
@@ -293,7 +327,6 @@ static struct vector light_seen_along(const float *forward)
 void figures_draw(ID3D12GraphicsCommandList *list, int count, struct figure *const *figures, const struct pose *const *poses,
                   const struct camera *camera, float width_by_height)
 {
-    static const enum gpu_onto ONTO[] = { [DEPTH] = GPU_ONTO_DEPTH, [SOLID] = GPU_ONTO_COLORS, [OUTLINES] = GPU_ONTO_BOTH, [LAID_OVER] = GPU_ONTO_BOTH };
     struct camera_values values = camera_values(camera, width_by_height);
     struct vector light = light_seen_along(&values.forward.x);
     values.own_0 = light.x;
@@ -302,9 +335,8 @@ void figures_draw(ID3D12GraphicsCommandList *list, int count, struct figure *con
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof values / 4, &values, 0);
     ID3D12GraphicsCommandList_IASetPrimitiveTopology(list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     for (int i = 0; i < count; i++) if (figures[i]) place_parts(figures[i], poses[i]);
-    for (enum layer layer = DEPTH; layer <= LAID_OVER; layer++) {
-        gpu_draw_onto(ONTO[layer]);
-        for (int i = 0; i < count; i++) if (figures[i]) draw_layer(list, figures[i], layer);
-    }
+    draw_layers(list, count, figures, DEPTH, DEPTH);
+    for (int i = 0; i < count; i++) draw_layers(list, 1, &figures[i], HAIR_SHADE, EYES);
+    draw_layers(list, count, figures, SOLID, LAID_OVER);
     ID3D12GraphicsCommandList_IASetPrimitiveTopology(list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 }

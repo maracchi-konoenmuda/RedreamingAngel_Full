@@ -9,7 +9,43 @@
 ConstantBuffer<head_values> head : register(b2);
 
 /* Set by eye in the earlier viewer. */
+static const float HAIR_SHADOW_FALLS = 0.44;                      /* m, for what is marked most; what is, is marked a fiftieth of that or less */
+static const float HAIR_SHADOW_SOFTNESS = 0.0007;                 /* m, from its edge to either side */
 static const float3 SHADE_IS_PINK = float3(0.13, 0.075, 0.08);    /* of the light, that a face has in shadow too: or it would turn grey */
+
+/* ---- Where hair shades a face ---- */
+
+static const float SHADE_SIDE = 0.5;    /* m of the face's surroundings that hair_shade holds, from side to side */
+
+/* Where a place is in hair_shade: -1 to 1 from its left to its right and from its lower edge to its upper one. */
+float2 before_the_face(float3 place)
+{
+    float3 from_head = place - head.place;
+    return float2(dot(from_head, head.left), dot(from_head, head.top)) * 2 / SHADE_SIDE;
+}
+
+/* What hair_shade is drawn with: the hair's own form, moved the way its shadow falls. */
+float4 hair_shade_vs(uint id : SV_VertexID) : SV_Position
+{
+    vertex v = vertices[id];
+    float3 falls = -to_light * saturate(dot(to_light, head.faces)) * HAIR_SHADOW_FALLS * marks_of(v).r / 255.0;
+    return float4(before_the_face(pose(v).place + falls), 0.5, 1);
+}
+
+float hair_shade_ps() : SV_Target { return 1; }
+
+/* The mean over a small disc, so that the pixels of hair_shade are not seen. */
+float shade_of_hair(float3 place)
+{
+    float2 at = before_the_face(place) * float2(0.5, -0.5) + 0.5;
+    float all = 0;
+    for (uint i = 0; i < 16; i++) {
+        float2 way;
+        sincos(i * 2.39996, way.y, way.x);    /* the golden angle: they lie evenly */
+        all += hair_shade.SampleLevel(bounded, at + way * sqrt((i + 0.5) / 16) * HAIR_SHADOW_SOFTNESS / SHADE_SIDE, 0);
+    }
+    return all / 16;
+}
 
 /* ---- The light on a face ---- */
 
@@ -38,7 +74,8 @@ steps mixed(steps a, steps b, float share)
     return of;
 }
 
-float3 light_on_face(corner c, stuff s, bool is_skin, float metres)
+/* shaded: how much of it hair keeps from a point. */
+float3 light_on_face(corner c, stuff s, bool is_skin, float metres, float shaded)
 {
     /* The map is painted for light from the left of the face; for light from its right it is taken the other way round. */
     float from_left = dot(to_light, head.left);
@@ -51,7 +88,7 @@ float3 light_on_face(corner c, stuff s, bool is_skin, float metres)
 
     float painted = map.g > 0.4 && map.g < 0.95 ? map.g : here.g;
     float softness = painted < 0.4 || painted > 0.95 ? 0 : lerp(s.softness, 0.025, saturate(2.5 * (painted - 0.5)));
-    steps by_head = steps_on_face(round, may, softness);
+    steps by_head = mixed(steps_on_face(round, may, softness), steps_on_face(1, 0, softness), shaded);
 
     /* Under the jaw the map hands over to the way a point faces. A face has no second shadow. */
     float3 normal = unit(c.normal);
@@ -79,7 +116,8 @@ float4 face_ps(corner c) : SV_Target
     stuff s = material.stuffs[number];
     bool is_skin = number == 0 && c.marks.a < 128;
     float3 color = textures[TEXTURE_COLORS].Sample(smooth, c.uv).rgb * material.color.rgb;
-    float3 light = light_on_face(c, s, is_skin, length(eye - c.place));
+    float shaded = is_skin ? smoothstep(0.35, 0.7, dot(head.faces, to_light)) * shade_of_hair(c.place) : 0;
+    float3 light = light_on_face(c, s, is_skin, length(eye - c.place), shaded);
     if (!is_skin) color = enriched_bright(color, dot(unit(c.normal), to_light));
     return float4(as_seen(color * (0.96 * light + LIGHT_EVERYWHERE)), 1);
 }
@@ -92,6 +130,6 @@ float4 eyes_ps(corner c) : SV_Target
     float4 tint = textures[TEXTURE_EYE_COLORS].Load(int3(c.marks.r & 15, 15 - (c.marks.r >> 4), 0));
     float4 seen = textures[TEXTURE_COLORS].Sample(smooth, c.uv) * material.color;
     float3 color = enriched_bright(seen.rgb * 2 * tint.rgb, dot(unit(c.normal), to_light));
-    float3 light = light_on_face(c, material.stuffs[0], false, length(eye - c.place));
+    float3 light = light_on_face(c, material.stuffs[0], false, length(eye - c.place), 0);
     return float4(as_seen(color * (0.96 * light + LIGHT_EVERYWHERE)), seen.a * tint.a);
 }

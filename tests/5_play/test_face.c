@@ -5,23 +5,27 @@
  * All of them look at the audience, whichever way their heads are turned: so only the light tells how a head is turned. */
 #include "made_up_look.h"
 
-enum texture { GREY, MAP, TEXTURES };
+enum texture { GREY, MAP, EYE_COLORS_16, TEXTURES };
 enum { TEXTURE_SIDE = 64 };
+enum { GREEN_EYE = 2 * 16 + 3, CLEAR_EYE = 2 * 16 + 9 };    /* which of the eyes' colors */
 
 /* The map says how far round the head the light may go before a point is in shadow: none at u = 0, the most at u = 1.
  * Below, it hands over to the way a point faces. */
 static void put_texture(enum texture which)
 {
     put_words("made up", 64);
-    put_number(which == GREY ? 29 : 28); put_number(TEXTURE_SIDE); put_number(TEXTURE_SIDE); put_number(1); put_number(TEXTURE_SIDE * TEXTURE_SIDE * 4);
-    for (int y = 0; y < TEXTURE_SIDE; y++) for (int x = 0; x < TEXTURE_SIDE; x++) {
+    int side = which == EYE_COLORS_16 ? 16 : TEXTURE_SIDE;
+    put_number(which == GREY ? 29 : 28); put_number(side); put_number(side); put_number(1); put_number(side * side * 4);
+    for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) {
         uint8_t c[4] = { 170, 170, 170, 255 };
         if (which == MAP) { c[0] = (uint8_t)(255 * (x + 0.5) / TEXTURE_SIDE); c[1] = c[2] = 0; c[3] = y < TEXTURE_SIDE / 4 ? 0 : 255; }
+        /* A color for each number, the first in the last row: here only two are other than black. */
+        if (which == EYE_COLORS_16) { c[0] = c[2] = 0; c[1] = y == 13 && x == GREEN_EYE % 16 ? 128 : 0; c[3] = y == 13 && x == CLEAR_EYE % 16 ? 0 : 255; }
         put(c, 4);
     }
 }
 
-enum material { FACE, MATERIALS };
+enum material { FACE, EYE, MATERIALS, SHADES_FACE = -2 };    /* the last is none, but marks what throws the hair's shadow */
 static void put_material(enum material which)
 {
     plain_material(GREY);
@@ -30,14 +34,14 @@ static void put_material(enum material which)
     set_three(stuff(0, HALF_SHADOW), 0.5, 0.3, 0.3);
     set_three(stuff(1, HALF_SHADOW), 0.1, 0.1, 0.5);
     set_number(SKIN, 5);
-    (void)which;
+    if (which == EYE) { set_number(LOOK, 3); set_number(EYE_COLORS, EYE_COLORS_16); set_number(LAID_OVER, 1); }
     put(material, sizeof material);
 }
 
 /* ---- The faces ---- */
 
 enum { BY_MAP = 16, SECOND_STUFF = 1 };       /* what the third of a corner's marks says */
-enum face_of { AHEAD, TURNED_AWAY, TURNED_PAST, OWN_NUMBERS, OWN_NUMBERS_OTHERWISE, UNDER_THE_JAW, OF_OTHER_STUFF, FACES };
+enum face_of { AHEAD, TURNED_AWAY, TURNED_PAST, OWN_NUMBERS, OWN_NUMBERS_OTHERWISE, UNDER_THE_JAW, OF_OTHER_STUFF, EYED, FACES };
 static const struct face {
     double head_turned;                       /* degrees, towards the light if more than 0 */
     uint8_t marked;
@@ -51,6 +55,7 @@ static const struct face {
     [OWN_NUMBERS_OTHERWISE] = { 94, 0 },
     [UNDER_THE_JAW] = { 0, BY_MAP, 1 },
     [OF_OTHER_STUFF] = { 0, BY_MAP | SECOND_STUFF },
+    [EYED] = { 0, BY_MAP },
 };
 enum { COLUMNS = 5 };
 static const double APART = 0.55, HALF_FACE = 0.2;    /* m */
@@ -72,56 +77,71 @@ static void put_head(enum face_of face)
     put_floats(10, (double[]){ middle[0] - 1, middle[1] - 1, middle[2] + 0.85, 0, sin(half), 0, cos(half), 1, 1, 1 });
 }
 
-/* A square with u growing to her left and v upwards. */
-static void put_square(const char *name, enum face_of face, enum material of)
+/* What is on a face, or before it. Every one has the same head and marks as the face, but for its first mark. */
+struct square { const char *name; enum face_of face; enum material material; double left, up, before, half; uint8_t first_mark; };    /* m from the face's middle; left: hers */
+
+/* u grows to her left and v upwards. */
+static void put_square(const struct square *s)
 {
-    const struct face *f = &ALL[face];
-    const uint8_t marks[4] = { 0, 128, f->marked, 0 };
+    const struct face *f = &ALL[s->face];
+    const uint8_t marks[4] = { s->first_mark, 128, f->marked, 0 };
     const double toward[3] = { 0, 0, 1 }, away[3] = { -0.72, -0.62, 0.31 };
     double middle[3];
-    face_middle(face, middle);
-    put_part_head(name, 1, 4, 6, FIRST_HEAD + face);
+    face_middle(s->face, middle);
+    put_part_head(s->name, 1, 4, 6, FIRST_HEAD + s->face);
     for (int i = 0; i < 4; i++) {
-        double at[3] = { middle[0] - 1 + (i & 1 ? HALF_FACE : -HALF_FACE), middle[1] - 1 + (i & 2 ? HALF_FACE : -HALF_FACE), middle[2] + 0.85 };
+        double at[3] = { middle[0] - 1 - s->left + (i & 1 ? s->half : -s->half), middle[1] - 1 + s->up + (i & 2 ? s->half : -s->half), middle[2] + 0.85 + s->before };
         /* Where the light may go is, but by the map, in the place of what is seen from behind: for light from the left, and from the right. */
         put_vertex(at, (double[]){ 1 - (i & 1), i >> 1, 0.9, 0.1 }, f->turned_from_light ? away : toward, (double[]){ 1, 0, 0, 1 }, marks);
     }
     put_joint(1);
     put((uint32_t[]){ 0, 1, 2, 1, 3, 2 }, 6 * sizeof(uint32_t));
-    put_number(0); put_number(6); put_number(of);
+    put_number(0); put_number(6); put_number(s->material);
 }
 
-static const wchar_t *faces(const char *name)
+/* The eye pieces lie so that the face's shadow, which is mirrored here, goes through them. */
+static const struct square ON_THEM[] = {
+    { "Eye", EYED, EYE, 0, 0.1, 0.01, 0.08, GREEN_EYE },
+    { "Eye", EYED, EYE, 0, -0.1, 0.01, 0.08, CLEAR_EYE },
+};
+/* Hair before the middle of a face. The shadow it throws lies a mark of 128 lower and further from the light: 0.077 m each way. */
+static const struct square HAIR = { "HairShadow", AHEAD, SHADES_FACE, 0, 0.05, 0.05, 0.05, 128 };
+
+static const wchar_t *faces(const char *name, int with_hair)
 {
+    enum { MORE = sizeof ON_THEM / sizeof *ON_THEM };
     const wchar_t *folder = made_up_data(name);
     begin_character();
-    put_number(FIRST_HEAD + FACES); put_number(TEXTURES); put_number(MATERIALS); put_number(FACES); put_number(0); put_number(2); put_number(0);
+    put_number(FIRST_HEAD + FACES); put_number(TEXTURES); put_number(MATERIALS); put_number(FACES + MORE + with_hair); put_number(0); put_number(2); put_number(0);
     put_bone("Bone_Root", -1, 0);
     put_bone(MADE_UP[ELDREDA].hips, 0, 1);
     for (int i = 0; i < FACES; i++) put_head(i);
     for (int i = 0; i < TEXTURES; i++) put_texture(i);
     for (int i = 0; i < MATERIALS; i++) put_material(i);
-    for (int i = 0; i < FACES; i++) put_square("Face", i, FACE);
+    for (int i = 0; i < FACES; i++) put_square(&(struct square){ "Face", i, FACE, .half = HALF_FACE });
+    for (int i = 0; i < MORE; i++) put_square(&ON_THEM[i]);
+    if (with_hair) put_square(&HAIR);
     write_still(folder);
     return folder;
 }
 
 /* ---- Looking at the picture ---- */
 
-static struct picture seen;
+static struct picture plain, haired;
 static struct seen_camera from;
 
 /* u and v: where on the face. */
-static struct color_seen at(enum face_of face, double u, double v)
+static struct color_seen at_in(const struct picture *p, enum face_of face, double u, double v)
 {
     double place_at[3], right, down;
     face_middle(face, place_at);
     place_at[0] -= (2 * u - 1) * HALF_FACE;
     place_at[1] += (2 * v - 1) * HALF_FACE;
-    project(&seen, &from, place_at, &right, &down);
-    const unsigned char *found = pixel_at(&seen, right, down);
+    project(p, &from, place_at, &right, &down);
+    const unsigned char *found = pixel_at(p, right, down);
     return (struct color_seen){ found[2], found[1], found[0] };
 }
+static struct color_seen at(enum face_of face, double u, double v) { return at_in(&plain, face, u, v); }
 static double brightness(enum face_of face, double u, double v) { return sum(at(face, u, v)); }
 
 static void shadow_follows_the_light(void)
@@ -139,11 +159,38 @@ static void shadow_follows_the_light(void)
     check(skin.red > skin.blue + 20 && other.blue > other.red + 60, "each stuff has a shadow of its own hue");
 }
 
+static void eyes_lie_on_the_face(void)
+{
+    /* Within an eye that reaches from 0.3 to 0.7 of the face, the shadow begins at 0.85 of the eye. */
+    struct color_seen lit = at(EYED, 0.4, 0.75), shadowed = at(EYED, 0.68, 0.75);
+    check(lit.green > 120 && lit.red < 40 && lit.blue < 40, "each piece of the eyes has the color of its number");
+    check(shadowed.green < lit.green - 30, "the light on the eyes goes as on the face");
+    check(alike(at(EYED, 0.5, 0.25), at(AHEAD, 0.5, 0.25), 1), "what is clear is not seen");
+}
+
+static struct color_seen shaded_at(enum face_of face, double u, double v) { return at_in(&haired, face, u, v); }
+static int as_without_hair(enum face_of face, double u, double v) { return alike(at(face, u, v), shaded_at(face, u, v), 1); }
+
+static void hair_throws_its_shadow(void)
+{
+    /* The hair reaches from 0.375 to 0.625 across the face and from 0.5 to 0.75 upwards; its shadow lies 0.19 further left and lower. */
+    check(sum(shaded_at(AHEAD, 0.69, 0.43)) < brightness(AHEAD, 0.69, 0.43) - 100, "hair throws its shadow on the face, away from the light");
+    check(as_without_hair(AHEAD, 0.45, 0.68), "right behind the hair, towards the light, there is none, nor is the hair seen by what throws it");
+    check(as_without_hair(AHEAD, 0.69, 0.62) && as_without_hair(AHEAD, 0.5, 0.43), "it ends where the hair does");
+    check(as_without_hair(TURNED_AWAY, 0.45, 0.43) && as_without_hair(TURNED_AWAY, 0.4, 0.6), "looking away from the light, hair throws none");
+    check(as_without_hair(OF_OTHER_STUFF, 0.69, 0.43), "it falls on skin alone");
+}
+
 int main(void)
 {
-    show("face", faces("face"), "0 size 1600 1200\n0 write\n0 picture faces\n");
-    seen = open_picture("faces");
+    static const char SCRIPT[] = "0 size 1600 1200\n0 write\n0 picture faces\n";
+    show("face", faces("face", 0), SCRIPT);
+    plain = open_picture("faces");
     from = camera_written(0);
+    show("face-haired", faces("face", 1), SCRIPT);
+    haired = open_picture("faces");
     shadow_follows_the_light();
+    eyes_lie_on_the_face();
+    hair_throws_its_shadow();
     return finish();
 }
