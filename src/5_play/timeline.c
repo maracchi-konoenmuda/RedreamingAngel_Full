@@ -19,7 +19,6 @@ enum { MARKER_ABOVE = 4 };                  /* over the sections, and still belo
 enum { BARS_IN_A_GROUP = 4, TICK = 4, LEAST_BETWEEN_TICKS = 5 };
 enum { SIGN = 22, LEGEND_FROM = 920 };      /* a sign's width in the legend; in narrower windows it would meet the writing */
 static const double UNITS_HIGH = 1080;      /* a higher window gets larger letters, as one sits farther from it */
-static const double FRAMES = 60;            /* a second */
 static const double SAME_FRAME = 1e-4;      /* of a frame; the clock is not exact to the last digit */
 static const double CLIP_SHARE = 0.75;      /* of the sign for an open way out; the spec does not say how long the way out is */
 
@@ -280,7 +279,7 @@ static void time_in_words(double at, wchar_t to[16])
     swprintf_s(to, 16, L"%lld:%02lld.%02lld", hundredths / 6000, hundredths / 100 % 60, hundredths % 100);
 }
 
-static int frame_of(double at) { return (int)floor(at * FRAMES + SAME_FRAME); }
+static int frame_of(double at) { return (int)floor(at * FRAMES_A_SECOND + SAME_FRAME); }
 
 static void draw_panel(ID3D12GraphicsCommandList *list, D3D12_GPU_VIRTUAL_ADDRESS pixels, RECT r, const float lit_and_marker[4])
 {

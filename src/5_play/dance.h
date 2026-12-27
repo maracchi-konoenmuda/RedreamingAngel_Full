@@ -15,7 +15,7 @@ void dance_pause_or_go_on(void);
 /* With the song, whether it plays or is paused. While they stand, it is paused there. holds: it waits until dance_let_go. */
 void dance_go_to(double seconds, bool holds);
 void dance_let_go(void);
-void dance_go_to_section(int by);         /* 1: the next; -1: the one before */
+void dance_go_to_section(int by);         /* to the first whole frame of the next (1) or of the one before (-1) */
 
 double dance_length(void);                /* s, from the song's beginning until they stand again */
 void dance_pass(double seconds);          /* so much time has passed */

@@ -87,6 +87,33 @@ static const wchar_t *data_without_dance(void)
     return data;
 }
 
+/* At a section's first whole frame, so that all that is shown says the same. */
+static int begins(const struct now *n, const struct in_spec *s)
+{
+    int right = n->bar == s->first && n->beat == 1 && n->frame == s->first_frame && !strcmp(n->time, s->first_time) && !strcmp(n->section, s->name)
+             && fabs(n->at - s->first_frame / 60.0) <= 0.0006;
+    if (!right) printf("%s: bar %d beat %d %s frame %d at %.4f\n", s->name, n->bar, n->beat, n->time, n->frame, n->at);
+    return right;
+}
+
+/* F7 to the end and Shift+F7 back to the beginning, and one further each way. */
+static void through_all(const wchar_t *data, const char *name, const char *before, const char *song)
+{
+    char script[8192];
+    strcpy_s(script, sizeof script, before);
+    for (int i = 0; i < SECTIONS + 1; i++) strcat_s(script, sizeof script, "0 key F7\n0 write\n");
+    strcat_s(script, sizeof script, "0 press Shift\n");
+    for (int i = 0; i < SECTIONS; i++) strcat_s(script, sizeof script, "0 key F7\n0 write\n");
+    show(name, data, script);
+    for (int i = 0; i < SECTIONS; i++) {
+        struct now there = now_written(i), back = now_written(SECTIONS + max(0, SECTIONS - 1 - i));
+        check(begins(&there, &SPEC[i]) && !strcmp(there.song, song), "F7 goes through the sections one by one, each to its first whole frame");
+        check(begins(&back, &SPEC[i]) && !strcmp(back.song, song), "Shift+F7 goes back through them, to the same frames");
+    }
+    struct now last = now_written(SECTIONS), first = now_written(2 * SECTIONS);
+    check(begins(&last, &SPEC[SECTIONS - 1]) && begins(&first, &SPEC[0]), "after the last and before the first it stays there");
+}
+
 static void as_in_spec(const wchar_t *data)
 {
     static char script[8192];
@@ -110,11 +137,7 @@ static void as_in_spec(const wchar_t *data)
     struct now over = now_written(2 * SECTIONS);
     check(!strcmp(over.section, "none") && over.bar == 0 && !strcmp(over.song, "still"), "after the last bar there is no section and no bar");
 
-    strcpy_s(script, sizeof script, "0 sections\n0 write\n");
-    for (int i = 0; i < SECTIONS + 1; i++) strcat_s(script, sizeof script, "0 key F7\n0 write\n");
-    strcat_s(script, sizeof script, "0 press Shift\n");
-    for (int i = 0; i < SECTIONS; i++) strcat_s(script, sizeof script, "0 key F7\n0 write\n");
-    show("timeline-spec", data, script);
+    show("timeline-spec", data, "0 sections\n0 write\n");
     struct drawn drawn[SECTIONS + 1];
     check(sections_written(0, drawn, SECTIONS + 1) == SECTIONS, "there are the spec's 17 sections");
     check(!strcmp(now_written(0).section, "none"), "before bar 1 there is no section");
@@ -123,12 +146,9 @@ static void as_in_spec(const wchar_t *data)
         const struct drawn *d = &drawn[i];
         check(d->first == s->first && d->last == s->last && fabs(d->from - s->from) <= 0.0051, "a section stands at the spec's bars and time");
         check(!strcmp(d->name, s->name) && !strcmp(d->accepted, s->accepted), "it has the spec's name and what is accepted of it");
-        struct now there = now_written(1 + i), back = now_written(1 + SECTIONS + max(0, SECTIONS - 1 - i));
-        check(there.bar == s->first && there.beat == 1 && !strcmp(there.section, s->name) && fabs(there.at - s->from) <= 0.0051, "F7 goes through them one by one");
-        check(back.bar == s->first && back.beat == 1 && !strcmp(back.section, s->name), "Shift+F7 goes back through them");
     }
-    struct now first = now_written(2 * SECTIONS), still_first = now_written(2 * SECTIONS + 1);
-    check(first.bar == 1 && still_first.bar == 1 && !strcmp(still_first.song, "paused"), "before the first it stays there");
+    through_all(data, "timeline-paused", "", "paused");
+    through_all(data, "timeline-playing", "0 key F6\n", "plays");
 }
 
 /* In the made-up dance bar 1 begins at 0.5 s, bar 2 at 2.5 s, and all ends 0.35 s after 4.5 s. */

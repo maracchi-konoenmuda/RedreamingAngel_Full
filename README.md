@@ -23,8 +23,8 @@ The song, the video and the characters are private and not in this repository. W
 |---|---|
 | F6 | puts all three on their marks, and begins dance and song from the beginning, at any time |
 | Space | stops both, and goes on with both |
-| F7 | goes to the next section |
-| Shift+F7 | goes to the section before |
+| F7 | goes to the next section, to its first whole frame |
+| Shift+F7 | goes to the section before, to its first whole frame |
 | click on the timeline, or drag along it | goes to that moment; the song is silent while you drag |
 
 A jump leaves the dance as it was: playing or paused. If it has not begun yet, or is over, it waits at that moment until you press Space.

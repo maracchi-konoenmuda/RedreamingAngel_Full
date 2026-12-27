@@ -7,6 +7,7 @@
 #include <wchar.h>
 
 enum { MOST_DANCERS = 8, MOST_SECTIONS = 64, MOST_FILES = 32 };    /* far more than any dance has yet */
+enum { FRAMES_A_SECOND = 60 };                                         /* as the timeline counts them, from the song's beginning */
 enum { TEXT_ROOM = 64, FILE_ROOM = 128 };                          /* letters of a name and of a file's, with the closing 0 */
 
 enum accepted { OPEN, OKAYISH, ACCEPTED, WAY_OUT_OPEN, ACCEPTED_STATES };

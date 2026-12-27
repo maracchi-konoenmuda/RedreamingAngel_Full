@@ -7,12 +7,14 @@
 #include "report.h"
 #include "song.h"
 #include <windows.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 static const char HIPS[] = "Bip";                     /* so begins the name of the bone that carries all others: Bip001, Bip002, Bip003 */
 static const double COMES_TO_STAND = 0.35;            /* s from the dance's end until they stand; as long as in the earlier viewer */
-static const double FRAME = 1.0 / 60;                  /* s; the last moment that can be gone to is so long before the end */
+static const double FRAME = 1.0 / FRAMES_A_SECOND;     /* s; the last moment that can be gone to is so long before the end */
+static const double SAME_FRAME = 1e-6;                 /* of a frame; a bar that begins this little after one begins with it. Less than a beat's tolerance in dance_text.c */
 
 static const struct dance_text *text;
 static struct dancer {
@@ -82,7 +84,9 @@ void dance_go_to_section(int by)
     int to = now + by;
     if (now == 0 && by < 0) to = 0;    /* before the first there is none: to its beginning */
     if (to < 0 || to > last) return;
-    dance_go_to(dance_text_bar(text, text->sections[to].first), false);
+    /* Its first whole frame, as in the frame in which its first bar begins the section before is still shown. */
+    double frame = ceil(dance_text_bar(text, text->sections[to].first) * FRAMES_A_SECOND - SAME_FRAME);
+    dance_go_to(frame / FRAMES_A_SECOND, false);
 }
 
 void dance_begin(void) { song_begin(); }
