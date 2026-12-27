@@ -30,7 +30,7 @@ void gpu_stop(void);                          /* also reports what the debug lay
 
 /* pixel: NULL if only the depth is drawn, and no colors. */
 ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const void *pixel, size_t pixel_size, unsigned ways);
-ID3D12Resource *gpu_buffer(const void *data, size_t size);
+ID3D12Resource *gpu_buffer(const void *data, size_t size);    /* for what stays the same for many pictures */
 
 /* Before the first picture. Gives back a number to use it by; textures stay until gpu_stop. packed: 16 bytes for every 4 by 4 pixels. */
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT width, UINT height, UINT mips, bool packed);

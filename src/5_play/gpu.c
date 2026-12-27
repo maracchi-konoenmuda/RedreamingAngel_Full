@@ -23,7 +23,8 @@ static ID3D12CommandQueue *queue;
 static IDXGISwapChain3 *chain;
 static ID3D12DescriptorHeap *target_heap;
 static ID3D12RootSignature *signature;
-static ID3D12GraphicsCommandList *list;
+static ID3D12GraphicsCommandList *list, *copying;    /* copying: its own, as something may be copied while a picture is put together */
+static ID3D12CommandAllocator *copying_from;
 static ID3D12Fence *fence;
 static ID3D12InfoQueue *messages;    /* only when watched */
 static HANDLE fence_reached;
@@ -286,6 +287,11 @@ void gpu_start(HWND window, bool watched)
     must(ID3D12Device_CreateCommandList(device, 0, D3D12_COMMAND_LIST_TYPE_DIRECT, frames[0].allocator, NULL,
                                         &IID_ID3D12GraphicsCommandList, (void **)&list), "make a list of commands");
     must(ID3D12GraphicsCommandList_Close(list), "close the list of commands");
+    must(ID3D12Device_CreateCommandAllocator(device, D3D12_COMMAND_LIST_TYPE_DIRECT, &IID_ID3D12CommandAllocator, (void **)&copying_from),
+         "make room for copying");
+    must(ID3D12Device_CreateCommandList(device, 0, D3D12_COMMAND_LIST_TYPE_DIRECT, copying_from, NULL,
+                                        &IID_ID3D12GraphicsCommandList, (void **)&copying), "make a list for copying");
+    must(ID3D12GraphicsCommandList_Close(copying), "close the list for copying");
     make_signature();
     make_moments();
 }
@@ -301,6 +307,8 @@ void gpu_stop(void)
         ID3D12CommandAllocator_Release(frames[i].allocator);
     }
     ID3D12GraphicsCommandList_Release(list);
+    ID3D12GraphicsCommandList_Release(copying);
+    ID3D12CommandAllocator_Release(copying_from);
     ID3D12RootSignature_Release(signature);
     ID3D12QueryHeap_Release(moments);
     ID3D12Resource_Release(moments_read);
@@ -352,23 +360,45 @@ ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const 
     return pipeline;
 }
 
+static void begin_to_copy(void)
+{
+    must(ID3D12CommandAllocator_Reset(copying_from), "begin to copy");
+    must(ID3D12GraphicsCommandList_Reset(copying, copying_from, NULL), "begin to copy");
+}
+
+/* Waits until it is copied, so that what it was copied from can be released. */
+static void copy_now(void)
+{
+    must(ID3D12GraphicsCommandList_Close(copying), "copy");
+    ID3D12CommandList *lists[] = { (ID3D12CommandList *)copying };
+    ID3D12CommandQueue_ExecuteCommandLists(queue, 1, lists);
+    wait_for(mark());
+}
+
+/* In the card's own memory, as it is read for every picture and the way there from the computer's is slow. Direct3D itself
+ * takes a buffer from D3D12_RESOURCE_STATE_COMMON to what it is used for, and back after each list of commands. */
 ID3D12Resource *gpu_buffer(const void *data, size_t size)
 {
-    ID3D12Resource *buffer = make_buffer(size, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+    ID3D12Resource *copy = make_buffer(size, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+    ID3D12Resource *buffer = make_buffer(size, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_STATE_COMMON);
     void *place;
-    must(ID3D12Resource_Map(buffer, 0, (&(D3D12_RANGE){ 0, 0 }), &place), "write to memory");
+    must(ID3D12Resource_Map(copy, 0, (&(D3D12_RANGE){ 0, 0 }), &place), "write to memory");
     memcpy(place, data, size);
-    ID3D12Resource_Unmap(buffer, 0, NULL);
+    ID3D12Resource_Unmap(copy, 0, NULL);
+    begin_to_copy();
+    ID3D12GraphicsCommandList_CopyBufferRegion(copying, buffer, 0, copy, 0, size);
+    copy_now();
+    ID3D12Resource_Release(copy);
     return buffer;
 }
 
-static void change(ID3D12Resource *resource, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
+static void change(ID3D12GraphicsCommandList *in, ID3D12Resource *resource, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
 {
     D3D12_RESOURCE_BARRIER barrier = {
         .Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION,
         .Transition = { resource, D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, before, after },
     };
-    ID3D12GraphicsCommandList_ResourceBarrier(list, 1, &barrier);
+    ID3D12GraphicsCommandList_ResourceBarrier(in, 1, &barrier);
 }
 
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT wide, UINT high, UINT mips, bool packed)
@@ -384,9 +414,7 @@ int gpu_texture(const void *data, DXGI_FORMAT format, UINT wide, UINT high, UINT
     unsigned char *place;
     must(ID3D12Resource_Map(copy, 0, (&(D3D12_RANGE){ 0, 0 }), (void **)&place), "write to memory");
 
-    wait_for(mark());
-    must(ID3D12CommandAllocator_Reset(frames[current].allocator), "begin to copy a texture");
-    must(ID3D12GraphicsCommandList_Reset(list, frames[current].allocator, NULL), "begin to copy a texture");
+    begin_to_copy();
     const unsigned char *from = data;
     for (UINT mip = 0; mip < mips; mip++) {
         UINT across = max(wide >> mip, 1), rows = max(high >> mip, 1);
@@ -395,14 +423,11 @@ int gpu_texture(const void *data, DXGI_FORMAT format, UINT wide, UINT high, UINT
         for (UINT y = 0; y < rows; y++, from += row) memcpy(place + layouts[mip].Offset + (size_t)y * layouts[mip].Footprint.RowPitch, from, row);
         D3D12_TEXTURE_COPY_LOCATION source = { .pResource = copy, .Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT, .PlacedFootprint = layouts[mip] };
         D3D12_TEXTURE_COPY_LOCATION target = { .pResource = texture, .Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX, .SubresourceIndex = mip };
-        ID3D12GraphicsCommandList_CopyTextureRegion(list, &target, 0, 0, 0, &source, NULL);
+        ID3D12GraphicsCommandList_CopyTextureRegion(copying, &target, 0, 0, 0, &source, NULL);
     }
     ID3D12Resource_Unmap(copy, 0, NULL);
-    change(texture, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-    must(ID3D12GraphicsCommandList_Close(list), "copy a texture");
-    ID3D12CommandList *lists[] = { (ID3D12CommandList *)list };
-    ID3D12CommandQueue_ExecuteCommandLists(queue, 1, lists);
-    wait_for(mark());
+    change(copying, texture, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    copy_now();
     ID3D12Resource_Release(copy);
 
     textures[texture_count] = texture;
@@ -432,7 +457,7 @@ void gpu_draw_onto(enum gpu_onto onto)
     const D3D12_RESOURCE_STATES read = D3D12_RESOURCE_STATE_DEPTH_READ | D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
     bool reads = onto == GPU_ONTO_COLORS;
     if (reads != (drawn_onto == GPU_ONTO_COLORS))
-        change(depth, reads ? D3D12_RESOURCE_STATE_DEPTH_WRITE : read, reads ? read : D3D12_RESOURCE_STATE_DEPTH_WRITE);
+        change(list, depth, reads ? D3D12_RESOURCE_STATE_DEPTH_WRITE : read, reads ? read : D3D12_RESOURCE_STATE_DEPTH_WRITE);
     D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(current), farthest = depth_place(reads);
     ID3D12GraphicsCommandList_OMSetRenderTargets(list, onto != GPU_ONTO_DEPTH, &target, FALSE, &farthest);
     if (reads) use_views(list, GPU_ROOT_DEPTH, VIEWS - 1);
@@ -457,7 +482,7 @@ ID3D12GraphicsCommandList *gpu_begin(int new_width, int new_height, const float 
     must(ID3D12CommandAllocator_Reset(frames[current].allocator), "begin a picture");
     must(ID3D12GraphicsCommandList_Reset(list, frames[current].allocator, NULL), "begin a picture");
     ID3D12GraphicsCommandList_EndQuery(list, moments, D3D12_QUERY_TYPE_TIMESTAMP, 2 * current);
-    change(frames[current].target, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    change(list, frames[current].target, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
     D3D12_CPU_DESCRIPTOR_HANDLE target = target_place(current);
     D3D12_VIEWPORT view = { 0, 0, (float)width, (float)height, 0, 1 };
@@ -508,13 +533,13 @@ void gpu_end(const wchar_t *picture)
             FORMAT, (UINT)width, (UINT)height, 1,
             ((UINT)width * 4 + D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1) & ~(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u) };
         copy = make_buffer((size_t)layout.Footprint.RowPitch * height, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST);
-        change(target, state, D3D12_RESOURCE_STATE_COPY_SOURCE);
+        change(list, target, state, D3D12_RESOURCE_STATE_COPY_SOURCE);
         state = D3D12_RESOURCE_STATE_COPY_SOURCE;
         D3D12_TEXTURE_COPY_LOCATION from = { .pResource = target, .Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX };
         D3D12_TEXTURE_COPY_LOCATION to = { .pResource = copy, .Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT, .PlacedFootprint = layout };
         ID3D12GraphicsCommandList_CopyTextureRegion(list, &to, 0, 0, 0, &from, NULL);
     }
-    change(target, state, D3D12_RESOURCE_STATE_PRESENT);
+    change(list, target, state, D3D12_RESOURCE_STATE_PRESENT);
     ID3D12GraphicsCommandList_EndQuery(list, moments, D3D12_QUERY_TYPE_TIMESTAMP, 2 * current + 1);
     ID3D12GraphicsCommandList_ResolveQueryData(list, moments, D3D12_QUERY_TYPE_TIMESTAMP, 2 * current, 2, moments_read, 2 * current * sizeof(UINT64));
     must(ID3D12GraphicsCommandList_Close(list), "finish a picture");
