@@ -5,12 +5,12 @@
  *
  * The tries are those at the whole dance in the earlier project; the owner has looked at all of them, and the twelfth is the rough cut. */
 #pragma once
+#include "clothes.h"
 #include "found.h"
 
 enum { JOINS_JUMPS = FRAMES_A_SECOND / 4 };    /* frames: what hangs on one bone jumps with it, and swings on for a moment */
 
-/* The game's own clips for the three have an arm up to so deep in clothes or body. */
-static const struct limit ARM_IN_CLOTHES = { "Arms in clothes or body", 0.03, "cm", 100, .joins = NEVER };
+static const struct limit ARM_IN_CLOTHES = { "Arms in clothes or body", ARM_MAY_BE_IN / 1000.0, "cm", 100, .joins = NEVER };
 enum { SHORTEST_IN = FRAMES_A_SECOND / 20 };    /* frames that an arm is in clothes or in another dancer; what is shorter is hardly seen: it is told, but does not count */
 
 /* The game's own clips have the tips of the toes up to so deep in the floor. What is looked at is the whole sole: in the game's own dance one goes

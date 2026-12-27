@@ -55,7 +55,8 @@ A foot whose last stand ends less than half a second before the section does cou
 
 ## What it does not do yet
 
-- keep arms out of clothes, hair and chest ([#20](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/20)); a hidden dancer's arm is a guess of the AI model and may well lie in a skirt
+- keep arms out of the clothes: [`src/3_clear/`](../3_clear/README.md) does that afterwards. A hidden dancer's arm is a guess of the AI model and may well lie in a skirt
+- have the chest give way to the arms ([#20](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/20))
 - have hair and clothes swing by the new movement ([#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21))
 - keep two apart on the way in or out of a section, while the one dance goes over into the other: in "Verse 1, second half", carried over from the earlier readings, two come as near as 62 cm for half a second
 - find a good way from one section into the next ([#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22)): at both ends a foot may slide if the dance stands elsewhere there

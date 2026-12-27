@@ -56,7 +56,7 @@ static double degrees_between(struct place a, struct place b) { return atan2(len
 
 /* ---- The body ---- */
 
-enum bone { ROOT, ALL, PELVIS, SPINE, SPINE1, SPINE2, NECK, HEAD, THIGH, CALF, FOOT, TOE, CLAVICLE, UPPER_ARM, FOREARM, HAND, FINGER, KNUCKLE, TWIST, TWIST3, EYE, KNEE_FIX,
+enum bone { ROOT, ALL, PELVIS, SPINE, SPINE1, SPINE2, NECK, HEAD, THIGH, CALF, FOOT, TOE, CLAVICLE, UPPER_ARM, FOREARM, HAND, FINGER, KNUCKLE, TWIST, TWIST3, EYE, KNEE_FIX, ELBOW,
             OF_LEFT, RIGHT = OF_LEFT - THIGH, SKIRT = OF_LEFT + RIGHT, HAIR, BONES, RIBBON = BONES, MOONLIT_BONES };
 enum lies_as { AS_THE_ROOM, AS_A_LEG, AS_AN_ARM };           /* how its axes are turned as she is built */
 static const struct { const char *name; int parent; struct place at; enum lies_as lies; } BODY[OF_LEFT] = {    /* m; from THIGH on those of the left side, and the right one is its mirror picture */
@@ -68,6 +68,7 @@ static const struct { const char *name; int parent; struct place at; enum lies_a
     [HAND] = { " L Hand", FOREARM, { -0.56, 1.08, 0 }, AS_AN_ARM }, [FINGER] = { " L Finger2", HAND, { -0.632, 1.026, 0 }, AS_AN_ARM }, [KNUCKLE] = { " L Finger21", FINGER, { -0.664, 1.002, 0 }, AS_AN_ARM },
     [TWIST] = { "Skn_L_ForeArm_Twist02", FOREARM, { -0.432, 1.176, 0 }, AS_AN_ARM }, [TWIST3] = { "Skn_L_ForeArm_Twist03", FOREARM, { -0.496, 1.128, 0 }, AS_AN_ARM },
     [EYE] = { "Skn_L_Eye", HEAD, { -0.03, 1.58, 0.08 } }, [KNEE_FIX] = { "Skn_L_Knee_Fix", THIGH, { -0.1, 0.5, 0.05 }, AS_A_LEG },
+    [ELBOW] = { "Skn_L_Elbow", UPPER_ARM, { -0.368, 1.224, 0 }, AS_AN_ARM },
 };
 
 struct built { char name[64]; int parent; struct place at, place; struct turn round, turn; };    /* in the room, and as its parent sees it */
@@ -103,14 +104,19 @@ static void build_body(const char *hips)
 
 /* ---- What is seen of them ---- */
 
-struct hung { const char *name; enum bone bone; int count; struct place at[16]; };    /* m, in the room, as she is built */
+#ifndef MOST_POINTS
+#define MOST_POINTS 16                                       /* of a part; a test may hang larger ones on them, which it fills before the files are written */
+#define MORE_PARTS                                           /* such as { "Sleeve", HAND, 0 }, */
+#endif
+struct hung { const char *name; enum bone bone; int count; struct place at[MOST_POINTS]; };    /* m, in the room, as she is built */
 #define SHOE(x) { x - 0.04, 0, 0.2 }, { x + 0.04, 0, 0.2 }, { x - 0.04, 0.06, 0.2 }, { x + 0.04, 0.06, 0.2 }, { x - 0.04, 0, 0.1 }, { x + 0.04, 0, 0.1 }
 #define HEEL(x) { x - 0.03, 0, -0.05 }, { x + 0.03, 0, -0.05 }, { x - 0.03, 0.08, -0.05 }, { x + 0.03, 0.08, -0.05 }
 static const struct place HER_CHEEK = { -0.06, 1.527, 0.07 }, HER_HIP = { -0.15, 1.06, 0.03 };    /* of the left side */
-static const struct hung PARTS[] = {
+static struct hung PARTS[] = {
     { "Left toes", TOE, 6, { SHOE(-0.1) } }, { "Left heel", FOOT, 4, { HEEL(-0.1) } }, { "Right toes", TOE + RIGHT, 6, { SHOE(0.1) } }, { "Right heel", FOOT + RIGHT, 4, { HEEL(0.1) } },
     { "Skirt", SKIRT, 5, { { -0.15, 1.06, 0.03 }, { 0.15, 1.06, 0.03 }, { 0, 1.06, 0.1 }, { -0.3, 0.6, 0 }, { 0.3, 0.6, 0 } } },    /* its hem stands out further than her hips */
     { "Face", HEAD, 8, { { -0.06, 1.527, 0.07 }, { 0.06, 1.527, 0.07 }, { 0, 1.46, 0.09 }, { 0, 1.64, 0.09 }, { 0, 1.55, 0.12 }, { -0.08, 1.58, 0 }, { 0.08, 1.58, 0 }, { 0, 1.527, 0.09 } } },
+    MORE_PARTS
 };
 enum { FACE = 5 };
 static const double LOWER_IN_MOONLIT = 0.003;                /* m; her soles */
@@ -223,8 +229,13 @@ static int is_finger(int b) { return b == FINGER || b == KNUCKLE || b == FINGER 
 static int goes_on(int b) { return is_finger(b) || b >= SKIRT || b == EYE || b == EYE + RIGHT; }
 static const double KNEES_BENT = 12;                         /* degrees that thighs and feet are turned for it, and calves twice as much */
 static int on_one_leg_until;                                 /* frame; so long their right leg is lifted; 0 if it is not */
+enum { STANDS_OTHERWISE = 1, MOVES };
+static int (*danced)(int who, int moonlit, int b, int f, struct turn *own);    /* by which a test has bones dance; 0 for those that it leaves as they are; NULL: all of them */
+static int now_who, now_moonlit;
 static struct turn turn_as_it_is(int b, int f)
 {
+    struct turn own;
+    if (danced && danced(now_who, now_moonlit, b, f, &own)) return own;
     static const double LIFTED = 40;                         /* degrees */
     int of = b >= OF_LEFT && b < SKIRT ? b - RIGHT : b;
     if (b == THIGH + RIGHT && f < on_one_leg_until) return then(built[b].turn, round_about((struct place){ 0, 0, 1 }, -KNEES_BENT - LIFTED));
@@ -232,9 +243,11 @@ static struct turn turn_as_it_is(int b, int f)
     return goes_on(b) ? then(built[b].turn, round_about((struct place){ 0, 0, 1 }, 10 * sin(0.05 * f + b))) : built[b].turn;
 }
 
-static struct place place_as_it_is(int b)
+static double (*elbow_goes)(int who, int moonlit, int f, int right);    /* m; by which a test has the small bone at an elbow go; NULL: not at all */
+static struct place place_as_it_is(int b, int f)
 {
     struct place p = built[b].place;
+    if (elbow_goes && (b == ELBOW || b == ELBOW + RIGHT)) p.y += elbow_goes(now_who, now_moonlit, f, b != ELBOW);
     if (b == ALL) p.y -= 0.8 * (1 - cos(KNEES_BENT * 3.14159265358979 / 180));    /* a leg is 0.8 m long */
     return p;
 }
@@ -248,7 +261,7 @@ static void write_movement(int who, const wchar_t *folder)                      
     put_number(FRAMES); put_float(60); put_number(BONES - ALL); put_number(1);
     for (int b = ALL; b < BONES; b++) {
         put_words(built[b].name, 64);
-        for (int f = 0; f < FRAMES; f++) { struct place p = place_as_it_is(b); struct turn t = turn_as_it_is(b, f); put_floats(3, &p.x); put_floats(4, &t.x); }
+        for (int f = 0; f < FRAMES; f++) { struct place p = place_as_it_is(b, f); struct turn t = turn_as_it_is(b, f); put_floats(3, &p.x); put_floats(4, &t.x); }
     }
     put_words("Smiles", 64);
     for (int f = 0; f < FRAMES; f++) put_float(0.5 + 0.5 * sin(0.03 * f));
@@ -256,24 +269,28 @@ static void write_movement(int who, const wchar_t *folder)                      
     write_file(HERE, name, file_bytes, file_size);
 }
 
-/* What she stands still with has one key only, but for the small bones. In Moonlit she has a movement of her own for the left upper arm, as two of the real ones do. */
+/* What she stands still with has one key only, but for the small bones. In Moonlit she has a movement of her own for the left upper arm and hand, as two of the real ones do. */
 static void put_dance_track(uint32_t moves, int b, double larger)
 {
-    int keys = goes_on(b) || b >= TWIST ? FRAMES : 1;
-    struct place p = by(place_as_it_is(b), larger);
+    struct turn own;
+    int keys = goes_on(b) || b >= TWIST || (danced && danced(now_who, now_moonlit, b, 0, &own) == MOVES) ? FRAMES : 1;
     put_track(moves, (uint32_t)b, (uint32_t)keys);
-    for (int f = 0; f < keys; f++) { struct turn t = turn_as_it_is(b, f); if (moves) put_floats(4, &t.x); else put_floats(3, &p.x); }
+    for (int f = 0; f < keys; f++) { struct turn t = turn_as_it_is(b, f); struct place p = by(place_as_it_is(b, f), larger); if (moves) put_floats(4, &t.x); else put_floats(3, &p.x); }
 }
 static void write_dance_of(int who, const uint32_t made_for[2])
 {
+    now_who = who;
+    now_moonlit = 0;
     begin_dance(made_for[0], FRAMES, 2 * (BONES - ALL) + 1, 0);
     for (int b = ALL; b < BONES; b++) { put_dance_track(0, b, LARGER[who]); put_dance_track(1, b, LARGER[who]); }
     put_track(3, 0, FRAMES);
     for (int f = 0; f < FRAMES; f++) put_float(0.5 + 0.5 * sin(0.03 * f));
     close_file(DANCE_MARK, MADE_UP_VERSION);
     write_file(HERE, MADE_UP[who].dance, file_bytes, file_size);
-    begin_dance(made_for[1], FRAMES, 2, 0);
+    now_moonlit = 1;
+    begin_dance(made_for[1], FRAMES, 3, 0);
     put_dance_track(1, UPPER_ARM, LARGER[who]);
+    put_dance_track(1, HAND, LARGER[who]);
     put_dance_track(1, RIBBON, LARGER[who]);
     close_file(DANCE_MARK, MADE_UP_VERSION);
     write_file(HERE, MADE_UP[who].moonlit_dance, file_bytes, file_size);

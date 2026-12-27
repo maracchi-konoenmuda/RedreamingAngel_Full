@@ -4,6 +4,7 @@
  * Out:    m
  * Test:   tests/6_check/test_check.c */
 #pragma once
+#include "exact.h"
 #include "skin.h"
 
 enum { WAYS_ROUND = 72, HEIGHTS = 60 };    /* 5 degrees and 2 cm: finer, and a skirt's points leave gaps */
@@ -11,6 +12,10 @@ struct clothes { float out[HEIGHTS][WAYS_ROUND]; };    /* m from the upright lin
 
 void clothes_take(struct clothes *clothes, const struct vector *at, int count, struct vector hips);
 double clothes_depth(const struct clothes *clothes, struct vector at, struct vector hips);    /* 0 outside */
+double clothes_deeper(const struct clothes *clothes, struct vec from_hips, struct vec *way);    /* the same, and which way it gets deeper, and by how much for each m */
+void clothes_soften(const struct clothes *clothes, struct clothes *softer);    /* half as it is and half as it is on the mean of three ways round */
+
+enum { ARM_MAY_BE_IN = 30 };              /* mm; the game's own clips for the three have an arm up to so deep in clothes or body. The owner has accepted it */
 
 /* Which points of her are looked at: of both arms from the elbow on, and all of the clothes and the body under them. */
 void clothes_choose(const struct character *character, struct skin *arms, struct skin *clothes);

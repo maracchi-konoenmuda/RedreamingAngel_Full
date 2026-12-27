@@ -33,15 +33,35 @@ void clothes_take(struct clothes *c, const struct vector *at, int count, struct 
         c->out[h][w] = wide.out[h][w] > 0 ? wide.out[h][w] : fminf(wide.out[max(h - 1, 0)][w], wide.out[min(h + 1, HEIGHTS - 1)][w]);
 }
 
-double clothes_depth(const struct clothes *c, struct vector at, struct vector hips)
+double clothes_deeper(const struct clothes *c, struct vec at, struct vec *way_in)
 {
-    double x = (double)at.x - hips.x, z = (double)at.z - hips.z, height = ((double)at.y - hips.y - LOWEST) / EACH_HEIGHT, way = way_round(x, z);
+    static const double AT_THE_MIDDLE = 1e-6;    /* m; nearer than that to the line through her hips no way is any shorter than another */
+    double height = (at.y - LOWEST) / EACH_HEIGHT, way = way_round(at.x, at.z);
+    if (way_in) *way_in = (struct vec){ 0 };
     if (!(height >= 0 && height <= HEIGHTS - 1)) return 0;
     int h = min((int)height, HEIGHTS - 2), w = (int)way, next = (w + 1) % WAYS_ROUND;
     double up = height - h, on = way - w;
     w %= WAYS_ROUND;
     double below = c->out[h][w] * (1 - on) + c->out[h][next] * on, above = c->out[h + 1][w] * (1 - on) + c->out[h + 1][next] * on;
-    return fmax(below * (1 - up) + above * up - hypot(x, z), 0);
+    double deep = below * (1 - up) + above * up - hypot(at.x, at.z);
+    if (deep <= 0) return 0;
+    if (way_in) {
+        double off = fmax(hypot(at.x, at.z), AT_THE_MIDDLE);
+        double round = ((c->out[h][next] - c->out[h][w]) * (1 - up) + (c->out[h + 1][next] - c->out[h + 1][w]) * up) * WAYS_ROUND / WHOLE_TURN / (off * off);
+        *way_in = (struct vec){ round * at.z - at.x / off, (above - below) / EACH_HEIGHT, -round * at.x - at.z / off };
+    }
+    return deep;
+}
+
+double clothes_depth(const struct clothes *c, struct vector at, struct vector hips)
+{
+    return clothes_deeper(c, (struct vec){ (double)at.x - hips.x, (double)at.y - hips.y, (double)at.z - hips.z }, NULL);
+}
+
+void clothes_soften(const struct clothes *c, struct clothes *softer)
+{
+    for (int h = 0; h < HEIGHTS; h++) for (int w = 0; w < WAYS_ROUND; w++)
+        softer->out[h][w] = c->out[h][w] / 2 + (c->out[h][w] + c->out[h][(w + 1) % WAYS_ROUND] + c->out[h][(w + WAYS_ROUND - 1) % WAYS_ROUND]) / 6;
 }
 
 /* ---- An arm ---- */

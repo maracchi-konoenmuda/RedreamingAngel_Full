@@ -39,7 +39,7 @@ section    105-112  open          Post-chorus 2
 section    113-120  way-out-open  Drop 2
 section    121-124  open          Ending
 
-# What the rest of this file up to the dancers says is only for carrying over, src/2_carry, and for the check of faults,
+# What the rest of this file up to the dancers says is only for carrying over, src/2_carry, for clearing arms, src/3_clear, and for the check of faults,
 # src/6_check.
 #
 # The rehearsal video's camera, as it was measured.

@@ -38,19 +38,23 @@ static void write_text(void)
     write_file(HERE, L"dance.txt", text, strlen(text));
 }
 
-/* What it ended with; into names a folder in out\, which is made anew. */
-static int carry_with(const char *before, const char *options, const char *into)
+#ifndef PROGRAM
+#define PROGRAM "carry"
+#endif
+/* What it ended with; into names a folder in out\, which is made anew. dance: the text it goes by. */
+static int run_on(const char *dance, const char *before, const char *options, const char *into)
 {
     char command[1024];
     sprintf_s(command, sizeof command, "\"for %%d in (%s %s.part) do @if exist " HERE_NARROW "\\out\\%%d rd /s /q " HERE_NARROW "\\out\\%%d\"", into, into);
     system(command);
-    sprintf_s(command, sizeof command, "\"%sbuild\\carry.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", before, into, options);
+    sprintf_s(command, sizeof command, "\"%sbuild\\" PROGRAM ".exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", before, dance, into, options);
     int code = system(command);
     FILE *file = fopen(HERE_NARROW "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;
     if (file) fclose(file);
     return code;
 }
+static int carry_with(const char *before, const char *options, const char *into) { return run_on("dance.txt", before, options, into); }
 static int carry(const char *into) { write_text(); return carry_with("", "Two", into); }
 
 /* ---- What came out ---- */
