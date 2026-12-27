@@ -1,0 +1,60 @@
+/* bytes.c: what a file will hold, put together in memory, and then the file itself, never seen before it is whole.
+ * In:     bytes, one after another; a path and a kind of file
+ * Out:    the file, with its head and checksum. Until it is whole it is called <name>.part, which nobody reads
+ * Test:   tests/1_read/test_read.c */
+#include "bytes.h"
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { FIRST_ROOM = 1 << 16 };    /* bytes; doubled whenever it is full */
+
+bool bytes_put(struct bytes *b, const void *from, size_t size)
+{
+    if (size > b->room - b->size) {
+        size_t room = b->room ? b->room : FIRST_ROOM;
+        while (size > room - b->size) room *= 2;
+        uint8_t *all = realloc(b->all, room);
+        if (!all) return false;
+        b->all = all;
+        b->room = room;
+    }
+    if (size) memcpy(b->all + b->size, from, size);
+    b->size += size;
+    return true;
+}
+
+bool bytes_begin(struct bytes *b)
+{
+    const struct file_head none = { 0 };
+    *b = (struct bytes){ 0 };
+    return bytes_put(b, &none, sizeof none);
+}
+
+bool bytes_keep_text(const struct bytes *b, const wchar_t *path, char why[REASON_ROOM])
+{
+    wchar_t part[2 * MAX_PATH];
+    if (_snwprintf_s(part, _countof(part), _TRUNCATE, L"%s.part", path) < 0) return refuse(why, "the path of %ls is too long.", path);
+    FILE *file = _wfopen(part, L"wbc");    /* c: what fflush writes goes onto the disk itself, so that no power cut leaves half of it under its real name */
+    if (!file) return refuse(why, "%ls cannot be written.", part);
+    bool whole = fwrite(b->all, 1, b->size, file) == b->size && !fflush(file);
+    whole = !fclose(file) && whole;
+    if (!whole) return refuse(why, "%ls cannot be written whole. Is the disk full?", part);
+    return MoveFileExW(part, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) || refuse(why, "%ls cannot be given its name (error %lu).", part, GetLastError());
+}
+
+bool bytes_keep(struct bytes *b, const wchar_t *path, const struct file_kind *kind, char why[REASON_ROOM])
+{
+    if (b->size > UINT32_MAX) return refuse(why, "%ls would be larger than 4 GB.", path);
+    struct file_head head = { .version = kind->version, .length = (uint32_t)b->size, .checksum = file_checksum(b->all + sizeof head, b->size - sizeof head) };
+    memcpy(head.mark, kind->mark, sizeof head.mark);
+    memcpy(b->all, &head, sizeof head);
+    return bytes_keep_text(b, path, why);
+}
+
+void bytes_free(struct bytes *b)
+{
+    free(b->all);
+    *b = (struct bytes){ 0 };
+}

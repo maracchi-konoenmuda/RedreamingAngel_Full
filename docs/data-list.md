@@ -10,6 +10,7 @@ What is in `data/`. The files themselves are on the owner's computer only and ne
 | `4_movement/` | 23 | 374 MB | the whole dance as movement, after each step | the earlier Python tools | build 1 only, as "okayish" |
 | `5_characters/` | 9 | 1402 MB | the three in both outfits, with the rough cut of the dance; the stage | the earlier extractor and tools | the game's own clips, but not how they go over into the next part |
 | `6_characters_and_dance/` | 13 | 886 MB | the three in both outfits without the clips of combat, but with the seven poses of the story, which were marked as such; their dance, a file for each outfit; `clips-that-are-gone.txt`, the list of what went | `build\separate.exe` from `5_characters/`, [as below](#how-6_characters_and_dance-was-made) | yes: the dance as before, and which clips went |
+| `7_read_again/` | grows | some 40 MB for each section | sections of the video read again: bodies of the three as `.reading`, outlines, doubts, and all laid over the video; `who-is-who.txt`, two places on each dancer at some moments; `models.txt`, where the AI models lie | `build\read.exe "<section>"`, with SAM 3.1 and GEM-X ([`src/1_read/`](../src/1_read/README.md)); the lines of `who-is-who.txt` are those of the earlier project, and six moments more for Build 2 and Post-chorus 2 | no |
 
 ## Good to know
 

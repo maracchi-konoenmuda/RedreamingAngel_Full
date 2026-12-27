@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe` and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe` and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -90,7 +90,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Step | What happens | Where |
 |---|---|---|
 | Separating | the dance is taken out of the earlier project's characters, and the clips of combat go; needed once | [`src/0_separate/`](src/0_separate/README.md) |
-| Reading | the dancers' movement is read from the video | not here yet: [#18](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/18) |
+| Reading | the dancers' movement is read from the video, section by section | [`src/1_read/`](src/1_read/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | not here yet: [#19](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/19) |
 | Clothes and swing | arms are kept out of the clothes; hair and clothes swing | not here yet: [#20](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/20), [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21) |
 | Joining | sections are put together, with faces | not here yet: [#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22) |

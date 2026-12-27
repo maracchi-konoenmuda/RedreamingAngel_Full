@@ -1,7 +1,7 @@
 @echo off
-rem build.cmd: builds the viewer, the tool that parts the earlier files, and the tests into build\.
+rem build.cmd: builds the viewer, the tools of the steps before it, and the tests into build\.
 rem In:     src, tests; Visual Studio's C++ tools and a Windows SDK
-rem Out:    build\RedreamingAngel.exe, build\separate.exe, build\tests\*.exe
+rem Out:    build\RedreamingAngel.exe, build\separate.exe, build\read.exe, build\tests\*.exe
 setlocal
 cd /d "%~dp0" || exit /b 1
 
@@ -43,10 +43,13 @@ cl %FLAGS% /Ibuild\obj /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febui
 cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\separate.pdb /Febuild\separate.exe src\0_separate\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO || exit /b 1
 
+cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\read.pdb /Febuild\read.exe src\1_read\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO || exit /b 1
+
 rem The tests are compiled side by side. What the compiler says of one lies in build\obj\<test>.said, which goes once
 rem that test is built: those that are left failed. findstr ends when the last compiler has let go of the pipe.
 del /q build\obj\*.said 2>nul
-set "SOURCES=tests\0_separate\test_*.c tests\5_play\test_*.c tests\run_all.c"
+set "SOURCES=tests\0_separate\test_*.c tests\1_read\test_*.c tests\5_play\test_*.c tests\run_all.c"
 for %%t in (%SOURCES%) do echo %%t was not compiled>build\obj\%%~nt.said
 (for %%t in (%SOURCES%) do @start "" /b cmd /c "cl %FLAGS% /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO >build\obj\%%~nt.said 2>&1 && del build\obj\%%~nt.said") | findstr "^"
 if exist build\obj\*.said (
@@ -54,5 +57,5 @@ if exist build\obj\*.said (
     echo The tests named here could not be built.
     exit /b 1
 )
-echo Built build\RedreamingAngel.exe and build\separate.exe
+echo Built build\RedreamingAngel.exe, build\separate.exe and build\read.exe
 exit /b 0
