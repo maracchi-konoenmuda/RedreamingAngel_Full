@@ -45,7 +45,7 @@ static const struct number { const wchar_t *words; float place[3]; } NUMBERS[] =
 enum { NUMBER_COUNT = _countof(NUMBERS) };
 
 /* The letters are drawn once, large, one number below the other; the shader makes them smaller. */
-enum { PAPER_LETTERS = 48, PAPER_ROW = 64, PAPER_WIDTH = 288 };    /* pixels; the longest number takes 220 */
+enum { PAPER_LETTERS = 48, PAPER_ROW = 64 };    /* pixels */
 static float widths[NUMBER_COUNT];         /* pixels of the paper */
 
 /* They grow with the stage, but can always be read; and seen from very far away they get small, or they would lie on each other. */

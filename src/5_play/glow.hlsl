@@ -6,7 +6,7 @@
 
 struct what { uint level; };                         /* which size is read, from 0 */
 ConstantBuffer<what> read : register(b0);
-Texture2DMS<float4, 4> stage : register(t15);
+Texture2DMS<float4, STAGE_SAMPLES> stage : register(t15);
 Texture2D<float3> sizes[GLOW_SIZES] : register(t16);
 SamplerState to_edge : register(s1);
 
@@ -40,12 +40,12 @@ float4 glow_take_ps(place p) : SV_Target
     float3 light = 0;
     [unroll] for (uint i = 0; i < 4; i++) {
         int2 pixel = min(int2(p.position.xy) * 2 + int2(i & 1, i >> 1), int2(across, down) - 1);
-        [unroll] for (uint k = 0; k < 4; k++) {
+        [unroll] for (uint k = 0; k < STAGE_SAMPLES; k++) {
             float4 seen = stage.Load(pixel, k);
             light += seen.rgb * (1 - seen.a);
         }
     }
-    return float4(light / 16, 1);
+    return float4(light / (4 * STAGE_SAMPLES), 1);
 }
 
 /* To half the size. The places lie so that each takes in four pixels: nothing small is missed, or it would flicker. */

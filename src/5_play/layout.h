@@ -51,6 +51,9 @@ struct head_values {         /* of the head that a part belongs to, on the stage
 /* To the light of the stage: along x, up, and towards the audience. */
 #define LIGHT_FROM_THE_FRONT 0.470f, 0.470f, 0.747f
 
+/* For each pixel of the stage: what an edge covers of it is told in fourths. */
+#define STAGE_SAMPLES 4
+
 /* What glows is spread over so many pictures: one of half the size, one of half that, and so on. */
 #define GLOW_SIZES 7
 
@@ -117,6 +120,7 @@ struct mark_line {           /* a line on the stage */
     float3 from; float width;    /* m */
     float3 to;   float light;    /* how much it covers of what is behind it */
 };
+#define PAPER_WIDTH 288      /* pixels, of the paper that the numbers are drawn on; the longest takes 220 */
 struct mark_number {         /* a number of the stage, in the picture */
     float2 corner, size;     /* pixels */
     float first_row;         /* of its piece of the paper */

@@ -85,7 +85,7 @@ ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const 
         .PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE,
         .NumRenderTargets = pixel ? 1 : 0,
         .RTVFormats = { !pixel ? DXGI_FORMAT_UNKNOWN : ways & GPU_ASIDE ? GPU_ASIDE_FORMAT : ways & GPU_ON_GLOW ? GPU_GLOW_FORMAT : GPU_FORMAT },
-        .SampleDesc = { ways & (GPU_ON_WINDOW | GPU_ON_SHADOW | GPU_ON_GLOW) ? 1 : GPU_SAMPLES, 0 },
+        .SampleDesc = { ways & (GPU_ON_WINDOW | GPU_ON_SHADOW | GPU_ON_GLOW) ? 1 : STAGE_SAMPLES, 0 },
     };
     ID3D12PipelineState *pipeline;
     gpu_must(ID3D12Device_CreateGraphicsPipelineState(gpu.device, &about, &IID_ID3D12PipelineState, (void **)&pipeline), "set up a shader");

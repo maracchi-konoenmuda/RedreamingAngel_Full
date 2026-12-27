@@ -9,7 +9,7 @@ ConstantBuffer<head_values> head : register(b2);                    /* the one s
 StructuredBuffer<vertex> vertices : register(t0);
 StructuredBuffer<joint> joints : register(t1);
 Texture2D<float4> textures[TEXTURES_OF_MATERIAL] : register(t2);    /* TEXTURE_COLORS and so on */
-Texture2DMS<float, 4> depths : register(t12);                       /* of all that hides what is behind it, but for the outlines */
+Texture2DMS<float, STAGE_SAMPLES> depths : register(t12);           /* of all that hides what is behind it, but for the outlines */
 Texture2D<float> hair_shade : register(t13);                        /* where hair shades each face, as seen from straight before it: see face.hlsl */
 SamplerState smooth : register(s0);
 SamplerState bounded : register(s1);                                /* stops at the texture's edges */

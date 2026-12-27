@@ -8,7 +8,6 @@
 #include <dxgi1_4.h>
 
 enum { GPU_FRAMES = 2 };    /* one is shown while the next is drawn */
-enum { GPU_SAMPLES = 4 };   /* for each pixel of the stage: what an edge covers of it is told in fourths */
 #define GPU_FORMAT DXGI_FORMAT_R8G8B8A8_UNORM
 #define GPU_ASIDE_FORMAT DXGI_FORMAT_R8_UNORM
 #define GPU_DEPTH_FORMAT DXGI_FORMAT_D32_FLOAT_S8X24_UINT

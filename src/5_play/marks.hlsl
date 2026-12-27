@@ -5,7 +5,6 @@
 #include "camera.hlsli"
 static const float2 PICTURE = float2(own_0, own_1);    /* pixels */
 static const float LINE = 0.75, NUMBER = 0.80;         /* greys */
-static const uint PAPER_WIDTH = 288;                   /* pixels; as in marks.c */
 
 float4 at_pixel(float2 pixel) { return float4(pixel.x / PICTURE.x * 2 - 1, 1 - pixel.y / PICTURE.y * 2, 0, 1); }
 
