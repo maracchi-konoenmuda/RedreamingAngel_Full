@@ -5,13 +5,14 @@
 
 This was needed once, to bring over what the earlier project had made. It stays, so that the same can be done again.
 
-    build\separate.exe --dance <ending> --into <folder> <character> [<her other outfit>] [<character> [<her other outfit>]] ...
+    build\separate.exe --dance <ending> [--keep <words>] --into <folder> <character> [<her other outfit>] [<character> [<her other outfit>]] ...
 
-`<ending>` is what the name of the dance's clip ends in. An outfit has to stand after the character it belongs to. The new files take their names from the earlier ones: `Name.form` becomes `Name.character` and `Name.dance`, `Name.Moonlit.outfit` becomes `Name.Moonlit.outfit` and `Name.Moonlit.dance`. All characters are named in one call, as the list tells of all of them. The call for the three is in [`docs/data-list.md`](../../docs/data-list.md).
+`<ending>` is what the name of the dance's clip ends in. `<words>` stand in the names of clips that stay although they are marked as fighting; if they stand in none, the tool stops. An outfit has to stand after the character it belongs to. The new files take their names from the earlier ones: `Name.form` becomes `Name.character` and `Name.dance`, `Name.Moonlit.outfit` becomes `Name.Moonlit.outfit` and `Name.Moonlit.dance`. All characters are named in one call, as the list tells of all of them. The call for the three is in [`docs/data-list.md`](../../docs/data-list.md).
 
 ## What goes and what stays
 
 - **Clips that fight** go, as the earlier file marks them so; and so do clips that hold no movement, as it says why they do not.
+- **Clips that are asked for by `--keep`** stay, though marked as fighting: the owner wanted to keep the poses of the story scenes, which are marked so too. The list says which they are. Some are made for one outfit alone; in the new files only their names tell that.
 - **The dance** goes into its own file.
 - **All other clips** stay, key by key: in town, in menus, moods, faces, and the game's own dance.
 - **States and moves**, by which she is driven, stay if their clips do; a move also needs the state it leads into. How one dancer becomes another in combat, and the gauge, go.

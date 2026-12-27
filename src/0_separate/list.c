@@ -31,7 +31,8 @@ static bool say_those(struct list *list, const struct earlier *e, enum fate fate
     if (!say(list, "\n%s: %u\n", what, e->count[fate])) return false;
     for (uint32_t i = 0; i < e->her.clip_count; i++) {
         const struct file_earlier_clip *clip = e->clips[i].head;
-        if (e->clips[i].fate == fate && !say(list, "  %s  (%.*s: %.*s)\n", clip->name, NAME_ROOM - 1, clip->group, NAME_ROOM - 1, clip->plain)) return false;
+        if (e->clips[i].fate == fate && !say(list, "  %s  (%.*s: %.*s)%s\n", clip->name, NAME_ROOM - 1, clip->group, NAME_ROOM - 1, clip->plain,
+                                             fate == STAYS && clip->fights ? ", though marked as fighting" : "")) return false;
     }
     return true;
 }

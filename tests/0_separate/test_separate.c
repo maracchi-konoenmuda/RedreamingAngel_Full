@@ -43,6 +43,8 @@ static int is_there(const wchar_t *folder, const wchar_t *name)
     return r.bytes != NULL;
 }
 
+static const char *keep;    /* what stands in the names of clips that stay though they fight; NULL for none */
+
 /* files: in the folder earlier, with a blank between them. Gives back what the tool ended with; what it said is in said. */
 static int separate(const char *dance, const wchar_t *into, const char *files)
 {
@@ -50,6 +52,7 @@ static int separate(const char *dance, const wchar_t *into, const char *files)
     char list[1024];
     strcpy_s(list, sizeof list, files);
     sprintf_s(command, sizeof command, "\"build\\separate.exe --dance %s --into %ls", dance, into);
+    if (keep) sprintf_s(command + strlen(command), sizeof command - strlen(command), " --keep %s", keep);
     char *rest = NULL;
     for (char *file = strtok_s(list, " ", &rest); file; file = strtok_s(NULL, " ", &rest)) {
         size_t used = strlen(command);
@@ -197,6 +200,29 @@ static void refuses(const char *dance, const char *files, const char *why)
     check(!count_files(INTO, L"*", 0), "and nothing is written");
 }
 
+/* Attack fights, and stays because it is asked for; Dodge fights too, but has no movement that could stay. */
+static void keeps_what_is_asked_for(void)
+{
+    static const char LIST[] =
+        "==== Ada.character: 9 clips before, 5 now ====\n\nGone, as they fight: 1\n  Dodge  (made up: Dodge)\n"
+        "\nGone, as they hold no movement: 2\n  Nothing  (made up: Nothing)\n  Empty  (made up: Empty)\n"
+        "\nKept: 5\n  Attack  (made up: Attack), though marked as fighting\n  Walk  (made up: Walk)\n  Stand  (made up: Stand)\n";
+    count_files(INTO, L"*", 1);
+    keep = "Attack";
+    check(separate(DANCE_ENDS_IN, INTO, ALL) == 0, "it keeps a clip that is asked for by a word in its name");
+    check(says("5 clips stay, 1 of them though marked as fighting; gone are 1 that fight and 2 that hold no movement"), "and says so");
+    check(says("in all 241 frames every bone and every face shape is the same"), "the dance is as it was");
+    struct read list = read_file(INTO, L"clips-that-are-gone.txt");
+    check(list.size > sizeof LIST && !memcmp(list.bytes, LIST, sizeof LIST - 1), "the list names it among those that are kept");
+    free(list.bytes);
+    keep = "Dodge";
+    refuses(DANCE_ENDS_IN, ALL, "no clip that fights and holds movement has Dodge in its name.");
+    keep = "Atack";
+    refuses(DANCE_ENDS_IN, ALL, "no clip that fights and holds movement has Atack in its name.");
+    keep = NULL;
+    count_files(INTO, L"*", 1);
+}
+
 static void damaged(void)
 {
     static const struct { enum earlier_fault fault; const char *why; } FAULTS[] = {
@@ -250,6 +276,7 @@ int main(void)
     again();
     never_over_another();
     never_over_a_part();
+    keeps_what_is_asked_for();
     damaged();
     printf("%d passed, %d failed\n", passed, failed);
     return failed != 0;

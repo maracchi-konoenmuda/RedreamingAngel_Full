@@ -1,5 +1,6 @@
 /* separate.c: parts the earlier project's characters: each outfit and each dance becomes a file of its own, and the clips of combat go.
- * In:     the files of characters and their outfits, what the name of the dance's clip ends in, and a folder for the new files
+ * In:     the files of characters and their outfits, what the name of the dance's clip ends in, what stands in the names of fighting clips that stay
+ *         all the same, and a folder for the new files
  * Out:    <name>.character or <name>.outfit, and <name>.dance, of each; clips-that-are-gone.txt; what was done. Ends with 1 if anything was wrong;
  *         then no file has been written, unless one could not be given its name at the end: those before it have theirs, and are whole
  * Test:   tests/0_separate/test_separate.c */
@@ -23,6 +24,7 @@ struct outfit {                      /* a character in one outfit: before, and a
     struct dance dance;
 };
 static struct list gone;
+static uint32_t asked_for;           /* clips that fight and stay, in all files */
 static char why[REASON_ROOM];
 
 static void close_outfit(struct outfit *o)
@@ -63,12 +65,12 @@ static const wchar_t *put_made(const wchar_t *name, bool is_made, struct bytes *
 }
 
 /* defaults: NULL, or the character it belongs to if this is another outfit. */
-static bool separate(const wchar_t *path, const char *dance, const struct outfit *defaults, struct outfit *o)
+static bool separate(const wchar_t *path, const struct wanted *wanted, const struct outfit *defaults, struct outfit *o)
 {
     wchar_t name[NAME_OF_FILE], file[NAME_OF_FILE], dance_file[NAME_OF_FILE];
     const struct earlier *earlier_defaults = defaults ? &defaults->before : NULL;
     struct bytes made = { 0 };
-    if (!name_of(path, name) || !earlier_open(path, dance, earlier_defaults, &o->before, why)) return false;
+    if (!name_of(path, name) || !earlier_open(path, wanted, earlier_defaults, &o->before, why)) return false;
     const struct earlier *before = &o->before;
     swprintf_s(file, NAME_OF_FILE, L"%s%s", name, defaults ? OUTFIT : CHARACTER);
     swprintf_s(dance_file, NAME_OF_FILE, L"%s%s", name, DANCE);
@@ -78,7 +80,10 @@ static bool separate(const wchar_t *path, const char *dance, const struct outfit
     if (!written) return false;
     bool opened = defaults ? character_open_outfit(written, &defaults->after, &o->after, why) : character_open(written, &o->after, why);
     if (!opened || !compare_character(before, earlier_defaults, &o->after, why)) return false;
-    printf("  %u clips stay; gone are %u that fight and %u that hold no movement\n", before->count[STAYS], before->count[FIGHTS], before->count[HOLDS_NOTHING]);
+    asked_for += before->asked_for;
+    printf("  %u clips stay", before->count[STAYS]);
+    if (before->asked_for) printf(", %u of them though marked as fighting", before->asked_for);
+    printf("; gone are %u that fight and %u that hold no movement\n", before->count[FIGHTS], before->count[HOLDS_NOTHING]);
     printf("  read back and compared: bones, textures, materials, parts, face shapes, clips, swing and driving are the same\n");
 
     is_made = write_dance(before, checksum_in_head(o->after.file), &made);
@@ -89,20 +94,22 @@ static bool separate(const wchar_t *path, const char *dance, const struct outfit
 }
 
 /* An outfit belongs to the character before it. */
-static bool separate_all(int count, wchar_t **paths, const char *dance)
+static bool separate_all(int count, wchar_t **paths, const struct wanted *wanted)
 {
     static struct outfit defaults, other;
     bool right = true, has_defaults = false;
     for (int i = 0; right && i < count; i++) {
         bool is_outfit = has_defaults && earlier_is_outfit(paths[i]);
         if (!is_outfit) close_outfit(&defaults);
-        right = separate(paths[i], dance, is_outfit ? &defaults : NULL, is_outfit ? &other : &defaults);
+        right = separate(paths[i], wanted, is_outfit ? &defaults : NULL, is_outfit ? &other : &defaults);
         if (!right) printf("%ls: %s\n", paths[i], why);
         close_outfit(&other);
         has_defaults = true;
     }
     close_outfit(&defaults);
-    return right;
+    if (!right || !wanted->keep || asked_for) return right;
+    printf("no clip that fights and holds movement has %s in its name.\n", wanted->keep);    /* a word written wrongly would lose clips without a sound */
+    return false;
 }
 
 static bool put_list(void)
@@ -112,24 +119,33 @@ static bool put_list(void)
     return false;
 }
 
+/* As names of clips stand in the files. NULL if there are no words, or too many. */
+static const char *in_file(const wchar_t *words, char room[CLIP_NAME_ROOM])
+{
+    size_t length = words ? wcstombs(room, words, CLIP_NAME_ROOM) : 0;
+    return length && length < CLIP_NAME_ROOM ? room : NULL;
+}
+
 int wmain(int count, wchar_t **words)
 {
-    const wchar_t *dance = NULL, *into = NULL;
-    char dance_in_file[CLIP_NAME_ROOM];
+    const wchar_t *dance = NULL, *keep = NULL, *into = NULL;
+    char dance_in_file[CLIP_NAME_ROOM], keep_in_file[CLIP_NAME_ROOM];
     int next = 1;
     setlocale(LC_CTYPE, ".UTF8");    /* names of files, as they are printed */
     for (; next + 1 < count && !wcsncmp(words[next], L"--", 2); next += 2) {
         if (!wcscmp(words[next], L"--dance")) dance = words[next + 1];
+        else if (!wcscmp(words[next], L"--keep")) keep = words[next + 1];
         else if (!wcscmp(words[next], L"--into")) into = words[next + 1];
         else break;
     }
-    size_t length = dance ? wcstombs(dance_in_file, dance, CLIP_NAME_ROOM) : 0;
-    if (!into || !length || length >= CLIP_NAME_ROOM || next >= count || !wcsncmp(words[next], L"--", 2)) {
-        printf("separate --dance <what the name of the dance's clip ends in> --into <folder> <character's file> [<file of her other outfit>] ...\n");
+    const struct wanted wanted = { in_file(dance, dance_in_file), in_file(keep, keep_in_file) };
+    if (!into || !wanted.dance || (keep && !wanted.keep) || next >= count || !wcsncmp(words[next], L"--", 2)) {
+        printf("separate --dance <what the name of the dance's clip ends in> [--keep <what stands in the names of fighting clips that stay>] --into <folder> "
+               "<character's file> [<file of her other outfit>] ...\n");
         return 1;
     }
     if (!output_begin(into, why)) { printf("%s\n", why); return 1; }
-    bool right = separate_all(count - next, words + next, dance_in_file) && put_list(), named = right && output_finish(why);
+    bool right = separate_all(count - next, words + next, &wanted) && put_list(), named = right && output_finish(why);
     output_drop();
     if (!right) printf("Nothing was written.\n");
     else if (!named) printf("%s\nThe new files before it are whole and have their names; run it again for the others.\n", why);

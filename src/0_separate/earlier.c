@@ -1,5 +1,5 @@
 /* earlier.c: reads a character's file of the earlier project, and says what of it stays.
- * In:     a .character, .form or .outfit file of that project, and what the name of the dance's clip ends in
+ * In:     a .character, .form or .outfit file of that project, and what the names of certain clips say
  * Out:    what is in it, and what of it stays
  * Test:   tests/0_separate/test_separate.c */
 #include "earlier.h"
@@ -29,6 +29,12 @@ static bool is_dance(const char *name, const char *dance)
     return length > end && !strcmp(name + length - end, dance);
 }
 
+/* Without a frame there is nothing to keep. */
+static bool is_asked_for(const struct file_earlier_clip *head, const char *keep)
+{
+    return keep && head->fights && head->frames && strstr(head->name, keep);
+}
+
 /* Of a clip that goes, only where it ends counts: it need not make sense, as clip_read_tracks asks of one that stays. */
 static bool pass_tracks(struct earlier_clip *clip, struct reader *r)
 {
@@ -41,14 +47,16 @@ static bool pass_tracks(struct earlier_clip *clip, struct reader *r)
     return true;
 }
 
-static bool choose_fate(struct earlier *e, uint32_t number, const char *dance, char *why)
+static bool choose_fate(struct earlier *e, uint32_t number, const struct wanted *wanted, char *why)
 {
     struct earlier_clip *clip = &e->clips[number];
     const struct file_earlier_clip *head = clip->head;
-    clip->fate = head->fights ? FIGHTS : head->why_not[0] ? HOLDS_NOTHING : is_dance(head->name, dance) ? IS_THE_DANCE : STAYS;
+    bool asked_for = is_asked_for(head, wanted->keep);
+    clip->fate = asked_for ? STAYS : head->fights ? FIGHTS : head->why_not[0] ? HOLDS_NOTHING : is_dance(head->name, wanted->dance) ? IS_THE_DANCE : STAYS;
+    e->asked_for += asked_for;
     clip->number = clip->fate == STAYS ? (int32_t)e->count[STAYS] : -1;
     if (clip->fate == IS_THE_DANCE) {
-        if (e->count[IS_THE_DANCE]) return refuse(why, "the names of two clips end in %s: %s and %s.", dance, e->clips[e->dance].head->name, head->name);
+        if (e->count[IS_THE_DANCE]) return refuse(why, "the names of two clips end in %s: %s and %s.", wanted->dance, e->clips[e->dance].head->name, head->name);
         e->dance = number;
     }
     e->count[clip->fate]++;
@@ -73,7 +81,7 @@ static bool take_tracks(struct earlier *e, const struct earlier *defaults, uint3
     return outfit_join_clip(&e->her, clip, in_default, what, why);
 }
 
-static bool read_clips(struct earlier *e, const char *dance, const struct earlier *defaults, struct reader *r)
+static bool read_clips(struct earlier *e, const struct wanted *wanted, const struct earlier *defaults, struct reader *r)
 {
     if (!(e->clips = calloc((size_t)e->her.clip_count + 1, sizeof *e->clips))) return refuse(r->why, "there is no memory for it.");
     for (uint32_t i = 0; i < e->her.clip_count; i++) {
@@ -81,12 +89,12 @@ static bool read_clips(struct earlier *e, const char *dance, const struct earlie
         const struct file_earlier_clip *head = clip->head = take(r, 1, sizeof *head, "a clip");
         if (!head) return false;
         if (!ends(head->name, sizeof head->name) || !ends(head->why_not, sizeof head->why_not)) return refuse(r->why, "a clip has no proper name.");
-        if (!pass_tracks(clip, r) || !choose_fate(e, i, dance, r->why)) return false;
+        if (!pass_tracks(clip, r) || !choose_fate(e, i, wanted, r->why)) return false;
         int32_t like = defaults ? e->her.clips_in_default[i] : -1;
         if (like >= 0 && defaults->clips[like].fate != clip->fate) return refuse(r->why, "clip %s goes in one outfit and stays in the other.", head->name);
         if ((clip->fate == STAYS || clip->fate == IS_THE_DANCE) && !take_tracks(e, defaults, i, r->why)) return false;
     }
-    if (!e->count[IS_THE_DANCE]) return refuse(r->why, "it holds no dance: no clip's name ends in %s.", dance);
+    if (!e->count[IS_THE_DANCE]) return refuse(r->why, "it holds no dance: no clip's name ends in %s.", wanted->dance);
     for (uint32_t i = 0; i < e->her.clip_count; i++) {
         int32_t then = e->clips[i].head->then;
         if (e->clips[i].fate == STAYS && then != -1 && (then < 0 || (uint32_t)then >= e->her.clip_count || e->clips[then].fate != STAYS))
@@ -116,7 +124,7 @@ bool earlier_move_stays(const struct earlier *e, const struct file_move *move)
     return e->states[move->from] >= 0 && move->to < e->rest.state_count && e->states[move->to] >= 0;
 }
 
-static bool read_earlier(struct earlier *e, const char *dance, const struct earlier *defaults, struct reader *r)
+static bool read_earlier(struct earlier *e, const struct wanted *wanted, const struct earlier *defaults, struct reader *r)
 {
     struct character *her = &e->her;
     const uint32_t *goes_with;
@@ -129,14 +137,14 @@ static bool read_earlier(struct earlier *e, const char *dance, const struct earl
     if (!character_read_body(her, r)) return false;
     e->body = (const uint8_t *)her->bones;
     e->body_size = (size_t)(r->next - e->body);
-    return read_clips(e, dance, defaults, r) && rest_read(&e->rest, her->cloth_count, true, r) && number_states(e, r->why);
+    return read_clips(e, wanted, defaults, r) && rest_read(&e->rest, her->cloth_count, true, r) && number_states(e, r->why);
 }
 
-bool earlier_open(const wchar_t *path, const char *dance, const struct earlier *defaults, struct earlier *e, char why[REASON_ROOM])
+bool earlier_open(const wchar_t *path, const struct wanted *wanted, const struct earlier *defaults, struct earlier *e, char why[REASON_ROOM])
 {
     struct reader r = { .why = why };
     *e = (struct earlier){ .her.file = file_open(path, &EARLIER_FILE, &r) };
-    if (e->her.file && read_earlier(e, dance, defaults, &r)) return true;
+    if (e->her.file && read_earlier(e, wanted, defaults, &r)) return true;
     earlier_close(e);
     return false;
 }

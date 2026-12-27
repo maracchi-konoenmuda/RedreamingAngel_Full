@@ -22,7 +22,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 
 | Kind | What it holds | What it hangs on |
 |---|---|---|
-| `.character` | one character in her default outfit: bones, textures, materials, parts, face shapes, the game's clips in town, in menus, of moods and faces; and settings for swinging, looking and driving | nothing |
+| `.character` | one character in her default outfit: bones, textures, materials, parts, face shapes, the game's clips in town, in menus, of moods and faces, and poses of the story; and settings for swinging, looking and driving | nothing |
 | `.outfit` | what is different in another outfit | the character's file that it was made with |
 | `.dance` | what moves her, frame by frame, in one outfit. That of another outfit holds only what the default one's does not move | the character's or outfit's file that it was made for |
 

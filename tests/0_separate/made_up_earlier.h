@@ -2,7 +2,8 @@
  * In:     who
  * Out:    the bytes of her file, and of that of her Moonlit outfit. What is to be left of them, made_up_dance.h makes up
  *
- * What the real files have and is easily got wrong: clips that go stand before and between those that stay; one both fights and holds nothing;
+ * What the real files have and is easily got wrong: clips that go stand before and between those that stay; one both fights and holds nothing; one that fights
+ * holds movement, but the file of the default outfit says that it is made for the other one;
  * the outfit has its clips in another order, and one of them with a movement of another length; states and moves of combat stand between the others; a move leads into another form of her. */
 #pragma once
 #include "../5_play/made_up_dance.h"
@@ -34,7 +35,7 @@ static void put_earlier_clips(int who, const int *order, int moonlit)
         int clip = order[i];
         switch (clip) {
         case ATTACK:
-            put_earlier_clip("Attack", "", 5, 0, earlier_place(order, WALK), 2, 2, 0, earlier_fault != STAYS_IN_ONE || !moonlit);
+            put_earlier_clip("Attack", moonlit ? "" : "it is made for the other outfit", 5, 0, earlier_place(order, WALK), 2, 2, 0, earlier_fault != STAYS_IN_ONE || !moonlit);
             put_track(0, 1, 2); for (int k = 0; k < 6; k++) put_float(k);
             put_track(3, 0, 1); put_float(1);
             break;
