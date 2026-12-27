@@ -10,7 +10,7 @@
  * In her dance she stands with one foot before the other: out of it they have a way to go, and halfway between there and a clip the thighs alone would have her feet in the floor.
  * Her body is red at her right and cyan at her left; the yellow box is before her, and tells which way she faces. */
 #pragma once
-#include "made_up_dance.h"
+#include "made_up_swinging.h"
 #include <math.h>
 
 static const double PI = 3.14159265358979;
@@ -122,6 +122,7 @@ static struct step_at step_at(enum gait_clip clip, double f)
 /* Bones: 0 and 1 as in made_up_dance.h, then thigh, calf, foot and toes of the left leg and of the right. In Moonlit the right leg is the first, and a ribbon stands between. */
 enum { LEGGED_BONES = 10, LEGGED_MOONLIT_BONES = 11, LEFT_LEG = 2, RIGHT_LEG = 6, MOONLIT_RIGHT = 2, MOONLIT_RIBBON = 6, MOONLIT_LEFT = 7, LAST_OF_LEG = 3 };
 static const int32_t LEGS_SHARED[LEGGED_MOONLIT_BONES] = { 0, 1, 6, 7, 8, 9, -1, 2, 3, 4, 5 };
+static uint32_t first_hanging(int moonlit) { return moonlit ? LEGGED_MOONLIT_BONES : LEGGED_BONES; }    /* behind all others, if anything swings on her */
 
 static void put_leg(const char *side, int first)
 {
@@ -171,7 +172,7 @@ static void put_gait_clip(enum gait_clip clip, int moonlit)
     put_words(GAIT[clip].name, 128);
     put_words(GAIT[clip].name, 64); put_words("made up", 64);
     put_number(clip == STANDING ? 1 : 5); put_number(goes_round(clip)); put_number(UINT32_MAX);
-    put_number(keys); put_number(moonlit ? 0 : 8);
+    put_number(keys); put_number(moonlit ? 0 : 8 + (swinging ? hanging_tracks(GAIT[clip].pace && GAIT[clip].kind == 2) : 0));
     put_float(60); put_float(last / 60.0);
     put_number(moonlit);
     if (moonlit) return;
@@ -186,6 +187,7 @@ static void put_gait_clip(enum gait_clip clip, int moonlit)
     for (uint32_t f = 0; f < keys; f++) put_turn(step_at(clip, f).turn);
     put_foot_track(clip, 0, LEFT_LEG + 2, keys);
     put_foot_track(clip, 1, RIGHT_LEG + 2, keys);
+    if (swinging) put_hanging_tracks(LEGGED_BONES, keys, GAIT[clip].pace && GAIT[clip].kind == 2);
 }
 
 enum { NOTHING_ASKED = 1, WALK_ASKED = 2, RUN_ASKED = 4 | 8 | 16, SPRINT_ASKED = 8, BACK_ASKED = 16, LEFT_ASKED = 32, RIGHT_ASKED = 64, ANY = 127 };
@@ -215,7 +217,8 @@ static int clip_at(int at, int moonlit) { for (int c = 0; c < GAITS; c++) if (pl
 static void put_driving(int moonlit)
 {
     int left = moonlit ? MOONLIT_LEFT : LEFT_LEG, right = moonlit ? MOONLIT_RIGHT : RIGHT_LEG;
-    put_cloths();
+    if (swinging) put_hanging_cloths(first_hanging(moonlit), moonlit ? MOONLIT_RIBBON : 0);
+    else put_cloths();
     put_looking();
     int states = legged_fault == NO_STATES ? 0 : legged_fault == OTHER_STATES && moonlit ? GAITS - 1 : GAITS;
     put_number(states); put_number(states == GAITS ? GAIT_MOVE_COUNT : 0);
@@ -249,10 +252,11 @@ static uint32_t build_legged(int who, int moonlit, uint32_t goes_with)
     file_size = 20;
     put_names(who, moonlit ? "Moonlit" : "Default");
     if (moonlit) put_number(goes_with);
-    put_number(moonlit ? LEGGED_MOONLIT_BONES : LEGGED_BONES);
-    put_number(1); put_number(1); put_number(4); put_number(0); put_number(GAITS); put_number(2);    /* textures, materials, parts, shapes, clips, cloths */
+    put_number(first_hanging(moonlit) + (swinging ? HANGING : 0));
+    put_number(1); put_number(1); put_number(4); put_number(0); put_number(GAITS); put_number(swinging ? HANGING_CLOTHS + moonlit : 2);    /* textures, materials, parts, shapes, clips, cloths */
     if (moonlit) {
         put(LEGS_SHARED, sizeof LEGS_SHARED);
+        for (uint32_t i = 0; swinging && i < HANGING; i++) put_number(LEGGED_BONES + i);
         put_number(0);
         for (int i = 0; i < GAITS; i++) put_number(place_of_clip(clip_at(i, 1), 0));
     }
@@ -261,6 +265,7 @@ static uint32_t build_legged(int who, int moonlit, uint32_t goes_with)
     put_leg(moonlit ? "R" : "L", moonlit ? MOONLIT_RIGHT : LEFT_LEG);
     if (moonlit) put_bone("Ribbon", 1, -0.4);
     put_leg(moonlit ? "L" : "R", moonlit ? MOONLIT_LEFT : RIGHT_LEG);
+    if (swinging) put_hanging_bones(first_hanging(moonlit));
     if (!moonlit) put_colors("colors", 0);
     put_paint(0);
     put_legged_parts(moonlit);
@@ -273,7 +278,7 @@ static uint32_t build_legged(int who, int moonlit, uint32_t goes_with)
 static void build_legged_dance(int who, int moonlit, uint32_t made_for, int turned)
 {
     const struct made_up *her = &MADE_UP[who];
-    begin_dance(made_for, DANCE_FRAMES, moonlit ? 0 : 6, (uint32_t)moonlit);
+    begin_dance(made_for, DANCE_FRAMES, moonlit ? 0 : 6 + (swinging ? hanging_tracks(1) : 0), (uint32_t)moonlit);
     if (!moonlit) {
         put_track(0, 1, DANCE_FRAMES);
         for (int i = 0; i < DANCE_FRAMES; i++) put_floats(3, (double[]){ her->from[0] + her->goes[0] * i / 60, HIPS_HIGH - 2 * BONE_OF_LEG * (1 - cos(ASTRIDE)), her->from[1] + her->goes[1] * i / 60 });
@@ -284,6 +289,7 @@ static void build_legged_dance(int who, int moonlit, uint32_t made_for, int turn
             put_track(1, thigh, 1); put_floats(4, (double[]){ sin(half), 0, 0, cos(half) });
             put_track(1, thigh + 2, 1); put_floats(4, (double[]){ -sin(half), 0, 0, cos(half) });
         }
+        if (swinging) put_hanging_tracks(LEGGED_BONES, DANCE_FRAMES, 1);
     }
     close_file(DANCE_MARK, MADE_UP_VERSION);
 }

@@ -6,7 +6,7 @@
 #include <stdlib.h>
 
 _Static_assert(sizeof(struct file_swing) == 12 && sizeof(struct file_cloth) == 96 && sizeof(struct file_node) == 76 && sizeof(struct file_bump) == 36, "as in the file");
-_Static_assert(sizeof(struct file_link) == 16 && sizeof(struct file_limit) == 32 && sizeof(struct file_looking) == 40 && sizeof(struct file_steps) == 144, "as in the file");
+_Static_assert(sizeof(struct file_link) == 16 && sizeof(struct file_sway) == 32 && sizeof(struct file_looking) == 40 && sizeof(struct file_steps) == 144, "as in the file");
 _Static_assert(sizeof(struct file_state) == 84 && sizeof(struct file_extra) == 16 && sizeof(struct file_move) == 48, "as in the file");
 
 enum { MOST_STATES = 4096 };                      /* no character has a tenth of it */
@@ -20,13 +20,15 @@ const uint32_t *rest_feet(const struct file_state *state) { return (const uint32
 static bool read_cloths(struct rest *rest, uint32_t cloths, struct reader *r)
 {
     static const char WHAT[] = "what swings";
-    rest->cloths = r->next;
-    for (uint32_t i = 0; i < cloths; i++) {
-        const struct file_cloth *cloth = take(r, 1, sizeof *cloth, WHAT);
-        if (!cloth || !take(r, cloth->nodes, sizeof(struct file_node), WHAT) || !take(r, cloth->bumps, sizeof(struct file_bump), WHAT)
-            || !take(r, cloth->links, sizeof(struct file_link), WHAT) || !take(r, cloth->limits, sizeof(struct file_limit), WHAT)) return false;
+    if (!(rest->cloths = calloc((size_t)cloths + 1, sizeof *rest->cloths))) return refuse(r->why, "there is no memory for it.");
+    rest->cloth_bytes = r->next;
+    for (rest->cloth_count = 0; rest->cloth_count < cloths; rest->cloth_count++) {
+        struct cloth *cloth = &rest->cloths[rest->cloth_count];
+        const struct file_cloth *head = cloth->head = take(r, 1, sizeof *head, WHAT);
+        if (!head || !(cloth->nodes = take(r, head->nodes, sizeof *cloth->nodes, WHAT)) || !(cloth->bumps = take(r, head->bumps, sizeof *cloth->bumps, WHAT))
+            || !(cloth->links = take(r, head->links, sizeof *cloth->links, WHAT)) || !(cloth->sways = take(r, head->sways, sizeof *cloth->sways, WHAT))) return false;
     }
-    rest->cloths_size = (size_t)(r->next - rest->cloths);
+    rest->cloths_size = (size_t)(r->next - rest->cloth_bytes);
     return true;
 }
 
@@ -60,6 +62,7 @@ bool rest_ends(struct reader *r) { return !r->left || refuse(r->why, "it goes on
 
 void rest_free(struct rest *rest)
 {
+    free(rest->cloths);
     free((void *)rest->states);
     *rest = (struct rest){ 0 };
 }

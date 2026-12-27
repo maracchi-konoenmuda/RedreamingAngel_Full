@@ -11,8 +11,8 @@
  *     bones; textures: file_texture, its bytes, and up to 3 more to make them a multiple of 4; materials;
  *     parts: file_part, vertices, joints, indices, patches; shapes: file_shape, shifts;
  *     clips: file_clip, and its tracks: file_track and its keys;
- *     for swinging and looking, which no program reads yet but src/0_separate, that only takes it over:
- *     file_swing; cloths: file_cloth, nodes, bumps, links, limits; file_looking;
+ *     for swinging: file_swing; cloths: file_cloth, nodes, bumps, links, sways;
+ *     for looking, which no program reads yet but src/0_separate, that only takes it over: file_looking;
  *     for driving: how many states and moves there are, 4 bytes each; file_steps; states: file_state, 4 bytes for each of its frames (enum feet), and its
  *     extras; moves, by the state they begin in: of those that fit, the first counts.
  *
@@ -113,15 +113,42 @@ struct file_dance {
 enum track_moves { TRACK_POSITION, TRACK_TURN, TRACK_SCALE, TRACK_SHAPE, TRACKS_OF_POSE, TRACK_WAY = TRACKS_OF_POSE, TRACK_WAY_TURN, TRACKS_USED, TRACKS_KNOWN = 9 };
 struct file_track { uint32_t moves, target, keys; };    /* target: a bone or shape; keys: one for each frame, or one for all. See track_numbers */
 
-/* ---- For swinging and looking; taken over from the earlier project's files, and not read yet ---- */
+/* ---- For swinging: the game's own settings, and read as in the earlier project, where docs/what-swings.md says how that was found.
+ * What is called a share here is of the way, or of the speed, within one of the game's steps, a thirtieth of a second: from 0 to below 1 ---- */
 
-struct file_swing { int32_t unknown_number; float unknown[2]; };    /* the number is 1 for one of the three and -1 for the others */
+/* How much of her own movement reaches what swings: only so much of this bone's in one of the game's steps. With more than that all goes along with her. */
+struct file_swing { int32_t bone; float way, turn; };    /* bone: -1 if all of it does; m, radians */
 
-struct file_cloth { char name[NAME_ROOM]; uint32_t nodes, bumps, links, limits; float unknown[4]; };    /* one piece of what swings */
-struct file_node { int32_t bone, parent; float unknown[17]; };                          /* parent: a node of this cloth, or -1 */
+struct file_cloth {                  /* one piece of what swings: lines from node to node, each with a bone along it */
+    char name[NAME_ROOM];
+    uint32_t nodes, bumps, links, sways;
+    float weight;                    /* how much of its weight it feels */
+    float sideways, up, turning;     /* how much it goes along with what it hangs on, without swinging: from 0 to 1 of how that moves, and turns */
+};
+struct file_node {                   /* one of its bones, or the end of the last one in a line, which is no bone */
+    int32_t bone;                    /* of an end: the bone that it is the end of */
+    int32_t parent;                  /* the node that it hangs from, an earlier one of this cloth; or -1: then it stays where the clip has it */
+    uint32_t is_end;
+    struct vector end;               /* where the end is, as seen from the bone */
+    struct vector facing;            /* where the bone's flat side faces, as seen from it */
+    float radius;                    /* m, that it keeps from a bump */
+    float mass;                      /* which of two neighbors gives way more */
+    float drop;                      /* so much of the cloth's weight */
+    float slowing;                   /* the share that it loses of its speed over against her, */
+    float follows;                   /* for which so much of how she moves it counts */
+    float to_pose, straight, flat;   /* of the line that leads to it, the shares of the way: to where the clip has it; into line with the one before; into the plane of its flat side */
+    float furthest, turns_back;      /* radians from where the clip has it; and the share that it is turned back of what is beyond that */
+};
 struct file_bump { int32_t bone; struct vector from; float from_radius; struct vector to; float to_radius; };    /* what the cloth is kept out of; m */
-struct file_link { int32_t nodes[2]; float unknown[2]; };
-struct file_limit { uint32_t unknown[8]; };                                             /* numbers and floats; only some cloths have any */
+struct file_link { int32_t nodes[2]; float stretched, squeezed; };    /* keeps two nodes as far apart as the clip has them: the shares of the way back, if they are too far or too near */
+struct file_sway {                   /* one of its bones goes to and fro by itself, for ever */
+    int32_t node;
+    float seconds;                   /* once there and back */
+    float up[2], sideways[2];        /* radians, from where the clip has it: between which two angles; up is where its flat side faces */
+    float up_starts, sideways_starts;    /* which share of the way there and back it has gone at 0 s */
+};
+
+/* ---- For looking; taken over from the earlier project's files, and not read yet ---- */
 
 struct file_looking { int32_t bones[4]; float unknown[6]; };                            /* how head and eyes turn to what she looks at */
 

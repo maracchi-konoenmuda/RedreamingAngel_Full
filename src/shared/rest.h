@@ -1,13 +1,23 @@
-/* rest.h: what follows the clips in a character's file: for swinging, looking and driving. Only what drives her is used so far.
+/* rest.h: what follows the clips in a character's file: for swinging, looking and driving. How she looks at something is not used yet.
  * In:     a file, read up to there
  * Out:    where each of its things lies
  * Test:   tests/0_separate/test_separate.c */
 #pragma once
 #include "reader.h"
 
+struct cloth {
+    const struct file_cloth *head;
+    const struct file_node *nodes;
+    const struct file_bump *bumps;
+    const struct file_link *links;
+    const struct file_sway *sways;
+};
+
 struct rest {
     const struct file_swing *swing;
-    const uint8_t *cloths;           /* all of them, one after the other */
+    uint32_t cloth_count;
+    struct cloth *cloths;
+    const uint8_t *cloth_bytes;      /* all of them as they lie in the file */
     size_t cloths_size;
     const struct file_looking *looking;
     const struct file_steps *steps;

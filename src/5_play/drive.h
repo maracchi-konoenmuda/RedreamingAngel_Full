@@ -4,7 +4,7 @@
  * Test:   tests/5_play/test_drive.c */
 #pragma once
 #include "feet.h"
-#include "pose.h"
+#include "swing.h"
 
 struct asked { bool goes; float way; enum pace pace; };                 /* way: as the turn of a spot */
 
@@ -31,5 +31,9 @@ bool drive_can(const struct character *her);
 void drive_begin(struct driven *d, const struct character *her, struct spot mark, float leaves_dance, double stood, const struct pose *now, struct pose *other);
 void drive_pass(struct driven *d, const struct character *her, double seconds, struct pose *now, struct pose *other);
 void drive_pose(const struct driven *d, const struct character *her, struct pose *now, struct pose *other);    /* places her too */
+
+/* Which clips she is in, and by how much, for what swings on her. in: has room for MOST_LAYERS more than the first count, which say it of the dance that she leaves, or of standing in it.
+ * Gives back how many there are then. */
+int drive_clips(const struct driven *d, const struct character *her, struct in_clip in[], int count);
 
 const char *drive_does(const struct driven *d, const struct character *her);    /* in one word */

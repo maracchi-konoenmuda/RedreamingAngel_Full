@@ -25,6 +25,7 @@ static int number;            /* of the line that was read last */
 static double due;            /* its moment */
 static char word[16], rest[128];
 static bool real_time;
+static double pictures = 60;  /* a second */
 static bool waiting, ended;   /* the line is read, but not played yet; there are no more */
 
 void script_open(const wchar_t *path)
@@ -120,6 +121,12 @@ static void choose_card(void)
     real_time = real;
 }
 
+static void choose_rate(void)
+{
+    if (sscanf(rest, "%lf", &pictures) != 1 || !(pictures >= 1)) report_stop("Script, line %d: rate needs how many pictures a second there are, 1 or more.", number);
+}
+double script_rate(void) { return pictures; }
+
 bool script_in_real_time(void) { return real_time; }
 
 enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
@@ -146,6 +153,8 @@ enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
         else if (!strcmp(word, "card")) choose_card();
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
         else if (!strcmp(word, "feet")) return SCRIPT_FEET;
+        else if (!strcmp(word, "swing")) return SCRIPT_SWING;
+        else if (!strcmp(word, "rate")) choose_rate();
         else if (!strcmp(word, "keys")) return SCRIPT_KEYS;
         else if (!strcmp(word, "numbers")) return SCRIPT_NUMBERS;
         else if (!strcmp(word, "sections")) return SCRIPT_SECTIONS;

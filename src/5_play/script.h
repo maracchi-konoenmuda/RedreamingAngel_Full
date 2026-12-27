@@ -14,6 +14,7 @@ enum script_step {
     SCRIPT_WRITE,      /* write down what is shown */
     SCRIPT_PICTURE,    /* save a picture of it */
     SCRIPT_FEET,       /* write down where the dancers' feet are */
+    SCRIPT_SWING,      /* write down where what swings on them is */
     SCRIPT_KEYS,       /* write down the list of keys */
     SCRIPT_NUMBERS,    /* write down where the stage's numbers are */
     SCRIPT_SECTIONS,   /* write down how the timeline shows them */
@@ -24,6 +25,7 @@ enum script_step {
 
 void script_open(const wchar_t *path);
 
+double script_rate(void);          /* pictures a second, however long each takes */
 bool script_in_real_time(void);    /* a real sound card plays, so that a picture takes as long as it counts */
 
 /* Plays the lines due at this moment, up to the next one that asks for text or a picture. name: of the picture, or of what is recorded */

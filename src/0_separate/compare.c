@@ -96,7 +96,7 @@ static bool same_move(const struct file_move *a, const struct rest *before, cons
 static bool compare_rest(const struct earlier *before, const struct character *after, char *why)
 {
     const struct rest *a = &before->rest, *b = &after->rest;
-    if (!same(a->swing, b->swing, 1, sizeof *a->swing) || a->cloths_size != b->cloths_size || !same(a->cloths, b->cloths, a->cloths_size, 1)
+    if (!same(a->swing, b->swing, 1, sizeof *a->swing) || a->cloths_size != b->cloths_size || !same(a->cloth_bytes, b->cloth_bytes, a->cloths_size, 1)
         || !same(a->looking, b->looking, 1, sizeof *a->looking) || !same(a->steps, b->steps, 1, sizeof *a->steps)) return refuse(why, "how she swings, looks and steps is not the same.");
     uint32_t number = 0;
     for (uint32_t i = 0; i < a->state_count; i++) {

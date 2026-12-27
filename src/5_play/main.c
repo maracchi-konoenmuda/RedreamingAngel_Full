@@ -30,7 +30,6 @@
 
 enum { WINDOW_WIDTH = 1280, WINDOW_HEIGHT = 720 };    /* the shape of the video, and fits on any screen */
 enum { FRAME_DRAG_TIMER = 1 };
-static const double SCRIPT_RATE = 60;      /* pictures a second in a hidden run, however long each takes */
 enum { FAULT_LETTERS = 20, FAULT_EDGE = 14 };    /* pixels, on a screen of 96 dots per inch */
 enum { MOST_WAITS = 3 };                   /* for the rehearsal video, for one picture. The second is for what the song went on by during the first, so its frame is
                                               nearly always there; a third for a computer that is busy. Then the moment waited for last is shown, or this could go on for ever */
@@ -214,8 +213,8 @@ static void run_hidden(HWND window, const wchar_t *folder)
 {
     double began = times_now();
     times_begin();
+    double moment = 0, rate = script_rate(), since_rate = 0;    /* the last: the moment from which on there are so many pictures a second */
     for (int frame = 0; take_messages();) {
-        double moment = frame / SCRIPT_RATE;
         char name[SCRIPT_NAME];
         wchar_t path[MAX_PATH];
         enum script_step step = script_play(moment, window, name);
@@ -225,6 +224,7 @@ static void run_hidden(HWND window, const wchar_t *folder)
         case SCRIPT_END: return;
         case SCRIPT_WRITE: write_down(window, moment); break;
         case SCRIPT_FEET: dance_write_feet(); break;
+        case SCRIPT_SWING: dance_write_swing(); break;
         case SCRIPT_KEYS: keys_write_down(); break;
         case SCRIPT_NUMBERS: marks_write_down(controls_camera(), window_size_of(window)); break;
         case SCRIPT_SECTIONS: timeline_write_sections(window_size_of(window)); break;
@@ -240,13 +240,14 @@ static void run_hidden(HWND window, const wchar_t *folder)
             break;
         case SCRIPT_GO_ON:
             if (draw(window_size_of(window), NULL)) times_picture();
-            controls_pass(1 / SCRIPT_RATE);
-            shutter_pass(1 / SCRIPT_RATE);
-            frame++;
+            if (rate != script_rate()) { rate = script_rate(); since_rate = moment; frame = 0; }
+            controls_pass(1 / rate);
+            shutter_pass(1 / rate);
+            moment = since_rate + ++frame / rate;    /* not added up picture by picture, so that it stays exact */
             double since = times_now();
-            while (script_in_real_time() && times_now() - began < frame / SCRIPT_RATE) Sleep(1);
+            while (script_in_real_time() && times_now() - began < moment) Sleep(1);
             times_waited(since);
-            dance_pass(1 / SCRIPT_RATE);
+            dance_pass(1 / rate);
         }
     }
 }

@@ -218,6 +218,15 @@ void drive_pose(const struct driven *d, const struct character *her, struct pose
     feet_bend_legs(d->feet, her, d->spot, now);
 }
 
+int drive_clips(const struct driven *d, const struct character *her, struct in_clip in[], int count)
+{
+    for (int i = 0; i < d->count; i++) {
+        const struct layer *l = &d->layers[i];
+        if (l->state != AS_IN_DANCE) in[count++] = (struct in_clip){ clip_of(her, l), i ? share_of(l) : 1 };
+    }
+    return count;
+}
+
 const char *drive_does(const struct driven *d, const struct character *her)
 {
     static const char *const GOES[PACES] = { "walks", "runs", "sprints" };

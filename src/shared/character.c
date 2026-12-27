@@ -12,7 +12,6 @@ _Static_assert(sizeof(struct file_material) == 876 && sizeof(struct stuff) == 12
 _Static_assert(sizeof(struct vertex) == 92 && sizeof(struct file_joint) == 52 && sizeof(struct file_patch) == 12, "as in the file");
 _Static_assert(sizeof(struct file_part) == 112 && sizeof(struct file_shape) == 72 && sizeof(struct file_shift) == 16, "as in the file");
 
-enum { MOST_THINGS = 4096 };                 /* of each kind; no character of the game has a tenth of it */
 enum { LARGEST_TEXTURE = 16384, MOST_MIPS = 15 };    /* pixels, what graphics cards allow; so often it can be halved down to 1, itself counted */
 
 static bool read_bones(struct character *c, struct reader *r)
@@ -214,7 +213,7 @@ static bool read_character(struct character *c, struct reader *r)
     if (!character_read_body(c, r)) return false;
     for (uint32_t i = 0; i < c->clip_count; i++) if (!read_clip(c, i, r)) return false;
     if (!c->stands) return refuse(r->why, "it holds no clip in which she stands.");
-    return rest_read(&c->rest, c->cloth_count, 0, NULL, r) && rest_ends(r) && check_states(c, r->why) && check_moves(&c->rest, r->why);
+    return rest_read(&c->rest, c->cloth_count, 0, NULL, r) && rest_ends(r) && cloths_check(c, r->why) && check_states(c, r->why) && check_moves(&c->rest, r->why);
 }
 
 static bool open_either(const wchar_t *path, const struct character *defaults, struct character *c, char *why)
