@@ -58,11 +58,160 @@ static void all_by_v(const wchar_t *data)
     check(all_dance_at(&after, 1.75, 0.002), "and all dance on through it");
 }
 
+/* What she is written down to wear, the nth time, counted from 0. */
+static int written_to_wear(int nth, int who, const char *worn)
+{
+    char line[32], wears[32];
+    sprintf_s(line, sizeof line, "\n%s ", MADE_UP[who].name);
+    sprintf_s(wears, sizeof wears, " wears %s\n", worn);
+    const char *at = nth_shown(line, nth), *end = at ? strchr(at + 1, '\n') : NULL;
+    return end && strstr(at, wears) && strstr(at, wears) < end;
+}
+
+/* The color at a place beside her hips, which lies in front of all else of hers. */
+static enum color beside_hips(const struct picture *p, const struct seen_camera *c, int who, double at, double x, double y, double out)
+{
+    return color_at(p, c, hips_x(who, at) + x, y, hips_z(who, at) + out);
+}
+
+/* What is in both files moves as in the default outfit, though it is counted otherwise in this one. */
+static void moves_as_stored(const wchar_t *data)
+{
+    show("outfits-moves", data, "0 write\n0 key V\n0 key F6\n1.5 picture early\n1.5 write\n3 picture late\n");
+    struct seen_camera c = camera_written(0);
+    struct picture early = open_picture("early"), late = open_picture("late");
+    static const enum color LEFT[THREE] = { GREEN, RED, YELLOW }, RIGHT[THREE] = { YELLOW, CYAN, GREEN };    /* of the lower half of the default outfit's texture */
+    for (int who = 0; who < THREE; who++) {
+        check(written_to_wear(0, who, "default") && written_to_wear(1, who, "Moonlit"), "what each wears is written down");
+        check(beside_hips(&early, &c, who, 1.5, 0, 1.7, 0.05) == LEFT[who] && beside_hips(&late, &c, who, 3, -0.1, 1.6, 0.05) == LEFT[who],
+              "the hair of Moonlit goes by the movement of the default outfit");
+        check(beside_hips(&early, &c, who, 1.5, 0, 0.4, 0.1) == RIGHT[who] && beside_hips(&late, &c, who, 3, 0.4, 0.4, 0.1) == RIGHT[who], "and so does the skirt");
+        check(beside_hips(&early, &c, who, 1.5, 0, 1.2, 0.1) != RIGHT[who] && beside_hips(&late, &c, who, 3, 0, 1.2, 0.25) == RIGHT[who], "and the face");
+        check(beside_hips(&early, &c, who, 1.5, 0, 0.2, 0.05) == LEFT[who] && beside_hips(&late, &c, who, 3, 0.4, 0.2, 0.05) == LEFT[who],
+              "what only Moonlit has goes by its own movement");
+        check(beside_hips(&early, &c, who, 1.5, 0, 1.9, 0.05) == RIGHT[who] && beside_hips(&late, &c, who, 3, -0.3, 1.6, 0.05) == RIGHT[who],
+              "and what has none follows what it hangs on");
+    }
+}
+
+static int same_camera(int one, int other)
+{
+    struct seen_camera a = camera_written(one), b = camera_written(other);
+    return !memcmp(&a, &b, sizeof a);
+}
+
+/* Song, dance and camera go on as if nothing had been changed, whatever is going on. */
+static void at_any_moment(const wchar_t *data)
+{
+    show("outfits-any", data, "0 record heard\n0 key F6\n1 drag left 100 20\n1 write\n1 key V\n1 write\n1.5 picture moves\n1.5 write\n"
+                              "1.5 key Space\n1.5 key F2\n1.5 write\n1.5 picture paused\n1.5 key F2\n1.6 write\n1.6 key Space\n1.6 key -\n2.6 key F3\n2.6 write\n3.1 write\n");
+    struct moment before = moment_written(0), after = moment_written(1), on = moment_written(2), paused = moment_written(3), still = moment_written(4),
+                  slow = moment_written(5), slow_on = moment_written(6);
+    struct seen_camera c = camera_written(0);
+    check(!memcmp(&before, &after, sizeof before) && all_dance_at(&on, 1.5, 0.0002), "a change leaves the song and the dance where they are");
+    check(same_camera(0, 1) && same_camera(0, 2) && same_camera(0, 6), "and the camera, which was turned");
+    check(all_seen_in("moves", &c, 1.5, MOONLIT, MOONLIT, MOONLIT), "each is seen where she would have danced");
+    check(!strcmp(paused.song, "paused") && all_dance_at(&paused, 1.5, 0.0002) && all_dance_at(&still, 1.5, 0.0002), "it leaves them paused");
+    check(all_seen_in("paused", &c, 1.5, DEFAULT, MOONLIT, MOONLIT), "and is seen at once");
+    check(all_dance_at(&slow, 2, 0.0002) && all_dance_at(&slow_on, 2.25, 0.0002), "in slow motion they go on slowly");
+
+    /* The song as the sound card got it: in one piece from the beginning to the pause. */
+    wchar_t path[MAX_PATH];
+    swprintf_s(path, MAX_PATH, L"%s\\heard.raw", place);
+    FILE *file = _wfopen(path, L"rb");
+    int16_t sample = 0;
+    long whole = 0;
+    while (file && fread(&sample, sizeof sample, 1, file) == 1 && sample == numbered_sample((int)whole)) whole++;
+    if (file) fclose(file);
+    check(whole >= (long)(1.49 * SONG_RATE), "and the song is heard without a gap");
+
+    show("outfits-repeat", data, "0 key F6\n1 key R\n2.25 key V\n2.45 write\n2.75 write\n2.75 picture round\n");
+    struct moment last = moment_written(0), round = moment_written(1);
+    c = camera_written(0);
+    check(all_dance_at(&last, 2.45, 0.0002) && all_dance_at(&round, 0.75, 0.0002), "a section that is repeated goes on being repeated");
+    check(all_seen_in("round", &c, 0.75, MOONLIT, MOONLIT, MOONLIT), "in Moonlit");
+}
+
+static void number_at(size_t at, uint32_t n) { memcpy(file_bytes + at, &n, sizeof n); }
+/* Where the clip of that name begins in the file that was built last. */
+static size_t clip_at(const char *name)
+{
+    for (size_t at = 0; at + 64 < file_size; at++) if (!memcmp(file_bytes + at, name, strlen(name) + 1)) return at;
+    return 0;
+}
+
+/* An outfit that is wrong is named with what is wrong; she dances on in her default one, and the others change. */
+static void with_wrong_outfit(const wchar_t *data, const char *says)
+{
+    show("outfits-wrong", data, "0 write\n0 key F6\n1.5 key V\n1.5 write\n1.5 picture all\n1.5 key F2\n1.5 picture alone\n1.5 key V\n1.5 picture back\n");
+    struct seen_camera c = camera_written(0);
+    struct moment m = moment_written(1);
+    check(strstr(shown, says) != NULL, says);
+    if (!strstr(shown, says)) printf("wrote:\n%s\n", shown);
+    check(all_dance_at(&m, 1.5, 0.002) && all_seen_in("all", &c, 1.5, DEFAULT, MOONLIT, MOONLIT), "without her Moonlit outfit she dances in her default one");
+    check(all_seen_in("alone", &c, 1.5, DEFAULT, MOONLIT, MOONLIT), "and her key does nothing");
+    check(all_seen_in("back", &c, 1.5, DEFAULT, DEFAULT, DEFAULT), "V puts the others back without her");
+}
+
+static void wrong(const wchar_t *data)
+{
+    /* Where the file says what it shares: the checksum at 148, then seven counts, six bones, two textures, two shapes and three clips. */
+    enum { CHECKSUM = 148, BONES = 180, TEXTURES = 204, SHAPES = 212, CLIPS = 220, GOES_ROUND = 452, FRAMES = 460 };
+    static const char *const WHY[] = {
+        "it is damaged: its checksum is wrong.", "it is cut off: ", "it was not made together with the file of her default outfit.",
+        "it was not made together with the file of her default outfit.",
+        "it shares something with the default outfit that is not there.", "it shares something with the default outfit that is not there.",
+        "it shares something with the default outfit that is not there.", "it shares something with the default outfit that is not there.",
+        "it does not hold this dance.", "clip Stand is not that of the default outfit.", "clip Stand is not as long as that of the default outfit.",
+        "it is a character's file, not an outfit's.",
+    };
+    uint32_t checksum;
+    build_character(ELDREDA, 1, NO_FAULT);
+    memcpy(&checksum, file_bytes + 16, sizeof checksum);
+    for (int i = 0; i < _countof(WHY); i++) {
+        if (i == 11) build_character(ELDREDA, 1, NO_FAULT);
+        else build_outfit(ELDREDA, 1, checksum);
+        if (i == 2) number_at(CHECKSUM, checksum + 1);
+        if (i == 3) file_bytes[20] = 'Z';
+        if (i == 4) number_at(BONES, 4);
+        if (i == 5) number_at(BONES, 1);    /* as the next */
+        if (i == 6) number_at(TEXTURES + 4, 1);
+        if (i == 7) number_at(SHAPES + 4, UINT32_MAX - 1);
+        if (i == 8) number_at(CLIPS, UINT32_MAX);
+        if (i == 9) number_at(clip_at("Stand") + GOES_ROUND, 0);
+        if (i == 10) number_at(clip_at("Stand") + FRAMES, 60);
+        if (i >= 2) close_character();
+        if (i == 0) file_bytes[file_size / 2] ^= 1;
+        write_file(data, MADE_UP[ELDREDA].moonlit, file_bytes, i == 1 ? file_size / 2 : file_size);
+        char says[256];
+        sprintf_s(says, sizeof says, "damaged 5_characters/Eldreda.Moonlit.outfit: %s", WHY[i]);
+        with_wrong_outfit(data, says);
+    }
+    wchar_t path[MAX_PATH];
+    swprintf_s(path, MAX_PATH, L"%s\\%s", data, MADE_UP[ELDREDA].moonlit);
+    DeleteFileW(path);
+    with_wrong_outfit(data, "missing 5_characters/Eldreda.Moonlit.outfit");
+
+    write_character(data, ELDREDA, 1, NO_FAULT);
+    swprintf_s(path, MAX_PATH, L"%s\\%s", data, MADE_UP[ELDREDA].file);
+    DeleteFileW(path);
+    show("outfits-nobody", data, "0 key F6\n1.5 key F2\n1.5 key V\n1.5 write\n1.5 picture all\n");
+    struct seen_camera c = camera_written(0);
+    struct picture all = open_picture("all");
+    check(strstr(shown, "missing 5_characters/Eldreda.character") && strstr(shown, "\nEldreda missing ") && !strstr(shown, "damaged "), "she whose own file is missing is not there in Moonlit either");
+    check(seen_in(&all, &c, ELDREDA, 1.5) == NEITHER && seen_in(&all, &c, LINDVERNE, 1.5) == MOONLIT, "but the others are");
+    write_character(data, ELDREDA, 1, NO_FAULT);
+}
+
 int main(void)
 {
     const wchar_t *data = made_up_data("outfits");
     for (int who = 0; who < THREE; who++) write_character(data, who, 1, NO_FAULT);
     each_by_her_key(data);
     all_by_v(data);
+    moves_as_stored(data);
+    write_a_song(data, 0, 1);
+    at_any_moment(data);
+    wrong(data);
     return finish();
 }

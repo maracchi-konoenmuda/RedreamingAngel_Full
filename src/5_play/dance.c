@@ -211,6 +211,7 @@ void dance_write_down(void)
         const char *name = text->dancers[i].name;
         if (!d->is_there) { report_line("%s missing hips 0 0 0", name); continue; }
         const struct matrix *place = &dance_pose(i)->places[d->hips];
-        report_line("%s %s hips %.4f %.4f %.4f", name, dances ? "dances" : "stands", place->row[0][3], place->row[1][3], place->row[2][3]);
+        report_line("%s %s hips %.4f %.4f %.4f wears %s", name, dances ? "dances" : "stands", place->row[0][3], place->row[1][3], place->row[2][3],
+                    dancers[i].wears == OUTFIT_MOONLIT ? "Moonlit" : "default");
     }
 }
