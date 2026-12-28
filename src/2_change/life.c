@@ -1,7 +1,7 @@
 /* life.c: the kind of change that makes a moving hold: breath, small drifts and the eyes, as in a clip in which the game's animators have her stand.
  * In:     a clip of hers that goes round
  * Out:    what she does in that clip beside its middle pose, laid on the pose that she has: hips, back, neck, head, eyes, shoulders and fingers. Her feet stay.
- *         If it is asked for, her elbows too go to and fro with each breath, about hands that stay
+ *         If it is asked for, her elbows too go out and back with each breath, about hands that stay
  * Test:   tests/2_change/test_change_alive.c */
 #include "kinds.h"
 #include "memory.h"
@@ -72,7 +72,7 @@ static void drift(struct change *c, const struct skeleton *t, const struct moves
     posed_end(&in_clip);
 }
 
-/* An arm that is held is never quite still: with each breath its elbow goes out and in about the line from shoulder to hand, one a little after the other. Never further in than it is, where it may lie against her. An arm that is all but straight has no elbow to show. */
+/* An arm that is held is never quite still: with each breath its elbow goes out and in about the line from shoulder to hand, one a little after the other. It goes the way that is outwards for an elbow that hangs, as one that hangs may lie against her. An arm that is all but straight has no elbow to show. */
 static void elbows_breathe(struct change *c, double by, const double *moments, int round)
 {
     static const double BREATH = 120, OTHER_LATER = 0.2, STRAIGHT = 0.985, BENT = 0.93;    /* frames of the clip, as in nearly all in which the three stand; of a breath; and how far the hand is, of the arm's length */
@@ -99,7 +99,7 @@ static void elbows_breathe(struct change *c, double by, const double *moments, i
 
 static bool make_life(struct change *c, const char *words, char *why)
 {
-    static const double MOST = 15;                   /* degrees to and fro; in the clips it is 1 to 6 */
+    static const double MOST = 15;                   /* degrees out and back; in the clips it is 1 to 6 */
     const struct skeleton *s = &c->her->s;
     char clip[TEXT_ROOM];
     int end = 0, begins = 0, more = 0;
@@ -131,4 +131,4 @@ static bool make_life(struct change *c, const char *words, char *why)
     return true;
 }
 const struct kind KIND_LIFE = { "life", "the end of the name of a clip that goes round, in which she stands, and the frame of it that she is in as the dance begins, 0 if it is not said; and for arms, if they are to, "
-                                        "by how many degrees up to 15 their elbows go to and fro with each breath, as in: body life Stand_Loop 80 or body life Stand_Loop 80 elbows 3", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_life };
+                                        "by how many degrees up to 15 their elbows go out and back with each breath, as in: body life Stand_Loop 80 or body life Stand_Loop 80 elbows 3", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_life };

@@ -13,11 +13,13 @@ static struct turn since_built(const struct posed *p, int bone) { return then(p-
 static double side_up(const struct posed *p, int bone) { return asin(turned_by(since_built(p, bone), (struct place){ -1, 0, 0 }).y) * 180 / PI; }    /* degrees: her own left */
 static double facing(const struct posed *p, int bone) { const struct place to = turned_by(since_built(p, bone), (struct place){ 0, 0, 1 }); return atan2(to.x, to.z) * 180 / PI; }
 
-struct seen { double hips, chest, head, turn; };
+static double shoulders_up(const struct posed *p) { return asin(one_long(off(p->at[UPPER_ARM], p->at[UPPER_ARM + RIGHT])).y) * 180 / PI; }    /* degrees: the line through both, her own left */
+
+struct seen { double hips, chest, shoulders, head, turn; };
 static struct seen seen_at(const struct result *r, int outfit, int f)
 {
     const struct posed p = at_frame(r, ELDREDA, outfit, f);
-    return (struct seen){ side_up(&p, ALL), side_up(&p, SPINE2), side_up(&p, HEAD), facing(&p, SPINE2) - facing(&p, ALL) };
+    return (struct seen){ side_up(&p, ALL), side_up(&p, SPINE2), shoulders_up(&p), side_up(&p, HEAD), facing(&p, SPINE2) - facing(&p, ALL) };
 }
 /* By how much one goes along with the other, counted from their middles. */
 static double along(const double *with, const double *goes, int count)
@@ -27,16 +29,16 @@ static double along(const double *with, const double *goes, int count)
     for (int k = 0; k < count; k++) { both += (with[k] - a) * (goes[k] - b); all += (with[k] - a) * (with[k] - a); }
     return both / all;
 }
-struct on_the_whole { double hips, chest, head, turn; };             /* hips against how they swayed; chest and head for each degree of the hips; turn against how it turned */
+struct on_the_whole { double hips, chest, shoulders, head, turn; };  /* hips against how they swayed; chest, shoulders and head for each degree of the hips; turn against how it turned */
 static struct on_the_whole on_the_whole(const struct result *r, int outfit)
 {
-    double was_hips[GOES - WHOLE], was_turn[GOES - WHOLE], hips[GOES - WHOLE], chest[GOES - WHOLE], head[GOES - WHOLE], turn[GOES - WHOLE];
+    double was_hips[GOES - WHOLE], was_turn[GOES - WHOLE], hips[GOES - WHOLE], chest[GOES - WHOLE], shoulders[GOES - WHOLE], head[GOES - WHOLE], turn[GOES - WHOLE];
     for (int k = 0; k < GOES - WHOLE; k++) {
         const struct seen was = seen_at(&swayed, outfit, WHOLE + k), is = seen_at(r, outfit, WHOLE + k);
-        was_hips[k] = was.hips, was_turn[k] = was.turn, hips[k] = is.hips, chest[k] = is.chest, head[k] = is.head, turn[k] = is.turn;
+        was_hips[k] = was.hips, was_turn[k] = was.turn, hips[k] = is.hips, chest[k] = is.chest, shoulders[k] = is.shoulders, head[k] = is.head, turn[k] = is.turn;
     }
     const int all = GOES - WHOLE;
-    return (struct on_the_whole){ along(was_hips, hips, all), along(hips, chest, all), along(hips, head, all), along(was_turn, turn, all) };
+    return (struct on_the_whole){ along(was_hips, hips, all), along(hips, chest, all), along(hips, shoulders, all), along(hips, head, all), along(was_turn, turn, all) };
 }
 static struct place went(const struct result *r, int outfit, int f, int bone)
 {
@@ -52,8 +54,10 @@ static void the_chest_works_against_the_hips(void)
     double hands = 0, feet = 0, hips = 0, head = 0;
     for (int outfit = 0; outfit < 2; outfit++) {
         const struct on_the_whole was = on_the_whole(&swayed, outfit), is = on_the_whole(&r, outfit);
-        if (was.chest < 0.9 || fabs(is.chest + 0.5) > 0.1) printf("  her chest tilted by %.2f for each degree of the hips, and now by %.2f\n", was.chest, is.chest);
-        check(was.chest > 0.9 && fabs(is.chest + 0.5) <= 0.1, "her chest went along with the hips, and now tilts against them by as much as was said");
+        const double back_gives = (is.chest - was.chest) / (is.shoulders - was.shoulders);
+        if (was.shoulders < 0.9 || fabs(is.shoulders + 0.5) > 0.1 || fabs(back_gives - 0.6) > 0.05) printf("  her shoulders tilted by %.2f for each degree of the hips, and now by %.2f; her back gives %.2f of it\n", was.shoulders, is.shoulders, back_gives);
+        check(was.shoulders > 0.9 && fabs(is.shoulders + 0.5) <= 0.1, "her shoulders went along with the hips, and now tilt against them by as much as was said");
+        check(fabs(back_gives - 0.6) <= 0.05, "her back gives 0.6 of it and the shoulders themselves the rest, as in the game's own dance");
         if (fabs(is.head - was.head) > 0.5) printf("  her head by %.2f, and now by %.2f\n", was.head, is.head);
         check(fabs(is.head - was.head) <= 0.5, "her head goes along by a small part only");
         check(fabs(is.turn - 1) < 0.02, "and she turns as she did, as nothing was said of it");
@@ -72,7 +76,7 @@ static void the_chest_works_against_the_hips(void)
     free_result(&r);
 
     r = changed(SWAY "change 275-505 Eldreda chest,head,arms counter tilt -0.4 comes 20 goes 20\n", "less-along");
-    const double goes = on_the_whole(&r, 0).chest;
+    const double goes = on_the_whole(&r, 0).shoulders;
     if (fabs(goes - 0.4) > 0.1) printf("  %.2f\n", goes);
     check(fabs(goes - 0.4) <= 0.1, "less than 0 it still goes along with them, by so much");
     free_result(&r);
@@ -119,33 +123,67 @@ static void a_turn_that_stays_is_left_alone(void)
 }
 
 /* So many times as far is held back more and more, as a back would break. */
+static double joints_bend(const struct result *r, const struct result *was, int outfit, int f)    /* by how many degrees more or less than before, the joint of the back that does so most */
+{
+    static const int BACK[] = { ALL, SPINE, SPINE1, SPINE2 };
+    const struct posed is = at_frame(r, ELDREDA, outfit, f), before = at_frame(was, ELDREDA, outfit, f);
+    double most = 0;
+    for (int k = 1; k < 4; k++) {
+        const struct turn now = then(undone(is.round[BACK[k - 1]]), is.round[BACK[k]]), then_was = then(undone(before.round[BACK[k - 1]]), before.round[BACK[k]]);
+        most = fmax(most, 2 * acos(fmin(1, fabs(then(undone(then_was), now).w)) ) * 180 / PI);
+    }
+    return most;
+}
 static void a_back_bends_no_further(void)
 {
 #define WIDE "change 276-336 Eldreda hips turn 14 own-front comes 28 goes 28\nchange 320-380 Eldreda hips turn -14 own-front comes 28 goes 28\n"
-    struct result was = changed(WIDE, "wide"), r = changed(WIDE "change 275-505 Eldreda chest,head counter tilt 3 comes 10 goes 20\n", "wide-against");
-    double most = 0;
-    for (int f = COMES; f <= GONE; f++) most = fmax(most, fabs(seen_at(&r, 0, f).chest - seen_at(&was, 0, f).chest));
-    if (most > 20 || most < 15) printf("  %.1f degrees\n", most);
-    check(most <= 20 && most >= 15, "her chest is tilted by 20 degrees more or less at most, whatever is asked for");
-    free_result(&r);
+    struct result was = changed(WIDE, "wide");
+    static const char *const ASKED[] = { "chest,head", "chest,head,arms" };    /* the back alone, and with shoulders that give their share */
+    for (int k = 0; k < 2; k++) {
+        char lines[600];
+        snprintf(lines, sizeof lines, WIDE "change 275-505 Eldreda %s counter tilt 3 comes 10 goes 20\n", ASKED[k]);
+        struct result r = changed(lines, k ? "wide-against-arms" : "wide-against");
+        double most = 0, joint = 0;
+        for (int f = COMES; f <= GONE; f++) {
+            most = fmax(most, fabs(seen_at(&r, 0, f).shoulders - seen_at(&was, 0, f).shoulders));
+            joint = fmax(joint, joints_bend(&r, &was, 0, f));
+        }
+        if (most > 20.5 || most < 15 || joint > 11) printf("  shoulders %.1f degrees, a joint of the back %.1f\n", most, joint);
+        check(most <= 20.5 && most >= 15, "her shoulders are tilted by 20 degrees more or less at most, whatever is asked for");
+        check(joint <= 11, "and no joint of her back is bent by more than some 10 degrees for it");
+        free_result(&r);
+    }
     free_result(&was);
 }
 
+/* How far aside her head goes, against what it would if her back were straight and leaned from the hips by what the chest does. */
+static double head_goes_aside(const struct result *r, int outfit, int f)
+{
+    const struct posed is = at_frame(r, ELDREDA, outfit, f), was = at_frame(&swayed, ELDREDA, outfit, f);
+    const struct turn leans = then(is.round[SPINE2], undone(was.round[SPINE2]));
+    const struct place up = off(was.at[HEAD], was.at[SPINE]), straight = off(turned_by(leans, up), up);
+    return times_each(off(is.at[HEAD], was.at[HEAD]), one_long(straight)) / length_of(straight);
+}
 static void she_leans_besides(void)
 {
     struct result r = changed(SWAY "change 275-505 Eldreda chest,head,arms counter lean -6 comes 20 goes 20\n", "leans");
-    const struct on_the_whole was = on_the_whole(&swayed, 0), is = on_the_whole(&r, 0);
-    double least = 90, most = -90, head = 0, hands = 0;
-    for (int f = WHOLE; f <= GOES; f++) {
-        const struct seen before = seen_at(&swayed, 0, f), now = seen_at(&r, 0, f);
-        least = fmin(least, now.chest - before.chest), most = fmax(most, now.chest - before.chest), head = fmax(head, fabs(now.head - before.head));
-        for (int right = 0; right < 2; right++) hands = fmax(hands, length_of(went(&r, 0, f, HAND + right * RIGHT)));
+    for (int outfit = 0; outfit < 2; outfit++) {
+        const struct on_the_whole was = on_the_whole(&swayed, outfit), is = on_the_whole(&r, outfit);
+        double least = 90, most = -90, head = 0, hands = 0, aside = 0;
+        for (int f = WHOLE; f <= GOES; f++) {
+            const struct seen before = seen_at(&swayed, outfit, f), now = seen_at(&r, outfit, f);
+            least = fmin(least, now.shoulders - before.shoulders), most = fmax(most, now.shoulders - before.shoulders), head = fmax(head, fabs(now.head - before.head));
+            aside += head_goes_aside(&r, outfit, f) / (GOES - WHOLE + 1);
+            for (int right = 0; right < 2; right++) hands = fmax(hands, length_of(went(&r, outfit, f, HAND + right * RIGHT)));
+        }
+        if (least < -6.5 || most > -5.5 || head > 2 || hands > 0.03) printf("  her shoulders lean by %.2f to %.2f, her head by up to %.2f, hands go %.4f m\n", least, most, head, hands);
+        check(least >= -6.5 && most <= -5.5, "her shoulders lean by as many degrees as was said in every frame, less than 0 with her right one up");
+        if (fabs(is.shoulders - was.shoulders) > 0.05 || fabs(is.turn - 1) > 0.05) printf("  they tilt by %.3f for each degree of the hips, before by %.3f, and turn %.3f times as far\n", is.shoulders, was.shoulders, is.turn);
+        check(fabs(is.shoulders - was.shoulders) <= 0.05 && fabs(is.turn - 1) <= 0.05, "and sway with the hips as they did");
+        check(head <= 2 && hands <= 0.03, "her head tilts along by a quarter, and her hands stay");
+        if (fabs(aside - 0.47) > 0.05) printf("  the head goes aside by %.3f of the way of a straight back\n", aside);
+        check(fabs(aside - 0.47) <= 0.05, "her head goes to that side by a little less than half of what a straight back would take it");
     }
-    if (least < -6.5 || most > -5.5 || head > 2 || hands > 0.03) printf("  her chest leans by %.2f to %.2f, her head by up to %.2f, hands go %.4f m\n", least, most, head, hands);
-    check(least >= -6.5 && most <= -5.5, "her chest leans by as many degrees as was said in every frame, less than 0 with her right shoulder up");
-    if (fabs(is.chest - was.chest) > 0.05 || fabs(is.turn - 1) > 0.05) printf("  it tilts by %.3f for each degree of the hips, before by %.3f, and turns %.3f times as far\n", is.chest, was.chest, is.turn);
-    check(fabs(is.chest - was.chest) <= 0.05 && fabs(is.turn - 1) <= 0.05, "and sways with the hips as it did");
-    check(head <= 2 && hands <= 0.03, "her head goes along by a quarter, and her hands stay");
     nothing_else_of(&r, ELDREDA, COMES, GONE, "she leans over, and nothing slides or jumps");
     free_result(&r);
 }
@@ -154,9 +192,9 @@ static void the_hips_too(void)
 {
     struct result r = changed(SWAY "change 275-505 Eldreda hips,chest,head,arms counter hips 1.5 tilt 0.5 comes 20 goes 20\n", "hips");
     const struct on_the_whole is = on_the_whole(&r, 0);
-    if (fabs(is.hips - 1.5) > 0.12 || fabs(is.chest + 0.5) > 0.12) printf("  hips %.2f times as far, chest %.2f\n", is.hips, is.chest);
+    if (fabs(is.hips - 1.5) > 0.12 || fabs(is.shoulders + 0.5) > 0.12) printf("  hips %.2f times as far, shoulders %.2f\n", is.hips, is.shoulders);
     check(fabs(is.hips - 1.5) <= 0.12, "her hips tilt as many times as far as was said");
-    check(fabs(is.chest + 0.5) <= 0.12, "and her chest against them as they go now");
+    check(fabs(is.shoulders + 0.5) <= 0.12, "and her shoulders against them as they go now");
     double feet = 0;
     for (int f = COMES; f <= GONE; f++) for (int right = 0; right < 2; right++) feet = fmax(feet, length_of(went(&r, 0, f, FOOT + right * RIGHT)));
     if (feet > 0.0002) printf("  feet go %.5f m\n", feet);
@@ -213,11 +251,13 @@ static void a_hand_drags_behind(void)
             most = fmax(most, degrees_between(fingers_point(&is, right), fingers_point(&was, right)));
             arms = fmax(arms, fmax(length_of(off(is.at[hand], was.at[hand])), length_of(off(is.at[elbow], was.at[elbow]))));
         }
-        const double follows = against_the_pull(&r, outfit, 1), late = against_the_pull(&r, outfit, 4), early = against_the_pull(&r, outfit, -4);
-        if (most > 6 || most < 3 || follows < 0.9 || late <= early) printf("  bent by up to %.1f degrees, %.3f of it against the pull of the frame before, %.3f of 4 frames before, %.3f of 4 frames after\n", most, follows, late, early);
+        int by_frames = -4;                          /* before which the arm had the pull that the bending goes against most of all */
+        for (int k = -3; k <= 4; k++) if (against_the_pull(&r, outfit, k) > against_the_pull(&r, outfit, by_frames)) by_frames = k;
+        const double follows = against_the_pull(&r, outfit, by_frames);
+        if (most > 6 || most < 3 || follows < 0.9 || by_frames != 1) printf("  bent by up to %.1f degrees, %.3f of it against the pull of %d frames before\n", most, follows, by_frames);
         check(most <= 6 && most >= 3, "her hands bend, and by half of what was said only, as these arms swing slowly");
         check(follows >= 0.9, "each hangs over to where it is not pulled: back as the arm sets off, and on as it brakes");
-        check(late > early, "and after its arm, as nothing drags ahead");
+        check(by_frames == 1, "and a frame after its arm");
         check(arms == 0, "and the arms go as they went");
     }
     nothing_else_of(&r, ELDREDA, COMES, GONE, "hands that drag behind let nothing slide or jump");
