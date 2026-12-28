@@ -57,6 +57,7 @@ static void the_camera(void)
 {
     begin();
     write_reading();
+    more_text = STUDIO_LINE FLOOR_LINE "reading 30-269 " READING_BEGINS " reading outlines.npz\nreading 270-510 " READING_BEGINS " reading outlines.npz\n";
     look("all");
     const char *from = said;
     check(line_with(&from, STILL, "it is taken as still", "") && !line_with(&from, STILL, "", ""), "without a file of how the camera moved it says once that it takes it as still");
@@ -143,6 +144,13 @@ static void steps(void)
     check(says("NOT ALL SEEN", "Steps shorter", "") && says("not looked at", "the picture does not show where the dancer's foot stands", "Eldreda's right foot, both outfits, 0:05."),
           "nor one that it does not show any more after the step");
     check(!says("the picture does not show where the dancer's foot stands", "left foot", "") && !says("the picture does not show where the dancer's foot stands", "Lindverne", ""), "and nobody else's is told");
+
+    begin();
+    for (int f = FROM; f < FRAMES; f++) for (int b = L_FOOT; b <= L_TOE; b++) way[DRACAENE][b][f][0] += (float)(0.012 * (f - FROM));    /* 0.7 m/s until the dance ends */
+    they_dance_the_same();
+    look_at_it();
+    check(says("NOT ALL SEEN", "Steps shorter", "") && says("the picture does not show where the dancer's foot stands", "Dracaene's left foot, both outfits, 0:04.50 to 0:08.50", ""),
+          "nor one that sets off and never stands again");
 }
 
 static void joints(void)
