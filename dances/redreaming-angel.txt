@@ -300,6 +300,11 @@ change     1356-1456  Dracaene  right-hand palm right+right+down fingers up+righ
 change     1356-1456  Dracaene  left-hand  palm left+left+down fingers up+left comes 16 goes 10
 change     1390-1426  Dracaene  hands      turn -14 front comes 14 goes 14
 change     1356-1458  Dracaene  hands      fingers fingers 34 57 38 thumb 10 90 15 10 comes 16 goes 14
+# As the arms swing at her sides, and in the pose near 1300, the dancer's hands are flat with the palms to the floor, bent up at the wrist; Dracaene's hung straight on.
+change     842-1111   Dracaene  right-hand palm down fingers own-right by 0.85 comes 22 goes 18
+change     842-1111   Dracaene  left-hand  palm down fingers own-left by 0.85 comes 22 goes 18
+change     1278-1348  Dracaene  right-hand palm down fingers own-right by 0.85 comes 14 goes 20
+change     1278-1346  Dracaene  left-hand  palm down fingers own-right+own-right+own-front by 0.85 comes 14 goes 14
 change     1143-1478  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
 change     1459-1666  Eldreda   arms       hand Dancing01_Loop 405 left comes 9 goes 8
 change     1647-1906  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
