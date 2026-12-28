@@ -124,7 +124,7 @@ moving-hold  5700
 #   change 2655-2745 Lindverne body mirror
 #   change 2655-2745 Dracaene body take from Eldreda
 # Two more kinds go by the clips that the game's animators made for her, which are named by how they end: a hand is shaped as in one frame
-# of a clip, as its left or its right one if that is said; and a pose that she holds lives as she does in a clip in which she stands, from
+# of a clip, as its left or its right one if that is said; and life makes a moving hold as in a clip in which she stands, from
 # that frame of it on as the dance begins. What begins with the dance's first frame is there at once:
 #   change 2620-2800 all left-arm hand Dancing01_Loop 405 left comes 8 goes 20
 #   change 2640-2800 Eldreda body life MC_Idle_Loop 80 by 0.7
@@ -146,8 +146,12 @@ change     689-745  Lindverne left-arm   hand Dancing01_Loop 95 right comes 10 g
 change     0-310    Eldreda   body       life MC_Idle_Loop goes 40
 change     0-310    Lindverne body       life MC_Idle_Loop 80 goes 40
 change     0-310    Dracaene  body       life MC_Idle_Loop 160 goes 40
-change     570-745  Eldreda   body       life MC_Idle_Loop by 0.7 comes 40 goes 30
-change     570-745  Lindverne body       life MC_Idle_Loop 80 by 0.7 comes 40 goes 30
+# While they dance the fingers and eyes go on, and the two at the sides breathe again as they hold the hand high.
+change     270-745  Eldreda   arms       life MC_Idle_Loop comes 40 goes 20
+change     270-745  Lindverne arms       life MC_Idle_Loop 80 comes 40 goes 20
+change     270-745  Dracaene  arms,head  life MC_Idle_Loop 160 by 0.6 comes 40 goes 20
+change     570-745  Eldreda   hips,chest,head  life MC_Idle_Loop by 0.7 comes 40 goes 30
+change     570-745  Lindverne hips,chest,head  life MC_Idle_Loop 80 by 0.7 comes 40 goes 30
 
 # Chorus 2 goes like chorus 1: the choreography is the same, and chorus 1 was read more surely. What is wished for chorus 1 does not
 # come along by itself; say it here once more. Its faces are said to be the same in the file beside this one that ends in .faces.
@@ -163,7 +167,8 @@ studio     3_measures/camera.json
 # timeline counts them; the second of the song that the reading's first picture shows; its folder; and the file with
 # the outlines that it was read by; dancers.outlines says that src/1_read made it, three ways. No name may have a blank in it. All other stretches do not go by the video:
 # hand in hand, both drops, and chorus 2, which repeats chorus 1.
-reading    0-779        0      7_read_again/Intro                   dancers.outlines
+reading    0-745        0      7_read_again/Intro                   dancers.outlines
+reading    746-779      0      2_readings/intro                     outlines-sam2.npz
 reading    780-1559     13     2_readings/verse-1-first             outlines-sam2.npz
 reading    1560-2088    26     2_readings/verse-1-second            outlines-sam2.npz
 reading    2221-2915    36.5   2_readings/pre-chorus-1-and-build-1  outlines-sam2.npz

@@ -79,10 +79,11 @@ again        8637-9514   3468
 again        10344-10893 5175
 
 # ---- Intro ----
-# Still at first, and serene; what little moves in each face as she stands goes on below. They blink as they turn round, as one does who
+#   lives    a clip that goes round, and the frame in which it began: what mouth and brows do in it beside its middle face is laid on her faces
+# Still at first, and serene, with what little moves in each face as she stands. They blink as they turn round, as one does who
 # looks elsewhere, and brighten as the hand goes up. The moments are those of the dancers in the video, the faces themselves are Claude's choice.
 part         0-745
-under        MC_Idle_Loop 0
+lives        MC_Idle_Loop 0
 lids         0.12
 dancer       Eldreda
   face     0      Moonlit_Ani_MC_AFK
@@ -103,7 +104,7 @@ dancer       Dracaene
   blink    55 190 298 404 531 545 652
 
 # ---- Hand in hand ----
-#   under    a clip that goes round and round below the faces, and the frame in which it began
+#   under    a clip that goes round and round below the faces, and the frame in which it began; a line "face" covers it
 part         2089-2220
 under        MC_Idle_Loop 1944
 
