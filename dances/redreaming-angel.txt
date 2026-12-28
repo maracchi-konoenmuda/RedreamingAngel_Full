@@ -201,6 +201,14 @@ change     1905-2016  Dracaene  right-arm  hand Gal_Shy_Start 18 left comes 9 go
 change     1997-2090  Dracaene  arms       hand MC_AFK 538 left comes 9 goes 8
 change     2071-2220  Dracaene  arms       hand MC_Walk_End_L 17 left comes 9 goes 8
 change     2201-2262  Dracaene  arms       hand MC_AFK 538 left comes 9 goes 10
+# Dracaene's right hand holds the left forearm from 1950 on and goes up with it, and the left hand comes before nose and mouth, so that the eyes look over it.
+# As read, the right hand hung 12 cm behind the forearm and then went through the elbow, and the left one was before the eyes.
+change     1998-2034  Dracaene  left-arm   turn 36 front comes 12 goes 14
+change     1998-2034  Dracaene  left-arm   place down 0.075 left 0.065 front 0.02 comes 12 goes 14
+change     1940-2010  Dracaene  right-arm  place left 0.04 front 0.08 comes 26 goes 16
+change     1994-2032  Dracaene  right-arm  place up 0.045 left 0.025 comes 14 goes 12
+change     2010-2030  Dracaene  right-arm  place right 0.02 front 0.02 comes 8 goes 8
+change     1946-2032  Dracaene  right-arm  hand MC_Walk_End_L 17 left comes 14 goes 12
 change     1143-1478  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
 change     1459-1666  Eldreda   arms       hand Dancing01_Loop 405 left comes 9 goes 8
 change     1647-1906  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
