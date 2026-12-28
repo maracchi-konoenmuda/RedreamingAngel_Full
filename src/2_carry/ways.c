@@ -1,6 +1,6 @@
 /* ways.c: where each dancer goes on our stage: her own way as read, and what is added slowly, so that each is on the whole where the studio's floor has her there,
  *         and none comes too near to another.
- * In:     where the hips of all of them are, frame by frame; where the present movement has them at both ends
+ * In:     where the hips of all of them are, frame by frame; where the present movement has them at both ends; the lines "elsewhere" of the dance's text
  * Out:    what is added for each
  * Test:   tests/2_carry/test_carry.c */
 #include "ways.h"
@@ -12,6 +12,7 @@
 /* All these numbers are those of the earlier project, which gives no reason for their size; the accepted sections were made with them. */
 enum { LEAVES = 200 };                               /* frames in which they go over from where they are to the studio's places, and back at the end: the fewer, the faster they slide there */
 static const double ADDED_EVENED = 60;               /* frames: a second, longer than a step */
+enum { GOES_ELSEWHERE = 40 };                        /* frames in which she goes where a line "elsewhere" has her, and back: a step or two. The fewer, the longer her steps */
 static const double NEAREST = 0.80;                  /* m from hips to hips for two who are as large as the stored figure; larger ones need more. The check of faults calls less than 0.70 a fault */
 /* Times; frames before and after. Each time a little of what is missing is made up for, so with fewer more stays missing; the second is three times PUSH_EVENED, where hardly anything of a bell curve is left. */
 enum { PUSHES = 120, PUSH_REACHES = 60 };
@@ -35,6 +36,22 @@ static void first_try(struct way *w, struct stretch of, const struct dance_text 
     free(raw);
 }
 
+/* What the dance's text has her go off the studio's place. At an end where the dance around it stays as it is, nothing. */
+static void go_elsewhere(struct way *w, struct stretch of, const struct dance_text *text)
+{
+    for (int i = 0; i < text->elsewhere_count; i++) {
+        const struct elsewhere_text *e = &text->elsewheres[i];
+        if (e->dancer != w->dancer) continue;
+        for (int f = 0; f < of.count; f++) {
+            double outside = max(max(e->frames.first - (of.first + f), of.first + f - e->frames.last), 0), there = 1 - eased(outside / GOES_ELSEWHERE);
+            if (!of.free_in) there = fmin(there, eased((double)f / GOES_ELSEWHERE));
+            if (!of.free_out) there = fmin(there, eased((double)(of.count - f) / GOES_ELSEWHERE));
+            w->elsewhere[f] = plus_times(w->elsewhere[f], (struct vec){ e->x, 0, e->z }, there);
+        }
+    }
+    for (int f = 0; f < of.count; f++) w->added[f] = plus(w->added[f], w->elsewhere[f]);
+}
+
 static struct vec on_stage(const struct way *w, int f) { return plus_times(w->added[f], over_floor(w->hips[f]), w->strides); }
 
 void ways_find(struct way *ways, int count, struct stretch of, const struct dance_text *text)
@@ -44,8 +61,10 @@ void ways_find(struct way *ways, int count, struct stretch of, const struct danc
     for (int k = -PUSH_REACHES; k <= PUSH_REACHES; k++) weights[k + PUSH_REACHES] = exp(-0.5 * (k / PUSH_EVENED) * (k / PUSH_EVENED));
     for (int i = 0; i < count; i++) {
         ways[i].added = room_for(of.count, sizeof *ways[i].added);
+        ways[i].elsewhere = room_for(of.count, sizeof *ways[i].elsewhere);
         push[i] = room_for(of.count, sizeof *push[i]);
         first_try(&ways[i], of, text);
+        go_elsewhere(&ways[i], of, text);
     }
     for (int time = 0; time < PUSHES; time++) {
         for (int i = 0; i < count; i++) memset(push[i], 0, of.count * sizeof *push[i]);

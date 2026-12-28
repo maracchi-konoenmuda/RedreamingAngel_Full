@@ -22,7 +22,7 @@ static const float FARTHEST_MARK = 100;               /* m; far beyond the floor
 enum { MOST_BEATS = 32, MOST_BARS = 1000 };           /* in a bar, and in a song of an hour */
 enum { MOST_OUTLINES = 64 };                          /* in a picture of a video; far more than dancers */
 static const double LARGEST = 10;                     /* times that a studio may be laid out on the stage */
-static const double HIGHEST_FOOT = 2, MOST_SHOULDERS = 45;    /* m, and degrees; nobody lifts a foot or a shoulder so far */
+static const double HIGHEST_FOOT = 2, MOST_SHOULDERS = 45, FARTHEST_ELSEWHERE = 1;    /* m, degrees, m; nobody lifts a foot or a shoulder so far, and who goes further off dances another dance */
 
 const char *const OUTFIT_NAMES[OUTFITS] = { "default outfit", "Moonlit" };
 
@@ -195,6 +195,28 @@ static void take_lost(const char *said)
     text.lost_count++;
 }
 
+/* One way across the stage, one along it, or both. */
+static void take_elsewhere(const char *said)
+{
+    static const struct { const char *word; double x, z; } WAYS[] = { { "left", 1, 0 }, { "right", -1, 0 }, { "front", 0, 1 }, { "back", 0, -1 } };
+    static const char ELSEWHERE[] = "elsewhere needs its frames, and left, right, front or back with up to 1 m each, as in: elsewhere 2600-2650 right 0.2 back 0.1";
+    struct elsewhere_text *e = &text.elsewheres[text.elsewhere_count];
+    said = take_frames(said, &e->frames, &text.elsewhere_count, ELSEWHERE);
+    do {
+        char word[16];
+        double by;
+        int end = 0, way = 0;
+        if (sscanf(said, "%15s %lf %n", word, &by, &end) != 2 || !end || !(by > 0 && by <= FARTHEST_ELSEWHERE)) wrong(ELSEWHERE);
+        while (way < _countof(WAYS) && strcmp(word, WAYS[way].word)) way++;
+        if (way == _countof(WAYS) || (WAYS[way].x ? e->x : e->z)) wrong(ELSEWHERE);
+        e->x += WAYS[way].x * by;
+        e->z += WAYS[way].z * by;
+        said += end;
+    } while (*said);
+    e->dancer = text.dancer_count - 1;
+    text.elsewhere_count++;
+}
+
 static void take_foot(const char *said)
 {
     static const char *const FOOT_IS[FOOT_WORDS] = { "stands", "air", "lifted" };
@@ -252,6 +274,7 @@ static bool find_whose(void)
 
 static const struct { const char *word; void (*take)(const char *said); } OF_DANCER[] = {
     { "lost", take_lost }, { "foot", take_foot }, { "reach", take_reach }, { "shoulders", take_shoulders },
+    { "elsewhere", take_elsewhere },
 };
 static int looked_up(const char *word)    /* which of these it is, or as many as there are */
 {

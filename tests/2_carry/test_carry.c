@@ -676,6 +676,32 @@ static void what_the_text_says(void)
     check(fabs(higher[LINDVERNE] - 5) < 0.7 && higher[ELDREDA] < 0.01, "and by how much somebody's shoulders go higher");
     of_her[LINDVERNE] = "";
     free_result(&r);
+
+    static const char *const LINES[2] = { "elsewhere 365-400 right 0.2 back 0.1\n", "elsewhere 365-400 front 0.15\n" };    /* while they stand still aside; at 403 they step back */
+    static const struct place GO[2] = { { -0.2, 0, -0.1 }, { 0, 0, 0.15 } };
+    double off_place = 0, foot_off = 0, slid = 0, at_ends = 0;
+    for (int i = 0; i < 2; i++) {
+        of_her[ELDREDA] = LINES[i];
+        check(carry("elsewhere") == 0, "a dancer can stand elsewhere than the studio has her");
+        r = carried("elsewhere");
+        for (int who = 0; who < THREE; who++) {
+            struct place by = who == ELDREDA ? GO[i] : (struct place){ 0 };
+            for (int f = 368; f < 399; f++) {
+                struct posed is = pose(&r, who, 0, f), next = pose(&r, who, 0, f + 1), was = pose(&plain, who, 0, f);
+                off_place = max(off_place, length_of(off(off(is.at[PELVIS], was.at[PELVIS]), by)));
+                for (int side = 0; side <= RIGHT; side += RIGHT) {
+                    foot_off = max(foot_off, length_of(off(off(is.at[TOE + side], was.at[TOE + side]), by)));
+                    slid = max(slid, length_of(off(next.at[TOE + side], is.at[TOE + side])));
+                }
+            }
+            for (int k = 0; k < 2; k++) at_ends = max(at_ends, length_of(off(bone_at(&r, who, 0, k ? 509 : 270, PELVIS), bone_at(&plain, who, 0, k ? 509 : 270, PELVIS))));
+        }
+        free_result(&r);
+    }
+    printf("  who stands elsewhere has her hips up to %.1f cm off there and her feet %.1f, a foot slides %.2f mm a frame, and at the ends it is %.2f mm\n", off_place * 100, foot_off * 100, slid * 1000, at_ends * 1000);
+    check(off_place < 0.02 && foot_off < 0.03, "and hips and feet are there, as far off as the line says, and nobody else's");
+    check(slid < 0.001 && at_ends < 0.003, "without a foot that slides, and at both ends all is as it was, but for 3 mm that nobody sees");
+    of_her[ELDREDA] = "";
     free_result(&plain);
 }
 
@@ -736,6 +762,7 @@ static void what_is_refused(void)
         { "lost 6-5\n", "lost needs" }, { "lost 5-6 7\n", "lost needs" }, { "foot 5-9 left\n", "foot needs" }, { "foot 5-9 left lifted\n", "foot needs" }, { "foot 5-9 both stands\n", "foot needs" },
         { "foot 5-9 left stands 3\n", "foot needs" }, { "reach 5-9 left knee\n", "reach needs" }, { "reach 5-9 left hand Dracaene\n", "reach needs" }, { "reach 5-9 left hand right Nobody\n", "who is no other dancer" },
         { "reach 5-9 left hand right Eldreda\n", "who is no other dancer" }, { "shoulders high\n", "shoulders needs" },
+        { "elsewhere 5-9\n", "elsewhere needs" }, { "elsewhere 5-9 right\n", "elsewhere needs" }, { "elsewhere 5-9 up 0.1\n", "elsewhere needs" }, { "elsewhere 5-9 right 0.1 left 0.1\n", "elsewhere needs" }, { "elsewhere 5-9 back 3\n", "elsewhere needs" },
     };
     found = 0;
     for (int i = 0; i < _countof(WRONG); i++) { of_her[ELDREDA] = WRONG[i][0]; write_text(); found += refused("Two", WRONG[i][1]); }
