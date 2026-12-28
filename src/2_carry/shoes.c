@@ -14,6 +14,7 @@
 static const double MAY_BE_IN = 0.002;               /* m that a sole may be in the floor: as in the game's clips when she just stands */
 static const double FLAT = 5, TIPPED = 14;           /* degrees: a shoe that is tipped up less than the first stands flat, and one tipped more than the second stays as the dancer has it */
 static const double UPRIGHT = 22, LEANS = 44;        /* degrees: the same of a tilt to the side, by how far the shoe is tipped up */
+static const double STEEP = 60, ON_TIP = 80;         /* degrees: a foot that is tipped up less than the first goes the way that it points; one tipped more than the second, the way that its back faces */
 static const double TOES_GO = 8;                     /* degrees; toes so far up go with the foot */
 static const double ON_FLOOR = 0.025, OFF_FLOOR = 0.065, STANDS = 0.14, SLIDES = 0.45;    /* m, m, m/s, m/s: a shoe stands that is lower than the first and slower than the third, and none that is higher or faster than the others */
 enum { STANDS_WIDE = 3 };                            /* frames: one stands as much as in the frame before or after, so that it is wholly on the floor as soon as it stands */
@@ -114,6 +115,14 @@ static double *shoe_stands(const struct setting *s, const struct vec *ball, cons
     return stands;
 }
 
+/* Which way toes lie that are flat under a foot. One that stands on its tip points nowhere, and beyond that backwards: by that alone toes would turn round from one frame to the next. */
+static struct quat toes_flat(const struct setting *s, struct quat foot, struct vec points, double tipped)
+{
+    struct vec back_of_foot = turn_vec(foot, UPWARDS);
+    double steep = eased((tipped - STEEP) / (ON_TIP - STEEP));
+    return turn_up(heading(plus_times(points, back_of_foot, points.y < 0 ? steep : -steep)) - heading(s->ahead));
+}
+
 /* foot, toes: how they are turned from how the stored figure's stand; ball: where the ball of the foot is. All of it changes. */
 static void set_shoe(const struct setting *s, struct vec *ball, struct quat *foot, struct quat *toes, const double *share, int n)
 {
@@ -125,8 +134,9 @@ static void set_shoe(const struct setting *s, struct vec *ball, struct quat *foo
         double roll = inner(line_of(both(back(pitch(s->side, up)), both(back(round), foot[f]))), s->ahead);
         double up_now = up * (1 - stands[f] * (1 - eased((tipped - FLAT) / (TIPPED - FLAT))));
         double upright = stands[f] * (1 - eased((tipped - UPRIGHT) / (LEANS - UPRIGHT)));
+        const struct quat flat = tipped > STEEP ? toes_flat(s, foot[f], points, tipped) : round;
         foot[f] = both(both(round, pitch(s->side, up_now)), turn_of(times(s->ahead, roll * (1 - upright))));
-        toes[f] = turn_by_share(toes[f], turn_by_share(round, foot[f], eased(up_now * DEGREES / TOES_GO)), stands[f]);
+        toes[f] = turn_by_share(toes[f], turn_by_share(flat, foot[f], eased(up_now * DEGREES / TOES_GO)), stands[f]);
         double needed = (-MAY_BE_IN - lowest(s, foot[f], toes[f]) - s->shoe->ball_high) / s->larger + s->ball_high - ball[f].y;
         least[f] = fmax(needed, 0) * share[f];
         raise[f] = (stands[f] * needed + (1 - stands[f]) * fmax(needed, 0)) * share[f];

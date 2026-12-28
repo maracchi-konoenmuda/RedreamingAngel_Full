@@ -309,6 +309,28 @@ static void which_foot_stands(void)
     of_her[DRACAENE] = "";
 }
 
+/* A foot that is tipped beyond upright points back; but the toes on the floor under it go on pointing ahead. */
+static void on_the_tip_of_a_foot(void)
+{
+    static struct result r;
+    double most = 0, tipped = 0;
+    they.on_tip = 100;
+    write_readings();
+    carry("on-tip");
+    r = carried("on-tip");
+    for (int f = frame_at(1.9); f < frame_at(2.75); f++) {
+        struct posed p = pose(&r, DRACAENE, STORED, f), q = pose(&r, DRACAENE, STORED, f + 1);
+        struct turn by_now = then(q.round[TOE], undone(p.round[TOE]));
+        most = max(most, 2 * atan2(sqrt(by_now.x * by_now.x + by_now.y * by_now.y + by_now.z * by_now.z), fabs(by_now.w)) * 180 / 3.14159265358979);
+        tipped = max(tipped, turned_off(&p, FOOT, (struct turn){ 0, 0, 0, 1 }));
+    }
+    printf("  a foot is tipped by %.0f degrees, and its toes turn by at most %.0f from one frame to the next\n", tipped, most);
+    check(tipped > 90 && most < 25, "toes do not turn round when a foot stands on its tip");
+    free_result(&r);
+    they.on_tip = 0;
+    write_readings();
+}
+
 /* Where the dance ends no stand follows on the last one, and where it begins none is before the first. */
 static void lifted_at_its_ends(void)
 {
@@ -471,6 +493,7 @@ int main(void)
     where_they_are_hidden();
     lost_at_an_edge();
     which_foot_stands();
+    on_the_tip_of_a_foot();
     lifted_at_its_ends();
     what_the_text_says();
     what_is_refused();
