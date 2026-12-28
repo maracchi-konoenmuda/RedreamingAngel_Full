@@ -34,7 +34,7 @@ Around a fault all of her may give: her hips may go elsewhere, and each of 22 bo
 - **her pose stays.** Her hips stay firmly across the picture and in height, which one camera sees well, and weakly towards it and away; back and head stay firmly, arms and legs follow;
 - **what is put right comes and goes evenly**, over some ten frames; only where she jerked it may be as sudden as the jerk;
 - **feet that stand stay on their spot**, and one that has too little time from spot to spot gets some, and is lifted;
-- **hands that are held, on a cheek or hip, or folded stay so**, and her face looks where it did.
+- **hands that are held, on a cheek or hip, or folded stay so**, folded ones to each other as if they were one, and her face looks where it did.
 
 When somebody leaves the floor and lands is told by the middle of the weight, not by the soles: it is the longest stretch that goes along one parabola. How high a jump goes follows from how long it takes, whatever her size; but none is made more than a quarter higher than it was read, as that would be another jump. It is told then as too low.
 

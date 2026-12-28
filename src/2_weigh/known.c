@@ -196,7 +196,6 @@ static void tie(struct known *k, int i, int bone, struct vec at, int other, int 
 {
     const int me = i / k->w.frames, f = i % k->w.frames, o = other * k->w.frames + f;
     struct w_given *g = &k->given[i];
-    for (int t = 0; t < g->tie_count; t++) if (g->ties[t].bone == bone && g->ties[t].other_her == other && g->ties[t].other_bone == other_bone) return;
     const struct w_pose *p = &k->w.poses[i], *op = &k->w.poses[o];
     const struct vec here = turn_vec(w_back(p->round[bone]), minus(at, p->at[bone])), there = turn_vec(w_back(op->round[other_bone]), minus(at, op->at[other_bone]));
     if (g->tie_count == W_TIES || (other != me && k->given[o].tie_count == W_TIES)) return;
@@ -214,18 +213,21 @@ static void take_ties(struct known *k, const struct dance_text *text, int first)
             const double there = touch_there(t->frames, f + first);
             const int i = t->dancer * n + f, hand = W_ON_SIDE(W_HAND, t->side);
             if (there <= 0 || t->dancer >= k->w.dancers) continue;
+            bool is_held = false;                            /* the other one's line may say the same */
+            for (int t2 = 0; t2 < k->given[i].tie_count; t2++) is_held |= k->given[i].ties[t2].bone == hand && k->given[i].ties[t2].other_her != t->dancer;
+            if (is_held) continue;
             const struct vec palm = w_on(&k->w.poses[i], hand, k->figures[t->dancer].rounds[k->figures[t->dancer].pairs[t->side ? 6 + 6 : 6].one].to);
             if (t->what == REACHES_HAND) tie(k, i, hand, palm, t->other, W_ON_SIDE(W_HAND, t->other_side), there);
             else tie(k, i, hand, palm, t->dancer, t->what == REACHES_CHEEK ? W_HEAD : W_HIPS, there);
         }
     }
-    static const double AS_FIRM = 0.2;                       /* as two dancers' hands: her own may come apart by a hair, so that wrists do not stand in each other */
+    static const double AS_FIRM = 0.6, APART_FROM_IT = 0.05;    /* each of three places, together firmer than two dancers' hands; and m from the middle: with three, neither hand can turn in the other, and fingers stay between fingers */
     for (int i = 0; i < k->w.dancers * n; i++) {
         const struct w_figure *f = &k->figures[i / n];
         const struct w_pose *p = &k->w.poses[i];
         const struct vec left = times(plus(p->at[W_HAND], w_on(p, W_HAND, f->points[W_POINTS - 2].at)), 0.5), right = times(plus(p->at[W_ON_SIDE(W_HAND, RIGHT)], w_on(p, W_ON_SIDE(W_HAND, RIGHT), f->points[W_POINTS - 1].at)), 0.5);
         const double firm = 1 - eased((long_is(minus(left, right)) - TOGETHER) / (APART - TOGETHER));
-        if (firm > 0) tie(k, i, W_HAND, times(plus(left, right), 0.5), i / n, W_ON_SIDE(W_HAND, RIGHT), firm * AS_FIRM);
+        for (int way = 0; way < 3 && firm > 0; way++) tie(k, i, W_HAND, plus(times(plus(left, right), 0.5), (struct vec){ way == 0 ? APART_FROM_IT : 0, way == 1 ? APART_FROM_IT : 0, way == 2 ? APART_FROM_IT : 0 }), i / n, W_ON_SIDE(W_HAND, RIGHT), firm * AS_FIRM);
     }
 }
 
