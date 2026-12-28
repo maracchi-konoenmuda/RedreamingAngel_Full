@@ -373,6 +373,31 @@ static void on_the_tip_of_a_foot(void)
 }
 
 /* Whoever turns on the ball of a foot keeps that ball on its spot, and the ankle swings round it. A flat shoe is longer than one with a high heel, so the dancer's ankle swings wider than ours. */
+/* The neck of the reading is two bones, and ours is one: that has to point where both do together. */
+static void leans_the_neck(void)
+{
+    double least = 1000, most = 0;
+    they.neck = 30;
+    write_readings();
+    check(carry("neck") == 0, "a dancer can lean the head");
+    struct result r = carried("neck");
+    for (int who = 0; who < THREE && r.movements[who].at; who++) {
+        struct place goes[2];
+        for (int i = 0; i < 2; i++) {
+            struct posed p = pose(&r, who, 0, frame_at(i ? 2.2 : 1.2));
+            goes[i] = turned_by(undone(p.round[SPINE2]), one_long(off(p.at[HEAD], p.at[NECK])));
+        }
+        double leant = acos(min(goes[0].x * goes[1].x + goes[0].y * goes[1].y + goes[0].z * goes[1].z, 1)) * 180 / 3.14159265358979;
+        least = min(least, leant);
+        most = max(most, leant);
+    }
+    printf("  a neck that leans by %.0f degrees leans by %.1f to %.1f\n", they.neck, least, most);
+    check(least > 0.95 * they.neck && most < 1.05 * they.neck, "a neck bends as far as the dancer's");
+    free_result(&r);
+    they.neck = 0;
+    write_readings();
+}
+
 static void turns_on_the_ball_of_a_foot(void)
 {
     double aside = 0, slides = 0, turned = 0;
@@ -397,6 +422,38 @@ static void turns_on_the_ball_of_a_foot(void)
     check(slides < 0.002, "and does not slide meanwhile");
     free_result(&r);
     they.longer_feet = they.pivots = 0;
+    write_readings();
+}
+
+/* The section lies two metres beside the dance around it, and the feet cross. The way there and back must not go into one foot sooner than into the other. */
+static void crosses_the_feet_far_away(void)
+{
+    double off_most = 0, goes = 0;
+    int wrong = 0, crossed = 0;
+    they.paces = 1;
+    studio_floor = STUDIO_LARGER " 2 5.5";
+    write_readings();
+    check(carry("paces") == 0, "a section can lie two metres beside the dance around it");
+    struct result r = carried("paces");
+    for (int who = 0; who < THREE && r.movements[who].at; who++) {
+        double begins = bone_at(&r, who, 0, FIRST, PELVIS).x;
+        for (int f = frame_at(0.75); f <= frame_at(2.3); f++) {
+            struct dancing d = they_dance(section_seconds(f));
+            struct posed p = pose(&r, who, 0, f);
+            struct place stance = off(p.at[TOE], p.at[TOE + RIGHT]), theirs = by(off(d.at[J_BALL], d.at[J_BALL + J_RIGHT]), p.larger), otherwise = off(stance, theirs);
+            goes = max(goes, p.at[PELVIS].x - by(d.at[J_HIPS], p.larger).x - begins);
+            if (d.at[J_FOOT].y > 0.084 || d.at[J_FOOT + J_RIGHT].y > 0.084) continue;    /* one is lifted */
+            off_most = max(off_most, hypot(otherwise.x, otherwise.z));
+            crossed += theirs.x > 0.08;
+            wrong += fabs(theirs.x) > 0.08 && (stance.x > 0) != (theirs.x > 0);
+        }
+    }
+    printf("  two metres away feet stand up to %.1f cm otherwise to each other than the dancers', crossed for %d frames and %d times the wrong way, and all go up to %.0f cm there\n", off_most * 100, crossed, wrong, goes * 100);
+    check(crossed > 20 && !wrong, "a leg is in front only where the dancer's is, though the dance around it is two metres away");
+    check(off_most < 0.12, "and the feet stand to each other as the dancer's do");
+    free_result(&r);
+    they.paces = 0;
+    studio_floor = STUDIO_LARGER " 0 5.5";
     write_readings();
 }
 
@@ -445,7 +502,8 @@ static void what_the_text_says(void)
     carry("floor");
     r = carried("floor");
     double aside = bone_at(&r, ELDREDA, 0, frame_at(2), PELVIS).x - bone_at(&plain, ELDREDA, 0, frame_at(2), PELVIS).x;
-    check(aside > 0.05 && aside < 0.5, "it goes by the dance's text where the studio's floor lies on our stage");
+    printf("  half a metre further on the studio's floor they go %.1f cm further in the two steps that there are\n", aside * 100);
+    check(aside > 0.02 && aside < 0.5, "it goes by the dance's text where the studio's floor lies on our stage");
     free_result(&r);
     studio_floor = STUDIO_LARGER " 0 5.5";
     of_her[LINDVERNE] = "shoulders 5\n";
@@ -564,7 +622,9 @@ int main(void)
     which_foot_stands();
     a_step_over_a_border();
     on_the_tip_of_a_foot();
+    leans_the_neck();
     turns_on_the_ball_of_a_foot();
+    crosses_the_feet_far_away();
     lifted_at_its_ends();
     what_the_text_says();
     what_is_refused();

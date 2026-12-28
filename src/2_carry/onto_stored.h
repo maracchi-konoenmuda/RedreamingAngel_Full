@@ -4,7 +4,7 @@
  * Test:   tests/2_carry/test_carry.c */
 #pragma once
 #include "beside.h"
-#include "stands.h"
+#include "stances.h"
 #include "movement.h"
 #include "taken.h"
 
@@ -21,6 +21,7 @@ struct on_stage {                        /* one dancer */
     struct movement movement;            /* the movement as it is */
     struct said_of_feet said;
     struct moves moves;                  /* what comes out, of the whole stretch */
+    struct stance_off stance;            /* how far the feet had to stand otherwise to each other than the dancer's */
     bool *moved;                         /* of each bone of the stored skeleton, whether it goes otherwise than before */
 };
 
