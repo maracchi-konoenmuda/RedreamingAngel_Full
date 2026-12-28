@@ -387,16 +387,16 @@ change     1346-1382 Lindverne right-arm place own-right 0.09 comes 14 goes 16
 change     1940-1980 Lindverne left-arm  place own-left 0.08 comes 14 goes 16
 change     1942-1976 Lindverne right-arm place own-right 0.06 comes 14 goes 14
 
-# The bow of Verse 1, hand in hand. The AI model saw it from the front alone and made her sit down for it. The dancer gives a little in the knees and folds at the hips until her back is
-# far over, and looks up to the audience meanwhile. In the dip before it she gives in the knees and leans over her feet. The hands stay where the one beside her holds hers.
+# The bow of Verse 1, hand in hand. The AI model saw it from the front alone and made her sit down for it. The dancer gives in the knees and folds at the hips, both by some 45 degrees,
+# and looks up to the audience meanwhile. With straighter legs and the back far over the face went down with it. In the dip before it she gives in the knees and leans over her feet. The hands stay where the one beside her holds hers.
 change     2060-2112 Lindverne hips       place up 0.04 front 0.01 comes 16 goes 16
 change     2060-2112 Lindverne hips       turn -17 own-left comes 16 goes 16
 change     2060-2112 Lindverne chest      turn -11 own-left comes 16 goes 16
 change     2060-2112 Lindverne left-arm   turn 24 own-left comes 16 goes 16
-change     2152-2212 Lindverne hips       place up 0.07 front 0.01 own-left 0.035 comes 22 goes 16
-change     2148-2230 Lindverne hips       turn -21 own-left comes 24 goes 32
-change     2150-2232 Lindverne chest      turn -9 own-left comes 24 goes 32
-change     2150-2214 Lindverne left-arm   turn 26 own-left comes 24 goes 20
+change     2152-2212 Lindverne hips       place up 0.03 front 0.01 own-left 0.035 comes 22 goes 16
+change     2148-2230 Lindverne hips       turn -9 own-left comes 24 goes 32
+change     2150-2232 Lindverne chest      turn -4 own-left comes 24 goes 32
+change     2150-2214 Lindverne left-arm   turn 12 own-left comes 24 goes 20
 change     2202-2230 Lindverne left-arm   place up 0.13 comes 9 goes 9
 change     2202-2230 Lindverne right-arm  place up 0.13 front 0.06 comes 9 goes 9
 change     2060-2208 Lindverne right-arm  held comes 14 goes 16
