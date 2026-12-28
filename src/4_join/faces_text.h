@@ -53,4 +53,5 @@ struct faces_text {
     struct laid_text over[MOST_LAID];        /* where the other parts lie over the first, and in how many frames they come and go */
 };
 
+int faces_text_part_at(const struct faces_text *t, int *frame);    /* the part that lies over the others in a frame; where something is danced again, the frame becomes that of the first time */
 const struct faces_text *faces_text_open(const wchar_t *path, const struct dance_text *dance, char why[REASON_ROOM]);    /* NULL if something is wrong in it; why says in which line */

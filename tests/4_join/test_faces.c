@@ -104,6 +104,10 @@ static void how_moments_are_counted(void)
     check(is(ELDREDA, 400, UP, 0.8) && at(ELDREDA, UP, 401) < 0.8, "or a frame of the timeline all the same");
     put_faces(GLOBAL "part 0-749\ncounts seconds 100\ndancer Eldreda\nblink 2.001\nface 0 Shy\nface 5 Happy\n" OTHERS, ALL_OF_IT, "seconds");
     check(is(ELDREDA, 220, CLOSED, 1) && is(ELDREDA, 400, UP, 0.2) && is(ELDREDA, 427, UP, 0.8), "or seconds, on whole frames");
+    write_text_with_tempo("60");
+    put_faces(GLOBAL "part 0-749\ncounts beats 100\ndancer Eldreda\nface 0 Shy\nface 1.0125 Happy\n" OTHERS, ALL_OF_IT, "slow_beats");
+    check(at(ELDREDA, UP, 161) > 0.2 && at(ELDREDA, UP, 161) < 0.2 + 0.6 * 0.0005, "beats are not on whole frames, also where a beat lasts a second");    /* the face comes from 160.75 on */
+    write_text();
     put_faces(GLOBAL "part 0-749\ndancer Eldreda\nin-turn 1 0 Happy Shy\n" OTHERS, ALL_OF_IT, "turn");    /* bar 1 begins at frame 30 of the timeline, and a bar has 120 */
     check(is(ELDREDA, 100, UP, 0.8) && is(ELDREDA, 149, UP, 0.8) && is(ELDREDA, 177, UP, 0.2) && is(ELDREDA, 269, UP, 0.2) && is(ELDREDA, 297, UP, 0.8), "faces can go round, so many bars each");
 }
@@ -201,6 +205,8 @@ static void what_is_refused(void)
         { "part 0-749\ndancer Eldreda\nface 200 Happy\nface 100 Shy\n", "line 4", "faces that do not stand in the order of time" },
         { "part 0-749\ndancer Eldreda\nface 0 Furious\n" OTHERS, "\"Furious\"", "a face that she does not have" },
         { "part 0-749\ndancer Eldreda\nface 0 Happy\n", "Lindverne", "and a dancer without any" },
+        { "part 0-749\ndancer Eldreda\nface 0 Shy\n" OTHERS "part 100-199\ninto-after 10\ndancer Eldreda\nface 0 Happy\n" OTHERS "part 200-299\nfrom-before 10\ndancer Eldreda\nface 0 Happy\n" OTHERS,
+          "the parts 100-199 and 200-299", "two parts that each go over into the other's face" },
     };
     for (int i = 0; i < _countof(WRONG); i++) check(put_faces(WRONG[i].text, ALL_OF_IT, "wrong") != 0 && strstr(said, WRONG[i].says) && !now.dances[0][0].at, WRONG[i].what);
 }

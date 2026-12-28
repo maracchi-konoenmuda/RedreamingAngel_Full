@@ -84,7 +84,7 @@ under        MC_Idle_Loop 1944
 
 # ---- Pre-chorus 1 and Build 1, in beats; beat 0 is the first of bar 29 ----
 #   from-before   in so many frames it comes out of the face before the part
-#   into-after    and goes into the one after it
+#   into-after    and goes into the one after it. Of two parts side by side only one can go over into the other's face
 part         2221-2885
 counts       beats 2591
 under        MC_Idle_Loop 2221

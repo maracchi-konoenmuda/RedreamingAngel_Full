@@ -92,7 +92,7 @@ static bool take_counts(const char **said)
     if (!name(said, in) || (**said && !whole(said, &from))) return false;
     unit = !strcmp(in, "frames") ? 1 : !strcmp(in, "seconds") ? FRAMES_A_SECOND : !strcmp(in, "beats") ? 60 * FRAMES_A_SECOND / dance->tempo : 0;
     origin = from;
-    part->whole_frames = unit == FRAMES_A_SECOND;
+    part->whole_frames = !strcmp(in, "seconds");
     return unit > 0;
 }
 static bool take_made(const char **said)
@@ -187,6 +187,40 @@ static bool of_all(const char *word, const char **said, bool *known)
     return part ? of_part(word, said, known) : (*known = false);
 }
 
+/* ---- One part and the next ---- */
+
+int faces_text_part_at(const struct faces_text *t, int *frame)
+{
+    int at = 0;
+    for (int i = 0; i < t->again_count; i++) if (*frame >= t->again[i].frames.first && *frame <= t->again[i].frames.last) { *frame += t->again[i].from - t->again[i].frames.first; break; }
+    for (int p = 1; p < t->part_count; p++) if (*frame >= t->parts[p].frames.first && *frame <= t->parts[p].frames.last) at = p;
+    return at;
+}
+
+/* A part that comes out of the face before it asks for that one, and one that goes into the next for that. No face may so ask for itself in the end. */
+enum { COMES_OUT, GOES_INTO, GOES_OVER };
+static bool none_asks_for_itself(char why[REASON_ROOM])
+{
+    bool known[MOST_PARTS][GOES_OVER] = { 0 };
+    int last = -1, asked = 0;
+    for (bool more = true; more;) {
+        more = false;
+        last = -1;
+        for (int p = 0; p < all.part_count; p++) for (int way = 0; way < GOES_OVER; way++) {
+            if (known[p][way]) continue;
+            int frame = way == COMES_OUT ? all.parts[p].frames.first - 1 : all.parts[p].frames.last + 1, from = faces_text_part_at(&all, &frame);
+            const struct part_text *other = &all.parts[from];
+            bool comes_out = other->from_before && frame < other->frames.first + other->from_before, goes_into = other->into_after && frame > other->frames.last - other->into_after;
+            bool goes_over = way == COMES_OUT ? all.parts[p].from_before > 0 : all.parts[p].into_after > 0;
+            known[p][way] = !goes_over || ((!comes_out || known[from][COMES_OUT]) && (!goes_into || known[from][GOES_INTO]));
+            if (known[p][way]) more = true;
+            else { last = p; asked = from; }
+        }
+    }
+    const struct frames *one = &all.parts[min(max(last, 0), asked)].frames, *other = &all.parts[max(last, asked)].frames;
+    return last < 0 || refuse(why, "the parts %d-%d and %d-%d each go over into the face of the other; only one of the two can.", one->first, one->last, other->first, other->last);
+}
+
 const struct faces_text *faces_text_open(const wchar_t *path, const struct dance_text *text, char why[REASON_ROOM])
 {
     char line[LINE], word[CLIP_ROOM];
@@ -212,5 +246,6 @@ const struct faces_text *faces_text_open(const wchar_t *path, const struct dance
     }
     fclose(file);
     if (right && !all.part_count) right = refuse(why, "it has no line \"part\".");
+    right = right && none_asks_for_itself(why);
     return right ? &all : NULL;
 }

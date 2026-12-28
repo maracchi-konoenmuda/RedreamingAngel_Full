@@ -239,9 +239,7 @@ static void face_of_part(const struct asked *a, int part, int frame, double *now
 static void finished(const struct asked *a, int frame, double *now)
 {
     const struct faces_text *t = a->all->text;
-    int part = 0;
-    for (int i = 0; i < t->again_count; i++) if (frame >= t->again[i].frames.first && frame <= t->again[i].frames.last) { frame += t->again[i].from - t->again[i].frames.first; break; }
-    for (int p = 1; p < t->part_count; p++) if (frame >= t->parts[p].frames.first && frame <= t->parts[p].frames.last) part = p;
+    int part = faces_text_part_at(t, &frame);
     face_of_part(a, part, frame, now);
 }
 
