@@ -32,10 +32,7 @@ static bool sum_dances(const struct dance_text *t, const wchar_t *data, const wc
         wchar_t path[PATH_ROOM], name[NAME_OF_DANCE];
         keep_name(name, t->dancers[i].name, o);
         swprintf_s(path, PATH_ROOM, L"%s/%s/%s", data, folder, name);
-        FILE *file = _wfopen(path, L"rb");
-        bool right = file && fread(&head, sizeof head, 1, file) == 1;
-        if (file) fclose(file);
-        if (!right) return refuse(why, "%ls is not there, or cannot be read.", path);
+        if (!file_begins(path, &head, sizeof head)) return refuse(why, "%ls is not there, or cannot be read.", path);
         *sum = sum_with(*sum, head.checksum);
     }
     return true;

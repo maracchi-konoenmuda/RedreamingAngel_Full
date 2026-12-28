@@ -3,7 +3,9 @@
  * Out:    how the bones go in some of its frames; and the bytes of a new file, in which these frames are others and all else is the same bit by bit
  * Test:   tests/2_carry/test_carry.c */
 #include "movement.h"
+#include "in_memory.h"
 #include "memory.h"
+#include "reader.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,6 +25,13 @@ static float *keys_at(const struct movement *movement, int bone, int frame)
 
 static bool read_bytes(const wchar_t *path, struct movement *f, char *why)
 {
+    const uint8_t *here = in_memory_open(path, &f->size);
+    if (here) {
+        f->bytes = room_for(f->size, 1);
+        memcpy(f->bytes, here, f->size);
+        file_close(here);
+        return true;
+    }
     FILE *file = _wfopen(path, L"rb");
     if (!file) return refuse(why, "it cannot be opened.");
     long long size = !_fseeki64(file, 0, SEEK_END) ? _ftelli64(file) : 0;
@@ -53,10 +62,7 @@ static bool find_bones(struct movement *f, const struct skeleton *s, char *why)
 int movement_frames(const wchar_t *path)
 {
     struct movement_head head = { 0 };
-    FILE *file = _wfopen(path, L"rb");
-    if (!file) return 0;
-    bool right = fread(&head, sizeof head, 1, file) == 1 && !memcmp(head.mark, MARK, sizeof head.mark) && head.frames <= MOST_FRAMES;
-    fclose(file);
+    bool right = file_begins(path, &head, sizeof head) && !memcmp(head.mark, MARK, sizeof head.mark) && head.frames <= MOST_FRAMES;
     return right ? (int)head.frames : 0;
 }
 

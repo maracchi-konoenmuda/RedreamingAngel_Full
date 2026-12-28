@@ -1,9 +1,11 @@
 /* work.c: the programs of the steps, started one after another: each is given what the one before it made, which is deleted as soon as nobody needs it.
+ *         The large files of what is on the way lie in memory (src/shared/in_memory.h), and only the texts beside them in a folder.
  * In:     a step's program and options; the dance's text it all begins with
- * Out:    what the program said and how long it took; at the end one folder with the result, and none of those on the way
+ * Out:    what the program said, how long it took and how much of that the graphics card; at the end one folder with the result, and none of those on the way
  * Test:   tests/8_make/test_make.c */
 #include "work.h"
 #include "bytes.h"
+#include "in_memory.h"
 #include "memory.h"
 #include "run.h"
 #include <windows.h>
@@ -36,6 +38,8 @@ static void delete_with_part(const wchar_t *folder)
 {
     wchar_t part[PATH_ROOM];
     swprintf_s(part, PATH_ROOM, L"%s%s", folder, PART);
+    in_memory_drop(folder);
+    in_memory_drop(part);
     delete_folder(folder);
     delete_folder(part);
 }
@@ -111,7 +115,7 @@ bool work_folder(struct work *w, enum comes_out what, wchar_t to[PATH_ROOM], cha
 void work_hand_on(struct work *w, enum comes_out what, const wchar_t *to)
 {
     if (what == IT_IS_A_READING) { wcscpy_s(w->reading, PATH_ROOM, to); return; }
-    if (w->on_the_way[0]) delete_folder(w->on_the_way);
+    if (w->on_the_way[0]) delete_with_part(w->on_the_way);
     wcscpy_s(w->on_the_way, PATH_ROOM, what == IT_IS_PASSED_ON ? to : L"");
     swprintf_s(w->dance, PATH_ROOM, L"%s\\%s", to, w->file);
     w->done = what == IT_IS_THE_RESULT;
@@ -128,6 +132,7 @@ bool work_do(struct work *w, const wchar_t *program, const wchar_t *options, con
     if (_snwprintf_s(command, COMMAND_ROOM, _TRUNCATE, L"\"%s\\%s.exe\"%s --data \"%s\" --dance \"%s\"%s \"%hs\"", w->programs, program, options, w->data, w->dance, into, section) < 0) return refuse(why, "the paths are too long for a command.");
     SetEnvironmentVariableW(PASSED_ON, what == IT_IS_PASSED_ON ? L"1" : NULL);
     long long from = log_size(w);
+    double card = in_memory_card_seconds();
     struct program p;
     QueryPerformanceCounter(&began);
     bool right = program_start(&p, command, w->log, NO_PIPE, because);
@@ -137,6 +142,7 @@ bool work_do(struct work *w, const wchar_t *program, const wchar_t *options, con
     QueryPerformanceFrequency(&each);
     w->ran = true;
     w->seconds = (double)(ended.QuadPart - began.QuadPart) / each.QuadPart;
+    w->card_seconds = in_memory_card_seconds() - card;
     w->code = p.code;
     take_said(w, from);
     if (!right) { last_words(w->said, last); return refuse(why, "%ls failed at \"%s\": %s", program, section, last[0] ? last : because); }

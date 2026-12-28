@@ -9,7 +9,7 @@ It starts the steps one after another, and gives each what came out of the one b
 
     carry  ->  change  ->  clear --chest  ->  swing  ->  clear  ->  join  ->  check
 
-It prints what each said in short, how long it took, what the check found, and where the result lies. The dance as it is does not change.
+It prints what each said in short, how long it took and how much of that it waited for the graphics card, what the check found, how long all steps of a kind took together, and where the result lies. The dance as it is does not change.
 
 | Option | What it changes |
 |---|---|
@@ -18,7 +18,7 @@ It prints what each said in short, how long it took, what the check found, and w
 | `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
 | `--dance <file>` | another dance to begin with, such as what came out before |
 
-For Build 1, 6 s of the dance, it takes 14 s: 7 the swing, most of it Eldreda's long hair, 3 the check, and 1 or 2 each other step. For the Intro, 12 s of the dance, it takes 38 s with `--by-reading`, 14 of them for the arms and the chest. The whole dance took 26 minutes before the graphics card was asked and while a game was running, 14 of them clearing arms and 11 the swing. Most depends on that hair, and on how deep arms go into clothes.
+For Build 1, 6 s of the dance, it takes 14 s: 7 the swing, most of it Eldreda's long hair, 3 the check, and 1 or 2 each other step. For the Intro, 12 s of the dance, it takes 38 s with `--by-reading`, 14 of them for the arms and the chest. The whole dance with `--by-reading` takes 8.6 minutes, 4 of them clearing arms and 3.5 the swing; before the graphics card was asked, and while a game was running, it took 26. Most depends on that hair, and on how deep arms go into clothes.
 
 ## What it takes care of
 
@@ -31,7 +31,10 @@ For Build 1, 6 s of the dance, it takes 14 s: 7 the swing, most of it Eldreda's 
 - **Changes** are carried out if the text has a line `change` for the section. As they are always worked out from the dance before them, that one is kept beside the result, in `<section>, made anew, before the changes`. Delete both together. A wish that reaches over the edge of a section is refused by `change.exe`, which says which `--frames` it needs.
 - **If a step fails**, or could not be started, the check too, it stops, says which and why, and deletes all that was on the way. It deletes only what this run has made, and begins only if every folder that it will need is free.
 - **`all`** goes through the sections in the order of the song, and at last once more over the arms where two sections meet, as one section alone cannot get an arm out of clothes that is in them on both sides of its border. So chorus 2, which takes its movement from chorus 1 by a line `change`, gets the new one. To make one section alone out of such a result takes the arms at its borders back, but not those of its neighbours.
-- **The disk.** Each step writes the whole dance, up to 260 MB, and the next one reads it from there; a file that a step leaves as it was is not written again. What is only passed on is deleted as soon as the next step has read it, but Windows has written it by then, marked as temporary or not. So Build 1 costs the SSD about 0.8 GB and the whole dance about 23 GB.
+- **One section after another**, also with `all`. Two that do not touch are done sooner side by side, 27 and 30 s instead of 42 for pre-chorus 2 and the ending. But a section begins with what the one before it became, where they meet; and a change learns from the whole dance. Only what lies between accepted frames could go side by side, and its frames would have to be put together again.
+- **The dance is handed on in memory**, and written once, by the last step. A step that only passes it on puts the dances and the movement, up to 260 MB, into memory that belongs to `make.exe`, under the names that they would have as files; only the texts, some kB, lie in the folder `on the way`. The next step finds them there, and `make.exe` gives them back once nobody needs them. What is kept for the changes is written too, once for each section that has any. The steps know nothing of all that: [`src/shared/in_memory.c`](../shared/in_memory.c) does it where files are opened and written. If there is no memory for it, a file goes by the disk as before. So Build 1 costs the SSD 0.27 GB and the whole dance 0.55, half of that the dance before the changes of chorus 2; by way of the disk it was 1.05 and 17.5.
+- **The steps stay programs of their own.** So one that breaks off takes neither `make.exe` nor the dance down with it, each begins with nothing left over from the one before, and started by itself it does the same.
+- **Looked over once.** Whether a character's file is whole, 720 MB with the outfits, only the first step looks; the others know it, unless the file was written since.
 
 ## The files
 

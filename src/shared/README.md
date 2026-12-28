@@ -60,6 +60,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
 | `png.c` | has Windows write a picture as a `.png` |
 | `bytes.c` | puts a file together in memory, and writes it so that nobody sees it before it is whole |
+| `in_memory.c` | what the steps of `make.exe` hand on to each other without the disk: the large files of a dance, which files are whole, how long the graphics card was asked |
 | `agreed.h` | numbers that several programs go by alike: the check's limits, and what else has to be the same |
 | `memory.c` | gives memory, and stops the program if there is none |
 | `swing.c` | works out where hair, clothes and what dangles hang, wherever her clips leave them still |

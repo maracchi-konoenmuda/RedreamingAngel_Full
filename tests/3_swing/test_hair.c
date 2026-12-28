@@ -12,6 +12,7 @@
 #include "../3_clear/made_up_egg.h"
 #define CARD_LIBRARY L"..\\card.dll"                         /* a test lies one folder deeper than the programs */
 #include "../../src/shared/card.c"
+void in_memory_asked_card(double seconds) { (void)seconds; }    /* nobody counts it here */
 
 static const struct place BODY_MIDDLE = { 0, 1.2, 0 }, BODY_WIDE = { 0.14, 0.22, 0.08 };    /* m, as she is built */
 static const double PIECE_LONG = 0.15, CAPE_AT = -0.1, CAPE_HALF = 0.16, CAPE_TOP = 1.4, CAPE_LONG = 0.45;

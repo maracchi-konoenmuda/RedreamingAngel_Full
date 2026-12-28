@@ -1,9 +1,11 @@
 /* reader.c: opens a file of a character, an outfit or a dance, checks that it is whole, and gives out its things one after another.
- * In:     a file, and which kind it has to be
+ * In:     a file, or what lies under its name in the memory of make.exe; and which kind it has to be
  * Out:    its bytes, or in plain words why it cannot be used
  * Test:   tests/5_play/test_dance.c */
 #include "reader.h"
+#include "in_memory.h"
 #include <windows.h>
+#include <stdio.h>
 #include <string.h>
 
 const struct file_kind CHARACTER_FILE = { "SUN BODY", 1, "a character's file" };
@@ -44,9 +46,13 @@ uint32_t file_checksum(const uint8_t *bytes, size_t size)
     return ~sum;
 }
 
-/* Windows reads the parts of the file as they are needed; a character has a hundred megabytes and more. */
-static const uint8_t *map_file(const wchar_t *path, const struct file_kind *kind, size_t *size, char *why)
+/* Windows reads the parts of the file as they are needed; a character has a hundred megabytes and more. of: the file, to be closed, or NULL if no disk was asked. */
+static const uint8_t *map_file(const wchar_t *path, const struct file_kind *kind, size_t *size, HANDLE *of, char *why)
 {
+    const uint8_t *here = in_memory_open(path, size);
+    *of = NULL;
+    if (here && *size >= sizeof(struct file_head)) return here;
+    if (here) { file_close(here); refuse(why, "it is not %s.", kind->is); return NULL; }
     HANDLE file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE) { refuse(why, "Windows cannot open it (error %lu).", GetLastError()); return NULL; }
     LARGE_INTEGER length = { 0 };
@@ -57,7 +63,7 @@ static const uint8_t *map_file(const wchar_t *path, const struct file_kind *kind
     const uint8_t *bytes = mapping ? MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, 0) : NULL;
     if (!bytes) refuse(why, "Windows cannot read it (error %lu).", GetLastError());
     if (mapping) CloseHandle(mapping);
-    CloseHandle(file);
+    if (bytes) *of = file; else CloseHandle(file);
     return bytes;
 }
 
@@ -73,11 +79,12 @@ static bool check_kind(const struct file_head *head, const struct file_kind *kin
     return refuse(why, "it is not %s.", kind->is);
 }
 
-static bool check_whole(const uint8_t *file, size_t size, char *why)
+/* known: its checksum was right when a step before looked at the same file. */
+static bool check_whole(const uint8_t *file, size_t size, bool known, char *why)
 {
     const struct file_head *head = (const struct file_head *)file;
     if (size < head->length) return refuse(why, "it is cut off: %zu of its %u bytes are there.", size, head->length);
-    if (size > head->length || file_checksum(file + sizeof *head, size - sizeof *head) != head->checksum)
+    if (size > head->length || (!known && file_checksum(file + sizeof *head, size - sizeof *head) != head->checksum))
         return refuse(why, "it is damaged: its checksum is wrong.");
     return true;
 }
@@ -85,12 +92,32 @@ static bool check_whole(const uint8_t *file, size_t size, char *why)
 const uint8_t *file_open(const wchar_t *path, const struct file_kind *kind, struct reader *r)
 {
     size_t size;
-    const uint8_t *file = map_file(path, kind, &size, r->why);
+    HANDLE on_disk;
+    const uint8_t *file = map_file(path, kind, &size, &on_disk, r->why);
     if (!file) return NULL;
-    if (!check_kind((const struct file_head *)file, kind, r->why) || !check_whole(file, size, r->why)) { file_close(file); return NULL; }
+    bool known = !on_disk || in_memory_is_whole(on_disk);    /* what lies in memory one of our own steps has just put there */
+    bool right = check_kind((const struct file_head *)file, kind, r->why) && check_whole(file, size, known, r->why);
+    if (right && !known) in_memory_was_whole(on_disk);
+    if (on_disk) CloseHandle(on_disk);
+    if (!right) { file_close(file); return NULL; }
     r->next = file + sizeof(struct file_head);
     r->left = size - sizeof(struct file_head);
     return file;
+}
+
+bool file_begins(const wchar_t *path, void *to, size_t size)
+{
+    size_t whole = 0;
+    const uint8_t *here = in_memory_open(path, &whole);
+    if (here) {
+        if (whole >= size) memcpy(to, here, size);
+        file_close(here);
+        return whole >= size;
+    }
+    FILE *file = _wfopen(path, L"rb");
+    bool right = file && fread(to, size, 1, file) == 1;
+    if (file) fclose(file);
+    return right;
 }
 
 uint32_t checksum_in_head(const uint8_t *file) { return ((const struct file_head *)file)->checksum; }
