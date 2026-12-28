@@ -121,6 +121,15 @@ static int same_but_for(const struct result *r, int (*may)(int bone), int first,
 
 /* ---- The tests ---- */
 
+/* Nothing tells an elbow that went out for the chest from one that she has there, so a second time it would go out further. The result's text says where it was done. */
+static void once_only(void)
+{
+    check(run_on("out\\lags\\dance.txt", "", "--chest Two", "lags-twice") != 0 && strstr(said, "goes along already") && strstr(said, "270 to 509"), "where a chest goes along already it is refused, and it says where");
+    check(run_on("out\\lags\\dance.txt", "", "--chest --frames 500-620 Two", "lags-twice") != 0, "and so it is for frames that only reach into it");
+    check(run_on("out\\lags\\dance.txt", "", "Two", "lags-arms") == 0 && run_on("out\\lags-arms\\dance.txt", "", "--chest Two", "lags-twice") != 0, "the arms alone can be cleared again, and that is not forgotten");
+    check(run_on("out\\lags\\dance.txt", "", "--chest --frames 510-640 Two", "lags-beside") == 0, "beside it a chest can go along");
+}
+
 enum { SHAKES_FROM = 300, TURNS_FOR = 30, SHAKES_UNTIL = SHAKES_FROM + TURNS_FOR };
 static const double SHAKES = 90;                             /* degrees; so far her body turns, and stays there */
 static int shakes_from = SHAKES_FROM;
@@ -286,6 +295,7 @@ int main(void)
     make_all();
     write_clips();
     it_lags_behind();
+    once_only();
     where_a_section_begins();
     it_gives_way();
     an_elbow_goes_out();

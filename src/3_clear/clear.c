@@ -165,13 +165,26 @@ static bool chests_go_along(const wchar_t *data, const struct dance_text *text, 
     return right && (any || refuse(why, "the dance's text has no line \"clips\" for any dancer, and --chest needs one."));
 }
 
+/* Nothing tells an elbow that went out for the chest from one that the dancer has there: a second time it would go out further. */
+static bool is_first_time(char *why)
+{
+    for (int f = all.of.first; f <= all.of.last; f++) {
+        if (!all.chest_done[f]) continue;
+        int last = f;
+        while (last < all.of.last && all.chest_done[last + 1]) last++;
+        return refuse(why, "from %d to %d the chest goes along already, as the line \"chest-done\" of the dance's text says, and elbows would go out twice for it. Begin with the dance as it was before that, or leave --chest out.", f + all.begins, last + all.begins);
+    }
+    return true;
+}
+
 static bool run(const struct anew_words *words, bool chest, char *why)
 {
-    if (!anew_open(&all, words, CLEARED, why)) return false;
+    if (!anew_open(&all, words, CLEARED, why) || (chest && !is_first_time(why))) return false;
     for (int i = 0; i < all.text->dancer_count; i++) if (!wear_all(i, looked_at(all.of, (int)all.dancers[i].dances[0].clip.frames), why)) return false;
     printf("%s: frames %d to %d\n", all.section, all.of.first + all.begins, all.of.last + all.begins);
     clear(all.text, all.of, all.begins);
     if (chest && !chests_go_along(all.data, all.text, all.of, all.begins, why)) return false;
+    for (int f = all.of.first; chest && f <= all.of.last; f++) all.chest_done[f] = true;
     for (int i = 0; i < all.text->dancer_count; i++) for (int o = all.dancers[i].outfits - 1; o >= 0; o--) tracks_settle(&worns[i][o].tracks);
     return anew_keep(&all, why);
 }

@@ -46,7 +46,7 @@ The rule and its numbers are those of the earlier project, whose outcome the own
 
 At both ends of the section all this goes over into the dance as it is, within 12 frames. It takes about 5 s for Build 1, and up to a minute and a half for a long section with arms at the chest all the time.
 
-**Only once:** nothing tells an elbow that already went out from one that the dancer has there. So with `--chest` a second time it may go out further, by up to 15 degrees again. To do it anew, begin with the section as it was carried over.
+**Only once:** nothing tells an elbow that already went out from one that the dancer has there. A second time it might go out further, by up to 15 degrees again. So a line `chest-done` in the text that comes out names the frames, and `--chest` is refused wherever they are touched again. To do it anew, begin with the section as it was carried over, which takes that line out. The first rough cut has its chest too, but no such line.
 
 ## What it does not do
 
