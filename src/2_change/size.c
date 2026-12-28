@@ -142,11 +142,7 @@ static void widen_arm(struct change *c, struct posed *p, int side, double wider)
         posed_take(p, c->was, f);
         struct vec to = plus(p->at[chest], turn_vec(p->round[chest], way[f]));
         if (long_is(minus(to, p->at[arm.end])) < 1e-9) continue;
-        double lifted = change_arm_lifted(p, side);
-        limb_reach(p, arm, to);
-        change_lift_shoulder(p, side, lifted);
-        limb_reach(p, arm, to);
-        lacks = fmax(lacks, long_is(minus(to, p->at[arm.end])));
+        lacks = fmax(lacks, change_reach(p, side, to));
         change_follow_arm(c, p, side, f);
     }
     if (lacks > TOLD) change_tell(c, "HER %s HAND " SAYS_TOO_SHORT " by up to %.0f cm of so wide an arc, as her arm is too short; ", side ? "RIGHT" : "LEFT", lacks * 100);

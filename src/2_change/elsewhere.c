@@ -14,11 +14,8 @@ static void move_arm(struct change *c, struct posed *p, int side, struct vec by)
     for (int f = 0; f < c->count; f++) {
         posed_take(p, c->was, f);
         struct vec to = plus(p->at[arm.end], by);
-        double lifted = change_arm_lifted(p, side);
-        limb_reach(p, arm, to);
-        change_lift_shoulder(p, side, lifted);
-        limb_reach(p, arm, to);
-        if (f + c->when.all.first >= c->when.whole.first && f + c->when.all.first <= c->when.whole.last) lacks = fmax(lacks, long_is(minus(to, p->at[arm.end])));
+        const double lack = change_reach(p, side, to);
+        if (f + c->when.all.first >= c->when.whole.first && f + c->when.all.first <= c->when.whole.last) lacks = fmax(lacks, lack);
         change_follow_arm(c, p, side, f);
     }
     if (lacks > TOLD) change_tell(c, "HER %s HAND " SAYS_TOO_SHORT " by up to %.0f cm, as her arm is too short; ", side ? "RIGHT" : "LEFT", lacks * 100);

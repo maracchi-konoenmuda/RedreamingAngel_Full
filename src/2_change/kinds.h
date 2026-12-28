@@ -75,9 +75,11 @@ bool change_about(const struct change *c, int otherwise, int *frame, char why[RE
 void change_pose_at(const struct change *c, int frame, struct posed *p);    /* p: begun with her bones; how she is in any frame of the timeline, as the lines above have made it */
 bool change_clip(const struct change *c, const char *name, struct body *there, char why[REASON_ROOM]);    /* she in a clip of her default outfit whose name ends so; there: not to be closed */
 static inline struct quat turned_beside(struct quat q) { return (struct quat){ q.x, -q.y, -q.z, q.w }; }    /* a turn as a mirror shows it, in which left is right */
+double finger_waits(int finger);                                            /* what share of its way each finger waits before it goes, 0 the thumb to 4 the little finger */
 struct vec *change_ankles(struct change *c, int side);                      /* to be filled for each frame; at first where they were */
 double change_arm_lifted(const struct posed *p, int side);                  /* degrees; an arm that hangs along her back is at 0 */
 void change_lift_shoulder(struct posed *p, int side, double lifted);        /* a shoulder goes up with its arm, as the animators have it; lifted: how far the arm was, before it was moved in p. Its end has to be put in place anew */
+double change_reach(struct posed *p, int side, struct vec to);              /* bends an arm so that its hand comes there, turned as before, and has the shoulder go along; gives back by how much it falls short, m */
 void change_follow_arm(struct change *c, struct posed *p, int side, int frame);    /* takes over an arm that was bent or turned in p, with its shoulder and its small bones */
 bool change_ways(const struct change *c, const char *words, struct vec *by, char why[REASON_ROOM]);    /* ways and how many metres each, as in: left 0.1 down 0.03; also along her path or beside it */
 bool change_moments(const struct change *c, const char *words, struct frames *f, int *end);            /* one moment or two, in frames or in bars and beats, as everywhere in a dance's text; but no move, as that says when the whole change is. end: how many letters it took */
