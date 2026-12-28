@@ -11,13 +11,13 @@ enum { CLIP_ROOM = 64, MOST_PARTS = 16, MOST_MADE = 32, MOST_CLIPS_ELSEWHERE = 1
 struct made_text { char name[CLIP_ROOM], whole[CLIP_ROOM], mouth[CLIP_ROOM], brows[CLIP_ROOM], eyes[CLIP_ROOM]; bool never_angry; };
 struct clip_text { int dancer; char clip[CLIP_ROOM]; wchar_t file[FILE_ROOM]; };    /* one that only her file of the earlier project has */
 
-struct face_text { double at; char name[CLIP_ROOM]; };
+struct face_text { double at; int comes; char name[CLIP_ROOM]; };    /* comes: in so many frames */
 enum eyes_do { EYES_BLINK, EYES_SMILE, EYES_WINK, EYES_SHUT, EYES_SHUT_LEFT, EYES_SHUT_CALM, EYES_WORDS };
 struct eyes_text { enum eyes_do what; double from, to, early, comes, goes; };    /* the last three in frames, only for those that are shut without a clip */
 struct aside_text { double from, to, comes, goes, degrees, about[3]; char bones[2][CLIP_ROOM]; };    /* about: a way as the bone sees it on which hers hang; bones[0] empty: none */
 
 struct of_dancer {
-    int comes;                               /* frames that one face takes to become the next */
+    int comes;                               /* the frames that a line "comes" said last: the faces below it take so long, and those that go round */
     int face_count, eyes_count, turn_count;
     struct face_text faces[MOST_FACES];
     double turn_bars, turn_later;            /* faces that go round: so many bars each, and so many bars later than bar 1 it begins */

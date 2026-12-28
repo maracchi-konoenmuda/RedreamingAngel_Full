@@ -231,7 +231,7 @@ static void face_of_part(const struct asked *a, int part, int frame, double *now
     if (of->turn_count) { take_turns(a, p, found, frame, now); begun = true; }
     for (int i = 0; i < of->face_count; i++) {
         double at = p->whole_frames ? nearbyint(of->faces[i].at) : of->faces[i].at;
-        go_to(b, now, found->faces[i], begun || i ? eased((frame - at) / of->comes) : 1, p->lids);
+        go_to(b, now, found->faces[i], begun || i ? eased((frame - at) / of->faces[i].comes) : 1, p->lids);
     }
     if (p->lives[0]) live(b, &found->lives, frame - p->lives_from, now);
     if (p->words) sing(a, frame, now);
