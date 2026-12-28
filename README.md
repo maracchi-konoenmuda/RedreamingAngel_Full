@@ -6,11 +6,11 @@ The three Sunbringers, Eldreda, Lindverne and Dracaene, dance the whole of the s
 
 ## Build and test
 
-You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build Tools) with "Desktop development with C++", which brings a Windows SDK. In a command window, in this folder:
+You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build Tools) with "Desktop development with C++", which brings a Windows SDK. With an NVIDIA card and NVIDIA's [CUDA toolkit](https://developer.nvidia.com/cuda-downloads) (built with 13.3) arms and chest take a fraction of the time; without either everything is built all the same, and gives the same dance. In a command window, in this folder:
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe` and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -173,6 +173,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Also | |
 |---|---|
 | [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a dance's text, the files of a character and of her dance, what was read of the video, and her pose |
+| [`src/card/`](src/card/README.md) | what is asked of the graphics card, in CUDA |
 | [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces` |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |
