@@ -16,6 +16,8 @@ static void begin(void)
     nothing_wrong();
     they_dance_the_same();
     memset(unsure, 0, sizeof unsure);
+    unsure_from = 0;
+    unsure_until = FRAMES - 1;
     memset(nearer, 0, sizeof nearer);
     more_text = BY_VIDEO;
 }
@@ -48,6 +50,20 @@ static void depth_in_doubt(void)
     check(look_at_it() != CANNOT && is_well("Places:"), "nor is one said to stand elsewhere who is no further off than what is never sure");
     aside(ELDREDA, ALL_OF_HER, FROM, UNTIL, 0, 0, -0.4);
     check(look_at_it() == FAULTS && names(" cm ", "Eldreda, to the back; how far back the dancer is, is sure to 1", FROM, UNTIL, 1), "but not if she is further off than both");
+}
+
+static const char STILL[] = "nothing says how the video's camera moved";
+static void the_camera(void)
+{
+    begin();
+    write_reading();
+    look("all");
+    const char *from = said;
+    check(line_with(&from, STILL, "it is taken as still", "") && !line_with(&from, STILL, "", ""), "without a file of how the camera moved it says once that it takes it as still");
+    write_file(HERE, L"camera-moves.txt", "0 0 0 0 0 0 0\n600 0 0 0 0 0 0\n", 31);
+    look("all");
+    check(!says(STILL, "", "") && is_well("Places:"), "with one it does not");
+    DeleteFileW(L"" FOLDER "\\camera-moves.txt");
 }
 
 static void turn_her(int who, int first, int last, double degrees)    /* from above, about her middle */
@@ -117,6 +133,16 @@ static void steps(void)
     for (int f = FROM; f < FRAMES; f++) for (int b = R_FOOT; b <= R_TOE; b++) way[ELDREDA][b][f][0] -= (float)(0.2 * min(f - FROM, 20) / 20);
     check(look_at_it() == FAULTS && names(" % of the way", "Eldreda's right foot, 20 cm, the dancer's 40", FROM, FROM + 20, 8), "a step half as wide as the dancer's is named with both");
     check(says("1 FAULT ", "Steps shorter", ""), "and none that is as wide");
+
+    unsure[ELDREDA][R_BALL_SEEN] = unsure[ELDREDA][R_TIP_SEEN] = 1;
+    look_at_it();
+    check(says("NOT ALL SEEN", "Steps shorter", "") && says("not looked at", "the picture does not show where the dancer's foot stands", "Eldreda's right foot, both outfits, 0:04.50 to 0:08.50"),
+          "a foot that the picture never shows is not said to step well: it is told as not looked at");
+    unsure_from = FROM + 10;
+    look_at_it();
+    check(says("NOT ALL SEEN", "Steps shorter", "") && says("not looked at", "the picture does not show where the dancer's foot stands", "Eldreda's right foot, both outfits, 0:05."),
+          "nor one that it does not show any more after the step");
+    check(!says("the picture does not show where the dancer's foot stands", "left foot", "") && !says("the picture does not show where the dancer's foot stands", "Lindverne", ""), "and nobody else's is told");
 }
 
 static void joints(void)
@@ -245,6 +271,7 @@ int main(void)
     places();
     depth_in_doubt();
     facing();
+    the_camera();
     sides();
     legs();
     steps();

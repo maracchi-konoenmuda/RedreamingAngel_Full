@@ -190,6 +190,36 @@ static struct spot_of goes(struct spot_of from, struct spot_of to) { return (str
 /* What share of a way another one goes, and what goes aside does not count. */
 static double share_gone(struct spot_of hers, struct spot_of theirs) { return (hers.x * theirs.x + hers.z * theirs.z) / fmax(theirs.x * theirs.x + theirs.z * theirs.z, 1e-9); }
 
+static bool any_of(const bool *these, struct run r)
+{
+    bool any = false;
+    for (int i = r.first; i < r.after; i++) any |= these[i];
+    return any;
+}
+
+/* A step is looked at from one stand to the next. So where the picture does not show one, the steps to it and from it are not looked at; nor is a foot that goes, but has no two stands. */
+static void tell_lost_steps(const struct scene *s, const struct stretch *t, const struct all_held *all, int side, const bool *shown, int outfit, const char *who, struct found *found)
+{
+    bool *stands = room_for(all->count, sizeof *stands), *lost = room_for(all->count, sizeof *lost), goes = false, any = false;
+    int seen_well = 0, gone = 0;    /* gone: when the stand before ended */
+    for (int i = 0; i < all->count; i++) {
+        stands[i] = all->there[i] && t->reading->feet[side].stands[all->at[i].picture];
+        goes |= all->there[i] && !stands[i] && in_section(s, t, i, i + 1);
+    }
+    for (struct run r = { 0 }; next_run(shown, all->count, &r);) seen_well++;
+    for (struct run r = { 0 }; next_run(stands, all->count, &r); gone = r.after) {
+        struct run next = r;
+        if (any_of(shown, r)) continue;
+        any = true;
+        for (int i = gone, after = next_run(stands, all->count, &next) ? next.first : all->count; i < after; i++) lost[i] = true;
+    }
+    for (int i = 0; seen_well < 2 && goes && !any && i < all->count; i++) lost[i] = true;
+    for (struct run r = { 0 }; next_run(lost, all->count, &r);)
+        found_not(found, t->first + r.first, t->first + r.after - 1, outfit, who, "as the picture does not show where the dancer's foot stands before and after a step");
+    free(stands);
+    free(lost);
+}
+
 /* The dancer's foot stands, goes, and stands elsewhere: hers has to go as far in that time. Where the dancer's is, the picture and the reading each say; the shorter step of the two counts. */
 static void look_at_foot(const struct scene *s, const struct stretch *t, const struct all_held *all, int side, int outfit, const char *who, struct found *found)
 {
@@ -209,6 +239,7 @@ static void look_at_foot(const struct scene *s, const struct stretch *t, const s
         z[READ][i] = h->theirs[ball].z;
         stands[i] = all->there[i] && t->reading->feet[side].stands[h->picture] && h->laid->shown[ball][h->picture];
     }
+    tell_lost_steps(s, t, all, side, stands, outfit, who, found);
     struct run before = { 0 }, r = { 0 };
     for (bool first = true; next_run(stands, all->count, &r); first = false, before = r) {
         if (first || !in_section(s, t, before.after, r.first)) continue;

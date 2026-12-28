@@ -17,6 +17,7 @@ static const struct { const char *name; enum bone bone; int other_side; } SEES[S
     { "RightToeBase", R_TOE, L_BALL_SEEN }, { "RightToeEnd", R_TOE, L_TIP_SEEN },
 };
 static float unsure[THREE][SEEN];                             /* 1: the AI model sees nothing of that joint in the picture */
+static int unsure_from = 0, unsure_until = FRAMES - 1;       /* frames of the dance; only in these */
 static float nearer[THREE];                                   /* m; so much nearer to the camera a dancer was read in space than they are; the picture is right */
 static float theirs[THREE][SEEN][FRAMES][3];                  /* m; of the dancers in the video, as seen from each one's mark */
 
@@ -43,7 +44,7 @@ static void write_joints(int who, const wchar_t *name, int mirrored)
         if (mirrored) seen[0] = -seen[0];
         points[p][i][0] = (float)(seen[0] / seen[2] * FOCAL + (mirrored ? 1919 - MIDDLE[0] : MIDDLE[0]));
         points[p][i][1] = (float)(seen[1] / seen[2] * FOCAL + MIDDLE[1]);
-        points[p][i][2] = 1 - unsure[who][own];
+        points[p][i][2] = f >= unsure_from && f <= unsure_until ? 1 - unsure[who][own] : 1;
         at[2] += nearer[who];
         seen_by_camera(at, seen);
         if (mirrored) seen[0] = -seen[0];

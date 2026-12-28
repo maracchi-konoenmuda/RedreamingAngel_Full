@@ -33,7 +33,7 @@ struct found {
     int fault_count, unseen_count;
 };
 
-enum verdict { ALL_WELL, FAULTS, NOT_ALL_MEASURED, CANNOT };    /* what the program ends with; CANNOT: it could not even begin */
+enum verdict { ALL_WELL, FAULTS, NOT_ALL_MEASURED, CANNOT };    /* what the program ends with; CANNOT: it could not begin, or not show a moment or a picture that was asked for */
 
 void found_begin(struct found *f, const struct limit *limit, struct frames section);
 void found_end(struct found *f);

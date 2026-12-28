@@ -58,7 +58,10 @@ void scene_choose(struct scene *s, int section)
     for (int i = 0; i < s->text->reading_count; i++) {
         struct frames frames = scene_frames(s, s->text->readings[i].frames);
         if (s->is_read[i] || frames.last < s->section.first - READ_AROUND || frames.first > s->section.last + READ_AROUND) continue;
-        readings_open(s->text, &s->text->readings[i], s->data, s->readings[i]);
+        if (!readings_open(s->text, &s->text->readings[i], s->data, s->readings[i]) && !s->is_told_still) {
+            printf("nothing says how the video's camera moved: it is taken as still\n");
+            s->is_told_still = true;
+        }
         s->is_read[i] = true;
     }
 }
