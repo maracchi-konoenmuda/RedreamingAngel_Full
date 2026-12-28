@@ -7,7 +7,7 @@
 
 It takes about 1.5 s. It is the last step, once hair and clothes swing:
 
-    carry  ->  change  ->  clear --chest  ->  swing  ->  clear  ->  join
+    carry  ->  change  ->  weigh  ->  clear --chest  ->  swing  ->  clear  ->  join
 
 [`build\make.exe`](../8_make/README.md) does all of them by one command.
 

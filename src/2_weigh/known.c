@@ -1,0 +1,267 @@
+/* known.c: what has to be known of the dancers before they are given their weight: where each foot stands, how far her feet can carry her, when she is in the air, and what she holds.
+ * In:     how they dance now, and the lines "reach" of the dance's text
+ * Out:    everything that src/shared/weighed.h asks for, in some frames. On which side a limb passes another is found by passes.c
+ * Test:   tests/2_weigh/test_weigh.c */
+#include "known.h"
+#include "body_limits.h"
+#include "even.h"
+#include "memory.h"
+#include "passes.h"
+#include "touch.h"
+#include "weighed_pulls.h"
+#include <windows.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* ---- Where each foot stands ---- */
+
+static const double STANDS_LOW = 0.025, STANDS_SLOW = 0.0022, GOES_ON = 0.0035;    /* m over where a ball is as she is built; and m over the floor from one frame to the next: slower than the first it comes to stand, and faster than the second it no longer does */
+static const double MAY_GIVE = 0.008;                        /* m; so far a ball that stands goes from the middle of its spot at the most: soles give, and turn */
+static const double SAME_SPOT = 0.015;                       /* m; two stands that near with hardly a frame between are one */
+enum { STANDS_FOR = 4, NOT_LIFTED = 3 };                     /* frames: no foot stands for less, and none is lifted for less */
+
+static void add_stand(struct known *k, int *room, struct w_stand s)
+{
+    if (k->w.stand_count == *room) {
+        struct w_stand *more = room_for(*room = *room * 2 + 64, sizeof *more);
+        if (k->stands) memcpy(more, k->stands, k->w.stand_count * sizeof *more);
+        free(k->stands);
+        k->stands = more;
+    }
+    k->stands[k->w.stand_count++] = s;
+}
+
+static void find_stands(struct known *k, int her, int side, double built, const struct vec *ball, int *room)
+{
+    const int n = k->w.frames, from = k->w.stand_count;
+    bool stands = false;
+    int first = 0;
+    for (int f = 0; f <= n; f++) {
+        const int a = max(f - 1, 0), b = min(f + 1, n - 1);
+        bool now = false;
+        if (f < n) {
+            const struct vec before = minus(ball[f], ball[a]), next = minus(ball[b], ball[f]);
+            const double goes = fmin(hypot(before.x, before.z), hypot(next.x, next.z));    /* the slower of both: the frame in which it lands or lifts belongs to the stand */
+            now = ball[f].y - built < STANDS_LOW && goes < (stands ? GOES_ON : STANDS_SLOW);
+        }
+        if (now && !stands) first = f;
+        if (!now && stands && f - first >= STANDS_FOR) {
+            struct w_stand *last = k->w.stand_count > from ? &k->stands[k->w.stand_count - 1] : NULL;
+            const struct vec off = last ? minus(ball[first], ball[last->after - 1]) : UPWARDS;
+            if (last && first - last->after <= NOT_LIFTED && hypot(off.x, off.z) < SAME_SPOT) last->after = f;
+            else add_stand(k, room, (struct w_stand){ her, side, first, f });
+        }
+        stands = now;
+    }
+}
+
+/* A foot that goes from one spot to the next in less time than a foot needs is given more: it lifts earlier and lands later, and goes over the floor. */
+static void give_time(struct known *k, int her, int side, int from, const struct vec *ball)
+{
+    static const double OF_WHAT_IT_CAN = 0.6, LIFTS = 0.12, LIFTS_LEAST = 0.012, LIFTS_MOST = 0.04;    /* of how suddenly a foot changes its way at the most; of how far it goes, so high it goes; and m */
+    static const double SHAKES = 0.02;                       /* m; what goes less far is no step */
+    const double can = FOOT_CHANGES * OF_WHAT_IT_CAN * k->figures[her].most_changed[8] / FOOT_CHANGES;
+    for (int s = from; s + 1 < k->w.stand_count; s++) {
+        struct w_stand *one = &k->stands[s], *next = &k->stands[s + 1];
+        const struct vec off = minus(ball[next->first], ball[one->after - 1]);
+        const double way = hypot(off.x, off.z);
+        const int has = next->first - one->after, needs = way < SHAKES ? 0 : (int)ceil(3.2 * sqrt(way / can));    /* 2 roots if it were hurried on for one half and held back for the other; a softer way takes some more */
+        if (has >= needs) continue;
+        const int lacks = needs - has, one_can = max(one->after - one->first - STANDS_FOR, 0) / 2, next_can = max(next->after - next->first - STANDS_FOR, 0) / 2;
+        const int earlier = min(one_can, max(lacks / 2, lacks - next_can)), later = min(next_can, lacks - earlier);
+        one->after -= earlier;
+        next->first += later;
+        const double high = limit(LIFTS * way, LIFTS_LEAST, LIFTS_MOST);
+        for (int f = one->after; f < next->first; f++) { const double x = (f - one->after + 1.0) / (next->first - one->after + 1.0); k->given[her * k->w.frames + f].lift[side] = high * 4 * x * (1 - x); }
+    }
+}
+
+static void take_feet(struct known *k, int her, double built[SIDES], int *room)
+{
+    const int n = k->w.frames;
+    struct w_given *g = &k->given[her * n];
+    const struct w_pose *p = &k->w.poses[her * n];
+    struct vec *ball = room_for(n, sizeof *ball);
+    for (int f = 0; f < n; f++) g[f].stand[LEFT] = g[f].stand[RIGHT] = -1;
+    for (int side = 0; side < SIDES; side++) {
+        const int from = k->w.stand_count;
+        for (int f = 0; f < n; f++) ball[f] = p[f].at[W_ON_SIDE(W_TOE, side)];
+        find_stands(k, her, side, built[side], ball, room);
+        give_time(k, her, side, from, ball);
+        for (int s = from; s < k->w.stand_count; s++) {
+            const int first = k->stands[s].first, after = k->stands[s].after;
+            struct vec middle = { 0 };
+            for (int f = first; f < after; f++) middle = plus_times(middle, ball[f], 1.0 / (after - first));
+            for (int f = first; f < after; f++) {
+                const struct vec off = { ball[f].x - middle.x, 0, ball[f].z - middle.z };
+                g[f].stand[side] = s;
+                g[f].ball[side] = plus((struct vec){ middle.x, ball[f].y, middle.z }, times(off, fmin(1, MAY_GIVE / fmax(long_is(off), 1e-9))));
+                g[f].heel[side] = minus(p[f].at[W_ON_SIDE(W_FOOT, side)], ball[f]);
+            }
+        }
+    }
+    free(ball);
+}
+
+/* ---- How far her feet can carry her ---- */
+
+/* Whoever stands is a pendulum on its feet, the wrong way up: the middle of its weight is pushed away from the point through which the floor carries it, the quicker the further it is from
+ * there. If one asks which ways of the middle never end in a fall, it comes to this: it has to be a mean over time of points in the soles, those now counting most, and those before
+ * and behind less and less, by half in 0.2 s. So a single step, a lean into a move and a fall that the other foot catches in time are all possible, and to hang for long over no foot is not. */
+static void take_leans(struct known *k, int her)
+{
+    enum { BY_TOES = 2 };                                    /* frames; so long before and after she still pushes, or already lands, though her soles are off the floor */
+    static const double TOUCHES = 0.02, ON_THE_FLOOR = 0.015;    /* m: a sole's corner so near to the floor carries, if the lowest of that foot is no higher than that */
+    const int n = k->w.frames;
+    struct w_given *g = &k->given[her * n];
+    const struct w_pose *p = &k->w.poses[her * n];
+    const struct w_figure *f = &k->figures[her];
+    double (*reach)[W_WAYS] = room_for(n, sizeof *reach), *high = room_for(n, sizeof *high);
+    bool *carried = room_for(n, sizeof *carried);
+    for (int i = 0; i < n; i++) {
+        high[i] = p[i].middle.y;
+        for (int w = 0; w < W_WAYS; w++) reach[i][w] = -INFINITY;
+        for (int side = 0; side < SIDES; side++) {
+            double low = INFINITY;
+            struct vec at[W_SOLES / 2];
+            for (int s = 0; s < W_SOLES / 2; s++) { const struct w_place *sole = &f->soles[side * W_SOLES / 2 + s]; at[s] = w_on(&p[i], sole->bone, sole->at); low = fmin(low, at[s].y); }
+            for (int s = 0; low < ON_THE_FLOOR && s < W_SOLES / 2; s++) if (at[s].y < TOUCHES) for (int w = 0; w < W_WAYS; w++) reach[i][w] = fmax(reach[i][w], inner(at[s], k->w.ways[w]));
+            carried[i] = carried[i] || low < ON_THE_FLOOR;
+        }
+    }
+    for (struct run r = { 0 }, air = { 0 }; r.first < n; r.first = air.after + 1) {    /* in the air she goes from where she left the floor to where she lands */
+        for (air.first = r.first; air.first < n && carried[air.first];) air.first++;
+        for (air.after = air.first; air.after < n && !carried[air.after];) air.after++;
+        for (int i = air.first; i < air.after; i++) for (int w = 0; w < W_WAYS; w++) {
+            const double *from = air.first ? reach[air.first - 1] : NULL, *to = air.after < n ? reach[air.after] : NULL;
+            const double share = (double)(i - air.first + 1) / (air.after - air.first + 1);
+            reach[i][w] = from && to ? from[w] + (to[w] - from[w]) * share : from ? from[w] : to ? to[w] : INFINITY;
+        }
+        for (int i = air.first + BY_TOES; i + BY_TOES < air.after; i++) g[i].in_air = air.after - air.first >= FLIES_FOR;
+    }
+    const double slows = exp(-sqrt(W_FALLS_BY / fmax(middle_of(high, n), 0.3)) * k->w.frame);    /* by so much less the frame beside counts */
+    for (int w = 0; w < W_WAYS; w++) {
+        double sum = reach[0][w] / (1 - slows);
+        for (int i = 0; i < n; i++) { sum = i ? sum * slows + reach[i][w] : sum; g[i].leans[w] = sum; }
+        sum = reach[n - 1][w] / (1 - slows);
+        for (int i = n - 1; i >= 0; i--) { sum = i < n - 1 ? sum * slows + reach[i][w] : sum; g[i].leans[w] = (g[i].leans[w] + sum - reach[i][w]) * (1 - slows) / (1 + slows); }
+    }
+    free(reach);
+    free(high);
+    free(carried);
+}
+
+/* ---- What she holds ---- */
+
+static void tie(struct known *k, int i, int bone, struct vec at, int other, int other_bone, double firm)    /* a place in the room, as it is now on both bones, so that it stays on both */
+{
+    const int me = i / k->w.frames, f = i % k->w.frames, o = other * k->w.frames + f;
+    struct w_given *g = &k->given[i];
+    for (int t = 0; t < g->tie_count; t++) if (g->ties[t].bone == bone && g->ties[t].other_her == other && g->ties[t].other_bone == other_bone) return;
+    const struct w_pose *p = &k->w.poses[i], *op = &k->w.poses[o];
+    const struct vec here = turn_vec(w_back(p->round[bone]), minus(at, p->at[bone])), there = turn_vec(w_back(op->round[other_bone]), minus(at, op->at[other_bone]));
+    if (g->tie_count == W_TIES || (other != me && k->given[o].tie_count == W_TIES)) return;
+    g->ties[g->tie_count++] = (struct w_tie){ bone, other, other_bone, here, there, firm };
+    if (other != me) k->given[o].ties[k->given[o].tie_count++] = (struct w_tie){ other_bone, me, bone, there, here, firm };
+}
+
+static void take_ties(struct known *k, const struct dance_text *text, int first)
+{
+    static const double TOGETHER = 0.09, APART = 0.13;       /* m from the middle of one hand to that of the other: hands that are folded or clap stay together, and those further away do not know of each other */
+    const int n = k->w.frames;
+    for (int r = 0; r < text->reach_count; r++) {
+        const struct reach_text *t = &text->reaches[r];
+        for (int f = max(t->frames.first - TOUCH_COMES - first, 0); f <= min(t->frames.last + TOUCH_COMES - first, n - 1); f++) {
+            const double there = touch_there(t->frames, f + first);
+            const int i = t->dancer * n + f, hand = W_ON_SIDE(W_HAND, t->side);
+            if (there <= 0 || t->dancer >= k->w.dancers) continue;
+            const struct vec palm = w_on(&k->w.poses[i], hand, k->figures[t->dancer].rounds[k->figures[t->dancer].pairs[t->side ? 6 + 6 : 6].one].to);
+            if (t->what == REACHES_HAND) tie(k, i, hand, palm, t->other, W_ON_SIDE(W_HAND, t->other_side), there);
+            else tie(k, i, hand, palm, t->dancer, t->what == REACHES_CHEEK ? W_HEAD : W_HIPS, there);
+        }
+    }
+    static const double AS_FIRM = 0.2;                       /* as two dancers' hands: her own may come apart by a hair, so that wrists do not stand in each other */
+    for (int i = 0; i < k->w.dancers * n; i++) {
+        const struct w_figure *f = &k->figures[i / n];
+        const struct w_pose *p = &k->w.poses[i];
+        const struct vec left = times(plus(p->at[W_HAND], w_on(p, W_HAND, f->points[W_POINTS - 2].at)), 0.5), right = times(plus(p->at[W_ON_SIDE(W_HAND, RIGHT)], w_on(p, W_ON_SIDE(W_HAND, RIGHT), f->points[W_POINTS - 1].at)), 0.5);
+        const double firm = 1 - eased((long_is(minus(left, right)) - TOGETHER) / (APART - TOGETHER));
+        if (firm > 0) tie(k, i, W_HAND, times(plus(left, right), 0.5), i / n, W_ON_SIDE(W_HAND, RIGHT), firm * AS_FIRM);
+    }
+}
+
+/* ---- Where she jerks ---- */
+
+/* What is put right there has to come and go as suddenly as the fault does, so it need not be even. */
+static void take_gives(struct known *k, int her)
+{
+    static const double OF_IT = 0.3;                         /* so much of a jerk counts as uneven */
+    enum { AROUND = 3 };                                     /* frames */
+    const int n = k->w.frames;
+    struct w_given *g = &k->given[her * n];
+    double *jerks = room_for(n, sizeof *jerks);
+    for (int f = 1; f + 1 < n; f++) {
+        const struct w_pose *p = &k->w.poses[her * n + f];
+        for (int s = 0; s < W_POINTS; s++) jerks[f] = fmax(jerks[f], long_is(minus(plus(p[-1].points[s], p[1].points[s]), times(p->points[s], 2))) - k->figures[her].most_changed[s]);
+        const struct vec flies = minus(plus(p[-1].middle, p[1].middle), times(p->middle, 2));
+        if (g[f].in_air) jerks[f] = fmax(jerks[f], hypot(flies.x, flies.z) - PULLED.flies);
+    }
+    for (int f = 0; f < n; f++) {
+        double most = 0;
+        for (int i = max(f - AROUND, 0); i <= min(f + AROUND, n - 1); i++) most = fmax(most, jerks[i]);
+        const double even = HIPS_EVEN / (HIPS_EVEN + OF_IT * most);
+        g[f].gives = even * even;
+    }
+    free(jerks);
+}
+
+/* ---- All of it ---- */
+
+void known_take(const struct dancing *dancers, int dancer_count, int frames, const struct dance_text *text, int first, struct known *k)
+{
+    const size_t all = (size_t)dancer_count * frames;
+    int i, room = 0;
+    double *is = room_for(all * NUMBERS, sizeof *is);
+    *k = (struct known){ .given = room_for(all, sizeof *k->given), .figures = room_for(dancer_count, sizeof *k->figures) };
+    k->w = (struct weighed){ .dancers = dancer_count, .frames = frames, .frame = 1.0 / FRAMES_A_SECOND, .limits = PULLED, .firm = FIRM, .figures = k->figures, .given = k->given, .is = is, .poses = room_for(all, sizeof *k->w.poses) };
+    for (int w = 0; w < W_WAYS; w++) k->w.ways[w] = (struct vec){ cos(2 * HALF_ROUND * w / W_WAYS), 0, sin(2 * HALF_ROUND * w / W_WAYS) };
+    for (int her = 0; her < dancer_count; her++) figure_take(dancers[her].body, dancers[her].accepted, &k->figures[her]);
+#pragma omp parallel
+    {
+        struct posed p = { 0 };
+        int of = -1;
+#pragma omp for schedule(static)
+        for (i = 0; i < dancer_count * frames; i++) {
+            const int her = i / frames;
+            struct w_given *g = &k->given[i];
+            if (her != of) { if (of >= 0) posed_end(&p); posed_begin(&p, &dancers[her].body->s); of = her; }
+            posed_take(&p, dancers[her].moves, i % frames);
+            figure_seen(dancers[her].body, &k->figures[her], &p, dancers[her].mark, g->place, g->turn);
+            w_take_pose(&k->w, i);
+            g->looks = minus(w_on(&k->w.poses[i], W_HEAD, k->figures[her].nose.at), k->w.poses[i].at[W_HEAD]);
+        }
+        if (of >= 0) posed_end(&p);
+    }
+    for (int her = 0; her < dancer_count; her++) {
+        const struct skeleton *s = &dancers[her].body->s;
+        double built[SIDES] = { s->at[s->is[on_side(TOE, LEFT)]].y, s->at[s->is[on_side(TOE, RIGHT)]].y };
+        take_feet(k, her, built, &room);
+        take_leans(k, her);
+        take_gives(k, her);
+    }
+    take_ties(k, text, first);
+    for (int her = 0; her < dancer_count; her++) passes_take(k, her);
+    k->w.stands = k->stands;
+    k->w.is = NULL;                                          /* whoever works on it has room of its own */
+    free(is);
+    free(k->w.poses);
+    k->w.poses = NULL;
+}
+
+void known_leave(struct known *k)
+{
+    free(k->given);
+    free(k->figures);
+    free(k->stands);
+    *k = (struct known){ 0 };
+}

@@ -7,7 +7,7 @@ This is CUDA, NVIDIA's language for its cards ([ADR 0004](../../docs/adr/0004-cu
 
     $env:WITHOUT_CARD = 1; .\build\clear.exe --chest "Intro"; $env:WITHOUT_CARD = $null
 
-Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, and [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more.
+Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, and [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once.
 
 ## The files
 
@@ -16,6 +16,7 @@ Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the che
 | `library.cu` | says whether there is a card, and gives out the table of all questions |
 | `in_body.cu` | which of many places are in somebody's body, and which triangle of her surface each is nearest to |
 | `hair.cu` | pushes long hair off the surfaces that it lies on, in many frames at once |
+| `weighing.cu` | gives dancers their weight: one stage of that work after another, all frames at once |
 | `nearest.h` | which triangle of a surface is nearest to a place, for one thread: both questions go by it |
 | `groups.cu` | puts triangles into groups of such that lie side by side, so that a whole group can be passed over at once |
 | `kept_room.h` | room on the card and beside it, which is kept from one question to the next |
@@ -26,19 +27,20 @@ And on the side of C, in [`src/shared/`](../shared/README.md):
 |---|---|
 | `card_asks.h` | what can be asked, as a table of functions: read by both sides |
 | `card.c` | opens the library, or says why it goes on without |
-| `both_ways.h`, `held_off.h` | what decides, written once for both: read by both sides |
+| `both_ways.h`, `held_off.h`, `weighed*.h` | what decides, written once for both: read by both sides |
 | `in_body.c` | gives the question to the card, or answers it on all cores. No tool asks the card that by itself |
 
-What only one step asks has its C side there: [`src/3_swing/by_card.c`](../3_swing/README.md).
+What only one step asks has its C side there: [`src/3_swing/by_card.c`](../3_swing/README.md) and [`src/2_weigh/rounds.c`](../2_weigh/README.md).
 
 ## Why both give the same
 
 The dance must not depend on whose computer it is made on, so nothing here is "nearly the same":
 
-- **What decides is written once**, in `both_ways.h` and `held_off.h`, in doubles. Sums, products, quotients and roots of these are rounded to the nearest double by the card as by the processor (NVIDIA's CUDA Programming Guide, "Mathematical Functions": 0 ULP for `+ - * /` and `sqrt`). `sin`, `atan2` and the like are not: they stay in C.
+- **What decides is written once**, in `both_ways.h`, `held_off.h` and `weighed*.h`, in doubles. Sums, products, quotients and roots of these are rounded to the nearest double by the card as by the processor (NVIDIA's CUDA Programming Guide, "Mathematical Functions": 0 ULP for `+ - * /` and `sqrt`). `sin`, `atan2` and the like are not: they stay in C.
 - **`-fmad=false`** when it is built. Otherwise nvcc puts a product and a sum into one step, which rounds once and not twice, and that is another number.
 - **Of two that are equally near a rule says which counts**, on the card as in C, as the order in which many threads come to them is another one each time: for the arms the first triangle, for hair `is_met_first`.
 - **What goes one after another stays so.** What one point of the hair pushes counts for the next. So all threads look at the same time whether their point has something to push, the first that has pushes, and those behind it look again.
+- **Sums of many are made of the same few in the same order.** What pulls at a dancer in a frame is gathered by the thread of that frame, one thing after another; and what is summed up over all frames is summed up over each 128 of them first, and then over these sums. No thread adds to what another writes.
 - **Floats only pass things over.** The card is 64 times as quick in floats as in doubles, so each place first looks roughly. But something is passed over only if it surely cannot be the answer: the comment beside each such limit says how far a float can be off there, and the limit is larger. An error in floats can only cost time.
 - **Needles**, triangles so thin that the rounding of doubles itself shows, are never passed over (`is_needle`).
 

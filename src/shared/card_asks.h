@@ -3,13 +3,13 @@
  * Out:    the questions, as functions that the library gives out in one table
  * Test:   tests/shared/test_in_body.c
  *
- * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, held_off.h), counts CARD_ASKS_AS up: a library with
+ * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, held_off.h, weighed*.h), counts CARD_ASKS_AS up: a library with
  * another number is not used. How to add a question: src/card/README.md. */
 #pragma once
 #include "both_ways.h"
 #include "held_off.h"
 
-enum { CARD_ASKS_AS = 2 };
+enum { CARD_ASKS_AS = 3 };
 
 /* Of places in somebody's poses: whether they are in her, and which triangle of her surface is nearest (in_body.h). One pose after another; a body and its places
  * have as many points in each. The room is the library's own, from where the card fetches things fastest. */
@@ -24,6 +24,10 @@ struct card_surface { int points, spots, triangles; const int (*corners)[3], *sp
 struct card_laid { float (*points)[3]; struct vec *out, *low; };    /* of one frame after another: its points, which way is out at each spot, and the least corner of the box round all triangles */
 struct card_hung { int *frames; struct vec *at; struct quat *round; struct vec *ends; };    /* frames: counted from the first that was laid, none twice; and of one after another its bones and pieces */
 struct card_pushed { const struct vec *ends; const int *any; };    /* any: of each frame, whether anything was pushed */
+
+/* Of dancers who are given their weight (weighed.h): one stage of the work after another (weighed_solve.h), all pieces of a stage at once. What is known of them is copied when it begins. */
+struct card_weighed;
+struct weighed;
 
 struct card_asks {
     const char *(*begin)(void);              /* NULL, or why there is no card to ask */
@@ -40,6 +44,12 @@ struct card_asks {
     struct card_hung (*hair_room)(struct card_hair *hair, int count);                      /* to be filled in before a push */
     struct card_pushed (*hair_push)(struct card_hair *hair, int count);                    /* both NULL if it did not work */
     void (*hair_end)(struct card_hair *hair);
+
+    struct card_weighed *(*weighed_begin)(const struct weighed *w);                       /* NULL if there is no room */
+    bool (*weighed_do)(struct card_weighed *there, int stage, double by);                 /* does not wait for it */
+    bool (*weighed_scalars)(struct card_weighed *there, double *scalars);                 /* waits for all before it */
+    bool (*weighed_numbers)(struct card_weighed *there, double *is);                      /* NUMBERS for each frame of each dancer */
+    void (*weighed_end)(struct card_weighed *there);
 };
 
 /* The one function that the library gives out, by this name. NULL if it goes by another number. */
