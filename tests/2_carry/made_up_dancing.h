@@ -31,7 +31,7 @@ static struct changes {                                      /* all 0: nothing i
     double trembles;                                         /* degrees that all of a reading has the right hand go to and fro, once in eleven pictures */
     double hands_up;                                         /* degrees that the hands are bent */
     double on_tip;                                           /* degrees that the left foot is tipped over its ball, from 2 to 2.65 s of the section; at 90 it stands on its tip */
-    int on_both;                                             /* 1: so is the right one */
+    int on_both;                                             /* 1: so is the right one; 2: only that one */
     double tips_sooner;                                      /* s; so much sooner it is tipped, and stays so until then */
     double trails;                                           /* degrees that the left foot points down more in the middle of a step */
     int blunts;                                              /* 1: the left foot steps aside from BLUNT_FROM to BLUNT_UNTIL as fast all the way, and stops dead; what is read has both ends blunted, as the AI model does */
@@ -145,7 +145,7 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
         if (they.paces) ankle = sum((struct place){ way * 0.09, 0.083, 0 }, paced(t, right));
         ankle.y += (they.bounces - bounced) / 2 + leapt(t);
         const struct place to_ball = { 0, -0.048, 0.13 + they.longer_feet };
-        struct turn tips = round_about((struct place){ 1, 0, 0 }, (right && !they.on_both ? 0 : they.on_tip * (from_to(t, 2 - they.tips_sooner, 2.3 - they.tips_sooner) - from_to(t, 2.35, 2.65))) + (right ? 0 : they.trails * sin(3.14159265358979 * step)));
+        struct turn tips = round_about((struct place){ 1, 0, 0 }, ((right ? !they.on_both : they.on_both == 2) ? 0 : they.on_tip * (from_to(t, 2 - they.tips_sooner, 2.3 - they.tips_sooner) - from_to(t, 2.35, 2.65))) + (right ? 0 : they.trails * sin(3.14159265358979 * step)));
         tips = then(round_about((struct place){ 0, 1, 0 }, right ? 0 : they.pivots * (from_to(t, 2.05, 2.5) - from_to(t, 2.7, 3.1))), tips);
         ankle = sum(ankle, off(to_ball, turned_by(tips, to_ball)));
         struct place leg = off(ankle, hip), along = one_long(leg), ahead = { 0, 0, 1 };

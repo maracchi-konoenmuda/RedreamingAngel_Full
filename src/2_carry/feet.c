@@ -145,20 +145,35 @@ static void set_foot_down(const struct vec *ball, const struct stood *foot, cons
     free(on);
 }
 
-struct stance_off feet_set_down(const struct skeleton *s, struct vec *const ankles[SIDES], struct vec *const balls[SIDES], struct vec *hips, struct quat *const feet[SIDES], double *const fast[SIDES], const struct stands stands[SIDES],
-                   const struct ends *ends, const struct said_of_feet *said)
+/* All of a stand comes nearer by as much, as nothing may slide. */
+static void spots_nearer(struct stood *foot, const struct vec *nearer)
+{
+    for (int i = 0; i < foot->stands.count; i++) {
+        struct run r = foot->stands.runs[i];
+        struct vec all = { 0 };
+        for (int f = r.first; f < r.after; f++) all = plus(all, nearer[f]);
+        if (!foot->settled[i]) foot->spots[i] = plus_times(foot->spots[i], all, 1.0 / (r.after - r.first));
+    }
+}
+
+/* balls: where the dancer's are; nearer: how far each foot of ours is nearer to her than the dancer's. */
+static struct stance_off set_down_once(const struct skeleton *s, struct legs_at *l, struct vec *const nearer[SIDES], struct quat *const feet[SIDES], double *const fast[SIDES], const struct stands stands[SIDES],
+                                       const struct ends *ends, const struct said_of_feet *said)
 {
     int n = said->of.count;
     struct vec *by[SIDES], *ball = room_for(n, sizeof *ball), *raw = room_for(n, sizeof *raw), *along = room_for(n, sizeof *along);
     double *on[SIDES], *up = room_for(n, sizeof *up), *high = room_for(n, sizeof *high);
     struct stood stood[SIDES];
-    for (int side = 0; side < SIDES; side++) stood[side] = stood_begin(balls[side], &stands[side], ends, side, said->of);
-    struct stance_off off = stances_find(balls, stood);
-    for (int side = 0; side < SIDES; side++) stands_from_touch(&stood[side].stands, fast[side], balls[side], said, side);
+    for (int side = 0; side < SIDES; side++) stood[side] = stood_begin(l->balls[side], &stands[side], ends, side, said->of);
+    struct stance_off off = stances_find(l->balls, stood);
     for (int side = 0; side < SIDES; side++) {
+        struct vec *ankle = l->ankles[side];
+        stands_from_touch(&stood[side].stands, fast[side], l->balls[side], said, side);
+        spots_nearer(&stood[side], nearer[side]);
         by[side] = room_for(n, sizeof *by[side]);
         on[side] = room_for(n, sizeof *on[side]);
-        for (int f = 0; f < n; f++) ball[f] = plus(ankles[side][f], turn_vec(feet[side][f], s->place[s->is[on_side(TOE, side)]]));
+        for (int f = 0; f < n; f++) ankle[f] = plus(ankle[f], nearer[side][f]);
+        for (int f = 0; f < n; f++) ball[f] = plus(ankle[f], turn_vec(feet[side][f], s->place[s->is[on_side(TOE, side)]]));
         set_foot_down(ball, &stood[side], ends, side, said, by[side], on[side]);
         stood_end(&stood[side]);
     }
@@ -167,8 +182,8 @@ struct stance_off feet_set_down(const struct skeleton *s, struct vec *const ankl
     for (int f = 0; f < n; f++) up[f] = raw[f].y;
     even_softly(up, n, HIPS_UP_EVENED, high);
     for (int f = 0; f < n; f++) {
-        hips[f] = plus(hips[f], (struct vec){ along[f].x, high[f], along[f].z });
-        for (int side = 0; side < SIDES; side++) ankles[side][f] = plus(ankles[side][f], by[side][f]);
+        l->hips[f] = plus(l->hips[f], (struct vec){ along[f].x, high[f], along[f].z });
+        for (int side = 0; side < SIDES; side++) l->ankles[side][f] = plus(l->ankles[side][f], by[side][f]);
     }
     for (int side = 0; side < SIDES; side++) { free(by[side]); free(on[side]); }
     free(ball);
@@ -176,6 +191,66 @@ struct stance_off feet_set_down(const struct skeleton *s, struct vec *const ankl
     free(along);
     free(up);
     free(high);
+    return off;
+}
+
+/* ---- Strides ---- */
+
+/* The dancer's ankle comes up high over the ball of a flat shoe as the heel does, and in high heels, which have it up already, ours hardly. So over the same stride a leg of ours has to be longer. The hips would
+ * be drawn down by it, and she would sit in the other knee where the dancer stands tall. So the foot comes nearer until its leg is stretched no further than the dancer's. */
+static const double LONG_LEG = 0.985, LONGEST_LEG = 0.996;    /* of its length; no leg shorter than the first draws anybody down, and none is longer than the second */
+static const double NEARER = 0.12, NEARER_EVENED = 3;    /* m at most, and frames */
+static const double UPRIGHT_LEG = 0.15;              /* so little does a foot help that is nearly under its hip: the larger, the less it is moved there */
+enum { NEARER_TIMES = 4 };                           /* the feet are set down anew each time, as where one stands hangs on all of its stand and on the other foot */
+
+static double leg_reach(struct vec hips, struct vec off, struct vec ankle) { return long_is(minus(ankle, plus(hips, off))); }
+
+/* How far each foot comes nearer. read: how long each leg is as the dancer has it, in each frame. */
+static void come_nearer(const struct skeleton *s, const struct vec *hips, struct vec *const offs[SIDES], struct vec *const ankles[SIDES], double *const read[SIDES], int count, struct vec *const nearer[SIDES])
+{
+    struct vec *more = room_for(count, sizeof *more), *even = room_for(count, sizeof *even);
+    for (int side = 0; side < SIDES; side++) {
+        double leg = leg_long(s, side);
+        for (int f = 0; f < count; f++) {
+            struct vec way = minus(plus(hips[f], offs[side][f]), ankles[side][f]);
+            double reach = long_is(way), far = hypot(way.x, way.z) / reach, lacks = fmax(reach - limit(read[side][f], leg * LONG_LEG, leg * LONGEST_LEG), 0);
+            more[f] = times((struct vec){ way.x, 0, way.z }, lacks / reach / (far * far + UPRIGHT_LEG));
+        }
+        even_columns(&more->x, count, 3, NEARER_EVENED, false, &even->x);
+        for (int f = 0; f < count; f++) {
+            struct vec now = plus(nearer[side][f], even[f]);
+            nearer[side][f] = times(now, fmin(NEARER / fmax(long_is(now), 1e-9), 1));
+        }
+    }
+    free(more);
+    free(even);
+}
+
+struct stance_off feet_set_down(const struct skeleton *s, struct legs_at *l, struct quat *const feet[SIDES], double *const fast[SIDES], const struct stands stands[SIDES], const struct ends *ends,
+                                const struct said_of_feet *said)
+{
+    int n = said->of.count;
+    size_t size = n * sizeof(struct vec);
+    struct vec *hips = room_for(n, sizeof *hips), *ankles[SIDES], *nearer[SIDES];
+    double *read[SIDES];
+    struct stance_off off;
+    memcpy(hips, l->hips, size);
+    for (int side = 0; side < SIDES; side++) {
+        ankles[side] = room_for(n, sizeof *ankles[side]);
+        nearer[side] = room_for(n, sizeof *nearer[side]);
+        read[side] = room_for(n, sizeof *read[side]);
+        memcpy(ankles[side], l->ankles[side], size);
+        for (int f = 0; f < n; f++) read[side][f] = leg_reach(hips[f], l->offs[side][f], ankles[side][f]);
+    }
+    for (int time = 0;; time++) {
+        memcpy(l->hips, hips, size);
+        for (int side = 0; side < SIDES; side++) memcpy(l->ankles[side], ankles[side], size);
+        off = set_down_once(s, l, nearer, feet, fast, stands, ends, said);
+        if (time == NEARER_TIMES) break;
+        come_nearer(s, l->hips, l->offs, l->ankles, read, n, nearer);
+    }
+    for (int side = 0; side < SIDES; side++) { free(ankles[side]); free(nearer[side]); free(read[side]); }
+    free(hips);
     return off;
 }
 

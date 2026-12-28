@@ -110,8 +110,6 @@ static void take_world(const struct skeleton *s, const struct taken *t, struct q
 
 /* ---- Hips and feet ---- */
 
-struct legs_at { struct vec *hips, *ankles[SIDES], *balls[SIDES], *offs[SIDES]; };    /* m; balls: of the dancer's feet, which are not as long as ours; offs: from the hips to where the thighs begin */
-
 static void legs_begin(struct legs_at *l, int count)
 {
     l->hips = room_for(count, sizeof *l->hips);
@@ -360,7 +358,7 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
 
     legs_begin(&l, n);
     take_legs(who, figure, way, stands, world[PELVIS], &l);
-    who->stance = feet_set_down(s, l.ankles, l.balls, l.hips, (struct quat *[SIDES]){ world[on_side(FOOT, LEFT)], world[on_side(FOOT, RIGHT)] }, who->taken.fast, stands, &is.ends, &who->said);
+    who->stance = feet_set_down(s, &l, (struct quat *[SIDES]){ world[on_side(FOOT, LEFT)], world[on_side(FOOT, RIGHT)] }, who->taken.fast, stands, &is.ends, &who->said);
     for (int f = 0; f < n; f++) {
         double begins = of.free_in ? 0 : 1 - eased((f - COMES_FROM) / COMES), ends = of.free_out ? 0 : eased((f - (n - GOES)) / (GOES - GONE_BEFORE));
         l.hips[f] = plus(times(l.hips[f], 1 - begins - ends), times(is.hips[f], begins + ends));

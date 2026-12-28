@@ -374,6 +374,33 @@ static void lands_at_once(void)
     write_readings();
 }
 
+/* The dancer stands tall with a foot far back, on the balls of flat shoes: the heel is high up, and the leg just long enough. In high heels the ankle cannot come up as far, so a leg of ours would be too short. */
+static void stands_tall_in_a_long_stride(void)
+{
+    static struct result r;
+    double lowest = 1000, over_floor = 0;
+    they.sinks = -DOWN;                                      /* the hips stay as high as they are at first */
+    they.right_back = 0.5;
+    they.longer_feet = 0.05;
+    they.on_tip = 50;
+    they.on_both = 2;
+    they.tips_sooner = 0.4;
+    write_readings();
+    carry("stride");
+    r = carried("stride");
+    for (int who = 0; who < THREE; who++) {
+        lowest = fmin(lowest, (bone_at(&r, who, STORED, frame_at(2.2), PELVIS).y - bone_at(&r, who, STORED, frame_at(0.4), PELVIS).y) * 100);
+        for (int f = frame_at(2.05); f < frame_at(2.3); f++) over_floor = fmax(over_floor, length_of(off(bone_at(&r, who, STORED, f, TOE + RIGHT), bone_at(&r, who, STORED, frame_at(2.2), TOE + RIGHT))) * 1000);
+    }
+    printf("  with a foot far back the hips are %.1f cm lower than in standing, and it slides %.1f mm\n", -lowest, over_floor);
+    check(lowest > -1.8, "nobody is drawn down by a leg that the dancer's heel would have let be shorter");
+    check(over_floor < 2, "and the foot that comes nearer for it stands still");
+    free_result(&r);
+    they.sinks = they.right_back = they.longer_feet = they.on_tip = they.tips_sooner = 0;
+    they.on_both = 0;
+    write_readings();
+}
+
 /* The dance has the whole section in it already, and a part of it is carried over once more from the same reading, in frames of the timeline. So wherever that part
  * begins or ends, the foot has to go as it went. most: m that it is elsewhere; jump: m that it goes more, or less, in the frame over the border than it went there. */
 static void once_more(const struct result *was, const char *frames, int bone, int first, int last, int border, double *most, double *jump)
@@ -935,6 +962,7 @@ int main(void)
     which_foot_stands();
     a_step_over_a_border();
     lands_at_once();
+    stands_tall_in_a_long_stride();
     on_the_tip_of_a_foot();
     a_foot_that_carries_nothing();
     who_stands_still_does_not_twitch();

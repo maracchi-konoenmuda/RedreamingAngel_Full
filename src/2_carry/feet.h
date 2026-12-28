@@ -10,10 +10,14 @@ extern const double FOOT_IS_UP;                              /* m; a ball so hig
 /* What of the present movement lies at both ends of a stretch: where the ball of each foot is. */
 struct ends { struct vec first[SIDES], last[SIDES]; double floor; };    /* floor: m; how high the ball of a foot is that stands */
 
-/* The ball of each foot is set down where it stands, and between two stands it goes as the dancer's does. The hips go along with the foot that carries them.
- * balls: where the dancer's are; only their place over the floor counts. feet: how they are turned in the room. Says how far they had to stand otherwise to each other than the dancer's. */
-struct stance_off feet_set_down(const struct skeleton *s, struct vec *const ankles[SIDES], struct vec *const balls[SIDES], struct vec *hips, struct quat *const feet[SIDES], double *const fast[SIDES], const struct stands stands[SIDES],
-                   const struct ends *ends, const struct said_of_feet *said);
+/* Hips and legs in the room, frame by frame, in m. balls: of the dancer's feet, which are not as long as ours; offs: from the hips to where the thighs begin. */
+struct legs_at { struct vec *hips, *ankles[SIDES], *balls[SIDES], *offs[SIDES]; };
+
+/* The ball of each foot is set down where it stands, and between two stands it goes as the dancer's does. The hips go along with the foot that carries them. A foot that a leg of ours could not reach comes nearer.
+ * l: as the dancer has them; hips and ankles are changed, and of the balls only the place over the floor counts. feet: how they are turned in the room. fast: how each goes in the picture, m/s.
+ * Says how far they had to stand otherwise to each other than the dancer's. */
+struct stance_off feet_set_down(const struct skeleton *s, struct legs_at *l, struct quat *const feet[SIDES], double *const fast[SIDES], const struct stands stands[SIDES], const struct ends *ends,
+                                const struct said_of_feet *said);
 
 /* Where a leg would be too long the hips go over towards that foot first, and only what is still missing do they go down. offs: from the hips to where the thigh begins. */
 void hips_over_feet(const struct skeleton *s, struct vec *hips, struct vec *const offs[SIDES], struct vec *const ankles[SIDES], int count);
