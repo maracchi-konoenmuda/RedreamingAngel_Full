@@ -129,7 +129,7 @@ static double *come_down(const struct change *c, const struct moves *goes, const
     for (int f = 0; f < c->count; f++) {
         double sum = 0, all = 0;
         for (int k = -AHEAD; k <= AHEAD; k++) { double counts = 1 + cos(HALF_ROUND * k / (AHEAD + 1)); all += counts; sum += counts * most[max(0, min(f + k, c->count - 1))]; }
-        lower[f] = sum / all * eased((double)f / AHEAD) * eased((double)(c->count - 1 - f) / AHEAD);
+        lower[f] = sum / all * (c->when.whole.first == c->when.all.first ? 1 : eased((double)f / AHEAD)) * eased((double)(c->count - 1 - f) / AHEAD);
     }
     posed_end(&p);
     posed_end(&before);
@@ -241,7 +241,7 @@ static bool lay_legs(struct change *c, const double *share, const struct vec *le
     see_feet(c, c->was, NULL, was);
     if (in_time) see_feet(c, c->to, NULL, would); else see_feet(c, c->was, c->to, would);
     for (int side = 0; side < SIDES; side++) {
-        const struct footing of = { c->count, s->leg, s->at[s->is[on_side(TOE, side)]].y, share, { c->when.whole.first - c->when.all.first, c->when.whole.last - c->when.all.first }, c->kind->feet, false };
+        const struct footing of = { c->count, s->leg, s->at[s->is[on_side(TOE, side)]].y, share, { c->when.whole.first - c->when.all.first, c->when.whole.last - c->when.all.first }, c->kind->feet, c->when.whole.first == c->when.all.first, false };
         for (int f = 0; c->ankles[side] && f < c->count; f++) {
             const struct foot_way *turned = of.feet == FEET_KEEP_SPOTS ? &was[side] : &would[side];    /* a foot of her own is turned as before then */
             would[side].ball[f] = plus(turned->ball[f], minus(c->ankles[side][f], turned->ankle[f]));

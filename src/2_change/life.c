@@ -99,4 +99,4 @@ static bool make_life(struct change *c, const char *words, char *why)
     moves_free(&all);
     return true;
 }
-const struct kind KIND_LIFE = { "life", "the end of the name of a clip that goes round, in which she stands, and the frame of it that she is in as the dance begins, 0 if it is not said, as in: body life Stand_Loop 80", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_life, .keeps_feet = true };
+const struct kind KIND_LIFE = { "life", "the end of the name of a clip that goes round, in which she stands, and the frame of it that she is in as the dance begins, 0 if it is not said, as in: body life Stand_Loop 80", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_life };

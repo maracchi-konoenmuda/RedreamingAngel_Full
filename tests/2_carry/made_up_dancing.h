@@ -29,6 +29,8 @@ static struct changes {                                      /* all 0: nothing i
     double later;                                            /* s; so much later in the song all of it is, in the .reading files */
     double hands_up;                                         /* degrees that the hands are bent */
     double on_tip;                                           /* degrees that the left foot is tipped over its ball, from 2 to 2.65 s of the section; at 90 it stands on its tip */
+    double flickers;                                         /* m that one of the three ways has legs and head elsewhere, for seven pictures, again and again */
+    double shakes;                                           /* m at most that all of a reading goes to and fro against the hips, once in eleven pictures */
 } they;
 
 static double soft(double x) { x = min(max(x, 0), 1); return x * x * (3 - 2 * x); }
@@ -131,6 +133,17 @@ static void read_her(int who)
     }
 }
 
+/* As one of the three ways has them. */
+static void put_places(int way)
+{
+    static float now[PICTURES][JOINTS][3];
+    memcpy(now, places, sizeof now);
+    for (int p = 0; p < PICTURES; p++) for (int j = 1; j < JOINTS; j++) for (int k = 0; k < 3; k++) {
+        if (way == 0 && p / 7 % 2 && (j >= J_LEG || j == J_HEAD)) now[p][j][k] += (float)(they.flickers * (k == 2 ? 1 : 0.3));
+        now[p][j][k] += (float)(they.shakes * sin(p * 0.55 + 1.7 * k));
+    }
+    put(now, sizeof now);
+}
 static void joint_name(int j, char name[64]) { sprintf_s(name, 64, "%s%s", j < J_SHOULDER ? "" : j < J_LEFT_END ? "Left" : "Right", JOINT_NAMES[j < J_LEFT_END ? j : j - J_RIGHT]); }
 
 static void write_new_reading(int who)
@@ -144,7 +157,7 @@ static void write_new_reading(int who)
     for (int j = 0; j < JOINTS; j++) { joint_name(j, name); put_words(name, 64); }
     for (int j = 0; j < JOINTS; j++) put_floats(3, (double[]){ 0, 0, 0 });
     for (int way = -1; way < 3; way++) {                     /* those made one, and then each of the three */
-        put(places, sizeof places);
+        put_places(way);
         for (int p = 0; p < PICTURES; p++) for (int j = 0; j < JOINTS; j++) put_floats(4, turns[p][j]);
         if (way >= 0) { put(points, sizeof points); continue; }
         for (int p = 0; p < PICTURES; p++) put_number(is_hidden(who, p));

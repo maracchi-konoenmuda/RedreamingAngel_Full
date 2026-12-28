@@ -139,10 +139,16 @@ static void it_begins_so(void)
     if (most > 0.05) printf("  %.3f degrees\n", most);
     check(most <= 0.05, "what begins with the dance is there from its first frame on, and does not come first");
     free_result(&r);
-    check(change_with("change 30-250 Eldreda body place left 0.1\n", "One", "feet-first") == 0, "she can be elsewhere from the beginning");
+    check(change_with("change 30-500 Eldreda body place left 0.1\n", "--frames 30-509 One", "feet-first") == 0, "she can be elsewhere from the beginning");
     r = carried("feet-first");
-    struct place hips = moved_by(&r, ELDREDA, 0, 30, ALL), foot = moved_by(&r, ELDREDA, 0, 30, FOOT);
-    check(length_of(hips) < 0.0001 && length_of(foot) < 0.0001, "but where feet have to go along it comes softly there too");
+    struct place hips = moved_by(&r, ELDREDA, 0, 30, ALL), foot = moved_by(&r, ELDREDA, 0, 30, FOOT + RIGHT);
+    check(length_of(off(hips, (struct place){ 0.1, 0, 0 })) < 0.0001 && length_of(off(foot, (struct place){ 0.1, 0, 0 })) < 0.002, "and her feet stand there from the first frame on");
+    check(feet_slide(&r, ELDREDA) <= STANDS, "and do not slide");
+    free_result(&r);
+    check(change_with("change 30-250 Eldreda body mirror\n", "One", "steps-first") == 0, "what takes steps of its own can begin there too");
+    r = carried("steps-first");
+    struct posed is = at_frame(&r, ELDREDA, 0, 30), was = at_frame(&as_it_was, ELDREDA, 0, 30);
+    check(off_by(is.own[SPINE1], was.own[SPINE1]) < 0.0001, "but comes softly, so that her body is not there before her feet");
     free_result(&r);
 }
 

@@ -274,7 +274,7 @@ static void lost_at_an_edge(void)
     printf("  lost at the beginning: %.1f and %.1f cm off, and %.1f cm if it is not said\n", before * 100, near_by * 100, unsaid * 100);
     check(unsaid > 0.15 && before < 0.06, "if it began before the reading does, it counts how far away she is after it");
     check(near_by < 0.06, "or if hardly anything of the reading is before it");
-    they = (struct changes){ .wrong_away = 0.15, .wrong_from = 6, .wrong_until = 10 };
+    they = (struct changes){ .wrong_away = 0.5, .wrong_from = 6, .wrong_until = 10 };
     write_readings();
     unsaid = farthest_ahead("", LAST_OF_IT, 650, 700);
     double after = farthest_ahead("lost 628-800\n", LAST_OF_IT, 650, 700);
@@ -372,7 +372,7 @@ static void a_step_over_a_border(void)
     free_result(&r);
 }
 
-/* A foot that is tipped beyond upright points back; but the toes on the floor under it go on pointing ahead. */
+/* A dancer in flat shoes turns on the ball of a foot with the heel high up. In high heels, which slope already, there is less room: the foot stays short of upright, and points ahead. */
 static void on_the_tip_of_a_foot(void)
 {
     static struct result r;
@@ -388,9 +388,48 @@ static void on_the_tip_of_a_foot(void)
         tipped = max(tipped, turned_off(&p, FOOT, (struct turn){ 0, 0, 0, 1 }));
     }
     printf("  a foot is tipped by %.0f degrees, and its toes turn by at most %.0f from one frame to the next\n", tipped, most);
-    check(tipped > 90 && most < 25, "toes do not turn round when a foot stands on its tip");
+    check(most < 25, "toes do not turn round when a foot stands on its tip");
+    double least_ahead = 1, highest = 0;
+    for (int outfit = 0; outfit < 3; outfit++) for (int f = frame_at(2.2); f < frame_at(2.45); f++) {
+        struct posed p = pose(&r, DRACAENE, outfit, f);
+        struct place way = one_long(off(p.at[TOE], p.at[FOOT]));
+        least_ahead = fmin(least_ahead, way.z);
+        highest = fmax(highest, turned_off(&p, FOOT, (struct turn){ 0, 0, 0, 1 }));
+    }
+    if (least_ahead <= 0.05 || highest <= 40) printf("  a foot goes %.3f of its length ahead, and its heel up by %.0f degrees\n", least_ahead, highest);
+    check(least_ahead > 0.05, "a foot never folds over backwards on its toes, in no outfit");
+    check(highest > 40, "but its heel goes up as far as there is room");
     free_result(&r);
     they.on_tip = 0;
+    write_readings();
+}
+
+/* While somebody stands still, what shakes is the reading. */
+static double hips_shake(const char *into)                   /* m a frame, how far at most their way changes from one frame to the next */
+{
+    double most = 0;
+    write_readings();
+    carry(into);
+    struct result r = carried(into);
+    for (int f = frame_at(2.12); f < frame_at(2.58); f++) {
+        struct place a = bone_at(&r, ELDREDA, 0, f - 1, PELVIS), b = bone_at(&r, ELDREDA, 0, f, PELVIS), c = bone_at(&r, ELDREDA, 0, f + 1, PELVIS);
+        most = fmax(most, length_of(off(off(c, b), off(b, a))));
+    }
+    free_result(&r);
+    return most;
+}
+static void who_stands_still_does_not_twitch(void)
+{
+    double still = hips_shake("still");
+    they.flickers = 0.1;
+    double flickers = hips_shake("flickers");
+    they.flickers = 0;
+    they.shakes = 0.004;
+    double shakes = hips_shake("shakes");
+    printf("  hips change their way by %.3f mm a frame, by %.3f if one way flickers, and by %.3f if all shake\n", still * 1000, flickers * 1000, shakes * 1000);
+    check(flickers < still + 0.00005, "one way of reading that loses a dancer again and again does not make them twitch");
+    check(shakes < still + 0.00005, "nor does a reading that shakes");
+    they = (struct changes){ 0 };
     write_readings();
 }
 
@@ -559,6 +598,7 @@ int main(void)
     which_foot_stands();
     a_step_over_a_border();
     on_the_tip_of_a_foot();
+    who_stands_still_does_not_twitch();
     lifted_at_its_ends();
     what_the_text_says();
     what_is_refused();

@@ -31,10 +31,12 @@ All steps up to the check, one after another, are started by [`build\make.exe`](
 
 ## The steps
 
-1. **Onto the skeleton that the movement is stored on.** What was read is evened out, laid on the studio's floor and set onto our stage. Every bone is turned as the dancer's; shoulders, elbows and wrists are put right by how the game's animators have them. Feet that stand are held where they stand, and the hips go with the foot that carries them. At both ends the section gives way softly to what is there. That is never done in a fast stretch of a move: if all of them go fast there, the section goes over up to 36 frames further in, as they settle or in a moving hold if the lines `move` say where that is, otherwise where they are calmest. It says so, and what is cut off stays as it was. With `--frames` it goes over exactly there. A foot that stands does not slide meanwhile: it goes over with its next step.
+1. **Onto the skeleton that the movement is stored on.** Of the three ways in which a dancer was read each counts by how steady it is. What was read is evened out, and what only shakes about its own slow way is calmed, so that nobody twitches who stands still; what is danced stays as it is, laid on the studio's floor and set onto our stage. Every bone is turned as the dancer's; shoulders, elbows and wrists are put right by how the game's animators have them. Feet that stand are held where they stand, and the hips go with the foot that carries them. At both ends the section gives way softly to what is there. That is never done in a fast stretch of a move: if all of them go fast there, the section goes over up to 36 frames further in, as they settle or in a moving hold if the lines `move` say where that is, otherwise where they are calmest. It says so, and what is cut off stays as it was. With `--frames` it goes over exactly there. A foot that stands does not slide meanwhile: it goes over with its next step.
 2. **Shoes onto their soles.** Of the shoes as they are drawn, in both outfits, no sole goes deeper into the floor than in the game's clips when somebody just stands, 2 mm, and none that stands floats over it.
 3. **Onto each one's own bones.** Limbs keep their own length; feet stand where they stood, and hands that meet or touch a face still do.
 4. **Hands that reach something**, if the dance's text says so.
+
+A dancer in flat shoes turns on the ball of a foot with the heel high up. The feet of the three slope already in their high heels, so theirs goes up only as far as there is room, and never past the upright.
 
 Steps 1 to 3 are what the earlier project did in Python and C#. The movement goes over a skeleton that none of the three has, because all the rest of the dance is stored on it, and a section has to go over into that.
 
@@ -71,11 +73,13 @@ Lines `change` are handed on as they are: [`src/2_change/`](../2_change/README.m
 | `carry.c` | takes the command, runs the steps and says what it did |
 | `cast.c` | opens all that is needed |
 | `taken.c` | makes a reading ready: evened out, on the floor, all parts of the video joined |
+| `calm.c` | tells what is danced from what only shakes |
 | `onto_stored.c` | step 1 |
 | `edges.c` | where in the section the one dance goes over into the other |
 | `ways.c` | where each dancer goes on our stage |
 | `stands.c` | which foot stands when |
 | `feet.c`, `footwork.c`, `legs.c` | set feet down and hold them, and have hips and legs go along |
+| `heel.c` | how far a heel goes up in her own shoes |
 | `limbs.c` | shoulders, elbows and shaking hands |
 | `beside.c` | the small bones round the joints, as the clips of the stored figure have them |
 | `shoes.c` | step 2 |

@@ -9,6 +9,7 @@
 #include "memory.h"
 #include "npz.h"
 #include "reading_file.h"
+#include "steady.h"
 #include <intrin.h>
 #include <windows.h>
 #include <math.h>
@@ -106,6 +107,7 @@ bool seen_open(const wchar_t *path, const char *dancer, struct seen *s, char why
     memcpy(s->names, r.bones.names, s->joints * sizeof *s->names);
     take_way(s, &r.one, NULL, &s->one);
     for (int way = 0; way < WAYS; way++) take_way(s, &r.ways[way], r.points[way], &s->ways[way]);
+    steady_make_one(s);
     s->hidden = room_for(s->pictures, sizeof *s->hidden);
     for (int p = 0; p < s->pictures; p++) s->hidden[p] = (r.doubts[p] & (HIDDEN | NOT_FOUND)) != 0;
     reading_close(&r);

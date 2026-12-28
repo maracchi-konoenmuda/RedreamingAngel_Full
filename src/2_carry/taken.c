@@ -3,6 +3,7 @@
  * Out:    in each frame of the dance how her bones are turned and where hips and legs are, on our stage's axes; and how fast her feet go in the picture
  * Test:   tests/2_carry/test_carry.c */
 #include "taken.h"
+#include "calm.h"
 #include "even.h"
 #include "limbs.h"
 #include "memory.h"
@@ -30,6 +31,9 @@ static const double HIGH[LEG_JOINTS_OF_ONE] = { [AT_ANKLE] = HIPS_HIGH - ANKLE_U
  * What it does otherwise: evened over more pictures a quick step or a stop is lost, over fewer the reading's shaking stays. */
 static const double SIGHT_EVENED = 1.8, REST_EVENED = 1.6;     /* pictures: the way of sight to her hips, and her joints against these */
 enum { AWAY_SHAKES = 7 }; static const double AWAY_EVENED = 5;    /* pictures; how far away she is shakes more */
+/* While both feet stand she is as far away as she was, however the reading jumps: it may be off by 4 cm from one picture to the next, and the sigma above leaves enough of that to be
+ * seen as a twitch. What is slower goes with the feet, which are held on their spots. A foot goes somewhere if the middle of so many pictures is further on than that, in twice so many. */
+enum { STILL_SHAKES = 41, STILL_AROUND = 12 }; static const double STILL_GOES = 0.03, STILL_COMES = 8;    /* pictures, m, pictures */
 enum { FLOOR_SHAKES = 41 }; static const double FLOOR_EVENED = 14;    /* pictures; how high her lowest foot is over the floor: slowly, so that a leap, which is shorter, stays one */
 enum { BY_BEFORE = 7 };                                        /* pictures; so many before and after say how far away she is where she is lost: enough that a single wrong one does not count */
 enum { HIDDEN_JOINS = 8, HIDDEN_BESIDE = 6, WAY_SPEED = 4 };   /* pictures: a shorter one between two in which she is hidden belongs to them; and so many more on each side are not trusted;
@@ -96,11 +100,34 @@ static bool is_never_seen(const struct seen *s, const struct frames *lost, int l
     return false;
 }
 
+/* How much of 1 both of her feet stand still in the picture. */
+static double *stands_still(const struct seen *s, const struct studio *studio, int hips)
+{
+    int n = s->pictures;
+    double *row[2], *even[2], *still = room_for(n, sizeof *still), *to = room_for(n, sizeof *to);
+    for (int k = 0; k < 2; k++) { row[k] = room_for(n, sizeof *row[k]); even[k] = room_for(n, sizeof *even[k]); }
+    for (int p = 0; p < n; p++) still[p] = 1;
+    for (int side = 0; side < SIDES; side++) {
+        seen_ball(s, side, row[0], row[1]);
+        for (int k = 0; k < 2; k++) even_shakes(row[k], n, STILL_SHAKES, even[k]);
+        for (int p = 0; p < n; p++) {
+            int before = max(p - STILL_AROUND, 0), after = min(p + STILL_AROUND, n - 1);
+            double pixel = place(s, p, hips)->z / studio->focal;
+            if (hypot(even[0][after] - even[0][before], even[1][after] - even[1][before]) * pixel > STILL_GOES) still[p] = 0;
+        }
+    }
+    even_softly(still, n, STILL_COMES, to);
+    for (int p = 0; p < n; p++) to[p] = fmax(2 * to[p] - 1, 0);    /* wholly gone where a foot begins to go */
+    for (int k = 0; k < 2; k++) { free(row[k]); free(even[k]); }
+    free(still);
+    return to;
+}
+
 /* Where her hips are: the way of sight is seen well and how far away she is badly, so each is evened out by itself. */
-static void take_hips(const struct seen *s, int hips, const struct frames *lost, int lost_count, struct vec *to)
+static void take_hips(const struct seen *s, const struct studio *studio, int hips, const struct frames *lost, int lost_count, struct vec *to)
 {
     int n = s->pictures, begins = first_frame(s);
-    double *row[3], *even = room_for(n, sizeof *even);
+    double *row[3], *even = room_for(n, sizeof *even), *slow = room_for(n, sizeof *slow), *still = stands_still(s, studio, hips);
     for (int k = 0; k < 3; k++) row[k] = room_for(n, sizeof *row[k]);
     for (int p = 0; p < n; p++) {
         struct vec v = *place(s, p, hips);
@@ -113,11 +140,17 @@ static void take_hips(const struct seen *s, int hips, const struct frames *lost,
     memcpy(row[0], even, n * sizeof *even);
     even_softly(row[1], n, SIGHT_EVENED, even);
     memcpy(row[1], even, n * sizeof *even);
+    even_shakes(row[2], n, STILL_SHAKES, even);
+    even_softly(even, n, SLOW_WAY, slow);
     even_shakes(row[2], n, AWAY_SHAKES, even);
     even_softly(even, n, AWAY_EVENED, row[2]);
+    for (int p = 0; p < n; p++) row[2][p] += (slow[p] - row[2][p]) * still[p];
     for (int p = 0; p < n; p++) to[p] = (struct vec){ row[0][p] * row[2][p], row[1][p] * row[2][p], row[2][p] };
+    calm_places(to, n);
     for (int k = 0; k < 3; k++) free(row[k]);
     free(even);
+    free(slow);
+    free(still);
 }
 
 static double lowest(struct vec *const joints[LEG_JOINTS], int p, double size)    /* how high her feet are over how they are when she stands */
@@ -197,6 +230,7 @@ static struct quat *take_turns(const struct seen *s, const struct studio *studio
     for (int p = 0; p < n; p++) raw[p] = turn_on_stage(studio, s->one.turns[(size_t)p * s->joints + joint]);
     turns_same_way_round(raw, n);
     even_columns(&raw->x, n, 4, evened, false, &to->x);
+    calm_turns(to, n);
     for (int p = 0; p < n; p++) to[p] = unit_quat(to[p]);
     free(raw);
     return to;
@@ -211,12 +245,13 @@ static bool take_part(const struct seen *s, const struct studio *studio, const s
     int n = s->pictures;
     enum { LOOKED_AT = LEG_JOINTS + SIDES };    /* the knees too, for how long her legs are */
     struct vec *hips = room_for(n, sizeof *hips), *raw = room_for(n, sizeof *raw), *joints[LOOKED_AT];
-    take_hips(s, numbers.legs[AT_HIPS], lost, lost_count, hips);
+    take_hips(s, studio, numbers.legs[AT_HIPS], lost, lost_count, hips);
     for (int j = 0; j < LOOKED_AT; j++) {
         int joint = j < LEG_JOINTS ? numbers.legs[j] : numbers.shins[j - LEG_JOINTS];
         joints[j] = room_for(n, sizeof *joints[j]);
         for (int p = 0; p < n; p++) raw[p] = minus(*place(s, p, joint), *place(s, p, numbers.legs[AT_HIPS]));
         even_columns(&raw->x, n, 3, REST_EVENED, false, &joints[j]->x);
+        calm_places(joints[j], n);
         for (int p = 0; p < n; p++) joints[j][p] = plus(in_the_studio(studio, plus(hips[p], joints[j][p])), (struct vec){ 0, studio->height, 0 });
     }
     double legs = 0;
