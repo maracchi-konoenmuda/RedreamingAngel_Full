@@ -1,14 +1,19 @@
 /* test_change_hands.c: has hands bend at the wrist, and look and point where somebody wants while their arms go on, and looks from outside whether they do, how far they go, and whether the arm stays.
- * In:     build/change.exe, and made-up dancers whose hands also twist, with a small bone near the wrist that goes half of that twist
+ * In:     build/change.exe, and made-up dancers whose hands also twist, with a small bone near the wrist that goes half of that twist, and one on the left hand that turns by half of what the elbow bends
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_hands"
+#define MORE_BONES ON_HAND,
+#define MORE_BUILT { "Skn_L_Finesse", HAND, { -0.56, 1.08, 0 }, AS_AN_ARM }
 #include "made_up_moves.h"
 
-static const double HALF = 0.5;                                       /* of the hand's twist, the small bone's */
+static const double HALF = 0.5;                                       /* of the hand's twist, and of how far the elbow is bent: the small bones' */
+static double elbow_of(int who, int f) { return elbow_is(who, f) + (who == ELDREDA ? 8 * sin(0.11 * f) : 0); }    /* degrees; hers does not only swing in time with her upper arm, or nobody could learn which of the two a small bone goes with */
 static int hands_twist(int who, int moonlit, int b, int at, struct turn *own)
 {
     const int right = b >= OF_LEFT && b < SKIRT, of = right ? b - RIGHT : b, f = at + BEGINS;
     const double twist = 30 * sin(0.04 * f);
+    if (b == ON_HAND) { *own = then(built[b].turn, round_about((struct place){ 0, 0, 1 }, HALF * elbow_of(who, f))); return MOVES; }
+    if (of == FOREARM) { *own = then(built[b].turn, round_about((struct place){ 0, 0, 1 }, elbow_of(who, f))); return MOVES; }
     if (of != HAND && of != TWIST3) return they_move(who, moonlit, b, at, own);
     *own = then(built[b].turn, round_about((struct place){ 1, 0, 0 }, of == HAND ? twist : HALF * twist));
     if (of == HAND) *own = then(*own, round_about((struct place){ 0, 0, 1 }, 5 * sin(0.05 * f)));
@@ -144,6 +149,22 @@ static void what_cannot_be(void)
     check(refused("change 290-480 Eldreda hands palm up fingers down\n", "fingers cannot point"), "fingers lie square to where the palm looks");
 }
 
+static void small_bones_of_a_hand_go_with_its_arm(void)
+{
+    static const double NEAR_IT = 3;                                  /* degrees; how it goes is learned from the dance, in which the arm does not go every way. One that stayed behind would be 13 off */
+    struct result r = changed("change 290-480 Eldreda left-arm place up 0.03\n", "arm");
+    double most = 0, bent = 0;
+    for (int outfit = 0; outfit < 2; outfit++) for (int f = 310; f <= 460; f += 10) {
+        struct posed is = at_frame(&r, ELDREDA, outfit, f), was = at_frame(&as_it_was, ELDREDA, outfit, f);
+        const struct turn to = then(built[ON_HAND].turn, round_about((struct place){ 0, 0, 1 }, HALF * elbow_bends(&is, 0)));
+        most = fmax(most, apart(is.own[ON_HAND], to));
+        bent = fmax(bent, fabs(elbow_bends(&is, 0) - elbow_bends(&was, 0)));
+    }
+    if (most > NEAR_IT || bent < 20) printf("  %.2f degrees from half of the elbow, which is bent by up to %.0f more or less\n", most, bent);
+    check(most <= NEAR_IT && bent >= 20, "a small bone that hangs on the hand goes with the elbow as in the rest of the dance, when a line moves the arm");
+    free_result(&r);
+}
+
 int main(void)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -157,6 +178,7 @@ int main(void)
     a_palm_looks_where_it_is_told();
     a_palm_that_cannot_get_there_stays_at_the_limit();
     a_twist_is_shared_along_the_forearm();
+    small_bones_of_a_hand_go_with_its_arm();
     what_cannot_be();
     printf("%d right, %d wrong\n", passed, failed);
     return failed != 0;

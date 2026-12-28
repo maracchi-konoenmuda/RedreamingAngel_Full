@@ -63,6 +63,8 @@ static bool find_changes(const bool *is_free, char *why)
         if (c->line->about != NOT_SAID && !c->kind->goes_by_a_pose) return refuse(why, "line %d: %s does not go by a pose, so that about says nothing here; take it out.", c->line->line, c->kind->word);
         for (int side = 0; c->kind->moves_ends && side < SIDES; side++) if ((c->line->parts >> (CHANGES_LEFT_HAND + side) & 1) && !(c->line->parts >> (CHANGES_LEFT_ARM + side) & 1))
             return refuse(why, "line %d: a hand is where its arm has it: for %s say %s-arm.", c->line->line, c->kind->word, side ? "right" : "left");
+        for (int side = 0; !c->kind->turns_feet && side < SIDES; side++) if ((c->line->parts >> (CHANGES_LEFT_FOOT + side) & 1) && !(c->line->parts >> (CHANGES_LEFT_LEG + side) & 1))
+            return refuse(why, "line %d: %s takes a foot with its leg: say %s-leg. What a foot does alone is roll.", c->line->line, c->kind->word, side ? "right" : "left");
         if (!when_of(all.text, c->line, c->kind, &c->when, because)) return refuse(why, "line %d: %s", c->line->line, because);
         if (c->when.all.last <= of.first || c->when.all.first >= of.last) continue;
         if (c->when.all.first < of.first || c->when.all.last > of.last)
@@ -134,7 +136,7 @@ static bool make_one(struct worked *w, int dancer, int outfit, int k)
     double adds[SUDDEN_ENDS] = { 0 };
     struct moves goes;
     struct change tells = { .told = w->told[k], .told_room = TOLD };
-    bool right = carry_out(w, dancer, outfit, a, &a->when, w->told[k], a->kind->comes == SOFTLY ? adds : NULL, &goes, because);
+    bool right = carry_out(w, dancer, outfit, a, &a->when, w->told[k], a->kind->comes == SOFTLY || a->kind->comes == FRAME_BY_FRAME ? adds : NULL, &goes, because);
     if (!right) refuse(w->why, "line %d, %s, %s: %s", a->line->line, all.text->dancers[dancer].name, OUTFIT_NAMES[outfit], because);
     else if (adds[WHERE_IT_COMES] > 1 || adds[WHERE_IT_GOES] > 1) {
         right = false;

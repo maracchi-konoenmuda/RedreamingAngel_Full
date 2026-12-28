@@ -33,7 +33,7 @@ static bool may_follow(const struct body *b, enum limb_kind limb, int side, int 
     static const char *const MARKS[SIDES] = { "_L_", "_R_" };
     for (int k = 0; k < b->s.needed_count; k++) if (b->s.needed[k] == bone) return false;
     if (!m->places[bone] && !m->turns[bone]) return false;
-    if (b->part[bone] == (limb == ARMS ? CHANGES_LEFT_ARM : CHANGES_LEFT_LEG) + side) return true;
+    if (b->part[bone] == (limb == ARMS ? CHANGES_LEFT_ARM : CHANGES_LEFT_LEG) + side || b->part[bone] == (limb == ARMS ? CHANGES_LEFT_HAND : CHANGES_LEFT_FOOT) + side) return true;
     return limb == LEGS && b->s.parent[bone] == b->s.is[PELVIS] && strstr(b->s.names[bone], MARKS[side]);
 }
 
