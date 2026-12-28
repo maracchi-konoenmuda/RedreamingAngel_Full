@@ -196,6 +196,7 @@ static int same_picture(const struct picture *a, const struct picture *b)
 static const wchar_t *const PRIVATE_FILES[] = {
     L"1_source\\song.wav", L"1_source\\rehearsal.mp4",
     L"6_characters_and_dance\\Eldreda.character", L"12_without_the_cape\\Eldreda.dance", L"6_characters_and_dance\\Eldreda.Moonlit.outfit", L"12_without_the_cape\\Eldreda.Moonlit.dance",
+    L"13_black_clothes\\Eldreda.Black.outfit",
     L"6_characters_and_dance\\Lindverne.character", L"12_without_the_cape\\Lindverne.dance", L"6_characters_and_dance\\Lindverne.Moonlit.outfit", L"12_without_the_cape\\Lindverne.Moonlit.dance",
     L"6_characters_and_dance\\Dracaene.character", L"12_without_the_cape\\Dracaene.dance", L"6_characters_and_dance\\Dracaene.Moonlit.outfit", L"12_without_the_cape\\Dracaene.Moonlit.dance",
 };

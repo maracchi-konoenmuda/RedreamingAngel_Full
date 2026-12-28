@@ -10,7 +10,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `form.h` | **the form of the files, written down number by number**: what lies where, and what of it is not known yet |
 | `character.c` | reads a character's file or an outfit's, and checks it; hides the parts of her default outfit that she takes off for a dance |
 | `outfit.c` | puts an outfit together with the default one, with which it shares most |
-| `dance_file.c` | reads the dance of one character in one outfit |
+| `dance_file.c` | reads the dance of one character in one outfit, or borrows that of her default outfit for one that has none |
 | `clip.c` | reads what moves her in a clip or a dance |
 | `reader.c` | opens a file of any of these kinds and checks that it is whole; gives out its things one after another |
 | `character_inside.h` | what those share who read a character or her dance |

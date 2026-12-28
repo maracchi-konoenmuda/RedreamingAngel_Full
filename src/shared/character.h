@@ -46,4 +46,5 @@ bool character_open_outfit(const wchar_t *path, const struct character *defaults
 void character_close(struct character *character);
 
 bool texture_is_packed(uint32_t format);                             /* 16 bytes for every 4 by 4 pixels */
+uint64_t texture_size(const struct file_texture *t);                 /* bytes of all its sizes together, by its format, width, height and mips; 0 if there can be no such texture */
 int character_bone_of_body(const struct character *c, const char *name);    /* called so whoever has it, such as L Hand; -1 if there is none */

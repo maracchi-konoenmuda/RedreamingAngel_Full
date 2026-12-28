@@ -18,7 +18,7 @@ struct dressed {                         /* she in one of her outfits */
 
 /* Where she is driven is worked out in the steps of swing.h too, so that it does not hang on the picture rate either. */
 struct dancer {
-    struct dressed in[OUTFITS];          /* without her default outfit she is not there */
+    struct dressed in[OUTFITS_WORN];         /* without her default outfit she is not there */
     enum outfit wears;
     bool swings;                         /* hangs holds something to go on from: while she stands or is driven */
     struct driven driven, before;        /* at the last step, and at the one before it: what is seen lies between the two */

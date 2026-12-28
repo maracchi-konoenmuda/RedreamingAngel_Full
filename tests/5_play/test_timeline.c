@@ -351,6 +351,7 @@ static void damaged(void)
     refused_with("dancer Ada\n", "", "line 15: a line \"dancer\" with a name has to come before this one.");
 
     refused_with("mark -2 1", "outfit a\noutfit b", "line 21: this dancer has an outfit already.");
+    refused_with("mark -2 1", "further-outfit a\nfurther-outfit b", "line 21: this dancer has a further outfit already.");
     refused_with("mark -2 1", "dance a\ndance b", "line 21: this dancer has a dance already.");
     refused_with("mark -2 1", "mark -2 1\noutfit a", "Bea of the North has no line \"outfit-dance\".");
     refused_with("mark -2 1", "mark -2 1\noutfit-dance a", "Bea of the North has no line \"outfit\".");
@@ -412,7 +413,7 @@ static void too_long(void)
     used += sprintf_s(text + used, sizeof text - used, "%s\nsong ", letters(127));
     used += sprintf_s(text + used, sizeof text - used, "%s\nvideo ", letters(127));
     used += sprintf_s(text + used, sizeof text - used, "%s\n", letters(127));
-    static const char *const HERS[] = { "file", "dance", "outfit", "outfit-dance" };
+    static const char *const HERS[] = { "file", "dance", "outfit", "outfit-dance", "further-outfit" };
     for (int i = 0; i < 8; i++) {
         if (i) used += sprintf_s(text + used, sizeof text - used, "dancer %s\nmark 0 0\n", letters(63));
         for (int k = i ? 0 : 1; k < _countof(HERS); k++) used += sprintf_s(text + used, sizeof text - used, "%s %s\n", HERS[k], letters(127));
@@ -422,7 +423,7 @@ static void too_long(void)
     show("timeline-longest", L"build\\tests\\timeline-other-data", "0 key F7\n0 mouse to 640 690\n0 write\n0 sections\n0 picture longest\n");
     int count = 0;
     for (const char *at = shown; (at = strstr(at, "missing aaa")) != NULL; at++) count++;
-    check(count == 2 + 4 * 8 && !strcmp(now_written(0).section, letters(63)), "the longest names are all taken");
+    check(count == 2 + 5 * 8 && !strcmp(now_written(0).section, letters(63)), "the longest names are all taken");
 
     wchar_t far_away[1500];
     swprintf_s(far_away, _countof(far_away), L"build\\tests\\timeline-other-data\\%hs.txt", letters(1200));

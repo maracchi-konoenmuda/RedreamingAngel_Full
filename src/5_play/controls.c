@@ -126,7 +126,7 @@ static void show_or_hide_list(void)
 static void camera_home(void) { camera = CAMERA_START; }
 
 /* What F2 to F4 say in the list. Empty for one who is not in this dance or has no other outfit: no line then. And one line for the keys that choose. */
-static wchar_t changes[3][2 * TEXT_ROOM], choosing_keys[16], chooses[4 * TEXT_ROOM];
+static wchar_t changes[3][3 * TEXT_ROOM], choosing_keys[16], chooses[4 * TEXT_ROOM];
 static void name_the_dancers(const struct dance_text *text)
 {
     int count = min(text->dancer_count, _countof(changes));
@@ -134,7 +134,9 @@ static void name_the_dancers(const struct dance_text *text)
     for (int i = 0; i < count; i++) {
         wchar_t name[TEXT_ROOM];
         if (!MultiByteToWideChar(CP_UTF8, 0, text->dancers[i].name, -1, name, TEXT_ROOM)) continue;
-        if (text->dancers[i].outfit) swprintf_s(changes[i], _countof(changes[i]), L"changes %s into Moonlit, or back", name);
+        const struct dancer_text *who = &text->dancers[i];
+        const wchar_t *into = !who->further_outfit ? L"Moonlit, or back" : who->outfit ? L"Moonlit, then into her further outfit, then back" : L"her other outfit, or back";
+        if (who->outfit || who->further_outfit) swprintf_s(changes[i], _countof(changes[i]), L"changes %s into %s", name, into);
         size_t keys_used = wcslen(choosing_keys), used = wcslen(chooses);
         swprintf_s(choosing_keys + keys_used, _countof(choosing_keys) - keys_used, L"%s%d", i ? L", " : L"", i + 1);
         swprintf_s(chooses + used, _countof(chooses) - used, L"%s %s", !i ? L"" : i == count - 1 ? L" or" : L",", name);

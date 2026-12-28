@@ -43,8 +43,8 @@ const struct character *dance_character(int dancer, enum outfit outfit);    /* N
 enum outfit dance_outfit(int dancer);                   /* that she wears now */
 const struct pose *dance_pose(int dancer);              /* as she is now, in that; only if her file is there */
 
-/* The song and where they are in the dance stay as they are. Who has no Moonlit outfit keeps her default one. */
-void dance_change_outfit(int dancer);     /* into the other one; there may be no such dancer */
+/* The song and where they are in the dance stay as they are. V passes over who has no Moonlit outfit. */
+void dance_change_outfit(int dancer);     /* into the next of those that she has: from the default into Moonlit, the further one, and back; there may be no such dancer */
 void dance_change_outfits(void);          /* all into Moonlit, unless all of them wear it already */
 void dance_write_down(void);
 void dance_write_feet(void);              /* a line for each who is driven: where the balls of her feet are, which are planted, which way she faces, and where her hips are */

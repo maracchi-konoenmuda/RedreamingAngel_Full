@@ -1,7 +1,9 @@
-/* test_outfits.c: changes the made-up three into their Moonlit outfits and back while they dance, and gives the viewer outfits that are wrong.
+/* test_outfits.c: changes the made-up three into their other outfits and back while they dance, and gives the viewer outfits that are wrong.
  * In:     build/RedreamingAngel.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #include "seen_dance.h"
+#include "made_up_driving.h"
+#include "made_up_further.h"
 
 /* What her body looks like where she dances at a moment of the song: in Moonlit its colors are the other way round. */
 enum worn { DEFAULT, MOONLIT, NEITHER };
@@ -133,7 +135,7 @@ static void at_any_moment(const wchar_t *data)
 }
 
 /* Where the clip of that name begins in the file that was built last. */
-static size_t clip_at(const char *name)
+static size_t clip_begins_at(const char *name)
 {
     for (size_t at = 0; at + 64 < file_size; at++) if (!memcmp(file_bytes + at, name, strlen(name) + 1)) return at;
     return 0;
@@ -211,8 +213,8 @@ static void wrong(const wchar_t *data)
         if (i == 6) number_at(TEXTURES + 4, 1);
         if (i == 7) number_at(SHAPES + 4, UINT32_MAX - 1);
         if (i == 8) number_at(CLIPS + 8, UINT32_MAX)    /* the clip Stand */;
-        if (i == 9) number_at(clip_at("Stand") + GOES_ROUND, 0);
-        if (i == 10) number_at(clip_at("Stand") + FRAMES, 60);
+        if (i == 9) number_at(clip_begins_at("Stand") + GOES_ROUND, 0);
+        if (i == 10) number_at(clip_begins_at("Stand") + FRAMES, 60);
         if (i >= 2 && i < 11) close_file(OUTFIT_MARK, MADE_UP_VERSION);
         if (i == 0) file_bytes[file_size / 2] ^= 1;
         write_file(data, MADE_UP[ELDREDA].moonlit, file_bytes, i == 1 ? file_size / 2 : file_size);
@@ -268,6 +270,146 @@ static void takes_off(const wchar_t *data)
     free(on.pixels); free(off.pixels); free(moonlit.pixels);
 }
 
+/* ---- A further outfit, without a dance of its own ---- */
+
+/* In its colors, green is where red is in the default outfit, and yellow where cyan is; and the other way round. */
+static enum color in_further(enum color in_default) { return (enum color)(in_default ^ 2); }
+
+static int eldreda_in_further(const char *picture, const struct seen_camera *c, double at)
+{
+    struct picture p = open_picture(picture);
+    double x = hips_x(ELDREDA, at), front = hips_z(ELDREDA, at) + 0.1;
+    int right = color_at(&p, c, x - 0.18, 0.9, front) == GREEN && color_at(&p, c, x + 0.18, 0.9, front) == YELLOW;
+    free(p.pixels);
+    return right;
+}
+
+/* Hair, skirt, face and all else of her lie where they do in the default outfit, in the other colors: seen at so many places round her hips, and none is off. */
+static int lies_as_in_default(const char *in_default, const char *further, const struct seen_camera *c, double at)
+{
+    struct picture a = open_picture(in_default), b = open_picture(further);
+    int hers = 0, off = 0;
+    for (double x = -0.45; x < 0.55; x += 0.02) for (double y = 0.1; y < 2; y += 0.02) {
+        enum color one = color_at(&a, c, hips_x(ELDREDA, at) + x, y, hips_z(ELDREDA, at)), other = color_at(&b, c, hips_x(ELDREDA, at) + x, y, hips_z(ELDREDA, at));
+        hers += one != NONE;
+        off += one != NONE && other != in_further(one);    /* halfway from red to cyan is grey, and from green to yellow is not */
+    }
+    free(a.pixels); free(b.pixels);
+    return hers > 400 && !off;
+}
+
+static void round_by_her_key(const wchar_t *data)
+{
+    dance_file = text_with_further(data, 0);
+    show("further-each", data, "0 keys\n0 write\n0 key F6\n1.5 key F2\n1.5 key F3\n1.5 picture one\n1.5 write\n1.5 key F2\n1.5 key F3\n1.5 picture two\n1.5 write\n"
+                               "3 write\n3 key F2\n3 picture three\n3 write\n");
+    struct seen_camera c = camera_written(0);
+    check(!strstr(shown, "missing ") && !strstr(shown, "damaged "), "the dance's text may name a further outfit");
+    check(all_seen_in("one", &c, 1.5, MOONLIT, MOONLIT, DEFAULT) && written_to_wear(1, ELDREDA, "Moonlit"), "her key puts her in Moonlit first");
+    check(eldreda_in_further("two", &c, 1.5) && written_to_wear(2, ELDREDA, FURTHER_NAME) && written_to_wear(2, LINDVERNE, "default"),
+          "then in her further outfit, which is written down by its own name, while who has none goes back");
+    check(all_seen_in("three", &c, 3, DEFAULT, DEFAULT, DEFAULT) && written_to_wear(4, ELDREDA, "default"), "and then back into her default one");
+    struct moment at[2] = { moment_written(2), moment_written(3) };
+    check(all_dance_at(&at[0], 1.5, 0.0002) && all_dance_at(&at[1], 3, 0.0002), "she dances on through it");
+    check(strstr(shown, "\nkey F2: changes Eldreda into Moonlit, then into her further outfit, then back\n") && strstr(shown, "\nkey F3: changes Lindverne into Moonlit, or back\n"),
+          "the list of keys says so of who has one");
+    show("further-lies", data, "0 write\n0 key F6\n1 picture early\n1 key F2\n1 key F2\n1 picture early-further\n4 picture late-further\n4 key F2\n4 picture late\n");    /* nobody is near her then */
+    check(lies_as_in_default("early", "early-further", &c, 1) && lies_as_in_default("late", "late-further", &c, 4), "all of her goes by the dance of her default outfit");
+
+    show("further-all", data, "0 write\n0 key F6\n1.5 key F2\n1.5 key F2\n1.5 key V\n1.5 picture all\n1.5 key V\n1.5 picture back\n1.5 key V\n1.5 key F2\n1.5 picture further\n");
+    c = camera_written(0);
+    check(all_seen_in("all", &c, 1.5, MOONLIT, MOONLIT, MOONLIT), "V takes her out of her further outfit into Moonlit, with the others");
+    check(all_seen_in("back", &c, 1.5, DEFAULT, DEFAULT, DEFAULT), "and then all back");
+    check(eldreda_in_further("further", &c, 1.5), "and from Moonlit her key goes on as before");
+    show("further-one-left", data, "0 write\n0 key F6\n1.5 key V\n1.5 key F2\n1.5 picture one-left\n1.5 write\n1.5 key V\n1.5 picture all-again\n");
+    c = camera_written(0);
+    check(eldreda_in_further("one-left", &c, 1.5) && written_to_wear(1, LINDVERNE, "Moonlit") && written_to_wear(1, DRACAENE, "Moonlit"), "the test itself: she alone is not in Moonlit");
+    check(all_seen_in("all-again", &c, 1.5, MOONLIT, MOONLIT, MOONLIT), "then V takes her there too, and sends nobody back");
+}
+
+/* It is there at once in this outfit, without another file. */
+static void a_new_try_in_further(const wchar_t *data)
+{
+    new_try = 0.25;
+    build_dance(ELDREDA, build_character(ELDREDA, 1, NO_FAULT));
+    new_try = 0;
+    write_file(data, MADE_UP[ELDREDA].dance, file_bytes, file_size);
+    show("further-new-try", data, "0 key F2\n0 key F2\n0 key F6\n1.5 write\n");
+    struct moment m = moment_written(0);
+    check(!strstr(shown, "damaged ") && written_to_wear(0, ELDREDA, FURTHER_NAME) && near_to(m.her[ELDREDA].hips[0], hips_x(ELDREDA, 1.5) + 0.25, 0.001), "a new try at her dance is danced in it too");
+    write_character(data, ELDREDA, 1, NO_FAULT);
+}
+
+/* Which of her outfits is there: her key passes over what is not. */
+static void without_some(const wchar_t *data)
+{
+    static const char SCRIPT[] = "0 write\n0 key F6\n1.5 key F2\n1.5 write\n1.5 key F2\n1.5 write\n1.5 key V\n1.5 write\n1.5 keys\n";
+    static const char *const WHY[] = { "it is damaged: its checksum is wrong.", "it was not made together with the file of her default outfit.", "it is a character's file, not an outfit's file." };
+    wchar_t path[MAX_PATH];
+    for (int i = 0; i < _countof(WHY); i++) {
+        build_character(ELDREDA, 1, NO_FAULT);
+        if (i < 2) build_further(ELDREDA);
+        if (i == 0) file_bytes[file_size / 2] ^= 1;
+        if (i == 1) { number_at(148, 7); close_file(OUTFIT_MARK, MADE_UP_VERSION); }
+        write_file(data, FURTHER_FILE, file_bytes, file_size);
+        show("further-wrong", data, SCRIPT);
+        char says[256];
+        sprintf_s(says, sizeof says, "damaged 6_characters_and_dance/Eldreda." FURTHER_NAME ".outfit: %s", WHY[i]);
+        check(strstr(shown, says) != NULL, says);
+        check(written_to_wear(1, ELDREDA, "Moonlit") && written_to_wear(2, ELDREDA, "default") && written_to_wear(3, ELDREDA, "Moonlit"), "if her further outfit is wrong, she keeps the other two");
+    }
+    swprintf_s(path, MAX_PATH, L"%s\\%s", data, FURTHER_FILE);
+    DeleteFileW(path);
+    show("further-missing", data, SCRIPT);
+    check(strstr(shown, "missing 6_characters_and_dance/Eldreda." FURTHER_NAME ".outfit") && !strstr(shown, "damaged "), "a further outfit that is not there is named");
+    check(written_to_wear(1, ELDREDA, "Moonlit") && written_to_wear(2, ELDREDA, "default"), "and she keeps the other two");
+    write_further(data);
+
+    swprintf_s(path, MAX_PATH, L"%s\\%s", data, MADE_UP[ELDREDA].moonlit);
+    DeleteFileW(path);
+    show("further-no-moonlit", data, SCRIPT);
+    check(strstr(shown, "missing ") && written_to_wear(1, ELDREDA, FURTHER_NAME) && written_to_wear(2, ELDREDA, "default") && written_to_wear(3, ELDREDA, "default"),
+          "without her Moonlit file her key goes to the further outfit alone, and V passes over her");
+    write_character(data, ELDREDA, 1, NO_FAULT);
+
+    dance_file = text_with_further(data, 1);
+    show("further-alone", data, SCRIPT);
+    check(!strstr(shown, "missing ") && !strstr(shown, "damaged ") && written_to_wear(1, ELDREDA, FURTHER_NAME) && written_to_wear(2, ELDREDA, "default"), "a dance's text may name it for one who has no Moonlit outfit");
+    check(strstr(shown, "\nkey F2: changes Eldreda into her other outfit, or back\n") != NULL, "and then the list of keys says it so");
+}
+
+/* What was written down of where she goes and what swings on her, line by line, without what she wears. */
+static void driven_lines(char *to, size_t room)
+{
+    to[0] = 0;
+    for (const char *at = shown; (at = strchr(at, '\n')) != NULL;) {
+        at++;
+        if (!strncmp(at, "feet Eldreda ", 13) || !strncmp(at, "swing Eldreda ", 14)) strncat_s(to, room, at, strcspn(at, "\n") + 1);
+    }
+}
+
+/* With legs, and with a tail and a cape that swing. She changes while she runs, and goes on as if she had not. */
+static void driven_in_further(const wchar_t *data)
+{
+    static const char GOES[] = "0 key 1\n0 press S\n1 %s\n1 %s\n1 feet\n1 swing\n1.5 feet\n1.5 swing\n2 release S\n2 press D\n2.7 feet\n2.7 swing\n2.7 write\n4 release D\n6 swing\n6 write\n";
+    static char in_default[65536], in_further_one[65536], script[1024];
+    swinging = 1;
+    write_legged(data, ELDREDA, 0);
+    write_further(data);
+    dance_file = text_with_further(data, 0);
+    sprintf_s(script, sizeof script, GOES, "wheel 0", "wheel 0");
+    show("further-driven", data, script);
+    driven_lines(in_default, sizeof in_default);
+    check(strstr(in_default, "feet Eldreda runs ") && strstr(in_default, "swing Eldreda 1.000 "), "the test itself: she runs, and something swings");
+    sprintf_s(script, sizeof script, GOES, "key F2", "key F2");
+    show("further-driven", data, script);
+    driven_lines(in_further_one, sizeof in_further_one);
+    check(!strstr(shown, "damaged ") && written_to_wear(0, ELDREDA, FURTHER_NAME) && written_to_wear(1, ELDREDA, FURTHER_NAME), "she wears it while she is driven");
+    check(!strcmp(in_default, in_further_one), "she is driven in it as in her default outfit, and all that swings does as well");
+    swinging = 0;
+    dance_file = NULL;
+}
+
 int main(void)
 {
     const wchar_t *data = made_up_data("outfits");
@@ -280,5 +422,10 @@ int main(void)
     a_new_try(data);
     takes_off(data);
     wrong(data);
+    write_further(data);
+    round_by_her_key(data);
+    a_new_try_in_further(data);
+    without_some(data);
+    driven_in_further(data);
     return finish();
 }

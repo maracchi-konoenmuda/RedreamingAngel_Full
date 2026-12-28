@@ -27,6 +27,15 @@ bool dance_file_open(const wchar_t *path, const struct character *her, const str
     return false;
 }
 
+bool dance_file_borrow(const struct character *her, const struct dance *in_default, struct dance *dance, char why[REASON_ROOM])
+{
+    const struct clip *all = &in_default->clip;
+    *dance = (struct dance){ .clip = { .frames = all->frames, .rate = all->rate, .length = all->length, .leaves_outfit = true } };    /* what only this outfit has, nothing moves */
+    if (outfit_join_clip(her, &dance->clip, all, WHAT, why)) return true;
+    dance_file_close(dance);
+    return false;
+}
+
 void dance_file_close(struct dance *dance)
 {
     clip_free(&dance->clip);

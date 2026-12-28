@@ -37,7 +37,7 @@ enum { MOST_WAITS = 3 };                   /* for the rehearsal video, for one p
                                               nearly always there; a third for a computer that is busy. Then the moment waited for last is shown, or this could go on for ever */
 
 static const struct dance_text *text;
-static struct figure *figures[MOST_DANCERS][OUTFITS];    /* all of them from the start, so that a change halts nothing; NULL for one whose file is not there */
+static struct figure *figures[MOST_DANCERS][OUTFITS_WORN];    /* all of them from the start, so that a change halts nothing; NULL for one whose file is not there */
 static struct words faults;                /* of the private files; nothing if there are none */
 static wchar_t missing[MOST_FILES * (FILE_ROOM + 1)];    /* a line for each */
 static const wchar_t *data;                /* the folder of the private files */
@@ -337,7 +337,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     cleaned_start(text, data);
     timeline_start(text, dance_length());
     for (int i = 0; i < text->dancer_count; i++)
-        for (int k = 0; k < OUTFITS; k++)
+        for (int k = 0; k < OUTFITS_WORN; k++)
             if (dance_character(i, k)) figures[i][k] = figure_create(dance_character(i, k), k == OUTFIT_DEFAULT ? NULL : figures[i][OUTFIT_DEFAULT]);
     video_start(text, data);
     find_missing();
@@ -348,7 +348,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
 
     gpu_finish();
     for (int i = 0; i < text->dancer_count; i++)
-        for (int k = 0; k < OUTFITS; k++) figure_free(figures[i][k]);
+        for (int k = 0; k < OUTFITS_WORN; k++) figure_free(figures[i][k]);
     video_stop();
     dance_stop();
     figure_stop();

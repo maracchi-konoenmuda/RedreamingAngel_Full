@@ -29,6 +29,10 @@ _Avoid_: Skin, costume
 **Moonlit outfit**:
 The second outfit that each of the three Sunbringers has. Eldreda's is a short dark top, blue and white skirt and brown boots; no cape belongs to it.
 
+**Further outfit**:
+One more outfit of a dancer, to be chosen in the review room alone. It has no dance of its own: in it she dances as in her default outfit. Eldreda's is the black one: a fitted tunic with straps, trousers, belts and pouches, from a mod of the game.
+_Avoid_: Third outfit, mod
+
 ### How she is drawn
 
 **Drawn look**:
