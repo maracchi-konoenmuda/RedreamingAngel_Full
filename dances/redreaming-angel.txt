@@ -218,7 +218,7 @@ change     2010-2030  Dracaene  right-arm  place right 0.02 front 0.02 comes 8 g
 change     1946-2032  Dracaene  right-arm  hand MC_Walk_End_L 17 left comes 14 goes 12
 # The throw of both arms goes straight up, as the dancer's does, and the face is free between them; as read they pointed to the front, and the left forearm
 # lay across the face. The right fist comes down beside the temple, not into the hair.
-change     1102-1148  Dracaene  left-arm   turn -50 left comes 19 goes 24
+change     1106-1148  Dracaene  left-arm   turn -50 left comes 18 goes 24
 change     1102-1142  Dracaene  right-arm  turn -28 left comes 19 goes 18
 change     1122-1148  Dracaene  left-arm   place front 0.025 comes 12 goes 12
 change     1122-1160  Dracaene  right-arm  place left 0.04 front 0.04 comes 14 goes 16
