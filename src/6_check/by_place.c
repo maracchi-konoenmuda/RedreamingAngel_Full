@@ -265,7 +265,7 @@ static void compare_joints(const struct stretch *t, const struct measured *m, in
     struct all_held all;
     if (!take_all(s, t, m, outfit, dancer, found, &all)) return;
     bool *shown = room_for(all.count, sizeof *shown);
-    for (int k = 0; k < HELD_JOINT_COUNT; k++) for (int side = 0; side < (HELD_JOINTS[k].joint < THIGH ? 1 : SIDES); side++) {
+    for (int k = 0; k < HELD_JOINT_COUNT; k++) for (int side = 0; side < sides_of(HELD_JOINTS[k].joint); side++) {
         int joint = joint_of(HELD_JOINTS[k].joint, side), hidden = 0, first = all.count, last = 0;
         char who[WHO_ROOM], why[WHO_ROOM];
         for (int i = 0; i < all.count; i++) {
