@@ -399,6 +399,10 @@ change     2150-2214 Lindverne left-arm   turn 26 own-left comes 24 goes 20
 change     2202-2230 Lindverne left-arm   place up 0.13 comes 9 goes 9
 change     2202-2230 Lindverne right-arm  place up 0.13 front 0.06 comes 9 goes 9
 change     2060-2208 Lindverne right-arm  held comes 14 goes 16
+# In the deep lunge to the side Lindverne's stretched leg lies on the inner edge of the shoe, the toes turned out; read, the ankle folded over the flat shoe.
+change     1970-2038 Lindverne left-foot  roll inner 35 out 50 heel 10 comes 22 goes 16
+# In the wide stance before it that foot points well outwards too.
+change     1642-1894 Lindverne left-foot  roll out 32 comes 18 goes 18
 # Coming up from the bow all three sink into their knees and gather, before they open into the next pose: Dracaene both palms before the chest, the fingers up, Lindverne
 # the wrists crossed before the breast, the palms turned out, Eldreda one hand over the other before the belly. Read, they stood nearly upright there with hanging hands.
 change     2198-2232 Eldreda   hips       place down 0.07 comes 11 goes 16
