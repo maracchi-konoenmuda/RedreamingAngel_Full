@@ -134,6 +134,8 @@ moving-hold  5700
 # And two set a single foot: step has it lift, go over by one low arc and land, whatever it did in between; planted keeps its ball where it is in that frame:
 #   change 2640-2690 Eldreda right-leg step 2650-2676 up 0.03 left 0.02
 #   change 2670-2740 Eldreda right-leg planted 2700
+# A hand that somebody holds stays where it was before all lines, however those above it move the rest of her:
+#   change 2640-2800 Eldreda right-arm held
 # In a text that came out of that, "changed" and "changed-by" say what is in the dance, "made" from which dance frames were
 # made, and "chest-done" where the chest goes along already; no hand writes these.
 #
@@ -240,6 +242,23 @@ change     270-2262 Lindverne arms       life MC_Idle_Loop 80 comes 40 goes 20
 change     270-2262 Dracaene  arms,head  life MC_Idle_Loop 160 by 0.6 comes 40 goes 20
 change     570-1165 Eldreda   hips,chest,head  life MC_Idle_Loop by 0.7 comes 40 goes 30
 change     570-1255 Lindverne hips,chest,head  life MC_Idle_Loop 80 by 0.7 comes 40 goes 30
+
+# The bow of Verse 1, hand in hand. The AI model saw it from the front alone and made her sit down for it. The dancer's legs stay all but straight: she folds at the hips until her back is
+# near level, and looks up to the audience meanwhile. In the dip before it she gives in the knees and leans over her feet. The hands stay where the one beside her holds hers.
+change     2060-2112 Lindverne hips       place up 0.04 front 0.01 comes 16 goes 16
+change     2060-2112 Lindverne hips       turn -17 own-left comes 16 goes 16
+change     2060-2112 Lindverne chest      turn -11 own-left comes 16 goes 16
+change     2060-2112 Lindverne head       turn 25 own-left comes 16 goes 16
+change     2060-2112 Lindverne left-arm   turn 24 own-left comes 16 goes 16
+change     2152-2230 Lindverne hips       place up 0.07 front 0.01 comes 22 goes 32
+change     2196-2260 Lindverne hips       place up 0.04 comes 20 goes 24
+change     2148-2230 Lindverne hips       turn -21 own-left comes 24 goes 32
+change     2150-2232 Lindverne chest      turn -9 own-left comes 24 goes 32
+change     2152-2234 Lindverne head       turn 36 own-left comes 24 goes 32
+change     2150-2214 Lindverne left-arm   turn 26 own-left comes 24 goes 20
+change     2202-2230 Lindverne left-arm   place up 0.13 comes 9 goes 9
+change     2202-2230 Lindverne right-arm  place up 0.13 front 0.06 comes 9 goes 9
+change     2060-2208 Lindverne right-arm  held comes 14 goes 16
 
 # Chorus 2 goes like chorus 1: the choreography is the same, and chorus 1 was read more surely. What is wished for chorus 1 does not
 # come along by itself; say it here once more. Its faces are said to be the same in the file beside this one that ends in .faces.
