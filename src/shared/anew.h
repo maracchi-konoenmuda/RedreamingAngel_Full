@@ -19,6 +19,7 @@ struct anew {
     struct frames of;                        /* in frames of the dance */
     int begins;                              /* which frame of the timeline is the dance's first */
     struct dancer dancers[MOST_DANCERS];
+    const char *changed;                     /* NULL, or the lines of the text that say which changes are now in these frames, instead of those that it has */
 };
 
 /* behind: what the name of the folder has behind that of the section, if no other folder is asked for. Close it in any case. */

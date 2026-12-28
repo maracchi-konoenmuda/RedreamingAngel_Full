@@ -7,7 +7,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct changed_track { struct track was, now; uint32_t which; float *keys; };
+enum { MOST_NUMBERS = 4 };                           /* of a key of a place, a turn, a size or a shape */
+struct one_key { float numbers[MOST_NUMBERS]; };
+struct changed_track { struct track was, now; uint32_t which; float *keys; struct one_key *stood; };    /* stood: NULL, or its one key from before somebody changed it */
 
 void tracks_begin(struct tracks *t, struct dance *dance, struct dance *borrows) { *t = (struct tracks){ .dance = dance, .borrows = borrows }; }
 
@@ -35,7 +37,7 @@ float *tracks_keys(struct tracks *t, int bone, uint32_t moves)
     now.keys = keys;
     now.head.keys = clip->frames;
     t->changed = more_room(t->changed, t->count, sizeof *t->changed);
-    t->changed[t->count++] = (struct changed_track){ was, now, which, keys };
+    t->changed[t->count++] = (struct changed_track){ was, now, which, keys, NULL };
     put_track(t, which, now);
     return keys;
 }
@@ -62,6 +64,19 @@ void tracks_put_back(struct tracks *t, int first, int count, const float *noted)
     }
 }
 
+void tracks_stood(struct tracks *t, int bone, uint32_t moves, const float *key)
+{
+    float *keys = tracks_keys(t, bone, moves);
+    for (int i = 0; keys && i < t->count; i++) {
+        struct changed_track *c = &t->changed[i];
+        if (c->keys != keys || c->was.head.keys == 1) continue;
+        c->stood = room_for(1, sizeof *c->stood);
+        memcpy(c->stood, key, track_numbers(moves) * sizeof *key);
+        c->was.head.keys = 1;
+        c->was.keys = c->stood->numbers;
+    }
+}
+
 void tracks_settle(struct tracks *t)
 {
     for (int i = 0; i < t->count; i++) {
@@ -75,7 +90,7 @@ void tracks_settle(struct tracks *t)
 
 void tracks_end(struct tracks *t)
 {
-    for (int i = 0; i < t->count; i++) free(t->changed[i].keys);
+    for (int i = 0; i < t->count; i++) { free(t->changed[i].keys); free(t->changed[i].stood); }
     free(t->changed);
     *t = (struct tracks){ 0 };
 }

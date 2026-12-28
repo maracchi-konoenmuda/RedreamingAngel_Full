@@ -14,5 +14,6 @@ float *tracks_keys(struct tracks *t, int bone, uint32_t moves);
 void tracks_note(const struct tracks *t, int first, int count, float **noted);    /* noted: NULL at first; to be freed at the end */
 void tracks_put_back(struct tracks *t, int first, int count, const float *noted);
 /* What stood still and still does has one key again. After that the keys are not to be changed any more. */
+void tracks_stood(struct tracks *t, int bone, uint32_t moves, const float *key);    /* so that a bone that stood still before somebody changed it has one key again, if it now stands so all the time */
 void tracks_settle(struct tracks *t);
 void tracks_end(struct tracks *t);               /* before the dances are closed */

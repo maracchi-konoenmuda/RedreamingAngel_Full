@@ -1,0 +1,116 @@
+/* kinds.c: the list of all kinds of change, and what they share.
+ * In:     a word; a change that is being made
+ * Out:    the kind; poses and directions that kinds go by
+ * Test:   tests/2_change/test_change.c */
+#include "kinds.h"
+#include "memory.h"
+#include "shoulder.h"
+#include <windows.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+
+/* A new kind goes in here, and nowhere else. */
+extern const struct kind KIND_TIME, KIND_LATER, KIND_EARLIER, KIND_HOLD, KIND_PLACE, KIND_TURN, KIND_SIZE, KIND_STEPS, KIND_ARC, KIND_MIRROR, KIND_TAKE;
+static const struct kind *const KINDS[] = { &KIND_TIME, &KIND_LATER, &KIND_EARLIER, &KIND_HOLD, &KIND_PLACE, &KIND_TURN, &KIND_SIZE, &KIND_STEPS, &KIND_ARC, &KIND_MIRROR, &KIND_TAKE };
+
+const struct kind *kind_called(const char *word)
+{
+    for (int i = 0; i < _countof(KINDS); i++) if (!strcmp(word, KINDS[i]->word)) return KINDS[i];
+    return NULL;
+}
+void kinds_name(char *to, size_t room)
+{
+    to[0] = 0;
+    for (int i = 0; i < _countof(KINDS); i++) { if (i) strcat_s(to, room, ", "); strcat_s(to, room, KINDS[i]->word); }
+}
+
+bool change_asks(const struct change *c, enum changed_part part) { return c->line->parts >> part & 1; }
+
+void change_tell(struct change *c, const char *format, ...)
+{
+    size_t has = strlen(c->told);
+    va_list values;
+    va_start(values, format);
+    _vsnprintf_s(c->told + has, c->told_room - has, _TRUNCATE, format, values);
+    va_end(values);
+}
+
+bool change_about(const struct change *c, int otherwise, int *frame, char *why)
+{
+    int about = c->line->about;
+    *frame = about == ABOUT_KEY ? c->when.key : about == ABOUT_BEFORE ? c->when.before : about == NOT_SAID ? otherwise : about;
+    return *frame != NO_FRAME || refuse(why, "about key and about before need a written move, in quotes; frames have no key pose.");
+}
+
+void change_pose_at(const struct change *c, int frame, struct posed *p)
+{
+    int at = frame - c->when.all.first, of_all = frame - c->all_first;
+    if (at >= 0 && at < c->count) posed_take(p, c->was, at);
+    else if (of_all >= 0 && of_all < c->all->frames) posed_take(p, c->all, of_all);
+    else {                                           /* nothing is changed there */
+        struct moves one;
+        body_take(c->her, frame - c->sources[c->dancer].begins, 1, &one);
+        posed_take(p, &one, 0);
+        moves_free(&one);
+    }
+}
+
+struct vec *change_ankles(struct change *c, int side)
+{
+    struct posed p;
+    if (c->ankles[side]) return c->ankles[side];
+    c->ankles[side] = room_for(c->count, sizeof(struct vec));
+    posed_begin(&p, &c->her->s);
+    for (int f = 0; f < c->count; f++) { posed_take(&p, c->was, f); c->ankles[side][f] = p.at[c->her->s.is[on_side(FOOT, side)]]; }
+    posed_end(&p);
+    return c->ankles[side];
+}
+
+static struct vec along_back(const struct posed *p) { return minus(p->at[p->s->is[NECK]], p->at[p->s->is[SPINE1]]); }
+double change_arm_lifted(const struct posed *p, int side)
+{
+    struct vec arm = unit_vec(minus(p->at[p->s->is[on_side(FOREARM, side)]], p->at[p->s->is[on_side(UPPER_ARM, side)]]));
+    return acos(limit(-inner(arm, unit_vec(along_back(p))), -1, 1)) * DEGREES;
+}
+void change_lift_shoulder(struct posed *p, int side, double lifted)
+{
+    int upper = p->s->is[on_side(UPPER_ARM, side)], girdle = p->s->is[on_side(CLAVICLE, side)];
+    double by = shoulder_rises(change_arm_lifted(p, side)) - shoulder_rises(lifted);
+    struct vec axis = across(minus(p->at[upper], p->at[girdle]), along_back(p));
+    struct quat kept = p->round[upper];
+    if (by == 0 || long_is(axis) == 0) return;
+    body_turn(p, girdle, turn_of(times(unit_vec(axis), by / DEGREES)));
+    p->turn[upper] = unit_quat(both(back(p->round[p->s->parent[upper]]), kept));    /* the arm itself goes on pointing where it did */
+    posed_follow(p);
+}
+
+void change_follow_arm(struct change *c, struct posed *p, int side, int f)
+{
+    const struct skeleton *s = &c->her->s;
+    struct posed was;
+    posed_begin(&was, s);
+    posed_take(&was, c->to, f);
+    small_follow(c->small_ones, ARMS, side, was.turn, p);
+    posed_end(&was);
+    for (int k = CLAVICLE; k <= HAND; k++) body_store(p, s->is[on_side(k, side)], c->to, f);
+    for (int k = 0, bone; small_is_on(c->small_ones, ARMS, side, k, &bone); k++) body_store(p, bone, c->to, f);
+}
+
+struct vec change_way(const struct change *c, const struct posed *p, const char *word)
+{
+    static const struct { const char *word; struct vec way; } WAYS[] = {
+        { "left", { 1, 0, 0 } }, { "right", { -1, 0, 0 } }, { "front", { 0, 0, 1 } }, { "back", { 0, 0, -1 } }, { "up", { 0, 1, 0 } }, { "down", { 0, -1, 0 } },    /* left and right as the audience sees them */
+    };
+    static const char OWN[] = "own-";
+    bool own = !strncmp(word, OWN, sizeof OWN - 1);
+    if (own) word += sizeof OWN - 1;
+    for (int i = 0; i < _countof(WAYS); i++) {
+        if (strcmp(word, WAYS[i].word)) continue;
+        struct vec way = WAYS[i].way;
+        if (!own) return way;
+        way.x = -way.x;                              /* the left of who faces the audience is the audience's right */
+        return turn_vec(turn_up(body_faces(&c->her->s, p->round[c->her->s.is[HIPS]], c->her->s.is[HIPS])), way);
+    }
+    return (struct vec){ 0 };
+}

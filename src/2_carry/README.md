@@ -53,6 +53,8 @@ A hand that reaches something is on its way for a third of a second before and a
 
 A foot whose last stand ends less than half a second before the section does counts as standing until the end, where the next section has it. If it leaves the floor in between, a line `foot` with `air` and one with `stands` say so. Without them it stands in the wrong place for as long as that stand lasts.
 
+Lines `change` are handed on as they are: [`src/2_change/`](../2_change/README.md) carries them out afterwards. The frames that are carried over hold no change any more, so the text that comes out says so.
+
 ## What it does not do yet
 
 - keep arms out of the clothes: [`src/3_clear/`](../3_clear/README.md) does that afterwards. A hidden dancer's arm is a guess of the AI model and may well lie in a skirt

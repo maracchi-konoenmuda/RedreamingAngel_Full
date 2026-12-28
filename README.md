@@ -93,6 +93,12 @@ All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dan
 
 brings that section, as it was read from the video, onto the three. The result goes into a folder of its own, `data\8_carried_over\Build 1\`, and at the end stands the command that shows it in the review room; the dance as it is does not change. How it is done, and what the dance's text can say of feet and hands, stands in [`src/2_carry/`](src/2_carry/README.md).
 
+## Changing a move
+
+    .\build\change.exe "Build 1"
+
+carries out the wishes that stand in the dance's text for that section, such as `change 2640-2800 Eldreda body turn 15`: a key pose earlier or later, a hold longer, a dancer or a part of her elsewhere, turned, larger or smaller, steps longer, an arc wider, all of it mirrored, or taken from elsewhere in the dance or from another dancer; each by as much as is wished, and for one, two or all three. The result goes into a folder of its own, `data\8_carried_over\Build 1, changed\`. It is always worked out from the dance before any change, so a line can be altered or taken out again. How the lines are written, and how far each kind goes, stands in [`src/2_change/`](src/2_change/README.md).
+
 ## Getting arms out of the clothes
 
     .\build\clear.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
@@ -135,6 +141,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Separating | the dance is taken out of the earlier project's characters, and the clips of combat go; needed once | [`src/0_separate/`](src/0_separate/README.md) |
 | Reading | the dancers' movement is read from the video, section by section | [`src/1_read/`](src/1_read/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | [`src/2_carry/`](src/2_carry/README.md) |
+| Changing | a move goes as somebody wishes: at another time, elsewhere, turned, larger, mirrored, or taken from elsewhere | [`src/2_change/`](src/2_change/README.md) |
 | Clothes | arms and hands are kept out of the clothes, and the chest goes along with the arms | [`src/3_clear/`](src/3_clear/README.md) |
 | Swing | hair and clothes swing in the dance too, not only while somebody stands or is driven | not here yet: [#21](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/21) |
 | Joining | sections are put together, with faces | not here yet: [#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22) |
