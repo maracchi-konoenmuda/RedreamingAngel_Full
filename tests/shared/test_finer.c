@@ -472,7 +472,7 @@ static void a_flap(void)
 /* ---- The three, as they dance ---- */
 
 static const char *const WHO[] = { "Eldreda", "Lindverne", "Dracaene" };
-enum { EVERY = 60 };                   /* of the dance's frames, up to the end of bar 8. The variable EVERY_FRAME says another number: 1 takes some minutes */
+enum { EVERY = 60 };                   /* of the dance's frames, up to the end of bar 8. The variable EVERY_FRAME says another number: 1 takes about 20 minutes */
 static const double INTRO_ENDS = 12.42;    /* s */
 
 static bool in_folder(wchar_t path[MAX_PATH], const char *who, const wchar_t *kind)
