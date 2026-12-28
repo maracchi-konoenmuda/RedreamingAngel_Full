@@ -46,6 +46,7 @@ static struct changes {                                      /* all 0: nothing i
     double neck;                                             /* degrees that neck and head are leant to their left, from 1.4 to 1.9 s of the section, and back from 2.5 s on */
     double leaps;                                            /* m that all of them comes up in a leap, from 2.1 to 2.6 s of the section */
     double at_once;                                          /* s; so much sooner the left foot steps aside, after the right one: by 0.15 it lifts as that one lands */
+    double right_back;                                       /* m; so far back their right foot steps as it steps aside, from 0.9 to 1.4 s of the section, until 3.2 s */
     double right_further;                                    /* m; from its first step on, from 0.9 to 1.4 s of the section, the right foot is read so much further away */
 } they;
 
@@ -127,7 +128,7 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
         d.at[from + J_HAND] = sum(d.at[from + J_FOREARM], by(turned_by(whole, v), 0.24));
         /* the legs: from the hips to a foot that points ahead all the time */
         double high = 0.1 * sin(3.14159265358979 * step), creeps = right ? they.creeps * from_to(t, 1.95, 2.95) : 0;
-        struct place hip = sum(hips, turned_by(whole, (struct place){ way * 0.09, -0.082, 0 })), ankle = { way * 0.09 + (ASIDE + they.further) * step, 0.083 + high, -creeps * (t < 3.2 ? 1 : step) };
+        struct place hip = sum(hips, turned_by(whole, (struct place){ way * 0.09, -0.082, 0 })), ankle = { way * 0.09 + (ASIDE + they.further) * step, 0.083 + high, -creeps * (t < 3.2 ? 1 : step) - (right ? they.right_back * step : 0) };
         if (they.paces) ankle = sum((struct place){ way * 0.09, 0.083, 0 }, paced(t, right));
         ankle.y += (they.bounces - bounced) / 2 + leapt(t);
         const struct place to_ball = { 0, -0.048, 0.13 + they.longer_feet };
