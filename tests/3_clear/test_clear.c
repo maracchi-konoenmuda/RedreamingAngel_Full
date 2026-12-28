@@ -167,6 +167,14 @@ static void hands_that_touch(void)
     r = carried("hands");
     check(same_dances(&r, &as_it_was), "and no arm is changed");
     free_result(&r);
+
+    more_text = "hold-hands 300-470\n";
+    they_dance_so(ELDREDA, 0, HANGING, 290, 430, "reach 300-470 right hand right Dracaene\n");
+    more_text = "";
+    check(run_on("dance.txt", "", "Two", "other-hand") == 0 && !strstr(said, "STILL TOO DEEP: Eldreda's left arm"), "but if the text says that it is the other hand that is held, her free arm");
+    r = carried("other-hand");
+    check(deepest(&r, ELDREDA, 0, FIRST, LAST + 1) <= ALLOWED, "comes out of the clothes as always");
+    free_result(&r);
 }
 
 static void where_a_section_ends(void)

@@ -40,6 +40,13 @@ static void ask_end(struct arm_asked *a) { free(a->held); free(a->free); free(a-
 
 /* One frame before the section and one behind it are looked at too, but left alone. Where two hold hands, both arms would have to give way together; so they are left as they are. */
 static struct frames looked_at(struct frames of, int frames) { return (struct frames){ max(of.first - 1, 0), min(of.last + 1, frames - 1) }; }
+/* Whether lines "reach" say whose hands they are that are held there: then the other arms are free. */
+static bool says_which(const struct dance_text *t, struct frames held)
+{
+    for (int i = 0; i < t->reach_count; i++) if (t->reaches[i].what == REACHES_HAND && t->reaches[i].frames.first <= held.last && t->reaches[i].frames.last >= held.first) return true;
+    return false;
+}
+
 static void ask(const struct dance_text *t, int dancer, int side, struct frames section, int begins, struct arm_asked *a)    /* section: in frames of the dance */
 {
     const struct worn *w = &worns[dancer][0];
@@ -51,7 +58,7 @@ static void ask(const struct dance_text *t, int dancer, int side, struct frames 
     for (int i = 0; i < w->count; i++) {
         int f = w->first + i + begins;
         a->alone[i] = w->first + i < section.first || w->first + i > section.last;
-        for (int k = 0; k < t->hold_count; k++) if (f >= t->holds[k].first && f <= t->holds[k].last) a->alone[i] = true;
+        for (int k = 0; k < t->hold_count; k++) if (f >= t->holds[k].first && f <= t->holds[k].last && !says_which(t, t->holds[k])) a->alone[i] = true;
         for (int k = 0; k < t->reach_count; k++) {
             const struct reach_text *r = &t->reaches[k];
             double there = touch_there(r->frames, f);
