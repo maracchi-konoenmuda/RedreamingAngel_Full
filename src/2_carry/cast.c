@@ -114,8 +114,7 @@ static bool open_parts(const struct asked *asked, struct read *read, char *why)
         bool right = true;
         for (int i = 0; right && i < t->dancer_count; i++) {
             struct seen *seen = &parts[i][*count];
-            right = seen_open_earlier(folder, t->dancers[i].name, &outlines, t->dancers[i].outline, &read->studio, true, seen, because) || blame(folder, because, why);
-            seen->begins = r->begins;
+            right = seen_open_earlier(folder, t->dancers[i].name, r->begins, &outlines, t->dancers[i].outline, &read->studio, true, seen, because) || blame(folder, because, why);
         }
         seen_outlines_free(&outlines);
         ++*count;

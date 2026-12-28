@@ -55,6 +55,7 @@ static void depth_in_doubt(void)
 static const char STILL[] = "nothing says how the video's camera moved";
 static void the_camera(void)
 {
+    char line[128];
     begin();
     write_reading();
     more_text = STUDIO_LINE FLOOR_LINE "reading 30-269 " READING_BEGINS " reading outlines.npz\nreading 270-510 " READING_BEGINS " reading outlines.npz\n";
@@ -64,6 +65,13 @@ static void the_camera(void)
     write_file(HERE, L"camera-moves.txt", "0 0 0 0 0 0 0\n600 0 0 0 0 0 0\n", 31);
     look("all");
     check(!says(STILL, "", "") && is_well("Places:"), "with one it does not");
+
+    begin();
+    goes_right = 0.5;
+    int length = sprintf_s(line, sizeof line, "0 0 0 0 0 0 0\n%d 0 0 0 0 0 0\n%d %g 0 0 0 0 0\n", GOES_FROM, GOES_UNTIL, goes_right * 100);
+    write_file(HERE, L"camera-moves.txt", line, (size_t)length);
+    check(look_at_it() == ALL_WELL, "where the camera moves while a reading goes on that began later than the video, each picture is taken by where the camera was in it");
+    goes_right = 0;
     DeleteFileW(L"" FOLDER "\\camera-moves.txt");
 }
 

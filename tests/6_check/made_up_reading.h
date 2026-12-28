@@ -27,6 +27,11 @@ static void they_dance_the_same(void)
     for (int who = 0; who < THREE; who++) for (int i = 0; i < SEEN; i++) for (int f = 0; f < FRAMES; f++) for (int k = 0; k < 3; k++) theirs[who][i][f][k] = way[who][SEES[i].bone][f][k];
 }
 
+/* The camera may go to the right while it films, evenly between two frames of the video. The reading is what it saw then. */
+static double goes_right = 0;                                 /* m */
+enum { GOES_FROM = 360, GOES_UNTIL = 380 };                   /* frames of the video, which are those of the timeline */
+static double camera_is_right(int video_frame) { return goes_right * min(max(video_frame - GOES_FROM, 0), GOES_UNTIL - GOES_FROM) / (GOES_UNTIL - GOES_FROM); }
+
 /* mirrored: read from the picture turned left to right, so that her left is right. */
 static void write_joints(int who, const wchar_t *name, int mirrored)
 {
@@ -38,7 +43,7 @@ static void write_joints(int who, const wchar_t *name, int mirrored)
         double f = min(max(p - picture_of_frame_0(), 0), FRAMES - 1), share = f - (int)f, at[3], seen[3];
         int before = (int)f, after = min(before + 1, FRAMES - 1), own = mirrored ? SEES[i].other_side : i;
         for (int k = 0; k < 3; k++) at[k] = theirs[who][own][before][k] * (1 - share) + theirs[who][own][after][k] * share;
-        at[0] += MADE_UP[who].mark[0];
+        at[0] += MADE_UP[who].mark[0] + camera_is_right(p + (int)lround(atof(READING_BEGINS) * 60));    /* seen from there, she is so much further to the left */
         at[2] += MADE_UP[who].mark[1];
         seen_by_camera(at, seen);
         if (mirrored) seen[0] = -seen[0];
