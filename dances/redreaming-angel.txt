@@ -393,7 +393,7 @@ change     2060-2112 Lindverne hips       place up 0.04 front 0.01 comes 16 goes
 change     2060-2112 Lindverne hips       turn -17 own-left comes 16 goes 16
 change     2060-2112 Lindverne chest      turn -11 own-left comes 16 goes 16
 change     2060-2112 Lindverne left-arm   turn 24 own-left comes 16 goes 16
-change     2152-2212 Lindverne hips       place up 0.07 front 0.01 comes 22 goes 16
+change     2152-2212 Lindverne hips       place up 0.07 front 0.01 own-left 0.035 comes 22 goes 16
 change     2148-2230 Lindverne hips       turn -21 own-left comes 24 goes 32
 change     2150-2232 Lindverne chest      turn -9 own-left comes 24 goes 32
 change     2150-2214 Lindverne left-arm   turn 26 own-left comes 24 goes 20
