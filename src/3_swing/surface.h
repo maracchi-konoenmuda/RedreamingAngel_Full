@@ -20,4 +20,5 @@ void surface_free(struct surface *s);
 struct surface_at { struct vector *points; struct vec *out; struct matrix *bones, *joints; };    /* points: of each of them; out: of each spot, 1 long. bones, joints: room to work in */
 void surface_room(struct surface_at *at, const struct surface *s, int bones);
 void surface_place(const struct surface *s, const struct stage *stage, int f, struct surface_at *at);
+struct vec surface_low(const struct surface *s, const struct surface_at *at);    /* the least corner of the box round all its triangles */
 void surface_leave(struct surface_at *at);

@@ -6,11 +6,6 @@
 #include "hanging.h"
 #include "near.h"
 
-/* A point of a lock as it is drawn: which bones carry it, and by which share it goes with the ends of which pieces. */
-enum { MOST_CARRY = 4, MOST_GO = 2 * MOST_CARRY, MOST_SURFACES = 4 };
-struct carries { int bone; double share; struct vec seen; };    /* seen: where the point is, as that bone sees it */
-struct lock_point { int piece, carry_count, end_count; struct carries carry[MOST_CARRY]; struct end ends[MOST_GO]; };    /* piece: with which it goes most */
-
 struct on_her {
     const struct stage *stage;
     int count, few_count, surface_count;

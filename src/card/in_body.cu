@@ -7,15 +7,13 @@
  * Here each place first looks at groups of triangles that lie side by side, then roughly at each triangle of the groups that are left, and exactly at the few left of these:
  *     whether it is in her: at the squares that a triangle lies over, the same whole numbers as in C, and that a group does; then whether a line straight ahead clearly
  *     goes by, in floats, as the card is 64 times as quick in these as in doubles;
- *     which is nearest: at a ball round each, and then at the way to the triangle, in floats. One is passed over only if it surely is further away than a triangle that
- *     was looked at exactly, with more to spare than all floats here can be off. */
+ *     which is nearest: as nearest.h has it. */
 #include "in_body.h"
-#include "groups.h"
+#include "nearest.h"
 #include "kept_room.h"
 
 struct over { int from_x, from_y, to_x, to_y; };             /* the squares that something lies over, the last ones too */
 struct box { struct vec low, high; };
-struct ball { float x, y, z, wide; };                        /* wide: INFINITY for a needle, which is never passed over; -INFINITY for what is not seen from outside, which always is */
 
 struct body_size { int points, triangles, groups, outer_groups, places, poses; double within; };
 
@@ -36,8 +34,6 @@ struct card_body {
     kept_room<struct ball, ON_CARD> balls, group_balls;
     kept_room<int, ON_CARD> answers, inside, inside_count;
 };
-
-__device__ static struct vec exactly(float3 v) { return vec_is(v.x, v.y, v.z); }
 
 /* ---- Each pose: its points as she is seen from the front, and the box round them. One team of threads for each ---- */
 
@@ -61,18 +57,6 @@ __global__ static void lay_flat(struct body_size size, const float3 *at, const s
 
 /* ---- Each triangle in each pose: the squares it lies over, and the ball round it; and of each group ---- */
 
-/* Floats are off by at most half a last digit in each step, and asking of a ball takes six steps. */
-#define FLOATS_OFF 1e-6                      /* of 1; more than ten times what those steps add up to */
-
-__device__ static double far_from(float3 v, struct vec middle) { return long_is(minus(exactly(v), middle)); }
-__device__ static double furthest_of(const float3 *v, int3 corner, struct vec middle) { return fmax(fmax(far_from(v[corner.x], middle), far_from(v[corner.y], middle)), far_from(v[corner.z], middle)); }
-__device__ static struct ball ball_round(struct vec low, struct vec high)    /* not wide yet */
-{
-    struct ball b = { (float)((low.x + high.x) * 0.5), (float)((low.y + high.y) * 0.5), (float)((low.z + high.z) * 0.5), -INFINITY };
-    return b;
-}
-__device__ static struct vec middle_of(struct ball b) { return vec_is(b.x, b.y, b.z); }    /* as it is in floats, so that the ball is right round that */
-
 __global__ static void look_over(struct body_size size, const struct grouped *grouped, const float3 *at, const struct vec *flat, const struct box *boxes, struct over *overs, struct ball *balls)
 {
     const size_t i = (size_t)blockIdx.x * THREADS + threadIdx.x;
@@ -84,11 +68,7 @@ __global__ static void look_over(struct body_size size, const struct grouped *gr
     struct square from = look_square(less_of(less_of(f[g.corner.x], f[g.corner.y]), f[g.corner.z]), box.low), to = look_square(more_of(more_of(f[g.corner.x], f[g.corner.y]), f[g.corner.z]), box.low);
     overs[i] = { from.x, from.y, to.x, to.y };
 
-    const float3 *v = at + (size_t)pose * size.points;
-    struct vec a = exactly(v[g.corner.x]), b = exactly(v[g.corner.y]), c = exactly(v[g.corner.z]);
-    struct ball ball = ball_round(less_of(less_of(a, b), c), more_of(more_of(a, b), c));
-    if (g.outer) ball.wide = is_needle(a, b, c, long_is(minus(box.high, box.low))) ? INFINITY : (float)(furthest_of(v, g.corner, middle_of(ball)) * (1 + FLOATS_OFF));
-    balls[i] = ball;
+    balls[i] = ball_of_triangle(at + (size_t)pose * size.points, g, long_is(minus(box.high, box.low)));
 }
 
 __global__ static void look_over_groups(struct body_size size, const struct grouped *grouped, const float3 *at, const struct over *overs, const struct ball *balls, struct over *group_overs, struct ball *group_balls)
@@ -97,29 +77,13 @@ __global__ static void look_over_groups(struct body_size size, const struct grou
     if (i >= (size_t)size.poses * size.groups) return;
     const int pose = (int)(i / size.groups), first = (int)(i % size.groups) * IN_A_GROUP, after = min(first + IN_A_GROUP, size.triangles);
     const size_t of_pose = (size_t)pose * size.triangles;
-    const float3 *v = at + (size_t)pose * size.points;
     struct over all = overs[of_pose + first];
-    struct vec low = vec_is(INFINITY, INFINITY, INFINITY), high = vec_is(-INFINITY, -INFINITY, -INFINITY);
-    bool any = false, needle = false;
-    for (int t = first; t < after; t++) {
+    for (int t = first + 1; t < after; t++) {
         const struct over o = overs[of_pose + t];
         all = { min(all.from_x, o.from_x), min(all.from_y, o.from_y), max(all.to_x, o.to_x), max(all.to_y, o.to_y) };
-        const struct grouped g = grouped[t];
-        if (!g.outer) continue;
-        any = true;
-        needle = needle || balls[of_pose + t].wide == INFINITY;
-        low = less_of(low, less_of(less_of(exactly(v[g.corner.x]), exactly(v[g.corner.y])), exactly(v[g.corner.z])));
-        high = more_of(high, more_of(more_of(exactly(v[g.corner.x]), exactly(v[g.corner.y])), exactly(v[g.corner.z])));
     }
     group_overs[i] = all;
-    struct ball ball = { 0, 0, 0, -INFINITY };
-    if (any) {
-        ball = ball_round(low, high);
-        double wide = 0;
-        for (int t = first; t < after; t++) if (grouped[t].outer) wide = fmax(wide, furthest_of(v, grouped[t].corner, middle_of(ball)));
-        ball.wide = needle ? INFINITY : (float)(wide * (1 + FLOATS_OFF));
-    }
-    group_balls[i] = ball;
+    group_balls[i] = ball_of_group(at + (size_t)pose * size.points, grouped, balls + of_pose, first, after);
 }
 
 /* ---- Each place in each pose: whether it is in her ---- */
@@ -179,79 +143,14 @@ __global__ static void ask_inside(struct body_size size, const struct grouped *g
 
 /* ---- Each place that is in her: which triangle is nearest ---- */
 
-__device__ static double far_to(struct vec place, const float3 *v, int3 corner)
-{
-    double share[3];
-    return long_is(way_to_triangle(place, exactly(v[corner.x]), exactly(v[corner.y]), exactly(v[corner.z]), share));
-}
-__device__ static float far_to_middle(float3 place, struct ball b)
-{
-    float x = place.x - b.x, y = place.y - b.y, z = place.z - b.z;
-    return sqrtf(x * x + y * y + z * z);
-}
-__device__ static float3 less(float3 a, float3 b) { return make_float3(a.x - b.x, a.y - b.y, a.z - b.z); }
-__device__ static float along(float3 a, float3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-/* About the way from a place to the nearest spot of a triangle, whose corners are seen from the place: as on_triangle has it, in floats, so for a needle it may be any way. */
-__device__ static float3 about_way(float3 a, float3 b, float3 c)
-{
-    const float3 ab = less(b, a), ac = less(c, a);
-    const float b_a = -along(ab, a), c_a = -along(ac, a), b_b = -along(ab, b), c_b = -along(ac, b), b_c = -along(ab, c), c_c = -along(ac, c);
-    if (b_a <= 0 && c_a <= 0) return a;
-    if (b_b >= 0 && c_b <= b_b) return b;
-    if (c_c >= 0 && b_c <= c_c) return c;
-    const float of_a = b_b * c_c - b_c * c_b, of_b = b_c * c_a - b_a * c_c, of_c = b_a * c_b - b_b * c_a;
-    float to_b, to_c;
-    if (of_c <= 0 && b_a >= 0 && b_b <= 0) to_b = b_a / (b_a - b_b), to_c = 0;
-    else if (of_b <= 0 && c_a >= 0 && c_c <= 0) to_b = 0, to_c = c_a / (c_a - c_c);
-    else if (of_a <= 0 && c_b >= b_b && b_c >= c_c) to_c = (c_b - b_b) / (c_b - b_b + b_c - c_c), to_b = 1 - to_c;
-    else { const float all = of_a + of_b + of_c; to_b = of_b / all, to_c = of_c / all; }
-    return make_float3(a.x + ab.x * to_b + ac.x * to_c, a.y + ab.y * to_b + ac.y * to_c, a.z + ab.z * to_b + ac.z * to_c);
-}
-/* So far away a triangle is at least: whichever way one looks, no spot of it is nearer than its first corner that way. If that is the way to its nearest spot, it is as far as that, and
- * for any other way it is only less, so an error in the way does no harm. That of the products along it is taken off: it is less than five half last digits of how far the corners are. */
-__device__ static float at_least(float3 place, float3 a, float3 b, float3 c)
-{
-    a = less(a, place), b = less(b, place), c = less(c, place);
-    const float3 way = about_way(a, b, c);
-    const float furthest = sqrtf(fmaxf(fmaxf(along(a, a), along(b, b)), along(c, c)));
-    return fminf(fminf(along(way, a), along(way, b)), along(way, c)) / sqrtf(along(way, way)) - (float)FLOATS_OFF * furthest;    /* no number if there is no way; then it is not passed over */
-}
-__device__ static float limit_for(double best) { return (float)((best + 2 * MAY_BE_OFF) * (1 + FLOATS_OFF)); }    /* a ball that is further cannot have a nearer one: once for on_triangle, once to spare */
-
 __global__ static void ask_nearest(struct body_size size, int count, const struct grouped *grouped, const float3 *at, const float3 *places_at, const struct ball *balls, const struct ball *group_balls, const int *inside, int *answers)
 {
     const int n = blockIdx.x * THREADS + threadIdx.x;
     if (n >= count) return;
     const int i = inside[n], pose = i / size.places;
-    const float3 p = places_at[i], *v = at + (size_t)pose * size.points;
-    const struct ball *ball = balls + (size_t)pose * size.triangles, *group_ball = group_balls + (size_t)pose * size.groups;
-    const struct vec place = exactly(p);
-
-    /* One to begin with that is near, whichever it is: the triangle whose middle is nearest, in the group whose middle is. */
-    int first = 0, begins = -1;
-    float nearest = INFINITY;
-    for (int g = 0; g < size.outer_groups; g++) { const float far = far_to_middle(p, group_ball[g]); if (far < nearest) { nearest = far; first = g; } }
-    nearest = INFINITY;
-    for (int t = first * IN_A_GROUP; t < min((first + 1) * IN_A_GROUP, size.triangles); t++) { const float far = far_to_middle(p, ball[t]); if (far < nearest && grouped[t].outer) { nearest = far; begins = t; } }
-    double best = size.within;
-    int is = -1;
-    if (begins >= 0) { const double far = far_to(place, v, grouped[begins].corner); if (far < best) { best = far; is = grouped[begins].is; } }
-
-    float limit = limit_for(best);
-    for (int g = 0; g < size.outer_groups; g++) {
-        if (far_to_middle(p, group_ball[g]) - group_ball[g].wide > limit) continue;
-        for (int t = g * IN_A_GROUP; t < min((g + 1) * IN_A_GROUP, size.triangles); t++) {
-            if (t == begins || far_to_middle(p, ball[t]) - ball[t].wide > limit) continue;
-            const int3 corner = grouped[t].corner;
-            if (ball[t].wide != INFINITY && at_least(p, v[corner.x], v[corner.y], v[corner.z]) > limit) continue;
-            const double far = far_to(place, v, corner);
-            if (!(far < best || (far == best && grouped[t].is < is))) continue;
-            best = far;
-            is = grouped[t].is;
-            limit = limit_for(best);
-        }
-    }
-    answers[i] = is;
+    const struct near_by her = { size.triangles, size.outer_groups, grouped, at + (size_t)pose * size.points, balls + (size_t)pose * size.triangles, group_balls + (size_t)pose * size.groups };
+    const struct found best = nearest_of(her, exactly(places_at[i]), size.within, -1, [=](int a, int b) { return grouped[a].is < grouped[b].is; });
+    answers[i] = best.is < 0 ? -1 : grouped[best.is].is;
 }
 
 /* ---- What the program calls ---- */

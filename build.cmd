@@ -36,7 +36,7 @@ if not defined NVCC for /f "delims=" %%i in ('where nvcc.exe 2^>nul') do if not 
 set CARD=-shared -std=c++17 -O3 -fmad=false -Werror all-warnings -cudart static -gencode arch=compute_75,code=sm_120 -gencode arch=compute_75,code=compute_75 -Isrc\shared -Isrc\card -Xcompiler "/utf-8 /O2 /MT /W3"
 if not defined NVCC echo Without NVIDIA's CUDA toolkit build\card.dll is not built: the tools work without the graphics card, and take longer.
 if not defined NVCC goto card_ready
-"%NVCC%" %CARD% -o build\card.dll src\card\library.cu src\card\groups.cu src\card\in_body.cu && goto card_ready
+"%NVCC%" %CARD% -o build\card.dll src\card\library.cu src\card\groups.cu src\card\in_body.cu src\card\hair.cu && goto card_ready
 rem Is it our code, or can this toolkit build nothing at all, as it is older than 13.3 or does not go with this Visual Studio? An empty file tells.
 del /q build\card.dll 2>nul
 type nul >build\obj\nothing.cu
@@ -99,7 +99,7 @@ rem that test is built: those that are left failed. findstr ends when the last c
 del /q build\obj\*.said 2>nul
 set "SOURCES=tests\0_separate\test_*.c tests\1_read\test_*.c tests\2_carry\test_*.c tests\2_change\test_*.c tests\3_clear\test_*.c tests\3_swing\test_*.c tests\4_join\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\7_flow\test_*.c tests\8_make\test_*.c tests\shared\test_*.c tests\run_all.c"
 for %%t in (%SOURCES%) do echo %%t was not compiled>build\obj\%%~nt.said
-(for %%t in (%SOURCES%) do @start "" /b cmd /c "cl %FLAGS% /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO >build\obj\%%~nt.said 2>&1 && del build\obj\%%~nt.said") | findstr "^"
+(for %%t in (%SOURCES%) do @start "" /b cmd /c "cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO >build\obj\%%~nt.said 2>&1 && del build\obj\%%~nt.said") | findstr "^"
 if exist build\obj\*.said (
     type build\obj\*.said 2>nul
     echo The tests named here could not be built.
