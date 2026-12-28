@@ -29,6 +29,9 @@ static const double EVEN_OF_STAY = 0.01;     /* of that, from one frame to the n
 
 enum { FLIES_FOR = 7 };                      /* frames; who is off the floor for less has only changed feet */
 
+/* Why three of these are not less. flies, 0.002 m or 7 m/s2: in the small hops of Drop 1 a single frame, 5294, is up to 6.8 m/s2 off the way of a stone.
+ * bent, 0.2 or 11 degrees beyond what was learned, which has 7 to spare already: of the game's clips, each held against all the others of the same dancer, 185 of 47503 frames go further than that, and 1554
+ * further than 0.05; one that goes further, by 0.24, is no more than standing about, MC_Stand_Idle01_Loop. And for folded arms: W_FOLDED in src/shared/weighed_pulls.h. */
 /* From where on something is a fault, and how far it is brought back once it is one: a little further, so that it does not stop right where it is still seen. */
 static const struct w_limits SEEN = { .slides = 0.012, .in_floor = 0.01, .falls = 0.06, .flies = 0.002, .pushed = 0.0045, .through = 0.012, .bent = 0.2, .changed = 1.25, .fast = 1.2 },
                              PULLED = { .slides = 0, .in_floor = 0.004, .falls = 0.03, .flies = 0.0001, .pushed = 0.0035, .through = 0.002, .bent = 0.1, .changed = 1, .fast = 1 };

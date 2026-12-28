@@ -76,6 +76,14 @@ static void give_time(struct known *k, int her, int side, int from, const struct
     }
 }
 
+/* By how much a foot has to come up to be no deeper in the floor than it may. */
+static double comes_out(const struct w_figure *f, const struct w_pose *p, int side)
+{
+    double low = INFINITY;
+    for (int s = side * W_SOLES / 2; s < (side + 1) * W_SOLES / 2; s++) low = fmin(low, w_on(p, f->soles[s].bone, f->soles[s].at).y);
+    return fmax(-PULLED.in_floor - low, 0);
+}
+
 static void take_feet(struct known *k, int her, double built[SIDES], int *room)
 {
     const int n = k->w.frames;
@@ -95,7 +103,7 @@ static void take_feet(struct known *k, int her, double built[SIDES], int *room)
             for (int f = first; f < after; f++) {
                 const struct vec off = { ball[f].x - middle.x, 0, ball[f].z - middle.z };
                 g[f].stand[side] = s;
-                g[f].ball[side] = plus((struct vec){ middle.x, ball[f].y, middle.z }, times(off, fmin(1, MAY_GIVE / fmax(long_is(off), 1e-9))));
+                g[f].ball[side] = plus((struct vec){ middle.x, ball[f].y + comes_out(&k->figures[her], &p[f], side), middle.z }, times(off, fmin(1, MAY_GIVE / fmax(long_is(off), 1e-9))));
                 g[f].heel[side] = minus(p[f].at[W_ON_SIDE(W_FOOT, side)], ball[f]);
             }
         }

@@ -8,9 +8,9 @@
 
 /* ---- What is wrong ---- */
 
-enum { SOUND, JUMPS, JUMPS_PULLED_BACK, JUMPS_LOW, LEAPS, LEANS, ARMS_CROSS, ARMS_GO_THROUGH } now_does;
+enum { SOUND, JUMPS, JUMPS_PULLED_BACK, JUMPS_LOW, LEAPS, LEANS, ARMS_CROSS, ARMS_GO_THROUGH, HAND_TWISTS, SINKS, FOLDS, FOLDS_AND_TWISTS } now_does;
 enum { WRONG = LINDVERNE, UP_FROM = 380, UP_UNTIL = 404, LEAPS_AT = 392, LEANS_FROM = 370, LEANS_UNTIL = 416, CROSS_FROM = 350, CROSS_AT = 390 };    /* frames; both her feet stand from 370 to 420 */
-static const double A_FRAME = 1 / 60.0, PULLED = 0.2, LEAPT = 0.16, LEANT = 24;    /* s; m; m; degrees */
+static const double A_FRAME = 1 / 60.0, PULLED = 0.2, LEAPT = 0.16, LEANT = 24, TWISTED = 165, SUNK = 0.03;    /* s; m; m; degrees; degrees; m */
 
 /* She goes down, pushes herself off, and flies up and down as a stone does; and in the wrong one she is pulled back at the top within a few frames, as one camera misreads it. */
 static const double LOW = 0.2;                                        /* of how high she would have to jump to be in the air for so long */
@@ -42,6 +42,7 @@ static struct place ankle_of_her(int right, int f)
         at.y += (high + DOWN_BEFORE + sqrt(high * high + PUSHES_OFF * PUSHES_OFF) - sqrt(DOWN_BEFORE * DOWN_BEFORE + PUSHES_OFF * PUSHES_OFF)) / 2;
     }
     if (now_does == LEAPS && !right && f >= LEAPS_AT) at.z += LEAPT * (1 - from_to(f, 420, 450));    /* back while that foot is on its way */
+    if (now_does == SINKS && right) at.y -= SUNK * (from_to(f, 375, 385) - from_to(f, 405, 415));
     return at;
 }
 static struct place hips_go_wrong(int who, int at) { return who == WRONG ? hips_of_her(at) : hips_are(who, at); }
@@ -81,6 +82,19 @@ static struct turn arm_is(int b, int right, int of, int f)
     return of == UPPER_ARM ? then(undone(built[built[b].parent].round), upper) : then(undone(upper), fore);
 }
 
+/* Both hands before her chest, one in the other: the wrists hardly apart, however long her arms are built. */
+static struct turn folded_arm_is(int b, int right, int of)
+{
+    static const double WRISTS = 0.03;                               /* m from her middle */
+    const int upper = UPPER_ARM + right * RIGHT, side = right ? 1 : -1;
+    const struct place elbow_way = one_long((struct place){ side * 0.25, -0.85, 0.45 }), elbow = sum(built[upper].at, by(elbow_way, length_of(off(built[upper + 1].at, built[upper].at))));
+    const double fore = length_of(off(built[upper + 2].at, built[upper + 1].at)), x = (side * WRISTS - elbow.x) / fore, y = 0.35;
+    const struct place out[2] = { elbow_way, { x, y, sqrt(1 - x * x - y * y) } };
+    struct turn is[2];
+    for (int k = 0; k < 2; k++) is[k] = then(shortest(one_long(off(built[upper + k + 1].at, built[upper + k].at)), out[k]), built[upper + k].round);
+    return of == UPPER_ARM ? then(undone(built[built[b].parent].round), is[0]) : then(undone(is[0]), is[1]);
+}
+
 static int they_go_wrong(int who, int moonlit, int b, int at, struct turn *own)
 {
     const int right = b >= OF_LEFT && b < SKIRT, of = right ? b - RIGHT : b, f = at + BEGINS;
@@ -89,6 +103,9 @@ static int they_go_wrong(int who, int moonlit, int b, int at, struct turn *own)
     if (now_does == LEANS && of == ALL) *own = then(leans_by(f), *own);
     if (of >= THIGH && of <= FOOT) *own = leg_is(b, right, of, at);
     if ((now_does == ARMS_CROSS || now_does == ARMS_GO_THROUGH) && (of == UPPER_ARM || of == FOREARM)) *own = arm_is(b, right, of, f);
+    if ((now_does == FOLDS || now_does == FOLDS_AND_TWISTS) && (of == UPPER_ARM || of == FOREARM)) *own = folded_arm_is(b, right, of);
+    if ((now_does == FOLDS || now_does == FOLDS_AND_TWISTS) && of == HAND) *own = built[b].turn;
+    if ((now_does == HAND_TWISTS || now_does == FOLDS_AND_TWISTS) && b == HAND) *own = then(built[b].turn, round_about((struct place){ 1, 0, 0 }, TWISTED * (from_to(f, 350, 385) - from_to(f, 405, 440))));
     return moves;
 }
 
@@ -126,6 +143,11 @@ static double arms_apart(const struct result *r, int outfit)
     double least = 9;
     for (int f = CROSS_FROM; f < 500; f++) { struct posed p = at_frame(r, WRONG, outfit, f); least = min(least, nearest(p.at[FOREARM], p.at[HAND], p.at[FOREARM + RIGHT], p.at[HAND + RIGHT])); }
     return least;
+}
+static double angle_between(struct turn a, struct turn b)            /* degrees */
+{
+    struct turn t = then(a, undone(b));
+    return 2 * atan2(sqrt(t.x * t.x + t.y * t.y + t.z * t.z), fabs(t.w)) * 180 / PI;
 }
 static int others_stay(const struct result *was, const struct result *is) { return same_file(was, is, ELDREDA) && same_file(was, is, DRACAENE); }
 static int stays_outside(const struct result *was, const struct result *is, int from, int until) { as_it_was = *was; return only_there(is, WRONG, from, until); }
@@ -222,6 +244,81 @@ static void arms_go_round(void)
     free_result(&is);
 }
 
+/* No joint has clips to be learned from here, so only what nobody's joint does is wrong. */
+static void a_joint_bends_as_joints_do(void)
+{
+    struct result was = dance_so(HAND_TWISTS), is = weighed("bent");
+    struct posed before = at_frame(&was, WRONG, 0, 395), after = at_frame(&is, WRONG, 0, 395);
+    const double back = angle_between(after.own[HAND], before.own[HAND]);
+    printf("her hand is turned back by %.1f degrees\n", back);
+    check(back > 10 && back < 60, "a hand that is turned too far comes back");
+    check(none_left("a joint is bent too far"), "and is no longer bent too far");
+    check(others_stay(&was, &is), "nobody else changes");
+    free_result(&was);
+    free_result(&is);
+}
+
+static void soles_stay_on_the_floor(void)
+{
+    struct result was = dance_so(SINKS), is = weighed("sinks");
+    const double before = her_bone(&was, 0, 395, TOE + RIGHT).y, after = her_bone(&is, 0, 395, TOE + RIGHT).y;
+    printf("the ball of a foot that was in the floor comes up by %.3f m\n", (after - before) / LARGER[WRONG]);
+    check(after - before > SUNK * 0.6 * LARGER[WRONG], "a foot comes out of the floor");
+    check(none_left("a sole is in the floor"), "and no sole is in it any more");
+    free_result(&was);
+    free_result(&is);
+}
+
+/* Where a bone of somebody is, as the hand of somebody sees it. So it stays if the two are held or folded, wherever they go. */
+static struct place seen_from(const struct result *r, int who, int hand, int other, int bone, int f)
+{
+    struct posed one = at_frame(r, who, 0, f), two = at_frame(r, other, 0, f);
+    return turned_by(undone(one.round[hand]), off(two.at[bone], one.at[hand]));
+}
+static double goes_from(const struct result *was, const struct result *is, int hand, int other, int bone, int from, int until)
+{
+    double most = 0;
+    for (int f = from; f <= until; f++) most = max(most, length_of(off(seen_from(is, WRONG, hand, other, bone, f), seen_from(was, WRONG, hand, other, bone, f))));
+    return most;
+}
+
+static void hands_stay_folded(void)
+{
+    struct result was = dance_so(FOLDS), is = weighed("folds");
+    check(same_dances(&was, &is) && strstr(said, "nothing is wrong"), "folded hands are nothing wrong");
+    free_result(&was);
+    free_result(&is);
+    was = dance_so(FOLDS_AND_TWISTS);
+    is = weighed("folds-twists");
+    struct posed before = at_frame(&was, WRONG, 0, 395), after = at_frame(&is, WRONG, 0, 395);
+    const double turned = angle_between(after.own[HAND], before.own[HAND]), apart = goes_from(&was, &is, HAND, WRONG, HAND + RIGHT, 385, 405), tip = goes_from(&was, &is, HAND, WRONG, FINGER + RIGHT, 385, 405);
+    printf("one of two folded hands is turned back by %.1f degrees; the other goes from its place in it by %.4f m, and its fingers by %.4f\n", turned, apart, tip);
+    check(turned > 5, "one of two folded hands gives way");
+    check(apart < 0.01 && tip < 0.01, "and they stay folded");
+    free_result(&was);
+    free_result(&is);
+}
+
+/* How far the end of her left palm, where her fingers begin, goes at the most; the one who holds it stands still. */
+static double palm_goes(const struct result *was, const struct result *is, int from, int until)
+{
+    double most = 0;
+    for (int f = from; f <= until; f++) most = max(most, length_of(off(her_bone(is, 0, f, FINGER), her_bone(was, 0, f, FINGER))));
+    return most;
+}
+
+static void hands_stay_held(void)
+{
+    of_her[WRONG] = "reach 370-420 left hand right Dracaene\n";
+    struct result was = dance_so(LEANS), is = weighed("held");
+    const double came = her_bone(&is, 0, 393, SPINE2).z - her_bone(&was, 0, 393, SPINE2).z, apart = palm_goes(&was, &is, 372, 418);
+    printf("her chest goes elsewhere by %.3f m, and her palm from the hand that it holds by %.4f\n", came, apart);
+    check(came > 0.05 && apart < 0.03 && same_file(&was, &is, DRACAENE), "whoever is brought over her feet still holds the hand of the other");
+    of_her[WRONG] = "";
+    free_result(&was);
+    free_result(&is);
+}
+
 static void the_same_without_the_card(void)
 {
     static const struct { const char *before, *what; } WAYS[] = { { "set WITHOUT_CARD=1&& ", "without the graphics card it comes to the same bits" }, { "set WITHOUT_CARD=1&& set OMP_NUM_THREADS=1&& ", "and on one core" }, { "set CARD_STOPS_AFTER=700&& ", "and if the card stops on the way" } };
@@ -263,6 +360,10 @@ int main(void)
     feet_do_not_leap();
     nobody_hangs_over_no_feet();
     arms_go_round();
+    a_joint_bends_as_joints_do();
+    soles_stay_on_the_floor();
+    hands_stay_folded();
+    hands_stay_held();
     the_same_without_the_card();
     it_keeps_to_its_frames();
     printf("%d right, %d wrong\n", passed, failed);

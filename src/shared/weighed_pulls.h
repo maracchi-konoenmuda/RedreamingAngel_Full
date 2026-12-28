@@ -9,7 +9,7 @@
 #include "weighed_pose.h"
 
 #define W_NEAR_HER 2.4                       /* m from hips to hips; from further away nobody reaches another */
-#define W_FOLDED 0.025                       /* m; so much deeper wrists and hands may lie in each other and against her chest while they are folded, as fingers then lie between fingers; clear.exe looks at the chest */
+#define W_FOLDED 0.025                       /* m; so much deeper wrists and hands may lie in each other and against her chest while they are folded, as fingers then lie between fingers; clear.exe looks at the chest. In the game's clips folded hands go so deep: 0.027 beyond the usual between hands in Gal_Special_Loop, 0.022 to 0.025 of a forearm in the body in MC_Stand_Photo and Gal_Think_End */
 
 BOTH_WAYS void w_push(struct w_pulls *u, int bone, struct vec at, int other_her, int other_bone, struct vec there, struct vec way, double wrong, double firm, double counts)
 {
