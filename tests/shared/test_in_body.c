@@ -193,6 +193,7 @@ int main(int count, char **word)
     CreateDirectoryA("build\\tests\\in_body\\alone", NULL);
     sprintf_s(elsewhere, sizeof elsewhere, "build\\tests\\in_body\\alone\\alone.exe");
     check(CopyFileA(word[0], elsewhere, FALSE) != 0, "it is put where there is no library");
+    _putenv_s("WITHOUT_CARD", "");                           /* these tests may be run with it set, and then it would say that */
     check(!run("", elsewhere) && strstr(said, WITHOUT) && strstr(said, "no card.dll"), "they are right without the library, and it says so");
     if (failed) printf("%s", said);
     printf("%d passed, %d failed\n", passed, failed);
