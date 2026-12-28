@@ -165,3 +165,10 @@ void surface_place(const struct surface *s, const struct stage *stage, int f, st
     }
     for (int i = 0; i < s->spot_count; i++) at->out[i] = unit_vec(at->out[i]);
 }
+
+struct vec surface_low(const struct surface *s, const struct surface_at *at)
+{
+    struct vec low = { INFINITY, INFINITY, INFINITY };
+    for (int i = 0; i < 3 * s->body.count; i++) low = less_of(low, exactly(at->points[s->body.corners[i / 3][i % 3]]));
+    return low;
+}

@@ -7,13 +7,23 @@
  * is not used. How to add a question: src/card/README.md. */
 #pragma once
 #include "both_ways.h"
+#include "held_off.h"
 
-enum { CARD_ASKS_AS = 1 };
+enum { CARD_ASKS_AS = 2 };
 
 /* Of places in somebody's poses: whether they are in her, and which triangle of her surface is nearest (in_body.h). One pose after another; a body and its places
  * have as many points in each. The room is the library's own, from where the card fetches things fastest. */
 struct card_body;
 struct card_poses { float (*body)[3], (*places)[3]; struct ahead_of *of; };
+
+/* Of long hair in many frames: pushes the points of its locks, one after another, off the surfaces that it lies on (held_off.h). First each surface is laid there in every frame; then each
+ * question says in which frames, where the bones are that carry the points, and where the pieces end; and gets back where they end after that push. Several may have hair there at a time. */
+struct card_hair;
+struct card_hair_size { int frames, surfaces, points, bones, pieces; double off; };    /* bones: only those that carry points. off: m; so far the points are kept off */
+struct card_surface { int points, spots, triangles; const int (*corners)[3], *spot; const bool *border, *neck; };    /* spot: of each point; border, neck: of each spot */
+struct card_laid { float (*points)[3]; struct vec *out, *low; };    /* of one frame after another: its points, which way is out at each spot, and the least corner of the box round all triangles */
+struct card_hung { int *frames; struct vec *at; struct quat *round; struct vec *ends; };    /* frames: counted from the first that was laid, none twice; and of one after another its bones and pieces */
+struct card_pushed { const struct vec *ends; const int *any; };    /* any: of each frame, whether anything was pushed */
 
 struct card_asks {
     const char *(*begin)(void);              /* NULL, or why there is no card to ask */
@@ -23,6 +33,13 @@ struct card_asks {
     struct card_poses (*body_room)(struct card_body *body, int poses);    /* to be filled in before asking; all NULL if there is none */
     const int *(*body_ask)(struct card_body *body, int poses);            /* of each place in each pose: the triangle, or -1. NULL if it did not work */
     void (*body_end)(struct card_body *body);
+
+    struct card_hair *(*hair_begin)(const struct card_hair_size *size, const struct card_surface *surfaces, const struct lock_point *points);
+    struct card_laid (*hair_lay_room)(struct card_hair *hair, int surface, int frames);    /* to be filled in before these are laid; all NULL if there is none */
+    bool (*hair_lay)(struct card_hair *hair, int surface, int first, int frames);
+    struct card_hung (*hair_room)(struct card_hair *hair, int count);                      /* to be filled in before a push */
+    struct card_pushed (*hair_push)(struct card_hair *hair, int count);                    /* both NULL if it did not work */
+    void (*hair_end)(struct card_hair *hair);
 };
 
 /* The one function that the library gives out, by this name. NULL if it goes by another number. */

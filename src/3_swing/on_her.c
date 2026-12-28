@@ -205,7 +205,14 @@ bool keeper_push(struct keeper *k, struct hanging *hair)
 {
     bool any = false;
     for (int i = 0; i < hair->count; i++) k->was[i] = k->now[i] = hair->pieces[i].at;
-    for (int i = 0; i < k->count * k->o->surface_count; i++) if (k->touches[i].there && touch_push(&k->points[i / k->o->surface_count], &k->touches[i], k->off, k->was, k->now)) any = true;
+    for (int i = 0; i < k->count * k->o->surface_count; i++) {
+        const struct lock_point *p = &k->points[i / k->o->surface_count];
+        if (!k->touches[i].there) continue;
+        struct to_move m = touch_misses(p, &k->touches[i], k->off, k->was, k->now);
+        if (!m.missing) continue;
+        touch_push(p, &k->touches[i], m, k->now);
+        any = true;
+    }
     for (int i = 0; i < hair->count; i++) hair->pieces[i].at = k->now[i];
     return any;
 }

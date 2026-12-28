@@ -1,7 +1,7 @@
 /* held_off.h: a point of long hair and the surface that it lies on: where the point is, whether it is too near, and how it pushes the pieces of the hair off.
  * In:     where the bones are; where on the surface the point is nearest to (both_ways.h); where the pieces of the hair end
  * Out:    these ends, pushed so that the point is far enough off
- * Test:   tests/3_swing/test_near.c
+ * Test:   tests/3_swing/test_pushed_off.c
  *
  * Read by C and by CUDA, as both_ways.h, so that both give the same to the last digit. */
 #pragma once
@@ -89,18 +89,24 @@ BOTH_WAYS bool touch_is(struct vec place, struct vec on, double far_off, const d
 #define NO_SQUARE 1e-4                       /* what moves a piece's end by a share whose square is less moves none */
 #define LEAST_SQUARE 0.15                    /* a spot far up a piece moves that one's end by no more than if its share's square were so much */
 
-/* was: the end of each piece when it was seen where the point is; now: where the points before this one have pushed it. False if there is nothing to push. */
-BOTH_WAYS bool touch_push(const struct lock_point *p, const struct touch *t, double off, const struct vec *was, struct vec *now)
+/* was: the end of each piece when it was seen where the point is; now: where the points before this one have pushed it. */
+struct to_move { double missing, square; };  /* missing: m, so much further it has to go; 0: nothing is to be pushed */
+
+BOTH_WAYS struct to_move touch_misses(const struct lock_point *p, const struct touch *t, double off, const struct vec *was, const struct vec *now)
 {
     struct vec is = t->place;
-    double square = 0;
+    struct to_move m;
+    m.square = 0;
     for (int e = 0; e < p->end_count; e++) {
         const struct end *end = &p->ends[e];
         is = plus_times(is, minus(now[end->piece], was[end->piece]), end->share);
-        square += end->share * end->share;
+        m.square += end->share * end->share;
     }
-    double missing = off - inner(minus(is, t->on), t->out);
-    if (missing <= 0 || square < NO_SQUARE) return false;
-    for (int e = 0; e < p->end_count; e++) now[p->ends[e].piece] = plus_times(now[p->ends[e].piece], t->out, missing * p->ends[e].share / fmax(square, LEAST_SQUARE));
-    return true;
+    m.missing = off - inner(minus(is, t->on), t->out);
+    if (m.missing <= 0 || m.square < NO_SQUARE) m.missing = 0;
+    return m;
+}
+BOTH_WAYS void touch_push(const struct lock_point *p, const struct touch *t, struct to_move m, struct vec *now)
+{
+    for (int e = 0; e < p->end_count; e++) now[p->ends[e].piece] = plus_times(now[p->ends[e].piece], t->out, m.missing * p->ends[e].share / fmax(m.square, LEAST_SQUARE));
 }

@@ -133,6 +133,12 @@ int main(void)
     check(run_on("dance.txt", "set OMP_NUM_THREADS=1&& ", "Two", "one-core") == 0, "one core does it too");
     struct result alone = carried("one-core");
     check(same_dances(&alone, &r), "one core gives the same bytes as all of them");
+    check(run_on("dance.txt", "set WITHOUT_CARD=1&& ", "Two", "no-card") == 0 && strstr(said, "It goes on without the graphics card"), "it is done without the graphics card too, and that is said");
+    struct result in_c = carried("no-card");
+    check(same_dances(&in_c, &r), "and gives the same bytes as with it");
+    check(run_on("dance.txt", "set WITHOUT_CARD=1&& set OMP_NUM_THREADS=1&& ", "Two", "no-card-one-core") == 0, "one core does that too");
+    struct result in_c_alone = carried("no-card-one-core");
+    check(same_dances(&in_c_alone, &r), "and gives the same bytes");
     of_her[DRACAENE] = HAIR_HANGS;
     write_text();
     check(run_on("dance.txt", "", "Two", "refused") && strstr(said, "lies-on"), "hair that lies on nobody knows what is refused");

@@ -11,7 +11,7 @@
 | `--frames 1200-1440` | these frames of the timeline instead of the section's |
 | `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
 
-How long it took is printed for each of them and in all, and how much of it went to long hair. That is most of it: Drop 1, 12 seconds of the dance, took 42 to 78 seconds with it, while a game ran on the same computer, and 4 without.
+How long it took is printed for each of them and in all, and how much of it went to long hair. The graphics card does part of that; without it all is the same bit by bit, and takes some seconds longer.
 
 ## When
 
@@ -55,7 +55,7 @@ Each piece is drawn to where it would be if it had only gone along with what it 
 
 **Where it ends** nothing goes over yet: the next section has its hair and clothes as they were. Working out that one too cures it, or [`join.exe`](../4_join/README.md), which `make.exe` has do so. Behind the section's last frame the dance that is there counts, as evening out looks 8 frames ahead.
 
-**What stays.** Every frame outside the section, and all that does not hang, is the same bit by bit. One core gives the same bytes as all.
+**What stays.** Every frame outside the section, and all that does not hang, is the same bit by bit. One core gives the same bytes as all, and as the graphics card.
 
 ## What hangs how
 
@@ -76,4 +76,5 @@ That stands in the dance's text, for each dancer, and what each number means the
 | `surface.c` | what the hair lies on: the triangles of her and of her cape as they are drawn in a frame |
 | `near.c` | the triangle that is nearest to a point, by a tree of boxes round all of them |
 | `moved_off.c` | moves evened-out hair off her for good |
+| `by_card.c` | has the graphics card push it in all frames at once |
 | `stage.c` | where her bones are on the stage in each frame |
