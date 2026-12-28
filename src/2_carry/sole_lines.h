@@ -13,5 +13,5 @@ bool lowest_edges_open(const wchar_t *path, struct lowest_edges *edges, char why
 void lowest_edges_free(struct lowest_edges *edges);
 
 struct sole_lines { int pictures; double *away[SIDES]; };    /* m from where the camera stood; NAN where the shoe is hidden, or does not lie flat on the floor */
-void sole_lines_find(const struct lowest_edges *edges, const char *dancer, const struct seen *seen, const struct studio *still, const struct camera_moves *moves, struct sole_lines *lines);
+bool sole_lines_find(const struct lowest_edges *edges, const char *dancer, const struct seen *seen, const struct studio *still, const struct camera_moves *moves, struct sole_lines *lines);
 void sole_lines_free(struct sole_lines *lines);

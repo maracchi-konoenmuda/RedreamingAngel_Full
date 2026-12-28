@@ -133,9 +133,11 @@ static bool put_camera_right(const struct cast *cast, struct read *r, char *why)
     for (int k = 0; k < r->count; k++) {
         struct lowest_edges edges;
         bool has_outlines = r->outlines[k][0] && result_is_there(r->outlines[k]);
+        if (r->outlines[k][0] && !has_outlines) printf("%ls is not there: how far away the dancers are goes by the reading alone in its frames\n", r->outlines[k]);
         if (has_outlines && !lowest_edges_open(r->outlines[k], &edges, because)) return blame(r->outlines[k], because, why);
         for (int i = 0; i < cast->count; i++) {
-            if (has_outlines) sole_lines_find(&edges, cast->dancers[i].text->name, &r->parts[i][k], &r->studio, &r->moves, &r->soles[i][k]);
+            if (has_outlines && !sole_lines_find(&edges, cast->dancers[i].text->name, &r->parts[i][k], &r->studio, &r->moves, &r->soles[i][k]))
+                printf("nobody in %ls is called %s: how far away she is there goes by the reading alone\n", r->outlines[k], cast->dancers[i].text->name);
             seen_as_still(&r->parts[i][k], &r->studio, &r->moves);
         }
         if (has_outlines) lowest_edges_free(&edges);

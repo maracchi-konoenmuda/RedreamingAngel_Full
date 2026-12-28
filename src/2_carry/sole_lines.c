@@ -102,7 +102,7 @@ static double line_says(const struct lowest_edges *e, const short *rows, int own
     return fabs(middle - read) < FAR_FROM_READ ? middle : NAN;
 }
 
-void sole_lines_find(const struct lowest_edges *e, const char *dancer, const struct seen *s, const struct studio *still, const struct camera_moves *moves, struct sole_lines *lines)
+bool sole_lines_find(const struct lowest_edges *e, const char *dancer, const struct seen *s, const struct studio *still, const struct camera_moves *moves, struct sole_lines *lines)
 {
     static const char *const JOINTS[SIDES][ON_FOOT] = { { "LeftFoot", "LeftToeBase", "LeftToeEnd" }, { "RightFoot", "RightToeBase", "RightToeEnd" } };
     int joints[SIDES][ON_FOOT], own = 0, first = (int)floor(s->begins * FRAMES_A_SECOND + 0.5);
@@ -119,6 +119,7 @@ void sole_lines_find(const struct lowest_edges *e, const char *dancer, const str
         for (int side = 0; side < SIDES; side++) shoes[side] = shoe_seen(s, joints[side], &view, p);
         for (int side = 0; side < SIDES; side++) lines->away[side][p] = line_says(e, e->rows + (size_t)frame * e->dancers * MASK_WIDE, own, &shoes[side], &shoes[1 - side], &view);
     }
+    return own < e->dancers;
 }
 
 void sole_lines_free(struct sole_lines *lines)

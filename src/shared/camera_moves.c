@@ -5,6 +5,7 @@
 #include "camera_moves.h"
 #include "dance_text.h"
 #include "memory.h"
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,7 +25,7 @@ bool camera_moves_open(const wchar_t *studio_path, struct camera_moves *m, char 
     *m = (struct camera_moves){ 0 };
     if (_snwprintf_s(path, _countof(path), _TRUNCATE, L"%.*s%s", dot ? (int)(dot - studio_path) : (int)wcslen(studio_path), studio_path, ENDS_ON) < 0) return refuse(why, "its path is too long.");
     FILE *file = _wfopen(path, L"r");
-    if (!file) return true;
+    if (!file) return errno == ENOENT || refuse(why, "%ls cannot be read.", path);
     bool right = true;
     for (int number = 1; right && fgets(line, sizeof line, file); number++) {
         struct camera_line to;

@@ -187,7 +187,7 @@ static void by_a_line_that_names_it(void)
     int same = 1;
     for (int who = 0; who < THREE; who++) same &= same_bytes(r.movements[who], asked_for.movements[who]) && same_bytes(r.dances[who][0], asked_for.dances[who][0]) && !same_bytes(r.movements[who], as_it_was.movements[who]);
     check(same, "and gives just what it gives if its folder is named");
-    system("xcopy /e /i /q /y " HERE_NARROW "\\7_read_again\\Two \"" HERE_NARROW "\\7_read_again\\Two, once more\" >nul");
+    system("xcopy /e /i /q /y " HERE_NARROW "\\7_read_again\\Two \"" HERE_NARROW "\\7_read_again\\Two, once more\" >nul <nul");
     more_text = "reading 210-569 " READING_BEGINS " 7_read_again/Two, once more   dancers.outlines\n";
     write_text();
     check(carry_with("", "--earlier Two", "by-its-line") == 0, "a reading's folder may have blanks in its name, as a section may");
@@ -506,7 +506,6 @@ static void who_stands_still_does_not_twitch(void)
     write_readings();
 }
 
-/* Whoever turns on the ball of a foot keeps that ball on its spot, and the ankle swings round it. A flat shoe is longer than one with a high heel, so the dancer's ankle swings wider than ours. */
 /* The neck of the reading is two bones, and ours is one: that has to point where both do together. */
 static void leans_the_neck(void)
 {
@@ -532,6 +531,7 @@ static void leans_the_neck(void)
     write_readings();
 }
 
+/* Whoever turns on the ball of a foot keeps that ball on its spot, and the ankle swings round it. A flat shoe is longer than one with a high heel, so the dancer's ankle swings wider than ours. */
 static void turns_on_the_ball_of_a_foot(void)
 {
     double aside = 0, slides = 0, turned = 0;
@@ -623,6 +623,22 @@ static void lifted_at_its_ends(void)
     printf("  and before the first stand it is %.1f cm up\n", up[0] * 100);
     check(fabs(up[0] - 0.1) < 0.012, "and before it stands for the first time");
     free_result(&r);
+
+    they.paces = 1;
+    write_readings();
+    for (int is_said = 0; is_said < 2; is_said++) {
+        of_her[DRACAENE] = is_said ? "foot 252-345 left drags\n" : "foot 252-345 left air\n";
+        write_text();
+        carry_with("", "--frames 252-460 Two", "drags-from-the-beginning");
+        r = carried("drags-from-the-beginning");
+        up[is_said] = 0;
+        for (int f = 0; f < 90; f++) up[is_said] = max(up[is_said], bone_at(&r, DRACAENE, STORED, f, TOE).y - 0.04);
+        free_result(&r);
+    }
+    printf("  one that is said to drag there is at most %.1f cm up, and %.1f in the air\n", up[1] * 100, up[0] * 100);
+    check(up[1] < 0.03 && up[0] > 0.06, "and one that drags before it stands for the first time stays low");    /* evening it out leaves a little of so high a step */
+    they.paces = 0;
+    write_readings();
     dance_begins = SONG_BEGINS;
     of_her[DRACAENE] = "";
 }
@@ -732,6 +748,18 @@ static void what_the_text_says(void)
     printf("  who stands elsewhere has her hips up to %.1f cm off there and her feet %.1f, a foot slides %.2f mm a frame, and at the ends it is %.2f mm\n", off_place * 100, foot_off * 100, slid * 1000, at_ends * 1000);
     check(off_place < 0.02 && foot_off < 0.03, "and hips and feet are there, as far off as the line says, and nobody else's");
     check(slid < 0.001 && at_ends < 0.003, "without a foot that slides, and at both ends all is as it was, but for 3 mm that nobody sees");
+    of_her[ELDREDA] = "elsewhere 365-382 right 0.2\nelsewhere 383-400 right 0.2\n";
+    check(carry("one-after-another") == 0, "one line may follow right after another");
+    r = carried("one-after-another");
+    double furthest = 0, nearest = 1;
+    for (int f = 300; f < 460; f++) {
+        double right = bone_at(&plain, ELDREDA, 0, f, PELVIS).x - bone_at(&r, ELDREDA, 0, f, PELVIS).x;
+        furthest = max(furthest, right);
+        if (f >= 368 && f < 398) nearest = min(nearest, right);
+    }
+    printf("  and by two lines, one after another, that say 20 cm she is %.1f to %.1f cm off\n", nearest * 100, furthest * 100);
+    check(furthest < 0.22 && nearest > 0.18, "and then the two do not add up");
+    free_result(&r);
     of_her[ELDREDA] = "";
     free_result(&plain);
 }

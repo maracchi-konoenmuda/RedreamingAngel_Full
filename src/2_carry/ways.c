@@ -36,9 +36,10 @@ static void first_try(struct way *w, struct stretch of, const struct dance_text 
     free(raw);
 }
 
-/* What the dance's text has her go off the studio's place. At an end where the dance around it stays as it is, nothing. */
+/* What the dance's text has her go off the studio's place. At an end where the dance around it stays as it is, nothing. Where one line follows soon after another she goes over from the one to the other. */
 static void go_elsewhere(struct way *w, struct stretch of, const struct dance_text *text)
 {
+    double *all = room_for(of.count, sizeof *all);
     for (int i = 0; i < text->elsewhere_count; i++) {
         const struct elsewhere_text *e = &text->elsewheres[i];
         if (e->dancer != w->dancer) continue;
@@ -47,9 +48,14 @@ static void go_elsewhere(struct way *w, struct stretch of, const struct dance_te
             if (!of.free_in) there = fmin(there, eased((double)f / GOES_ELSEWHERE));
             if (!of.free_out) there = fmin(there, eased((double)(of.count - f) / GOES_ELSEWHERE));
             w->elsewhere[f] = plus_times(w->elsewhere[f], (struct vec){ e->x, 0, e->z }, there);
+            all[f] += there;
         }
     }
-    for (int f = 0; f < of.count; f++) w->added[f] = plus(w->added[f], w->elsewhere[f]);
+    for (int f = 0; f < of.count; f++) {
+        if (all[f] > 1) w->elsewhere[f] = times(w->elsewhere[f], 1 / all[f]);
+        w->added[f] = plus(w->added[f], w->elsewhere[f]);
+    }
+    free(all);
 }
 
 static struct vec on_stage(const struct way *w, int f) { return plus_times(w->added[f], over_floor(w->hips[f]), w->strides); }

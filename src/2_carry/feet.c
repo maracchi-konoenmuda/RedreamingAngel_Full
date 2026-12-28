@@ -109,12 +109,12 @@ static void set_foot_down(const struct vec *ball, const struct stood *foot, cons
         for (int f = r.first; f < r.after; f++) { raw[f] = minus(foot->spots[i], ball[f]); on[f] = 1; }
         if (i) step_over(ball, raw, all.runs[i - 1].after - 1, r.first, ends->floor, said_to_drag(said, side, all.runs[i - 1].after, r.first - 1));
     }
-    for (int f = 0; f < n; f++) if (said_to_drag(said, side, f, f)) raw[f].y = ends->floor - ball[f].y;
     if (all.count) {
         struct run first = all.runs[0], last = all.runs[all.count - 1];
         for (int f = 0; f < first.first; f++) raw[f] = raw[first.first];
         for (int f = last.after; f < n; f++) raw[f] = raw[last.after - 1];
     }
+    for (int f = 0; f < n; f++) if (said_to_drag(said, side, f, f)) raw[f].y = ends->floor - ball[f].y;
     for (int i = 0; i < said->count; i++) {
         const struct foot_text *line = &said->lines[i];
         int first = max(line->frames.first - of.first, 0), last = min(line->frames.last - of.first, n - 1);
