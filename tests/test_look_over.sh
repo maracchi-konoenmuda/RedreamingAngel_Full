@@ -32,6 +32,7 @@ cat > "$place/agy" <<'A'
 #!/bin/sh
 if [ "$1" = usage ]; then echo "Gemini Models	Weekly Limit Remaining	${LEFT:-90}%"; echo "Claude and GPT models	Weekly Limit Remaining	1%"; exit; fi
 [ -z "$SILENT" ] || exit 3
+[ -z "$SLOW" ] || { : > "$NOTES.now.$$"; sleep 1; ls "$NOTES".now.* | wc -l >> "$NOTES.at-once"; rm -f "$NOTES.now.$$"; }
 frames=$(printf '%s' "$2" | sed -n 's/.*frame from \([0-9]*\) to \([0-9]*\)[,.].*/\1 \2/p')
 echo "$frames $(ls | grep -c jpg) $(cat 1.jpg 2.jpg 3.jpg | grep -o '\(front\|side\|back\)-[a-z]*' | tr '\n' ' ')" >> "$NOTES"
 case "$frames" in
@@ -85,6 +86,9 @@ LOOKS=far; look 0 95 "$place/far" Somebody
 awk '$2 == "drag" && $1 > 5 { print $1; exit }' "$her/front/script.txt" | awk '{ exit !($1 > 5 + 11 / 60) }'; check $? "the camera stands still as long as she only sways"
 LOOKS="far near"; LEFT=5; export LEFT; look 0 95 "$place/little" Somebody
 [ $code -ne 0 ] && [ -z "$(ls "$place/little/Somebody/answers")" ] && printf '%s' "$said" | grep -q "quota is nearly used up"; check $? "it stops when the quota runs out"
+LEFT=15; SLOW=1; export SLOW; look 0 95 "$place/scarce" Somebody
+[ "$(sort -n "$NOTES.at-once" | tail -n 1 | tr -d ' ')" = 1 ] && [ "$(ls "$place/scarce/Somebody/answers" | grep -c 'near.*txt$')" = 3 ]; check $? "with little of the quota left it asks one after another, as what is on its way is not counted yet"
+unset SLOW
 unset LEFT; SILENT=1; export SILENT; look 0 11 "$place/silent" Another
 [ $code -ne 0 ] && printf '%s' "$said" | grep -q "2 questions have no answer"; check $? "without agy it says that the check is missing"
 look 5 1 "$place/none"; [ $code -ne 0 ]; check $? "frames that go backwards are refused"

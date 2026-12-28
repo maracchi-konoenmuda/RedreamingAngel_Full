@@ -21,6 +21,7 @@ WIDTH=${WIDTH:-400}; HEIGHT=${HEIGHT:-624}     # of one frame, in pixels
 LOOKS=${LOOKS:-far}          # far: every STRIDEth frame, so that one sheet shows whole steps; "far near": then every frame too, which costs STRIDE times as much
 STRIDE=${STRIDE:-8} 
 LEAST_LEFT=${LEAST_LEFT:-10} # percent of the quota; below that no more is asked
+EACH_COSTS=${EACH_COSTS:-4}  # percent that one question may still take while its answer is on the way
 
 say() { echo "$(date +%H:%M:%S) $*"; }
 
@@ -147,17 +148,32 @@ left() { "$AGY" usage 2>/dev/null | awk '/^Gemini/ { for (i = 1; i <= NF; i++) i
 
 answered() { grep -Eqi '[|].*[|].*[|].*[|]|[|] *nothing' "$1"; }
 
+# The quota shows only what is answered. So each question on its way counts as much as it may cost, and the next waits until there is room for it.
+allowed() {   # <name of the question>; one after another, or two would both take the last of it
+    while :; do
+        while ! mkdir "$out/asking/lock" 2>/dev/null; do sleep 0.2; done
+        others=$(ls "$out/asking" | grep -vc '^lock$')
+        if [ $(($(left) - (others + 1) * EACH_COSTS)) -ge "$LEAST_LEFT" ]; then may=0; : > "$out/asking/$1"; elif [ "$others" -eq 0 ]; then may=1; else may=2; fi
+        rmdir "$out/asking/lock"
+        [ $may = 2 ] || return $may
+        sleep 2
+        [ ! -f "$out/stopped" ] || return 1
+    done
+}
+
 ask() {   # <dancer> <near or far> <number of the sheet>
     answer="$out/$1/answers/$2-$3"; sheets="$out/$1/sheets"
     [ -s "$answer.txt" ] || [ -f "$out/stopped" ] && return 0
-    [ "$(left)" -ge "$LEAST_LEFT" ] || { : > "$out/stopped"; return 0; }
+    allowed "$1-$2-$3" || { : > "$out/stopped"; return 0; }
     each=1; [ "$2" = near ] || each=$STRIDE
     from=$((first + (${3#"${3%%[!0]*}"} - 1) * frames * each)); to=$((from + (frames - 1) * each))
     while [ $to -gt "$last" ]; do to=$((to - each)); done
     for try in 1 2; do
         FORM=own sh "$here/ask_gemini.sh" "$(question "$2" $from $to)" "$sheets/front-$2-$3.jpg" "$sheets/side-$2-$3.jpg" "$sheets/back-$2-$3.jpg" \
-            > "$answer.none" 2>&1 && answered "$answer.none" && { mv "$answer.none" "$answer.txt"; return 0; }
+            > "$answer.none" 2>&1 && answered "$answer.none" && { mv "$answer.none" "$answer.txt"; break; }
     done
+    rm -f "$out/asking/$1-$2-$3"
+    return 0
 }
 
 # --- The list -------------------------------------------------------------------------------------------------------------------------------
@@ -195,10 +211,10 @@ dance=$1; first=$2; last=$3; out=$4; shift 4
 [ -f "$dance" ] || { echo "$dance is not there" >&2; exit 1; }
 [ "$first" -ge 0 ] && [ "$last" -ge "$first" ] || { echo "the frames go from a first to a last" >&2; exit 1; }
 command -v "$VIEWER" > /dev/null || { echo "$VIEWER is not there: build it, or name it as VIEWER" >&2; exit 1; }
-mkdir -p "$out" && rm -f "${out:?}/stopped" || exit 1
+mkdir -p "$out" && rm -rf "${out:?}/stopped" "${out:?}/asking" && mkdir "$out/asking" || exit 1
 [ $# -gt 0 ] || set -- $(awk '$1 == "dancer" { print $2 }' "$dance" | tr -d '\r')
 frames=$((ACROSS * DOWN))
-export VIEWER DATA FFMPEG AGY LONGEST ACROSS DOWN WIDTH HEIGHT STRIDE LEAST_LEFT here dance first last out frames
+export VIEWER DATA FFMPEG AGY LONGEST ACROSS DOWN WIDTH HEIGHT STRIDE LEAST_LEFT EACH_COSTS here dance first last out frames
 side_by_side() { LOOK_OVER_JOB=1 xargs -P "$1" -L 1 sh "$here/look_over.sh"; }
 
 say "Where they are, in each frame"
