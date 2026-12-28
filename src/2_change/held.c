@@ -12,7 +12,8 @@ static bool make_held(struct change *c, const char *words, char *why)
 {
     static const double TOLD = 0.01;                 /* m; two hands that are held do not come apart by less */
     const struct skeleton *s = &c->her->s;
-    if (words[strspn(words, " ")] || c->line->parts & ~(1u << CHANGES_LEFT_ARM | 1u << CHANGES_RIGHT_ARM)) return refuse(why, "held needs %s", c->kind->needs);
+    const unsigned arms = 1u << CHANGES_LEFT_ARM | 1u << CHANGES_RIGHT_ARM, hands = 1u << CHANGES_LEFT_HAND | 1u << CHANGES_RIGHT_HAND;    /* an arm is meant with its hand */
+    if (words[strspn(words, " ")] || !(c->line->parts & arms) || c->line->parts & ~(arms | hands)) return refuse(why, "held needs %s", c->kind->needs);
     struct moves first;
     struct posed p, before;
     body_take(c->her, c->when.all.first - c->sources[c->dancer].begins, c->count, &first);
