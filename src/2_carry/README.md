@@ -50,6 +50,7 @@ The text explains each of these lines where it stands.
 | `studio-floor` | how the studio's floor lies on our stage |
 | `shoulders` | somebody's shoulders go so much higher than usual in the game's clips for an arm that is lifted so high. That is where they start from; what the dancer does otherwise than usual is added |
 | `lost` | from when until when a dancer cannot be seen at all: how far away they seem to be then does not count, and is taken from before and after |
+| `elsewhere` | from when until when a dancer stands off the place that the studio's floor gives, as the audience sees it: `elsewhere 2078-2196 right 0.24 back 0.12`. Two thirds of a second before that the way there begins, and as long after it the way back ends. A foot stands as far off as is right in the middle of its stand, and gets there by the step before; so choose frames in which one stands there with both feet. Steps and reaching hands are made for the new place |
 | `foot` | which foot stands, is in the air, or is lifted and how high, where the reading has it wrong |
 | `reach` | from when until when a hand is at a cheek, at a hip, or in another dancer's hand |
 

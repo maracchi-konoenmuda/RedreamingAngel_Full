@@ -43,6 +43,7 @@ struct reading_text {
 
 /* What somebody looked up in the video for one dancer, or wants otherwise than it was read. dancer: which of dance_text.dancers; side: 0 left, 1 right. */
 struct lost_text { struct frames frames; int dancer; };    /* she cannot be seen at all */
+struct elsewhere_text { struct frames frames; int dancer; double x, z; };    /* m on the stage that she is off where the studio has her, to the audience's left and towards them */
 enum foot_is { FOOT_STANDS, FOOT_IN_AIR, FOOT_LIFTED, FOOT_WORDS };
 struct foot_text { struct frames frames; int dancer, side; enum foot_is is; double high; };    /* high: m, for a foot that is lifted: so high its ball goes */
 enum reaches { REACHES_CHEEK, REACHES_HIP, REACHES_HAND, REACHES_WORDS };
@@ -110,10 +111,11 @@ struct dance_text {
     wchar_t movement[FILE_ROOM];         /* the folder of the movement as it is, <dancer>.motion of each */
     wchar_t stretches[FILE_ROOM];        /* the stretches in which it goes onto each one's own bones; empty: it is one */
     double studio_larger, studio_x, studio_z;    /* how the studio's floor lies on our stage: so many times as large, and its middle there, m. 0 if it is not said */
-    int lost_count, foot_count, reach_count;
+    int lost_count, foot_count, reach_count, elsewhere_count;
     struct lost_text lost[MOST_LOOKED_UP];
     struct foot_text feet[MOST_LOOKED_UP];
     struct reach_text reaches[MOST_LOOKED_UP];
+    struct elsewhere_text elsewheres[MOST_LOOKED_UP];
 
     /* What swings, and how: */
     int hangs_count, hangs_too_count, turns_with_count, lies_on_count;
