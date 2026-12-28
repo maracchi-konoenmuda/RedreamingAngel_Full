@@ -17,12 +17,14 @@ static double room_for_heel(const struct skeleton *s, int side)
     return STEEPEST / DEGREES - atan2(-built.y, hypot(built.x, built.z));
 }
 
-struct quat heel_held(const struct skeleton *s, int side, struct quat round, double high, const struct skeleton *held_for)
+double heel_holds(double high) { return fades(high, NEAR_FLOOR, OFF_FLOOR); }
+
+struct quat heel_held(const struct skeleton *s, int side, struct quat round, double holds, const struct skeleton *held_for)
 {
     const struct quat goes = both(round, back(s->round[s->is[on_side(FOOT, side)]]));    /* from how she was built, in which her feet are flat and point ahead */
     double up = atan2(-turn_vec(goes, (struct vec){ 0, 0, 1 }).y, turn_vec(goes, UPWARDS).y), room = room_for_heel(s, side), had = held_for ? room_for_heel(held_for, side) : INFINITY;
     double free_until = room * FREELY, rest = fmax(room - free_until, 1e-6), further = up - free_until;
     if (further <= 0 || had <= room) return round;
     double held = free_until + (held_for ? further * rest / (had - free_until) : rest * (1 - exp(-further / rest)));
-    return unit_quat(both(turn_of(times(turn_vec(goes, (struct vec){ 1, 0, 0 }), (held - up) * fades(high, NEAR_FLOOR, OFF_FLOOR))), round));
+    return unit_quat(both(turn_of(times(turn_vec(goes, (struct vec){ 1, 0, 0 }), (held - up) * holds)), round));
 }

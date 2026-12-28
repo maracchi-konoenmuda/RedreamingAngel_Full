@@ -34,6 +34,27 @@ static void a_foot_steps_over(void)
     free_result(&r);
 }
 
+/* The left foot lands at 2 s of the section, 24 frames before the end; in the dance around it it lands 18 frames later. */
+static void a_foot_that_lands_late(void)
+{
+    double slides = 0;
+    they.later = 0.3;
+    write_readings();
+    check(carry("around") == 0, "a dance to go over into is made");
+    they.later = 0;
+    write_readings();
+    check(carry_with("", "--frames 270-414 --movement " HERE_NARROW "\\out\\around Two", "late") == 0, "frames that end soon after a step are carried over");
+    struct result r = carried("late");
+    if (!r.movements[0].at) { check(0, "with a movement"); return; }
+    for (int who = 0; who < THREE; who++) {
+        struct place stood = bone_at(&r, who, 0, 396 - 30, TOE);
+        for (int f = 396; f <= 410; f++) { struct place way = off(bone_at(&r, who, 0, f - 30, TOE), stood); slides = max(slides, hypot(way.x, way.z)); }
+    }
+    printf("  a foot that lands 24 frames before the end slides %.2f cm\n", slides * 100);
+    check(slides < 0.005, "a foot whose last stand begins late stays where it stands, too");
+    free_result(&r);
+}
+
 static int told(const char *before) { const char *at = strstr(said, before); return at ? atoi(at + strlen(before)) : 0; }
 
 /* Their right arms go round from 1.45 to 1.95 s; if all of it is read so much earlier that is where the section begins. */
@@ -75,6 +96,7 @@ int main(void)
     build_body("Bip001");
     as_it_was = read_result("movement", "6_characters_and_dance");
     a_foot_steps_over();
+    a_foot_that_lands_late();
     not_in_a_fast_stretch();
     printf("%d passed, %d failed\n", passed, failed);
     return failed != 0;
