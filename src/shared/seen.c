@@ -112,6 +112,27 @@ bool seen_open(const wchar_t *path, const char *dancer, struct seen *s, char why
     return true;
 }
 
+bool seen_is_of_read(const wchar_t *outlines)
+{
+    static const wchar_t ENDS[] = L".outlines";
+    size_t length = wcslen(outlines), of_it = _countof(ENDS) - 1;
+    return length > of_it && !wcscmp(outlines + length - of_it, ENDS);
+}
+
+bool seen_open_of_read(const wchar_t *folder, const char *dancer, double begins, struct seen *s, char why[REASON_ROOM])
+{
+    static const double SAME = 0.5 / FRAMES_A_SECOND;        /* s; half a picture */
+    wchar_t path[2 * MAX_PATH], wide[TEXT_ROOM];
+    char wrong[REASON_ROOM];
+    MultiByteToWideChar(CP_UTF8, 0, dancer, -1, wide, TEXT_ROOM);
+    if (_snwprintf_s(path, _countof(path), _TRUNCATE, L"%s/%s.reading", folder, wide) < 0) return refuse(why, "as the path of a reading of hers is too long");
+    if (!seen_open(path, dancer, s, wrong)) return refuse(why, "as %s.reading cannot be used: %s", dancer, wrong);
+    if (fabs(s->begins - begins) <= SAME) return true;
+    refuse(why, "as %s.reading begins at %.3f s of the song, and by the dance's text at %.3f", dancer, s->begins, begins);
+    seen_free(s);
+    return false;
+}
+
 /* ---- An earlier reading ---- */
 
 static void take_names(const struct array *names, struct seen *s)    /* 4 bytes for each letter */

@@ -21,6 +21,10 @@ struct seen {
 
 bool seen_open(const wchar_t *path, const char *dancer, struct seen *seen, char why[REASON_ROOM]);    /* dancer: whose reading it has to be */
 
+/* What src/1_read made, as a line "reading" names it: its outlines tell the one kind from the other. begins: when the line says that the first picture is, s of the song. */
+bool seen_is_of_read(const wchar_t *outlines);
+bool seen_open_of_read(const wchar_t *folder, const char *dancer, double begins, struct seen *seen, char why[REASON_ROOM]);
+
 /* The outlines of a stretch of an earlier reading. dancers: of how many there are any. */
 struct seen_outlines { int pictures, dancers; double *areas; };          /* picture by picture, dancer by dancer: how many dots are hers */
 bool seen_outlines_open(const wchar_t *path, struct seen_outlines *outlines, char why[REASON_ROOM]);

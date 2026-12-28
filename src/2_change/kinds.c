@@ -11,8 +11,8 @@
 #include <string.h>
 
 /* A new kind goes in here, and nowhere else. */
-extern const struct kind KIND_TIME, KIND_LATER, KIND_EARLIER, KIND_MOVING_HOLD, KIND_PLACE, KIND_TURN, KIND_SIZE, KIND_STEPS, KIND_ARC, KIND_MIRROR, KIND_TAKE;
-static const struct kind *const KINDS[] = { &KIND_TIME, &KIND_LATER, &KIND_EARLIER, &KIND_MOVING_HOLD, &KIND_PLACE, &KIND_TURN, &KIND_SIZE, &KIND_STEPS, &KIND_ARC, &KIND_MIRROR, &KIND_TAKE };
+extern const struct kind KIND_TIME, KIND_LATER, KIND_EARLIER, KIND_MOVING_HOLD, KIND_PLACE, KIND_TURN, KIND_SIZE, KIND_STEPS, KIND_ARC, KIND_MIRROR, KIND_TAKE, KIND_HAND, KIND_LIFE;
+static const struct kind *const KINDS[] = { &KIND_TIME, &KIND_LATER, &KIND_EARLIER, &KIND_MOVING_HOLD, &KIND_PLACE, &KIND_TURN, &KIND_SIZE, &KIND_STEPS, &KIND_ARC, &KIND_MIRROR, &KIND_TAKE, &KIND_HAND, &KIND_LIFE };
 
 const struct kind *kind_called(const char *word)
 {
@@ -54,6 +54,18 @@ void change_pose_at(const struct change *c, int frame, struct posed *p)
         posed_take(p, &one, 0);
         moves_free(&one);
     }
+}
+
+bool change_clip(const struct change *c, const char *name, struct body *there, char *why)
+{
+    *there = *c->sources[c->dancer].bodies[OUTFIT_DEFAULT];
+    for (uint32_t i = 0; i < there->her->clip_count; i++) {
+        const struct clip *clip = &there->her->clips[i];
+        if (!clip->frames || !name_ends(clip->head->name, name)) continue;
+        there->clip = clip;
+        return true;
+    }
+    return refuse(why, "she has no clip whose name ends in \"%s\".", name);
 }
 
 struct vec *change_ankles(struct change *c, int side)

@@ -277,17 +277,19 @@ static bool lay_legs(struct change *c, const double *share, const struct vec *le
 
 bool change_lay(struct change *c, struct moves *goes, char *why)
 {
-    double *share = room_for(c->count, sizeof *share);
-    when_share(&c->when, c->line->by, share);
+    double *share = room_for(c->count, sizeof *share), *late = room_for(c->count, sizeof *late);
+    when_share(&c->when, c->line->by, 0, share);
     for (int f = 0; c->kind->comes == BY_ITSELF && f < c->count; f++) share[f] = 1;
     struct vec *led = lead_over_floor(c);
     for (int i = 0; i < c->her->s.count; i++) {
         if (!is_asked(c, i)) continue;
-        if (c->was->turns[i]) lay_turns(c, i, share, goes->turns[i]);
+        if (c->waits[i] > 0) when_share(&c->when, c->line->by, c->waits[i], late);
+        if (c->was->turns[i]) lay_turns(c, i, c->waits[i] > 0 ? late : share, goes->turns[i]);
         if (c->was->places[i]) lay_places(c, i, share, goes->places[i]);
     }
     bool right = (c->kind->comes == BY_ITSELF || hold_joints(c, goes, why)) && lay_legs(c, share, led, goes, why);
     free(share);
+    free(late);
     free(led);
     return right;
 }

@@ -11,7 +11,7 @@ It takes about 2 s for a section. At the end it says how to see the result, such
 |---|---|
 | `--frames 1200-1440` | these frames of the timeline instead of the section's; 100 at least |
 | `--reading <folder>` | another folder with a `.reading` of each dancer than `data/7_read_again/<section>` |
-| `--earlier` | goes by the earlier readings, which the lines `reading` of the dance's text name. Frames that none of these lines covers do not go by the video: they stay as they are, and it says which |
+| `--earlier` | goes by the readings that the lines `reading` of the dance's text name: earlier ones, and those that [`1_read`](../1_read/README.md) made, whose outlines are called `dancers.outlines`. Frames that none of these lines covers do not go by the video: they stay as they are, and it says which |
 | `--movement <folder>` | another movement to lay the section into than the one that the text names by `movement` |
 | `--into <folder>` | another folder for what comes out |
 

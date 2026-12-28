@@ -63,11 +63,11 @@ static void take_dancer(const struct seen *seen, const struct studio *studio, st
     free(even);
 }
 
-static bool open_dancer(const wchar_t *folder, const struct dancer_text *who, const struct studio *studio, const struct seen_outlines *outlines, struct reading *r)
+static bool open_dancer(const wchar_t *folder, const struct reading_text *of, const struct dancer_text *who, const struct studio *studio, const struct seen_outlines *outlines, struct reading *r)
 {
     struct seen seen;
     char wrong[REASON_ROOM];
-    if (!seen_open_earlier(folder, who->name, outlines, who->outline, studio, false, &seen, r->why)) return false;
+    if (!(seen_is_of_read(of->outlines) ? seen_open_of_read(folder, who->name, of->begins, &seen, r->why) : seen_open_earlier(folder, who->name, outlines, who->outline, studio, false, &seen, r->why))) return false;
     bool right = seen_has_feet(&seen, wrong) || refuse(r->why, "as the reading of %s cannot be used: %s", who->name, wrong);
     for (int i = -1; right && i < SIDES; i++) {
         const char *joint = i < 0 ? SKULL : ANKLES[i];
@@ -82,7 +82,7 @@ static bool open_dancer(const wchar_t *folder, const struct dancer_text *who, co
     return right;
 }
 
-/* What all dancers need: the camera and the outlines. */
+/* What all dancers need: the camera, and of an earlier reading the outlines; a newer one says itself where she is hidden. */
 static bool open_common(const struct dance_text *text, const struct reading_text *of, const wchar_t *data, struct studio *studio, struct seen_outlines *outlines, char *why)
 {
     wchar_t path[2 * MAX_PATH];
@@ -90,6 +90,7 @@ static bool open_common(const struct dance_text *text, const struct reading_text
     if (!text->studio[0]) return refuse(why, "as the dance's text has no line \"studio\"");
     _snwprintf_s(path, _countof(path), _TRUNCATE, L"%s/%s", data, text->studio);
     if (!studio_open(path, studio, wrong)) return refuse(why, "as %ls cannot be used: %s", text->studio, wrong);
+    if (seen_is_of_read(of->outlines)) return true;
     _snwprintf_s(path, _countof(path), _TRUNCATE, L"%s/%s/%s", data, of->folder, of->outlines);
     if (!seen_outlines_open(path, outlines, wrong)) return refuse(why, "as %ls/%ls cannot be used: %s", of->folder, of->outlines, wrong);
     return true;
@@ -105,7 +106,7 @@ void readings_open(const struct dance_text *text, const struct reading_text *of,
     _snwprintf_s(folder, _countof(folder), _TRUNCATE, L"%s/%s", data, of->folder);
     for (int i = 0; i < text->dancer_count; i++) {
         readings[i] = (struct reading){ 0 };
-        if (right) readings[i].is_there = open_dancer(folder, &text->dancers[i], &studio, &outlines, &readings[i]);
+        if (right) readings[i].is_there = open_dancer(folder, of, &text->dancers[i], &studio, &outlines, &readings[i]);
         else strcpy_s(readings[i].why, REASON_ROOM, why);
     }
     seen_outlines_free(&outlines);

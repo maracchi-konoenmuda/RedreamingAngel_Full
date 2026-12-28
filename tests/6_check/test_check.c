@@ -298,6 +298,8 @@ static void not_looked_at(void)
     write_outlines(0);
     more_text = STUDIO_LINE "reading 30-510 1.3 reading outlines.npz\n";
     check(look_again("1") == NOT_ALL_MEASURED && says("not looked at", "the reading has no pictures of it", "Eldreda, both outfits, 0:00.50 to 0:01.28"), "nor where the reading has not begun");
+    more_text = STUDIO_LINE "reading 30-510 " READING_BEGINS " reading dancers.outlines\n";
+    check(look_again("2") == NOT_ALL_MEASURED && says("not looked at", "Eldreda.reading", "Eldreda, both outfits"), "nor without the .reading of hers that a newer reading has");
     more_text = STUDIO_LINE "reading 270-400 " READING_BEGINS " reading outlines.npz\n";
     check(look_again("2") == NOT_ALL_MEASURED && says("not looked at", "does not go by the video", "Dracaene, both outfits, 0:06.68 to 0:08.50"), "nor where there is none");
     more_text = READING_LINE;

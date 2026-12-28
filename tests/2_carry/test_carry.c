@@ -174,6 +174,28 @@ static int same_moves(const struct bytes *a, const struct bytes *b, int first, i
     for (int k = ALL; same && k < BONES; k++) same = !memcmp(movement_at(a, k, first - 30), movement_at(b, k, first - 30), (size_t)(last - first + 1) * 28);
     return same;
 }
+/* What src/1_read made can stand in the dance's text too. */
+static void by_a_line_that_names_it(void)
+{
+    static struct result r, asked_for;
+    reading_frames = "1-2";
+    more_text = "reading 210-569 " READING_BEGINS " 7_read_again/Two dancers.outlines\n";
+    write_text();
+    check(carry_with("", "--earlier Two", "by-its-line") == 0 && carry_with("", "Two", "by-its-folder") == 0, "a reading that a line names is carried over");
+    r = carried("by-its-line");
+    asked_for = carried("by-its-folder");
+    int same = 1;
+    for (int who = 0; who < THREE; who++) same &= same_bytes(r.movements[who], asked_for.movements[who]) && same_bytes(r.dances[who][0], asked_for.dances[who][0]) && !same_bytes(r.movements[who], as_it_was.movements[who]);
+    check(same, "and gives just what it gives if its folder is named");
+    free_result(&r);
+    free_result(&asked_for);
+    more_text = "reading 210-569 1.5 7_read_again/Two dancers.outlines\n";
+    write_text();
+    check(carry_with("", "--earlier Two", "wrong-second") != 0 && strstr(said, "begins at "), "but not if the line has it begin at another moment");
+    more_text = "";
+    reading_frames = "260-600";
+    write_text();
+}
 static void where_no_reading_is(void)
 {
     static struct result r;
@@ -530,6 +552,7 @@ int main(void)
     as_it_was = read_result("movement", "6_characters_and_dance");
     a_section();
     they_stood_on_one_leg();
+    by_a_line_that_names_it();
     where_no_reading_is();
     where_they_are_hidden();
     lost_at_an_edge();
