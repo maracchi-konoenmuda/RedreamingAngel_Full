@@ -38,12 +38,12 @@ static bool wear_all(int dancer, struct frames of, char *why)
 static struct arm_asked ask_begin(int count) { return (struct arm_asked){ room_for(count, sizeof(double)), room_for(count, sizeof(struct vec)), room_for(count, sizeof(bool)) }; }
 static void ask_end(struct arm_asked *a) { free(a->held); free(a->free); free(a->alone); }
 
-/* One frame before the section and one behind it are looked at too, but left alone. Where two hold hands, both arms would have to give way together; so they are left as they are. */
+/* One frame before the section and one behind it are looked at too, but left alone. Where two hold hands, both arms would have to give way together; so they are left as they are. On its way to that hand and back an arm goes by itself. */
 static struct frames looked_at(struct frames of, int frames) { return (struct frames){ max(of.first - 1, 0), min(of.last + 1, frames - 1) }; }
-/* Whether lines "reach" say whose hands they are that are held there: then the other arms are free. */
-static bool says_which(const struct dance_text *t, struct frames held)
+/* Whether lines "reach" say whose hands they are that are held in a frame: then the other arms are free. They have to name all that are held then. */
+static bool says_which(const struct dance_text *t, int f)
 {
-    for (int i = 0; i < t->reach_count; i++) if (t->reaches[i].what == REACHES_HAND && t->reaches[i].frames.first <= held.last && t->reaches[i].frames.last >= held.first) return true;
+    for (int i = 0; i < t->reach_count; i++) if (t->reaches[i].what == REACHES_HAND && touch_there(t->reaches[i].frames, f) > 0) return true;
     return false;
 }
 
@@ -58,12 +58,12 @@ static void ask(const struct dance_text *t, int dancer, int side, struct frames 
     for (int i = 0; i < w->count; i++) {
         int f = w->first + i + begins;
         a->alone[i] = w->first + i < section.first || w->first + i > section.last;
-        for (int k = 0; k < t->hold_count; k++) if (f >= t->holds[k].first && f <= t->holds[k].last && !says_which(t, t->holds[k])) a->alone[i] = true;
+        for (int k = 0; k < t->hold_count; k++) if (f >= t->holds[k].first && f <= t->holds[k].last && !says_which(t, f)) a->alone[i] = true;
         for (int k = 0; k < t->reach_count; k++) {
             const struct reach_text *r = &t->reaches[k];
             double there = touch_there(r->frames, f);
-            if (r->dancer == dancer && r->side == side && r->what == REACHES_HAND && there > 0) a->alone[i] = true;
-            if (r->what == REACHES_HAND && r->other == dancer && r->other_side == side && there > 0) a->alone[i] = true;
+            if (r->dancer == dancer && r->side == side && r->what == REACHES_HAND && there >= 1) a->alone[i] = true;
+            if (r->what == REACHES_HAND && r->other == dancer && r->other_side == side && there >= 1) a->alone[i] = true;
             if (r->what == REACHES_HAND || r->dancer != dancer || r->side != side || there <= a->held[i]) continue;
             a->held[i] = there;
             a->free[i] = r->what == REACHES_HIP ? turn_vec(as_built, touch_out(REACHES_HIP, side)) : (struct vec){ 0 };
@@ -154,7 +154,7 @@ static void tell_in(const char *who, const char *outfit, const struct went_along
     while (next_run(there, count, &run)) {
         double deep = 0;
         for (int f = run.first; f < run.after; f++) deep = fmax(deep, w->is_in[f]);
-        printf("  STILL IN HER: %s, %s, by up to %.1f mm from %d to %d%s\n", who, outfit, deep * 1000, run.first + from, run.after - 1 + from,
+        printf("  " SAYS_STILL " IN HER: %s, %s, by up to %.1f mm from %d to %d%s\n", who, outfit, deep * 1000, run.first + from, run.after - 1 + from,
                at_end[run.first] ? ": there it goes over into the dance beyond the section; with that in --frames too it is cured" : "");
     }
     free(there);

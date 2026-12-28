@@ -28,7 +28,7 @@ An arm is too deep where the check finds it so: 97 % of it, from the elbow on, m
 - Cleared again, a section gives the same files. An arm begins to give way at 3 cm and leaves at 2, so the second time there is nothing to do.
 - No arm gives way by more than 2 degrees from one frame to the next, at shoulder or elbow.
 - A hand that touches something by a line `reach` of the dance's text stays there within 1 mm. **At a hip it may go outwards**, straight away from her: with the skirt, which lies further out than her hip.
-- While two hold hands (`hold-hands`, or `reach` with another's hand) neither arm is changed, as both would have to go together. If lines `reach` say which hands are held, the other arms are free and give way as always.
+- While two hold hands (`hold-hands`, or `reach` with another's hand) neither arm is changed, as both would have to go together. If lines `reach` say which hands are held, the other arms are free and give way as always, and so are these on their way to each other and back. The lines have to name all that are held then.
 
 **What it leaves it says**, each with dancer, arm, outfit, depth and frames: `STILL TOO DEEP`. Mostly that is where a section begins or ends while the arm is in the clothes in the next section too: it would have to jump there. It is given 1 cm of way for each 4 frames. `--frames` with some frames on both sides, or the next section, cures it.
 

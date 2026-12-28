@@ -270,7 +270,7 @@ reading    10894-11443  180.5  2_readings/ending                    outlines-sam
 better-than-read 2263-5158
 
 # The frames in which they hold hands, so that arms touch because they are to.
-hold-hands 2060-2195
+hold-hands 2060-2200
 
 # Where a section is carried over to: the figure on whose skeleton the movement is stored; the folder with the movement
 # as it is now, one .motion for each dancer; and the stretches in which it goes from there onto each one's own bones.
@@ -326,7 +326,7 @@ outfit        6_characters_and_dance/Eldreda.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Eldreda.Moonlit.dance
 foot          1172-1284 left drags
 elsewhere     2065-2200 right 0.28 back 0.24
-reach         2078-2188 left hand right Dracaene
+reach         2078-2192 left hand right Dracaene
 clips         5_characters/Eldreda.character
 outfit-clips  5_characters/Eldreda.Moonlit.outfit
 shoulders     3.0
@@ -363,7 +363,7 @@ outfit        6_characters_and_dance/Lindverne.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Lindverne.Moonlit.dance
 foot          2232-2252 left air
 elsewhere     2060-2205 left 0.25
-reach         2070-2188 right hand left Dracaene
+reach         2070-2192 right hand left Dracaene
 clips         5_characters/Lindverne.form
 outfit-clips  5_characters/Lindverne.Moonlit.outfit
 shoulders     3.1
@@ -399,8 +399,8 @@ foot          318-338 right air
 foot          2944-2954 left air
 foot          2955-2960 left stands
 elsewhere     1470-1512 back 0.09
-reach         2078-2188 right hand left Eldreda
-reach         2070-2188 left hand right Lindverne
+reach         2078-2192 right hand left Eldreda
+reach         2070-2192 left hand right Lindverne
 reach         2852-2960 left hip
 hangs         CampusLead_Skirt      ring    15  0.95  0.3  21  0.012
 # Softer than fits her own clips best: what follows her arm so gently goes no further than there.

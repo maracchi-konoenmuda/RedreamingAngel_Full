@@ -18,7 +18,6 @@ static const double IS_A_WAY = 0.3;                          /* of 1: a way on w
 static const double UP_COSTS = 0.7;                          /* of 1: a hand rather goes up than ahead: lifted along her it still looks laid on her, and pushed away it does not */
 static const double TOGETHER = 0.1, APART = 0.25;            /* m between two wrists: up to the first both hands go as one, from the second on each by itself */
 enum { OUT_REACH = ARM_GIVES_WAY / 2, OUT_TRIES = 6 };       /* frames on both sides over which it is made as large as it is anywhere, and again over which that comes and goes */
-enum { PRESS_TRIES = 4, PRESS_AT_LAST = 20 };
 
 /* The ways that are tried: AHEAD_STEPS by UP_STEPS, STEP apart. */
 enum { AHEAD_STEPS = 13, UP_STEPS = 7, WAYS = AHEAD_STEPS * UP_STEPS };

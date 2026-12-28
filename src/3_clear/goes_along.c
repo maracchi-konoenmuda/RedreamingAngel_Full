@@ -24,7 +24,7 @@ static const double ELBOW_ROUGHLY = 0.26;                    /* rad in one try, 
 static const double ELBOW_FURTHEST = 0.26;                   /* rad, 15 degrees: further it is seen that the arm is not where the dancer has it */
 static const double LEAVES = 0.0005;                         /* m; how much more is left before an elbow goes out: together with what a hand may touch less than what it may rest in (hands.c), so that no hand comes out for what an elbow can cure */
 enum { ELBOW_WIDE = 4, ELBOW_EVENED = 7 };                   /* frames on both sides over which that comes and goes */
-enum { ELBOW_TRIES = 12, ELBOW_TRIES_ROUGHLY = 2, TRIES = 4, TRIES_AT_LAST = 20 };
+enum { ELBOW_TRIES = 12, ELBOW_TRIES_ROUGHLY = 2 };
 
 /* ---- The elbow goes out ---- */
 
@@ -51,7 +51,7 @@ static void elbows_out(struct wears *w, bool roughly)        /* from how the elb
     for (f = 0; f < count; f++) for (int side = 0; side < SIDES; side++) s->of[f].goes[side].out = 0;
     set_arms(w);
     for (int time = 0; time < (roughly ? ELBOW_TRIES_ROUGHLY : ELBOW_TRIES) && further; time++) {
-        press_all(s, w->press, TRIES);
+        press_all(s, w->press, PRESS_TRIES);
         shots_find_within(s, NULL);
 #pragma omp parallel for schedule(dynamic, 4)
         for (f = 0; f < count; f++) {
@@ -67,7 +67,7 @@ static void elbows_out(struct wears *w, bool roughly)        /* from how the elb
         }
         set_arms(w);
     }
-    press_all(s, w->press, roughly ? TRIES : TRIES_AT_LAST);
+    press_all(s, w->press, roughly ? PRESS_TRIES : PRESS_AT_LAST);
     for (int side = 0; side < SIDES; side++) free(needs[side]);
     free(wide);
     free(now);
@@ -107,56 +107,62 @@ static double wrist_bent(const struct shots *s, const struct shot *shot, int sid
 }
 
 /* m, in each frame: how deep a forearm or a hand is in her as they lie now. */
-static void deep_now(struct shots *s, double *deep)
+static void deep_now(struct shots *s, double (*deep)[SIDES])
 {
     shots_find_within(s, NULL);
     for (int f = 0; f < s->count; f++) {
-        deep[f] = 0;
-        for (int i = 0; i < s->of[f].found_count; i++) if (!s->is_upper[s->of[f].found[i].point]) deep[f] = fmax(deep[f], s->of[f].found[i].near_by.far);
+        for (int side = 0; side < SIDES; side++) deep[f][side] = 0;
+        for (int i = 0; i < s->of[f].found_count; i++) {
+            const struct within *in = &s->of[f].found[i];
+            if (!s->is_upper[in->point]) deep[f][in->side] = fmax(deep[f][in->side], in->near_by.far);
+        }
     }
 }
 
 /* The same as the dance is now. */
-static double *how_deep(struct worn *w, int first, int count)
+static double (*how_deep(struct worn *w, int first, int count))[SIDES]
 {
     struct shots s;
     char why[REASON_ROOM];
-    double *deep = room_for(count, sizeof *deep);
+    double (*deep)[SIDES] = room_for(count, sizeof *deep);
     if (!shots_begin(&s, w, NULL, first, count, why)) return deep;    /* which it was not before either */
     deep_now(&s, deep);
     shots_end(&s);
     return deep;
 }
 
-/* Where an arm passes her quickly, elbow or hand may come into her elsewhere, or a few frames off. What is worse there than in the dance goes back to that, softly. was: of each outfit. */
-static void take_back(struct wears *all, int outfits, double *const *was)
+/* Where an arm passes her quickly, elbow or hand may come into her elsewhere, or a few frames off. Where an arm is deeper in her than in the dance, that arm goes back to it, softly. was: of each outfit. */
+static void take_back(struct wears *all, int outfits, double (*const *was)[SIDES])
 {
     enum { BACK_TRIES = 3 };
     static const double WORSE = 0.003;                       /* m; a little more than a hand may rest in clothes */
     int count = all[0].s.count;
-    double *now = room_for(count, sizeof *now), *worse = room_for(count, sizeof *worse), *wide = room_for(count, sizeof *wide), weights[2 * ELBOW_EVENED + 1];
+    double (*now)[SIDES] = room_for(count, sizeof *now), *worse[SIDES], *wide = room_for(count, sizeof *wide), weights[2 * ELBOW_EVENED + 1];
+    for (int side = 0; side < SIDES; side++) worse[side] = room_for(count, sizeof *worse[side]);
     bell(ELBOW_EVENED, weights);
     for (int time = 0; time < BACK_TRIES; time++) {
         bool any = false;
-        memset(worse, 0, count * sizeof *worse);
+        for (int side = 0; side < SIDES; side++) memset(worse[side], 0, count * sizeof *worse[side]);
         for (int o = 0; o < outfits; o++) {
             deep_now(&all[o].s, now);
-            for (int f = 0; f < count; f++) if (now[f] > was[o][f] + WORSE) { worse[f] = 1; any = true; }
+            for (int f = 0; f < count; f++) for (int side = 0; side < SIDES; side++) if (now[f][side] > was[o][f][side] + WORSE) { worse[side][f] = 1; any = true; }
         }
         if (!any) break;
-        largest_near(worse, count, 2 * ELBOW_EVENED + 1, wide);
-        even_by(wide, count, 1, weights, ELBOW_EVENED, true, worse);
+        for (int side = 0; side < SIDES; side++) {
+            largest_near(worse[side], count, 2 * ELBOW_EVENED + 1, wide);
+            even_by(wide, count, 1, weights, ELBOW_EVENED, true, worse[side]);
+        }
         for (int o = 0; o < outfits; o++) {
             for (int f = 0; f < count; f++) for (int side = 0; side < SIDES; side++) {
                 struct arm_goes *a = &all[o].s.of[f].goes[side];
-                a->out *= 1 - worse[f], a->ahead *= 1 - worse[f], a->up *= 1 - worse[f];
+                a->out *= 1 - worse[side][f], a->ahead *= 1 - worse[side][f], a->up *= 1 - worse[side][f];
             }
             set_arms(&all[o]);
-            press_all(&all[o].s, all[o].press, TRIES_AT_LAST);
+            press_all(&all[o].s, all[o].press, PRESS_AT_LAST);
         }
     }
     free(now);
-    free(worse);
+    for (int side = 0; side < SIDES; side++) free(worse[side]);
     free(wide);
 }
 
@@ -183,7 +189,7 @@ bool chest_goes_along(struct worn *w, int outfits, const struct own_clips *own, 
     bool right = true;
     for (; right && begun < outfits; begun++) right = shots_begin(&all[begun].s, &w[begun], own ? &own[begun] : NULL, first, count, why);
     if (right) {
-        double *was[OUTFITS] = { 0 };
+        double (*was[OUTFITS])[SIDES] = { 0 };
         for (int o = 0; o < outfits; o++) {
             was[o] = how_deep(&w[o], first, count);
             all[o].press = press_begin(&all[o].s);
@@ -198,8 +204,13 @@ bool chest_goes_along(struct worn *w, int outfits, const struct own_clips *own, 
         lay_on_dance(all, outfits);
         for (int o = 0; o < outfits; o++) {
             went[o] = went_by(&all[o].s);
-            for (int f = 0; f < count; f++) went[o].was_in = fmax(went[o].was_in, was[o][f]);
-            went[o].is_in = how_deep(&w[o], first, count);
+            double (*is)[SIDES] = how_deep(&w[o], first, count);
+            went[o].is_in = room_for(count, sizeof *went[o].is_in);
+            for (int f = 0; f < count; f++) {
+                went[o].was_in = fmax(went[o].was_in, fmax(was[o][f][0], was[o][f][1]));
+                went[o].is_in[f] = fmax(is[f][0], is[f][1]);
+            }
+            free(is);
             free(was[o]);
         }
     }
