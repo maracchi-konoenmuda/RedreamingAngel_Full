@@ -17,7 +17,9 @@ enum { LONGEST_WAY = 600 };                           /* frames in which a chang
 
 static const struct { const char *word; unsigned parts; } PARTS_SAID[] = {
     { "body", CHANGES_BODY }, { "hips", 1u << CHANGES_HIPS }, { "chest", 1u << CHANGES_CHEST }, { "head", 1u << CHANGES_HEAD },
-    { "left-arm", 1u << CHANGES_LEFT_ARM }, { "right-arm", 1u << CHANGES_RIGHT_ARM }, { "arms", 1u << CHANGES_LEFT_ARM | 1u << CHANGES_RIGHT_ARM },
+    { "left-arm", 1u << CHANGES_LEFT_ARM | 1u << CHANGES_LEFT_HAND }, { "right-arm", 1u << CHANGES_RIGHT_ARM | 1u << CHANGES_RIGHT_HAND },
+    { "arms", 1u << CHANGES_LEFT_ARM | 1u << CHANGES_RIGHT_ARM | 1u << CHANGES_LEFT_HAND | 1u << CHANGES_RIGHT_HAND },
+    { "left-hand", 1u << CHANGES_LEFT_HAND }, { "right-hand", 1u << CHANGES_RIGHT_HAND }, { "hands", 1u << CHANGES_LEFT_HAND | 1u << CHANGES_RIGHT_HAND },
     { "left-leg", 1u << CHANGES_LEFT_LEG }, { "right-leg", 1u << CHANGES_RIGHT_LEG }, { "legs", 1u << CHANGES_LEFT_LEG | 1u << CHANGES_RIGHT_LEG },
 };
 
@@ -161,7 +163,7 @@ static const char *settle(const struct dance_text *t, struct change_text *c)
     if (!next_word(&at, word, sizeof word, &quoted)) return SAYS;
     if (!who_is_it(t, word, &c->who)) return "this change is for somebody who is no dancer; it needs all, or names with a comma between them.";
     if (!next_word(&at, word, sizeof word, &quoted)) return SAYS;
-    if (!which_part(word, &c->parts)) return "the part has to be body, hips, chest, head, left-arm, right-arm, arms, left-leg, right-leg or legs, or some of these with a comma between them.";
+    if (!which_part(word, &c->parts)) return "the part has to be body, hips, chest, head, left-arm, right-arm, arms, left-hand, right-hand, hands, left-leg, right-leg or legs, or some of these with a comma between them.";
     if (!next_word(&at, c->kind, sizeof c->kind, &quoted)) return SAYS;
     for (const char *before = at; next_word(&at, word, sizeof word, &quoted); before = at) {
         if (!quoted && take_option(t, c, word, &at, &fault)) { if (fault) return fault; continue; }

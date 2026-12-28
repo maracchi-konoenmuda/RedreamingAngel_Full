@@ -52,13 +52,13 @@ static bool make_hand(struct change *c, const char *words, char *why)
     struct moves pose;
     bool right = sscanf(words, " %63s %d %n%7s %n", clip, &frame, &end, which, &end) >= 2 && end && !words[end];
     if (right && which[0]) { from = !strcmp(which, "left") ? LEFT : !strcmp(which, "right") ? RIGHT : -1; right = from >= 0; }
-    if (!right || (!change_asks(c, CHANGES_LEFT_ARM) && !change_asks(c, CHANGES_RIGHT_ARM))) return refuse(why, "hand needs %s", c->kind->needs);
+    if (!right || (!change_asks(c, CHANGES_LEFT_HAND) && !change_asks(c, CHANGES_RIGHT_HAND))) return refuse(why, "hand needs %s", c->kind->needs);
     if (!change_clip(c, clip, &there, why)) return false;
     if (frame < 0 || frame >= (int)there.clip->frames) return refuse(why, "the clip %s has only the frames 0 to %d.", clip, (int)there.clip->frames - 1);
     body_take(&there, frame, 1, &pose);
-    for (int side = 0; right && side < SIDES; side++) if (change_asks(c, CHANGES_LEFT_ARM + side)) right = shape_hand(c, &there, &pose, side, from < 0 ? side : from, why);
+    for (int side = 0; right && side < SIDES; side++) if (change_asks(c, CHANGES_LEFT_HAND + side)) right = shape_hand(c, &there, &pose, side, from < 0 ? side : from, why);
     moves_free(&pose);
     return right;
 }
-const struct kind KIND_HAND = { "hand", "the end of a clip's name, one of its frames, and left or right if both hands are to be as that one of it, for left-arm, right-arm or arms, as in: arms hand Fist_Loop 20 left",
+const struct kind KIND_HAND = { "hand", "the end of a clip's name, one of its frames, and left or right if both hands are to be as that one of it, for left-hand, right-hand or hands, as in: hands hand Fist_Loop 20 left",
                                 AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_hand };
