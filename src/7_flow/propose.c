@@ -84,8 +84,9 @@ static bool as_measured(const struct cast *cast, struct move_text *move)
 {
     struct frames hold, again;
     if (!most_do(cast, move, &hold)) return false;
-    if (hold.first > move->frames.first && hold.first < move->frames.last) {    /* the key pose is where the moving hold begins, not where she is slowest in it; and the shorter move may have another lead */
-        move->frames.last = hold.first;
+    int settled = max(hold.first, move->frames.first + (int)ceil(SHORTEST * cast->beat));    /* later in the hold she is in the key pose still */
+    if (hold.first > move->frames.first && settled < move->frames.last) {    /* the key pose is where the moving hold begins, not where she is slowest in it; and the shorter move may have another lead */
+        move->frames.last = settled;
         if (!most_do(cast, move, &again)) return false;
     }
     if (hold.last > move->frames.last) move->held = hold.last;
@@ -95,15 +96,17 @@ static bool as_measured(const struct cast *cast, struct move_text *move)
 int propose(const struct cast *cast, struct frames in, struct move_text moves[MOST_MOVES])
 {
     int count = in.last - in.first + 1, n = 0;
+    if (count < 2) return 0;
     double *fast = room_for(count, sizeof *fast);
     int *cuts = room_for((size_t)count + 1, sizeof *cuts);
-    int all = count > 1 && bodies_go(cast, in, fast) ? slowest(fast, count, cast->beat, cuts) : 0;
+    int all = bodies_go(cast, in, fast) ? slowest(fast, count, cast->beat, cuts) : 0;
     for (int i = 0; i + 1 < all && n < MOST_MOVES; i++) {
         int begins = in.first + cuts[i], ends = in.first + cuts[i + 1];
         if (n) {    /* it begins where the one before it ends, or its moving hold; one that is done while she is quiet has that hold itself */
             if (moves[n - 1].held >= ends) moves[n - 1].held = NO_FRAME;
             begins = max(moves[n - 1].frames.last, moves[n - 1].held);
         }
+        if (ends - begins < SHORTEST * cast->beat) continue;    /* the move after it goes on from there */
         moves[n] = (struct move_text){ .frames = { begins, ends }, .held = NO_FRAME, .like = NO_MOVE };
         strcpy_s(moves[n].name, MOVE_ROOM, LEFT_OPEN);
         strcpy_s(moves[n].tells, MOVE_ROOM, LEFT_OPEN);

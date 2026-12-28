@@ -172,6 +172,7 @@ static bool measure_section(int section)
     } else work.all_seen = false;
 
     if (is_all) printf("%s, bars %d to %d, frames %d to %d; a beat has %.2f frames\n\n", it->name, it->first, it->last, frames.first, frames.last, work.cast.beat);
+    if (is_all && !has_frames) printf("%s: the dance is over before it begins.\n\n", it->name);
     if (is_all && !is_written) say_proposed(moves, count);
     for (int i = 0; i < count; i++) if (work.asked->is_whole || is_asked(&moves[i])) { say_whole(&rows[i], is_written); work.is_found = true; }
     if (is_all && work.asked->is_whole && has_frames) say_hanging(&work.cast, &hangs);

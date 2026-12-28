@@ -279,6 +279,18 @@ static void proposals(void)
     for (line = said; (line = strstr(line, "\nmove ")) != NULL; line++) count++;
     check(count == 2, "what is much shorter than a beat is a part of a move");
     stand_still();
+    step(40, 40, 45, 1);
+    step(250, 250, 255, 1);
+    write_dances();
+    write_moves("dance.txt", "60", "");    /* a beat has 60 frames; they are quiet again 35 after the section begins */
+    measure("1");
+    int proposed = 0, shortest = FRAMES;
+    for (line = said; (line = strstr(line, "\nmove ")) != NULL; line++) if (sscanf(line, "\nmove %d-%d", &first, &last) == 2) { proposed++; shortest = min(shortest, last - first); }
+    printf("  the shortest of %d proposed moves has %d frames\n", proposed, shortest);
+    check(proposed > 1 && shortest >= 0.7 * 60, "nor is a move shorter than that because its moving hold begins early");
+    check(measure("3") == 2 && says("Three: the dance is over before it begins", "", "") && says("Not all of it could be measured", "", ""), "a section behind the end of the dance is told");
+    stand_still();
+    write_moves("dance.txt", "100", "");
     write_dances();
     check(measure("3") == 0 && says("none can be proposed", "", ""), "where nobody moves nothing is proposed");
 }

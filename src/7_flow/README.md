@@ -69,11 +69,11 @@ Below the matrix stand, in this order: who goes otherwise; what the key poses te
 
 Speeds and ways are in lengths of her own leg, so that size makes no difference, and times in frames and in beats of the dance's own tempo. Moonlit has a column of its own only if the body goes otherwise in it, by more than a frame. Of what hangs, Moonlit's rows are those that the default outfit does not have or in which they differ. Things are named by the cloth settings in the character's file; those that the dance does not move are named at the end by `--whole`, and counted without it.
 
-`DIFFERENT lead`, `DIFFERENT key pose` and `DIFFERENT moving hold` say where text and dance do not say the same. A key pose agrees anywhere between the end of the tsume and where she is slowest, as she settles into it all that time.
+`DIFFERENT lead`, `DIFFERENT key pose` and `DIFFERENT moving hold` say where text and dance do not say the same. A key pose agrees anywhere between the end of the tsume and where she is slowest, as she settles into it all that time; it is told from an eighth of a beat outside of that on, 3 frames at 156 beats a minute. Most moves of Drop 1 settle within 5 frames, but two of them take 14 and 17: in such a long settle a key pose that is 10 frames off is not told.
 
 A move that is `like` another is shown beside that one, `here | there (difference)`. With `--against` each move stands beside the one of the same name in the other dance, by that dance's own frames and tempo; if there is none, beside the same frames.
 
-Where no moves are written, it **proposes lines** from key pose to key pose, with lead and moving hold as measured, and the words `open`. They can be put into the text as they are. On Drop 1, where the moves are known, it finds 15 of the 19 key poses inside the section to a quarter of a beat, sets two half a beat too early or too late, misses two small ones, and takes the settle of the largest move for a moving hold. Its lines are to begin with, not to be believed.
+Where no moves are written, it **proposes lines** from key pose to key pose, with lead and moving hold as measured, and the words `open`. They can be put into the text as they are. On Drop 1, where the moves are known, it finds 15 of the 19 key poses inside the section to a quarter of a beat, sets two half a beat too early or too late, misses two small ones, and takes the settle of the largest move for a moving hold. Its lines are to begin with, not to be believed. None is shorter than 0.7 beats: where she is quiet sooner, the key pose is set later in her moving hold.
 
 ## What may be a fault
 
