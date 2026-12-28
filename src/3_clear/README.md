@@ -34,7 +34,7 @@ An arm is too deep where the check finds it so: 97 % of it, from the elbow on, m
 
 ## The chest
 
-A section that was carried over still has the chest of the dance before it. So the order is: carry over, [change](../2_change/README.md) what somebody wishes otherwise, `clear --chest`, then hair and clothes ([`src/3_swing/`](../3_swing/README.md)), which hang on the chest and need it as it stays, then `clear` once more without `--chest`. Without `--chest` no bone of the chest is touched.
+A section that was carried over still has the chest of the dance before it. So the order is: carry over, [change](../2_change/README.md) what somebody wishes otherwise, `clear --chest`, then hair and clothes ([`src/3_swing/`](../3_swing/README.md)), which hang on the chest and need it as it stays, then `clear` once more without `--chest`. At the very end the section is [joined](../4_join/README.md) with what is around it. Without `--chest` no bone of the chest is touched.
 
     .\build\clear.exe --chest --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 

@@ -37,6 +37,9 @@ static int play(const char *name, int count, char **word)
     printf("%s: frames %s\n  what %s did\n  and more\n  and more\n  and more\n  STILL something\n", word[count - 1], !strcmp(name, "carry") ? "110 to 230" : "0 to 0", name);
     if (!strcmp(name, "check")) { printf("ok            Soles\n    the most is 0\n2 FAULTS      Jumps\n    at frame 7\nThere are faults: look at these places.\n"); return !strcmp(fails, name) ? 3 : 1; }
     if (!into) return 0;
+    const char *nth = strrchr(into, '\\') + 1;
+    sprintf_s(path, sizeof path, "%.*s%d", (int)(nth - into), into, atoi(nth) - 2);    /* what the one before the last made */
+    if (atoi(nth) > 2 && GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES) { printf("too much lies on the way.\n"); return 1; }
     CreateDirectoryA(!strcmp(fails, name) ? strcat(strcpy(path, into), ".part") : into, NULL);
     if (!strcmp(fails, name)) { printf("the clothes are on fire.\n"); return 1; }
     read_all(dance, text, sizeof text);

@@ -38,7 +38,7 @@ static int frames_of_dance(const wchar_t *data, const struct dance_text *t, char
     return right ? (int)begins.dance.frames : 0;
 }
 
-/* The steps say of a section what they did as a person would call them; the options are those that each README lists. */
+/* One step, with the options that its README lists. carried: where carry worked at last, which it says itself. */
 static bool do_step(const struct dance_text *t, const struct step *s, struct frames *carried, bool is_last, char *why)
 {
     wchar_t options[256] = L"";
