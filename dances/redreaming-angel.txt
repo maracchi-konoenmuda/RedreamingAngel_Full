@@ -174,6 +174,12 @@ change     520-800  Dracaene  head       stand MC_Idle_Loop at 560-680 sideways 
 change     520-1165 Eldreda   head       turn -6 own-left comes 40 goes 30
 # Until she turns round nobody sees Dracaene's arms. By what is seen right after it, she has both hands before the chest like the others.
 change     0-336    Dracaene  arms       size 0 about 340 goes 30
+# Lindverne holds both hands together at the throat, wrist beside wrist. They were read as crossed, and the forearms went through each other as she turned. So the pose is set
+# right where she stands turned, and stays with the chest from the start. In the bow her right fist is hidden behind her; it stays at the throat until it is seen again.
+change     330-385  Lindverne left-arm   place own-left 0.052 up 0.02 own-front 0.018 comes 14 goes 14
+change     330-385  Lindverne right-arm  place own-right 0.059 up 0.021 own-front 0.016 comes 14 goes 14
+change     0-378    Lindverne left-arm   size 0 about 356 goes 18
+change     0-592    Lindverne right-arm  size 0 about 356 goes 36
 change     0-850    Dracaene  arms       hand Dancing01_Loop 405 left goes 16
 change     0-1165   Eldreda   arms       hand Dancing01_Loop 405 left goes 16
 change     0-1255   Lindverne arms       hand Dancing01_Loop 405 left goes 16
