@@ -229,8 +229,6 @@ change     316-368  Dracaene  right-arm  place left 0.034 up 0.055 comes 18 goes
 change     316-376  Dracaene  left-arm   place right 0.035 up 0.055 comes 18 goes 24
 change     0-342    Dracaene  arms       size 0 about 340 goes 22
 change     0-850    Dracaene  arms       hand Dancing01_Loop 405 left goes 16
-# Until the right hand leaves it, the left one lies open around that fist.
-change     0-372    Dracaene  left-arm   hand MC_Walk_End_L 17 left goes 16
 change     0-1165   Eldreda   arms       hand Dancing01_Loop 405 left goes 16
 change     0-1255   Lindverne arms       hand Dancing01_Loop 405 left goes 16
 change     360-486  Dracaene  right-arm  hand Dancing01_Loop 95 right comes 8 goes 22
@@ -241,7 +239,7 @@ change     486-704  Dracaene  right-arm  hand MC_Walk_End_L 17 left by 0.65 come
 change     686-840  Dracaene  right-arm  hand Dancing01_Loop 95 right comes 10 goes 16
 change     689-1165 Eldreda   right-arm  hand Dancing01_Loop 95 right comes 10 goes 16
 change     689-1255 Lindverne left-arm   hand Dancing01_Loop 95 right comes 10 goes 16
-# In Verse 1 each hand has the shape that it has in the video: flat, a fist like a cat's paw, spread, pointing with the thumb up or without, a heart before Dracaene's face,
+# In Verse 1 each hand has the shape that it has in the video: flat, a fist like a cat's paw, spread, pointing with the thumb up or without,
 # and closed around the hand that it holds. Each stays until the next is there.
 change     811-1132  Dracaene  left-arm   hand MC_AFK 538 left comes 9 goes 8
 change     773-1132  Dracaene  right-arm  hand MC_AFK 538 left comes 9 goes 8
@@ -250,8 +248,7 @@ change     1147-1208  Dracaene  arms       hand MC_Stand_Photo 560 right comes 9
 change     1189-1246  Dracaene  arms       hand Dancing01_Loop 405 left comes 9 goes 8
 change     1227-1286  Dracaene  arms       hand MC_Stand_Photo 560 right comes 9 goes 8
 change     1267-1388  Dracaene  arms       hand MC_AFK 538 left comes 9 goes 8
-change     1369-1478  Dracaene  arms       hand Dancing01_Loop 171 left comes 9 goes 8
-change     1459-1666  Dracaene  arms       hand Dancing01_Loop 405 left comes 9 goes 8
+change     1448-1666  Dracaene  arms       hand Dancing01_Loop 405 left comes 10 goes 8
 change     1647-1850  Dracaene  arms       hand MC_Stand_Think_Loop 0 right comes 9 goes 8
 change     1831-1924  Dracaene  arms       hand Dancing01_Loop 405 left comes 9 goes 8
 change     1905-2016  Dracaene  left-arm   hand MC_Stand_Photo 560 right comes 9 goes 8
@@ -286,6 +283,23 @@ change     1134-1346 Dracaene head       turn -7 left comes 36 goes 22
 # With the arms up before the bow Dracaene stands over the feet, not behind the heels; the hands stay in those of the two others.
 change     2098-2168 Dracaene hips       place front 0.045 comes 24 goes 20
 change     2098-2168 Dracaene arms       place back 0.045 comes 24 goes 20
+# In all those fists of Dracaene the thumb stood off like a hitch-hiker's; it lies over the fingers. In the clasp of the Intro the right hand is bent around the left fist.
+change     0-820      Dracaene  left-hand  fingers thumb 53 46 60 66 65 goes 9
+change     0-374      Dracaene  right-hand fingers fingers 50 55 thumb 20 40 25 20 goes 14
+change     0-366      Dracaene  left-hand  palm own-right+own-right+own-back fingers up+up+own-right goes 18
+change     0-362      Dracaene  right-hand palm own-left+own-left+own-back fingers up+up+own-left goes 18
+change     1113-1166  Dracaene  hands      fingers thumb 53 46 60 66 65 comes 9 goes 8
+change     1189-1246  Dracaene  hands      fingers thumb 53 46 60 66 65 comes 9 goes 8
+change     1448-1666  Dracaene  hands      fingers thumb 53 46 60 66 65 comes 14 goes 8
+change     1831-1924  Dracaene  hands      fingers thumb 53 46 60 66 65 comes 9 goes 8
+# The heart: the bent fingers of both hands meet above, the thumbs below. It leans over with the shoulders near 1410. Then the right hand goes off to the side before the
+# fingers close. The line meet below the lines life keeps the hands together.
+change     1356-1456  Dracaene  arms       place up 0.025 comes 18 goes 14
+change     1444-1464  Dracaene  right-arm  place left 0.045 comes 9 goes 11
+change     1356-1456  Dracaene  right-hand palm right+right+down fingers up+right comes 16 goes 10
+change     1356-1456  Dracaene  left-hand  palm left+left+down fingers up+left comes 16 goes 10
+change     1390-1426  Dracaene  hands      turn -14 front comes 14 goes 14
+change     1356-1458  Dracaene  hands      fingers fingers 34 57 38 thumb 10 90 15 10 comes 16 goes 14
 change     1143-1478  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
 change     1459-1666  Eldreda   arms       hand Dancing01_Loop 405 left comes 9 goes 8
 change     1647-1906  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
@@ -317,6 +331,7 @@ change     0-310    Dracaene  body       life MC_Idle_Loop 160 goes 40
 change     270-2262 Eldreda   arms       life MC_Idle_Loop comes 40 goes 20
 change     270-2262 Lindverne arms       life MC_Idle_Loop 80 comes 40 goes 20
 change     270-2262 Dracaene  arms,head  life MC_Idle_Loop 160 by 0.6 comes 40 goes 20
+change     1366-1451 Dracaene  arms       meet middle middle own-right 0.008 comes 12 goes 7
 change     570-1165 Eldreda   hips,chest,head  life MC_Idle_Loop by 0.7 comes 40 goes 30
 change     570-1255 Lindverne hips,chest,head  life MC_Idle_Loop 80 by 0.7 comes 40 goes 30
 
