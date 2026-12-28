@@ -44,14 +44,14 @@ type nul >build\obj\nothing.cu
 echo This CUDA toolkit cannot build build\card.dll: the tools work without the graphics card, and take longer. It was made with toolkit 13.3.
 :card_ready
 
-rem Shaders become headers, so that the program is one file. Each: its file, vs or ps, and its name without that.
+rem Shaders become headers, so that the program is one file. Each: its file, vs, ps or cs, and its name without that.
 for %%s in (
     "floor vs floor" "floor ps floor" "axes vs axes" "axes ps axes" "words vs words" "words ps words"
     "figure vs figure" "figure ps figure" "figure ps laid_over" "timeline vs timeline" "timeline ps timeline"
     "marks vs mark_line" "marks ps mark_line" "marks vs mark_number" "marks ps mark_number"
     "face ps face" "face vs hair_shade" "face ps hair_shade" "face ps face_line" "face ps eyes"
     "look ps look" "look ps bangs" "look vs line" "look ps line" "shadow vs shadow"
-    "glow vs glow" "glow ps glow_take" "glow ps glow_smaller" "glow ps glow_larger" "glow ps glow_lay"
+    "surface cs spots" "surface cs points" "glow vs glow" "glow ps glow_take" "glow ps glow_smaller" "glow ps glow_larger" "glow ps glow_lay"
     "video vs video" "video ps video"
 ) do for /f "tokens=1-3" %%f in (%%s) do (
     fxc /nologo /WX /O3 /I src\shared /T %%g_5_1 /E %%h_%%g /Vn %%h_%%g /Fh build\obj\%%h_%%g.h src\5_play\%%f.hlsl >nul || exit /b 1

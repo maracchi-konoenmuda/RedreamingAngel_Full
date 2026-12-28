@@ -30,6 +30,8 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `areas.c` | where in the window the video and the dance lie |
 | `picture.c` | the list of all steps that make a picture, in order, each with what it reads and what it writes |
 | `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, one layer for each step that asks for it: their shadows, how far away they are, faces, eyes, bangs, the other colors, outlines, and what lies over them |
+| `surface.c`, `surface.hlsl` | has the graphics card work out the finer surface of each figure in the pose of the picture, before the first layer |
+| `round.hlsli` | the formula of the curved patches, `round.h` of `src/shared/`, once more for the graphics card |
 | `shadow.hlsl`, `shadow.hlsli` | how far everything is from the light, and so where the light does not reach |
 | `disc.hlsli` | places spread evenly over a disc, for the soft edges of shadows and of the hair's shade on a face |
 | `glow.c`, `glow.hlsl` | spreads the light of what glows over the air around it |
@@ -50,6 +52,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `gpu.c` | Direct3D 12: the device, and one picture after another in the window |
 | `gpu_inside.h` | what the files `gpu*.c` share, and nobody else needs |
 | `gpu_memory.c` | what lies in the graphics card's memory: buffers, textures, what each picture brings |
+| `gpu_work.c` | what the graphics card works out before it draws, from buffers into buffers |
 | `gpu_pipeline.c` | what a shader is given, and how what it draws comes into the picture: what hides what |
 | `gpu_pictures.c` | the pictures that are drawn onto, and changing their size |
 | `gpu_video.c` | the video's frame in the graphics card's memory |
@@ -76,6 +79,19 @@ All keys and mouse moves stand in one table, `KEYS` in `controls.c`. A new key n
 - **Edges** are drawn with four samples for each pixel. Timeline and writing come after they are put together, and stay as sharp as they are. A graphics card that cannot do this is told of at the start.
 
 - **The dance** is drawn at the size of its part of the window. What goes into the window goes to one place there, which the list names for each step: the dance and its glow to the dance's half, the video to its own, timeline and writing all over it.
+
+## Round figures
+
+The game's figures have few triangles, so fingers and limbs show corners. Unless F8 says otherwise they are drawn by a finer surface. `finer.c` of `src/shared/` makes it ready once, when a figure is opened, each figure on a thread of its own: every triangle becomes a curved patch, cut into 16. For each picture:
+
+1. `figure.c` places joints, and faces with their expression, as it does without.
+2. `surface.hlsl` works out where each spot of the finer surface is, and then what each point of it says: a vertex like those of the file, but on the stage already. Points at one spot take their place from one number, so no pixel shows between two triangles.
+3. All layers draw these: colors, outlines, shadows and the shade of the hair. Their shaders know nothing of it; what they get for a joint leaves a vertex where it is.
+
+- **What stays** sharp is found by `finer_edges.c`; its numbers and reasons stand at its top. The text beside the dance's that ends in `.edges` can say it for single places: a bone's, a material's, or a thing's, which is all that hangs together and is of one material. **Ridged** there means that ridges from 35 degrees on stay and the rest gets round.
+- **Eyes** are always drawn from the file: their corners hold the number of a color, which cannot be mixed. Brows, lashes and the skin close behind them stay flat, or they would come through each other.
+- **Layers** close over each other, as a lining in a boot or a patch on a sleeve: what would be bent out through the other stays flat there (`finer_layers.c`).
+- **What presses on her** has its place: `struct spot_shift` in `layout.h` says for each spot by how much it is shifted, how much it is pressed, and how the way that is out tips. Nothing fills it yet; `surface.c` tells the shaders so with `shifted`, 0.
 
 ## The rehearsal video
 
@@ -135,7 +151,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `size 800 600` | gives the window another size |
 | `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
 | `card none`, `card real` | there is no sound card; the computer's own plays |
-| `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, the rehearsal video, whether the list of keys is shown, and whether the markings are |
+| `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, the rehearsal video, whether the list of keys is shown, whether the figures are round, and whether the markings are |
 | `feet` | writes down of each who is driven what she does, where the balls of her feet are, whether each is `planted` or `lifted`, which way she `faces`: 0 degrees is towards the audience, 90 towards its left; and where her `hips` are |
 | `swing` | writes down of each dancer, for each bone that has settings for swinging, how much of her clips leaves it to swing, from 0 to 1, and from where to where on the stage it lies, in metres |
 | `rate 144` | from now on there are so many pictures a second, 1 or more; at first it is 60 |
@@ -148,7 +164,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 
 Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `Shift`, `Ctrl`, `Space`, `,`, `.`, `-`, `=`, every capital letter and digit, and `F1` to `F24`.
 
-`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `clock` (only with `card real`: the computer's, in seconds), `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, or, when she is driven, `walks`, `runs`, `sprints`, `stops` or `turns`; where her hips are, in metres, and whether she `wears` `default` or `Moonlit`), `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there), `video` (`shown` with the `frame` of the moment, counted from 0 at the video's own rate; `hidden`; or `none`, if there is none that can be used), `keys` and `markings` (each `shown` or `hidden`); for each `feet` a line for each who is driven; for each `swing` a line for each bone that has settings for swinging; for each `keys` a line for each key; for each `numbers` a line for each number that is seen, with its middle, its width and the height of its letters, in pixels; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each F12 `screenshot says` with the words in its corner, if it has any, and `notice` with what the window says of it; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
+`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `clock` (only with `card real`: the computer's, in seconds), `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, or, when she is driven, `walks`, `runs`, `sprints`, `stops` or `turns`; where her hips are, in metres, and whether she `wears` `default` or `Moonlit`), `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there), `video` (`shown` with the `frame` of the moment, counted from 0 at the video's own rate; `hidden`; or `none`, if there is none that can be used), `keys` (`shown` or `hidden`), `figures` (`round` or `as in the game`) and `markings` (`shown` or `hidden`); for each `feet` a line for each who is driven; for each `swing` a line for each bone that has settings for swinging; for each `keys` a line for each key; for each `numbers` a line for each number that is seen, with its middle, its width and the height of its letters, in pixels; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each F12 `screenshot says` with the words in its corner, if it has any, and `notice` with what the window says of it; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
 
 ## Measuring
 

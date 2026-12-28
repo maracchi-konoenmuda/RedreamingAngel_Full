@@ -35,6 +35,7 @@ The song, the video and the characters are private and not in this repository. W
 | F2, F3, F4 | changes Eldreda, Lindverne or Dracaene alone into Moonlit, or back |
 | H | hides all lines, numbers and writing, so that only the stage, the dancers and the rehearsal video are left; again, and all of it is back. For a clean picture of the dance alone, press F5 too |
 | F5 | hides the rehearsal video, so that the dance fills the window; again, and it is back |
+| F8 | draws the dancers by the few flat triangles of the game, with corners at fingers, limbs and hair; again, and they are round, as at the start |
 | F12 | saves a screenshot of what is seen as a `.png` |
 | F1 | shows the list of all keys and mouse moves, and hides it |
 | click on the timeline, or drag along it | goes to that moment; the song is silent while you drag |
@@ -179,7 +180,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 |---|---|
 | [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a dance's text, the files of a character and of her dance, what was read of the video, and her pose |
 | [`src/card/`](src/card/README.md) | what is asked of the graphics card, in CUDA |
-| [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces` |
+| [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces`, and one that calls places of the dancers sharp, ridged or round, `.edges` |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |
 | [`docs/adr/`](docs/adr/) | decisions, and why they were made |

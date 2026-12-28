@@ -25,7 +25,7 @@ void gpu_video_make(int width, int height)
         begins = (layouts[i].Offset + size + D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT - 1) & ~(UINT64)(D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT - 1);
     }
     for (int i = 0; i < GPU_FRAMES; i++) {
-        rooms[i].memory = gpu_make_buffer((size_t)begins, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+        rooms[i].memory = gpu_make_buffer((size_t)begins, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ, D3D12_RESOURCE_FLAG_NONE);
         gpu_must(ID3D12Resource_Map(rooms[i].memory, 0, (&(D3D12_RANGE){ 0, 0 }), (void **)&rooms[i].place), "write to memory");
     }
 }

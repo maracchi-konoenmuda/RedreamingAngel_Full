@@ -39,7 +39,7 @@ void gpu_memory_start(void);
 void gpu_memory_stop(void);
 void gpu_memory_begin(void);
 ID3D12DescriptorHeap *gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE type, UINT count, D3D12_DESCRIPTOR_HEAP_FLAGS flags);
-ID3D12Resource *gpu_make_buffer(size_t size, D3D12_HEAP_TYPE type, D3D12_RESOURCE_STATES state);
+ID3D12Resource *gpu_make_buffer(size_t size, D3D12_HEAP_TYPE type, D3D12_RESOURCE_STATES state, D3D12_RESOURCE_FLAGS flags);
 ID3D12Resource *gpu_make_picture(DXGI_FORMAT format, UINT wide, UINT high, UINT mips, UINT samples,
                                  const D3D12_CLEAR_VALUE *empty, D3D12_RESOURCE_STATES state);    /* empty: NULL, or it is drawn onto, and begins so */
 D3D12_CPU_DESCRIPTOR_HANDLE gpu_view_place(int view);
@@ -49,6 +49,10 @@ void gpu_use_views(ID3D12GraphicsCommandList *list, enum gpu_root as, int first)
 void gpu_pipeline_start(void);
 void gpu_pipeline_stop(void);
 void gpu_pipeline_begin(void);
+
+/* gpu_work.c */
+void gpu_work_start(void);
+void gpu_work_stop(void);
 
 /* gpu_pictures.c */
 void gpu_pictures_start(const float background[4]);

@@ -16,6 +16,19 @@ typedef struct matrix rows;
 struct rows { float4 row[3]; };
 #endif
 
+/* For the finer surface, surface.hlsl. */
+#define SURFACE_GROUP 64     /* points that the graphics card works out together; as many as every card takes at once */
+struct surface_values {      /* of one part */
+    uint count;              /* of its spots, or of its points */
+    uint first_spot;         /* of those that the part says the place of */
+    uint shifted;            /* 1: there is a spot_shift for each spot of the figure */
+    uint unused;
+};
+struct spot_shift {          /* what something that touches her does to a spot of her surface; nothing does yet */
+    float3 by; float pressed;    /* m on the stage; how much it is pressed, from 0 to 1 */
+    float3 tips; float unused;   /* what is added to the way that is out there, which is 1 long */
+};
+
 struct joint { rows to_stage; };    /* from the mesh */
 
 struct head_values {         /* of the head that a part belongs to, on the stage; all 0 if it belongs to none */

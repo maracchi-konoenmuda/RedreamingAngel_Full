@@ -60,7 +60,7 @@ static void make_moments(void)
     D3D12_QUERY_HEAP_DESC about = { .Type = D3D12_QUERY_HEAP_TYPE_TIMESTAMP, .Count = 2 * GPU_FRAMES };
     gpu_must(ID3D12Device_CreateQueryHeap(gpu.device, &about, &IID_ID3D12QueryHeap, (void **)&moments), "time its pictures");
     gpu_must(ID3D12CommandQueue_GetTimestampFrequency(gpu.queue, &moments_a_second), "time its pictures");
-    moments_read = gpu_make_buffer(2 * GPU_FRAMES * sizeof(UINT64), D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST);
+    moments_read = gpu_make_buffer(2 * GPU_FRAMES * sizeof(UINT64), D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_FLAG_NONE);
 }
 
 static void read_moments(void)    /* of the last picture in this frame, which is done */
@@ -123,6 +123,7 @@ void gpu_start(HWND window, bool watched, const float background[4])
     gpu_must(ID3D12GraphicsCommandList_Close(gpu.list), "close the list of commands");
     gpu_memory_start();
     gpu_pipeline_start();
+    gpu_work_start();
     gpu_pictures_start(background);
     make_moments();
 }
@@ -134,6 +135,7 @@ void gpu_stop(void)
     gpu_finish();
     gpu_video_stop();
     gpu_pictures_stop();
+    gpu_work_stop();
     gpu_pipeline_stop();
     gpu_memory_stop();
     for (int i = 0; i < GPU_FRAMES; i++) ID3D12CommandAllocator_Release(frames[i].allocator);
@@ -181,7 +183,7 @@ static void end(bool shown, void (*take)(const unsigned char *pixels, int width,
         layout.Footprint = (D3D12_SUBRESOURCE_FOOTPRINT){
             GPU_FORMAT, (UINT)gpu.window.width, (UINT)gpu.window.height, 1,
             ((UINT)gpu.window.width * 4 + D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1) & ~(D3D12_TEXTURE_DATA_PITCH_ALIGNMENT - 1u) };
-        copy = gpu_make_buffer((size_t)layout.Footprint.RowPitch * gpu.window.height, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST);
+        copy = gpu_make_buffer((size_t)layout.Footprint.RowPitch * gpu.window.height, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_FLAG_NONE);
     }
     gpu_pictures_end(copy, &layout);
     ID3D12GraphicsCommandList_EndQuery(gpu.list, moments, D3D12_QUERY_TYPE_TIMESTAMP, 2 * gpu.current + 1);
