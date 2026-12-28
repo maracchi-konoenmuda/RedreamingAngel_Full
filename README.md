@@ -32,7 +32,7 @@ The song, the video and the characters are private and not in this repository. W
 | = | goes faster again, up to full speed; the song is heard again at the moment that is shown |
 | R | repeats the section again and again, until it is pressed again |
 | V | changes all dancers into Moonlit; if all wear it already, back into their default outfits |
-| F2, F3, F4 | changes Eldreda, Lindverne or Dracaene alone into Moonlit, or back |
+| F2, F3, F4 | changes Eldreda, Lindverne or Dracaene alone into Moonlit, or back; Eldreda goes from Moonlit into her black clothes, and from there back |
 | H | hides all lines, numbers and writing, so that only the stage, the dancers and the rehearsal video are left; again, and all of it is back. For a clean picture of the dance alone, press F5 too |
 | C | shows the clothes in the colors that the game has; again, and they are the cleaned ones. It does something only if the dance's text names a folder of cleaned colors |
 | F5 | hides the rehearsal video, so that the dance fills the window; again, and it is back |
@@ -51,6 +51,8 @@ A repeated section goes from its last frame to its first bar without a gap, danc
 They can change at any moment, dancing or not: dance, song and camera go on as they were. Hair and clothes of Moonlit move as it is stored for them; parts for which nothing is stored swing by themselves, in the dance as well.
 
 Each has a file of her own and one with her dance, and the same once more for Moonlit. If her file or her dance is missing or damaged, the program names it, and the others dance. If only one of those for Moonlit is, it is named too, and she dances on in her default outfit.
+
+Eldreda has a third outfit, black clothes from a mod of the game. It is for looking at here alone, and has no dance of its own: in it she dances as in her default outfit, whatever is changed in that. Without its file she keeps the other two.
 
 Without the song or a sound card they dance by a timer. When a sound card is there again, the song joins in within a second or so.
 

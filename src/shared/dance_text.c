@@ -294,6 +294,7 @@ static const struct { const char *word, *twice; size_t place; } HER_FILES[] = {
     { "dance", "this dancer has a dance already.", offsetof(struct dancer_text, dance) },
     { "outfit", "this dancer has an outfit already.", offsetof(struct dancer_text, outfit) },
     { "outfit-dance", "this dancer has a dance for her outfit already.", offsetof(struct dancer_text, outfit_dance) },
+    { "further-outfit", "this dancer has a further outfit already.", offsetof(struct dancer_text, further_outfit) },
 };
 static int file_of_dancer(const char *word)    /* -1 if the word is none of these */
 {

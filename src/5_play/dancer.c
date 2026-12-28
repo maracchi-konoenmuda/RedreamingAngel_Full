@@ -83,8 +83,8 @@ static void keep_up(struct dancer *d, const struct when *when, struct spot mark)
 {
     int64_t last = step_after(when->stood), first = last - (int64_t)(SETTLES / SWING_STEP);
     int i;
-#pragma omp parallel for num_threads(OUTFITS) if (dancer_far_from(d, when))
-    for (i = 0; i < OUTFITS; i++) {
+#pragma omp parallel for num_threads(OUTFITS_WORN) if (dancer_far_from(d, when))
+    for (i = 0; i < OUTFITS_WORN; i++) {
         struct dressed *in = &d->in[i];
         if (!in->is_there) continue;
         struct when at = at_step(when, first);
@@ -115,7 +115,7 @@ static void drive_on(struct dancer *d, const struct when *when)    /* by a step 
     d->before = d->driven;
     take_pose(hers, when, &hers->now);
     drive_pass(&d->driven, &hers->character, SWING_STEP, &hers->now, &hers->other);
-    for (int i = 0; i < OUTFITS; i++) {    /* in both, so that nothing begins to swing as she changes */
+    for (int i = 0; i < OUTFITS_WORN; i++) {    /* in all of them, so that nothing begins to swing as she changes */
         struct dressed *in = &d->in[i];
         if (!in->is_there) continue;
         struct in_clip clips[MOST_LAYERS + CLIPS_OF_MOMENT];
@@ -142,7 +142,7 @@ void dancer_ask(struct dancer *d, const struct when *when, struct spot mark, str
     if (!d->driven.is_on) {
         if (!asked.goes || !drive_can(&hers->character)) return;
         keep_up(d, when, mark);
-        for (int i = 0; i < OUTFITS && !d->swings; i++) if (d->in[i].is_there) begin_swinging(&d->in[i], when, mark, 0);
+        for (int i = 0; i < OUTFITS_WORN && !d->swings; i++) if (d->in[i].is_there) begin_swinging(&d->in[i], when, mark, 0);
         d->swings = true;
         take_pose(hers, when, &hers->now);
         drive_begin(&d->driven, &hers->character, mark, when->only_stands ? 0 : (float)COMES_TO_STAND, when->stood, &hers->now, &hers->other);

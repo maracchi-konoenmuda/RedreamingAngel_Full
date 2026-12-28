@@ -26,7 +26,8 @@ static const struct dance_text *text;
 static struct dancer dancers[MOST_DANCERS];
 static double stood;                                  /* s since they began to stand, while the song is still */
 
-/* She in one outfit, and her dance in it: without one of the two files the other is of no use. takes_off: of her default outfit. defaults: NULL, or she in that one, if this is another. */
+/* She in one outfit, and her dance in it: without one of the two files the other is of no use. dance: NULL if she dances as in her default outfit.
+ * takes_off: of her default outfit. defaults: NULL, or she in that one, if this is another. */
 static void read_dressed(const wchar_t *data, const wchar_t *file, const wchar_t *dance, const char *takes_off, const struct dressed *defaults, struct dressed *d)
 {
     wchar_t path[2 * MAX_PATH], dance_path[2 * MAX_PATH];
@@ -34,9 +35,10 @@ static void read_dressed(const wchar_t *data, const wchar_t *file, const wchar_t
     if (!private_files_find(data, file, path)) return;
     bool opened = defaults ? character_open_outfit(path, &defaults->character, &d->character, why) : character_open_without(path, takes_off, &d->character, why);
     if (!opened) { private_files_cannot_use(file, why); return; }
-    bool found = private_files_find(data, dance, dance_path);
-    d->is_there = found && dance_file_open(dance_path, &d->character, defaults ? &defaults->dance : NULL, &d->dance, why);
-    if (found && !d->is_there) private_files_cannot_use(dance, why);
+    bool found = !dance || private_files_find(data, dance, dance_path);
+    d->is_there = found && (dance ? dance_file_open(dance_path, &d->character, defaults ? &defaults->dance : NULL, &d->dance, why)
+                                  : dance_file_borrow(&d->character, &defaults->dance, &d->dance, why));
+    if (found && !d->is_there) private_files_cannot_use(dance ? dance : file, why);
     if (!d->is_there) { character_close(&d->character); return; }
     if (!dressed_make_room(d)) report_stop("There is no memory for a dancer.");
 }
@@ -46,6 +48,7 @@ static void read_dancer(const wchar_t *data, const struct dancer_text *who, stru
     struct dressed *defaults = &d->in[OUTFIT_DEFAULT];
     read_dressed(data, who->file, who->dance, who->takes_off, NULL, defaults);
     if (defaults->is_there && who->outfit) read_dressed(data, who->outfit, who->outfit_dance, NULL, defaults, &d->in[OUTFIT_MOONLIT]);
+    if (defaults->is_there && who->further_outfit) read_dressed(data, who->further_outfit, NULL, NULL, defaults, &d->in[OUTFIT_FURTHER]);
 }
 
 void dance_start(const struct dance_text *of, const wchar_t *data)
@@ -62,7 +65,7 @@ void dance_stop(void)
 {
     song_close();
     for (int i = 0; i < text->dancer_count; i++) {
-        for (int outfit = OUTFITS - 1; outfit >= 0; outfit--) {    /* the default last, as the other leads into it */
+        for (int outfit = OUTFITS_WORN - 1; outfit >= 0; outfit--) {    /* the default last, as the others lead into it */
             struct dressed *d = &dancers[i].in[outfit];
             if (!d->is_there) continue;
             dressed_free_room(d);
@@ -216,8 +219,9 @@ enum outfit dance_outfit(int dancer) { return dancers[dancer].wears; }
 
 void dance_change_outfit(int dancer)
 {
-    if (dancer >= text->dancer_count || !dancers[dancer].in[OUTFIT_MOONLIT].is_there) return;
-    dancers[dancer].wears = dancers[dancer].wears == OUTFIT_MOONLIT ? OUTFIT_DEFAULT : OUTFIT_MOONLIT;
+    if (dancer >= text->dancer_count || !is_there(dancer)) return;
+    struct dancer *d = &dancers[dancer];
+    do d->wears = (d->wears + 1) % OUTFITS_WORN; while (!d->in[d->wears].is_there);
 }
 
 void dance_change_outfits(void)
@@ -247,8 +251,8 @@ void dance_write_down(void)
         const struct driven *driven = &dancers[i].driven;
         const char *does = driven->is_on ? drive_does(&dancers[i].shown, &d->character) : dances ? "dances" : "stands";
         struct vector hips = bone_place(&dance_pose(i)->places[pose_hips(&d->character)]);
-        report_line("%s %s hips %.4f %.4f %.4f wears %s", name, does, hips.x, hips.y, hips.z,
-                    dancers[i].wears == OUTFIT_MOONLIT ? "Moonlit" : "default");
+        const char *worn = dancers[i].wears == OUTFIT_DEFAULT ? "default" : dancers[i].wears == OUTFIT_MOONLIT ? "Moonlit" : d->character.name + NAME_ROOM;
+        report_line("%s %s hips %.4f %.4f %.4f wears %s", name, does, hips.x, hips.y, hips.z, worn);
     }
 }
 
