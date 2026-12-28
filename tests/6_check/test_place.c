@@ -55,15 +55,23 @@ static void depth_in_doubt(void)
 static const char STILL[] = "nothing says how the video's camera moved";
 static void the_camera(void)
 {
+    char line[128];
     begin();
     write_reading();
-    more_text = STUDIO_LINE FLOOR_LINE "reading 30-269 " READING_BEGINS " reading outlines.npz\nreading 270-510 " READING_BEGINS " reading outlines.npz\n";
+    more_text = STUDIO_LINE FLOOR_LINE TWO_READING_LINES;
     look("all");
     const char *from = said;
     check(line_with(&from, STILL, "it is taken as still", "") && !line_with(&from, STILL, "", ""), "without a file of how the camera moved it says once that it takes it as still");
     write_file(HERE, L"camera-moves.txt", "0 0 0 0 0 0 0\n600 0 0 0 0 0 0\n", 31);
     look("all");
     check(!says(STILL, "", "") && is_well("Places:"), "with one it does not");
+
+    begin();
+    goes_right = 0.5;
+    int length = sprintf_s(line, sizeof line, "0 0 0 0 0 0 0\n%d 0 0 0 0 0 0\n%d %g 0 0 0 0 0\n", GOES_FROM, GOES_UNTIL, goes_right * 100);
+    write_file(HERE, L"camera-moves.txt", line, (size_t)length);
+    check(look_at_it() == ALL_WELL, "where the camera moves while a reading goes on that began later than the video, each picture is taken by where the camera was in it");
+    goes_right = 0;
     DeleteFileW(L"" FOLDER "\\camera-moves.txt");
 }
 
@@ -182,6 +190,65 @@ static void not_from_the_video(void)
     check(says("not looked at", "no line \"studio-floor\"", "Dracaene, both outfits"), "nor is one if the dance's text does not say how the studio lies on the stage");
 }
 
+/* Nothing that is wrong for less than 6 frames is told, and each of these is so for 9: 5 in the first section and 4 in the second. */
+static void across_a_border(void)
+{
+    static const char *const READINGS[2] = { STUDIO_LINE FLOOR_LINE READING_LINE, STUDIO_LINE FLOOR_LINE TWO_READING_LINES };
+    static const char *const SECTIONS[2] = { "1", "2" };
+    enum { BORDER = 240, FIRST = BORDER - 5, LAST = BORDER + 3 };    /* frames of the dance; the second section begins with the border */
+    for (int split = 0; split < 2; split++) {
+        int found[6] = { 0 };
+        begin();
+        aside(LINDVERNE, ALL_OF_HER, FIRST, LAST, 0.2, 0, 0);
+        turn_her(DRACAENE, FIRST, LAST, 20);
+        for (int b = L_HAND; b <= L_FINGER; b++) aside(ELDREDA, b, FIRST, LAST, 0, 0.4, 0);
+        write_reading();
+        more_text = READINGS[split];
+        for (int k = 0; k < 2; k++) {
+            look(SECTIONS[k]);
+            found[0] += names(" cm ", "Lindverne, to the ", FIRST, LAST, 1);
+            found[1] += names("20.0 degrees", "Dracaene, the dancer to", FIRST, LAST, 1);
+            found[2] += names(" cm ", "Eldreda's left wrist, ", FIRST, LAST, 1);
+        }
+
+        begin();
+        for (int f = FIRST; f < FRAMES; f++) for (int who = 0; who < THREE; who++) for (int b = R_FOOT; b <= R_TOE; b++) way[who][b][f][0] += (float)(0.4 * min(f - FIRST, 12) / 12);
+        they_dance_the_same();
+        for (int f = FIRST; f < FRAMES; f++) for (int b = R_FOOT; b <= R_TOE; b++) way[ELDREDA][b][f][0] -= (float)(0.2 * min(f - FIRST, 12) / 12);
+        write_reading();
+        more_text = READINGS[split];
+        for (int k = 0; k < 2; k++) { look(SECTIONS[k]); found[3] += names(" % of the way", "Eldreda's right foot, 20 cm, the dancer's 40", FIRST, FIRST + 12, 8); }
+
+        begin();
+        for (int f = FIRST; f < FRAMES; f++) for (int b = L_FOOT; b <= L_TOE; b++) way[DRACAENE][b][f][0] -= (float)(0.14 * min(f - FIRST, 10) / 10);
+        for (int f = BORDER - 30; f < BORDER + 30; f++) way[ELDREDA][HEAD][f][0] += (float)(0.04 * sin((f - BORDER + 30) * 3.14159265358979 / 60));    /* to one side before the border, and back after it */
+        write_reading();
+        more_text = READINGS[split];
+        for (int k = 0; k < 2; k++) { look(SECTIONS[k]); found[4] += names("14.0 cm", "Dracaene's left foot, both outfits", FIRST, FIRST + 10, 5); found[5] += says("Heads that sway", "FAULT", "") && says(" cm  Eldreda, both outfits", "", ""); }
+        const char *how = split ? "where a reading ends with the section" : "within one reading";
+        static const char *const WHAT[6] = { "a wrong place", "a wrong facing", "a joint that is off", "a short step", "a foot that slides", "a head that sways" };
+        for (int i = 0; i < 6; i++) {
+            char what[160];
+            sprintf_s(what, sizeof what, "%s across the border of two sections is told whole in both, %s", WHAT[i], how);
+            check(found[i] == 2, what);
+        }
+    }
+}
+
+/* One reading has the dancers 12 cm aside of where the other has them. That is no step of theirs which would make up for a foot of hers that slides. */
+static void readings_that_disagree(void)
+{
+    begin();
+    for (int f = 235; f < FRAMES; f++) for (int b = L_FOOT; b <= L_TOE; b++) way[DRACAENE][b][f][0] -= (float)(0.14 * min(f - 235, 10) / 10);
+    write_reading();
+    read_aside = 0.12;
+    write_reading_again();
+    read_aside = 0;
+    more_text = STUDIO_LINE FLOOR_LINE "reading 30-269 " READING_BEGINS " reading outlines.npz\nreading 270-510 " READING_BEGINS " again outlines.npz\n";
+    look("2");
+    check(names("14.0 cm", "Dracaene's left foot, both outfits", 235, 245, 5), "a foot that slides where one reading goes over into another is named, also if the two do not have the dancer on the same spot");
+}
+
 /* ---- Moments ---- */
 
 enum { WIDE = 1920, HIGH_UP = 1080, GRAY = 128 };
@@ -285,6 +352,8 @@ int main(void)
     steps();
     joints();
     not_from_the_video();
+    across_a_border();
+    readings_that_disagree();
     moments();
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;

@@ -30,8 +30,9 @@ struct seen_outlines { int pictures, dancers; double *areas; };          /* pict
 bool seen_outlines_open(const wchar_t *path, struct seen_outlines *outlines, char why[REASON_ROOM]);
 void seen_outlines_free(struct seen_outlines *outlines);
 
-/* outline: which of them is hers, from 1 on. with_turns: whether anybody asks how the joints are turned. begins is left at 0. */
-bool seen_open_earlier(const wchar_t *folder, const char *name, const struct seen_outlines *outlines, int outline, const struct studio *studio, bool with_turns,
+/* outline: which of them is hers, from 1 on. begins: when its first picture is, s of the song: the files do not say it, but the line "reading" does.
+ * with_turns: whether anybody asks how the joints are turned. */
+bool seen_open_earlier(const wchar_t *folder, const char *name, double begins, const struct seen_outlines *outlines, int outline, const struct studio *studio, bool with_turns,
                        struct seen *seen, char why[REASON_ROOM]);
 void seen_free(struct seen *seen);
 

@@ -34,6 +34,14 @@ if [ "$1" = usage ]; then [ -z "$NO_USAGE" ] || exit 1; echo "Gemini Models	Week
 [ -z "$SLOW" ] || { : > "$NOTES.now.$$"; sleep 1; ls "$NOTES".now.* | wc -l >> "$NOTES.at-once"; rm -f "$NOTES.now.$$"; }
 frames=$(printf '%s' "$2" | sed -n 's/.*frame from \([0-9]*\) to \([0-9]*\)[,.].*/\1 \2/p')
 echo "$frames $(ls | grep -c jpg) $(cat 1.jpg 2.jpg 3.jpg | grep -o '\(front\|side\|back\)-[a-z]*' | tr '\n' ' ')" >> "$NOTES"
+# As it answers now and then: in a table, with a word before the frames, for all frames, or in a way that nobody can take apart.
+if [ -n "$TABLE" ]; then
+    printf 'frames | part | kind | what | sure\n|---|---|---|---|---|\nFrames 24-26 | right foot | floats | off the floor | 3\n| **12 to 13** (picture 2) | Left hand | goes into | in the skirt | 3 |\n'
+    printf 'all frames | hips | leans | to her left | 2\n1 | 5-6 | neck | jerks | there and back | certain (3)\nleft knee | 20-21 | bent wrongly | sideways | 3\n'
+    printf '| | shoulders | nothing | | |\nleft and right arm | nothing\nright hand, chest and back | nothing\nlegs | nothing\nleft foot | nothing\n'
+    exit
+fi
+if [ -n "$ONE_PART" ]; then for f in 1 2 3 4 5 6 7 8 9; do echo "$f-$f | right foot | slides | a little | 1"; done; exit; fi
 case "$frames" in
     "0 31") echo "24-26 | right foot | floats | it is off the floor in picture 2 | 2" ;;
     "32 63") printf '**34-35** | Right foot | floats | it hangs in the air | 3\r\n50 | head | leans | a little | 1\r\n' ;;
@@ -93,12 +101,32 @@ unset SLOW
 unset LEFT; SILENT=1; export SILENT; look 0 11 "$place/silent" Another
 [ $code -ne 0 ] && printf '%s' "$said" | grep -q "2 questions have no answer"; check $? "without agy it says that the check is missing"
 unset SILENT
-look 0 63 "$place/out" Somebody; [ $code -ne 0 ] && printf '%s' "$said" | grep -q "other frames or another draft"; check $? "what is there of other frames is not taken for these"
+look 0 63 "$place/out" Somebody; [ $code -ne 0 ] && printf '%s' "$said" | grep -q "other frames"; check $? "what is there of other frames is not taken for these"
 SHORT=1; export SHORT; look 64 95 "$place/short" Somebody
 [ $code -ne 0 ] && [ -z "$(ls "$place/short/Somebody/answers" | grep 'near.*txt$')" ]; check $? "a verdict on one part alone is no answer about all of her"
 unset SHORT; NO_USAGE=1; export NO_USAGE; look 0 95 "$place/unknown" Somebody
 [ -z "$(ls "$place/unknown/Somebody/answers")" ]; check $? "if nobody can say how much of the quota is left, it does not ask"
 unset NO_USAGE
+
+LOOKS=near; TABLE=1; export TABLE; look 0 31 "$place/table" Somebody; found="$place/table/Somebody/findings.txt"
+[ $code -eq 0 ] && grep -q "^24-26 | right foot | floats | 1 | 3.0 | off the floor | near-001$" "$found"; check $? "a fault is found behind a word before its frames: $(cat "$found")"
+grep -q "^12-13 | left hand | goes into | 1 | 3.0 | in the skirt | near-001$" "$found"; check $? "and in a row of a table"
+grep -q "^5-6 | neck | jerks | 1 | 3.0 | there and back | near-001$" "$found"; check $? "and in a row that has a number of its own"
+grep -q "^0-31 | hips | leans | 1 | 2.0 | to her left | near-001$" "$found"; check $? "one that is there in all frames is one of the whole sheet"
+grep -q "^    near-001: left knee | 20-21 | bent wrongly | sideways | 3$" "$found"; check $? "a line that cannot be read is told as it stands"
+[ "$(grep -c '^[0-9]* *near-001:\|^    near' "$found")" = 1 ] && grep -q "^0 of the answers named nothing" "$found"; check $? "and nothing else is"
+unset TABLE
+cp "$place/table/Somebody/answers/near-001.txt" "$place/kept.txt"; count=$(wc -l < "$NOTES"); rm "$found"
+said=$(ONLY=findings VIEWER=nobody AGY=nobody sh tests/look_over.sh "$place/gone.txt" 0 31 "$place/table" 2>&1); code=$?
+[ $code -eq 0 ] && grep -q "^24-26 | right foot" "$found" && [ "$(wc -l < "$NOTES")" = "$count" ] && cmp -s "$place/kept.txt" "$place/table/Somebody/answers/near-001.txt"; check $? "answers that are kept are read again without asking anybody"
+ONE_PART=1; export ONE_PART; look 0 31 "$place/one-part" Somebody; unset ONE_PART
+[ $code -ne 0 ] && [ -z "$(ls "$place/one-part/Somebody/answers" | grep 'txt$')" ]; check $? "nine lines about one part are no answer about all of her"
+
+echo one > "$place/a.dance"; DATA="$place"; export DATA
+look 0 31 "$place/anew" Somebody; first_time=$code; look 0 31 "$place/anew" Somebody; [ "$first_time $code" = "0 0" ]; check $? "a look over the same draft goes on"
+STRIDE=4; export STRIDE; look 0 31 "$place/anew" Somebody; [ $code -ne 0 ] && printf '%s' "$said" | grep -q "other sheets"; check $? "but not with frames further apart or nearer"
+unset STRIDE; DOWN=2; export DOWN; look 0 31 "$place/anew" Somebody; [ $code -ne 0 ] && printf '%s' "$said" | grep -q "other sheets"; check $? "nor with fewer of them on a sheet"
+unset DOWN; echo two > "$place/a.dance"; look 0 31 "$place/anew" Somebody; [ $code -ne 0 ] && printf '%s' "$said" | grep -q "another draft"; check $? "nor when her dance was made anew under the same name"
 look 5 1 "$place/none"; [ $code -ne 0 ]; check $? "frames that go backwards are refused"
 
 echo "$passed passed, $failed failed"
