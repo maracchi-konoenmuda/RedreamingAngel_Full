@@ -8,7 +8,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-enum { MOST_TESTS = 64 };                   /* far more than there are */
+enum { MOST_TESTS = 256 };                  /* far more than there are */
 enum { MOST_KEPT = 10000 };                 /* failures of one test; more than anybody lets lie, so that the search ends */
 enum { LARGEST_PLAIN_CODE = 0xFFFF };       /* a crash ends with a larger one, best known in hexadecimal */
 static const DWORD LONGEST_WAIT = 300000;   /* ms; the slowest test takes seconds, so this one hangs */

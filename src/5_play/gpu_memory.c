@@ -27,12 +27,12 @@ ID3D12DescriptorHeap *gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE type, UINT count,
     return heap;
 }
 
-ID3D12Resource *gpu_make_buffer(size_t size, D3D12_HEAP_TYPE type, D3D12_RESOURCE_STATES state)
+ID3D12Resource *gpu_make_buffer(size_t size, D3D12_HEAP_TYPE type, D3D12_RESOURCE_STATES state, D3D12_RESOURCE_FLAGS flags)
 {
     D3D12_HEAP_PROPERTIES heap = { .Type = type };
     D3D12_RESOURCE_DESC about = {
         .Dimension = D3D12_RESOURCE_DIMENSION_BUFFER, .Width = size, .Height = 1, .DepthOrArraySize = 1, .MipLevels = 1,
-        .SampleDesc = { 1, 0 }, .Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR,
+        .SampleDesc = { 1, 0 }, .Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR, .Flags = flags,
     };
     ID3D12Resource *buffer;
     gpu_must(ID3D12Device_CreateCommittedResource(gpu.device, &heap, D3D12_HEAP_FLAG_NONE, &about, state, NULL,
@@ -59,7 +59,7 @@ void gpu_memory_start(void)
     view_heap = gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, GPU_VIEWS, D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE);
     view_step = ID3D12Device_GetDescriptorHandleIncrementSize(gpu.device, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
     for (int i = 0; i < GPU_FRAMES; i++) {
-        rooms[i].memory = gpu_make_buffer(PICTURE_ROOM, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+        rooms[i].memory = gpu_make_buffer(PICTURE_ROOM, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ, D3D12_RESOURCE_FLAG_NONE);
         gpu_must(ID3D12Resource_Map(rooms[i].memory, 0, (&(D3D12_RANGE){ 0, 0 }), (void **)&rooms[i].place), "write to memory");
     }
     gpu_must(ID3D12Device_CreateCommandAllocator(gpu.device, D3D12_COMMAND_LIST_TYPE_DIRECT, &IID_ID3D12CommandAllocator, (void **)&copying_from),
@@ -103,8 +103,8 @@ static void copy_now(void)
  * takes a buffer from D3D12_RESOURCE_STATE_COMMON to what it is used for, and back after each list of commands. */
 ID3D12Resource *gpu_buffer(const void *data, size_t size)
 {
-    ID3D12Resource *copy = gpu_make_buffer(size, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
-    ID3D12Resource *buffer = gpu_make_buffer(size, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_STATE_COMMON);
+    ID3D12Resource *copy = gpu_make_buffer(size, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ, D3D12_RESOURCE_FLAG_NONE);
+    ID3D12Resource *buffer = gpu_make_buffer(size, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_STATE_COMMON, D3D12_RESOURCE_FLAG_NONE);
     void *place;
     gpu_must(ID3D12Resource_Map(copy, 0, (&(D3D12_RANGE){ 0, 0 }), &place), "write to memory");
     memcpy(place, data, size);
@@ -125,7 +125,7 @@ int gpu_texture(const void *data, DXGI_FORMAT format, UINT wide, UINT high, UINT
     D3D12_PLACED_SUBRESOURCE_FOOTPRINT layouts[D3D12_REQ_MIP_LEVELS];
     UINT64 size;
     ID3D12Device_GetCopyableFootprints(gpu.device, &about, 0, mips, 0, layouts, NULL, NULL, &size);
-    ID3D12Resource *copy = gpu_make_buffer((size_t)size, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+    ID3D12Resource *copy = gpu_make_buffer((size_t)size, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ, D3D12_RESOURCE_FLAG_NONE);
     unsigned char *place;
     gpu_must(ID3D12Resource_Map(copy, 0, (&(D3D12_RANGE){ 0, 0 }), (void **)&place), "write to memory");
 

@@ -14,6 +14,7 @@ struct picture {
     struct figure *const *figures;         /* as many as dancers; NULL where nobody is */
     const struct pose *const *poses;
     bool with_marks;
+    bool round;                            /* the dancers by their finer surface */
     void (*write)(ID3D12GraphicsCommandList *list, const void *with);    /* what lies over the stage */
     const void *with;
 };
