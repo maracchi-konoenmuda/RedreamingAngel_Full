@@ -72,7 +72,7 @@ static void drift(struct change *c, const struct skeleton *t, const struct moves
     posed_end(&in_clip);
 }
 
-/* An arm that is held is never quite still: with each breath its elbow goes out and in about the line from shoulder to hand, one a little after the other. An arm that is all but straight has no elbow to show. */
+/* An arm that is held is never quite still: with each breath its elbow goes out and in about the line from shoulder to hand, one a little after the other. Never further in than it is, where it may lie against her. An arm that is all but straight has no elbow to show. */
 static void elbows_breathe(struct change *c, double by, const double *moments, int round)
 {
     static const double BREATH = 120, OTHER_LATER = 0.2, STRAIGHT = 0.985, BENT = 0.93;    /* frames of the clip, as in nearly all in which the three stand; of a breath; and how far the hand is, of the arm's length */
@@ -86,9 +86,9 @@ static void elbows_breathe(struct change *c, double by, const double *moments, i
             posed_take(&p, c->to, f);
             const struct vec reach = minus(p.at[arm.end], p.at[arm.upper]);
             const double is_long = long_is(minus(p.at[arm.lower], p.at[arm.upper])) + long_is(minus(p.at[arm.end], p.at[arm.lower]));
-            const double now = by / 2 * fades(long_is(reach) / is_long, BENT, STRAIGHT) * sin(2 * HALF_ROUND * (breaths * (moments[f] - BEFORE_IT) / round - OTHER_LATER * side));
+            const double now = by / 2 * fades(long_is(reach) / is_long, BENT, STRAIGHT) * (1 + sin(2 * HALF_ROUND * (breaths * (moments[f] - BEFORE_IT) / round - OTHER_LATER * side)));
             const struct quat hand = p.round[arm.end];
-            body_turn(&p, arm.upper, turn_of(times(unit_vec(reach), now / DEGREES * (side ? -1 : 1))));
+            body_turn(&p, arm.upper, turn_of(times(unit_vec(reach), now / DEGREES * (side ? 1 : -1))));
             p.turn[arm.end] = unit_quat(both(back(p.round[arm.lower]), hand));
             posed_follow(&p);
             change_follow_arm(c, &p, side, f);

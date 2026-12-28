@@ -136,24 +136,34 @@ static double elbow_about(const struct result *r, int f, int right)
 static void elbows_breathe(void)
 {
     struct result r = changed("change 275-505 Dracaene arms life Breath_Loop elbows 4 comes 20 goes 20\n", "elbows");
-    double most[2] = { 0 }, least[2] = { 0 }, hands = 0, turned = 0, together = 0, size = 0;
-    for (int f = 300; f <= 480; f++) {
+    enum { FROM = 300, COUNT = 181 };
+    double most[2] = { -90, -90 }, least[2] = { 90, 90 }, hands = 0, turned = 0, inwards = 0, went[2][COUNT], middle[2] = { 0 };
+    for (int f = FROM; f < FROM + COUNT; f++) {
         const struct posed is = at_frame(&r, DRACAENE, 0, f), was = at_frame(&as_it_was, DRACAENE, 0, f);
-        double at[2];
         for (int right = 0; right < 2; right++) {
-            at[right] = elbow_about(&r, f, right);
-            most[right] = fmax(most[right], at[right]);
-            least[right] = fmin(least[right], at[right]);
+            const int elbow = FOREARM + right * RIGHT;
+            const double at = went[right][f - FROM] = elbow_about(&r, f, right);
+            middle[right] += at / COUNT;
+            most[right] = fmax(most[right], at);
+            least[right] = fmin(least[right], at);
+            inwards = fmax(inwards, length_of(off(was.at[elbow], was.at[SPINE2])) - length_of(off(is.at[elbow], was.at[SPINE2])));
             hands = fmax(hands, length_of(off(is.at[HAND + right * RIGHT], was.at[HAND + right * RIGHT])));
             turned = fmax(turned, degrees_between(turned_by(is.round[HAND + right * RIGHT], (struct place){ 1, 0, 0 }), turned_by(was.round[HAND + right * RIGHT], (struct place){ 1, 0, 0 })));
         }
-        together += at[0] * -at[1];
-        size += fabs(at[0] * at[1]);
     }
-    const double left = most[0] - least[0], right = most[1] - least[1], alike = together / size;
+    double together = 0, all[2] = { 0 };
+    for (int k = 0; k < COUNT; k++) {
+        const double is_left = went[0][k] - middle[0], is_right = middle[1] - went[1][k];
+        together += is_left * is_right;
+        all[0] += is_left * is_left;
+        all[1] += is_right * is_right;
+    }
+    const double left = most[0] - least[0], right = most[1] - least[1], alike = together / sqrt(all[0] * all[1]);
     if (left < 3 || left > 4.1 || right < 3 || right > 4.1 || hands > 0.0002 || turned > 0.05) printf("  elbows go to and fro by %.2f and %.2f degrees, hands by %.5f m and %.3f degrees\n", left, right, hands, turned);
     check(left >= 3 && left <= 4.1 && right >= 3 && right <= 4.1, "her elbows go to and fro by as much as was said");
     check(hands <= 0.0002 && turned <= 0.05, "about hands that stay as they are");
+    if (inwards > 0.0005) printf("  inwards by %.4f m\n", inwards);
+    check(inwards <= 0.0005, "and never closer to her body than they were, as they may lie against it");
     if (fabs(alike) > 0.95) printf("  %.2f alike\n", alike);
     check(fabs(alike) <= 0.95, "and not both at the same time");
     nothing_else_of(&r, DRACAENE, 275, 505, "elbows that breathe let nothing slide or jump");

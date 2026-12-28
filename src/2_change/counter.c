@@ -1,5 +1,5 @@
 /* counter.c: the kind of change that has chest and hips work against each other, as the game's animators have it where hips sway or pop: as one side of the hips goes up, that shoulder goes down,
- *         and the chest turns further on the hips than it did.
+ *         and the chest turns further on the hips than it did. It may also lean to one side by more or less than it did all the while.
  * In:     how far hips and chest tilt and turn in the frames of the line, each against its own middle over a while
  * Out:    back, neck and head turned otherwise, and the hips if they are asked for. The back bends as an S, and the face goes along by a quarter only, so the head stays nearly where it was; hands stay where they were on the stage, or with the body where
  *         they are close to it. Her feet stay
@@ -18,8 +18,8 @@
 enum { A_WHILE = 90, SEEN_AROUND = 2 * A_WHILE };       /* frames; 1.5 s, longer than a sway from side to side and shorter than a pose is kept: tilts and turns count against the middle of that */
 static const double MOST_HIPS = 12, MOST_TILT = 20, MOST_TURN = 25;    /* degrees more or less than before; from half of it on more and more is held back, as a back does */
 
-struct asked { double hips, tilt, turn; bool is_hips, is_tilt, is_turn; };    /* so many times as far; so many degrees against each one of the hips, or along with them if it is less than 0; so many times as far */
-struct way_of_going { double hips, chest, turn; };   /* radians: how far her own left side is up at hips and chest, and the chest turned on the hips */
+struct asked { double hips, tilt, turn, lean; bool is_hips, is_tilt, is_turn, is_lean; };    /* so many times as far; so many degrees against each one of the hips, or along with them if it is less than 0; so many times as far; so many degrees, her left shoulder up */
+struct way_of_going { double hips, chest, turn, lean; };   /* radians: how far her own left side is up at hips and chest, the chest turned on the hips, and how far the chest leans besides */
 
 /* ---- How she goes ---- */
 
@@ -80,16 +80,17 @@ static void turn_to(struct posed *p, int bone, struct quat round) { body_turn(p,
 
 static void turn_otherwise(const struct change *c, struct posed *p, const struct posed *was, struct way_of_going by)
 {
-    static const struct { int bone; double tilts, turns; } BACK[] = { { SPINE, -0.5, 0.2 }, { SPINE1, 0.1, 0.6 }, { SPINE2, 1, 1 } };    /* tilted it is an S: low down it leans the other way, so that the head goes to the side by half as much; turned it is one curve */
+    static const struct { int bone; double tilts, leans, turns; } BACK[] = { { SPINE, -1.4, -0.5, 0.2 }, { SPINE1, -0.9, 0.1, 0.6 }, { SPINE2, 1, 1, 1 } };
+    /* Tilted against the hips it is an S: low down it goes the other way, by so much that the head stays over its spot. Where she leans, which may be by far more, the S is softer, and the head goes to the side by half as much as a straight back would take it. Turned it is one curve. */
     static const double FACE_GOES = 0.25, NECK_TILTS = 0.6;    /* the face stays with who it looks at, though not as if nailed there; a head is turned by itself, and tilted by the neck too */
     const int *is = p->s->is;
     const double face = faces(was, SPINE2);
     const struct quat hips = tilted(by.hips, faces(was, HIPS), 0);
     if (by.hips != 0) turn_to(p, is[HIPS], both(hips, was->round[is[HIPS]]));
-    for (int k = 0; k < _countof(BACK); k++) turn_to(p, is[BACK[k].bone], both(tilted(by.hips * (1 - BACK[k].turns) + by.chest * BACK[k].tilts, face, by.turn * BACK[k].turns), was->round[is[BACK[k].bone]]));
+    for (int k = 0; k < _countof(BACK); k++) turn_to(p, is[BACK[k].bone], both(tilted(by.hips * (1 - BACK[k].turns) + by.chest * BACK[k].tilts + by.lean * BACK[k].leans, face, by.turn * BACK[k].turns), was->round[is[BACK[k].bone]]));
     if (!change_asks(c, CHANGES_HEAD)) return;
-    turn_to(p, is[NECK], both(tilted(by.chest * NECK_TILTS, face, by.turn), was->round[is[NECK]]));
-    turn_to(p, is[HEAD], both(tilted(by.chest * FACE_GOES, face, by.turn * FACE_GOES), was->round[is[HEAD]]));
+    turn_to(p, is[NECK], both(tilted((by.chest + by.lean) * NECK_TILTS, face, by.turn), was->round[is[NECK]]));
+    turn_to(p, is[HEAD], both(tilted((by.chest + by.lean) * FACE_GOES, face, by.turn * FACE_GOES), was->round[is[HEAD]]));
 }
 
 /* ---- Her hands ---- */
@@ -125,17 +126,19 @@ static double put_hand(struct change *c, struct posed *p, const struct posed *wa
 
 static bool read_asked(const char *words, struct asked *a)
 {
-    static const double MOST = 3;                    /* times, or degrees for one; beyond that nothing of what the dancer did is left */
     char word[16];
     double much;
     int end = 0, said = 0;
     *a = (struct asked){ .hips = 1, .turn = 1 };
+    const struct { const char *word; double least, most; double *to; bool *is_said; } WORDS[] = {    /* times, or degrees for one; beyond 3 nothing of what the dancer did is left. Then degrees */
+        { "hips", 0, 3, &a->hips, &a->is_hips }, { "tilt", -3, 3, &a->tilt, &a->is_tilt }, { "turn", 0, 3, &a->turn, &a->is_turn }, { "lean", -15, 15, &a->lean, &a->is_lean },
+    };
     for (; sscanf(words, " %15s %lf%n", word, &much, &end) == 2 && end; words += end, end = 0, said++) {
-        double *to = !strcmp(word, "hips") ? &a->hips : !strcmp(word, "tilt") ? &a->tilt : !strcmp(word, "turn") ? &a->turn : NULL;
-        bool *is_said = to == &a->hips ? &a->is_hips : to == &a->tilt ? &a->is_tilt : &a->is_turn;
-        if (!to || *is_said || !(much >= (to == &a->tilt ? -MOST : 0) && much <= MOST)) return false;
-        *to = much;
-        *is_said = true;
+        int k = 0;
+        while (k < _countof(WORDS) && strcmp(word, WORDS[k].word)) k++;
+        if (k == _countof(WORDS) || *WORDS[k].is_said || !(much >= WORDS[k].least && much <= WORDS[k].most)) return false;
+        *WORDS[k].to = much;
+        *WORDS[k].is_said = true;
     }
     return said && !words[strspn(words, " ")];
 }
@@ -157,6 +160,7 @@ static bool make_counter(struct change *c, const char *words, char *why)
             held_back(off[f].hips * (a.hips - 1), MOST_HIPS),
             a.is_tilt ? held_back(-off[f].hips * (along + a.tilt * a.hips), MOST_TILT) : 0,
             held_back(off[f].turn * (a.turn - 1), MOST_TURN),
+            a.lean / DEGREES,
         };
         posed_take(&was, c->was, f);
         posed_take(&p, c->was, f);
@@ -171,10 +175,11 @@ static bool make_counter(struct change *c, const char *words, char *why)
     posed_end(&was);
     free(off);
     if (a.is_tilt) change_tell(c, "her chest tilted by %.1f degrees along with each one of her hips, and now by %.1f %s, up to %.0f degrees otherwise; ", along, fabs(a.tilt), a.tilt < 0 ? "along" : "against it", most.chest * DEGREES);
+    if (a.is_lean) change_tell(c, "it leans by %.0f degrees more, her %s shoulder up; ", fabs(a.lean), a.lean < 0 ? "right" : "left");
     if (a.is_turn) change_tell(c, "it turns up to %.0f degrees further; ", most.turn * DEGREES);
     if (a.is_hips) change_tell(c, "her hips tilt up to %.0f degrees further; ", most.hips * DEGREES);
     for (int side = 0; side < SIDES; side++) if (lacks[side] > TOLD) change_tell(c, "HER %s HAND " SAYS_TOO_SHORT " by up to %.0f cm; ", side ? "RIGHT" : "LEFT", lacks[side] * 100);
     return true;
 }
 const struct kind KIND_COUNTER = { "counter", "chest, better chest,head,arms, and how many degrees it tilts against each one of the hips, less than 0 if along with them, how many times as far it turns on them, or both; and with hips among the parts how many times as far "
-                                              "these tilt, all up to 3, as in: chest,head,arms counter tilt 0.7 turn 1.8 or hips,chest,head,arms counter hips 1.4 tilt 0.6", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_counter };
+                                              "these tilt, all up to 3; and how many degrees it leans besides, up to 15, less than 0 with her right shoulder up, as in: chest,head,arms counter tilt 0.7 turn 1.8 lean -4 or hips,chest,head,arms counter hips 1.4 tilt 0.6", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_counter };

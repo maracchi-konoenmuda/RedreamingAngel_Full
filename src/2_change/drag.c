@@ -10,18 +10,18 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { EVENED = 4, SEEN_AROUND = 3 * EVENED };       /* frames; a hand is too heavy to follow faster, and so it is straight some 8 frames after the arm has stopped */
+enum { EVENED = 4, LATER = 1, SEEN_AROUND = 3 * EVENED, SEEN_BEFORE = SEEN_AROUND + LATER };    /* frames; a hand is too heavy to follow faster, so it is straight some 8 frames after the arm has stopped. It follows by one: in 48 swings of the game's own dance hands hang back by 6 degrees until the arm is fastest, are straight a frame after that, and fold over as far */
 static const double LEAST_HARD = 6;                  /* m a second, a second: an arm that nowhere sets off so hard moves calmly, and its hand is to do so too */
 
-/* How hard the arm pulls the hand along in each frame, m a second, a second, as the stage sees it. The body's own way does not count: she carries both along. */
+/* How hard the arm pulled the hand along a little before each frame, m a second, a second, as the stage sees it. The body's own way does not count: she carries both along. */
 static struct vec *pulls(const struct change *c, int side)
 {
-    const int all = c->count + 2 * SEEN_AROUND, *is = c->her->s.is;
+    const int all = c->count + SEEN_BEFORE + SEEN_AROUND, *is = c->her->s.is;
     struct vec *at = room_for(all, sizeof *at), *pull = room_for(c->count, sizeof *pull);
     struct posed p;
     posed_begin(&p, &c->her->s);
     for (int f = 0; f < all; f++) {
-        change_pose_at(c, c->when.all.first + f - SEEN_AROUND, &p);
+        change_pose_at(c, c->when.all.first + f - SEEN_BEFORE, &p);
         at[f] = minus(p.at[is[on_side(HAND, side)]], p.at[is[SPINE2]]);
     }
     posed_end(&p);
