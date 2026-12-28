@@ -389,12 +389,13 @@ static void a_step_over_a_border(void)
     free_result(&r);
 }
 
-/* A dancer in flat shoes turns on the ball of a foot with the heel high up. In high heels, which slope already, there is less room: the foot stays short of upright, and points ahead. */
+/* A dancer in flat shoes turns on the balls of both feet with the heels high up. In high heels, which slope already, there is less room: a foot that carries her stays short of upright, and points ahead. */
 static void on_the_tip_of_a_foot(void)
 {
     static struct result r;
     double most = 0, tipped = 0;
     they.on_tip = 100;
+    they.on_both = 1;
     write_readings();
     carry("on-tip");
     r = carried("on-tip");
@@ -426,6 +427,47 @@ static void on_the_tip_of_a_foot(void)
     check(highest > 40, "but its heel goes up as far as there is room");
     free_result(&r);
     they.on_tip = 0;
+    they.on_both = 0;
+    write_readings();
+}
+
+static double off_shin(const struct posed *p)                /* degrees that the left foot is off the line of its shin */
+{
+    struct place toes = one_long(off(p->at[TOE], p->at[FOOT])), down = one_long(off(p->at[FOOT], p->at[CALF]));
+    return acos(min(toes.x * down.x + toes.y * down.y + toes.z * down.z, 1)) * 180 / 3.14159265358979;
+}
+
+/* A foot that rests on its tip behind the other one, and one that trails low over the floor in a step, point as the dancer's: there it is the ankle that has no more room, not the floor. */
+static void a_foot_that_carries_nothing(void)
+{
+    static struct result r;
+    double tipped[3] = { 0 }, nearest = 180, lowest = 1, still = 0;
+    for (int in_step = 0; in_step < 3; in_step++) {          /* the last time it points further than anybody can */
+        they.on_tip = in_step ? 0 : 75;
+        they.trails = in_step ? in_step > 1 ? 120 : 60 : 0;
+        they.steps_lower = in_step ? 0.07 : 0;
+        write_readings();
+        carry("carries-nothing");
+        r = carried("carries-nothing");
+        for (int who = 0; who < THREE; who++) for (int outfit = 0; outfit < 3; outfit++) {
+            double highest = 0;
+            for (int f = in_step ? frame_at(1.6) : frame_at(2.2); f < (in_step ? frame_at(1.9) : frame_at(2.45)); f++) {
+                struct posed p = pose(&r, who, outfit, f);
+                highest = fmax(highest, turned_off(&p, FOOT, (struct turn){ 0, 0, 0, 1 }));
+                nearest = fmin(nearest, off_shin(&p));
+                if (outfit != STORED) lowest = fmin(lowest, lowest_of_sole(&p, 0));
+                if (in_step) still = fmax(still, turned_off(&p, FOOT + RIGHT, (struct turn){ 0, 0, 0, 1 }));
+            }
+            tipped[in_step] = who + outfit ? fmin(tipped[in_step], highest) : highest;
+        }
+        free_result(&r);
+    }
+    printf("  a foot that rests on its tip has its heel up by %.0f degrees, of 75, and one in a low step by %.0f, of 60; it stays %.0f off the line of the shin, its sole %.1f mm over the floor, and the other foot turns by %.1f\n",
+        tipped[0], tipped[1], nearest, lowest * 1000, still);
+    check(tipped[0] > 62 && tipped[1] > 48, "a foot that carries nothing points down as the dancer's does, however near the floor it is");
+    check(nearest > 7, "but no ankle stretches further than an ankle can");
+    check(lowest > -0.005, "and the tip of its shoe stays out of the floor");
+    they.on_tip = they.trails = they.steps_lower = 0;
     write_readings();
 }
 
@@ -867,6 +909,7 @@ int main(void)
     which_foot_stands();
     a_step_over_a_border();
     on_the_tip_of_a_foot();
+    a_foot_that_carries_nothing();
     who_stands_still_does_not_twitch();
     leans_the_neck();
     turns_on_the_ball_of_a_foot();

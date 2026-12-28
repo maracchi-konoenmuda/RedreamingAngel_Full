@@ -15,6 +15,7 @@ static const double LIKE_PLACE = 0.08, LIKE_TURN = 25;           /* m, degrees; 
 static const double FOOT_DOWN = 0.02, FOOT_UP = 0.12;            /* m; a sole so low is put where it is there, and one so high is left */
 static const double LIES = 0.016, LIFTED = 0.032;                /* m; a foot no higher than the first lies flat, and one higher than the second does not */
 static const double RESTS = 0.1, RISES = 0.35;                   /* m/s; the same of how fast it goes up or down */
+static const double ON_TIP = 6;                                  /* degrees past what the heel has room for: from there on a shoe stands on its tip, and its toes do not lie on the floor */
 enum { DOWN_EVENED = 3, LOWER_WIDE = 5, WHOLLY_DOWN = 6 };       /* frames, frames; and the power that has only a foot that is wholly down count for the hips */
 static const double HANDS_MET = 0.15, HANDS_APART = 0.35;        /* m, between the wrists */
 static const double AT_FACE = 0.11, OFF_FACE = 0.24;             /* m, from the knuckles to between the eyes */
@@ -158,21 +159,23 @@ static void widest(double *row, int frames, int reach)
 static double *foot_down(const struct onto *o, const struct moves *m, int side)
 {
     struct posed they;
-    int n = m->frames, ball = o->from->is[on_side(TOE, side)];
-    double *high = room_for(n, sizeof *high), *down = room_for(n, sizeof *down);
+    int n = m->frames, ball = o->from->is[on_side(TOE, side)], foot = o->from->is[on_side(FOOT, side)];
+    double *high = room_for(n, sizeof *high), *down = room_for(n, sizeof *down), *tip = room_for(n, sizeof *tip);
     posed_begin(&they, o->from);
     for (int f = 0; f < n; f++) {
         posed_take(&they, m, f);
         high[f] = they.at[ball].y - turn_vec(they.round[ball], o->flat[side]).y * o->theirs[side].high;
+        tip[f] = (foot_tipped(both(they.round[foot], back(o->from->round[foot]))) - heel_room(o->from, side)) * DEGREES;
     }
     for (int f = 0; f < n; f++) {
         int at = f < n - 1 ? f : 0;
         double speed = fabs(high[on_round(at + 1, n - 1)] - high[on_round(at - 1, n - 1)]) * FRAMES_A_SECOND / 2;
-        down[f] = fades(high[f], LIES, LIFTED) * fades(speed, RESTS, RISES);
+        down[f] = fades(high[f], LIES, LIFTED) * fades(speed, RESTS, RISES) * fades(tip[f], 0, ON_TIP);
     }
     evened(down, n, DOWN_EVENED);
     posed_end(&they);
     free(high);
+    free(tip);
     return down;
 }
 

@@ -168,25 +168,49 @@ static void take_legs(const struct on_stage *who, const struct figure *figure, c
     free(foot);
 }
 
-/* Feet of the reading, before they go over into the movement as it is. The floor is where the ball of that foot mostly is; the lowest are wrong ones. */
-/* In a kick the ball of a foot is off the floor within three frames. If its heel were let go as fast, the foot would snap round; so it is let go, and held again, over so many frames before and after. */
-enum { LETS_HEEL_GO = 6 };
+/* The floor holds a foot that stands, and lets go of it as it leaves: the heel then goes up as the dancer's does, however low the foot is. If it were let go at once, the foot would snap round.
+ * A foot that rests while the other one carries her is free too, and goes onto the tip of its shoe. It does so if its heel is up by so much more than the other's. */
+enum { LETS_HEEL_GO = 6 };                                   /* frames after a stand, and before the next one */
+static const double BOTH_CARRY = 15, ONE_CARRIES = 30;       /* degrees; up to the first a dancer turns on both balls, or just goes over from one foot to the other */
+static const double FREE_EVENED = 2;                         /* frames */
 
-static void hold_heels(const struct skeleton *s, struct taken *t)
+/* How much of 1 a foot is in one of its stands, frame by frame. */
+static double *in_stand(const struct stands *stands, int count)
 {
-    double *high = room_for(t->count, sizeof *high), *holds = room_for(t->count, sizeof *holds), *most = room_for(t->count, sizeof *most), larger = leg_long(s, LEFT) / READ_LEG;
+    double *holds = room_for(count, sizeof *holds);
+    for (int i = 0; i < stands->count; i++) for (int f = max(stands->runs[i].first - LETS_HEEL_GO, 0); f < min(stands->runs[i].after + LETS_HEEL_GO, count); f++) {
+        int away = max(max(stands->runs[i].first - f, f - (stands->runs[i].after - 1)), 0);
+        holds[f] = fmax(holds[f], fades(away, 0, LETS_HEEL_GO + 1));
+    }
+    return holds;
+}
+
+/* How much of 1 the floor holds each foot. */
+static void floor_holds(const struct taken *t, const struct stands stands[SIDES], double *holds[SIDES])
+{
+    int n = t->count;
+    double *down[SIDES], *rests = room_for(n, sizeof *rests), *even = room_for(n, sizeof *even);
+    for (int side = 0; side < SIDES; side++) { down[side] = in_stand(&stands[side], n); holds[side] = room_for(n, sizeof *holds[side]); }
+    for (int side = 0; side < SIDES; side++) {
+        for (int f = 0; f < n; f++) {
+            double more = (foot_tipped(t->turns[on_side(FOOT, side)][f]) - foot_tipped(t->turns[on_side(FOOT, 1 - side)][f])) * DEGREES;
+            rests[f] = down[1 - side][f] * (1 - fades(more, BOTH_CARRY, ONE_CARRIES));
+        }
+        even_softly(rests, n, FREE_EVENED, even);
+        for (int f = 0; f < n; f++) holds[side][f] = down[side][f] * (1 - even[f]);
+    }
+    for (int side = 0; side < SIDES; side++) free(down[side]);
+    free(rests);
+    free(even);
+}
+
+/* Feet of the reading, before they go over into the movement as it is. */
+static void hold_heels(const struct skeleton *s, struct taken *t, double *const holds[SIDES])
+{
     for (int side = 0; side < SIDES; side++) {
         struct quat *turns = t->turns[on_side(FOOT, side)], built = s->round[s->is[on_side(FOOT, side)]];
-        for (int f = 0; f < t->count; f++) high[f] = t->joints[leg_on(AT_BALL, side)][f].y * larger;
-        double floor_is = stands_floor(high, t->count);
-        for (int f = 0; f < t->count; f++) holds[f] = heel_holds(high[f] - floor_is);
-        largest_near(holds, t->count, 2 * LETS_HEEL_GO + 1, most);
-        even_softly(most, t->count, LETS_HEEL_GO / 2.0, holds);
-        for (int f = 0; f < t->count; f++) turns[f] = unit_quat(both(heel_held(s, side, both(turns[f], built), holds[f], NULL), back(built)));
+        for (int f = 0; f < t->count; f++) turns[f] = unit_quat(both(heel_held(s, side, both(turns[f], built), holds[side][f], NULL), back(built)));
     }
-    free(high);
-    free(holds);
-    free(most);
 }
 
 /* ---- The movement as it is, in the room ---- */
@@ -320,12 +344,14 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
     struct stands stands[SIDES] = { 0 };
     struct soles soles;
     int n = of.count;
-    double *share = room_for(n, sizeof *share);
+    double *share = room_for(n, sizeof *share), *holds[SIDES];
 
     movement_take(&who->movement, s, of.first, n, &who->moves);
     who->moved = room_for(s->count, sizeof *who->moved);
     take_as_it_is(s, &who->moves, &is);
-    hold_heels(s, &who->taken);
+    stands_find(&who->taken, leg_long(s, LEFT) / READ_LEG, &who->said, stands);
+    floor_holds(&who->taken, stands, holds);
+    hold_heels(s, &who->taken, holds);
     take_world(s, &who->taken, is.world, of, world);
     for (int f = 0; f < n; f++) share[f] = how_much(of, CLAVICLE, f);
     shoulders_raise(s, world, share, who->shoulders, n);
@@ -333,7 +359,6 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
     elbows_as_hinges(s, world, n);
 
     legs_begin(&l, n);
-    stands_find(&who->taken, leg_long(s, LEFT) / READ_LEG, &who->said, stands);
     take_legs(who, figure, way, stands, world[PELVIS], &l);
     who->stance = feet_set_down(s, l.ankles, l.balls, l.hips, (struct quat *[SIDES]){ world[on_side(FOOT, LEFT)], world[on_side(FOOT, RIGHT)] }, stands, &is.ends, &who->said);
     for (int f = 0; f < n; f++) {
@@ -345,7 +370,12 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
     hips_within_reach(s, l.hips, l.offs, l.ankles, n);
     for (int side = 0; side < SIDES; side++) {
         struct quat *thigh = world[on_side(THIGH, side)], *calf = world[on_side(CALF, side)] = room_for(n, sizeof *calf);
-        for (int f = 0; f < n; f++) leg_bend(s, side, &thigh[f], &calf[f], plus(l.hips[f], l.offs[side][f]), l.ankles[side][f]);
+        struct quat *foot = world[on_side(FOOT, side)], *toes = world[on_side(TOE, side)];
+        for (int f = 0; f < n; f++) {
+            leg_bend(s, side, &thigh[f], &calf[f], plus(l.hips[f], l.offs[side][f]), l.ankles[side][f]);
+            foot[f] = foot_hangs(s, side, foot[f], calf[f], (1 - holds[side][f]) * how_much(of, on_side(FOOT, side), f));
+            if (how_much(of, on_side(TOE, side), f) > 0) toes[f] = toes_with_foot(s, side, toes[f], foot[f]);
+        }
     }
     put_turns(s, world, who);
     for (int side = 0; side < SIDES; side++) for (int part = UPPER_ARM; part <= HAND; part++)
@@ -364,6 +394,7 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
     as_it_is_end(&is);
     legs_end(&l);
     stands_free(stands);
+    for (int side = 0; side < SIDES; side++) free(holds[side]);
     free(share);
 }
 

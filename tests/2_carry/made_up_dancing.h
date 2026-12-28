@@ -31,6 +31,10 @@ static struct changes {                                      /* all 0: nothing i
     double trembles;                                         /* degrees that all of a reading has the right hand go to and fro, once in eleven pictures */
     double hands_up;                                         /* degrees that the hands are bent */
     double on_tip;                                           /* degrees that the left foot is tipped over its ball, from 2 to 2.65 s of the section; at 90 it stands on its tip */
+    int on_both;                                             /* 1: so is the right one */
+    double tips_sooner;                                      /* s; so much sooner it is tipped, and stays so until then */
+    double trails;                                           /* degrees that the left foot points down more in the middle of a step */
+    double steps_lower;                                      /* m; so much less than 10 cm a foot comes up in a step */
     double flickers;                                         /* m that one of the three ways has legs and head elsewhere, for seven pictures, again and again */
     double shakes;                                           /* m at most that all of a reading goes to and fro against the hips, once in eleven pictures */
     double jumps_away;                                       /* m that one of the three ways has all of a dancer further away, for seven pictures, again and again */
@@ -127,12 +131,12 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
         d.at[from + J_FOREARM] = sum(d.at[from + J_ARM], by(turned_by(whole, u), 0.26));
         d.at[from + J_HAND] = sum(d.at[from + J_FOREARM], by(turned_by(whole, v), 0.24));
         /* the legs: from the hips to a foot that points ahead all the time */
-        double high = 0.1 * sin(3.14159265358979 * step), creeps = right ? they.creeps * from_to(t, 1.95, 2.95) : 0;
+        double high = (0.1 - they.steps_lower) * sin(3.14159265358979 * step), creeps = right ? they.creeps * from_to(t, 1.95, 2.95) : 0;
         struct place hip = sum(hips, turned_by(whole, (struct place){ way * 0.09, -0.082, 0 })), ankle = { way * 0.09 + (ASIDE + they.further) * step, 0.083 + high, -creeps * (t < 3.2 ? 1 : step) - (right ? they.right_back * step : 0) };
         if (they.paces) ankle = sum((struct place){ way * 0.09, 0.083, 0 }, paced(t, right));
         ankle.y += (they.bounces - bounced) / 2 + leapt(t);
         const struct place to_ball = { 0, -0.048, 0.13 + they.longer_feet };
-        struct turn tips = round_about((struct place){ 1, 0, 0 }, right ? 0 : they.on_tip * (from_to(t, 2, 2.3) - from_to(t, 2.35, 2.65)));
+        struct turn tips = round_about((struct place){ 1, 0, 0 }, (right && !they.on_both ? 0 : they.on_tip * (from_to(t, 2 - they.tips_sooner, 2.3 - they.tips_sooner) - from_to(t, 2.35, 2.65))) + (right ? 0 : they.trails * sin(3.14159265358979 * step)));
         tips = then(round_about((struct place){ 0, 1, 0 }, right ? 0 : they.pivots * (from_to(t, 2.05, 2.5) - from_to(t, 2.7, 3.1))), tips);
         ankle = sum(ankle, off(to_ball, turned_by(tips, to_ball)));
         struct place leg = off(ankle, hip), along = one_long(leg), ahead = { 0, 0, 1 };

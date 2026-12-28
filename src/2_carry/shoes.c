@@ -5,6 +5,7 @@
 #include "shoes.h"
 #include "agreed.h"
 #include "even.h"
+#include "heel.h"
 #include "legs.h"
 #include "memory.h"
 #include "pose.h"
@@ -80,6 +81,7 @@ struct setting {                             /* of one foot, what stays the same
     struct vec ahead, side;                  /* the way the stored figure's foot points as it stands, and which way is to the side of that */
     struct quat foot, toes;                  /* how that is turned then */
     double ball_high, larger;                /* m, how high the ball is then; and how much larger she is */
+    double heel_room;                        /* radians that the heel can go up before the shoe stands on its tip, and the toes with it */
 };
 
 /* How high the lowest point of the sole is against the ball of her own foot, if foot and toes are turned so from how they stand. */
@@ -135,7 +137,7 @@ static void set_shoe(const struct setting *s, struct vec *ball, struct quat *foo
         double roll = inner(line_of(both(back(pitch(s->side, up)), both(back(round), foot[f]))), s->ahead);
         double up_now = up * (1 - stands[f] * (1 - eased((tipped - FLAT) / (TIPPED - FLAT))));
         double upright = stands[f] * (1 - eased((tipped - UPRIGHT) / (LEANS - UPRIGHT)));
-        const struct quat flat = tipped > STEEP ? toes_flat(s, foot[f], points, tipped) : round;
+        const struct quat level = tipped > STEEP ? toes_flat(s, foot[f], points, tipped) : round, flat = both(level, pitch(s->side, -fmax(-up - s->heel_room, 0)));
         foot[f] = both(both(round, pitch(s->side, up_now)), turn_of(times(s->ahead, roll * (1 - upright))));
         toes[f] = turn_by_share(toes[f], turn_by_share(flat, foot[f], eased(up_now * DEGREES / TOES_GO)), stands[f]);
         double needed = (-MAY_BE_IN - lowest(s, foot[f], toes[f]) - s->shoe->ball_high) / s->larger + s->ball_high - ball[f].y;
@@ -217,7 +219,7 @@ void shoes_on_floor(struct on_stage *who, const struct stored *stored, const str
         int ankle = s->is[on_side(FOOT, side)], toe = s->is[on_side(TOE, side)];
         double points = heading(minus(still[toe], still[ankle]));
         struct setting set = { &shoes[side], turn_up(points - heading(shoes[side].ankle_to_ball)), .ahead = { sin(points), 0, cos(points) }, .foot = still_round[ankle], .toes = still_round[toe],
-                               .ball_high = still[toe].y, .larger = who->larger };
+                               .ball_high = still[toe].y, .larger = who->larger, .heel_room = heel_room(s, side) };
         set.ankle_to_ball = turn_vec(set.onto, shoes[side].ankle_to_ball);
         set.side = across(set.ahead, UPWARDS);
         for (int f = 0; f < n; f++) {

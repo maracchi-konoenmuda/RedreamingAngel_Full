@@ -36,7 +36,7 @@ All steps up to the check, one after another, are started by [`build\make.exe`](
 3. **Onto each one's own bones.** Limbs keep their own length; feet stand where they stood, and hands that meet or touch a face still do.
 4. **Hands that reach something**, if the dance's text says so.
 
-A dancer in flat shoes turns on the ball of a foot with the heel high up. The feet of the three slope already in their high heels, so theirs goes up as the dancer's does for half of the room that there is, from there on less and less, and never past the upright. The floor lets go of a foot over some frames, or it would snap round in a kick.
+A dancer in flat shoes turns on the ball of a foot with the heel high up. The feet of the three slope already in their high heels, so theirs goes up as the dancer's does for half of the room that there is, from there on less and less, and never past the upright. That holds for a foot that carries her, or both of them. In the air it is the ankle that has no more room, however low the foot is: there it points nearly in the line of its shin, as in the game's clips. So does a foot that rests while the other one carries her, with its heel up far more than that one's: it stands on the tip of its shoe. The floor lets go of a foot over some frames, or it would snap round in a kick; and toes never point further down than their foot.
 
 Steps 1 to 3 are what the earlier project did in Python and C#. The movement goes over a skeleton that none of the three has, because all the rest of the dance is stored on it, and a section has to go over into that.
 
@@ -85,7 +85,7 @@ Lines `change` are handed on as they are: [`src/2_change/`](../2_change/README.m
 | `stands.c` | which foot stands when |
 | `stances.c` | where each foot stands, for all stands together |
 | `feet.c`, `footwork.c`, `legs.c` | set feet down and hold them, and have hips and legs go along |
-| `heel.c` | how far a heel goes up in her own shoes |
+| `heel.c` | how far a heel goes up in her own shoes, on the floor and in the air |
 | `neck.c` | how far a neck bends |
 | `limbs.c` | shoulders, elbows and shaking hands |
 | `beside.c` | the small bones round the joints, as the clips of the stored figure have them |
