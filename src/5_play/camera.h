@@ -1,7 +1,7 @@
 /* camera.h: the free camera. It looks at a point, from a direction and a distance.
  * In:     how far the mouse or a key moves it
  * Out:    where its eye is and which way it looks
- * Test:   tests/5_play/test_camera.c
+ * Test:   tests/5_play/test_free_camera.c
  *
  * The stage is in metres, y up, left-handed as in the game. The audience is at +z and sees +x at its left. */
 #pragma once

@@ -1,4 +1,4 @@
-/* test_camera.c: turns, moves and brings closer the free camera, and sends it back to where it began.
+/* test_free_camera.c: turns, moves and brings closer the free camera, and sends it back to where it began.
  * In:     build/RedreamingAngel.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #include "hidden_viewer.h"

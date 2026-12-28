@@ -4,7 +4,7 @@
 # Out:    ends with 0 if the test saw the fault, 1 if it did not see it, 2 if it did not build, 3 if none can be said
 #         without words: 0 if nothing is left behind now, 3 if something is or another run is going on
 # Test:   tests/test_try_fault.sh
-# Run:    sh tests/try_fault.sh src/5_play/camera.c 's/0\.005f/0.05f/' test_camera
+# Run:    sh tests/try_fault.sh src/5_play/camera.c 's/0\.005f/0.05f/' test_free_camera
 #         In PowerShell sh is "& 'C:\Program Files\Git\bin\sh.exe'", and a " in the expression is written \x22.
 #
 # The test has to pass without the fault: see that first. One that fails anyway counts here as one that saw the fault.

@@ -1,7 +1,7 @@
 /* camera.c: turns and moves the free camera.
  * In:     how far the mouse or a key moves it
  * Out:    where its eye is and which way it looks
- * Test:   tests/5_play/test_camera.c */
+ * Test:   tests/5_play/test_free_camera.c */
 #include "camera.h"
 #include "agreed.h"
 #include <math.h>
