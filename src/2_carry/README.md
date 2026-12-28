@@ -53,7 +53,7 @@ The text explains each of these lines where it stands.
 
 A hand that reaches something is on its way for a third of a second before and after. The shoulder girdle helps a little, 6 degrees at most, and then the arm bends: always at the elbow, and that one way only. Where the arm is too short, or would have to bend further than an elbow can, it says by how much. Two hands that both have a line for each other meet halfway, in the frames in which both lines hold; in the others the one goes to where the other is in the end, whatever that one does itself. Three hands that each go to the next in a ring are refused.
 
-A foot whose last stand ends less than half a second before the section does counts as standing until the end, where the next section has it. If it leaves the floor in between, a line `foot` with `air` and one with `stands` say so. Without them it stands in the wrong place for as long as that stand lasts.
+A foot whose last stand ends less than half a second before the section does counts as standing until the end, where the next section has it, if it is still at that spot by then. If it lifts in between and comes down there again, a line `foot` with `air` and one with `stands` say so. If it has gone more than 4 cm away by then, it is on its way in a step that goes on over the end: it stands where it stood, and goes over with that step. At the beginning of a section the same holds.
 
 Lines `change` are handed on as they are: [`src/2_change/`](../2_change/README.md) carries them out afterwards. The frames that are carried over hold no change any more, so the text that comes out says so.
 
@@ -62,8 +62,7 @@ Lines `change` are handed on as they are: [`src/2_change/`](../2_change/README.m
 - keep arms out of the clothes: [`src/3_clear/`](../3_clear/README.md) does that afterwards. A hidden dancer's arm is a guess of the AI model and may well lie in a skirt
 - have the chest go along with the new movement: `clear --chest` does that, in the same step
 - have hair and clothes swing by the new movement: [`src/3_swing/`](../3_swing/README.md) does that, after `clear --chest`
-- keep two apart on the way in or out of a section, while the one dance goes over into the other: in "Verse 1, second half", carried over from the earlier readings, two come as near as 62 cm for half a second, and in "Pre-chorus 1" as near as 29 cm. There, and up to "Post-chorus 1", the dance is better than its readings, and `make.exe` does not carry them over (`better-than-read` in the dance's text)
-- have every foot step cleanly from the one dance into the other: `check.exe` still finds two that slide there if all sections are carried over from the earlier readings, 13 and 14 cm, in "Verse 2, second half" and "Post-chorus 2". There the foot is already coming down when the other dance needs it elsewhere
+- keep two apart on the way in or out of a section, while the one dance goes over into the other: in "Pre-chorus 1", carried over from the earlier readings, two come as near as 33 cm. There, and up to "Post-chorus 1", the dance is better than its readings, and `make.exe` does not carry them over (`better-than-read` in the dance's text)
 
 ## The files here
 

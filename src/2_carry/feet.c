@@ -12,7 +12,7 @@
 
 /* All these numbers are those of the earlier project, which gives no reason for their size; the accepted sections were made with them. */
 
-/* Frames. A foot that stands so soon after the beginning stands from the beginning on; else it stands there for so long. The larger the first, the more true steps near an end are lost. */
+/* Frames. A foot that stands so soon after the beginning stands from the beginning on, unless it is on its way there; else it stands there for so long. The larger the first, the more true steps near an end are lost. */
 enum { AT_ONCE_THERE = 30, SHORT_STAND = 8 };
 /* Frames. A longer stand at an end where the foot is in the air beyond is cut by so many, and so many are left for the air. The first is more than the second, so that something of the stand is left. */
 enum { LONG_STAND = 40, LEAVES_AIR = 24, IN_AIR = 4 };
@@ -26,7 +26,11 @@ static const double LIFT_ROUND = 1.2;                /* the smaller, the longer 
 
 /* ---- Set down ---- */
 
-static struct stands with_ends(const struct stands *s, struct stretch of, const struct ends *ends, int side)
+/* Whether a foot is on its way there from where it stands, or to it, and not only lifted a little or turned. */
+static bool on_its_way(struct vec there, struct vec stands) { return hypot(there.x - stands.x, there.z - stands.z) > NO_STEP; }
+
+/* The first and the last of what comes out lie at the ends. If the foot is on its way there, in a step that goes on over the end, that is the one frame there. */
+static struct stands with_ends(const struct vec *ball, const struct stands *s, struct stretch of, const struct ends *ends, int side)
 {
     struct stands to = { room_for((size_t)s->count + 4, sizeof *to.runs) };
     int n = of.count;
@@ -34,18 +38,22 @@ static struct stands with_ends(const struct stands *s, struct stretch of, const 
     for (int i = 0; i < s->count; i++) to.runs[to.count++] = s->runs[i];
     if (!to.count && !of.free_in) to.runs[to.count++] = (struct run){ 0, SHORT_STAND + 1 };
     if (!to.count) return to;
-    if (to.runs[0].first <= AT_ONCE_THERE) to.runs[0].first = 0;
-    struct run *last = &to.runs[to.count - 1];
-    if (last->after >= n - AT_ONCE_THERE + 1) last->after = n;
-    else if (!of.free_out) { to.runs[to.count++] = (struct run){ n - SHORT_STAND - 1, n }; last++; }
-    if (!of.free_out && ends->last[side].y > ends->floor + FOOT_IS_UP && last->after - 1 - last->first > LONG_STAND) {
+    struct run *first = &to.runs[0], *last = &to.runs[to.count - 1];
+    bool begins = first->first <= AT_ONCE_THERE, ends_there = last->after >= n - AT_ONCE_THERE + 1;
+    bool comes = begins && on_its_way(ball[0], ball[first->first]), goes = ends_there && on_its_way(ball[n - 1], ball[last->after - 1]);
+    if (begins && !comes) first->first = 0;
+    if (ends_there && !goes) last->after = n;
+    if (!ends_there && !of.free_out) { to.runs[to.count++] = (struct run){ n - SHORT_STAND - 1, n }; last++; }
+    if (goes && !of.free_out) to.runs[to.count++] = (struct run){ n - 1, n };
+    else if (!of.free_out && ends->last[side].y > ends->floor + FOOT_IS_UP && last->after - 1 - last->first > LONG_STAND) {
         last->after = n - LEAVES_AIR + 1;
         to.runs[to.count++] = (struct run){ n - IN_AIR, n };
     }
-    if (!of.free_in && ends->first[side].y > ends->floor + FOOT_IS_UP && to.runs[0].after - 1 - to.runs[0].first > LONG_STAND) {
+    bool up = !comes && ends->first[side].y > ends->floor + FOOT_IS_UP && first->after - 1 - first->first > LONG_STAND;
+    if (!of.free_in && (comes || up)) {
         memmove(to.runs + 1, to.runs, to.count++ * sizeof *to.runs);
-        to.runs[1].first = LEAVES_AIR;
-        to.runs[0] = (struct run){ 0, IN_AIR + 1 };
+        if (up) to.runs[1].first = LEAVES_AIR;
+        to.runs[0] = (struct run){ 0, up ? IN_AIR + 1 : 1 };
     }
     return to;
 }
@@ -77,7 +85,7 @@ static void set_foot_down(const struct vec *ball, const struct stands *own, cons
 {
     struct stretch of = said->of;
     int n = of.count;
-    struct stands all = with_ends(own, of, ends, side);
+    struct stands all = with_ends(ball, own, of, ends, side);
     struct vec *raw = room_for(n, sizeof *raw);
     double *on = room_for(n, sizeof *on);
     for (int i = 0; i < all.count; i++) {
