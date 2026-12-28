@@ -3,6 +3,7 @@
  * Out:    how she goes with it. What the change does not touch is the same bit by bit
  * Test:   tests/2_change/test_change.c */
 #include "lay.h"
+#include "agreed.h"
 #include "feet.h"
 #include "memory.h"
 #include <windows.h>
@@ -262,6 +263,10 @@ static bool lay_legs(struct change *c, const double *share, const struct vec *le
         struct foot_said said = foot_goes(&of, &was[side], &would[side], taken, &to[side]);
         if (said.kept_back > TOLD) change_tell(c, "her %s foot stands, and so stays up to %.0f cm from where the change alone would have it; ", SIDE[side], said.kept_back * 100);
         if (said.steps) change_tell(c, "her %s foot goes over by %d step%s of its own; ", SIDE[side], said.steps, said.steps == 1 ? "" : "s");
+        if (said.kept_up * 1000 > SOLE_MAY_BE_IN) change_tell(c, "her %s foot goes no further down than with by 1, as it would be up to %.0f cm in the floor; ", SIDE[side], said.kept_up * 100);
+        double slides = of.feet == FEET_GO_OVER ? foot_slides(&to[side], &was[side], c->count) : 0;
+        if (slides > foot_slides(&was[side], &was[side], c->count) + TOLD)
+            change_tell(c, "HER %s FOOT SLIDES by up to %.0f cm%s; ", side ? "RIGHT" : "LEFT", slides * 100, hips ? "" : ", as her hips go on as before: body, or hips,legs, would take them along");
     }
     bool right = put_legs(c, goes, was, to, why);
     for (int side = 0; side < SIDES; side++) { foot_way_end(&was[side]); foot_way_end(&would[side]); foot_way_end(&to[side]); }

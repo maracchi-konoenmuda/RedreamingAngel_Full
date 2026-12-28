@@ -32,6 +32,8 @@ static void when_and_who(void)
     check(come_to_the_same("change 3.2-4.4.5 all chest turn 10\n", "change 300-495 all chest turn 10\n"), "bars, beats and tenths of a beat stand for frames");
     check(come_to_the_same("change 300-480 Eldreda,Dracaene chest,head turn 10\n", "change 300-480 Eldreda chest,head turn 10\nchange 300-480 Dracaene chest,head turn 10\n"), "names with a comma between them stand for each of them");
     check(come_to_the_same("change 300-480 all arms place up 0.03\n", "change 300-480 all left-arm,right-arm place up 0.03\n"), "arms stand for both arms");
+    check(come_to_the_same("change 290-480 all body time 330-390 to 336-396\n", "change 290-480 all body time 3.3-4.1 to 3.3.2-4.1.2\n"), "time understands bars and beats, tenths of a beat too");
+    check(come_to_the_same("change 290-480 all body later 6 at 330\nchange 290-480 all arms earlier 4 at 360-390\n", "change 290-480 all body later 6 at 3.3\nchange 290-480 all arms earlier 4 at 3.4-4.1\n"), "and so do later and earlier");
     check(come_to_the_same("change 300-480 all chest turn 10 by 0.5 comes 30\n", "change   300-480\tall  chest turn 10 comes 30 by 0.5\n"), "it does not matter where the options stand, or how many blanks");
 }
 
@@ -41,7 +43,9 @@ static void wrong_lines(void)
         { "change 300-480 Nobody body turn 10\n", "no dancer" }, { "change 300-480 all wings turn 10\n", "the part has to be" }, { "change 480-300 all body turn 10\n", "change needs when" },
         { "change \"Fly away\" all body turn 10\n", "no move that is called so" }, { "change 300-480 all body turn 10 by 7\n", "by needs" }, { "change 300-480 all body turn 10 comes soon\n", "comes and goes need" },
         { "change 300-480 all body turn 10 about here\n", "about needs" }, { "change 300-480 all body\n", "change needs when" }, { "change 300-480 all body turn 10 comes 100 goes 100\n", "longer to come and to go" },
-        { "change 300-480 all body size 1.2 about key\n", "need a written move" }, { "change 3.7-4.1 all body turn 10\n", "change needs when" }, { "changed 300-480 by hand\n", "written by change.exe alone" },
+        { "change 300-480 all body size 1.2 about key\n", "need a written move" }, { "change 3.7-4.1 all body turn 10\n", "change needs when" }, { "change 290-480 all body place left 0.1 about 335\n", "line 23: place does not go by a pose, so that about says nothing here" },
+        { "change 290-480 all arms arc 1.2 about 335\n", "arc does not" }, { "change 290-480 all body later 6 at 335 about 340\n", "later does not" }, { "change 290-480 all body place left 0.1 about key\n", "place does not" },
+        { "change \"Step to the side\" all body place left 0.1 about key\n", "place does not" }, { "change 290-480 Eldreda body take 300-490 about 335\n", "take does not" }, { "changed 300-480 by hand\n", "written by change.exe alone" },
     };
     for (int i = 0; i < _countof(WRONG); i++) check(refused(WRONG[i].line, WRONG[i].says) && strstr(said, "line 23"), WRONG[i].line);
 }

@@ -3,11 +3,13 @@
  * Out:    in a folder of its own: the dance of each in each outfit, the movement as it is stored, and a dance's text that names them and says which changes are in it
  * Test:   tests/2_change/test_change.c
  *         The lines themselves are tested by tests/2_change/test_change_lines.c. */
+#include "agreed.h"
 #include "anew.h"
 #include "before.h"
 #include "free_frames.h"
 #include "lay.h"
 #include "memory.h"
+#include "sudden.h"
 #include "written_lines.h"
 #include <windows.h>
 #include <locale.h>
@@ -15,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+static const double FAST_FROM = 0.5;                 /* of a jump; from here on it is said that a change is fast */
 enum { TOLD = 1024 };                                /* letters that may be said of a change of one dancer */
 enum { LINES = 1 << 17 };                            /* letters: 256 changes with 255 each, twice over */
 static const wchar_t BEHIND[] = L", changed";        /* what its folder has behind the name of the section */
@@ -22,7 +25,7 @@ static const char *const OUTFIT[OUTFITS] = { "default outfit", "Moonlit" };
 static const char *const ACCEPTED_AS[ACCEPTED_STATES] = { "open", "okayish", "accepted", "accepted but for its way out" };
 
 struct asked { const struct change_text *line; const struct kind *kind; struct when when; };
-struct worked { struct body body; struct small_bones *small_ones; struct tracks tracks; struct moves was, goes; bool used, right; char why[REASON_ROOM], (*told)[TOLD]; };    /* one dancer in one outfit */
+struct worked { struct body body; struct small_bones *small_ones; struct tracks tracks; struct moves was, goes; bool used, right, is_too_fast; int too_fast_at, least[SUDDEN_ENDS]; char why[REASON_ROOM], (*told)[TOLD]; };    /* one dancer in one outfit */
 
 static struct anew all;
 static struct asked asked[MOST_CHANGES];
@@ -57,6 +60,7 @@ static bool find_changes(const bool *is_free, char *why)
         c->kind = kind_called(c->line->kind);
         kinds_name(kinds, sizeof kinds);
         if (!c->kind) return refuse(why, "line %d: there is no change that is called \"%s\"; there are %s.", c->line->line, c->line->kind, kinds);
+        if (c->line->about != NOT_SAID && !c->kind->goes_by_a_pose) return refuse(why, "line %d: %s does not go by a pose, so that about says nothing here; take it out.", c->line->line, c->kind->word);
         if (!when_of(all.text, c->line, c->kind, &c->when, because)) return refuse(why, "line %d: %s", c->line->line, because);
         if (c->when.all.last <= of.first || c->when.all.first >= of.last) continue;
         if (c->when.all.first < of.first || c->when.all.last > of.last)
@@ -70,27 +74,93 @@ static bool find_changes(const bool *is_free, char *why)
 
 /* ---- One dancer in one outfit ---- */
 
-static bool make_one(struct worked *w, int dancer, int outfit, const struct asked *a, char *told)
+/* Carries a line out for her as if it came and went as when says. adds: NULL, or how much of a jump that is. goes: begun by this, and to be freed. */
+static bool carry_out(struct worked *w, int dancer, int outfit, const struct asked *a, const struct when *when, char *told, double *adds, struct moves *goes, char *why)
 {
-    char because[REASON_ROOM];
     int first = a->when.all.first - hull.first;
-    struct moves was, to, goes;
-    struct change c = { .text = all.text, .line = a->line, .kind = a->kind, .when = a->when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .was = &was, .to = &to,
+    struct moves was, to;
+    struct change c = { .text = all.text, .line = a->line, .kind = a->kind, .when = *when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .was = &was, .to = &to,
                         .sources = sources, .dancer = dancer, .outfit = outfit, .all = &w->goes, .all_first = hull.first, .told = told, .told_room = TOLD };
     moves_copy(&w->goes, first, c.count, &was);
     moves_copy(&was, 0, c.count, &to);
-    moves_copy(&was, 0, c.count, &goes);
-    bool right = a->kind->make(&c, a->line->words, because) && change_lay(&c, &goes, because);
-    if (!right) refuse(w->why, "line %d, %s, %s: %s", a->line->line, all.text->dancers[dancer].name, OUTFIT[outfit], because);
-    for (int i = 0; right && i < goes.bones; i++) {
-        if (goes.places[i]) memcpy(w->goes.places[i] + first, goes.places[i], c.count * sizeof **goes.places);
-        if (goes.turns[i]) memcpy(w->goes.turns[i] + first, goes.turns[i], c.count * sizeof **goes.turns);
-    }
+    moves_copy(&was, 0, c.count, goes);
+    bool right = a->kind->make(&c, a->line->words, why) && change_lay(&c, goes, why);
+    if (right && adds) sudden_of(&c, goes, adds);
     for (int side = 0; side < SIDES; side++) free(c.ankles[side]);
     moves_free(&was);
     moves_free(&to);
+    return right;
+}
+
+/* How much of a jump it would be if it came in so many frames and went in so many others. */
+static void try_lengths(struct worked *w, int dancer, int outfit, const struct asked *a, const int lengths[SUDDEN_ENDS], double adds[SUDDEN_ENDS])
+{
+    struct when when = a->when;
+    struct moves goes;
+    char *told = room_for(TOLD, 1), because[REASON_ROOM];
+    when.whole = (struct frames){ when.all.first + lengths[WHERE_IT_COMES], when.all.last - lengths[WHERE_IT_GOES] };
+    if (!carry_out(w, dancer, outfit, a, &when, told, adds, &goes, because)) adds[WHERE_IT_COMES] = adds[WHERE_IT_GOES] = INFINITY;    /* her body cannot do it so */
+    moves_free(&goes);
+    free(told);
+}
+/* The least frames for either end that are no jump. Where there are none in these frames, both together are more than there are. */
+static void find_least(struct worked *w, int dancer, int outfit, const struct asked *a, int least[SUDDEN_ENDS])
+{
+    const int all_of = a->when.all.last - a->when.all.first;
+    double adds[SUDDEN_ENDS] = { INFINITY, INFINITY };
+    for (int end = 0; end < SUDDEN_ENDS; end++) for (least[end] = 1; least[end] < all_of; least[end]++) {
+        int lengths[SUDDEN_ENDS] = { 1, 1 };
+        lengths[end] = least[end];
+        try_lengths(w, dancer, outfit, a, lengths, adds);
+        if (adds[end] <= 1) break;
+    }
+    while (least[WHERE_IT_COMES] + least[WHERE_IT_GOES] <= all_of) {    /* the one has a little to do with the other, as the hips come down for both */
+        try_lengths(w, dancer, outfit, a, least, adds);
+        if (adds[WHERE_IT_COMES] <= 1 && adds[WHERE_IT_GOES] <= 1) return;
+        for (int end = 0; end < SUDDEN_ENDS; end++) least[end] += adds[end] > 1;
+    }
+}
+
+static bool make_one(struct worked *w, int dancer, int outfit, int k)
+{
+    static const char *const FAST[SUDDEN_ENDS] = { "comes", "goes" };
+    const struct asked *a = &asked[k];
+    char because[REASON_ROOM];
+    int first = a->when.all.first - hull.first, count = a->when.all.last - a->when.all.first + 1;
+    double adds[SUDDEN_ENDS] = { 0 };
+    struct moves goes;
+    struct change tells = { .told = w->told[k], .told_room = TOLD };
+    bool right = carry_out(w, dancer, outfit, a, &a->when, w->told[k], a->kind->comes == SOFTLY ? adds : NULL, &goes, because);
+    if (!right) refuse(w->why, "line %d, %s, %s: %s", a->line->line, all.text->dancers[dancer].name, OUTFIT[outfit], because);
+    else if (adds[WHERE_IT_COMES] > 1 || adds[WHERE_IT_GOES] > 1) {
+        right = false;
+        w->too_fast_at = k;
+        w->is_too_fast = true;
+        find_least(w, dancer, outfit, a, w->least);
+    }
+    for (int end = 0; right && end < SUDDEN_ENDS; end++) if (adds[end] > FAST_FROM) change_tell(&tells, "it %s fast: %.0f %% of what would be a jump; ", FAST[end], adds[end] * 100);
+    for (int i = 0; right && i < goes.bones; i++) {
+        if (goes.places[i]) memcpy(w->goes.places[i] + first, goes.places[i], count * sizeof **goes.places);
+        if (goes.turns[i]) memcpy(w->goes.turns[i] + first, goes.turns[i], count * sizeof **goes.turns);
+    }
     moves_free(&goes);
     return right;
+}
+
+/* What the first line that is too fast needs, so that nobody of those whom it is for jumps, in no outfit. */
+static bool nothing_too_fast(char *why)
+{
+    int at = asked_count, least[SUDDEN_ENDS] = { 0 };
+    for (int one = 0; one < MOST_DANCERS * OUTFITS; one++) { const struct worked *w = &works[one / OUTFITS][one % OUTFITS]; if (w->is_too_fast) at = min(at, w->too_fast_at); }
+    if (at == asked_count) return true;
+    for (int one = 0; one < MOST_DANCERS * OUTFITS; one++) { const struct worked *w = &works[one / OUTFITS][one % OUTFITS]; for (int end = 0; w->is_too_fast && w->too_fast_at == at && end < SUDDEN_ENDS; end++) least[end] = max(least[end], w->least[end]); }
+    const struct asked *a = &asked[at];
+    static const char JUMPS[] = "this comes or goes too fast: a joint would jump, by more than %d cm or %d degrees from one frame to the next";
+    char jumps[REASON_ROOM];
+    sprintf_s(jumps, sizeof jumps, JUMPS, PLACE_MAY_JUMP / 10, TURN_MAY_JUMP);
+    if (least[WHERE_IT_COMES] + least[WHERE_IT_GOES] > a->when.all.last - a->when.all.first)
+        return refuse(why, "line %d: %s. %d to %d are too few frames for so much; take more, or change less.", a->line->line, jumps, a->when.all.first, a->when.all.last);
+    return refuse(why, "line %d: %s. The least that is none: comes %d goes %d", a->line->line, jumps, least[WHERE_IT_COMES], least[WHERE_IT_GOES]);
 }
 
 static void work_on(int dancer, int outfit)
@@ -102,7 +172,7 @@ static void work_on(int dancer, int outfit)
     w->small_ones = small_learn(&w->body);
     body_take(&w->body, hull.first - all.begins, hull.last - hull.first + 1, &w->was);
     moves_copy(&w->was, 0, w->was.frames, &w->goes);
-    for (int k = 0; k < asked_count && w->right; k++) if ((asked[k].line->who >> dancer & 1) && asked[k].line->by != 0) w->right = make_one(w, dancer, outfit, &asked[k], w->told[k]);
+    for (int k = 0; k < asked_count && w->right; k++) if ((asked[k].line->who >> dancer & 1) && asked[k].line->by != 0) w->right = make_one(w, dancer, outfit, k);
 }
 
 /* What is as before to the last bit is not written at all; so a bone that stood still goes on doing so. */
@@ -143,7 +213,8 @@ static bool work_all(char *why)
     /* The dances themselves stay as they are until all is worked out: so whoever takes a move from another takes it as it was before any change. */
 #pragma omp parallel for schedule(dynamic, 1)
     for (one = 0; one < dancers * OUTFITS; one++) if (one % OUTFITS < all.dancers[one / OUTFITS].outfits) work_on(one / OUTFITS, one % OUTFITS);
-    for (int i = 0; i < dancers; i++) for (int o = 0; o < all.dancers[i].outfits; o++) if (!works[i][o].right) return refuse(why, "%s", works[i][o].why);
+    for (int i = 0; i < dancers; i++) for (int o = 0; o < all.dancers[i].outfits; o++) if (!works[i][o].right && !works[i][o].is_too_fast) return refuse(why, "%s", works[i][o].why);
+    if (!nothing_too_fast(why)) return false;
     for (int i = 0; i < dancers; i++) for (int o = 0; o < all.dancers[i].outfits; o++) if (!store(&works[i][o], o > 0, why)) return false;
     return true;
 }

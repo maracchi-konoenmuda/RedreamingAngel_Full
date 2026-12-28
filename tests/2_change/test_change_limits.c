@@ -34,6 +34,65 @@ static void as_far_as_she_can(void)
     check(refused("change 290-480 Eldreda body turn 20 comes 120 goes 120\n", "takes longer to come and to go"), "a change that has no time to come and to go is refused");
 }
 
+/* A sharp accent is a matter of a few frames, a jump one of a single one. What is too much depends on how far she goes: her hands are furthest from what turns. */
+static void too_fast(void)
+{
+    static const int JOINTS[] = { ALL, HEAD, FOREARM, HAND, FOREARM + RIGHT, HAND + RIGHT };
+    check(refused("change 290-480 Eldreda chest turn 60 comes 1 goes 1\n", "too fast") && strstr(said, "comes ") && strstr(said, "goes "), "a change that comes within a frame is refused, and it is said how long it has to take");
+    check(refused("change 300-310 Eldreda chest turn 60\n", "too fast") && strstr(said, "too few frames"), "and so is one that has no time for it");
+    char line[128];
+    int least = 0, most = 0;
+    change_with("change 290-480 Eldreda chest turn 60 comes 1 goes 1\n", "Two", "refused");
+    const char *at = strstr(said, "none: ");
+    check(at && sscanf(at, "none: comes %d goes %d", &least, &most) == 2 && least > 1 && least < 20, "it names a number for each");
+    sprintf_s(line, sizeof line, "change 290-480 Eldreda chest turn 60 comes %d goes %d\n", least, most);
+    struct result r = changed(line, "fast");
+    check(strstr(said, "comes fast") != NULL, "with these it goes, and it is told that it is fast");
+    double added = 0;
+    for (int outfit = 0; outfit < 2; outfit++) for (int f = 290; f <= 480; f++) for (int i = 0; i < _countof(JOINTS); i++) {
+        struct place was = off(moved_by(&r, ELDREDA, outfit, f, JOINTS[i]), moved_by(&r, ELDREDA, outfit, f - 1, JOINTS[i])), is = off(moved_by(&r, ELDREDA, outfit, f + 1, JOINTS[i]), moved_by(&r, ELDREDA, outfit, f, JOINTS[i]));
+        added = fmax(added, length_of(off(is, was)));
+    }
+    check(added > 0.03 && added < 0.055, "no joint goes faster by more than the 5 cm from one frame to the next that count as a jump");
+    free_result(&r);
+    sprintf_s(line, sizeof line, "change 290-480 Eldreda chest turn 60 comes %d goes %d\n", least - 1, most);
+    check(refused(line, "too fast"), "and with one frame less it does not");
+    r = changed("change 290-480 Eldreda chest turn 15 comes 5 goes 12\n", "accent");
+    free_result(&r);
+    r = changed("change 290-480 all body turn 20\n", "calm");
+    check(!strstr(said, "fast"), "of one that comes as usual nothing is said");
+    free_result(&r);
+}
+
+/* More than all of another movement: hips, arms and the way over the floor go further than there, but a foot not deeper than its floor. */
+static void more_than_all(void)
+{
+    static const char *const LINES[] = { "change 290-480 Eldreda body mirror by 1.5\n", "change 290-480 Eldreda body mirror by 2\n", "change 290-480 Lindverne body take 280-470 from Dracaene by 1.5\n" };
+    for (int i = 0; i < _countof(LINES); i++) {
+        int who = i < 2 ? ELDREDA : LINDVERNE;
+        double lowest = 1;
+        struct result r = changed(LINES[i], "more");
+        for (int f = 290; f <= 480; f++) for (int right = 0; right < 2; right++) { struct posed p = at_frame(&r, who, 0, f); lowest = min(lowest, lowest_of_sole(&p, right)); }
+        if (lowest < -0.01) printf("  %.4f m\n", lowest);
+        check(lowest >= -0.01, "her soles stay on the floor");
+        if (i < 2) check(strstr(said, "foot") && strstr(said, "goes no further down than"), "and it is said what falls short");
+        free_result(&r);
+    }
+}
+
+/* Legs that do something else under hips that go on as they did. */
+static void legs_alone(void)
+{
+    struct result r = changed("change 290-480 Eldreda legs mirror\n", "legs-alone");
+    int cm = 0;
+    const char *at = strstr(said, "FOOT SLIDES by up to ");
+    check(at && sscanf(at, "FOOT SLIDES by up to %d cm", &cm) == 1 && cm >= 5 && cm <= 30, "a foot that goes along the floor is told, and how far");
+    free_result(&r);
+    r = changed("change 290-480 Eldreda body mirror\n", "all-mirrored");
+    check(!strstr(said, "SLIDES"), "with her hips it does not");
+    free_result(&r);
+}
+
 static void what_is_accepted(void)
 {
     more_text = "change 290-480 Eldreda body turn 20\n";
@@ -89,6 +148,9 @@ int main(void)
     make_them_move();
     what_cannot_be();
     as_far_as_she_can();
+    too_fast();
+    more_than_all();
+    legs_alone();
     what_is_accepted();
     the_way_out();
     accepted_since();

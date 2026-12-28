@@ -82,7 +82,7 @@ static bool make_size(struct change *c, const char *words, char *why)
     posed_end(&p);
     return true;
 }
-const struct kind KIND_SIZE = { "size", "how many times as large, up to 5, and about which pose, which stays as it is, as in: size 1.3 about before", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_size };
+const struct kind KIND_SIZE = { "size", "how many times as large, up to 5, and about which pose, which stays as it is, as in: size 1.3 about before", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_size, .goes_by_a_pose = true };
 
 /* ---- steps: over the floor alone ---- */
 
@@ -108,7 +108,7 @@ static bool make_steps(struct change *c, const char *words, char *why)
     posed_end(&p);
     return true;
 }
-const struct kind KIND_STEPS = { "steps", "how many times as long, up to 5, as in: steps 1.2; about names the frame whose place on the stage stays, else it is the first", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_steps };
+const struct kind KIND_STEPS = { "steps", "how many times as long, up to 5, as in: steps 1.2; about names the frame whose place on the stage stays, else it is the first", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_steps, .goes_by_a_pose = true };
 
 /* ---- arc: between two key poses ---- */
 

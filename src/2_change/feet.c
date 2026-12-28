@@ -115,6 +115,20 @@ static struct foot_said keep_spots(const struct footing *of, const struct foot_w
     return said;
 }
 
+double foot_slides(const struct foot_way *w, const struct foot_way *was, int count)
+{
+    static const double AS_LOW = 0.015;              /* m above where it was lowest; a foot on its way is higher */
+    double lowest = INFINITY, most = 0;
+    int from = 0;
+    for (int f = 0; f < count; f++) lowest = fmin(lowest, was->ankle[f].y);
+    for (int f = 0; f < count; f++) {
+        if (w->ankle[f].y > lowest + AS_LOW) { from = f + 1; continue; }
+        const struct vec gone = minus(w->ankle[f], w->ankle[from]);
+        most = fmax(most, sqrt(gone.x * gone.x + gone.z * gone.z));
+    }
+    return most;
+}
+
 /* ---- Over to another movement, and back ---- */
 
 /* Where the step costs the least: best if the foot is in the air anyway in both movements; not while the other foot steps; and else in the middle of the way. */
@@ -153,9 +167,16 @@ static struct foot_said go_over(const struct footing *of, const struct foot_way 
         said.steps += off > SAME_SPOT && on_floor > takes / 2;
     }
     for (int f = 0; f < of->count; f++) {
-        goes->ankle[f] = mix_vecs(was->ankle[f], would->ankle[f], there[f] * by);
+        const double share = there[f] * by, more = share - 1;
+        goes->ankle[f] = mix_vecs(was->ankle[f], would->ankle[f], share);
+        goes->turn[f] = turn_by_share(was->turn[f], would->turn[f], fmin(share, 1));
+        if (more > 0) {                              /* further over the floor and further round, and up if it goes up; but whoever goes further down, or tilts a foot further, is in the floor */
+            const double lowest = fmin(would->ankle[f].y, was->ankle[f].y);
+            said.kept_up = fmax(said.kept_up, lowest - goes->ankle[f].y);
+            goes->ankle[f].y = fmax(goes->ankle[f].y, lowest);
+            goes->turn[f] = both(turn_up(about_up(turned_there(was, would, f)) * more), goes->turn[f]);
+        }
         goes->ankle[f].y += high[f];
-        goes->turn[f] = turn_by_share(was->turn[f], would->turn[f], there[f] * by);
     }
     free(stands);
     free(stands_there);

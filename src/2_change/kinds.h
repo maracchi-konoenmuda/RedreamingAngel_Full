@@ -31,6 +31,7 @@ struct kind {
     enum how_it_comes comes;
     enum feet_do feet;
     bool (*make)(struct change *c, const char *words, char why[REASON_ROOM]);    /* false: it cannot be, and why */
+    bool goes_by_a_pose;             /* and so about, which names one, says something */
 };
 const struct kind *kind_called(const char *word);    /* NULL if there is none */
 void kinds_name(char *to, size_t room);              /* all of their words */

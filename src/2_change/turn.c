@@ -72,4 +72,4 @@ static bool make_turn(struct change *c, const char *words, char *why)
     return right;
 }
 const struct kind KIND_TURN = { "turn", "how many degrees, up to 170, and about which axis: up, left or front of the stage, or own-up, own-left or own-front, up if it is not said; or: turn audience",
-                           AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_turn };
+                           AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_turn, .goes_by_a_pose = true };

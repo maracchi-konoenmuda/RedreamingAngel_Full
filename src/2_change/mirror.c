@@ -70,4 +70,4 @@ static bool make_mirror(struct change *c, const char *words, char *why)
     free(mirrored);
     return right;
 }
-const struct kind KIND_MIRROR = { "mirror", "nothing more; about names the frame whose middle she is mirrored about; without it she is led back to where she has to be at the end", AT_KEY_POSE, SOFTLY, FEET_GO_OVER, make_mirror };
+const struct kind KIND_MIRROR = { "mirror", "nothing more; about names the frame whose middle she is mirrored about; without it she is led back to where she has to be at the end", AT_KEY_POSE, SOFTLY, FEET_GO_OVER, make_mirror, .goes_by_a_pose = true };

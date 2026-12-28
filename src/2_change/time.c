@@ -37,14 +37,14 @@ static bool make_later(struct change *c, const struct frames *seen, const struct
     return true;
 }
 
-static bool two_frames(const char *words, struct frames *f, int *end)
+/* One moment or two, in frames or in bars and beats, as everywhere in a dance's text; but no move, as that says when the whole change is. */
+static bool two_moments(const struct change *c, const char *words, struct frames *f, int *end)
 {
-    *end = 0;
-    if (sscanf(words, " %d-%d%n", &f->first, &f->last, end) == 2 && *end) return f->last > f->first;
-    *end = 0;
-    if (sscanf(words, " %d%n", &f->first, end) != 1 || !*end) return false;
-    f->last = f->first;
-    return true;
+    const char *at = words + strspn(words, " ");
+    int move;
+    bool right = *at != '"' && dance_changes_when(c->text, &at, f, &move);
+    *end = (int)(at - words);
+    return right;
 }
 
 /* ---- time: these moments in those frames ---- */
@@ -54,11 +54,11 @@ static bool make_time(struct change *c, const char *words, char *why)
     struct frames seen = { 0 }, at = { 0 };
     char to[4];
     int end, behind = 0, last;
-    bool right = two_frames(words, &seen, &end) && sscanf(words + end, "%3s%n", to, &behind) == 1 && !strcmp(to, "to") && two_frames(words + end + behind, &at, &last)
+    bool right = two_moments(c, words, &seen, &end) && sscanf(words + end, "%3s%n", to, &behind) == 1 && !strcmp(to, "to") && two_moments(c, words + end + behind, &at, &last)
               && !words[end + behind + last + strspn(words + end + behind + last, " ")] && (seen.first == seen.last) == (at.first == at.last);
     return right ? make_later(c, &seen, &at, 1, why) : refuse(why, "time needs %s", c->kind->needs);
 }
-const struct kind KIND_TIME = { "time", "what is seen in some frames, and in which it is to be seen, as in: time 620-630 to 618-634, or: time 620 to 626", AT_KEY_POSE, BY_ITSELF, FEET_IN_TIME, make_time };
+const struct kind KIND_TIME = { "time", "what is seen in some frames, and in which it is to be seen, as in: time 620-630 to 618-634, or: time 620 to 626; or by bars and beats, as in: time 29.3-29.4 to 29.3-29.4.5", AT_KEY_POSE, BY_ITSELF, FEET_IN_TIME, make_time };
 
 /* ---- later, earlier: the key pose, or some frames, by so many ---- */
 
@@ -71,7 +71,7 @@ static bool shift(struct change *c, const char *words, int way, char *why)
     if (right && !*word) {
         if (c->when.key == NO_FRAME) return refuse(why, "%s on frames needs at, and which of them come %s; a written move has its key pose for that.", c->kind->word, c->kind->word);
         seen = (struct frames){ c->when.key, c->when.key };
-    } else right = right && !strcmp(word, "at") && two_frames(words + behind, &seen, &last) && !words[behind + last + strspn(words + behind + last, " ")];
+    } else right = right && !strcmp(word, "at") && two_moments(c, words + behind, &seen, &last) && !words[behind + last + strspn(words + behind + last, " ")];
     if (!right) return refuse(why, "%s needs %s", c->kind->word, c->kind->needs);
     at = (struct frames){ seen.first + way * by, seen.last + way * by };
     int held = c->line->move == NO_MOVE || *word ? NO_FRAME : c->text->moves[c->line->move].held;    /* what follows a moving hold begins when it did */
@@ -80,8 +80,8 @@ static bool shift(struct change *c, const char *words, int way, char *why)
 }
 static bool make_later_by(struct change *c, const char *words, char *why) { return shift(c, words, 1, why); }
 static bool make_earlier_by(struct change *c, const char *words, char *why) { return shift(c, words, -1, why); }
-const struct kind KIND_LATER = { "later", "by how many frames, and on frames also which of them, as in: later 6, or: later 6 at 620-630", AT_KEY_POSE, BY_ITSELF, FEET_IN_TIME, make_later_by };
-const struct kind KIND_EARLIER = { "earlier", "by how many frames, and on frames also which of them, as in: earlier 6, or: earlier 6 at 620-630", AT_KEY_POSE, BY_ITSELF, FEET_IN_TIME, make_earlier_by };
+const struct kind KIND_LATER = { "later", "by how many frames, and on frames also which of them, as in: later 6, or: later 6 at 620-630, or: later 6 at 29.3", AT_KEY_POSE, BY_ITSELF, FEET_IN_TIME, make_later_by };
+const struct kind KIND_EARLIER = { "earlier", "by how many frames, and on frames also which of them, as in: earlier 6, or: earlier 6 at 620-630, or: earlier 6 at 29.3", AT_KEY_POSE, BY_ITSELF, FEET_IN_TIME, make_earlier_by };
 
 /* ---- hold: the moving hold of a written move, longer or shorter ---- */
 

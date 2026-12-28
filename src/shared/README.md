@@ -50,6 +50,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `npz.c`, `inflate.c` | read the files of numbers in which the earlier readings are stored |
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
 | `bytes.c` | puts a file together in memory, and writes it so that nobody sees it before it is whole |
+| `agreed.h` | limits that the check and those who make a dance go by alike |
 | `memory.c` | gives memory, and stops the program if there is none |
 | `swing.c` | works out where hair, clothes and what dangles hang, wherever her clips leave them still |
 | `vertex.h` | how vertices and stuffs lie in the file and in the graphics card's memory: both C and HLSL read it |

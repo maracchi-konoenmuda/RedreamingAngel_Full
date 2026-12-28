@@ -5,6 +5,7 @@
  *
  * The tries are those at the whole dance in the earlier project; the owner has looked at all of them, and the twelfth is the rough cut. */
 #pragma once
+#include "agreed.h"
 #include "clothes.h"
 #include "found.h"
 
@@ -15,7 +16,7 @@ enum { SHORTEST_IN = FRAMES_A_SECOND / 20 };    /* frames that an arm is in clot
 
 /* The game's own clips have the tips of the toes up to so deep in the floor. What is looked at is the whole sole: in the game's own dance one goes
  * down to 1.4 cm for a frame or two. */
-static const struct limit SOLE_IN_FLOOR = { "Soles in the floor", 0.01, "cm", 100, .joins = NEVER };
+static const struct limit SOLE_IN_FLOOR = { "Soles in the floor", SOLE_MAY_BE_IN / 1000.0, "cm", 100, .joins = NEVER };
 
 /* The game's own dance has one step in which the front of the foot goes along the floor for 69 % of its way. Its heel does for 84 %, so this step is
  * named, though nothing is wrong with it. */
@@ -40,7 +41,7 @@ static const double TRUNK_THICK = 0.17, LEG_THICK = 0.12, ARM_THICK = 0.06;
 
 /* About the most that there was in what the owner had found good in the earlier project. That was of hair and cloth; here it holds
  * for every bone, and those of the body come to 31 at most in the rough cut. */
-static const struct limit TURN_JUMPS = { "Jumps in movement, hair or cloth: bones that turn faster or slower from one frame to the next", 50, "degrees", 1, .joins = JOINS_JUMPS };
+static const struct limit TURN_JUMPS = { "Jumps in movement, hair or cloth: bones that turn faster or slower from one frame to the next", TURN_MAY_JUMP, "degrees", 1, .joins = JOINS_JUMPS };
 
 /* The most in the rough cut is 3.3, in a leap; all else stays below 2, the game's own dance too. */
-static const struct limit PLACE_JUMPS = { "Jumps in movement, hair or cloth: bones that go faster or slower from one frame to the next", 0.05, "cm", 100, .joins = JOINS_JUMPS };
+static const struct limit PLACE_JUMPS = { "Jumps in movement, hair or cloth: bones that go faster or slower from one frame to the next", PLACE_MAY_JUMP / 1000.0, "cm", 100, .joins = JOINS_JUMPS };

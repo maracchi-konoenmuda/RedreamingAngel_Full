@@ -32,15 +32,15 @@ A wish is a line in the dance's text, before the first dancer:
 | when | frames of the timeline: `2640-2800`; bars and beats, also tenths of a beat: `29.3-31.1.5`; or a written move in quotes: `"Step to the side"` |
 | who | a name, some with commas and no blank between them, or `all` |
 | part | `body`, `hips`, `chest`, `head`, `left-arm`, `right-arm`, `arms`, `left-leg`, `right-leg`, `legs`, or some with commas between them |
-| `about` | what a change goes by, for some kinds: a frame; `key`, the key pose of the move; `before`, the key pose before it |
+| `about` | which pose a change goes by: a frame; `key`, the key pose of the move; `before`, the key pose before it. For `size`, `steps`, `mirror`, and `turn` of the whole body; with any other kind it is refused |
 | `by` | so much of it: `0` is none, `0.5` half, `1` all, up to `3` |
 | `comes`, `goes` | in how many frames it comes and goes, if not as usual |
 
 | Kind | What it does | As in |
 |---|---|---|
-| `later`, `earlier` | a key pose comes so many frames later or earlier; on frames, those after `at`. For a part alone it begins later than the others: overlap | `later 6` · `later 6 at 2703` |
+| `later`, `earlier` | a key pose comes so many frames later or earlier; on frames, those after `at`, or bars and beats. For a part alone it begins later than the others: overlap | `later 6` · `later 6 at 2703` |
 | `hold` | a written moving hold is so many frames longer; below 0 shorter | `hold 12` |
-| `time` | what was seen in some frames is seen in others: a tsume shorter or longer | `time 2695-2711 to 2698-2708` |
+| `time` | what was seen in some frames is seen in others: a tsume shorter or longer. Bars and beats do too: `time 29.3-29.4 to 29.3.2-29.4` | `time 2695-2711 to 2698-2708` |
 | `place` | elsewhere, by metres: `left` `right` `front` `back` of the stage as the audience sees it, `up` `down`, `own-left` ... as she faces, `along` her path or `beside` it. `hips place down` sinks her over feet that stay; with an arm or a leg its hand or foot moves | `place left 0.1 down 0.03` |
 | `turn` | turned further, in degrees, about `up` (to the audience's left; below 0 to its right), `left` or `front` of the stage, or `own-up` ...; or `turn audience`. `about` a frame turns her path round where she is then | `turn 15` · `turn 10 own-front` |
 | `size` | so many times as far from a pose that stays, which `about` has to name | `size 1.3 about before` |
@@ -51,13 +51,16 @@ A wish is a line in the dance's text, before the first dancer:
 
 **When it is there.** The first and the last frame that are named stay as they are, and nothing outside of them is touched. Between them a change comes and goes softly, by default in 20 frames each; `mirror` and `take` in 42, as both feet have to step over. Each takes a third of the frames at most. On a written move it comes on the way to the key pose, is wholly there as long as she holds that, and goes on the way to the next. `arc`, and all that goes `about key`, leaves both key poses as they are.
 
+**An accent, but no jump.** Whatever would have a joint go faster by more than 5 cm from one frame to the next, or a bone turn faster by more than 50 degrees, is refused, as `check.exe` calls that a jump; it says the least `comes` and `goes` that are none. In Build 1 a chest turned by 45 degrees needs 4 and 6 frames. From half of a jump on it says that the change is fast.
+
 **One on another.** Lines are carried out from top to bottom, each on what those above it made. So `own-front` below a `turn` is where she faces by then. Frames are always those of the timeline, and what stands in lines `move` is the dance before any change; a move that is taken from elsewhere is so too. It says in which order it went.
 
 ## What always holds
 
 - **Always from the movement before any change.** A line `changed` in the text that comes out names the folder of that dance, with a checksum, and `changed-by` says what is in it. So a line can be altered or taken out, and the result changed again: it begins from there, and nothing is laid on twice. With all lines gone, or `by 0`, every file is the same as before, bit by bit. Whatever was done to these frames after the change, such as clearing arms, has to be done anew. If that dance before is gone or is another, it is refused. A section that is carried over anew has no change in it any more, and carrying over takes these lines out, or cuts them to the frames that are left.
 - **Time goes forwards**, and smoothly: at both ends of the frames as fast as before. More than 3 times as fast or as slow is refused. Between two frames she is on the curve through those around them, turns by their quaternions. A face goes by the song and stays.
-- **A foot that stands does not slide.** She steps when she did; each stand gets one spot, where the change would have it on average. One that reaches over the change's ends stays where it was. With `mirror` and `take` each foot goes over by a step of its own, and back.
+- **A foot that stands does not slide.** She steps when she did; each stand gets one spot, where the change would have it on average. One that reaches over the change's ends stays where it was. With `mirror` and `take` each foot goes over by a step of its own, and back. Where such a foot goes along the floor all the same, as with legs that are mirrored under hips that are not, it says by how much.
+- **No sole gets into the floor by more than all of another movement.** With `by` above 1 a foot goes further over the floor and higher, but no further down and no further tilted than with 1; it says how much is missing.
 - **Legs** are bent to where the feet are to be. Where one is too short the hips come down, by a quarter of a leg at most; more is refused, and it says by how much.
 - **Knees and elbows** bend one way, by 4 to 150 degrees. What would go further is held, and said; from 45 degrees too much on it is refused.
 - **An arm that is too short** gets as near as it can, and it says by how much it falls short. Its shoulder goes up with it as the game's animators have it.
@@ -96,6 +99,7 @@ A file here with one `struct kind` in it, and its name in the list at the top of
 | `kinds.c` | the list of kinds, and what they share |
 | `time.c`, `elsewhere.c`, `turn.c`, `size.c`, `mirror.c`, `take.c` | the kinds: `later`, `earlier`, `hold` and `time`; `place`; `turn`; `size`, `steps` and `arc`; `mirror`; `take` |
 | `when.c` | in which frames a change is there, and how much of it |
+| `sudden.c` | whether it comes or goes so fast that it is a jump |
 | `lay.c` | lays it on her: the parts that are asked for, joints, hips and legs |
 | `feet.c` | where feet go |
 | `small_bones.c` | the small bones round knees, elbows and shoulders, which go on as they do in the rest of her dance |
