@@ -19,6 +19,7 @@ It is done once for a video, and takes some five minutes. Nothing is written ove
 
 - It takes the lens as one that neither zooms nor bends.
 - If the camera is carried about, so that the room of the first picture is no longer seen, it finds too few spots.
+- It makes nothing of the mirror. Its plane was fitted anew for #67, to have the shoes of the dancer at the left seen a second time; no place came out better by it, as the floor already says where a shoe stands.
 
 ## The files here
 
