@@ -105,7 +105,7 @@ void shot_place_again(const struct shots *s, struct shot *shot, struct at_work *
 void shot_place_arms(const struct shots *s, struct shot *shot, struct at_work *k)
 {
     skin_place(&s->arms, shot->pose.places, k->moved, shot->arms);
-    shot->is_set = shot->is_asked = false;
+    shot->is_set = false;
 }
 
 void shot_set_chest(const struct shots *s, struct shot *shot, struct at_work *k)
@@ -150,7 +150,7 @@ void shots_find_within(struct shots *s, const bool *wanted)
     int i, count = 0, arms = s->arms.count;
     for (int f = 0; f < s->count; f++) {
         struct shot *shot = &s->of[f];
-        if (shot->is_asked || (wanted && !wanted[f])) continue;
+        if ((shot->is_set && shot->is_asked) || (wanted && !wanted[f])) continue;
         s->poses[count] = (struct in_pose){ shot->body, shot->arms, shot_seen(s, &shot->pose) };
         s->asked[count++] = f;
     }

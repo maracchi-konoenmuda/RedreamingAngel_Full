@@ -17,7 +17,7 @@ struct shot {                                                /* one frame */
     struct lag lag[SIDES];
     struct giving giving[SIDES];
     struct giving wished[SIDES], set[SIDES];                 /* with which giving her chest lies in the pose and the body now: as it was asked for, and as far as that may go */
-    bool is_set, is_asked;                                   /* whether it lies so at all; whether found is that of this pose */
+    bool is_set, is_asked;                                   /* whether it lies so at all; whether found is that of this, as long as it does */
     int found_count, found_room;
     struct within *found;                                    /* all points of her arms that are in her */
 };

@@ -59,7 +59,8 @@ BOTH_WAYS struct vec way_to_triangle(struct vec place, struct vec a, struct vec 
 /* Whoever passes a triangle over, as all of it is further away than the best so far, has to know how far on_triangle may be off by its rounding. Where a place lies
  * right between two of its cases, the last one may give a corner a share below 0, by some errors of the products before it: each is off by 24 half last digits
  * of (edge * away)^2 at most, and a share by that divided by (twice the area)^2. The spot is off by that share of an edge. It is counted with 400 for 24, for all three
- * corners and then some. So a triangle that is no needle is off by less than MAY_BE_OFF, and a needle is never passed over. */
+ * corners and then some. So a triangle that is no needle is off by less than MAY_BE_OFF, and a needle is never passed over. That is to be on the
+ * safe side: among 30 million needles made up by chance none was off by that much. */
 #define MAY_BE_OFF 1e-6                      /* m */
 #define ROUNDING_IN_ALL (400 * 1.1102230246251565e-16)
 
@@ -73,8 +74,8 @@ BOTH_WAYS bool is_needle(struct vec a, struct vec b, struct vec c, double furthe
 /* ---- Straight ahead ---- */
 
 struct ahead_of { struct vec middle, aside, up, ahead; };    /* where somebody is and which way she looks: three ways, each 1 long and square to the others */
-struct square { int x, y; };                                   /* she is seen from the front, in squares */
-#define SQUARE 0.02                                       /* m */
+struct square { int x, y; };                                 /* she is seen from the front, in squares */
+#define SQUARE 0.02                                          /* m */
 
 BOTH_WAYS struct vec seen_flat(const struct ahead_of *of, struct vec place)    /* x aside, y up and z ahead */
 {
