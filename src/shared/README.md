@@ -47,9 +47,10 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `said_words.h` | the words by which `make.exe` knows what somebody has to be told, as the steps say them |
 | `small_bone.c` | how the small bones round a joint go with it, learned from many frames |
 | `solve.c` | solves many equations at once |
-| `reading_file.c`, `bones.c` | read a `.reading`; the skeleton that GEM-X reads: what hangs on what |
+| `reading_file.c`, `bones.c` | read a `.reading`, and say how the outlines beside it are laid out; the skeleton that GEM-X reads: what hangs on what |
 | `seen.c` | what the AI models saw of a dancer, from a `.reading` or from the earlier files: joints, how her feet go in the picture, where she is hidden |
 | `studio.c` | the camera of the rehearsal video, and where on the studio's floor a spot of its picture is |
+| `camera_moves.c` | how that camera moved, from the text file that `build\camera.exe` writes; and what a reading would be if it had not |
 | `npz.c`, `inflate.c` | read the files of numbers in which the earlier readings are stored |
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
 | `bytes.c` | puts a file together in memory, and writes it so that nobody sees it before it is whole |

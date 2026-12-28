@@ -5,6 +5,7 @@
 #include "reading_file.h"
 
 const struct file_kind READING_FILE = { "SUN READ", 1, "a reading" };
+const struct file_kind OUTLINES_FILE = { "SUN OUTL", 1, "a file of the dancers' outlines" };
 
 static bool take_joints(struct reader *from, size_t all, struct joints *j)
 {

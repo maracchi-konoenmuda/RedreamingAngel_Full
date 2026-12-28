@@ -33,7 +33,7 @@ void seen_free(struct seen *seen);
 
 int seen_joint(const struct seen *seen, const char *name);              /* -1 if there is none */
 
-/* Where a foot stands the picture is surer than the joints, as the studio's camera does not move. */
+/* Where a foot stands the picture is surer than the joints, as the studio's camera hardly moves within a stand. */
 bool seen_has_feet(const struct seen *seen, char why[REASON_ROOM]);      /* whether the joints are there that the next two ask for */
 void seen_ball(const struct seen *seen, int side, double *x, double *y);                             /* where the ball of a foot is in the picture, in pixels, evened out */
 void seen_speed(const struct seen *seen, const struct studio *studio, const double *x, const double *y, double *speed);    /* how fast that goes, in m/s at her distance */

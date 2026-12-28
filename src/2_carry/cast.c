@@ -5,6 +5,7 @@
 #include "cast.h"
 #include "edges.h"
 #include "memory.h"
+#include "sole_lines.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -109,7 +110,32 @@ static bool open_parts(const struct asked *asked, const struct studio *studio, s
     return true;
 }
 
-static bool take_parts(struct cast *cast, const struct asked *asked, const struct studio *studio, const struct seen (*parts)[MOST_READINGS], int count, char *why)
+/* What was read, and with it how the studio saw it. soles: of each dancer; no pictures where nothing says how the camera moved, or no outlines are there. */
+struct read { struct studio studio; struct camera_moves moves; struct seen (*parts)[MOST_READINGS]; struct sole_lines *soles; int count; };
+
+/* The floor says how far away a shoe is only if it is known where the camera was. Without that all goes by the reading alone, as before. */
+static bool put_camera_right(const struct cast *cast, const struct asked *asked, struct read *r, char *why)
+{
+    path_of path;
+    char because[REASON_ROOM];
+    struct lowest_edges edges = { 0 };
+    if (!r->moves.count) { printf("nothing says how the video's camera moved: it is taken as still, and how far away the dancers are from the reading alone\n"); return true; }
+    bool has_outlines = asked->reading != NULL;
+    if (has_outlines) {
+        if (!path_to(path, asked->reading, L"dancers.outlines", why)) return false;
+        has_outlines = result_is_there(path);
+        if (has_outlines && !lowest_edges_open(path, &edges, because)) return blame(path, because, why);
+    }
+    for (int i = 0; i < cast->count; i++) {
+        if (has_outlines) sole_lines_find(&edges, cast->dancers[i].text->name, &r->parts[i][0], &r->studio, &r->moves, &r->soles[i]);
+        for (int k = 0; k < r->count; k++) seen_as_still(&r->parts[i][k], &r->studio, &r->moves);
+    }
+    if (has_outlines) lowest_edges_free(&edges);
+    printf("the video's camera is followed as it moved, and how far away the dancers are goes by %s\n", has_outlines ? "their soles where these stand" : "the reading alone, as there are no outlines");
+    return true;
+}
+
+static bool take_parts(struct cast *cast, const struct asked *asked, const struct read *r, char *why)
 {
     char because[REASON_ROOM];
     for (int i = 0; i < cast->count; i++) {
@@ -120,33 +146,38 @@ static bool take_parts(struct cast *cast, const struct asked *asked, const struc
             if (lost_count == MOST_LOST) return refuse(why, "%s has more than %d lines \"lost\".", cast->dancers[i].text->name, MOST_LOST);
             lost[lost_count++] = asked->text->lost[k].frames;
         }
-        if (!taken_make(parts[i], count, studio, asked->text->begins, asked->stretch, lost, lost_count, &cast->on_stage[i].taken, because))
+        if (!taken_make(r->parts[i], r->count, &r->studio, asked->text->begins, asked->stretch, lost, lost_count, &cast->on_stage[i].taken, because))
             return refuse(why, "the reading of %s: %s", cast->dancers[i].text->name, because);
+        if (r->soles[i].pictures) taken_soles(&cast->on_stage[i].taken, r->soles[i].away, r->soles[i].pictures, r->parts[i][0].begins, asked->text->begins, asked->stretch);
     }
     return true;
 }
 
 /* Where they go over is known only once all of it is read; what is cut off is then left out of the readings too. */
-static bool find_edges(struct cast *cast, struct asked *asked, const struct studio *studio, const struct seen (*parts)[MOST_READINGS], int count, char *why)
+static bool find_edges(struct cast *cast, struct asked *asked, const struct read *r, char *why)
 {
     struct stretch of = edges_find(cast->on_stage, cast->count, &cast->stored.skeleton, asked->text, asked->stretch, asked->least);
     if (of.first == asked->stretch.first && of.count == asked->stretch.count) return true;
     asked->stretch = of;
     for (int i = 0; i < cast->count; i++) taken_free(&cast->on_stage[i].taken);
-    return take_parts(cast, asked, studio, parts, count, why);
+    return take_parts(cast, asked, r, why);
 }
 
 static bool open_readings(struct cast *cast, struct asked *asked, char *why)
 {
-    struct seen (*parts)[MOST_READINGS] = room_for(cast->count, sizeof *parts);
-    struct studio studio;
+    struct read r = { .parts = room_for(cast->count, sizeof *r.parts), .soles = room_for(cast->count, sizeof *r.soles) };
     path_of path;
     char because[REASON_ROOM];
-    int count = 0;
-    bool right = path_to(path, asked->data, asked->text->studio, why) && (studio_open(path, &studio, because) || blame(path, because, why));
-    right = right && open_parts(asked, &studio, parts, &count, why) && take_parts(cast, asked, &studio, parts, count, why) && (!asked->least || find_edges(cast, asked, &studio, parts, count, why));
-    for (int i = 0; i < cast->count; i++) for (int k = 0; k < count; k++) seen_free(&parts[i][k]);
-    free(parts);
+    bool right = path_to(path, asked->data, asked->text->studio, why) && (studio_open(path, &r.studio, because) || blame(path, because, why))
+              && (camera_moves_open(path, &r.moves, because) || refuse(why, "%s", because));
+    right = right && open_parts(asked, &r.studio, r.parts, &r.count, why) && put_camera_right(cast, asked, &r, why) && take_parts(cast, asked, &r, why) && (!asked->least || find_edges(cast, asked, &r, why));
+    for (int i = 0; i < cast->count; i++) {
+        for (int k = 0; k < r.count; k++) seen_free(&r.parts[i][k]);
+        sole_lines_free(&r.soles[i]);
+    }
+    camera_moves_free(&r.moves);
+    free(r.parts);
+    free(r.soles);
     return right;
 }
 
