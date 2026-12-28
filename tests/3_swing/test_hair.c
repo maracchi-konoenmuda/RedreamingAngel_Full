@@ -99,6 +99,30 @@ static double most_from_down(const struct result *r, int who, int first, int las
     return most;
 }
 
+/* And her cape flips to and fro, so that its back is on one side of the locks for three frames, and on the other for the next three. */
+enum { FLIPS = 300, FLIPS_NO_MORE = 360, FLIPS_EVERY = 3 };
+static const double FLIPPED = 80;                            /* degrees */
+static int flips(int who, int moonlit, int b, int f, struct turn *own)
+{
+    (void)who; (void)moonlit;
+    if (b != CAPE) return b >= LOCKS && b < LOCKS + 6 ? (*own = built[b].turn, STANDS_OTHERWISE) : 0;
+    double degrees = f < FLIPS || f >= FLIPS_NO_MORE ? 0 : (f - FLIPS) / FLIPS_EVERY % 2 ? -FLIPPED : FLIPPED;
+    *own = then(round_about((struct place){ 0, 1, 0 }, degrees), built[b].turn);
+    return MOVES;
+}
+static double most_jump(const struct result *r, int who, int first, int last)    /* degrees: so much more or less any piece of the locks turns from one frame to the next than from the one before */
+{
+    double most = 0;
+    for (int f = first; f <= last; f++) {
+        struct posed was = pose(r, who, 0, f - 1), is = pose(r, who, 0, f), next = pose(r, who, 0, f + 1);
+        for (int b = LOCKS; b < LOCKS + 6; b++) {
+            struct turn goes_on = then(then(is.own[b], undone(was.own[b])), is.own[b]), t = then(undone(goes_on), next.own[b]);
+            most = max(most, 2 * atan2(sqrt(t.x * t.x + t.y * t.y + t.z * t.z), fabs(t.w)) * 180 / 3.14159265358979);
+        }
+    }
+    return most;
+}
+
 int main(void)
 {
     settings_of = settings_for_hair;
@@ -161,6 +185,19 @@ int main(void)
     double hangs_at = most_from_down(&r, DRACAENE, HANGS_BY, LAST);
     if (was < LEANT - 1 || hangs_at > 8) printf("  %.1f degrees from straight down, and %.1f if it only went along\n", hangs_at, was);
     check(was > LEANT - 1 && hangs_at <= 8, "with nothing in the way her hair falls until it hangs near straight down");
+    danced = flips;
+    write_bodies();
+    as_it_was = read_result("movement", "6_characters_and_dance");
+    for (int who = 0; who < THREE; who++) of_her[who] = HAIR_HANGS "lies-on *Hand\nlies-on-back-of Ctr_Cape_*\n";
+    write_text();
+    check(run_on("dance.txt", "", "Two", "flips") == 0, "a cape that flips to and fro is worked out");
+    r = carried("flips");
+    double jumps = max(max(most_jump(&r, ELDREDA, FLIPS - 20, FLIPS_NO_MORE + 20), most_jump(&r, LINDVERNE, FLIPS - 20, FLIPS_NO_MORE + 20)), most_jump(&r, DRACAENE, FLIPS - 20, FLIPS_NO_MORE + 20));
+    if (jumps > 5) printf("  jumps by %.1f degrees\n", jumps);
+    check(jumps <= 5, "hair that is pushed one way and then the other is not thrown to and fro");
+    check(run_on("dance.txt", "set WITHOUT_CARD=1&& ", "Two", "flips-in-c") == 0, "without the card too");
+    in_c = carried("flips-in-c");
+    check(same_dances(&in_c, &r), "and gives the same bytes");
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;
 }
