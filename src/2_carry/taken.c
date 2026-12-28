@@ -17,7 +17,11 @@
 #define TIPS_UNDER 0.946
 const double READ_LEG = 0.415 + 0.385, READ_ANKLE = HIPS_HIGH - ANKLE_UNDER;
 
-/* Which joint of the reading turns which bone, and over how many pictures that is evened out: the sigma of a bell curve. */
+/* What was read of her joints is evened out gently (even_gently), so that a sudden stop stays one: a bell curve took a fifth more frames for it. That curve has to be so many times wider than
+ * the bells whose widths stand below, to take as much of the shaking: tried on Drop 1, whose true movement is known. With more the snap goes again, with less the shaking stays. */
+static const double WIDER = 1.3;
+
+/* Which joint of the reading turns which bone, and over how many pictures that is evened out: the sigma of a bell curve that takes as much shaking. */
 static const struct { enum part_of_body part; const char *joint; double evened; } READ[] = {    /* from THIGH on Left or Right stands before the name */
     { PELVIS, "Hips", 2.6 }, { SPINE, "Spine1", 2.6 }, { SPINE1, "Spine2", 2.6 }, { SPINE2, "Chest", 2.4 }, { NECK, "Neck2", 2.8 }, { HEAD, "Head", 2.8 },
     { CLAVICLE, "Shoulder", 2 }, { UPPER_ARM, "Arm", 1.8 }, { FOREARM, "ForeArm", 1.8 }, { HAND, "Hand", 2.4 }, { THIGH, "Leg", 1.8 }, { FOOT, "Foot", 1.6 }, { TOE, "ToeBase", 2 },
@@ -26,9 +30,9 @@ static const char *const SIDE_NAMES[SIDES] = { "Left", "Right" };
 static const char *const LEG_NAMES[LEG_JOINTS_OF_ONE] = { "Hips", "Leg", "Foot", "ToeBase", "ToeEnd" };
 static const double HIGH[LEG_JOINTS_OF_ONE] = { [AT_ANKLE] = HIPS_HIGH - ANKLE_UNDER, [AT_BALL] = HIPS_HIGH - BALL_UNDER, [AT_TIPS] = HIPS_HIGH - TIPS_UNDER };    /* m over the floor as it stands */
 
-/* The numbers from here on are those of the earlier project, which gives no reason for their size. The accepted sections were made with them, and another number moves those.
+/* The numbers from here on are those of the earlier project, which gives no reason for their size. The accepted sections were made with them; those are not carried over again.
  * What it does otherwise: evened over more pictures a quick step or a stop is lost, over fewer the reading's shaking stays. */
-static const double SIGHT_EVENED = 1.8, REST_EVENED = 1.6;     /* pictures: the way of sight to her hips, and her joints against these */
+static const double SIGHT_EVENED = 1.8, REST_EVENED = 1.6;     /* pictures: the way of sight to her hips, by a bell curve; and her joints against these, as in READ */
 enum { AWAY_SHAKES = 7 }; static const double AWAY_EVENED = 5;    /* pictures; how far away she is shakes more */
 enum { FLOOR_SHAKES = 41 }; static const double FLOOR_EVENED = 14;    /* pictures; how high her lowest foot is over the floor: slowly, so that a leap, which is shorter, stays one */
 enum { BY_BEFORE = 7 };                                        /* pictures; so many before and after say how far away she is where she is lost: enough that a single wrong one does not count */
@@ -196,7 +200,7 @@ static struct quat *take_turns(const struct seen *s, const struct studio *studio
     struct quat *raw = room_for(n, sizeof *raw), *to = room_for(n, sizeof *to);
     for (int p = 0; p < n; p++) raw[p] = turn_on_stage(studio, s->one.turns[(size_t)p * s->joints + joint]);
     turns_same_way_round(raw, n);
-    even_columns(&raw->x, n, 4, evened, false, &to->x);
+    even_gently(&raw->x, n, 4, evened * WIDER, false, &to->x);
     for (int p = 0; p < n; p++) to[p] = unit_quat(to[p]);
     free(raw);
     return to;
@@ -216,7 +220,7 @@ static bool take_part(const struct seen *s, const struct studio *studio, const s
         int joint = j < LEG_JOINTS ? numbers.legs[j] : numbers.shins[j - LEG_JOINTS];
         joints[j] = room_for(n, sizeof *joints[j]);
         for (int p = 0; p < n; p++) raw[p] = minus(*place(s, p, joint), *place(s, p, numbers.legs[AT_HIPS]));
-        even_columns(&raw->x, n, 3, REST_EVENED, false, &joints[j]->x);
+        even_gently(&raw->x, n, 3, REST_EVENED * WIDER, false, &joints[j]->x);
         for (int p = 0; p < n; p++) joints[j][p] = plus(in_the_studio(studio, plus(hips[p], joints[j][p])), (struct vec){ 0, studio->height, 0 });
     }
     double legs = 0;

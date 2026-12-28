@@ -181,7 +181,7 @@ void turns_same_way_round(struct quat *turns, int count) { for (int f = 1; f < c
 void turns_calm(struct quat *turns, int count, double seconds)
 {
     enum { SPEED_AROUND = 3, SHARE_AROUND = 6 };                /* frames before and after */
-    static const double RESTS = 40, FASTER = 160;               /* degrees a second: slower than the first it stays as it is, and so many faster it is wholly calmed */
+    static const double RESTS = 40, FASTER = 160;               /* degrees a second: slower than the first it only shakes, and is wholly calmed; so many faster it is danced, and stays as it is */
     double width = seconds * FRAMES_A_SECOND, mean[2 * SPEED_AROUND + 1], ends[2 * SHARE_AROUND + 1];
     int reach = (int)(width * 2);
     double *weights = room_for(2 * (size_t)reach + 1, sizeof *weights), *speed = room_for(count, sizeof *speed), *share = room_for(count, sizeof *share);
@@ -193,7 +193,7 @@ void turns_calm(struct quat *turns, int count, double seconds)
     even_by(&turns->x, count, 4, weights, reach, true, &smooth->x);
     for (int f = 1; f < count; f++) speed[f] = 2 * acos(limit(fabs(alike(turns[f], turns[f - 1])), 0, 1)) * DEGREES * FRAMES_A_SECOND;
     even_by(speed, count, 1, mean, SPEED_AROUND, true, share);
-    for (int f = 0; f < count; f++) speed[f] = limit((share[f] - RESTS) / FASTER, 0, 1);
+    for (int f = 0; f < count; f++) speed[f] = 1 - limit((share[f] - RESTS) / FASTER, 0, 1);
     even_by(speed, count, 1, ends, SHARE_AROUND, true, share);
     for (int f = 0; f < count; f++) turns[f] = mix_quats(turns[f], unit_quat(smooth[f]), share[f]);
     free(weights);

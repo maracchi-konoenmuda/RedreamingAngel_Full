@@ -27,6 +27,8 @@ static struct changes {                                      /* all 0: nothing i
     double circles;                                          /* so often their right arm goes round, from 1.45 to 1.95 s */
     double twisted;                                          /* degrees that the right hand is turned about the forearm */
     double later;                                            /* s; so much later in the song all of it is, in the .reading files */
+    double swings;                                           /* degrees that the right arm swings ahead and up, all as fast, from 2.05 to 2.35 s of the section; there it stops dead */
+    double trembles;                                         /* degrees that all of a reading has the right hand go to and fro, once in eleven pictures */
     double hands_up;                                         /* degrees that the hands are bent */
     double on_tip;                                           /* degrees that the left foot is tipped over its ball, from 2 to 2.65 s of the section; at 90 it stands on its tip */
     double longer_feet;                                      /* m that it is further from the ankle to the ball of a foot, as on flat shoes */
@@ -64,7 +66,7 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
         double up = right ? 0 : lifted;
         struct place u = between((struct place){ way * 0.15, -0.98, 0.05 }, (struct place){ -0.9, 0.1, 0.4 }, up), v = between((struct place){ way * 0.1, -0.85, 0.45 }, (struct place){ -0.5, 0.3, 0.8 }, up);
         struct place bends = one_long(square_to(u, v));
-        struct turn round = round_about((struct place){ 1, 0, 0 }, right ? 360 * they.circles * from_to(t, 1.45, 1.95) : 0);
+        struct turn round = round_about((struct place){ 1, 0, 0 }, right ? 360 * they.circles * from_to(t, 1.45, 1.95) - they.swings * min(max((t - 2.05) / 0.3, 0), 1) : 0);
         u = turned_by(round, u);
         v = turned_by(round, v);
         bends = turned_by(round, bends);
@@ -129,6 +131,7 @@ static void read_her(int who)
             }
             struct place x = { axes[0][0], axes[0][1], axes[0][2] }, y = { axes[1][0], axes[1][1], axes[1][2] };
             struct turn turned = to_axes(x, y, square_to(x, y));
+            if (j == J_HAND + J_RIGHT) turned = then(turned, round_about((struct place){ 0, 0, 1 }, they.trembles * sin(p * 0.55)));
             memcpy(turns[p][j], &turned, sizeof turned);
         }
     }

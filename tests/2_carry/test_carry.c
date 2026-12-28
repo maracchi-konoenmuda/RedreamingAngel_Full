@@ -433,6 +433,58 @@ static void lifted_at_its_ends(void)
     of_her[DRACAENE] = "";
 }
 
+/* ---- Evened out, and with its snap ---- */
+
+static double turns_by(struct turn a, struct turn b)         /* degrees */
+{
+    struct turn t = then(b, undone(a));
+    return 2 * atan2(sqrt(t.x * t.x + t.y * t.y + t.z * t.z), fabs(t.w)) * 180 / 3.14159265358979;
+}
+/* How many frames a bone takes from nine tenths of the speed at which it came to one tenth, round the moment when it stops. */
+static double arrives_in(const struct result *r, int bone)
+{
+    enum { ROUND = 14 };
+    double speed[2 * ROUND + 1], top = 0, at[2] = { 0 };
+    for (int i = 0; i <= 2 * ROUND; i++) {
+        int f = frame_at(2.35) - ROUND + i;
+        struct posed a = pose(r, ELDREDA, 0, f), b = pose(r, ELDREDA, 0, f + 1);
+        speed[i] = turns_by(a.round[bone], b.round[bone]);
+        top = max(top, speed[i]);
+    }
+    for (int k = 0; k < 2; k++) {
+        double least = top * (k ? 0.1 : 0.9);
+        int last = 2 * ROUND - 1;
+        while (last > 0 && speed[last] < least) last--;
+        at[k] = last + (speed[last] - least) / (speed[last] - speed[last + 1]);
+    }
+    return at[1] - at[0];
+}
+static void a_sharp_stop_stays_sharp(void)
+{
+    they = (struct changes){ .swings = 120 };
+    write_readings();
+    check(carry("stops") == 0, "an arm can swing up and stop dead");
+    struct result r = carried("stops");
+    double arm = arrives_in(&r, UPPER_ARM + RIGHT), fore = arrives_in(&r, FOREARM + RIGHT), hand = arrives_in(&r, HAND + RIGHT);
+    printf("  a dead stop takes an upper arm %.1f frames, a forearm %.1f and a hand %.1f\n", arm, fore, hand);
+    check(arm < 4.4 && fore < 4.4 && hand < 5.2, "and is there within 4 to 5 frames, as sharp as the evening leaves it");    /* by the bell curve, and calmed where it is quick: 5.4 and 6.8 */
+    free_result(&r);
+    they = (struct changes){ .trembles = 1.5 };
+    write_readings();
+    carry("trembles");
+    r = carried("trembles");
+    double trembles = 0;
+    for (int f = frame_at(2.1); f < frame_at(2.4); f++) for (int later = 1; later <= 11; later++) {
+        struct posed one = pose(&r, ELDREDA, 0, f), other = pose(&r, ELDREDA, 0, f + later);
+        trembles = max(trembles, turns_by(one.own[HAND + RIGHT], other.own[HAND + RIGHT]) / 2);
+    }
+    printf("  a hand that is read to tremble by %.2f degrees to each side does so by %.2f\n", they.trembles, trembles);
+    check(trembles < 0.5, "and a hand that trembles while it rests is calmed");
+    free_result(&r);
+    they = (struct changes){ 0 };
+    write_readings();
+}
+
 /* ---- What belongs to the dance ---- */
 
 static void what_the_text_says(void)
@@ -566,6 +618,7 @@ int main(void)
     on_the_tip_of_a_foot();
     turns_on_the_ball_of_a_foot();
     lifted_at_its_ends();
+    a_sharp_stop_stays_sharp();
     what_the_text_says();
     what_is_refused();
     printf("%d passed, %d failed\n", passed, failed);
