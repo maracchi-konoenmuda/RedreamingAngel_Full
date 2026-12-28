@@ -29,6 +29,8 @@ static struct changes {                                      /* all 0: nothing i
     double later;                                            /* s; so much later in the song all of it is, in the .reading files */
     double hands_up;                                         /* degrees that the hands are bent */
     double on_tip;                                           /* degrees that the left foot is tipped over its ball, from 2 to 2.65 s of the section; at 90 it stands on its tip */
+    double longer_feet;                                      /* m that it is further from the ankle to the ball of a foot, as on flat shoes */
+    double pivots;                                           /* degrees that the left foot turns on its ball, from 2.05 to 2.5 s of the section; back as it steps back */
 } they;
 
 static double soft(double x) { x = min(max(x, 0), 1); return x * x * (3 - 2 * x); }
@@ -77,8 +79,9 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
         /* the legs: from the hips to a foot that points ahead all the time */
         double high = 0.1 * sin(3.14159265358979 * step), creeps = right ? they.creeps * from_to(t, 1.95, 2.95) : 0;
         struct place hip = sum(hips, turned_by(whole, (struct place){ way * 0.09, -0.082, 0 })), ankle = { way * 0.09 + (ASIDE + they.further) * step, 0.083 + high, -creeps * (t < 3.2 ? 1 : step) };
-        const struct place to_ball = { 0, -0.048, 0.13 };
+        const struct place to_ball = { 0, -0.048, 0.13 + they.longer_feet };
         struct turn tips = round_about((struct place){ 1, 0, 0 }, right ? 0 : they.on_tip * (from_to(t, 2, 2.3) - from_to(t, 2.35, 2.65)));
+        tips = then(round_about((struct place){ 0, 1, 0 }, right ? 0 : they.pivots * (from_to(t, 2.05, 2.5) - from_to(t, 2.7, 3.1))), tips);
         ankle = sum(ankle, off(to_ball, turned_by(tips, to_ball)));
         struct place leg = off(ankle, hip), along = one_long(leg), ahead = { 0, 0, 1 };
         double long_now = length_of(leg), a = 0.415, b = 0.385, x = (a * a - b * b + long_now * long_now) / (2 * long_now), y = sqrt(max(a * a - x * x, 0));
@@ -87,7 +90,7 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
         d.at[from + J_SHIN] = knee;
         d.at[from + J_FOOT] = ankle;
         d.at[from + J_BALL] = sum(ankle, turned_by(tips, to_ball));
-        d.at[from + J_TIPS] = sum(ankle, turned_by(tips, (struct place){ 0, -0.064, 0.2 }));
+        d.at[from + J_TIPS] = sum(ankle, turned_by(tips, (struct place){ 0, -0.064, 0.2 + they.longer_feet }));
         d.turned[from + J_LEG] = lies_now((struct place){ 0, -1, 0 }, (struct place){ -1, 0, 0 }, one_long(off(knee, hip)), about);
         d.turned[from + J_SHIN] = lies_now((struct place){ 0, -1, 0 }, (struct place){ -1, 0, 0 }, one_long(off(ankle, knee)), about);
         for (int j = J_FOOT; j <= J_TIPS; j++) d.turned[from + j] = tips;

@@ -1,5 +1,5 @@
 /* feet.h: sets the feet down where they stand, keeps them there, and has the hips and the legs go along.
- * In:     where the ankles and hips are as read, which foot stands when, and what the dance's text says of feet that are lifted
+ * In:     where the ankles, the balls of the feet and the hips are as read, which foot stands when, and what the dance's text says of feet that are lifted
  * Out:    where they are to be
  * Test:   tests/2_carry/test_carry.c */
 #pragma once
@@ -10,8 +10,9 @@ extern const double FOOT_IS_UP;                              /* m; a ball so hig
 /* What of the present movement lies at both ends of a stretch: where the ball of each foot is. */
 struct ends { struct vec first[SIDES], last[SIDES]; double floor; };    /* floor: m; how high the ball of a foot is that stands */
 
-/* The ball of each foot is set down where it stands, and between two stands it goes as the dancer's does. The hips go along with the foot that carries them. feet: how they are turned in the room. */
-void feet_set_down(const struct skeleton *s, struct vec *const ankles[SIDES], struct vec *hips, struct quat *const feet[SIDES], const struct stands stands[SIDES],
+/* The ball of each foot is set down where it stands, and between two stands it goes as the dancer's does. The hips go along with the foot that carries them.
+ * balls: where the dancer's are; only their place over the floor counts. feet: how they are turned in the room. */
+void feet_set_down(const struct skeleton *s, struct vec *const ankles[SIDES], struct vec *const balls[SIDES], struct vec *hips, struct quat *const feet[SIDES], const struct stands stands[SIDES],
                    const struct ends *ends, const struct said_of_feet *said);
 
 /* Where a leg would be too long the hips go over towards that foot first, and only what is still missing do they go down. offs: from the hips to where the thigh begins. */

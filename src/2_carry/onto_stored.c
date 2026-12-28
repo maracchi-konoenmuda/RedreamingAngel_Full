@@ -111,17 +111,17 @@ static void take_world(const struct skeleton *s, const struct taken *t, struct q
 
 /* ---- Hips and feet ---- */
 
-struct legs_at { struct vec *hips, *ankles[SIDES], *offs[SIDES]; };    /* m; offs: from the hips to where the thighs begin */
+struct legs_at { struct vec *hips, *ankles[SIDES], *balls[SIDES], *offs[SIDES]; };    /* m; balls: of the dancer's feet, which are not as long as ours; offs: from the hips to where the thighs begin */
 
 static void legs_begin(struct legs_at *l, int count)
 {
     l->hips = room_for(count, sizeof *l->hips);
-    for (int side = 0; side < SIDES; side++) { l->ankles[side] = room_for(count, sizeof *l->ankles[side]); l->offs[side] = room_for(count, sizeof *l->offs[side]); }
+    for (int side = 0; side < SIDES; side++) { l->ankles[side] = room_for(count, sizeof *l->ankles[side]); l->balls[side] = room_for(count, sizeof *l->balls[side]); l->offs[side] = room_for(count, sizeof *l->offs[side]); }
 }
 static void legs_end(struct legs_at *l)
 {
     free(l->hips);
-    for (int side = 0; side < SIDES; side++) { free(l->ankles[side]); free(l->offs[side]); }
+    for (int side = 0; side < SIDES; side++) { free(l->ankles[side]); free(l->balls[side]); free(l->offs[side]); }
 }
 
 /* As large as the stored figure's legs are, and on the floor. */
@@ -141,6 +141,7 @@ static void take_legs(const struct on_stage *who, const struct figure *figure, c
         struct vec hips = { 0 };
         for (int side = 0; side < SIDES; side++) {
             l->ankles[side][f] = as_read(who, figure, added, leg_on(AT_ANKLE, side), f);
+            l->balls[side][f] = as_read(who, figure, added, leg_on(AT_BALL, side), f);
             l->offs[side][f] = turn_vec(both(pelvis[f], built), minus(s->at[s->is[on_side(THIGH, side)]], s->at[s->is[PELVIS]]));
             hips = plus(hips, minus(as_read(who, figure, added, leg_on(AT_LEG, side), f), l->offs[side][f]));
         }
@@ -293,7 +294,7 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
     legs_begin(&l, n);
     take_legs(who, figure, added, world[PELVIS], &l);
     stands_find(&who->taken, leg_long(s, LEFT) / READ_LEG, &who->said, stands);
-    feet_set_down(s, l.ankles, l.hips, (struct quat *[SIDES]){ world[on_side(FOOT, LEFT)], world[on_side(FOOT, RIGHT)] }, stands, &is.ends, &who->said);
+    feet_set_down(s, l.ankles, l.balls, l.hips, (struct quat *[SIDES]){ world[on_side(FOOT, LEFT)], world[on_side(FOOT, RIGHT)] }, stands, &is.ends, &who->said);
     for (int f = 0; f < n; f++) {
         double begins = of.free_in ? 0 : 1 - eased((f - COMES_FROM) / COMES), ends = of.free_out ? 0 : eased((f - (n - GOES)) / (GOES - GONE_BEFORE));
         l.hips[f] = plus(times(l.hips[f], 1 - begins - ends), times(is.hips[f], begins + ends));
