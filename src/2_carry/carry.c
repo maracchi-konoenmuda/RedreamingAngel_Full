@@ -140,6 +140,11 @@ static void carry(const struct asked *asked, struct made *made, double *share)
     /* The movement goes over by itself, but what was worked out for her own bones alone does not. */
     for (int f = 0; f < of.count; f++) share[f] = (of.free_in ? 1 : eased((f + 1.0) / (OVER_AT_ENDS + 1))) * (of.free_out ? 1 : eased((of.count - f) / (OVER_AT_ENDS + 1.0)));
     onto_stored(cast.on_stage, cast.count, &cast.stored, cast.beside, of, text);
+    for (int i = 0; i < cast.count; i++) {
+        struct stance_off is = cast.on_stage[i].stance;
+        if (is.by > MOST_OFF) printf("  the feet of %s stand up to %.0f cm otherwise to each other than the dancer's, at frame %d: the dance around the section is too far away for the steps in it\n",
+                                     text->dancers[i].name, is.by * 100, is.frame + of.first + begins);
+    }
 
     /* Every dancer, and then every stretch of each, by itself: so it is the same however many cores there are. */
     int i, k, stretches = cast.count * cast.stretch_count;

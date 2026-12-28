@@ -6,6 +6,7 @@
 #include "even.h"
 #include "limbs.h"
 #include "memory.h"
+#include "neck.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,7 +24,7 @@ static const double WIDER = 1.3;
 
 /* Which joint of the reading turns which bone, and over how many pictures that is evened out: the sigma of a bell curve that takes as much shaking. */
 static const struct { enum part_of_body part; const char *joint; double evened; } READ[] = {    /* from THIGH on Left or Right stands before the name */
-    { PELVIS, "Hips", 2.6 }, { SPINE, "Spine1", 2.6 }, { SPINE1, "Spine2", 2.6 }, { SPINE2, "Chest", 2.4 }, { NECK, "Neck2", 2.8 }, { HEAD, "Head", 2.8 },
+    { PELVIS, "Hips", 2.6 }, { SPINE, "Spine1", 2.6 }, { SPINE1, "Spine2", 2.6 }, { SPINE2, "Chest", 2.4 }, { NECK, "Neck1", 2.8 }, { HEAD, "Head", 2.8 },
     { CLAVICLE, "Shoulder", 2 }, { UPPER_ARM, "Arm", 1.8 }, { FOREARM, "ForeArm", 1.8 }, { HAND, "Hand", 2.4 }, { THIGH, "Leg", 1.8 }, { FOOT, "Foot", 1.6 }, { TOE, "ToeBase", 2 },
 };
 static const char *const SIDE_NAMES[SIDES] = { "Left", "Right" };
@@ -206,6 +207,22 @@ static struct quat *take_turns(const struct seen *s, const struct studio *studio
     return to;
 }
 
+/* Where the neck points is taken from the places of its joints, as it is two bones in the reading and one of ours. */
+static struct quat *take_neck(const struct seen *s, const struct studio *studio, const struct joint_numbers *numbers, const struct piece *part, double evened)
+{
+    int n = s->pictures;
+    struct vec *raw = room_for(n, sizeof *raw), *points = room_for(n, sizeof *points);
+    for (int p = 0; p < n; p++) {
+        struct vec v = in_the_studio(studio, minus(*place(s, p, numbers->turns[HEAD]), *place(s, p, numbers->turns[NECK])));
+        raw[p] = (struct vec){ -v.x, v.y, -v.z };
+    }
+    even_gently(&raw->x, n, 3, evened * WIDER, false, &points->x);
+    struct quat *neck = neck_turns(points, part->turns[SPINE2], part->turns[HEAD], n);
+    free(raw);
+    free(points);
+    return neck;
+}
+
 static bool take_part(const struct seen *s, const struct studio *studio, const struct frames *lost, int lost_count, struct piece *part, char *why)
 {
     struct joint_numbers numbers;
@@ -238,8 +255,9 @@ static bool take_part(const struct seen *s, const struct studio *studio, const s
     free(raw);
     for (int i = 0; i < _countof(READ); i++) for (int side = 0; side < (READ[i].part < THIGH ? 1 : SIDES); side++) {
         int to = READ[i].part < THIGH ? READ[i].part : on_side(READ[i].part, side);
-        part->turns[to] = take_turns(s, studio, numbers.turns[to], READ[i].evened);
+        if (to != NECK) part->turns[to] = take_turns(s, studio, numbers.turns[to], READ[i].evened);
     }
+    for (int i = 0; i < _countof(READ); i++) if (READ[i].part == NECK) part->turns[NECK] = take_neck(s, studio, &numbers, part, READ[i].evened);
     return true;
 }
 
