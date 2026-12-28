@@ -84,7 +84,8 @@ static bool open_dancer(const wchar_t *folder, const struct reading_text *of, co
 {
     struct seen seen;
     char wrong[REASON_ROOM];
-    if (!(seen_is_of_read(of->outlines) ? seen_open_of_read(folder, who->name, of->begins, &seen, r->why) : seen_open_earlier(folder, who->name, outlines, who->outline, studio, false, &seen, r->why))) return false;
+    if (!(seen_is_of_read(of->outlines) ? seen_open_of_read(folder, who->name, of->begins, &seen, r->why)
+                                        : seen_open_earlier(folder, who->name, of->begins, outlines, who->outline, studio, false, &seen, r->why))) return false;
     bool right = seen_has_feet(&seen, wrong) || refuse(r->why, "as the reading of %s cannot be used: %s", who->name, wrong);
     for (int i = -1; right && i < SIDES; i++) {
         const char *joint = i < 0 ? SKULL : ANKLES[i];

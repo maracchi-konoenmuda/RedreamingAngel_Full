@@ -47,6 +47,12 @@ struct frames scene_frames(const struct scene *s, struct frames timeline)
     return (struct frames){ timeline.first - begins, timeline.last - begins };
 }
 
+bool scene_needs(const struct scene *s, int reading)
+{
+    struct frames frames = scene_frames(s, s->text->readings[reading].frames);
+    return frames.last >= s->section.first - READ_AROUND && frames.first <= s->section.last + READ_AROUND;
+}
+
 void scene_choose(struct scene *s, int section)
 {
     const struct section *it = &s->text->sections[section];
@@ -56,8 +62,7 @@ void scene_choose(struct scene *s, int section)
     if (!section) s->section.first = 0;
     if (section == s->text->section_count - 1 && ends >= s->section.first) s->section.last = ends;
     for (int i = 0; i < s->text->reading_count; i++) {
-        struct frames frames = scene_frames(s, s->text->readings[i].frames);
-        if (s->is_read[i] || frames.last < s->section.first - READ_AROUND || frames.first > s->section.last + READ_AROUND) continue;
+        if (s->is_read[i] || !scene_needs(s, i)) continue;
         if (!readings_open(s->text, &s->text->readings[i], s->data, s->readings[i]) && !s->is_told_still) {
             printf("nothing says how the video's camera moved: it is taken as still\n");
             s->is_told_still = true;

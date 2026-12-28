@@ -256,11 +256,11 @@ static void take_hidden(const struct seen_outlines *o, int which, struct seen *s
     free(most);
 }
 
-bool seen_open_earlier(const wchar_t *folder, const char *name, const struct seen_outlines *o, int outline, const struct studio *studio, bool with_turns,
+bool seen_open_earlier(const wchar_t *folder, const char *name, double begins, const struct seen_outlines *o, int outline, const struct studio *studio, bool with_turns,
                        struct seen *s, char why[REASON_ROOM])
 {
     bool right = true;
-    *s = (struct seen){ 0 };
+    *s = (struct seen){ .begins = begins };
     for (int way = 0; way < WAYS && right; way++) right = open_way(folder, name, way, with_turns, studio->size[0] - 1, s, why);
     if (right && !outline) right = refuse(why, "as the dance's text has no line \"outline\" for her");
     if (right && (outline > o->dancers || o->pictures != s->pictures)) right = refuse(why, "as the outlines are not of these pictures and dancers");

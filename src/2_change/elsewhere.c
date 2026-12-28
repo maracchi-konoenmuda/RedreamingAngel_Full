@@ -14,11 +14,8 @@ static void move_arm(struct change *c, struct posed *p, int side, struct vec by)
     for (int f = 0; f < c->count; f++) {
         posed_take(p, c->was, f);
         struct vec to = plus(p->at[arm.end], by);
-        double lifted = change_arm_lifted(p, side);
-        limb_reach(p, arm, to);
-        change_lift_shoulder(p, side, lifted);
-        limb_reach(p, arm, to);
-        if (f + c->when.all.first >= c->when.whole.first && f + c->when.all.first <= c->when.whole.last) lacks = fmax(lacks, long_is(minus(to, p->at[arm.end])));
+        const double lack = change_reach(p, side, to);
+        if (f + c->when.all.first >= c->when.whole.first && f + c->when.all.first <= c->when.whole.last) lacks = fmax(lacks, lack);
         change_follow_arm(c, p, side, f);
     }
     if (lacks > TOLD) change_tell(c, "HER %s HAND " SAYS_TOO_SHORT " by up to %.0f cm, as her arm is too short; ", side ? "RIGHT" : "LEFT", lacks * 100);
@@ -46,4 +43,4 @@ static bool make_place(struct change *c, const char *words, char *why)
     return right;
 }
 const struct kind KIND_PLACE = { "place", "ways, and how many metres each: left, right, front, back, up or down on the stage as the audience sees it; own-left, own-right, own-front or own-back as she faces; "
-                                     "along her path or beside it; as in: place left 0.1 down 0.05", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_place };
+                                     "along her path or beside it; as in: place left 0.1 down 0.05", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_place, .moves_ends = true };

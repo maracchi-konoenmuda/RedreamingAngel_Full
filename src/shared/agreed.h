@@ -11,5 +11,9 @@ enum { PLACE_MAY_JUMP = 50 };       /* mm; the same of where it is */
 static const double FOOT_SLOW = 0.17, FOOT_LOW = 0.08;   /* legs a second, and legs above where the ball of a standing foot is: what is slower and lower is a planted foot */
 static const double BENT_LEAST = 4, BENT_MOST = 150;    /* degrees that an elbow or a knee is bent at least and at most, as in the earlier project's held hands */
 static const double STRETCHED = 0.998;                  /* of a leg's length: so far the hips let it be stretched */
+/* Where the audience's eyes are, as the review room's camera stands when it starts: it looks at the middle of the stage, 1 m up, from so far away and tilted down by so much. */
+#define LOOKED_AT_UP 1.0f           /* m */
+#define AUDIENCE_TILT 0.09f         /* radians */
+#define AUDIENCE_DISTANCE 8.0f      /* m */
 enum { OVER_AT_ENDS = 12 };         /* frames in which a section goes over at both ends into what is there, where that does not go slower by itself */
 enum { ARM_GIVES_WAY = 24 };        /* frames before and after in which an arm gives way more and more, and less and less; 0.4 s */

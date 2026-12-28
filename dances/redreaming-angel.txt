@@ -107,7 +107,8 @@ moving-hold  5700
 #   when     frames of the timeline, bars and beats as in 29.3-31.1, or a move that is written above, in quotes. The first and
 #            the last frame stay as they are, and between them it comes and goes softly
 #   who      a name, some names with a comma between them, or all
-#   part     body, hips, chest, head, left-arm, right-arm, arms, left-leg, right-leg or legs, or some with a comma between them
+#   part     body, hips, chest, head, left-arm, right-arm, arms, left-hand, right-hand, hands, left-leg, right-leg or legs, or some with a comma
+#            between them; an arm is always meant with its hand
 #   what     and by how much. Behind it may stand "by 0.5" for half of it, and "comes 12 goes 30" for in how many frames
 # They look like this, without the #:
 #   change 2620-2800 all body later 6 at 2703
@@ -134,6 +135,20 @@ moving-hold  5700
 # And two set a single foot: step has it lift, go over by one low arc and land, whatever it did in between; planted keeps its ball where it is in that frame:
 #   change 2640-2690 Eldreda right-leg step 2650-2676 up 0.03 left 0.02
 #   change 2670-2740 Eldreda right-leg planted 2700
+# And two set a hand on an arm that goes on as before: bend has it bent at the wrist by so many degrees, back or palm, thumb or little, in or out; palm has the palm look
+# one way and the fingers point another, on the stage or, with own-, as she faces, with a + for what lies between two ways:
+#   change 2640-2800 Eldreda right-hand bend back 65
+#   change 2640-2800 Eldreda hands palm up fingers own-back+up
+# A hand that somebody holds stays where it was before all lines, however those above it move the rest of her:
+#   change 2640-2800 Eldreda right-arm held
+# And look says whom or what she looks at, her eyes first and then her head: audience, left-hand, right-hand, down, another dancer, or read, as it was. Behind it may
+# stand how far her face points beside it, as the audience sees it, while her eyes stay on it:
+#   change 2640-2800 Eldreda head look audience left 20 up 5
+# The shape of a hand that no clip has is said by numbers: how far each finger is bent at its root and further out, and how the thumb lies. What is used often stands once,
+# in a line "shape" with a name. And meet has both hands belong together, the tips of both index fingers for one; it goes below the lines life:
+#   shape  fist  fingers 80 95 thumb 15 40 40 65
+#   change 2640-2800 Eldreda hands fingers fist
+#   change 2640-2800 Eldreda arms meet index index own-right 0.01
 # In a text that came out of that, "changed" and "changed-by" say what is in the dance, "made" from which dance frames were
 # made, and "chest-done" where the chest goes along already; no hand writes these.
 #
@@ -170,16 +185,65 @@ change     520-800  Dracaene  hips,chest stand MC_Idle_Loop at 560-680 comes 40 
 change     520-1165 Eldreda   head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
 change     520-1255 Lindverne head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
 change     520-800  Dracaene  head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 40
-# With her back upright again, Eldreda would look up at the ceiling and not at her hand.
-change     520-1165 Eldreda   head       turn -6 own-left comes 40 goes 30
+# Lindverne holds both hands together at the throat, wrist beside wrist. They were read as crossed, and the forearms went through each other as she turned. So the pose is set
+# right where she stands turned, and stays with the chest from the start. In the bow her right fist is hidden behind her; it stays at the throat until it is seen again.
+change     330-385  Lindverne left-arm   place own-left 0.052 up 0.02 own-front 0.018 comes 14 goes 14
+change     330-385  Lindverne right-arm  place own-right 0.059 up 0.021 own-front 0.016 comes 14 goes 14
+change     0-378    Lindverne left-arm   size 0 about 356 goes 18
+change     0-1234   Lindverne right-arm  size 0 about 356 goes 26
+# Until the right hand leaves, Eldreda's two fists go as one, as hands do that hold each other, side by side and not in each other. They are
+# set so in frame 120, and all the others go by that one; as she turns round they rise a little.
+change     60-180   Eldreda   left-arm   place own-left 0.01
+change     60-180   Eldreda   right-arm  place own-right 0.01
+change     0-378    Eldreda   arms       size 0 about 120 goes 18
+change     284-352  Eldreda   arms       place up 0.015 comes 22 goes 22
+# In the bow the dancer's left arm is hidden behind the body, and what was read of it falls to the hip and up again. The fist stays at the chest, as it is seen there
+# before and after, and as Dracaene's dancer shows it all through.
+change     362-560  Eldreda   left-arm   size 0 about 540 comes 24 goes 30
+# As the open hand pushes forward it was read sinking at once; the dancer's stays at the height of her chest a little longer.
+change     376-470  Eldreda   right-arm  place up 0.045 comes 14 goes 30
+# It says stop: the palm is pushed ahead, the fingers up, and it lets go only as she bows down.
+change     372-474  Eldreda   right-hand bend back 65 comes 12 goes 60
+# Bowing, the two at the sides reach out to each other, far ahead of them and over the floor; read, their arms hung down.
+change     396-556  Eldreda   right-arm  place own-front 0.12 up 0.04 comes 26 goes 26
+change     396-552  Lindverne left-arm   place own-front 0.09 up 0.02 comes 26 goes 26
+# Their hands lie level over the floor there, the palms down, until they close.
+change     366-494  Lindverne left-hand  bend back 48 comes 14 goes 16
+change     414-500  Eldreda   right-hand bend back 30 comes 40 goes 16
+# The arm raised to the sky was read leaning forward and with the elbow far out. The dancer's goes up beside the head, and as the hand opens she pushes it up, nearly straight. Further back or inwards, and the front of the cape falls over that shoulder.
+change     548-1158 Eldreda   right-arm  place own-back 0.05 up 0.03 comes 36 goes 24
+change     682-1158 Eldreda   right-arm  place own-front 0.03 up 0.07 own-right 0.03 comes 22 goes 24
+change     770-1158 Eldreda   right-arm  place up 0.03 comes 90 goes 24
+# At its end the palm is pushed up to the sky, the fingers a little behind her.
+change     690-1154 Eldreda   right-hand palm own-front+own-front+up fingers up+up+own-back comes 14 goes 18
+# As Dracaene's dancer passes before hers, the reading takes the arm raised there for Eldreda's right one. In the mirror hers stays low and level.
+change     2000-2066 Eldreda   right-arm  size 0 about 2016 comes 16 goes 18
+# It trails a little as she turns to the audience.
+change     2018-2060 Eldreda   right-arm  turn 10 up comes 14 goes 14
+# As Eldreda sways to one side in Verse 1 the reading turns her too far from the audience: hips and chest by some 25 degrees where both arms reach over, and later, with
+# a fist beside each cheek, the chest alone by some 9, as wide as the dancer's hips and shoulders are in the picture. The arms that reach over stay where they were.
+change     1270-1360 Eldreda   hips       turn 24 up comes 20 goes 20
+change     1276-1360 Eldreda   arms       turn -20 up comes 20 goes 20
+change     1460-1650 Eldreda   chest      turn 9 up comes 14 goes 20
+change     1455-1650 Eldreda   right-arm  place left 0.03 up 0.05 comes 14 goes 20
+change     1460-1650 Eldreda   left-arm   place right 0.04 up 0.05 comes 14 goes 20
+# The left arm that reaches up at the side was read going up behind her head, which pushed her collar against the cheek.
+change     1712-1764 Eldreda   left-arm   place front 0.1 down 0.09 right 0.04 comes 14 goes 14
 # Until she turns round nobody sees Dracaene's arms. By what is seen right after it, she has both hands before the chest like the others.
-change     0-336    Dracaene  arms       size 0 about 340 goes 30
+# As read they stood in each other there, and the thumb went through the other hand; the dancer's lie together below the chin.
+change     316-368  Dracaene  right-arm  place left 0.034 up 0.055 comes 18 goes 20
+change     316-376  Dracaene  left-arm   place right 0.035 up 0.055 comes 18 goes 24
+change     0-342    Dracaene  arms       size 0 about 340 goes 22
 change     0-850    Dracaene  arms       hand Dancing01_Loop 405 left goes 16
+# Until the right hand leaves it, the left one lies open around that fist.
+change     0-372    Dracaene  left-arm   hand MC_Walk_End_L 17 left goes 16
 change     0-1165   Eldreda   arms       hand Dancing01_Loop 405 left goes 16
 change     0-1255   Lindverne arms       hand Dancing01_Loop 405 left goes 16
 change     360-486  Dracaene  right-arm  hand Dancing01_Loop 95 right comes 8 goes 22
 change     371-498  Eldreda   right-arm  hand Dancing01_Loop 95 right comes 9 goes 24
 change     363-480  Lindverne left-arm   hand Dancing01_Loop 95 right comes 8 goes 18
+# Dracaene's right hand is half a fist and hangs loose all the slow way from the bow to above the head, as the dancer's does.
+change     486-704  Dracaene  right-arm  hand MC_Walk_End_L 17 left by 0.65 comes 50 goes 14
 change     686-840  Dracaene  right-arm  hand Dancing01_Loop 95 right comes 10 goes 16
 change     689-1165 Eldreda   right-arm  hand Dancing01_Loop 95 right comes 10 goes 16
 change     689-1255 Lindverne left-arm   hand Dancing01_Loop 95 right comes 10 goes 16
@@ -201,6 +265,33 @@ change     1905-2016  Dracaene  right-arm  hand Gal_Shy_Start 18 left comes 9 go
 change     1997-2090  Dracaene  arms       hand MC_AFK 538 left comes 9 goes 8
 change     2071-2220  Dracaene  arms       hand MC_Walk_End_L 17 left comes 9 goes 8
 change     2201-2262  Dracaene  arms       hand MC_AFK 538 left comes 9 goes 10
+# Dracaene's right hand holds the left forearm from 1950 on and goes up with it, and the left hand comes before nose and mouth, so that the eyes look over it.
+# As read, the right hand hung 12 cm behind the forearm and then went through the elbow, and the left one was before the eyes.
+change     1998-2034  Dracaene  left-arm   turn 36 front comes 12 goes 14
+change     1998-2034  Dracaene  left-arm   place down 0.075 left 0.065 front 0.02 comes 12 goes 14
+change     1940-2010  Dracaene  right-arm  place left 0.04 front 0.08 comes 26 goes 16
+change     1994-2032  Dracaene  right-arm  place up 0.045 left 0.025 comes 14 goes 12
+change     2010-2030  Dracaene  right-arm  place right 0.02 front 0.02 comes 8 goes 8
+change     1946-2032  Dracaene  right-arm  hand MC_Walk_End_L 17 left comes 14 goes 12
+# The throw of both arms goes straight up, as the dancer's does, and the face is free between them; as read they pointed to the front, and the left forearm
+# lay across the face. The right fist comes down beside the temple, not into the hair.
+change     1106-1148  Dracaene  left-arm   turn -50 left comes 18 goes 24
+change     1102-1142  Dracaene  right-arm  turn -28 left comes 19 goes 18
+change     1122-1148  Dracaene  left-arm   place front 0.025 comes 12 goes 12
+change     1122-1160  Dracaene  right-arm  place left 0.04 front 0.04 comes 14 goes 16
+# At 700 to 734 the right hand shades the eyes from above the brow, so that the face is free; as read it was
+# before the one eye that is seen.
+change     684-744  Dracaene  right-arm  place up 0.055 left 0.03 comes 16 goes 16
+# The left arm goes up in one long slope at 816 to 840, as the dancer's does; as read it pointed to the front.
+change     808-852  Dracaene  left-arm   turn -28 left comes 16 goes 20
+# From 1150 on the AI model reads the back tilted away from the camera once more, some 7 degrees further than Dracaene stands before, with the hips pushed to
+# the front. So the hips go back over the feet and the back upright; the head looks where it did.
+change     1134-1346 Dracaene hips       place back 0.035 comes 36 goes 22
+change     1134-1346 Dracaene chest      turn 7 left comes 36 goes 22
+change     1134-1346 Dracaene head       turn -7 left comes 36 goes 22
+# With the arms up before the bow Dracaene stands over the feet, not behind the heels; the hands stay in those of the two others.
+change     2098-2168 Dracaene hips       place front 0.045 comes 24 goes 20
+change     2098-2168 Dracaene arms       place back 0.045 comes 24 goes 20
 change     1143-1478  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
 change     1459-1666  Eldreda   arms       hand Dancing01_Loop 405 left comes 9 goes 8
 change     1647-1906  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
@@ -234,6 +325,70 @@ change     270-2262 Lindverne arms       life MC_Idle_Loop 80 comes 40 goes 20
 change     270-2262 Dracaene  arms,head  life MC_Idle_Loop 160 by 0.6 comes 40 goes 20
 change     570-1165 Eldreda   hips,chest,head  life MC_Idle_Loop by 0.7 comes 40 goes 30
 change     570-1255 Lindverne hips,chest,head  life MC_Idle_Loop 80 by 0.7 comes 40 goes 30
+
+# Lindverne's left arm goes up to the sky clear of her eyes, and stretches as the hand opens; it was read with the elbow bent and pushed out to the side.
+change     548-1240 Lindverne left-arm   place up 0.085 own-front 0.01 comes 26 goes 18
+change     655-1240 Lindverne left-arm   place up 0.035 own-back 0.05 comes 42 goes 18
+# Her half of the big heart: the elbow out to her left and the hand over the crown. It was read before the face.
+change     1349-1474 Lindverne left-arm  turn -50 own-up comes 25 goes 20
+change     1351-1474 Lindverne left-arm  place own-right 0.14 own-back 0.05 up 0.015 comes 26 goes 20
+change     1458-1496 Lindverne left-arm  place own-left 0.13 comes 13 goes 22
+# Her fists are at chin and cheek in the small sways, and not before the breast.
+change     1480-1660 Lindverne arms      place up 0.065 own-back 0.05 comes 20 goes 16
+
+# Her hands, as the video shows them: pushed up against the sky with the wrist bent back; before the brow and over the head on round wrists; level over the crown for the heart.
+change     686-1240 Lindverne left-hand  palm own-front+up fingers own-right comes 20 goes 20
+change     1240-1284 Lindverne right-hand palm own-front+down fingers own-left+own-left+up comes 12 goes 22
+change     1240-1284 Lindverne left-hand palm own-front+down fingers own-right+own-right+up comes 12 goes 22
+change     1294-1348 Lindverne right-hand bend palm 35 comes 10 goes 12
+change     1294-1346 Lindverne left-hand bend palm 25 comes 10 goes 12
+change     1358-1474 Lindverne left-hand palm down fingers own-right comes 18 goes 18
+
+# Where a hanging arm swings past the skirt it goes a little further out, as it went through the skirt and what hangs on it.
+change     1346-1382 Lindverne right-arm place own-right 0.09 comes 14 goes 16
+change     1940-1980 Lindverne left-arm  place own-left 0.08 comes 14 goes 16
+change     1942-1976 Lindverne right-arm place own-right 0.06 comes 14 goes 14
+
+# The bow of Verse 1, hand in hand. The AI model saw it from the front alone and made her sit down for it. The dancer gives a little in the knees and folds at the hips until her back is
+# far over, and looks up to the audience meanwhile. In the dip before it she gives in the knees and leans over her feet. The hands stay where the one beside her holds hers.
+change     2060-2112 Lindverne hips       place up 0.04 front 0.01 comes 16 goes 16
+change     2060-2112 Lindverne hips       turn -17 own-left comes 16 goes 16
+change     2060-2112 Lindverne chest      turn -11 own-left comes 16 goes 16
+change     2060-2112 Lindverne left-arm   turn 24 own-left comes 16 goes 16
+change     2152-2230 Lindverne hips       place up 0.07 front 0.01 comes 22 goes 32
+change     2196-2260 Lindverne hips       place up 0.04 comes 20 goes 24
+change     2148-2230 Lindverne hips       turn -21 own-left comes 24 goes 32
+change     2150-2232 Lindverne chest      turn -9 own-left comes 24 goes 32
+change     2150-2214 Lindverne left-arm   turn 26 own-left comes 24 goes 20
+change     2202-2230 Lindverne left-arm   place up 0.13 comes 9 goes 9
+change     2202-2230 Lindverne right-arm  place up 0.13 front 0.06 comes 9 goes 9
+change     2060-2208 Lindverne right-arm  held comes 14 goes 16
+# As the dancers do in the video, all three look at the audience nearly all the time, wherever hips and chest go; not in the bows of Eldreda and Dracaene, and not while
+# the two at the sides look up past the hand that they hold high. The rehearsal was filmed from low down, so whoever looked into the lens would look at the floor before the audience.
+# The long lines have them look there; the short ones on top say where the face points elsewhere, or the chin goes up, while the eyes stay on the audience as far as they can.
+# They stand below all lines that move the body, as they go by how hips and chest are then.
+change     293-346    Eldreda    head       look audience up 4 by 0.8 comes 23 goes 22
+change     1146-2170  Eldreda    head       look audience up 4 comes 26 goes 24
+change     1490-1620  Eldreda    head       look audience up 8
+change     1688-1720  Eldreda    head       look audience up 14 comes 10 goes 10
+change     1720-1772  Eldreda    head       look audience right 25 up 12
+change     1808-1912  Eldreda    head       look audience left 32 up 10 comes 26 goes 24
+change     1922-2000  Eldreda    head       look audience left 18 up 4 comes 22 goes 24
+change     2090-2150  Eldreda    head       look audience up 13
+change     2190-2262  Eldreda    head       look audience right 45 up 12 comes 26
+change     300-352    Lindverne  head       look audience up 4 by 0.8 comes 20 goes 24
+change     1230-2262  Lindverne  head       look audience up 4 comes 32
+change     1646-1684  Lindverne  head       look audience up 14
+change     2026-2070  Lindverne  head       look audience left 12 up 4
+change     2096-2150  Lindverne  head       look audience up 13
+change     286-400    Dracaene   head       look audience up 4 by 0.85 comes 36 goes 24
+change     590-650    Dracaene   head       look audience up 4 by 0.7 comes 22 goes 24
+change     688-756    Dracaene   head       look audience up 4 by 0.8 comes 18 goes 18
+change     808-2170   Dracaene   head       look audience up 4 comes 24 goes 24
+change     1224-1294  Dracaene   head       look audience right 25 up 6 comes 22
+change     1852-2024  Dracaene   head       look audience left 30 up 8 comes 26 goes 26
+change     2096-2150  Dracaene   head       look audience up 13
+change     2196-2262  Dracaene   head       look audience up 13 comes 24
 
 # Chorus 2 goes like chorus 1: the choreography is the same, and chorus 1 was read more surely. What is wished for chorus 1 does not
 # come along by itself; say it here once more. Its faces are said to be the same in the file beside this one that ends in .faces.
@@ -336,7 +491,9 @@ foot          2955-2960 left stands
 reach         2862-2960 left hip
 hangs         Sunbringer_Cope       long    13  0.7   0.7  21  0.01
 hangs         Sunbringer_Cope2      long     9  0.55  0.6  14  0.01
-hangs         Sunbringer_StringB*   long    16  0.75  1.5  22  0
+hangs         Sunbringer_StringB    long    16  0.75  1.5  22  0
+# The two straps at the back of her waist have longer pieces: with less weight they stand up in the air as she bows.
+hangs         Sunbringer_StringB2   long    16  0.75  1.5  39  0
 hangs         Sunbringer_CopeString long    16  0.75  1.5  22  0
 hangs         Sunbringer_CopeF      strand  28  0.65  2.7  25  0
 hangs         Sunbringer_HairF      strand  32  0.95  1.4  21  0

@@ -12,7 +12,7 @@
 static void find_parts(struct body *b)
 {
     static const struct { int bone; enum changed_part part; } BEGINS[] = {
-        { HIPS, CHANGES_HIPS }, { SPINE, CHANGES_CHEST }, { NECK, CHANGES_HEAD }, { CLAVICLE, CHANGES_LEFT_ARM }, { THIGH, CHANGES_LEFT_LEG },
+        { HIPS, CHANGES_HIPS }, { SPINE, CHANGES_CHEST }, { NECK, CHANGES_HEAD }, { CLAVICLE, CHANGES_LEFT_ARM }, { THIGH, CHANGES_LEFT_LEG }, { HAND, CHANGES_LEFT_HAND },
     };
     const struct skeleton *s = &b->s;
     b->part = room_for(s->count, sizeof *b->part);

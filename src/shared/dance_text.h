@@ -71,7 +71,8 @@ struct move_text {
 };
 
 /* A change of the dance that is asked for, src/2_change. */
-enum changed_part { CHANGES_HIPS, CHANGES_CHEST, CHANGES_HEAD, CHANGES_LEFT_ARM, CHANGES_RIGHT_ARM, CHANGES_LEFT_LEG, CHANGES_RIGHT_LEG, CHANGED_PARTS };
+enum changed_part { CHANGES_HIPS, CHANGES_CHEST, CHANGES_HEAD, CHANGES_LEFT_ARM, CHANGES_RIGHT_ARM, CHANGES_LEFT_LEG, CHANGES_RIGHT_LEG,
+                    CHANGES_LEFT_HAND, CHANGES_RIGHT_HAND, CHANGED_PARTS };    /* an arm that is asked for is so with its hand; a hand may be asked for alone */
 enum { CHANGES_BODY = (1 << CHANGED_PARTS) - 1 };                                    /* all of them */
 enum { MOST_CHANGES = 256, CHANGE_ROOM = 256 };                                      /* room: letters, with the closing 0 */
 enum { NOT_SAID = -1, ABOUT_KEY = -2, ABOUT_BEFORE = -3 };
@@ -85,6 +86,8 @@ struct change_text {
     int comes, goes, about;          /* in how many frames; and the frame that it goes by, ABOUT_KEY or ABOUT_BEFORE. NOT_SAID if it is not said */
     char said[CHANGE_ROOM];          /* the line as it stands */
 };
+enum { MOST_SHAPES = 64 };
+struct shape_text { char name[TEXT_ROOM], words[CHANGE_ROOM]; };                      /* of a hand, by a name of its own: what the words mean only src/2_change knows */
 /* What the programs themselves say of frames that they have made, src/shared/written_lines.h. */
 struct lies_at { uint32_t checksum; wchar_t folder[FILE_ROOM]; };      /* a folder with a dance or a movement as it was before, and a checksum of that */
 struct changed_text { struct frames frames; struct lies_at dance; };              /* these frames hold changes */
@@ -131,6 +134,8 @@ struct dance_text {
     /* Only for src/2_change: */
     int change_count;
     struct change_text changes[MOST_CHANGES];
+    int shape_count;
+    struct shape_text shapes[MOST_SHAPES];
 
     /* Only for src/8_make: */
     int better_count;

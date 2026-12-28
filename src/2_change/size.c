@@ -36,7 +36,7 @@ static void grow_turns(const struct change *c, int bone, struct quat about, int 
 static bool grows(const struct change *c, int bone)
 {
     int part = c->her->part[bone];
-    if (part == CHANGES_LEFT_ARM || part == CHANGES_RIGHT_ARM) return true;
+    if (part == CHANGES_LEFT_ARM || part == CHANGES_RIGHT_ARM || part == CHANGES_LEFT_HAND || part == CHANGES_RIGHT_HAND) return true;
     for (int k = 0; k < c->her->s.needed_count; k++) if (c->her->s.needed[k] == bone) return part != OF_NO_PART && part < CHANGES_LEFT_LEG;
     return false;
 }
@@ -142,11 +142,7 @@ static void widen_arm(struct change *c, struct posed *p, int side, double wider)
         posed_take(p, c->was, f);
         struct vec to = plus(p->at[chest], turn_vec(p->round[chest], way[f]));
         if (long_is(minus(to, p->at[arm.end])) < 1e-9) continue;
-        double lifted = change_arm_lifted(p, side);
-        limb_reach(p, arm, to);
-        change_lift_shoulder(p, side, lifted);
-        limb_reach(p, arm, to);
-        lacks = fmax(lacks, long_is(minus(to, p->at[arm.end])));
+        lacks = fmax(lacks, change_reach(p, side, to));
         change_follow_arm(c, p, side, f);
     }
     if (lacks > TOLD) change_tell(c, "HER %s HAND " SAYS_TOO_SHORT " by up to %.0f cm of so wide an arc, as her arm is too short; ", side ? "RIGHT" : "LEFT", lacks * 100);
@@ -171,4 +167,4 @@ static bool make_arc(struct change *c, const char *words, char *why)
     posed_end(&p);
     return true;
 }
-const struct kind KIND_ARC = { "arc", "how many times as wide, up to 5: 1 is as it was, and 0 goes straight, as in: arc 1.4", ON_THE_WAY, SOFTLY, FEET_KEEP_SPOTS, make_arc };
+const struct kind KIND_ARC = { "arc", "how many times as wide, up to 5: 1 is as it was, and 0 goes straight, as in: arc 1.4", ON_THE_WAY, SOFTLY, FEET_KEEP_SPOTS, make_arc, .moves_ends = true };

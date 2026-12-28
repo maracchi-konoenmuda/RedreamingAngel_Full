@@ -11,8 +11,8 @@
 #include <string.h>
 
 /* A new kind goes in here, and nowhere else. */
-extern const struct kind KIND_TIME, KIND_LATER, KIND_EARLIER, KIND_MOVING_HOLD, KIND_PLACE, KIND_TURN, KIND_SIZE, KIND_STEPS, KIND_ARC, KIND_MIRROR, KIND_TAKE, KIND_HAND, KIND_LIFE, KIND_STAND, KIND_STEP, KIND_PLANTED;
-static const struct kind *const KINDS[] = { &KIND_TIME, &KIND_LATER, &KIND_EARLIER, &KIND_MOVING_HOLD, &KIND_PLACE, &KIND_TURN, &KIND_SIZE, &KIND_STEPS, &KIND_ARC, &KIND_MIRROR, &KIND_TAKE, &KIND_HAND, &KIND_LIFE, &KIND_STAND, &KIND_STEP, &KIND_PLANTED };
+extern const struct kind KIND_TIME, KIND_LATER, KIND_EARLIER, KIND_MOVING_HOLD, KIND_PLACE, KIND_TURN, KIND_SIZE, KIND_STEPS, KIND_ARC, KIND_MIRROR, KIND_TAKE, KIND_HAND, KIND_LIFE, KIND_STAND, KIND_STEP, KIND_PLANTED, KIND_BEND, KIND_PALM, KIND_HELD, KIND_LOOK, KIND_FINGERS, KIND_MEET;
+static const struct kind *const KINDS[] = { &KIND_TIME, &KIND_LATER, &KIND_EARLIER, &KIND_MOVING_HOLD, &KIND_PLACE, &KIND_TURN, &KIND_SIZE, &KIND_STEPS, &KIND_ARC, &KIND_MIRROR, &KIND_TAKE, &KIND_HAND, &KIND_LIFE, &KIND_STAND, &KIND_STEP, &KIND_PLANTED, &KIND_BEND, &KIND_PALM, &KIND_HELD, &KIND_LOOK, &KIND_FINGERS, &KIND_MEET };
 
 const struct kind *kind_called(const char *word)
 {
@@ -95,6 +95,16 @@ void change_lift_shoulder(struct posed *p, int side, double lifted)
     body_turn(p, girdle, turn_of(times(unit_vec(axis), by / DEGREES)));
     p->turn[upper] = unit_quat(both(back(p->round[p->s->parent[upper]]), kept));    /* the arm itself goes on pointing where it did */
     posed_follow(p);
+}
+
+double change_reach(struct posed *p, int side, struct vec to)
+{
+    const struct limb arm = limb_of(p->s, UPPER_ARM, side);
+    const double lifted = change_arm_lifted(p, side);
+    limb_reach(p, arm, to);
+    change_lift_shoulder(p, side, lifted);
+    limb_reach(p, arm, to);
+    return long_is(minus(to, p->at[arm.end]));
 }
 
 void change_follow_arm(struct change *c, struct posed *p, int side, int f)

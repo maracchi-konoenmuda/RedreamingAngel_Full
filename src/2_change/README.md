@@ -31,7 +31,7 @@ A wish is a line in the dance's text, before the first dancer:
 |---|---|
 | when | frames of the timeline: `2640-2800`; bars and beats, also tenths of a beat: `29.3-31.1.5`; or a written move in quotes: `"Step to the side"` |
 | who | a name, some with commas and no blank between them, or `all` |
-| part | `body`, `hips`, `chest`, `head`, `left-arm`, `right-arm`, `arms`, `left-leg`, `right-leg`, `legs`, or some with commas between them |
+| part | `body`, `hips`, `chest`, `head`, `left-arm`, `right-arm`, `arms`, `left-hand`, `right-hand`, `hands`, `left-leg`, `right-leg`, `legs`, or some with commas between them. An arm is always meant with its hand; a hand alone is turned at the wrist, or shaped, while its arm goes on as before |
 | `about` | which pose a change goes by: a frame; `key`, the key pose of the move; `before`, the key pose before it. For `size`, `steps`, `mirror`, and `turn` of the whole body; with any other kind it is refused |
 | `by` | so much of it: `0` is none, `0.5` half, `1` all, up to `3` |
 | `comes`, `goes` | in how many frames it comes and goes, if not as usual |
@@ -42,21 +42,36 @@ A wish is a line in the dance's text, before the first dancer:
 | `moving-hold` | that of a written move is so many frames longer; below 0 shorter | `moving-hold 12` |
 | `time` | what was seen in some frames is seen in others: a tsume shorter or longer. Bars and beats do too: `time 29.3-29.4 to 29.3.2-29.4` | `time 2695-2711 to 2698-2708` |
 | `place` | elsewhere, by metres: `left` `right` `front` `back` of the stage as the audience sees it, `up` `down`, `own-left` ... as she faces, `along` her path or `beside` it. `hips place down` sinks her over feet that stay; with an arm or a leg its hand or foot moves | `place left 0.1 down 0.03` |
-| `turn` | turned further, in degrees, about `up` (to the audience's left; below 0 to its right), `left` or `front` of the stage, or `own-up` ..., which go with her while she turns round, but on a key pose are those of that pose; or `turn audience`. `about` a frame turns her path round where she is then | `turn 15` · `turn 10 own-front` |
+| `turn` | turned further, in degrees, about `up` (to the audience's left; below 0 to its right), `left` or `front` of the stage, or `own-up` ..., which go with her while she turns round, but on a key pose are those of that pose; or `turn audience`. A hand alone has words of its own too: `back` or `palm`, `thumb` or `little`, `in` or `out`, as for `bend`. `about` a frame turns her path round where she is then | `turn 15` · `turn 10 own-front` · for a hand `turn 20 back` |
+| `bend` | a hand is bent so far on its forearm, in degrees, whatever it did before: `back` or towards the `palm`, to the `thumb` or to the `little` finger, twisted `in` as a palm turns down or `out` as it turns up. 0 is straight on, with the thumb up if the forearm points ahead. What is not said goes on as before, and with `by 0.8` a fifth of what it did stays alive in it | `bend back 65` · `bend palm 20 thumb 10 in 30` |
+| `palm` | a hand is held so that its palm looks one way and its fingers point another, on the stage or as she faces, while the arm goes on moving under it. A `+` says what lies between two ways, and a way that is said twice counts twice | `palm up fingers own-back` · `palm own-front+up fingers up` |
 | `size` | so many times as far from a pose that stays, which `about` has to name | `size 1.3 about before` |
 | `steps` | steps so many times as long, from where she begins or from `about` | `steps 1.2` |
 | `arc` | hand, foot or hips so many times as far off the straight way between two key poses; 0 goes straight | `arc 1.4` |
 | `mirror` | her left does what her right did. Without `about` she is led from where she was to where she has to be; `about` a frame mirrors her path too | `mirror` |
-| `hand` | the fingers as in one frame of a clip that the game's animators made for her, by how its name ends; `left` or `right` says which hand of it, the other one is mirrored. For `arms`, `left-arm` or `right-arm`, of which only the fingers move, the little one first | `hand Dancing01_Loop 405 left` |
+| `hand` | the fingers as in one frame of a clip that the game's animators made for her, by how its name ends; `left` or `right` says which hand of it, the other one is mirrored. For `hands`, `left-hand` or `right-hand`, of which only the fingers move, the little one first; `arms` says the same | `hand Dancing01_Loop 405 left` |
+| `fingers` | the shape of a hand by numbers, for what no clip has, in degrees. `index`, `middle`, `ring`, `little`, or `fingers` for all four: how far bent at the root, how far further out, and at the tip if that is not to go along with 0.65 of it. `spread`: how far apart. `thumb`: how far aside from the hand, how far across the palm, how far its two joints are bent, and how far it is rolled about its length if that is not to go by where it lies. 0 is straight on, below 0 is bent back. What is not said goes on as before. Or the name of a line `shape`, below | `fingers fingers 80 95 thumb 15 40 40 65` · `fingers heart` |
+| `meet` | both hands belong together: a place on the left one and one on the right meet, and stay so while she breathes; each arm goes half of the way. The places are the tips of `thumb`, `index`, `middle`, `ring` and `little`, `palm`, `back`, `knuckles` and `wrist`; ways behind them say how far the right one's lies from the left one's. Hands stay turned as they are: so set them first, by `palm` and `fingers`, and put this line below `life`, which moves shoulders and fingers | `arms meet index index own-right 0.01` · `arms meet palm palm own-right 0.04` |
 | `life` | a moving hold: breath, small drifts and the eyes, as in a clip in which she stands and that goes round, laid on the pose that she has. Hips, back, neck, head, eyes, shoulders and fingers go by it, as far as they are asked for; her feet stay. The number is the frame of the clip that she is in as the dance begins, so that not all breathe as one | `life MC_Idle_Loop 80` |
 | `stand` | she stands as upright as in a clip in which she stands. `at` names frames of the dance, best some in which she stands calmly: how hips, back, neck and head tilt in them on the whole, and how her hips are over her feet, is compared with the clip, as she faces, and the difference is taken out in all frames of the line. It goes with her as she turns round, and all that she does herself, such as a bow, stays on top of it. Feet stay, arms go along with the chest. With `sideways` behind the frames only what tilts to her side is taken out, as for a head that looks up on purpose | `stand MC_Idle_Loop at 10-280` · `stand MC_Idle_Loop at 560-680 sideways` |
 | `step` | one foot, by `left-leg` or `right-leg`, makes one single step: it lifts in the first frame that is named, goes over by one low arc and lands in the last, whatever it did in between before, such as a hop. Its two key poses are the foot as it stands in these two frames; `up`, and the other ways of `place`, say where the breakdown between them lies, off the straight way. Its lift is seen some 2 frames after the first and its landing some 2 before the last, as an arc begins and ends softly | `step 315-341 up 0.03 left 0.02` |
 | `planted` | the ball of one foot stays on the spot where it is in the frame that is named, while the foot swivels on it; the heel goes as before | `planted 362` |
+| `held` | the hand of one arm, or of both, stays where it was before any change, and turned as it was, however the lines above have moved the rest of her: for a hand that another dancer holds, when a bow is made deeper. The arm bends for it, and its shoulder helps. It goes below all lines that move her | `held` |
+| `look` | whom or what she looks at: `audience`, `left-hand`, `right-hand`, `down` (the floor 2.5 m ahead), another dancer by name, or `read`, where she looked before any change. For `head`, or `chest,head` if her chest is to help a little. Her eyes are there first and the head sets out 4 frames later; the neck does its share as in the clips, and what is only a little aside the eyes do alone. How her head leans to her side, and how it nods within a beat, stay. In a long look her eyes make small jumps, so that she does not stare. Behind it may stand by how many degrees her face points beside it, `left`, `right`, `up` or `down` as the audience sees it, while her eyes stay on it as far as eyes go | `look audience` · `look audience left 20 up 5` |
 | `take` | what is done in other frames, or by another dancer, or both, fitted to how long her legs are and how her shoes stand | `take 2600-2690` · `take "The arms change" from Eldreda` |
+
+**A shape with a name.** What a hand often does stands once in the text, in a line of its own, and any line `fingers` may name it:
+
+    shape   fist  fingers 80 95 thumb 15 40 40 65
+    change  2640-2800  all  hands  fingers fist
 
 **When it is there.** The first and the last frame that are named stay as they are, and nothing outside of them is touched. Only what begins with the dance's own first frame is wholly there from that one on, unless `comes` is said; her feet then stand elsewhere from the start. `mirror` and `take`, for which feet mostly have to step, come softly there too. Between them a change comes and goes softly, by default in 20 frames each; `mirror` and `take` in 42, as both feet have to step over. Each takes a third of the frames at most. On a written move it comes on the way to the key pose, is wholly there as long as she holds that, and goes on the way to the next. `arc`, and all that goes `about key`, leaves both key poses as they are.
 
 **An accent, but no jump.** Whatever would have a joint go faster by more than 5 cm from one frame to the next, or a bone turn faster by more than 50 degrees, is refused, as `check.exe` calls that a jump; it says the least `comes` and `goes` that are none. In Build 1 a chest turned by 45 degrees needs 4 and 6 frames. From half of a jump on it says that the change is fast.
+
+**Where the audience is.** `look audience` goes to where the review room's camera stands as it starts, 1.7 m high and 8 m before the middle of the stage (`src/shared/agreed.h`). The rehearsal was filmed from lower down, 0.8 m high: whoever looked into that lens looks some 10 degrees down as read, and so at the floor before the audience. Carrying over does not put this right by itself, as it cannot know who looked into the lens and who at the floor. So each section needs its lines `look`.
+
+**From one look to the next.** A short line on top of a long one goes softly from that look to its own and back. Where two follow each other, let the second be wholly there before the first goes, or she looks back in between to where she looked before.
 
 **One on another.** Lines are carried out from top to bottom, each on what those above it made. So `own-front` below a `turn` is where she faces by then. Frames are always those of the timeline, and what stands in lines `move` is the dance before any change; a move that is taken from elsewhere is so too. It says in which order it went.
 
@@ -68,6 +83,7 @@ A wish is a line in the dance's text, before the first dancer:
 - **No sole gets into the floor by more than all of another movement.** With `by` above 1 a foot goes further over the floor and higher, but no further down and no further tilted than with 1; it says how much is missing.
 - **Legs** are bent to where the feet are to be. Where one is too short the hips come down, by a quarter of a leg at most; more is refused, and it says by how much.
 - **Knees and elbows** bend one way, by 4 to 150 degrees. What would go further is held, and said; from 45 degrees too much on it is refused.
+- **A wrist** that is bent by itself goes back by 85 degrees and towards the palm by 80, to the thumb by 30 and to the little finger by 45, and twists by 95 to either side. It is held there in the same way, and the small bones along the forearm share its twist as they do in the rest of the dance.
 - **An arm that is too short** gets as near as it can, and it says by how much it falls short. Its shoulder goes up with it as the game's animators have it.
 - Both outfits get it. What Moonlit moves by itself is changed there too.
 - Hair and clothes hang on her as they did, and go wherever she is taken; how they swing by then is for the step after this one.
@@ -92,8 +108,13 @@ Tried on Build 1, which has much walking and turning in it, for all three. Up to
 | `arc` | 1.3 | 2: hands fall short by up to 12 cm, arms 7 cm in clothes |
 | `life` | `by 1`, as in the clip: 2 to 5 degrees in the back, up to 2 cm in the hips | not tried |
 | `stand` | 13 degrees in the back, and hips 9 cm over the feet, in the Intro | 45 degrees between the frames and the clip: refused, as she does not stand there |
-| `hand` | any shape that a clip has; in 8 frames in the Intro | the wrist stays as it is, so a flat hand bends back only as far as it was read |
+| `hand` | any shape that a clip has; in 8 frames in the Intro | the wrist stays as it is; `bend` or `palm` turns it |
+| `bend`, `palm` | a hand bent back by 77 degrees over an arm that is held up, in 14 frames. Where an arm moves much, `palm` may ask for more than a wrist can: then it is held, and it says by how much | 85 degrees back is as far as it goes. The arm does not help: if a palm cannot get there, turn the forearm by `left-arm turn` first |
+| `look` | 45 degrees to a side of the chest, 50 up, as out of a bow, and 30 down | she falls behind, softly, and never goes beyond 60, 65 and 40; it says by how much. Where the way there is so long that the head goes by more than 650 degrees a second, it says so |
+| `fingers` | from 40 degrees back to 110 to the palm. A thumb laid over a fist was looked at on all three | fingers may go into the palm or into each other: nothing looks for that |
+| `meet` | fingertips that were 10 cm apart, two fists before the chest | it knows no thickness of fingers and clothes: say how far apart. Where an arm is too short, it says by how much |
 | `step`, `planted` | a step of 24 frames over 13 cm, 4 cm high; a spot 3 cm from where the foot was. Lines `step` go below what moves her, so that the arc is as high as they say | further is not tried. The hips do not go along: `hips place` shifts her weight over the other foot before this one lifts |
+| `held` | a shoulder that goes 18 cm to the front in a bow | not tried; where the arm is too short it says by how much |
 | `mirror`, `take` | a stretch at whose ends she stands about still | where she walks there: refused, as her legs would lack 60 cm. For chest and arms alone it goes everywhere. Hips may be turned by up to 70 degrees against a foot |
 
 `check.exe` compares skating with the dancer's video, at the video's time. So it calls it skating when a changed foot steps at another time than there, or by a step of its own for `mirror` and `take`; look at these.
@@ -106,10 +127,11 @@ A file here with one `struct kind` in it, and its name in the list at the top of
 |---|---|
 | `change.c` | takes the command, finds the lines, works on each dancer in each outfit, says what was done |
 | `kinds.c` | the list of kinds, and what they share |
-| `time.c`, `elsewhere.c`, `turn.c`, `size.c`, `mirror.c`, `take.c`, `hand.c`, `life.c`, `stand.c`, `step.c` | the kinds: `later`, `earlier`, `moving-hold` and `time`; `place`; `turn`; `size`, `steps` and `arc`; `mirror`; `take`; `hand`; `life`; `stand`; `step` and `planted` |
+| `time.c`, `elsewhere.c`, `turn.c`, `size.c`, `mirror.c`, `take.c`, `hand.c`, `life.c`, `stand.c`, `step.c`, `wrist.c`, `held.c`, `look.c`, `fingers.c`, `meet.c` | the kinds: `later`, `earlier`, `moving-hold` and `time`; `place`; `turn`; `size`, `steps` and `arc`; `mirror`; `take`; `hand`; `life`; `stand`; `step` and `planted`; `bend` and `palm`; `held`; `look`; `fingers`; `meet` |
 | `when.c` | in which frames a change is there, and how much of it |
 | `sudden.c` | whether it comes or goes so fast that it is a jump |
-| `lay.c` | lays it on her: the parts that are asked for, joints, hips and legs |
+| `lay.c` | lays it on her: the parts that are asked for, hips and legs |
+| `joints.c` | how far knees, elbows and wrists bend, and the small bones that go with a wrist |
 | `feet.c` | where feet go |
 | `small_bones.c` | the small bones round knees, elbows and shoulders, which go on as they do in the rest of her dance |
 | `body.c` | a dancer in one outfit: which bone belongs to which part, and how they go |

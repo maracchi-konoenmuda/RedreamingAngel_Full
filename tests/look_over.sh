@@ -1,13 +1,15 @@
 #!/bin/sh
 # look_over.sh: has Gemini look over a draft of the dance, each dancer by herself, frame by frame, from three sides (docs/adr/0006-gemini-as-a-second-pair-of-eyes.md).
 # In:     the draft's text file, the first and the last frame of the timeline, a folder for all that comes out, and the names of the dancers, if not all
-# Out:    in that folder <dancer>/findings.txt, what was named most often and most surely first, with the sheet to see it in; and the sheets and answers
+# Out:    in that folder <dancer>/findings.txt, what was named most often and most surely first, with the sheet to see it in, and before it what could not be read; the sheets and answers,
+#         and lines.txt, each line of the answers as it was taken
 # Test:   tests/test_look_over.sh
 # Run:    DATA="<main folder>/data" sh tests/look_over.sh build/tries/i1/redreaming-angel.txt 0 745 build/looked-over/i1
 #         Run again, it goes on where it stopped: what is there already is not made or asked once more. So another draft needs another folder.
 #
 # DATA is the folder that the draft's own paths are seen from. VIEWER is the review room's program, if it is not build/RedreamingAngel.exe.
-# ONLY=pictures stops before anything is asked. Only our own renders leave this computer.
+# ONLY=pictures stops before anything is asked. ONLY=findings makes and asks nothing: it reads the answers again that a folder holds, of whatever draft they are,
+# and needs neither the viewer nor the draft's files. Only our own renders leave this computer.
 
 VIEWER=${VIEWER:-build/RedreamingAngel.exe}
 DATA=${DATA:-data}
@@ -21,7 +23,7 @@ WIDTH=${WIDTH:-400}; HEIGHT=${HEIGHT:-624}     # of one frame, in pixels
 LOOKS=${LOOKS:-far}          # far: every STRIDEth frame, so that one sheet shows whole steps; "far near": then every frame too, which costs STRIDE times as much
 STRIDE=${STRIDE:-8} 
 LEAST_LEFT=${LEAST_LEFT:-10} # percent of the quota; below that no more is asked
-VERDICTS=${VERDICTS:-8}      # of the 12 parts that are asked about: an answer about fewer is none
+VERDICTS=${VERDICTS:-8}      # different ones of the 12 parts that are asked about: an answer about fewer is none
 EACH_COSTS=${EACH_COSTS:-4}  # percent that one question may still take while its answer is on the way
 
 say() { echo "$(date +%H:%M:%S) $*"; }
@@ -147,8 +149,66 @@ Q
 
 left() { "$AGY" usage 2>/dev/null | awk '/^Gemini/ { for (i = 1; i <= NF; i++) if ($i ~ /%$/) { p = $i + 0; if (!n++ || p < least) least = p } } END { print n ? least : 0 }'; }    # what does not say so counts as nothing
 
-# An answer has a verdict on most of the parts that are asked about; two of them may well stand in one line.
-answered() { [ "$(grep -Eci '[|].*[|].*[|].*[|]|[|] *nothing' "$1")" -ge "$VERDICTS" ]; }
+# What a line of an answer says. Gemini does not always keep to the form: it writes "Frames 24-26", or a table whose rows begin and end with "|".
+# read_line() gives back FAULT, with from, to, part, kind, what and sure; NOTHING, with part; NO_VERDICT, for what is no word about her; or UNREAD: it may be a fault, and
+# nobody can tell which. from is "" if a fault has no frames: then it holds for all of the sheet.
+READ='
+    function plain(s) { gsub(/[*`\r\t]/, " ", s); gsub(/^[ -]+|[ ]+$/, "", s); return s }
+    function read_line(line,    n, f, i, first, numbers, k) {
+        from = to = part = kind = what = ""; sure = 1
+        line = plain(line); gsub(/^[|] *| *[|]$/, "", line)
+        n = split(line, f, "|")
+        for (i = 1; i <= n; i++) f[i] = plain(f[i])
+        if (line ~ /^[-:| ]*$/ || tolower(f[1]) ~ /^nothing[.]?$/) return "NO_VERDICT"
+        if (n < 2) return line ~ /[0-9]/ ? "UNREAD" : "NO_VERDICT"
+        for (i = 2; i <= n && i <= 3; i++) if (tolower(f[i]) ~ /^(nothing|none)/) { part = tolower(f[i - 1]); return "NOTHING" }
+        first = f[1] ~ /^[0-9]+[.)]?$/ && f[2] ~ /^[^0-9]*[0-9]+[^0-9]+[0-9]+$/ ? 2 : 1      # its rows are numbered
+        if (n < first + 3) return "UNREAD"
+        if (tolower(f[first + 1]) == "part" && tolower(f[first + 2]) == "kind") return "NO_VERDICT"
+        part = tolower(f[first + 1]); kind = tolower(f[first + 2]); what = f[first + 3]
+        if (n > first + 3) { gsub(/[^0-9.]/, " ", f[first + 4]); sure = f[first + 4] + 0; if (sure < 1) sure = 1; if (sure > 3) sure = 3 }
+        if (!split(part, k, /[^0-9]+/) || part ~ /[0-9]/) return "UNREAD"      # the frames stand elsewhere than they should
+        gsub(/[(][^)]*[)]|picture[s]? *[0-9]+/, " ", f[first])                 # "24-26 (picture 2)"
+        numbers = split(f[first], k, /[^0-9]+/)
+        for (i = 1; i <= numbers; i++) if (k[i] != "") { if (from == "" || k[i] + 0 < from) from = k[i] + 0; if (k[i] + 0 > to + 0) to = k[i] + 0 }
+        return "FAULT"
+    }
+    # Which of the 12 parts a name stands for, each as a word in PARTS: two may stand in one line, and "hands" are both.
+    function parts_of(name,    n, piece, i, side, limb, sides, all) {
+        if (name ~ /(all|every|any).*(other|else|part|rest)|^(the )?(rest|others|everything)/) return PARTS
+        gsub(/[,;\/&+]| and /, "|", name)
+        n = split(name, piece, "|"); all = ""; side = ""
+        for (i = 1; i <= n; i++) {
+            sides = ""
+            if (piece[i] ~ /left|both/) sides = "left"
+            if (piece[i] ~ /right|both/) sides = sides " right"
+            limb = piece[i] ~ /hand|fist|finger|wrist/ ? "hand" : piece[i] ~ /arm|elbow/ ? "arm" : piece[i] ~ /foot|feet|ankle|toe|heel|shoe/ ? "foot" : piece[i] ~ /leg|knee|thigh|shin/ ? "leg" : ""
+            if (piece[i] ~ /head|neck/) all = all " head"
+            else if (piece[i] ~ /shoulder/) all = all " shoulders"
+            else if (piece[i] ~ /chest|back|spine|torso/) all = all " chest"
+            else if (piece[i] ~ /hip|pelvis|waist/) all = all " hips"
+            else if (limb == "") { if (sides != "") side = side " " sides }        # "left and right hand": the hand comes yet
+            else {
+                if (sides != "") side = side " " sides
+                if (side == "") side = "left right"                                # "hands"
+                if (side ~ /left/) all = all " left-" limb
+                if (side ~ /right/) all = all " right-" limb
+                side = sides                                                       # "left hand and forearm": the forearm is the left one too
+            }
+        }
+        return all
+    }
+    BEGIN { PARTS = "head shoulders left-arm right-arm left-hand right-hand chest hips left-leg right-leg left-foot right-foot" }'
+
+# An answer has a verdict on most of the parts that are asked about. What counts is how many different ones they are, and not how many lines.
+answered() {   # <answer>
+    awk -v least="$VERDICTS" "$READ"'
+        { is = read_line($0); if (is == "FAULT" || is == "NOTHING") { n = split(parts_of(part), p, " "); for (i = 1; i <= n; i++) if (!(p[i] in told)) { told[p[i]]; count++ } } }
+        END { exit !(count >= least) }' "$1"
+}
+how_many_answered() {   # <dancer> <near or far>
+    ( count=0; for answer in "$out/$1/answers/$2"-*.txt; do [ -f "$answer" ] && answered "$answer" && count=$((count + 1)); done; echo $count )
+}
 
 # The quota shows only what is answered. So each question on its way counts as much as it may cost, and the next waits until there is room for it.
 allowed() {   # <name of the question>; one after another, or two would both take the last of it
@@ -163,13 +223,17 @@ allowed() {   # <name of the question>; one after another, or two would both tak
     done
 }
 
+of_sheet() {   # <near or far> <number of the sheet>; from and to: its first and its last frame
+    each=1; [ "$1" = near ] || each=$STRIDE
+    from=$((first + (${2#"${2%%[!0]*}"} - 1) * frames * each)); to=$((from + (frames - 1) * each))
+    while [ $to -gt "$last" ]; do to=$((to - each)); done
+}
+
 ask() {   # <dancer> <near or far> <number of the sheet>
     answer="$out/$1/answers/$2-$3"; sheets="$out/$1/sheets"
-    [ -s "$answer.txt" ] || [ -f "$out/stopped" ] && return 0
+    [ -f "$answer.txt" ] && answered "$answer.txt" || [ -f "$out/stopped" ] && return 0
     allowed "$1-$2-$3" || { : > "$out/stopped"; return 0; }
-    each=1; [ "$2" = near ] || each=$STRIDE
-    from=$((first + (${3#"${3%%[!0]*}"} - 1) * frames * each)); to=$((from + (frames - 1) * each))
-    while [ $to -gt "$last" ]; do to=$((to - each)); done
+    of_sheet "$2" "$3"
     for try in 1 2; do
         FORM=own sh "$here/ask_gemini.sh" "$(question "$2" $from $to)" "$sheets/front-$2-$3.jpg" "$sheets/side-$2-$3.jpg" "$sheets/back-$2-$3.jpg" \
             > "$answer.none" 2>&1 && answered "$answer.none" && { mv "$answer.none" "$answer.txt"; break; }
@@ -180,21 +244,28 @@ ask() {   # <dancer> <near or far> <number of the sheet>
 
 # --- The list -------------------------------------------------------------------------------------------------------------------------------
 
-# Findings of the same part and kind become one, if no more than a sheet lies between them.
+# Each line of all answers, as read_line() takes it: what it is, part, kind, first and last frame, how sure, sheet, and what is wrong, or the line itself.
+all_lines() {   # <dancer>
+    for answer in "$out/$1/answers"/*.txt; do
+        [ -f "$answer" ] || continue
+        sheet=$(basename "$answer" .txt); of_sheet "${sheet%-*}" "${sheet#*-}"
+        awk -v sheet="$sheet" -v first="$from" -v last="$to" "$READ"'
+            { is = read_line($0); if (is == "FAULT" && from == "") { from = first; to = last }
+              printf "%s\t%s\t%s\t%d\t%d\t%d\t%s\t%s\n", is, part, kind, from, to, sure, sheet, is == "UNREAD" ? plain($0) : what }' "$answer"
+    done
+}
+
+# Findings of the same part and kind become one, if no more than a sheet lies between them. A line that may be a fault and cannot be read is told as it stands.
 findings() {   # <dancer>
     of="$out/$1"; tab=$(printf '\t')
+    all_lines "$1" > "$of/lines.txt"
     echo "$1, frames $first to $last: what Gemini named. It is an opinion: look at each before you believe it."
     echo "The sheets are sheets/front-, side- and back-<name>.jpg: near has every frame, far every ${STRIDE}th."
-    for look in far near; do echo "Answered of the $look look: $(ls "$of/answers" | grep -c "^$look.*\.txt$") of $(ls "$of/sheets" | grep -c "^front-$look.*jpg$") questions."; done
-    echo "$(grep -EL '[|].*[|].*[|].*[|]' "$of"/answers/*.txt 2>/dev/null | wc -l | tr -d ' ') of the answers named nothing wrong."
+    for look in far near; do echo "Answered of the $look look: $(how_many_answered "$1" $look) of $(ls "$of/sheets" | grep -c "^front-$look.*jpg$") questions."; done
+    echo "$(for answer in "$of"/answers/*.txt; do [ -f "$answer" ] && basename "$answer" .txt; done | awk -F'\t' 'lines { if ($1 == "FAULT" || $1 == "UNREAD") named[$7]; next } !($0 in named) { n++ } END { print n + 0 }' lines=1 "$of/lines.txt" lines= -) of the answers named nothing wrong."
+    awk -F'\t' '$1 == "UNREAD" { if (!n++) print "These lines of the answers could not be read, and may name faults:"; print "    " $7 ": " $8 }' "$of/lines.txt"
     echo "frames | part | kind | named so many times | how sure, of 3 | what | sheets"
-    for answer in "$of"/answers/*.txt; do
-        [ -f "$answer" ] && awk -F'|' -v sheet="$(basename "$answer" .txt)" '
-            function plain(s) { gsub(/[*`\r\t]/, " ", s); gsub(/^[ -]+|[ ]+$/, "", s); return s }
-            NF >= 5 { n = split(plain($1), f, /[^0-9]+/); if (f[1] == "") next
-                      to = n > 1 && f[2] != "" ? f[2] : f[1]; sure = plain($5) + 0; if (sure < 1) sure = 1
-                      printf "%s\t%s\t%d\t%d\t%d\t%s\t%s\n", tolower(plain($2)), tolower(plain($3)), f[1], to, sure, sheet, plain($4) }' "$answer"
-    done | sort -t "$tab" -k1,1 -k2,2 -k3,3n | awk -F'\t' -v gap="$frames" '
+    grep "^FAULT$tab" "$of/lines.txt" | cut -f 2- | sort -t "$tab" -k1,1 -k2,2 -k3,3n | awk -F'\t' -v gap="$frames" '
         function close_it() { if (n) printf "%d\t%d-%d | %s | %s | %d | %.1f | %s | %s\n", total, from, to, part, kind, n, total / n, best, seen }
         $1 != part || $2 != kind || $3 > to + gap { close_it(); n = total = top = to = 0; seen = ""; part = $1; kind = $2; from = $3 }
         { n++; total += $5; if ($4 > to) to = $4; if ($5 > top) { top = $5; best = $7 }
@@ -210,17 +281,31 @@ if [ -n "$LOOK_OVER_JOB" ]; then "$@"; exit; fi
 [ $# -ge 4 ] || { echo "look_over.sh <dance.txt> <first frame> <last frame> <folder> [<dancer>...]" >&2; exit 1; }
 here=$(cd "$(dirname "$0")" && pwd)
 dance=$1; first=$2; last=$3; out=$4; shift 4
-[ -f "$dance" ] || { echo "$dance is not there" >&2; exit 1; }
+[ "$ONLY" = findings ] || [ -f "$dance" ] || { echo "$dance is not there" >&2; exit 1; }
 [ "$first" -ge 0 ] && [ "$last" -ge "$first" ] || { echo "the frames go from a first to a last" >&2; exit 1; }
-command -v "$VIEWER" > /dev/null || { echo "$VIEWER is not there: build it, or name it as VIEWER" >&2; exit 1; }
-mkdir -p "$out" && rm -rf "${out:?}/stopped" "${out:?}/asking" && mkdir "$out/asking" || exit 1
-# What is there of other frames or of another draft would pass for this one's.
-of="$first $last $(cksum < "$dance")"
-if [ -f "$out/of.txt" ]; then [ "$(cat "$out/of.txt")" = "$of" ] || { echo "$out holds a look over other frames or another draft: choose another folder" >&2; exit 1; }
-else echo "$of" > "$out/of.txt"; fi
-[ $# -gt 0 ] || set -- $(awk '$1 == "dancer" { print $2 }' "$dance" | tr -d '\r')
+[ "$ONLY" = findings ] || command -v "$VIEWER" > /dev/null || { echo "$VIEWER is not there: build it, or name it as VIEWER" >&2; exit 1; }
 frames=$((ACROSS * DOWN))
 export VIEWER DATA FFMPEG AGY LONGEST ACROSS DOWN WIDTH HEIGHT STRIDE LEAST_LEFT EACH_COSTS VERDICTS here dance first last out frames
+if [ "$ONLY" = findings ]; then
+    [ $# -gt 0 ] || set -- $(cd "$out" && for her in */; do [ ! -d "$her/answers" ] || echo "${her%/}"; done)
+    [ $# -gt 0 ] || { echo "$out holds no answers" >&2; exit 1; }
+    [ ! -f "$out/of.txt" ] || [ "$(head -n 1 "$out/of.txt" | cut -d' ' -f1-2)" = "$first $last" ] || { echo "$out holds a look over other frames" >&2; exit 1; }
+    for her in "$@"; do findings "$her" > "$out/$her/findings.txt"; say "$out/$her/findings.txt"; done
+    exit 0
+fi
+mkdir -p "$out" && rm -rf "${out:?}/stopped" "${out:?}/asking" && mkdir "$out/asking" || exit 1
+# What is there of other frames, of another draft or of other sheets would pass for this one's. A draft made anew under the same names has the same text, so her files count too.
+sums() {
+    awk '$1 == "file" || $1 == "dance" { sub(/^[^ \t]+[ \t]+/, ""); sub(/[ \t\r]+$/, ""); print }' "$dance" | while read -r file; do
+        if [ -f "$DATA/$file" ]; then echo "$(cksum < "$DATA/$file") $file"; else echo "none $file"; fi
+    done
+}
+of="$first $last $(cksum < "$dance")
+sheets of $ACROSS by $DOWN, ${WIDTH}x$HEIGHT, every ${STRIDE}th
+$(sums)"
+if [ -f "$out/of.txt" ]; then [ "$(cat "$out/of.txt")" = "$of" ] || { echo "$out holds a look over other frames, another draft or other sheets: choose another folder" >&2; exit 1; }
+else echo "$of" > "$out/of.txt"; fi
+[ $# -gt 0 ] || set -- $(awk '$1 == "dancer" { print $2 }' "$dance" | tr -d '\r')
 side_by_side() { LOOK_OVER_JOB=1 xargs -P "$1" -L 1 sh "$here/look_over.sh"; }
 
 say "Where they are, in each frame"
@@ -237,7 +322,7 @@ done | side_by_side "$AT_ONCE"
 missing=0
 for her in "$@"; do
     findings "$her" > "$out/$her/findings.txt"
-    for look in $LOOKS; do missing=$((missing + $(ls "$out/$her/sheets" | grep -c "^front-$look.*jpg$") - $(ls "$out/$her/answers" | grep -c "^$look.*\.txt$"))); done
+    for look in $LOOKS; do missing=$((missing + $(ls "$out/$her/sheets" | grep -c "^front-$look.*jpg$") - $(how_many_answered "$her" "$look"))); done
     say "$out/$her/findings.txt"
 done
 say "Done; $(left)% of the quota is left"

@@ -26,6 +26,27 @@ static double lowest(struct vec *const feet[SIDES][FEET_JOINTS], int p, double s
     return least;
 }
 
+/* A leap in which she is off the floor for longer than half of FLOOR_SHAKES would count as a floor that is too high, and be taken from her: she would be pushed away from the camera and
+ * come up less. So what goes up and comes down again within a leap's time is left out, and the floor goes over evenly from before it to after it. */
+enum { LEAP_AMONG = 121, LEAP_LASTS = 60 };          /* pictures: among so many she stands in more than half, even if she leaps twice; and nobody is in the air for a second */
+static const double LEAPS = 0.10, LANDS = 0.03;      /* m over how high her feet mostly are: more the reading is hardly ever wrong by, and with less she has not left the floor yet */
+
+static void leave_out_leaps(double *row, int n)
+{
+    double *mostly = room_for(n, sizeof *mostly);
+    even_shakes(row, n, LEAP_AMONG, mostly);
+    for (int p = 1; p < n; p++) {
+        if (row[p] < mostly[p] + LEAPS) continue;
+        int before = p, after = p;
+        while (before > 0 && row[before] > mostly[before] + LANDS) before--;
+        while (after < n && row[after] > mostly[after] + LANDS) after++;
+        if (after < n && row[before] <= mostly[before] + LANDS && after - before <= LEAP_LASTS)
+            for (int k = before + 1; k < after; k++) row[k] = row[before] + (row[after] - row[before]) * (k - before) / (after - before);
+        p = after;
+    }
+    free(mostly);
+}
+
 /* As large as she has to be for her feet to be on the floor, seen from the camera; and then along the line of sight until they are. */
 double read_onto_floor(struct vec *const *joints, int joint_count, struct vec *const feet[SIDES][FEET_JOINTS], int n, double height)
 {
@@ -35,6 +56,7 @@ double read_onto_floor(struct vec *const *joints, int joint_count, struct vec *c
     double size = middle_of(row, n);
     for (int j = 0; j < joint_count; j++) for (int p = 0; p < n; p++) joints[j][p] = plus_times(eye, minus(joints[j][p], eye), size);
     for (int p = 0; p < n; p++) row[p] = lowest(feet, p, size);
+    leave_out_leaps(row, n);
     even_shakes(row, n, FLOOR_SHAKES, even);
     even_softly(even, n, FLOOR_EVENED, row);
     for (int p = 0; p < n; p++) {

@@ -1,5 +1,5 @@
 /* dance_changes.c: reads the lines of a dance's text that ask for a change of the dance.
- * In:     a line's word and what stands behind it, one line after another; once all are read, the moves and the dancers that these lines name
+ * In:     a line "change", or a line "shape" that says how a hand is shaped: its word and what stands behind it, one line after another; once all are read, the moves and the dancers that these lines name
  * Out:    when, who, which part, what and how much of each change, or in plain words what is wrong in a line
  * Test:   tests/2_change/test_change_lines.c
  *
@@ -11,21 +11,38 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char CHANGE[] = "change", FOR_ALL[] = "all";
+static const char CHANGE[] = "change", SHAPE[] = "shape", FOR_ALL[] = "all";
 static const double MOST_BY = 3;                      /* times as much as is written; more is surely a slip of the pen */
 enum { LONGEST_WAY = 600 };                           /* frames in which a change may come or go */
 
 static const struct { const char *word; unsigned parts; } PARTS_SAID[] = {
     { "body", CHANGES_BODY }, { "hips", 1u << CHANGES_HIPS }, { "chest", 1u << CHANGES_CHEST }, { "head", 1u << CHANGES_HEAD },
-    { "left-arm", 1u << CHANGES_LEFT_ARM }, { "right-arm", 1u << CHANGES_RIGHT_ARM }, { "arms", 1u << CHANGES_LEFT_ARM | 1u << CHANGES_RIGHT_ARM },
+    { "left-arm", 1u << CHANGES_LEFT_ARM | 1u << CHANGES_LEFT_HAND }, { "right-arm", 1u << CHANGES_RIGHT_ARM | 1u << CHANGES_RIGHT_HAND },
+    { "arms", 1u << CHANGES_LEFT_ARM | 1u << CHANGES_RIGHT_ARM | 1u << CHANGES_LEFT_HAND | 1u << CHANGES_RIGHT_HAND },
+    { "left-hand", 1u << CHANGES_LEFT_HAND }, { "right-hand", 1u << CHANGES_RIGHT_HAND }, { "hands", 1u << CHANGES_LEFT_HAND | 1u << CHANGES_RIGHT_HAND },
     { "left-leg", 1u << CHANGES_LEFT_LEG }, { "right-leg", 1u << CHANGES_RIGHT_LEG }, { "legs", 1u << CHANGES_LEFT_LEG | 1u << CHANGES_RIGHT_LEG },
 };
 
 /* ---- One line after another ---- */
 
+/* shape  fist  fingers 80 90 thumb 20 40 30 40 */
+static const char *take_shape(struct dance_text *t, const char *said)
+{
+    struct shape_text *shape = &t->shapes[t->shape_count];
+    int end = 0;
+    if (t->shape_count == MOST_SHAPES) return "there are too many shapes; 64 are the most.";
+    if (strlen(said) >= sizeof shape->words) return "this is too long; 255 letters are the most.";
+    if (sscanf(said, "%63s %n", shape->name, &end) != 1 || !end || !said[end]) return "shape needs a name, and how the fingers of a hand are bent then, as in: shape fist fingers 80 90 thumb 20 40 30 40";
+    for (int i = 0; i < t->shape_count; i++) if (!strcmp(t->shapes[i].name, shape->name)) return "there is a shape of that name already.";
+    strcpy_s(shape->words, sizeof shape->words, said + end);
+    t->shape_count++;
+    return NULL;
+}
+
 bool dance_changes_take(struct dance_text *t, const char *word, const char *said, int line, const char **fault)
 {
     *fault = NULL;
+    if (!strcmp(word, SHAPE)) { *fault = take_shape(t, said); return true; }
     if (strcmp(word, CHANGE)) return false;
     if (!*said) *fault = "nothing stands after this word.";
     else if (t->change_count == MOST_CHANGES) *fault = "there are too many changes; 256 are the most.";
@@ -161,7 +178,7 @@ static const char *settle(const struct dance_text *t, struct change_text *c)
     if (!next_word(&at, word, sizeof word, &quoted)) return SAYS;
     if (!who_is_it(t, word, &c->who)) return "this change is for somebody who is no dancer; it needs all, or names with a comma between them.";
     if (!next_word(&at, word, sizeof word, &quoted)) return SAYS;
-    if (!which_part(word, &c->parts)) return "the part has to be body, hips, chest, head, left-arm, right-arm, arms, left-leg, right-leg or legs, or some of these with a comma between them.";
+    if (!which_part(word, &c->parts)) return "the part has to be body, hips, chest, head, left-arm, right-arm, arms, left-hand, right-hand, hands, left-leg, right-leg or legs, or some of these with a comma between them.";
     if (!next_word(&at, c->kind, sizeof c->kind, &quoted)) return SAYS;
     for (const char *before = at; next_word(&at, word, sizeof word, &quoted); before = at) {
         if (!quoted && take_option(t, c, word, &at, &fault)) { if (fault) return fault; continue; }
