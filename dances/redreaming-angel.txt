@@ -225,6 +225,13 @@ change     1122-1160  Dracaene  right-arm  place left 0.04 front 0.04 comes 14 g
 # At 700 to 734 the right hand shades the eyes from above the brow, so that the face is free; as read it was
 # before the one eye that is seen.
 change     684-744  Dracaene  right-arm  place up 0.055 left 0.03 comes 16 goes 16
+# The left arm goes up in one long slope at 816 to 840, as the dancer's does; as read it pointed to the front.
+change     808-852  Dracaene  left-arm   turn -28 left comes 16 goes 20
+# From 1150 on the AI model reads the back tilted away from the camera once more, some 7 degrees further than Dracaene stands before, with the hips pushed to
+# the front. So the hips go back over the feet and the back upright; the head looks where it did.
+change     1134-1346 Dracaene hips       place back 0.035 comes 36 goes 22
+change     1134-1346 Dracaene chest      turn 7 left comes 36 goes 22
+change     1134-1346 Dracaene head       turn -7 left comes 36 goes 22
 change     1143-1478  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
 change     1459-1666  Eldreda   arms       hand Dancing01_Loop 405 left comes 9 goes 8
 change     1647-1906  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
