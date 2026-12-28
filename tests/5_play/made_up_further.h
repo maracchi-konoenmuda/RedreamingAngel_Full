@@ -1,4 +1,4 @@
-/* made_up_further.h: a third outfit for one of the made-up three, that has no dance of its own: all but the colors is that of her default outfit.
+/* made_up_further.h: a further outfit for one of the made-up three, that has no dance of its own: all but the colors is that of her default outfit.
  * In:     her file
  * Out:    the outfit's file beside it, and a dance's text that names it
  *

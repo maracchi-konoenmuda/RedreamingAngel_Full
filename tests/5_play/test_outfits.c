@@ -270,7 +270,7 @@ static void takes_off(const wchar_t *data)
     free(on.pixels); free(off.pixels); free(moonlit.pixels);
 }
 
-/* ---- A third outfit, without a dance of its own ---- */
+/* ---- A further outfit, without a dance of its own ---- */
 
 /* In its colors, green is where red is in the default outfit, and yellow where cyan is; and the other way round. */
 static enum color in_further(enum color in_default) { return (enum color)(in_default ^ 2); }
@@ -304,23 +304,27 @@ static void round_by_her_key(const wchar_t *data)
     show("further-each", data, "0 keys\n0 write\n0 key F6\n1.5 key F2\n1.5 key F3\n1.5 picture one\n1.5 write\n1.5 key F2\n1.5 key F3\n1.5 picture two\n1.5 write\n"
                                "3 write\n3 key F2\n3 picture three\n3 write\n");
     struct seen_camera c = camera_written(0);
-    check(!strstr(shown, "missing ") && !strstr(shown, "damaged "), "the dance's text may name a third outfit");
+    check(!strstr(shown, "missing ") && !strstr(shown, "damaged "), "the dance's text may name a further outfit");
     check(all_seen_in("one", &c, 1.5, MOONLIT, MOONLIT, DEFAULT) && written_to_wear(1, ELDREDA, "Moonlit"), "her key puts her in Moonlit first");
     check(eldreda_in_further("two", &c, 1.5) && written_to_wear(2, ELDREDA, FURTHER_NAME) && written_to_wear(2, LINDVERNE, "default"),
-          "then in her third outfit, which is written down by its own name, while who has none goes back");
+          "then in her further outfit, which is written down by its own name, while who has none goes back");
     check(all_seen_in("three", &c, 3, DEFAULT, DEFAULT, DEFAULT) && written_to_wear(4, ELDREDA, "default"), "and then back into her default one");
     struct moment at[2] = { moment_written(2), moment_written(3) };
     check(all_dance_at(&at[0], 1.5, 0.0002) && all_dance_at(&at[1], 3, 0.0002), "she dances on through it");
-    check(strstr(shown, "\nkey F2: changes Eldreda into Moonlit, then into her third outfit, then back\n") && strstr(shown, "\nkey F3: changes Lindverne into Moonlit, or back\n"),
+    check(strstr(shown, "\nkey F2: changes Eldreda into Moonlit, then into her further outfit, then back\n") && strstr(shown, "\nkey F3: changes Lindverne into Moonlit, or back\n"),
           "the list of keys says so of who has one");
     show("further-lies", data, "0 write\n0 key F6\n1 picture early\n1 key F2\n1 key F2\n1 picture early-further\n4 picture late-further\n4 key F2\n4 picture late\n");    /* nobody is near her then */
     check(lies_as_in_default("early", "early-further", &c, 1) && lies_as_in_default("late", "late-further", &c, 4), "all of her goes by the dance of her default outfit");
 
     show("further-all", data, "0 write\n0 key F6\n1.5 key F2\n1.5 key F2\n1.5 key V\n1.5 picture all\n1.5 key V\n1.5 picture back\n1.5 key V\n1.5 key F2\n1.5 picture further\n");
     c = camera_written(0);
-    check(all_seen_in("all", &c, 1.5, MOONLIT, MOONLIT, MOONLIT), "V takes her out of her third outfit into Moonlit, with the others");
+    check(all_seen_in("all", &c, 1.5, MOONLIT, MOONLIT, MOONLIT), "V takes her out of her further outfit into Moonlit, with the others");
     check(all_seen_in("back", &c, 1.5, DEFAULT, DEFAULT, DEFAULT), "and then all back");
     check(eldreda_in_further("further", &c, 1.5), "and from Moonlit her key goes on as before");
+    show("further-one-left", data, "0 write\n0 key F6\n1.5 key V\n1.5 key F2\n1.5 picture one-left\n1.5 write\n1.5 key V\n1.5 picture all-again\n");
+    c = camera_written(0);
+    check(eldreda_in_further("one-left", &c, 1.5) && written_to_wear(1, LINDVERNE, "Moonlit") && written_to_wear(1, DRACAENE, "Moonlit"), "the test itself: she alone is not in Moonlit");
+    check(all_seen_in("all-again", &c, 1.5, MOONLIT, MOONLIT, MOONLIT), "then V takes her there too, and sends nobody back");
 }
 
 /* It is there at once in this outfit, without another file. */
@@ -352,12 +356,12 @@ static void without_some(const wchar_t *data)
         char says[256];
         sprintf_s(says, sizeof says, "damaged 6_characters_and_dance/Eldreda." FURTHER_NAME ".outfit: %s", WHY[i]);
         check(strstr(shown, says) != NULL, says);
-        check(written_to_wear(1, ELDREDA, "Moonlit") && written_to_wear(2, ELDREDA, "default") && written_to_wear(3, ELDREDA, "Moonlit"), "if her third outfit is wrong, she keeps the other two");
+        check(written_to_wear(1, ELDREDA, "Moonlit") && written_to_wear(2, ELDREDA, "default") && written_to_wear(3, ELDREDA, "Moonlit"), "if her further outfit is wrong, she keeps the other two");
     }
     swprintf_s(path, MAX_PATH, L"%s\\%s", data, FURTHER_FILE);
     DeleteFileW(path);
     show("further-missing", data, SCRIPT);
-    check(strstr(shown, "missing 6_characters_and_dance/Eldreda." FURTHER_NAME ".outfit") && !strstr(shown, "damaged "), "a third outfit that is not there is named");
+    check(strstr(shown, "missing 6_characters_and_dance/Eldreda." FURTHER_NAME ".outfit") && !strstr(shown, "damaged "), "a further outfit that is not there is named");
     check(written_to_wear(1, ELDREDA, "Moonlit") && written_to_wear(2, ELDREDA, "default"), "and she keeps the other two");
     write_further(data);
 
@@ -365,7 +369,7 @@ static void without_some(const wchar_t *data)
     DeleteFileW(path);
     show("further-no-moonlit", data, SCRIPT);
     check(strstr(shown, "missing ") && written_to_wear(1, ELDREDA, FURTHER_NAME) && written_to_wear(2, ELDREDA, "default") && written_to_wear(3, ELDREDA, "default"),
-          "without her Moonlit file her key goes to the third outfit alone, and V passes over her");
+          "without her Moonlit file her key goes to the further outfit alone, and V passes over her");
     write_character(data, ELDREDA, 1, NO_FAULT);
 
     dance_file = text_with_further(data, 1);
@@ -388,7 +392,7 @@ static void driven_lines(char *to, size_t room)
 static void driven_in_further(const wchar_t *data)
 {
     static const char GOES[] = "0 key 1\n0 press S\n1 %s\n1 %s\n1 feet\n1 swing\n1.5 feet\n1.5 swing\n2 release S\n2 press D\n2.7 feet\n2.7 swing\n2.7 write\n4 release D\n6 swing\n6 write\n";
-    static char in_default[65536], in_third[65536], script[1024];
+    static char in_default[65536], in_further_one[65536], script[1024];
     swinging = 1;
     write_legged(data, ELDREDA, 0);
     write_further(data);
@@ -399,9 +403,9 @@ static void driven_in_further(const wchar_t *data)
     check(strstr(in_default, "feet Eldreda runs ") && strstr(in_default, "swing Eldreda 1.000 "), "the test itself: she runs, and something swings");
     sprintf_s(script, sizeof script, GOES, "key F2", "key F2");
     show("further-driven", data, script);
-    driven_lines(in_third, sizeof in_third);
+    driven_lines(in_further_one, sizeof in_further_one);
     check(!strstr(shown, "damaged ") && written_to_wear(0, ELDREDA, FURTHER_NAME) && written_to_wear(1, ELDREDA, FURTHER_NAME), "she wears it while she is driven");
-    check(!strcmp(in_default, in_third), "she is driven in it as in her default outfit, and all that swings does as well");
+    check(!strcmp(in_default, in_further_one), "she is driven in it as in her default outfit, and all that swings does as well");
     swinging = 0;
     dance_file = NULL;
 }

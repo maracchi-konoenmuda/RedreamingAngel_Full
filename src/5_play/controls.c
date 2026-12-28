@@ -135,7 +135,7 @@ static void name_the_dancers(const struct dance_text *text)
         wchar_t name[TEXT_ROOM];
         if (!MultiByteToWideChar(CP_UTF8, 0, text->dancers[i].name, -1, name, TEXT_ROOM)) continue;
         const struct dancer_text *who = &text->dancers[i];
-        const wchar_t *into = !who->further_outfit ? L"Moonlit, or back" : who->outfit ? L"Moonlit, then into her third outfit, then back" : L"her other outfit, or back";
+        const wchar_t *into = !who->further_outfit ? L"Moonlit, or back" : who->outfit ? L"Moonlit, then into her further outfit, then back" : L"her other outfit, or back";
         if (who->outfit || who->further_outfit) swprintf_s(changes[i], _countof(changes[i]), L"changes %s into %s", name, into);
         size_t keys_used = wcslen(choosing_keys), used = wcslen(chooses);
         swprintf_s(choosing_keys + keys_used, _countof(choosing_keys) - keys_used, L"%s%d", i ? L", " : L"", i + 1);
