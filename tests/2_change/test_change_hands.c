@@ -63,20 +63,59 @@ static void a_hand_goes_no_further_than_it_can(void)
     check(refused("change 290-480 Eldreda left-hand bend thumb 100\n", "than it can"), "what no wrist comes near to is refused");
 }
 
+/* How far a hand is turned from one whose palm looks there and whose fingers point there, degrees. Both ways: square to each other, in the room. */
+static double turned_from(const struct posed *p, int right, struct place palm, struct place fingers)
+{
+    const struct place x = by(one_long(fingers), -1), y = one_long(palm);
+    return apart(p->round[HAND + right * RIGHT], to_axes(x, y, square_to(x, y)));
+}
+
+/* Where the wrist can go is known from they_move, by which her arm goes: over these frames the forearm lies between (-0.46, -0.13, 0.88) and (-0.12, -0.02, 0.99), and in the room and against it the hand then has to be
+ *     palm to the right and down, fingers ahead        2 to 45 degrees back, 19 to the thumb to 16 to the little finger, twisted by -33 to 16
+ *     palm to the floor, fingers right and ahead       2 to the palm to 42 back, 14 to 40 to the little finger, twisted by -78 to -46
+ * and a wrist can go 85 back, 80 to the palm, 30 to the thumb, 45 to the little finger, and twist by 95. */
 static void a_palm_looks_where_it_is_told(void)
 {
-    struct result r = changed("change 290-480 Dracaene left-hand palm back fingers right+right+down\n", "palm");
-    double most = 0, arm = 0;
-    struct posed first = at_frame(&r, DRACAENE, 0, 310);
-    for (int outfit = 0; outfit < 2; outfit++) for (int f = 310; f <= 460; f += 5) {
-        struct posed p = at_frame(&r, DRACAENE, outfit, f);
-        most = fmax(most, fmax(degrees_between(palm_to(&p, 0), (struct place){ 0, 0, -1 }), degrees_between(fingers_to(&p, 0), (struct place){ -2, -1, 0 })));
-        arm = fmax(arm, degrees_between(arm_to(&p, 0), arm_to(&first, 0)));
+    static const struct { const char *line, *into; struct place palm, fingers; } CAN[] = {
+        { "change 290-480 Dracaene left-hand palm right+down fingers front\n", "palm", { -1, -1, 0 }, { 0, 0, 1 } },
+        { "change 290-480 Dracaene left-hand palm down fingers right+front\n", "palm-to-floor", { 0, -1, 0 }, { -1, 0, 1 } },
+    };
+    for (int k = 0; k < _countof(CAN); k++) {
+        struct result r = changed(CAN[k].line, CAN[k].into);
+        double most = 0, arm = 0;
+        struct posed first = at_frame(&r, DRACAENE, 0, 310);
+        for (int outfit = 0; outfit < 2; outfit++) for (int f = 310; f <= 460; f += 5) {
+            struct posed p = at_frame(&r, DRACAENE, outfit, f);
+            most = fmax(most, turned_from(&p, 0, CAN[k].palm, CAN[k].fingers));
+            arm = fmax(arm, degrees_between(arm_to(&p, 0), arm_to(&first, 0)));
+        }
+        if (most > 0.1 || arm < 15) printf("  %.2f degrees from it, while the forearm goes by %.0f\n", most, arm);
+        check(most <= 0.1 && arm >= 15, "palm and fingers look where they are told in the room, while the arm goes on moving");
+        check(!strstr(said, "is held"), "and nothing is said of a wrist that is held");
+        check(arm_stays(&r, DRACAENE), "and the arm goes as before");
+        nothing_else_of(&r, DRACAENE, 290, 480, "a palm is held, and nothing else is touched or jumps");
+        free_result(&r);
     }
-    if (most > 0.1 || arm < 15) printf("  %.2f degrees from it, while the forearm goes by %.0f\n", most, arm);
-    check(most <= 0.1 && arm >= 15, "palm and fingers look where they are told in the room, while the arm goes on moving");
-    check(arm_stays(&r, DRACAENE), "and the arm goes as before");
-    nothing_else_of(&r, DRACAENE, 290, 480, "a palm is held, and nothing else is touched or jumps");
+}
+
+/* For a palm that looks straight back, with fingers to the right and a little down, this wrist would have to bend by 86.4 degrees to the palm at frame 449: 6.4 more than the 80 that it can. */
+static void a_palm_that_cannot_get_there_stays_at_the_limit(void)
+{
+    static const double CAN = 80, NEEDS = 86.4;
+    struct result r = changed("change 290-480 Dracaene left-hand palm back fingers right+right+down\n", "palm-out-of-reach");
+    double lacks = 0, bent = 0, says = 0;
+    for (int f = 310; f <= 460; f++) {
+        struct posed p = at_frame(&r, DRACAENE, 0, f);
+        lacks = fmax(lacks, turned_from(&p, 0, (struct place){ 0, 0, -1 }, (struct place){ -2, -1, 0 }));
+        bent = fmax(bent, degrees_between(fingers_to(&p, 0), arm_to(&p, 0)));
+    }
+    const char *at = strstr(said, "her left wrist is held, as it would bend by ");
+    if (at) sscanf(at, "her left wrist is held, as it would bend by %lf", &says);
+    if (fabs(lacks - (NEEDS - CAN)) > 0.2 || fabs(says - lacks) > 0.5 || fabs(bent - CAN) > 1) printf("  %.2f degrees from it, bent by %.1f, and it says %.0f\n", lacks, bent, says);
+    check(fabs(lacks - (NEEDS - CAN)) <= 0.2, "a palm that no wrist gets there falls short by as much as the arm's own way asks for");
+    check(fabs(bent - CAN) <= 1, "as the wrist stays at its limit");
+    check(fabs(says - lacks) <= 0.5, "and by how many degrees is said, to the nearest one");
+    nothing_else_of(&r, DRACAENE, 290, 480, "a wrist is held, and nothing else is touched or jumps");
     free_result(&r);
 }
 
@@ -116,6 +155,7 @@ int main(void)
     hands_bend_back();
     a_hand_goes_no_further_than_it_can();
     a_palm_looks_where_it_is_told();
+    a_palm_that_cannot_get_there_stays_at_the_limit();
     a_twist_is_shared_along_the_forearm();
     what_cannot_be();
     printf("%d right, %d wrong\n", passed, failed);
