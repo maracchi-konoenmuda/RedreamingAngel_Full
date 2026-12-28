@@ -53,6 +53,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `solve.c` | solves many equations at once |
 | `reading_file.c`, `bones.c` | read a `.reading`, and say how the outlines beside it are laid out; the skeleton that GEM-X reads: what hangs on what |
 | `seen.c` | what the AI models saw of a dancer, from a `.reading` or from the earlier files: joints, how her feet go in the picture, where she is hidden |
+| `read_figure.c` | the figure of the AI model that read the dancers: how high its feet are as it stands, and what lays it on the studio's floor |
 | `steady.c` | makes one reading of the three ways, by how steady each is |
 | `studio.c` | the camera of the rehearsal video, and where on the studio's floor a spot of its picture is |
 | `camera_moves.c` | how that camera moved, from the text file that `build\camera.exe` writes; and what a reading would be if it had not |

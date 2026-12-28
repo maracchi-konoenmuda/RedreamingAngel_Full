@@ -13,13 +13,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* The figure of the AI model as it stands: how far its hips are over the floor, and how far under them these lie; its thigh and its shin. All m. */
-#define HIPS_HIGH 0.965
-#define ANKLE_UNDER 0.882
-#define BALL_UNDER 0.930
-#define TIPS_UNDER 0.946
-const double READ_LEG = 0.415 + 0.385, READ_ANKLE = HIPS_HIGH - ANKLE_UNDER;
-
 /* What was read of her joints is evened out gently (even_gently), so that a sudden stop stays one: a bell curve took a fifth more frames for it. That curve has to be so many times wider than
  * the bells whose widths stand below, to take as much of the shaking: tried on Drop 1, whose true movement is known. With more the snap goes again, with less the shaking stays. */
 static const double WIDER = 1.3;
@@ -31,12 +24,10 @@ static const struct { enum part_of_body part; const char *joint; double evened; 
 };
 static const char *const SIDE_NAMES[SIDES] = { "Left", "Right" };
 static const char *const LEG_NAMES[LEG_JOINTS_OF_ONE] = { "Hips", "Leg", "Foot", "ToeBase", "ToeEnd" };
-static const double HIGH[LEG_JOINTS_OF_ONE] = { [AT_ANKLE] = HIPS_HIGH - ANKLE_UNDER, [AT_BALL] = HIPS_HIGH - BALL_UNDER, [AT_TIPS] = HIPS_HIGH - TIPS_UNDER };    /* m over the floor as it stands */
 
 /* The numbers from here on are those of the earlier project, which gives no reason for their size. The accepted sections were made with them; those are not carried over again.
  * What it does otherwise: evened over more pictures a quick step or a stop is lost, over fewer the reading's shaking stays. */
 static const double REST_EVENED = 1.6;                      /* pictures: her joints against her hips */
-enum { FLOOR_SHAKES = 41 }; static const double FLOOR_EVENED = 14;    /* pictures; how high her lowest foot is over the floor: slowly, so that a leap, which is shorter, stays one */
 enum { HIDDEN_JOINS = 8, HIDDEN_BESIDE = 6, WAY_SPEED = 4 };   /* pictures: a shorter one between two in which she is hidden belongs to them; and so many more on each side are not trusted;
                                                                   and over so many her speed there is taken. The more, the more of what was seen well is lost */
 static const double WAY_EVENED = 2;                            /* pictures */
@@ -85,33 +76,6 @@ static bool is_never_seen(const struct seen *s, const struct frames *lost, int l
     int begins = hips_first_frame(s);
     for (int i = 0; i < lost_count; i++) if (lost[i].first <= begins && lost[i].last >= begins + s->pictures - 1) return true;
     return false;
-}
-
-static double lowest(struct vec *const joints[LEG_JOINTS], int p, double size)    /* how high her feet are over how they are when she stands */
-{
-    double least = INFINITY;
-    for (int side = 0; side < SIDES; side++) for (int j = AT_ANKLE; j < LEG_JOINTS_OF_ONE; j++) least = fmin(least, joints[leg_on(j, side)][p].y - HIGH[j] * size);
-    return least;
-}
-
-/* As large as she has to be for her feet to be on the floor, seen from the camera; and then along the line of sight until they are. */
-static double set_on_floor(struct vec *const joints[LEG_JOINTS], int n, double height)
-{
-    double *row = room_for(n, sizeof *row), *even = room_for(n, sizeof *even);
-    const struct vec eye = { 0, height, 0 };
-    for (int p = 0; p < n; p++) row[p] = height / (height - lowest(joints, p, 1));
-    double size = middle_of(row, n);
-    for (int j = 0; j < LEG_JOINTS; j++) for (int p = 0; p < n; p++) joints[j][p] = plus_times(eye, minus(joints[j][p], eye), size);
-    for (int p = 0; p < n; p++) row[p] = lowest(joints, p, size);
-    even_shakes(row, n, FLOOR_SHAKES, even);
-    even_softly(even, n, FLOOR_EVENED, row);
-    for (int p = 0; p < n; p++) {
-        struct vec sight = minus(mix_vecs(joints[leg_on(AT_ANKLE, LEFT)][p], joints[leg_on(AT_ANKLE, RIGHT)][p], 0.5), eye), by = times(sight, -row[p] / sight.y);
-        for (int j = 0; j < LEG_JOINTS; j++) joints[j][p] = plus(joints[j][p], by);
-    }
-    free(row);
-    free(even);
-    return size;
 }
 
 /* From a picture to another on a smooth way that sets off and arrives as fast as she goes there. */
@@ -207,7 +171,9 @@ static bool take_part(const struct seen *s, const struct studio *studio, const s
     double legs = 0;
     for (int side = 0; side < SIDES; side++) for (int p = 0; p < n; p++)
         legs += long_is(minus(joints[leg_on(AT_LEG, side)][p], joints[LEG_JOINTS + side][p])) + long_is(minus(joints[LEG_JOINTS + side][p], joints[leg_on(AT_ANKLE, side)][p]));
-    part->size = set_on_floor(joints, n, studio->height);
+    struct vec *feet[SIDES][FEET_JOINTS];
+    for (int side = 0; side < SIDES; side++) for (int j = 0; j < FEET_JOINTS; j++) feet[side][j] = joints[leg_on(AT_ANKLE + j, side)];
+    part->size = read_onto_floor(joints, LEG_JOINTS, feet, n, studio->height);
     part->legs = legs / (SIDES * n) * part->size / READ_LEG;
     go_behind_another(s, joints);
     for (int j = 0; j < LEG_JOINTS; j++) {

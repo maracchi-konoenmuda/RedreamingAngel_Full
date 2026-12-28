@@ -4,6 +4,7 @@
  * Test:   tests/2_carry/test_carry.c */
 #pragma once
 #include "dance_text.h"
+#include "read_figure.h"
 #include "seen.h"
 #include "skeleton.h"
 
@@ -24,8 +25,6 @@ struct taken {
     double legs, feet;                       /* how long her own legs are, and how large her feet are then; 1 is the figure of the AI model */
     double legs_rounded;                     /* the same to a thousandth: by that she is laid on the stage */
 };
-
-extern const double READ_LEG, READ_ANKLE;    /* m, of the figure of the AI model: from hip to ankle, and how high the ankle is over the floor */
 
 /* begins: s of the song, the first frame of the movement. lost: frames of the timeline in which she cannot be seen at all. */
 bool taken_make(const struct seen *parts, int part_count, const struct studio *studio, double begins, struct stretch of, const struct frames *lost, int lost_count,
