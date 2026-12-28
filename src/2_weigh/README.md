@@ -22,10 +22,11 @@ Why it is done so, and what else was thought of: [ADR 0008](../../docs/adr/0008-
 | a limb changes its way too suddenly, or goes too fast | by more than in Drop 1, which the game's animators made; each of 16 places on her has its own limit, told in the length of her leg. In the air hips, chest and head may do so only a third as much |
 | she would fall | the middle of her weight is further out than her feet can carry it. Whoever stands is a pendulum the wrong way up; so what counts is where her feet are now, and less and less where they were before and will be: a single step, or a fall that the other foot catches, is none |
 | her weight goes as nothing pushes it | in the air it does not fall as a stone does, by more than 7 m/s2; or on the floor it is pushed aside harder than feet can push |
+| she floats over the floor | neither sole is on it, by more than 1.5 cm, and her height does not go as in a jump: she was read too high, and comes down |
 | one thing is in another | hands, arms, trunk, head, legs or shoes of hers or of two dancers, by more than skin gives way, or than in her own clips |
 | a joint is bent too far | further than in any of her clips, and in the frames of the dance that are accepted, and a little more |
 
-A pull begins only at such a limit. So a movement that is sound stays as it is to the last bit, and so does everything further than 40 frames from a fault, and all that is accepted.
+Only the frames within 40 of such a fault may change. Everything else stays as it is to the last bit, and so does all that is accepted. Within them the pulls begin a little before the limits named here, so that what is put right does not end just at the edge; so there, sound frames may change a little too.
 
 ## How it puts it right
 
@@ -38,13 +39,13 @@ Around a fault all of her may give: her hips may go elsewhere, and each of 22 bo
 
 When somebody leaves the floor and lands is told by the middle of the weight, not by the soles: it is the longest stretch that goes along one parabola. How high a jump goes follows from how long it takes, whatever her size; but none is made more than a quarter higher than it was read, as that would be another jump. It is told then as too low.
 
-Then it looks for the least that all springs together can pull. If a forearm crosses the other one, it stays on its side of it; if it went through, it is led round.
+Then it looks for the least that all springs together can pull. Once she goes otherwise, her feet, flights and reach are seen anew, and what is still wrong is worked at a second time. What it says in the end is what `--measure` finds in the dance that came out. If a forearm crosses the other one, it stays on its side of it; if it went through, it is led round.
 
 It is worked out for the default outfit; the other one gets the same.
 
 ## On the graphics card
 
-For three sections there are about half a million numbers to find, and each has to do with the others. The card does all frames at the same time. Without it all cores do the same, to the last bit, and take longer.
+For three sections there are about half a million numbers to find, and each has to do with the others. The card does all frames at the same time, in stretches of 128 frames of which each overlaps the next by half. Without it all cores do the same, to the last bit, and take longer.
 
 ## The files
 

@@ -12,7 +12,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { ROUNDS = 60, STEPS = 30, TRIES = 4 };                 /* pulls are taken anew so often at the most; steps of the method in each round; and so often a step is halved that made nothing better */
+enum { ROUNDS = 60, STEPS = 200, PEEKS = 10, TRIES = 4 };    /* pulls are taken anew so often at the most; steps of the method in each round at the most, and after so many it looks whether they are enough; and so often a step is halved that made nothing better */
+static const double ENOUGH = 1e-4;                           /* of what the first step had left to do: with less left, another step is not worth it */
 static const double HARDLY = 1e-3;                           /* of all that pulls: after three rounds that win less it is done */
 static const double CAREFUL_FIRST = 1, BOLDER = 3, MOST_CAREFUL = 1e6;    /* how firmly a step is kept small: less after one that was good as a whole, more after one of which only a share was */
 
@@ -29,7 +30,8 @@ static void take_room(struct weighed *w)
     w->pulls = room_for(all, sizeof *w->pulls);
     w->goes = room_for(all, sizeof *w->goes);
     w->nears = room_for(all, sizeof *w->nears);
-    w->bands = room_for(all, sizeof *w->bands);
+    w->bands = room_for(2 * all, sizeof *w->bands);
+    w->halves = room_for(2 * numbers, sizeof *w->halves);
     w->spots = room_for(w->stand_count, sizeof *w->spots);
     w->parts = room_for(all, sizeof *w->parts);
     w->sums = room_for(all / W_SUMS + 1, sizeof *w->sums);
@@ -37,7 +39,7 @@ static void take_room(struct weighed *w)
 }
 static void leave_room(struct weighed *w)
 {
-    void *const rows[] = { w->is, w->was, w->step, w->left, w->guess, w->along, w->pushed, w->poses, w->pulls, w->goes, w->nears, w->bands, w->spots, w->parts, w->sums, w->scalars };
+    void *const rows[] = { w->is, w->was, w->step, w->left, w->guess, w->along, w->pushed, w->poses, w->pulls, w->goes, w->nears, w->bands, w->halves, w->spots, w->parts, w->sums, w->scalars };
     for (int k = 0; k < _countof(rows); k++) free(rows[k]);
 }
 
@@ -50,6 +52,11 @@ static void now(struct doer *d, enum w_stage stage, double by)
 #pragma omp parallel for schedule(static)
     for (i = 0; i < count; i++) w_do(&d->w, stage, i, by);
 }
+static const double *scalars_of(struct doer *d)
+{
+    if (d->asks && !d->failed) d->failed = !d->asks->weighed_scalars(d->there, d->w.scalars);
+    return d->w.scalars;
+}
 static double all_that_pulls(struct doer *d)
 {
     now(d, W_POSES, 0);
@@ -57,8 +64,7 @@ static double all_that_pulls(struct doer *d)
     now(d, W_PULLS, 0);
     now(d, W_SOME, 0);
     now(d, W_ALL_IS, 0);
-    if (d->asks && !d->failed) d->failed = !d->asks->weighed_scalars(d->there, d->w.scalars);
-    return d->w.scalars[W_IS];
+    return scalars_of(d)[W_IS];
 }
 
 /* ---- The rounds ---- */
@@ -69,11 +75,17 @@ static void find_step(struct doer *d, double careful)
     now(d, W_BEGIN, 0);
     now(d, W_NEARS, careful);
     now(d, W_BANDS, 0);
-    for (int k = 0; k < STEPS; k++) {
+    double first = 0;
+    for (int k = 0; k < STEPS && !d->failed; k++) {
         now(d, W_GUESS, 0);
         now(d, W_LEFTS, 0);
         now(d, W_SOME, 0);
         now(d, W_ALL_LEFT, k);
+        if (k % PEEKS == 0) {
+            const double left = scalars_of(d)[W_LEFT];
+            if (!k) first = left;
+            else if (left <= ENOUGH * first) return;
+        }
         now(d, W_ALONG, 0);
         now(d, W_GOES, 0);
         now(d, W_PULLED, 0);
@@ -127,6 +139,24 @@ void rounds_work(const struct known *k, struct worked_out *out)
     out->is = d.w.is;
     d.w.is = NULL;
     leave_room(&d.w);
+}
+
+double *rounds_together(const struct known *k, double *first, double *then)
+{
+    if (!first) return then;
+    for (int i = 0; i < w_all(&k->w); i++) {
+        double *was = first + (size_t)i * NUMBERS;
+        const double *u = then + (size_t)i * NUMBERS;
+        w_to(was, plus(w_vec(was), w_vec(u)));
+        for (int b = 1; b <= WEIGHED_BONES; b++) {
+            const struct vec more = w_vec(u + 3 * b);
+            if (more.x == 0 && more.y == 0 && more.z == 0) continue;
+            const struct quat q = w_both(w_turn_of(more), w_turn_of(w_vec(was + 3 * b)));
+            w_to(was + 3 * b, times(vec_is(q.x, q.y, q.z), 2 / q.w));
+        }
+    }
+    free(then);
+    return first;
 }
 
 struct w_pulls *rounds_look(const struct known *k, const struct w_limits *limits, const double *is)

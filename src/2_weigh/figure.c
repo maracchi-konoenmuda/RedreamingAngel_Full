@@ -98,6 +98,8 @@ static void find_soles(const struct body *b, struct w_figure *f)
 enum { R_HIPS, R_BELLY, R_CHEST, R_HEAD, R_UPPER_ARM, R_FOREARM, R_PALM, R_THIGH, R_CALF, R_SHOE, R_TOES, R_OF_A_SIDE = R_TOES + 1 - R_UPPER_ARM, ROUNDS = R_UPPER_ARM + 2 * R_OF_A_SIDE };
 static int round_on(int is, int side) { return is + side * R_OF_A_SIDE; }
 
+struct vec figure_palm(const struct w_figure *f, int side) { return f->rounds[round_on(R_PALM, side)].to; }
+
 static double from_line(struct vec p, struct vec a, struct vec b)
 {
     struct vec ab = minus(b, a);

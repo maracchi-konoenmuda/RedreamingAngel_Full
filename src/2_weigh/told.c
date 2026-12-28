@@ -10,7 +10,7 @@ static const struct { const char *name, *unit; double by; } FAULTS[W_FAULTS] = {
     [W_SLIDES] = { "a standing foot is off its spot", "cm", 100 }, [W_IN_FLOOR] = { "a sole is in the floor", "cm", 100 },
     [W_LEAPS] = { "a limb changes its way too suddenly", "cm a frame", 100 }, [W_TOO_FAST] = { "a limb goes too fast", "cm a frame", 100 },
     [W_FALLS] = { "she would fall", "cm beyond what carries her", 100 }, [W_FLIES] = { "her weight goes as nothing pushes it", "m/s2", FRAMES_A_SECOND * FRAMES_A_SECOND },
-    [W_THROUGH] = { "one thing is in another", "cm", 100 }, [W_BENT] = { "a joint is bent too far", "degrees", 57.3 },
+    [W_FLOATS] = { "she floats over the floor", "cm", 100 }, [W_THROUGH] = { "one thing is in another", "cm", 100 }, [W_BENT] = { "a joint is bent too far", "degrees", 57.3 },
 };
 
 static const char *const BONES[W_CLAVICLE + W_OF_A_SIDE] = { "hips", "lower back", "back", "chest", "neck", "head", "shoulder", "upper arm", "forearm", "hand", "thigh", "calf", "foot", "toes" };

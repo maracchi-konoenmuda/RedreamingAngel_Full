@@ -12,5 +12,8 @@ extern const int WEIGHED_PART[WEIGHED_BONES];                /* which part of he
 /* What is known of a pose: of each bone, where it is and how it is turned as the bone before it sees it; of the hips, on the stage. */
 void figure_seen(const struct body *b, const struct w_figure *f, const struct posed *p, struct vec mark, struct vec place[WEIGHED_BONES], struct quat turn[WEIGHED_BONES]);
 
+/* Where her fingers begin on her palm, as her hand sees it. */
+struct vec figure_palm(const struct w_figure *f, int side);
+
 /* accepted: which frames of her dance are; learned from as her clips are. */
 void figure_take(const struct body *b, const bool *accepted, struct w_figure *f);

@@ -12,8 +12,11 @@ struct known {
     struct w_given *given;
     struct w_figure *figures;
     struct w_stand *stands;
+    double built[MOST_DANCERS][W_SIDES];                     /* m; how high the ball of each foot is as she is built */
 };
 
 /* first: which frame of the timeline the first of these frames is. */
 void known_take(const struct dancing *dancers, int dancer_count, int frames, const struct dance_text *text, int first, struct known *k);
+/* The same of how they go once these numbers were put on them. What they hold, and where they look, stays as it was at first. No frame is free then. */
+void known_again(struct known *k, const double *is);
 void known_leave(struct known *k);

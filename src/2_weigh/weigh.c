@@ -18,6 +18,7 @@
 #include <stdlib.h>
 
 static const wchar_t BEHIND[] = L", weighed";                /* what its folder has behind the name of the section */
+enum { TIMES = 2 };                                          /* what is still wrong once she goes otherwise, with feet, flights and reach seen anew, is worked at a second time */
 enum { BESIDE = 90, AROUND = 40 };                           /* frames: so many before and after are looked at, and stay; and so many around a fault may change, in which a correction comes and goes */
 
 static struct anew all;
@@ -68,21 +69,31 @@ static bool run(const struct anew_words *words, bool measures, char *why)
     struct w_pulls *pulls = rounds_look(&k, &SEEN, NULL);
     tell_faults(&k, pulls, counts, all.text, first + all.begins, measures, &before);
     if (measures) return true;
-    const int free_count = free_around(&k, pulls, may);
-    free(pulls);
-    if (!free_count) printf("  nothing is wrong: all stay as they are\n");
-    else {
+    double *is = NULL, took = 0;                             /* all that was found, of all times together */
+    int free_count = 0, rounds = 0;
+    bool by_card = true;
+    for (int t = 0, count_now; t < TIMES && (count_now = free_around(&k, pulls, may)) > 0; t++) {
         struct worked_out out;
         rounds_work(&k, &out);
-        pulls = rounds_look(&k, &SEEN, out.is);
+        if (!t) free_count = count_now;
+        rounds += out.rounds;
+        took += out.took;
+        by_card &= out.by_card;
+        known_again(&k, out.is);
+        is = rounds_together(&k, is, out.is);
+        free(pulls);
+        pulls = rounds_look(&k, &SEEN, NULL);
+    }
+    if (!free_count) printf("  nothing is wrong: all stay as they are\n");
+    else {
         tell_faults(&k, pulls, counts, all.text, first + all.begins, false, &after);
-        printf("  %d frames of the dancers may change; %d rounds %s took %.1f s\n", free_count, out.rounds, out.by_card ? "on the graphics card" : "without the graphics card", out.took);
+        printf("  %d frames of the dancers may change; %d rounds %s took %.1f s\n", free_count, rounds, by_card ? "on the graphics card" : "without the graphics card", took);
         tell_before_and_after(&before, &after);
         tell_faults(&k, pulls, counts, all.text, first + all.begins, true, &after);
         for (int i = 0; i < count; i++) for (int o = 0; o < all.dancers[i].outfits; o++) {
             tracks_begin(&tracks[i][o], &all.dancers[i].dances[o], o + 1 < all.dancers[i].outfits ? &all.dancers[i].dances[o + 1] : NULL);
         }
-        for (int i = 0; i < count; i++) for (int o = 0; o < all.dancers[i].outfits; o++) if (!put_on(&bodies[i][o], &k, i, out.is, first, &tracks[i][o], o > 0, why)) return false;
+        for (int i = 0; i < count; i++) for (int o = 0; o < all.dancers[i].outfits; o++) if (!put_on(&bodies[i][o], &k, i, is, first, &tracks[i][o], o > 0, why)) return false;
         for (int i = 0; i < count; i++) for (int o = all.dancers[i].outfits - 1; o >= 0; o--) tracks_settle(&tracks[i][o]);
     }
     return anew_keep(&all, why);

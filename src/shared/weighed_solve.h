@@ -5,8 +5,8 @@
  *
  * A pull is taken to grow evenly with the numbers for one step. Then the best step solves as many equations as there are numbers, a million and more. They are never written
  * down: w_take_goes says how all of her goes if her numbers do, and w_take_back, the other way round, what forces on her come to for the numbers. That is enough for the method of
- * conjugate gradients. It needs the fewer rounds the better one guesses beforehand: each number by itself, over all frames at once, is solved exactly, as in a row of
- * frames only neighbours have to do with each other. So what is mended in one frame reaches the frames around it in one round, and not frame by frame.
+ * conjugate gradients. It needs the fewer rounds the better one guesses beforehand: each number by itself, over many frames at once, is solved exactly, as in a row of
+ * frames only neighbours have to do with each other. So what is mended in one frame reaches the frames around it in one step, and not frame by frame.
  *
  * What is within its limit does not pull, and so a step knows nothing of it, and may go far beyond. Whoever finds that all got worse by a step takes the next one more carefully.
  *
@@ -211,14 +211,30 @@ BOTH_WAYS void w_take_near(const struct weighed *w, int i, double careful)
     }
 }
 
-/* One number of one dancer over all frames: what has to do with what is a band of three beside each other, and solved once from the first frame to the last. */
-BOTH_WAYS void w_take_band(const struct weighed *w, int column)
+/* One number of one dancer over a stretch of frames: what has to do with what is a band of three beside each other, and solved once from the first frame to the last.
+ * What is wrong in a frame reaches some ten frames around it, and each frame is well inside of one of its two stretches. So both together guess about as well as one over all frames would,
+ * and none has to wait for more than its own stretch, which is what the card needs. */
+struct w_stretch { int number, from, first, after, slot; };  /* from: which is the dancer's first frame of all; slot: which of the two of a frame */
+BOTH_WAYS int w_stretches(const struct weighed *w) { return (w->frames + W_HALF - 1) / W_HALF + 1; }    /* of one dancer: the first and the last are only halves */
+BOTH_WAYS struct w_stretch w_stretch_of(const struct weighed *w, int piece)
 {
-    const int n = column % NUMBERS, from = column / NUMBERS * w->frames;
+    const int which = piece / NUMBERS, here = which % w_stretches(w);
+    struct w_stretch s;
+    s.number = piece % NUMBERS;
+    s.from = which / w_stretches(w) * w->frames;
+    s.first = here ? (here - 1) * W_HALF : 0;
+    s.after = (here + 1) * W_HALF < w->frames ? (here + 1) * W_HALF : w->frames;
+    s.slot = here % 2;
+    return s;
+}
+BOTH_WAYS void w_take_band(const struct weighed *w, int piece)
+{
+    const struct w_stretch s = w_stretch_of(w, piece);
+    const int n = s.number;
     double one = 0, two = 0, before = 0, before_that = 0, one_before = 0;    /* what this frame has to do with the one before and the one before that; and these two solved */
-    for (int f = 0; f < w->frames; f++) {
-        const int i = from + f;
-        const bool here = w->given[i].is_free, b1 = f > 0 && w->given[i - (f > 0)].is_free, b2 = f > 1 && w->given[i - (f > 1 ? 2 : 0)].is_free;
+    for (int f = s.first; f < s.after; f++) {
+        const int i = s.from + f;
+        const bool here = w->given[i].is_free, b1 = f > s.first && w->given[i - (f > s.first)].is_free, b2 = f > s.first + 1 && w->given[i - (f > s.first + 1 ? 2 : 0)].is_free;
         double now = 1;
         one = two = 0;
         if (here) {
@@ -230,7 +246,7 @@ BOTH_WAYS void w_take_band(const struct weighed *w, int column)
         }
         const double by_two = b2 && here ? two / before_that : 0, by_one = b1 && here ? (one - by_two * before_that * one_before) / before : 0;
         const double left = now - by_one * by_one * before - by_two * by_two * before_that, least = now * 1e-12;
-        struct w_band *to = &w->bands[i];
+        struct w_band *to = &w->bands[2 * i + s.slot];
         to->of[n][0] = left > least ? left : least;
         to->of[n][1] = by_one;
         to->of[n][2] = by_two;
@@ -239,24 +255,24 @@ BOTH_WAYS void w_take_band(const struct weighed *w, int column)
         one_before = by_one;
     }
 }
-BOTH_WAYS void w_take_guess(const struct weighed *w, int column)
+BOTH_WAYS void w_take_guess(const struct weighed *w, int piece)
 {
-    const int n = column % NUMBERS, from = column / NUMBERS * w->frames;
+    const struct w_stretch s = w_stretch_of(w, piece);
+    const int n = s.number;
+    double *half = w->halves + (long long)s.from * 2 * NUMBERS + s.slot * NUMBERS + n;
     double before = 0, before_that = 0;
-    for (int f = 0; f < w->frames; f++) {
-        const double *k = w->bands[from + f].of[n];
-        const long long at = (long long)(from + f) * NUMBERS + n;
-        const double is = w->left[at] - k[1] * before - k[2] * before_that;
-        w->guess[at] = is;
+    for (int f = s.first; f < s.after; f++) {
+        const double *k = w->bands[2 * (s.from + f) + s.slot].of[n];
+        const double is = w->left[(long long)(s.from + f) * NUMBERS + n] - k[1] * before - k[2] * before_that;
+        half[(long long)f * 2 * NUMBERS] = is;
         before_that = before;
         before = is;
     }
     double next = 0, after = 0, next_one = 0, next_two = 0, after_two = 0;
-    for (int f = w->frames - 1; f >= 0; f--) {
-        const double *k = w->bands[from + f].of[n];
-        const long long at = (long long)(from + f) * NUMBERS + n;
-        const double is = w->guess[at] / k[0] - next_one * next - after_two * after;
-        w->guess[at] = is;
+    for (int f = s.after - 1; f >= s.first; f--) {
+        const double *k = w->bands[2 * (s.from + f) + s.slot].of[n];
+        const double is = half[(long long)f * 2 * NUMBERS] / k[0] - next_one * next - after_two * after;
+        half[(long long)f * 2 * NUMBERS] = is;
         after = next;
         next = is;
         after_two = next_two;
@@ -270,7 +286,7 @@ BOTH_WAYS void w_take_guess(const struct weighed *w, int column)
 BOTH_WAYS int w_count_of(const struct weighed *w, int stage)    /* how many pieces it has */
 {
     const int all = w->dancers * w->frames;
-    return stage == W_SPOTS ? w->stand_count : stage == W_BANDS || stage == W_GUESS ? w->dancers * NUMBERS : stage == W_SOME ? (all + W_SUMS - 1) / W_SUMS : stage > W_SOME ? 1 : all;
+    return stage == W_SPOTS ? w->stand_count : stage == W_BANDS || stage == W_GUESS ? w->dancers * w_stretches(w) * NUMBERS : stage == W_SOME ? (all + W_SUMS - 1) / W_SUMS : stage > W_SOME ? 1 : all;
 }
 
 /* One piece of one stage. by: of W_TRY, how much of the step; of W_ALL_LEFT, 0 in the first round; of W_NEARS and W_BACK_OF_STEP, how careful it is. */
@@ -303,7 +319,13 @@ BOTH_WAYS void w_do(const struct weighed *w, int stage, int i, double by)
             w->left[from + n] -= w->scalars[W_STEP] * w->pushed[from + n];
         }
         break;
-    case W_LEFTS: for (int n = 0; n < NUMBERS; n++) sum += w->left[from + n] * w->guess[from + n]; w->parts[i] = sum; break;
+    case W_LEFTS:
+        for (int n = 0; n < NUMBERS; n++) {
+            w->guess[from + n] = w->halves[2 * from + n] + w->halves[2 * from + NUMBERS + n];
+            sum += w->left[from + n] * w->guess[from + n];
+        }
+        w->parts[i] = sum;
+        break;
     case W_SOME: {
         const int all = w_all(w), first = i * W_SUMS, after = first + W_SUMS < all ? first + W_SUMS : all;
         for (int k = first; k < after; k++) sum += w->parts[k];

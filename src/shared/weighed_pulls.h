@@ -21,6 +21,13 @@ BOTH_WAYS void w_push(struct w_pulls *u, int bone, struct vec at, int other_her,
 BOTH_WAYS double w_beyond(double is, double may) { return is > may ? is - may : is < -may ? is + may : 0; }
 BOTH_WAYS void w_wrong(struct w_pulls *u, int fault, double by) { if (by > u->wrong[fault]) u->wrong[fault] = by; }
 
+/* How much of a push between two of them is hers to count, so that it counts once: the half of it, or all if the other one stays as she is; and none if she does herself. */
+BOTH_WAYS double w_share(const struct weighed *w, int i, int other_her)
+{
+    if (!w->given[i].is_free) return 0;
+    return other_her != i / w->frames && w->given[other_her * w->frames + w_frame(w, i)].is_free ? 0.5 : 1;
+}
+
 /* ---- Feet ---- */
 
 BOTH_WAYS void w_feet(const struct weighed *w, int i, struct w_pulls *u)
@@ -28,6 +35,8 @@ BOTH_WAYS void w_feet(const struct weighed *w, int i, struct w_pulls *u)
     const struct w_figure *fig = &w->figures[i / w->frames];
     const struct w_given *g = &w->given[i];
     const struct w_pose *p = &w->poses[i];
+    int lowest = 0;
+    struct vec low = vec_is(0, 1e9, 0);
     for (int side = 0; side < W_SIDES; side++) {
         const int foot = W_ON_SIDE(W_FOOT, side), toe = W_ON_SIDE(W_TOE, side), stand = g->stand[side];
         if (stand >= 0) {
@@ -45,10 +54,12 @@ BOTH_WAYS void w_feet(const struct weighed *w, int i, struct w_pulls *u)
         for (int k = side * W_SOLES / 2; k < (side + 1) * W_SOLES / 2; k++) {
             const struct vec at = w_on(p, fig->soles[k].bone, fig->soles[k].at);
             const double least = g->lift[side] > 0 ? g->lift[side] : -w->limits.in_floor;
+            if (at.y < low.y) { low = at; lowest = fig->soles[k].bone; }
             if (at.y < least) w_push(u, fig->soles[k].bone, at, -1, 0, at, vec_is(0, 1, 0), at.y - least, w->firm.floor, 1);
             if (at.y < -w->limits.in_floor) w_wrong(u, W_IN_FLOOR, -at.y);
         }
     }
+    if (g->floats > 0 && low.y > w->limits.floats) { w_push(u, lowest, low, -1, 0, low, vec_is(0, 1, 0), low.y - w->limits.floats, w->firm.floor, 1); w_wrong(u, W_FLOATS, low.y); }
 }
 
 /* ---- What is held, and where she looks ---- */
@@ -64,7 +75,7 @@ BOTH_WAYS void w_held(const struct weighed *w, int i, struct w_pulls *u)
         const struct vec at = w_on(p, tie->bone, tie->at), there = w_on(&w->poses[tie->other_her * w->frames + w_frame(w, i)], tie->other_bone, tie->there), off = minus(at, there);
         for (int k = 0; k < 3; k++) {
             const struct vec way = vec_is(k == 0, k == 1, k == 2);
-            if (inner(off, way) != 0) w_push(u, tie->bone, at, tie->other_her, tie->other_bone, there, way, inner(off, way), w->firm.tie * tie->firm, tie->other_her == me ? 1 : 0.5);
+            if (inner(off, way) != 0) w_push(u, tie->bone, at, tie->other_her, tie->other_bone, there, way, inner(off, way), w->firm.tie * tie->firm, w_share(w, i, tie->other_her));
         }
     }
     const struct vec nose = w_on(p, W_HEAD, fig->nose.at), off = minus(minus(nose, p->at[W_HEAD]), g->looks);
@@ -128,16 +139,17 @@ BOTH_WAYS void w_through(const struct weighed *w, int i, struct w_pulls *u)
         const double more = folded && (w_is_of_arm(fig->rounds[pair->one].bone) || w_is_of_arm(fig->rounds[pair->other].bone)) ? W_FOLDED : 0;
         const struct vec *kept = 0;
         for (int n = 0; n < g->kept_count; n++) if (g->kept[n].pair == k) kept = &g->kept[n].way;
-        w_out_of(w, p, &fig->rounds[pair->one], me, p, &fig->rounds[pair->other], pair->may + more, kept, 1, u);
+        w_out_of(w, p, &fig->rounds[pair->one], me, p, &fig->rounds[pair->other], pair->may + more, kept, g->is_free ? 1 : 0, u);
     }
     for (int other = 0; other < w->dancers; other++) {
+        const double share = w_share(w, i, other);
         const struct w_pose *op = &w->poses[other * w->frames + f];
         if (other == me || long_is(minus(p->at[W_HIPS], op->at[W_HIPS])) > W_NEAR_HER) continue;
         const struct w_figure *of = &w->figures[other];
         const bool tied = w_is_tied(g, me, other);           /* two who hold hands are to touch there */
         for (int a = 0; a < fig->round_count; a++) for (int b = 0; b < of->round_count; b++) {
             if (tied && w_is_of_arm(fig->rounds[a].bone) && w_is_of_arm(of->rounds[b].bone)) continue;
-            w_out_of(w, p, &fig->rounds[a], other, op, &of->rounds[b], 0, 0, 0.5, u);
+            w_out_of(w, p, &fig->rounds[a], other, op, &of->rounds[b], 0, 0, share, u);
         }
     }
 }
@@ -284,15 +296,17 @@ BOTH_WAYS void w_take_pulls(const struct weighed *w, int i)
     w->parts[i] += all;
 }
 
-/* A spot may move as a whole, by as much as its foot does in the middle; but not if she stays as she is in some of it. */
+/* A spot may move as a whole, to where ball and heel together pull the least; but not if she stays as she is in some of it. */
 BOTH_WAYS void w_take_spot(const struct weighed *w, int s)
 {
     const struct w_stand *stand = &w->stands[s];
+    const double ball = w->firm.spot * w->firm.spot, heel = w->firm.heel * w->firm.heel, all = (ball + heel) * (stand->after - stand->first);
     struct vec sum = w_zero();
     for (int f = stand->first; f < stand->after; f++) {
         const int i = stand->her * w->frames + f;
         if (!w->given[i].is_free) { w->spots[s] = w_zero(); return; }
-        sum = plus(sum, minus(w->poses[i].at[W_ON_SIDE(W_TOE, stand->side)], w->given[i].ball[stand->side]));
+        const struct vec off = minus(w->poses[i].at[W_ON_SIDE(W_TOE, stand->side)], w->given[i].ball[stand->side]), heel_off = minus(w->poses[i].at[W_ON_SIDE(W_FOOT, stand->side)], plus(w->given[i].ball[stand->side], w->given[i].heel[stand->side]));
+        sum = plus(sum, plus(times(off, ball), times(heel_off, heel)));
     }
-    w->spots[s] = vec_is(sum.x / (stand->after - stand->first), 0, sum.z / (stand->after - stand->first));
+    w->spots[s] = vec_is(sum.x / all, 0, sum.z / all);
 }

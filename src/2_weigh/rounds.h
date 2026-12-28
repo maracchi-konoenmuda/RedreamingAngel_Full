@@ -8,5 +8,8 @@
 struct worked_out { double *is; int rounds; double was, now, took; bool by_card; };    /* is: NUMBERS for each frame of each dancer, to be freed; was, now: all that pulls, as one number; took: s */
 void rounds_work(const struct known *k, struct worked_out *out);
 
+/* These numbers after those, as one; both are given up. first: NULL if there are none yet. */
+double *rounds_together(const struct known *k, double *first, double *then);
+
 /* What is wrong if the numbers are these; NULL: as she was. Of each frame of each dancer, to be freed. */
 struct w_pulls *rounds_look(const struct known *k, const struct w_limits *limits, const double *is);

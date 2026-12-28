@@ -47,7 +47,7 @@ struct card_weighed *weighed_begin(const struct weighed *w)
         room_on_card(c, t->step, (const double *)NULL, numbers) && room_on_card(c, t->left, (const double *)NULL, numbers) && room_on_card(c, t->guess, (const double *)NULL, numbers) &&
         room_on_card(c, t->along, (const double *)NULL, numbers) && room_on_card(c, t->pushed, (const double *)NULL, numbers) && room_on_card(c, t->poses, (const struct w_pose *)NULL, all) &&
         room_on_card(c, t->pulls, (const struct w_pulls *)NULL, all) && room_on_card(c, t->goes, (const struct w_goes *)NULL, all) && room_on_card(c, t->nears, (const struct w_near *)NULL, all) &&
-        room_on_card(c, t->bands, (const struct w_band *)NULL, all) && room_on_card(c, t->parts, (const double *)NULL, all) && room_on_card(c, t->sums, (const double *)NULL, all / W_SUMS + 1) &&
+        room_on_card(c, t->bands, (const struct w_band *)NULL, 2 * all) && room_on_card(c, t->halves, (const double *)NULL, 2 * numbers) && room_on_card(c, t->parts, (const double *)NULL, all) && room_on_card(c, t->sums, (const double *)NULL, all / W_SUMS + 1) &&
         room_on_card(c, t->scalars, (const double *)NULL, W_SCALARS)) return c;
     weighed_end(c);
     return NULL;

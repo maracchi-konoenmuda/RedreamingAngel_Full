@@ -13,6 +13,84 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* ---- In the air, or not on the floor ---- */
+
+/* How well the best parabola goes through some frames: how far one of them is off at the most, in m. bends: by how much a frame it falls the quicker. */
+static double parabola(const double *high, int first, int last, double *bends)
+{
+    const int n = last - first + 1;
+    double s2 = 0, s4 = 0, y = 0, ty = 0, tty = 0, worst = 0;
+    for (int i = 0; i < n; i++) { const double t = i - (n - 1) / 2.0, h = high[first + i]; s2 += t * t; s4 += t * t * t * t; y += h; ty += t * h; tty += t * t * h; }
+    const double bent = (n * tty - s2 * y) / (n * s4 - s2 * s2), at = (y - bent * s2) / n, goes = ty / s2;
+    for (int i = 0; i < n; i++) { const double t = i - (n - 1) / 2.0; worst = fmax(worst, fabs(high[first + i] - at - goes * t - bent * t * t)); }
+    *bends = -2 * bent;
+    return worst;
+}
+
+/* When she is in the air. Her soles do not say it: what was read is smoothed, so they come off the floor while she still pushes. The middle of her weight does: from the frame in which the floor lets her
+ * go to the one in which it takes her again it goes along one parabola. So it is the longest stretch that does so. If none does, as somebody pulled at her, it is the one that does so best.
+ * And how she falls there: as a stone, unless she would have to go up far higher than she was read. False if it is no jump at all. */
+static bool take_flight(struct w_given *g, const double *high, struct run air, double frame)
+{
+    static const double ALONG = 0.015, HIGHER = 1.25;        /* of how high she goes, off the parabola: with twice that much the frames in which she lands would count too; and of how high she was read: more would be another jump than the one that was danced */
+    static const double CARRIED = 0.4;                       /* of her weight; if the floor carries that much at an end of the parabola, she still pushes there, or already lands */
+    static const double FLOATS = 1;                          /* m/s2; whoever falls no quicker than that is not in a jump, however badly it was read, but floats over the floor */
+    enum { SEEN_LATE = 5 };                                  /* frames; so much later than her soles say she lands at the earliest, or takes off */
+    struct run best = { air.first + 2, air.after - 3 };
+    double least = INFINITY, falls = 0;
+    int longest = 0;
+    for (int from = air.first - 1; from <= air.first + SEEN_LATE; from++) for (int to = air.after - 1 - SEEN_LATE; to <= air.after; to++) {
+        double bends;
+        if (to - from + 1 < FLIES_FOR) continue;
+        const double off = parabola(high, from, to, &bends) / (fabs(bends) * (to - from) * (to - from) / 8);
+        if (bends <= 0 || (off <= ALONG ? longest > to - from + 1 || (longest == to - from + 1 && off >= least) : longest || off >= least)) continue;
+        if (off <= ALONG) longest = to - from + 1;
+        least = off;
+        best = (struct run){ from, to };
+        falls = bends / (frame * frame);
+    }
+    if (falls < FLOATS) return false;
+    const double bends = falls * frame * frame;
+    while (best.after - best.first > FLIES_FOR && high[best.first] + high[best.first + 2] - 2 * high[best.first + 1] + bends > CARRIED * bends) best.first++;
+    while (best.after - best.first > FLIES_FOR && high[best.after] + high[best.after - 2] - 2 * high[best.after - 1] + bends > CARRIED * bends) best.after--;
+    for (int i = best.first + 1; i < best.after; i++) g[i].falls = fmin(W_FALLS_BY, HIGHER * falls);
+    return true;
+}
+
+/* How high the lowest corner of a sole is; at: all of them. */
+static double sole_is(const struct w_figure *f, const struct w_pose *p, int side, struct vec at[W_SOLES / 2])
+{
+    double low = INFINITY;
+    for (int s = 0; s < W_SOLES / 2; s++) { const struct w_place *sole = &f->soles[side * W_SOLES / 2 + s]; at[s] = w_on(p, sole->bone, sole->at); low = fmin(low, at[s].y); }
+    return low;
+}
+
+/* Where neither sole is on the floor: she jumps, or was read too high and only floats over it. */
+static void take_air(struct known *k, int her)
+{
+    enum { NO_JUMP = 60 };                                   /* frames; to be in the air for so long somebody would have to jump 1.2 m high */
+    const int n = k->w.frames;
+    struct w_given *g = &k->given[her * n];
+    const struct w_pose *p = &k->w.poses[her * n];
+    double *high = room_for(n, sizeof *high), *low = room_for(n, sizeof *low);
+    bool *off = room_for(n, sizeof *off);
+    for (int i = 0; i < n; i++) {
+        struct vec at[W_SOLES / 2];
+        high[i] = p[i].middle.y;
+        low[i] = fmin(sole_is(&k->figures[her], &p[i], LEFT, at), sole_is(&k->figures[her], &p[i], RIGHT, at));
+        off[i] = low[i] >= ON_THE_FLOOR;
+    }
+    for (struct run air = { 0 }; next_run(off, n, &air);) {
+        const int length = air.after - air.first;
+        const bool ends = air.first > 0 && air.after < n;    /* otherwise nobody sees where she comes from, or goes */
+        if (length < FLIES_FOR || (!ends && length < NO_JUMP) || (ends && length < NO_JUMP && take_flight(g, high, air, k->w.frame))) continue;
+        for (int i = air.first; i < air.after; i++) g[i].floats = low[i] - PULLED.floats;
+    }
+    free(high);
+    free(low);
+    free(off);
+}
+
 /* ---- Where each foot stands ---- */
 
 static const double STANDS_LOW = 0.025, STANDS_SLOW = 0.0022, GOES_ON = 0.0035;    /* m over where a ball is as she is built; and m over the floor from one frame to the next: slower than the first it comes to stand, and faster than the second it no longer does */
@@ -44,13 +122,15 @@ static void find_stands(struct known *k, int her, int side, double built, const 
             const double goes = fmin(hypot(before.x, before.z), hypot(next.x, next.z));    /* the slower of both: the frame in which it lands or lifts belongs to the stand */
             now = ball[f].y - built < STANDS_LOW && goes < (stands ? GOES_ON : STANDS_SLOW);
         }
+        const bool leaps = now && stands && hypot(ball[f].x - ball[a].x, ball[f].z - ball[a].z) > SAME_SPOT;    /* in one frame, from one spot to the next */
         if (now && !stands) first = f;
-        if (!now && stands && f - first >= STANDS_FOR) {
+        if ((!now || leaps) && stands && f - first >= STANDS_FOR) {
             struct w_stand *last = k->w.stand_count > from ? &k->stands[k->w.stand_count - 1] : NULL;
             const struct vec off = last ? minus(ball[first], ball[last->after - 1]) : UPWARDS;
             if (last && first - last->after <= NOT_LIFTED && hypot(off.x, off.z) < SAME_SPOT) last->after = f;
             else add_stand(k, room, (struct w_stand){ her, side, first, f });
         }
+        if (leaps) first = f;
         stands = now;
     }
 }
@@ -76,14 +156,6 @@ static void give_time(struct known *k, int her, int side, int from, const struct
     }
 }
 
-/* By how much a foot has to come up to be no deeper in the floor than it may. */
-static double comes_out(const struct w_figure *f, const struct w_pose *p, int side)
-{
-    double low = INFINITY;
-    for (int s = side * W_SOLES / 2; s < (side + 1) * W_SOLES / 2; s++) low = fmin(low, w_on(p, f->soles[s].bone, f->soles[s].at).y);
-    return fmax(-PULLED.in_floor - low, 0);
-}
-
 static void take_feet(struct known *k, int her, double built[SIDES], int *room)
 {
     const int n = k->w.frames;
@@ -93,7 +165,7 @@ static void take_feet(struct known *k, int her, double built[SIDES], int *room)
     for (int f = 0; f < n; f++) g[f].stand[LEFT] = g[f].stand[RIGHT] = -1;
     for (int side = 0; side < SIDES; side++) {
         const int from = k->w.stand_count;
-        for (int f = 0; f < n; f++) ball[f] = p[f].at[W_ON_SIDE(W_TOE, side)];
+        for (int f = 0; f < n; f++) { ball[f] = p[f].at[W_ON_SIDE(W_TOE, side)]; ball[f].y -= g[f].floats; }
         find_stands(k, her, side, built[side], ball, room);
         give_time(k, her, side, from, ball);
         for (int s = from; s < k->w.stand_count; s++) {
@@ -101,10 +173,11 @@ static void take_feet(struct known *k, int her, double built[SIDES], int *room)
             struct vec middle = { 0 };
             for (int f = first; f < after; f++) middle = plus_times(middle, ball[f], 1.0 / (after - first));
             for (int f = first; f < after; f++) {
+                struct vec soles[W_SOLES / 2];
                 const struct vec off = { ball[f].x - middle.x, 0, ball[f].z - middle.z };
                 g[f].stand[side] = s;
-                g[f].ball[side] = plus((struct vec){ middle.x, ball[f].y + comes_out(&k->figures[her], &p[f], side), middle.z }, times(off, fmin(1, MAY_GIVE / fmax(long_is(off), 1e-9))));
-                g[f].heel[side] = minus(p[f].at[W_ON_SIDE(W_FOOT, side)], ball[f]);
+                g[f].ball[side] = plus((struct vec){ middle.x, ball[f].y + fmax(-PULLED.in_floor - (sole_is(&k->figures[her], &p[f], side, soles) - g[f].floats), 0), middle.z }, times(off, fmin(1, MAY_GIVE / fmax(long_is(off), 1e-9))));
+                g[f].heel[side] = minus(p[f].at[W_ON_SIDE(W_FOOT, side)], p[f].at[W_ON_SIDE(W_TOE, side)]);
             }
         }
     }
@@ -113,52 +186,12 @@ static void take_feet(struct known *k, int her, double built[SIDES], int *room)
 
 /* ---- How far her feet can carry her ---- */
 
-/* How well the best parabola goes through some frames: how far one of them is off at the most, in m. bends: by how much a frame it falls the quicker. */
-static double parabola(const double *high, int first, int last, double *bends)
-{
-    const int n = last - first + 1;
-    double s2 = 0, s4 = 0, y = 0, ty = 0, tty = 0, worst = 0;
-    for (int i = 0; i < n; i++) { const double t = i - (n - 1) / 2.0, h = high[first + i]; s2 += t * t; s4 += t * t * t * t; y += h; ty += t * h; tty += t * t * h; }
-    const double bent = (n * tty - s2 * y) / (n * s4 - s2 * s2), at = (y - bent * s2) / n, goes = ty / s2;
-    for (int i = 0; i < n; i++) { const double t = i - (n - 1) / 2.0; worst = fmax(worst, fabs(high[first + i] - at - goes * t - bent * t * t)); }
-    *bends = -2 * bent;
-    return worst;
-}
-
-/* When she is in the air. Her soles do not say it: what was read is smoothed, so they come off the floor while she still pushes. The middle of her weight does: from the frame in which the floor lets her
- * go to the one in which it takes her again it goes along one parabola. So it is the longest stretch that does so. If none does, as somebody pulled at her, it is the one that does so best.
- * And how she falls there: as a stone, unless she would have to go up far higher than she was read. */
-static void take_flight(struct w_given *g, const double *high, struct run air, double frame)
-{
-    static const double ALONG = 0.015, HIGHER = 1.25;        /* of how high she goes, off the parabola: with twice that much the frames in which she lands would count too; and of how high she was read: more would be another jump than the one that was danced */
-    static const double CARRIED = 0.4;                       /* of her weight; if the floor carries that much at an end of the parabola, she still pushes there, or already lands */
-    enum { SEEN_LATE = 5 };                                  /* frames; so much later than her soles say she lands at the earliest, or takes off */
-    struct run best = { air.first + 2, air.after - 3 };
-    double least = INFINITY, falls = 0;
-    int longest = 0;
-    for (int from = air.first - 1; from <= air.first + SEEN_LATE; from++) for (int to = air.after - 1 - SEEN_LATE; to <= air.after; to++) {
-        double bends;
-        if (to - from + 1 < FLIES_FOR) continue;
-        const double off = parabola(high, from, to, &bends) / (fabs(bends) * (to - from) * (to - from) / 8);
-        if (bends <= 0 || (off <= ALONG ? longest > to - from + 1 || (longest == to - from + 1 && off >= least) : longest || off >= least)) continue;
-        if (off <= ALONG) longest = to - from + 1;
-        least = off;
-        best = (struct run){ from, to };
-        falls = bends / (frame * frame);
-    }
-    if (falls <= 0) falls = W_FALLS_BY;                      /* nothing of it looks like a jump */
-    const double bends = falls * frame * frame;
-    while (best.after - best.first > FLIES_FOR && high[best.first] + high[best.first + 2] - 2 * high[best.first + 1] + bends > CARRIED * bends) best.first++;
-    while (best.after - best.first > FLIES_FOR && high[best.after] + high[best.after - 2] - 2 * high[best.after - 1] + bends > CARRIED * bends) best.after--;
-    for (int i = best.first + 1; i < best.after; i++) g[i].falls = fmin(W_FALLS_BY, HIGHER * falls);
-}
-
 /* Whoever stands is a pendulum on its feet, the wrong way up: the middle of its weight is pushed away from the point through which the floor carries it, the quicker the further it is from
  * there. If one asks which ways of the middle never end in a fall, it comes to this: it has to be a mean over time of points in the soles, those now counting most, and those before
  * and behind less and less, by half in 0.2 s. So a single step, a lean into a move and a fall that the other foot catches in time are all possible, and to hang for long over no foot is not. */
 static void take_leans(struct known *k, int her)
 {
-    static const double TOUCHES = 0.02, ON_THE_FLOOR = 0.015;    /* m: a sole's corner so near to the floor carries, if the lowest of that foot is no higher than that */
+    static const double TOUCHES = 0.02;                      /* m: a sole's corner so near to the floor carries, if the lowest of that foot is on it */
     const int n = k->w.frames;
     struct w_given *g = &k->given[her * n];
     const struct w_pose *p = &k->w.poses[her * n];
@@ -169,10 +202,9 @@ static void take_leans(struct known *k, int her)
         high[i] = p[i].middle.y;
         for (int w = 0; w < W_WAYS; w++) reach[i][w] = -INFINITY;
         for (int side = 0; side < SIDES; side++) {
-            double low = INFINITY;
             struct vec at[W_SOLES / 2];
-            for (int s = 0; s < W_SOLES / 2; s++) { const struct w_place *sole = &f->soles[side * W_SOLES / 2 + s]; at[s] = w_on(&p[i], sole->bone, sole->at); low = fmin(low, at[s].y); }
-            for (int s = 0; low < ON_THE_FLOOR && s < W_SOLES / 2; s++) if (at[s].y < TOUCHES) for (int w = 0; w < W_WAYS; w++) reach[i][w] = fmax(reach[i][w], inner(at[s], k->w.ways[w]));
+            const double low = sole_is(f, &p[i], side, at) - g[i].floats;
+            for (int s = 0; low < ON_THE_FLOOR && s < W_SOLES / 2; s++) if (at[s].y - g[i].floats < TOUCHES) for (int w = 0; w < W_WAYS; w++) reach[i][w] = fmax(reach[i][w], inner(at[s], k->w.ways[w]));
             carried[i] = carried[i] || low < ON_THE_FLOOR;
         }
     }
@@ -184,7 +216,6 @@ static void take_leans(struct known *k, int her)
             const double share = (double)(i - air.first + 1) / (air.after - air.first + 1);
             reach[i][w] = from && to ? from[w] + (to[w] - from[w]) * share : from ? from[w] : to ? to[w] : INFINITY;
         }
-        if (air.after - air.first >= FLIES_FOR && air.after < n && air.first > 0) take_flight(g, high, air, k->w.frame);
     }
     const double slows = exp(-sqrt(W_FALLS_BY / fmax(middle_of(high, n), 0.3)) * k->w.frame);    /* by so much less the frame beside counts */
     for (int w = 0; w < W_WAYS; w++) {
@@ -224,7 +255,7 @@ static void take_ties(struct known *k, const struct dance_text *text, int first)
             bool is_held = false;                            /* the other one's line may say the same */
             for (int t2 = 0; t2 < k->given[i].tie_count; t2++) is_held |= k->given[i].ties[t2].bone == hand && k->given[i].ties[t2].other_her != t->dancer;
             if (is_held) continue;
-            const struct vec palm = w_on(&k->w.poses[i], hand, k->figures[t->dancer].rounds[k->figures[t->dancer].pairs[t->side ? 6 + 6 : 6].one].to);
+            const struct vec palm = w_on(&k->w.poses[i], hand, figure_palm(&k->figures[t->dancer], t->side));
             if (t->what == REACHES_HAND) tie(k, i, hand, palm, t->other, W_ON_SIDE(W_HAND, t->other_side), there);
             else tie(k, i, hand, palm, t->dancer, t->what == REACHES_CHEEK ? W_HEAD : W_HIPS, there);
         }
@@ -266,15 +297,53 @@ static void take_gives(struct known *k, int her)
 
 /* ---- All of it ---- */
 
+/* All that follows from how they go. text: NULL if what they hold, and where they look, is known already. */
+static void take_all(struct known *k, const struct dance_text *text, int first)
+{
+    const int all = w_all(&k->w), n = k->w.frames;
+    int i, room = 0;
+    double *is = room_for((size_t)all * NUMBERS, sizeof *is);
+    k->w.is = is;
+    k->w.poses = room_for(all, sizeof *k->w.poses);
+#pragma omp parallel for schedule(static)
+    for (i = 0; i < all; i++) {
+        struct w_given *g = &k->given[i];
+        w_take_pose(&k->w, i);
+        if (text) g->looks = minus(w_on(&k->w.poses[i], W_HEAD, k->figures[i / n].nose.at), k->w.poses[i].at[W_HEAD]);
+        g->is_free = false;
+        g->falls = g->floats = g->lift[LEFT] = g->lift[RIGHT] = 0;
+        g->kept_count = 0;
+    }
+    k->w.stand_count = 0;
+    free(k->stands);
+    k->stands = NULL;
+    for (int her = 0; her < k->w.dancers; her++) {
+        take_air(k, her);
+        take_feet(k, her, k->built[her], &room);
+        take_leans(k, her);
+        take_gives(k, her);
+    }
+    if (text) take_ties(k, text, first);
+    for (int her = 0; her < k->w.dancers; her++) passes_take(k, her);
+    k->w.stands = k->stands;
+    k->w.is = NULL;                                          /* whoever works on it has room of its own */
+    free(is);
+    free(k->w.poses);
+    k->w.poses = NULL;
+}
+
 void known_take(const struct dancing *dancers, int dancer_count, int frames, const struct dance_text *text, int first, struct known *k)
 {
     const size_t all = (size_t)dancer_count * frames;
-    int i, room = 0;
-    double *is = room_for(all * NUMBERS, sizeof *is);
+    int i;
     *k = (struct known){ .given = room_for(all, sizeof *k->given), .figures = room_for(dancer_count, sizeof *k->figures) };
-    k->w = (struct weighed){ .dancers = dancer_count, .frames = frames, .frame = 1.0 / FRAMES_A_SECOND, .limits = PULLED, .firm = FIRM, .figures = k->figures, .given = k->given, .is = is, .poses = room_for(all, sizeof *k->w.poses) };
+    k->w = (struct weighed){ .dancers = dancer_count, .frames = frames, .frame = 1.0 / FRAMES_A_SECOND, .limits = PULLED, .firm = FIRM, .figures = k->figures, .given = k->given };
     for (int w = 0; w < W_WAYS; w++) k->w.ways[w] = (struct vec){ cos(2 * HALF_ROUND * w / W_WAYS), 0, sin(2 * HALF_ROUND * w / W_WAYS) };
-    for (int her = 0; her < dancer_count; her++) figure_take(dancers[her].body, dancers[her].accepted, &k->figures[her]);
+    for (int her = 0; her < dancer_count; her++) {
+        const struct skeleton *s = &dancers[her].body->s;
+        figure_take(dancers[her].body, dancers[her].accepted, &k->figures[her]);
+        for (int side = 0; side < SIDES; side++) k->built[her][side] = s->at[s->is[on_side(TOE, side)]].y;
+    }
 #pragma omp parallel
     {
         struct posed p = { 0 };
@@ -282,29 +351,24 @@ void known_take(const struct dancing *dancers, int dancer_count, int frames, con
 #pragma omp for schedule(static)
         for (i = 0; i < dancer_count * frames; i++) {
             const int her = i / frames;
-            struct w_given *g = &k->given[i];
             if (her != of) { if (of >= 0) posed_end(&p); posed_begin(&p, &dancers[her].body->s); of = her; }
             posed_take(&p, dancers[her].moves, i % frames);
-            figure_seen(dancers[her].body, &k->figures[her], &p, dancers[her].mark, g->place, g->turn);
-            w_take_pose(&k->w, i);
-            g->looks = minus(w_on(&k->w.poses[i], W_HEAD, k->figures[her].nose.at), k->w.poses[i].at[W_HEAD]);
+            figure_seen(dancers[her].body, &k->figures[her], &p, dancers[her].mark, k->given[i].place, k->given[i].turn);
         }
         if (of >= 0) posed_end(&p);
     }
-    for (int her = 0; her < dancer_count; her++) {
-        const struct skeleton *s = &dancers[her].body->s;
-        double built[SIDES] = { s->at[s->is[on_side(TOE, LEFT)]].y, s->at[s->is[on_side(TOE, RIGHT)]].y };
-        take_feet(k, her, built, &room);
-        take_leans(k, her);
-        take_gives(k, her);
+    take_all(k, text, first);
+}
+
+void known_again(struct known *k, const double *is)
+{
+    for (int i = 0; i < w_all(&k->w); i++) {
+        const double *u = is + (size_t)i * NUMBERS;
+        struct w_given *g = &k->given[i];
+        g->place[W_HIPS] = plus(g->place[W_HIPS], w_vec(u));
+        for (int b = 0; b < WEIGHED_BONES; b++) g->turn[b] = w_unit(w_both(w_turn_of(w_vec(u + 3 + 3 * b)), g->turn[b]));
     }
-    take_ties(k, text, first);
-    for (int her = 0; her < dancer_count; her++) passes_take(k, her);
-    k->w.stands = k->stands;
-    k->w.is = NULL;                                          /* whoever works on it has room of its own */
-    free(is);
-    free(k->w.poses);
-    k->w.poses = NULL;
+    take_all(k, NULL, 0);
 }
 
 void known_leave(struct known *k)

@@ -29,11 +29,12 @@ enum {
     MOST_PUSHES = 72,            /* on one dancer in one frame */
     W_WHOLE = 4,                 /* pulls on all of her weight in one frame */
     W_NEAR = 6,                  /* of a number in a frame, the one before and the one behind it: which two have to do with each other */
+    W_HALF = 64,                 /* frames; the guess is worked out for twice as many at a time, and each frame is in two of these stretches */
     W_SUMS = 128,                /* so many frames are summed up at a time, and then these sums */
 };
 
 /* What is wrong, by the kinds in which it is told. */
-enum weighed_fault { W_SLIDES, W_IN_FLOOR, W_LEAPS, W_TOO_FAST, W_FALLS, W_FLIES, W_THROUGH, W_BENT, W_FAULTS };
+enum weighed_fault { W_SLIDES, W_IN_FLOOR, W_LEAPS, W_TOO_FAST, W_FALLS, W_FLIES, W_THROUGH, W_BENT, W_FLOATS, W_FAULTS };
 
 struct w_place { int bone; struct vec at; };                 /* on a bone, as that bone sees it */
 struct w_round { int bone; struct vec from, to; double thick; };    /* all that is no further than thick from the line between these two */
@@ -63,6 +64,7 @@ struct w_given {
     double falls;                                            /* m/s2; so she falls in the air, at the most as a stone does; 0 while the floor carries her */
     struct vec place[WEIGHED_BONES];                         /* as the bone before it sees it; of the hips in the room */
     struct quat turn[WEIGHED_BONES];
+    double floats;                                           /* m; so far she has to come down to stand on the floor, over which she only floats; 0 if she does not */
     int stand[W_SIDES];                                      /* which of the stands each foot is in; -1 if it is in none */
     struct vec ball[W_SIDES], heel[W_SIDES];                 /* m, in the room, of a foot that stands: where its ball belongs, and from there to its ankle */
     double lift[W_SIDES];                                    /* m; so high the soles of a foot on its way have to be at least */
@@ -79,6 +81,7 @@ struct w_stand { int her, side, first, after; };             /* one foot on one 
 struct w_limits {
     double slides, in_floor, falls, flies, pushed, through, bent;    /* m; m; m; m from one frame to the next, off the way of what flies; the same, that feet on the floor can push her aside; m; radians or so */
     double changed, fast;                                    /* of what each place may */
+    double floats;                                           /* m; so high the lowest corner of her soles may be over the floor, unless she jumps */
 };
 /* How firmly each kind pulls: 1 over what counts as much as any other fault does. */
 struct w_firm { double spot, heel, floor, changed, fast, falls, flies, through, bent, tie, looks; };
@@ -127,7 +130,8 @@ struct weighed {
     struct w_pulls *pulls;
     struct w_goes *goes;
     struct w_near *nears;
-    struct w_band *bands;
+    struct w_band *bands;                                    /* two for each frame, one after the other: of the two stretches that it is in */
+    double *halves;                                          /* the same: what each of the two adds to the guess */
     double *parts, *sums, *scalars;                          /* what is summed up: of each frame, of each W_SUMS of them, and of all */
 };
 
