@@ -21,6 +21,7 @@ WIDTH=${WIDTH:-400}; HEIGHT=${HEIGHT:-624}     # of one frame, in pixels
 LOOKS=${LOOKS:-far}          # far: every STRIDEth frame, so that one sheet shows whole steps; "far near": then every frame too, which costs STRIDE times as much
 STRIDE=${STRIDE:-8} 
 LEAST_LEFT=${LEAST_LEFT:-10} # percent of the quota; below that no more is asked
+VERDICTS=${VERDICTS:-8}      # of the 12 parts that are asked about: an answer about fewer is none
 EACH_COSTS=${EACH_COSTS:-4}  # percent that one question may still take while its answer is on the way
 
 say() { echo "$(date +%H:%M:%S) $*"; }
@@ -144,9 +145,10 @@ part | nothing
 Q
 }
 
-left() { "$AGY" usage 2>/dev/null | awk '/^Gemini/ { for (i = 1; i <= NF; i++) if ($i ~ /%$/) { p = $i + 0; if (!n++ || p < least) least = p } } END { print n ? least : 100 }'; }
+left() { "$AGY" usage 2>/dev/null | awk '/^Gemini/ { for (i = 1; i <= NF; i++) if ($i ~ /%$/) { p = $i + 0; if (!n++ || p < least) least = p } } END { print n ? least : 0 }'; }    # what does not say so counts as nothing
 
-answered() { grep -Eqi '[|].*[|].*[|].*[|]|[|] *nothing' "$1"; }
+# An answer has a verdict on most of the parts that are asked about; two of them may well stand in one line.
+answered() { [ "$(grep -Eci '[|].*[|].*[|].*[|]|[|] *nothing' "$1")" -ge "$VERDICTS" ]; }
 
 # The quota shows only what is answered. So each question on its way counts as much as it may cost, and the next waits until there is room for it.
 allowed() {   # <name of the question>; one after another, or two would both take the last of it
@@ -212,9 +214,13 @@ dance=$1; first=$2; last=$3; out=$4; shift 4
 [ "$first" -ge 0 ] && [ "$last" -ge "$first" ] || { echo "the frames go from a first to a last" >&2; exit 1; }
 command -v "$VIEWER" > /dev/null || { echo "$VIEWER is not there: build it, or name it as VIEWER" >&2; exit 1; }
 mkdir -p "$out" && rm -rf "${out:?}/stopped" "${out:?}/asking" && mkdir "$out/asking" || exit 1
+# What is there of other frames or of another draft would pass for this one's.
+of="$first $last $(cksum < "$dance")"
+if [ -f "$out/of.txt" ]; then [ "$(cat "$out/of.txt")" = "$of" ] || { echo "$out holds a look over other frames or another draft: choose another folder" >&2; exit 1; }
+else echo "$of" > "$out/of.txt"; fi
 [ $# -gt 0 ] || set -- $(awk '$1 == "dancer" { print $2 }' "$dance" | tr -d '\r')
 frames=$((ACROSS * DOWN))
-export VIEWER DATA FFMPEG AGY LONGEST ACROSS DOWN WIDTH HEIGHT STRIDE LEAST_LEFT EACH_COSTS here dance first last out frames
+export VIEWER DATA FFMPEG AGY LONGEST ACROSS DOWN WIDTH HEIGHT STRIDE LEAST_LEFT EACH_COSTS VERDICTS here dance first last out frames
 side_by_side() { LOOK_OVER_JOB=1 xargs -P "$1" -L 1 sh "$here/look_over.sh"; }
 
 say "Where they are, in each frame"

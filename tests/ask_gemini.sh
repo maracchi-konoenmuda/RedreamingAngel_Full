@@ -10,7 +10,7 @@
 
 MODEL=gemini-4-carbon-medium
 LONGEST=${LONGEST:-240}     # seconds; an answer takes some 40, and one about many large pictures some minutes
-AGY=${AGY:-agy}              # the test puts one of its own here
+AGY=${AGY:-agy}              # the test puts one of its own here, and has what it asks kept in ASKED
 
 [ $# -ge 2 ] || { echo "ask_gemini.sh \"<question>\" <picture>..." >&2; exit 1; }
 question=$1; shift
@@ -22,7 +22,7 @@ for picture in "$@"; do
 done
 
 # A folder of its own, with these pictures alone, and not under the names that they have here.
-asked=$(cd "$(dirname "$0")/.." && pwd)/build/asked/$(date +%Y%m%d-%H%M%S)-$$
+asked=${ASKED:-$(cd "$(dirname "$0")/.." && pwd)/build/asked}/$(date +%Y%m%d-%H%M%S)-$$
 mkdir -p "$asked" || exit 1
 count=0; names=
 for picture in "$@"; do

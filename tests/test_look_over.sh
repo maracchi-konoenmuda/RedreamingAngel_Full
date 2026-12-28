@@ -4,7 +4,6 @@
 
 cd "$(dirname "$0")/.." || exit 1
 place=$(mktemp -d) && trap 'rm -rf "${place:?}"' EXIT
-asked_before=$(ls build/asked 2>/dev/null)
 passed=0; failed=0
 check() { if [ "$1" = 0 ]; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAILED: $2; it said: $said"; fi; }
 
@@ -30,7 +29,7 @@ while [ $(((sheet - 1) * 32)) -lt $shown ]; do printf '%s' "$last" > "$(printf "
 A
 cat > "$place/agy" <<'A'
 #!/bin/sh
-if [ "$1" = usage ]; then echo "Gemini Models	Weekly Limit Remaining	${LEFT:-90}%"; echo "Claude and GPT models	Weekly Limit Remaining	1%"; exit; fi
+if [ "$1" = usage ]; then [ -z "$NO_USAGE" ] || exit 1; echo "Gemini Models	Weekly Limit Remaining	${LEFT:-90}%"; echo "Claude and GPT models	Weekly Limit Remaining	1%"; exit; fi
 [ -z "$SILENT" ] || exit 3
 [ -z "$SLOW" ] || { : > "$NOTES.now.$$"; sleep 1; ls "$NOTES".now.* | wc -l >> "$NOTES.at-once"; rm -f "$NOTES.now.$$"; }
 frames=$(printf '%s' "$2" | sed -n 's/.*frame from \([0-9]*\) to \([0-9]*\)[,.].*/\1 \2/p')
@@ -39,8 +38,9 @@ case "$frames" in
     "0 31") echo "24-26 | right foot | floats | it is off the floor in picture 2 | 2" ;;
     "32 63") printf '**34-35** | Right foot | floats | it hangs in the air | 3\r\n50 | head | leans | a little | 1\r\n' ;;
     "0 88") echo "Let me think about that." ;;
-    *) echo "head | nothing"; echo "right foot | nothing" ;;
+    "64 95") [ -z "$SHORT" ] || { echo "head | nothing"; exit; } ;;
 esac
+[ "$frames" = "0 88" ] || for part in head shoulders "left arm" "right arm" "left hand" "right hand" chest hips "left leg"; do echo "$part | nothing"; done
 A
 chmod +x "$place/viewer" "$place/ffmpeg" "$place/agy"
 cat > "$place/dance.txt" <<'A'
@@ -60,7 +60,8 @@ file    b.character
 dance   b.dance
 A
 LOOKS="far near"; export LOOKS
-export NOTES="$place/notes" VIEWER="$place/viewer" FFMPEG="$place/ffmpeg" AGY="$place/agy"
+export ASKED="$place/asked" NOTES="$place/notes"    # what is asked here is no question to anybody: it does not come among the real ones
+export VIEWER="$place/viewer" FFMPEG="$place/ffmpeg" AGY="$place/agy"
 look() { said=$(sh tests/look_over.sh "$place/dance.txt" "$@" 2>&1); code=$?; }
 
 look 0 95 "$place/out"
@@ -91,9 +92,14 @@ LEFT=15; SLOW=1; export SLOW; look 0 95 "$place/scarce" Somebody
 unset SLOW
 unset LEFT; SILENT=1; export SILENT; look 0 11 "$place/silent" Another
 [ $code -ne 0 ] && printf '%s' "$said" | grep -q "2 questions have no answer"; check $? "without agy it says that the check is missing"
+unset SILENT
+look 0 63 "$place/out" Somebody; [ $code -ne 0 ] && printf '%s' "$said" | grep -q "other frames or another draft"; check $? "what is there of other frames is not taken for these"
+SHORT=1; export SHORT; look 64 95 "$place/short" Somebody
+[ $code -ne 0 ] && [ -z "$(ls "$place/short/Somebody/answers" | grep 'near.*txt$')" ]; check $? "a verdict on one part alone is no answer about all of her"
+unset SHORT; NO_USAGE=1; export NO_USAGE; look 0 95 "$place/unknown" Somebody
+[ -z "$(ls "$place/unknown/Somebody/answers")" ]; check $? "if nobody can say how much of the quota is left, it does not ask"
+unset NO_USAGE
 look 5 1 "$place/none"; [ $code -ne 0 ]; check $? "frames that go backwards are refused"
 
-# What was asked here is no question to anybody: it does not stay among the real ones.
-for new in $(ls build/asked 2>/dev/null); do case " $(echo $asked_before) " in *" $new "*) ;; *) grep -qi 'Let me think\|floats\|^nothing' "build/asked/$new/answer.txt" 2>/dev/null; esac; done
 echo "$passed passed, $failed failed"
 [ $failed -eq 0 ]
