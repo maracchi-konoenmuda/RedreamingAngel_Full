@@ -138,6 +138,12 @@ has hair, clothes and small bones go on in place and speed where that section be
 
 looks for stairs along slanted edges, bands and the noise of packing in the colors of all clothes, and writes a page with a close-up of each place, `build\survey\survey.html`. What of it is mended stands in [`dances/redreaming-angel.look`](dances/redreaming-angel.look), a line for each place; without `--survey` the same program carries these lines out. Skin, hair and faces are never touched, and the game's own colors stay beside the new ones: C in the review room changes between them. How it goes: [`src/9_clean/`](src/9_clean/README.md).
 
+## The reference sheet
+
+    .\build\sheet.exe
+
+draws the three side by side, from the front, the side and behind, in both outfits, into `build\reference-sheet\`: each on a layer of her own as large as the sheet, the empty backdrop, and `sheet.svg` with names, heights, marks and color samples as text that can be edited. Its words stand in [`dances/redreaming-angel.sheet`](dances/redreaming-angel.sheet). How it goes: [`src/9_sheet/`](src/9_sheet/README.md).
+
 ## Finding faults
 
     .\build\check.exe "Verse 1"
@@ -189,6 +195,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Flow | the moves of a section are measured, and held against what they are meant to be | [`src/7_flow/`](src/7_flow/README.md) |
 | Making | one command does carrying over to checking, one after the other | [`src/8_make/`](src/8_make/README.md) |
 | Cleaning | stairs, bands and noise go out of the colors of the clothes, where the owner asks for it | [`src/9_clean/`](src/9_clean/README.md) |
+| Sheet | the three are drawn on a reference sheet in layers | [`src/9_sheet/`](src/9_sheet/README.md) |
 
 | Also | |
 |---|---|

@@ -18,6 +18,7 @@
 #include "private_files.h"
 #include "report.h"
 #include "script.h"
+#include "sheet.h"
 #include "shutter.h"
 #include "song.h"
 #include "speaker.h"
@@ -111,6 +112,12 @@ static void draw_all(struct window_size window, const struct words *corner)
     const struct pose *poses[MOST_DANCERS] = { 0 };
     struct figure *worn[MOST_DANCERS] = { 0 };
     for (int i = 0; i < text->dancer_count; i++) if ((worn[i] = figures[i][dance_outfit(i)]) != NULL) poses[i] = dance_pose(i);
+    if (sheet_is_chosen()) {
+        uint32_t bones[MOST_DANCERS] = { 0 };
+        for (int i = 0; i < text->dancer_count; i++) if (worn[i]) bones[i] = dance_character(i, dance_outfit(i))->bone_count;
+        sheet_draw(window, text, worn, poses, bones);
+        return;
+    }
     struct writing writing = { window, corner };
     picture_draw(&(struct picture){
         .window = window, .areas = areas_of(window), .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses,
@@ -232,6 +239,9 @@ static void run_hidden(HWND window, const wchar_t *folder)
         case SCRIPT_NUMBERS: marks_write_down(controls_camera(), window_size_of(window)); break;
         case SCRIPT_SECTIONS: timeline_write_sections(window_size_of(window)); break;
         case SCRIPT_TIMES: times_write_down(); break;
+        case SCRIPT_SHEET:
+            if (!sheet_choose(name, text->dancer_count)) report_stop("\"sheet %s\": it needs \"off\", or how bright the ground is, who stands where and which side is seen, such as \"255 -2- behind\".", name);
+            break;
         case SCRIPT_RECORD:
             in_folder(folder, name, L"raw", path);
             speaker_record(path);

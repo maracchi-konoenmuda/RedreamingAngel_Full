@@ -18,5 +18,4 @@ struct look_line {
 enum { MOST_LOOK_LINES = 1024 };
 struct look_text { struct look_line lines[MOST_LOOK_LINES]; int count; };
 
-void look_name(wchar_t name[PATH_ROOM], const wchar_t *dance);    /* where it lies, beside the dance's text */
 const struct look_text *look_text_open(const wchar_t *path, char why[REASON_ROOM]);    /* NULL if something is wrong; free it */

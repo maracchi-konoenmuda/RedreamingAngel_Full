@@ -9,14 +9,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-void look_name(wchar_t name[PATH_ROOM], const wchar_t *dance)
-{
-    const wchar_t *file = wcsrchr(dance, L'\\'), *ending = wcsrchr(dance, L'.');
-    wcscpy_s(name, PATH_ROOM, dance);
-    if (ending && (!file || ending > file)) name[ending - dance] = 0;
-    wcscat_s(name, PATH_ROOM, L".look");
-}
-
 static const char *next_word(char **rest)
 {
     char *word = *rest + strspn(*rest, " \t"), *end = word + strcspn(word, " \t");

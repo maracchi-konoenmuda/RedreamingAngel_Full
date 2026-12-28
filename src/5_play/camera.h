@@ -12,6 +12,8 @@ struct camera {
     float target[3];
     float turn, tilt;    /* radians; turn 0 is the audience's side, tilt 90 degrees looks straight down */
     float distance;
+    float narrower;          /* so many times as narrow a view as CAMERA_VIEW_DEGREES. In this and the next 0 is as ever: the free camera has neither */
+    float nothing_before;    /* m; how near to the eye something may be and still be drawn */
 };
 
 /* Of a picture, in pixels. The camera's view reaches over view_height, in the middle; above and below it goes on at the same scale. */

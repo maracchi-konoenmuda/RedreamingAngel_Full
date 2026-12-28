@@ -37,6 +37,7 @@ enum gpu_ways {
 
 /* watched: with Direct3D's debug layer, and not waiting for the screen. background: the color where nothing is on the stage. */
 void gpu_start(HWND window, bool watched, const float background[4]);
+void gpu_ground(const float background[4]);    /* another such color, from the next picture on */
 void gpu_finish(void);                        /* waits until nothing is being drawn, before anything drawn is released */
 void gpu_stop(void);                          /* also reports what the debug layer had to say */
 

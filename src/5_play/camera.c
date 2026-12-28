@@ -40,11 +40,11 @@ float camera_degrees(struct picture_size p) { return 2 * atanf(camera_half_heigh
 struct camera_values camera_values(const struct camera *camera, struct picture_size picture)
 {
     struct camera_view v = camera_look(camera);
-    float share = (float)picture.view_height / (float)picture.height, upwards = share / camera_half_height();
+    float share = (float)picture.view_height / (float)picture.height, upwards = share / camera_half_height() * (camera->narrower > 0 ? camera->narrower : 1);
     return (struct camera_values){
         .eye = { v.eye[0], v.eye[1], v.eye[2] }, .across = upwards / ((float)picture.width / (float)picture.height),
         .right = { v.right[0], v.right[1], v.right[2] }, .upwards = upwards,
-        .up = { v.up[0], v.up[1], v.up[2] }, .near_plane = NEAR_PLANE,
+        .up = { v.up[0], v.up[1], v.up[2] }, .near_plane = camera->nothing_before > 0 ? camera->nothing_before : NEAR_PLANE,
         .forward = { v.forward[0], v.forward[1], v.forward[2] }, .view_share = share,
     };
 }

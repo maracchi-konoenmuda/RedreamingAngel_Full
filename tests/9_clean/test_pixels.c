@@ -43,12 +43,15 @@ static void of_cover(void)
     check(is[3][3] == 255 && is[3][0] == 0, "black that covers is no hole");
     int most = 0;
     for (int i = 0; i < 100000; i++) {
-        const int cover = (int)(5 * by_chance()) * 255 / 4, ground = (int)(256 * by_chance());
-        rgba color, black, white, direct, layer;
+        enum { IN_PIXEL = 8 };                               /* places in a pixel at which the stage is drawn, each in a color of its own; the picture has their mean */
+        const int hers = (int)((IN_PIXEL + 1) * by_chance()), ground = (int)(256 * by_chance());
+        rgba black, white, direct, layer;
         for (int k = 0; k < 3; k++) {
-            color[k] = (uint8_t)(255 * by_chance());
-            black[k] = (uint8_t)((color[k] * cover + 127) / 255); white[k] = (uint8_t)((color[k] * cover + 255 * (255 - cover) + 127) / 255);
-            direct[k] = (uint8_t)((color[k] * cover + ground * (255 - cover) + 127) / 255);
+            int sum = 0;
+            for (int n = 0; n < hers; n++) sum += (int)(256 * by_chance());
+            black[k] = (uint8_t)((2 * sum + IN_PIXEL) / (2 * IN_PIXEL));
+            white[k] = (uint8_t)((2 * (sum + 255 * (IN_PIXEL - hers)) + IN_PIXEL) / (2 * IN_PIXEL));
+            direct[k] = (uint8_t)((2 * (sum + ground * (IN_PIXEL - hers)) + IN_PIXEL) / (2 * IN_PIXEL));
         }
         color_and_cover(black, white, layer);
         for (int k = 0; k < 3; k++) most = max(most, abs(laid_over_by(ground, layer[k], layer[3]) - direct[k]));

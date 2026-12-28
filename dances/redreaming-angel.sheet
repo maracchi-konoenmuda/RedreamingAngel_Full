@@ -1,0 +1,104 @@
+# The words of the reference sheet that build\sheet.exe draws. # begins a remark.
+#   title <words>                               at the top of each sheet
+#   outfit default | moonlit                    begins a sheet of its own; the lines below it are for this one
+#   about <words>                               below the title
+#   dancer <name>                               as in the dance's text; the first stands at the left. The lines below are for her
+#   height <words>                              up to where her height is measured; the number itself is measured from the drawing
+#   color <texture> <x> <y> <words>             a color sample: a pixel of that texture, and what has this color
+#   point <aside> <up> <words>                  a mark on her from the front, in metres to the reader's right of her middle, and above the floor
+# Only what can be seen on them is said here.
+
+title The three Sunbringers
+
+outfit default
+about Default outfit; color samples are as painted, without light
+
+dancer Eldreda
+height to the tips of her horns
+color Sunbringer_Body2_D 1626 402 cloak
+color Sunbringer_Body2_D 396 1260 cloak, inside
+color Sunbringer_Body2_D 1964 1111 cloak, gold
+color Sunbringer_Body2_D 1917 394 collar
+color Sunbringer_Body1_D 649 986 suit, blue half
+color Sunbringer_Body1_D 248 1336 suit, black half
+point 0.03 1.78 horns
+point 0.055 1.47 collar, red inside
+point 0.15 0.96 star badge
+point -0.07 0.89 strap on the bare leg
+point 0.09 0.62 gold line
+
+dancer Lindverne
+height to the tips of her horns
+color Lindverne_Body_Map1_D 259 194 blue cloth
+color Lindverne_Body_Map1_D 1698 487 skirt
+color Lindverne_Body_Map1_D 386 1736 hip plates
+color Lindverne_Body_Map1_D 849 1097 flowers
+color Lindverne_Body_Map1_D 180 1582 ribbons
+point 0.04 1.56 horns
+point 0.07 1.14 star badge
+point -0.04 0.98 flowers at the belt
+point 0.07 0.71 strap on one leg
+point -0.14 0.19 leaves on the boots
+
+dancer Dracaene
+height to the top of her hair
+color CampusLead_Body_Map2_D 249 137 flowers
+color CampusLead_Body_Map2_D 1367 1462 dress, blue
+color CampusLead_Body_Map2_D 129 945 dress, black
+color CampusLead_Body_Map2_D 1000 1394 clovers
+color CampusLead_Body_Map2_D 1551 196 collar
+point 0.03 1.25 hair over one eye
+point 0.00 1.10 clover on the collar
+point -0.15 0.73 blue flowers
+point 0.19 0.78 flower cuffs
+point 0.05 0.63 charm on a strap
+point -0.07 0.26 clovers on the boots
+
+outfit moonlit
+about Moonlit outfit; color samples are as painted, without light
+
+dancer Eldreda
+height to the tips of her horns
+color Sunbringer_Moonlit_Body_Map1_D 923 1227 knit top
+color Sunbringer_Moonlit_Body_Map1_D 1531 1594 short top
+color Sunbringer_Moonlit_Body_Map2_D 846 1585 denim
+color Sunbringer_Moonlit_Body_Map2_D 246 405 skirt
+color Sunbringer_Moonlit_Body_Map2_D 366 68 belt
+color Sunbringer_Moonlit_Body_Map2_D 1173 966 boots
+point 0.03 1.78 horns
+point -0.13 1.23 torn knit top
+point 0.01 1.31 emblem
+point 0.21 1.02 jacket at the waist
+point -0.13 1.05 fur edge
+point 0.09 0.36 boots in two colors
+
+dancer Lindverne
+height to the tips of her horns
+color Lindverne_Moonlit_Body_Map2_D 1454 1281 stripes
+color Lindverne_Moonlit_Body_Map2_D 505 500 fur cuffs
+color Lindverne_Moonlit_Body_Map1_D 533 1677 lace
+color Lindverne_Moonlit_Body_Map1_D 1132 1566 metal
+color Lindverne_Moonlit_Body_Map2_D 1635 1042 boots
+point 0.04 1.56 horns
+point -0.06 1.31 earrings
+point 0.01 1.24 star on the collar
+point 0.10 1.16 open shoulders
+point -0.23 0.91 fur cuffs
+point 0.07 0.70 strap on one leg
+point 0.27 0.52 two tails
+point -0.08 0.36 torn stockings
+
+dancer Dracaene
+height to the top of her beret
+color CampusLead_Moonlit_Body_Map2_D 738 2244 jacket
+color CampusLead_Moonlit_Body_Map2_D 2247 1255 dress
+color CampusLead_Moonlit_Body_Map3_D 3064 3117 fur
+color CampusLead_Moonlit_Body_Map3_D 724 729 beret
+color CampusLead_Moonlit_Body_Map3_D 2689 371 stockings
+color CampusLead_Moonlit_Body_Map3_D 751 2321 boots
+point 0.03 1.39 beret
+point -0.06 1.12 lace collar
+point -0.21 0.81 fur cuffs
+point 0.09 0.74 small chicks
+point 0.07 0.43 drawings on the stockings
+point -0.07 0.20 boots

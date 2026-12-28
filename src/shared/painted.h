@@ -24,13 +24,17 @@ BOTH_WAYS int brightness(const struct painted *p, int x, int y) { return brightn
 
 /* ---- Color and cover ---- */
 
-/* Of what was drawn on black and once more on white: the more of the ground is seen, the further the two are apart. */
+/* Of what was drawn on black and once more on white: the more of the ground is seen, the further the two are apart. Both were rounded to whole levels, so the color comes from both:
+ * from one alone the layer would be off by 2 levels here and there once it lies on another ground. */
 BOTH_WAYS void color_and_cover(const uint8_t *on_black, const uint8_t *on_white, uint8_t *to)
 {
     int ground = 0;
     for (int k = 0; k < 3; k++) ground += on_white[k] - on_black[k];
     const int cover = 255 - whole_between(0, (2 * ground + 3) / 6, 255);
-    for (int k = 0; k < 3; k++) to[k] = (uint8_t)(cover ? whole_between(0, (2 * 255 * on_black[k] + cover) / (2 * cover), 255) : 0);
+    for (int k = 0; k < 3; k++) {
+        const int twice = whole_between(0, on_black[k] + on_white[k] - 255 + cover, 2 * 255);    /* what it adds to a black ground */
+        to[k] = (uint8_t)(cover ? whole_between(0, (255 * twice + cover) / (2 * cover), 255) : 0);
+    }
     to[3] = (uint8_t)cover;
 }
 

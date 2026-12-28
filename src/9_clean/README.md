@@ -64,9 +64,8 @@ Such a picture is laid in only if it lies where it was sent: it is never pushed 
 | `clean.c` | takes the command, and puts the result into a folder that gets its name once all is in it |
 | `look_text.c` | reads the text of the clothes, and says what is wrong in it |
 | `wardrobe.c` | all textures of clothes that somebody wears; which pixels of one are cloth, in which piece, and where on her that is |
-| `unpack.c` | the colors of a texture as the game packs it: BC7 and BC6H |
 | `mend.c` | carries out the lines of one texture |
 | `returned.c` | whether a picture that came back may be used, and lays it in |
 | `survey.c`, `survey_page.c` | finds the places that may be faults; the page that shows them |
 
-What is asked of each single pixel is in [`src/shared/painted.h`](../shared/painted.h), and the graphics card does it ([`src/card/`](../card/README.md)).
+What is asked of each single pixel is in [`src/shared/painted.h`](../shared/painted.h), and the graphics card does it ([`src/card/`](../card/README.md)). The colors of a texture as the game packs it are unpacked by `src/shared/unpack.c`.

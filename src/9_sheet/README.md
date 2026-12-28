@@ -1,0 +1,39 @@
+# 9_sheet: the reference sheet in layers
+
+- **In:** the dance's text file from `dances/`, and beside it the text of the sheet, `.sheet`; from `data/` the characters' files; and the review room, which draws the figures
+- **Out:** a folder for each outfit with `sheet.svg`, its layers as `.png`, and `together.png`, all layers over each other
+
+        build\sheet.exe [--into <folder>] [--sheet <file>] [--dance <file>] [--data <folder>]
+
+Without `--into` it goes to `build\reference-sheet`. Both outfits take about 8 s. What is in the text, and in which order they stand, says `dances/<name>.sheet`; its first lines explain its words. Names, heights and colors are not typed: the names are those of the dance's text, the heights are measured in the drawing, and the colors in the textures.
+
+## The layers
+
+| Layer | File | What is on it |
+|---|---|---|
+| 0 | `0-backdrop.png` | the ground with its lines, one each half metre, and the floor. Nobody ever stood before it, so nothing is missing where they stand |
+| 1 to 3 | `1-….png` | one of them each, from the left: from the front, the side and behind, and what is not she can be seen through |
+| 4 | in `sheet.svg` | the callouts: names, heights, sides, marks, color samples and the scale, as real text in named groups |
+
+`sheet.svg` shows the pictures from their files, so it has to stay beside them. Drawing programs open it with one layer for each of the five. All pictures are as large as the sheet, 6336 by 3114 pixels: whoever lays them over each other has nothing to shift. A metre is 960 pixels from the front, and 480 from the side and behind.
+
+## How a layer is cut out
+
+She is not cut out of a picture: the review room draws her alone, twice, on black and on white. Where both are the same she covers the pixel, and where they differ by all she is not there. So the card knows for each pixel how much of it she covers, and her color without anything of the ground, and there is no rim round her on any other ground.
+
+The camera stands 200 m away with a lens that is narrow enough, and never moves: for the side and from behind they turn where they stand. So nobody is seen from aside, the heights can be compared, and everyone is at the same place in each picture. There is no floor, no glow and no shadow on the ground, and they stand far enough from each other that none falls on somebody else.
+
+**The program checks this itself.** It has all three drawn in one go, too, lays the layers over the same ground, and refuses the sheet if a pixel is off by more than one of 255 levels, which is what rounding can do. The number is said for each outfit.
+
+## The files
+
+| File | What it does |
+|---|---|
+| `sheet.c` | takes the command, measures the colors, and puts all into a folder that gets its name once it is whole |
+| `sheet_text.c` | reads the text of the sheet, and says what is wrong in it |
+| `rows.c` | has the review room draw the figures, by a hidden run and its word `sheet` |
+| `layers.c` | makes the layers, measures heights, and holds the layers against the one drawing of all |
+| `callouts.c` | writes the `.svg` |
+| `layout.h` | where on the sheet everything lies |
+
+How a row is laid out in metres is in [`src/shared/sheet_measures.h`](../shared/sheet_measures.h), which the review room reads too.

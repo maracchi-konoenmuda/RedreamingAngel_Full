@@ -37,6 +37,21 @@ How the game draws its characters: steps from lit to shadowed, outlines, shine a
 **Matcap**:
 A picture of a ball, from which metal and gloss take what they mirror.
 
+**Reference sheet**:
+The three side by side on plain ground, from the front, the side and behind, with their names, heights and colors.
+_Avoid_: Model sheet, turnaround
+
+**Layer**:
+One of the pictures that give the reference sheet when they are laid over each other: the backdrop, or one of the
+three alone. All are as large as the sheet, so nothing has to be shifted.
+
+**Cover**:
+How much of a pixel somebody fills: all of it within her, a part of it at her rim, nothing beside her.
+_Avoid_: Alpha, mask, which says where something may be changed
+
+**Cleaned colors**:
+The colors of a piece of clothing without the stairs and bands that packing left in them. The game's own stay beside them.
+
 ### The song and going about the stage
 
 **Section**:

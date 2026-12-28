@@ -55,3 +55,27 @@ bool result_begin(const wchar_t *folder, const wchar_t *part, char *why)
     if (result_is_there(part)) return refuse(why, "%ls is left from a run that was broken off, or another one is at work there. If none is, delete that folder.", part);
     return CreateDirectoryW(part, NULL) || refuse(why, "%ls cannot be made (error %lu).", part, GetLastError());
 }
+
+void result_forget(const wchar_t *part)
+{
+    wchar_t all[PATH_ROOM], inside[PATH_ROOM + MAX_PATH];
+    WIN32_FIND_DATAW found;
+    if (_snwprintf_s(all, _countof(all), _TRUNCATE, L"%s\\*", part) < 0) return;
+    HANDLE search = FindFirstFileW(all, &found);
+    if (search == INVALID_HANDLE_VALUE) return;
+    do {
+        if (!wcscmp(found.cFileName, L".") || !wcscmp(found.cFileName, L"..") || found.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) continue;    /* what a link leads to is not of this run */
+        swprintf_s(inside, _countof(inside), L"%s\\%s", part, found.cFileName);
+        if (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) result_forget(inside); else DeleteFileW(inside);
+    } while (FindNextFileW(search, &found));
+    FindClose(search);
+    RemoveDirectoryW(part);
+}
+
+void result_beside(wchar_t to[PATH_ROOM], const wchar_t *dance, const wchar_t *ending)
+{
+    const wchar_t *file = wcsrchr(dance, L'\\'), *dot = wcsrchr(dance, L'.');
+    wcscpy_s(to, PATH_ROOM, dance);
+    if (dot && (!file || dot > file)) to[dot - dance] = 0;
+    wcscat_s(to, PATH_ROOM, ending);
+}

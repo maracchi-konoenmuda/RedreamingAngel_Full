@@ -1,7 +1,7 @@
 @echo off
 rem build.cmd: builds the viewer, the tools of the steps before it, the check, and the tests into build\.
 rem In:     src, tests; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card
-rem Out:    build\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\separate.exe, build\camera.exe, build\read.exe, build\carry.exe, build\change.exe, build\weigh.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe, build\clean.exe, build\tests\*.exe
+rem Out:    build\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\separate.exe, build\camera.exe, build\read.exe, build\carry.exe, build\change.exe, build\weigh.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe, build\clean.exe, build\sheet.exe, build\tests\*.exe
 setlocal
 cd /d "%~dp0" || exit /b 1
 
@@ -106,10 +106,13 @@ rem Cleaning the clothes' colors goes over some 60 million pixels on all cores w
 cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\clean.pdb /Febuild\clean.exe src\9_clean\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO || exit /b 1
 
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\sheet.pdb /Febuild\sheet.exe src\9_sheet\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO || exit /b 1
+
 rem The tests are compiled side by side. What the compiler says of one lies in build\obj\<test>.said, which goes once
 rem that test is built: those that are left failed. findstr ends when the last compiler has let go of the pipe.
 del /q build\obj\*.said 2>nul
-set "SOURCES=tests\0_separate\test_*.c tests\1_camera\test_*.c tests\1_read\test_*.c tests\2_carry\test_*.c tests\2_change\test_*.c tests\2_weigh\test_*.c tests\3_clear\test_*.c tests\3_swing\test_*.c tests\4_join\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\7_flow\test_*.c tests\8_make\test_*.c tests\shared\test_*.c tests\run_all.c tests\9_clean\test_*.c"
+set "SOURCES=tests\0_separate\test_*.c tests\1_camera\test_*.c tests\1_read\test_*.c tests\2_carry\test_*.c tests\2_change\test_*.c tests\2_weigh\test_*.c tests\3_clear\test_*.c tests\3_swing\test_*.c tests\4_join\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\7_flow\test_*.c tests\8_make\test_*.c tests\shared\test_*.c tests\run_all.c tests\9_clean\test_*.c tests\9_sheet\test_*.c"
 for %%t in (%SOURCES%) do echo %%t was not compiled>build\obj\%%~nt.said
 (for %%t in (%SOURCES%) do @start "" /b cmd /c "cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO >build\obj\%%~nt.said 2>&1 && del build\obj\%%~nt.said") | findstr "^"
 if exist build\obj\*.said (
@@ -117,5 +120,5 @@ if exist build\obj\*.said (
     echo The tests named here could not be built.
     exit /b 1
 )
-echo Built build\RedreamingAngel.exe, build\separate.exe, build\camera.exe, build\read.exe, build\carry.exe, build\change.exe, build\weigh.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe and build\clean.exe
+echo Built build\RedreamingAngel.exe, build\separate.exe, build\camera.exe, build\read.exe, build\carry.exe, build\change.exe, build\weigh.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe, build\clean.exe and build\sheet.exe
 exit /b 0

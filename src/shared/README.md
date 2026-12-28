@@ -39,7 +39,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `skeleton.c` | anybody's bones in doubles, by names that are the same for everybody |
 | `exact.h` | places and turns in doubles |
 | `keep.c` | writes a dance with a section that goes otherwise, and a dance's text that names it; the text of its faces goes along |
-| `result.c` | which frames are asked for, and the folder of its own that a result goes into |
+| `result.c` | which frames are asked for, the folder of its own that a result goes into, and the texts beside the dance's own |
 | `anew.c` | what the steps share that work out some of a dance's section anew: takes the command, opens the dancers with their dances, and writes the dance with all that goes along |
 | `free_frames.c` | which frames may be made anew, and which are accepted |
 | `read_frames.c` | which frames can be carried over from the readings that the text names |
@@ -63,6 +63,8 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `png.c` | has Windows write a picture as a `.png`, with or without what one can see through it, and read one |
 | `painted.h` | the pixels of a painted picture: what one of them becomes when it is smoothed, laid over or made smaller, and what is counted of a tile; for C and for the graphics card |
 | `on_pixels.c` | asks that of all pixels of a picture: the graphics card, or all cores |
+| `unpack.c` | the colors of a texture as the game packs it: BC7 and BC6H |
+| `sheet_measures.h` | how a row of the reference sheet is laid out, in metres |
 | `colors_file.c` | the cleaned colors of one texture as a file, tied to the texture that they were made from |
 | `bytes.c` | puts a file together in memory, and writes it so that nobody sees it before it is whole |
 | `in_memory.c` | what the steps of `make.exe` hand on to each other without the disk: the large files of a dance, which files are whole, how long the graphics card was asked |

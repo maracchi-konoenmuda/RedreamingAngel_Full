@@ -93,6 +93,7 @@ void picture_draw(const struct picture *p)
     figures_place(p->dancers, p->figures, p->poses);
     for (int i = 0; i < _countof(STEPS); i++) {
         const struct step *s = &STEPS[i];
+        if (p->only_dancers && (s->kind == DRAWN || s->kind == GLOW)) continue;
         struct area area = area_of(s->where, p);
         if (!area.width) continue;    /* no video is shown */
         if (s->kind == SMOOTHED) { gpu_smooth(s->reads, s->writes, area.left, area.top); continue; }

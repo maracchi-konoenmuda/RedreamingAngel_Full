@@ -46,6 +46,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `screenshot.c` | saves what is seen as a `.png` under a name of its own, and says what stands in its corner |
 | `panel.hlsli` | what the shaders of the words and of the timeline share |
 | `timeline.c`, `timeline.hlsl` | the timeline along the bottom, and which moment lies under the mouse |
+| `sheet.c` | a row of the reference sheet in place of the stage: dancers side by side on plain ground, for `build\sheet.exe` |
 | `cleaned.c` | opens the cleaned colors of the clothes, and keeps whether they are seen or the game's own |
 | `private_files.c` | which private files are missing or cannot be used |
 | `gpu.c` | Direct3D 12: the device, and one picture after another in the window |
@@ -145,6 +146,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `record heard` | from now on, every sample that the made-up sound card plays goes into `heard.raw` |
 | `sections` | writes down where the timeline shows each section, what is accepted of it, and its name, whole and as shown |
 | `times` | writes down how long the pictures took since the last `times`, or since the beginning |
+| `sheet 255 -2- behind` | shows a row of the reference sheet instead of the stage: how bright the ground is, from 0 to 255; who stands where from left to right, by their numbers in the dance's text, `-` for nobody; and which side of them is seen, `front`, `side` or `behind`. `sheet off` brings the stage back |
 | `picture above` | saves what is shown as `above.bmp` |
 
 Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `Shift`, `Ctrl`, `Space`, `,`, `.`, `-`, `=`, every capital letter and digit, and `F1` to `F24`.

@@ -171,6 +171,14 @@ void gpu_pictures_resize(struct gpu_size window, struct gpu_size stage)
     make_all(false);
 }
 
+/* The memory of the stage's picture is made for being emptied to one color, so it is made anew. */
+void gpu_ground(const float around[4])
+{
+    if (!memcmp(background, around, sizeof background)) return;
+    memcpy(background, around, sizeof background);
+    gpu_pictures_resize(gpu.window, gpu.stage);
+}
+
 static void change_piece(ID3D12GraphicsCommandList *in, ID3D12Resource *resource, UINT piece, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
 {
     D3D12_RESOURCE_BARRIER barrier = {

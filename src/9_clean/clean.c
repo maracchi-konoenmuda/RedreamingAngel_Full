@@ -88,22 +88,6 @@ static bool survey(const struct look_text *text, const struct wardrobe *w, const
     return right;
 }
 
-/* A run that was refused leaves nothing behind: else the next one would take its folder for the work of another. All that lies in it was made by this run. */
-static void forget(const wchar_t *part)
-{
-    wchar_t all[PATH_ROOM], file[PATH_ROOM + MAX_PATH];
-    WIN32_FIND_DATAW found;
-    swprintf_s(all, _countof(all), L"%s\\*", part);
-    HANDLE search = FindFirstFileW(all, &found);
-    if (search == INVALID_HANDLE_VALUE) return;
-    do {
-        swprintf_s(file, _countof(file), L"%s\\%s", part, found.cFileName);
-        if (!(found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) DeleteFileW(file);
-    } while (FindNextFileW(search, &found));
-    FindClose(search);
-    RemoveDirectoryW(part);
-}
-
 /* All goes into a folder that gets its name once everything is in it. One of that name has to be deleted before, so that nothing is lost by a slip. */
 static bool work_into(const struct asked *asked, const struct look_text *text, const struct wardrobe *w, const wchar_t *data, char *why)
 {
@@ -113,7 +97,7 @@ static bool work_into(const struct asked *asked, const struct look_text *text, c
     swprintf_s(part, _countof(part), L"%s.part", folder);
     if (!result_begin(folder, part, why)) return false;
     const bool right = (asked->survey ? survey(text, w, part, why) : mend_all(text, w, data, part, why)) && file_name_it(part, folder, why);
-    if (right) printf("%ls\n", folder); else forget(part);
+    if (right) printf("%ls\n", folder); else result_forget(part);
     return right;
 }
 
@@ -130,7 +114,7 @@ int wmain(int count, wchar_t **word)
     const struct look_text *says = NULL;
     static struct wardrobe wardrobe;
     if (right && text) {
-        if (asked.look) wcscpy_s(look, _countof(look), asked.look); else look_name(look, dance);
+        if (asked.look) wcscpy_s(look, _countof(look), asked.look); else result_beside(look, dance, L".look");
         char because[REASON_ROOM];
         says = look_text_open(look, because);
         if (!says) refuse(why, "%ls: %s", look, because);
