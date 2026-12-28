@@ -19,6 +19,7 @@ struct aim { double yaw, pitch; };
 /* What the game's animators do in the clips of the three, in 99 of 100 frames. */
 static const struct aim NECK_HAS = { 0.15, 0.4 };            /* of the way of the head against the chest */
 static const struct aim HEAD_GOES = { 60, 40 }, FREELY = { 45, 30 };    /* degrees against the chest: no further than the first; from the second on it falls behind, softly */
+static const double UP_GOES = 65, UP_FREELY = 50;            /* the same for a look up. In the clips they seldom do that out of a bow, but anybody can: a neck bends back by so much */
 static const double EYES_ASIDE = 7, EYES_UP = 3, EYES_DOWN = 10;        /* degrees in the head */
 static const struct aim JUMPS = { 1.5, 0.8 };                /* degrees; so far at most the eyes of who looks at one thing for long jump off it, or she stares */
 enum { RESTS = 50, RESTS_LESS = 25, JUMP_TAKES = 5 };        /* frames from one jump to the next, by how much that differs, and in how many it is done */
@@ -135,7 +136,7 @@ static double find_goal(const struct change *c, const struct aim *nods, const st
     double lacks = 0;
     for (int f = 0; f < c->count; f++) {
         struct aim off = { (goal[f].yaw - chest[f].yaw) * DEGREES, (goal[f].pitch - chest[f].pitch) * DEGREES };
-        struct aim can = { held_back(off.yaw, FREELY.yaw, HEAD_GOES.yaw), held_back(off.pitch, FREELY.pitch, HEAD_GOES.pitch) };
+        struct aim can = { held_back(off.yaw, FREELY.yaw, HEAD_GOES.yaw), off.pitch > 0 ? held_back(off.pitch, UP_FREELY, UP_GOES) : held_back(off.pitch, FREELY.pitch, HEAD_GOES.pitch) };
         if (f + c->when.all.first >= c->when.whole.first && f + c->when.all.first <= c->when.whole.last) lacks = fmax(lacks, hypot(off.yaw - can.yaw, off.pitch - can.pitch));
         goal[f] = (struct aim){ chest[f].yaw + can.yaw / DEGREES, chest[f].pitch + can.pitch / DEGREES };
     }
