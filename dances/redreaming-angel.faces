@@ -8,7 +8,7 @@
 # The timeline of the review room shows that number. The lines "face" of a dancer have to stand in the order of time.
 #
 #   face     when she begins to go over into which face. It stays until the next one
-#   comes    in how many frames she goes over; 27 if it is not said, 12 is quick
+#   comes    in how many frames she goes over into the faces that stand below it; 27 if it is not said, 12 is quick
 #   blink    when her eyes are furthest shut, as often as there is room for in a line
 #   smile    from when until when she smiles with her eyes shut
 #   wink     the same with her left eye alone
@@ -43,6 +43,7 @@ made  bright  Facial_Happy  eyes Facial_Surprise  brows StreetChasePose  never-a
 made  wide    Facial_Happy  eyes Facial_Surprise  never-angry
 made  wink    Facial_Happy  mouth StreetChasePose  brows StreetChasePose
 made  bashful Facial_Shy    mouth Facial_Happy
+made  beams   Facial_Happy  mouth Dancing01_Loop
 
 # ---- All along: plain faces, so that nobody is without one. Everything below is laid over them ----
 # A part has its first and last frame. Its other words:
@@ -83,7 +84,8 @@ again        10344-10893 5175
 #   lives    a clip that goes round, and the frame in which it began: what mouth and brows do in it beside its middle face is laid on her faces
 # As the owner wants it. All three think with their eyes calmly shut, from the first frame on, while what little moves in each face as she stands goes on. As bar 3
 # is about to become bar 4 they open their eyes, one a moment after the other, and look shyly, while they turn to the audience. Then the moves say which face it is: happy
-# as a hand opens to the front, at bar 5; shy again as it closes and is drawn in; happy as it goes up. On the last beat before Verse 1, once the hands
+# as a hand opens to the front, at bar 5; shy again as it closes and is drawn in; happy as it goes up. From there on one smile grows out of the
+# other, as the owner picked them: gentle, wider, a laugh (Lindverne's), a cheeky one; before each new one the lids sink halfway, a soft blink. On the last beat before Verse 1, once the hands
 # have opened, they smile with their eyes shut, and open them in its first beat. In Eldreda's own shy face the mouth is all but still, so she has the small smile
 # of her happy one with it. A blink goes with most changes of a face, and none is near the moment in which they open their eyes.
 part         0-745
@@ -94,27 +96,51 @@ dancer       Eldreda
   face     262    bashful
   face     366    Facial_Happy
   face     486    bashful
-  face     600    Facial_Happy
+  face     586    Facial_Happy
+  comes    16
+  face     620    beams
+  face     654    Gal_Happy_Loop
+  face     688    Moonlit_Ani_MC_AFK
+  face     714    Facial_Happy
   shut-calm 0-270 12 12 14
-  blink    326 377 446 497 560 611 668
+  blink    326 377 446 497 560 592
+  shut     626-626 8 16 9
+  shut     660-660 8 16 9
+  shut     694-694 8 16 9
   shut     722-745 6 12 14
 dancer       Lindverne
   face     0      Facial_Think
   face     264    Facial_Shy
   face     360    Facial_Happy
   face     480    Facial_Shy
-  face     594    Facial_Happy
+  face     580    Facial_Happy
+  comes    16
+  face     616    beams
+  face     650    laugh
+  face     686    Special_Start
+  face     712    Facial_Happy
   shut-calm 0-272 12 12 14
-  blink    320 371 428 491 548 605 655
+  blink    320 371 428 491 548 586
+  shut     622-622 8 16 9
+  shut     656-656 8 16 9
+  shut     692-692 8 16 9
   shut     720-745 6 12 14
 dancer       Dracaene
   face     0      Facial_Think
   face     260    Facial_Shy
   face     354    Facial_Happy
   face     474    Facial_Shy
-  face     582    Facial_Happy
+  face     574    Facial_Happy
+  comes    16
+  face     610    beams
+  face     646    Gal_Happy_Loop
+  face     682    MC_Stand_Photo
+  face     710    Facial_Happy
   shut-calm 0-268 12 12 14
-  blink    332 365 437 485 540 593 645
+  blink    332 365 437 485 540 580
+  shut     616-616 8 16 9
+  shut     652-652 8 16 9
+  shut     688-688 8 16 9
   shut     718-745 6 12 14
 
 # ---- Verse 1, and its second half up to the bow ----
@@ -143,7 +169,8 @@ dancer       Eldreda
   blink    826 968 1086 1146 1279 1384 1466 1582 1650 1768 1890 1937 2052 2101
   shut     2160-2190 8 10 14
 dancer       Lindverne
-  face     748    laugh
+  face     746    Facial_Happy
+  face     750    laugh
   face     830    Facial_Happy
   face     1010   wide
   face     1120   Facial_Happy
@@ -159,6 +186,7 @@ dancer       Lindverne
   shut     720-748 6 12 14
   blink    808 893 1010 1150 1237 1341 1473 1560 1668 1800 1870 1949 2046 2107 2198
 dancer       Dracaene
+  face     746    Facial_Happy
   face     748    Gal_Happy_Loop
   face     836    Facial_Happy
   face     1000   Gal_Happy_Loop
