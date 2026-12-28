@@ -8,7 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const double NEAR_ENOUGH = 0.07;                      /* m; further from her surface nothing is taken for in her */
 enum { RUN_IN = 90 };                                        /* frames before; after them nothing is left of how the lagging began */
 
 /* ---- What of her it is ---- */

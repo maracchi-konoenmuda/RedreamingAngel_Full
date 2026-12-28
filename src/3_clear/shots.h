@@ -23,6 +23,7 @@ struct shot {                                                /* one frame */
     int found_count, found_room;
     struct within *found;                                    /* all points of her arms that are in her */
 };
+static const double NEAR_ENOUGH = 0.07;                      /* m; further from her surface nothing is taken for in her */
 struct shots {
     struct worn *w;
     const struct character *her;
