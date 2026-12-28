@@ -16,6 +16,7 @@ static void keep_picture(const wchar_t *name, const color *pixels, int wide, int
     check(SUCCEEDED(png_write(path, (const uint8_t *)pixels, wide, high, (UINT)wide * 4)), "a picture can be written");
 }
 static struct square_on masked = { MASK_FROM, MASK_FROM, MASK_TO, MASK_TO };
+static const struct square_on NARROW_RIM = { 24, 24, 66, 66 };        /* two columns and rows of it lie in the next tiles */
 static const struct square_on ON_ONE_TILE = { 34, 66, 62, 94 };    /* nearly all of one tile, with the edge right through it */
 static bool is_masked(int x, int y) { return is_in(&masked, x, y); }
 static void keep_mask(void)
@@ -57,12 +58,13 @@ static void of_pictures_that_came_back(void)
     if (!taken || strstr(said, "cannot be used")) printf("  it said: %s\n", said);
     bool as_painted = taken, else_same = taken;
     for (int y = 0; y < SIDE; y++) for (int x = 0; x < SIDE; x++) {
-        if (x < SENT && y < SENT && is_masked(x, y)) as_painted &= !memcmp(mended[0][y * SIDE + x], returned[y * SENT + x], 3);
-        else if (x < MASK_FROM - ROUND || y < MASK_FROM - ROUND || x >= MASK_TO + ROUND || y >= MASK_TO + ROUND) else_same &= !is_changed(0, x, y);
+        if (x >= MASK_FROM + ROUND && y >= MASK_FROM + ROUND && x < MASK_TO - ROUND && y < MASK_TO - ROUND) as_painted &= !memcmp(mended[0][y * SIDE + x], returned[y * SENT + x], 3);
+        else if (!is_masked(x, y)) else_same &= !is_changed(0, x, y);
     }
     check(as_painted && else_same, "a picture that is painted only where it was asked for is taken there, and nowhere else");
-    const int first_out = was_at(0, MASK_TO, 80)[0] - mended[0][80 * SIDE + MASK_TO][0], second_out = was_at(0, MASK_TO + 1, 80)[0] - mended[0][80 * SIDE + MASK_TO + 1][0];
-    check(abs(first_out - STITCH * 3 / 4) <= 1 && abs(second_out - STITCH / 2) <= 1, "round it the new colors go over into the old ones, a quarter less from pixel to pixel");
+    int by[ROUND + 1];                       /* how far each of the outermost pixels of the mask is from the old color, from the inside out, and the first beside it */
+    for (int i = 0; i <= ROUND; i++) by[i] = abs(was_at(0, MASK_TO - ROUND + i, 80)[0] - mended[0][80 * SIDE + MASK_TO - ROUND + i][0]);
+    check(abs(by[0] - STITCH * 3 / 4) <= 1 && abs(by[1] - STITCH / 2) <= 1 && abs(by[2] - STITCH / 4) <= 1 && !by[3], "at the mask's rim the new colors go over into the old ones, a quarter less from pixel to pixel, and not beyond it");
 
     for (int y = 0; y < SENT; y++) for (int x = 0; x < SENT; x++) memcpy(returned[y * SENT + x], sent[y * SENT + max(x - 1, 0)], 4);
     refused("by 1 pixels to the right and 0 down", "one that has moved by a pixel is refused");
@@ -98,6 +100,16 @@ static void of_pictures_that_came_back(void)
     }
     refused("its lines went soft", "and one whose lines went soft");
 
+    /* What lies in tiles that hold only a little of the mask, and what lies round it. */
+    masked = NARROW_RIM;
+    keep_mask();
+    memcpy(returned, sent, sizeof returned);
+    for (int y = masked.top; y < masked.bottom; y++) for (int x = masked.right - 2; x < masked.right; x++) for (int k = 0; k < 3; k++) returned[y * SENT + x][k] = (uint8_t)(sent[y * SENT + x][k] / 3);
+    refused("levels darker", "one with a dark stripe along the mask's rim is refused");
+    memcpy(returned, sent, sizeof returned);
+    for (int y = masked.top - ROUND; y < masked.bottom + ROUND; y++) for (int x = masked.left - ROUND; x < masked.right + ROUND; x++) if (!is_masked(x, y)) memset(returned[y * SENT + x], 0, 3);
+    check(take(SENT, SENT) == 0 && open_mended(HERE L"\\mended\\made_up_cloth.colors") && !changed_in_all(), "what a model paints round the mask is not laid in");
+
     masked = (struct square_on){ MASK_FROM, MASK_FROM, MASK_TO, MASK_TO };
     keep_mask();
     paint_well();
@@ -109,10 +121,31 @@ static void of_pictures_that_came_back(void)
           "where no answer has come yet the old colors stay, and all else is mended");
 }
 
+/* A soft gradient over all of it, and an answer that is a little darker everywhere: it lies where it did. */
+static void of_soft_gradients(void)
+{
+    static const char *const SAID[] = { "a little less light on a soft gradient does not look like a move", "nor does it hide one" };
+    masked = (struct square_on){ 8, 8, SENT - 8, SENT - 8 };
+    keep_mask();
+    for (int moved = 0; moved < 2; moved++) {
+        for (int y = 0; y < SENT; y++) for (int x = 0; x < SENT; x++) for (int k = 0; k < 3; k++) {
+            const int from = x - moved, seam = from % 16 == 0 ? 60 : 0;    /* a line every so often, or nothing could tell a move */
+            sent[y * SENT + x][k] = (uint8_t)(80 + x / 2 - (moved && x % 16 == 0 ? 60 : 0));
+            returned[y * SENT + x][k] = (uint8_t)(80 + from / 2 - 3 + (x * 7 + y * 5) % 3 - 1 - (moved ? seam : 0));
+        }
+        keep_picture(L"cloth.png", (const color *)sent, SENT, SENT);
+        keep_picture(L"returned.png", (const color *)returned, SENT, SENT);
+        const bool may = clean("", "--judge " FOLDER "\\painted") == 0;
+        if (may == moved) printf("  it said: %s\n", said);
+        check(moved ? !may && strstr(said, "it has moved") : may, SAID[moved]);
+    }
+}
+
 /* ---- What a model would be asked ---- */
 
 enum { CUT_X = 4, CUT_Y = 120, CUT_WIDE = 80, CUT_HIGH = 90, COVERED_GREY = 128, ASKED_SIDE = 1024 };    /* pixels: a rectangle on the panel, partly over the skin in it, and beyond its left border */
-static const struct square_on NOT_THIS = { 60, 130, 70, 140 }, WITH_GAP = { 16 - GAP, 16 - GAP, 112 + GAP, 240 + GAP };
+static const struct square_on NOT_THIS = { 60, 130, 70, 140 }, SKIN_SEEN = { 0, 140 - IN_ONE, 12 + IN_ONE, 160 + IN_ONE },    /* what is in the gap, with a pixel round it as well */
+                              WITH_GAP = { 16 - GAP, 16 - GAP, 112 + GAP, 240 + GAP };
 static rgba *open_asked(const wchar_t *path)
 {
     char why[REASON_ROOM];
@@ -125,7 +158,7 @@ static rgba *open_asked(const wchar_t *path)
 static void of_asking(void)
 {
     static const char LOOK[] = "texture made_up_cloth\nleave 60 130 10 10  not this\npainted 4 120 80 90 asked  a finer weave\n";
-    forget(L"asked");
+    forget(L"asked"); forget(L"inside");
     const bool made = clean(LOOK, "--ask") == 0;
     if (!made) printf("  it said: %s\n", said);
     check(made && file_has(HERE L"\\asked\\ask.txt", "Paint only where the mask is white, and there do this: a finer weave."), "a line \"painted\" says what a model would be asked, and it is put together in its folder");
@@ -137,15 +170,14 @@ static void of_asking(void)
         const uint8_t *p = cloths_picture[y * ASKED_SIDE + x], *m = mask[y * ASKED_SIDE + x];
         const int on_x = CUT_X + x, on_y = CUT_Y + y;
         const bool in_cut = x < CUT_WIDE && y < CUT_HIGH, is_skin = on_x < SKIN_THERE.right + IN_ONE && on_y >= SKIN_THERE.top - IN_ONE;    /* with a pixel round it of the texture that says what is skin */
-        if (on_x < PANEL.left && on_y >= SKIN_THERE.top - 2 * GAP) continue;    /* whose the gap beside the skin is does not matter */
-        const bool cloth = in_cut && is_in(&WITH_GAP, on_x, on_y) && !is_skin && !is_in(&NOT_THIS, on_x, on_y);
+        const bool cloth = in_cut && is_in(&WITH_GAP, on_x, on_y) && !is_skin && !is_in(&SKIN_SEEN, on_x, on_y) && !is_in(&NOT_THIS, on_x, on_y);
         only_cloth &= cloth ? !memcmp(p, was_at(0, on_x, on_y), 3) : p[0] == COVERED_GREY && p[1] == COVERED_GREY && p[2] == COVERED_GREY;
-        right_mask &= m[0] == (cloth && x >= ROUND && y >= ROUND && x < CUT_WIDE - ROUND && y < CUT_HIGH - ROUND ? 255 : 0);
+        right_mask &= m[0] == (cloth ? 255 : 0);
         cloths += cloth;
         white += m[0] == 255;
     }
-    check(only_cloth && cloths > 1000, "on it is nothing but the cloth in the rectangle, a little beyond its border too: skin, what is left alone and all beside it are plain grey");
-    check(right_mask && white > 1000, "and it may be painted on only so far inside that the soft edge round it finds painted colors");
+    check(only_cloth && cloths > 1000, "on it is nothing but the cloth in the rectangle, a little beyond its border too: skin, also in the gap, what is left alone and all beside it are plain grey");
+    check(right_mask && white > 1000, "and it may be painted on there and nowhere else");
     free(cloths_picture); free(mask);
 
     check(clean(LOOK, "--judge " FOLDER "\\asked") != 0 && strstr(said, "returned.png"), "without an answer there is nothing to judge");
@@ -153,7 +185,18 @@ static void of_asking(void)
     check(clean(LOOK, "--judge " FOLDER "\\asked") == 0, "an answer that is as it was sent may be used");
     CopyFileW(HERE L"\\asked\\mask.png", HERE L"\\asked\\returned.png", FALSE);
     check(clean(LOOK, "--judge " FOLDER "\\asked") != 0, "and one that is something else may not");
-    check(clean(LOOK, "--ask") == 0 && strstr(said, "is there already") && file_has(HERE L"\\asked\\ask.txt", "a finer weave"), "what was asked once is not put together again");
+    CopyFileW(HERE L"\\asked\\cloth.png", HERE L"\\asked\\returned.png", FALSE);
+    forget(L"mended");
+    check(clean("texture made_up_cloth\npainted 4 120 80 90 asked  a finer weave\n", "--into " FOLDER "\\mended") == 0 && !strstr(said, "cannot be used") && open_mended(HERE L"\\mended\\made_up_cloth.colors") && !changed_in_all(),
+          "the grey of what was left alone when it was sent is not laid in, if it is no longer left alone");
+    check(clean(LOOK, "--ask") == 0 && strstr(said, "asked is as it would be asked for now"), "what was asked once is not put together again");
+    static const char *const OTHERS[] = { "texture made_up_cloth\nleave 60 130 10 10  not this\nleave 30 150 8 8  nor this\npainted 4 120 80 90 asked  a finer weave\n",
+                                          "texture made_up_cloth\nleave 60 130 10 10  not this\npainted 4 120 80 90 asked  another weave\n", "texture made_up_cloth\nleave 60 130 10 10  not this\npainted 5 120 80 90 asked  a finer weave\n" };
+    bool noticed = true;
+    for (int i = 0; i < _countof(OTHERS); i++) noticed &= clean(OTHERS[i], "--ask") != 0 && strstr(said, "must not be sent") && !strstr(said, "is as it would be");
+    noticed &= clean("texture made_up_cloth\npainted 50 20 40 40 inside  x\n", "--ask") == 0 && clean("texture made_up_cloth\npainted 51 20 40 40 inside  x\n", "--ask") != 0;    /* the same mask, all white */
+    check(noticed, "but if more is left alone since then, or the words or the place are others, it is refused");
+    check(clean("texture made_up_cloth\npainted 40 20 6 40 narrow  x\n", "--ask") != 0 && strstr(said, "so narrow"), "a strip that would be nothing but soft edge is not asked for");
     check(clean("texture made_up_cloth\npainted all everything  x\n", "--ask") != 0 && strstr(said, "never more than a quarter of a texture"), "a whole texture is never asked for");
     check(clean("texture made_up_cloth\npainted 0 0 256 256 everything  x\n", "--ask") != 0 && clean("texture made_up_cloth\npainted 0 0 129 20 everything  x\n", "--ask") != 0 && strstr(said, "128 by 128 pixels at most"), "nor by a rectangle that is as large, or larger than a quarter");
     check(clean("texture made_up_cloth\npainted 144 144 90 90 everything  x\n", "--ask") != 0 && strstr(said, "there is no cloth"), "nor where there is only hair");
@@ -167,10 +210,31 @@ static void of_asking(void)
     check(clean("texture made_up_cloth\nmend along all  x\n", "--ask") != 0 && strstr(said, "nothing to ask for"), "and nothing if no line wants it");
 }
 
+/* A program with a folder dances\ of its own beside it, and another dance's text elsewhere that knows nothing of what is closed there. */
+static void of_what_is_closed(void)
+{
+    static const char CLOSED[] = "texture worn_by_nobody\nleave all  not in this dance\ntexture made_up_cloth\nleave 60 130 10 10  closed\n", TRIAL[] = "texture made_up_cloth\npainted 40 120 60 40 trial  x\n";
+    static const wchar_t *const FOLDERS[] = { HERE L"\\program", HERE L"\\program\\build", HERE L"\\program\\dances" };
+    for (int i = 0; i < _countof(FOLDERS); i++) CreateDirectoryW(FOLDERS[i], NULL);
+    const bool there = CopyFileW(L"build\\clean.exe", HERE L"\\program\\build\\clean.exe", FALSE);
+    CopyFileW(L"build\\card.dll", HERE L"\\program\\build\\card.dll", FALSE);    /* without it C does the work */
+    write_file(HERE L"\\program\\dances", L"closed.look", CLOSED, sizeof CLOSED - 1);
+    write_file(HERE, L"dance.look", TRIAL, sizeof TRIAL - 1);
+    forget(L"trial");
+    check(there && system("\"" FOLDER "\\program\\build\\clean.exe --ask --dance " FOLDER "\\dance.txt --data " FOLDER " >" FOLDER "\\said.txt 2>&1\"") == 0, "another dance's text can be asked for");
+    rgba *picture = open_asked(HERE L"\\trial\\cloth.png");
+    bool covered = picture != NULL;
+    for (int y = 0; picture && y < 40; y++) for (int x = 0; x < 60; x++) covered &= (picture[y * ASKED_SIDE + x][0] == COVERED_GREY) == is_in(&NOT_THIS, x + 40, y + 120);
+    check(covered, "what the text in dances leaves alone is covered there too, and nothing else");
+    free(picture);
+}
+
 int main(void)
 {
     begin_with_cloth();
     of_pictures_that_came_back();
+    of_soft_gradients();
     of_asking();
+    of_what_is_closed();
     return finish();
 }

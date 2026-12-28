@@ -21,15 +21,15 @@ static const char WORDS[] =
     "Keep the colors as they are. Add no light, no shadow, no shine and no gradient: this is the flat color alone, and light falls on it later. "
     "Add no letters and no signs. Leave the plain grey areas plain grey.\n";
 
-/* The rectangle lies in the upper left corner of the picture. The mask ends so far inside of it that the soft edge round it still finds painted colors. */
+/* The rectangle lies in the upper left corner of the picture. The mask is white on all of the piece that is in it: the soft edge lies inside of the mask (returned.c). */
 static void cut_out(const struct cloth_table *t, const struct look_line *l, int piece, int side, rgba *cloth, rgba *mask)
 {
     for (int i = 0; i < side * side; i++) { memset(cloth[i], COVERED, 3); cloth[i][3] = mask[i][3] = 255; }
     for (int y = 0; y < l->high; y++) for (int x = 0; x < l->wide; x++) {
         const size_t from = (size_t)(l->y + y) * t->of->wide + l->x + x, to = (size_t)y * side + x;
-        if (t->pieces[from] != piece) continue;    /* the gap round a piece has its colors too: grey right at its border would be painted into it */
+        if (t->pieces[from] != piece || t->skin_in_gap[from]) continue;    /* the gap round a piece has its colors too: grey right at its border would be painted into it. But some of it has those of skin */
         memcpy(cloth[to], t->colors[from], 3);
-        if (x >= FADES_OVER && y >= FADES_OVER && x < l->wide - FADES_OVER && y < l->high - FADES_OVER) memset(mask[to], 255, 3);
+        memset(mask[to], 255, 3);
     }
 }
 
@@ -40,26 +40,64 @@ static bool keep_picture(const wchar_t *folder, const wchar_t *name, const rgba 
     return SUCCEEDED(png_write(path, (const uint8_t *)picture, side, side, (UINT)side * sizeof *picture)) || refuse(why, "%ls cannot be written.", path);
 }
 
+/* Is what lies there what would be asked now? */
+static bool has_picture(const wchar_t *folder, const wchar_t *name, const rgba *picture, int side)
+{
+    wchar_t path[PATH_ROOM + NAME_ROOM];
+    char because[REASON_ROOM];
+    rgba *there = NULL;
+    int wide = 0, high = 0;
+    swprintf_s(path, _countof(path), L"%s\\%s", folder, name);
+    const bool same = png_read(path, &there, &wide, &high, because) && wide == side && high == side && !memcmp(there, picture, (size_t)side * side * sizeof *picture);
+    free(there);
+    return same;
+}
+static bool has_words(const wchar_t *folder, const struct bytes *words)
+{
+    wchar_t path[PATH_ROOM + NAME_ROOM];
+    swprintf_s(path, _countof(path), L"%s\\ask.txt", folder);
+    FILE *file = _wfopen(path, L"rb");
+    if (!file) return false;
+    uint8_t *there = room_for(words->size + 1, 1);
+    const bool same = fread(there, 1, words->size + 1, file) == words->size && !memcmp(there, words->all, words->size);
+    fclose(file);
+    free(there);
+    return same;
+}
+
+static bool put_together(const wchar_t *folder, const rgba *cloth, const rgba *mask, int side, const struct bytes *words, char *why)
+{
+    wchar_t part[PATH_ROOM], path[PATH_ROOM + NAME_ROOM];
+    swprintf_s(part, _countof(part), L"%s.part", folder);
+    if (!result_begin(folder, part, why)) return false;
+    swprintf_s(path, _countof(path), L"%s\\ask.txt", part);
+    const bool right = keep_picture(part, L"cloth.png", cloth, side, why) && keep_picture(part, L"mask.png", mask, side, why) && bytes_keep_text(words, path, why) && file_name_it(part, folder, why);
+    if (!right) result_forget(part);
+    return right;
+}
+
 static bool ask_one(const struct look_line *l, const struct cloth_table *t, const wchar_t *data, char *why)
 {
     const int side = max(l->wide, l->high) <= ASKED_SMALL ? ASKED_SMALL : ASKED_LARGE;
-    wchar_t named[PATH_ROOM], folder[MOST_PATH], part[PATH_ROOM], path[PATH_ROOM + NAME_ROOM];
+    wchar_t named[PATH_ROOM], folder[MOST_PATH];
     const int most_wide = min(t->of->wide / PART_OF_SIDE, ASKED_LARGE), most_high = min(t->of->high / PART_OF_SIDE, ASKED_LARGE);
     if (!l->wide || l->wide > most_wide || l->high > most_high) return refuse(why, "\"%s\" of %s: a model is sent %d by %d pixels at most, and never more than a quarter of a texture.", l->what, l->texture, most_wide, most_high);
+    if (min(l->wide, l->high) <= 2 * FADES_OVER) return refuse(why, "\"%s\" of %s: it is so narrow that the soft edge would be all of it. %d pixels are the least.", l->what, l->texture, 2 * FADES_OVER + 1);
     const int piece = cloth_piece_in(t, l->x, l->y, l->wide, l->high);
     if (!piece) return refuse(why, "\"%s\" of %s: there is no cloth that may be painted.", l->what, l->texture);
     if (_snwprintf_s(named, _countof(named), _TRUNCATE, L"%s/%s", data, l->painted) < 0) return refuse(why, "The path of %ls is too long.", l->painted);
     if (!result_path(named, folder, why)) return false;
-    if (result_is_there(folder)) { printf("  %-36s %ls is there already\n", l->texture, l->painted); return true; }
-    swprintf_s(part, _countof(part), L"%s.part", folder);
-    if (!result_begin(folder, part, why)) return false;
     rgba *cloth = room_for((size_t)side * side, sizeof *cloth), *mask = room_for((size_t)side * side, sizeof *mask);
     struct bytes b = { 0 };
     cut_out(t, l, piece, side, cloth, mask);
     bytes_say(&b, WORDS, l->what);
-    swprintf_s(path, _countof(path), L"%s\\ask.txt", part);
-    const bool right = keep_picture(part, L"cloth.png", (const rgba *)cloth, side, why) && keep_picture(part, L"mask.png", (const rgba *)mask, side, why) && bytes_keep_text(&b, path, why) && file_name_it(part, folder, why);
-    if (right) printf("  %-36s %ls: %d by %d pixels, for \"%s\"%s\n", l->texture, folder, side, side, l->what, cloth_used_words(cloth_how_used(t, l->x, l->y, l->wide, l->high))); else result_forget(part);
+    bool right = true;
+    if (!result_is_there(folder)) {
+        right = put_together(folder, (const rgba *)cloth, (const rgba *)mask, side, &b, why);
+        if (right) printf("  %-36s %ls: %d by %d pixels, for \"%s\"%s\n", l->texture, folder, side, side, l->what, cloth_used_words(cloth_how_used(t, l->x, l->y, l->wide, l->high)));
+    } else if (!has_picture(folder, L"cloth.png", (const rgba *)cloth, side) || !has_picture(folder, L"mask.png", (const rgba *)mask, side) || !has_words(folder, &b))
+        right = refuse(why, "%ls holds something else than \"%s\" of %s would ask for now, and must not be sent. Delete it, or name another folder.", folder, l->what, l->texture);
+    if (right) printf("  %-36s %ls is as it would be asked for now\n", l->texture, l->painted);    /* paint.py sends nothing that this line does not name */
     bytes_free(&b);
     free(cloth); free(mask);
     return right;

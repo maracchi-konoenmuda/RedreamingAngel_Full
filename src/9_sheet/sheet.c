@@ -99,7 +99,7 @@ static bool make_sheet(const struct sheet_text *words, const struct dance_text *
     swprintf_s(of_rows, _countof(of_rows), L"%s\\rows", folder);
     swprintf_s(svg, _countof(svg), L"%s\\sheet.svg", folder);
     for (int i = 0; i < c.words->figure_count; i++) name_layer(names[i], 1 + i, dance->dancers[c.words->figures[i].dancer].name);
-    const struct rows_from here = { .who = c.words, .outfit = outfit, .dance = from->dance, .data = from->data };
+    const struct rows_from here = { .who = c.words, .outfit = outfit, .dance = from->dance, .data = from->data, .text = dance };
     bool right = measure_outfit(dance, outfit, from->data, &c, why) && rows_draw(&here, of_rows, &rows, why) && layers_make(&rows, c.words->figure_count, &layers, why)
               && layers_keep(&layers, folder, (const wchar_t (*)[PATH_ROOM])names, why);
     c.heights = layers.heights;
@@ -140,7 +140,7 @@ int wmain(int count, wchar_t **word)
     setlocale(LC_CTYPE, ".UTF8");
     if (!take_words(count, word, &asked)) return CANNOT;
     if (asked.dance) wcscpy_s(dance, _countof(dance), asked.dance);
-    bool right = (asked.dance || place_of_dance(dance, why)) && (asked.data || place_beside(L"data", data, why));
+    bool right = (asked.dance || place_of_dance(dance, why)) && (asked.data ? result_path(asked.data, data, why) : place_beside(L"data", data, why));    /* a \ at its end would take the quote behind it along, on its way to the review room */
     const struct dance_text *text = right ? dance_text_open(dance, why) : NULL;
     const struct sheet_text *words = NULL;
     if (text) {
@@ -148,7 +148,7 @@ int wmain(int count, wchar_t **word)
         words = sheet_text_open(sheet, text, because);
         if (!words) refuse(why, "%ls: %s", sheet, because);
     }
-    right = words && make_all(&asked, words, text, &(struct rows_from){ .dance = dance, .data = asked.data ? asked.data : data }, why);
+    right = words && make_all(&asked, words, text, &(struct rows_from){ .dance = dance, .data = data }, why);
     if (!right) printf("%s\n", why);
     free((void *)words); free((void *)text);
     return right ? DONE : CANNOT;

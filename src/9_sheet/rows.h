@@ -13,6 +13,6 @@ struct row_pictures {
     rgba *together[ROWS];
 };
 
-struct rows_from { const struct outfit_text *who; enum outfit outfit; const wchar_t *dance, *data; };
+struct rows_from { const struct outfit_text *who; enum outfit outfit; const wchar_t *dance, *data; const struct dance_text *text; };    /* text: what stands in the file dance */
 bool rows_draw(const struct rows_from *from, const wchar_t *folder, struct row_pictures *to, char why[REASON_ROOM]);    /* folder: where the review room may put its files; it is gone again afterwards */
 void rows_free(struct row_pictures *r);

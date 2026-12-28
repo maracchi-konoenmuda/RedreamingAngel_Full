@@ -74,6 +74,26 @@ static bool say_why_not(const wchar_t *shown, char *why)
     return refuse(why, "The review room could not draw the figures: %s", found);
 }
 
+/* The review room draws whatever it can: who has no Moonlit is shown in her default outfit. On a sheet that would be a lie, so any file that is not there or cannot be used ends it. Song and video are not on it. */
+static bool has_all_files(const wchar_t *shown, const struct dance_text *text, char *why)
+{
+    static const char MISSING[] = "missing ", DAMAGED[] = "damaged ";
+    char line[REASON_ROOM], song[PATH_ROOM], video[PATH_ROOM];
+    bool all = true;
+    sprintf_s(song, sizeof song, "%ls", text->song);
+    sprintf_s(video, sizeof video, "%ls", text->video);
+    FILE *in = _wfopen(shown, L"r");
+    if (!in) return refuse(why, "%ls is not there, so nobody knows what the review room drew.", shown);
+    while (all && fgets(line, sizeof line, in)) {
+        line[strcspn(line, "\r\n")] = 0;
+        const char *name = line + sizeof MISSING - 1;
+        if (!strncmp(line, MISSING, sizeof MISSING - 1) && strcmp(name, song) && strcmp(name, video)) all = refuse(why, "The review room misses %s, so it does not show all as they are.", name);
+        else if (!strncmp(line, DAMAGED, sizeof DAMAGED - 1)) all = refuse(why, "The review room cannot use a file, so it does not show all as they are: %s", line + sizeof DAMAGED - 1);
+    }
+    fclose(in);
+    return all;
+}
+
 bool rows_draw(const struct rows_from *from, const wchar_t *folder, struct row_pictures *to, char why[REASON_ROOM])
 {
     wchar_t viewer[MAX_PATH], script[PATH_ROOM], shown[PATH_ROOM], said[PATH_ROOM], command[5 * PATH_ROOM];
@@ -87,7 +107,7 @@ bool rows_draw(const struct rows_from *from, const wchar_t *folder, struct row_p
     if (!write_script(from, script, why)) return false;
     swprintf_s(command, _countof(command), L"\"%s\" --hidden \"%s\" --out \"%s\" --dance \"%s\" --data \"%s\"", viewer, script, folder, from->dance, from->data);
     if (!program_run(command, said, because)) return say_why_not(shown, why);
-    bool right = true;
+    bool right = has_all_files(shown, from->text, why);
     for (int b = 0; right && b < ROWS; b++) for (int place = -1; right && place < from->who->figure_count; place++) for (int ground = 0; right && ground < (place < 0 ? 1 : GROUNDS); ground++) {
         name_picture(name, place, b, ground);
         right = open_row(folder, name, &SHEET_ROWS[b], place < 0 ? &to->together[b] : &to->alone[place][b][ground], why);

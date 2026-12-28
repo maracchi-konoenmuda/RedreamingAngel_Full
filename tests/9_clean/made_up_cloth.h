@@ -3,7 +3,7 @@
  * Out:    the cloth before, pixel by pixel; what was said; and the cloth after
  * Test:   tests/9_clean/test_clean.c
  *
- * The cloth is packed as the game's are, and has what these have: a slanted edge with stairs across two pieces, skin in the middle of one, hair beside it, and a gap round all of them.
+ * The cloth is packed as the game's are, and has what these have: a slanted edge with stairs across two pieces, skin in the middle of one, hair beside it, and a gap round all of them, with skin in it too.
  * What it was before is known here pixel by pixel, so that a single one that changed where it should not is found. */
 #pragma once
 #include "../../src/shared/png.c"
@@ -17,6 +17,7 @@ typedef uint8_t color[4];
 static const color DARK = { 41, 61, 91, 255 }, LIGHT = { 201, 181, 91, 255 };    /* odd, so that packing keeps them as they are */
 struct square_on { int left, top, right, bottom; };
 static const struct square_on PANEL = { 16, 16, 112, 240 }, STRAP = { 144, 16, 240, 112 }, LOCK = { 144, 144, 240, 240 }, SKIN_THERE = { 16, 176, 44, 240 };
+static const struct square_on SKIN_IN_GAP = { 4, 140, 12, 160 };    /* beside cloth, where no triangle lies */
 static bool is_in(const struct square_on *s, int x, int y) { return x >= s->left && y >= s->top && x < s->right && y < s->bottom; }
 
 static color sizes[SIZES][SIDE * SIDE];      /* the cloth before, each size without gaps */
@@ -74,7 +75,7 @@ static void put_plain(const char *name, int side, const uint8_t *all, const uint
 {
     put_words(name, 64);
     put_number(28); put_number((uint32_t)side); put_number((uint32_t)side); put_number(1); put_number((uint32_t)(side * side * 4));
-    for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) put(skin && is_in(&SKIN_THERE, x * IN_ONE, y * IN_ONE) ? skin : all, 4);
+    for (int y = 0; y < side; y++) for (int x = 0; x < side; x++) put(skin && (is_in(&SKIN_THERE, x * IN_ONE, y * IN_ONE) || is_in(&SKIN_IN_GAP, x * IN_ONE, y * IN_ONE)) ? skin : all, 4);
 }
 
 /* As it lies on the cloth, so it hangs on her: 1 m for its whole width. The audience sees it as it is painted. */

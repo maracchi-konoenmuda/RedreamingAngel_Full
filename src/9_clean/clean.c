@@ -119,6 +119,25 @@ static struct look_text *open_look(const struct asked *asked, const wchar_t *dan
     return other;
 }
 
+/* What the texts in dances\ leave alone is left alone in any other dance too, a trial's for one. A texture that nobody wears there does no harm. */
+static bool leave_what_is_closed(struct look_text *says, char *why)
+{
+    wchar_t all[MAX_PATH], path[PATH_ROOM];
+    char because[REASON_ROOM];
+    WIN32_FIND_DATAW found;
+    bool right = place_beside(L"dances\\*.look", all, why);
+    HANDLE search = right ? FindFirstFileW(all, &found) : INVALID_HANDLE_VALUE;
+    for (BOOL more = search != INVALID_HANDLE_VALUE; right && more; more = FindNextFileW(search, &found)) {
+        swprintf_s(path, _countof(path), L"%.*s%s", (int)(wcsrchr(all, L'\\') + 1 - all), all, found.cFileName);
+        struct look_text *closed = look_text_open(path, because);
+        if (!closed) { right = refuse(why, "%ls: %s", path, because); break; }
+        right = look_text_leaves_too(says, closed, why);
+        free(closed);
+    }
+    if (search != INVALID_HANDLE_VALUE) FindClose(search);
+    return right;
+}
+
 int wmain(int count, wchar_t **word)
 {
     struct asked asked = { 0 };
@@ -137,7 +156,7 @@ int wmain(int count, wchar_t **word)
     struct look_text *says = text ? open_look(&asked, dance, why) : NULL;
     static struct wardrobe wardrobe;
     const wchar_t *from = asked.data ? asked.data : data;
-    right = says && wardrobe_open(text, from, &wardrobe, why) && names_are_worn(says, &wardrobe, why)
+    right = says && wardrobe_open(text, from, &wardrobe, why) && names_are_worn(says, &wardrobe, why) && leave_what_is_closed(says, why)
          && (asked.to_be_painted ? ask_all(says, &wardrobe, from, why) : work_into(&asked, says, &wardrobe, from, why));
     if (!right) printf("%s\n", why);
     wardrobe_close(&wardrobe);

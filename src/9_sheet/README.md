@@ -23,7 +23,7 @@ She is not cut out of a picture: the review room draws her alone, twice, on blac
 
 The camera stands 200 m away with a lens that is narrow enough, and never moves: for the side and from behind they turn where they stand. So nobody is seen from aside, the heights can be compared, and everyone is at the same place in each picture. There is no floor, no glow and no shadow on the ground, and they stand far enough from each other that none falls on somebody else.
 
-**The program checks this itself.** It has all three drawn in one go, too, lays the layers over the same ground, and refuses the sheet if a pixel is off by more than one of 255 levels, which is what rounding can do. The number is said for each outfit.
+**The program checks this itself.** It makes no sheet if the review room misses or cannot use any file but the song and the video: it would show a figure in her default outfit if her Moonlit dance were gone. It has all three drawn in one go, too, lays the layers over the same ground, and refuses the sheet if a pixel is off by more than one of 255 levels, which is what rounding can do. The number is said for each outfit.
 
 It draws our own figures only. A finished sheet from elsewhere is not taken apart: that would need a model to paint what is hidden behind them ([ticket #76](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/76)), and none has been given so far.
 

@@ -36,7 +36,7 @@ The survey takes about 7 s, and mending a second for each texture.
 ## What is never touched
 
 - **Skin**, by the texture that says for each pixel what stuff it is, with one pixel round it; **hair**, by the marks in its vertices; **faces and eyes**, which have materials of their own. No line is needed for these.
-- **What the text says to leave**: what is worn on the hips, which nothing in the files tells from other cloth. These lines of the dance's own text hold for a trial with `--look` too.
+- **What the text says to leave**: what is worn on the hips, which nothing in the files tells from other cloth. These lines of the texts in `dances/` hold for every trial, with `--look` and with `--dance`.
 - **What nobody wears**: pixels that no triangle lies on, further than 8 pixels from one. The nearer ones go along with their piece, as they show at its seams.
 
 A change ends within 3 pixels round what was asked for, and stops there at lines and hard edges. Nothing goes over from one piece of cloth to the next. Every other pixel is the same as the game's, bit by bit, and the smaller sizes of the texture change only where a changed pixel goes into them.
@@ -52,21 +52,21 @@ It cannot bring back what the packing took away. Letters, emblems and weaves are
 The card cannot work out a weave or a stitch that was never there. For that a model of Google's can be asked, for one piece at a time. **Nothing is sent before the owner's yes to that round**; what may be sent at all says [ADR 0007](../../docs/adr/0007-what-a-painting-model-may-be-sent.md).
 
 1. A line `painted <x> <y> <width> <height> <folder> <what>` in the text says where, and what to paint, as in `painted 640 896 512 512 12_painted/denim a finer weave of the denim`. The folder lies in `data/`.
-2. `build\clean.exe --ask` puts together what would be sent: `cloth.png`, the rectangle with all in grey but the piece that takes up most of it, and never more than a quarter of the texture; `mask.png`, white where something may be painted; `ask.txt`, the words. They are there to be looked at. It says if the place is used twice, as on gloves and boots, where a change is seen on both.
+2. `build\clean.exe --ask` puts together what would be sent: `cloth.png`, the rectangle with all in grey but the piece that takes up most of it, and never more than a quarter of the texture; `mask.png`, white on that piece; `ask.txt`, the words. They are there to be looked at. It says if the place is used twice, as on gloves and boots, where a change is seen on both. A folder that is there already is held against what would be asked now, and refused if it is something else.
 3. `python src/9_clean/paint.py data/12_painted/denim` says what it would cost, and sends nothing.
-4. After the owner's yes, with the key in the environment as `GEMINI_API_KEY`: `python src/9_clean/paint.py --send --most 1 data/12_painted/denim`. It stops before more than so many dollars are spent. One place is sent three times at most, ever. `sent.txt` in the folder keeps what was sent and what became of it, and every answer stays there.
+4. After the owner's yes, with the key in the environment as `GEMINI_API_KEY`: `python src/9_clean/paint.py --send --most 1 data/12_painted/denim`. It stops before more than so many dollars are spent on these places, whatever was sent for them before included. One place is sent three times at most, ever, whatever its folder is called. `sent.txt` beside the folders keeps what was sent, for how much, and what became of it; every answer stays in its folder. Before it sends, it has `clean.exe --ask` say that the text asks for the same now; for another text than the dance's own, put `--look <file>` there too.
 5. `build\clean.exe` lays the picture in with all the other lines.
 
 The launcher was tried against a made-up server only (`tests/test_launcher.sh`); the real one was never asked.
 
 ## Pictures that come back from a model
 
-Such a picture is laid in only if it lies where it was sent: it is never pushed or stretched into place. A folder holds `cloth.png` as it was sent, `mask.png` with white where something may be painted, and `returned.png`. It is refused, and it is said why, if any of this is so. Then the game's own colors stay there, and all else is mended. If the line does not lie where the picture was cut out, nothing is written at all.
+Such a picture is laid in only if it lies where it was sent: it is never pushed or stretched into place. A folder holds `cloth.png` as it was sent, `mask.png` with white where something may be painted, and `returned.png`. Nothing from outside the mask is taken, and within its last 3 pixels the new colors go over into the old ones. It is refused, and it is said why, if any of this is so. Then the game's own colors stay there, and all else is mended. If the line does not lie where the picture was cut out, nothing is written at all.
 
 | It | Limit |
 |---|---|
 | has another size | one pixel |
-| has another palette | 5 levels in one tile of 32 pixels, 16 in one of 8, counted only where it was asked for |
+| has another palette | 5 levels in one tile of 32 pixels, 16 in one of 8, counted only where it was asked for; 40 where the mask's rim leaves only a little of such a tile |
 | brings light or shadow | 7 levels in a tile of 32 pixels, 16 in one of 8, as a highlight on a strap |
 | has moved | one tile where it was asked for, or a tenth of the others, is more alike when pushed by a pixel or more |
 | has softer lines | they stand out by less than 80 % of what they did |

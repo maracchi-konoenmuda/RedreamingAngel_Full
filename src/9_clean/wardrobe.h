@@ -36,6 +36,7 @@ struct cloth_table {
     rgba *colors;                            /* wide by high */
     uint16_t *pieces;                        /* as painted.h has them: 0 for all that is no cloth, or that must be left */
     uint8_t *drawn;                          /* 1 where a triangle lies: elsewhere is a gap, whose color goes on only so that no seam shows from afar */
+    uint8_t *skin_in_gap;                    /* 1 where a gap has the color of skin: it goes with the cloth beside it, but is shown to nobody */
     int *first;                              /* the triangle that lies there, or NOBODY */
     int *how_many;                           /* triangles there */
     uint8_t *turned;                         /* TURNS_RIGHT, TURNS_LEFT: as painted, and mirrored */

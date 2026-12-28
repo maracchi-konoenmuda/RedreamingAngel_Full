@@ -24,6 +24,9 @@ enum { MASK_IS_WHITE = 128 };                /* of 255, and more: a mask is blac
 enum { SMALL_TILE = TILE / 4, ENOUGH = TILE * TILE / 4, ENOUGH_OF_SMALL = SMALL_TILE * SMALL_TILE / 2 };    /* pixels that must be there to say anything of a tile; in a small one half of it, or a single stitch would be all there is */
 struct tones_allowed { int side, enough; double palette, shading; };    /* side: pixels of a tile. Levels, in one color against the others, and of all together */
 static const struct tones_allowed ALLOWED[] = { { TILE, ENOUGH, 5, 7 }, { SMALL_TILE, ENOUGH_OF_SMALL, 16, 16 } };
+/* Where a mask ends, a small tile holds a few of its columns only, and a single stitch may be most of them: that may move them by more, but a stripe along the mask's rim still shows. */
+static const double OF_FEW = 40;             /* levels, for either */
+enum { FEWEST = SMALL_TILE };                /* pixels: one column of such a tile */
 
 struct at_pixel { int x, y; };               /* the middle of a tile */
 static struct at_pixel middle_of(const struct painted *p, int tile, int side) { const int across = tiles_of(p->wide, side); return (struct at_pixel){ tile % across * side + side / 2, tile / across * side + side / 2 }; }
@@ -31,6 +34,17 @@ static int tiles_in(const struct painted *p, int side) { return tiles_of(p->wide
 
 enum { WAYS_ACROSS = 2 * MOST_MOVED + 1 };
 static int how_far(int way) { return abs(way % WAYS_ACROSS - MOST_MOVED) + abs(way / WAYS_ACROSS - MOST_MOVED); }    /* along an edge many ways are alike: then the shortest is the one that is said */
+
+/* How far a tile is apart where it lies, without what is the same all over it: on cloth that goes softly from dark to light, a little less light everywhere looks like a push along it. */
+static double apart_but_for_light(const struct painted *sent, const struct painted *returned, int tile)
+{
+    const int across = tiles_of(sent->wide, TILE), left = tile % across * TILE + MOST_MOVED, top = tile / across * TILE + MOST_MOVED, inner = TILE - 2 * MOST_MOVED;
+    double sum = 0, apart = 0;
+    int count = 0;
+    for (int y = top; y < top + inner; y++) for (int x = left; x < left + inner; x++) if (is_on(sent, x, y)) { sum += brightness(returned, x, y) - brightness(sent, x, y); count++; }
+    for (int y = top; y < top + inner; y++) for (int x = left; x < left + inner; x++) if (is_on(sent, x, y)) apart += fabs(brightness(returned, x, y) - brightness(sent, x, y) - sum / count);
+    return apart;
+}
 
 /* tones: of tiles of TILE pixels */
 static bool has_moved(const struct painted *sent, const struct painted *returned, const struct tile_tones *tones, char *why)
@@ -44,9 +58,11 @@ static bool has_moved(const struct painted *sent, const struct painted *returned
     moved_by(sent, returned, apart);
     for (int i = 0; i < count; i++) {
         int best = STAYS;
-        can_say += (double)max(itself[i][ONE_RIGHT], itself[i][ONE_DOWN]) >= drawn;
+        const bool says = (double)max(itself[i][ONE_RIGHT], itself[i][ONE_DOWN]) >= drawn;
+        can_say += says;
         for (int way = 0; way < WAYS_MOVED; way++) if (apart[i][way] < apart[i][best] || (apart[i][way] == apart[i][best] && how_far(way) < how_far(best))) best = way;
-        if (best == STAYS || (double)itself[i][best] < drawn || (double)apart[i][best] > MOVED_IS_NEARER * (double)apart[i][STAYS]) continue;
+        if (best == STAYS || (double)itself[i][best] < drawn || (double)apart[i][best] > MOVED_IS_NEARER * fmin((double)apart[i][STAYS], apart_but_for_light(sent, returned, i))) continue;
+        can_say += !says;                    /* pushed further than by a pixel it does say so */
         moved++;
         ways[best]++;
         if (tones[i].asked.pixels >= ENOUGH) { asked_for = i; asked_way = best; }
@@ -64,12 +80,14 @@ static bool has_moved(const struct painted *sent, const struct painted *returned
 /* Brings other tones than were sent? */
 static bool has_other_tones(const struct tones *t, const struct tones_allowed *allowed, struct at_pixel at, char *why)
 {
+    const bool few = t->pixels < allowed->enough;
+    const double palette = few ? OF_FEW : allowed->palette, shading = few ? OF_FEW : allowed->shading;
     double off[3], light = 0, color = 0;
-    if (t->pixels < allowed->enough) return false;
+    if (few && (allowed->side != SMALL_TILE || t->pixels < FEWEST)) return false;
     for (int k = 0; k < 3; k++) { off[k] = (double)(t->after[k] - t->before[k]) / t->pixels; light += off[k] / 3; }
     for (int k = 0; k < 3; k++) color = fmax(color, fabs(off[k] - light));
-    if (color > allowed->palette) return !refuse(why, "it has another palette: round pixel %d, %d a color is off by %.0f levels.", at.x, at.y, color);
-    if (fabs(light) > allowed->shading) return !refuse(why, "it brings light or shadow that was not painted there: round pixel %d, %d it is %.0f levels %s.", at.x, at.y, fabs(light), light > 0 ? "brighter" : "darker");
+    if (color > palette) return !refuse(why, "it has another palette: round pixel %d, %d a color is off by %.0f levels.", at.x, at.y, color);
+    if (fabs(light) > shading) return !refuse(why, "it brings light or shadow that was not painted there: round pixel %d, %d it is %.0f levels %s.", at.x, at.y, fabs(light), light > 0 ? "brighter" : "darker");
     return false;
 }
 
@@ -161,6 +179,19 @@ static bool is_cut_out_there(const struct cloth_table *t, const struct look_line
     return true;
 }
 
+/* The soft edge lies inside of the mask: a pixel is taken as it was painted only if all of its piece within FADES_OVER was asked for too. So nothing from beside the mask is laid in, which was never judged. */
+static bool is_well_inside(const struct cloth_table *t, const struct look_line *l, const struct answer *a, int x, int y)
+{
+    const int at_x = l->x + x, at_y = l->y + y, piece = t->pieces[(size_t)at_y * t->of->wide + at_x];
+    if (!piece) return false;
+    for (int dy = -FADES_OVER; dy <= FADES_OVER; dy++) for (int dx = -FADES_OVER; dx <= FADES_OVER; dx++) {
+        if (dx * dx + dy * dy > FADES_OVER * FADES_OVER || at_x + dx < 0 || at_y + dy < 0 || at_x + dx >= t->of->wide || at_y + dy >= t->of->high) continue;
+        const bool was_asked = x + dx >= 0 && y + dy >= 0 && x + dx < l->wide && y + dy < l->high && a->asked[(size_t)(y + dy) * a->sent.wide + x + dx];
+        if (!was_asked && t->pieces[(size_t)(at_y + dy) * t->of->wide + at_x + dx] == piece) return false;
+    }
+    return true;
+}
+
 bool returned_lay_in(const struct cloth_table *t, const struct look_line *l, const wchar_t *data, rgba *colors, long long *asked_for, char why[REASON_ROOM])
 {
     struct answer a = { 0 };
@@ -181,8 +212,8 @@ bool returned_lay_in(const struct cloth_table *t, const struct look_line *l, con
         for (int y = 0; y < l->high; y++) for (int x = 0; x < l->wide; x++) {
             const size_t there = (size_t)(l->y + y) * t->of->wide + l->x + x, here = (size_t)y * a.sent.wide + x;
             memcpy(made[there], a.returned.colors[here], 3);
-            asked[there] = a.asked[here] && t->pieces[there];
-            *asked_for += asked[there];
+            asked[there] = is_well_inside(t, l, &a, x, y);
+            *asked_for += a.asked[here] && t->pieces[there];
         }
         lay_over(t, (const rgba *)made, asked, colors);
         free(made); free(asked);

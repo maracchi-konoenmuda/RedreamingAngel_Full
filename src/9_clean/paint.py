@@ -1,21 +1,26 @@
 """paint.py: asks a picture model of Google's to paint on one cut-out at a time, and nothing more: what is asked, and whether an answer may be used, is decided in C.
 
 In:     folders that build/clean.exe --ask made: cloth.png, mask.png and ask.txt; for sending, the owner's key in the environment as GEMINI_API_KEY
-Out:    in each folder returned.png, if one of at most three answers may be used; every answer, as answer-1.png and so on; sent.txt, what was sent when, and what became of it, also if nothing came back
+Out:    in each folder returned.png, if one of at most three answers may be used, and every answer, as answer-1.png and so on; beside these folders sent.txt, what was sent when and for how many
+        dollars, and what became of it, also if nothing came back
 Test:   tests/test_launcher.sh
 
     python src/9_clean/paint.py <folder> ...                            says what would be sent and what it costs. Nothing is sent
-    python src/9_clean/paint.py --send --most <dollars> <folder> ...    sends it, and stops before more than that is spent
+    python src/9_clean/paint.py --send --most <dollars> <folder> ...    sends it, and stops before more than that is spent on these places in all, whatever was sent for them before included
 
+--look, --dance and --data, each with a path, are handed on to clean.exe, which has to ask for the same thing now, or nothing is sent.
 What may be sent at all: docs/adr/0007-what-a-painting-model-may-be-sent.md.
 """
 
 import base64
+import contextlib
 import hashlib
 import http.client
 import json
+import math
 import os
 import pathlib
+import re
 import struct
 import subprocess
 import sys
@@ -27,10 +32,15 @@ WHERE = "https://generativelanguage.googleapis.com/v1beta/interactions"
 MODEL = "gemini-nano-banana-3"
 SIZES = {1024: ("1K", 0.0336), 2048: ("2K", 0.0504)}  # pixels both ways: Google's word for it, and dollars for an answer by its price list of December 2026
 BESIDES = 0.02  # dollars that are counted for each answer besides: the two pictures and the words that are sent, and what the model thinks
-TRIES = 3  # times that one folder is sent, ever, whatever comes back; then the game's own colors stay
-SENT = "sent to"  # how a line of sent.txt begins, behind its time, for each of these times
+TRIES = 3  # times that one place is sent, ever, whatever comes back and whatever its folder is called; then the game's own colors stay
+RECORD = "sent.txt"  # beside the folders, so that it outlives them
+SENT = "sent to"  # how a line of it begins, behind its time, for each of these times
+BUSY = "sending"  # a file beside the folders, there as long as a run sends
+AS_NOW = "is as it would be asked for now"  # how clean.exe --ask ends its line about a folder that holds what the text asks for (ask.c)
+HANDED_ON = ("--look", "--dance", "--data")
 PATIENCE = 300  # s for one answer
-HEARD = 400  # bytes of what is said along with a refusal: enough for its reason
+HEARD = 400  # letters of what is said along with a refusal: enough for its reason
+LISTENS = 1 << 16  # bytes of it that are read
 CLEAN = pathlib.Path(__file__).resolve().parents[2] / "build" / "clean.exe"
 
 
@@ -89,7 +99,8 @@ def send(asked, key):
         with urllib.request.build_opener(NoWayAround).open(call, timeout=PATIENCE) as came:
             answer = json.load(came)
     except urllib.error.HTTPError as wrong:
-        raise Stop(f"it was turned down with {wrong.code}: {wrong.read(HEARD).decode('utf-8', 'replace')}") from None
+        said = wrong.read(LISTENS).decode("utf-8", "replace").replace(key, "<the key>")  # before it is cut off: of a key that lies across the cut a part would stay
+        raise Stop(f"it was turned down with {wrong.code}: {said[:HEARD]}") from None
     except (OSError, ValueError, http.client.HTTPException) as wrong:
         raise Stop(f"no answer came: {wrong}") from None
     if answer.get("status") != "completed":
@@ -101,37 +112,87 @@ def send(asked, key):
     return base64.b64decode(pictures[-1])
 
 
-def judge(folder):
-    """Whether returned.png may be used, and what clean.exe says of it."""
-    done = subprocess.run([str(CLEAN), "--judge", str(folder)], capture_output=True, text=True, encoding="utf-8", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+def clean(*words):
+    """Whether clean.exe ends well, and what it says."""
+    done = subprocess.run([str(CLEAN), *map(str, words)], capture_output=True, text=True, encoding="utf-8", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return done.returncode == 0, done.stdout.strip()
 
 
+def judge(folder):
+    """Whether returned.png may be used, and what clean.exe says of it."""
+    return clean("--judge", folder)
+
+
+def check_as_now(folders, handed_on):
+    """A folder may be older than the text: then it could hold what was closed since."""
+    right, says = clean("--ask", *handed_on)
+    if not right:
+        raise Stop(f"clean.exe --ask: {says}\nNothing was sent.")
+    asked = [line.split()[1] for line in says.splitlines() if line.rstrip().endswith(AS_NOW)]
+    for folder in folders:
+        if not any(folder.resolve().as_posix().endswith(f"/{name}") for name in asked):
+            raise Stop(f"{folder}: no line of the text asks for this now. Nothing was sent.")
+
+
 def note(folder, words):
-    with open(folder / "sent.txt", "a", encoding="utf-8") as out:
+    with open(folder.resolve().parent / RECORD, "a", encoding="utf-8") as out:
         out.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')}  {words}\n")
+
+
+def mark_of(folder, name="cloth.png"):
+    """What a file holds, in few letters. That of the cut-out stands for its place on the clothes."""
+    return hashlib.sha256((folder / name).read_bytes()).hexdigest()[:16]
+
+
+def spent_on(folder):
+    """The dollars that were counted for each time that this place was sent, from whichever folder."""
+    record = folder.resolve().parent / RECORD
+    words = record.read_text(encoding="utf-8") if record.exists() else ""
+    return [float(dollars) for dollars in re.findall(rf"^\S+ \S+  {SENT} \S+ for ([\d.]+) dollars: cloth\.png {mark_of(folder)} ", words, re.MULTILINE)]
+
+
+def is_done(folder):
+    return (folder / "returned.png").exists() or len(spent_on(folder)) >= TRIES
+
+
+@contextlib.contextmanager
+def alone(folders):
+    """Two runs at a time would each count without the other."""
+    busy = []
+    try:
+        for beside in sorted({folder.resolve().parent for folder in folders}):
+            try:
+                os.close(os.open(beside / BUSY, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            except FileExistsError:
+                raise Stop(f"{beside / BUSY} is there: another run is sending. If none is, one was broken off: delete that file. Nothing was sent.") from None
+            busy.append(beside / BUSY)
+        yield
+    finally:
+        for file in busy:
+            file.unlink()
 
 
 def ask(folder, key, left):
     """Asks until an answer may be used. Gives back what is left of the money."""
     asked = request_of(folder)
     costs = SIZES[side_of(folder)][1] + BESIDES
-    sums = " ".join(f"{name} {hashlib.sha256((folder / name).read_bytes()).hexdigest()[:16]}" for name in ("cloth.png", "mask.png", "ask.txt"))
-    for number in range(times_sent(folder) + 1, TRIES + 1):
+    marks = " ".join(f"{name} {mark_of(folder, name)}" for name in ("cloth.png", "mask.png", "ask.txt"))
+    while not is_done(folder):
         if costs > left:
             raise Stop(f"{folder}: stopped, as one more answer would cost more than what is left of the limit")
         left -= costs
-        note(folder, f"{SENT} {MODEL}: {sums}")
+        number = len(spent_on(folder)) + 1
+        note(folder, f"{SENT} {MODEL} for {costs:.4f} dollars: {marks} from {folder.name}")
         try:
             came = send(asked, key)
         except Stop as why:
             says = str(why).replace(key, "<the key>")
-            note(folder, f"nothing came back: {says}")
+            note(folder, f"{folder.name}: nothing came back: {says}")
             raise Stop(f"{folder}: {says}") from None
         (folder / f"answer-{number}.png").write_bytes(came)
         (folder / "returned.png").write_bytes(came)
         right, says = judge(folder)
-        note(folder, f"answer-{number}.png: {says}")
+        note(folder, f"{folder.name}, answer-{number}.png: {says}")
         print(f"{folder}: answer {number}: {says}", flush=True)
         if right:
             return left
@@ -140,44 +201,56 @@ def ask(folder, key, left):
     return left
 
 
-def times_sent(folder):
-    notes = folder / "sent.txt"
-    return sum(f"  {SENT} " in line for line in notes.read_text(encoding="utf-8").splitlines()) if notes.exists() else 0
+def dollars_of(word):
+    try:
+        dollars = float(word)
+    except ValueError:
+        dollars = math.nan
+    if not 0 < dollars < math.inf:
+        raise Stop(f"--most needs a number of dollars above 0, such as 1, and not \"{word}\". Nothing was sent.")
+    return dollars
 
 
 def main(words):
-    send_it, most, folders = False, None, []
+    send_it, most, folders, handed_on = False, None, [], []
     words = list(words)
     while words:
         word = words.pop(0)
         if word == "--send":
             send_it = True
         elif word == "--most" and words:
-            most = float(words.pop(0))
+            most = dollars_of(words.pop(0))
+        elif word in HANDED_ON and words:
+            handed_on += [word, words.pop(0)]
         elif word.startswith("--"):
             raise Stop(__doc__)
-        else:
+        elif pathlib.Path(word).resolve() not in [folder.resolve() for folder in folders]:
             folders.append(pathlib.Path(word))
     if not folders:
         raise Stop(__doc__)
-    open_ones = [folder for folder in folders if not (folder / "returned.png").exists() and times_sent(folder) < TRIES]
-    in_all = 0
+    in_all, open_ones = 0, [folder for folder in folders if not is_done(folder)]
     for folder in folders:
         if folder not in open_ones:
-            print(f"{folder}: has its answer already, or was sent {TRIES} times")
+            print(f"{folder}: has its answer already, or this place was sent {TRIES} times")
             continue
-        side, tries = side_of(folder), TRIES - times_sent(folder)
+        side, tries = side_of(folder), TRIES - len(spent_on(folder))
         in_all += tries * (SIZES[side][1] + BESIDES)
         print(f"{folder}: one cut-out of {side} by {side} pixels, its mask and {len((folder / 'ask.txt').read_text(encoding='utf-8'))} letters; it is sent {tries} times at most")
-    print(f"{len(open_ones)} pictures to be painted, {in_all:.2f} dollars if every one of them is sent as often as that")
+    before = sum(sum(spent_on(folder)) for folder in {mark_of(folder): folder for folder in folders}.values())
+    print(f"{len(open_ones)} pictures to be painted, {in_all:.2f} dollars if every one of them is sent as often as that; {before:.2f} dollars were counted for these places before")
     if not send_it:
         print("Nothing was sent. That takes --send and --most <dollars>, and the owner's yes.")
         return
     key = key_of(os.environ)
     if not key or most is None:
         raise Stop("To send, the key has to be in the environment as GEMINI_API_KEY, and --most has to say how many dollars may be spent. Nothing was sent.")
-    for folder in open_ones:
-        most = ask(folder, key, most)
+    if not open_ones:
+        return
+    with alone(open_ones):
+        check_as_now(open_ones, handed_on)
+        left = most - sum(sum(spent_on(folder)) for folder in {mark_of(folder): folder for folder in folders}.values())    # counted again: another run may have ended just now
+        for folder in open_ones:
+            left = ask(folder, key, left)
 
 
 if __name__ == "__main__":

@@ -149,7 +149,7 @@ static uint8_t *stuffs_of(const struct texture *made_of)
     return stuff;
 }
 
-/* Takes out what a material has as skin, and one pixel more all round, as between two pixels the shader mixes them. */
+/* Takes out what a material has as skin, and one pixel more all round, as between two pixels the shader mixes them. In a gap it is only marked, whosever that is. */
 static void leave_skin(struct cloth_table *t, const struct file_material *m, const int *first, const struct laid_out *l)
 {
     const struct file_texture *head = t->her->textures[m->made_of].head;
@@ -159,9 +159,9 @@ static void leave_skin(struct cloth_table *t, const struct file_material *m, con
 #pragma omp parallel for
     for (y = 0; y < t->of->high; y++) for (int x = 0; x < t->of->wide; x++) {
         const size_t at = (size_t)y * t->of->wide + x;
-        if (first[at] == NOBODY || l->materials[first[at]] != m) continue;
+        if (first[at] != NOBODY && l->materials[first[at]] != m) continue;
         const int mx = (int)((2LL * x + 1) * wide / (2LL * t->of->wide)), my = (int)((2LL * y + 1) * high / (2LL * t->of->high));
-        for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (stuff[(size_t)come_in_again(my + dy, high) * wide + come_in_again(mx + dx, wide)] == m->skin) t->pieces[at] = 0;
+        for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (stuff[(size_t)come_in_again(my + dy, high) * wide + come_in_again(mx + dx, wide)] == m->skin) { if (first[at] == NOBODY) t->skin_in_gap[at] = 1; else t->pieces[at] = 0; }
     }
     free(stuff);
 }
@@ -220,7 +220,7 @@ void cloth_lay_out(const struct wardrobe *w, int garment, struct cloth_table *t)
     const struct garment *g = &w->garments[garment];
     const size_t all = (size_t)g->wide * g->high;
     struct laid_out l = { 0 };
-    *t = (struct cloth_table){ .of = g, .her = &w->characters[g->worn.dancer][g->worn.outfit], .colors = room_for(all, sizeof(rgba)), .pieces = room_for(all, sizeof(uint16_t)), .drawn = room_for(all, 1),
+    *t = (struct cloth_table){ .of = g, .her = &w->characters[g->worn.dancer][g->worn.outfit], .colors = room_for(all, sizeof(rgba)), .pieces = room_for(all, sizeof(uint16_t)), .drawn = room_for(all, 1), .skin_in_gap = room_for(all, 1),
                                .first = room_for(all, sizeof(int)), .how_many = room_for(all, sizeof(int)), .turned = room_for(all, 1) };
     unpack_colors(g->texture->bytes, g->wide, g->high, t->colors);
     lay_all(t, &l);
@@ -263,7 +263,7 @@ bool cloth_leave_piece(struct cloth_table *t, int x, int y)
 
 void cloth_put_away(struct cloth_table *t)
 {
-    free(t->colors); free(t->pieces); free(t->drawn); free(t->first); free(t->how_many); free(t->turned); free(t->triangles);
+    free(t->colors); free(t->pieces); free(t->drawn); free(t->skin_in_gap); free(t->first); free(t->how_many); free(t->turned); free(t->triangles);
     *t = (struct cloth_table){ 0 };
 }
 

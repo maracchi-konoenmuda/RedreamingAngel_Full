@@ -229,6 +229,28 @@ static void of_slips(void)
     }
 }
 
+/* ---- Files that are not there ---- */
+
+static void of_missing_files(void)
+{
+    char command[1024], at_its_end[MAX_PATH];
+    const wchar_t *const whole = data;
+    static wchar_t with_a_stroke[MAX_PATH];
+    swprintf_s(with_a_stroke, _countof(with_a_stroke), L"%s\\", whole);
+    data = with_a_stroke;
+    const bool so_too = sheet(WORDS, "sheet-stroke") == 0;
+    if (!so_too) printf("  it said: %s\n", said);
+    data = whole;
+    check(so_too, "a data folder that is named with a \\ at its end is the same one");
+
+    sprintf_s(at_its_end, sizeof at_its_end, "%ls\\6_characters_and_dance\\Eldreda.Moonlit.dance", data);
+    sprintf_s(command, sizeof command, "move /y \"%s\" \"%s.away\" >nul 2>&1", at_its_end, at_its_end);
+    check(system(command) == 0, "her other dance can be put away");
+    check(sheet(WORDS, "sheet-lies") != 0 && strstr(said, "Eldreda.Moonlit.dance") && !is_there("sheet-lies"), "without the dance of an outfit the review room would show her in another one: no sheet is made of that");
+    sprintf_s(command, sizeof command, "move /y \"%s.away\" \"%s\" >nul 2>&1", at_its_end, at_its_end);
+    check(system(command) == 0, "and be put back");
+}
+
 /* ---- The review room ---- */
 
 static void of_the_review_room(void)
@@ -264,6 +286,7 @@ int main(void)
     of_the_callouts();
     check(make_sheet(WORDS, "sheet-made") != 0 && strstr(said, "is there already"), "it does not write over what is there");
     of_slips();
+    of_missing_files();
     of_the_review_room();
     return finish();
 }
