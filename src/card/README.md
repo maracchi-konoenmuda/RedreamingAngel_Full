@@ -7,7 +7,7 @@ This is CUDA, NVIDIA's language for its cards ([ADR 0004](../../docs/adr/0004-cu
 
     $env:WITHOUT_CARD = 1; .\build\clear.exe --chest "Intro"; $env:WITHOUT_CARD = $null
 
-Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once, and [`src/9_clean/`](../9_clean/README.md), which looks at every pixel of the clothes.
+Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once, [`src/9_clean/`](../9_clean/README.md), which looks at every pixel of the clothes, and [`src/9_sheet/`](../9_sheet/README.md), which cuts the figures out of what is drawn.
 
 ## The files
 
@@ -29,7 +29,7 @@ And on the side of C, in [`src/shared/`](../shared/README.md):
 | `card_asks.h` | what can be asked, as a table of functions: read by both sides |
 | `card.c` | opens the library, or says why it goes on without |
 | `both_ways.h`, `held_off.h`, `weighed*.h` | what decides, written once for both: read by both sides |
-| `painted.h` | the same for pixels: what one of them becomes, and what is counted of a tile |
+| `painted.h`, `on_texture.h`, `flaws.h`, `came_back.h` | the same for pictures: what a pixel becomes, which triangles lie on it, what is counted of a tile |
 | `on_pixels.c` | gives the questions about pictures to the card, or answers them on all cores |
 | `in_body.c` | gives the question to the card, or answers it on all cores. No tool asks the card that by itself |
 
@@ -39,11 +39,11 @@ What only one step asks has its C side there: [`src/3_swing/by_card.c`](../3_swi
 
 The dance must not depend on whose computer it is made on, so nothing here is "nearly the same":
 
-- **What decides is written once**, in `both_ways.h`, `held_off.h` and `weighed*.h`, in doubles. Sums, products, quotients and roots of these are rounded to the nearest double by the card as by the processor (NVIDIA's CUDA Programming Guide, "Mathematical Functions": 0 ULP for `+ - * /` and `sqrt`). `sin`, `atan2` and the like are not: they stay in C.
+- **What decides is written once**, in `both_ways.h`, `held_off.h`, `weighed*.h` and the four headers for pictures, in doubles, or in whole numbers. Sums, products, quotients and roots of these are rounded to the nearest double by the card as by the processor (NVIDIA's CUDA Programming Guide, "Mathematical Functions": 0 ULP for `+ - * /` and `sqrt`). `sin`, `atan2` and the like are not: they stay in C.
 - **`-fmad=false`** when it is built. Otherwise nvcc puts a product and a sum into one step, which rounds once and not twice, and that is another number.
 - **Of two that are equally near a rule says which counts**, on the card as in C, as the order in which many threads come to them is another one each time: for the arms the first triangle, for hair `is_met_first`.
 - **What goes one after another stays so.** What one point of the hair pushes counts for the next. So all threads look at the same time whether their point has something to push, the first that has pushes, and those behind it look again.
-- **Sums of many are made of the same few in the same order.** What pulls at a dancer in a frame is gathered by the thread of that frame, one thing after another; and what is summed up over all frames is summed up over each 128 of them first, and then over these sums. No thread adds to what another writes.
+- **Sums of many are made of the same few in the same order.** What pulls at a dancer in a frame is gathered by the thread of that frame, one thing after another; and what is summed up over all frames is summed up over each 128 of them first, and then over these sums. Only whole numbers are added to by several threads at once, as what is counted of a tile of a picture: there the order makes no difference.
 - **Floats only pass things over.** The card is 64 times as quick in floats as in doubles, so each place first looks roughly. But something is passed over only if it surely cannot be the answer: the comment beside each such limit says how far a float can be off there, and the limit is larger. An error in floats can only cost time.
 - **Needles**, triangles so thin that the rounding of doubles itself shows, are never passed over (`is_needle`).
 

@@ -42,8 +42,9 @@ The three side by side on plain ground, from the front, the side and behind, wit
 _Avoid_: Model sheet, turnaround
 
 **Layer**:
-One of the pictures that give the reference sheet when they are laid over each other: the backdrop, or one of the
-three alone. All are as large as the sheet, so nothing has to be shifted.
+One of the pictures that give the reference sheet when they are laid over each other: the backdrop, one of the
+three alone, or the callouts: names, heights, marks and color samples. All are as large as the sheet, so nothing has
+to be shifted.
 
 **Cover**:
 How much of a pixel somebody fills: all of it within her, a part of it at her rim, nothing beside her.

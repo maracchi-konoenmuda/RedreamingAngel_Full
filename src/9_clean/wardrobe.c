@@ -188,9 +188,8 @@ static int *hang_together(const struct flat_list *l, int wide, int high, const i
     free(corners);
     for (int i = 0; i < l->count; i++) {
         const struct flat_triangle *t = &l->all[i];
-        const int left = pixel_under(min(min(t->at[0][0], t->at[1][0]), t->at[2][0])), right = pixel_under(max(max(t->at[0][0], t->at[1][0]), t->at[2][0]));
-        const int top = pixel_under(min(min(t->at[0][1], t->at[1][1]), t->at[2][1])), bottom = pixel_under(max(max(t->at[0][1], t->at[1][1]), t->at[2][1]));
-        for (int y = top; y <= bottom; y++) for (int x = left; x <= right; x++) if (lies_on(t, x, y)) join(up, i, first[(size_t)come_in_again(y, high) * wide + come_in_again(x, wide)]);
+        const struct box_on box = box_round(t);
+        for (int y = box.top; y <= box.bottom; y++) for (int x = box.left; x <= box.right; x++) if (lies_on(t, x, y)) join(up, i, first[(size_t)come_in_again(y, high) * wide + come_in_again(x, wide)]);
     }
     return up;
 }
@@ -266,6 +265,30 @@ void cloth_put_away(struct cloth_table *t)
 {
     free(t->colors); free(t->pieces); free(t->drawn); free(t->first); free(t->how_many); free(t->turned); free(t->triangles);
     *t = (struct cloth_table){ 0 };
+}
+
+struct how_used cloth_how_used(const struct cloth_table *t, int x, int y, int wide, int high)
+{
+    int there = 0, shared = 0, mirrored = 0;
+    for (int py = y; py < y + high; py++) for (int px = x; px < x + wide; px++) {
+        const size_t at = (size_t)py * t->of->wide + px;
+        if (!t->pieces[at] || t->first[at] == NOBODY) continue;
+        there++;
+        shared += t->how_many[at] > 1;
+        mirrored += t->turned[at] == (TURNS_LEFT | TURNS_RIGHT);
+    }
+    return (struct how_used){ 2 * shared > there, 2 * mirrored > there };
+}
+const char *cloth_used_words(struct how_used how) { return how.mirrored ? ", used twice, once mirrored" : how.shared ? ", used in several places" : ""; }
+
+int cloth_piece_in(const struct cloth_table *t, int x, int y, int wide, int high)
+{
+    int *pixels = room_for((size_t)t->piece_count + 1, sizeof *pixels), most = 0;
+    for (int py = y; py < y + high; py++) for (int px = x; px < x + wide; px++) pixels[t->pieces[(size_t)py * t->of->wide + px]]++;
+    pixels[0] = 0;                           /* what is no cloth, or must be left */
+    for (int k = 1; k <= t->piece_count; k++) if (pixels[k] > pixels[most]) most = k;
+    free(pixels);
+    return most;
 }
 
 struct painted cloth_painted(const struct cloth_table *t) { return (struct painted){ (const rgba *)t->colors, t->pieces, t->of->wide, t->of->high }; }

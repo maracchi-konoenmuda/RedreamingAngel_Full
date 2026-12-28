@@ -7,23 +7,12 @@
 #include "memory.h"
 #include "png.h"
 #include <windows.h>
-#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 static const char *const FAULT_WORDS[FAULTS] = { "stairs along an edge", "bands", "noise of packed blocks", "faint scratches" };
 enum { LARGER = 4, BETWEEN = 16, SHOWN = WINDOW * LARGER };    /* so that single pixels can be seen */
-
-static void put_line(struct bytes *b, const char *format, ...)
-{
-    char line[2048];
-    va_list values;
-    va_start(values, format);
-    const int length = vsnprintf(line, sizeof line, format, values);
-    va_end(values);
-    if (!bytes_put(b, line, (size_t)min(max(length, 0), (int)sizeof line - 1))) stop_for_memory();
-}
 
 static bool write_close_up(const struct found_place *p, const wchar_t *path, char *why)
 {
@@ -52,15 +41,15 @@ static bool write_lines(const struct survey *s, const struct wardrobe *w, const 
 {
     struct bytes lines = { 0 };
     wchar_t path[PATH_ROOM];
-    put_line(&lines, "# The places of the survey as lines for the text .look beside the dance's own: copy there those that are faults.\n");
+    bytes_say(&lines, "# The places of the survey as lines for the text .look beside the dance's own: copy there those that are faults.\n");
     for (int g = 0; g < w->count; g++) {
         bool named = false;
         for (int i = 0; i < s->count; i++) {
             const struct found_place *p = &s->places[i];
             if (p->garment != g) continue;
-            if (!named) put_line(&lines, "texture %s\n", w->garments[g].name);
+            if (!named) bytes_say(&lines, "texture %s\n", w->garments[g].name);
             named = true;
-            put_line(&lines, "mend %s %d %d %d %d  %s, place %d of the survey\n", p->worst == FAULT_STAIRS ? "along" : "even", p->x, p->y, WINDOW, WINDOW, FAULT_WORDS[p->worst], i + 1);
+            bytes_say(&lines, "mend %s %d %d %d %d  %s, place %d of the survey\n", p->worst == FAULT_STAIRS ? "along" : "even", p->x, p->y, WINDOW, WINDOW, FAULT_WORDS[p->worst], i + 1);
         }
     }
     swprintf_s(path, _countof(path), L"%s\\survey.look", folder);
@@ -74,25 +63,25 @@ bool survey_write(const struct survey *s, const struct wardrobe *w, const wchar_
     struct bytes page = { 0 }, list = { 0 };
     wchar_t path[PATH_ROOM];
     bool right = true;
-    put_line(&page, "%s<h1>Where the clothes' colors may have faults</h1>\n<p>%d places, the worst first. Left: as the game has it. Right: as the graphics card alone would make it. "
+    bytes_say(&page, "%s<h1>Where the clothes' colors may have faults</h1>\n<p>%d places, the worst first. Left: as the game has it. Right: as the graphics card alone would make it. "
              "Four pixels here are one of the texture; grey is skin, hair or a gap, and is never touched.</p>\n<p>Which of these are faults, and which are painted so? The numbers are enough.</p>\n", HEAD, s->count);
-    put_line(&list, "The worst first. Amount: square millimetres on her, times the levels by which they are off.\n\n%4s %8s  %-24s %-34s %-14s %6s  %-12s %s\n", "no.", "amount", "what", "texture", "at", "mm", "goes with", "whose");
+    bytes_say(&list, "The worst first. Amount: square millimetres on her, times the levels by which they are off.\n\n%4s %8s  %-24s %-34s %-14s %6s  %-12s %s\n", "no.", "amount", "what", "texture", "at", "mm", "goes with", "whose");
     for (int i = 0; right && i < s->count; i++) {
         const struct found_place *p = &s->places[i];
         const struct garment *g = &w->garments[p->garment];
-        const char *who = w->text->dancers[g->worn.dancer].name, *used = p->mirrored ? ", used twice, once mirrored" : p->shared ? ", used in several places" : "";
+        const char *who = w->text->dancers[g->worn.dancer].name, *used = cloth_used_words(p->used);
         double all = 0;
         char at[32];
         for (int k = 0; k < FAULTS; k++) all += p->of[k];
         sprintf_s(at, sizeof at, "%d,%d", p->x, p->y);
-        put_line(&list, "%4d %8.0f  %-24s %-34s %-14s %6.2f  %-12s %s, %s%s\n", i + 1, all, FAULT_WORDS[p->worst], g->name, at, p->mm, p->where, who, outfit_of(g), used);
-        put_line(&page, "<figure><figcaption><b>%d. %s, %s: %s</b><br>on the bone %s%s; %.0f mm of cloth from edge to edge<br><small>%s, %d by %d pixels from %s on</small></figcaption><img src=\"place-%02d.png\" alt=\"as it is, and as the card makes it\" loading=\"lazy\"></figure>\n",
+        bytes_say(&list, "%4d %8.0f  %-24s %-34s %-14s %6.2f  %-12s %s, %s%s\n", i + 1, all, FAULT_WORDS[p->worst], g->name, at, p->mm, p->where, who, outfit_of(g), used);
+        bytes_say(&page, "<figure><figcaption><b>%d. %s, %s: %s</b><br>on the bone %s%s; %.0f mm of cloth from edge to edge<br><small>%s, %d by %d pixels from %s on</small></figcaption><img src=\"place-%02d.png\" alt=\"as it is, and as the card makes it\" loading=\"lazy\"></figure>\n",
                  i + 1, who, outfit_of(g), FAULT_WORDS[p->worst], p->where, used, p->mm * WINDOW, g->name, WINDOW, WINDOW, at, i + 1);
         swprintf_s(path, _countof(path), L"%s\\place-%02d.png", folder, i + 1);
         right = write_close_up(p, path, why);
     }
-    put_line(&list, "\nAll clothes together: ");
-    for (int k = 0; k < FAULTS; k++) put_line(&list, "%s %.0f%s", FAULT_WORDS[k], s->all[k], k + 1 < FAULTS ? ", " : "\n");
+    bytes_say(&list, "\nAll clothes together: ");
+    for (int k = 0; k < FAULTS; k++) bytes_say(&list, "%s %.0f%s", FAULT_WORDS[k], s->all[k], k + 1 < FAULTS ? ", " : "\n");
     if (right) { swprintf_s(path, _countof(path), L"%s\\survey.txt", folder); right = bytes_keep_text(&list, path, why); }
     if (right) { swprintf_s(path, _countof(path), L"%s\\survey.html", folder); right = bytes_keep_text(&page, path, why); }
     bytes_free(&page); bytes_free(&list);

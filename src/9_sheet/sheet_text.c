@@ -13,7 +13,7 @@ struct reading { const struct dance_text *dance; struct sheet_text *text; struct
 static const char *take_words(const char *from, char to[TEXT_ROOM])
 {
     if (!*from) return "this line needs its words.";
-    return strcpy_s(to, TEXT_ROOM, strlen(from) < TEXT_ROOM ? from : "") || !*to ? "its words are too long; 63 letters are the most." : NULL;
+    return strcpy_s(to, TEXT_ROOM, strlen(from) < TEXT_ROOM ? from : "") || !*to ? with_number("its words are too long; %d letters are the most.", TEXT_ROOM - 1) : NULL;
 }
 
 static const char *take_outfit(struct reading *r, const char *name)
@@ -38,7 +38,7 @@ static const char *take_swatch(struct figure_text *f, const char *rest)
 {
     struct swatch_text s = { 0 };
     int letters = 0;
-    if (f->swatch_count == MOST_SWATCHES) return "she has six colors already, and there is no room for more.";
+    if (f->swatch_count == MOST_SWATCHES) return with_number("she has %d colors already, and there is no room for more.", MOST_SWATCHES);
     if (sscanf_s(rest, "%63s %d %d %n", s.texture, (unsigned)sizeof s.texture, &s.x, &s.y, &letters) != 3 || !letters || s.x < 0 || s.y < 0) return "color needs a texture's name, a pixel of it, and what has this color.";
     const char *amiss = take_words(rest + letters, s.what);
     if (!amiss) f->swatches[f->swatch_count++] = s;
@@ -49,7 +49,7 @@ static const char *take_pointed(struct figure_text *f, const char *rest)
 {
     struct pointed_text p = { 0 };
     int letters = 0;
-    if (f->pointed_count == MOST_POINTED) return "eight things of hers are pointed at already, and there is no room for more.";
+    if (f->pointed_count == MOST_POINTED) return with_number("%d things of hers are pointed at already, and there is no room for more.", MOST_POINTED);
     if (sscanf_s(rest, "%f %f %n", &p.x, &p.y, &letters) != 2 || !letters) return "point needs how far beside her middle and above the floor, in metres, and what is there.";
     if (!(p.x > -SHEET_SPACING / 2 && p.x < SHEET_SPACING / 2 && p.y > -SHEET_FLOOR && p.y < SHEET_HIGH - SHEET_FLOOR)) return "this is beyond her place in the row.";
     const char *amiss = take_words(rest + letters, p.what);

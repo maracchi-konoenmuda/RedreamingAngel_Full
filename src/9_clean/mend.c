@@ -45,8 +45,8 @@ bool mend_leave(const struct look_text *text, struct cloth_table *t, char why[RE
         const struct look_line *l = &text->lines[i];
         if (!is_of(l, t)) continue;
         if (!lies_there(l, t, why)) return false;
-        if (l->does == LOOK_LEAVES) cloth_leave(t, l->x, l->y, l->wide ? l->wide : t->of->wide, l->wide ? l->high : t->of->high);
-        if (l->does == LOOK_LEAVES_PIECE && !cloth_leave_piece(t, l->x, l->y)) return refuse(why, "\"%s\" of %s: at pixel %d, %d lies no cloth, or it is left alone already.", l->what, l->texture, l->x, l->y);
+        if (l->does == LEAVE_AREA) cloth_leave(t, l->x, l->y, l->wide ? l->wide : t->of->wide, l->wide ? l->high : t->of->high);
+        if (l->does == LEAVE_PIECE && !cloth_leave_piece(t, l->x, l->y)) return refuse(why, "\"%s\" of %s: at pixel %d, %d lies no cloth, or it is left alone already.", l->what, l->texture, l->x, l->y);
     }
     return true;
 }
@@ -71,7 +71,7 @@ static void smooth_by(enum look_does how, const struct look_text *text, const st
     if (here) {
         const struct painted is = { (const rgba *)m->is, t->pieces, t->of->wide, t->of->high };
         rgba *made = room_for(pixels_of(t), sizeof *made);
-        if (how == LOOK_MENDS_ALONG) smoothed_along(&is, made); else smoothed_even(&is, made);
+        if (how == MEND_ALONG) smoothed_along(&is, made); else smoothed_even(&is, made);
         lay_over(t, (const rgba *)made, asked, m->is);
         free(made);
     }
@@ -83,7 +83,7 @@ static bool take_painted(const struct look_text *text, const wchar_t *data, cons
 {
     for (int i = 0; i < text->count; i++) {
         const struct look_line *l = &text->lines[i];
-        if (l->does == LOOK_TAKES_PAINTED && is_of(l, t) && !returned_lay_in(t, l, data, m->is, &m->asked, why)) return false;
+        if (l->does == TAKE_PAINTED && is_of(l, t) && !returned_lay_in(t, l, data, m->is, &m->asked, why)) return false;
     }
     return true;
 }
@@ -94,8 +94,8 @@ bool mend_carry_out(const struct look_text *text, const wchar_t *data, const str
     *m = (struct mended){ .was = room_for(pixels_of(t), sizeof(rgba)), .is = room_for(pixels_of(t), sizeof(rgba)) };
     memcpy(m->was, t->colors, size);
     memcpy(m->is, t->colors, size);
-    smooth_by(LOOK_MENDS_EVEN, text, t, m);
-    smooth_by(LOOK_MENDS_ALONG, text, t, m);
+    smooth_by(MEND_EVEN, text, t, m);
+    smooth_by(MEND_ALONG, text, t, m);
     if (!take_painted(text, data, t, m, why)) return false;
     for (size_t at = 0; at < pixels_of(t); at++) m->changed += memcmp(m->was[at], m->is[at], sizeof(rgba)) != 0;
     return true;

@@ -1,101 +1,120 @@
 /* returned.c: a picture that a model painted: whether it may be used, and laying it into the colors.
- * In:     a folder with what was sent (piece.png), where it may paint (mask.png, white) and what came back (returned.png)
+ * In:     a folder with what was sent (cloth.png), where it may paint (mask.png, white) and what came back (returned.png)
  * Out:    the colors with it laid in; or in plain words why it is refused. It is never pushed or stretched into place
- * Test:   tests/9_clean/test_clean.c */
+ * Test:   tests/9_clean/test_painted.c */
 #include "returned.h"
 #include "memory.h"
 #include "mend.h"
 #include "png.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 /* A picture that comes back is never quite the same, as it was packed on its way: by 1 or 2 levels here and there. */
 static const double MOVED_IS_NEARER = 0.75;  /* a tile has moved if it is so much more alike when it is pushed by some pixels */
-static const double HAS_DRAWING = 2;         /* levels a pixel by which a tile differs from itself pushed by one pixel; one without a drawing cannot say whether it moved */
-static const double MOST_MOVED_TILES = 0.1;  /* share of those that can say */
-static const double OTHER_PALETTE = 5;       /* levels, in one color, over all that was asked for: more is seen as another color */
-static const double SHADING = 7;             /* levels, by which one tile went brighter or darker than all together: more is seen as light painted on */
+static const double HAS_DRAWING = 2;         /* levels a pixel by which a tile differs from itself pushed that way; one without a drawing cannot say whether it moved, nor an edge whether it moved along itself */
+static const double MOST_MOVED_TILES = 0.1;  /* share of those that can say, beside what was asked for. Where it was asked for none may have moved */
 static const double CHANGED_OUTSIDE = 5;     /* levels a pixel, in one tile, where nobody asked for a change */
-enum { ENOUGH = TILE * TILE / 4 };           /* pixels of a tile that must be there to say anything of it */
+static const double LINES_KEEP = 0.8;        /* of what a line stands out by: a blur over 3 pixels leaves two thirds of it at most, and packing nearly all */
+enum { ENOUGH_ON_LINES = TILE / 4 };         /* pixels of a line that must be there: a shorter one may be a stitch */
+enum { MASK_IS_WHITE = 128 };                /* of 255, and more: a mask is black and white only */
 
-static int tiles_in(const struct painted *p) { return tiles_of(p->wide) * tiles_of(p->high); }
+/* What light and what color are seen as painted on. Large tiles see a little of it over much cloth; small ones a highlight on a strap, which gets lost in a large one. A stitch of 2 pixels
+ * that is 50 levels brighter moves a small tile by 12: that much has to be allowed. */
+enum { SMALL_TILE = TILE / 4, ENOUGH = TILE * TILE / 4, ENOUGH_OF_SMALL = SMALL_TILE * SMALL_TILE / 2 };    /* pixels that must be there to say anything of a tile; in a small one half of it, or a single stitch would be all there is */
+struct tones_allowed { int side, enough; double palette, shading; };    /* side: pixels of a tile. Levels, in one color against the others, and of all together */
+static const struct tones_allowed ALLOWED[] = { { TILE, ENOUGH, 5, 7 }, { SMALL_TILE, ENOUGH_OF_SMALL, 16, 16 } };
 
-static bool has_moved(const struct painted *sent, const struct painted *returned, char *why)
+struct at_pixel { int x, y; };               /* the middle of a tile */
+static struct at_pixel middle_of(const struct painted *p, int tile, int side) { const int across = tiles_of(p->wide, side); return (struct at_pixel){ tile % across * side + side / 2, tile / across * side + side / 2 }; }
+static int tiles_in(const struct painted *p, int side) { return tiles_of(p->wide, side) * tiles_of(p->high, side); }
+
+enum { WAYS_ACROSS = 2 * MOST_MOVED + 1 };
+static int how_far(int way) { return abs(way % WAYS_ACROSS - MOST_MOVED) + abs(way / WAYS_ACROSS - MOST_MOVED); }    /* along an edge many ways are alike: then the shortest is the one that is said */
+
+/* tones: of tiles of TILE pixels */
+static bool has_moved(const struct painted *sent, const struct painted *returned, const struct tile_tones *tones, char *why)
 {
-    enum { STAYS = WAYS_MOVED / 2, ONE_RIGHT = STAYS + 1, ONE_DOWN = STAYS + 2 * MOST_MOVED + 1, INNER = TILE - 2 * MOST_MOVED };
-    const int count = tiles_in(sent);
+    enum { STAYS = WAYS_MOVED / 2, ONE_RIGHT = STAYS + 1, ONE_DOWN = STAYS + WAYS_ACROSS, INNER = TILE - 2 * MOST_MOVED };
+    const double drawn = HAS_DRAWING * LEVEL * INNER * INNER;
+    const int count = tiles_in(sent, TILE);
     int64_t (*itself)[WAYS_MOVED] = room_for(count, sizeof *itself), (*apart)[WAYS_MOVED] = room_for(count, sizeof *apart);
-    int can_say = 0, moved = 0, ways[WAYS_MOVED] = { 0 }, most = 0;
+    int can_say = 0, moved = 0, ways[WAYS_MOVED] = { 0 }, most = 0, asked_for = -1, asked_way = 0;
     moved_by(sent, sent, itself);
     moved_by(sent, returned, apart);
     for (int i = 0; i < count; i++) {
         int best = STAYS;
-        if ((double)min(itself[i][ONE_RIGHT], itself[i][ONE_DOWN]) < HAS_DRAWING * LEVEL * INNER * INNER) continue;
-        can_say++;
-        for (int way = 0; way < WAYS_MOVED; way++) if (apart[i][way] < apart[i][best]) best = way;
-        if (best == STAYS || (double)apart[i][best] > MOVED_IS_NEARER * (double)apart[i][STAYS]) continue;
+        can_say += (double)max(itself[i][ONE_RIGHT], itself[i][ONE_DOWN]) >= drawn;
+        for (int way = 0; way < WAYS_MOVED; way++) if (apart[i][way] < apart[i][best] || (apart[i][way] == apart[i][best] && how_far(way) < how_far(best))) best = way;
+        if (best == STAYS || (double)itself[i][best] < drawn || (double)apart[i][best] > MOVED_IS_NEARER * (double)apart[i][STAYS]) continue;
         moved++;
         ways[best]++;
+        if (tones[i].asked.pixels >= ENOUGH) { asked_for = i; asked_way = best; }
     }
     for (int way = 0; way < WAYS_MOVED; way++) if (ways[way] > ways[most]) most = way;
     free(itself); free(apart);
-    if (moved <= MOST_MOVED_TILES * can_say) return false;
-    refuse(why, "it has moved: %d of %d tiles with a drawing lie elsewhere, most of them by %d pixels to the right and %d down.", moved, can_say,
-           most % (2 * MOST_MOVED + 1) - MOST_MOVED, most / (2 * MOST_MOVED + 1) - MOST_MOVED);
-    return true;
+    if (asked_for >= 0) {
+        const struct at_pixel at = middle_of(sent, asked_for, TILE);
+        return !refuse(why, "it has moved round pixel %d, %d, by %d pixels to the right and %d down.", at.x, at.y, asked_way % WAYS_ACROSS - MOST_MOVED, asked_way / WAYS_ACROSS - MOST_MOVED);
+    }
+    return moved > MOST_MOVED_TILES * can_say
+        && !refuse(why, "it has moved: %d of %d tiles with a drawing lie elsewhere, most of them by %d pixels to the right and %d down.", moved, can_say, most % WAYS_ACROSS - MOST_MOVED, most / WAYS_ACROSS - MOST_MOVED);
 }
 
-/* Brings other tones than were sent? all: of the whole picture, before and after. */
-static bool has_other_tones(const struct painted *sent, const struct tile_tones *tones, char *why)
+/* Brings other tones than were sent? */
+static bool has_other_tones(const struct tones *t, const struct tones_allowed *allowed, struct at_pixel at, char *why)
 {
-    static const char *const COLORS[] = { "red", "green", "blue" };
-    double all[3] = { 0 }, pixels = 0;
-    for (int i = 0; i < tiles_in(sent); i++) { pixels += tones[i].pixels; for (int k = 0; k < 3; k++) all[k] += (double)(tones[i].after[k] - tones[i].before[k]); }
-    for (int k = 0; k < 3; k++) if (fabs(all[k] / pixels) > OTHER_PALETTE) return !refuse(why, "it has another palette: its %s is off by %.0f levels everywhere.", COLORS[k], all[k] / pixels);
-    for (int i = 0; i < tiles_in(sent); i++) {
-        double off[3], light = 0, color = 0;
-        if (tones[i].pixels < ENOUGH) continue;
-        for (int k = 0; k < 3; k++) { off[k] = (double)(tones[i].after[k] - tones[i].before[k]) / tones[i].pixels; light += off[k] / 3; }
-        for (int k = 0; k < 3; k++) color = fmax(color, fabs(off[k] - light));
-        const int x = i % tiles_of(sent->wide) * TILE, y = i / tiles_of(sent->wide) * TILE;
-        if (color > OTHER_PALETTE) return !refuse(why, "it has another palette: round pixel %d, %d a color is off by %.0f levels.", x + TILE / 2, y + TILE / 2, color);
-        if (fabs(light) > SHADING) return !refuse(why, "it brings light or shadow that was not painted there: round pixel %d, %d it is %.0f levels %s.", x + TILE / 2, y + TILE / 2, fabs(light), light > 0 ? "brighter" : "darker");
-    }
+    double off[3], light = 0, color = 0;
+    if (t->pixels < allowed->enough) return false;
+    for (int k = 0; k < 3; k++) { off[k] = (double)(t->after[k] - t->before[k]) / t->pixels; light += off[k] / 3; }
+    for (int k = 0; k < 3; k++) color = fmax(color, fabs(off[k] - light));
+    if (color > allowed->palette) return !refuse(why, "it has another palette: round pixel %d, %d a color is off by %.0f levels.", at.x, at.y, color);
+    if (fabs(light) > allowed->shading) return !refuse(why, "it brings light or shadow that was not painted there: round pixel %d, %d it is %.0f levels %s.", at.x, at.y, fabs(light), light > 0 ? "brighter" : "darker");
     return false;
 }
 
-static bool is_changed_outside(const struct painted *sent, const struct tile_tones *tones, char *why)
+static bool is_softer(const struct tile_tones *t, struct at_pixel at, char *why)
 {
-    for (int i = 0; i < tiles_in(sent); i++) {
-        if (tones[i].outside < ENOUGH || (double)tones[i].outside_by <= CHANGED_OUTSIDE * 3 * tones[i].outside) continue;
-        return !refuse(why, "it is changed where nobody asked for it: round pixel %d, %d by %.0f levels.", i % tiles_of(sent->wide) * TILE + TILE / 2, i / tiles_of(sent->wide) * TILE + TILE / 2,
-                       (double)tones[i].outside_by / (3.0 * tones[i].outside));
-    }
-    return false;
+    if (t->on_lines < ENOUGH_ON_LINES || (double)t->lines_after >= LINES_KEEP * (double)t->lines_before) return false;
+    return !refuse(why, "its lines went soft: round pixel %d, %d they stand out by %.0f levels, and did by %.0f.", at.x, at.y, (double)t->lines_after / t->on_lines / LEVEL, (double)t->lines_before / t->on_lines / LEVEL);
+}
+static bool is_changed_outside(const struct tile_tones *t, struct at_pixel at, char *why)
+{
+    const double by = (double)t->beside_by / (3.0 * max(t->beside.pixels, 1));
+    return t->beside.pixels >= ENOUGH && by > CHANGED_OUTSIDE && !refuse(why, "it is changed where nobody asked for it: round pixel %d, %d by %.0f levels.", at.x, at.y, by);
 }
 
-/* What the model may have touched beside the mask, as its makers say that it does. */
-static uint8_t *asked_with_edge(const uint8_t *asked, int wide, int high)
+static uint8_t *with_what_is_near(const uint8_t *asked, int wide, int high)
 {
     const size_t all = (size_t)wide * high;
     struct way_there *ways = room_for(all, sizeof *ways);
-    uint8_t *with_edge = room_for(all, 1);
+    uint8_t *to = room_for(all, 1);
     nearest_to_marked(asked, wide, high, ways);
-    for (size_t at = 0; at < all; at++) with_edge[at] = !is_far(ways[at]);
+    for (size_t at = 0; at < all; at++) to[at] = asked[at] ? ASKED : is_far(ways[at]) ? NOT_ASKED : NEAR_ASKED;
     free(ways);
-    return with_edge;
+    return to;
 }
 
 bool returned_may_be_used(const struct painted *sent, const struct painted *returned, const uint8_t *asked, char why[REASON_ROOM])
 {
     if (returned->wide != sent->wide || returned->high != sent->high)
         return refuse(why, "it has another size: %d by %d pixels, and %d by %d were sent.", returned->wide, returned->high, sent->wide, sent->high);
-    if (has_moved(sent, returned, why)) return false;
-    struct tile_tones *tones = room_for(tiles_in(sent), sizeof *tones);
-    uint8_t *with_edge = asked_with_edge(asked, sent->wide, sent->high);
-    tones_of(sent, returned, with_edge, tones);
-    const bool may = !has_other_tones(sent, tones, why) && !is_changed_outside(sent, tones, why);
-    free(tones); free(with_edge);
+    uint8_t *near_too = with_what_is_near(asked, sent->wide, sent->high);
+    bool may = true;
+    for (int k = 0; may && k < _countof(ALLOWED); k++) {
+        const struct tones_allowed *a = &ALLOWED[k];
+        const int count = tiles_in(sent, a->side);
+        struct tile_tones *tones = room_for(count, sizeof *tones);
+        tones_of(sent, returned, near_too, a->side, tones);
+        for (int i = 0; may && i < count; i++) may = !has_other_tones(&tones[i].asked, a, middle_of(sent, i, a->side), why);
+        if (may && a->side == TILE) may = !has_moved(sent, returned, tones, why);    /* after the tones: on cloth with hardly any drawing light that was painted on looks like a move */
+        for (int i = 0; may && a->side == TILE && i < count; i++) {
+            const struct at_pixel at = middle_of(sent, i, TILE);
+            may = !has_other_tones(&tones[i].beside, a, at, why) && !is_changed_outside(&tones[i], at, why) && !is_softer(&tones[i], at, why);
+        }
+        free(tones);
+    }
+    free(near_too);
     return may;
 }
 
@@ -114,11 +133,11 @@ static bool open_picture(const wchar_t *folder, const wchar_t *name, struct pain
 static bool open_answer(const wchar_t *folder, struct answer *a, char *why)
 {
     *a = (struct answer){ 0 };
-    if (!open_picture(folder, L"piece.png", &a->sent, why) || !open_picture(folder, L"mask.png", &a->mask, why) || !open_picture(folder, L"returned.png", &a->returned, why)) return false;
-    if (a->mask.wide != a->sent.wide || a->mask.high != a->sent.high) return refuse(why, "%ls: mask.png and piece.png do not have the same size.", folder);
+    if (!open_picture(folder, L"cloth.png", &a->sent, why) || !open_picture(folder, L"mask.png", &a->mask, why) || !open_picture(folder, L"returned.png", &a->returned, why)) return false;
+    if (a->mask.wide != a->sent.wide || a->mask.high != a->sent.high) return refuse(why, "%ls: mask.png and cloth.png do not have the same size.", folder);
     const size_t all = (size_t)a->sent.wide * a->sent.high;
     a->asked = room_for(all, 1);
-    for (size_t at = 0; at < all; at++) a->asked[at] = a->mask.colors[at][0] >= 128;
+    for (size_t at = 0; at < all; at++) a->asked[at] = a->mask.colors[at][0] >= MASK_IS_WHITE;
     return true;
 }
 static void close_answer(struct answer *a) { free(a->asked); free((void *)a->sent.colors); free((void *)a->mask.colors); free((void *)a->returned.colors); }
@@ -131,16 +150,29 @@ bool returned_judge(const wchar_t *folder, char why[REASON_ROOM])
     return right;
 }
 
+/* What was sent has to be what lies there now, to the bit: else the line was moved, or the texture is another one, and it would be laid in at a wrong place. */
+static bool is_cut_out_there(const struct cloth_table *t, const struct look_line *l, const struct answer *a)
+{
+    if (!l->wide || l->wide > a->sent.wide || l->high > a->sent.high) return false;
+    for (int y = 0; y < a->sent.high; y++) for (int x = 0; x < a->sent.wide; x++) {
+        const size_t here = (size_t)y * a->sent.wide + x;
+        if (a->asked[here] && (x >= l->wide || y >= l->high || memcmp(a->sent.colors[here], t->colors[(size_t)(l->y + y) * t->of->wide + l->x + x], 3))) return false;
+    }
+    return true;
+}
+
 bool returned_lay_in(const struct cloth_table *t, const struct look_line *l, const wchar_t *data, rgba *colors, long long *asked_for, char why[REASON_ROOM])
 {
     struct answer a = { 0 };
     wchar_t folder[PATH_ROOM];
     char because[REASON_ROOM];
     if (_snwprintf_s(folder, _countof(folder), _TRUNCATE, L"%s/%s", data, l->painted) < 0) return refuse(why, "The path of %ls is too long.", l->painted);
-    bool right = open_answer(folder, &a, why);
-    if (right && (!l->wide || l->wide > a.sent.wide || l->high > a.sent.high || l->x + l->wide > t->of->wide || l->y + l->high > t->of->high))
-        right = refuse(why, "%ls: picture and the line in the text do not have the same size.", folder);
-    if (right && !returned_may_be_used(&a.sent, &a.returned, a.asked, because)) right = refuse(why, "%ls is refused: %s The old colors can stay if its line goes out of the text.", folder, because);
+    if (!open_answer(folder, &a, because) || !returned_may_be_used(&a.sent, &a.returned, a.asked, because)) {
+        printf("  %-36s the game's own colors stay for \"%s\", as what %ls holds cannot be used: %s\n", l->texture, l->what, l->painted, because);
+        close_answer(&a);
+        return true;
+    }
+    const bool right = is_cut_out_there(t, l, &a) || refuse(why, "%ls: what was sent was not cut out where this line lies on %s, or its size is another one.", folder, l->texture);
     if (right) {
         const size_t all = (size_t)t->of->wide * t->of->high;
         rgba *made = room_for(all, sizeof *made);

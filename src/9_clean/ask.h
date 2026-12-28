@@ -1,7 +1,7 @@
-/* ask.h: puts together what a model would be asked to paint: one cut-out of a piece of clothing, where it may paint, and the words.
+/* ask.h: puts together what a model would be asked to paint: a rectangle cut out of one piece of clothing, where it may paint, and the words.
  * In:     the lines "painted" of the text, and the garments they lie on
- * Out:    for each a folder with piece.png, mask.png and ask.txt. Nothing is sent by this: paint.py does that, and only if it is told to
- * Test:   tests/9_clean/test_clean.c */
+ * Out:    for each a folder with cloth.png, mask.png and ask.txt. Nothing is sent by this: paint.py does that, and only if it is told to
+ * Test:   tests/9_clean/test_painted.c */
 #pragma once
 #include "look_text.h"
 #include "wardrobe.h"

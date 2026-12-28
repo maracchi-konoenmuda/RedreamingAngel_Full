@@ -12,12 +12,12 @@
 #include <string.h>
 
 /* A picture that the review room saved: three bytes a pixel, blue first, the lowest row first, each row filled up to four bytes. */
-static bool open_row(const wchar_t *folder, const char *name, const struct band *b, rgba **to, char *why)
+static bool open_row(const wchar_t *folder, const char *name, const struct row *b, rgba **to, char *why)
 {
     wchar_t path[PATH_ROOM];
     BITMAPFILEHEADER start;
     BITMAPINFOHEADER info;
-    const int wide = BAND_WIDE(b->scale), high = BAND_HIGH(b->scale);
+    const int wide = ROW_WIDE(b->scale), high = ROW_HIGH(b->scale);
     const size_t row = ((size_t)wide * 3 + 3) & ~(size_t)3;
     swprintf_s(path, _countof(path), L"%s\\%hs.bmp", folder, name);
     FILE *file = _wfopen(path, L"rb");
@@ -41,9 +41,9 @@ static void who_stands(const struct outfit_text *who, int only, char to[SHEET_PL
     to[SHEET_PLACES] = 0;
 }
 
-static void name_picture(char name[32], int place, int band, int ground)
+static void name_picture(char name[32], int place, int row, int ground)
 {
-    if (place < 0) sprintf_s(name, 32, "together-%d", band); else sprintf_s(name, 32, "alone-%d-%d-%d", place, band, ground);
+    if (place < 0) sprintf_s(name, 32, "together-%d", row); else sprintf_s(name, 32, "alone-%d-%d-%d", place, row, ground);
 }
 
 static bool write_script(const struct rows_from *from, const wchar_t *path, char *why)
@@ -52,12 +52,12 @@ static bool write_script(const struct rows_from *from, const wchar_t *path, char
     char name[32], who[SHEET_PLACES + 1];
     if (!out) return refuse(why, "%ls cannot be written.", path);
     if (from->outfit == OUTFIT_MOONLIT) for (int i = 0; i < from->who->figure_count; i++) fprintf(out, "0 key F%d\n", 2 + from->who->figures[i].dancer);
-    for (int b = 0; b < BANDS; b++) {
-        fprintf(out, "0 size %d %d\n", BAND_WIDE(SHEET_BANDS[b].scale), BAND_HIGH(SHEET_BANDS[b].scale));
+    for (int b = 0; b < ROWS; b++) {
+        fprintf(out, "0 size %d %d\n", ROW_WIDE(SHEET_ROWS[b].scale), ROW_HIGH(SHEET_ROWS[b].scale));
         for (int place = -1; place < from->who->figure_count; place++) for (int ground = 0; ground < (place < 0 ? 1 : GROUNDS); ground++) {
             who_stands(from->who, place, who);
             name_picture(name, place, b, ground);
-            fprintf(out, "0 sheet %d %s %s\n0 picture %s\n", place < 0 ? GREY : ground == ON_WHITE ? 255 : 0, who, SHEET_BANDS[b].side, name);
+            fprintf(out, "0 sheet %d %s %s\n0 picture %s\n", place < 0 ? GREY : ground == ON_WHITE ? 255 : 0, who, SHEET_ROWS[b].side, name);
         }
     }
     return !fclose(out) || refuse(why, "%ls cannot be written.", path);
@@ -88,9 +88,9 @@ bool rows_draw(const struct rows_from *from, const wchar_t *folder, struct row_p
     swprintf_s(command, _countof(command), L"\"%s\" --hidden \"%s\" --out \"%s\" --dance \"%s\" --data \"%s\"", viewer, script, folder, from->dance, from->data);
     if (!program_run(command, said, because)) return say_why_not(shown, why);
     bool right = true;
-    for (int b = 0; right && b < BANDS; b++) for (int place = -1; right && place < from->who->figure_count; place++) for (int ground = 0; right && ground < (place < 0 ? 1 : GROUNDS); ground++) {
+    for (int b = 0; right && b < ROWS; b++) for (int place = -1; right && place < from->who->figure_count; place++) for (int ground = 0; right && ground < (place < 0 ? 1 : GROUNDS); ground++) {
         name_picture(name, place, b, ground);
-        right = open_row(folder, name, &SHEET_BANDS[b], place < 0 ? &to->together[b] : &to->alone[place][b][ground], why);
+        right = open_row(folder, name, &SHEET_ROWS[b], place < 0 ? &to->together[b] : &to->alone[place][b][ground], why);
     }
     result_forget(folder);
     return right;
@@ -98,7 +98,7 @@ bool rows_draw(const struct rows_from *from, const wchar_t *folder, struct row_p
 
 void rows_free(struct row_pictures *r)
 {
-    for (int b = 0; b < BANDS; b++) {
+    for (int b = 0; b < ROWS; b++) {
         free(r->together[b]);
         for (int i = 0; i < SHEET_PLACES; i++) for (int g = 0; g < GROUNDS; g++) free(r->alone[i][b][g]);
     }

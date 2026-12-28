@@ -110,7 +110,7 @@ def png(side, last=b""):
 def folder_of(name, side=1024):
     folder = here / name
     folder.mkdir()
-    (folder / "piece.png").write_bytes(png(side, b"piece"))
+    (folder / "cloth.png").write_bytes(png(side, b"cloth"))
     (folder / "mask.png").write_bytes(png(side, b"mask"))
     (folder / "ask.txt").write_text("a finer weave", encoding="utf-8")
     return folder
@@ -139,14 +139,16 @@ check(not came and why is None and "Nothing was sent" in said and "0.16 dollars"
 check(run("--send", "--most", "1", one, key=None)[1] and not came, "without a key nothing is sent")
 check(run("--send", one)[1] and not came, "nor without a limit")
 
+said, why = run("--send", "--most", "1", one, key="made-up\nkey-4711")
+check(why and not came and "4711" not in why and "made-up" not in why, "a key with a new line in it is not sent, and not shown either")
 answers[:] = [painted(b"no"), painted(b"yes")]
-said, why = run("--send", "--most", "1", one, takes=(b"yes",))
+said, why = run("--send", "--most", "1", one, key=KEY + "\r\n", takes=(b"yes",))
 check(why is None and len(came) == 2 and (one / "returned.png").read_bytes() == b"yes", "an answer that may not be used is asked for again")
 check((one / "answer-1.png").read_bytes() == b"no" and (one / "answer-2.png").read_bytes() == b"yes", "and all answers are kept")
 path, heads, body = came[0]; heads = {name.lower(): said for name, said in heads.items()}
-whole = {name: base64.b64encode((one / name).read_bytes()).decode() for name in ("piece.png", "mask.png")}
+whole = {name: base64.b64encode((one / name).read_bytes()).decode() for name in ("cloth.png", "mask.png")}
 sent = [(part.get("annotations", [{}])[0].get("reference_type"), part.get("data") or part.get("text")) for part in body["input"]]
-check(sent == [("base_image", whole["piece.png"]), ("mask", whole["mask.png"]), (None, "a finer weave")], "it sends the cut-out, its mask and the words, and nothing else")
+check(sent == [("base_image", whole["cloth.png"]), ("mask", whole["mask.png"]), (None, "a finer weave")], "it sends the cut-out, its mask and the words, and nothing else")
 check(body["store"] is False and body["response_format"]["image_size"] == "1K" and set(body) == {"model", "store", "input", "response_format", "generation_config"}, "it asks for a picture of the same size, and that nothing is kept there")
 check(heads.get("x-goog-api-key") == KEY and KEY not in path and KEY not in json.dumps(body), "the key goes along in its own line alone")
 notes = (one / "sent.txt").read_text(encoding="utf-8")
@@ -157,7 +159,7 @@ check(not came, "what has its answer is not asked for again")
 never = folder_of("never", 2048)
 answers[:] = [painted(b"no")] * 5
 run("--send", "--most", "1", never)
-check(len(came) == 3 and not (never / "returned.png").exists() and came[0][2]["response_format"]["image_size"] == "2K", "after three answers that may not be used it ends, and the old colors stay")
+check(len(came) == 3 and not (never / "returned.png").exists() and came[0][2]["response_format"]["image_size"] == "2K", "after it was sent three times it ends, and the old colors stay")
 run("--send", "--most", "1", never)
 check(not came, "also when it is started once more")
 
@@ -172,6 +174,13 @@ for name, answer in {"fails": (200, {"status": "failed", "errors": [{"message": 
     answers[:] = [answer]
     said, why = run("--send", "--most", "1", folder)
     check(why and len(came) == 1 and KEY not in why and not (folder / "returned.png").exists(), f"an answer without a picture ends it ({name})")
+    check("nothing came back: " in (folder / "sent.txt").read_text(encoding="utf-8"), f"and that is written down ({name})")
+    answers[:] = [painted(b"no")] * 5
+    run("--send", "--most", "1", folder)
+    check(len(came) == 2, f"it counts as one of the three times ({name})")
+paint.WHERE = f"http://127.0.0.1:{server.server_address[1]}/no\nway"
+said, why = run("--send", "--most", "1", folder_of("odd-way"), key=KEY)
+check(why and KEY not in why, "whatever goes wrong on the way, the key is not shown")
 check(not elsewhere, "it follows to no other address, and so the key goes to none")
 
 odd = folder_of("odd")

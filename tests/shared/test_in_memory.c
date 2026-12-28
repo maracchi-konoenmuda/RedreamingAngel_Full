@@ -2,6 +2,7 @@
  * In:     src/shared/in_memory.c, reader.c and bytes.c themselves; this program starts itself again as a step
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #include "../../src/shared/in_memory.c"
+#include "../../src/shared/memory.c"
 #include "../../src/shared/reader.c"
 #include "../../src/shared/bytes.c"
 #include "../../src/shared/reason.c"

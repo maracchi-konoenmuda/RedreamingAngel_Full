@@ -40,7 +40,7 @@ static bool take_words(int count, wchar_t **word, struct asked *asked)
 
 static bool is_mended(const struct look_text *text, const char *texture)
 {
-    for (int i = 0; i < text->count; i++) if (text->lines[i].does >= LOOK_MENDS_ALONG && !strcmp(text->lines[i].texture, texture)) return true;
+    for (int i = 0; i < text->count; i++) if (text->lines[i].does >= MEND_ALONG && !strcmp(text->lines[i].texture, texture)) return true;
     return false;
 }
 
@@ -105,11 +105,25 @@ static bool work_into(const struct asked *asked, const struct look_text *text, c
     return right;
 }
 
+/* The text that is asked for by --look, or that beside the dance. What the latter leaves alone is left alone whichever is used: a trial must not open what the owner closed. */
+static struct look_text *open_look(const struct asked *asked, const wchar_t *dance, char *why)
+{
+    wchar_t beside[PATH_ROOM];
+    char because[REASON_ROOM];
+    result_beside(beside, dance, L".look");
+    struct look_text *own = look_text_open(beside, because), *other = own && asked->look ? look_text_open(asked->look, because) : NULL;
+    if (!own || (asked->look && !other)) refuse(why, "%ls: %s", own ? asked->look : beside, because);
+    if (!own || !asked->look) return own;
+    if (other && !look_text_leaves_too(other, own, why)) { free(other); other = NULL; }
+    free(own);
+    return other;
+}
+
 int wmain(int count, wchar_t **word)
 {
     struct asked asked = { 0 };
     char why[REASON_ROOM] = "";
-    wchar_t dance[PATH_ROOM], data[MAX_PATH], look[PATH_ROOM];
+    wchar_t dance[PATH_ROOM], data[MAX_PATH];
     setlocale(LC_CTYPE, ".UTF8");
     if (!take_words(count, word, &asked)) return CANNOT;
     if (asked.judged) {
@@ -120,19 +134,13 @@ int wmain(int count, wchar_t **word)
     if (asked.dance) wcscpy_s(dance, _countof(dance), asked.dance);
     bool right = (asked.dance || place_of_dance(dance, why)) && (asked.data || place_beside(L"data", data, why));
     const struct dance_text *text = right ? dance_text_open(dance, why) : NULL;
-    const struct look_text *says = NULL;
+    struct look_text *says = text ? open_look(&asked, dance, why) : NULL;
     static struct wardrobe wardrobe;
-    if (right && text) {
-        if (asked.look) wcscpy_s(look, _countof(look), asked.look); else result_beside(look, dance, L".look");
-        char because[REASON_ROOM];
-        says = look_text_open(look, because);
-        if (!says) refuse(why, "%ls: %s", look, because);
-    }
     const wchar_t *from = asked.data ? asked.data : data;
     right = says && wardrobe_open(text, from, &wardrobe, why) && names_are_worn(says, &wardrobe, why)
          && (asked.to_be_painted ? ask_all(says, &wardrobe, from, why) : work_into(&asked, says, &wardrobe, from, why));
     if (!right) printf("%s\n", why);
     wardrobe_close(&wardrobe);
-    free((void *)says); free((void *)text);
+    free(says); free((void *)text);
     return right ? DONE : CANNOT;
 }

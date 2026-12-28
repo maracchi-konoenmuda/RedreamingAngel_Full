@@ -14,3 +14,10 @@ bool refuse(char why[REASON_ROOM], const char *format, ...)
     va_end(values);
     return false;
 }
+
+const char *with_number(const char *format, int number)
+{
+    static char says[REASON_ROOM];
+    _snprintf_s(says, sizeof says, _TRUNCATE, format, number);
+    return says;
+}

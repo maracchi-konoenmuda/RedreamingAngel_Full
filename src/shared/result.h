@@ -1,6 +1,6 @@
-/* result.h: what each step that makes a dance anew begins and ends with: which frames are asked for, and the folder of its own that the result goes into.
- * In:     a section's name, or frames, as they were typed; the folders of the data and of the result
- * Out:    the frames; a folder that is not there yet, or in plain words why there can be none
+/* result.h: what each step that makes a dance anew begins and ends with: which frames are asked for, and the folder of its own that the result goes into; and what lies beside the dance's text.
+ * In:     a section's name, or frames, as they were typed; the folders of the data and of the result; the dance's text
+ * Out:    the frames; a folder that is not there yet, or in plain words why there can be none, and nothing of it if the run is refused; the file that is called like the text
  * Test:   tests/2_carry/test_carry.c */
 #pragma once
 #include "dance_text.h"

@@ -6,7 +6,7 @@ Slowness hides faults: a section that takes minutes is looked at once, and not t
 
 **Why CUDA and not a compute shader in HLSL**, which ADR 0003 had in mind: a dance has to be the same bit by bit wherever it is made. NVIDIA says which operations in doubles are rounded as on the processor, and has a switch against putting a product and a sum into one step. And what decides can be written once, in a header that C and CUDA both read, so that it cannot come apart.
 
-**What it costs.** It runs on NVIDIA's cards only, and is a third language of our own. So each question is answered in C too, on all cores, with the same bytes; without the card or the toolkit everything builds and works, and says that it goes on without. That is also how the card is checked.
+**What it costs.** It runs on NVIDIA's cards only, and is a third language of our own. So each question is answered in C too, on all cores, with the same bytes; without the card or the toolkit everything builds and works, and says that it goes on without. That was also how the card was checked, until the owner's word below.
 
 **Since 28 December 2026 the card is trusted.** By the owner's word nothing new has to be compared with the processor any more: no second run of the tests without the card, no test that holds the two against each other, no timing of both. The answers in C stay for a computer without a card. Whether a result is right is tested as before.
 

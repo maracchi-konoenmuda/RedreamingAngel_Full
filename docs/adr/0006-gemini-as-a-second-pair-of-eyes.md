@@ -27,7 +27,7 @@ Whoever works on this project, session or subagent, asks Gemini 4 Carbon at medi
 - It is an opinion, not a measurement. Where it and a number do not agree, find out why; neither wins by itself. The video and the owner's eye stand above both ([ADR 0005](0005-the-animators-clips-are-the-golden-standard.md)).
 - Say in the hand-over what was asked and what came back, also when it was wrong or did not answer.
 
-**What leaves this computer by it.** Pictures go to Google. So: our own renders, plans and drawn joints before anything else; a picture of the rehearsal video only where the question is about the video, cut to what is needed, as real people are in it; no names, paths or other files. This is the one exception to "pictures stay on this computer" in [`docs/agents/working-on-a-ticket.md`](../agents/working-on-a-ticket.md). Commits, issues and pull requests still never hold one.
+**What leaves this computer by it.** Pictures go to Google. So: our own renders, plans and drawn joints before anything else; a picture of the rehearsal video only where the question is about the video, cut to what is needed, as real people are in it; no names, paths or other files. This is an exception to "pictures stay on this computer" in [`docs/agents/working-on-a-ticket.md`](../agents/working-on-a-ticket.md); the other one is [ADR 0007](0007-what-a-painting-model-may-be-sent.md). Commits, issues and pull requests still never hold one.
 
 **Why.** Claude overlooked by eye what the owner then saw at once: a dancer who leans, hands in the clothes, a foot that hops. A second model does not share the same blind spots. At its first trial, on a plan of the floor, it named the right dancer, the right moment and nearly the right distance.
 

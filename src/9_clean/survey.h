@@ -14,7 +14,7 @@ struct found_place {
     double of[FAULTS];                       /* how much there is of each: square millimetres on her, times the levels by which they are off */
     double mm;                               /* how large a pixel is there */
     const char *where;                       /* the bone that most of it goes with */
-    bool shared, mirrored;                   /* the same pixels are seen in several places of hers; and in one of them mirrored */
+    struct how_used used;
     rgba *is, *tried;                        /* WINDOW by WINDOW; what is not touched is grey */
 };
 struct survey { struct found_place *places; int count; double all[FAULTS]; };

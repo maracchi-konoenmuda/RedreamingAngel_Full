@@ -3,10 +3,9 @@
  * Out:    the same as src/shared/on_pixels.c gives, bit by bit
  * Test:   tests/9_clean/test_pixels.c
  *
- * What is worked out for a pixel stands in painted.h, which both read. Here is only who does which pixel. Sums of many are whole numbers, so it does not matter which thread adds first. */
+ * What is worked out for a pixel stands in painted.h, on_texture.h, flaws.h and came_back.h, which both read. Here is only who does which pixel. Sums of many are whole numbers, so it does not matter which thread adds first. */
 #include "painting.h"
 #include "kept_room.h"
-#include <limits.h>
 
 /* Each question is a struct with what it needs on the card, and what it does with the thing of a number. */
 template <typename Q> __global__ static void ask_each(size_t count, Q question)
@@ -30,8 +29,7 @@ struct pixel { uint8_t of[4]; };             /* an rgba that can be copied as on
 static const pixel *pixels_of(const rgba *p) { return (const pixel *)p; }
 static pixel *pixels_of(rgba *p) { return (pixel *)p; }
 static size_t pixels_in(const struct painted *p) { return (size_t)p->wide * p->high; }
-static int tiles_across(const struct painted *p) { return (p->wide + TILE - 1) / TILE; }
-static size_t tiles_in(const struct painted *p) { return (size_t)tiles_across(p) * ((p->high + TILE - 1) / TILE); }
+static size_t tiles_in(const struct painted *p, int side) { return (size_t)tiles_of(p->wide, side) * tiles_of(p->high, side); }
 
 static kept_room<pixel, ON_CARD> first_picture, second_picture, third_picture, made_picture;
 static kept_room<uint16_t, ON_CARD> pieces;
@@ -78,9 +76,8 @@ struct triangle_question {
     {
         const struct flat_triangle t = those[i];
         const int way = way_it_turns(&t);
-        const int left = pixel_under(min(min(t.at[0][0], t.at[1][0]), t.at[2][0])), right = pixel_under(max(max(t.at[0][0], t.at[1][0]), t.at[2][0]));
-        const int top = pixel_under(min(min(t.at[0][1], t.at[1][1]), t.at[2][1])), bottom = pixel_under(max(max(t.at[0][1], t.at[1][1]), t.at[2][1]));
-        for (int y = top; y <= bottom; y++) for (int x = left; x <= right; x++) {
+        const struct box_on box = box_round(&t);
+        for (int y = box.top; y <= box.bottom; y++) for (int x = box.left; x <= box.right; x++) {
             if (!lies_on(&t, x, y)) continue;
             const size_t at = (size_t)come_in_again(y, high) * wide + come_in_again(x, wide);
             atomicMin(first + at, (int)i);
@@ -89,7 +86,7 @@ struct triangle_question {
         }
     }
 };
-struct nobody_question { int *first; __device__ void of(size_t i) const { first[i] = INT_MAX; } };
+struct nobody_question { int *first; __device__ void of(size_t i) const { first[i] = NOBODY; } };
 static bool triangles(const struct flat_triangle *those, int count, int wide, int high, int *first, int *how_many, uint8_t *turned)
 {
     static kept_room<struct flat_triangle, ON_CARD> triangles_there;
@@ -139,9 +136,9 @@ static bool flaws(const struct painted *of, const rgba *smoothed, struct tile_fl
 {
     static kept_room<struct tile_flaws, ON_CARD> found;
     struct painted p;
-    const int across = tiles_across(of);
-    return take_painted(&p, of, first_picture) && take_over(second_picture, pixels_of(smoothed), pixels_in(of)) && begin_with(found, 0, tiles_in(of))
-        && ask_all((size_t)across * of->high, flaws_question{ p, second_picture.at, across, found.at }) && give_back(to, found, tiles_in(of));
+    const int across = tiles_of(of->wide, TILE);
+    return take_painted(&p, of, first_picture) && take_over(second_picture, pixels_of(smoothed), pixels_in(of)) && begin_with(found, 0, tiles_in(of, TILE))
+        && ask_all((size_t)across * of->high, flaws_question{ p, second_picture.at, across, found.at }) && give_back(to, found, tiles_in(of, TILE));
 }
 
 struct moved_question {
@@ -155,23 +152,23 @@ static bool moved(const struct painted *before, const struct painted *after, int
 {
     static kept_room<struct moved_tile, ON_CARD> found;
     struct painted a, b;
-    return take_painted(&a, before, first_picture) && take_painted(&b, after, second_picture) && found.for_so_many(tiles_in(before))
-        && ask_all(tiles_in(before) * WAYS_MOVED, moved_question{ a, b, tiles_across(before), (int64_t (*)[WAYS_MOVED])found.at }) && give_back((struct moved_tile *)apart, found, tiles_in(before));
+    return take_painted(&a, before, first_picture) && take_painted(&b, after, second_picture) && found.for_so_many(tiles_in(before, TILE))
+        && ask_all(tiles_in(before, TILE) * WAYS_MOVED, moved_question{ a, b, tiles_of(before->wide, TILE), (int64_t (*)[WAYS_MOVED])found.at }) && give_back((struct moved_tile *)apart, found, tiles_in(before, TILE));
 }
 
 struct tones_question {
     struct painted before, after;
     const uint8_t *asked;
-    int across;
+    int side, across;
     struct tile_tones *to;
-    __device__ void of(size_t i) const { to[i] = tones_of_tile(&before, &after, asked, (int)(i % across), (int)(i / across)); }
+    __device__ void of(size_t i) const { to[i] = tones_of_tile(&before, &after, asked, side, (int)(i % across), (int)(i / across)); }
 };
-static bool tones(const struct painted *before, const struct painted *after, const uint8_t *asked, struct tile_tones *to)
+static bool tones(const struct painted *before, const struct painted *after, const uint8_t *asked, int side, struct tile_tones *to)
 {
     static kept_room<struct tile_tones, ON_CARD> found;
     struct painted a, b;
-    return take_painted(&a, before, first_picture) && take_painted(&b, after, second_picture) && take_over(marks, asked, pixels_in(before)) && found.for_so_many(tiles_in(before))
-        && ask_all(tiles_in(before), tones_question{ a, b, marks.at, tiles_across(before), found.at }) && give_back(to, found, tiles_in(before));
+    return take_painted(&a, before, first_picture) && take_painted(&b, after, second_picture) && take_over(marks, asked, pixels_in(before)) && found.for_so_many(tiles_in(before, side))
+        && ask_all(tiles_in(before, side), tones_question{ a, b, marks.at, side, tiles_of(before->wide, side), found.at }) && give_back(to, found, tiles_in(before, side));
 }
 
 struct smaller_question {

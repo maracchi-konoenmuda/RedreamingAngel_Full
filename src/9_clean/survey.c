@@ -92,19 +92,11 @@ static rgba *cut_out(const struct cloth_table *t, const rgba *from, int left, in
 
 static void put_place(const struct cloth_table *t, const rgba *tried, struct found_place place, const struct table_of_tiles *m, struct survey *s)
 {
-    int shared = 0, mirrored = 0, there = 0, tiles = 0;
-    for (int y = place.y; y < place.y + WINDOW; y++) for (int x = place.x; x < place.x + WINDOW; x++) {
-        const size_t at = (size_t)y * t->of->wide + x;
-        if (!t->pieces[at] || t->first[at] == NOBODY) continue;
-        there++;
-        shared += t->how_many[at] > 1;
-        mirrored += t->turned[at] == (TURNS_LEFT | TURNS_RIGHT);
-    }
+    int tiles = 0;
     for (int k = 1; k < FAULTS; k++) if (place.of[k] > place.of[place.worst]) place.worst = (enum fault)k;
     for (int ty = 0; ty < WINDOW_TILES; ty++) for (int tx = 0; tx < WINDOW_TILES; tx++) { const double mm = m->mm[(place.y / TILE + ty) * m->across + place.x / TILE + tx]; place.mm += mm; tiles += mm > 0; }
     place.mm /= max(tiles, 1);
-    place.shared = 2 * shared > there;
-    place.mirrored = 2 * mirrored > there;
+    place.used = cloth_how_used(t, place.x, place.y, WINDOW, WINDOW);
     place.where = where_in(t, place.x, place.y);
     place.is = cut_out(t, (const rgba *)t->colors, place.x, place.y);
     place.tried = cut_out(t, tried, place.x, place.y);
@@ -115,7 +107,7 @@ static void put_place(const struct cloth_table *t, const rgba *tried, struct fou
 void survey_garment(const struct cloth_table *t, int garment, struct survey *s)
 {
     const struct painted p = cloth_painted(t);
-    struct table_of_tiles m = { tiles_of(p.wide), tiles_of(p.high), NULL, NULL };
+    struct table_of_tiles m = { tiles_of(p.wide, TILE), tiles_of(p.high, TILE), NULL, NULL };
     const size_t pixels = (size_t)p.wide * p.high;
     rgba *along = room_for(pixels, sizeof *along), *even = room_for(pixels, sizeof *even);
     struct tile_flaws *flaws = room_for((size_t)m.across * m.down, sizeof *flaws);

@@ -4,7 +4,9 @@
  * Test:   tests/1_read/test_read.c */
 #include "bytes.h"
 #include "in_memory.h"
+#include "memory.h"
 #include <windows.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -64,6 +66,20 @@ bool bytes_keep_text(const struct bytes *b, const wchar_t *path, char why[REASON
 }
 
 bool bytes_hand_on(const struct bytes *b, const wchar_t *path, char why[REASON_ROOM]) { return (is_passed_on() && in_memory_put(path, b->all, b->size)) || bytes_keep_text(b, path, why); }
+
+void bytes_say(struct bytes *b, const char *format, ...)
+{
+    va_list values, again;
+    va_start(values, format);
+    va_copy(again, values);
+    const int length = vsnprintf(NULL, 0, format, values);
+    char *words = room_for((size_t)max(length, 0) + 1, 1);
+    vsnprintf(words, (size_t)max(length, 0) + 1, format, again);
+    va_end(again);
+    va_end(values);
+    if (!bytes_put(b, words, (size_t)max(length, 0))) stop_for_memory();
+    free(words);
+}
 
 void bytes_put_head(struct bytes *b, const struct file_kind *kind)
 {

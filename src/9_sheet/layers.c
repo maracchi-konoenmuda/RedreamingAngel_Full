@@ -11,7 +11,6 @@
 #include <string.h>
 
 static const uint8_t PAPER[3] = { 236, 237, 240 }, BOARD[3] = { 225, 227, 232 }, LINE[3] = { 206, 209, 216 }, FLOOR[3] = { 128, 133, 145 };
-static const float LINES_EVERY = 0.5f;       /* m, up and aside from the middle of each row */
 enum { FLOOR_THICK = 3, LINE_THICK = 2 };    /* pixels */
 enum { MOST_OFF = 1 };                       /* level: what rounding to whole ones can do. More, and there is a shadow or a rest of somebody else */
 enum { SEEN = 128 };                         /* of 255; how much of a pixel the top of a figure covers at least */
@@ -27,21 +26,21 @@ static rgba *make_backdrop(void)
 {
     rgba *canvas = room_for(CANVAS, sizeof *canvas);
     fill(canvas, 0, 0, CANVAS_WIDE, CANVAS_HIGH, PAPER);
-    for (int i = 0; i < BANDS; i++) {
-        const struct band *b = &SHEET_BANDS[i];
-        const int right = b->left + BAND_WIDE(b->scale), bottom = b->top + BAND_HIGH(b->scale), floor = floor_of(b), middle = (b->left + right) / 2, step = (int)(LINES_EVERY * (float)b->scale + 0.5f);
+    for (int i = 0; i < ROWS; i++) {
+        const struct row *b = &SHEET_ROWS[i];
+        const int right = b->left + ROW_WIDE(b->scale), bottom = b->top + ROW_HIGH(b->scale), floor = floor_of(b), middle = (b->left + right) / 2, step = (int)(LINES_EVERY * (float)b->scale + 0.5f);
         fill(canvas, b->left, b->top, right, bottom, BOARD);
-        for (int y = floor - step; y > b->top; y -= step) fill(canvas, b->left, y - LINE_THICK / 2, right, y + LINE_THICK / 2, LINE);
+        for (int up = 1, y; (y = line_over(b, up)) > b->top; up++) fill(canvas, b->left, y - LINE_THICK / 2, right, y + LINE_THICK / 2, LINE);
         for (int x = middle % step; x < right; x += step) if (x > b->left) fill(canvas, x - LINE_THICK / 2, b->top, x + LINE_THICK / 2, bottom, LINE);
         fill(canvas, b->left, floor, right, floor + FLOOR_THICK, FLOOR);
     }
     return canvas;
 }
 
-static float height_in(const rgba *of_band, const struct band *b)
+static float height_in(const rgba *of_row, const struct row *b)
 {
-    const int wide = BAND_WIDE(b->scale), high = BAND_HIGH(b->scale);
-    for (int y = 0; y < high; y++) for (int x = 0; x < wide; x++) if (of_band[(size_t)y * wide + x][3] >= SEEN) return (float)(floor_of(b) - b->top - y) / (float)b->scale;
+    const int wide = ROW_WIDE(b->scale), high = ROW_HIGH(b->scale);
+    for (int y = 0; y < high; y++) for (int x = 0; x < wide; x++) if (of_row[(size_t)y * wide + x][3] >= SEEN) return (float)(floor_of(b) - b->top - y) / (float)b->scale;
     return 0;
 }
 
@@ -63,9 +62,9 @@ bool layers_make(const struct row_pictures *rows, int figures, struct layers *to
 {
     *to = (struct layers){ .count = figures, .backdrop = make_backdrop() };
     for (int i = 0; i < figures; i++) to->figures[i] = room_for(CANVAS, sizeof(rgba));
-    for (int k = 0; k < BANDS; k++) {
-        const struct band *b = &SHEET_BANDS[k];
-        const int wide = BAND_WIDE(b->scale), high = BAND_HIGH(b->scale);
+    for (int k = 0; k < ROWS; k++) {
+        const struct row *b = &SHEET_ROWS[k];
+        const int wide = ROW_WIDE(b->scale), high = ROW_HIGH(b->scale);
         rgba *alone[SHEET_PLACES] = { 0 };
         for (int i = 0; i < figures; i++) {
             alone[i] = room_for((size_t)wide * high, sizeof *alone[i]);

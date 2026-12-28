@@ -7,7 +7,7 @@
 #include "form.h"
 #include "result.h"
 
-enum look_does { LOOK_LEAVES, LOOK_LEAVES_PIECE, LOOK_MENDS_ALONG, LOOK_MENDS_EVEN, LOOK_TAKES_PAINTED };
+enum look_does { LEAVE_AREA, LEAVE_PIECE, MEND_ALONG, MEND_EVEN, TAKE_PAINTED };
 struct look_line {
     enum look_does does;
     char texture[NAME_ROOM];
@@ -18,4 +18,5 @@ struct look_line {
 enum { MOST_LOOK_LINES = 1024 };
 struct look_text { struct look_line lines[MOST_LOOK_LINES]; int count; };
 
-const struct look_text *look_text_open(const wchar_t *path, char why[REASON_ROOM]);    /* NULL if something is wrong; free it */
+struct look_text *look_text_open(const wchar_t *path, char why[REASON_ROOM]);    /* NULL if something is wrong; free it */
+bool look_text_leaves_too(struct look_text *t, const struct look_text *own, char why[REASON_ROOM]);    /* puts to it what the dance's own text leaves alone */

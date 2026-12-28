@@ -1,7 +1,7 @@
 """paint.py: asks a picture model of Google's to paint on one cut-out at a time, and nothing more: what is asked, and whether an answer may be used, is decided in C.
 
-In:     folders that build/clean.exe --ask made: piece.png, mask.png and ask.txt; for sending, the owner's key in the environment as GEMINI_API_KEY
-Out:    in each folder returned.png, if one of at most three answers may be used; every answer, as answer-1.png and so on; sent.txt, what was sent when, and what became of it
+In:     folders that build/clean.exe --ask made: cloth.png, mask.png and ask.txt; for sending, the owner's key in the environment as GEMINI_API_KEY
+Out:    in each folder returned.png, if one of at most three answers may be used; every answer, as answer-1.png and so on; sent.txt, what was sent when, and what became of it, also if nothing came back
 Test:   tests/test_launcher.sh
 
     python src/9_clean/paint.py <folder> ...                            says what would be sent and what it costs. Nothing is sent
@@ -12,6 +12,7 @@ What may be sent at all: docs/adr/0007-what-a-painting-model-may-be-sent.md.
 
 import base64
 import hashlib
+import http.client
 import json
 import os
 import pathlib
@@ -26,13 +27,23 @@ WHERE = "https://generativelanguage.googleapis.com/v1beta/interactions"
 MODEL = "gemini-nano-banana-3"
 SIZES = {1024: ("1K", 0.0336), 2048: ("2K", 0.0504)}  # pixels both ways: Google's word for it, and dollars for an answer by its price list of December 2026
 BESIDES = 0.02  # dollars that are counted for each answer besides: the two pictures and the words that are sent, and what the model thinks
-TRIES = 3  # answers for one folder, ever; then the game's own colors stay
+TRIES = 3  # times that one folder is sent, ever, whatever comes back; then the game's own colors stay
+SENT = "sent to"  # how a line of sent.txt begins, behind its time, for each of these times
 PATIENCE = 300  # s for one answer
+HEARD = 400  # bytes of what is said along with a refusal: enough for its reason
 CLEAN = pathlib.Path(__file__).resolve().parents[2] / "build" / "clean.exe"
 
 
 class Stop(Exception):
     """What went wrong, in words for whoever started it."""
+
+
+def key_of(environment):
+    """The owner's key. One that cannot be a key is not shown either: what is wrong with it is said without it."""
+    key = environment.get("GEMINI_API_KEY", "").strip()
+    if key and not all("!" <= letter <= "~" for letter in key):
+        raise Stop("GEMINI_API_KEY holds something that no key has, such as a blank or a new line within it. Nothing was sent.")
+    return key
 
 
 class NoWayAround(urllib.request.HTTPRedirectHandler):
@@ -44,13 +55,13 @@ class NoWayAround(urllib.request.HTTPRedirectHandler):
 
 def side_of(folder):
     sides = []
-    for name in ("piece.png", "mask.png"):
+    for name in ("cloth.png", "mask.png"):
         head = (folder / name).read_bytes()[:24]
         if head[:8] != b"\x89PNG\r\n\x1a\n":
             raise Stop(f"{folder / name} is no .png")
         sides += struct.unpack(">II", head[16:24])
     if len(set(sides)) != 1 or sides[0] not in SIZES:
-        raise Stop(f"{folder}: piece.png and mask.png have to be of one size, {' or '.join(map(str, SIZES))} pixels both ways, as clean.exe --ask makes them")
+        raise Stop(f"{folder}: cloth.png and mask.png have to be of one size, {' or '.join(map(str, SIZES))} pixels both ways, as clean.exe --ask makes them")
     return sides[0]
 
 
@@ -64,7 +75,7 @@ def request_of(folder):
     return {
         "model": MODEL,
         "store": False,
-        "input": [picture(folder, "piece.png", "base_image"), picture(folder, "mask.png", "mask"), {"type": "text", "text": words}],
+        "input": [picture(folder, "cloth.png", "base_image"), picture(folder, "mask.png", "mask"), {"type": "text", "text": words}],
         "response_format": {"type": "image", "mime_type": "image/png", "aspect_ratio": "1:1", "image_size": SIZES[side_of(folder)][0]},
         "generation_config": {"thinking_level": "minimal"},
     }
@@ -78,9 +89,8 @@ def send(asked, key):
         with urllib.request.build_opener(NoWayAround).open(call, timeout=PATIENCE) as came:
             answer = json.load(came)
     except urllib.error.HTTPError as wrong:
-        said = wrong.read(400).decode("utf-8", "replace").replace(key, "<the key>")
-        raise Stop(f"it was turned down with {wrong.code}: {said}") from None
-    except (OSError, ValueError) as wrong:
+        raise Stop(f"it was turned down with {wrong.code}: {wrong.read(HEARD).decode('utf-8', 'replace')}") from None
+    except (OSError, ValueError, http.client.HTTPException) as wrong:
         raise Stop(f"no answer came: {wrong}") from None
     if answer.get("status") != "completed":
         raise Stop(f"it did not paint: {answer.get('status')} {json.dumps(answer.get('errors', ''))}")
@@ -106,13 +116,18 @@ def ask(folder, key, left):
     """Asks until an answer may be used. Gives back what is left of the money."""
     asked = request_of(folder)
     costs = SIZES[side_of(folder)][1] + BESIDES
-    sums = " ".join(f"{name} {hashlib.sha256((folder / name).read_bytes()).hexdigest()[:16]}" for name in ("piece.png", "mask.png", "ask.txt"))
-    for number in range(answers_of(folder) + 1, TRIES + 1):
+    sums = " ".join(f"{name} {hashlib.sha256((folder / name).read_bytes()).hexdigest()[:16]}" for name in ("cloth.png", "mask.png", "ask.txt"))
+    for number in range(times_sent(folder) + 1, TRIES + 1):
         if costs > left:
             raise Stop(f"{folder}: stopped, as one more answer would cost more than what is left of the limit")
         left -= costs
-        note(folder, f"sent to {MODEL}: {sums}")
-        came = send(asked, key)
+        note(folder, f"{SENT} {MODEL}: {sums}")
+        try:
+            came = send(asked, key)
+        except Stop as why:
+            says = str(why).replace(key, "<the key>")
+            note(folder, f"nothing came back: {says}")
+            raise Stop(f"{folder}: {says}") from None
         (folder / f"answer-{number}.png").write_bytes(came)
         (folder / "returned.png").write_bytes(came)
         right, says = judge(folder)
@@ -121,12 +136,13 @@ def ask(folder, key, left):
         if right:
             return left
         (folder / "returned.png").unlink()
-    print(f"{folder}: none of {TRIES} answers may be used, so the game's own colors stay")
+    print(f"{folder}: it was sent {TRIES} times, and no answer may be used. The game's own colors stay")
     return left
 
 
-def answers_of(folder):
-    return len(list(folder.glob("answer-*.png")))
+def times_sent(folder):
+    notes = folder / "sent.txt"
+    return sum(f"  {SENT} " in line for line in notes.read_text(encoding="utf-8").splitlines()) if notes.exists() else 0
 
 
 def main(words):
@@ -144,20 +160,20 @@ def main(words):
             folders.append(pathlib.Path(word))
     if not folders:
         raise Stop(__doc__)
-    open_ones = [folder for folder in folders if not (folder / "returned.png").exists() and answers_of(folder) < TRIES]
+    open_ones = [folder for folder in folders if not (folder / "returned.png").exists() and times_sent(folder) < TRIES]
     in_all = 0
     for folder in folders:
         if folder not in open_ones:
-            print(f"{folder}: has its answers already")
+            print(f"{folder}: has its answer already, or was sent {TRIES} times")
             continue
-        side, tries = side_of(folder), TRIES - answers_of(folder)
+        side, tries = side_of(folder), TRIES - times_sent(folder)
         in_all += tries * (SIZES[side][1] + BESIDES)
-        print(f"{folder}: one cut-out of {side} by {side} pixels, its mask and {len((folder / 'ask.txt').read_text(encoding='utf-8'))} letters; {tries} answers at most")
-    print(f"{len(open_ones)} pictures to be painted, {in_all:.2f} dollars if every one of them needs all its answers")
+        print(f"{folder}: one cut-out of {side} by {side} pixels, its mask and {len((folder / 'ask.txt').read_text(encoding='utf-8'))} letters; it is sent {tries} times at most")
+    print(f"{len(open_ones)} pictures to be painted, {in_all:.2f} dollars if every one of them is sent as often as that")
     if not send_it:
         print("Nothing was sent. That takes --send and --most <dollars>, and the owner's yes.")
         return
-    key = os.environ.get("GEMINI_API_KEY", "")
+    key = key_of(os.environ)
     if not key or most is None:
         raise Stop("To send, the key has to be in the environment as GEMINI_API_KEY, and --most has to say how many dollars may be spent. Nothing was sent.")
     for folder in open_ones:

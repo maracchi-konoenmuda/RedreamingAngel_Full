@@ -318,10 +318,15 @@ static void of_what_came_back(void)
     memcpy(other, picture, sizeof other);
     for (int y = 40; y < 50; y++) for (int x = 40; x < 50; x++) { asked[at(x, y)] = 1; grey(other, x, y, 0); }
     other[at(35, 35)][1] ^= 16;
-    tones_of(&before, &after, asked, tones_is);
+    tones_of(&before, &after, asked, TILE, tones_is);
     const struct tile_tones *t = &tones_is[ACROSS + 1], *beside = &tones_is[ACROSS + 2];
-    check(t->pixels == TILE * TILE && t->outside == TILE * TILE - 100 && t->outside_by == 16, "a change is told apart by whether it was asked for");
-    check(t->after[0] < t->before[0] && beside->after[0] == beside->before[0] && !beside->outside_by, "and how much color each tile has, before and after");
+    check(t->asked.pixels == 100 && t->beside.pixels == TILE * TILE - 100 && t->beside_by == 16, "a change is told apart by whether it was asked for");
+    check(t->asked.after[0] < t->asked.before[0] && !t->asked.after[0] && t->beside.after[0] == t->beside.before[0] && !beside->asked.pixels && !beside->beside_by, "and how much color it has where it was asked for, before and after");
+
+    /* A line of ink, 1 pixel wide, down through what was asked for; and the same gone soft over 3 pixels. */
+    for (int y = 0; y < HIGH; y++) for (int x = 0; x < WIDE; x++) { grey(picture, x, y, x == 45 ? 30 : 120); grey(other, x, y, abs(x - 45) <= 1 ? 90 : 120); }
+    tones_of(&before, &after, asked, TILE, tones_is);
+    check(t->on_lines == 3 * 10 && t->lines_before == 3 * 10 * 90 * LEVEL && t->lines_after == 3 * 10 * 30 * LEVEL, "how much a line and its two sides stand out is counted where it was asked for: here a third is left of it");
 }
 
 /* ---- Smaller sizes ---- */

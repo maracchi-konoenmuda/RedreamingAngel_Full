@@ -25,6 +25,8 @@ The camera stands 200 m away with a lens that is narrow enough, and never moves:
 
 **The program checks this itself.** It has all three drawn in one go, too, lays the layers over the same ground, and refuses the sheet if a pixel is off by more than one of 255 levels, which is what rounding can do. The number is said for each outfit.
 
+It draws our own figures only. A finished sheet from elsewhere is not taken apart: that would need a model to paint what is hidden behind them ([ticket #76](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/76)), and none has been given so far.
+
 ## The files
 
 | File | What it does |

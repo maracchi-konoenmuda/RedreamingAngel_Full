@@ -46,5 +46,9 @@ void cloth_lay_out(const struct wardrobe *w, int garment, struct cloth_table *to
 void cloth_leave(struct cloth_table *table, int x, int y, int wide, int high);    /* takes a rectangle out of what may be touched */
 bool cloth_leave_piece(struct cloth_table *table, int x, int y);                    /* or the whole piece that this pixel is of; false if it is of none */
 void cloth_put_away(struct cloth_table *table);
+struct how_used { bool shared, mirrored; };     /* the same pixels are seen in several places of hers; and in one of them mirrored */
+struct how_used cloth_how_used(const struct cloth_table *table, int x, int y, int wide, int high);    /* most of this rectangle */
+const char *cloth_used_words(struct how_used how);                                /* "", or what follows its name: ", used twice, once mirrored" */
+int cloth_piece_in(const struct cloth_table *table, int x, int y, int wide, int high);    /* the piece that takes up most of this rectangle; 0 if there is none */
 struct painted cloth_painted(const struct cloth_table *table);
 const char *cloth_place(const struct cloth_table *table, int x, int y);           /* the bone of the body that this pixel moves with most, such as L Calf; NULL where no triangle lies */

@@ -9,8 +9,8 @@
 
 enum { ON_BLACK, ON_WHITE, GROUNDS, GREY = 225 };    /* GREY: how bright the ground is on which all stand together */
 struct row_pictures {
-    rgba *alone[SHEET_PLACES][BANDS][GROUNDS];
-    rgba *together[BANDS];
+    rgba *alone[SHEET_PLACES][ROWS][GROUNDS];
+    rgba *together[ROWS];
 };
 
 struct rows_from { const struct outfit_text *who; enum outfit outfit; const wchar_t *dance, *data; };

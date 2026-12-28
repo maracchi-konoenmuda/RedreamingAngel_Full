@@ -61,7 +61,10 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `npz.c`, `inflate.c` | read the files of numbers in which the earlier readings are stored |
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
 | `png.c` | has Windows write a picture as a `.png`, with or without what one can see through it, and read one |
-| `painted.h` | the pixels of a painted picture: what one of them becomes when it is smoothed, laid over or made smaller, and what is counted of a tile; for C and for the graphics card |
+| `painted.h` | the pixels of a painted picture: how much of one a figure covers, where something is drawn, and what a change makes of it, in the smaller sizes too; for C and for the graphics card |
+| `on_texture.h` | which triangles of somebody lie on a pixel of her texture; for both |
+| `flaws.h` | how stairs along an edge and bands go smooth, and where in a texture there are some; for both |
+| `came_back.h` | what tells, tile by tile, whether a picture that came back from somewhere still lies where it did, and has the same tones and lines; for both |
 | `on_pixels.c` | asks that of all pixels of a picture: the graphics card, or all cores |
 | `unpack.c` | the colors of a texture as the game packs it: BC7 and BC6H |
 | `sheet_measures.h` | how a row of the reference sheet is laid out, in metres |
