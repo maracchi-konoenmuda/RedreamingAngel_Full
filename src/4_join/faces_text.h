@@ -12,7 +12,7 @@ struct made_text { char name[CLIP_ROOM], whole[CLIP_ROOM], mouth[CLIP_ROOM], bro
 struct clip_text { int dancer; char clip[CLIP_ROOM]; wchar_t file[FILE_ROOM]; };    /* one that only her file of the earlier project has */
 
 struct face_text { double at; char name[CLIP_ROOM]; };
-enum eyes_do { EYES_BLINK, EYES_SMILE, EYES_WINK, EYES_SHUT, EYES_SHUT_LEFT, EYES_WORDS };
+enum eyes_do { EYES_BLINK, EYES_SMILE, EYES_WINK, EYES_SHUT, EYES_SHUT_LEFT, EYES_SHUT_CALM, EYES_WORDS };
 struct eyes_text { enum eyes_do what; double from, to, early, comes, goes; };    /* the last three in frames, only for those that are shut without a clip */
 struct aside_text { double from, to, comes, goes, degrees, about[3]; char bones[2][CLIP_ROOM]; };    /* about: a way as the bone sees it on which hers hang; bones[0] empty: none */
 

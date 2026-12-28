@@ -85,6 +85,10 @@ static void eyes(void)
     check(is(ELDREDA, 495, WINK_R, 0) && is(ELDREDA, 500, WINK_R, 0.5) && is(ELDREDA, 505, WINK_R, 1) && is(ELDREDA, 520, WINK_R, 1) && is(ELDREDA, 530, WINK_R, 0.5) && is(ELDREDA, 540, WINK_R, 0),
           "eyes that are shut slowly begin earlier, and go as softly as is said");
     check(is(ELDREDA, 615, WINK_L, 1) && is(ELDREDA, 615, WINK_R, 0) && is(ELDREDA, 615, LOWLID, 0.7), "and so does one eye alone");
+    put_faces(GLOBAL "part 0-749\nlids 0.12\ndancer Eldreda\nface 0 Shy\nshut-calm 30-200 10 10 20\nshut 400-420 0 10 10\n" OTHERS, ALL_OF_IT, "calm");
+    check(is(ELDREDA, 30, CLOSED, 1) && is(ELDREDA, 120, CLOSED, 1) && is(ELDREDA, 200, CLOSED, 1), "eyes can be shut calmly for a while, as they are in a blink, and from the first frame on");
+    check(is(ELDREDA, 120, WINK_L, 0) && is(ELDREDA, 120, WINK_R, 0) && is(ELDREDA, 415, WINK_L, 1) && is(ELDREDA, 415, CLOSED, 0), "and not as in a smile, for which there is the other word");
+    check(is(ELDREDA, 210, CLOSED, 0.5) && is(ELDREDA, 220, CLOSED, 0) && is(ELDREDA, 120, UP, 0.2), "they open as softly as is said, and the mouth is left alone");
     put_faces(GLOBAL "part 0-749\naround 4\ndancer Eldreda\nface 0 Happy\nblink 100\n" OTHERS, ALL_OF_IT, "around");
     check(is(ELDREDA, 95, CLOSED, 0) && is(ELDREDA, 93, CLOSED, 0.25) && is(ELDREDA, 91, CLOSED, 0.5), "the eyes may go over around a blink instead of within it");
 }

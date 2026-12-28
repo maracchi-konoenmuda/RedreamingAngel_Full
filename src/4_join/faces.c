@@ -32,7 +32,7 @@ struct faces { const struct faces_text *text; const struct dance_text *dance; in
 
 static bool find_eyes(struct face_of *d, const struct faces_text *t, const bool *does, char *why)    /* only what is asked for, as not everybody has all of these clips */
 {
-    bool blinks = does[EYES_BLINK], smiles = does[EYES_SMILE] || does[EYES_WINK], shuts = smiles || does[EYES_SHUT] || does[EYES_SHUT_LEFT];
+    bool blinks = does[EYES_BLINK] || does[EYES_SHUT_CALM], smiles = does[EYES_SMILE] || does[EYES_WINK], shuts = smiles || does[EYES_SHUT] || does[EYES_SHUT_LEFT];
     int close = face_shape(&d->book, EYES_CLOSE), left = face_shape(&d->book, LEFT_WINKS), n = d->book.shapes;
     if (blinks && !(d->blink = face_book_clip(&d->book, t->blink, why)).keys) return false;
     for (int f = 1; blinks && close >= 0 && f < d->blink.frames; f++) if (d->blink.keys[f * n + close] > d->blink.keys[d->down * n + close]) d->down = f;
@@ -199,7 +199,7 @@ static void move_eyes(const struct asked *a, const struct part_text *p, const st
         one = row_of(&d->blink, b->shapes, k);
     } else if (e->what >= EYES_SHUT) {
         share = eased((frame - from + e->early) / e->comes) * (1 - eased((frame - to) / e->goes));
-        one = d->smile[1].keys;
+        one = e->what == EYES_SHUT_CALM ? row_of(&d->blink, b->shapes, d->down) : d->smile[1].keys;    /* calmly as in the middle of a blink, or arched as in a smile */
     } else {
         int comes = d->shut_at + frame - (int)nearbyint(from), goes = d->leaves + frame - (int)nearbyint(to);
         share = min((double)(comes + p->around) / EYES_GO, (double)(d->smile[2].frames - 1 - goes + p->around) / EYES_GO);
