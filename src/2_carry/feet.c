@@ -1,5 +1,5 @@
 /* feet.c: sets the feet down where they stand, keeps them there, and has the hips and the legs go along.
- * In:     where the ankles and hips are as read, which foot stands when, and what the dance's text says of feet that are lifted
+ * In:     where the ankles, the balls of the feet and the hips are as read, which foot stands when, and what the dance's text says of feet that are lifted
  * Out:    where they are to be
  * Test:   tests/2_carry/test_carry.c */
 #include "feet.h"
@@ -79,18 +79,19 @@ static void step_over(const struct vec *ball, struct vec *by, int w, int u, doub
     for (int f = w; f <= u && up < needed; f++) by[f].y += (needed - fmax(up, 0)) * pow(sin(HALF_ROUND * (f - w) / way), 2);
 }
 
-/* How far the ball of a foot is to be moved in each frame; and how much it stands. */
-static void set_foot_down(const struct vec *ball, const struct stands *own, const struct ends *ends, int side, const struct said_of_feet *said,
+/* How far the ball of a foot is to be moved in each frame; and how much it stands. ball: of ours, on the dancer's ankle. read: the dancer's own. Where a foot stands goes by the dancer's: they turn on it,
+ * and then it stays while the ankle swings round it. A foot of ours is another length seen from above, with its heel up, so ours would seem to go to and fro and come to stand beside the spot. */
+static void set_foot_down(const struct vec *ball, const struct vec *read, const struct stands *own, const struct ends *ends, int side, const struct said_of_feet *said,
                           struct vec *by, double *stands)
 {
     struct stretch of = said->of;
     int n = of.count;
-    struct stands all = with_ends(ball, own, of, ends, side);
+    struct stands all = with_ends(read, own, of, ends, side);
     struct vec *raw = room_for(n, sizeof *raw);
     double *on = room_for(n, sizeof *on);
     for (int i = 0; i < all.count; i++) {
         struct run r = all.runs[i];
-        struct vec spot = !i && !of.free_in ? ends->first[side] : i == all.count - 1 && !of.free_out ? ends->last[side] : stands_where(ball, r, ends->floor);
+        struct vec spot = !i && !of.free_in ? ends->first[side] : i == all.count - 1 && !of.free_out ? ends->last[side] : stands_where(read, r, ends->floor);
         for (int f = r.first; f < r.after; f++) { raw[f] = minus(spot, ball[f]); on[f] = 1; }
         if (i) step_over(ball, raw, all.runs[i - 1].after - 1, r.first, ends->floor);
     }
@@ -116,7 +117,7 @@ static void set_foot_down(const struct vec *ball, const struct stands *own, cons
     free(on);
 }
 
-void feet_set_down(const struct skeleton *s, struct vec *const ankles[SIDES], struct vec *hips, struct quat *const feet[SIDES], const struct stands stands[SIDES],
+void feet_set_down(const struct skeleton *s, struct vec *const ankles[SIDES], struct vec *const balls[SIDES], struct vec *hips, struct quat *const feet[SIDES], const struct stands stands[SIDES],
                    const struct ends *ends, const struct said_of_feet *said)
 {
     int n = said->of.count;
@@ -126,7 +127,7 @@ void feet_set_down(const struct skeleton *s, struct vec *const ankles[SIDES], st
         by[side] = room_for(n, sizeof *by[side]);
         on[side] = room_for(n, sizeof *on[side]);
         for (int f = 0; f < n; f++) ball[f] = plus(ankles[side][f], turn_vec(feet[side][f], s->place[s->is[on_side(TOE, side)]]));
-        set_foot_down(ball, &stands[side], ends, side, said, by[side], on[side]);
+        set_foot_down(ball, balls[side], &stands[side], ends, side, said, by[side], on[side]);
     }
     for (int f = 0; f < n; f++) raw[f] = times(plus(times(by[LEFT][f], on[LEFT][f]), times(by[RIGHT][f], on[RIGHT][f])), 1 / (on[LEFT][f] + on[RIGHT][f]));
     even_columns(&raw->x, n, 3, HIPS_EVENED, false, &along->x);

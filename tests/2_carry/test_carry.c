@@ -475,6 +475,34 @@ static void who_stands_still_does_not_twitch(void)
     write_readings();
 }
 
+/* Whoever turns on the ball of a foot keeps that ball on its spot, and the ankle swings round it. A flat shoe is longer than one with a high heel, so the dancer's ankle swings wider than ours. */
+static void turns_on_the_ball_of_a_foot(void)
+{
+    double aside = 0, slides = 0, turned = 0;
+    they.longer_feet = 0.08;
+    they.pivots = 60;
+    write_readings();
+    check(carry("pivots") == 0, "a dancer can turn on the ball of a foot");
+    struct result r = carried("pivots");
+    for (int who = 0; who < THREE && r.movements[who].at; who++) {
+        struct place is = bone_at(&r, who, 0, frame_at(2.1), TOE);
+        for (int f = frame_at(2.1); f <= frame_at(2.6); f++) {
+            struct dancing d = they_dance(section_seconds(f));
+            struct posed p = pose(&r, who, 0, f);
+            struct place stance = off(p.at[TOE], p.at[TOE + RIGHT]), otherwise = off(stance, by(off(d.at[J_BALL], d.at[J_BALL + J_RIGHT]), p.larger)), goes = off(p.at[TOE], is);
+            aside = max(aside, hypot(otherwise.x, otherwise.z));
+            slides = max(slides, hypot(goes.x, goes.z));
+            turned = max(turned, turned_off(&p, FOOT, (struct turn){ 0, 0, 0, 1 }));
+        }
+    }
+    printf("  a foot that turns on its ball by %.0f degrees stands %.1f mm otherwise to the other one than the dancer's, and slides %.2f mm\n", turned, aside * 1000, slides * 1000);
+    check(turned > 50 && aside < 0.01, "a foot that turns on its ball stands to the other one as the dancer's does");
+    check(slides < 0.002, "and does not slide meanwhile");
+    free_result(&r);
+    they.longer_feet = they.pivots = 0;
+    write_readings();
+}
+
 /* Where the dance ends no stand follows on the last one, and where it begins none is before the first. */
 static void lifted_at_its_ends(void)
 {
@@ -641,6 +669,7 @@ int main(void)
     a_step_over_a_border();
     on_the_tip_of_a_foot();
     who_stands_still_does_not_twitch();
+    turns_on_the_ball_of_a_foot();
     lifted_at_its_ends();
     what_the_text_says();
     what_is_refused();
