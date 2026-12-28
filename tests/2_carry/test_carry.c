@@ -482,6 +482,20 @@ static void who_stands_still_does_not_twitch(void)
     free_result(&r);
     printf("  and go by %.1f mm if it has their legs shift by 10 mm in how far away they are\n", shifts * 1000);
     check(shifts < 0.002, "nor does a reading move them to and fro whose legs shift a little to the camera and back");
+    they = (struct changes){ .only_stand = 1, .bounces = 0.06 };
+    write_readings();
+    carry("bounces");
+    r = carried("bounces");
+    double lowest = 10, highest = 0, ball = 0;
+    for (int f = frame_at(1.5); f < frame_at(2.6); f++) {
+        lowest = min(lowest, bone_at(&r, ELDREDA, 0, f, PELVIS).y);
+        highest = max(highest, bone_at(&r, ELDREDA, 0, f, PELVIS).y);
+        ball = max(ball, length_of(off(bone_at(&r, ELDREDA, 0, f, TOE), bone_at(&r, ELDREDA, 0, frame_at(1.5), TOE))));
+    }
+    free_result(&r);
+    double bounces = (highest - lowest) / LARGER[ELDREDA] / they.bounces;
+    printf("  of a bounce over standing feet that seem to go up with it %.0f %% arrive, and the ball of a foot goes %.1f mm\n", bounces * 100, ball * 1000);
+    check(bounces > 0.8 && ball < 0.002, "a bounce arrives, even if the reading has the feet go up a little with it");
     they = (struct changes){ 0 };
     double calm = head_nods("no-nods");
     they.nods = 2.4;

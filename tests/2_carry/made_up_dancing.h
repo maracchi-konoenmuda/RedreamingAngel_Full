@@ -36,6 +36,7 @@ static struct changes {                                      /* all 0: nothing i
     double jumps_away;                                       /* m that one of the three ways has all of a dancer further away, for seven pictures, again and again */
     int only_stand;                                          /* 1: they do nothing else, all the time */
     double shifts;                                           /* m that all of a reading has both legs further away and nearer against the hips, twice in a second */
+    double bounces;                                          /* m that the hips go down and up again, twice in a second, over feet that stand; what is read has the feet go up with them by half of it */
     double nods;                                             /* degrees that all of a reading has the head go to and fro, once in eleven pictures */
     double longer_feet;                                      /* m that it is further from the ankle to the ball of a foot, as on flat shoes */
     int paces;                                               /* 1: they pace to their right and back instead, and cross their feet on the way */
@@ -74,12 +75,15 @@ static struct turn lies_now(struct place rests, struct place hinge, struct place
     return then(is, undone(was));
 }
 
+static double bounced;                                       /* m that the hips are down now by they.bounces */
+
 static struct dancing they_dance(double t)                   /* t: s of the section; where they are is seen from their mark */
 {
     struct dancing d;
     double there = from_to(t, 0.9, 2) - from_to(t, 2.7, 3.6), lifted = from_to(t, 1, 2) - from_to(t, 2.7, 3.7);
     struct turn whole = round_about((struct place){ 0, 1, 0 }, TURNED * there);
     struct place hips = { (ASIDE + they.further) * there, HIPS_HIGH - (DOWN + they.sinks) * there, 0 };
+    hips.y -= bounced;
     if (they.paces) {
         struct place left = paced(t, 0), right = paced(t, 1);
         there = lifted = 0;
@@ -115,6 +119,7 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
         double high = 0.1 * sin(3.14159265358979 * step), creeps = right ? they.creeps * from_to(t, 1.95, 2.95) : 0;
         struct place hip = sum(hips, turned_by(whole, (struct place){ way * 0.09, -0.082, 0 })), ankle = { way * 0.09 + (ASIDE + they.further) * step, 0.083 + high, -creeps * (t < 3.2 ? 1 : step) };
         if (they.paces) ankle = sum((struct place){ way * 0.09, 0.083, 0 }, paced(t, right));
+        ankle.y += (they.bounces - bounced) / 2;
         const struct place to_ball = { 0, -0.048, 0.13 + they.longer_feet };
         struct turn tips = round_about((struct place){ 1, 0, 0 }, right ? 0 : they.on_tip * (from_to(t, 2, 2.3) - from_to(t, 2.35, 2.65)));
         tips = then(round_about((struct place){ 0, 1, 0 }, right ? 0 : they.pivots * (from_to(t, 2.05, 2.5) - from_to(t, 2.7, 3.1))), tips);
@@ -172,6 +177,7 @@ static void read_her(int who)
     for (int p = 0; p < PICTURES; p++) {
         double t = picture_seconds(p);
         double hips[3];
+        bounced = they.bounces * pow(sin(2 * 3.14159265358979 * t), 2);
         struct dancing d = they_dance(they.only_stand ? 0 : t);
         for (int j = 0; j < JOINTS; j++) {
             double at[3] = { MADE_UP[who].mark[0] / atof(STUDIO_LARGER) + d.at[j].x, d.at[j].y, MADE_UP[who].mark[1] / atof(STUDIO_LARGER) + d.at[j].z }, seen[3], axes[3][3];
