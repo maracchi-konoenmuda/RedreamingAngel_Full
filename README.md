@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\camera.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\weigh.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\dress.exe`, `build\camera.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\weigh.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -144,6 +144,12 @@ looks for stairs along slanted edges, bands and the noise of packing in the colo
 
 draws the three side by side, from the front, the side and behind, in both outfits, into `build\reference-sheet\`: each on a layer of her own as large as the sheet, the empty backdrop, and `sheet.svg` with names, heights, marks and color samples as text that can be edited. Its words stand in [`dances/redreaming-angel.sheet`](dances/redreaming-angel.sheet). How it goes: [`src/9_sheet/`](src/9_sheet/README.md).
 
+## Putting on other clothes
+
+    .\build\dress.exe dances\eldreda-black.clothes
+
+makes another outfit out of clothes that somebody made for her as a mod of the game. The text says which of their files and pieces are taken, and what of hers they replace; the dance's text names what comes out by `further-outfit`. How it goes: [`src/0_dress/`](src/0_dress/README.md).
+
 ## Finding faults
 
     .\build\check.exe "Verse 1"
@@ -182,6 +188,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Step | What happens | Where |
 |---|---|---|
 | Separating | the dance is taken out of the earlier project's characters, and the clips of combat go; needed once | [`src/0_separate/`](src/0_separate/README.md) |
+| Dressing | clothes from a mod of the game become another outfit; needed once for each | [`src/0_dress/`](src/0_dress/README.md) |
 | Camera | how the video's camera moved is measured by the room; needed once | [`src/1_camera/`](src/1_camera/README.md) |
 | Reading | the dancers' movement is read from the video, section by section | [`src/1_read/`](src/1_read/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | [`src/2_carry/`](src/2_carry/README.md) |
@@ -201,7 +208,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 |---|---|
 | [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a dance's text, the files of a character and of her dance, what was read of the video, and her pose |
 | [`src/card/`](src/card/README.md) | what is asked of the graphics card, in CUDA |
-| [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces`, one with what is mended in its clothes, `.look`, and one with the words of the reference sheet, `.sheet` |
+| [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces`, one with what is mended in its clothes, `.look`, and one with the words of the reference sheet, `.sheet`; and one for each outfit made of other clothes, `.clothes` |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |
 | [`docs/adr/`](docs/adr/) | decisions, and why they were made |

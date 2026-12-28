@@ -26,7 +26,7 @@ static bool read_bones(struct character *c, struct reader *r)
 
 bool texture_is_packed(uint32_t format) { return format == PACKED_LINEAR || format == PACKED_SRGB || format == PACKED_BRIGHT; }
 
-static uint64_t size_of_texture(const struct file_texture *t)    /* 0 if there can be no such texture */
+uint64_t texture_size(const struct file_texture *t)
 {
     bool packed = texture_is_packed(t->format);
     if (!packed && t->format != COLORS_LINEAR && t->format != COLORS_SRGB) return 0;
@@ -51,7 +51,7 @@ static bool read_textures(struct character *c, struct reader *r)
         }
         const struct file_texture *head = c->textures[i].head = take(r, 1, sizeof *head, "a texture");
         if (!head) return false;
-        if (!head->size || size_of_texture(head) != head->size) return refuse(r->why, "texture %u is of no kind or size that can be.", i);
+        if (!head->size || texture_size(head) != head->size) return refuse(r->why, "texture %u is of no kind or size that can be.", i);
         if (!(c->textures[i].bytes = take(r, ((size_t)head->size + 3) / 4, 4, "a texture"))) return false;
     }
     return true;
