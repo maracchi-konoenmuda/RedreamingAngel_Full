@@ -10,6 +10,6 @@ void shoulders_raise(const struct skeleton *s, struct quat *const world[PARTS_OF
 void collarbones_limit(const struct skeleton *s, struct quat *const world[PARTS_OF_BODY], int count);
 void elbows_as_hinges(const struct skeleton *s, struct quat *const world[PARTS_OF_BODY], int count);
 
-/* A bone's way from pose to pose without its small jerks. Where it rests or turns round it stays as it is: those are the poses, and the hits. */
+/* A bone without its small jerks where it rests or goes slowly, as they are seen there. Where it goes fast it stays as it is: a quick move and the stop it ends in keep their snap. */
 void turns_calm(struct quat *turns, int count, double seconds);
 void turns_same_way_round(struct quat *turns, int count);    /* none of them written down the other way than the one before it */

@@ -87,11 +87,14 @@ static void solve(struct fit *fit)
 static struct fit fit_begin(int count) { return (struct fit){ count, room_for((size_t)count * count, sizeof(double)), { room_for(count, sizeof(double)), room_for(count, sizeof(double)) } }; }
 static void fit_end(struct fit *fit) { free(fit->matrix); free(fit->right[0]); free(fit->right[1]); }
 
-/* The frames in which both feet stand at rest in these two stands; none if first is not before after. */
+/* The frames in which both feet stand in these two stands, at rest if there are any such ones, or else the one in their middle; none if first is not before after. */
 static struct run on_both(struct run left, struct run right)
 {
-    struct run a = at_rest(left), b = at_rest(right);
-    return (struct run){ max(a.first, b.first), min(a.after, b.after) };
+    struct run a = at_rest(left), b = at_rest(right), both = { max(a.first, b.first), min(a.after, b.after) };
+    if (both.first < both.after) return both;
+    both = (struct run){ max(left.first, right.first), min(left.after, right.after) };
+    int middle = (both.first + both.after) / 2;
+    return both.first < both.after ? (struct run){ middle, middle + 1 } : both;
 }
 static struct vec apart(struct vec *const balls[SIDES], struct run both) { return minus(middle(balls[LEFT], both.first, both.after), middle(balls[RIGHT], both.first, both.after)); }
 

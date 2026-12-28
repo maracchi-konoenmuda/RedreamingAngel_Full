@@ -40,6 +40,15 @@ void even_columns(const double *rows, int count, int each, double width, bool he
     free(weights);
 }
 
+void even_gently(const double *rows, int count, int each, double width, bool held, double *to)
+{
+    int reach = (int)(REACH * width + 0.5);
+    double *weights = room_for(2 * (size_t)reach + 1, sizeof *weights);
+    for (int k = -reach; k <= reach; k++) weights[k + reach] = exp(-0.5 * k * k / (width * width)) * (3 - k * k / (width * width)) / 2;
+    even_by(rows, count, each, weights, reach, held, to);
+    free(weights);
+}
+
 void even_softly(const double *row, int count, double width, double *to) { even_columns(row, count, 1, width, false, to); }
 
 static int by_size(const void *a, const void *b) { double x = *(const double *)a, y = *(const double *)b; return x < y ? -1 : x > y; }

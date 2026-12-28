@@ -9,7 +9,7 @@
 
 /* What stays so near to its own slow way only shakes, and goes by that alone; what goes further is danced, and stays as it was evened. With more the smallest moves are lost, with less some
  * dancers are seen to twitch as they stand: how much a reading shakes is not the same for all. */
-static const double SHAKES_BY = 0.006, DANCES_BY = 0.014, SHAKES_ROUND = 1, DANCES_ROUND = 2.5;    /* m, m, degrees, degrees */
+static const double SHAKES_BY = 0.006, DANCES_BY = 0.014, SHAKES_ROUND = 1.3, DANCES_ROUND = 3.25;    /* m, m, degrees, degrees */
 static const double AWAY_COUNTS = 0.5;               /* of 1: how much a way towards the camera or from it counts, as one camera sees that worst */
 enum { DANCES_NEAR = 15 }; static const double DANCES_EVENED = 5;    /* pictures; so near to where something is danced all is as it was evened, and softly so */
 
