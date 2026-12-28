@@ -134,6 +134,18 @@ moving-hold  5700
 # Intro. All three stand with both fists together before the chest, breathing as each does in her own standing clip, but not all at once.
 # Then one hand opens, flat and spread, closes again from the little finger on, and opens once more high up; the other stays a fist. The
 # frames are those of the dancers in the video. The fist and the open hand are those of the game's animators, in the clip of Drop 1.
+# The AI model has all three hold the upper back some 12 degrees further back than they do in their own standing clips, whichever way they face. On
+# high heels the neck then is behind the heels, and most of all Eldreda, who is the tallest, seems to tip over backwards. So the back comes forward,
+# before and after they turn round, and the head goes back a part of that, to look where it looked. In profile both also tilt towards the camera.
+change     0-325    all       chest      turn -8 own-left goes 40
+change     0-325    all       head       turn 5 own-left goes 40
+change     285-745  all       chest      turn -8 own-left comes 40 goes 30
+change     285-745  all       head       turn 5 own-left comes 40 goes 30
+change     0-325    Eldreda,Lindverne  chest  turn -4 left goes 40
+# Dracaene's legs are short for the size of her shoes, so that the dancer's narrow crossing has the one go through the other. So she stands a little
+# further back until she turns, and her right foot goes round behind the left one, as the dancer's does, with more room.
+change     0-326    Dracaene  body       place back 0.05 goes 46
+change     309-341  Dracaene  right-leg  place back 0.12 left 0.03 up 0.05 comes 7 goes 9
 # Until she turns round nobody sees Dracaene's arms. By what is seen right after it, she has both hands before the chest like the others.
 change     0-336    Dracaene  arms       size 0 about 340 goes 30
 change     0-745    all       arms       hand Dancing01_Loop 405 left goes 16
