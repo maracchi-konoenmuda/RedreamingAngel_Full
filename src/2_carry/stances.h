@@ -1,7 +1,7 @@
 /* stances.h: where on the floor each foot stands, for all stands of a section at once, so that the feet stand to each other as the dancer's do.
  * In:     where the balls of the dancer's feet are, frame by frame; from when until when each foot stands; and the spots that are settled already, at the ends
  * Out:    a spot for each stand
- * Test:   tests/2_carry/test_carry.c */
+ * Test:   tests/2_carry/test_stances.c */
 #pragma once
 #include "stands.h"
 
