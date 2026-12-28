@@ -191,12 +191,14 @@ change     330-385  Lindverne left-arm   place own-left 0.052 up 0.02 own-front 
 change     330-385  Lindverne right-arm  place own-right 0.059 up 0.021 own-front 0.016 comes 14 goes 14
 change     0-378    Lindverne left-arm   size 0 about 356 goes 18
 change     0-1234   Lindverne right-arm  size 0 about 356 goes 26
-# Until the right hand leaves, Eldreda's two fists go as one, as hands do that hold each other, side by side and not in each other. They are
+# Until the right hand leaves, Eldreda's two hands go as one, as hands do that hold each other, close together and not in each other. They are
 # set so in frame 120, and all the others go by that one; as she turns round they rise a little.
-change     60-180   Eldreda   left-arm   place own-left 0.01
-change     60-180   Eldreda   right-arm  place own-right 0.01
+change     60-180   Eldreda   left-arm   place own-right 0.006
+change     60-180   Eldreda   right-arm  place own-left 0.006
 change     0-378    Eldreda   arms       size 0 about 120 goes 18
 change     284-352  Eldreda   arms       place up 0.015 comes 22 goes 22
+# The dancer holds them at the collarbone, right below the chin; on our taller body they came to lie on the breast.
+change     0-378    Eldreda   arms       place up 0.075 own-front 0.02 goes 18
 # In the bow the dancer's left arm is hidden behind the body, and what was read of it falls to the hip and up again. The fist stays at the chest, as it is seen there
 # before and after, and as Dracaene's dancer shows it all through.
 change     362-560  Eldreda   left-arm   size 0 about 540 comes 24 goes 30
@@ -335,6 +337,19 @@ change     2061-2116  Lindverne left-arm   hand Dancing01_Loop 95 right comes 9 
 change     2097-2170  Lindverne left-arm   hand Dancing01_Loop 405 left comes 9 goes 8
 change     2151-2220  Lindverne left-arm   hand MC_AFK 408 left comes 9 goes 8
 change     2201-2262  Lindverne arms       hand MC_TurnAround_L 54 left comes 9 goes 10
+# In the Intro the two at the sides hold one fist in the other hand, below the chin. Their other fists get the thumb laid over the fingers too, which that clip has beside them.
+change     0-1165     Eldreda   left-hand  fingers fingers 80 95 thumb 15 40 40 65 goes 16
+change     0-380      Eldreda   right-hand fingers fingers 50 55 thumb 20 40 25 20 goes 9
+change     0-376      Eldreda   left-hand  palm own-right+own-right+own-back fingers up+up+own-right goes 18
+change     0-372      Eldreda   right-hand palm own-left+own-left+own-back fingers up+up+own-left goes 18
+change     0-1255     Lindverne right-hand fingers fingers 80 95 thumb 15 40 40 65 goes 16
+change     0-372      Lindverne left-hand  fingers fingers 50 55 thumb 20 40 25 20 goes 9
+change     0-370      Lindverne right-hand palm own-left+own-left+own-back fingers up+up+own-left goes 18
+change     0-366      Lindverne left-hand  palm own-right+own-right+own-back fingers up+up+own-right goes 18
+change     1459-1666  Eldreda   hands      fingers fingers 80 95 thumb 15 40 40 65 comes 9 goes 8
+change     1887-1950  Eldreda   hands      fingers fingers 80 95 thumb 15 40 40 65 comes 9 goes 8
+change     1467-1666  Lindverne hands      fingers fingers 80 95 thumb 15 40 40 65 comes 9 goes 8
+change     1867-1964  Lindverne hands      fingers fingers 80 95 thumb 15 40 40 65 comes 9 goes 8
 change     0-310    Eldreda   body       life MC_Idle_Loop goes 40
 change     0-310    Lindverne body       life MC_Idle_Loop 80 goes 40
 change     0-310    Dracaene  body       life MC_Idle_Loop 160 goes 40
