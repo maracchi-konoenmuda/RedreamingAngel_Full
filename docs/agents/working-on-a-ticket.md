@@ -22,7 +22,8 @@ The owner works on this computer meanwhile.
 ## Judging by eye
 
 - Look yourself first, then ask Gemini 4 Carbon: `sh tests/ask_gemini.sh "<question>" <picture>...`. When it is not left out, how its answer counts and which pictures may go out: `docs/adr/0006-gemini-as-a-second-pair-of-eyes.md`.
-- No other call of `agy`. The hand-over says what was asked and what came back.
+- A whole draft: `sh tests/look_over.sh`, as the same ADR says.
+- No other call of `agy`, but by these two scripts. The hand-over says what was asked and what came back.
 
 ## Building and testing
 
