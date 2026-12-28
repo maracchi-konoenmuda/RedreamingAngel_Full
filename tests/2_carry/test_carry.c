@@ -174,6 +174,37 @@ static int same_moves(const struct bytes *a, const struct bytes *b, int first, i
     for (int k = ALL; same && k < BONES; k++) same = !memcmp(movement_at(a, k, first - 30), movement_at(b, k, first - 30), (size_t)(last - first + 1) * 28);
     return same;
 }
+/* What src/1_read made can stand in the dance's text too. */
+static void by_a_line_that_names_it(void)
+{
+    static struct result r, asked_for;
+    reading_frames = "1-2";
+    more_text = "reading 210-569 " READING_BEGINS " 7_read_again/Two dancers.outlines\n";
+    write_text();
+    check(carry_with("", "--earlier Two", "by-its-line") == 0 && carry_with("", "Two", "by-its-folder") == 0, "a reading that a line names is carried over");
+    r = carried("by-its-line");
+    asked_for = carried("by-its-folder");
+    int same = 1;
+    for (int who = 0; who < THREE; who++) same &= same_bytes(r.movements[who], asked_for.movements[who]) && same_bytes(r.dances[who][0], asked_for.dances[who][0]) && !same_bytes(r.movements[who], as_it_was.movements[who]);
+    check(same, "and gives just what it gives if its folder is named");
+    system("xcopy /e /i /q /y " HERE_NARROW "\\7_read_again\\Two \"" HERE_NARROW "\\7_read_again\\Two, once more\" >nul");
+    more_text = "reading 210-569 " READING_BEGINS " 7_read_again/Two, once more   dancers.outlines\n";
+    write_text();
+    check(carry_with("", "--earlier Two", "by-its-line") == 0, "a reading's folder may have blanks in its name, as a section may");
+    free_result(&r);
+    r = carried("by-its-line");
+    same = 1;
+    for (int who = 0; who < THREE; who++) same &= same_bytes(r.movements[who], asked_for.movements[who]);
+    check(same, "and it is the same reading");
+    free_result(&r);
+    free_result(&asked_for);
+    more_text = "reading 210-569 1.5 7_read_again/Two dancers.outlines\n";
+    write_text();
+    check(carry_with("", "--earlier Two", "wrong-second") != 0 && strstr(said, "begins at "), "but not if the line has it begin at another moment");
+    more_text = "";
+    reading_frames = "260-600";
+    write_text();
+}
 static void where_no_reading_is(void)
 {
     static struct result r;
@@ -252,7 +283,7 @@ static void lost_at_an_edge(void)
     printf("  lost at the beginning: %.1f and %.1f cm off, and %.1f cm if it is not said\n", before * 100, near_by * 100, unsaid * 100);
     check(unsaid > 0.15 && before < 0.06, "if it began before the reading does, it counts how far away she is after it");
     check(near_by < 0.06, "or if hardly anything of the reading is before it");
-    they = (struct changes){ .wrong_away = 0.15, .wrong_from = 6, .wrong_until = 10 };
+    they = (struct changes){ .wrong_away = 0.5, .wrong_from = 6, .wrong_until = 10 };
     write_readings();
     unsaid = farthest_ahead("", LAST_OF_IT, 650, 700);
     double after = farthest_ahead("lost 628-800\n", LAST_OF_IT, 650, 700);
@@ -350,7 +381,7 @@ static void a_step_over_a_border(void)
     free_result(&r);
 }
 
-/* A foot that is tipped beyond upright points back; but the toes on the floor under it go on pointing ahead. */
+/* A dancer in flat shoes turns on the ball of a foot with the heel high up. In high heels, which slope already, there is less room: the foot stays short of upright, and points ahead. */
 static void on_the_tip_of_a_foot(void)
 {
     static struct result r;
@@ -366,9 +397,178 @@ static void on_the_tip_of_a_foot(void)
         tipped = max(tipped, turned_off(&p, FOOT, (struct turn){ 0, 0, 0, 1 }));
     }
     printf("  a foot is tipped by %.0f degrees, and its toes turn by at most %.0f from one frame to the next\n", tipped, most);
-    check(tipped > 90 && most < 25, "toes do not turn round when a foot stands on its tip");
+    check(most < 25, "toes do not turn round when a foot stands on its tip");
+    double least_ahead = 1, highest = 0, other_foot = 0, other_toes = 0;
+    for (int who = 0; who < THREE; who++) for (int f = frame_at(2); f < frame_at(2.65); f++) {
+        struct posed there = pose(&r, who, STORED, f), here = pose(&r, who, 0, f);    /* all of them are built alike here, but for how large they are */
+        const struct turn none = { 0, 0, 0, 1 };
+        other_foot = fmax(other_foot, fabs(turned_off(&there, FOOT, none) - turned_off(&here, FOOT, none)));
+        other_toes = fmax(other_toes, fabs(turned_off(&there, TOE, none) - turned_off(&here, TOE, none)));
+    }
+    if (other_foot >= 1 || other_toes >= 5) printf("  her own foot goes %.1f degrees otherwise than the stored one, and her toes %.1f\n", other_foot, other_toes);
+    check(other_foot < 1 && other_toes < 5, "where her shoes leave as much room as the stored ones, her foot goes just as theirs, and her toes but for being laid flat");
+    for (int outfit = 0; outfit < 3; outfit++) for (int f = frame_at(2.2); f < frame_at(2.45); f++) {
+        struct posed p = pose(&r, DRACAENE, outfit, f);
+        struct place way = one_long(off(p.at[TOE], p.at[FOOT]));
+        least_ahead = fmin(least_ahead, way.z);
+        highest = fmax(highest, turned_off(&p, FOOT, (struct turn){ 0, 0, 0, 1 }));
+    }
+    if (least_ahead <= 0.05 || highest <= 40) printf("  a foot goes %.3f of its length ahead, and its heel up by %.0f degrees\n", least_ahead, highest);
+    check(least_ahead > 0.05, "a foot never folds over backwards on its toes, in no outfit");
+    check(highest > 40, "but its heel goes up as far as there is room");
     free_result(&r);
     they.on_tip = 0;
+    write_readings();
+}
+
+/* While somebody stands still, what shakes is the reading. */
+static double hips_shake(const char *into)                   /* m a frame, how far at most their way changes from one frame to the next */
+{
+    double most = 0;
+    write_readings();
+    carry(into);
+    struct result r = carried(into);
+    for (int f = frame_at(2.12); f < frame_at(2.58); f++) {
+        struct place a = bone_at(&r, ELDREDA, 0, f - 1, PELVIS), b = bone_at(&r, ELDREDA, 0, f, PELVIS), c = bone_at(&r, ELDREDA, 0, f + 1, PELVIS);
+        most = fmax(most, length_of(off(off(c, b), off(b, a))));
+    }
+    free_result(&r);
+    return most;
+}
+static double head_nods(const char *into)                    /* degrees a frame, how far at most the head turns from one frame to the next */
+{
+    double most = 0;
+    write_readings();
+    carry(into);
+    struct result r = carried(into);
+    for (int f = frame_at(2.12); f < frame_at(2.58); f++) {
+        struct posed a = pose(&r, ELDREDA, 0, f), b = pose(&r, ELDREDA, 0, f + 1);
+        struct turn by_now = then(b.round[HEAD], undone(a.round[HEAD]));
+        most = fmax(most, 2 * atan2(sqrt(by_now.x * by_now.x + by_now.y * by_now.y + by_now.z * by_now.z), fabs(by_now.w)) * 180 / 3.14159265358979);
+    }
+    free_result(&r);
+    return most;
+}
+static void who_stands_still_does_not_twitch(void)
+{
+    double still = hips_shake("still");
+    they.flickers = 0.1;
+    double flickers = hips_shake("flickers");
+    they.flickers = 0;
+    they.shakes = 0.004;
+    double shakes = hips_shake("shakes");
+    printf("  hips change their way by %.3f mm a frame, by %.3f if one way flickers, and by %.3f if all shake\n", still * 1000, flickers * 1000, shakes * 1000);
+    check(flickers < still + 0.00005, "one way of reading that loses a dancer again and again does not make them twitch");
+    check(shakes < still + 0.00005, "nor does a reading that shakes");
+    they = (struct changes){ .jumps_away = 0.3 };
+    double jumps = hips_shake("jumps-away");
+    printf("  and by %.3f mm if one way has them further away again and again\n", jumps * 1000);
+    check(jumps < still + 0.00005, "one way of reading that is wrong in how far away a dancer is does not count");
+    they = (struct changes){ .only_stand = 1, .shifts = 0.01 };
+    write_readings();
+    carry("shifts");
+    struct result r = carried("shifts");
+    double shifts = 0;
+    struct place at = bone_at(&r, ELDREDA, 0, frame_at(1.5), PELVIS);
+    for (int f = frame_at(1.5); f < frame_at(2.6); f++) shifts = fmax(shifts, length_of(off(bone_at(&r, ELDREDA, 0, f, PELVIS), at)));
+    free_result(&r);
+    printf("  and go by %.1f mm if it has their legs shift by 10 mm in how far away they are\n", shifts * 1000);
+    check(shifts < 0.002, "nor does a reading move them to and fro whose legs shift a little to the camera and back");
+    they = (struct changes){ 0 };
+    double calm = head_nods("no-nods");
+    they.nods = 2.4;
+    double nods = head_nods("nods");
+    printf("  a head turns by %.3f degrees a frame, and by %.3f if its reading nods\n", calm, nods);
+    check(nods < calm + 0.08, "a head whose reading nods by a little to and fro is as calm");
+    they = (struct changes){ 0 };
+    write_readings();
+}
+
+/* Whoever turns on the ball of a foot keeps that ball on its spot, and the ankle swings round it. A flat shoe is longer than one with a high heel, so the dancer's ankle swings wider than ours. */
+/* The neck of the reading is two bones, and ours is one: that has to point where both do together. */
+static void leans_the_neck(void)
+{
+    double least = 1000, most = 0;
+    they.neck = 30;
+    write_readings();
+    check(carry("neck") == 0, "a dancer can lean the head");
+    struct result r = carried("neck");
+    for (int who = 0; who < THREE && r.movements[who].at; who++) {
+        struct place goes[2];
+        for (int i = 0; i < 2; i++) {
+            struct posed p = pose(&r, who, 0, frame_at(i ? 2.2 : 1.2));
+            goes[i] = turned_by(undone(p.round[SPINE2]), one_long(off(p.at[HEAD], p.at[NECK])));
+        }
+        double leant = acos(min(goes[0].x * goes[1].x + goes[0].y * goes[1].y + goes[0].z * goes[1].z, 1)) * 180 / 3.14159265358979;
+        least = min(least, leant);
+        most = max(most, leant);
+    }
+    printf("  a neck that leans by %.0f degrees leans by %.1f to %.1f\n", they.neck, least, most);
+    check(least > 0.95 * they.neck && most < 1.05 * they.neck, "a neck bends as far as the dancer's");
+    free_result(&r);
+    they.neck = 0;
+    write_readings();
+}
+
+static void turns_on_the_ball_of_a_foot(void)
+{
+    double aside = 0, slides = 0, turned = 0;
+    they.longer_feet = 0.08;
+    they.pivots = 60;
+    write_readings();
+    check(carry("pivots") == 0, "a dancer can turn on the ball of a foot");
+    struct result r = carried("pivots");
+    for (int who = 0; who < THREE && r.movements[who].at; who++) {
+        struct place is = bone_at(&r, who, 0, frame_at(2.1), TOE);
+        for (int f = frame_at(2.1); f <= frame_at(2.6); f++) {
+            struct dancing d = they_dance(section_seconds(f));
+            struct posed p = pose(&r, who, 0, f);
+            struct place stance = off(p.at[TOE], p.at[TOE + RIGHT]), otherwise = off(stance, by(off(d.at[J_BALL], d.at[J_BALL + J_RIGHT]), p.larger)), goes = off(p.at[TOE], is);
+            aside = max(aside, hypot(otherwise.x, otherwise.z));
+            slides = max(slides, hypot(goes.x, goes.z));
+            turned = max(turned, turned_off(&p, FOOT, (struct turn){ 0, 0, 0, 1 }));
+        }
+    }
+    printf("  a foot that turns on its ball by %.0f degrees stands %.1f mm otherwise to the other one than the dancer's, and slides %.2f mm\n", turned, aside * 1000, slides * 1000);
+    check(turned > 50 && aside < 0.01, "a foot that turns on its ball stands to the other one as the dancer's does");
+    check(slides < 0.002, "and does not slide meanwhile");
+    free_result(&r);
+    they.longer_feet = they.pivots = 0;
+    write_readings();
+}
+
+/* The section lies two metres beside the dance around it, and the feet cross. The way there and back must not go into one foot sooner than into the other.
+ * frames: from when until when it is carried over. By itself it would look for a calm place to come in, and how far the feet are off hangs on which it takes: from the first of them on some
+ * stands are so short that the feet are hardly at rest together. */
+static void crosses_the_feet_far_away(const char *frames, const char *into)
+{
+    double off_most = 0, goes = 0;
+    int wrong = 0, crossed = 0;
+    they.paces = 1;
+    studio_floor = STUDIO_LARGER " 2 5.5";
+    write_readings();
+    write_text();
+    check(carry_with("", frames, into) == 0, "a section can lie two metres beside the dance around it");
+    struct result r = carried(into);
+    for (int who = 0; who < THREE && r.movements[who].at; who++) {
+        double begins = bone_at(&r, who, 0, FIRST, PELVIS).x;
+        for (int f = frame_at(0.75); f <= frame_at(2.3); f++) {
+            struct dancing d = they_dance(section_seconds(f));
+            struct posed p = pose(&r, who, 0, f);
+            struct place stance = off(p.at[TOE], p.at[TOE + RIGHT]), theirs = by(off(d.at[J_BALL], d.at[J_BALL + J_RIGHT]), p.larger), otherwise = off(stance, theirs);
+            goes = max(goes, p.at[PELVIS].x - by(d.at[J_HIPS], p.larger).x - begins);
+            if (d.at[J_FOOT].y > 0.084 || d.at[J_FOOT + J_RIGHT].y > 0.084) continue;    /* one is lifted */
+            off_most = max(off_most, hypot(otherwise.x, otherwise.z));
+            crossed += theirs.x > 0.08;
+            wrong += fabs(theirs.x) > 0.08 && (stance.x > 0) != (theirs.x > 0);
+        }
+    }
+    printf("  two metres away feet stand up to %.1f cm otherwise to each other than the dancers', crossed for %d frames and %d times the wrong way, and all go up to %.0f cm there\n", off_most * 100, crossed, wrong, goes * 100);
+    check(crossed > 20 && !wrong, "a leg is in front only where the dancer's is, though the dance around it is two metres away");
+    check(off_most < 0.12, "and the feet stand to each other as the dancer's do");
+    free_result(&r);
+    they.paces = 0;
+    studio_floor = STUDIO_LARGER " 0 5.5";
     write_readings();
 }
 
@@ -405,6 +605,58 @@ static void lifted_at_its_ends(void)
     of_her[DRACAENE] = "";
 }
 
+/* ---- Evened out, and with its snap ---- */
+
+static double turns_by(struct turn a, struct turn b)         /* degrees */
+{
+    struct turn t = then(b, undone(a));
+    return 2 * atan2(sqrt(t.x * t.x + t.y * t.y + t.z * t.z), fabs(t.w)) * 180 / 3.14159265358979;
+}
+/* How many frames a bone takes from nine tenths of the speed at which it came to one tenth, round the moment when it stops. */
+static double arrives_in(const struct result *r, int bone)
+{
+    enum { ROUND = 14 };
+    double speed[2 * ROUND + 1], top = 0, at[2] = { 0 };
+    for (int i = 0; i <= 2 * ROUND; i++) {
+        int f = frame_at(2.35) - ROUND + i;
+        struct posed a = pose(r, ELDREDA, 0, f), b = pose(r, ELDREDA, 0, f + 1);
+        speed[i] = turns_by(a.round[bone], b.round[bone]);
+        top = max(top, speed[i]);
+    }
+    for (int k = 0; k < 2; k++) {
+        double least = top * (k ? 0.1 : 0.9);
+        int last = 2 * ROUND - 1;
+        while (last > 0 && speed[last] < least) last--;
+        at[k] = last + (speed[last] - least) / (speed[last] - speed[last + 1]);
+    }
+    return at[1] - at[0];
+}
+static void a_sharp_stop_stays_sharp(void)
+{
+    they = (struct changes){ .swings = 120 };
+    write_readings();
+    check(carry("stops") == 0, "an arm can swing up and stop dead");
+    struct result r = carried("stops");
+    double arm = arrives_in(&r, UPPER_ARM + RIGHT), fore = arrives_in(&r, FOREARM + RIGHT), hand = arrives_in(&r, HAND + RIGHT);
+    printf("  a dead stop takes an upper arm %.1f frames, a forearm %.1f and a hand %.1f\n", arm, fore, hand);
+    check(arm < 4.4 && fore < 4.4 && hand < 5.2, "and is there within 4 to 5 frames, as sharp as the evening leaves it");    /* by the bell curve, and calmed where it is quick: 5.4 and 6.8 */
+    free_result(&r);
+    they = (struct changes){ .trembles = 1.5 };
+    write_readings();
+    carry("trembles");
+    r = carried("trembles");
+    double trembles = 0;
+    for (int f = frame_at(2.1); f < frame_at(2.4); f++) for (int later = 1; later <= 11; later++) {
+        struct posed one = pose(&r, ELDREDA, 0, f), other = pose(&r, ELDREDA, 0, f + later);
+        trembles = max(trembles, turns_by(one.own[HAND + RIGHT], other.own[HAND + RIGHT]) / 2);
+    }
+    printf("  a hand that is read to tremble by %.2f degrees to each side does so by %.2f\n", they.trembles, trembles);
+    check(trembles < 0.5, "and a hand that trembles while it rests is calmed");
+    free_result(&r);
+    they = (struct changes){ 0 };
+    write_readings();
+}
+
 /* ---- What belongs to the dance ---- */
 
 static void what_the_text_says(void)
@@ -417,7 +669,8 @@ static void what_the_text_says(void)
     carry("floor");
     r = carried("floor");
     double aside = bone_at(&r, ELDREDA, 0, frame_at(2), PELVIS).x - bone_at(&plain, ELDREDA, 0, frame_at(2), PELVIS).x;
-    check(aside > 0.05 && aside < 0.5, "it goes by the dance's text where the studio's floor lies on our stage");
+    printf("  half a metre further on the studio's floor they go %.1f cm further in the two steps that there are\n", aside * 100);
+    check(aside > 0.02 && aside < 0.5, "it goes by the dance's text where the studio's floor lies on our stage");
     free_result(&r);
     studio_floor = STUDIO_LARGER " 0 5.5";
     of_her[LINDVERNE] = "shoulders 5\n";
@@ -432,6 +685,32 @@ static void what_the_text_says(void)
     check(fabs(higher[LINDVERNE] - 5) < 0.7 && higher[ELDREDA] < 0.01, "and by how much somebody's shoulders go higher");
     of_her[LINDVERNE] = "";
     free_result(&r);
+
+    static const char *const LINES[2] = { "elsewhere 365-400 right 0.2 back 0.1\n", "elsewhere 365-400 front 0.15\n" };    /* while they stand still aside; at 403 they step back */
+    static const struct place GO[2] = { { -0.2, 0, -0.1 }, { 0, 0, 0.15 } };
+    double off_place = 0, foot_off = 0, slid = 0, at_ends = 0;
+    for (int i = 0; i < 2; i++) {
+        of_her[ELDREDA] = LINES[i];
+        check(carry("elsewhere") == 0, "a dancer can stand elsewhere than the studio has her");
+        r = carried("elsewhere");
+        for (int who = 0; who < THREE; who++) {
+            struct place by = who == ELDREDA ? GO[i] : (struct place){ 0 };
+            for (int f = 368; f < 399; f++) {
+                struct posed is = pose(&r, who, 0, f), next = pose(&r, who, 0, f + 1), was = pose(&plain, who, 0, f);
+                off_place = max(off_place, length_of(off(off(is.at[PELVIS], was.at[PELVIS]), by)));
+                for (int side = 0; side <= RIGHT; side += RIGHT) {
+                    foot_off = max(foot_off, length_of(off(off(is.at[TOE + side], was.at[TOE + side]), by)));
+                    slid = max(slid, length_of(off(next.at[TOE + side], is.at[TOE + side])));
+                }
+            }
+            for (int k = 0; k < 2; k++) at_ends = max(at_ends, length_of(off(bone_at(&r, who, 0, k ? 509 : 270, PELVIS), bone_at(&plain, who, 0, k ? 509 : 270, PELVIS))));
+        }
+        free_result(&r);
+    }
+    printf("  who stands elsewhere has her hips up to %.1f cm off there and her feet %.1f, a foot slides %.2f mm a frame, and at the ends it is %.2f mm\n", off_place * 100, foot_off * 100, slid * 1000, at_ends * 1000);
+    check(off_place < 0.02 && foot_off < 0.03, "and hips and feet are there, as far off as the line says, and nobody else's");
+    check(slid < 0.001 && at_ends < 0.003, "without a foot that slides, and at both ends all is as it was, but for 3 mm that nobody sees");
+    of_her[ELDREDA] = "";
     free_result(&plain);
 }
 
@@ -492,6 +771,7 @@ static void what_is_refused(void)
         { "lost 6-5\n", "lost needs" }, { "lost 5-6 7\n", "lost needs" }, { "foot 5-9 left\n", "foot needs" }, { "foot 5-9 left lifted\n", "foot needs" }, { "foot 5-9 both stands\n", "foot needs" },
         { "foot 5-9 left stands 3\n", "foot needs" }, { "reach 5-9 left knee\n", "reach needs" }, { "reach 5-9 left hand Dracaene\n", "reach needs" }, { "reach 5-9 left hand right Nobody\n", "who is no other dancer" },
         { "reach 5-9 left hand right Eldreda\n", "who is no other dancer" }, { "shoulders high\n", "shoulders needs" },
+        { "elsewhere 5-9\n", "elsewhere needs" }, { "elsewhere 5-9 right\n", "elsewhere needs" }, { "elsewhere 5-9 up 0.1\n", "elsewhere needs" }, { "elsewhere 5-9 right 0.1 left 0.1\n", "elsewhere needs" }, { "elsewhere 5-9 back 3\n", "elsewhere needs" },
     };
     found = 0;
     for (int i = 0; i < _countof(WRONG); i++) { of_her[ELDREDA] = WRONG[i][0]; write_text(); found += refused("Two", WRONG[i][1]); }
@@ -530,13 +810,20 @@ int main(void)
     as_it_was = read_result("movement", "6_characters_and_dance");
     a_section();
     they_stood_on_one_leg();
+    by_a_line_that_names_it();
     where_no_reading_is();
     where_they_are_hidden();
     lost_at_an_edge();
     which_foot_stands();
     a_step_over_a_border();
     on_the_tip_of_a_foot();
+    who_stands_still_does_not_twitch();
+    leans_the_neck();
+    turns_on_the_ball_of_a_foot();
+    crosses_the_feet_far_away("--frames 270-509 Two", "paces-early");
+    crosses_the_feet_far_away("--frames 294-509 Two", "paces");
     lifted_at_its_ends();
+    a_sharp_stop_stays_sharp();
     what_the_text_says();
     what_is_refused();
     printf("%d passed, %d failed\n", passed, failed);

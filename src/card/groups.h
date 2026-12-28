@@ -17,4 +17,5 @@ struct groups {
 
 bool groups_are_of(const struct groups *groups, int points, int triangles, const int (*corners)[3], const bool *outer);
 bool groups_begin(struct groups *groups, int points, int triangles, const int (*corners)[3], const bool *outer);    /* not in order yet. False if there is no room */
+void groups_end(struct groups *groups);
 void groups_sort(struct groups *groups, const float3 *at);    /* at: where the points are in some pose */

@@ -123,9 +123,76 @@ moving-hold  5700
 #   change 2659-2703 all arms arc 1.3
 #   change 2655-2745 Lindverne body mirror
 #   change 2655-2745 Dracaene body take from Eldreda
+# Three more kinds go by the clips that the game's animators made for her, which are named by how they end: a hand is shaped as in one frame
+# of a clip, as its left or its right one if that is said; and life makes a moving hold as in a clip in which she stands, from
+# that frame of it on as the dance begins. What begins with the dance's first frame is there at once:
+#   change 2620-2800 all left-arm hand Dancing01_Loop 405 left comes 8 goes 20
+#   change 2640-2800 Eldreda body life MC_Idle_Loop 80 by 0.7
+# And she stands as upright as in such a clip, if she is compared with it in some frames in which she stands calmly; with sideways behind
+# them only to her sides:
+#   change 2600-2960 Eldreda body stand MC_Idle_Loop at 2640-2800
+# And two set a single foot: step has it lift, go over by one low arc and land, whatever it did in between; planted keeps its ball where it is in that frame:
+#   change 2640-2690 Eldreda right-leg step 2650-2676 up 0.03 left 0.02
+#   change 2670-2740 Eldreda right-leg planted 2700
 # In a text that came out of that, "changed" and "changed-by" say what is in the dance, "made" from which dance frames were
 # made, and "chest-done" where the chest goes along already; no hand writes these.
 #
+# Intro. All three stand with both fists together before the chest, breathing as each does in her own standing clip, but not all at once.
+# Then one hand opens, flat and spread, closes again from the little finger on, and opens once more high up; the other stays a fist. The
+# frames are those of the dancers in the video. The fist and the open hand are those of the game's animators, in the clip of Drop 1.
+# Dracaene's half turn is two steps, as in the video. The left foot lifts at 266, crosses behind the right one and lands on its ball at 287. On both balls,
+# heels up, she turns to the audience, and her weight goes over the left foot, whose heel comes down at 318. Only then the right foot lifts, at 317, goes
+# round close to the floor and lands beside the left one at 339; its heel comes down last. The left foot hides it on that way, so that what was read of it
+# touches the floor halfway and lifts once more. So each foot gets one low arc of its own, and stands on one spot before and after it.
+# Her legs are short for the size of her shoes, so that the dancer's narrow crossing has the one go through the other. So she stands a little further back
+# and to the side until she turns, and both steps are that much longer.
+change     0-345    Dracaene  body       place back 0.085 right 0.03 goes 75
+change     296-390  Dracaene  hips       place front 0.045 right 0.01 comes 24 goes 50
+change     0-320    Dracaene  right-leg  planted 258 goes 4
+change     284-385  Dracaene  left-leg   planted 362 comes 3 goes 20
+change     258-292  Dracaene  left-leg   step 265-288 up 0.035 left 0.025
+change     308-350  Dracaene  right-leg  step 315-341 up 0.03 left 0.015
+# The AI model reads all three tilted: the upper back some 12 degrees further back than in their own standing clips, and before the turn all of the back
+# towards the camera, which looks up from below. So each stands as upright as in the clip in which they stand: by the frames before the turn, by those
+# between turn and bow, and by those after the bow. As they look up at the raised hand then, only what tilts a head to the side is taken out there.
+# Dracaene tilts otherwise only as they land from the turn, and so goes over later than the others.
+change     0-325    Eldreda,Lindverne  body  stand MC_Idle_Loop at 10-280 goes 40
+change     0-350    Dracaene  body       stand MC_Idle_Loop at 10-280 goes 30
+change     285-560  Eldreda   hips,chest stand MC_Idle_Loop at 345-390 comes 40 goes 40
+change     285-560  Lindverne hips,chest stand MC_Idle_Loop at 345-372 comes 40 goes 40
+change     320-560  Dracaene  hips,chest stand MC_Idle_Loop at 345-372 comes 30 goes 40
+change     285-1165 Eldreda   head       stand MC_Idle_Loop at 345-372 comes 40 goes 30
+change     285-1255 Lindverne head       stand MC_Idle_Loop at 345-372 comes 40 goes 30
+change     320-2262 Dracaene  head       stand MC_Idle_Loop at 345-372 comes 30 goes 30
+change     520-1165 Eldreda   hips,chest stand MC_Idle_Loop at 560-680 comes 40 goes 30
+change     520-1255 Lindverne hips,chest stand MC_Idle_Loop at 560-680 comes 40 goes 30
+change     520-2262 Dracaene  hips,chest stand MC_Idle_Loop at 560-680 comes 40 goes 30
+change     520-1165 Eldreda   head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
+change     520-1255 Lindverne head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
+change     520-2262 Dracaene  head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
+# With her back upright again, Eldreda would look up at the ceiling and not at her hand.
+change     520-1165 Eldreda   head       turn -6 own-left comes 40 goes 30
+# Until she turns round nobody sees Dracaene's arms. By what is seen right after it, she has both hands before the chest like the others.
+change     0-336    Dracaene  arms       size 0 about 340 goes 30
+change     0-840    Dracaene  arms       hand Dancing01_Loop 405 left goes 16
+change     0-1165   Eldreda   arms       hand Dancing01_Loop 405 left goes 16
+change     0-1255   Lindverne arms       hand Dancing01_Loop 405 left goes 16
+change     360-486  Dracaene  right-arm  hand Dancing01_Loop 95 right comes 8 goes 22
+change     371-498  Eldreda   right-arm  hand Dancing01_Loop 95 right comes 9 goes 24
+change     363-480  Lindverne left-arm   hand Dancing01_Loop 95 right comes 8 goes 18
+change     686-840  Dracaene  right-arm  hand Dancing01_Loop 95 right comes 10 goes 16
+change     689-1165 Eldreda   right-arm  hand Dancing01_Loop 95 right comes 10 goes 16
+change     689-1255 Lindverne left-arm   hand Dancing01_Loop 95 right comes 10 goes 16
+change     0-310    Eldreda   body       life MC_Idle_Loop goes 40
+change     0-310    Lindverne body       life MC_Idle_Loop 80 goes 40
+change     0-310    Dracaene  body       life MC_Idle_Loop 160 goes 40
+# While they dance the fingers and eyes go on, and the two at the sides breathe again as they hold the hand high.
+change     270-2262 Eldreda   arms       life MC_Idle_Loop comes 40 goes 20
+change     270-2262 Lindverne arms       life MC_Idle_Loop 80 comes 40 goes 20
+change     270-2262 Dracaene  arms,head  life MC_Idle_Loop 160 by 0.6 comes 40 goes 20
+change     570-1165 Eldreda   hips,chest,head  life MC_Idle_Loop by 0.7 comes 40 goes 30
+change     570-1255 Lindverne hips,chest,head  life MC_Idle_Loop 80 by 0.7 comes 40 goes 30
+
 # Chorus 2 goes like chorus 1: the choreography is the same, and chorus 1 was read more surely. What is wished for chorus 1 does not
 # come along by itself; say it here once more. Its faces are said to be the same in the file beside this one that ends in .faces.
 change     8637-9514 all body take 3468-4345
@@ -138,12 +205,12 @@ studio     3_measures/camera.json
 
 # The stretches of the dance that were made from a reading of the video. Of each: its first and last frame, as the
 # timeline counts them; the second of the song that the reading's first picture shows; its folder; and the file with
-# the outlines that it was read by. No name may have a blank in it. All other stretches do not go by the video:
+# the outlines that it was read by; dancers.outlines says that src/1_read made it, three ways. All other stretches do not go by the video:
 # hand in hand, both drops, and chorus 2, which repeats chorus 1.
-reading    0-779        0      2_readings/intro                     outlines-sam2.npz
-reading    780-1559     13     2_readings/verse-1-first             outlines-sam2.npz
-reading    1560-2088    26     2_readings/verse-1-second            outlines-sam2.npz
-reading    2221-2915    36.5   2_readings/pre-chorus-1-and-build-1  outlines-sam2.npz
+reading    0-745        0      7_read_again/Intro                   dancers.outlines
+reading    746-1465   11.41667 7_read_again/Verse 1             dancers.outlines
+reading    1466-2262  23.71667 7_read_again/Verse 1, second half dancers.outlines
+reading    2263-2915    36.5   2_readings/pre-chorus-1-and-build-1  outlines-sam2.npz
 reading    2916-3663    47.5   2_readings/chorus-1-one              outlines-sam2.npz
 reading    3664-4413    60.5   2_readings/chorus-1-two              outlines-sam2.npz
 reading    4414-5158    73.5   2_readings/chorus-1-three            outlines-sam2.npz
@@ -158,7 +225,7 @@ reading    10894-11443  180.5  2_readings/ending                    outlines-sam
 # Frames whose movement is better than their reading: after they were read, many tries by hand went into them, and two who came into
 # each other were led apart. There build\make.exe leaves the bodies as they are, and makes only the rest anew; --by-reading has it
 # carry the reading over all the same.
-better-than-read 2221-5158
+better-than-read 2263-5158
 
 # The frames in which they hold hands, so that arms touch because they are to.
 hold-hands 2075-2233
@@ -182,6 +249,9 @@ studio-floor 1.262 -0.12 3.53
 #              they come out lower; where the dancer's go otherwise than usual, up to 12 degrees of that are added
 #   lost       from when until when she cannot be seen at all, so that how far from the camera she seems to be then does
 #              not count: that is taken from before and after. How she moves, and where in the picture she is, does
+#   elsewhere  from when until when she stands off the place that the studio's floor gives her, in metres as the audience sees
+#              it, where our three are built otherwise than the dancers: elsewhere 2600-2650 right 0.2 back 0.1. She goes
+#              there and back by the steps before and after, and hands that reach are made for where she then is
 #   foot       from when until when a foot stands, is in the air, or is lifted by so many metres, where the reading is
 #              wrong: foot 2600-2620 left stands, foot 2600-2620 left air, foot 2600-2620 right lifted 0.08
 #   reach      from when until when a hand is at her cheek, at her hip, or in the hand of another dancer; it is on its
@@ -211,6 +281,8 @@ file          6_characters_and_dance/Eldreda.character
 dance         6_characters_and_dance/Eldreda.dance
 outfit        6_characters_and_dance/Eldreda.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Eldreda.Moonlit.dance
+elsewhere     2075-2200 right 0.28 back 0.1
+reach         2078-2196 left hand right Dracaene
 clips         5_characters/Eldreda.character
 outfit-clips  5_characters/Eldreda.Moonlit.outfit
 shoulders     3.0
@@ -245,6 +317,7 @@ file          6_characters_and_dance/Lindverne.character
 dance         6_characters_and_dance/Lindverne.dance
 outfit        6_characters_and_dance/Lindverne.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Lindverne.Moonlit.dance
+reach         2070-2196 right hand left Dracaene
 clips         5_characters/Lindverne.form
 outfit-clips  5_characters/Lindverne.Moonlit.outfit
 shoulders     3.1
@@ -275,8 +348,14 @@ dance         6_characters_and_dance/Dracaene.dance
 outfit        6_characters_and_dance/Dracaene.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Dracaene.Moonlit.dance
 lost          6942-7020
+foot          300-317 right stands
+foot          318-338 right air
 foot          2944-2954 left air
 foot          2955-2960 left stands
+reach         2078-2100 right hand left Eldreda
+reach         2070-2100 left hand right Lindverne
+reach         2150-2196 right hand left Eldreda
+reach         2150-2196 left hand right Lindverne
 reach         2852-2960 left hip
 hangs         CampusLead_Skirt      ring    15  0.95  0.3  21  0.012
 # Softer than fits her own clips best: what follows her arm so gently goes no further than there.

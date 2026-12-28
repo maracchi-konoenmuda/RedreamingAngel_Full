@@ -30,6 +30,8 @@ struct part_text {
     struct frames frames;
     char under[CLIP_ROOM];                   /* a clip that goes round and round below its faces; empty: none */
     int under_from;                          /* the frame in which that begins */
+    char lives[CLIP_ROOM];                   /* a clip that goes round and round, of which what mouth and brows do beside its middle face is laid on all of its faces; empty: none */
+    int lives_from;                          /* the frame in which that begins */
     int from_before, into_after;             /* frames in which it comes out of the face before it, and goes into the one after it; 0: it does not */
     int around;                              /* frames before and after a blink in which the eyes go over; 0: within it */
     double lids;                             /* no eye is shut further by a face; 1: any may be */

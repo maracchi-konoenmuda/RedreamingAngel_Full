@@ -7,7 +7,7 @@
 
 It reads the section and 60 frames on either side, unless `--around` says otherwise: the motion model goes by what comes before and after, so the edge of a reading is worth less than its middle. From a worktree it needs `--data`, like the viewer. Nothing is seen on the screen, and it leaves most of the computer to others, but it holds some 13 GB of the graphics card.
 
-Nobody wears a reading before `over the video.mp4` was looked at.
+Nobody wears a reading before `over the video.mp4` was looked at. Then a line `reading` in the dance's text can name its folder and `dancers.outlines`: from there on `make.exe` and `check.exe` go by it.
 
 A *reading* is where a dancer's joints are and how they are turned, as the models saw it in the video. Her *outline* here is all pixels within it. The three *ways* are the three times she is read, and a *doubt* is a moment at which the reading is not to be trusted.
 

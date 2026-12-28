@@ -11,8 +11,8 @@
 #include <string.h>
 
 /* A new kind goes in here, and nowhere else. */
-extern const struct kind KIND_TIME, KIND_LATER, KIND_EARLIER, KIND_MOVING_HOLD, KIND_PLACE, KIND_TURN, KIND_SIZE, KIND_STEPS, KIND_ARC, KIND_MIRROR, KIND_TAKE;
-static const struct kind *const KINDS[] = { &KIND_TIME, &KIND_LATER, &KIND_EARLIER, &KIND_MOVING_HOLD, &KIND_PLACE, &KIND_TURN, &KIND_SIZE, &KIND_STEPS, &KIND_ARC, &KIND_MIRROR, &KIND_TAKE };
+extern const struct kind KIND_TIME, KIND_LATER, KIND_EARLIER, KIND_MOVING_HOLD, KIND_PLACE, KIND_TURN, KIND_SIZE, KIND_STEPS, KIND_ARC, KIND_MIRROR, KIND_TAKE, KIND_HAND, KIND_LIFE, KIND_STAND, KIND_STEP, KIND_PLANTED;
+static const struct kind *const KINDS[] = { &KIND_TIME, &KIND_LATER, &KIND_EARLIER, &KIND_MOVING_HOLD, &KIND_PLACE, &KIND_TURN, &KIND_SIZE, &KIND_STEPS, &KIND_ARC, &KIND_MIRROR, &KIND_TAKE, &KIND_HAND, &KIND_LIFE, &KIND_STAND, &KIND_STEP, &KIND_PLANTED };
 
 const struct kind *kind_called(const char *word)
 {
@@ -54,6 +54,18 @@ void change_pose_at(const struct change *c, int frame, struct posed *p)
         posed_take(p, &one, 0);
         moves_free(&one);
     }
+}
+
+bool change_clip(const struct change *c, const char *name, struct body *there, char *why)
+{
+    *there = *c->sources[c->dancer].bodies[OUTFIT_DEFAULT];
+    for (uint32_t i = 0; i < there->her->clip_count; i++) {
+        const struct clip *clip = &there->her->clips[i];
+        if (!clip->frames || !name_ends(clip->head->name, name)) continue;
+        there->clip = clip;
+        return true;
+    }
+    return refuse(why, "she has no clip whose name ends in \"%s\".", name);
 }
 
 struct vec *change_ankles(struct change *c, int side)
@@ -113,4 +125,51 @@ struct vec change_way(const struct change *c, const struct posed *p, const char 
         return turn_vec(turn_up(body_faces(&c->her->s, p->round[c->her->s.is[HIPS]], c->her->s.is[HIPS])), way);
     }
     return (struct vec){ 0 };
+}
+
+bool change_moments(const struct change *c, const char *words, struct frames *f, int *end)
+{
+    const char *at = words + strspn(words, " ");
+    int move;
+    bool right = *at != '"' && dance_changes_when(c->text, &at, f, &move);
+    *end = (int)(at - words);
+    return right;
+}
+
+static const double FARTHEST = 5;                    /* m; the stage is not larger */
+
+/* The way that her hips go over the floor in these frames, or square to it, to the left of who goes there. */
+static bool path_way(const struct change *c, struct posed *p, bool beside, struct vec *way, char *why)
+{
+    static const double GOES = 0.05;                 /* m; whoever goes less has no path */
+    int hips = c->her->s.is[HIPS];
+    posed_take(p, c->was, 0);
+    struct vec from = p->at[hips];
+    posed_take(p, c->was, c->count - 1);
+    struct vec path = minus(p->at[hips], from);
+    path.y = 0;
+    if (long_is(path) < GOES) return refuse(why, "she goes only %.1f cm in these frames, and so there is no path; left, front or own-left would do.", long_is(path) * 100);
+    *way = unit_vec(path);
+    if (beside) *way = (struct vec){ -way->z, 0, way->x };
+    return true;
+}
+
+bool change_ways(const struct change *c, const char *words, struct vec *by, char *why)
+{
+    char word[16];
+    double much;
+    struct posed p;
+    bool right = true;
+    int end = 0, said = 0;
+    *by = (struct vec){ 0 };
+    posed_begin(&p, &c->her->s);
+    for (; right && sscanf(words, " %15s %lf%n", word, &much, &end) == 2 && end; words += end, end = 0, said++) {
+        struct vec way = { 0 };
+        if (!strcmp(word, "along") || !strcmp(word, "beside")) right = path_way(c, &p, *word == 'b', &way, why);
+        else { change_pose_at(c, c->when.key != NO_FRAME ? c->when.key : c->when.whole.first, &p); way = change_way(c, &p, word); }
+        if (long_is(way) == 0 || !(fabs(much) <= FARTHEST)) break;
+        *by = plus_times(*by, way, much);
+    }
+    posed_end(&p);
+    return right && ((said && !words[strspn(words, " ")]) || refuse(why, "%s needs %s", c->kind->word, c->kind->needs));
 }

@@ -5,9 +5,9 @@
 #pragma once
 #include "dance_text.h"
 #include "exact.h"
+#include "held_off.h"
 #include "tracks.h"
 
-static const double LEAST_SQUARE = 0.15;             /* a spot far up a piece moves that one's end by no more than if its share's square were so much */
 static const double A_POINT = 1e-10;                 /* m2; a body that is no longer is a ball */
 
 /* What a piece is kept out of: a round body between two places on a bone, as thick at each as is said there. */
@@ -39,7 +39,6 @@ struct piece {
 
 /* A spot on what hangs: between some ends, by a share of each; what is left of 1 goes to where the first of them begins. */
 enum { MOST_ENDS = 4 };
-struct end { int piece; double share; };
 struct spot_on { int of, count; struct end ends[MOST_ENDS]; double lowest, *deep, down; };    /* lowest: m, over the floor; deep: m, how deep it may be in each of its bodies; down: for a tight skirt how far down its strips, of 1 */
 struct beside { int a, b; };                         /* two pieces of neighbouring strips of a skirt, equally far down */
 

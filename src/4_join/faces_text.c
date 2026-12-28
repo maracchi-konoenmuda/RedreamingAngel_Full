@@ -161,6 +161,7 @@ static bool of_part(const char *word, const char **said, bool *known)
     char dancer[CLIP_ROOM];
     if (!strcmp(word, "dancer")) { if (!name(said, dancer) || (which = dance_changes_dancer(dance, dancer)) < 0) return false; who = &part->of[which]; return true; }
     if (!strcmp(word, "counts")) return take_counts(said);
+    if (!strcmp(word, "lives")) return name(said, part->lives) && whole(said, &part->lives_from) && part->lives_from <= part->frames.first;
     if (!strcmp(word, "under")) return name(said, part->under) && whole(said, &part->under_from) && part->under_from <= part->frames.first;
     if (!strcmp(word, "from-before")) return whole(said, &part->from_before) && part->from_before > 0;
     if (!strcmp(word, "into-after")) return whole(said, &part->into_after) && part->into_after > 0;

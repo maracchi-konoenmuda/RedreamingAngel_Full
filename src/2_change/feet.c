@@ -4,7 +4,7 @@
  * Test:   tests/2_change/test_change.c
  *
  * Each stand of a foot gets one spot and one way to point, which it keeps from when it lands until it lifts: that is where the change would have it on average. A stand
- * that began before the change or goes on after it stays where it was. From one spot to the next the foot goes while it is in the air. */
+ * that began before the change or goes on after it stays where it was; before the dance's first frame none did. From one spot to the next the foot goes while it is in the air. */
 #include "feet.h"
 #include "agreed.h"
 #include "even.h"
@@ -48,7 +48,7 @@ static double about_up(struct quat q) { return same_round(2 * atan2(q.y, q.w)); 
 static struct spot_goes spot_of(const struct footing *of, const struct foot_way *was, const struct foot_way *would, struct run r)
 {
     struct spot_goes s = { 0 };
-    bool goes_on = !of->ends_too && (!r.first || r.after == of->count);
+    bool goes_on = !of->ends_too && ((!r.first && !of->from_the_first) || r.after == of->count);
     for (int f = r.first; f < r.after; f++) {
         double share = goes_on ? 0 : of->share[f], one = 1.0 / (r.after - r.first);
         s.middle = plus_times(s.middle, was->ball[f], one);
@@ -75,7 +75,8 @@ static struct beyond beyond_spots(const struct way_goes *w, int f)
 
 static struct spot_goes at_end(const struct footing *of, const struct foot_way *was, const struct foot_way *would, int f)    /* of the change, if the foot is in the air there */
 {
-    return (struct spot_goes){ .middle = was->ball[f], .off = of->ends_too ? minus(would->ball[f], was->ball[f]) : (struct vec){ 0 } };
+    double there = of->ends_too ? 1 : !f && of->from_the_first ? of->share[f] : 0;
+    return (struct spot_goes){ .middle = was->ball[f], .off = times(minus(would->ball[f], was->ball[f]), there) };
 }
 
 static struct foot_said keep_spots(const struct footing *of, const struct foot_way *was, const struct foot_way *would, struct foot_way *goes)

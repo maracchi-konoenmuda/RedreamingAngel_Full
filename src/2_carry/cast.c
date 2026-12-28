@@ -95,6 +95,13 @@ static bool open_parts(const struct asked *asked, const struct studio *studio, s
         path_of folder;
         if (r->frames.last < f.first || r->frames.first > f.last) continue;
         if (!path_to(folder, asked->data, r->folder, why) || !path_to(path, folder, r->outlines, why)) return false;
+        if (seen_is_of_read(r->outlines)) {
+            bool all = true;
+            for (int i = 0; all && i < t->dancer_count; i++) all = seen_open_of_read(folder, t->dancers[i].name, r->begins, &parts[i][*count], because) || blame(folder, because, why);
+            ++*count;
+            if (!all) return false;
+            continue;
+        }
         if (!seen_outlines_open(path, &outlines, because)) return blame(path, because, why);
         bool right = true;
         for (int i = 0; right && i < t->dancer_count; i++) {

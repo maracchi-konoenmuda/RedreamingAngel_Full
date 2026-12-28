@@ -14,7 +14,7 @@ enum { EYES_GO = 4 };                                        /* frames in which 
 static const double SHUT = 0.9;                              /* of how far a smile shuts the eyes; from there on they count as shut */
 static const char *const CORNERS[] = { LEFT_CORNER_UP, "Fac_Mth_L_Down", "Fac_Mth_L_In", LEFT_CORNER_OUT, "Fac_Mth_R_Up", "Fac_Mth_R_Down", "Fac_Mth_R_In", "Fac_Mth_R_Out" };
 
-struct found { const double *faces[MOST_FACES], *turns[FACES_IN_TURN]; struct face_clip under; };    /* what the names of a part are for a dancer */
+struct found { const double *faces[MOST_FACES], *turns[FACES_IN_TURN]; struct face_clip under, lives; };    /* what the names of a part are for a dancer */
 struct face_of {
     struct face_book book;
     struct words words;
@@ -54,6 +54,7 @@ static bool find_named(struct face_of *d, const struct faces_text *t, int dancer
         for (int i = 0; i < of->face_count; i++) if (!(found->faces[i] = face_book_face(&d->book, of->faces[i].name, why))) return false;
         for (int i = 0; i < of->turn_count; i++) if (!(found->turns[i] = face_book_face(&d->book, of->turns[i], why))) return false;
         if (part->under[0] && !(found->under = face_book_clip(&d->book, part->under, why)).keys) return false;
+        if (part->lives[0] && !(found->lives = face_book_clip(&d->book, part->lives, why)).keys) return false;
         if (!part->under[0] && !of->face_count && !of->turn_count) return refuse(why, "in the part %d-%d she has no face.", part->frames.first, part->frames.last);
         for (int i = 0; i < of->eyes_count; i++) does[of->eyes[i].what] = true;
     }
@@ -171,6 +172,18 @@ static void sing(const struct asked *a, int frame, double *now)
     for (int k = 0; k < _countof(CORNERS); k++) if (d->corners[k] >= 0) now[d->corners[k]] *= 1 - (1 - a->all->text->sings) * widest;
 }
 
+/* What mouth and brows do in a clip beside its middle face, so that a face that stays is no mask. The eyes have blinks of their own. */
+static void live(const struct face_book *b, const struct face_clip *c, int frame, double *now)
+{
+    int round = max(c->frames - 1, 1), f = frame % round;    /* its last frame is its first */
+    for (int i = 0; i < b->shapes; i++) {
+        double middle = 0;
+        if (!b->mouth[i] && !b->brows[i]) continue;
+        for (int k = 0; k < round; k++) middle += c->keys[(size_t)k * b->shapes + i] / round;
+        now[i] = max(now[i] + c->keys[(size_t)f * b->shapes + i] - middle, min(now[i], 0));    /* there is no less than nothing of a shape, unless the face has it so */
+    }
+}
+
 static const double *row_of(const struct face_clip *c, int shapes, int f) { return c->keys + (size_t)min(max(f, 0), c->frames - 1) * shapes; }
 
 /* A blink, or eyes that are shut for a while, laid over the eyes that she has. */
@@ -220,6 +233,7 @@ static void face_of_part(const struct asked *a, int part, int frame, double *now
         double at = p->whole_frames ? nearbyint(of->faces[i].at) : of->faces[i].at;
         go_to(b, now, found->faces[i], begun || i ? eased((frame - at) / of->comes) : 1, p->lids);
     }
+    if (p->lives[0]) live(b, &found->lives, frame - p->lives_from, now);
     if (p->words) sing(a, frame, now);
     for (int i = 0; of->eyes_as_before && i < b->shapes; i++) if (b->eyes[i]) now[i] = before(a, i, frame);
     for (int i = 0; i < of->eyes_count; i++) move_eyes(a, p, &of->eyes[i], frame, now);
@@ -251,7 +265,8 @@ void face_in(const struct faces *all, int dancer, int frame, double *shapes)
     for (int i = 0; i < all->text->over_count; i++) {
         const struct laid_text *o = &all->text->over[i];
         if (frame < o->frames.first || frame > o->frames.last) continue;
-        double share = eased((frame - o->frames.first + 1.0) / o->takes) * eased((o->frames.last + 1.0 - frame) / o->takes);
+        double comes = o->frames.first <= all->begins ? 1 : eased((frame - o->frames.first + 1.0) / o->takes);    /* nothing was before the dance from which it could come */
+        double share = comes * eased((o->frames.last + 1.0 - frame) / o->takes);
         finished(&a, frame, other);
         for (int k = 0; k < n; k++) shapes[k] = shapes[k] * (1 - share) + other[k] * share;
     }

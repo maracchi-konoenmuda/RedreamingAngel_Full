@@ -18,7 +18,7 @@ It prints what each said in short, how long it took and how much of that it wait
 | `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
 | `--dance <file>` | another dance to begin with, such as what came out before |
 
-For Build 1, 6 s of the dance, it takes 45 s: 2 carrying over, 3 the arms and the chest, 34 the swing, most of it Eldreda's long hair, and 1.5, 2 and 2.5 clearing again, joining and the check. The whole dance took 26 minutes while a game was running, 14 of them clearing arms and 11 the swing. That was before the graphics card was asked for the arms: the Intro, 12 s of the dance, went from 206 s to 44 with `--by-reading`. Most depends on that hair, and on how deep arms go into clothes.
+For Build 1, 6 s of the dance, it takes 14 s: 7 the swing, most of it Eldreda's long hair, 3 the check, and 1 or 2 each other step. For the Intro, 12 s of the dance, it takes 38 s with `--by-reading`, 14 of them for the arms and the chest. The whole dance took 26 minutes before the graphics card was asked and while a game was running, 14 of them clearing arms and 11 the swing. Most depends on that hair, and on how deep arms go into clothes.
 
 ## What it takes care of
 

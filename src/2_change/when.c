@@ -1,7 +1,8 @@
 /* when.c: when a change is there: from which frame to which it is laid on, and how softly it comes and goes.
  * In:     a line of the dance's text, and the moves that it may name
  * Out:    its frames, and how much of it is there in each
- * Test:   tests/2_change/test_change.c */
+ * Test:   tests/2_change/test_change.c
+ *         What begins with the dance, or one part after another, is tested by tests/2_change/test_change_alive.c. */
 #include "kinds.h"
 #include "touch.h"
 #include <windows.h>
@@ -38,6 +39,7 @@ bool when_of(const struct dance_text *t, const struct change_text *l, const stru
     if (kind->comes == BY_ITSELF && (comes != NOT_SAID || goes != NOT_SAID)) return refuse(why, "%s comes and goes by itself: comes and goes say nothing here.", kind->word);
     if (l->move == NO_MOVE || on_the_way) {
         int soft = min(soft_way(kind), (w->all.last - w->all.first) / 3);
+        if (comes == NOT_SAID && w->all.first == dance_text_frame(t->begins) && kind->feet == FEET_KEEP_SPOTS) comes = 0;    /* nothing was before it from which it could come */
         if (comes == NOT_SAID) comes = soft;
         if (goes == NOT_SAID) goes = soft;
     }
@@ -46,8 +48,13 @@ bool when_of(const struct dance_text *t, const struct change_text *l, const stru
     return w->whole.first <= w->whole.last || refuse(why, "it takes longer to come and to go than there are frames from %d to %d.", w->all.first, w->all.last);
 }
 
-void when_share(const struct when *w, double by, double *share)
+bool when_from_the_start(const struct when *w) { return w->whole.first == w->all.first; }
+
+void when_share(const struct when *w, double by, double waits, double *share)
 {
-    for (int f = w->all.first; f <= w->all.last; f++)
-        *share++ = by * eased((double)(f - w->all.first) / max(w->whole.first - w->all.first, 1)) * eased((double)(w->all.last - f) / max(w->all.last - w->whole.last, 1));
+    double comes = w->whole.first - w->all.first, goes = w->all.last - w->whole.last;
+    for (int f = w->all.first; f <= w->all.last; f++) {
+        double there = comes > 0 ? eased(((f - w->all.first) / comes - waits) / (1 - waits)) : 1;
+        *share++ = by * there * eased((w->all.last - f) / max(goes, 1) / (1 - waits));
+    }
 }

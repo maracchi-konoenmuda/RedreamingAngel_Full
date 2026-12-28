@@ -1,6 +1,6 @@
 # 2_change: a move, changed as somebody wishes
 
-- **In:** the name of a section; a dance's text file with lines `change`; from `data/` what it names: the three in both outfits and their dances
+- **In:** the name of a section; a dance's text file with lines `change`; from `data/` what it names: the three in both outfits, with their clips, and their dances
 - **Out:** in `data/8_carried_over/<section>, changed/` the whole dance with these changes in it, and a dance's text that says which they are and by which the review room shows it
 
       build\change.exe [--also-accepted] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
@@ -42,14 +42,19 @@ A wish is a line in the dance's text, before the first dancer:
 | `moving-hold` | that of a written move is so many frames longer; below 0 shorter | `moving-hold 12` |
 | `time` | what was seen in some frames is seen in others: a tsume shorter or longer. Bars and beats do too: `time 29.3-29.4 to 29.3.2-29.4` | `time 2695-2711 to 2698-2708` |
 | `place` | elsewhere, by metres: `left` `right` `front` `back` of the stage as the audience sees it, `up` `down`, `own-left` ... as she faces, `along` her path or `beside` it. `hips place down` sinks her over feet that stay; with an arm or a leg its hand or foot moves | `place left 0.1 down 0.03` |
-| `turn` | turned further, in degrees, about `up` (to the audience's left; below 0 to its right), `left` or `front` of the stage, or `own-up` ...; or `turn audience`. `about` a frame turns her path round where she is then | `turn 15` · `turn 10 own-front` |
+| `turn` | turned further, in degrees, about `up` (to the audience's left; below 0 to its right), `left` or `front` of the stage, or `own-up` ..., which go with her while she turns round, but on a key pose are those of that pose; or `turn audience`. `about` a frame turns her path round where she is then | `turn 15` · `turn 10 own-front` |
 | `size` | so many times as far from a pose that stays, which `about` has to name | `size 1.3 about before` |
 | `steps` | steps so many times as long, from where she begins or from `about` | `steps 1.2` |
 | `arc` | hand, foot or hips so many times as far off the straight way between two key poses; 0 goes straight | `arc 1.4` |
 | `mirror` | her left does what her right did. Without `about` she is led from where she was to where she has to be; `about` a frame mirrors her path too | `mirror` |
+| `hand` | the fingers as in one frame of a clip that the game's animators made for her, by how its name ends; `left` or `right` says which hand of it, the other one is mirrored. For `arms`, `left-arm` or `right-arm`, of which only the fingers move, the little one first | `hand Dancing01_Loop 405 left` |
+| `life` | a moving hold: breath, small drifts and the eyes, as in a clip in which she stands and that goes round, laid on the pose that she has. Hips, back, neck, head, eyes, shoulders and fingers go by it, as far as they are asked for; her feet stay. The number is the frame of the clip that she is in as the dance begins, so that not all breathe as one | `life MC_Idle_Loop 80` |
+| `stand` | she stands as upright as in a clip in which she stands. `at` names frames of the dance, best some in which she stands calmly: how hips, back, neck and head tilt in them on the whole, and how her hips are over her feet, is compared with the clip, as she faces, and the difference is taken out in all frames of the line. It goes with her as she turns round, and all that she does herself, such as a bow, stays on top of it. Feet stay, arms go along with the chest. With `sideways` behind the frames only what tilts to her side is taken out, as for a head that looks up on purpose | `stand MC_Idle_Loop at 10-280` · `stand MC_Idle_Loop at 560-680 sideways` |
+| `step` | one foot, by `left-leg` or `right-leg`, makes one single step: it lifts in the first frame that is named, goes over by one low arc and lands in the last, whatever it did in between before, such as a hop. Its two key poses are the foot as it stands in these two frames; `up`, and the other ways of `place`, say where the breakdown between them lies, off the straight way. Its lift is seen some 2 frames after the first and its landing some 2 before the last, as an arc begins and ends softly | `step 315-341 up 0.03 left 0.02` |
+| `planted` | the ball of one foot stays on the spot where it is in the frame that is named, while the foot swivels on it; the heel goes as before | `planted 362` |
 | `take` | what is done in other frames, or by another dancer, or both, fitted to how long her legs are and how her shoes stand | `take 2600-2690` · `take "The arms change" from Eldreda` |
 
-**When it is there.** The first and the last frame that are named stay as they are, and nothing outside of them is touched. Between them a change comes and goes softly, by default in 20 frames each; `mirror` and `take` in 42, as both feet have to step over. Each takes a third of the frames at most. On a written move it comes on the way to the key pose, is wholly there as long as she holds that, and goes on the way to the next. `arc`, and all that goes `about key`, leaves both key poses as they are.
+**When it is there.** The first and the last frame that are named stay as they are, and nothing outside of them is touched. Only what begins with the dance's own first frame is wholly there from that one on, unless `comes` is said; her feet then stand elsewhere from the start. `mirror` and `take`, for which feet mostly have to step, come softly there too; `comes 0` has them there at once. Between them a change comes and goes softly, by default in 20 frames each; `mirror` and `take` in 42, as both feet have to step over. Each takes a third of the frames at most. On a written move it comes on the way to the key pose, is wholly there as long as she holds that, and goes on the way to the next. `arc`, and all that goes `about key`, leaves both key poses as they are.
 
 **An accent, but no jump.** Whatever would have a joint go faster by more than 5 cm from one frame to the next, or a bone turn faster by more than 50 degrees, is refused, as `check.exe` calls that a jump; it says the least `comes` and `goes` that are none. In Build 1 a chest turned by 45 degrees needs 4 and 6 frames. From half of a jump on it says that the change is fast.
 
@@ -85,6 +90,10 @@ Tried on Build 1, which has much walking and turning in it, for all three. Up to
 | `size` of the arms | 1.1 | 1.2: elbows are held by up to 25 degrees. 1.4 refused |
 | `steps` | 1.3 | 1.5 refused. Shorter ones for all three lead them into one another: 0.8 was too short |
 | `arc` | 1.3 | 2: hands fall short by up to 12 cm, arms 7 cm in clothes |
+| `life` | `by 1`, as in the clip: 2 to 5 degrees in the back, up to 2 cm in the hips | not tried |
+| `stand` | 13 degrees in the back, and hips 9 cm over the feet, in the Intro | 45 degrees between the frames and the clip: refused, as she does not stand there |
+| `hand` | any shape that a clip has; in 8 frames in the Intro | the wrist stays as it is, so a flat hand bends back only as far as it was read |
+| `step`, `planted` | a step of 24 frames over 13 cm, 4 cm high; a spot 3 cm from where the foot was. Lines `step` go below what moves her, so that the arc is as high as they say | further is not tried. The hips do not go along: `hips place` shifts her weight over the other foot before this one lifts |
 | `mirror`, `take` | a stretch at whose ends she stands about still | where she walks there: refused, as her legs would lack 60 cm. For chest and arms alone it goes everywhere. Hips may be turned by up to 70 degrees against a foot |
 
 `check.exe` compares skating with the dancer's video, at the video's time. So it calls it skating when a changed foot steps at another time than there, or by a step of its own for `mirror` and `take`; look at these.
@@ -97,7 +106,7 @@ A file here with one `struct kind` in it, and its name in the list at the top of
 |---|---|
 | `change.c` | takes the command, finds the lines, works on each dancer in each outfit, says what was done |
 | `kinds.c` | the list of kinds, and what they share |
-| `time.c`, `elsewhere.c`, `turn.c`, `size.c`, `mirror.c`, `take.c` | the kinds: `later`, `earlier`, `moving-hold` and `time`; `place`; `turn`; `size`, `steps` and `arc`; `mirror`; `take` |
+| `time.c`, `elsewhere.c`, `turn.c`, `size.c`, `mirror.c`, `take.c`, `hand.c`, `life.c`, `stand.c`, `step.c` | the kinds: `later`, `earlier`, `moving-hold` and `time`; `place`; `turn`; `size`, `steps` and `arc`; `mirror`; `take`; `hand`; `life`; `stand`; `step` and `planted` |
 | `when.c` | in which frames a change is there, and how much of it |
 | `sudden.c` | whether it comes or goes so fast that it is a jump |
 | `lay.c` | lays it on her: the parts that are asked for, joints, hips and legs |

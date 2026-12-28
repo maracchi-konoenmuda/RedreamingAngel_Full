@@ -3,6 +3,7 @@
  * In:     a line of the dance's text; how one dancer goes in one outfit, as the lines above have made it
  * Out:    how she would go
  * Test:   tests/2_change/test_change.c
+ *         What begins with the dance, or one part after another, is tested by tests/2_change/test_change_alive.c.
  *
  * A new kind is a file of its own with one struct kind in it, and its name in the list in kinds.c. Nothing else has to know of it. */
 #pragma once
@@ -39,7 +40,10 @@ void kinds_name(char *to, size_t room);              /* all of their words */
 /* When: in frames of the timeline. */
 struct when { struct frames all, whole; int key, before; };    /* all: its first and last frame are the last that are not changed; key: of its key pose, and of the one before that; NO_FRAME if it is laid on frames */
 bool when_of(const struct dance_text *text, const struct change_text *line, const struct kind *kind, struct when *when, char why[REASON_ROOM]);
-void when_share(const struct when *when, double by, double *share);    /* of each of its frames, how much of the change is there: 0 at both ends, and there as slow as can be */
+bool when_from_the_start(const struct when *when);   /* whether it is wholly there from its first frame on, as nothing was before it */
+/* Of each of its frames, how much of the change is there: 0 at both ends, and there as slow as can be; but what is there from the start is wholly there from its first frame on.
+ * waits: which share of the way to come and to go passes before it begins to. */
+void when_share(const struct when *when, double by, double waits, double *share);
 
 /* One change, for one dancer in one outfit. Frames are counted from 0, its first one. */
 struct change {
@@ -52,6 +56,7 @@ struct change {
     struct small_bones *small_ones;
     const struct moves *was;         /* as the lines above have made it */
     struct moves *to;                /* the same at first; the kind changes it into how she would go. What is not of the parts that are asked for is not taken over */
+    double *waits;                   /* of each bone: 0 at first; see when_share. For parts that begin one after another */
     struct vec *ankles[SIDES];       /* where the ankles would be: NULL at first, and as the bones have them. See change_ankles */
     const struct source *sources; int dancer, outfit;    /* everybody before any change */
     const struct moves *all; int all_first;    /* all frames that are worked on, and which of the timeline is the first */
@@ -63,8 +68,12 @@ bool change_asks(const struct change *c, enum changed_part part);
 void change_tell(struct change *c, const char *format, ...);
 bool change_about(const struct change *c, int otherwise, int *frame, char why[REASON_ROOM]);    /* the frame of the timeline that it goes by; otherwise: if the line names none */
 void change_pose_at(const struct change *c, int frame, struct posed *p);    /* p: begun with her bones; how she is in any frame of the timeline, as the lines above have made it */
+bool change_clip(const struct change *c, const char *name, struct body *there, char why[REASON_ROOM]);    /* she in a clip of her default outfit whose name ends so; there: not to be closed */
+static inline struct quat turned_beside(struct quat q) { return (struct quat){ q.x, -q.y, -q.z, q.w }; }    /* a turn as a mirror shows it, in which left is right */
 struct vec *change_ankles(struct change *c, int side);                      /* to be filled for each frame; at first where they were */
 double change_arm_lifted(const struct posed *p, int side);                  /* degrees; an arm that hangs along her back is at 0 */
 void change_lift_shoulder(struct posed *p, int side, double lifted);        /* a shoulder goes up with its arm, as the animators have it; lifted: how far the arm was, before it was moved in p. Its end has to be put in place anew */
 void change_follow_arm(struct change *c, struct posed *p, int side, int frame);    /* takes over an arm that was bent or turned in p, with its shoulder and its small bones */
+bool change_ways(const struct change *c, const char *words, struct vec *by, char why[REASON_ROOM]);    /* ways and how many metres each, as in: left 0.1 down 0.03; also along her path or beside it */
+bool change_moments(const struct change *c, const char *words, struct frames *f, int *end);            /* one moment or two, in frames or in bars and beats, as everywhere in a dance's text; but no move, as that says when the whole change is. end: how many letters it took */
 struct vec change_way(const struct change *c, const struct posed *p, const char *word);      /* 1 long; left, right, front, back, up or down on the stage, or own-left and so on by which way she faces in that pose; 0 if it is none */

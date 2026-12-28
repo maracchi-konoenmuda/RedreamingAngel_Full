@@ -37,6 +37,8 @@ static void look_up(struct stands *s, int first, int after, bool stands)
     *s = cut;
 }
 
+double stands_floor(const double *high, int count) { return share_of(high, count, LOWEST_SHARE); }
+
 static double highest(const double *row, int first, int after)
 {
     double most = -INFINITY;
@@ -49,7 +51,7 @@ static void find_foot(const struct taken *t, double larger, int side, bool *on, 
     int n = t->count;
     struct vec *even = room_for(n, sizeof *even);
     for (int f = 0; f < n; f++) { ball[f] = times(t->joints[leg_on(AT_BALL, side)][f], larger); high[f] = ball[f].y; }
-    double floor_is = share_of(high, n, LOWEST_SHARE);
+    double floor_is = stands_floor(high, n);
     even_columns(&ball->x, n, 3, BALL_EVENED, false, &even->x);
     bool stands = false;
     for (int f = 0; f < n; f++) {

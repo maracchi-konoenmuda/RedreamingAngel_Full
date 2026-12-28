@@ -16,6 +16,7 @@ struct footing {                     /* of one dancer */
     const double *share;
     struct frames whole;             /* counted from 0 */
     enum feet_do feet;
+    bool from_the_first;             /* the change begins with the dance: no foot was anywhere before, and so none has to stay there */
     bool ends_too;                   /* a stand that reaches over the change's ends goes elsewhere too; else it stays */
 };
 struct foot_said {

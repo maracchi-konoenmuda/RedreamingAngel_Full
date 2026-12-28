@@ -37,11 +37,11 @@ static struct pieces before;                         /* where the frames that ar
 
 /* ---- Which changes ---- */
 
-/* At its first and its last frame a change does nothing yet. */
+/* At its first and its last frame a change does nothing yet; but one that begins with the dance is there from its first frame on. */
 static bool may_change(const struct asked *c, const bool *is_free, char *why)
 {
     const struct dance_text *t = all.text;
-    for (int f = c->when.all.first + 1; is_free && f < c->when.all.last; f++) {
+    for (int f = c->when.all.first + (c->when.whole.first > c->when.all.first); is_free && f < c->when.all.last; f++) {
         if (is_free[f - all.begins]) continue;
         int section = 0;
         while (section + 1 < t->section_count && dance_text_first_frame(t, t->sections[section + 1].first) <= f) section++;
@@ -80,13 +80,14 @@ static bool carry_out(struct worked *w, int dancer, int outfit, const struct ask
     int first = a->when.all.first - hull.first;
     struct moves was, to;
     struct change c = { .text = all.text, .line = a->line, .kind = a->kind, .when = *when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .was = &was, .to = &to,
-                        .sources = sources, .dancer = dancer, .outfit = outfit, .all = &w->goes, .all_first = hull.first, .told = told, .told_room = TOLD };
+                        .waits = room_for(w->body.s.count, sizeof *c.waits), .sources = sources, .dancer = dancer, .outfit = outfit, .all = &w->goes, .all_first = hull.first, .told = told, .told_room = TOLD };
     moves_copy(&w->goes, first, c.count, &was);
     moves_copy(&was, 0, c.count, &to);
     moves_copy(&was, 0, c.count, goes);
     bool right = a->kind->make(&c, a->line->words, why) && change_lay(&c, goes, why);
     if (right && adds) sudden_of(&c, goes, adds);
     for (int side = 0; side < SIDES; side++) free(c.ankles[side]);
+    free(c.waits);
     moves_free(&was);
     moves_free(&to);
     return right;
@@ -239,6 +240,7 @@ static void tell(void)
         printf("  %d. line %d: %s\n", k + 1, a->line->line, a->line->said);
         if (a->line->by == 0) { printf("    none of it, as its share is 0\n"); continue; }
         if (a->kind->comes == BY_ITSELF) printf("    frames %d to %d, which stay themselves\n", a->when.all.first, a->when.all.last);
+        else if (when_from_the_start(&a->when)) printf("    from the dance's first frame to %d it is wholly there, and until %d it goes\n", a->when.whole.last, a->when.all.last);
         else printf("    from frame %d on it comes, from %d to %d it is wholly there, and until %d it goes\n", a->when.all.first, a->when.whole.first, a->when.whole.last, a->when.all.last);
         for (int i = 0; i < all.text->dancer_count; i++) {
             if (!(a->line->who >> i & 1)) continue;

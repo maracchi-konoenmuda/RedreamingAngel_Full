@@ -1,5 +1,5 @@
 /* test_hair.c: long hair that lies on made-up dancers and on a cape: whether it is kept off both as they are drawn, by what the dance's text says it lies on.
- * In:     build/swing.exe, and made-up dancers with a round body, a cape and three locks, who bend down, whose cape is lifted, and who hold their head far to the side
+ * In:     build/swing.exe, with build/card.dll if it was built, and made-up dancers with a round body, a cape and three locks, who bend down, whose cape is lifted, and who hold their head far to the side
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "hair"
 #define MOST_POINTS 1200
@@ -10,6 +10,8 @@
     LOCK("Ctr_L_Lock_02", LOCKS, -0.06, 1.3), LOCK("Ctr_M_Lock_02", LOCKS + 1, 0, 1.3), LOCK("Ctr_R_Lock_02", LOCKS + 2, 0.06, 1.3),
 #include "made_up_hanging.h"
 #include "../3_clear/made_up_egg.h"
+#define CARD_LIBRARY L"..\\card.dll"                         /* a test lies one folder deeper than the programs */
+#include "../../src/shared/card.c"
 
 static const struct place BODY_MIDDLE = { 0, 1.2, 0 }, BODY_WIDE = { 0.14, 0.22, 0.08 };    /* m, as she is built */
 static const double PIECE_LONG = 0.15, CAPE_AT = -0.1, CAPE_HALF = 0.16, CAPE_TOP = 1.4, CAPE_LONG = 0.45;
@@ -110,6 +112,9 @@ int main(void)
     of_her[DRACAENE] = HAIR_HANGS "lies-on *Hand\n";
     write_text();
     check(run_on("dance.txt", "", "Two", "lies") == 0 && strstr(said, "6 of them are hair that lies on her"), "long hair is worked out");
+    const bool by_card = card() != NULL;
+    if (!by_card) printf("ONLY C WAS TESTED: there is no card here, or build\\card.dll was not built\n");
+    check(by_card != (strstr(said, SAYS_WITHOUT_CARD) != NULL), "by the graphics card, if there is one");
     struct result r = carried("lies");
     double body, cape, was;
     how_near(&as_it_was, ELDREDA, CAPE_UP + 20, CAPE_DOWN, &body, &was);
@@ -133,6 +138,15 @@ int main(void)
     check(run_on("dance.txt", "set OMP_NUM_THREADS=1&& ", "Two", "one-core") == 0, "one core does it too");
     struct result alone = carried("one-core");
     check(same_dances(&alone, &r), "one core gives the same bytes as all of them");
+    check(run_on("dance.txt", "set WITHOUT_CARD=1&& ", "Two", "no-card") == 0 && strstr(said, SAYS_WITHOUT_CARD), "it is done without the graphics card too, and that is said");
+    struct result in_c = carried("no-card");
+    check(same_dances(&in_c, &r), "and gives the same bytes as with it");
+    check(run_on("dance.txt", "set WITHOUT_CARD=1&& set OMP_NUM_THREADS=1&& ", "Two", "no-card-one-core") == 0, "one core does that too");
+    struct result in_c_alone = carried("no-card-one-core");
+    check(same_dances(&in_c_alone, &r), "and gives the same bytes");
+    check(run_on("dance.txt", "set CARD_STOPS_AFTER=8&& ", "Two", "stops") == 0 && strstr(said, SAYS_WITHOUT_CARD), "if the card stops on the way, it is done from the beginning, and that is said");
+    struct result stopped = carried("stops");
+    check(same_dances(&stopped, &r), "and gives the same bytes too");
     of_her[DRACAENE] = HAIR_HANGS;
     write_text();
     check(run_on("dance.txt", "", "Two", "refused") && strstr(said, "lies-on"), "hair that lies on nobody knows what is refused");

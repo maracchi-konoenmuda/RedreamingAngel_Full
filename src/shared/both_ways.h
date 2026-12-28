@@ -1,4 +1,4 @@
-/* both_ways.h: places in the room, a triangle and a line through it, worked out by the same words in C and on the graphics card.
+/* both_ways.h: places and turns in the room, a triangle and a line through it, worked out by the same words in C and on the graphics card.
  * In:     metres, in doubles
  * Out:    the same, to the last digit, from either: all here is sums, products, quotients and roots, each of which both round to the nearest double,
  *         and in the order in which it is written. That holds only as long as nobody puts a product and a sum into one step (nvcc: -fmad=false)
@@ -25,8 +25,17 @@ BOTH_WAYS struct vec times(struct vec a, double by) { return vec_is(a.x * by, a.
 BOTH_WAYS double inner(struct vec a, struct vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 BOTH_WAYS struct vec across(struct vec a, struct vec b) { return vec_is(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x); }
 BOTH_WAYS double long_is(struct vec v) { return sqrt(inner(v, v)); }
+BOTH_WAYS struct vec plus_times(struct vec a, struct vec b, double by) { return plus(a, times(b, by)); }
+BOTH_WAYS struct vec unit_vec(struct vec v) { return times(v, 1 / fmax(long_is(v), 1e-12)); }
 BOTH_WAYS struct vec less_of(struct vec a, struct vec b) { return vec_is(fmin(a.x, b.x), fmin(a.y, b.y), fmin(a.z, b.z)); }
 BOTH_WAYS struct vec more_of(struct vec a, struct vec b) { return vec_is(fmax(a.x, b.x), fmax(a.y, b.y), fmax(a.z, b.z)); }
+
+struct quat { double x, y, z, w; };                          /* a turn, 1 long */
+BOTH_WAYS struct vec turn_vec(struct quat q, struct vec v)
+{
+    struct vec u = vec_is(q.x, q.y, q.z), t = times(across(u, v), 2);
+    return plus(plus_times(v, t, q.w), across(u, t));
+}
 
 /* ---- The spot of a triangle that is nearest to a place ---- */
 
@@ -48,10 +57,11 @@ BOTH_WAYS void on_triangle(struct vec place, struct vec a, struct vec b, struct 
     shares_are(share, of_a / all, of_b / all, of_c / all);
 }
 
+BOTH_WAYS struct vec spot_of_triangle(struct vec a, struct vec b, struct vec c, const double *share) { return plus(plus(times(a, share[0]), times(b, share[1])), times(c, share[2])); }
 BOTH_WAYS struct vec way_to_triangle(struct vec place, struct vec a, struct vec b, struct vec c, double *share)    /* from the place to that spot */
 {
     on_triangle(place, a, b, c, share);
-    return minus(plus(plus(times(a, share[0]), times(b, share[1])), times(c, share[2])), place);
+    return minus(spot_of_triangle(a, b, c, share), place);
 }
 
 /* ---- What may be passed over ---- */

@@ -31,7 +31,6 @@ static bool find_middle(struct change *c, struct posed *p, struct vec *at, struc
 }
 
 static struct vec beside(struct vec v) { return (struct vec){ -v.x, v.y, v.z }; }
-static struct quat turned_beside(struct quat q) { return (struct quat){ q.x, -q.y, -q.z, q.w }; }
 
 static bool make_mirror(struct change *c, const char *words, char *why)
 {

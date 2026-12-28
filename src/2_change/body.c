@@ -63,6 +63,14 @@ void body_close(struct body *b)
     *b = (struct body){ 0 };
 }
 
+int body_finger(const char *name, int side)
+{
+    static const char *const FINGERS[SIDES] = { "L Finger", "R Finger" };
+    size_t length = strlen(FINGERS[side]);
+    int nth = strncmp(name, FINGERS[side], length) ? -1 : name[length] - '0';
+    return nth >= 0 && nth < 5 ? nth : -1;
+}
+
 /* ---- How they go ---- */
 
 void body_take(const struct body *b, int first, int count, struct moves *m)

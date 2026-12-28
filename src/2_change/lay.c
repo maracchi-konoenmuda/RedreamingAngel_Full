@@ -1,7 +1,8 @@
 /* lay.c: lays a change on a dancer: as much of it as is there in each frame, on the parts that are asked for, with feet that stand and legs that reach.
  * In:     how she goes, and how she would go if the change were wholly there, as a kind of change made it
  * Out:    how she goes with it. What the change does not touch is the same bit by bit
- * Test:   tests/2_change/test_change.c */
+ * Test:   tests/2_change/test_change.c
+ *         What begins with the dance, or one part after another, is tested by tests/2_change/test_change_alive.c. */
 #include "lay.h"
 #include "agreed.h"
 #include "feet.h"
@@ -128,7 +129,7 @@ static double *come_down(const struct change *c, const struct moves *goes, const
     for (int f = 0; f < c->count; f++) {
         double sum = 0, all = 0;
         for (int k = -AHEAD; k <= AHEAD; k++) { double counts = 1 + cos(HALF_ROUND * k / (AHEAD + 1)); all += counts; sum += counts * most[max(0, min(f + k, c->count - 1))]; }
-        lower[f] = sum / all * eased((double)f / AHEAD) * eased((double)(c->count - 1 - f) / AHEAD);
+        lower[f] = sum / all * (when_from_the_start(&c->when) ? 1 : eased((double)f / AHEAD)) * eased((double)(c->count - 1 - f) / AHEAD);
     }
     posed_end(&p);
     posed_end(&before);
@@ -240,7 +241,7 @@ static bool lay_legs(struct change *c, const double *share, const struct vec *le
     see_feet(c, c->was, NULL, was);
     if (in_time) see_feet(c, c->to, NULL, would); else see_feet(c, c->was, c->to, would);
     for (int side = 0; side < SIDES; side++) {
-        const struct footing of = { c->count, s->leg, s->at[s->is[on_side(TOE, side)]].y, share, { c->when.whole.first - c->when.all.first, c->when.whole.last - c->when.all.first }, c->kind->feet, false };
+        const struct footing of = { c->count, s->leg, s->at[s->is[on_side(TOE, side)]].y, share, { c->when.whole.first - c->when.all.first, c->when.whole.last - c->when.all.first }, c->kind->feet, when_from_the_start(&c->when), false };
         for (int f = 0; c->ankles[side] && f < c->count; f++) {
             const struct foot_way *turned = of.feet == FEET_KEEP_SPOTS ? &was[side] : &would[side];    /* a foot of her own is turned as before then */
             would[side].ball[f] = plus(turned->ball[f], minus(c->ankles[side][f], turned->ankle[f]));
@@ -277,17 +278,19 @@ static bool lay_legs(struct change *c, const double *share, const struct vec *le
 
 bool change_lay(struct change *c, struct moves *goes, char *why)
 {
-    double *share = room_for(c->count, sizeof *share);
-    when_share(&c->when, c->line->by, share);
+    double *share = room_for(c->count, sizeof *share), *late = room_for(c->count, sizeof *late);
+    when_share(&c->when, c->line->by, 0, share);
     for (int f = 0; c->kind->comes == BY_ITSELF && f < c->count; f++) share[f] = 1;
     struct vec *led = lead_over_floor(c);
     for (int i = 0; i < c->her->s.count; i++) {
         if (!is_asked(c, i)) continue;
-        if (c->was->turns[i]) lay_turns(c, i, share, goes->turns[i]);
+        if (c->waits[i] > 0) when_share(&c->when, c->line->by, c->waits[i], late);
+        if (c->was->turns[i]) lay_turns(c, i, c->waits[i] > 0 ? late : share, goes->turns[i]);
         if (c->was->places[i]) lay_places(c, i, share, goes->places[i]);
     }
     bool right = (c->kind->comes == BY_ITSELF || hold_joints(c, goes, why)) && lay_legs(c, share, led, goes, why);
     free(share);
+    free(late);
     free(led);
     return right;
 }

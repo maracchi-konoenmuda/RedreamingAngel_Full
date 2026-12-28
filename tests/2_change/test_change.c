@@ -18,19 +18,6 @@ static void she_is_turned(void)
     free_result(&r);
 }
 
-/* What holds for every change of one dancer, whatever it is; from and until: its first and last frame, which stay. */
-static void nothing_else(const struct result *r, int who, int from, int until, const char *what)
-{
-    int others = 1;
-    for (int other = 0; other < THREE; other++) others &= other == who || same_file(r, &as_it_was, other);
-    double slides = feet_slide(r, who);
-    int right = only_there(r, who, from, until) && others;
-    if (!right) printf("  others as they were: %d\n", others);
-    check(right, what);
-    right = body_is_sound(r, who);
-    if (slides > STANDS) printf("  a standing foot slides by %.5f m a frame\n", slides);
-    check(right && slides <= STANDS, what);
-}
 static double apart(struct place a, struct place b) { return length_of(off(a, b)); }
 /* How far joints of hers are at most from where they were at another moment, seen from her hips; m. */
 static double from_moment(const struct result *r, int who, int f, double moment, int first_bone, int last_bone)
@@ -49,13 +36,13 @@ static void a_part_is_turned(void)
     struct place ahead = turned_by(p.round[SPINE2], (struct place){ 0, 0, 1 });
     check(fabs(ahead.x) < 0.001 && ahead.z > 0.9, "her chest faces the audience");
     check(apart(moved_by(&r, ELDREDA, 0, 380, ALL), (struct place){ 0 }) == 0 && moved_by(&r, ELDREDA, 0, 380, FOOT).x == 0, "her hips and feet stay as they were");
-    nothing_else(&r, ELDREDA, 290, 480, "a chest is turned, and nothing else");
+    nothing_else_of(&r, ELDREDA, 290, 480, "a chest is turned, and nothing else");
     free_result(&r);
     r = changed("change 290-480 Lindverne left-arm turn 15 front\n", "arm");
     struct posed is = at_frame(&r, LINDVERNE, 1, 380), was = at_frame(&as_it_was, LINDVERNE, 1, 380);
     struct place goes = off(is.at[HAND], is.at[UPPER_ARM]), went = turned_by(round_about((struct place){ 0, 0, 1 }, 15), off(was.at[HAND], was.at[UPPER_ARM]));
     check(apart(goes, went) < 0.0005, "a whole arm goes round an axis of the stage, in Moonlit too");
-    nothing_else(&r, LINDVERNE, 290, 480, "an arm is turned, and nothing else");
+    nothing_else_of(&r, LINDVERNE, 290, 480, "an arm is turned, and nothing else");
     free_result(&r);
 }
 
@@ -75,7 +62,7 @@ static void she_is_elsewhere(void)
     check(fabs(moved_by(&r, ELDREDA, 0, 390, ALL).y + 0.05) < 0.0001 && apart(moved_by(&r, ELDREDA, 0, 390, FOOT), (struct place){ 0 }) < 0.0001, "her hips sink, and her feet stay");
     struct posed is = at_frame(&r, ELDREDA, 0, 390), was = at_frame(&as_it_was, ELDREDA, 0, 390);
     check(knee_bends(&is, 0) > knee_bends(&was, 0) + 5, "it is her knees that bend for it");
-    nothing_else(&r, ELDREDA, 290, 480, "she sinks, and does nothing else");
+    nothing_else_of(&r, ELDREDA, 290, 480, "she sinks, and does nothing else");
     free_result(&r);
 
     r = changed("change 290-480 Dracaene right-arm place up 0.04 own-front 0.03\n", "hand");
@@ -84,11 +71,11 @@ static void she_is_elsewhere(void)
     double small_bone = track_at(&r.dances[DRACAENE][0], 0, ELBOW + RIGHT, 390 - BEGINS)[1] / LARGER[DRACAENE] - built[ELBOW + RIGHT].place.y;
     if (fabs(small_bone - ELBOW_GOES * elbow_bends(&is, 1) * PI / 180) > 0.0005) printf("  the small bone is %.5f m off\n", small_bone - ELBOW_GOES * elbow_bends(&is, 1) * PI / 180);
     check(fabs(small_bone - ELBOW_GOES * elbow_bends(&is, 1) * PI / 180) <= 0.0005, "the small bone at her elbow goes with it as it always does");
-    nothing_else(&r, DRACAENE, 290, 480, "a hand is moved, and nothing else");
+    nothing_else_of(&r, DRACAENE, 290, 480, "a hand is moved, and nothing else");
     free_result(&r);
     r = changed("change 290-480 Dracaene right-arm turn 40 front\n", "lifted");
     check(moved_by(&r, DRACAENE, 0, 390, UPPER_ARM + RIGHT).y > 0.005, "a shoulder goes up with an arm that is lifted");
-    nothing_else(&r, DRACAENE, 290, 480, "an arm is lifted, and nothing else");
+    nothing_else_of(&r, DRACAENE, 290, 480, "an arm is lifted, and nothing else");
     free_result(&r);
 }
 
@@ -104,7 +91,7 @@ static void it_is_larger(void)
         right &= fabs(now - 1.5 * before) < 0.05;
     }
     check(right, "each turn is so many times as far from the pose that was named");
-    nothing_else(&r, ELDREDA, 290, 480, "a turn is larger, and nothing else");
+    nothing_else_of(&r, ELDREDA, 290, 480, "a turn is larger, and nothing else");
     free_result(&r);
 
     r = changed("change 275-505 Eldreda body steps 1.3 comes 20 goes 14\n", "longer");
@@ -112,7 +99,7 @@ static void it_is_larger(void)
     right = fabs(is.at[ALL].x - first.at[ALL].x - 1.3 * (was.at[ALL].x - first.at[ALL].x)) < 0.0005;
     for (int side = 0; side <= RIGHT; side += RIGHT) right &= fabs(is.at[FOOT + side].x - first.at[ALL].x - 1.3 * (was.at[FOOT + side].x - first.at[ALL].x)) < 0.0005;
     check(right, "her hips and her feet go so many times as far from where she began");
-    nothing_else(&r, ELDREDA, 275, 505, "steps are longer, and nothing else");
+    nothing_else_of(&r, ELDREDA, 275, 505, "steps are longer, and nothing else");
     free_result(&r);
 
     r = changed("change 290-350 Dracaene right-arm arc 1.6\nchange 298-332 Lindverne right-leg arc 1.5\n", "wider");
@@ -169,7 +156,7 @@ static void it_is_taken_from_elsewhere(void)
     int right = 1;
     for (int outfit = 0; outfit < 2; outfit++) for (int f = 340; f < 440; f += 10) { struct posed p = at_frame(&r, ELDREDA, outfit, f), other = at_frame(&as_it_was, DRACAENE, outfit, f); right &= fabs(elbow_bends(&p, 0) - elbow_bends(&other, 0)) < 0.05 && fabs(elbow_bends(&p, 1) - elbow_bends(&other, 1)) < 0.05; }
     check(right, "her arms do what the other's do");
-    nothing_else(&r, ELDREDA, 290, 480, "arms are taken from another, and nothing else changes");
+    nothing_else_of(&r, ELDREDA, 290, 480, "arms are taken from another, and nothing else changes");
     free_result(&r);
 
     r = changed("change 275-505 Dracaene body take 275-505 from Eldreda\n", "whole");
@@ -178,14 +165,14 @@ static void it_is_taken_from_elsewhere(void)
     for (int b = ALL; b <= TOE; b++) most = max(most, apart(is.at[b], was.at[b]));    /* both step alike, as far as each is large */
     if (most > 0.001) printf("  %.4f m\n", most);
     check(most <= 0.001, "steps that are taken from a smaller dancer are as much larger as she is");
-    nothing_else(&r, DRACAENE, 275, 505, "all is taken from another, and nothing slides or jumps");
+    nothing_else_of(&r, DRACAENE, 275, 505, "all is taken from another, and nothing slides or jumps");
     free_result(&r);
 
     r = changed("change 290-410 Lindverne chest,head,arms take 330-450\n", "other-frames");
     check(from_moment(&r, LINDVERNE, 350, 390, SPINE1, SPINE1) < 0.0001, "she does what she does elsewhere in the dance");
     struct posed at = at_frame(&r, LINDVERNE, 0, 350), there = at_frame(&as_it_was, LINDVERNE, 0, 390);
     check(fabs(elbow_bends(&at, 0) - elbow_bends(&there, 0)) < 0.05, "she does what she does elsewhere in the dance");
-    nothing_else(&r, LINDVERNE, 290, 410, "some of her is taken from elsewhere, and nothing else changes");
+    nothing_else_of(&r, LINDVERNE, 290, 410, "some of her is taken from elsewhere, and nothing else changes");
     free_result(&r);
 }
 
@@ -199,7 +186,7 @@ static void it_is_at_another_time(void)
     r = changed("change 280-500 Eldreda chest,head later 8 at 390\n", "overlap");
     struct posed is = at_frame(&r, ELDREDA, 0, 398), then_was = at_frame(&as_it_was, ELDREDA, 0, 390);
     check(fabs(is.own[SPINE1].y - then_was.own[SPINE1].y) < 0.0001 && fabs(is.own[HEAD].y - then_was.own[HEAD].y) < 0.0001, "a chest comes later than her hips");
-    nothing_else(&r, ELDREDA, 280, 500, "a part of her is later, and nothing else changes");
+    nothing_else_of(&r, ELDREDA, 280, 500, "a part of her is later, and nothing else changes");
     free_result(&r);
 
     r = changed("change \"Step to the side\" Eldreda body moving-hold 10\n", "held");
@@ -238,6 +225,22 @@ static void one_on_another(void)
     check(only_there(&first, ELDREDA, 290, 480) && body_is_sound(&first, ELDREDA) && feet_slide(&first, ELDREDA) <= STANDS, "changes on one another keep her sound");
     free_result(&first);
     free_result(&last);
+}
+
+/* While she turns round herself, what is her own left goes with her. */
+static void her_own_goes_with_her(void)
+{
+    struct result r = changed("change 290-480 Eldreda chest turn 20 own-left comes 40 goes 40\n", "own-left");
+    double most = 0;
+    for (int f = 335; f <= 435; f += 10) {
+        struct posed is = at_frame(&r, ELDREDA, 0, f), was = at_frame(&as_it_was, ELDREDA, 0, f);
+        struct turn by_now = then(is.round[SPINE2], undone(was.round[SPINE2]));
+        struct place about = one_long((struct place){ by_now.x, by_now.y, by_now.z }), left = turned_by(faces(yaw(f)), (struct place){ -1, 0, 0 });
+        most = fmax(most, acos(fmin(fabs(about.x * left.x + about.y * left.y + about.z * left.z), 1)) * 180 / PI);
+    }
+    if (most >= 1) printf("  it is turned about a line that is %.1f degrees off her own left\n", most);
+    check(most < 1, "a chest leans to where she faces in each frame, also while she turns");
+    free_result(&r);
 }
 
 static void as_much_as_is_asked(void)
@@ -337,6 +340,7 @@ int main(void)
     it_is_at_another_time();
     a_written_move();
     one_on_another();
+    her_own_goes_with_her();
     as_much_as_is_asked();
     never_on_a_changed_dance();
     on_one_core();

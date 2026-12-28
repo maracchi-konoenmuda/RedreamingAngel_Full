@@ -9,6 +9,7 @@
 #include "memory.h"
 #include "npz.h"
 #include "reading_file.h"
+#include "steady.h"
 #include <intrin.h>
 #include <windows.h>
 #include <math.h>
@@ -106,10 +107,32 @@ bool seen_open(const wchar_t *path, const char *dancer, struct seen *s, char why
     memcpy(s->names, r.bones.names, s->joints * sizeof *s->names);
     take_way(s, &r.one, NULL, &s->one);
     for (int way = 0; way < WAYS; way++) take_way(s, &r.ways[way], r.points[way], &s->ways[way]);
+    steady_make_one(s);
     s->hidden = room_for(s->pictures, sizeof *s->hidden);
     for (int p = 0; p < s->pictures; p++) s->hidden[p] = (r.doubts[p] & (HIDDEN | NOT_FOUND)) != 0;
     reading_close(&r);
     return true;
+}
+
+bool seen_is_of_read(const wchar_t *outlines)
+{
+    static const wchar_t ENDS[] = L".outlines";
+    size_t length = wcslen(outlines), of_it = _countof(ENDS) - 1;
+    return length > of_it && !wcscmp(outlines + length - of_it, ENDS);
+}
+
+bool seen_open_of_read(const wchar_t *folder, const char *dancer, double begins, struct seen *s, char why[REASON_ROOM])
+{
+    static const double SAME = 0.5 / FRAMES_A_SECOND;        /* s; half a picture */
+    wchar_t path[2 * MAX_PATH], wide[TEXT_ROOM];
+    char wrong[REASON_ROOM];
+    MultiByteToWideChar(CP_UTF8, 0, dancer, -1, wide, TEXT_ROOM);
+    if (_snwprintf_s(path, _countof(path), _TRUNCATE, L"%s/%s.reading", folder, wide) < 0) return refuse(why, "as the path of a reading of hers is too long");
+    if (!seen_open(path, dancer, s, wrong)) return refuse(why, "as %s.reading cannot be used: %s", dancer, wrong);
+    if (fabs(s->begins - begins) <= SAME) return true;
+    refuse(why, "as %s.reading begins at %.3f s of the song, and by the dance's text at %.3f", dancer, s->begins, begins);
+    seen_free(s);
+    return false;
 }
 
 /* ---- An earlier reading ---- */

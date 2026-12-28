@@ -171,6 +171,20 @@ static double feet_slide(const struct result *r, int who)
 }
 static const double STANDS = 0.0002;                                  /* m a frame; so much a dance's numbers leave open */
 
+/* What holds for every change of one dancer, whatever it is; from and until: its first and last frame, which stay. */
+static void nothing_else_of(const struct result *r, int who, int from, int until, const char *what)
+{
+    int others = 1;
+    for (int other = 0; other < THREE; other++) others &= other == who || same_file(r, &as_it_was, other);
+    double slides = feet_slide(r, who);
+    int right = only_there(r, who, from, until) && others;
+    if (!right) printf("  others as they were: %d\n", others);
+    check(right, what);
+    right = body_is_sound(r, who);
+    if (slides > STANDS) printf("  a standing foot slides by %.5f m a frame\n", slides);
+    check(right && slides <= STANDS, what);
+}
+
 /* By how many degrees a bone is turned further to its left than it was, seen from above. */
 static double turned_further(const struct result *r, int who, int outfit, int f, int bone)
 {

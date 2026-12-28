@@ -4,6 +4,7 @@
  * Test:   tests/2_carry/test_carry.c */
 #include "onto_her.h"
 #include "bend.h"
+#include "heel.h"
 #include "memory.h"
 #include "wrists.h"
 #include <stdlib.h>
@@ -191,6 +192,15 @@ static void turn_like_there(const struct onto *o, const struct posed *they, doub
     }
     int hips = to->is[HIPS];
     she->place[hips] = plus_times(times(they->place[from->is[HIPS]], o->larger), UPWARDS, o->higher - lower);
+    posed_follow(she);
+    for (int side = 0; side < SIDES; side++) {                       /* her shoes may be higher than those of the stored figure */
+        int foot = to->is[on_side(FOOT, side)];
+        double high = they->at[from->is[on_side(TOE, side)]].y - o->theirs[side].high;
+        struct quat was = she->round[foot], held = heel_held(to, side, was, high * o->larger, from);
+        struct quat *toes = &she->turn[to->is[on_side(TOE, side)]];
+        she->turn[foot] = unit_quat(both(back(she->round[to->parent[foot]]), held));
+        *toes = unit_quat(both(both(back(held), was), *toes));       /* they stay as they were in the room */
+    }
     for (int side = 0; side < SIDES && !o->as_large; side++) {
         struct quat *toes = &she->turn[to->is[on_side(TOE, side)]];
         *toes = unit_quat(both(*toes, shortest(o->own[side].up, o->flat[side])));

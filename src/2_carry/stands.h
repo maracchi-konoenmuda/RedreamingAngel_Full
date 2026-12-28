@@ -13,4 +13,5 @@ struct said_of_feet { struct stretch of; const struct foot_text *lines; int coun
 
 /* larger: how long her leg is on the skeleton that the movement is stored on, against the AI model's. */
 void stands_find(const struct taken *t, double larger, const struct said_of_feet *said, struct stands feet[SIDES]);
+double stands_floor(const double *high, int count);    /* where the floor is for a foot that is so high in each frame */
 void stands_free(struct stands feet[SIDES]);

@@ -5,6 +5,7 @@
 #include "onto_stored.h"
 #include "even.h"
 #include "feet.h"
+#include "heel.h"
 #include "legs.h"
 #include "limbs.h"
 #include "memory.h"
@@ -16,7 +17,6 @@
  * Coming in or going out over fewer frames she is seen to be pulled from the one dance into the other, over more less of the section is as it was read. */
 static const double COMES_FROM = IN_FROM, COMES = IN_OVER, GOES = OUT_FROM, GONE_BEFORE = OUT_BEFORE;
 static const double GOES_LATER = 0.6;                                          /* of how much later a bone comes in than her hips. By 1 the hands would not be gone by the end */
-static const double NECK_WITH_HEAD = 0.5;                                      /* of the way from the chest to the head, by which a neck is turned: the reading has it too stiff */
 static const double HAND_CALMED = 0.035;                                       /* s; an upper arm half as much. By more a quick hand gets round corners, by less it goes on shaking */
 enum { STANDS_AT_LEAST = 6, STEPS_AT_LEAST = 6 };                              /* frames: a shorter stand near the edge does not hold a foot back, and after a later one no time is left for a step */
 enum { SPEED_IN = 12, SPEED_OUT = 10, SPEED_LASTS = 18 };                      /* frames in which what is left of a difference at the edges goes, and of another speed there: over fewer it is seen as a jerk */
@@ -95,10 +95,8 @@ static struct quat held_out(const struct skeleton *s, int part)
 /* How each part is turned in the room; near the ends it goes over into the movement as it is. NULL for one that goes by what it hangs on. */
 static void take_world(const struct skeleton *s, const struct taken *t, struct quat *const as_it_is[PARTS_OF_BODY], struct stretch of, struct quat *world[PARTS_OF_BODY])
 {
-    struct quat *neck = room_for(t->count, sizeof *neck);
-    for (int f = 0; f < t->count; f++) neck[f] = mix_quats(near_to(t->turns[SPINE2][f], t->turns[HEAD][f]), t->turns[HEAD][f], NECK_WITH_HEAD);
     for (int part = 0; part < PARTS_OF_BODY; part++) {
-        const struct quat *read = part == NECK ? neck : t->turns[part];
+        const struct quat *read = t->turns[part];
         if (!read) continue;
         struct quat own = both(held_out(s, part), s->round[s->is[part]]);
         world[part] = room_for(t->count, sizeof *world[part]);
@@ -106,22 +104,21 @@ static void take_world(const struct skeleton *s, const struct taken *t, struct q
         turns_same_way_round(world[part], t->count);
         for (int f = 0; f < t->count; f++) world[part][f] = mix_quats(as_it_is[part][f], world[part][f], how_much(of, part, f));
     }
-    free(neck);
 }
 
 /* ---- Hips and feet ---- */
 
-struct legs_at { struct vec *hips, *ankles[SIDES], *offs[SIDES]; };    /* m; offs: from the hips to where the thighs begin */
+struct legs_at { struct vec *hips, *ankles[SIDES], *balls[SIDES], *offs[SIDES]; };    /* m; balls: of the dancer's feet, which are not as long as ours; offs: from the hips to where the thighs begin */
 
 static void legs_begin(struct legs_at *l, int count)
 {
     l->hips = room_for(count, sizeof *l->hips);
-    for (int side = 0; side < SIDES; side++) { l->ankles[side] = room_for(count, sizeof *l->ankles[side]); l->offs[side] = room_for(count, sizeof *l->offs[side]); }
+    for (int side = 0; side < SIDES; side++) { l->ankles[side] = room_for(count, sizeof *l->ankles[side]); l->balls[side] = room_for(count, sizeof *l->balls[side]); l->offs[side] = room_for(count, sizeof *l->offs[side]); }
 }
 static void legs_end(struct legs_at *l)
 {
     free(l->hips);
-    for (int side = 0; side < SIDES; side++) { free(l->ankles[side]); free(l->offs[side]); }
+    for (int side = 0; side < SIDES; side++) { free(l->ankles[side]); free(l->balls[side]); free(l->offs[side]); }
 }
 
 /* As large as the stored figure's legs are, and on the floor. */
@@ -133,19 +130,53 @@ static struct vec as_read(const struct on_stage *who, const struct figure *figur
     return (struct vec){ v.x * larger + by.x, high + larger * (v.y - READ_ANKLE * who->taken.feet), v.z * larger + by.z };
 }
 
-static void take_legs(const struct on_stage *who, const struct figure *figure, const struct vec *added, const struct quat *pelvis, struct legs_at *l)
+/* A foot that the dance's text has elsewhere: all of a stand is as far off as she is in its middle, and the step before takes the foot there. So it does not slide, and each step is as much longer as is wanted. */
+static void feet_elsewhere(const struct stands *stands, const struct vec *elsewhere, int count, struct vec *foot)
 {
+    if (!stands->count) { memcpy(foot, elsewhere, count * sizeof *foot); return; }
+    for (int f = 0, next = 0; f < count; f++) {
+        while (next < stands->count && stands->runs[next].after <= f) next++;
+        struct run to = stands->runs[min(next, stands->count - 1)], from = stands->runs[max(next - 1, 0)];
+        double gone = f >= to.first ? 1 : eased((double)(f - from.after) / (to.first - from.after));
+        foot[f] = mix_vecs(elsewhere[(from.first + from.after) / 2], elsewhere[(to.first + to.after) / 2], next ? gone : 1);
+    }
+}
+
+static void take_legs(const struct on_stage *who, const struct figure *figure, const struct way *way, const struct stands stands[SIDES], const struct quat *pelvis, struct legs_at *l)
+{
+    struct vec *foot = room_for(who->taken.count, sizeof *foot);
     const struct skeleton *s = figure->s;
     struct quat built = back(s->round[s->is[PELVIS]]);
     for (int f = 0; f < who->taken.count; f++) {
         struct vec hips = { 0 };
         for (int side = 0; side < SIDES; side++) {
-            l->ankles[side][f] = as_read(who, figure, added, leg_on(AT_ANKLE, side), f);
             l->offs[side][f] = turn_vec(both(pelvis[f], built), minus(s->at[s->is[on_side(THIGH, side)]], s->at[s->is[PELVIS]]));
-            hips = plus(hips, minus(as_read(who, figure, added, leg_on(AT_LEG, side), f), l->offs[side][f]));
+            hips = plus(hips, minus(as_read(who, figure, way->added, leg_on(AT_LEG, side), f), l->offs[side][f]));
         }
         l->hips[f] = times(hips, 1.0 / SIDES);
     }
+    for (int side = 0; side < SIDES; side++) {
+        feet_elsewhere(&stands[side], way->elsewhere, who->taken.count, foot);
+        for (int f = 0; f < who->taken.count; f++) {
+            foot[f] = plus(minus(way->added[f], way->elsewhere[f]), foot[f]);
+            l->ankles[side][f] = as_read(who, figure, foot, leg_on(AT_ANKLE, side), f);
+            l->balls[side][f] = as_read(who, figure, foot, leg_on(AT_BALL, side), f);
+        }
+    }
+    free(foot);
+}
+
+/* Feet of the reading, before they go over into the movement as it is. The floor is where the ball of that foot mostly is; the lowest are wrong ones. */
+static void hold_heels(const struct skeleton *s, struct taken *t)
+{
+    double *high = room_for(t->count, sizeof *high), larger = leg_long(s, LEFT) / READ_LEG;
+    for (int side = 0; side < SIDES; side++) {
+        struct quat *turns = t->turns[on_side(FOOT, side)], built = s->round[s->is[on_side(FOOT, side)]];
+        for (int f = 0; f < t->count; f++) high[f] = t->joints[leg_on(AT_BALL, side)][f].y * larger;
+        double floor_is = stands_floor(high, t->count);
+        for (int f = 0; f < t->count; f++) turns[f] = unit_quat(both(heel_held(s, side, both(turns[f], built), high[f] - floor_is, NULL), back(built)));
+    }
+    free(high);
 }
 
 /* ---- The movement as it is, in the room ---- */
@@ -270,7 +301,7 @@ static double foot_over(const struct stands *feet, struct stretch of, int f, dou
     return left < n - GOES ? all : eased((double)(f - left) / (n - 1 - left));
 }
 
-static void carry_one(struct on_stage *who, const struct figure *figure, const struct beside *beside, struct stretch of, const struct vec *added)
+static void carry_one(struct on_stage *who, const struct figure *figure, const struct beside *beside, struct stretch of, const struct way *way)
 {
     const struct skeleton *s = figure->s;
     struct quat *world[PARTS_OF_BODY] = { 0 };
@@ -284,6 +315,7 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
     movement_take(&who->movement, s, of.first, n, &who->moves);
     who->moved = room_for(s->count, sizeof *who->moved);
     take_as_it_is(s, &who->moves, &is);
+    hold_heels(s, &who->taken);
     take_world(s, &who->taken, is.world, of, world);
     for (int f = 0; f < n; f++) share[f] = how_much(of, CLAVICLE, f);
     shoulders_raise(s, world, share, who->shoulders, n);
@@ -291,9 +323,9 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
     elbows_as_hinges(s, world, n);
 
     legs_begin(&l, n);
-    take_legs(who, figure, added, world[PELVIS], &l);
     stands_find(&who->taken, leg_long(s, LEFT) / READ_LEG, &who->said, stands);
-    feet_set_down(s, l.ankles, l.hips, (struct quat *[SIDES]){ world[on_side(FOOT, LEFT)], world[on_side(FOOT, RIGHT)] }, stands, &is.ends, &who->said);
+    take_legs(who, figure, way, stands, world[PELVIS], &l);
+    who->stance = feet_set_down(s, l.ankles, l.balls, l.hips, (struct quat *[SIDES]){ world[on_side(FOOT, LEFT)], world[on_side(FOOT, RIGHT)] }, stands, &is.ends, &who->said);
     for (int f = 0; f < n; f++) {
         double begins = of.free_in ? 0 : 1 - eased((f - COMES_FROM) / COMES), ends = of.free_out ? 0 : eased((f - (n - GOES)) / (GOES - GONE_BEFORE));
         l.hips[f] = plus(times(l.hips[f], 1 - begins - ends), times(is.hips[f], begins + ends));
@@ -335,7 +367,7 @@ void onto_stored(struct on_stage *all, int count, const struct stored *stored, c
         int hips = stored->skeleton.is[HIPS];
         movement_take(&all[i].movement, &stored->skeleton, of.first, 1, &ends[0]);
         movement_take(&all[i].movement, &stored->skeleton, of.first + of.count, 1, &ends[1]);
-        ways[i] = (struct way){ .hips = all[i].taken.joints[AT_HIPS], .strides = leg_long(&stored->skeleton, LEFT) / READ_LEG * all[i].larger, .legs = all[i].taken.legs_rounded, .larger = all[i].larger,
+        ways[i] = (struct way){ .dancer = i, .hips = all[i].taken.joints[AT_HIPS], .strides = leg_long(&stored->skeleton, LEFT) / READ_LEG * all[i].larger, .legs = all[i].taken.legs_rounded, .larger = all[i].larger,
                                 .before = plus_times(all[i].mark, ends[0].places[hips][0], all[i].larger), .after = plus_times(all[i].mark, ends[1].places[hips][0], all[i].larger) };
         moves_free(&ends[0]);
         moves_free(&ends[1]);
@@ -343,7 +375,7 @@ void onto_stored(struct on_stage *all, int count, const struct stored *stored, c
     ways_find(ways, count, of, text);
     int i;    /* OpenMP gives each core one of its own */
 #pragma omp parallel for schedule(dynamic, 1)
-    for (i = 0; i < count; i++) carry_one(&all[i], &figure, beside, of, ways[i].added);
-    for (i = 0; i < count; i++) free(ways[i].added);
+    for (i = 0; i < count; i++) carry_one(&all[i], &figure, beside, of, &ways[i]);
+    for (i = 0; i < count; i++) { free(ways[i].added); free(ways[i].elsewhere); }
     free(figure.still);
 }
