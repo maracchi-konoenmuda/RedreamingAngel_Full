@@ -13,4 +13,5 @@ void controls_pass(double seconds);          /* moves the camera, and drives who
 
 const struct camera *controls_camera(void);
 bool controls_bare(void);                    /* only the stage and the dancers are to be shown, without any marking or writing */
+bool controls_round(void);                   /* the dancers are drawn by their finer surface, and not by the triangles of the game */
 const POINT *controls_mouse(void);           /* NULL while nothing under it is to be told of */

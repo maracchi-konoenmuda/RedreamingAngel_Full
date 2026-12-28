@@ -1,0 +1,24 @@
+# What stays sharp and what gets round on the dancers of ReDreaming Angel, where the review room cannot tell by itself. It reads this
+# file when it starts, because it is called like the dance's text beside it. A line that begins with # is left out.
+#
+# The review room bends the few flat triangles of the figures, so that limbs, cheeks and hair get round (F8 switches that off and on).
+# By itself it keeps an edge where two triangles are turned against each other by more than 75 degrees, or by more than 25 if the game's
+# own light breaks there too; and it leaves cut stones, eyes, brows, and what lies close under something else as they are.
+#
+# TO CHANGE A PLACE, add one line below, and start the review room again:
+#
+#     sharp  <dancer>  bone      <name>        all that hangs mostly on this bone stays as in the game, with all its flat sides
+#     round  <dancer>  bone      <name>        all of it gets round, its edges too
+#     sharp  <dancer>  material  <name>        the same for all that is made of this material
+#     round  <dancer>  material  <name>
+#
+# In a name * stands for any letters and ? for one; * as the dancer stands for all three. The last line that fits counts, and what is
+# said of a bone goes before what is said of a material. For example, without the #:
+#
+#     sharp  Dracaene   bone      Ctr_Cpl_?_Hairpin*
+#     sharp  Eldreda    bone      *L Foot
+#     sharp  Lindverne  material  MAT_Lindverne_Body_2_UI
+#
+# Bones that are asked for most: *L Hand, *L Finger*, *L Forearm, *L UpperArm, *L Calf, *L Foot, *L Toe0, *Head, *Spine* (R for the right).
+# Hair, skirts, capes, bows and hairpins have bones of their own, with such a word in their names. The line "swing" in the script of a
+# hidden run lists those that swing (src/5_play/README.md).

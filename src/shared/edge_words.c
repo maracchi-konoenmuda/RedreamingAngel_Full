@@ -17,7 +17,7 @@ static const char *take_line(char *line, struct edge_line *to)
     size_t length = strlen(line);
     while (length && strchr(" \t\r\n", line[length - 1])) line[--length] = 0;
     if (sscanf(line, "%15s %63s %15s %n", are, to->who, kind, &name) != 3 || !name || !line[name])
-        return "it needs sharp or round, a dancer, bone or material, and a name, as in: sharp Eldreda bone *Horn*";
+        return "it needs sharp or round, a dancer, bone or material, and a name, as in: sharp * bone *Horn*";
     to->are = !strcmp(are, "sharp") ? EDGES_SHARP : !strcmp(are, "round") ? EDGES_ROUND : EDGES_AS_FOUND;
     if (to->are == EDGES_AS_FOUND) return "a line begins with sharp or round.";
     to->by_bone = !strcmp(kind, "bone");
