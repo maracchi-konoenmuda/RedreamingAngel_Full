@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe` and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\camera.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe` and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -159,6 +159,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Step | What happens | Where |
 |---|---|---|
 | Separating | the dance is taken out of the earlier project's characters, and the clips of combat go; needed once | [`src/0_separate/`](src/0_separate/README.md) |
+| Camera | how the video's camera moved is measured by the room; needed once | [`src/1_camera/`](src/1_camera/README.md) |
 | Reading | the dancers' movement is read from the video, section by section | [`src/1_read/`](src/1_read/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | [`src/2_carry/`](src/2_carry/README.md) |
 | Changing | a move goes as somebody wishes: at another time, elsewhere, turned, larger, mirrored, or taken from elsewhere | [`src/2_change/`](src/2_change/README.md) |
