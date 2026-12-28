@@ -29,3 +29,57 @@ texture CampusLead_Body_Map1_D
 leave all  hair, skin and what is worn below
 texture CampusLead_Moonlit_Body_Map1_D
 leave all  hair, skin and what is worn below
+
+# ---- What is mended: the stairs that the survey found, in both outfits. The owner looked at old and new on 28 December 2026 and chose the new ----
+
+texture Sunbringer_Body1_D
+mend along 160 1792 192 192  stairs along an edge
+mend along 64 736 192 192  stairs along an edge
+mend along 480 1600 192 192  stairs along an edge
+mend along 1440 128 192 192  stairs along an edge
+mend along 64 992 192 192  stairs along an edge
+mend along 288 1632 192 192  stairs along an edge
+texture Sunbringer_Body2_D
+mend along 1376 0 192 192  stairs along an edge
+mend along 1216 1152 192 192  stairs along an edge
+texture Sunbringer_Moonlit_Body_Map1_D
+mend along 1408 1600 192 192  stairs along an edge
+texture Sunbringer_Moonlit_Body_Map2_D
+mend along 1568 1216 192 192  stairs along an edge
+mend along 1856 1248 192 192  stairs along an edge
+mend along 1408 1088 192 192  stairs along an edge
+mend along 1536 640 192 192  stairs along an edge
+mend along 1024 992 192 192  stairs along an edge
+mend along 832 672 192 192  stairs along an edge
+mend along 1088 672 192 192  stairs along an edge
+mend along 1472 832 192 192  stairs along an edge
+mend along 576 1632 192 192  stairs along an edge
+mend along 928 1568 192 192  stairs along an edge
+texture Lindverne_Body_Map1_D
+mend along 1664 1376 192 192  stairs along an edge
+mend along 1696 1728 192 192  stairs along an edge
+mend along 64 1120 192 192  stairs along an edge
+mend along 1504 1312 192 192  stairs along an edge
+mend along 96 1728 192 192  stairs along an edge
+mend along 1792 1568 192 192  stairs along an edge
+mend along 1600 1824 192 192  stairs along an edge
+texture Lindverne_Body_Map2_D
+mend along 1760 1536 192 192  stairs along an edge
+mend along 1248 1856 192 192  stairs along an edge
+texture Lindverne_Moonlit_Body_Map1_D
+mend along 576 1856 192 192  stairs along an edge
+mend along 768 1856 192 192  stairs along an edge
+mend along 352 1856 192 192  stairs along an edge
+mend along 128 1856 192 192  stairs along an edge
+texture Lindverne_Moonlit_Body_Map2_D
+mend along 1120 1408 192 192  stairs along an edge
+texture CampusLead_Body_Map2_D
+mend along 256 1664 192 192  stairs along an edge
+mend along 608 832 192 192  stairs along an edge
+mend along 992 736 192 192  stairs along an edge
+mend along 288 1472 192 192  stairs along an edge
+mend along 1856 1792 192 192  stairs along an edge
+mend along 1696 1056 192 192  stairs along an edge
+texture CampusLead_Moonlit_Body_Map3_D
+mend along 0 3104 192 192  stairs along an edge
+mend along 0 3328 192 192  stairs along an edge
