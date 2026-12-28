@@ -7,13 +7,15 @@
 #include "in_body.h"
 #include "worn.h"
 
-enum arm_part { UPPER, HAND, WRIST, ARM_PARTS = WRIST + PARTS_OF_WRIST };    /* what turns if an elbow goes out; the forearm goes along */
+enum arm_part { UPPER, HAND, WRIST, FORE = WRIST + PARTS_OF_WRIST, ARM_PARTS };    /* what turns if an elbow goes out; and the forearm by itself, only if the hand comes out */
 
 struct within { int side, point; struct vec place; struct nearest near_by; };
+struct arm_goes { double out, ahead, up; };                  /* rad, by which an elbow goes out; and m, by which the hand comes ahead of her and up */
 struct shot {                                                /* one frame */
     struct pose pose;
     struct vector *body, *arms;
     struct quat arm_was[SIDES][ARM_PARTS];
+    struct arm_goes goes[SIDES], laid[SIDES];                /* how each arm is to go, and how it lies in the pose now */
     struct lag lag[SIDES];
     struct giving giving[SIDES];
     struct giving wished[SIDES], set[SIDES];                 /* with which giving her chest lies in the pose and the body now: as it was asked for, and as far as that may go */
@@ -24,6 +26,7 @@ struct shot {                                                /* one frame */
 struct shots {
     struct worn *w;
     const struct character *her;
+    bool has_chest;                                          /* else nothing of her gives way, and only an arm can */
     struct chest chests[SIDES];
     struct drawn_body body;
     double *of_chest;                                        /* of each triangle, how much of 1 the bones of her chest carry */
@@ -42,7 +45,7 @@ struct shots {
 };
 struct at_work { struct matrix *moved; bool *marked; };      /* room for one core */
 
-/* first, count: counted from the first that worn looks at. Her chest lags behind in them already, and does not give way yet. */
+/* first, count: counted from the first that worn looks at. Her chest lags behind in them already, and does not give way yet. own: NULL for whom no chest goes along. */
 bool shots_begin(struct shots *shots, struct worn *worn, const struct own_clips *own, int first, int count, char why[REASON_ROOM]);
 void shots_end(struct shots *shots);
 struct at_work work_begin(const struct shots *shots);
@@ -57,6 +60,7 @@ struct ahead_of shot_seen(const struct shots *shots, const struct pose *pose);  
  * A frame in which nothing has moved since is not asked again. */
 void shots_find_within(struct shots *shots, const bool *wanted);
 
-static const double IS_BESIDE = 1e-5;        /* rad; what goes out less stays as it is */
-/* At both ends it goes over into what is there, but for where the dance itself begins or ends. goes_out: rad; only where an elbow goes out are her arms laid on it too. */
-void shots_lay_on_dance(struct shots *shots, double *goes_out[SIDES]);
+static const double IS_BESIDE = 1e-5;        /* rad, or m; what goes out less stays as it is */
+static inline double hand_goes(const struct arm_goes *a) { return hypot(a->ahead, a->up); }
+/* At both ends it goes over into what is there, but for where the dance itself begins or ends. Only where an elbow goes out or a hand comes out are her arms laid on it too. */
+void shots_lay_on_dance(struct shots *shots);

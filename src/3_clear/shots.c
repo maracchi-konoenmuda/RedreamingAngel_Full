@@ -20,10 +20,10 @@ static bool moves_right(const char *bone) { return moves_chest(bone) && strstr(b
 static bool moves_upper(const char *bone) { return name_ends(bone, "UpperArm") || strstr(bone, "_UpArm"); }
 static bool moves_arm(const char *bone)
 {
-    static const char *const ON_BODY[] = { "UpperArm", "Forearm", "Hand", "Finger" }, *const HANGS_ON_IT[] = { "_UpArm", "_ForeArm", "_Forearm", "_Elbow" };
+    static const char *const ON_BODY[] = { "UpperArm", "Forearm", "Hand", "Finger" }, *const HANGS_ON_IT[] = { "_UpArm", "_ForeArm", "_Forearm", "_Elbow", "_Finesse", "_Wristband" };    /* _Finesse: at the wrist; cuffs hang on it */
     const char *name = name_on_body(bone);
-    for (int i = 0; i < _countof(ON_BODY); i++) {
-        if (name && strlen(name) > 2 && !strncmp(name + 2, ON_BODY[i], strlen(ON_BODY[i]))) return true;    /* behind L or R */
+    for (int i = 0; i < _countof(ON_BODY); i++) if (name && strlen(name) > 2 && !strncmp(name + 2, ON_BODY[i], strlen(ON_BODY[i]))) return true;    /* behind L or R */
+    for (int i = 0; i < _countof(HANGS_ON_IT); i++) {
         const char *at = strstr(bone, HANGS_ON_IT[i]);
         if (at && at - bone >= 2 && at[-2] == '_' && (at[-1] == 'L' || at[-1] == 'R')) return true;
     }
@@ -53,7 +53,7 @@ static bool find_ways(struct shots *s)
     s->ahead = turn_vec(sees, ahead);
     s->aside = turn_vec(sees, across(UPWARDS, ahead));
     s->up = turn_vec(sees, UPWARDS);
-    for (int side = 0; side < SIDES; side++) s->inwards[side] = times(s->up, inner(s->chests[side].base, s->aside) < 0 ? 1 : -1);
+    for (int side = 0; side < SIDES && s->has_chest; side++) s->inwards[side] = times(s->up, inner(s->chests[side].base, s->aside) < 0 ? 1 : -1);
     pose_free(&built);
     return whole;
 }
@@ -73,7 +73,7 @@ static void choose_points(struct shots *s)
         s->by_side[i][LEFT] = point_carried(s->her, &s->body.skin, i, moves_left);
         s->by_side[i][RIGHT] = point_carried(s->her, &s->body.skin, i, moves_right);
         bool goes = false;                                   /* with the bones that the four hang on too */
-        for (int k = 0; k < 4 && !goes; k++) {
+        for (int k = 0; k < 4 && !goes && s->has_chest; k++) {
             int bone = (int)s->body.skin.joints[s->body.skin.points[i].joints[k]].bone;
             while (s->body.skin.points[i].weights[k] > 0 && bone >= 0 && !goes) { goes = bone == s->chests[LEFT].parent || bone == s->chests[RIGHT].parent; bone = s->her->bones[bone].parent; }
         }
@@ -112,12 +112,12 @@ void shot_set_chest(const struct shots *s, struct shot *shot, struct at_work *k)
 {
     if (shot->is_set && !memcmp(shot->wished, shot->giving, sizeof shot->wished)) { memcpy(shot->giving, shot->set, sizeof shot->giving); return; }
     memcpy(shot->wished, shot->giving, sizeof shot->wished);
-    for (int side = 0; side < SIDES; side++) {
+    for (int side = 0; side < SIDES && s->has_chest; side++) {
         chest_set(&s->chests[side], shot->lag[side], s->inwards[side], &shot->giving[side], &shot->pose);
         k->marked[s->chests[side].parent] = true;
     }
-    shot_place_again(s, shot, k, min(s->chests[LEFT].parent, s->chests[RIGHT].parent));
-    skin_place_these(&s->body.skin, shot->pose.places, s->loose, s->loose_count, k->moved, shot->body);
+    if (s->has_chest) shot_place_again(s, shot, k, min(s->chests[LEFT].parent, s->chests[RIGHT].parent));
+    if (s->has_chest) skin_place_these(&s->body.skin, shot->pose.places, s->loose, s->loose_count, k->moved, shot->body);
     memcpy(shot->set, shot->giving, sizeof shot->set);
     shot->is_set = true;
     shot->is_asked = false;
@@ -175,7 +175,7 @@ static void take_shots(struct shots *s)
         struct pose pose;
         if (!pose_create(s->her, &pose)) stop_for_memory();
 #pragma omp for schedule(static)
-        for (f = 0; f < all; f++) {
+        for (f = 0; f < (s->has_chest ? all : 0); f++) {
             pose_take(s->her, clip, (from + f) / (double)clip->rate, &pose);
             pose_place(s->her, (struct spot){ 0 }, &pose);
             for (int side = 0; side < SIDES; side++) {
@@ -201,7 +201,7 @@ static void take_shots(struct shots *s)
         work_end(&k);
     }
     for (int side = 0; side < SIDES; side++) {
-        chest_lags(&s->chests[side], hung[side], all, clip->rate, lags);
+        if (s->has_chest) chest_lags(&s->chests[side], hung[side], all, clip->rate, lags);
         for (f = 0; f < s->count; f++) s->of[f].lag[side] = lags[first - from + f];
         free(hung[side]);
     }
@@ -221,23 +221,25 @@ static void lay_turn(float *keys, int frame, struct turn turn, double share)
     key[0] = (float)q.x, key[1] = (float)q.y, key[2] = (float)q.z, key[3] = (float)q.w;
 }
 
-void shots_lay_on_dance(struct shots *s, double *goes_out[SIDES])
+void shots_lay_on_dance(struct shots *s)
 {
     int first = s->first;
     struct tracks *t = &s->w->tracks;
     int last = (int)t->dance->clip.frames - 1;
     for (int side = 0; side < SIDES; side++) {
         const struct chest *c = &s->chests[side];
-        float *arm[ARM_PARTS], *parent = tracks_keys(t, c->parent, TRACK_TURN), *place[CHEST_BONES], *turn[CHEST_BONES];
-        for (int i = 0; i < ARM_PARTS; i++) arm[i] = s->elbow_can[side] ? tracks_keys(t, s->arm_bones[side][i], TRACK_TURN) : NULL;
-        for (int k = 0; k < CHEST_BONES; k++) { place[k] = tracks_keys(t, c->bones[k], TRACK_POSITION); turn[k] = tracks_keys(t, c->bones[k], TRACK_TURN); }
+        float *arm[ARM_PARTS], *parent = s->has_chest ? tracks_keys(t, c->parent, TRACK_TURN) : NULL, *place[CHEST_BONES] = { 0 }, *turn[CHEST_BONES] = { 0 };
+        for (int i = 0; i < ARM_PARTS; i++) arm[i] = s->elbow_can[side] && s->arm_bones[side][i] >= 0 ? tracks_keys(t, s->arm_bones[side][i], TRACK_TURN) : NULL;
+        for (int k = 0; k < CHEST_BONES && s->has_chest; k++) { place[k] = tracks_keys(t, c->bones[k], TRACK_POSITION); turn[k] = tracks_keys(t, c->bones[k], TRACK_TURN); }
         for (int f = 0; f < s->count; f++) {
             const struct placement *placed = s->of[f].pose.placed;
+            const struct arm_goes *a = &s->of[f].goes[side];
+            bool comes = hand_goes(a) >= IS_BESIDE, goes = comes || a->out >= IS_BESIDE;
             int from_first = first ? f + 1 : OVER_AT_ENDS + 1, from_last = first + s->count - 1 == last ? OVER_AT_ENDS + 1 : s->count - f;
             double share = eased(min(from_first, from_last) / (OVER_AT_ENDS + 1.0));
-            lay_turn(parent, first + f, placed[c->parent].turn, share);
-            for (int k = 0; k < CHEST_BONES; k++) { lay_place(place[k], first + f, placed[c->bones[k]].position, share); lay_turn(turn[k], first + f, placed[c->bones[k]].turn, share); }
-            for (int i = 0; i < ARM_PARTS && goes_out[side][f] >= IS_BESIDE; i++) if (s->arm_bones[side][i] >= 0) lay_turn(arm[i], first + f, placed[s->arm_bones[side][i]].turn, share);
+            if (parent) lay_turn(parent, first + f, placed[c->parent].turn, share);
+            for (int k = 0; k < CHEST_BONES && parent; k++) { lay_place(place[k], first + f, placed[c->bones[k]].position, share); lay_turn(turn[k], first + f, placed[c->bones[k]].turn, share); }
+            for (int i = 0; i < ARM_PARTS; i++) if (arm[i] && (i == FORE ? comes : goes)) lay_turn(arm[i], first + f, placed[s->arm_bones[side][i]].turn, share);
         }
     }
 }
@@ -252,17 +254,18 @@ static bool has_keys(struct tracks *t, const struct chest *c)
 
 bool shots_begin(struct shots *s, struct worn *w, const struct own_clips *own, int first, int count, char why[REASON_ROOM])
 {
-    *s = (struct shots){ .w = w, .her = w->her, .first = w->first + first, .count = count };
+    *s = (struct shots){ .w = w, .her = w->her, .first = w->first + first, .count = count, .has_chest = own };
     for (int side = 0; side < SIDES; side++) {
-        if (!chest_learn(w->her, own, w->tracks.dance->clip.frames, side, &s->chests[side])) return refuse(why, "she has no bones for her chest to go along, or none of her clips moves them.");
-        if (!has_keys(&w->tracks, &s->chests[side])) return refuse(why, "her dance has no movement of its own for the bones of her chest.");
+        if (own && !chest_learn(w->her, own, w->tracks.dance->clip.frames, side, &s->chests[side])) return refuse(why, "she has no bones for her chest to go along, or none of her clips moves them.");
+        if (own && !has_keys(&w->tracks, &s->chests[side])) return refuse(why, "her dance has no movement of its own for the bones of her chest.");
         const struct arm_bones *b = &w->arms[side];
-        const int bones[ARM_PARTS] = { b->upper, b->hand, b->wrist[0], b->wrist[1] };
+        const int bones[ARM_PARTS] = { b->upper, b->hand, b->wrist[0], b->wrist[1], b->fore };
         memcpy(s->arm_bones[side], bones, sizeof bones);
         s->elbow_can[side] = tracks_keys(&w->tracks, b->upper, TRACK_TURN) && tracks_keys(&w->tracks, b->hand, TRACK_TURN);
     }
-    s->spine = s->chests[LEFT].hangs_on;
-    if (s->chests[RIGHT].hangs_on != s->spine || !find_ways(s)) return refuse(why, "both sides of her chest have to hang on one bone, and she needs feet and toes, by which it is seen where ahead is.");
+    s->spine = own ? s->chests[LEFT].hangs_on : character_bone_of_body(w->her, "Spine2");
+    if (s->spine < 0) return refuse(why, "she has no bone \"Spine2\".");
+    if ((own && s->chests[RIGHT].hangs_on != s->spine) || !find_ways(s)) return refuse(why, "both sides of her chest have to hang on one bone, and she needs feet and toes, by which it is seen where ahead is.");
     choose_points(s);
     s->of = room_for(count, sizeof *s->of);
     s->poses = room_for(count, sizeof *s->poses);
