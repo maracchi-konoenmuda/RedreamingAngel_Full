@@ -5,7 +5,7 @@ For whoever builds, reviews or merges a ticket. A subagent does not see the sess
 ## Private files
 
 - `data\` lies in the main folder alone. From a worktree, give the viewer `--data "<main folder>\data"`, and only read there.
-- The repo is public and the material is not: pictures of the dance and of the rehearsal video stay on this computer, out of commits, issues and pull requests.
+- The repo is public and the material is not: pictures of the dance and of the rehearsal video stay on this computer, out of commits, issues and pull requests. The one exception is a question to Gemini, below.
 - Pictures for the owner go into `build\pictures\issue-<number>\` of the worktree, and into the main folder's `build\pictures\` before the worktree is removed.
 - Throw-away scripts lie in the session's scratchpad.
 
@@ -18,6 +18,11 @@ The owner works on this computer meanwhile.
 - Speed is measured as "Measuring" there says, one run at a time. Look first whether a game, a build or a test is running, in other sessions too, and wait for it to end.
 - One single long halt in a measurement: see how busy the SSD is before looking for the fault in the viewer. That was the cause once.
 - Stop only programs that you started, by their process id.
+
+## Judging by eye
+
+- Look yourself first, then ask Gemini 4 Carbon: `sh tests/ask_gemini.sh "<question>" <picture>...`. When it is not left out, how its answer counts and which pictures may go out: `docs/adr/0006-gemini-as-a-second-pair-of-eyes.md`.
+- No other call of `agy`. The hand-over says what was asked and what came back.
 
 ## Building and testing
 
