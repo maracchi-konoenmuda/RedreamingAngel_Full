@@ -256,13 +256,12 @@ static int goes_out(int b) { return is_chest(b) || b == UPPER_ARM || b == HAND |
 static void an_elbow_goes_out(void)
 {
     they_dance_so(ELDREDA, 0, INTO_HER, 300, 420, HER_CLIPS_ARE);
-    double was = most_in(&as_it_was, 0, in_chest, SLEEVES), off_by = 0, turned = 0, jump = 0, furthest = 0, aside = 0;
+    double off_by = 0, turned = 0, jump = 0, furthest = 0, aside = 0;
     check(run_on("dance.txt", "", "--chest Two", "elbow") == 0, "a forearm is deeper in her chest than that can give way");
     struct result r = carried("elbow"), arms;
     check(run_on("dance.txt", "", "Two", "elbow-arms") == 0, "the arms alone are cleared too");
     arms = carried("elbow-arms");
-    was = most_in(&arms, 0, in_chest, SLEEVES);
-    double is = most_in(&r, 0, in_chest, SLEEVES);
+    double was = most_in(&arms, 0, in_chest, SLEEVES), is = most_in(&r, 0, in_chest, SLEEVES);
     for (int f = FIRST; f <= LAST; f++) {
         struct posed a = pose(&arms, ELDREDA, 0, f), b = pose(&r, ELDREDA, 0, f), before = pose(&r, ELDREDA, 0, f - 1), arm_before = pose(&arms, ELDREDA, 0, f - 1);
         off_by = max(off_by, length_of(off(a.at[HAND], b.at[HAND])));

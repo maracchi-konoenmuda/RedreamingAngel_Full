@@ -12,6 +12,7 @@
 #include "read_frames.h"
 #include "result.h"
 #include "written_lines.h"
+#include "said_words.h"
 #include <windows.h>
 #include <locale.h>
 #include <stdio.h>
@@ -69,7 +70,7 @@ static void tell_reach(const struct reach_text *r, const struct dance_text *text
     printf("  the %s hand of %s is %sat %s%s%s", SIDE[r->side], text->dancers[r->dancer].name, never ? "never wholly " : "", WHAT[r->what], r->what == REACHES_HAND ? " " : "", r->what == REACHES_HAND ? r->whose : "");
     if (never) { printf(": the section goes over into what is around it there\n"); return; }
     printf(" from %d to %d", is->held.first + begins, is->held.last + begins);
-    if (is->off > SHORT_NOT_TOLD) printf(", but for up to %.1f cm: %s", is->off * 100, is->too_short ? "the arm does not stretch or bend so far" : "another line has that hand, or the one it goes to, elsewhere");
+    if (is->off > SHORT_NOT_TOLD) printf(", " SAYS_BUT_FOR " up to %.1f cm: %s", is->off * 100, is->too_short ? "the arm does not stretch or bend so far" : "another line has that hand, or the one it goes to, elsewhere");
     printf("\n");
 }
 
@@ -189,9 +190,9 @@ static bool keep_to_readings(const struct dance_text *t, struct stretch *of, cha
     if (taken.last - taken.first + 1 < LEAST_FRAMES) return refuse(why, "of these frames the dance's text names readings of %d to %d only, and %d are needed.", taken.first, taken.last, LEAST_FRAMES);
     for (int from = all.first; from <= all.last; from = piece.last + 1) {
         if (!read_next(t, from, all, &piece)) piece = (struct frames){ all.last + 1, all.last };
-        if (piece.first > from) printf("frames %d to %d stay as they are: the dance's text names no reading of them\n", from, piece.first - 1);
+        if (piece.first > from) printf("frames %d to %d stay" SAYS_STAYS ": the dance's text names no reading of them\n", from, piece.first - 1);
         if (piece.first <= piece.last && piece.first != taken.first)
-            printf("frames %d to %d stay as they are: %s\n", piece.first, piece.last, piece.last - piece.first + 1 < LEAST_FRAMES ? "they do not follow on the others that were read, and are too few by themselves"
+            printf("frames %d to %d stay" SAYS_STAYS ": %s\n", piece.first, piece.last, piece.last - piece.first + 1 < LEAST_FRAMES ? "they do not follow on the others that were read, and are too few by themselves"
                                                                                        : "ask for them by --frames, as they do not follow on the others that were read");
         if (piece.first > piece.last) break;
     }
@@ -224,9 +225,9 @@ static bool run(const struct words *w, char *why)
     if (!cast_open(&cast, &asked, why)) return false;
 
     int begins = dance_text_frame(asked.text->begins) + asked.stretch.first, whole = dance_text_frame(asked.text->begins) + all_of.first;
-    printf("%s: frames %d to %d, by %ls\n", name, begins, begins + asked.stretch.count - 1, asked.reading ? reading : L"the readings that the dance's text names");
-    if (begins > whole) printf("  they come in %d frames later than the section begins, where all of them are calmer\n", begins - whole);
-    if (all_of.first + all_of.count > asked.stretch.first + asked.stretch.count) printf("  they go out %d frames before it ends, where all of them are calmer\n", all_of.first + all_of.count - asked.stretch.first - asked.stretch.count);
+    printf(SAYS_WHICH_FRAMES ", by %ls\n", name, begins, begins + asked.stretch.count - 1, asked.reading ? reading : L"the readings that the dance's text names");
+    if (begins > whole) printf("  they come in %d frames" SAYS_COMES_LATER ", where all of them are calmer\n", begins - whole);
+    if (all_of.first + all_of.count > asked.stretch.first + asked.stretch.count) printf("  they go out %d frames" SAYS_GOES_EARLIER ", where all of them are calmer\n", all_of.first + all_of.count - asked.stretch.first - asked.stretch.count);
     static struct made made[MOST_DANCERS];
     double *share = room_for(asked.stretch.count, sizeof *share);
     carry(&asked, made, share);

@@ -5,6 +5,7 @@
 #include "checks.h"
 #include "memory.h"
 #include "place.h"
+#include "said_words.h"
 #include <windows.h>
 #include <locale.h>
 #include <stdio.h>
@@ -86,7 +87,7 @@ int wmain(int count, wchar_t **word)
     enum verdict verdict = ALL_WELL;
     for (int i = 0; i < text->section_count; i++) if (section == ALL_OF_THEM || section == i) verdict = worse(verdict, look_over(i));
     scene_close(&scene);
-    printf("%s\n", verdict == FAULTS ? "There are faults: look at these places." : verdict == ALL_WELL ? "Nothing is beyond a limit, and everything was looked at."
-                                                                                  : "Nothing is beyond a limit where it could be looked at; but not all of it could.");
+    printf("%s\n", verdict == FAULTS ? SAYS_FAULTS_AT_LAST ": look at these places." : verdict == ALL_WELL ? SAYS_WELL_AT_LAST " a limit, and everything was looked at."
+                                                                                  : SAYS_WELL_AT_LAST " a limit where it could be looked at; but not all of it could.");
     return verdict;
 }

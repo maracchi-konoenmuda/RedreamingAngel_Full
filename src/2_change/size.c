@@ -4,6 +4,7 @@
  * Test:   tests/2_change/test_change.c */
 #include "kinds.h"
 #include "memory.h"
+#include "said_words.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -148,7 +149,7 @@ static void widen_arm(struct change *c, struct posed *p, int side, double wider)
         lacks = fmax(lacks, long_is(minus(to, p->at[arm.end])));
         change_follow_arm(c, p, side, f);
     }
-    if (lacks > TOLD) change_tell(c, "HER %s HAND FALLS SHORT by up to %.0f cm of so wide an arc, as her arm is too short; ", side ? "RIGHT" : "LEFT", lacks * 100);
+    if (lacks > TOLD) change_tell(c, "HER %s HAND " SAYS_TOO_SHORT " by up to %.0f cm of so wide an arc, as her arm is too short; ", side ? "RIGHT" : "LEFT", lacks * 100);
     free(way);
 }
 

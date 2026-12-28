@@ -10,6 +10,7 @@
 #include "even.h"
 #include "goes_along.h"
 #include "memory.h"
+#include "said_words.h"
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -87,7 +88,7 @@ static int tell_left(int dancer, int side, const struct arm_asked *a, struct fra
             double most = 0;
             bool alone = false;
             for (int f = run.first; f < run.after; f++) { most = fmax(most, deep[f]); alone |= a->alone[f]; }
-            printf("  STILL TOO DEEP: %s's %s arm, %s, is up to %.1f cm deep from %d to %d%s\n", d->text->name, SIDE[side], OUTFIT_NAMES[o], most * 100, run.first + begins, run.after - 1 + begins,
+            printf("  " SAYS_STILL " TOO DEEP: %s's %s arm, %s, is up to %.1f cm deep from %d to %d%s\n", d->text->name, SIDE[side], OUTFIT_NAMES[o], most * 100, run.first + begins, run.after - 1 + begins,
                    alone ? ": that hand is in another's" : run.first < ARM_GIVES_WAY || run.after > count - ARM_GIVES_WAY ? ": it goes on so beyond the section, and would have to jump; say --frames, with frames on both sides of there" : "");
             runs++;
         }
@@ -180,7 +181,7 @@ static bool run(const struct anew_words *words, bool chest, char *why)
 {
     if (!anew_open(&all, words, CLEARED, why) || (chest && !is_first_time(why))) return false;
     for (int i = 0; i < all.text->dancer_count; i++) if (!wear_all(i, looked_at(all.of, (int)all.dancers[i].dances[0].clip.frames), why)) return false;
-    printf("%s: frames %d to %d\n", all.section, all.of.first + all.begins, all.of.last + all.begins);
+    printf(SAYS_WHICH_FRAMES "\n", all.section, all.of.first + all.begins, all.of.last + all.begins);
     clear(all.text, all.of, all.begins);
     if (chest && !chests_go_along(all.data, all.text, all.of, all.begins, why)) return false;
     for (int f = all.of.first; chest && f <= all.of.last; f++) all.chest_done[f] = true;

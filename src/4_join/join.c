@@ -8,6 +8,7 @@
 #include "borders.h"
 #include "faces_put.h"
 #include "free_frames.h"
+#include "said_words.h"
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,7 +23,7 @@ static void join_at(const bool *is_free, int count, int border)
     struct border_told told = { 0 };
     enum side side = border_side(is_free, count, border);
     if (side == NO_SIDE_GIVES) {
-        printf("  at frame %d NOTHING is joined: on both sides there are accepted frames, or too few\n", border + all.begins);
+        printf("  at frame %d " SAYS_NOTHING " is joined: on both sides there are accepted frames, or too few\n", border + all.begins);
         return;
     }
     for (int i = 0; i < all.text->dancer_count; i++) for (int o = 0; o < all.dancers[i].outfits; o++) border_join(&tracks[i][o], &all.dancers[i].characters[o], border, side, &told);
@@ -40,18 +41,18 @@ static bool give_faces(const wchar_t *named, const bool *is_free, char *why)
     wchar_t path[PATH_ROOM];
     char because[REASON_ROOM];
     if (named) wcscpy_s(path, PATH_ROOM, named); else keep_faces_name(path, all.dance);
-    if (!named && !result_is_there(path)) { printf("  their faces stay as they are: there is no %ls\n", path); return true; }
+    if (!named && !result_is_there(path)) { printf("  their faces stay" SAYS_STAYS ": there is no %ls\n", path); return true; }
     const struct faces_text *text = faces_text_open(path, all.text, because);
     struct faces *faces = text ? faces_open(&all, text, because) : NULL;
     if (!faces) return refuse(why, "%ls: %s", path, because);
     for (int i = 0; i < all.text->dancer_count; i++) {
         struct dancer *d = &all.dancers[i];
         enum aside aside = eyes_put_aside(faces, text, i, &d->characters[0], &tracks[i][0], all.of, is_free, all.begins);
-        if (aside == CHANGED_BY_ANOTHER) printf("  the eyes of %s stay as they are, though the text turns them aside: somebody changed them since\n", d->text->name);
+        if (aside == CHANGED_BY_ANOTHER) printf("  the eyes of %s stay" SAYS_STAYS ", though the text turns them aside: somebody changed them since\n", d->text->name);
         tracks_settle(&tracks[i][0]);                        /* what comes now has another list of tracks */
         faces_put(&put[i], faces, i, &d->characters[0], &d->dances[0], all.of, is_free);
         for (int end = 0; end < 2; end++) if (put[i].goes_over[end])
-            printf("  the face of %s was another one %s these frames, and goes over into it; the section there needs its faces anew too\n", d->text->name, end ? "after" : "before");
+            printf("  the face of %s " SAYS_WAS_ANOTHER " %s these frames, and goes over into it; the section there needs its faces anew too\n", d->text->name, end ? "after" : "before");
     }
     printf("  their faces go by %ls\n", path);
     faces_close(faces);
@@ -66,7 +67,7 @@ static bool run(const struct anew_words *words, const wchar_t *faces, bool joins
         tracks_begin(&tracks[i][o], &all.dancers[i].dances[o], o + 1 < all.dancers[i].outfits ? &all.dancers[i].dances[o + 1] : NULL);
     bool *is_free = free_frames(all.text, count);
     for (int f = 0; inside && f < count; f++) is_free[f] = is_free[f] && f >= all.of.first && f <= all.of.last;
-    printf("%s: frames %d to %d\n", all.section, all.of.first + all.begins, all.of.last + all.begins);
+    printf(SAYS_WHICH_FRAMES "\n", all.section, all.of.first + all.begins, all.of.last + all.begins);
     if (joins && all.of.first) join_at(is_free, count, all.of.first);
     if (joins && all.of.last + 1 < count) join_at(is_free, count, all.of.last + 1);
     bool right = !gives_faces || give_faces(faces, is_free, why);

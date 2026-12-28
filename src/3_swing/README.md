@@ -53,7 +53,7 @@ Each piece is drawn to where it would be if it had only gone along with what it 
 
 **Where a section begins** it goes on from there. It is worked out from 150 frames earlier, beginning with where hair and clothes are in the dance and how fast they go; after so long nothing is left of how that began. If the dance before the section has them otherwise, as nobody worked them out there for this body, that is told, and goes over within 45 frames. The first section of the dance begins hanging still.
 
-**Where it ends** nothing goes over yet: the next section has its hair and clothes as they were. Working out that one too cures it, or joining ([#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22)). Behind the section's last frame the dance that is there counts, as evening out looks 8 frames ahead.
+**Where it ends** nothing goes over yet: the next section has its hair and clothes as they were. Working out that one too cures it, or [`join.exe`](../4_join/README.md), which `make.exe` has do so. Behind the section's last frame the dance that is there counts, as evening out looks 8 frames ahead.
 
 **What stays.** Every frame outside the section, and all that does not hang, is the same bit by bit. One core gives the same bytes as all.
 

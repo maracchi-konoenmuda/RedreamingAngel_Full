@@ -4,6 +4,7 @@
  * Test:   tests/3_swing/test_hang.c */
 #include "anew.h"
 #include "section.h"
+#include "said_words.h"
 #include <windows.h>
 #include <locale.h>
 #include <omp.h>
@@ -114,7 +115,7 @@ static bool run(const struct anew_words *words, const wchar_t *dancer, char *why
     for (i = 0; i < count; i++) for (int o = all.dancers[i].outfits - 1; o >= 0; o--) tracks_settle(&hers[i].tracks[o]);
     for (i = 0; i < count; i++) if (hers[i].asked && !hers[i].right) return refuse(why, "%s, %s: %s", all.text->dancers[i].name, OUTFIT_NAMES[hers[i].failed_in], hers[i].why);
     if (!all_lines_used(why)) return false;
-    printf("%s: frames %d to %d\n", all.section, all.of.first + all.begins, all.of.last + all.begins);
+    printf(SAYS_WHICH_FRAMES "\n", all.section, all.of.first + all.begins, all.of.last + all.begins);
     for (i = 0; i < count; i++) if (hers[i].asked) tell(i);
     if (!anew_keep(&all, why)) return false;
     printf("It took %.1f s, for %.1f s of the dance\n", now() - begins, (all.of.last - all.of.first + 1) / (double)FRAMES_A_SECOND);

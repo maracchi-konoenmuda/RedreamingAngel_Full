@@ -11,6 +11,7 @@
 #include "memory.h"
 #include "sudden.h"
 #include "written_lines.h"
+#include "said_words.h"
 #include <windows.h>
 #include <locale.h>
 #include <stdio.h>
@@ -282,7 +283,7 @@ static bool run(const struct anew_words *words, bool also_accepted, char *why)
     for (int i = 0; i < all.text->dancer_count; i++) for (int o = 0; o < all.dancers[i].outfits; o++) works[i][o].tracks = tracks[i][o];
     if (!work_all(why) || !say_what_is_in(lines, why)) return false;
     for (int i = 0; i < all.text->dancer_count; i++) for (int o = all.dancers[i].outfits - 1; o >= 0; o--) tracks_settle(&works[i][o].tracks);
-    printf("%s: frames %d to %d%s\n", all.section, all.of.first + all.begins, all.of.last + all.begins, had ? "; the changes that were in it are taken out first, and with them all that was done to these frames afterwards" : "");
+    printf(SAYS_WHICH_FRAMES "%s\n", all.section, all.of.first + all.begins, all.of.last + all.begins, had ? "; the changes that were in it are taken out first, and with them all that was done to these frames afterwards" : "");
     if (!asked_count) printf("  no change is asked for: they are as before any\n");
     tell();
     all.changed = lines;

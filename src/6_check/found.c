@@ -5,6 +5,7 @@
 #include "found.h"
 #include "even.h"
 #include "memory.h"
+#include "said_words.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -213,7 +214,7 @@ enum verdict found_say(struct found *f, const struct dance_text *text)
     for (int i = 0; i < f->fault_count; i++) count += !f->faults[i].too_short;
     enum verdict verdict = count ? FAULTS : f->unseen_count || !f->looked ? NOT_ALL_MEASURED : ALL_WELL;
     char state[32];
-    if (count) sprintf_s(state, sizeof state, "%d FAULT%s", count, count > 1 ? "S" : "");
+    if (count) sprintf_s(state, sizeof state, "%d " SAYS_FAULT "%s", count, count > 1 ? "S" : "");
     else strcpy_s(state, sizeof state, verdict == ALL_WELL ? "ok" : f->looked ? "NOT ALL SEEN" : "NOT MEASURED");
     printf("%-14s%s: at %s %g %s\n", state, f->limit->what, f->limit->at_least ? "least" : "most", f->limit->most * f->limit->units, f->limit->unit);
     for (int i = 0; i < f->fault_count; i++) if (!f->faults[i].too_short) { printf("    "); say_fault(f, &f->faults[i], text); }

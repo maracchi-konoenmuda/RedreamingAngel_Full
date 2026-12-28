@@ -44,6 +44,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `movement.c` | a movement as it is stored |
 | `tracks.c` | the keys of a dance, changed in place |
 | `bend.c` | a pose, and an arm or leg in it that is bent so that its end comes somewhere |
+| `said_words.h` | the words by which `make.exe` knows what somebody has to be told, as the steps say them |
 | `small_bone.c` | how the small bones round a joint go with it, learned from many frames |
 | `solve.c` | solves many equations at once |
 | `reading_file.c`, `bones.c` | read a `.reading`; the skeleton that GEM-X reads: what hangs on what |

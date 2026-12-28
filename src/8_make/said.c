@@ -3,13 +3,14 @@
  * Out:    the lines that somebody has to know, on the screen; which frames it worked on
  * Test:   tests/8_make/test_make.c */
 #include "said.h"
+#include "said_words.h"
 #include <windows.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
 enum { TOLD = 3, WIDE = 150 };                               /* usual lines of a step, and letters of each: with that a section fits on a screen */
-static const char *const MATTERS[] = { "STILL", "NOTHING", " stay as they are", "but for", " later than the section begins", " before it ends", "was another one" };
+static const char *const MATTERS[] = { SAYS_STILL, SAYS_NOTHING, SAYS_STAYS, SAYS_BUT_FOR, SAYS_COMES_LATER, SAYS_GOES_EARLIER, SAYS_WAS_ANOTHER, SAYS_TOO_SHORT, SAYS_SLIDES };
 
 static bool holds(const char *line, size_t length, const char *what)
 {
@@ -32,8 +33,8 @@ void said_tell(const char *said, bool only_faults)
         size_t length = strcspn(line, "\r\n");
         bool indented = line[0] == ' ', matters = false;
         if (only_faults) {
-            if (!indented) of_a_fault = isdigit((unsigned char)line[0]) && holds(line, length, "FAULT");
-            matters = of_a_fault || (!indented && (holds(line, length, "There are faults") || holds(line, length, "Nothing is beyond")));
+            if (!indented) of_a_fault = isdigit((unsigned char)line[0]) && holds(line, length, SAYS_FAULT);
+            matters = of_a_fault || (!indented && (holds(line, length, SAYS_FAULTS_AT_LAST) || holds(line, length, SAYS_WELL_AT_LAST)));
         } else for (int i = 0; i < _countof(MATTERS); i++) matters = matters || holds(line, length, MATTERS[i]);
         if (matters && !was_said(said, line, length)) printf("  %.*s\n", (int)length, line);
         else if (indented && !matters && !only_faults) {

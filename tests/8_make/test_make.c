@@ -23,6 +23,12 @@ static void read_all(const char *path, char *to, size_t room)
     if (file) fclose(file);
 }
 
+/* What the steps say that somebody has to know. The fourth and all after it would else be left out as usual. */
+static const char *const MATTERS[] = {
+    "STILL TOO DEEP: an arm", "at frame 1 NOTHING is joined", "their faces stay as they are", "right to right, but for up to 2.0 cm", "they come in 5 frames later than the section begins",
+    "they go out 5 frames before it ends", "the face was another one after these frames", "HER LEFT HAND FALLS SHORT by up to 4 cm", "HER LEFT FOOT SLIDES by up to 9 cm",
+};
+
 /* Adds what it was asked for to the list of all steps, and its name to the text that it hands on. */
 static int play(const char *name, int count, char **word)
 {
@@ -34,7 +40,8 @@ static int play(const char *name, int count, char **word)
             reading ? " by " : "", reading && strrchr(reading, '\\') ? strrchr(reading, '\\') + 1 : "", word[count - 1], getenv("DANCE_IS_PASSED_ON") ? "" : " kept");
     fclose(list);
     read_all(HERE "\\fails.txt", fails, sizeof fails);
-    printf("%s: frames %s\n  what %s did\n  and more\n  and more\n  and more\n  STILL something\n", word[count - 1], !strcmp(name, "carry") ? "110 to 230" : "0 to 0", name);
+    printf("%s: frames %s\n  what %s did\n  and more\n  and more\n  and more\n", word[count - 1], !strcmp(name, "carry") ? "110 to 230" : "0 to 0", name);
+    for (int i = 0; i < _countof(MATTERS); i++) printf("  %s\n", MATTERS[i]);
     if (!strcmp(name, "check")) { printf("ok            Soles\n    the most is 0\n2 FAULTS      Jumps\n    at frame 7\nThere are faults: look at these places.\n"); return !strcmp(fails, name) ? 3 : 1; }
     if (!into) return 0;
     const char *nth = strrchr(into, '\\') + 1;
@@ -104,7 +111,8 @@ static void one_section(void)
     read_all(INTO "Two, made anew\\dance.txt", text, sizeof text);
     check(strstr(text, "# carry\n# clear\n# swing\n# clear\n# join\n") != NULL, "each begins with what the one before it made");
     check(folders() == 1 && is_there(INTO "Two, made anew\\said.log"), "of all that was on the way nothing is left but what the steps said");
-    check(strstr(said, "carries over ... ") && strstr(said, " s\r\n") && strstr(said, "what swing did") && strstr(said, "STILL something") && strstr(said, "... and 1 more line"), "it says of each step what it did in short, and how long it took");
+    check(strstr(said, "carries over ... ") && strstr(said, " s\r\n") && strstr(said, "what swing did") && strstr(said, "... and 1 more line"), "it says of each step what it did in short, and how long it took");
+    for (int i = 0; i < _countof(MATTERS); i++) check(strstr(said, MATTERS[i]) != NULL, MATTERS[i]);    /* in the words of the steps themselves, from src/shared/said_words.h */
     check(strstr(said, "2 FAULTS") && strstr(said, "at frame 7") && !strstr(said, "Soles"), "and of the check what is beyond a limit");
     check(strstr(said, "Two, made anew\\dance.txt\"") != NULL, "and how to see it");
     check(make("Two") != 0 && strstr(said, "nothing is written over") && !list[0], "nothing is written over");

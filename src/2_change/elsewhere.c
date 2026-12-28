@@ -3,6 +3,7 @@
  * Out:    how she goes then: all of her, her hips over feet that stay, a hand with its arm, or a foot with its leg
  * Test:   tests/2_change/test_change.c */
 #include "kinds.h"
+#include "said_words.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -56,7 +57,7 @@ static void move_arm(struct change *c, struct posed *p, int side, struct vec by)
         if (f + c->when.all.first >= c->when.whole.first && f + c->when.all.first <= c->when.whole.last) lacks = fmax(lacks, long_is(minus(to, p->at[arm.end])));
         change_follow_arm(c, p, side, f);
     }
-    if (lacks > TOLD) change_tell(c, "HER %s HAND FALLS SHORT by up to %.0f cm, as her arm is too short; ", side ? "RIGHT" : "LEFT", lacks * 100);
+    if (lacks > TOLD) change_tell(c, "HER %s HAND " SAYS_TOO_SHORT " by up to %.0f cm, as her arm is too short; ", side ? "RIGHT" : "LEFT", lacks * 100);
 }
 
 static bool make_place(struct change *c, const char *words, char *why)

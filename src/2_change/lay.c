@@ -6,6 +6,7 @@
 #include "agreed.h"
 #include "feet.h"
 #include "memory.h"
+#include "said_words.h"
 #include <windows.h>
 #include <stdlib.h>
 #include <string.h>
@@ -180,7 +181,7 @@ static bool put_legs(struct change *c, struct moves *goes, const struct foot_way
         return refuse(why, "her legs are too short for that by %.0f cm at frame %d, more than she can go down for; %s.", down * 100, worst + c->when.all.first,
                       c->kind->feet == FEET_GO_OVER ? "to go over to another movement and back she has to stand about still where the change begins and where it ends, or needs longer to come and to go" : "a smaller change, or by with a smaller share, may do");
     if (down > IS_SEEN) change_tell(c, "her hips come down by up to %.0f cm so that her legs reach; ", down * 100);
-    for (int side = 0; side < SIDES; side++) if (lacks[side] > SHORT) change_tell(c, "HER %s FOOT FALLS SHORT by up to %.1f cm; ", side ? "RIGHT" : "LEFT", lacks[side] * 100);
+    for (int side = 0; side < SIDES; side++) if (lacks[side] > SHORT) change_tell(c, "HER %s FOOT " SAYS_TOO_SHORT " by up to %.1f cm; ", side ? "RIGHT" : "LEFT", lacks[side] * 100);
     if (twisted * DEGREES > TWISTED) change_tell(c, "her hips are turned by up to %.0f degrees against a foot, further than they were; ", twisted * DEGREES);
     return true;
 }
@@ -266,7 +267,7 @@ static bool lay_legs(struct change *c, const double *share, const struct vec *le
         if (said.kept_up * 1000 > SOLE_MAY_BE_IN) change_tell(c, "her %s foot goes no further down than with by 1, as it would be up to %.0f cm in the floor; ", SIDE[side], said.kept_up * 100);
         double slides = of.feet == FEET_GO_OVER ? foot_slides(&to[side], &was[side], c->count) : 0;
         if (slides > foot_slides(&was[side], &was[side], c->count) + TOLD)
-            change_tell(c, "HER %s FOOT SLIDES by up to %.0f cm%s; ", side ? "RIGHT" : "LEFT", slides * 100, hips ? "" : ", as her hips go on as before: body, or hips,legs, would take them along");
+            change_tell(c, "HER %s FOOT " SAYS_SLIDES " by up to %.0f cm%s; ", side ? "RIGHT" : "LEFT", slides * 100, hips ? "" : ", as her hips go on as before: body, or hips,legs, would take them along");
     }
     bool right = put_legs(c, goes, was, to, why);
     for (int side = 0; side < SIDES; side++) { foot_way_end(&was[side]); foot_way_end(&would[side]); foot_way_end(&to[side]); }
