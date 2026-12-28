@@ -27,7 +27,7 @@ static const char *left_out = "";                            /* a word whose lin
 
 static void write_text(void)
 {
-    char text[8192];
+    static char text[72 << 10];                              /* letters: a test may ask for as many changes as a text can hold */
     static const char *const MARKS[THREE] = { "1 -0.85", "-1 -0.85", "0 0" };
     int at = sprintf_s(text, sizeof text,
                        "# What is said here stays as it is.\nname Made up\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo %s\nbeats 4\nfirst-bar 0.5\nbegins %s\n"

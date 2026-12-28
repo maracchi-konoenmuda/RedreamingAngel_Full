@@ -47,7 +47,7 @@ bool dance_changes_take(struct dance_text *t, const char *word, const char *said
     if (!strcmp(word, SHAPE)) { *fault = take_shape(t, said); return true; }
     if (strcmp(word, CHANGE)) return false;
     if (!*said) *fault = "nothing stands after this word.";
-    else if (t->change_count == MOST_CHANGES) *fault = "there are too many changes; 256 are the most.";
+    else if (t->change_count == MOST_CHANGES) *fault = "there are too many changes; 1024 are the most.";
     else if (strlen(said) >= CHANGE_ROOM) *fault = "this is too long; 255 letters are the most.";
     else {
         struct change_text *c = &t->changes[t->change_count++];
