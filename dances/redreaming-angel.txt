@@ -174,6 +174,12 @@ change     520-800  Dracaene  head       stand MC_Idle_Loop at 560-680 sideways 
 change     520-1165 Eldreda   head       turn -6 own-left comes 40 goes 30
 # Until she turns round nobody sees Dracaene's arms. By what is seen right after it, she has both hands before the chest like the others.
 change     0-336    Dracaene  arms       size 0 about 340 goes 30
+# Until the right hand leaves, Eldreda's two fists go as one, as hands do that hold each other, side by side and not in each other. They are
+# set so in frame 120, and all the others go by that one; as she turns round they rise a little.
+change     60-180   Eldreda   left-arm   place own-left 0.01
+change     60-180   Eldreda   right-arm  place own-right 0.01
+change     0-378    Eldreda   arms       size 0 about 120 goes 18
+change     284-352  Eldreda   arms       place up 0.015 comes 22 goes 22
 # In the bow the dancer's left arm is hidden behind the body, and what was read of it falls to the hip and up again. The fist stays at the chest, as it is seen there
 # before and after, and as Dracaene's dancer shows it all through.
 change     362-560  Eldreda   left-arm   size 0 about 540 comes 24 goes 30
