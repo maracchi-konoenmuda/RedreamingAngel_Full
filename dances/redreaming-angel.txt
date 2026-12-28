@@ -204,6 +204,12 @@ change     362-560  Eldreda   left-arm   size 0 about 540 comes 24 goes 30
 change     376-470  Eldreda   right-arm  place up 0.045 comes 14 goes 30
 # It says stop: the palm is pushed ahead, the fingers up, and it lets go only as she bows down.
 change     372-474  Eldreda   right-hand bend back 65 comes 12 goes 60
+# Bowing, the two at the sides reach out to each other, far ahead of them and over the floor; read, their arms hung down.
+change     396-556  Eldreda   right-arm  place own-front 0.12 up 0.04 comes 26 goes 26
+change     396-552  Lindverne left-arm   place own-front 0.09 up 0.02 comes 26 goes 26
+# Their hands lie level over the floor there, the palms down, until they close.
+change     366-494  Lindverne left-hand  bend back 48 comes 14 goes 16
+change     414-500  Eldreda   right-hand bend back 30 comes 40 goes 16
 # The arm raised to the sky was read leaning forward and with the elbow far out. The dancer's goes up beside the head, and as the hand opens she pushes it up, nearly straight. Further back or inwards, and the front of the cape falls over that shoulder.
 change     548-1158 Eldreda   right-arm  place own-back 0.05 up 0.03 comes 36 goes 24
 change     682-1158 Eldreda   right-arm  place own-front 0.03 up 0.07 own-right 0.03 comes 22 goes 24
