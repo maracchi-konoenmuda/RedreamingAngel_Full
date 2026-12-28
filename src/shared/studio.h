@@ -1,4 +1,4 @@
-/* studio.h: the camera of the rehearsal video, which stands still, and where on the studio's floor a spot of its picture is.
+/* studio.h: the camera of the rehearsal video, as it stood when it was measured (how it moved since is in camera_moves.h), and where on the studio's floor a spot of its picture is.
  * In:     its file, such as camera.json: size [across, down], focal, middle [x, y] in pixels; height in m; pitch, less than 0 as it looks up, and roll in degrees
  * Out:    m, with y up from the floor
  * Test:   tests/6_check/test_check.c */

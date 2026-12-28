@@ -351,10 +351,23 @@ bool taken_make(const struct seen *parts, int count, const struct studio *studio
     return right;
 }
 
+void taken_soles(struct taken *t, const double *const away[SIDES], int pictures, double first_seen, double begins, struct stretch of)
+{
+    for (int side = 0; side < SIDES; side++) {
+        bool first = !t->soles[side];
+        if (first) t->soles[side] = room_for(of.count, sizeof *t->soles[side]);
+        for (int f = 0; f < of.count; f++) {
+            int p = (int)floor(picture_of(begins, of, f, first_seen) + 0.5);
+            double seen = p >= 0 && p < pictures ? away[side][p] : NAN;
+            if (first || !isnan(seen)) t->soles[side][f] = -seen / t->legs;
+        }
+    }
+}
+
 void taken_free(struct taken *t)
 {
     for (int j = 0; j < LEG_JOINTS; j++) free(t->joints[j]);
     for (int bone = 0; bone < PARTS_OF_BODY; bone++) free(t->turns[bone]);
-    for (int side = 0; side < SIDES; side++) free(t->fast[side]);
+    for (int side = 0; side < SIDES; side++) { free(t->fast[side]); free(t->soles[side]); }
     *t = (struct taken){ 0 };
 }

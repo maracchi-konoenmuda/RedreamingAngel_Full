@@ -40,6 +40,8 @@ static struct changes {                                      /* all 0: nothing i
     double longer_feet;                                      /* m that it is further from the ankle to the ball of a foot, as on flat shoes */
     int paces;                                               /* 1: they pace to their right and back instead, and cross their feet on the way */
     double pivots;                                           /* degrees that the left foot turns on its ball, from 2.05 to 2.5 s of the section; back as it steps back */
+    double camera_drifts;                                    /* pixels that all of the picture goes up, evenly from the reading's first picture to its last */
+    double camera_slips;                                     /* m that the camera sinks, from 2.3 to 2.4 s of the section, and stays there */
     double neck;                                             /* degrees that neck and head are leant to their left, from 1.4 to 1.9 s of the section, and back from 2.5 s on */
 } they;
 
@@ -141,6 +143,29 @@ static double turns[PICTURES][JOINTS][4];
 static double picture_seconds(int picture) { return atof(READING_BEGINS) + picture / 60.0 - SECTION_BEGINS; }
 static int is_hidden(int who, int picture) { return who == LINDVERNE && picture >= 120 && picture < 160; }
 
+/* How the camera itself goes: turned about its axis to the right by so many radians, and sunk by so many m. */
+static double camera_turned(double t) { return they.camera_drifts / FOCAL * (t - picture_seconds(0)) / (picture_seconds(PICTURES - 1) - picture_seconds(0)); }
+static double camera_sunk(double t) { return they.camera_slips * from_to(t, 2.3, 2.4); }
+static void seen_by_moving_camera(const double at[3], double t, double seen[3])
+{
+    double still[3], c = cos(camera_turned(t)), s = sin(camera_turned(t));
+    seen_by_camera((double[]){ at[0], at[1] + camera_sunk(t), at[2] }, still);
+    seen[0] = still[0];
+    seen[1] = still[1] * c - still[2] * s;
+    seen[2] = still[1] * s + still[2] * c;
+}
+/* The same as src/1_camera would write it. */
+static void write_camera_moves(void)
+{
+    static char text[1 << 16];
+    int size = sprintf_s(text, sizeof text, "# made up\n");
+    for (int p = 0; p < PICTURES; p += 3) {
+        double t = picture_seconds(p);
+        size += sprintf_s(text + size, sizeof text - size, "%d 0 %.5f 0  %.6f 0 0  0.5 0.5\n", (int)(atof(READING_BEGINS) * 60 + 0.5) + p, -100 * camera_sunk(t), camera_turned(t) * 180 / 3.14159265358979);
+    }
+    write_file(HERE, L"camera-moves.txt", text, (size_t)size);
+}
+
 static void read_her(int who)
 {
     static const struct place AXES[2] = { { -1, 0, 0 }, { 0, 1, 0 } };    /* the figure of the AI model has its left at x, and looks along z */
@@ -151,7 +176,7 @@ static void read_her(int who)
         for (int j = 0; j < JOINTS; j++) {
             double at[3] = { MADE_UP[who].mark[0] / atof(STUDIO_LARGER) + d.at[j].x, d.at[j].y, MADE_UP[who].mark[1] / atof(STUDIO_LARGER) + d.at[j].z }, seen[3], axes[3][3];
             if (is_hidden(who, p)) at[0] += they.jumps_when_hidden;
-            seen_by_camera(at, seen);
+            seen_by_moving_camera(at, t, seen);
             if (!j) memcpy(hips, seen, sizeof hips);
             for (int k = 0; k < 3; k++) places[p][j][k] = (float)(seen[k] + (t >= they.wrong_from && t < they.wrong_until ? hips[k] * they.wrong_away : 0));
             points[p][j][0] = (float)(seen[0] / seen[2] * FOCAL + MIDDLE[0]);
@@ -159,7 +184,7 @@ static void read_her(int who)
             points[p][j][2] = 1;
             for (int k = 0; k < 2; k++) {                    /* a direction is seen as from the camera itself */
                 struct place way = turned_by(d.turned[j], AXES[k]);
-                seen_by_camera((double[]){ way.x, way.y + HIGH, way.z + FAR_AWAY }, axes[k]);
+                seen_by_moving_camera((double[]){ way.x, way.y + HIGH - camera_sunk(t), way.z + FAR_AWAY }, t, axes[k]);
             }
             struct place x = { axes[0][0], axes[0][1], axes[0][2] }, y = { axes[1][0], axes[1][1], axes[1][2] };
             struct turn turned = to_axes(x, y, square_to(x, y));

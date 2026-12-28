@@ -6,7 +6,7 @@
  * All are little-endian, without gaps, and begin with file_head of src/shared/form.h. An outline is a count and as many lengths of runs, 4 bytes each (mask.h).
  *
  * people, from SAM 3.1, "SUN PEOP":    how many outlines; each: who as the model counts them, the picture, 4 bytes each, and the outline
- * outlines, "SUN OUTL":                file_outlines; the dancers' names, NAME_ROOM letters each; of each frame an outline of each dancer
+ * outlines, "SUN OUTL":                reading_file.h of src/shared, as src/2_carry reads it too
  * task, for GEM-X, "SUN TASK":         file_task; of each frame the box round the dancer: left, top, right, bottom, in pixels of the picture; of each frame
  *                                      what is painted over
  * body, from GEM-X, "SUN GEMX":        how many frames and joints; the joints' names; where each is when she stands upright; and of each frame and joint
@@ -18,7 +18,6 @@
 #include "reading_file.h"
 #include <stdint.h>
 
-extern const struct file_kind PEOPLE_FILE, OUTLINES_FILE, TASK_FILE, BODY_FILE;
+extern const struct file_kind PEOPLE_FILE, TASK_FILE, BODY_FILE;
 
-struct file_outlines { int32_t first, frames, dancers; };      /* first: which frame of the video, counted from 0 */
 struct file_task { int32_t frames, mirrored; float focal, middle_x, middle_y, wider; };    /* the lens in pixels; wider: so many times the usual crop */

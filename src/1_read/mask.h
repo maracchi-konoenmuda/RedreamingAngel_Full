@@ -4,10 +4,10 @@
  * Test:   tests/1_read/test_read.c */
 #pragma once
 #include "bytes.h"
+#include "reading_file.h"
 #include <stdbool.h>
 #include <stdint.h>
 
-enum { MASK_WIDE = 960, MASK_HIGH = 540, MASK_PIXELS = MASK_WIDE * MASK_HIGH };    /* half of the video's size each way: the edge of an outline is no surer */
 enum { PICTURE_WIDE = 2 * MASK_WIDE, PICTURE_HIGH = 2 * MASK_HIGH };
 
 /* As in a file: how many runs, and their lengths. The first is of pixels outside and may be 0; outside and inside take turns. */

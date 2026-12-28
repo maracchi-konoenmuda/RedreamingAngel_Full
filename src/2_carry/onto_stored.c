@@ -9,6 +9,7 @@
 #include "legs.h"
 #include "limbs.h"
 #include "memory.h"
+#include "soles.h"
 #include "ways.h"
 #include <stdlib.h>
 #include <string.h>
@@ -364,6 +365,10 @@ void onto_stored(struct on_stage *all, int count, const struct stored *stored, c
     take_figure(stored, &figure);
     for (int i = 0; i < count; i++) {
         struct moves ends[2];
+        struct stands stands[SIDES] = { 0 };
+        stands_find(&all[i].taken, leg_long(&stored->skeleton, LEFT) / READ_LEG, &all[i].said, stands);
+        soles_hold(&all[i].taken, stands);
+        stands_free(stands);
         int hips = stored->skeleton.is[HIPS];
         movement_take(&all[i].movement, &stored->skeleton, of.first, 1, &ends[0]);
         movement_take(&all[i].movement, &stored->skeleton, of.first + of.count, 1, &ends[1]);
