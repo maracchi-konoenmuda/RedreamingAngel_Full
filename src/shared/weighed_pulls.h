@@ -198,8 +198,8 @@ BOTH_WAYS void w_in_time(const struct weighed *w, int i, struct w_pulls *u, bool
         if (fast > may) { q->way = times(goes, 1 / fast); q->now = -1; q->next = 1; q->firm = w->firm.fast; q->off = (fast - may) * q->firm; w_wrong(u, W_TOO_FAST, fast); }
         if (!before) continue;
         struct vec change = minus(goes, minus(w->poses[i].points[k], w->poses[i - 1].points[k]));
-        const bool flies = k < W_MIDDLES && w->given[i].in_air;    /* nobody can push hips, chest or head aside in the air: they only sway about the middle of her weight, and fall with it */
-        if (flies) change.y += W_FALLS_BY * w->frame * w->frame;
+        const bool flies = k < W_MIDDLES && w->given[i].falls > 0;    /* nobody can push hips, chest or head aside in the air: they only sway about the middle of her weight, and fall with it */
+        if (flies) change.y += w->given[i].falls * w->frame * w->frame;
         const double by = long_is(change), most = fig->most_changed[k] * w->limits.changed * (flies ? W_IN_AIR : 1.0);
         if (by > most) { c->way = times(change, 1 / by); c->before = c->next = 1; c->now = -2; c->firm = w->firm.changed; c->off = (by - most) * c->firm; w_wrong(u, W_LEAPS, by); }
     }
@@ -232,14 +232,15 @@ BOTH_WAYS void w_weight(const struct weighed *w, int i, struct w_pulls *u, bool 
     }
     if (!w_is_there(w, i, -1) || !w_is_there(w, i, 1)) return;
     struct vec change = minus(plus(w->poses[i - 1].middle, w->poses[i + 1].middle), times(at, 2));
-    if (g->in_air) {
-        change.y += W_FALLS_BY * w->frame * w->frame;
+    if (g->falls > 0) {
+        const double heavy = w->frame * w->frame, as_a_stone = long_is(vec_is(change.x, change.y + W_FALLS_BY * heavy, change.z));    /* a jump that stays too low is told, too */
+        change.y += g->falls * heavy;
         const double off[3] = { change.x, change.y, change.z };
         for (int k = 0; k < 3; k++) {
             const double by = w_beyond(off[k], w->limits.flies);
             if (by != 0) w_change_of_all(&u->whole[1 + k], vec_is(k == 0, k == 1, k == 2), by, w->firm.flies);
         }
-        if (long_is(change) > w->limits.flies) w_wrong(u, W_FLIES, long_is(change));
+        if (as_a_stone > w->limits.flies) w_wrong(u, W_FLIES, as_a_stone);
         return;
     }
     change.y = 0;

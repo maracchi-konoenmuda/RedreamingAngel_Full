@@ -60,7 +60,7 @@ struct w_kept { int pair; struct vec way; };                 /* the way out of t
 /* What is known of her in one frame. */
 struct w_given {
     bool is_free;                                            /* false: she stays as she is there */
-    bool in_air;
+    double falls;                                            /* m/s2; so she falls in the air, at the most as a stone does; 0 while the floor carries her */
     struct vec place[WEIGHED_BONES];                         /* as the bone before it sees it; of the hips in the room */
     struct quat turn[WEIGHED_BONES];
     int stand[W_SIDES];                                      /* which of the stands each foot is in; -1 if it is in none */

@@ -13,7 +13,7 @@ enum { WRONG = LINDVERNE, UP_FROM = 380, UP_UNTIL = 404, LEAPS_AT = 392, LEANS_F
 static const double A_FRAME = 1 / 60.0, PULLED = 0.2, LEAPT = 0.16, LEANT = 24;    /* s; m; m; degrees */
 
 /* She goes down, pushes herself off, and flies up and down as a stone does; and in the wrong one she is pulled back at the top within a few frames, as one camera misreads it. */
-static const double LOW = 0.3;                                        /* of how high she would have to jump to be in the air for so long */
+static const double LOW = 0.2;                                        /* of how high she would have to jump to be in the air for so long */
 static const double DOWN_BEFORE = 0.12, PUSHES_OFF = 0.04;            /* m; m, over which her feet leave the floor while her legs still stretch */
 static double jump_high(int f)                                       /* m; of her hips */
 {
@@ -169,13 +169,14 @@ static void a_jump_flies(void)
     free_result(&is);
 }
 
-/* Whoever is in the air for so long has to go up so high, however small. */
-static void a_jump_is_high_enough(void)
+/* Whoever is in the air for so long has to go up so high, however small. But one that was read far too low goes no more than a quarter higher. */
+static void a_low_jump_stays_one(void)
 {
     struct result was = dance_so(JUMPS_LOW), is = weighed("low");
-    const double air = (UP_UNTIL - UP_FROM) * A_FRAME, lacks = 9.81 * air * air / 8 * (1 - LOW), came = her_bone(&is, 0, 392, ALL).y - her_bone(&was, 0, 392, ALL).y;
-    printf("she jumps %.3f m higher, and lacked some %.3f\n", came, lacks);
-    check(came > lacks * 0.25 && came < lacks * 1.3, "she goes up higher, as she has to; not by all that she lacks, as the frames in which her soles are hardly off the floor count as pushing off");
+    const double air = (UP_UNTIL - UP_FROM) * A_FRAME, may = 9.81 * air * air / 8 * LOW * 0.25, came = her_bone(&is, 0, 392, ALL).y - her_bone(&was, 0, 392, ALL).y;
+    printf("she jumps %.3f m higher, and may by %.3f\n", came, may);
+    check(came > 0 && came < may * 1.3, "she is not thrown up to where a stone would go: it stays the jump that was danced");
+    check(strstr(said, "goes as nothing pushes it") && !none_left("her weight goes as nothing pushes it"), "and it is told that it is too low for its time");
     free_result(&was);
     free_result(&is);
 }
@@ -258,7 +259,7 @@ int main(void)
     setvbuf(stdout, NULL, _IONBF, 0);
     sound_ones_stay();
     a_jump_flies();
-    a_jump_is_high_enough();
+    a_low_jump_stays_one();
     feet_do_not_leap();
     nobody_hangs_over_no_feet();
     arms_go_round();

@@ -105,12 +105,51 @@ static void take_feet(struct known *k, int her, double built[SIDES], int *room)
 
 /* ---- How far her feet can carry her ---- */
 
+/* How well the best parabola goes through some frames: how far one of them is off at the most, in m. bends: by how much a frame it falls the quicker. */
+static double parabola(const double *high, int first, int last, double *bends)
+{
+    const int n = last - first + 1;
+    double s2 = 0, s4 = 0, y = 0, ty = 0, tty = 0, worst = 0;
+    for (int i = 0; i < n; i++) { const double t = i - (n - 1) / 2.0, h = high[first + i]; s2 += t * t; s4 += t * t * t * t; y += h; ty += t * h; tty += t * t * h; }
+    const double bent = (n * tty - s2 * y) / (n * s4 - s2 * s2), at = (y - bent * s2) / n, goes = ty / s2;
+    for (int i = 0; i < n; i++) { const double t = i - (n - 1) / 2.0; worst = fmax(worst, fabs(high[first + i] - at - goes * t - bent * t * t)); }
+    *bends = -2 * bent;
+    return worst;
+}
+
+/* When she is in the air. Her soles do not say it: what was read is smoothed, so they come off the floor while she still pushes. The middle of her weight does: from the frame in which the floor lets her
+ * go to the one in which it takes her again it goes along one parabola. So it is the longest stretch that does so. If none does, as somebody pulled at her, it is the one that does so best.
+ * And how she falls there: as a stone, unless she would have to go up far higher than she was read. */
+static void take_flight(struct w_given *g, const double *high, struct run air, double frame)
+{
+    static const double ALONG = 0.015, HIGHER = 1.25;        /* of how high she goes, off the parabola: with twice that much the frames in which she lands would count too; and of how high she was read: more would be another jump than the one that was danced */
+    static const double CARRIED = 0.4;                       /* of her weight; if the floor carries that much at an end of the parabola, she still pushes there, or already lands */
+    enum { SEEN_LATE = 5 };                                  /* frames; so much later than her soles say she lands at the earliest, or takes off */
+    struct run best = { air.first + 2, air.after - 3 };
+    double least = INFINITY, falls = 0;
+    int longest = 0;
+    for (int from = air.first - 1; from <= air.first + SEEN_LATE; from++) for (int to = air.after - 1 - SEEN_LATE; to <= air.after; to++) {
+        double bends;
+        if (to - from + 1 < FLIES_FOR) continue;
+        const double off = parabola(high, from, to, &bends) / (fabs(bends) * (to - from) * (to - from) / 8);
+        if (bends <= 0 || (off <= ALONG ? longest > to - from + 1 || (longest == to - from + 1 && off >= least) : longest || off >= least)) continue;
+        if (off <= ALONG) longest = to - from + 1;
+        least = off;
+        best = (struct run){ from, to };
+        falls = bends / (frame * frame);
+    }
+    if (falls <= 0) falls = W_FALLS_BY;                      /* nothing of it looks like a jump */
+    const double bends = falls * frame * frame;
+    while (best.after - best.first > FLIES_FOR && high[best.first] + high[best.first + 2] - 2 * high[best.first + 1] + bends > CARRIED * bends) best.first++;
+    while (best.after - best.first > FLIES_FOR && high[best.after] + high[best.after - 2] - 2 * high[best.after - 1] + bends > CARRIED * bends) best.after--;
+    for (int i = best.first + 1; i < best.after; i++) g[i].falls = fmin(W_FALLS_BY, HIGHER * falls);
+}
+
 /* Whoever stands is a pendulum on its feet, the wrong way up: the middle of its weight is pushed away from the point through which the floor carries it, the quicker the further it is from
  * there. If one asks which ways of the middle never end in a fall, it comes to this: it has to be a mean over time of points in the soles, those now counting most, and those before
  * and behind less and less, by half in 0.2 s. So a single step, a lean into a move and a fall that the other foot catches in time are all possible, and to hang for long over no foot is not. */
 static void take_leans(struct known *k, int her)
 {
-    enum { BY_TOES = 2 };                                    /* frames; so long before and after she still pushes, or already lands, though her soles are off the floor */
     static const double TOUCHES = 0.02, ON_THE_FLOOR = 0.015;    /* m: a sole's corner so near to the floor carries, if the lowest of that foot is no higher than that */
     const int n = k->w.frames;
     struct w_given *g = &k->given[her * n];
@@ -137,7 +176,7 @@ static void take_leans(struct known *k, int her)
             const double share = (double)(i - air.first + 1) / (air.after - air.first + 1);
             reach[i][w] = from && to ? from[w] + (to[w] - from[w]) * share : from ? from[w] : to ? to[w] : INFINITY;
         }
-        for (int i = air.first + BY_TOES; i + BY_TOES < air.after; i++) g[i].in_air = air.after - air.first >= FLIES_FOR;
+        if (air.after - air.first >= FLIES_FOR && air.after < n && air.first > 0) take_flight(g, high, air, k->w.frame);
     }
     const double slows = exp(-sqrt(W_FALLS_BY / fmax(middle_of(high, n), 0.3)) * k->w.frame);    /* by so much less the frame beside counts */
     for (int w = 0; w < W_WAYS; w++) {
@@ -204,7 +243,7 @@ static void take_gives(struct known *k, int her)
         const struct w_pose *p = &k->w.poses[her * n + f];
         for (int s = 0; s < W_POINTS; s++) jerks[f] = fmax(jerks[f], long_is(minus(plus(p[-1].points[s], p[1].points[s]), times(p->points[s], 2))) - k->figures[her].most_changed[s]);
         const struct vec flies = minus(plus(p[-1].middle, p[1].middle), times(p->middle, 2));
-        if (g[f].in_air) jerks[f] = fmax(jerks[f], hypot(flies.x, flies.z) - PULLED.flies);
+        if (g[f].falls > 0) jerks[f] = fmax(jerks[f], hypot(flies.x, flies.z) - PULLED.flies);
     }
     for (int f = 0; f < n; f++) {
         double most = 0;
