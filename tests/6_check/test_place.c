@@ -44,6 +44,8 @@ static void depth_in_doubt(void)
     begin();
     nearer[ELDREDA] = 0.2f;                             /* the shoes in the picture say that they are where she is */
     check(look_at_it() != CANNOT && is_well("Places:"), "where only the reading has the dancer nearer and the shoes in the picture do not, she stands right");
+    aside(DRACAENE, ALL_OF_HER, FROM, UNTIL, 0, 0, 0.17);
+    check(look_at_it() != CANNOT && is_well("Places:"), "nor is one said to stand elsewhere who is no further off than what is never sure");
     aside(ELDREDA, ALL_OF_HER, FROM, UNTIL, 0, 0, -0.4);
     check(look_at_it() == FAULTS && names(" cm ", "Eldreda, to the back; how far back the dancer is, is sure to 1", FROM, UNTIL, 1), "but not if she is further off than both");
 }
@@ -139,6 +141,7 @@ static void not_from_the_video(void)
     look("2");
     check(says("NOT MEASURED", "Places:", "") || says("NOT ALL SEEN", "Places:", ""), "a section that is the game's own clip is not held against the video");
     check(says("not looked at", "the game's own clip is danced there", "Eldreda, both outfits") && !says(" cm ", "Eldreda, to the", "frames"), "and it is said");
+    check(look("2 --at 380") == CANNOT && says("no moment of it is held against the video", "", "") && !says("At 0:06.33, frame 380", "", ""), "nor is a moment of it shown, and that is said too");
     left_out = "";
     more_text = STUDIO_LINE READING_LINE;
     look("2");

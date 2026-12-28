@@ -174,6 +174,7 @@ static bool draw_moment(const struct scene *s, const struct moment *m, const wch
 
 bool moments_show(const struct scene *s, const struct moments *asked, const wchar_t *folder)
 {
+    if (s->is_clip) { printf("The game's own clip is danced here, not the video's dance: no moment of it is held against the video.\n"); return !asked->count; }
     int first = s->section.first + dance_text_frame(s->text->begins), last = s->section.last + dance_text_frame(s->text->begins);
     struct moments all = asked->count ? *asked : choose(s);
     bool right = true;

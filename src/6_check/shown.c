@@ -116,7 +116,7 @@ bool shown_floor(const struct dance_text *t, const struct moment *m, const wchar
     canvas_open(FLOOR_WIDE, FLOOR_HIGH, PAPER, &c);
     draw_grid(&c, &p);
     for (int i = 0; i < t->dancer_count; i++) if (m->there[i]) draw_on_floor(&c, &p, &m->held[i], t->dancers[i].name, HERS[i % _countof(HERS)]);
-    sprintf_s(words, sizeof words, "The studio's floor from above, frame %d. The camera is below; metres from it, to its right and away from it", m->frame);
+    sprintf_s(words, sizeof words, "The studio's floor from above, frame %d. The camera is below; metres to its right and away from it", m->frame);
     canvas_words(&c, MARGIN, 34, 24, FROM_THERE, INK, words);
     canvas_words(&c, MARGIN, 68, 20, FROM_THERE, INK, "Rings: the dancers' feet as they were read. Crosses: their shoes by the picture alone. In color: ours");
     canvas_words(&c, MARGIN, 98, 20, FROM_THERE, INK, "L, R: left and right. Arrows: which way the hips face");

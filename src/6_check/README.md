@@ -67,7 +67,7 @@ In each of the two drops, which are the game's own dance, five soles and two ste
 
 Every dancer, both arms, both feet, every pair of dancers and every pair of their arms are looked at, in both outfits.
 
-Skating, heads that sway and steps are held against the dancer in the video too. So the first two are looked at only where the dance goes by a reading; where the dancer is hidden behind another, nothing can be said. A step along the floor is no fault if the dancer draws that foot in along the floor as well. Which stretches go by which reading, an earlier one or one that [`1_read`](../1_read/README.md) made, and where they hold hands, stands in the dance's text.
+Skating, heads that sway and steps are held against the dancer in the video. So the first two are looked at only where the dance goes by a reading; where the dancer is hidden behind another, nothing can be said. A step along the floor is no fault if the dancer draws that foot in along the floor as well. Which stretches go by which reading, an earlier one or one that [`1_read`](../1_read/README.md) made, and where they hold hands, stands in the dance's text.
 
 What a fault is measured by, and when it is looked for at all, hangs on some smaller numbers. They were carried over from the earlier check with the limits, but for three that are new: the whole sole instead of the tips of the toes, the shoulder's 0.3 s instead of the whole time that the arm is up, and the moment of a slide instead of all the time that the foot stands. The owner has not been asked about any of them:
 
