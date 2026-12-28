@@ -20,7 +20,9 @@ static const struct { const char *word; unsigned parts; } PARTS_SAID[] = {
     { "left-arm", 1u << CHANGES_LEFT_ARM | 1u << CHANGES_LEFT_HAND }, { "right-arm", 1u << CHANGES_RIGHT_ARM | 1u << CHANGES_RIGHT_HAND },
     { "arms", 1u << CHANGES_LEFT_ARM | 1u << CHANGES_RIGHT_ARM | 1u << CHANGES_LEFT_HAND | 1u << CHANGES_RIGHT_HAND },
     { "left-hand", 1u << CHANGES_LEFT_HAND }, { "right-hand", 1u << CHANGES_RIGHT_HAND }, { "hands", 1u << CHANGES_LEFT_HAND | 1u << CHANGES_RIGHT_HAND },
-    { "left-leg", 1u << CHANGES_LEFT_LEG }, { "right-leg", 1u << CHANGES_RIGHT_LEG }, { "legs", 1u << CHANGES_LEFT_LEG | 1u << CHANGES_RIGHT_LEG },
+    { "left-leg", 1u << CHANGES_LEFT_LEG | 1u << CHANGES_LEFT_FOOT }, { "right-leg", 1u << CHANGES_RIGHT_LEG | 1u << CHANGES_RIGHT_FOOT },
+    { "legs", 1u << CHANGES_LEFT_LEG | 1u << CHANGES_RIGHT_LEG | 1u << CHANGES_LEFT_FOOT | 1u << CHANGES_RIGHT_FOOT },
+    { "left-foot", 1u << CHANGES_LEFT_FOOT }, { "right-foot", 1u << CHANGES_RIGHT_FOOT }, { "feet", 1u << CHANGES_LEFT_FOOT | 1u << CHANGES_RIGHT_FOOT },
 };
 
 /* ---- One line after another ---- */
@@ -178,7 +180,7 @@ static const char *settle(const struct dance_text *t, struct change_text *c)
     if (!next_word(&at, word, sizeof word, &quoted)) return SAYS;
     if (!who_is_it(t, word, &c->who)) return "this change is for somebody who is no dancer; it needs all, or names with a comma between them.";
     if (!next_word(&at, word, sizeof word, &quoted)) return SAYS;
-    if (!which_part(word, &c->parts)) return "the part has to be body, hips, chest, head, left-arm, right-arm, arms, left-hand, right-hand, hands, left-leg, right-leg or legs, or some of these with a comma between them.";
+    if (!which_part(word, &c->parts)) return "the part has to be body, hips, chest, head, left-arm, right-arm, arms, left-hand, right-hand, hands, left-leg, right-leg, legs, left-foot, right-foot or feet, or some of these with a comma between them.";
     if (!next_word(&at, c->kind, sizeof c->kind, &quoted)) return SAYS;
     for (const char *before = at; next_word(&at, word, sizeof word, &quoted); before = at) {
         if (!quoted && take_option(t, c, word, &at, &fault)) { if (fault) return fault; continue; }

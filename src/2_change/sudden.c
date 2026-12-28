@@ -43,7 +43,7 @@ void sudden_of(const struct change *c, const struct moves *goes, double adds[SUD
             for (int k = 0; k < PARTS_OF_BODY; k++) {
                 const int bone = s->is[k];
                 double place = jumps_in_place(p[BEFORE], bone), turn = jumps_in_turn(p[BEFORE], bone);
-                if (inside) { place = fmax(place, jumps_in_place(p[WHOLLY], bone)); turn = fmax(turn, jumps_in_turn(p[WHOLLY], bone)); }
+                if (inside && c->kind->comes == SOFTLY) { place = fmax(place, jumps_in_place(p[WHOLLY], bone)); turn = fmax(turn, jumps_in_turn(p[WHOLLY], bone)); }
                 adds[end] = fmax(adds[end], fmax((jumps_in_place(p[NOW], bone) - place) * 1000 / PLACE_MAY_JUMP, (jumps_in_turn(p[NOW], bone) - turn) / TURN_MAY_JUMP));
             }
         }

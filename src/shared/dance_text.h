@@ -72,7 +72,7 @@ struct move_text {
 
 /* A change of the dance that is asked for, src/2_change. */
 enum changed_part { CHANGES_HIPS, CHANGES_CHEST, CHANGES_HEAD, CHANGES_LEFT_ARM, CHANGES_RIGHT_ARM, CHANGES_LEFT_LEG, CHANGES_RIGHT_LEG,
-                    CHANGES_LEFT_HAND, CHANGES_RIGHT_HAND, CHANGED_PARTS };    /* an arm that is asked for is so with its hand; a hand may be asked for alone */
+                    CHANGES_LEFT_HAND, CHANGES_RIGHT_HAND, CHANGES_LEFT_FOOT, CHANGES_RIGHT_FOOT, CHANGED_PARTS };    /* an arm that is asked for is so with its hand, and a leg with its foot; either end may be asked for alone */
 enum { CHANGES_BODY = (1 << CHANGED_PARTS) - 1 };                                    /* all of them */
 enum { MOST_CHANGES = 256, CHANGE_ROOM = 256 };                                      /* room: letters, with the closing 0 */
 enum { NOT_SAID = -1, ABOUT_KEY = -2, ABOUT_BEFORE = -3 };
