@@ -92,6 +92,7 @@ Lines `change` are handed on as they are: [`src/2_change/`](../2_change/README.m
 | `shoes.c` | step 2 |
 | `onto_her.c`, `wrists.c` | step 3 |
 | `reach.c`, `arm.c` | step 4: where the hands are to be, and one arm that is bent for it |
+| `goes_out.h` | how far an arm goes out for something that is nearly beyond it, so that no forearm snaps |
 | `stored.c` | the stored figure |
 
 Anybody's bones (`skeleton.c`), a limb that is bent (`bend.c`), a movement as it is stored (`movement.c`), places and turns in doubles (`exact.h`) and what writes the result (`keep.c`, `result.c`) come from [`src/shared/`](../shared/README.md).

@@ -4,6 +4,7 @@
 #define OWN_FOLDER "leaps"
 #include "run_carry.h"
 #include "made_up_outlines.h"
+#include "../../src/2_carry/goes_out.h"
 
 /* cm: how much somebody's bone goes quicker or slower towards the camera from one frame to the next, at most, between two moments of the section. */
 static double sharpest(const struct result *r, int bone, double from, double to)
@@ -80,6 +81,21 @@ static void a_step_as_high_as_it_was(void)
     check(as_read > 0.07 && held > 0.85 * as_read, "a step is as high as the dancer's, however long the foot is held to the floor before");
 }
 
+/* A hand is asked for what goes away from its shoulder, all as fast, until the arm is far too short. */
+static void an_arm_runs_out(void)
+{
+    static const double PART = 0.2, GOES = 0.015, STRAIGHT = 4;    /* m that the upper arm and the forearm are long, each; m a frame; degrees that an elbow stays bent */
+    static const double DEGREES_OF_ONE = 57.29577951308232;
+    double most = 2 * PART * cos(STRAIGHT / 2 / DEGREES_OF_ONE), bent[3] = { 0 }, sharp = 0;
+    for (int f = 0; f < 20; f++) {
+        bent[0] = bent[1], bent[1] = bent[2];
+        bent[2] = 2 * acos(goes_out(0.25 + f * GOES, most) / (2 * PART)) * DEGREES_OF_ONE;
+        if (f > 1) sharp = max(sharp, fabs(bent[2] - 2 * bent[1] + bent[0]));
+    }
+    printf("  as an arm runs out its elbow opens by at most %.1f degrees a frame quicker or slower\n", sharp);
+    check(sharp < 8 && bent[2] < 20, "a forearm does not snap as the arm runs out");
+}
+
 int main(void)
 {
     make_all();
@@ -88,6 +104,7 @@ int main(void)
     a_leap();
     one_foot_takes_over();
     a_step_as_high_as_it_was();
+    an_arm_runs_out();
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;
 }

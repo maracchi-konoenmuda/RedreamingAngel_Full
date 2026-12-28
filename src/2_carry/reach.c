@@ -71,7 +71,7 @@ static bool is_back(const struct reach_text *one, const struct reach_text *other
 /* Half way between the two palms, or as near to that as both arms reach. */
 static struct vec meeting(const struct posed *poses, const struct reaching *all, const struct reach_text *r)
 {
-    static const double ARM_REACHES = 0.95;    /* of its length: an elbow stays a little bent */
+    static const double ARM_REACHES = 0.92;    /* of its length: the last bit it gives only slowly, and a bent wrist takes some */
     enum { TIMES = 40 };                       /* first within one's reach, then within the other's, until both agree */
     const int who[] = { r->dancer, r->other }, side[] = { r->side, r->other_side };
     struct vec shoulder[2], palm[2];
