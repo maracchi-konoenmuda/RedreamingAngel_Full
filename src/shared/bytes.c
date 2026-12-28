@@ -54,7 +54,7 @@ bool bytes_keep_text(const struct bytes *b, const wchar_t *path, char why[REASON
 {
     wchar_t part[2 * MAX_PATH];
     if (_snwprintf_s(part, _countof(part), _TRUNCATE, L"%s.part", path) < 0) return refuse(why, "the path of %ls is too long.", path);
-    FILE *file = _wfopen(part, is_passed_on() ? L"wbT" : L"wbc");    /* c: what fflush writes goes onto the disk itself, so that no power cut leaves half of it under its real name; T: it stays in memory as long as there is room */
+    FILE *file = _wfopen(part, is_passed_on() ? L"wb" : L"wbc");    /* c: what fflush writes goes onto the disk itself, so that no power cut leaves half of it under its real name */
     if (!file) return refuse(why, "%ls cannot be written.", part);
     bool whole = fwrite(b->all, 1, b->size, file) == b->size && !fflush(file);
     whole = !fclose(file) && whole;

@@ -62,8 +62,9 @@ Lines `change` are handed on as they are: [`src/2_change/`](../2_change/README.m
 - keep arms out of the clothes: [`src/3_clear/`](../3_clear/README.md) does that afterwards. A hidden dancer's arm is a guess of the AI model and may well lie in a skirt
 - have the chest go along with the new movement: `clear --chest` does that, in the same step
 - have hair and clothes swing by the new movement: [`src/3_swing/`](../3_swing/README.md) does that, after `clear --chest`
-- keep two apart on the way in or out of a section, while the one dance goes over into the other: in "Verse 1, second half", carried over from the earlier readings, two come as near as 62 cm for half a second
+- keep two apart on the way in or out of a section, while the one dance goes over into the other: in "Verse 1, second half", carried over from the earlier readings, two come as near as 62 cm for half a second, and in "Pre-chorus 1" as near as 29 cm
 - have every foot step cleanly from the one dance into the other: `check.exe` still finds two that slide there if all sections are carried over from the earlier readings, 13 and 14 cm, in "Verse 2, second half" and "Post-chorus 2". There the foot is already coming down when the other dance needs it elsewhere
+- have toes go over evenly everywhere: at the start of "Chorus 2" Dracaene's left toes turn by 100 degrees from one frame to the next, at 8511
 
 ## The files here
 
