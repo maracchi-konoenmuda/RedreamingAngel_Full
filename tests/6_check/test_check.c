@@ -42,6 +42,14 @@ static void jumps(void)
     check(look("2") == FAULTS && says("80.0 degrees", "Lindverne, Ctr_Hair_01, both outfits", ""), "hair that flips to and fro all the time jumps, though it goes equally fast");
 
     nothing_wrong();
+    turn_from(ELDREDA, HAIR_TURNS, 150, 60);
+    for (int f = 0; f < FRAMES; f++) own_hair[f][3] = 1;    /* it does not turn */
+    has_own_hair = 1;
+    check(look("1") == FAULTS && names("60.0 degrees", "Eldreda, Ctr_Hair_01, default outfit", 149, 150, 0) && !says("60.0 degrees", "both outfits", ""),
+          "hair that jumps in the default outfit alone is not said to jump in Moonlit, which has a movement of its own for it");
+    has_own_hair = 0;
+
+    nothing_wrong();
     aside(LINDVERNE, ALL_OF_HER, 270, FRAMES - 1, 0, 0, 0.12);    /* the first frame of the second section is 240 */
     check(look("2") == FAULTS && names("12.0 cm", "Lindverne, Bip002, both outfits", 269, 270, 0), "a dancer who is suddenly elsewhere is named");
     aside(LINDVERNE, ALL_OF_HER, 240, 269, 0, 0, 0.12);

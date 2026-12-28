@@ -110,6 +110,14 @@ static double place_jumps(const float *at)
     return sqrt(sum);
 }
 
+/* A borrowed track of the default outfit that this outfit has one of its own for: hers comes after it, and is the one that is seen. */
+static bool is_covered(const struct clip *clip, uint32_t which)
+{
+    for (uint32_t k = clip->borrowed; which < clip->borrowed && k < clip->track_count; k++)
+        if (clip->tracks[k].head.moves == clip->tracks[which].head.moves && clip->tracks[k].head.target == clip->tracks[which].head.target) return true;
+    return false;
+}
+
 static void look_for_jumps(const struct scene *s, enum track_moves moves, double (*jumps)(const float *at), struct found *found)
 {
     for (int i = 0; i < s->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) {
@@ -122,6 +130,7 @@ static void look_for_jumps(const struct scene *s, enum track_moves moves, double
         for (uint32_t k = 0; k < b->dance.clip.track_count; k++) {
             const struct track *t = &b->dance.clip.tracks[k];
             if (t->head.moves != (uint32_t)moves || (int)t->head.keys < m->frames) continue;    /* one key for all frames: it does not move */
+            if (is_covered(&b->dance.clip, k)) continue;
             for (int f = 1; f < m->frames - 1; f++)
                 found_add(found, jumps(&t->keys[(size_t)(f - 1) * track_numbers(moves)]), f, f, outfit, who, b->character.bones[t->head.target].name);
         }
