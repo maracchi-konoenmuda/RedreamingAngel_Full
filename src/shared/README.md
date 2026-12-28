@@ -8,7 +8,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | File | What it does |
 |---|---|
 | `form.h` | **the form of the files, written down number by number**: what lies where, and what of it is not known yet |
-| `character.c` | reads a character's file or an outfit's, and checks it |
+| `character.c` | reads a character's file or an outfit's, and checks it; hides the parts of her default outfit that she takes off for a dance |
 | `outfit.c` | puts an outfit together with the default one, with which it shares most |
 | `dance_file.c` | reads the dance of one character in one outfit |
 | `clip.c` | reads what moves her in a clip or a dance |

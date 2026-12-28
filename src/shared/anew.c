@@ -32,7 +32,7 @@ static bool open_one(const wchar_t *data, const wchar_t *file, const wchar_t *da
     char because[REASON_ROOM];
     struct character *her = &d->characters[outfit];
     swprintf_s(path, PATH_ROOM, L"%s/%s", data, file);
-    if (!(outfit ? character_open_outfit(path, &d->characters[0], her, because) : character_open(path, her, because))) return refuse(why, "%ls: %s", path, because);
+    if (!(outfit ? character_open_outfit(path, &d->characters[0], her, because) : character_open_without(path, d->text->takes_off, her, because))) return refuse(why, "%ls: %s", path, because);
     d->outfits = outfit + 1;
     swprintf_s(path, PATH_ROOM, L"%s/%s", data, dance);
     if (!dance_file_open(path, her, outfit ? &d->dances[0] : NULL, &d->dances[outfit], because)) return refuse(why, "%ls: %s", path, because);

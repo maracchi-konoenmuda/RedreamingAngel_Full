@@ -95,6 +95,8 @@ The file named by `video` in the dance's text file begins with the song. So the 
 
 Both outfits of each dancer are read and given to the graphics card when the program starts, so a change is there in the next picture and halts nothing. An outfit's file holds only what differs from the default: its own shapes and textures, and the movement of its own bones. The rest comes from the character's file, so an outfit is refused if it was made for another version of that file.
 
+What the dance's text says that she `takes-off` stays in her file, but it is neither drawn nor given a shadow, also while she stands or is driven. Without that line she wears it again.
+
 The dance is a file of its own for each outfit; that of Moonlit holds only what the default outfit's dance does not move. A dance is refused if it was made for another version of the character or outfit. Without her dance a dancer is not there; without her Moonlit file or the dance for it she keeps her default outfit. What the files hold: [`src/shared/`](../shared/README.md). They come out of [`src/0_separate/`](../0_separate/README.md).
 
 ## Driving

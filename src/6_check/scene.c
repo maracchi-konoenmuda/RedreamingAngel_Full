@@ -16,8 +16,8 @@ void scene_open(struct scene *s, const struct dance_text *text, const wchar_t *d
     for (int i = 0; i < text->dancer_count; i++) {
         const struct dancer_text *who = &text->dancers[i];
         struct body *bodies = s->bodies[i];
-        body_open(data, who->file, who->dance, NULL, &bodies[OUTFIT_DEFAULT]);
-        if (who->outfit) body_open(data, who->outfit, who->outfit_dance, &bodies[OUTFIT_DEFAULT], &bodies[OUTFIT_MOONLIT]);
+        body_open(data, who->file, who->dance, who->takes_off, NULL, &bodies[OUTFIT_DEFAULT]);
+        if (who->outfit) body_open(data, who->outfit, who->outfit_dance, NULL, &bodies[OUTFIT_DEFAULT], &bodies[OUTFIT_MOONLIT]);
         for (int outfit = 0; outfit < OUTFITS; outfit++)
             if (bodies[outfit].is_there) measure(&bodies[outfit], (struct spot){ who->mark_x, who->mark_z, 0 }, &s->measured[i][outfit]);
     }

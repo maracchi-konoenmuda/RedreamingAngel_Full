@@ -13,6 +13,7 @@ struct part {
     const struct file_joint *joints;
     const uint32_t *indices;
     const struct file_patch *patches;
+    bool shown;                      /* no weapon or the like, and she has not taken it off */
 };
 struct shape { const struct file_shape *head; const struct file_shift *shifts; };
 
@@ -37,6 +38,8 @@ struct character {
 
 /* If the file is damaged or something is missing in it, gives back false and says why in plain words. */
 bool character_open(const wchar_t *path, struct character *character, char why[REASON_ROOM]);
+/* The same without some of her clothes. takes_off: the name of these parts, in which * stands for any letters; empty if she wears all. If it names none of hers, that is wrong too. */
+bool character_open_without(const wchar_t *path, const char *takes_off, struct character *character, char why[REASON_ROOM]);
 /* The same for her in another outfit. What moves her in the default outfit moves her in this one too, and what only this one has goes by
  * its own movement. defaults: she in her default outfit, who has to stay open as long. */
 bool character_open_outfit(const wchar_t *path, const struct character *defaults, struct character *character, char why[REASON_ROOM]);

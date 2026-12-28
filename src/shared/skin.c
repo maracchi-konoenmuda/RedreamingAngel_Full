@@ -71,7 +71,7 @@ void skin_choose(const struct character *c, bool (*is_wanted)(const char *bone),
     begin_skin(c, s);
     for (uint32_t i = 0; i < c->part_count; i++) {
         const struct part *part = &c->parts[i];
-        if (part->head->shown != PART_SHOWN) continue;
+        if (!part->shown) continue;
         choose_in_part(c, part, is_wanted, same, each, s);
         add_joints(s, part);
     }
@@ -83,7 +83,7 @@ void skin_choose_look(const struct character *c, enum look look, struct skin *s)
     for (uint32_t i = 0; i < c->part_count; i++) {
         const struct part *part = &c->parts[i];
         bool *wanted = room_for(part->head->vertices, sizeof *wanted);
-        for (uint32_t k = 0; k < part->head->patches && part->head->shown == PART_SHOWN; k++) {
+        for (uint32_t k = 0; k < part->head->patches && part->shown; k++) {
             const struct file_patch *patch = &part->patches[k];
             if (patch->material >= c->material_count || c->materials[patch->material].look != (uint32_t)look) continue;
             for (uint32_t n = 0; n < patch->count; n++) wanted[part->indices[patch->first + n]] = true;
@@ -106,7 +106,7 @@ void skin_choose_carried(const struct character *c, bool (*carries)(const char *
     begin_skin(c, s);
     for (uint32_t i = 0; i < c->part_count; i++) {
         const struct part *part = &c->parts[i];
-        if (part->head->shown != PART_SHOWN) continue;
+        if (!part->shown) continue;
         int joints = s->joint_count;
         add_joints(s, part);
         for (uint32_t v = 0; v < part->head->vertices; v++) {

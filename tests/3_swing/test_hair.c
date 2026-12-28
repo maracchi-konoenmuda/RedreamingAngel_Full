@@ -172,6 +172,13 @@ int main(void)
     check(run_on("dance.txt", "set CARD_STOPS_AFTER=8&& ", "Two", "stops") == 0 && strstr(said, SAYS_WITHOUT_CARD), "if the card stops on the way, it is done from the beginning, and that is said");
     struct result stopped = carried("stops");
     check(same_dances(&stopped, &r), "and gives the same bytes too");
+    of_her[ELDREDA] = "takes-off C?pe\n" HAIR_HANGS "lies-on *Spine*\nlies-on-back-of Ctr_Cape_*\n";
+    write_text();
+    check(run_on("dance.txt", "", "Two", "without-cape") == 0, "she may dance without the cape");
+    struct result bare = carried("without-cape");
+    how_near(&bare, ELDREDA, CAPE_UP + 20, CAPE_DOWN, &body, &cape);
+    if (cape > -0.03 || body < 0.006) printf("  %.4f m off the cape that she has taken off, and %.4f off her\n", cape, body);
+    check(cape < -0.03 && body >= 0.006, "then her hair stays on her back, wherever the cape would be");
     of_her[DRACAENE] = HAIR_HANGS;
     write_text();
     check(run_on("dance.txt", "", "Two", "refused") && strstr(said, "lies-on"), "hair that lies on nobody knows what is refused");

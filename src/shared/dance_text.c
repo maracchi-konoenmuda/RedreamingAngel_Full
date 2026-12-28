@@ -301,7 +301,7 @@ static int file_of_dancer(const char *word)    /* -1 if the word is none of thes
     return -1;
 }
 static int clips_of(const char *word) { return !strcmp(word, "clips") ? OUTFIT_DEFAULT : !strcmp(word, "outfit-clips") ? OUTFIT_MOONLIT : -1; }    /* of which outfit */
-static bool is_of_dancer(const char *word) { return clips_of(word) >= 0 || !strcmp(word, "mark") || !strcmp(word, "outline") || file_of_dancer(word) >= 0 || looked_up(word) < _countof(OF_DANCER); }
+static bool is_of_dancer(const char *word) { return clips_of(word) >= 0 || !strcmp(word, "mark") || !strcmp(word, "outline") || !strcmp(word, "takes-off") || file_of_dancer(word) >= 0 || looked_up(word) < _countof(OF_DANCER); }
 
 static void take_dancer(const char *said)
 {
@@ -325,6 +325,11 @@ static void take_of_dancer(const char *word, const char *said)
     if (clips >= 0) {
         if (d->clips[clips][0]) wrong(clips ? "this dancer has clips for her outfit already." : "this dancer has clips already.");
         take_name_of_file(d->clips[clips], said);
+        return;
+    }
+    if (!strcmp(word, "takes-off")) {
+        if (d->takes_off[0]) wrong("this dancer takes something off already.");
+        take_words(d->takes_off, said);
         return;
     }
     if (!strcmp(word, "outline")) {

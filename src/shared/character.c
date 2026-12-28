@@ -85,6 +85,7 @@ static bool read_part(const struct character *c, struct part *part, struct reade
     const struct file_part *head = part->head = take(r, 1, sizeof *head, "a part");
     if (!head) return false;
     if (!ends(head->name, NAME_ROOM)) return refuse(r->why, "a part has no proper name.");
+    part->shown = head->shown == PART_SHOWN;
     if (head->head != NO_BONE && head->head >= c->bone_count) return refuse(r->why, "part %s belongs to a head that is not there.", head->name);
     if (!(part->vertices = take(r, head->vertices, sizeof *part->vertices, "a part"))
         || !(part->joints = take(r, head->joints, sizeof *part->joints, "a part"))
@@ -227,6 +228,21 @@ static bool open_either(const wchar_t *path, const struct character *defaults, s
 }
 
 bool character_open(const wchar_t *path, struct character *c, char why[REASON_ROOM]) { return open_either(path, NULL, c, why); }
+
+bool character_open_without(const wchar_t *path, const char *takes_off, struct character *c, char why[REASON_ROOM])
+{
+    if (!character_open(path, c, why)) return false;
+    bool any = !*takes_off;
+    for (uint32_t i = 0; i < c->part_count; i++) {
+        struct part *part = &c->parts[i];
+        if (!part->shown || !name_fits(part->head->name, takes_off)) continue;
+        part->shown = false;
+        any = true;
+    }
+    if (any) return true;
+    character_close(c);
+    return refuse(why, "she wears nothing called \"%s\", which a line \"takes-off\" names.", takes_off);
+}
 
 bool character_open_outfit(const wchar_t *path, const struct character *defaults, struct character *c, char why[REASON_ROOM])
 {

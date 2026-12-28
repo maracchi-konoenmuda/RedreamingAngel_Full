@@ -41,7 +41,7 @@ bool wardrobe_open(const struct dance_text *text, const wchar_t *data, struct wa
         if (!(outfit ? character_open_outfit(path, &w->characters[i][OUTFIT_DEFAULT], her, because) : character_open(path, her, because))) return refuse(why, "%ls: %s", path, because);
         for (uint32_t p = 0; p < her->part_count; p++) for (uint32_t k = 0; k < her->parts[p].head->patches; k++) {
             const struct file_material *m = material_of(her, &her->parts[p].patches[k]);
-            if (her->parts[p].head->shown == PART_SHOWN && m && is_drawn(m)) take_garment(w, &her->textures[m->texture], (struct worn){ i, (enum outfit)outfit });
+            if (her->parts[p].shown && m && is_drawn(m)) take_garment(w, &her->textures[m->texture], (struct worn){ i, (enum outfit)outfit });
         }
     }
     return true;
@@ -96,7 +96,7 @@ static int triangles_with(const struct character *her, const struct texture *tex
     int count = 0;
     for (uint32_t p = 0; p < her->part_count; p++) for (uint32_t k = 0; k < her->parts[p].head->patches; k++) {
         const struct file_material *m = material_of(her, &her->parts[p].patches[k]);
-        if (her->parts[p].head->shown == PART_SHOWN && m && uses(m, her, texture)) count += (int)her->parts[p].patches[k].count / 3;
+        if (her->parts[p].shown && m && uses(m, her, texture)) count += (int)her->parts[p].patches[k].count / 3;
     }
     return count;
 }
@@ -112,7 +112,7 @@ static void lay_all(struct cloth_table *t, struct laid_out *to)
         const struct part *part = &her->parts[p];
         const struct file_patch *patch = &part->patches[k];
         const struct file_material *m = material_of(her, patch);
-        if (part->head->shown != PART_SHOWN || !m || !uses(m, her, t->of->texture)) continue;
+        if (!part->shown || !m || !uses(m, her, t->of->texture)) continue;
         for (uint32_t i = 0; i + 3 <= patch->count; i += 3) {
             const uint32_t *corners = part->indices + patch->first + i;
             struct flat_triangle flat, behind;

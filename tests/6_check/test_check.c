@@ -23,6 +23,10 @@ static void arms_in_clothes(void)
     check(says("too short to count: 8.0 cm", "Dracaene's right arm, default outfit", "frames 260 to 261"), "two frames are too short to count, but are told");
     check(says("2 FAULTS", "Arms in clothes", ""), "and do not count");
     check(says("ok", "Soles in the floor", ""), "what is well is said to be");
+    more_text = "takes-off Skirt\n";
+    look_again("One");
+    check(!names("8.0 cm", "Dracaene's left arm, default outfit", 200, 219, 0) && names("12.0 cm", "Dracaene's left arm, Moonlit", 200, 219, 0), "a hand cannot be in a skirt that she has taken off, but in that of Moonlit");
+    more_text = "";
 }
 
 static void jumps(void)

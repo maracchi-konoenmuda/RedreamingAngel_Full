@@ -26,13 +26,13 @@ static bool find_joints(struct body *b)
     return true;
 }
 
-static bool open_files(const wchar_t *data, const wchar_t *file, const wchar_t *dance, const struct body *defaults, struct body *b)
+static bool open_files(const wchar_t *data, const wchar_t *file, const wchar_t *dance, const char *takes_off, const struct body *defaults, struct body *b)
 {
     wchar_t path[2 * MAX_PATH], dance_path[2 * MAX_PATH];
     char why[REASON_ROOM];
     if (_snwprintf_s(path, _countof(path), _TRUNCATE, L"%s/%s", data, file) < 0 || _snwprintf_s(dance_path, _countof(dance_path), _TRUNCATE, L"%s/%s", data, dance) < 0)
         return refuse(b->why, "the path of %ls is too long.", file);
-    if (!(defaults ? character_open_outfit(path, &defaults->character, &b->character, why) : character_open(path, &b->character, why)))
+    if (!(defaults ? character_open_outfit(path, &defaults->character, &b->character, why) : character_open_without(path, takes_off, &b->character, why)))
         return refuse(b->why, "%ls: %s", file, why);
     if (!dance_file_open(dance_path, &b->character, defaults ? &defaults->dance : NULL, &b->dance, why)) refuse(b->why, "%ls: %s", dance, why);
     else if (b->dance.clip.rate != FRAMES_A_SECOND) refuse(b->why, "%ls: it has %g frames a second, and %d are needed.", dance, b->dance.clip.rate, FRAMES_A_SECOND);
@@ -42,10 +42,10 @@ static bool open_files(const wchar_t *data, const wchar_t *file, const wchar_t *
     return false;
 }
 
-void body_open(const wchar_t *data, const wchar_t *file, const wchar_t *dance, const struct body *defaults, struct body *b)
+void body_open(const wchar_t *data, const wchar_t *file, const wchar_t *dance, const char *takes_off, const struct body *defaults, struct body *b)
 {
     if (defaults && !defaults->is_there) strcpy_s(b->why, REASON_ROOM, defaults->why);    /* she wears it over what is hers in every outfit */
-    else b->is_there = open_files(data, file, dance, defaults, b);
+    else b->is_there = open_files(data, file, dance, takes_off, defaults, b);
 }
 
 void body_close(struct body *b)

@@ -23,11 +23,11 @@ _Avoid_: Campus Lead
 ### What she wears
 
 **Outfit**:
-One complete set of a character's clothes
+One complete set of a character's clothes. A dance may leave a part of the default one off, as ReDreaming Angel does with Eldreda's cape.
 _Avoid_: Skin, costume
 
 **Moonlit outfit**:
-The second outfit that each of the three Sunbringers has. Eldreda's is a short dark top, blue and white skirt and brown boots, without the cape.
+The second outfit that each of the three Sunbringers has. Eldreda's is a short dark top, blue and white skirt and brown boots; no cape belongs to it.
 
 ### How she is drawn
 

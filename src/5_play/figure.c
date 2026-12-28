@@ -54,12 +54,12 @@ static ID3D12PipelineState *outline, *face_outline, *hair_shade, *shadow;
 
 static bool is_seen(const struct character *her, const struct part *part, const struct file_patch *patch)
 {
-    return part->head->shown == PART_SHOWN && patch->material < her->material_count && patch->count;
+    return part->shown && patch->material < her->material_count && patch->count;
 }
 
 static bool shades_face(const struct part *part, const struct file_patch *patch)
 {
-    return part->head->shown == PART_SHOWN && patch->material == SHADES_FACE && patch->count;
+    return part->shown && patch->material == SHADES_FACE && patch->count;
 }
 
 static void take_parts(struct figure *f)

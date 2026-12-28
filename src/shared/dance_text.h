@@ -26,6 +26,7 @@ struct dancer_text {
     char name[TEXT_ROOM];
     float mark_x, mark_z;                /* m; to the audience's left, and towards the audience */
     const wchar_t *file, *dance;         /* she in her default outfit, and her dance in it */
+    char takes_off[TEXT_ROOM];           /* which parts of her default outfit she dances without, as name_fits takes it; empty if she wears all of it */
     const wchar_t *outfit, *outfit_dance;    /* the same in Moonlit; NULL if she has no other outfit */
     int outline;                         /* which of the outlines in a reading is hers, from 1 on; 0 if it is not said */
     float shoulders;                     /* degrees; so much higher they go than usual in the game's clips for arms that are lifted so high, as they come out lower on her than on the stored skeleton */

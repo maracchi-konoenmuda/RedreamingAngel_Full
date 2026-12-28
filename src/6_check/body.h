@@ -21,6 +21,6 @@ struct body {
     uint32_t joints[JOINTS];         /* which bone each is */
 };
 
-/* defaults: NULL, or she in her default outfit, if this is another one. She has to stay open as long. */
-void body_open(const wchar_t *data, const wchar_t *file, const wchar_t *dance, const struct body *defaults, struct body *body);
+/* takes_off: which parts of her default outfit she dances without, or empty. defaults: NULL, or she in her default outfit, if this is another one. She has to stay open as long. */
+void body_open(const wchar_t *data, const wchar_t *file, const wchar_t *dance, const char *takes_off, const struct body *defaults, struct body *body);
 void body_close(struct body *body);

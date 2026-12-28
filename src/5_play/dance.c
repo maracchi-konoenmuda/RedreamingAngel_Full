@@ -26,13 +26,13 @@ static const struct dance_text *text;
 static struct dancer dancers[MOST_DANCERS];
 static double stood;                                  /* s since they began to stand, while the song is still */
 
-/* She in one outfit, and her dance in it: without one of the two files the other is of no use. defaults: NULL, or she in her default outfit, if this is another. */
-static void read_dressed(const wchar_t *data, const wchar_t *file, const wchar_t *dance, const struct dressed *defaults, struct dressed *d)
+/* She in one outfit, and her dance in it: without one of the two files the other is of no use. takes_off: of her default outfit. defaults: NULL, or she in that one, if this is another. */
+static void read_dressed(const wchar_t *data, const wchar_t *file, const wchar_t *dance, const char *takes_off, const struct dressed *defaults, struct dressed *d)
 {
     wchar_t path[2 * MAX_PATH], dance_path[2 * MAX_PATH];
     char why[REASON_ROOM];
     if (!private_files_find(data, file, path)) return;
-    bool opened = defaults ? character_open_outfit(path, &defaults->character, &d->character, why) : character_open(path, &d->character, why);
+    bool opened = defaults ? character_open_outfit(path, &defaults->character, &d->character, why) : character_open_without(path, takes_off, &d->character, why);
     if (!opened) { private_files_cannot_use(file, why); return; }
     bool found = private_files_find(data, dance, dance_path);
     d->is_there = found && dance_file_open(dance_path, &d->character, defaults ? &defaults->dance : NULL, &d->dance, why);
@@ -44,8 +44,8 @@ static void read_dressed(const wchar_t *data, const wchar_t *file, const wchar_t
 static void read_dancer(const wchar_t *data, const struct dancer_text *who, struct dancer *d)
 {
     struct dressed *defaults = &d->in[OUTFIT_DEFAULT];
-    read_dressed(data, who->file, who->dance, NULL, defaults);
-    if (defaults->is_there && who->outfit) read_dressed(data, who->outfit, who->outfit_dance, defaults, &d->in[OUTFIT_MOONLIT]);
+    read_dressed(data, who->file, who->dance, who->takes_off, NULL, defaults);
+    if (defaults->is_there && who->outfit) read_dressed(data, who->outfit, who->outfit_dance, NULL, defaults, &d->in[OUTFIT_MOONLIT]);
 }
 
 void dance_start(const struct dance_text *of, const wchar_t *data)

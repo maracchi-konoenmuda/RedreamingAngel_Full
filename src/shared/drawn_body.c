@@ -59,7 +59,7 @@ void drawn_body_choose(const struct character *c, bool (*carries)(const char *bo
     size_t vertices = 0, indices = 0;
     int *first = room_for(c->part_count, sizeof *first);
     for (uint32_t i = 0; i < c->part_count; i++) {
-        bool shown = c->parts[i].head->shown == PART_SHOWN;
+        bool shown = c->parts[i].shown;
         first[i] = shown ? (int)vertices : -1;
         if (shown) { vertices += c->parts[i].head->vertices; indices += c->parts[i].head->indices; }
     }

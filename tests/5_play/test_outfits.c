@@ -238,6 +238,36 @@ static void wrong(const wchar_t *data)
     write_character(data, ELDREDA, 1, NO_FAULT);
 }
 
+/* A dance in which one of them takes something off. */
+static void takes_off(const wchar_t *data)
+{
+    static const char AFTER[] = "dance " IN_HER_FOLDER "Eldreda.dance\n";
+    static char text[4096];
+    const char *cut = strstr(DANCE_TEXT, AFTER) + sizeof AFTER - 1;
+    double at = 1.5, y = 1.8, out = 0.05;                    /* in the upper half of her hair */
+    show("outfits-all-on", data, "0 write\n0 key F6\n1.5 picture on\n");
+    struct seen_camera c = camera_written(0);
+    struct picture on = open_picture("on");
+    enum color hair = beside_hips(&on, &c, ELDREDA, at, 0, y, out), hers = beside_hips(&on, &c, LINDVERNE, at, 0, y, out);
+    check(hair != NONE && hers != NONE, "the test itself: hair is seen there");
+    sprintf_s(text, sizeof text, "%.*stakes-off Ha*\n%s", (int)(cut - DANCE_TEXT), DANCE_TEXT, cut);
+    write_file(data, L"takes-off.txt", text, strlen(text));
+    wchar_t path[MAX_PATH];
+    swprintf_s(path, MAX_PATH, L"%s\\takes-off.txt", data);
+    dance_file = path;
+    show("outfits-off", data, "0 key F6\n1.5 picture off\n1.5 key V\n1.5 picture moonlit\n");
+    struct picture off = open_picture("off"), moonlit = open_picture("moonlit");
+    check(beside_hips(&off, &c, ELDREDA, at, 0, y, out) == NONE && seen_in(&off, &c, ELDREDA, at) == DEFAULT, "what the dance's text says that she takes off is not seen, and all else of hers is");
+    check(beside_hips(&off, &c, LINDVERNE, at, 0, y, out) == hers, "the others keep theirs");
+    check(beside_hips(&moonlit, &c, ELDREDA, at, 0, 1.7, out) == GREEN, "and in Moonlit she wears all of it");
+    sprintf_s(text, sizeof text, "%.*stakes-off Cloak\n%s", (int)(cut - DANCE_TEXT), DANCE_TEXT, cut);
+    write_file(data, L"takes-off.txt", text, strlen(text));
+    show("outfits-off-wrong", data, "0 write\n");
+    check(strstr(shown, "damaged 6_characters_and_dance/Eldreda.character: she wears nothing called \"Cloak\"") != NULL, "a name of nothing that she wears is told");
+    dance_file = NULL;
+    free(on.pixels); free(off.pixels); free(moonlit.pixels);
+}
+
 int main(void)
 {
     const wchar_t *data = made_up_data("outfits");
@@ -248,6 +278,7 @@ int main(void)
     write_a_song(data, 0, 1);
     at_any_moment(data);
     a_new_try(data);
+    takes_off(data);
     wrong(data);
     return finish();
 }

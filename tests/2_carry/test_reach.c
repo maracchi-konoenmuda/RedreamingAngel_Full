@@ -234,6 +234,13 @@ static void one_hand_after_another(void)
     of_her[ELDREDA] = "";
 }
 
+static void takes_off(void)
+{
+    of_her[ELDREDA] = "takes-off Cloak\n";
+    check(carry("no-such") != 0 && strstr(said, "she wears nothing called \"Cloak\""), "what she does not wear she cannot take off here either");
+    of_her[ELDREDA] = "";
+}
+
 int main(void)
 {
     make_all();
@@ -243,6 +250,7 @@ int main(void)
     on_the_way();
     two_hold_hands();
     one_hand_after_another();
+    takes_off();
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;
 }

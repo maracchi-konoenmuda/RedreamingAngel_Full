@@ -355,6 +355,7 @@ static void damaged(void)
     refused_with("mark -2 1", "mark -2 1\noutfit a", "Bea of the North has no line \"outfit-dance\".");
     refused_with("mark -2 1", "mark -2 1\noutfit-dance a", "Bea of the North has no line \"outfit\".");
     refused_with("mark -2 1", "clips a\nclips b", "line 21: this dancer has clips already.");
+    refused_with("mark -2 1", "takes-off a\ntakes-off b", "line 21: this dancer takes something off already.");
     refused_with("mark -2 1", "outfit-clips a\noutfit-clips b", "line 21: this dancer has clips for her outfit already.");
     refused_with("mark -2 1", "mark -2 1\noutfit-clips a", "Bea of the North has no line \"clips\".");
     refused_with("dance 6_characters_and_dance/Dracaene.dance\n", "", "Bea of the North has no line \"dance\".");

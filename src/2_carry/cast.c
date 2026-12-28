@@ -29,7 +29,7 @@ static bool open_character(const wchar_t *data, struct dancer *d, char *why)
     char because[REASON_ROOM];
     const struct dancer_text *t = d->text;
     if (!path_to(path, data, t->file, why)) return false;
-    if (!character_open(path, &d->character, because)) return blame(path, because, why);
+    if (!character_open_without(path, t->takes_off, &d->character, because)) return blame(path, because, why);
     if (!path_to(path, data, t->dance, why)) return false;
     if (!dance_file_open(path, &d->character, NULL, &d->dance, because)) return blame(path, because, why);
     shoes_take(&d->character, d->shoes);

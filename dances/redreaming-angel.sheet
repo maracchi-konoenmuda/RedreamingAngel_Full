@@ -15,14 +15,14 @@ about Default outfit; color samples are as painted, without light
 
 dancer Eldreda
 height to the tips of her horns
-color Sunbringer_Body2_D 1626 402 cloak
-color Sunbringer_Body2_D 396 1260 cloak, inside
-color Sunbringer_Body2_D 1964 1111 cloak, gold
-color Sunbringer_Body2_D 1917 394 collar
 color Sunbringer_Body1_D 649 986 suit, blue half
 color Sunbringer_Body1_D 248 1336 suit, black half
+color Sunbringer_Body1_D 1347 1391 gloves
+color Sunbringer_Body1_D 1743 887 metal on the gloves
+color Sunbringer_Body1_D 304 88 gold
+color Sunbringer_Body1_D 923 1606 star badge
 point 0.03 1.78 horns
-point 0.055 1.47 collar, red inside
+point 0.03 1.47 collar with jewels
 point 0.15 0.96 star badge
 point -0.07 0.89 strap on the bare leg
 point 0.09 0.62 gold line
