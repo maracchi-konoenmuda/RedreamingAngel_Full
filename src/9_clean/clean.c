@@ -1,7 +1,9 @@
 /* clean.c: finds faults in the colors of the dancers' clothes, and mends those that the text names.
  * In:     the characters' files; the text .look beside the dance's own
- * Out:    with --survey a page of the places that may be faults; without it a .colors file for each texture that is mended, in a folder of their own
+ * Out:    with --survey a page of the places that may be faults; with --ask what a model would be asked to paint; with --judge whether what came back may be used;
+ *         without these a .colors file for each texture that is mended, in a folder of their own
  * Test:   tests/9_clean/test_clean.c */
+#include "ask.h"
 #include "card.h"
 #include "colors_file.h"
 #include "bytes.h"
@@ -9,6 +11,7 @@
 #include "memory.h"
 #include "mend.h"
 #include "place.h"
+#include "returned.h"
 #include "survey.h"
 #include "wardrobe.h"
 #include <windows.h>
@@ -19,17 +22,18 @@
 
 enum { DONE = 0, CANNOT = NO_MEMORY };
 
-struct asked { const wchar_t *dance, *data, *look, *into; bool survey; };
+struct asked { const wchar_t *dance, *data, *look, *into, *judged; bool survey, to_be_painted; };
 
 static bool take_words(int count, wchar_t **word, struct asked *asked)
 {
-    const struct { const wchar_t *word; const wchar_t **to; } OPTIONS[] = { { L"--dance", &asked->dance }, { L"--data", &asked->data }, { L"--look", &asked->look }, { L"--into", &asked->into } };
+    const struct { const wchar_t *word; const wchar_t **to; } OPTIONS[] = { { L"--dance", &asked->dance }, { L"--data", &asked->data }, { L"--look", &asked->look }, { L"--into", &asked->into }, { L"--judge", &asked->judged } };
     for (int i = 1; i < count; i++) {
         int k = 0;
         while (k < _countof(OPTIONS) && wcscmp(word[i], OPTIONS[k].word)) k++;
         if (!wcscmp(word[i], L"--survey")) asked->survey = true;
+        else if (!wcscmp(word[i], L"--ask")) asked->to_be_painted = true;
         else if (k < _countof(OPTIONS) && i + 1 < count) *OPTIONS[k].to = word[++i];
-        else { printf("It does not know what to do with \"%ls\".\nbuild\\clean.exe [--survey] [--into <folder>] [--look <file>] [--dance <file>] [--data <folder>]\n", word[i]); return false; }
+        else { printf("It does not know what to do with \"%ls\".\nbuild\\clean.exe [--survey | --ask | --judge <folder>] [--into <folder>] [--look <file>] [--dance <file>] [--data <folder>]\n", word[i]); return false; }
     }
     return true;
 }
@@ -108,6 +112,11 @@ int wmain(int count, wchar_t **word)
     wchar_t dance[PATH_ROOM], data[MAX_PATH], look[PATH_ROOM];
     setlocale(LC_CTYPE, ".UTF8");
     if (!take_words(count, word, &asked)) return CANNOT;
+    if (asked.judged) {
+        const bool may = returned_judge(asked.judged, why);
+        printf("%s\n", may ? "It may be used." : why);
+        return may ? DONE : CANNOT;
+    }
     if (asked.dance) wcscpy_s(dance, _countof(dance), asked.dance);
     bool right = (asked.dance || place_of_dance(dance, why)) && (asked.data || place_beside(L"data", data, why));
     const struct dance_text *text = right ? dance_text_open(dance, why) : NULL;
@@ -120,7 +129,8 @@ int wmain(int count, wchar_t **word)
         if (!says) refuse(why, "%ls: %s", look, because);
     }
     const wchar_t *from = asked.data ? asked.data : data;
-    right = says && wardrobe_open(text, from, &wardrobe, why) && names_are_worn(says, &wardrobe, why) && work_into(&asked, says, &wardrobe, from, why);
+    right = says && wardrobe_open(text, from, &wardrobe, why) && names_are_worn(says, &wardrobe, why)
+         && (asked.to_be_painted ? ask_all(says, &wardrobe, from, why) : work_into(&asked, says, &wardrobe, from, why));
     if (!right) printf("%s\n", why);
     wardrobe_close(&wardrobe);
     free((void *)says); free((void *)text);

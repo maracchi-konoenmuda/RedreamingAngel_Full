@@ -4,6 +4,8 @@
 - **Out:** with `--survey` a page of the places in the clothes' colors that may be faults; without it a `.colors` file for each texture that is mended, with its colors in all sizes, for the review room
 
         build\clean.exe --survey [--into <folder>]
+        build\clean.exe --ask
+        build\clean.exe --judge <folder>
         build\clean.exe [--into <folder>] [--look <file>] [--dance <file>] [--data <folder>]
 
 The game's textures are never written over. What is mended lies in files of its own, and `C` in the review room changes between the two. If a file was made from another texture than the one she wears, it is not shown, and that is said.
@@ -45,6 +47,18 @@ Along a slanted edge each pixel becomes the mean of those that lie along it, up 
 
 It cannot bring back what the packing took away. Letters, emblems and weaves are not drawn anew by it.
 
+## Having a model paint something
+
+The card cannot work out a weave or a stitch that was never there. For that a model of Google's can be asked, for one cut-out at a time. **Nothing is sent before the owner's yes to that round**; what may be sent at all says [ADR 0007](../../docs/adr/0007-what-a-painting-model-may-be-sent.md).
+
+1. A line `painted <x> <y> <width> <height> <folder> <what>` in the text says where, and what to paint, as in `painted 640 896 512 512 12_painted/denim a finer weave of the denim`. The folder lies in `data/`.
+2. `build\clean.exe --ask` puts together what would be sent: `piece.png`, the cut-out with all in grey that is not this cloth; `mask.png`, white where something may be painted; `ask.txt`, the words. They are there to be looked at.
+3. `python src/9_clean/paint.py data/12_painted/denim` says what it would cost, and sends nothing.
+4. After the owner's yes, with the key in the environment as `GEMINI_API_KEY`: `python src/9_clean/paint.py --send --most 1 data/12_painted/denim`. It stops before more than so many dollars are spent. `sent.txt` in the folder keeps what was sent, and every answer stays there.
+5. `build\clean.exe` lays the picture in with all the other lines.
+
+The launcher was tried against a made-up server only (`tests/test_launcher.sh`); the real one was never asked.
+
 ## Pictures that come back from a model
 
 Such a picture is laid in only if it lies where it was sent: it is never pushed or stretched into place. A folder holds `piece.png` as it was sent, `mask.png` with white where something may be painted, and `returned.png`. It is refused, and it is said why, if
@@ -65,6 +79,8 @@ Such a picture is laid in only if it lies where it was sent: it is never pushed 
 | `look_text.c` | reads the text of the clothes, and says what is wrong in it |
 | `wardrobe.c` | all textures of clothes that somebody wears; which pixels of one are cloth, in which piece, and where on her that is |
 | `mend.c` | carries out the lines of one texture |
+| `ask.c` | puts together what a model would be asked |
+| `paint.py` | asks the model, if it is told to |
 | `returned.c` | whether a picture that came back may be used, and lays it in |
 | `survey.c`, `survey_page.c` | finds the places that may be faults; the page that shows them |
 

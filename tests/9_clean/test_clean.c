@@ -332,6 +332,55 @@ static void of_pictures_that_came_back(void)
     refused("where nobody asked for it", "one that is changed outside of the mask is refused");
 }
 
+/* ---- What a model would be asked ---- */
+
+enum { CUT_X = 4, CUT_Y = 120, CUT_WIDE = 80, CUT_HIGH = 90, COVERED_GREY = 128, ASKED_SIDE = 1024 };    /* pixels: a rectangle on the panel, partly over the skin in it, and beyond its left border */
+static const struct square_on NOT_THIS = { 60, 130, 70, 140 }, WITH_GAP = { 16 - GAP, 16 - GAP, 112 + GAP, 240 + GAP };
+static rgba *open_asked(const wchar_t *path)
+{
+    char why[REASON_ROOM];
+    rgba *picture = NULL;
+    int wide = 0, high = 0;
+    const bool right = png_read(path, &picture, &wide, &high, why) && wide == ASKED_SIDE && high == ASKED_SIDE;
+    check(right, "what would be sent is a picture of a size in which the model answers");
+    return right ? picture : NULL;
+}
+static void of_asking(void)
+{
+    static const char LOOK[] = "texture made_up_cloth\nleave 60 130 10 10  not this\npainted 4 120 80 90 asked  a finer weave\n";
+    forget(L"asked");
+    const bool made = clean(LOOK, "--ask") == 0;
+    if (!made) printf("  it said: %s\n", said);
+    check(made && file_has(HERE L"\\asked\\ask.txt", "Paint only where the mask is white, and there do this: a finer weave."), "a line \"painted\" says what a model would be asked, and it is put together in its folder");
+    rgba *piece = open_asked(HERE L"\\asked\\piece.png"), *mask = open_asked(HERE L"\\asked\\mask.png");
+    if (!piece || !mask) return;
+    bool only_cloth = true, right_mask = true;
+    int cloths = 0, white = 0;
+    for (int y = 0; y < ASKED_SIDE; y++) for (int x = 0; x < ASKED_SIDE; x++) {
+        const uint8_t *p = piece[y * ASKED_SIDE + x], *m = mask[y * ASKED_SIDE + x];
+        const int on_x = CUT_X + x, on_y = CUT_Y + y;
+        const bool in_cut = x < CUT_WIDE && y < CUT_HIGH, is_skin = on_x < SKIN_THERE.right + IN_ONE && on_y >= SKIN_THERE.top - IN_ONE;    /* with a pixel round it of the texture that says what is skin */
+        if (on_x < PANEL.left && on_y >= SKIN_THERE.top - 2 * GAP) continue;    /* whose the gap beside the skin is does not matter */
+        const bool cloth = in_cut && is_in(&WITH_GAP, on_x, on_y) && !is_skin && !is_in(&NOT_THIS, on_x, on_y);
+        only_cloth &= cloth ? !memcmp(p, was_at(0, on_x, on_y), 3) : p[0] == COVERED_GREY && p[1] == COVERED_GREY && p[2] == COVERED_GREY;
+        right_mask &= m[0] == (cloth && x >= ROUND && y >= ROUND && x < CUT_WIDE - ROUND && y < CUT_HIGH - ROUND ? 255 : 0);
+        cloths += cloth;
+        white += m[0] == 255;
+    }
+    check(only_cloth && cloths > 1000, "on it is nothing but the cloth in the rectangle, a little beyond its border too: skin, what is left alone and all beside it are plain grey");
+    check(right_mask && white > 1000, "and it may be painted on only so far inside that the soft edge round it finds painted colors");
+    free(piece); free(mask);
+
+    check(clean(LOOK, "--judge " FOLDER "\\asked") != 0 && strstr(said, "returned.png"), "without an answer there is nothing to judge");
+    CopyFileW(HERE L"\\asked\\piece.png", HERE L"\\asked\\returned.png", FALSE);
+    check(clean(LOOK, "--judge " FOLDER "\\asked") == 0, "an answer that is as it was sent may be used");
+    CopyFileW(HERE L"\\asked\\mask.png", HERE L"\\asked\\returned.png", FALSE);
+    check(clean(LOOK, "--judge " FOLDER "\\asked") != 0, "and one that is something else may not");
+    check(clean(LOOK, "--ask") == 0 && strstr(said, "is there already") && file_has(HERE L"\\asked\\ask.txt", "a finer weave"), "what was asked once is not put together again");
+    check(clean("texture made_up_cloth\npainted all everything  x\n", "--ask") != 0 && strstr(said, "is asked for 2048 by 2048 pixels at most"), "a whole texture is never asked for");
+    check(clean("texture made_up_cloth\nmend along all  x\n", "--ask") != 0 && strstr(said, "nothing to ask for"), "and nothing if no line wants it");
+}
+
 /* ---- In the viewer ---- */
 
 static void of_the_viewer(void)
@@ -371,6 +420,7 @@ int main(void)
     of_slips();
     of_the_survey();
     of_pictures_that_came_back();
+    of_asking();
     of_the_viewer();
     return finish();
 }

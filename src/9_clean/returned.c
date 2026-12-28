@@ -99,6 +99,8 @@ bool returned_may_be_used(const struct painted *sent, const struct painted *retu
     return may;
 }
 
+struct answer { struct painted sent, mask, returned; uint8_t *asked; };    /* asked: of each pixel, whether it may be painted */
+
 static bool open_picture(const wchar_t *folder, const wchar_t *name, struct painted *p, char *why)
 {
     wchar_t path[PATH_ROOM];
@@ -109,32 +111,50 @@ static bool open_picture(const wchar_t *folder, const wchar_t *name, struct pain
     return true;
 }
 
+static bool open_answer(const wchar_t *folder, struct answer *a, char *why)
+{
+    *a = (struct answer){ 0 };
+    if (!open_picture(folder, L"piece.png", &a->sent, why) || !open_picture(folder, L"mask.png", &a->mask, why) || !open_picture(folder, L"returned.png", &a->returned, why)) return false;
+    if (a->mask.wide != a->sent.wide || a->mask.high != a->sent.high) return refuse(why, "%ls: mask.png and piece.png do not have the same size.", folder);
+    const size_t all = (size_t)a->sent.wide * a->sent.high;
+    a->asked = room_for(all, 1);
+    for (size_t at = 0; at < all; at++) a->asked[at] = a->mask.colors[at][0] >= 128;
+    return true;
+}
+static void close_answer(struct answer *a) { free(a->asked); free((void *)a->sent.colors); free((void *)a->mask.colors); free((void *)a->returned.colors); }
+
+bool returned_judge(const wchar_t *folder, char why[REASON_ROOM])
+{
+    struct answer a;
+    const bool right = open_answer(folder, &a, why) && returned_may_be_used(&a.sent, &a.returned, a.asked, why);
+    close_answer(&a);
+    return right;
+}
+
 bool returned_lay_in(const struct cloth_table *t, const struct look_line *l, const wchar_t *data, rgba *colors, long long *asked_for, char why[REASON_ROOM])
 {
-    struct painted sent = { 0 }, mask = { 0 }, returned = { 0 };
+    struct answer a = { 0 };
     wchar_t folder[PATH_ROOM];
     char because[REASON_ROOM];
     if (_snwprintf_s(folder, _countof(folder), _TRUNCATE, L"%s/%s", data, l->painted) < 0) return refuse(why, "The path of %ls is too long.", l->painted);
-    bool right = open_picture(folder, L"piece.png", &sent, why) && open_picture(folder, L"mask.png", &mask, why) && open_picture(folder, L"returned.png", &returned, why);
-    if (right && (mask.wide != sent.wide || mask.high != sent.high || !l->wide || l->wide > sent.wide || l->high > sent.high || l->x + l->wide > t->of->wide || l->y + l->high > t->of->high))
-        right = refuse(why, "%ls: mask, picture and the line in the text do not have the same size.", folder);
-    const size_t small_ones = right ? (size_t)sent.wide * sent.high : 0, all = (size_t)t->of->wide * t->of->high;
-    uint8_t *of_mask = room_for(small_ones, 1);
-    for (size_t at = 0; at < small_ones; at++) of_mask[at] = mask.colors[at][0] >= 128;
-    if (right && !returned_may_be_used(&sent, &returned, of_mask, because)) right = refuse(why, "%ls is refused: %s The old colors can stay if its line goes out of the text.", folder, because);
+    bool right = open_answer(folder, &a, why);
+    if (right && (!l->wide || l->wide > a.sent.wide || l->high > a.sent.high || l->x + l->wide > t->of->wide || l->y + l->high > t->of->high))
+        right = refuse(why, "%ls: picture and the line in the text do not have the same size.", folder);
+    if (right && !returned_may_be_used(&a.sent, &a.returned, a.asked, because)) right = refuse(why, "%ls is refused: %s The old colors can stay if its line goes out of the text.", folder, because);
     if (right) {
+        const size_t all = (size_t)t->of->wide * t->of->high;
         rgba *made = room_for(all, sizeof *made);
         uint8_t *asked = room_for(all, 1);
         memcpy(made, colors, all * sizeof *made);
         for (int y = 0; y < l->high; y++) for (int x = 0; x < l->wide; x++) {
-            const size_t there = (size_t)(l->y + y) * t->of->wide + l->x + x, here = (size_t)y * sent.wide + x;
-            memcpy(made[there], returned.colors[here], 3);
-            asked[there] = of_mask[here] && t->pieces[there];
+            const size_t there = (size_t)(l->y + y) * t->of->wide + l->x + x, here = (size_t)y * a.sent.wide + x;
+            memcpy(made[there], a.returned.colors[here], 3);
+            asked[there] = a.asked[here] && t->pieces[there];
             *asked_for += asked[there];
         }
         lay_over(t, (const rgba *)made, asked, colors);
         free(made); free(asked);
     }
-    free(of_mask); free((void *)sent.colors); free((void *)mask.colors); free((void *)returned.colors);
+    close_answer(&a);
     return right;
 }

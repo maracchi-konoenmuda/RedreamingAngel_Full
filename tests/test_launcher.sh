@@ -1,13 +1,14 @@
 #!/bin/sh
-# test_launcher.sh: tries what the launcher of the AI models does by itself, without a model: it keeps to this computer, and leaves no half file.
-# In:     src/1_read/models.py, and any Python 3; without one it says so and passes, as nobody needs Python to build this project
+# test_launcher.sh: tries what the launchers of the AI models do by themselves, without a model. Those of the video keep to this computer, and leave no half file;
+#                   that of the painting model sends nothing unless it is told to, only what it is told to, and stops at its limit. A made-up server stands for the real one.
+# In:     src/1_read/models.py, src/9_clean/paint.py, and any Python 3; without one it says so and passes, as nobody needs Python to build this project
 # Out:    what was wrong; ends with 1 if anything was
 # Run:    sh tests/test_launcher.sh
 
 cd "$(dirname "$0" | tr '\\' '/')/.." || exit 1
 python=$(command -v python || command -v python3) && "$python" -c "" 2>/dev/null || { echo "there is no Python here, so the launcher was not tried"; exit 0; }
 here=build/tests/launcher
-mkdir -p "$here" && rm -f "$here"/*
+rm -rf "$here" && mkdir -p "$here" || exit 1
 PYTHONDONTWRITEBYTECODE=1 "$python" - "$here" <<'END'
 import os, socket, struct, sys, threading, zlib
 sys.path.insert(0, "src/1_read")
@@ -64,3 +65,120 @@ check(not os.path.exists(f"{here}/cut.people") and os.path.exists(f"{here}/cut.p
 print("the launcher: %d failed" % failed)
 sys.exit(failed != 0)
 END
+first=$?
+mkdir -p "$here/paint" || exit 1
+PYTHONDONTWRITEBYTECODE=1 "$python" - "$here/paint" <<'END'
+import base64, contextlib, http.server, io, json, os, pathlib, struct, sys, threading
+sys.path.insert(0, "src/9_clean")
+import paint
+
+here, failed = pathlib.Path(sys.argv[1]), 0
+def check(right, what):
+    global failed
+    if not right:
+        failed += 1
+        print("FAILED:", what)
+
+came, elsewhere, answers = [], [], []    # what the made-up server was asked, what was asked at another address, and what it answers next
+class Server(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+    def do_GET(self):
+        elsewhere.append(self.path)
+        self.send_response(200); self.end_headers()
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path != "/paints":
+            elsewhere.append(self.path)
+        came.append((self.path, dict(self.headers), body))
+        code, answer = answers.pop(0)
+        said = json.dumps(answer).encode()
+        self.send_response(code)
+        if code == 302:
+            self.send_header("Location", "/somewhere-else")
+        self.send_header("Content-Length", str(len(said)))
+        self.end_headers()
+        self.wfile.write(said)
+
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Server)
+threading.Thread(target=server.serve_forever, daemon=True).start()
+paint.WHERE = f"http://127.0.0.1:{server.server_address[1]}/paints"
+KEY = "made-up-key-4711"
+
+def png(side, last=b""):
+    return b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", side, side) + last
+def folder_of(name, side=1024):
+    folder = here / name
+    folder.mkdir()
+    (folder / "piece.png").write_bytes(png(side, b"piece"))
+    (folder / "mask.png").write_bytes(png(side, b"mask"))
+    (folder / "ask.txt").write_text("a finer weave", encoding="utf-8")
+    return folder
+def picture(data, kind="image/png"):
+    return {"type": "image", "mime_type": kind, "data": base64.b64encode(data).decode()}
+def painted(data):    # of several pictures the last counts, and none that was only thought
+    return 200, {"status": "completed", "steps": [{"type": "model_output", "content": [{"type": "text", "text": "here"}, picture(b"first"), picture(data)]}, {"type": "thought", "content": [picture(b"thought")]}]}
+def run(*words, key=KEY, takes=()):
+    """What it said, and whether it stopped with a word of why. takes: the answers that are judged to be of use."""
+    came.clear()
+    os.environ.pop("GEMINI_API_KEY", None)
+    if key:
+        os.environ["GEMINI_API_KEY"] = key
+    paint.judge = lambda folder: ((folder / "returned.png").read_bytes() in takes, "as the made-up judge says")
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        try:
+            paint.main([str(word) for word in words])
+            return out.getvalue(), None
+        except paint.Stop as why:
+            return out.getvalue(), str(why)
+
+one = folder_of("one")
+said, why = run(one)
+check(not came and why is None and "Nothing was sent" in said and "0.16 dollars" in said, "without --send it says what there is and what it costs, and sends nothing")
+check(run("--send", "--most", "1", one, key=None)[1] and not came, "without a key nothing is sent")
+check(run("--send", one)[1] and not came, "nor without a limit")
+
+answers[:] = [painted(b"no"), painted(b"yes")]
+said, why = run("--send", "--most", "1", one, takes=(b"yes",))
+check(why is None and len(came) == 2 and (one / "returned.png").read_bytes() == b"yes", "an answer that may not be used is asked for again")
+check((one / "answer-1.png").read_bytes() == b"no" and (one / "answer-2.png").read_bytes() == b"yes", "and all answers are kept")
+path, heads, body = came[0]; heads = {name.lower(): said for name, said in heads.items()}
+whole = {name: base64.b64encode((one / name).read_bytes()).decode() for name in ("piece.png", "mask.png")}
+sent = [(part.get("annotations", [{}])[0].get("reference_type"), part.get("data") or part.get("text")) for part in body["input"]]
+check(sent == [("base_image", whole["piece.png"]), ("mask", whole["mask.png"]), (None, "a finer weave")], "it sends the cut-out, its mask and the words, and nothing else")
+check(body["store"] is False and body["response_format"]["image_size"] == "1K" and set(body) == {"model", "store", "input", "response_format", "generation_config"}, "it asks for a picture of the same size, and that nothing is kept there")
+check(heads.get("x-goog-api-key") == KEY and KEY not in path and KEY not in json.dumps(body), "the key goes along in its own line alone")
+notes = (one / "sent.txt").read_text(encoding="utf-8")
+check(notes.count("sent to ") == 2 and "as the made-up judge says" in notes, "what was sent, and what became of it, is written down")
+run("--send", "--most", "1", one)
+check(not came, "what has its answer is not asked for again")
+
+never = folder_of("never", 2048)
+answers[:] = [painted(b"no")] * 5
+run("--send", "--most", "1", never)
+check(len(came) == 3 and not (never / "returned.png").exists() and came[0][2]["response_format"]["image_size"] == "2K", "after three answers that may not be used it ends, and the old colors stay")
+run("--send", "--most", "1", never)
+check(not came, "also when it is started once more")
+
+dear = folder_of("dear")
+answers[:] = [painted(b"no")] * 5
+said, why = run("--send", "--most", "0.10", dear)
+check(len(came) == 1 and "limit" in (why or ""), "it stops before more is spent than may be")
+
+for name, answer in {"fails": (200, {"status": "failed", "errors": [{"message": "no"}]}), "words": (200, {"status": "completed", "steps": []}), "turned": (400, {"error": f"what is {KEY}"}),
+                     "lossy": (200, {"status": "completed", "steps": [{"type": "model_output", "content": [picture(b"x", "image/jpeg")]}]}), "leads": (302, {})}.items():
+    folder = folder_of(name)
+    answers[:] = [answer]
+    said, why = run("--send", "--most", "1", folder)
+    check(why and len(came) == 1 and KEY not in why and not (folder / "returned.png").exists(), f"an answer without a picture ends it ({name})")
+check(not elsewhere, "it follows to no other address, and so the key goes to none")
+
+odd = folder_of("odd")
+(odd / "mask.png").write_bytes(png(2048))
+check(run("--send", "--most", "1", odd)[1] and not came, "a mask of another size is not sent")
+check(not any(KEY.encode() in file.read_bytes() for file in here.rglob("*") if file.is_file()), "the key stands in no file")
+print("the launcher of the painting model: %d failed" % failed)
+sys.exit(failed != 0)
+END
+[ $? = 0 ] && [ $first = 0 ]
