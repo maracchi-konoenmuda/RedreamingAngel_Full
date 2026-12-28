@@ -16,7 +16,7 @@ struct small_bone {
     double weights[LIMB_NUMBERS][PLACE_AND_TURN];
 };
 struct rounding {
-    int count;
+    int count, noted;                                /* noted: the first frame that was noted */
     struct small_bone *bones;
     struct quat built[LIMB_JOINTS];
     const float *joints[LIMB_JOINTS];                /* keys; NULL for one that does not move */
@@ -96,6 +96,7 @@ void rounding_note(struct rounding *r, int first, int count)
     free(r->were);
     r->was = room_for((size_t)count * r->count, sizeof *r->was);
     r->were = room_for(count, sizeof *r->were);
+    r->noted = first;
     for (int f = 0; f < count; f++) {
         bent(r, first + f, r->were[f]);
         for (int b = 0; b < r->count; b++) goes(&r->bones[b], first + f, r->was[(size_t)f * r->count + b]);
@@ -105,13 +106,14 @@ void rounding_note(struct rounding *r, int first, int count)
 void rounding_follow(struct rounding *r, int first, int count)
 {
     for (int f = 0; f < count; f++) {
+        int nth = first + f - r->noted;
         double now[LIMB_NUMBERS];
         bent(r, first + f, now);
         for (int b = 0; b < r->count; b++) {
             const struct small_bone *bone = &r->bones[b];
             double to[PLACE_AND_TURN];
-            memcpy(to, r->was[(size_t)f * r->count + b], sizeof to);
-            for (int g = 0; g < PLACE_AND_TURN; g++) for (int i = 0; i < LIMB_NUMBERS; i++) to[g] += (now[i] - r->were[f][i]) * bone->weights[i][g];
+            memcpy(to, r->was[(size_t)nth * r->count + b], sizeof to);
+            for (int g = 0; g < PLACE_AND_TURN; g++) for (int i = 0; i < LIMB_NUMBERS; i++) to[g] += (now[i] - r->were[nth][i]) * bone->weights[i][g];
             if (bone->places) for (int k = 0; k < 3; k++) bone->places[(size_t)(first + f) * 3 + k] = (float)to[k];
             if (bone->turns) {
                 float *key = bone->turns + (size_t)(first + f) * 4;

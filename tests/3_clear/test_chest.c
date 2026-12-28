@@ -4,15 +4,29 @@
 #define OWN_FOLDER "chest"
 #define PROGRAM "clear"
 #define MOST_POINTS 1200
-#define MORE_WORN { "Left upper sleeve", UPPER_ARM, 0 }, { "Body", SPINE2, 0 }, { "Left chest", CHEST1, 0 }, { "Right chest", CHEST1 + RIGHT, 0 },
+#define MORE_BONES WRISTBAND,
+#define MORE_BUILT { "Skn_L_Wristband", FOREARM, { -0.544, 1.092, 0 }, AS_AN_ARM }
+#define MORE_WORN { "Left upper sleeve", UPPER_ARM, 0 }, { "Body", SPINE2, 0 }, { "Left chest", CHEST1, 0 }, { "Right chest", CHEST1 + RIGHT, 0 }, { "Left cuff", WRISTBAND, 0 },
 #include "lay_arm.h"
 #include "made_up_egg.h"
 
 /* ---- Her shape ---- */
 
-enum { UPPER_SLEEVE = SLEEVES + 4, HER_BODY, HER_CHEST };    /* of PARTS */
+enum { UPPER_SLEEVE = SLEEVES + 4, HER_BODY, HER_CHEST, CUFF = HER_CHEST + 2 };    /* of PARTS */
 static const struct place BODY_MIDDLE = { 0, 1.25, 0 }, BODY_WIDE = { 0.12, 0.2, 0.08 }, CHEST_MIDDLE = { -0.07, 1.3, 0.07 };    /* m, as she is built; of the left side */
 static const double CHEST_WIDE = 0.05;
+
+/* A ring round the left forearm, near the wrist, that hangs on a bone of its own. */
+static void shape_cuff(double wide)
+{
+    struct place along = { -0.8, -0.6, 0 }, across = { along.y, -along.x, 0 };
+    PARTS[CUFF].count = 0;
+    for (int k = 0; k < 5; k++) for (int way = 0; way < 12; way++) {
+        double round = way * 3.14159265358979 / 6;
+        PARTS[CUFF].at[PARTS[CUFF].count++] = sum(sum(BODY[FOREARM].at, by(along, 0.14 + k * 0.01)), sum(by(across, wide * cos(round)), (struct place){ 0, 0, wide * sin(round) }));
+    }
+}
+static const double CUFF_IN_SLEEVE = 0.02, CUFF_STANDS_OUT = 0.05;    /* m; a sleeve is 3 cm wide */
 
 static void shape_her(void)
 {
@@ -22,6 +36,7 @@ static void shape_her(void)
         double round = way * 3.14159265358979 / 6;
         sleeve->at[sleeve->count++] = sum(sum(BODY[UPPER_ARM].at, by(along, 0.05 + k * 0.2 / 14)), sum(by(across, 0.035 * cos(round)), (struct place){ 0, 0, 0.035 * sin(round) }));
     }
+    shape_cuff(CUFF_IN_SLEEVE);
     make_egg(&PARTS[HER_BODY], BODY_MIDDLE, BODY_WIDE);
     make_egg(&PARTS[HER_CHEST], CHEST_MIDDLE, (struct place){ CHEST_WIDE, CHEST_WIDE, CHEST_WIDE });
     make_egg(&PARTS[HER_CHEST + 1], (struct place){ -CHEST_MIDDLE.x, CHEST_MIDDLE.y, CHEST_MIDDLE.z }, (struct place){ CHEST_WIDE, CHEST_WIDE, CHEST_WIDE });
@@ -210,7 +225,8 @@ static void where_a_section_begins(void)
     free_result(&r); free_result(&all);
 }
 
-static const struct lies ACROSS_HER = { { -0.54, -0.65, 0.63 }, { 0.93, 0.36, 0.02 } }, AT_HER_SIDE = { { 0.35, -0.75, 0.56 }, { 0, -0.2, 0.98 } }, INTO_HER = { { -0.54, -0.65, 0.42 }, { 0.93, 0.36, 0.02 } };
+static const struct lies ACROSS_HER = { { -0.54, -0.65, 0.63 }, { 0.93, 0.36, 0.02 } }, AT_HER_SIDE = { { 0.35, -0.75, 0.56 }, { 0, -0.2, 0.98 } }, INTO_HER = { { -0.54, -0.65, 0.42 }, { 0.93, 0.36, 0.02 } }, DEEP_IN_HER = { { -0.54, -0.65, 0.35 }, { 0.93, 0.36, 0.02 } },
+                         CUFF_AT_HER = { { -0.25, -0.65, 0.4 }, { 0.8, 0.6, 0 } }, BEFORE_HER_MIDDLE = { { -0.28, -0.6, 0.38 }, { 0.93, 0.36, 0.02 } };    /* where both wrists are less than 10 cm from one another */
 
 static void it_gives_way(void)
 {
@@ -255,9 +271,11 @@ static void it_gives_way(void)
 static int goes_out(int b) { return is_chest(b) || b == UPPER_ARM || b == HAND || b == TWIST || b == TWIST3; }
 static void an_elbow_goes_out(void)
 {
+    more_text = "hold-hands 200-640\n";                     /* so the hand cannot come out, and the elbow has to do what it can */
     they_dance_so(ELDREDA, 0, INTO_HER, 300, 420, HER_CLIPS_ARE);
+    more_text = "";
     double off_by = 0, turned = 0, jump = 0, furthest = 0, aside = 0;
-    check(run_on("dance.txt", "", "--chest Two", "elbow") == 0, "a forearm is deeper in her chest than that can give way");
+    check(run_on("dance.txt", "", "--chest Two", "elbow") == 0, "a forearm is deeper in her chest than that can give way, and the hand is held");
     struct result r = carried("elbow"), arms;
     check(run_on("dance.txt", "", "Two", "elbow-arms") == 0, "the arms alone are cleared too");
     arms = carried("elbow-arms");
@@ -276,9 +294,127 @@ static void an_elbow_goes_out(void)
     check(furthest > 0.018, "it goes on until that is all it can do, as how deep the arm is is found out anew each time it went further");
     check(aside < 1e-4, "away from her, and never towards her");
     check(off_by < 1e-4 && turned < 1e-3, "while the hand stays where and as it is");
-    check(jump < 0.004, "and that without a jump");
+    check(jump < furthest / 7, "and that without a jump: in no fewer than some 7 frames");
     check(same_but_for(&r, goes_out, FIRST, LAST), "nothing else changes");
     free_result(&r); free_result(&arms);
+}
+
+/* Deeper than chest and elbow can cure: the whole hand comes ahead until the arm rests on her. */
+static int both_there(int who, int moonlit, int b, int f, struct turn *own)    /* the right arm does what the left one does, so that both fists are together before her */
+{
+    int way = lay_arm(who, moonlit, b, f, own);
+    if (way || who != laid.who || (b != UPPER_ARM + RIGHT && b != FOREARM + RIGHT)) return way;
+    laid.right = 1;
+    way = lay_arm(who, 0, b, f, own);
+    laid.right = 0;
+    return way;
+}
+static int comes_ahead(int b) { return goes_out(b) || b == FOREARM || b == ELBOW; }
+static void a_hand_comes_ahead(void)
+{
+    they_dance_so(ELDREDA, 0, DEEP_IN_HER, 300, 420, HER_CLIPS_ARE);
+    double was = most_in(&as_it_was, 0, in_chest, SLEEVES);
+    check(run_on("dance.txt", "", "--chest Two", "ahead") == 0 && strstr(said, "hands come out of her clothes"), "a forearm is deep in her chest, and it says that the hand comes out");
+    struct result r = carried("ahead");
+    for (int outfit = 0; outfit < 2; outfit++) {
+        double is = most_in(&r, outfit, in_chest, SLEEVES), hand = most_in(&r, outfit, in_chest, SLEEVES + 1), turned = 0, jump = 0, least = 1, aside = 0, back_by = 0;
+        for (int f = FIRST; f <= LAST; f++) {
+            struct posed a = pose(&as_it_was, ELDREDA, outfit, f), b = pose(&r, ELDREDA, outfit, f), before = pose(&r, ELDREDA, outfit, f - 1), was_before = pose(&as_it_was, ELDREDA, outfit, f - 1);
+            struct place goes = off(b.at[HAND], a.at[HAND]);
+            turned = max(turned, length_of((struct place){ 2 * (a.round[HAND].x - b.round[HAND].x), 2 * (a.round[HAND].y - b.round[HAND].y), 2 * (a.round[HAND].z - b.round[HAND].z) }));
+            jump = max(jump, length_of(off(goes, off(before.at[HAND], was_before.at[HAND]))));
+            aside = max(aside, max(fabs(goes.x), -goes.y));
+            back_by = max(back_by, length_of(gone(&r, outfit, f, CHEST1)));
+            if (f >= 340 && f < 380) least = min(least, length_of(goes));
+        }
+        printf("  %.4f m deep before, %.4f now, the glove %.4f; the hand comes out by %.4f m or more, %.4f in one frame, %.4f aside or down; turned by %.5f; her chest is set back by %.4f\n", was, is, hand, least, jump, aside, turned, back_by);
+        check(was > 0.02 && is < 0.0045 && hand < 0.0045, "it rests on her, and is no more than about 3 mm in her");
+        check(least > 0.01 && aside < 0.004, "the hand comes ahead and up, never aside or down");
+        check(turned < 2e-3, "and stays turned as it was");
+        check(jump < 0.008, "it comes and goes without a jump");
+        check(back_by <= 0.0201, "and her chest gives way by no more than 2 cm for it");
+    }
+    check(same_but_for(&r, comes_ahead, FIRST, LAST), "the other arm, which is away, and all else stays as it is");
+    free_result(&r);
+
+    laid.who = ELDREDA;
+    laid.lies = BEFORE_HER_MIDDLE;
+    danced = both_there;
+    further_in_moonlit = 4;                                  /* so that one of them has to come further than the other by itself */
+    write_all(ELDREDA, HER_CLIPS_ARE);
+    further_in_moonlit = 1;
+    check(run_on("dance.txt", "", "--chest Two", "together") == 0, "both hands are together before her chest");
+    r = carried("together");
+    check(run_on("dance.txt", "", "Two", "together-arms") == 0, "the arms alone are cleared too");
+    struct result arms = carried("together-arms");
+    double apart = 0, ahead = 0;
+    for (int f = 340; f < 380; f++) {
+        struct posed a = pose(&arms, ELDREDA, 0, f), b = pose(&r, ELDREDA, 0, f);
+        apart = max(apart, length_of(off(off(b.at[HAND], b.at[HAND + RIGHT]), off(a.at[HAND], a.at[HAND + RIGHT]))));
+        ahead = max(ahead, length_of(off(b.at[HAND], a.at[HAND])));
+    }
+    printf("  they come ahead by %.4f m, and %.5f from one another\n", ahead, apart);
+    check(ahead > 0.005 && apart < 0.002, "they come ahead together, and stay as they were to one another");
+    free_result(&r); free_result(&arms);
+}
+
+/* The dance beyond the section has the arm in her, so the section's last frames have to go over into that. */
+static void it_says_where_one_is_still_in_her(void)
+{
+    they_dance_so(ELDREDA, 0, DEEP_IN_HER, 300, 640, HER_CLIPS_ARE);
+    check(run_on("dance.txt", "", "--chest Two", "ends") == 0 && strstr(said, "STILL IN HER: Eldreda, default outfit") && strstr(said, "to 509: there it goes over into the dance beyond the section"), "an arm is still in her as the section ends, and it says so");
+    struct result r = carried("ends");
+    double jump = 0;
+    for (int f = LAST - 30; f <= LAST + 1; f++) {
+        struct posed b = pose(&r, ELDREDA, 0, f), before = pose(&r, ELDREDA, 0, f - 1);
+        jump = max(jump, length_of(off(b.at[HAND], before.at[HAND])));
+    }
+    printf("  the hand goes by up to %.4f m in one frame as the section ends\n", jump);
+    check(jump < 0.01, "and the hand does not jump there");
+    free_result(&r);
+    check(run_on("dance.txt", "", "--chest --frames 270-700 Two", "goes-on") == 0 && !strstr(said, "STILL IN HER"), "with the frames beyond it is out of her all the time, and nothing is said");
+}
+
+/* A cuff that stands out from the arm is not to be in her either, though it hangs on a bone of its own. */
+static void a_cuff_too(void)
+{
+    double was = 0, is = 0;
+    shape_cuff(CUFF_STANDS_OUT);
+    they_dance_so(ELDREDA, 0, CUFF_AT_HER, 300, 420, HER_CLIPS_ARE);
+    shape_cuff(CUFF_IN_SLEEVE);
+    check(run_on("dance.txt", "", "--chest Two", "cuff") == 0, "a cuff stands out from her arm");
+    struct result r = carried("cuff");
+    shape_cuff(CUFF_STANDS_OUT);
+    was = most_in(&as_it_was, 0, in_chest, CUFF);
+    is = most_in(&r, 0, in_chest, CUFF);
+    shape_cuff(CUFF_IN_SLEEVE);
+    printf("  %.4f m deep before, %.4f now\n", was, is);
+    check(was > 0.02 && is < 0.0045, "it comes out of her with the arm");
+    free_result(&r);
+}
+
+/* Who has no line "clips" has no chest that gives way: only the arm keeps clear. */
+static void only_her_arm(void)
+{
+    of_her[ELDREDA] = HER_CLIPS_ARE;                         /* the command needs one who has that line */
+    they_dance_so(LINDVERNE, 0, DEEP_IN_HER, 300, 420, "");
+    of_her[ELDREDA] = "";
+    double was = 0, is = 0;
+    check(run_on("dance.txt", "", "--chest Two", "only-arm") == 0 && !strstr(said, "Lindverne's chest"), "who has no line \"clips\" has a forearm deep in her clothes");
+    struct result r = carried("only-arm");
+    int chest_stays = 1;
+    for (int f = FIRST; f <= LAST; f++) {
+        struct posed a = pose(&as_it_was, LINDVERNE, 0, f), b = pose(&r, LINDVERNE, 0, f);
+        if (f >= 340 && f < 380) { was = max(was, in_chest(&a, SLEEVES)); is = max(is, in_chest(&b, SLEEVES)); }
+    }
+    for (int outfit = 0; outfit < 2; outfit++) for (int k = CHEST; k <= CHEST4; k++) for (int side = 0; side <= RIGHT; side += RIGHT) for (uint32_t moves = 0; moves < 2; moves++) for (int f = 0; f < FRAMES; f++) {
+        const float *a = track_at(&as_it_was.dances[LINDVERNE][outfit], moves, k + side, f), *b = track_at(&r.dances[LINDVERNE][outfit], moves, k + side, f);
+        if (!a != !b || (a && memcmp(a, b, (moves ? 4 : 3) * sizeof *a))) chest_stays = 0;
+    }
+    printf("  %.4f m deep before, %.4f now\n", was, is);
+    check(chest_stays, "no bone of her chest moves otherwise, bit by bit");
+    check(was > 0.02 && is < 0.0045, "and it is the arm that comes out");
+    free_result(&r);
 }
 
 static void what_is_refused(void)
@@ -304,6 +440,10 @@ int main(void)
     where_a_section_begins();
     it_gives_way();
     an_elbow_goes_out();
+    a_hand_comes_ahead();
+    it_says_where_one_is_still_in_her();
+    a_cuff_too();
+    only_her_arm();
     what_is_refused();
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;

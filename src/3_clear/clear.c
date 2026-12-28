@@ -125,6 +125,34 @@ static void tell_chest(const char *who, const char *outfit, const struct went_al
     printf("  %s's chest, %s, lags behind and gives way: set back by up to %.1f cm, turned inwards by up to %.0f degrees on the left and %.0f on the right; the elbows go out by up to %.0f and %.0f degrees\n",
            who, outfit, w->set_back * 100, w->turned[LEFT] * DEGREES, w->turned[RIGHT] * DEGREES, w->elbow[LEFT] * DEGREES, w->elbow[RIGHT] * DEGREES);
 }
+static void tell_hands(const char *who, const struct went_along *w)
+{
+    if (fmax(fmax(w->ahead[LEFT], w->up[LEFT]), fmax(w->ahead[RIGHT], w->up[RIGHT])) <= 0) return;
+    printf("  %s's hands come out of her clothes: on the left by up to %.1f cm ahead and %.1f up, on the right by %.1f and %.1f; the wrists bend otherwise by up to %.0f and %.0f degrees\n", who, w->ahead[LEFT] * 100, w->up[LEFT] * 100, w->ahead[RIGHT] * 100, w->up[RIGHT] * 100,
+           w->wrist[LEFT] * DEGREES, w->wrist[RIGHT] * DEGREES);
+}
+
+/* How deep forearms and hands were in her as she is drawn, and where one still is. */
+static void tell_in(const char *who, const char *outfit, const struct went_along *w, int count, int from)    /* from: which of the timeline the first of these frames is */
+{
+    static const double IS_SEEN = 0.005;                     /* m; less is not told from a hand that lies on cloth */
+    double most = 0;
+    bool *there = room_for(count, sizeof *there), *at_end = room_for(count, sizeof *at_end);
+    struct run run = { 0 };
+    for (int f = 0; f < count; f++) there[f] = w->is_in[f] > IS_SEEN;
+    while (next_run(there, count, &run)) for (int f = run.first; f < run.after; f++) at_end[f] = run.first < ARM_GIVES_WAY || run.after > count - ARM_GIVES_WAY;
+    for (int f = 0; f < count; f++) if (!at_end[f]) most = fmax(most, w->is_in[f]);
+    printf("  %s, %s: a forearm or hand was up to %.1f mm deep in her as she is drawn, and is %.1f now%s\n", who, outfit, w->was_in * 1000, most * 1000, at_end[0] || at_end[count - 1] ? ", but for where the section begins or ends" : "");
+    run = (struct run){ 0 };
+    while (next_run(there, count, &run)) {
+        double deep = 0;
+        for (int f = run.first; f < run.after; f++) deep = fmax(deep, w->is_in[f]);
+        printf("  STILL IN HER: %s, %s, by up to %.1f mm from %d to %d%s\n", who, outfit, deep * 1000, run.first + from, run.after - 1 + from,
+               at_end[run.first] ? ": there it goes over into the dance beyond the section; with that in --frames too it is cured" : "");
+    }
+    free(there);
+    free(at_end);
+}
 
 static bool open_clips(const wchar_t *data, const wchar_t *file, const struct own_clips *defaults, struct own_clips *own, char *why)
 {
@@ -134,35 +162,34 @@ static bool open_clips(const wchar_t *data, const wchar_t *file, const struct ow
     return own_clips_open(path, defaults, own, because) || refuse(why, "%ls: %s", path, because);
 }
 
-/* Of each who says where her own clips are. Her elbows may go out, so all is measured anew afterwards. */
+/* Of each who says where her own clips are. Whoever does not has no chest that gives way, only her arms keep clear. Arms may change, so all is measured anew afterwards. */
 static bool chests_go_along(const wchar_t *data, const struct dance_text *text, struct frames of, int begins, char *why)
 {
     bool any = false, right = true;
+    for (int i = 0; i < text->dancer_count; i++) any = any || all.dancers[i].text->clips[OUTFIT_DEFAULT][0];
+    if (!any) return refuse(why, "the dance's text has no line \"clips\" for any dancer, and --chest needs one.");
     for (int i = 0; right && i < text->dancer_count; i++) {
         struct dancer *d = &all.dancers[i];
         struct own_clips own[OUTFITS] = { 0 };
-        if (!d->text->clips[OUTFIT_DEFAULT][0]) continue;
-        for (int o = 0; right && o < d->outfits; o++) {
-            struct worn *w = &worns[i][o];
-            struct went_along went;
-            char because[REASON_ROOM];
-            if (!d->text->clips[o][0]) break;
-            right = open_clips(data, d->text->clips[o], o ? &own[0] : NULL, &own[o], why);
-            if (!right) break;
-            if (!chest_goes_along(w, &own[o], of.first - w->first, of.last - of.first + 1, &went, because)) { right = refuse(why, "%s, %s: %s", d->text->name, OUTFIT_NAMES[o], because); break; }
-            tell_chest(d->text->name, OUTFIT_NAMES[o], &went);
-            any = true;
-        }
+        struct went_along went[OUTFITS] = { 0 };
+        struct arm_asked asked[SIDES];
+        char because[REASON_ROOM];
+        bool has_chest = d->text->clips[OUTFIT_DEFAULT][0];
+        for (int side = 0; side < SIDES; side++) { asked[side] = ask_begin(worns[i][0].count); ask(text, i, side, of, begins, &asked[side]); }
+        for (int o = 0; right && has_chest && o < d->outfits; o++) right = open_clips(data, d->text->clips[o], o ? &own[0] : NULL, &own[o], why);
+        if (right && !chest_goes_along(worns[i], d->outfits, has_chest ? own : NULL, asked, of.first - worns[i][0].first, of.last - of.first + 1, went, because)) right = refuse(why, "%s: %s", d->text->name, because);
+        for (int o = 0; right && has_chest && o < d->outfits; o++) tell_chest(d->text->name, OUTFIT_NAMES[o], &went[o]);
+        if (right) tell_hands(d->text->name, &went[0]);
+        for (int o = 0; right && o < d->outfits; o++) tell_in(d->text->name, OUTFIT_NAMES[o], &went[o], of.last - of.first + 1, of.first + begins);
+        for (int o = 0; o < d->outfits; o++) free(went[o].is_in);
         for (int o = OUTFITS - 1; o >= 0; o--) own_clips_close(&own[o]);
-        for (int side = 0; right && side < SIDES; side++) {
-            struct arm_asked asked = ask_begin(worns[i][0].count);
-            ask(text, i, side, of, begins, &asked);
-            for (int o = 0; o < d->outfits; o++) worn_measure(&worns[i][o], side, 0, worns[i][o].count, NULL);
-            tell_left(i, side, &asked, of, worns[i][0].first + begins);
-            ask_end(&asked);
+        for (int side = 0; side < SIDES; side++) {
+            for (int o = 0; right && o < d->outfits; o++) worn_measure(&worns[i][o], side, 0, worns[i][o].count, NULL);
+            if (right) tell_left(i, side, &asked[side], of, worns[i][0].first + begins);
+            ask_end(&asked[side]);
         }
     }
-    return right && (any || refuse(why, "the dance's text has no line \"clips\" for any dancer, and --chest needs one."));
+    return right;
 }
 
 /* Nothing tells an elbow that went out for the chest from one that the dancer has there: a second time it would go out further. */
