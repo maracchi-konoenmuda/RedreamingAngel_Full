@@ -41,19 +41,30 @@ static void a_leap(void)
     they = (struct changes){ 0 };
 }
 
-/* The left foot lifts as the right one lands, which the reading has elsewhere from then on: what the one shoe says of all of the dancer is not what the other says. */
+/* The left foot lifts as the right one lands 10 cm further back, which the reading has elsewhere from then on: what the one shoe says of all of the dancer is not what the other says. */
 static void one_foot_takes_over(void)
 {
-    they = (struct changes){ .at_once = 0.15, .right_further = 0.2 };
+    they = (struct changes){ .at_once = 0.15, .right_back = 0.1, .right_further = 0.2 };
     write_readings();
     write_camera_moves();                                    /* only with these are the soles looked at */
     write_outlines_of_soles();
     check(carry("takes-over") == 0 && strstr(said, "their soles where these stand"), "a change of feet goes by the soles of the shoes");
     struct result r = carried("takes-over");
     double left = sharpest(&r, TOE, 1, 2.6), right = sharpest(&r, TOE + RIGHT, 1, 2.6), hips = sharpest(&r, PELVIS, 1, 2.6);
+    /* while they stand on both feet the right shoe says 20 cm less and the left one nothing, so all of the dancer comes 10 nearer as the right one lands, and stays there while the left one steps */
+    double ahead = 0, sways = 0;
+    for (int who = 0; who < THREE; who++) {
+        double before = bone_at(&r, who, 0, frame_at(0.7), TOE + RIGHT).z - bone_at(&r, who, 0, frame_at(0.7), TOE).z, least = 1e9, most = -1e9;
+        ahead = max(ahead, fabs(bone_at(&r, who, 0, frame_at(2.4), TOE + RIGHT).z - bone_at(&r, who, 0, frame_at(2.4), TOE).z - before + 0.1 * atof(STUDIO_LARGER)));
+        for (int f = frame_at(1.6); f <= frame_at(2.5); f++) { double z = bone_at(&r, who, 0, f, PELVIS).z; least = min(least, z); most = max(most, z); }
+        sways = max(sways, most - least);
+    }
     free_result(&r);
+    printf("  a shoe that is read 20 cm too far away ends %.1f cm off, and the hips go to and fro by %.1f cm meanwhile\n", ahead * 100, sways * 100);
     printf("  where one foot takes over from the other the left one goes %.2f cm a frame quicker or slower towards the camera, the right one %.2f and the hips %.2f\n", left, right, hips);
     check(left < 2 && right < 2 && hips < 0.4, "no foot leaps where one takes over from the other");
+    check(ahead < 0.03, "each foot gets what its own shoe says, not the other one's");
+    check(sways < 0.05, "and the body stays where it is, whichever foot stands");
     remove_outlines();
     remove_file(L"camera-moves.txt");
     they = (struct changes){ 0 };
