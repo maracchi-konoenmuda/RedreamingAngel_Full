@@ -7,14 +7,23 @@
 
 #define READING_BEGINS "0.3"                                 /* s of the song: picture 0 is 12.4 frames before the dance begins */
 static double picture_of_frame_0(void) { return (atof(BEGINS) - atof(READING_BEGINS)) * 60; }
-enum { HIPS_SEEN, HEAD_SEEN, L_FOOT_SEEN, R_FOOT_SEEN, L_BALL_SEEN, L_TIP_SEEN, R_BALL_SEEN, R_TIP_SEEN, SEEN };
-static const char *const SEEN_NAMES[SEEN] = { "Hips", "Head", "LeftFoot", "RightFoot", "LeftToeBase", "LeftToeEnd", "RightToeBase", "RightToeEnd" };
-static const enum bone SEEN_BONES[SEEN] = { PELVIS, HEAD, L_FOOT, R_FOOT, L_TOE, L_TOE, R_TOE, R_TOE };
+enum { HIPS_SEEN, NECK_SEEN, HEAD_SEEN, L_HIP_SEEN, R_HIP_SEEN, L_KNEE_SEEN, R_KNEE_SEEN, L_SHOULDER_SEEN, R_SHOULDER_SEEN, L_ELBOW_SEEN, R_ELBOW_SEEN, L_WRIST_SEEN, R_WRIST_SEEN,
+       L_FOOT_SEEN, R_FOOT_SEEN, L_BALL_SEEN, L_TIP_SEEN, R_BALL_SEEN, R_TIP_SEEN, SEEN };
+static const struct { const char *name; enum bone bone; int other_side; } SEES[SEEN] = {
+    { "Hips", PELVIS, HIPS_SEEN }, { "Neck1", NECK, NECK_SEEN }, { "Head", HEAD, HEAD_SEEN }, { "LeftLeg", L_THIGH, R_HIP_SEEN }, { "RightLeg", R_THIGH, L_HIP_SEEN },
+    { "LeftShin", L_CALF, R_KNEE_SEEN }, { "RightShin", R_CALF, L_KNEE_SEEN }, { "LeftArm", L_UPPER_ARM, R_SHOULDER_SEEN }, { "RightArm", R_UPPER_ARM, L_SHOULDER_SEEN },
+    { "LeftForeArm", L_FOREARM, R_ELBOW_SEEN }, { "RightForeArm", R_FOREARM, L_ELBOW_SEEN }, { "LeftHand", L_HAND, R_WRIST_SEEN }, { "RightHand", R_HAND, L_WRIST_SEEN },
+    { "LeftFoot", L_FOOT, R_FOOT_SEEN }, { "RightFoot", R_FOOT, L_FOOT_SEEN }, { "LeftToeBase", L_TOE, R_BALL_SEEN }, { "LeftToeEnd", L_TOE, R_TIP_SEEN },
+    { "RightToeBase", R_TOE, L_BALL_SEEN }, { "RightToeEnd", R_TOE, L_TIP_SEEN },
+};
+static float unsure[THREE][SEEN];                             /* 1: the AI model sees nothing of that joint in the picture */
+static float nearer[THREE];                                   /* m; so much nearer to the camera a dancer was read in space than they are; the picture is right */
 static float theirs[THREE][SEEN][FRAMES][3];                  /* m; of the dancers in the video, as seen from each one's mark */
 
+_Static_assert(SEEN == 19, "as the shapes below say");
 static void they_dance_the_same(void)
 {
-    for (int who = 0; who < THREE; who++) for (int i = 0; i < SEEN; i++) for (int f = 0; f < FRAMES; f++) for (int k = 0; k < 3; k++) theirs[who][i][f][k] = way[who][SEEN_BONES[i]][f][k];
+    for (int who = 0; who < THREE; who++) for (int i = 0; i < SEEN; i++) for (int f = 0; f < FRAMES; f++) for (int k = 0; k < 3; k++) theirs[who][i][f][k] = way[who][SEES[i].bone][f][k];
 }
 
 /* mirrored: read from the picture turned left to right, so that her left is right. */
@@ -23,24 +32,27 @@ static void write_joints(int who, const wchar_t *name, int mirrored)
     static float camera[PICTURES][SEEN][3], points[PICTURES][SEEN][3];
     static uint32_t names[SEEN][18];
     memset(names, 0, sizeof names);
-    for (int i = 0; i < SEEN; i++) for (int k = 0; SEEN_NAMES[i][k]; k++) names[i][k] = (uint32_t)SEEN_NAMES[i][k];
+    for (int i = 0; i < SEEN; i++) for (int k = 0; SEES[i].name[k]; k++) names[i][k] = (uint32_t)SEES[i].name[k];
     for (int p = 0; p < PICTURES; p++) for (int i = 0; i < SEEN; i++) {
         double f = min(max(p - picture_of_frame_0(), 0), FRAMES - 1), share = f - (int)f, at[3], seen[3];
-        int before = (int)f, after = min(before + 1, FRAMES - 1), own = mirrored && i >= L_FOOT_SEEN ? (i < L_BALL_SEEN ? L_FOOT_SEEN + R_FOOT_SEEN - i : (i + 2 - L_BALL_SEEN) % 4 + L_BALL_SEEN) : i;
+        int before = (int)f, after = min(before + 1, FRAMES - 1), own = mirrored ? SEES[i].other_side : i;
         for (int k = 0; k < 3; k++) at[k] = theirs[who][own][before][k] * (1 - share) + theirs[who][own][after][k] * share;
         at[0] += MADE_UP[who].mark[0];
         at[2] += MADE_UP[who].mark[1];
         seen_by_camera(at, seen);
         if (mirrored) seen[0] = -seen[0];
-        for (int k = 0; k < 3; k++) camera[p][i][k] = (float)seen[k];
         points[p][i][0] = (float)(seen[0] / seen[2] * FOCAL + (mirrored ? 1919 - MIDDLE[0] : MIDDLE[0]));
         points[p][i][1] = (float)(seen[1] / seen[2] * FOCAL + MIDDLE[1]);
-        points[p][i][2] = 1;
+        points[p][i][2] = 1 - unsure[who][own];
+        at[2] += nearer[who];
+        seen_by_camera(at, seen);
+        if (mirrored) seen[0] = -seen[0];
+        for (int k = 0; k < 3; k++) camera[p][i][k] = (float)seen[k];
     }
     file_size = 0;
-    put_array("names.npy", "<U18", "(8,)", names, sizeof names);
-    put_array("points.npy", "<f4", "(520, 8, 3)", points, sizeof points);
-    put_array("camera.npy", "<f4", "(520, 8, 3)", camera, sizeof camera);
+    put_array("names.npy", "<U18", "(19,)", names, sizeof names);
+    put_array("points.npy", "<f4", "(520, 19, 3)", points, sizeof points);
+    put_array("camera.npy", "<f4", "(520, 19, 3)", camera, sizeof camera);
     close_npz(HERE, name);
 }
 static void write_outlines(int damaged) { write_outlines_into(HERE, L"reading\\outlines.npz", damaged); }
@@ -56,4 +68,5 @@ static void write_reading(void)
 
 /* What the dance's text says of it all. The outlines are in another order than the dancers. */
 #define STUDIO_LINE "studio camera.json\n"
+#define FLOOR_LINE "studio-floor 1 0 5\n"                    /* the camera stands FAR_AWAY before the middle of the stage, and all are as large as their dancers */
 #define READING_LINE "reading 30-510 " READING_BEGINS " reading outlines.npz\n"

@@ -20,7 +20,7 @@ static int run_check(const char *options)
     char command[1024];
     sprintf_s(command, sizeof command, "\"build\\check.exe %s >%ls\\said.txt 2>&1\"", options, HERE);
     int code = system(command);
-    FILE *file = fopen("build\\tests\\check\\said.txt", "rb");
+    FILE *file = fopen(FOLDER "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;
     if (file) fclose(file);
     return code;
@@ -34,13 +34,20 @@ static int look_again(const char *section)              /* at the dances that ar
     if (!cut) { printf("the dance's text has no \"%s\"\n", left_out); exit(1); }
     sprintf_s(text, sizeof text, "%.*s%s%s", (int)(cut - STEPS_TEXT), STEPS_TEXT, after, more_text);
     write_file(HERE, L"dance.txt", text, strlen(text));
-    sprintf_s(options, sizeof options, "%s --dance build\\tests\\check\\dance.txt --data build\\tests\\check", section);
+    sprintf_s(options, sizeof options, "%s --dance " FOLDER "\\dance.txt --data " FOLDER, section);
     return run_check(options);
 }
 static int look(const char *section)
 {
     write_dances();
     return look_again(section);
+}
+static void make_folders(void)
+{
+    static const wchar_t *const FOLDERS[] = { L"", L"\\6_characters_and_dance", L"\\reading" };
+    wchar_t path[MAX_PATH];
+    CreateDirectoryW(L"build\\tests", NULL);
+    for (int i = 0; i < _countof(FOLDERS); i++) { swprintf_s(path, MAX_PATH, L"%ls%ls", HERE, FOLDERS[i]); CreateDirectoryW(path, NULL); }
 }
 static int look_without(const wchar_t *file, const char *section)
 {

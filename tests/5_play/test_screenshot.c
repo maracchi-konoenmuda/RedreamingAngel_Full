@@ -1,11 +1,8 @@
 /* test_screenshot.c: saves screenshots with F12, reads them back, and looks at what they show, what they are called and what is said of them.
  * In:     build/RedreamingAngel.exe
  * Out:    what was wrong; ends with 1 if anything was */
-#define COBJMACROS
 #include "hidden_viewer.h"
-#include <wincodec.h>
-#pragma comment(lib, "windowscodecs.lib")
-#pragma comment(lib, "ole32.lib")
+#include "../read_png.h"
 
 static int there(const char *name)    /* in the last run's folder */
 {
@@ -28,32 +25,12 @@ static void clear(const char *run)    /* what an earlier run of this test saved 
     FindClose(search);
 }
 
-static struct picture open_screenshot(const char *name)    /* read by Windows, as any other program would */
+static struct picture open_screenshot(const char *name)
 {
     struct picture p = { 0 };
     wchar_t path[MAX_PATH];
     swprintf_s(path, MAX_PATH, L"%s\\%hs", place, name);
-    IWICImagingFactory *factory = NULL;
-    IWICBitmapDecoder *decoder = NULL;
-    IWICBitmapFrameDecode *frame = NULL;
-    IWICBitmapSource *plain = NULL;
-    GUID kind = { 0 };
-    UINT width = 0, height = 0;
-    if (SUCCEEDED(CoCreateInstance(&CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, &IID_IWICImagingFactory, (void **)&factory))
-        && SUCCEEDED(IWICImagingFactory_CreateDecoderFromFilename(factory, path, NULL, GENERIC_READ, WICDecodeMetadataCacheOnLoad, &decoder))
-        && SUCCEEDED(IWICBitmapDecoder_GetContainerFormat(decoder, &kind)) && IsEqualGUID(&kind, &GUID_ContainerFormatPng)
-        && SUCCEEDED(IWICBitmapDecoder_GetFrame(decoder, 0, &frame))
-        && SUCCEEDED(WICConvertBitmapSource(&GUID_WICPixelFormat24bppBGR, (IWICBitmapSource *)frame, &plain))
-        && SUCCEEDED(IWICBitmapSource_GetSize(plain, &width, &height))) {
-        p.pixels = calloc((size_t)width * height, 3);
-        if (p.pixels && FAILED(IWICBitmapSource_CopyPixels(plain, NULL, width * 3, width * height * 3, p.pixels))) { free(p.pixels); p.pixels = NULL; }
-        p.width = (int)width;
-        p.height = (int)height;
-    }
-    if (plain) IWICBitmapSource_Release(plain);
-    if (frame) IWICBitmapFrameDecode_Release(frame);
-    if (decoder) IWICBitmapDecoder_Release(decoder);
-    if (factory) IWICImagingFactory_Release(factory);
+    p.pixels = read_png(path, &p.width, &p.height);
     check(p.pixels != NULL, "the screenshot is a .png that can be read");
     if (!p.pixels) { printf("not read: %s\n", name); finish(); exit(1); }
     return p;

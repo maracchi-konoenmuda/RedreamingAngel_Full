@@ -18,14 +18,31 @@ static const double SPOT_EVENED = 2, ANKLE_EVENED = 2;    /* pictures; no more t
 static const char SKULL[] = "Head";
 static const char *const ANKLES[SIDES] = { "LeftFoot", "RightFoot" };
 
+/* m/s, in the picture: a dancer's foot is planted once it is slower than the first, until it is faster than the second. There are two, as one whose
+ * speed shakes about a single number would stand and go by turns. */
+static const double STANDS_BELOW = 0.26, STANDS_UNTIL = 0.48;
+enum { SHORTEST_STAND = FRAMES_A_SECOND / 10 };    /* frames; a foot that turns round in the air is slow for less */
+
+void foot_stands(const double *speed, int count, bool *stands)
+{
+    bool now = false, *slow = room_for(count, sizeof *slow);
+    for (int i = 0; i < count; i++) {
+        slow[i] = now = speed[i] < (now ? STANDS_UNTIL : STANDS_BELOW);
+        stands[i] = false;
+    }
+    for (struct run r = { 0 }; next_run(slow, count, &r);) if (r.after - r.first >= SHORTEST_STAND) for (int i = r.first; i < r.after; i++) stands[i] = true;
+    free(slow);
+}
+
 /* On the floor, the line of sight tells surer than the joints where a foot is. */
 static void take_foot(const struct seen *seen, const struct studio *studio, int side, struct foot_seen *foot)
 {
     int pictures = seen->pictures;
     double *x = room_for(pictures, sizeof *x), *y = room_for(pictures, sizeof *y), *raw_x = room_for(pictures, sizeof *raw_x), *raw_z = room_for(pictures, sizeof *raw_z);
-    *foot = (struct foot_seen){ room_for(pictures, sizeof *x), room_for(pictures, sizeof *x), room_for(pictures, sizeof *x), room_for(pictures, sizeof *x) };
+    *foot = (struct foot_seen){ room_for(pictures, sizeof *x), room_for(pictures, sizeof *x), room_for(pictures, sizeof *x), room_for(pictures, sizeof *x), room_for(pictures, sizeof(bool)) };
     seen_ball(seen, side, x, y);
     seen_speed(seen, studio, x, y, foot->speed);
+    foot_stands(foot->speed, pictures, foot->stands);
     for (int p = 0; p < pictures; p++) studio_floor(studio, x[p], y[p], BALL_OVER_FLOOR, &raw_x[p], &raw_z[p]);
     even_softly(raw_x, pictures, SPOT_EVENED, foot->x);
     even_softly(raw_z, pictures, SPOT_EVENED, foot->z);
@@ -63,7 +80,7 @@ static void take_dancer(const struct seen *seen, const struct studio *studio, st
     free(even);
 }
 
-static bool open_dancer(const wchar_t *folder, const struct reading_text *of, const struct dancer_text *who, const struct studio *studio, const struct seen_outlines *outlines, struct reading *r)
+static bool open_dancer(const wchar_t *folder, const struct reading_text *of, const struct dancer_text *who, const struct studio *studio, const struct camera_moves *moves, const struct seen_outlines *outlines, struct reading *r)
 {
     struct seen seen;
     char wrong[REASON_ROOM];
@@ -74,7 +91,9 @@ static bool open_dancer(const wchar_t *folder, const struct reading_text *of, co
         if (seen_joint(&seen, joint) < 0) right = refuse(r->why, "as the reading of %s has no joint \"%s\"", who->name, joint);
     }
     if (right) {
+        seen_as_still(&seen, studio, moves);
         take_dancer(&seen, studio, r);
+        laid_take(&seen, studio, moves, (double *[]){ r->feet[LEFT].x, r->feet[RIGHT].x }, (double *[]){ r->feet[LEFT].z, r->feet[RIGHT].z }, (bool *[]){ r->feet[LEFT].stands, r->feet[RIGHT].stands }, &r->laid);
         r->hidden = seen.hidden;
         seen.hidden = NULL;    /* it goes on in r */
     }
@@ -82,14 +101,15 @@ static bool open_dancer(const wchar_t *folder, const struct reading_text *of, co
     return right;
 }
 
-/* What all dancers need: the camera, and of an earlier reading the outlines; a newer one says itself where she is hidden. */
-static bool open_common(const struct dance_text *text, const struct reading_text *of, const wchar_t *data, struct studio *studio, struct seen_outlines *outlines, char *why)
+/* What all dancers need: the camera and how it moved, and of an earlier reading the outlines; a newer one says itself where she is hidden. */
+static bool open_common(const struct dance_text *text, const struct reading_text *of, const wchar_t *data, struct studio *studio, struct camera_moves *moves, struct seen_outlines *outlines, char *why)
 {
     wchar_t path[2 * MAX_PATH];
     char wrong[REASON_ROOM];
     if (!text->studio[0]) return refuse(why, "as the dance's text has no line \"studio\"");
     _snwprintf_s(path, _countof(path), _TRUNCATE, L"%s/%s", data, text->studio);
     if (!studio_open(path, studio, wrong)) return refuse(why, "as %ls cannot be used: %s", text->studio, wrong);
+    if (!camera_moves_open(path, moves, wrong)) return refuse(why, "as how the camera moved cannot be used: %s", wrong);
     if (seen_is_of_read(of->outlines)) return true;
     _snwprintf_s(path, _countof(path), _TRUNCATE, L"%s/%s/%s", data, of->folder, of->outlines);
     if (!seen_outlines_open(path, outlines, wrong)) return refuse(why, "as %ls/%ls cannot be used: %s", of->folder, of->outlines, wrong);
@@ -99,16 +119,18 @@ static bool open_common(const struct dance_text *text, const struct reading_text
 void readings_open(const struct dance_text *text, const struct reading_text *of, const wchar_t *data, struct reading *readings)
 {
     struct studio studio;
+    struct camera_moves moves = { 0 };
     struct seen_outlines outlines = { 0 };
     char why[REASON_ROOM];
     wchar_t folder[2 * MAX_PATH];
-    bool right = open_common(text, of, data, &studio, &outlines, why);
+    bool right = open_common(text, of, data, &studio, &moves, &outlines, why);
     _snwprintf_s(folder, _countof(folder), _TRUNCATE, L"%s/%s", data, of->folder);
     for (int i = 0; i < text->dancer_count; i++) {
         readings[i] = (struct reading){ 0 };
-        if (right) readings[i].is_there = open_dancer(folder, of, &text->dancers[i], &studio, &outlines, &readings[i]);
+        if (right) readings[i].is_there = open_dancer(folder, of, &text->dancers[i], &studio, &moves, &outlines, &readings[i]);
         else strcpy_s(readings[i].why, REASON_ROOM, why);
     }
+    camera_moves_free(&moves);
     seen_outlines_free(&outlines);
 }
 
@@ -116,7 +138,8 @@ void readings_close(struct reading *readings, int count)
 {
     for (int i = 0; i < count; i++) {
         struct reading *r = &readings[i];
-        for (int side = 0; side < SIDES; side++) { free(r->feet[side].speed); free(r->feet[side].x); free(r->feet[side].z); free(r->feet[side].ankle); }
+        for (int side = 0; side < SIDES; side++) { free(r->feet[side].speed); free(r->feet[side].x); free(r->feet[side].z); free(r->feet[side].ankle); free(r->feet[side].stands); }
+        laid_free(&r->laid);
         free(r->head);
         free(r->hidden);
         *r = (struct reading){ 0 };

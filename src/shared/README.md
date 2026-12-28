@@ -58,6 +58,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `camera_moves.c` | how that camera moved, from the text file that `build\camera.exe` writes; and what a reading would be if it had not |
 | `npz.c`, `inflate.c` | read the files of numbers in which the earlier readings are stored |
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
+| `png.c` | has Windows write a picture as a `.png` |
 | `bytes.c` | puts a file together in memory, and writes it so that nobody sees it before it is whole |
 | `agreed.h` | numbers that several programs go by alike: the check's limits, and what else has to be the same |
 | `memory.c` | gives memory, and stops the program if there is none |

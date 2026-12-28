@@ -6,6 +6,7 @@
 #include "clothes.h"
 #include "memory.h"
 #include "pose.h"
+#include "even.h"
 #include "skin.h"
 #include <float.h>
 #include <stdlib.h>
@@ -54,6 +55,21 @@ static void measure_frame(const struct body *b, struct spot mark, const struct s
     }
 }
 
+/* A foot is as low as this for a tenth of the dance at least; what is lower still is wrong for a moment. */
+static const double STANDS_FOR = 0.1;
+static const float AS_LOW = 0.01f;         /* m; the ball of a foot that is no higher over that stands */
+static void measure_standing(struct measured *m, int side)
+{
+    const struct vector *ball = m->joints[joint_of(TOE, side)], *ankle = m->joints[joint_of(FOOT, side)];
+    float *row = room_for(m->frames, sizeof *row);
+    int count = 0;
+    for (int f = 0; f < m->frames; f++) row[f] = ball[f].y;
+    m->ball_stands[side] = share_below(row, m->frames, STANDS_FOR);
+    for (int f = 0; f < m->frames; f++) if (fabs(ball[f].y - m->ball_stands[side]) < AS_LOW) row[count++] = ankle[f].y - ball[f].y;
+    m->ankle_stands[side] = count ? share_below(row, count, 0.5) : m->built[joint_of(FOOT, side)].y - m->built[joint_of(TOE, side)].y;
+    free(row);
+}
+
 static bool has_side(const struct skin *s, int side)
 {
     for (int i = 0; i < s->count; i++) if (point_is_of(&s->points[i], side)) return true;
@@ -89,6 +105,7 @@ void measure(const struct body *b, struct spot mark, struct measured *m)
         for (f = 0; f < m->frames; f++) measure_frame(b, mark, skins, f, &mine, m);
         work_end(&mine);
     }
+    for (int side = 0; side < SIDES; side++) measure_standing(m, side);
     for (int kind = 0; kind < KINDS; kind++) skin_free(&skins[kind]);
 }
 

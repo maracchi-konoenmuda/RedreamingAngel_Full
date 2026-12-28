@@ -1,13 +1,28 @@
 # 6_check: the faults of a section
 
 - **In:** a section, by its number or its name; the dance's text file from `dances/`; from `data/` the files of the three and of their dance, in both outfits, what was read of the rehearsal video, and its camera
-- **Out:** a list of faults with moment and dancer, and of what could not be looked at
+- **Out:** a list of faults with moment and dancer, and of what could not be looked at; if asked for, single moments held against the video, in a table and in two pictures of each
 
-    build\check.exe <section>|all [--dance <file>] [--data <folder>]
+    build\check.exe <section>|all [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]
 
-Without a section it lists them all. A name with a blank in it goes in quotes: `build\check.exe "Verse 1"`. It takes about 3 s for one section and 12 s for all 17 of them, and up to twice as long while a game is running. It measures the whole dance each time.
+Without a section it lists them all. A name with a blank in it goes in quotes: `build\check.exe "Verse 1"`. It takes about 5 s for one section and 30 s for all 17 of them, and up to twice as long while a game is running. It measures the whole dance each time.
 
 It only names places to look at. Whether something is wrong there, the owner sees in the review room: frames and times are those of its timeline.
+
+## Single moments against the video
+
+    build\check.exe Intro --at 120,300,0:06.5 --pictures build\intro
+
+After the faults come these moments: frames of the timeline, or minutes and seconds. Without `--at` it takes from each quarter of the section the moment in which most is off, half a second or more apart. Without `--pictures` there is only the table. The table says of each moment where she and her dancer stand on the studio's floor, which way they face, where each foot is, how far they are from each other, who is left, right, in front and behind, and how many pixels each joint is off.
+
+| Picture | What it shows |
+|---|---|
+| `frame 300, floor from above.png` | the camera is below. Rings are the dancers' feet as they were read, crosses their shoes by the picture alone; where these two are far apart, nobody knows how far back the dancer is. In color: ours |
+| `frame 300, over the video.png` | the video, with the dancer's joints in white, and ours as the camera would see her with the dancer's own lengths: her left side orange, her right side blue. Below stands how far each joint is off, and which ones are hidden, so that the reading only guesses them |
+
+ffmpeg takes the picture from the video. These pictures never go into the repo.
+
+In them she is where she stands. The check of the joints moves her to where the dancer stands first, so a place that is wrong is not told a second time there.
 
 ## What it says
 
@@ -38,6 +53,15 @@ It ends with 0 if everything was looked at and nothing is wrong, 1 if there are 
 | **Arms in another dancer**: trunk, legs and arms, for 3 frames | 0 cm | there is none in the rough cut; where they hold hands it does not look | not yet |
 | **Jumps**: a bone turns faster, slower or another way from one frame to the next | 50 degrees | about the most in what the owner had found good | yes, for hair and cloth |
 | **Jumps**: a bone goes faster, slower or another way from one frame to the next | 5 cm | 3.3 at most in the rough cut, in a leap | not yet |
+| **Places**: standing elsewhere than the dancer | 10 cm | 7 at most to the side in the Intro of 28 December 2026, whose places are right | not yet |
+| **Facing**: hips that face another way | 15 degrees | 5 at most in that Intro | not yet |
+| **Sides**: left, right, in front or behind another one, and the dancers the other way round | 10 cm, both | two nearly one behind another change sides by a sway | not yet |
+| **Legs**: the wrong one in front, or crossed, while the dancer's are not | 5 cm, both | what the search for the wrong legs of Pre-chorus 1 went by | not yet |
+| **Stance**: feet that stand to each other otherwise, on legs as long as the dancer's | 15 cm | most sections stay below 9 | not yet |
+| **Steps shorter than the dancer's**, of theirs that go 15 cm or further | 75 % of the way | those of that Intro that are seen to be too short go 48 to 62 % | not yet |
+| **Joints** far from where the picture has the dancer's: head, wrists, hips, knees, ankles | 15 cm | the wrists of that Intro are mostly 10 off | not yet |
+
+The last seven are held against the video, in the studio's metres, and what lasts less than 6 frames is left out. How far away from the camera a dancer stands, the reading knows badly. The shoes in the picture say it a second time. Only what is wrong by both, and by 8 cm beyond, counts, and the fault says how sure it is. So one who is 20 cm aside is always found; to the front or back it takes about 20 to 25. Drop 1 and Drop 2 are the game's own dance, not that of the video: they are left out, and it is said.
 
 In each of the two drops, which are the game's own dance, five soles and two steps are named for a heel that goes a little into the floor or along it. Nothing is wrong there.
 
@@ -65,7 +89,8 @@ The limits themselves stand in `limits.h`, each with its name.
 
 - arms in the chest, and capes, ribbons or hair in anything: only skirt, hips and thighs are looked at round the hips
 - a foot that hangs a little over the floor while the dancer's is planted
-- whether the movement is the dancer's: only feet and heads are held against them
+- how the camera moves: it is taken to stand still, which is up to 8 pixels wrong in the Intro
+- how a joint is turned, and fingers: only where the joints are is held against the dancer
 - faces
 - two dancers in different outfits: each pair is looked at with both in the default outfit, and with both in Moonlit
 
@@ -77,6 +102,14 @@ The limits themselves stand in `limits.h`, each with its name.
 | `by_herself.c` | arms in clothes, soles, shoulders and jumps |
 | `by_two.c` | room between two, and arms in another dancer |
 | `by_video.c` | steps, skating, heads that sway |
+| `by_place.c` | places, facing, sides, legs, stance, short steps, and joints, against the video |
+| `stretches.c` | which stretches of a section go by which reading |
+| `held.c` | one of the three against her dancer in one frame, both in the studio, and how sure it is |
+| `laid.c` | lays a reading on the studio's floor, and says what of it the picture shows |
+| `view.c` | from the stage to the studio, and to its camera's picture |
+| `moments.c` | chooses single moments, and says their table |
+| `shown.c` | the two pictures of a moment |
+| `canvas.c` | lines, rings and words in a picture |
 | `found.c` | gathers what a check found and what it could not look at, and says it |
 | `scene.c` | opens and measures the dancers, and opens the readings a section needs |
 | `body.c` | opens a dancer in one outfit and finds her joints |

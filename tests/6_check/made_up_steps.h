@@ -26,7 +26,12 @@ static const struct { const char *name; double at[3]; } HERS[MOONLIT_BONES] = { 
 enum { SKIRT_TURNS, HAIR_TURNS, RIBBON_TURNS, TURNS };                             /* what turns: skirt, hair and ribbon */
 static float way[THREE][BONES][FRAMES][3];          /* m; where each bone is, as seen from ALL_OF_HER */
 static float turned[THREE][TURNS][FRAMES][4];
-static const wchar_t *const HERE = L"build\\tests\\check";
+static float own_hair[FRAMES][4];                   /* how the hair turns in Moonlit, if that has a track of its own for it */
+static int has_own_hair;
+#ifndef FOLDER
+#define FOLDER "build\\tests\\check"                /* each test program has one of its own */
+#endif
+static const wchar_t *const HERE = L"" FOLDER;
 
 static void nothing_wrong(void)
 {
@@ -186,7 +191,8 @@ static void write_dances(void)
         put_track(1, HAIR, frames); put(turned[who][HAIR_TURNS], frames * sizeof turned[who][0][0]);
         close_file(DANCE_MARK, MADE_UP_VERSION);
         write_file(HERE, MADE_UP[who].dance, file_bytes, file_size);
-        begin_dance(made_for[who][1], frames, 1, 0);
+        begin_dance(made_for[who][1], frames, 1 + has_own_hair, 0);
+        if (has_own_hair) { put_track(1, HAIR, frames); put(own_hair, frames * sizeof own_hair[0]); }
         put_track(1, RIBBON, frames); put(turned[who][RIBBON_TURNS], frames * sizeof turned[who][0][0]);
         close_file(DANCE_MARK, MADE_UP_VERSION);
         write_file(HERE, MADE_UP[who].moonlit_dance, file_bytes, file_size);

@@ -318,6 +318,14 @@ static void which_foot_stands(void)
     check(seems < 0.002 && air > 0.08, "a foot that seems to stand goes on if the dance's text says that it is in the air");
     check(other < 0.002, "but only hers");
     free_result(&r);
+    of_her[DRACAENE] = "foot 385-460 right drags\n";
+    carry("drags");
+    r = carried("drags");
+    double drags = foot_goes(&r, DRACAENE, TOE + RIGHT, 2.1, 2.9), over_floor = 0;
+    for (int f = frame_at(2); f < frame_at(2.9); f++) over_floor = max(over_floor, bone_at(&r, DRACAENE, 0, f, TOE + RIGHT).y - 0.04 * LARGER[DRACAENE]);
+    printf("  and %.1f cm if it is said to drag, at most %.2f cm over the floor\n", drags * 100, over_floor * 100);
+    check(drags > 0.08 && over_floor < 0.005, "and one that drags goes on along the floor");
+    free_result(&r);
     they.creeps = 0;
     write_readings();
 

@@ -44,7 +44,7 @@ struct reading_text {
 /* What somebody looked up in the video for one dancer, or wants otherwise than it was read. dancer: which of dance_text.dancers; side: 0 left, 1 right. */
 struct lost_text { struct frames frames; int dancer; };    /* she cannot be seen at all */
 struct elsewhere_text { struct frames frames; int dancer; double x, z; };    /* m on the stage that she is off where the studio has her, to the audience's left and towards them */
-enum foot_is { FOOT_STANDS, FOOT_IN_AIR, FOOT_LIFTED, FOOT_WORDS };
+enum foot_is { FOOT_STANDS, FOOT_IN_AIR, FOOT_DRAGS, FOOT_LIFTED, FOOT_WORDS };
 struct foot_text { struct frames frames; int dancer, side; enum foot_is is; double high; };    /* high: m, for a foot that is lifted: so high its ball goes */
 enum reaches { REACHES_CHEEK, REACHES_HIP, REACHES_HAND, REACHES_WORDS };
 struct reach_text { struct frames frames; int dancer, side; enum reaches what; int other_side, other; char whose[TEXT_ROOM]; };    /* the last three only for a hand */

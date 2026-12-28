@@ -221,8 +221,8 @@ static void take_elsewhere(const char *said)
 
 static void take_foot(const char *said)
 {
-    static const char *const FOOT_IS[FOOT_WORDS] = { "stands", "air", "lifted" };
-    static const char FOOT[] = "foot needs its frames, which foot, and stands, air, or lifted and how many metres high, as in: foot 2600-2650 left lifted 0.06";
+    static const char *const FOOT_IS[FOOT_WORDS] = { "stands", "air", "drags", "lifted" };
+    static const char FOOT[] = "foot needs its frames, which foot, and stands, air, drags, or lifted and how many metres high, as in: foot 2600-2650 left lifted 0.06";
     struct foot_text *f = &text.feet[text.foot_count];
     char side[16], is[16];
     int end = 0;

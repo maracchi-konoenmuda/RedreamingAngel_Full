@@ -43,6 +43,11 @@ void found_looked(struct found *f, int first, int last);
 void found_add(struct found *f, double much, int first, int last, int outfit, const char *who, const char *what);
 /* Of something that there is in every frame: each stretch beyond the limit, with the most of it. One of fewer frames than least does not count, but is told. */
 void found_along(struct found *f, const float *much, int count, int least, int outfit, const char *who);
+/* The same of a stretch that begins with frame from, and only in those of its frames in which it is there; NULL: in all. What was looked at has to be told by found_looked.
+ * says: more about a fault, such as which way; at: its worst frame, counted in the stretch. */
+struct along { const float *much; const bool *there; int from, count; void (*says)(const void *of, int at, char what[WHO_ROOM]); const void *of;
+               bool short_is_nothing; };    /* what is beyond the limit for fewer frames than least is not even told */
+void found_where(struct found *f, const struct along *along, int least, int outfit, const char *who);
 void found_not(struct found *f, int first, int last, int outfit, const char *who, const char *why);    /* it could not be looked at */
 
 enum verdict found_say(struct found *f, const struct dance_text *text);

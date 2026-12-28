@@ -21,6 +21,9 @@ const double FOOT_IS_UP = 0.04;                      /* with less a foot that is
 static const double NO_STEP = 0.04, LIFTS = 0.012, LIFTS_MORE = 0.09, LONGEST = 0.6;
 /* Frames, and of 1 the last. The less it is evened, the more the hips go with each small thing that a foot is moved by; and by the last a foot counts a little even if both are in the air. */
 static const double SET_EVENED = 1.3, STANDS_EVENED = 4, HIPS_EVENED = 7, STANDS_LEAST = 0.04;
+/* Frames. Up and down the hips go as they were read, and with the feet only slowly. If the reading has a dancer too near, a foot that stands seems to be in the air, for the camera looks down on it, but the
+ * hips do not, which are about as high as the camera. With the foot they would lose half of each bounce, in which the knee goes straight while the foot stands. */
+static const double HIPS_UP_EVENED = 20;
 static const double LIFT_ROUND = 1.2;                /* the smaller, the longer a lifted foot stays near the top */
 
 /* ---- Set down ---- */
@@ -72,8 +75,8 @@ static struct stood stood_begin(const struct vec *read, const struct stands *own
 }
 static void stood_end(struct stood *foot) { free(foot->stands.runs); free(foot->spots); free(foot->settled); }
 
-/* From one stand to the next what is added goes over evenly, and a step is lifted at least a little. */
-static void step_over(const struct vec *ball, struct vec *by, int w, int u, double floor_is)
+/* From one stand to the next what is added goes over evenly, and a step is lifted at least a little, but not if the foot drags. */
+static void step_over(const struct vec *ball, struct vec *by, int w, int u, double floor_is, bool drags)
 {
     struct vec from = by[w], to = by[u];
     double way = max(u - w, 1), up = -INFINITY;
@@ -81,8 +84,15 @@ static void step_over(const struct vec *ball, struct vec *by, int w, int u, doub
         by[f] = plus_times(from, minus(to, from), eased((f - w) / way));
         up = fmax(up, ball[f].y + by[f].y - floor_is);
     }
-    double far = long_is(minus(plus(ball[u], by[u]), plus(ball[w], by[w]))), needed = far > NO_STEP ? LIFTS + LIFTS_MORE * fmin(far, LONGEST) : 0;
+    double far = long_is(minus(plus(ball[u], by[u]), plus(ball[w], by[w]))), needed = far > NO_STEP && !drags ? LIFTS + LIFTS_MORE * fmin(far, LONGEST) : 0;
     for (int f = w; f <= u && up < needed; f++) by[f].y += (needed - fmax(up, 0)) * pow(sin(HALF_ROUND * (f - w) / way), 2);
+}
+
+/* Whether the dance's text has a foot drag along the floor in one of these frames. */
+static bool said_to_drag(const struct said_of_feet *said, int side, int first, int last)
+{
+    for (int i = 0; i < said->count; i++) if (said->lines[i].side == side && said->lines[i].is == FOOT_DRAGS && said->lines[i].frames.first - said->of.first <= last && said->lines[i].frames.last - said->of.first >= first) return true;
+    return false;
 }
 
 /* How far the ball of a foot of ours is to be moved in each frame; and how much it stands. */
@@ -97,8 +107,9 @@ static void set_foot_down(const struct vec *ball, const struct stood *foot, cons
     for (int i = 0; i < all.count; i++) {
         struct run r = all.runs[i];
         for (int f = r.first; f < r.after; f++) { raw[f] = minus(foot->spots[i], ball[f]); on[f] = 1; }
-        if (i) step_over(ball, raw, all.runs[i - 1].after - 1, r.first, ends->floor);
+        if (i) step_over(ball, raw, all.runs[i - 1].after - 1, r.first, ends->floor, said_to_drag(said, side, all.runs[i - 1].after, r.first - 1));
     }
+    for (int f = 0; f < n; f++) if (said_to_drag(said, side, f, f)) raw[f].y = ends->floor - ball[f].y;
     if (all.count) {
         struct run first = all.runs[0], last = all.runs[all.count - 1];
         for (int f = 0; f < first.first; f++) raw[f] = raw[first.first];
@@ -125,7 +136,7 @@ struct stance_off feet_set_down(const struct skeleton *s, struct vec *const ankl
 {
     int n = said->of.count;
     struct vec *by[SIDES], *ball = room_for(n, sizeof *ball), *raw = room_for(n, sizeof *raw), *along = room_for(n, sizeof *along);
-    double *on[SIDES];
+    double *on[SIDES], *up = room_for(n, sizeof *up), *high = room_for(n, sizeof *high);
     struct stood stood[SIDES];
     for (int side = 0; side < SIDES; side++) stood[side] = stood_begin(balls[side], &stands[side], ends, side, said->of);
     struct stance_off off = stances_find(balls, stood);
@@ -138,14 +149,18 @@ struct stance_off feet_set_down(const struct skeleton *s, struct vec *const ankl
     }
     for (int f = 0; f < n; f++) raw[f] = times(plus(times(by[LEFT][f], on[LEFT][f]), times(by[RIGHT][f], on[RIGHT][f])), 1 / (on[LEFT][f] + on[RIGHT][f]));
     even_columns(&raw->x, n, 3, HIPS_EVENED, false, &along->x);
+    for (int f = 0; f < n; f++) up[f] = raw[f].y;
+    even_softly(up, n, HIPS_UP_EVENED, high);
     for (int f = 0; f < n; f++) {
-        hips[f] = plus(hips[f], along[f]);
+        hips[f] = plus(hips[f], (struct vec){ along[f].x, high[f], along[f].z });
         for (int side = 0; side < SIDES; side++) ankles[side][f] = plus(ankles[side][f], by[side][f]);
     }
     for (int side = 0; side < SIDES; side++) { free(by[side]); free(on[side]); }
     free(ball);
     free(raw);
     free(along);
+    free(up);
+    free(high);
     return off;
 }
 

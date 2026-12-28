@@ -88,7 +88,7 @@ static void take_way(const struct seen *s, const struct joints *from, const floa
     for (size_t i = 0; i < all; i++) {
         for (int k = 0; k < 3; k++) to->places[i][k] = from->places[i][k];
         for (int k = 0; k < 4; k++) to->turns[i][k] = from->turns[i][k];
-        for (int k = 0; points && k < 2; k++) to->points[i][k] = points[i][k];
+        for (int k = 0; points && k < 3; k++) to->points[i][k] = points[i][k];
     }
 }
 
@@ -186,6 +186,7 @@ static bool take_joints(const struct npz *z, bool is_mirrored, bool with_turns, 
                 for (int k = 0; k < 3; k++) w->places[to][k] = k == 0 && is_mirrored ? -place[3 * of] : place[3 * of + k];
                 w->points[to][0] = is_mirrored ? last_column - point[3 * of] : point[3 * of];
                 w->points[to][1] = point[3 * of + 1];
+                w->points[to][2] = point[3 * of + 2];
                 for (int k = 0; with_turns && k < 4; k++) w->turns[to][k] = is_mirrored && (k == 1 || k == 2) ? -turn[4 * of + k] : turn[4 * of + k];
             }
         }
