@@ -4,6 +4,7 @@
  * Test:   tests/6_check/test_check.c */
 #include "checks.h"
 #include "memory.h"
+#include "moments.h"
 #include "place.h"
 #include "said_words.h"
 #include <windows.h>
@@ -34,15 +35,15 @@ static int section_called(const struct dance_text *text, const wchar_t *asked)
 
 static int say_sections(const struct dance_text *text)
 {
-    printf("Say which section to look over, by its number or its name, or all of them: build\\check.exe <section>|all [--dance <file>] [--data <folder>]\n");
+    printf("Say which section to look over, by its number or its name, or all of them: build\\check.exe <section>|all [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]\n");
     for (int i = 0; i < text->section_count; i++) printf("%4d  %s\n", i + 1, text->sections[i].name);
     return CANNOT;
 }
 
 /* What was found in one is worse than that something could not be looked at in another. */
-static enum verdict worse(enum verdict a, enum verdict b) { return a == FAULTS || b == FAULTS ? FAULTS : max(a, b); }
+static enum verdict worse(enum verdict a, enum verdict b) { return a == CANNOT || b == CANNOT ? CANNOT : a == FAULTS || b == FAULTS ? FAULTS : max(a, b); }
 
-static enum verdict look_over(int section)
+static enum verdict look_over(int section, const struct moments *moments, bool with_table, const wchar_t *pictures)
 {
     const struct section *it = &scene.text->sections[section];
     enum verdict verdict = ALL_WELL;
@@ -58,21 +59,26 @@ static enum verdict look_over(int section)
         found_end(&found);
     }
     printf("\n");
+    if (with_table && !moments_show(&scene, moments, pictures)) verdict = CANNOT;
     return verdict;
 }
 
 int wmain(int count, wchar_t **word)
 {
     setlocale(LC_CTYPE, ".UTF8");
-    const wchar_t *asked = NULL, *dance = NULL, *data = NULL;
+    const wchar_t *asked = NULL, *dance = NULL, *data = NULL, *at = NULL, *pictures = NULL;
+    static struct moments moments;
     wchar_t own_dance[MAX_PATH], own_data[MAX_PATH];
     char why[REASON_ROOM];
     for (int i = 1; i < count; i++) {
         if (!wcscmp(word[i], L"--dance") && i + 1 < count) dance = word[++i];
         else if (!wcscmp(word[i], L"--data") && i + 1 < count) data = word[++i];
+        else if (!wcscmp(word[i], L"--at") && i + 1 < count) at = word[++i];
+        else if (!wcscmp(word[i], L"--pictures") && i + 1 < count) pictures = word[++i];
         else if (!asked && wcsncmp(word[i], L"--", 2)) asked = word[i];
         else { printf("It does not know what to do with \"%ls\".\n", word[i]); return CANNOT; }
     }
+    if (at && !moments_read(at, &moments)) { printf("\"%ls\" is no row of moments such as 120,300,0:06.5: frames of the timeline, or minutes and seconds.\n", at); return CANNOT; }
     if (!dance) { if (!place_of_dance(own_dance, why)) return stop(why); dance = own_dance; }
     if (!data) { if (!place_beside(L"data", own_data, why)) return stop(why); data = own_data; }
     const struct dance_text *text = dance_text_open(dance, why);
@@ -82,12 +88,13 @@ int wmain(int count, wchar_t **word)
     }
     int section = asked ? section_called(text, asked) : NO_SUCH;
     if (section == NO_SUCH) return say_sections(text);
+    if (at && section == ALL_OF_THEM) return stop("Moments are looked at in one section: name it.");
 
     scene_open(&scene, text, data);
     enum verdict verdict = ALL_WELL;
-    for (int i = 0; i < text->section_count; i++) if (section == ALL_OF_THEM || section == i) verdict = worse(verdict, look_over(i));
+    for (int i = 0; i < text->section_count; i++) if (section == ALL_OF_THEM || section == i) verdict = worse(verdict, look_over(i, &moments, at || pictures, pictures));
     scene_close(&scene);
-    printf("%s\n", verdict == FAULTS ? SAYS_FAULTS_AT_LAST ": look at these places." : verdict == ALL_WELL ? SAYS_WELL_AT_LAST " a limit, and everything was looked at."
+    printf("%s\n", verdict == CANNOT ? "Not all that was asked for could be shown." : verdict == FAULTS ? SAYS_FAULTS_AT_LAST ": look at these places." : verdict == ALL_WELL ? SAYS_WELL_AT_LAST " a limit, and everything was looked at."
                                                                                   : SAYS_WELL_AT_LAST " a limit where it could be looked at; but not all of it could.");
     return verdict;
 }

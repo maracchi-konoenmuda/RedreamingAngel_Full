@@ -9,6 +9,7 @@ struct measured {
     int frames;
     struct vector *joints[JOINTS];   /* m, on the stage, in each frame */
     struct vector built[JOINTS];     /* as she was built */
+    double ball_stands[SIDES], ankle_stands[SIDES];    /* m; how high the ball of a foot is while it stands, and how high over it the ankle is then: a heel may be high */
     float *soles[SIDES];             /* m; how high the lowest point of each shoe is. NULL if she has none */
     float *arms[SIDES];              /* m; how deep each forearm with its hand is in her clothes or body. NULL if there is no such arm, or nothing it could be in */
 };

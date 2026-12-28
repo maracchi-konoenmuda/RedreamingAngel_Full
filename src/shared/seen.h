@@ -10,16 +10,20 @@
 
 enum { WAYS_SEEN = 3 };                       /* as filmed, mirrored, and with more of the picture round her. Of an earlier reading only the first is always there */
 
-struct seen_way { double (*places)[3], (*turns)[4], (*points)[2]; };    /* picture by picture, joint by joint; NULL if she was not read that way. What was mirrored is turned back */
+struct seen_way { double (*places)[3], (*turns)[4], (*points)[3]; };    /* picture by picture, joint by joint; NULL if she was not read that way. What was mirrored is turned back */
 struct seen {
     double begins;                            /* s of the song; the first picture */
     int pictures, joints;
     char (*names)[NAME_ROOM];
-    struct seen_way ways[WAYS_SEEN], one;     /* one: those made one, without points. Metres as the camera sees them, x right, y down, z away; turns x, y, z, w; points in pixels */
+    struct seen_way ways[WAYS_SEEN], one;     /* one: those made one, without points. Metres as the camera sees them, x right, y down, z away; turns x, y, z, w; points in pixels, x, y, and how sure, about 0 to 1 */
     bool *hidden;                             /* behind another, or not found: what was read there is a guess */
 };
 
 bool seen_open(const wchar_t *path, const char *dancer, struct seen *seen, char why[REASON_ROOM]);    /* dancer: whose reading it has to be */
+
+/* What src/1_read made, as a line "reading" names it: its outlines tell the one kind from the other. begins: when the line says that the first picture is, s of the song. */
+bool seen_is_of_read(const wchar_t *outlines);
+bool seen_open_of_read(const wchar_t *folder, const char *dancer, double begins, struct seen *seen, char why[REASON_ROOM]);
 
 /* The outlines of a stretch of an earlier reading. dancers: of how many there are any. */
 struct seen_outlines { int pictures, dancers; double *areas; };          /* picture by picture, dancer by dancer: how many dots are hers */

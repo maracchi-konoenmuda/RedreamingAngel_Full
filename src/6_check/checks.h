@@ -25,4 +25,13 @@ void look_for_missing_steps(const struct scene *scene, struct found *found);
 void look_for_sliding_feet(const struct scene *scene, struct found *found);
 void look_for_swaying_heads(const struct scene *scene, struct found *found);
 
+/* by_place.c: where she stands and how, against her dancer */
+void look_for_places(const struct scene *scene, struct found *found);
+void look_for_facing(const struct scene *scene, struct found *found);
+void look_for_sides(const struct scene *scene, struct found *found);
+void look_for_wrong_legs(const struct scene *scene, struct found *found);
+void look_for_stances(const struct scene *scene, struct found *found);
+void look_for_short_steps(const struct scene *scene, struct found *found);
+void look_for_joints(const struct scene *scene, struct found *found);
+
 static const char NO_SHOE[] = "as nothing of her hangs on the bones of that foot";

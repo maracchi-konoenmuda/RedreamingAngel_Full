@@ -38,7 +38,7 @@ struct frames { int first, last; };      /* in this file always those of the tim
 struct reading_text {
     struct frames frames;
     double begins;                       /* s of the song; when its first picture is */
-    wchar_t folder[FILE_ROOM], outlines[FILE_ROOM];    /* as seen from the data folder, and in it */
+    wchar_t folder[FILE_ROOM], outlines[FILE_ROOM];    /* as seen from the data folder, and in it; .outlines if src/1_read made it, otherwise it is an earlier one */
 };
 
 /* What somebody looked up in the video for one dancer, or wants otherwise than it was read. dancer: which of dance_text.dancers; side: 0 left, 1 right. */

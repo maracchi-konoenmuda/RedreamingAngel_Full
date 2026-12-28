@@ -51,6 +51,7 @@ void scene_choose(struct scene *s, int section)
 {
     const struct section *it = &s->text->sections[section];
     int ends = longest_dance(s) - 1;
+    s->is_clip = it->accepted == WAY_OUT_OPEN;
     s->section = scene_frames(s, (struct frames){ dance_text_first_frame(s->text, it->first), dance_text_first_frame(s->text, it->last + 1) - 1 });
     if (!section) s->section.first = 0;
     if (section == s->text->section_count - 1 && ends >= s->section.first) s->section.last = ends;

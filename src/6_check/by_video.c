@@ -6,11 +6,12 @@
 #include "even.h"
 #include "limits.h"
 #include "memory.h"
+#include "stretches.h"
 #include <float.h>
 #include <math.h>
 #include <stdlib.h>
 
-/* Which stretches are held against each other at all. But for NEARLY_ALL these numbers were carried over with the limits, which were
+/* What is held against each other at all. But for NEARLY_ALL these numbers were carried over with the limits, which were
  * tried with them on the whole dance. */
 
 static const double GOES = 0.35;            /* m/s; slower than that a foot that stands may roll and turn */
@@ -19,10 +20,7 @@ static const double ALONG = 0.004;          /* m; a sole so little over the floo
 static const double SPEED_EVENED = 1.5;     /* frames; so little that a step of a tenth of a second is still one */
 static const double DRAWN_IN = 0.02;        /* m; if the dancer's ankle rises less in a step, they draw that foot in along the floor, and so may she */
 
-/* m/s, in the picture: a dancer's foot is planted once it is slower than the first, until it is faster than the second. There are two, as one whose
- * speed shakes about a single number would stand and go by turns. */
-static const double STANDS_BELOW = 0.26, STANDS_UNTIL = 0.48;
-enum { SHORTEST_STAND = FRAMES_A_SECOND / 10 };    /* frames; a foot that turns round in the air is slow for less */
+enum { SHORTEST_STAND = FRAMES_A_SECOND / 10 };    /* frames; a foot that stands for less, both the dancer's and hers, tells nothing */
 static const double NEAR_FLOOR = 0.03;      /* m; a sole below this is as good as on the floor, for the clothes and shoes of the two outfits differ */
 static const double NEARLY_ALL = 0.9;       /* of a slide; the moment that is told is the shortest that holds so much of it, for a planted foot may drift a little before and after */
 
@@ -72,80 +70,13 @@ static double extent(const double *x, const double *z, int count)
     return far;
 }
 
-/* ---- The stretches that go by a reading ---- */
-
-/* One dancer in one of them, frame by frame; index 0 is the first frame of the stretch that she dances. */
-struct stretch { const struct reading *reading; int first, count; double picture; bool *seen; };    /* picture: which one goes with frame 0 */
-
-static double picture_at(const struct stretch *t, int i) { return t->picture + i; }
-static double picture_of(const struct scene *s, const struct reading_text *of, int frame) { return (s->text->begins + (double)frame / FRAMES_A_SECOND - of->begins) * FRAMES_A_SECOND; }
-
-/* False if there is nothing to compare her with; then it is said. */
-static bool stretch_take(const struct scene *s, int which, int dancer, const struct measured *m, int outfit, struct found *found, struct stretch *t)
-{
-    const struct reading_text *of = &s->text->readings[which];
-    struct frames frames = scene_frames(s, of->frames);
-    int first = max(frames.first, 0), last = min(frames.last, m->frames - 1);
-    if (last < s->section.first || first > s->section.last || first > last) return false;
-    const char *name = s->text->dancers[dancer].name;
-    const struct reading *r = &s->readings[which][dancer];
-    if (!r->is_there) { found_not(found, first, last, outfit, name, r->why); return false; }
-    *t = (struct stretch){ r, first, last - first + 1, picture_of(s, of, first), room_for((size_t)last - first + 1, sizeof *t->seen) };
-    bool *hidden = room_for(t->count, sizeof *hidden), *beyond = room_for(t->count, sizeof *beyond);
-    for (int i = 0; i < t->count; i++) {
-        long picture = lrint(picture_at(t, i));
-        beyond[i] = picture < 0 || picture >= r->pictures;
-        hidden[i] = !beyond[i] && r->hidden[picture];
-        t->seen[i] = !beyond[i] && !hidden[i];
-    }
-    for (struct run run = { 0 }; next_run(t->seen, t->count, &run);) found_looked(found, first + run.first, first + run.after - 1);
-    for (struct run run = { 0 }; next_run(hidden, t->count, &run);) found_not(found, first + run.first, first + run.after - 1, outfit, name, "as the dancer in the video is hidden behind another");
-    for (struct run run = { 0 }; next_run(beyond, t->count, &run);) found_not(found, first + run.first, first + run.after - 1, outfit, name, "as the reading has no pictures of it");
-    free(hidden);
-    free(beyond);
-    return true;
-}
-static void stretch_free(struct stretch *t) { free(t->seen); }
-
 /* Whether the dancer's foot is planted, frame by frame. */
 static void theirs_stands(const struct stretch *t, int side, bool *stands)
 {
-    bool now = false, *slow = room_for(t->count, sizeof *slow);
-    for (int i = 0; i < t->count; i++) {
-        double speed = at_picture(t->reading->feet[side].speed, t->reading->pictures, picture_at(t, i));
-        slow[i] = now = speed < (now ? STANDS_UNTIL : STANDS_BELOW);
-        stands[i] = false;
-    }
-    for (struct run r = { 0 }; next_run(slow, t->count, &r);) if (r.after - r.first >= SHORTEST_STAND) for (int i = r.first; i < r.after; i++) stands[i] = true;
-    free(slow);
-}
-
-/* Holds one of them against her dancer in one stretch. If there was nothing to compare, it says so. */
-typedef void (*compares)(const struct stretch *t, const struct measured *m, int outfit, const struct scene *s, int dancer, struct found *found);
-
-static bool in_section(const struct scene *s, const struct stretch *t, int first, int after) { return t->first + first <= s->section.last && t->first + after > s->section.first; }
-static void nothing_to_compare(const struct stretch *t, struct found *found, int outfit, const char *who, const char *why) { found_not(found, t->first, t->first + t->count - 1, outfit, who, why); }
-
-/* Goes over all stretches that go by a reading, and says of all others that they do not. */
-static void by_the_video(const struct scene *s, struct found *found, compares compare)
-{
-    for (int i = 0; i < s->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) {
-        const struct measured *m = scene_look(s, i, outfit, found);
-        if (!m) continue;
-        const char *name = s->text->dancers[i].name;
-        int next = s->section.first, last = min(s->section.last, m->frames - 1);    /* what of the section is not told yet */
-        for (int which = 0; which < s->text->reading_count; which++) {
-            struct frames frames = scene_frames(s, s->text->readings[which].frames);
-            struct stretch t;
-            if (frames.last < next || frames.first > last) continue;
-            if (frames.first > next) found_not(found, next, frames.first - 1, outfit, name, "as she does not go by the video there");
-            next = frames.last + 1;
-            if (!stretch_take(s, which, i, m, outfit, found, &t)) continue;
-            compare(&t, m, outfit, s, i, found);
-            stretch_free(&t);
-        }
-        if (next <= last) found_not(found, next, last, outfit, name, "as she does not go by the video there");
-    }
+    double *speed = room_for(t->count, sizeof *speed);
+    for (int i = 0; i < t->count; i++) speed[i] = at_picture(t->reading->feet[side].speed, t->reading->pictures, picture_at(t, i));
+    foot_stands(speed, t->count, stands);
+    free(speed);
 }
 
 /* ---- Steps ---- */
@@ -160,7 +91,7 @@ static bool is_drawn_in(const struct scene *s, int dancer, int side, struct run 
         if (!r->is_there || 2 * (last - first + 1) <= step.after - step.first) continue;
         double from = 0, to = 0, highest = 0;
         for (int f = first; f <= last; f++) {
-            double picture = picture_of(s, &s->text->readings[which], f);
+            double picture = stretch_picture(s, &s->text->readings[which], f);
             long nearest = min(max(lrint(picture), 0), r->pictures - 1);
             to = at_picture(r->feet[side].ankle, r->pictures, picture);
             if (f == first) from = highest = to;

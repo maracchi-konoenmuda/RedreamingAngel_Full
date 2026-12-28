@@ -45,31 +45,38 @@ static void put(struct found *f, double much, int first, int last, int outfit, c
 }
 void found_add(struct found *f, double much, int first, int last, int outfit, const char *who, const char *what) { put(f, much, first, last, outfit, who, what, false); }
 
-static int worst_of(const struct found *f, const float *much, int first, int last)
+static int worst_of(const struct found *f, const float *much, struct run r)
 {
-    int worst = first;
-    for (int i = first; i <= last; i++) if (beyond(f, much[i]) > beyond(f, much[worst])) worst = i;
+    int worst = r.first;
+    for (int i = r.first; i < r.after; i++) if (beyond(f, much[i]) > beyond(f, much[worst])) worst = i;
     return worst;
+}
+
+void found_where(struct found *f, const struct along *a, int least, int outfit, const char *who)
+{
+    bool *is_beyond = room_for(a->count, sizeof *is_beyond), *is_within = room_for(a->count, sizeof *is_within);
+    for (int i = 0; i < a->count; i++) {
+        bool there = !a->there || a->there[i];
+        is_beyond[i] = there && beyond(f, a->much[i]) > 0;
+        is_within[i] = there && !is_beyond[i] && a->from + i >= f->section.first && a->from + i <= f->section.last;
+    }
+    for (int within = 0; within < 2; within++)
+        for (struct run r = { 0 }; next_run(within ? is_within : is_beyond, a->count, &r);) {
+            char what[WHO_ROOM] = "";
+            int worst = worst_of(f, a->much, r), first = a->from + (within ? worst : r.first), last = a->from + (within ? worst : r.after - 1);
+            bool too_short = !within && r.after - r.first < least;
+            if (a->says) a->says(a->of, worst, what);
+            if (!too_short || (touches(f, first, last) && !a->short_is_nothing)) put(f, a->much[worst], first, last, outfit, who, what, too_short);
+        }
+    free(is_beyond);
+    free(is_within);
 }
 
 void found_along(struct found *f, const float *much, int count, int least, int outfit, const char *who)
 {
-    int first = max(f->section.first, 0), last = min(f->section.last, count - 1);
-    if (first > last) return;
-    found_looked(f, first, last);
-    bool *is_beyond = room_for(count, sizeof *is_beyond), *is_within = room_for(count, sizeof *is_within);
-    for (int i = 0; i < count; i++) { is_beyond[i] = beyond(f, much[i]) > 0; is_within[i] = !is_beyond[i] && i >= first && i <= last; }
-    for (struct run r = { 0 }; next_run(is_beyond, count, &r);) {
-        double most = much[worst_of(f, much, r.first, r.after - 1)];
-        if (r.after - r.first >= least) found_add(f, most, r.first, r.after - 1, outfit, who, "");
-        else if (touches(f, r.first, r.after - 1)) put(f, most, r.first, r.after - 1, outfit, who, "", true);
-    }
-    for (struct run r = { 0 }; next_run(is_within, count, &r);) {
-        int worst = worst_of(f, much, r.first, r.after - 1);
-        found_add(f, much[worst], worst, worst, outfit, who, "");
-    }
-    free(is_beyond);
-    free(is_within);
+    if (!count || !touches(f, 0, count - 1)) return;
+    found_looked(f, 0, count - 1);
+    found_where(f, &(struct along){ .much = much, .count = count }, least, outfit, who);
 }
 
 void found_not(struct found *f, int first, int last, int outfit, const char *who, const char *why)

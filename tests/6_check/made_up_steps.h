@@ -26,7 +26,10 @@ static const struct { const char *name; double at[3]; } HERS[MOONLIT_BONES] = { 
 enum { SKIRT_TURNS, HAIR_TURNS, RIBBON_TURNS, TURNS };                             /* what turns: skirt, hair and ribbon */
 static float way[THREE][BONES][FRAMES][3];          /* m; where each bone is, as seen from ALL_OF_HER */
 static float turned[THREE][TURNS][FRAMES][4];
-static const wchar_t *const HERE = L"build\\tests\\check";
+#ifndef FOLDER
+#define FOLDER "build\\tests\\check"                /* each test program has one of its own */
+#endif
+static const wchar_t *const HERE = L"" FOLDER;
 
 static void nothing_wrong(void)
 {

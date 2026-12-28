@@ -1,0 +1,245 @@
+/* test_place.c: puts each fault that only the video tells once into a made-up dance: standing or facing elsewhere, on the wrong side, a wrong leg, a short step, a joint
+ *               that is off; and looks at the pictures and the table of single moments.
+ * In:     build/check.exe; this program itself stands in for ffmpeg
+ * Out:    what was wrong; ends with 1 if anything was */
+#define FOLDER "build\\tests\\place"
+#include "run_check.h"
+#include "../read_png.h"
+#include <fcntl.h>
+#include <io.h>
+
+static const char BY_VIDEO[] = STUDIO_LINE FLOOR_LINE READING_LINE;
+enum { FROM = 300, UNTIL = 400 };                       /* frames of the dance, in the second section, in which something is wrong */
+
+static void begin(void)
+{
+    nothing_wrong();
+    they_dance_the_same();
+    memset(unsure, 0, sizeof unsure);
+    memset(nearer, 0, sizeof nearer);
+    more_text = BY_VIDEO;
+}
+static int look_at_it(void)
+{
+    write_reading();
+    return look("2");
+}
+/* Of these checks alone, and not of those that see the jump into and out of what is wrong. */
+static int is_well(const char *check) { return says("ok ", check, ""); }
+
+static void places(void)
+{
+    begin();
+    aside(ELDREDA, ALL_OF_HER, FROM, UNTIL, 0.2, 0, 0);
+    aside(LINDVERNE, ALL_OF_HER, FROM, UNTIL, 0, 0, 0.25);    /* how far away a dancer is, is sure to 8 cm at best: 20 cm would be within the limit and that */
+    aside(DRACAENE, ALL_OF_HER, FROM, UNTIL, 0.05, 0, -0.07);
+    check(look_at_it() == FAULTS && names("20.", "Eldreda, to the left of the picture", FROM, UNTIL, 1), "one who stands 20 cm aside is named, with the side");
+    check(names(" cm ", "Lindverne, to the front; how far back the dancer is, is sure to ", FROM, UNTIL, 1), "and one who stands 25 cm too far to the front, and how sure that is");
+    check(!says(" cm ", "Dracaene, to", "frames"), "one who is only a little off is not");
+    check(is_well("Facing") && is_well("Sides:") && is_well("Legs:") && is_well("Stance") && is_well("Steps shorter") && is_well("Joints far"), "and nothing else is said to be wrong of that");
+}
+
+static void depth_in_doubt(void)
+{
+    begin();
+    nearer[ELDREDA] = 0.2f;                             /* the shoes in the picture say that they are where she is */
+    check(look_at_it() != CANNOT && is_well("Places:"), "where only the reading has the dancer nearer and the shoes in the picture do not, she stands right");
+    aside(ELDREDA, ALL_OF_HER, FROM, UNTIL, 0, 0, -0.4);
+    check(look_at_it() == FAULTS && names(" cm ", "Eldreda, to the back; how far back the dancer is, is sure to 1", FROM, UNTIL, 1), "but not if she is further off than both");
+}
+
+static void turn_her(int who, int first, int last, double degrees)    /* from above, about her middle */
+{
+    double s = sin(degrees * 3.14159265358979 / 180), c = cos(degrees * 3.14159265358979 / 180);
+    for (int f = first; f <= last; f++) for (int b = PELVIS; b < BONES; b++) {
+        float x = way[who][b][f][0], z = way[who][b][f][2];
+        way[who][b][f][0] = (float)(c * x + s * z);
+        way[who][b][f][2] = (float)(c * z - s * x);
+    }
+}
+static void facing(void)
+{
+    begin();
+    turn_her(LINDVERNE, FROM, UNTIL, 20);
+    turn_her(DRACAENE, FROM, UNTIL, 8);
+    check(look_at_it() == FAULTS && names("20.0 degrees", "Lindverne, the dancer to 0, she to -20", FROM, UNTIL, 1), "one who faces 20 degrees otherwise is named, with both ways");    /* turned to the audience's left */
+    check(says("1 FAULT ", "Facing", ""), "and nobody else is");
+    check(is_well("Places:") && is_well("Sides:") && is_well("Legs:") && is_well("Stance") && is_well("Steps shorter"), "nor does she stand elsewhere, or otherwise on her legs");
+}
+
+static void sides(void)
+{
+    begin();
+    aside(ELDREDA, ALL_OF_HER, FROM, UNTIL, -1.5, 0, 0);
+    aside(LINDVERNE, ALL_OF_HER, FROM, UNTIL, 1.5, 0, 0);
+    check(look_at_it() == FAULTS && names("100.0 cm", "Eldreda and Lindverne, left and right", FROM, UNTIL, 1), "two who have changed sides are named");
+    check(!says(" cm ", "front and back, both", "frames"), "but not for front and back");
+    begin();
+    aside(DRACAENE, ALL_OF_HER, FROM, UNTIL, 0, 0, -1.5);
+    check(look_at_it() == FAULTS && names(" cm ", "Eldreda and Dracaene, front and back", FROM, UNTIL, 1) && names(" cm ", "Lindverne and Dracaene, front and back", FROM, UNTIL, 1),
+          "and one who stands behind two instead of before them");
+}
+
+static void swap_legs(int who, int first, int last)
+{
+    for (int f = first; f <= last; f++) for (int b = L_CALF; b <= L_TOE; b++) for (int k = 0; k < 3; k++) {
+        float left = way[who][b][f][k];
+        way[who][b][f][k] = way[who][b + R_THIGH - L_THIGH][f][k];
+        way[who][b + R_THIGH - L_THIGH][f][k] = left;
+    }
+}
+static void legs(void)
+{
+    begin();
+    swap_legs(DRACAENE, FROM, UNTIL);
+    check(look_at_it() == FAULTS && names(" cm ", "Dracaene, legs crossed otherwise", FROM, UNTIL, 1) && says("1 FAULT ", "Legs:", ""), "one who has crossed her legs while the dancer has not is named");
+    check(is_well("Places:") && is_well("Facing") && is_well("Sides:"), "and stands where the dancer does all the same");
+
+    begin();
+    for (int b = L_FOOT; b <= L_TOE; b++) { aside(ELDREDA, b, 0, FRAMES - 1, 0, 0, 0.2); aside(LINDVERNE, b, 0, FRAMES - 1, 0, 0, 0.2); }
+    they_dance_the_same();
+    for (int b = 0; b < 2; b++) { aside(ELDREDA, L_FOOT + b, FROM, UNTIL, 0, 0, -0.2); aside(ELDREDA, R_FOOT + b, FROM, UNTIL, 0, 0, 0.2); }
+    check(look_at_it() == FAULTS && names(" cm ", "Eldreda, the other leg in front", FROM, UNTIL, 1) && says("1 FAULT ", "Legs:", ""), "one who has the wrong leg in front is named, and nobody who has the right one there");
+
+    begin();
+    for (int b = L_FOOT; b <= L_TOE; b++) aside(LINDVERNE, b, FROM, UNTIL, -0.12, 0, 0);
+    for (int b = R_FOOT; b <= R_TOE; b++) aside(LINDVERNE, b, FROM, UNTIL, 0.12, 0, 0);
+    check(look_at_it() == FAULTS && names(" cm ", "Lindverne, feet 44 cm apart, the dancer's 20", FROM, UNTIL, 1) && is_well("Legs:"), "a stance far wider than the dancer's is named with both, and is no wrong leg");
+}
+
+static void steps(void)
+{
+    begin();
+    for (int f = FROM; f < FRAMES; f++) for (int who = 0; who < THREE; who++) for (int b = R_FOOT; b <= R_TOE; b++) way[who][b][f][0] += (float)(0.4 * min(f - FROM, 20) / 20);
+    they_dance_the_same();
+    for (int f = FROM; f < FRAMES; f++) for (int b = R_FOOT; b <= R_TOE; b++) way[ELDREDA][b][f][0] -= (float)(0.2 * min(f - FROM, 20) / 20);
+    check(look_at_it() == FAULTS && names(" % of the way", "Eldreda's right foot, 20 cm, the dancer's 40", FROM, FROM + 20, 8), "a step half as wide as the dancer's is named with both");
+    check(says("1 FAULT ", "Steps shorter", ""), "and none that is as wide");
+}
+
+static void joints(void)
+{
+    begin();
+    for (int who = 0; who < THREE; who++) aside(who, L_HAND, FROM, UNTIL, 0, 0.4, 0);    /* the forearm up instead of down */
+    unsure[LINDVERNE][L_WRIST_SEEN] = 1;
+    check(look_at_it() == FAULTS && names(" cm ", "Dracaene's left wrist, ", FROM, UNTIL, 1) && names(" cm ", "Eldreda's left wrist, ", FROM, UNTIL, 1) && says("40 up", "Eldreda's left wrist", ""),
+          "a hand that is elsewhere than in the picture is named, with how far and which way");
+    check(!says("cm", "Lindverne's left wrist", ", frames"), "one that the picture does not show is not");
+    check(says("not looked at", "the picture does not show it surely", "Lindverne's left wrist, in 241 frames"), "of that it says so");
+    check(!says("cm", "right wrist", ", frames") && is_well("Places:") && is_well("Stance"), "and nothing else is");
+}
+
+static void not_from_the_video(void)
+{
+    begin();
+    aside(ELDREDA, ALL_OF_HER, FROM, UNTIL, 0.3, 0, 0);
+    write_reading();
+    left_out = "section 3-4 okayish Two, second half\n";
+    more_text = STUDIO_LINE FLOOR_LINE READING_LINE "section 3-4 way-out-open Two, second half\n";
+    look("2");
+    check(says("NOT MEASURED", "Places:", "") || says("NOT ALL SEEN", "Places:", ""), "a section that is the game's own clip is not held against the video");
+    check(says("not looked at", "the game's own clip is danced there", "Eldreda, both outfits") && !says(" cm ", "Eldreda, to the", "frames"), "and it is said");
+    left_out = "";
+    more_text = STUDIO_LINE READING_LINE;
+    look("2");
+    check(says("not looked at", "no line \"studio-floor\"", "Dracaene, both outfits"), "nor is one if the dance's text does not say how the studio lies on the stage");
+}
+
+/* ---- Moments ---- */
+
+enum { WIDE = 1920, HIGH_UP = 1080, GRAY = 128 };
+static const wchar_t NO_PICTURE[] = L"CHECK_HAS_NO_PICTURE";
+static int play_ffmpeg(void)    /* one gray picture */
+{
+    if (GetEnvironmentVariableW(NO_PICTURE, NULL, 0)) return 1;
+    static uint8_t picture[WIDE * HIGH_UP * 4];
+    memset(picture, GRAY, sizeof picture);
+    _setmode(_fileno(stdout), _O_BINARY);
+    return fwrite(picture, 1, sizeof picture, stdout) != sizeof picture;
+}
+static void stand_in_for_ffmpeg(void)
+{
+    wchar_t own[MAX_PATH], full[MAX_PATH], path[32768], before[32000];
+    CreateDirectoryW(L"" FOLDER "\\bin", NULL);
+    GetModuleFileNameW(NULL, own, MAX_PATH);
+    CopyFileW(own, L"" FOLDER "\\bin\\ffmpeg.exe", FALSE);
+    GetFullPathNameW(L"" FOLDER "\\bin", MAX_PATH, full, NULL);
+    GetEnvironmentVariableW(L"PATH", before, _countof(before));
+    swprintf_s(path, _countof(path), L"%s;%s", full, before);
+    SetEnvironmentVariableW(L"PATH", path);
+}
+
+static int has_color(const unsigned char *pixels, const double at[3], const int color[3])    /* where the camera sees that place of the stage */
+{
+    double seen[3];
+    seen_by_camera(at, seen);
+    int x = (int)lround(seen[0] / seen[2] * FOCAL + MIDDLE[0]), y = (int)lround(seen[1] / seen[2] * FOCAL + MIDDLE[1]), right = 1;
+    for (int k = 0; k < 3; k++) right &= abs(pixels[((size_t)y * WIDE + x) * 3 + 2 - k] - color[k]) < 12;
+    return right;
+}
+
+static void moments(void)
+{
+    static const int WHITE[3] = { 255, 255, 255 }, ORANGE[3] = { 244, 124, 40 }, DIMMED[3] = { 102, 102, 102 };
+    int wide = 0, high = 0;
+    begin();
+    aside(ELDREDA, ALL_OF_HER, FROM, UNTIL, 0.2, 0, 0);
+    write_reading();
+    DeleteFileW(L"" FOLDER "\\pictures\\frame 380, over the video.png");
+    DeleteFileW(L"" FOLDER "\\pictures\\frame 380, floor from above.png");
+    check(look("2 --at 380,0:07 --pictures " FOLDER "\\pictures") == FAULTS && says("At 0:06.33, frame 380", "", "") && says("At 0:07.00, frame 420", "", ""), "a moment is asked for by its frame or its time");
+    check(says("Eldreda", "stands at -1.20, 5.79", "-20 cm to the right,   3 to the back, which is sure to 9"), "the table says where she stands against the dancer");    /* 3: their feet are half a centimetre higher than those of the AI model's figure, which puts them so much nearer */
+    check(says("Eldreda and Lindverne are 2.20 m apart, the dancers 2.00", "", "") || says("Eldreda and Lindverne are 2.20 m apart, the dancers 1.99", "", ""), "how far from each other they are");
+    check(says("from left to right: ours Eldreda < Dracaene < Lindverne; the dancers Eldreda < Dracaene < Lindverne", "", "")
+              && says("from front to back: ours Dracaene < ", "", ""), "and who stands on which side of whom");
+    unsigned char *over = read_png(L"" FOLDER "\\pictures\\frame 380, over the video.png", &wide, &high);
+    check(over && wide == WIDE && high > HIGH_UP, "the picture of the video is there, with room for the numbers below it");
+    if (over) {
+        double knee[3] = { 1 - 0.1, 0.5, -0.85 }, own_knee[3] = { 1.2 - 0.1, 0.5, -0.85 };
+        check(has_color(over, knee, WHITE), "the dancer's knee is drawn white on it, where the camera sees it");
+        check(has_color(over, own_knee, ORANGE), "and hers in the color of her left side, 20 cm beside it");
+        check(has_color(over, (double[3]){ 0.5, 1.8, 0 }, DIMMED), "the video round them is seen, a little darker");
+        free(over);
+    }
+    unsigned char *floor = read_png(L"" FOLDER "\\pictures\\frame 420, floor from above.png", &wide, &high);
+    check(floor != NULL, "and the floor from above");
+    free(floor);
+
+    look("2 --at 380");
+    check(says("At 0:06.33, frame 380", "", "") && !says(".png", "", ""), "without a folder there is only the table");
+    look("2 --pictures " FOLDER "\\pictures");
+    int count = 0;
+    for (const char *from = said; line_with(&from, "At 0:0", ", frame ", "studio's floor") != NULL;) count++;
+    check(count == 4, "if no moment is asked for it chooses one from each quarter");
+    check(look("2 --at 40") == CANNOT && says("Frame 40 is not of this section", "", ""), "a moment of another section is not shown, and it is said");
+    check(look("2 --at now") == CANNOT && says("\"now\" is no row of moments", "", "") && look("all --at 380") == CANNOT, "nor one that nobody understands, or of no single section");
+    SetEnvironmentVariableW(NO_PICTURE, L"1");
+    check(look("2 --at 380 --pictures " FOLDER "\\pictures") == CANNOT && says("NOT made", "over the video.png", "") && says("floor from above.png", "", ""), "where ffmpeg has no picture it says which one is not made, and makes the other");
+    SetEnvironmentVariableW(NO_PICTURE, NULL);
+}
+
+int main(void)
+{
+    wchar_t own[MAX_PATH];
+    GetModuleFileNameW(NULL, own, MAX_PATH);
+    if (!_wcsicmp(wcsrchr(own, L'\\') + 1, L"ffmpeg.exe")) return play_ffmpeg();
+    if (FAILED(CoInitializeEx(NULL, COINIT_MULTITHREADED))) return 1;
+    make_folders();
+    stand_in_for_ffmpeg();
+    write_dancers();
+    write_camera();
+    write_outlines(0);
+    begin();
+    check(look_at_it() == ALL_WELL, "where they dance as their dancers do, all is well");
+    places();
+    depth_in_doubt();
+    facing();
+    sides();
+    legs();
+    steps();
+    joints();
+    not_from_the_video();
+    moments();
+    printf("%d passed, %d failed\n", passed, failed);
+    return failed > 0;
+}

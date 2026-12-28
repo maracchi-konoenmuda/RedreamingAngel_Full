@@ -196,7 +196,7 @@ static void every_pair(void)
 
 /* ---- By the video ---- */
 
-static const char BY_VIDEO[] = STUDIO_LINE READING_LINE;
+static const char BY_VIDEO[] = STUDIO_LINE FLOOR_LINE READING_LINE;
 
 static void all_is_well(void)
 {
@@ -220,7 +220,7 @@ static void sliding_feet(void)
     for (int d = 0; d < THREE; d++) for (int side = 0; side < 2; side++) for (int f = 300; f < FRAMES; f++) way[d][TOES[side]][f][0] += (float)((side ? 0.3 : -0.3) * min(f - 300, 100) / 100);
     they_dance_the_same();    /* of Dracaene's dancer the left foot slides as far; all others go 12 cm to the side and 9 back, which is 15 */
     for (int d = 0; d < THREE; d++) for (int f = 300; f < FRAMES; f++) for (int i = d == DRACAENE ? R_BALL_SEEN : L_BALL_SEEN; i < SEEN; i++) {
-        theirs[d][i][f][0] = (float)(way[d][SEEN_BONES[i]][0][0] + 0.12 * min(f - 300, 100) / 100);
+        theirs[d][i][f][0] = (float)(way[d][SEES[i].bone][0][0] + 0.12 * min(f - 300, 100) / 100);
         theirs[d][i][f][2] -= (float)(0.09 * min(f - 300, 100) / 100);
     }
     for (int i = L_BALL_SEEN; i <= L_TIP_SEEN; i++) theirs[LINDVERNE][i][350][0] += 0.3f;    /* and a foot is misread for a moment */
@@ -296,11 +296,13 @@ static void not_looked_at(void)
     write_outlines(1);
     check(look_again("2") == NOT_ALL_MEASURED && says("NOT MEASURED", "Heads that sway", "") && says("not looked at", "outlines.npz", "damaged"), "nor with damaged outlines");
     write_outlines(0);
-    more_text = STUDIO_LINE "reading 30-510 1.3 reading outlines.npz\n";
+    more_text = STUDIO_LINE FLOOR_LINE "reading 30-510 1.3 reading outlines.npz\n";
     check(look_again("1") == NOT_ALL_MEASURED && says("not looked at", "the reading has no pictures of it", "Eldreda, both outfits, 0:00.50 to 0:01.28"), "nor where the reading has not begun");
-    more_text = STUDIO_LINE "reading 270-400 " READING_BEGINS " reading outlines.npz\n";
+    more_text = STUDIO_LINE FLOOR_LINE "reading 30-510 " READING_BEGINS " reading dancers.outlines\n";
+    check(look_again("2") == NOT_ALL_MEASURED && says("not looked at", "Eldreda.reading", "Eldreda, both outfits"), "nor without the .reading of hers that a newer reading has");
+    more_text = STUDIO_LINE FLOOR_LINE "reading 270-400 " READING_BEGINS " reading outlines.npz\n";
     check(look_again("2") == NOT_ALL_MEASURED && says("not looked at", "does not go by the video", "Dracaene, both outfits, 0:06.68 to 0:08.50"), "nor where there is none");
-    more_text = READING_LINE;
+    more_text = FLOOR_LINE READING_LINE;
     check(look_again("2") == NOT_ALL_MEASURED && says("NOT MEASURED", "Skating", "") && says("not looked at", "no line \"studio\"", ""), "nor if the dance's text does not say where the camera is");
     more_text = "";
     check(look_again("2") == NOT_ALL_MEASURED && says("NOT MEASURED", "Skating", "") && says("NOT MEASURED", "Heads that sway", ""), "or names no reading at all");
@@ -350,10 +352,7 @@ static void what_is_asked(void)
 
 int main(void)
 {
-    CreateDirectoryW(L"build\\tests", NULL);
-    CreateDirectoryW(HERE, NULL);
-    CreateDirectoryW(L"build\\tests\\check\\6_characters_and_dance", NULL);
-    CreateDirectoryW(L"build\\tests\\check\\reading", NULL);
+    make_folders();
     write_dancers();
     write_camera();
     write_outlines(0);

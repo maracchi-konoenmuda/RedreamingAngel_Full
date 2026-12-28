@@ -5,8 +5,9 @@
 #pragma once
 #include "body.h"
 #include "dance_text.h"
+#include "laid.h"
 
-struct foot_seen { double *speed, *x, *z, *ankle; };    /* speed: of the ball in the picture itself, m/s; where the ball is if it is on the floor, m; how high the ankle is, m */
+struct foot_seen { double *speed, *x, *z, *ankle; bool *stands; };    /* speed: of the ball in the picture itself, m/s; where the ball is if it is on the floor, m; how high the ankle is, m; whether it is planted */
 struct reading {
     bool is_there;                   /* if not, why says what is wrong */
     char why[REASON_ROOM];
@@ -14,7 +15,11 @@ struct reading {
     double *head;                    /* m; how far to the side it is */
     struct foot_seen feet[SIDES];
     bool *hidden;                    /* behind another; what was read there is a guess */
+    struct laid laid;                /* all of her on the studio's floor; it may be missing though the rest is there */
 };
+
+/* Whether a foot that goes so fast in the picture, m/s, is planted, picture by picture or frame by frame. */
+void foot_stands(const double *speed, int count, bool *stands);
 
 /* readings: room for as many as there are dancers. */
 void readings_open(const struct dance_text *text, const struct reading_text *of, const wchar_t *data, struct reading *readings);

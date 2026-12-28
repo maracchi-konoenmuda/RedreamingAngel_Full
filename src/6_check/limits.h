@@ -6,6 +6,7 @@
  * The tries are those at the whole dance in the earlier project; the owner has looked at all of them, and the twelfth is the rough cut. */
 #pragma once
 #include "agreed.h"
+#include "body.h"
 #include "clothes.h"
 #include "found.h"
 
@@ -45,3 +46,36 @@ static const struct limit TURN_JUMPS = { "Jumps in movement, hair or cloth: bone
 
 /* The most in the rough cut is 3.3, in a leap; all else stays below 2, the game's own dance too. */
 static const struct limit PLACE_JUMPS = { "Jumps in movement, hair or cloth: bones that go faster or slower from one frame to the next", PLACE_MAY_JUMP / 1000.0, "cm", 100, .joins = JOINS_JUMPS };
+
+/* ---- Against the video, by_place.c. Lengths are those of the studio. All were chosen on the Intro of 28 December 2026, whose places, facing and legs were held against
+ * the video by eye and are right, but for steps about half as wide as the dancers'. The owner has not been asked about any of them. ---- */
+
+enum { HELD_FOR = FRAMES_A_SECOND / 10 };      /* frames; the reading itself shakes for less */
+
+/* In that Intro nobody stands further aside than 7 cm, nor further to the back than 9 beyond what is unsure. So one who is 20 cm aside
+ * is found. To the front or back what is unsure comes on top, 8 cm at the least: there it takes about 20 to 25. */
+static const struct limit STANDS_ELSEWHERE = { "Places: standing elsewhere than the dancer", 0.1, "cm", 100, .joins = NEVER };
+
+/* 5 degrees at most in that Intro. */
+static const struct limit FACES_ELSEWHERE = { "Facing: hips that face another way than the dancer's; 0 is to the camera, 90 to the right of the picture", 15, "degrees", 1, .joins = NEVER };
+
+/* Two who stand nearly one behind another change sides by a sway. So both the dancers and ours have to be so far on opposite sides. */
+static const struct limit WRONG_SIDE = { "Sides: on the other side of another than the dancer", 0.1, "cm", 100, .joins = NEVER };
+
+/* The same of two feet, which are closer together. The scripts that found the wrong legs of Pre-chorus 1 went by it. */
+static const struct limit WRONG_LEG = { "Legs: the wrong one in front, or crossed, while the dancer's are not", 0.05, "cm", 100, .joins = NEVER };
+
+/* Of legs as long as the dancer's. Most sections stay below 9 cm in 95 of 100 frames. */
+static const struct limit STANCE_OFF = { "Stance: feet that stand to each other otherwise than the dancer's", 0.15, "cm", 100, .joins = NEVER };
+
+/* The steps of that Intro that are seen to be too short go 48 to 62 % of the way; one that is 4 cm short of 25 is good enough, and goes 84. */
+static const struct limit STEP_SHORTER = { "Steps shorter than the dancer's", 0.75, "% of the way", 100, .at_least = true, .joins = NEVER };
+static const double STEP_AT_LEAST = 0.15;    /* m; if the dancer's foot goes less far, what is wrong with the reading is too much of it */
+
+/* The wrists that are seen to be a little low in that Intro are mostly 10 cm off, and the other joints less. One goes beyond, for 11 frames: the ankle of a foot that the
+ * dancer lifts behind them and ours does not, 18 cm. */
+static const struct limit JOINT_OFF = { "Joints far from where the picture has the dancer's, on a body like theirs", 0.15, "cm", 100, .joins = NEVER };
+static const struct { int joint; const char *name; } HELD_JOINTS[] = {
+    { HEAD, "head" }, { HAND, "wrist" }, { THIGH, "hip" }, { CALF, "knee" }, { FOOT, "ankle" },
+};
+enum { HELD_JOINT_COUNT = sizeof HELD_JOINTS / sizeof *HELD_JOINTS };

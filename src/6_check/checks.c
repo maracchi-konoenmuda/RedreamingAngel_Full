@@ -17,5 +17,12 @@ const struct check CHECKS[] = {
     { &ARM_IN_ANOTHER, look_for_arms_in_another },
     { &TURN_JUMPS, look_for_jumps_of_turn },
     { &PLACE_JUMPS, look_for_jumps_of_place },
+    { &STANDS_ELSEWHERE, look_for_places },
+    { &FACES_ELSEWHERE, look_for_facing },
+    { &WRONG_SIDE, look_for_sides },
+    { &WRONG_LEG, look_for_wrong_legs },
+    { &STANCE_OFF, look_for_stances },
+    { &STEP_SHORTER, look_for_short_steps },
+    { &JOINT_OFF, look_for_joints },
 };
 const int CHECK_COUNT = _countof(CHECKS);

@@ -10,6 +10,7 @@
 struct scene {
     const struct dance_text *text;
     struct frames section;           /* frames of the dance, the first is 0 */
+    bool is_clip;                    /* the game's own clip is danced in it, and the dancers in the video do not dance that */
     struct body bodies[MOST_DANCERS][OUTFITS];
     struct measured measured[MOST_DANCERS][OUTFITS];
     const wchar_t *data;
