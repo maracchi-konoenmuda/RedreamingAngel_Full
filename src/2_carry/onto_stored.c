@@ -294,7 +294,7 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
     legs_begin(&l, n);
     take_legs(who, figure, added, world[PELVIS], &l);
     stands_find(&who->taken, leg_long(s, LEFT) / READ_LEG, &who->said, stands);
-    feet_set_down(s, l.ankles, l.balls, l.hips, (struct quat *[SIDES]){ world[on_side(FOOT, LEFT)], world[on_side(FOOT, RIGHT)] }, stands, &is.ends, &who->said);
+    who->stance = feet_set_down(s, l.ankles, l.balls, l.hips, (struct quat *[SIDES]){ world[on_side(FOOT, LEFT)], world[on_side(FOOT, RIGHT)] }, stands, &is.ends, &who->said);
     for (int f = 0; f < n; f++) {
         double begins = of.free_in ? 0 : 1 - eased((f - COMES_FROM) / COMES), ends = of.free_out ? 0 : eased((f - (n - GOES)) / (GOES - GONE_BEFORE));
         l.hips[f] = plus(times(l.hips[f], 1 - begins - ends), times(is.hips[f], begins + ends));
