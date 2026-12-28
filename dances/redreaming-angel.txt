@@ -361,7 +361,6 @@ file          6_characters_and_dance/Lindverne.character
 dance         6_characters_and_dance/Lindverne.dance
 outfit        6_characters_and_dance/Lindverne.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Lindverne.Moonlit.dance
-foot          2232-2252 left air
 elsewhere     2060-2205 left 0.25
 reach         2070-2192 right hand left Dracaene
 clips         5_characters/Lindverne.form
