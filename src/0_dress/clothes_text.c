@@ -16,6 +16,13 @@ static const struct { const char *word; bool is_file; size_t place; } ONCE[] = {
     { "colors", true, PLACE(files[FILE_COLORS]) }, { "normals", true, PLACE(files[FILE_NORMALS]) }, { "made-of", true, PLACE(files[FILE_MADE_OF]) }, { "finish", true, PLACE(files[FILE_FINISH]) },
 };
 
+const char *clothes_file_word(enum clothes_file which)
+{
+    int i = 0;
+    while (ONCE[i].place != PLACE(files) + which * sizeof(wchar_t[FILE_ROOM])) i++;    /* each file has its word */
+    return ONCE[i].word;
+}
+
 static bool take_piece(struct clothes_text *t, const char *said, char *why)
 {
     long long first, count;

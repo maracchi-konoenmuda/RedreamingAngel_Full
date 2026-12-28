@@ -6,6 +6,7 @@
 #include "place.h"
 #include "put_on.h"
 #include "result.h"
+#include "whole_file.h"
 #include <windows.h>
 #include <locale.h>
 #include <stdio.h>
@@ -25,28 +26,23 @@ static bool take_words(int count, wchar_t **word, const wchar_t **data, const wc
     return false;
 }
 
-static bool path_in(const wchar_t *folder, const wchar_t *name, wchar_t path[PATH_ROOM], char *why)
-{
-    return _snwprintf_s(path, PATH_ROOM, _TRUNCATE, L"%s\\%s", folder, name) > 0 || refuse(why, "the path of %ls is too long.", name);
-}
-
 static bool read_pictures(const struct character *her, const struct clothes_text *text, const wchar_t *folder, struct picture pictures[CLOTHES_PICTURES], char *why)
 {
-    static const char *const CALLED[CLOTHES_PICTURES] = { "colors", "normals", "made-of", "finish" };
     for (int i = 0; i < CLOTHES_PICTURES; i++) {
         char name[NAME_ROOM];
-        if (_snprintf_s(name, sizeof name, _TRUNCATE, "%s_%s_%s", her->name, text->outfit, CALLED[i]) < 0) return refuse(why, "the outfit's name is too long.");
+        if (_snprintf_s(name, sizeof name, _TRUNCATE, "%s_%s_%s", her->name, text->outfit, clothes_file_word(FILE_COLORS + i)) < 0) return refuse(why, "the outfit's name is too long.");
         if (!picture_read(text, folder, FILE_COLORS + i, name, &pictures[i], why)) return false;
     }
     return true;
 }
 
-/* A slip of the pen must not write over another outfit. */
-static bool may_write_over(const wchar_t *path, const char *outfit, char *why)
+/* A slip of the pen must not write over another outfit, nor over one of another character that is called the same. */
+static bool may_write_over(const wchar_t *path, const struct character *her, const char *outfit, char *why)
 {
     struct { struct file_head head; char names[2][NAME_ROOM]; } is;
     if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES) return true;
-    if (file_begins(path, &is, sizeof is) && !memcmp(is.head.mark, OUTFIT_FILE.mark, sizeof is.head.mark) && ends(is.names[1], NAME_ROOM) && !strcmp(is.names[1], outfit)) return true;
+    const bool is_outfit = file_begins(path, &is, sizeof is) && !memcmp(is.head.mark, OUTFIT_FILE.mark, sizeof is.head.mark) && ends(is.names[0], NAME_ROOM) && ends(is.names[1], NAME_ROOM);
+    if (is_outfit && !strcmp(is.names[0], her->name) && !strcmp(is.names[1], outfit)) return true;
     return refuse(why, "%ls is there already, and is not her outfit \"%s\". Name another file by \"into\", or take it away.", path, outfit);
 }
 
@@ -72,7 +68,7 @@ static bool dress(const struct clothes_text *text, const wchar_t *data, const st
     struct mesh mesh = { 0 };
     struct picture pictures[CLOTHES_PICTURES] = { 0 };
     struct bytes b = { 0 };
-    bool right = path_in(data, text->folder, folder, why) && path_in(data, text->into, into, why) && may_write_over(into, text->outfit, why) && put_on_find(her, text, &place, why)
+    bool right = path_in(data, text->folder, folder, why) && path_in(data, text->into, into, why) && may_write_over(into, her, text->outfit, why) && put_on_find(her, text, &place, why)
               && mesh_read(text, folder, her->parts[place.part].head->joints, &mesh, why) && read_pictures(her, text, folder, pictures, why);
     if (right) {
         if (!bytes_begin(&b)) stop_for_memory();

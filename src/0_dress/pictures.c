@@ -6,7 +6,6 @@
 #include "character.h"
 #include "memory.h"
 #include "png.h"
-#include "result.h"
 #include "whole_file.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,7 +30,8 @@ static bool take_packed(struct picture *p, size_t size, enum clothes_file which,
     const struct dds_head *h = (const struct dds_head *)p->file;
     if (size < sizeof *h || memcmp(h->mark, "DDS ", 4) || h->size != SIZE_THAT_IT_SAYS || memcmp(h->kind, "DX10", 4)) return refuse(why, "it is not a .dds file that says its format by Direct3D's number.");
     const bool is_right = h->format == PACKED_SRGB ? which == FILE_COLORS : (h->format == PACKED_LINEAR || h->format == PACKED_BRIGHT) && which != FILE_COLORS;
-    if (!is_right) return refuse(why, "it is of format %u, and %s is needed.", h->format, which == FILE_COLORS ? "99 (BC7, sRGB)" : "95 (BC6H) or 98 (BC7)");
+    if (!is_right && which == FILE_COLORS) return refuse(why, "it is of format %u, and %d (BC7, sRGB) is needed.", h->format, PACKED_SRGB);
+    if (!is_right) return refuse(why, "it is of format %u, and %d (BC6H) or %d (BC7) is needed.", h->format, PACKED_BRIGHT, PACKED_LINEAR);
     p->head.format = h->format;
     p->head.width = h->width;
     p->head.height = h->height;
@@ -93,7 +93,7 @@ bool picture_read(const struct clothes_text *text, const wchar_t *folder, enum c
     size_t size;
     *p = (struct picture){ 0 };
     strcpy_s(p->head.name, NAME_ROOM, name);
-    if (_snwprintf_s(path, _countof(path), _TRUNCATE, L"%s\\%s", folder, text->files[which]) < 0) return refuse(why, "the path of %ls is too long.", text->files[which]);
+    if (!path_in(folder, text->files[which], path, why)) return false;
     const bool right = which == FILE_NORMALS ? take_normals(p, path, because) : (p->file = whole_file(path, &size, because)) != NULL && take_packed(p, size, which, because);
     return right || refuse(why, "%ls: %s", text->files[which], because);
 }

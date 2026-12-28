@@ -4,7 +4,6 @@
  * Test:   tests/0_dress/test_dress.c */
 #include "mesh.h"
 #include "memory.h"
-#include "result.h"
 #include "whole_file.h"
 #include <math.h>
 #include <stdio.h>
@@ -38,7 +37,7 @@ static bool read_files(const struct clothes_text *text, const wchar_t *folder, s
     char because[REASON_ROOM];
     for (int i = 0; i < SHAPE_FILES; i++) {
         wchar_t path[PATH_ROOM];
-        if (_snwprintf_s(path, _countof(path), _TRUNCATE, L"%s\\%s", folder, text->files[i]) < 0) return refuse(why, "the path of %ls is too long.", text->files[i]);
+        if (!path_in(folder, text->files[i], path, why)) return false;
         if (!(f->bytes[i] = whole_file(path, &f->sizes[i], because))) return refuse(why, "%ls: %s", text->files[i], because);
     }
     return true;
@@ -58,14 +57,21 @@ static bool count_corners(const struct clothes_text *text, const struct shape_fi
     return true;
 }
 
-static bool is_sound(const struct vertex *v)
+static bool are_numbers(const float *all, size_t count)
 {
-    float numbers[(sizeof *v - sizeof v->joints - sizeof v->marks) / sizeof(float)];
-    int count = 0;
-    const struct { const void *from; int numbers; } ALL[] = { { &v->position, 3 }, { &v->uv, 2 }, { &v->back_uv, 2 }, { &v->weights, 4 }, { &v->normal, 3 }, { &v->tangent, 4 }, { &v->line_normal, 2 } };
-    for (int i = 0; i < _countof(ALL); i++) { memcpy(numbers + count, ALL[i].from, ALL[i].numbers * sizeof(float)); count += ALL[i].numbers; }
-    for (int i = 0; i < count; i++) if (!isfinite(numbers[i])) return false;
-    return fabsf(v->weights.x + v->weights.y + v->weights.z + v->weights.w - 1) <= WEIGHTS_OFF;
+    for (size_t i = 0; i < count; i++) if (!isfinite(all[i])) return false;
+    return true;
+}
+
+/* What makes no sense is said of the file that it stands in. */
+static bool is_sound(const struct clothes_text *text, const struct in_places *place, uint32_t corner, const struct vertex *v, char *why)
+{
+    static const char NO_NUMBER[] = "%ls: corner %u makes no sense: a number of it is none.";
+    const float on_textures[] = { v->uv.x, v->uv.y, v->back_uv.x, v->back_uv.y, v->line_normal.x, v->line_normal.y };
+    if (!are_numbers((const float *)place, sizeof *place / sizeof(float))) return refuse(why, NO_NUMBER, text->files[FILE_PLACES], corner);
+    if (!are_numbers(on_textures, _countof(on_textures))) return refuse(why, NO_NUMBER, text->files[FILE_UVS], corner);
+    return fabsf(v->weights.x + v->weights.y + v->weights.z + v->weights.w - 1) <= WEIGHTS_OFF    /* never, if one of them is no number */
+        || refuse(why, "%ls: corner %u makes no sense: its weights are not 1 together.", text->files[FILE_WEIGHTS], corner);
 }
 
 static bool take_corner(const struct clothes_text *text, const struct shape_files *f, uint32_t corner, uint32_t joints, struct vertex *to, char *why)
@@ -79,7 +85,7 @@ static bool take_corner(const struct clothes_text *text, const struct shape_file
         if (weight->joints[k] >= joints) return refuse(why, "%ls: corner %u hangs on joint %u, and %s has only %u.", text->files[FILE_WEIGHTS], corner, weight->joints[k], text->instead_of, joints);
         to->joints.of[k] = (uint16_t)weight->joints[k];
     }
-    return is_sound(to) || refuse(why, "%ls: corner %u makes no sense: a number of it is none, or its weights are not 1 together.", text->files[FILE_PLACES], corner);
+    return is_sound(text, place, corner, to, why);
 }
 
 /* The triangles one piece after the other, still with the numbers of the file; and marks the corners that they have. */

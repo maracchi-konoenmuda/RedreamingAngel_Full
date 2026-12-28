@@ -107,7 +107,7 @@ static void write_mod(void)
 
 /* ---- She, and what has to come out ---- */
 
-enum her_fault { SHE_IS_RIGHT, CLOAK_BY_THE_SAME_PAINT, NO_DRAWN_LOOK, FACE_ON_BODY };
+enum her_fault { SHE_IS_RIGHT, CLOAK_BY_THE_SAME_PAINT, NO_DRAWN_LOOK, FACE_ON_BODY, BODY_OF_TWO_PAINTS, BODY_NOT_SEEN };
 enum { HAIR_PAINT, BODY_PAINT, CLOAK_PAINT, PAINTS };
 
 static void put_her_paint(int which, enum her_fault fault, int changed)
@@ -120,10 +120,10 @@ static void put_her_paint(int which, enum her_fault fault, int changed)
     number_at(at + TEXTURE, 1); number_at(at + NORMALS, 2); number_at(at + MADE_OF, 3); number_at(at + FINISH, 4);
 }
 
-static void put_body_head(uint32_t vertices, uint32_t indices)
+static void put_body_head(uint32_t vertices, uint32_t indices, uint32_t patches)
 {
     put_words("Body", 64);
-    put_number(1); put_number(vertices); put_number(2); put_number(indices); put_number(1);
+    put_number(1); put_number(vertices); put_number(2); put_number(indices); put_number(patches);
     put_number(UINT32_MAX);
     put_floats(6, (double[]){ 0, 0, 1, 0, 1, 0 });
 }
@@ -131,17 +131,18 @@ static void put_body_joints(void)
 {
     for (uint32_t bone = 1; bone < 3; bone++) { put_number(bone); put_floats(12, (double[]){ 1, 0, 0, bone, 0, 1, 0, 0, 0, 0, 1, 0 }); }
 }
-static void put_her_body(void)    /* one triangle, on two joints */
+static void put_her_body(enum her_fault fault)    /* one triangle, on two joints */
 {
-    put_body_head(3, 3);
+    const uint32_t patches = fault == BODY_NOT_SEEN ? 0 : fault == BODY_OF_TWO_PAINTS ? 2 : 1;
+    put_body_head(3, 3, patches);
     for (int i = 0; i < 3; i++) { for (int k = 0; k < 7; k++) put_float(i * k); put_number(0); put_number(0); put_floats(4, (double[]){ 1, 0, 0, 0 }); for (int k = 0; k < 10; k++) put_float(k); }
     put_body_joints();
     for (uint32_t i = 0; i < 3; i++) put_number(i);
-    put_number(0); put_number(3); put_number(BODY_PAINT);
+    for (uint32_t i = 0; i < patches; i++) { put_number(0); put_number(3); put_number(i ? CLOAK_PAINT : BODY_PAINT); }
 }
 static void put_new_body(void)
 {
-    put_body_head(TAKEN, 6);
+    put_body_head(TAKEN, 6, 1);
     for (int n = 0; n < TAKEN; n++) {
         const uint32_t i = TAKEN_CORNERS[n];
         put_floats(3, place_of(i));
@@ -161,7 +162,7 @@ static void put_her_parts(enum her_fault fault, int dressed)
 {
     static const double MIDDLE[3] = { 0, 0, 0 }, HALF_OF_IT[3] = { 0.1, 0.1, 0.1 };
     put_box("Hair", 1, 2, MIDDLE, HALF_OF_IT, 0.25, 0.25, 0.75, HAIR_PAINT);
-    if (dressed) put_new_body(); else put_her_body();
+    if (dressed) put_new_body(); else put_her_body(fault);
     if (!dressed) put_box("Cloak", 1, 1, MIDDLE, HALF_OF_IT, 0.25, 0.25, 0.75, CLOAK_PAINT);
     put_box("Face", 1, 1, MIDDLE, HALF_OF_IT, 0.75, 0.75, 0.75, fault == CLOAK_BY_THE_SAME_PAINT ? BODY_PAINT : HAIR_PAINT);
     if (fault != FACE_ON_BODY) { put_shape("Out", dressed ? 2 : 3, 0.2); return; }
@@ -248,10 +249,16 @@ static size_t read_file(const wchar_t *name, uint8_t *to, size_t room)    /* 0 i
     return size;
 }
 
-static int dress(const char *text)
+static const char HER_DATA[] = "build\\tests\\dress";
+static const char *data = HER_DATA;    /* the folder that the tool is given */
+
+static int dress(const char *text)     /* NULL: there is no such file */
 {
-    write_file(HERE, TEXT_FILE, text, strlen(text));
-    const int code = system("\"build\\dress.exe --data build\\tests\\dress build\\tests\\dress\\dusk.clothes >build\\tests\\dress\\said.txt 2>&1\"");
+    char command[1024];
+    write_file(HERE, TEXT_FILE, text, text ? strlen(text) : 0);
+    if (!text) DeleteFileW(L"build\\tests\\dress\\dusk.clothes");
+    sprintf_s(command, sizeof command, "\"build\\dress.exe --data %s build\\tests\\dress\\dusk.clothes >build\\tests\\dress\\said.txt 2>&1\"", data);
+    const int code = system(command);
     said[read_file(L"said.txt", (uint8_t *)said, sizeof said - 1)] = 0;
     return code;
 }
@@ -279,8 +286,41 @@ static const char *with(const char *piece, const char *instead)
     return text;
 }
 
+static const char *times(const char *what, int count)    /* one after the other */
+{
+    static char all[2048];
+    all[0] = 0;
+    while (count--) strcat_s(all, sizeof all, what);
+    return all;
+}
+
+/* One more than there is room for, or one letter. */
+static void refuses_too_much(void)
+{
+    char line[1024];
+    refuses(with("piece 6 3 a sleeve\n", times("piece 6 3 a sleeve\n", 64)), "line 81: there are too many pieces; 64 are the most.");
+    refuses(with("leaves-off Cloak\n", times("leaves-off Cloak\n", 17)), "line 24: too much is left off; 16 parts are the most.");
+    sprintf_s(line, sizeof line, "outfit %s", times("D", 64));
+    refuses(with("outfit Dusk", line), "line 3: this is too long; 63 letters are the most.");
+    sprintf_s(line, sizeof line, "leaves-off %s", times("C", 64));
+    refuses(with("leaves-off Cloak", line), "line 8: this is too long; 63 letters are the most.");
+    sprintf_s(line, sizeof line, "piece 6 3 %s", times("s", 64));
+    refuses(with("piece 6 3 a sleeve", line), "line 17: piece needs the first of its numbers");
+    sprintf_s(line, sizeof line, "folder %s", times("m", 128));
+    refuses(with("folder mod", line), "line 5: the name of this file is too long.");
+    sprintf_s(line, sizeof line, "# %s", times("made up ", 70));
+    refuses(with("# made up", line), "line 1: this line is too long.");
+    sprintf_s(line, sizeof line, "outfit %s\ncharacter Ada.character\nfolder mod\ninto New.outfit", times("D", 50));    /* with her name and "colors" it is too long for a texture's */
+    refuses(with("outfit Dusk\ncharacter Ada.character\nfolder mod\ninto Ada.Dusk.outfit", line), "the outfit's name is too long.");
+    sprintf_s(line, sizeof line, "%s%s", HER_DATA, times("\\.", 250));    /* the same folder, by a path that is hardly shorter than there is room for */
+    data = line;
+    refuses(TEXT, "the path of Ada.character is too long.");
+    data = HER_DATA;
+}
+
 static void refuses_texts(void)
 {
+    refuses(NULL, "dusk.clothes: it cannot be opened.");
     refuses(with("outfit Dusk", "outfits Dusk"), "dusk.clothes: line 3: there is no word \"outfits\".");
     refuses(with("outfit Dusk", "outfit"), "line 3: nothing stands after \"outfit\".");
     refuses(with("folder mod", "outfit Dawn"), "line 5: \"outfit\" stands here a second time.");
@@ -321,7 +361,7 @@ static void refuses_file(const wchar_t *name, long long longer, size_t at, uint3
 
 static void refuses_files(void)
 {
-    const uint32_t not_a_number = 0x7FC00000, two = 0x40000000;
+    const uint32_t not_a_number = 0x7FC00000, two = 0x40000000, infinite_uv = 0x7C00;    /* the last of 16 bits */
     refuses_file(L"places.buf", 1, 0, 0, "places.buf: it is of a wrong size: it has 241 bytes, and each corner takes 40.");
     refuses_file(L"places.buf", -240, 0, 0, "places.buf: it is of a wrong size: it has 0 bytes, and each corner takes 40.");
     refuses_file(L"weights.buf", -32, 0, 0, "weights.buf: it is of a wrong size: it has 160 bytes, and the 6 corners of places.buf need 192.");
@@ -330,11 +370,18 @@ static void refuses_files(void)
     refuses_file(L"weights.buf", 0, 2 * 32 + 16, 2, "weights.buf: corner 2 hangs on joint 2, and Body has only 2.");
     refuses_file(L"triangles.ib", 0, 7 * 4, 6, "triangles.ib: the piece \"a sleeve\" has a triangle with corner 6, and there are only 6.");
     refuses_file(L"places.buf", 0, 3 * 40, not_a_number, "places.buf: corner 3 makes no sense");
-    refuses_file(L"weights.buf", 0, 3 * 32, two, "places.buf: corner 3 makes no sense");
+    refuses_file(L"weights.buf", 0, 3 * 32, two, "weights.buf: corner 3 makes no sense: its weights are not 1 together.");
+    refuses_file(L"weights.buf", 0, 3 * 32, not_a_number, "weights.buf: corner 3 makes no sense");
+    refuses_file(L"uvs.buf", 0, 3 * 20 + 4, infinite_uv, "uvs.buf: corner 3 makes no sense: a number of it is none.");
+    refuses_file(L"uvs.buf", 0, 3 * 20 + 16, infinite_uv, "uvs.buf: corner 3 makes no sense");
+    refuses_file(L"uvs.buf", 0, 3 * 20 + 12, not_a_number, "uvs.buf: corner 3 makes no sense");
     refuses_file(L"colors.dds", -16, 0, 0, "colors.dds: it is of a wrong size: 8 by 8 pixels in 4 sizes take 112 bytes, and 96 are there.");
+    refuses_file(L"colors.dds", 16, 0, 0, "colors.dds: it is of a wrong size: 8 by 8 pixels in 4 sizes take 112 bytes, and 128 are there.");
     refuses_file(L"finish.dds", 0, 16, 6, "finish.dds: there can be no texture of 6 by 8 pixels in 4 sizes.");
     write_picture(L"normals.bmp", 12, 8);
     refuses(TEXT, "normals.bmp: it has 12 by 8 pixels, and each has to be a power of two, up to 4096.");
+    write_picture(L"normals.bmp", 8192, 1);
+    refuses(TEXT, "normals.bmp: it has 8192 by 1 pixels, and each has to be a power of two, up to 4096.");
     write_mod();
 }
 
@@ -346,7 +393,25 @@ static void refuses_her(void)
     refuses(TEXT, "the part \"Body\" is drawn without normals, made-of and finish, so new ones would not be seen.");
     write_her(FACE_ON_BODY);
     refuses(TEXT, "the part \"Body\" cannot go: the shape \"Out\" of her face moves it.");
+    write_her(BODY_OF_TWO_PAINTS);
+    refuses(TEXT, "the part \"Body\" is not of one material alone.");
+    write_her(BODY_NOT_SEEN);
+    refuses(TEXT, "nothing is seen of the part \"Body\", so nothing can take its place.");
     write_her(SHE_IS_RIGHT);
+}
+
+/* Under the name of the new file lies what is not hers, or not this outfit: it stays as it is. */
+static void refuses_to_write_over(void)
+{
+    static uint8_t others[sizeof expected];
+    refuses(with("outfit Dusk", "outfit Dawn"), "is there already, and is not her outfit \"Dawn\".");
+    write_file(HERE, L"Other.outfit", "something else", 14);
+    refuses(with("into Ada.Dusk.outfit", "into Other.outfit"), "Other.outfit is there already, and is not her outfit \"Dusk\".");
+    memcpy(others, expected, expected_size);
+    memcpy(others + 20, "Bea", 3);    /* the name of whose it is, behind the file's head */
+    write_file(HERE, L"Other.outfit", others, expected_size);
+    refuses(with("into Ada.Dusk.outfit", "into Other.outfit"), "Other.outfit is there already, and is not her outfit \"Dusk\".");
+    check(read_file(L"Other.outfit", came, sizeof came) == expected_size && !memcmp(came, others, expected_size), "an outfit of the same name that is another dancer's stays as it is");
 }
 
 int main(void)
@@ -365,11 +430,10 @@ int main(void)
           "it says what it did");
     check(!dress(TEXT) && came_as_expected(), "made again it is the same, over the one that was there");
     refuses_texts();
+    refuses_too_much();
     refuses_files();
     refuses_her();
-    refuses(with("outfit Dusk", "outfit Dawn"), "is there already, and is not her outfit \"Dawn\".");
-    write_file(HERE, L"Other.outfit", "something else", 14);
-    refuses(with("into Ada.Dusk.outfit", "into Other.outfit"), "Other.outfit is there already, and is not her outfit \"Dusk\".");
+    refuses_to_write_over();
 
     printf("%d passed, %d failed\n", passed, failed);
     return failed != 0;

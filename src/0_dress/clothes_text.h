@@ -21,4 +21,5 @@ struct clothes_text {
     int piece_count, left_off_count;
 };
 
+const char *clothes_file_word(enum clothes_file which);    /* by which the text names that file */
 bool clothes_text_open(const wchar_t *path, struct clothes_text *text, char why[REASON_ROOM]);

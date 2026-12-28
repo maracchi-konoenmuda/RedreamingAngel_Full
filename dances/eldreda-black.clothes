@@ -9,7 +9,7 @@
 #   leaves-off  a part of hers that this outfit has not; a line for each
 #   places      in the folder: where each corner is, which way it faces, and its tangent
 #   weights     which four joints carry it, and how much each
-#   uvs         where it lies on the textures from the front and from behind, how its outline is drawn, and what marks it
+#   uvs         where it lies on the textures from the front and from behind, how its outline is drawn, and what marks it; 20 bytes for each corner, as a body has them
 #   triangles   three corners for each triangle
 #   colors, normals, made-of, finish   the four textures; what each says: src/shared/form.h. All but the normals are .dds files, the normals a picture
 #   piece       of the numbers in the file of triangles, from which on, how many, and what it is. Only what is named here is taken

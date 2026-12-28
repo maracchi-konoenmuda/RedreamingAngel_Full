@@ -1,11 +1,16 @@
-/* whole_file.c: reads a file of the clothes as a whole.
- * In:     its path
+/* whole_file.c: says where a file of the clothes lies, and reads it as a whole.
+ * In:     its folder and its name
  * Out:    its bytes, or in plain words why there are none
  * Test:   tests/0_dress/test_dress.c */
 #include "whole_file.h"
 #include "memory.h"
 #include <stdio.h>
 #include <stdlib.h>
+
+bool path_in(const wchar_t *folder, const wchar_t *name, wchar_t path[PATH_ROOM], char why[REASON_ROOM])
+{
+    return _snwprintf_s(path, PATH_ROOM, _TRUNCATE, L"%s\\%s", folder, name) > 0 || refuse(why, "the path of %ls is too long.", name);
+}
 
 uint8_t *whole_file(const wchar_t *path, size_t *size, char why[REASON_ROOM])
 {
