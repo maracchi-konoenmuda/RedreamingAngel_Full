@@ -50,7 +50,7 @@ void set_arms(struct wears *w)
 
 enum { AHEAD, UP, HAND_WAYS };
 struct coming {                                              /* of each hand, in each frame */
-    double *needs[SIDES][HAND_WAYS], *may[SIDES];            /* m: how far it has to come each way, and how far it may */
+    double *needs[SIDES][HAND_WAYS], *most[SIDES][HAND_WAYS], *may[SIDES];    /* m: how far it has to come each way, and how far it may each way and in all */
     double *as_one;                                          /* of 1, how much both hands go as one */
     float (*in)[WAYS];                                       /* m: how deep it is on each way, by frame and side */
 };
@@ -73,7 +73,7 @@ struct coming *hands_begin(const struct shots *s, const struct arm_asked *asked,
     struct coming *new = room_for(1, sizeof *new), c = { .as_one = room_for(s->count, sizeof(double)), .in = room_for((size_t)s->count * SIDES, sizeof *c.in) };
     for (int side = 0; side < SIDES; side++) {
         c.may[side] = room_for(s->count, sizeof(double));
-        for (int way = 0; way < HAND_WAYS; way++) c.needs[side][way] = room_for(s->count, sizeof(double));
+        for (int way = 0; way < HAND_WAYS; way++) { c.needs[side][way] = room_for(s->count, sizeof(double)); c.most[side][way] = room_for(s->count, sizeof(double)); }
     }
     find_may(s, asked, first, c.may);
     for (int f = 0; f < s->count; f++)
@@ -83,7 +83,7 @@ struct coming *hands_begin(const struct shots *s, const struct arm_asked *asked,
 }
 void hands_end(struct coming *c)
 {
-    for (int side = 0; side < SIDES; side++) { free(c->may[side]); for (int way = 0; way < HAND_WAYS; way++) free(c->needs[side][way]); }
+    for (int side = 0; side < SIDES; side++) { free(c->may[side]); for (int way = 0; way < HAND_WAYS; way++) { free(c->needs[side][way]); free(c->most[side][way]); } }
     free(c->as_one);
     free(c->in);
     free(c);
@@ -226,8 +226,10 @@ static bool hands_need(struct shots *s, struct coming *c)
         for (int side = 0; side < SIDES; side++) {
             const struct arm_goes *a = &s->of[f].goes[side];
             if ((more[side].ahead <= 0 && more[side].up <= 0) || hand_goes(a) >= c->may[side][f] - IS_BESIDE) continue;
-            c->needs[side][AHEAD][f] = fmax(c->needs[side][AHEAD][f], a->ahead + more[side].ahead);
-            c->needs[side][UP][f] = fmax(c->needs[side][UP][f], a->up + more[side].up);
+            double ahead = fmin(a->ahead + more[side].ahead, c->most[side][AHEAD][f]), up = fmin(a->up + more[side].up, c->most[side][UP][f]);
+            if (ahead <= c->needs[side][AHEAD][f] && up <= c->needs[side][UP][f]) continue;
+            c->needs[side][AHEAD][f] = fmax(c->needs[side][AHEAD][f], ahead);
+            c->needs[side][UP][f] = fmax(c->needs[side][UP][f], up);
             any = true;
         }
     }
@@ -265,6 +267,11 @@ void hands_find_way(struct wears *all, int outfits, struct coming *c)
     for (int o = 0; o < outfits; o++) try_ways(&all[o].s, c);
     for (int side = 0; side < SIDES; side++) best_ways(c, side, all[0].s.count);
     lay_hands(all, outfits, c);
+    for (int f = 0; f < all[0].s.count; f++) for (int side = 0; side < SIDES; side++) {
+        const struct arm_goes *a = &all[0].s.of[f].goes[side];
+        c->most[side][AHEAD][f] = a->ahead + STEP;           /* what is left is less than from one way to the next. If it is more, that way was no cure, and going on makes it worse */
+        c->most[side][UP][f] = a->up + STEP;
+    }
 }
 
 void hands_rest(struct wears *all, int outfits, struct coming *c)

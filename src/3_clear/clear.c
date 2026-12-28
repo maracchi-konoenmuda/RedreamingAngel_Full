@@ -137,17 +137,21 @@ static void tell_in(const char *who, const char *outfit, const struct went_along
 {
     static const double IS_SEEN = 0.005;                     /* m; less is not told from a hand that lies on cloth */
     double most = 0;
-    bool *there = room_for(count, sizeof *there);
+    bool *there = room_for(count, sizeof *there), *at_end = room_for(count, sizeof *at_end);
     struct run run = { 0 };
-    for (int f = 0; f < count; f++) { most = fmax(most, w->is_in[f]); there[f] = w->is_in[f] > IS_SEEN; }
-    printf("  %s, %s: a forearm or hand was up to %.1f mm deep in her as she is drawn, and is %.1f now\n", who, outfit, w->was_in * 1000, most * 1000);
+    for (int f = 0; f < count; f++) there[f] = w->is_in[f] > IS_SEEN;
+    while (next_run(there, count, &run)) for (int f = run.first; f < run.after; f++) at_end[f] = run.first < ARM_GIVES_WAY || run.after > count - ARM_GIVES_WAY;
+    for (int f = 0; f < count; f++) if (!at_end[f]) most = fmax(most, w->is_in[f]);
+    printf("  %s, %s: a forearm or hand was up to %.1f mm deep in her as she is drawn, and is %.1f now%s\n", who, outfit, w->was_in * 1000, most * 1000, at_end[0] || at_end[count - 1] ? ", but for where the section begins or ends" : "");
+    run = (struct run){ 0 };
     while (next_run(there, count, &run)) {
         double deep = 0;
         for (int f = run.first; f < run.after; f++) deep = fmax(deep, w->is_in[f]);
         printf("  STILL IN HER: %s, %s, by up to %.1f mm from %d to %d%s\n", who, outfit, deep * 1000, run.first + from, run.after - 1 + from,
-               run.first < ARM_GIVES_WAY || run.after > count - ARM_GIVES_WAY ? ": there it goes over into the dance beyond the section; with that in --frames too it is cured" : "");
+               at_end[run.first] ? ": there it goes over into the dance beyond the section; with that in --frames too it is cured" : "");
     }
     free(there);
+    free(at_end);
 }
 
 static bool open_clips(const wchar_t *data, const wchar_t *file, const struct own_clips *defaults, struct own_clips *own, char *why)
