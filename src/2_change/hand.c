@@ -9,8 +9,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* What share of its way each finger waits, from the thumb on: a hand closes from the little finger to the index, and the thumb lays itself over them last. */
-static const double WAITS[] = { 0.4, 0.3, 0.2, 0.1, 0 };
+/* A hand closes from the little finger to the index, and the thumb lays itself over them last. */
+double finger_waits(int finger)
+{
+    static const double WAITS[] = { 0.4, 0.3, 0.2, 0.1, 0 };    /* from the thumb on */
+    return WAITS[finger];
+}
 
 /* The bones of both hands need not have their axes alike: so what is mirrored is how each is turned from how she was built, as in mirror.c. */
 static bool shape_hand(struct change *c, const struct body *there, const struct moves *pose, int side, int from, char *why)
@@ -34,7 +38,7 @@ static bool shape_hand(struct change *c, const struct body *there, const struct 
             mirrored[i] = both(turned_beside(both(round[other], back(t->round[other]))), s->round[i]);
             turn = unit_quat(both(back(mirrored[s->parent[i]]), mirrored[i]));
         }
-        c->waits[i] = WAITS[nth];
+        c->waits[i] = finger_waits(nth);
         if (!c->to->turns[i]) continue;
         for (int f = 0; f < c->count; f++) c->to->turns[i][f] = turn;
         fingers++;

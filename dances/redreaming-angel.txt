@@ -144,6 +144,11 @@ moving-hold  5700
 # And look says whom or what she looks at, her eyes first and then her head: audience, left-hand, right-hand, down, another dancer, or read, as it was. Behind it may
 # stand how far her face points beside it, as the audience sees it, while her eyes stay on it:
 #   change 2640-2800 Eldreda head look audience left 20 up 5
+# The shape of a hand that no clip has is said by numbers: how far each finger is bent at its root and further out, and how the thumb lies. What is used often stands once,
+# in a line "shape" with a name. And meet has both hands belong together, the tips of both index fingers for one; it goes below the lines life:
+#   shape  fist  fingers 80 95 thumb 15 40 40 65
+#   change 2640-2800 Eldreda hands fingers fist
+#   change 2640-2800 Eldreda arms meet index index own-right 0.01
 # In a text that came out of that, "changed" and "changed-by" say what is in the dance, "made" from which dance frames were
 # made, and "chest-done" where the chest goes along already; no hand writes these.
 #

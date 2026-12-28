@@ -86,6 +86,8 @@ struct change_text {
     int comes, goes, about;          /* in how many frames; and the frame that it goes by, ABOUT_KEY or ABOUT_BEFORE. NOT_SAID if it is not said */
     char said[CHANGE_ROOM];          /* the line as it stands */
 };
+enum { MOST_SHAPES = 64 };
+struct shape_text { char name[TEXT_ROOM], words[CHANGE_ROOM]; };                      /* of a hand, by a name of its own: what the words mean only src/2_change knows */
 /* What the programs themselves say of frames that they have made, src/shared/written_lines.h. */
 struct lies_at { uint32_t checksum; wchar_t folder[FILE_ROOM]; };      /* a folder with a dance or a movement as it was before, and a checksum of that */
 struct changed_text { struct frames frames; struct lies_at dance; };              /* these frames hold changes */
@@ -132,6 +134,8 @@ struct dance_text {
     /* Only for src/2_change: */
     int change_count;
     struct change_text changes[MOST_CHANGES];
+    int shape_count;
+    struct shape_text shapes[MOST_SHAPES];
 
     /* Only for src/8_make: */
     int better_count;
