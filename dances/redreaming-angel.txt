@@ -177,6 +177,10 @@ change     0-336    Dracaene  arms       size 0 about 340 goes 30
 # In the bow the dancer's left arm is hidden behind the body, and what was read of it falls to the hip and up again. The fist stays at the chest, as it is seen there
 # before and after, and as Dracaene's dancer shows it all through.
 change     362-560  Eldreda   left-arm   size 0 about 540 comes 24 goes 30
+# As Dracaene's dancer passes before hers, the reading takes the arm raised there for Eldreda's right one. In the mirror hers stays low and level.
+change     2000-2066 Eldreda   right-arm  size 0 about 2016 comes 16 goes 18
+# It trails a little as she turns to the audience.
+change     2018-2060 Eldreda   right-arm  turn 10 up comes 14 goes 14
 change     0-850    Dracaene  arms       hand Dancing01_Loop 405 left goes 16
 change     0-1165   Eldreda   arms       hand Dancing01_Loop 405 left goes 16
 change     0-1255   Lindverne arms       hand Dancing01_Loop 405 left goes 16
