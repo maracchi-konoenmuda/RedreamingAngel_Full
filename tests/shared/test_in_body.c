@@ -10,8 +10,9 @@
 #undef near
 #define CARD_LIBRARY L"..\\card.dll"                         /* a test lies one folder deeper than the programs */
 #include "../../src/shared/card.c"
+static double waited;
+void in_memory_asked_card(double seconds) { waited += seconds; }    /* in place of the memory of make.exe */
 #include "../../src/shared/in_body.c"
-#include "../../src/shared/in_memory.c"
 #include "../../src/shared/memory.c"
 
 static int passed, failed;
@@ -174,11 +175,25 @@ static int run(const char *before, const char *program)
     return out ? _pclose(out) : -1;
 }
 
+/* Two that wait at the same time wait once, and what is done in between is not waited for. */
+static void how_long_it_is_waited(void)
+{
+    enum { WAITS = 100 };                                    /* ms */
+    waited = 0;
+    double begins = now();
+    card_is_asked(); Sleep(WAITS); card_is_asked(); Sleep(WAITS); card_has_answered(); Sleep(WAITS); card_has_answered();
+    double whole = now() - begins;
+    Sleep(WAITS);
+    check(waited > 0.9 * 3 * WAITS / 1000 && waited <= whole, "two that wait for the card at once count once, from the first question to the last answer");
+}
+
 int main(int count, char **word)
 {
     if (count > 1) {
         of_a_block();
         of_a_dancer();
+        check(waited > 0 || !card(), "it is counted how long the card was waited for, if there is one");
+        how_long_it_is_waited();
         printf("%d passed, %d failed\n", passed, failed);
         return failed > 0;
     }

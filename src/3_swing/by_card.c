@@ -67,7 +67,9 @@ static bool lay(const struct by_card *b, const struct on_her *o, int surface, in
             }
             surface_leave(&at);
         }
+        card_is_asked();
         right = b->asks->hair_lay(b->hair, surface, from, now);
+        card_has_answered();
     }
     return right;
 }
@@ -108,7 +110,9 @@ bool by_card_push(struct by_card *b, struct hung *const *those, int count)
             for (int k = 0; k < b->bones; k++) { size_t to = (size_t)i * b->bones + k; room.at[to] = h->m.at[b->bone[k]]; room.round[to] = h->m.round[b->bone[k]]; }
             for (int k = 0; k < b->pieces; k++) room.ends[(size_t)i * b->pieces + k] = h->hair.pieces[k].at;
         }
+        card_is_asked();
         struct card_pushed pushed = b->asks->hair_push(b->hair, now);
+        card_has_answered();
         if (!pushed.ends || (b->stops_after && !--b->stops_after)) { it_failed(); return false; }
         for (i = 0; i < now; i++) {
             struct hung *h = those[from + i];

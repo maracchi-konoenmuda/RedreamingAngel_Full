@@ -10,6 +10,7 @@
 #undef near
 #define CARD_LIBRARY L"..\\card.dll"                         /* a test lies one folder deeper than the programs */
 #include "../../src/shared/card.c"
+void in_memory_asked_card(double seconds) { (void)seconds; }    /* nobody counts it here */
 #include "../../src/shared/exact.h"
 
 static int passed, failed;

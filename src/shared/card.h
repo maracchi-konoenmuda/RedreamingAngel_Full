@@ -7,7 +7,7 @@
 
 /* NULL: then do it in C. The first call opens the library, and that takes a moment. Not to be called by several cores at once. */
 const struct card_asks *card(void);
-/* Before and after a question for whose answer is waited: make.exe says at last how long that took in all. Opening the library is counted already. Not by several cores at once either. */
+/* Before and after a question for whose answer is waited: make.exe says at last how long that took in all. Making the card ready is counted already. Several cores may wait at once: that time counts once. */
 void card_is_asked(void);
 void card_has_answered(void);
 void card_failed(void);                      /* it did not answer: says so, and card() gives back NULL from now on */
