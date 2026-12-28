@@ -175,7 +175,7 @@ static void sing(const struct asked *a, int frame, double *now)
 /* What mouth and brows do in a clip beside its middle face, so that a face that stays is no mask. The eyes have blinks of their own. */
 static void live(const struct face_book *b, const struct face_clip *c, int frame, double *now)
 {
-    int round = max(c->frames - 1, 1), f = frame % round;    /* its last frame is its first */
+    int round = max(c->frames - 1, 1), f = (frame % round + round) % round;    /* its last frame is its first, and a part may begin after the frame that is asked for */
     for (int i = 0; i < b->shapes; i++) {
         double middle = 0;
         if (!b->mouth[i] && !b->brows[i]) continue;

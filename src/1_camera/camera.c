@@ -203,6 +203,14 @@ static void tell(const struct room *room, const struct looked *all, int pictures
     printf("sure to %.0f cm in %.1f of 100 pictures\n", NOT_SURE * 100, 100.0 * (pictures - unsure) / pictures);
 }
 
+static bool is_empty(const wchar_t *path)
+{
+    FILE *file = _wfopen(path, L"rb");
+    bool empty = !file || fgetc(file) == EOF;
+    if (file) fclose(file);
+    return empty;
+}
+
 static bool run(const wchar_t *data_said, const wchar_t *dance_said, const wchar_t *into_said, char *why)
 {
     static struct room room;
@@ -228,7 +236,8 @@ static bool run(const wchar_t *data_said, const wchar_t *dance_said, const wchar
     for (int sweep = 0; sweep < SWEEPS; sweep++) place_all(&room, all, pictures, count, true);
     doubt_what_trembles(all, pictures);
     if (!write_moves(into, &room, all, pictures, why)) return false;
-    _wremove(log);
+    if (is_empty(log)) _wremove(log);
+    else printf("ffmpeg complained about the video: read %ls, and whether all of it was looked at\n", log);
     tell(&room, all, pictures, count);
     printf("It is in %ls\n", into);
     return true;

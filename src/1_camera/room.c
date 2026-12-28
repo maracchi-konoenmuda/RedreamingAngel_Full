@@ -27,12 +27,13 @@ static bool open_text(const wchar_t *path, char *text, size_t room, char *why)
     return true;
 }
 
-static void add_edge(struct room *r, double x, double y)
+static bool add_edge(struct room *r, double x, double y)    /* false if there is no room for it */
 {
+    if (r->edge_count == MOST_EDGES) return false;
     double *to = r->edges[r->edge_count];
-    if (r->edge_count == MOST_EDGES) return;
     studio_floor(&r->studio, x, y, 0, &to[0], &to[1]);
     if (!r->edge_count || hypot(to[0] - to[-2], to[1] - to[-1]) > SAME_CORNER) r->edge_count++;
+    return true;
 }
 
 bool room_open(const wchar_t *camera, const wchar_t *points, struct room *r, char why[REASON_ROOM])
@@ -52,7 +53,7 @@ bool room_open(const wchar_t *camera, const wchar_t *points, struct room *r, cha
     for (int i = 0; i < 2; i++) add_edge(r, x[i], y[i]);
     for (const char *at = strstr(text, "\"at\""); at;) {
         const char *next = strstr(at + 1, "\"at\""), *is_high = strstr(at, "\"high\"");
-        if (is_high && (!next || is_high < next) && number_after(at, "\"high\"", &high) && !high && sscanf(at, "\"at\" : [ %lf , %lf ]", &x[0], &y[0]) == 2) add_edge(r, x[0], y[0]);
+        if (is_high && (!next || is_high < next) && number_after(at, "\"high\"", &high) && !high && sscanf(at, "\"at\" : [ %lf , %lf ]", &x[0], &y[0]) == 2 && !add_edge(r, x[0], y[0])) return refuse(why, "%ls has more than %d spots at which a wall stands.", points, MOST_EDGES);
         at = next;
     }
     return r->edge_count >= 2 || refuse(why, "%ls does not say where the walls stand.", points);
