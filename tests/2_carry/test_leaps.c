@@ -81,6 +81,28 @@ static void a_step_as_high_as_it_was(void)
     check(as_read > 0.07 && held > 0.85 * as_read, "a step is as high as the dancer's, however long the foot is held to the floor before");
 }
 
+/* In a kick a foot points down steeply, and more so than the floor lets it. The floor lets go of it as it lifts, but not all at once. */
+static void a_foot_is_let_go(void)
+{
+    double sharp = 0, before = 0;
+    they = (struct changes){ .leaps = 0.4, .on_tip = 130 };
+    write_readings();
+    check(carry("kick") == 0, "a kick is carried over");
+    struct result r = carried("kick");
+    for (int f = frame_at(2.08); f < frame_at(2.35); f++) {
+        struct posed p = pose(&r, DRACAENE, STORED, f), q = pose(&r, DRACAENE, STORED, f + 1);
+        struct turn by_now = then(q.round[FOOT], undone(p.round[FOOT]));
+        double goes_round = 2 * atan2(sqrt(by_now.x * by_now.x + by_now.y * by_now.y + by_now.z * by_now.z), fabs(by_now.w)) * 180 / 3.14159265358979;
+        if (f > frame_at(2.08)) sharp = max(sharp, fabs(goes_round - before));
+        before = goes_round;
+    }
+    printf("  a foot that is lifted fast turns by at most %.1f degrees a frame quicker or slower\n", sharp);
+    check(sharp < 3.4, "a foot does not snap round as the floor lets go of it");
+    free_result(&r);
+    they = (struct changes){ 0 };
+    write_readings();
+}
+
 /* A hand is asked for what goes away from its shoulder, all as fast, until the arm is far too short. */
 static void an_arm_runs_out(void)
 {
@@ -104,6 +126,7 @@ int main(void)
     a_leap();
     one_foot_takes_over();
     a_step_as_high_as_it_was();
+    a_foot_is_let_go();
     an_arm_runs_out();
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;

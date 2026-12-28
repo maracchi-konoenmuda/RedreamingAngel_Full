@@ -110,9 +110,10 @@ static void try_lengths(struct worked *w, int dancer, int outfit, const struct a
 static void find_least(struct worked *w, int dancer, int outfit, const struct asked *a, int least[SUDDEN_ENDS])
 {
     const int all_of = a->when.all.last - a->when.all.first;
+    const int from[SUDDEN_ENDS] = { when_from_the_start(&a->when) ? 0 : 1, 1 };    /* what is wholly there from its first frame on does not come at all */
     double adds[SUDDEN_ENDS] = { INFINITY, INFINITY };
-    for (int end = 0; end < SUDDEN_ENDS; end++) for (least[end] = 1; least[end] < all_of; least[end]++) {
-        int lengths[SUDDEN_ENDS] = { 1, 1 };
+    for (int end = 0; end < SUDDEN_ENDS; end++) for (least[end] = from[end]; least[end] < all_of; least[end]++) {
+        int lengths[SUDDEN_ENDS] = { from[WHERE_IT_COMES], from[WHERE_IT_GOES] };
         lengths[end] = least[end];
         try_lengths(w, dancer, outfit, a, lengths, adds);
         if (adds[end] <= 1) break;
@@ -163,6 +164,7 @@ static bool nothing_too_fast(char *why)
     sprintf_s(jumps, sizeof jumps, JUMPS, PLACE_MAY_JUMP / 10, TURN_MAY_JUMP);
     if (least[WHERE_IT_COMES] + least[WHERE_IT_GOES] > a->when.all.last - a->when.all.first)
         return refuse(why, "line %d: %s. %d to %d are too few frames for so much; take more, or change less.", a->line->line, jumps, a->when.all.first, a->when.all.last);
+    if (!least[WHERE_IT_COMES]) return refuse(why, "line %d: %s. The least that is none: goes %d", a->line->line, jumps, least[WHERE_IT_GOES]);
     return refuse(why, "line %d: %s. The least that is none: comes %d goes %d", a->line->line, jumps, least[WHERE_IT_COMES], least[WHERE_IT_GOES]);
 }
 

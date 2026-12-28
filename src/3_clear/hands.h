@@ -15,4 +15,5 @@ struct coming;                                               /* how far each han
 struct coming *hands_begin(const struct shots *shots, const struct arm_asked *asked, int first);    /* asked: of each arm; the hand of one that is to stay does not come out. first: the section's first frame, as asked counts */
 void hands_find_way(struct wears *all, int outfits, struct coming *coming);    /* from where the arms are in the dance, with the elbows as they are now */
 void hands_rest(struct wears *all, int outfits, struct coming *coming);        /* what is still too deep goes on a little, until all only rests on her */
+const double *hands_as_one(const struct coming *coming);        /* of 1, in each frame: how much both hands go as one */
 void hands_end(struct coming *coming);

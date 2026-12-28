@@ -225,6 +225,14 @@ static void it_begins_so(void)
     check(length_of(off(hips, (struct place){ 0.1, 0, 0 })) < 0.0001 && length_of(off(foot, (struct place){ 0.1, 0, 0 })) < 0.002, "and her feet stand there from the first frame on");
     check(feet_slide(&r, ELDREDA) <= STANDS, "and do not slide");
     free_result(&r);
+    check(change_with("change 30-250 Eldreda left-arm turn 60 up goes 2\n", "One", "goes-fast") != 0 && strstr(said, "The least that is none: goes "), "what is there from the first frame on and goes too fast is told how long it has to go, and nothing of coming");
+    const char *least = strstr(said, "none: goes ");
+    char better[128];
+    sprintf_s(better, sizeof better, "change 30-250 Eldreda left-arm turn 60 up goes %d\n", least ? atoi(least + 11) : 0);
+    check(change_with(better, "One", "goes-as-said") == 0, "and with that it is taken");
+    sprintf_s(better, sizeof better, "change 30-250 Eldreda left-arm turn 60 up goes %d\n", least ? atoi(least + 11) - 1 : 0);
+    check(change_with(better, "One", "goes-less") != 0, "and with one frame less it is not");
+    check(change_with("change 30-42 Eldreda left-arm turn 60 up goes 2\n", "One", "goes-short") != 0 && strstr(said, "The least that is none: goes "), "nor is it said that there are too few frames where there are enough to go");
     check(change_with("change 30-250 Eldreda body mirror\n", "One", "steps-first") == 0, "what takes steps of its own can begin there too");
     r = carried("steps-first");
     struct posed is = at_frame(&r, ELDREDA, 0, 30), was = at_frame(&as_it_was, ELDREDA, 0, 30);

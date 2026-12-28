@@ -80,6 +80,7 @@ struct coming *hands_begin(const struct shots *s, const struct arm_asked *asked,
     *new = c;
     return new;
 }
+const double *hands_as_one(const struct coming *c) { return c->as_one; }
 void hands_end(struct coming *c)
 {
     for (int side = 0; side < SIDES; side++) { free(c->may[side]); for (int way = 0; way < HAND_WAYS; way++) { free(c->needs[side][way]); free(c->most[side][way]); } }

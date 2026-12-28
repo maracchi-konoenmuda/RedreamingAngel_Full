@@ -169,16 +169,24 @@ static void take_legs(const struct on_stage *who, const struct figure *figure, c
 }
 
 /* Feet of the reading, before they go over into the movement as it is. The floor is where the ball of that foot mostly is; the lowest are wrong ones. */
+/* In a kick the ball of a foot is off the floor within three frames. If its heel were let go as fast, the foot would snap round; so it is let go, and held again, over so many frames before and after. */
+enum { LETS_HEEL_GO = 6 };
+
 static void hold_heels(const struct skeleton *s, struct taken *t)
 {
-    double *high = room_for(t->count, sizeof *high), larger = leg_long(s, LEFT) / READ_LEG;
+    double *high = room_for(t->count, sizeof *high), *holds = room_for(t->count, sizeof *holds), *most = room_for(t->count, sizeof *most), larger = leg_long(s, LEFT) / READ_LEG;
     for (int side = 0; side < SIDES; side++) {
         struct quat *turns = t->turns[on_side(FOOT, side)], built = s->round[s->is[on_side(FOOT, side)]];
         for (int f = 0; f < t->count; f++) high[f] = t->joints[leg_on(AT_BALL, side)][f].y * larger;
         double floor_is = stands_floor(high, t->count);
-        for (int f = 0; f < t->count; f++) turns[f] = unit_quat(both(heel_held(s, side, both(turns[f], built), high[f] - floor_is, NULL), back(built)));
+        for (int f = 0; f < t->count; f++) holds[f] = heel_holds(high[f] - floor_is);
+        largest_near(holds, t->count, 2 * LETS_HEEL_GO + 1, most);
+        even_softly(most, t->count, LETS_HEEL_GO / 2.0, holds);
+        for (int f = 0; f < t->count; f++) turns[f] = unit_quat(both(heel_held(s, side, both(turns[f], built), holds[f], NULL), back(built)));
     }
     free(high);
+    free(holds);
+    free(most);
 }
 
 /* ---- The movement as it is, in the room ---- */
@@ -297,8 +305,8 @@ static double foot_over(const struct stands *feet, struct stretch of, int f, dou
     for (int i = 0; i < feet->count; i++) {
         struct run r = feet->runs[i];
         if (r.after - r.first < STANDS_AT_LEAST) continue;
-        if (r.after > n - STEPS_AT_LEAST && r.first <= n - GOES) return 0;
-        if (r.after <= n - STEPS_AT_LEAST) left = r.after - 1;
+        if (r.after > n - STEPS_AT_LEAST) return 0;
+        left = r.after - 1;
     }
     return left < n - GOES ? all : eased((double)(f - left) / (n - 1 - left));
 }
