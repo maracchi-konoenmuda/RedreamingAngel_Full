@@ -31,7 +31,8 @@ struct asked {
     const struct dance_text *text;
     const wchar_t *data, *movement, *reading;        /* reading: a folder of .reading files; NULL: the readings that the text names */
     struct stretch stretch;
+    int least;                                       /* frames that have to be left if it may give way further in, where the dance is calmer; 0 if it may not */
 };
 
-bool cast_open(struct cast *cast, const struct asked *asked, char why[REASON_ROOM]);
+bool cast_open(struct cast *cast, struct asked *asked, char why[REASON_ROOM]);    /* the stretch may be a smaller one afterwards */
 void cast_close(struct cast *cast);

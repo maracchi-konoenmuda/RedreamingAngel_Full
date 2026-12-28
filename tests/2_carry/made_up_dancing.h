@@ -20,6 +20,7 @@ struct dancing { struct place at[JOINTS]; struct turn turned[JOINTS]; };    /* t
 
 static struct changes {                                      /* all 0: nothing is */
     double sinks;                                            /* m */
+    double further;                                          /* m that they step aside more */
     double creeps;                                           /* m; so long_now their right foot goes back while it seems to stand, from 1.95 to 2.95 s of the section on */
     double wrong_away, wrong_from, wrong_until;              /* so many of 1 farther away they seem to be; s of the section */
     double jumps_when_hidden;                                /* m aside, while the second one is hidden */
@@ -48,7 +49,7 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
     struct dancing d;
     double there = from_to(t, 0.9, 2) - from_to(t, 2.7, 3.6), lifted = from_to(t, 1, 2) - from_to(t, 2.7, 3.7);
     struct turn whole = round_about((struct place){ 0, 1, 0 }, TURNED * there);
-    struct place hips = { ASIDE * there, HIPS_HIGH - (DOWN + they.sinks) * there, 0 };
+    struct place hips = { (ASIDE + they.further) * there, HIPS_HIGH - (DOWN + they.sinks) * there, 0 };
     for (int j = 0; j < JOINTS; j++) { d.turned[j] = whole; d.at[j] = hips; }
     static const double OVER_HIPS[J_SHOULDER] = { 0, 0.1, 0.2, 0.3, 0.45, 0.5, 0.55 };
     for (int j = 0; j < J_SHOULDER; j++) d.at[j].y += OVER_HIPS[j];
@@ -74,7 +75,7 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
         d.at[from + J_HAND] = sum(d.at[from + J_FOREARM], by(turned_by(whole, v), 0.24));
         /* the legs: from the hips to a foot that points ahead all the time */
         double high = 0.1 * sin(3.14159265358979 * step), creeps = right ? they.creeps * from_to(t, 1.95, 2.95) : 0;
-        struct place hip = sum(hips, turned_by(whole, (struct place){ way * 0.09, -0.082, 0 })), ankle = { way * 0.09 + ASIDE * step, 0.083 + high, -creeps * (t < 3.2 ? 1 : step) };
+        struct place hip = sum(hips, turned_by(whole, (struct place){ way * 0.09, -0.082, 0 })), ankle = { way * 0.09 + (ASIDE + they.further) * step, 0.083 + high, -creeps * (t < 3.2 ? 1 : step) };
         struct place leg = off(ankle, hip), along = one_long(leg), ahead = { 0, 0, 1 };
         double long_now = length_of(leg), a = 0.415, b = 0.385, x = (a * a - b * b + long_now * long_now) / (2 * long_now), y = sqrt(max(a * a - x * x, 0));
         struct place out = one_long(off(ahead, by(along, times_each(ahead, along)))), knee = sum(hip, sum(by(along, x), by(out, y))), about = square_to(along, out);

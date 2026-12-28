@@ -220,7 +220,7 @@ static bool run(const struct words *w, char *why)
 {
     wchar_t data[MAX_PATH], dance[MAX_PATH], into[MAX_PATH], part[PATH_ROOM], movement[PATH_ROOM], reading[PATH_ROOM], named[PATH_ROOM], path[PATH_ROOM], asked_into[PATH_ROOM];
     char section[4 * TEXT_ROOM], because[REASON_ROOM];
-    struct asked asked = { .data = data, .movement = movement, .reading = w->earlier ? NULL : reading };
+    struct asked asked = { .data = data, .movement = movement, .reading = w->earlier ? NULL : reading, .least = w->frames ? 0 : LEAST_FRAMES };
     if (!(w->data ? result_path(w->data, data, why) : place_beside(L"data", data, why)) || !(w->dance ? result_path(w->dance, dance, why) : place_of_dance(dance, why))) return false;
     if (!(asked.text = dance_text_open(dance, because))) return refuse(why, "%ls: %s", dance, because);
     if (!reach_can_be(asked.text, because)) return refuse(why, "%ls: %s", dance, because);
@@ -234,10 +234,14 @@ static bool run(const struct words *w, char *why)
     swprintf_s(asked_into, PATH_ROOM, L"%s\\%s\\%hs", data, FOLDER, name);
     if (!result_path(w->into ? w->into : asked_into, into, why) || !result_named(data, into, named, why)) return false;
     if (result_is_there(into)) return refuse(why, "%ls is there already, and nothing is written over. Choose another folder by --into.", into);
-    if (!end_with_dance(&asked.stretch, movement, asked.text->dancers[0].name, why) || (w->earlier && !keep_to_readings(asked.text, &asked.stretch, why)) || !cast_open(&cast, &asked, why)) return false;
+    if (!end_with_dance(&asked.stretch, movement, asked.text->dancers[0].name, why) || (w->earlier && !keep_to_readings(asked.text, &asked.stretch, why))) return false;
+    struct stretch all_of = asked.stretch;
+    if (!cast_open(&cast, &asked, why)) return false;
 
-    int begins = dance_text_frame(asked.text->begins) + asked.stretch.first;
+    int begins = dance_text_frame(asked.text->begins) + asked.stretch.first, whole = dance_text_frame(asked.text->begins) + all_of.first;
     printf("%s: frames %d to %d, by %ls\n", name, begins, begins + asked.stretch.count - 1, asked.reading ? reading : L"the readings that the dance's text names");
+    if (begins > whole) printf("  they come in %d frames later than the section begins, where all of them are calmer\n", begins - whole);
+    if (all_of.first + all_of.count > asked.stretch.first + asked.stretch.count) printf("  they go out %d frames before it ends, where all of them are calmer\n", all_of.first + all_of.count - asked.stretch.first - asked.stretch.count);
     static struct made made[MOST_DANCERS];
     double *share = room_for(asked.stretch.count, sizeof *share);
     carry(&asked, made, share);

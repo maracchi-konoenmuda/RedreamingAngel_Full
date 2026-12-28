@@ -18,6 +18,7 @@ static const double COMES_FROM = 2, COMES = 34, GOES = 42, GONE_BEFORE = 8;    /
 static const double GOES_LATER = 0.6;                                          /* of how much later a bone comes in than her hips. By 1 the hands would not be gone by the end */
 static const double NECK_WITH_HEAD = 0.5;                                      /* of the way from the chest to the head, by which a neck is turned: the reading has it too stiff */
 static const double HAND_CALMED = 0.035;                                       /* s; an upper arm half as much. By more a quick hand gets round corners, by less it goes on shaking */
+enum { STANDS_AT_LEAST = 6, STEPS_AT_LEAST = 6 };                              /* frames: a shorter stand near the edge does not hold a foot back, and after a later one no time is left for a step */
 enum { SPEED_IN = 12, SPEED_OUT = 10, SPEED_LASTS = 18 };                      /* frames in which what is left of a difference at the edges goes, and of another speed there: over fewer it is seen as a jerk */
 
 /* So many frames after her hips each bone goes over, hips first and hands last. */
@@ -254,6 +255,21 @@ static void put_turns(const struct skeleton *s, struct quat *const world[PARTS_O
     free(hips);
 }
 
+/* How much a foot goes by the movement as it is towards the end of the stretch: nothing while it stands, or it would slide; it goes over with the step that it takes after its last stand.
+ * feet_set_down has already put the last of its stands to where the other movement has it. all: how much she does otherwise. */
+static double foot_over(const struct stands *feet, struct stretch of, int f, double all)
+{
+    int n = of.count, left = -1;                             /* the frame in which it stands for the last time before it goes over */
+    if (of.free_out) return 0;
+    for (int i = 0; i < feet->count; i++) {
+        struct run r = feet->runs[i];
+        if (r.after - r.first < STANDS_AT_LEAST) continue;
+        if (r.after > n - STEPS_AT_LEAST && r.first <= n - GOES) return 0;
+        if (r.after <= n - STEPS_AT_LEAST) left = r.after - 1;
+    }
+    return left < n - GOES ? all : eased((double)(f - left) / (n - 1 - left));
+}
+
 static void carry_one(struct on_stage *who, const struct figure *figure, const struct beside *beside, struct stretch of, const struct vec *added)
 {
     const struct skeleton *s = figure->s;
@@ -281,7 +297,7 @@ static void carry_one(struct on_stage *who, const struct figure *figure, const s
     for (int f = 0; f < n; f++) {
         double begins = of.free_in ? 0 : 1 - eased((f - COMES_FROM) / COMES), ends = of.free_out ? 0 : eased((f - (n - GOES)) / (GOES - GONE_BEFORE));
         l.hips[f] = plus(times(l.hips[f], 1 - begins - ends), times(is.hips[f], begins + ends));
-        for (int side = 0; side < SIDES; side++) l.ankles[side][f] = mix_vecs(l.ankles[side][f], is.ankles[side][f], ends);
+        for (int side = 0; side < SIDES; side++) l.ankles[side][f] = mix_vecs(l.ankles[side][f], is.ankles[side][f], foot_over(&stands[side], of, f, ends));
     }
     hips_over_feet(s, l.hips, l.offs, l.ankles, n);
     hips_within_reach(s, l.hips, l.offs, l.ankles, n);

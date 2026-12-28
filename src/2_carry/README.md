@@ -29,7 +29,7 @@ A second section goes on top of the first if `--dance` names the text that came 
 
 ## The steps
 
-1. **Onto the skeleton that the movement is stored on.** What was read is evened out, laid on the studio's floor and set onto our stage. Every bone is turned as the dancer's; shoulders, elbows and wrists are put right by how the game's animators have them. Feet that stand are held where they stand, and the hips go with the foot that carries them. At both ends the section gives way softly to what is there.
+1. **Onto the skeleton that the movement is stored on.** What was read is evened out, laid on the studio's floor and set onto our stage. Every bone is turned as the dancer's; shoulders, elbows and wrists are put right by how the game's animators have them. Feet that stand are held where they stand, and the hips go with the foot that carries them. At both ends the section gives way softly to what is there. That is never done in a fast stretch of a move: if all of them go fast there, the section goes over up to 36 frames further in, as they settle or in a moving hold if the lines `move` say where that is, otherwise where they are calmest. It says so, and what is cut off stays as it was. With `--frames` it goes over exactly there. A foot that stands does not slide meanwhile: it goes over with its next step.
 2. **Shoes onto their soles.** Of the shoes as they are drawn, in both outfits, no sole goes deeper into the floor than in the game's clips when somebody just stands, 2 mm, and none that stands floats over it.
 3. **Onto each one's own bones.** Limbs keep their own length; feet stand where they stood, and hands that meet or touch a face still do.
 4. **Hands that reach something**, if the dance's text says so.
@@ -61,7 +61,7 @@ Lines `change` are handed on as they are: [`src/2_change/`](../2_change/README.m
 - have the chest go along with the new movement: `clear --chest` does that, in the same step
 - have hair and clothes swing by the new movement: [`src/3_swing/`](../3_swing/README.md) does that, after `clear --chest`
 - keep two apart on the way in or out of a section, while the one dance goes over into the other: in "Verse 1, second half", carried over from the earlier readings, two come as near as 62 cm for half a second
-- find a good way from one section into the next ([#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22)): at both ends a foot may slide if the dance stands elsewhere there
+- have every foot step cleanly from the one dance into the other: `check.exe` still finds two that slide there if all sections are carried over from the earlier readings, 13 and 14 cm, in "Verse 2, second half" and "Post-chorus 2". There the foot is already coming down when the other dance needs it elsewhere
 
 ## The files here
 
@@ -71,6 +71,7 @@ Lines `change` are handed on as they are: [`src/2_change/`](../2_change/README.m
 | `cast.c` | opens all that is needed |
 | `taken.c` | makes a reading ready: evened out, on the floor, all parts of the video joined |
 | `onto_stored.c` | step 1 |
+| `edges.c` | where in the section the one dance goes over into the other |
 | `ways.c` | where each dancer goes on our stage |
 | `stands.c` | which foot stands when |
 | `feet.c`, `footwork.c`, `legs.c` | set feet down and hold them, and have hips and legs go along |

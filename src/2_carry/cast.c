@@ -3,6 +3,7 @@
  * Out:    all of it, ready to be worked with; or in plain words what is wrong with which file
  * Test:   tests/2_carry/test_carry.c */
 #include "cast.h"
+#include "edges.h"
 #include "memory.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -125,7 +126,17 @@ static bool take_parts(struct cast *cast, const struct asked *asked, const struc
     return true;
 }
 
-static bool open_readings(struct cast *cast, const struct asked *asked, char *why)
+/* Where they go over is known only once all of it is read; what is cut off is then left out of the readings too. */
+static bool find_edges(struct cast *cast, struct asked *asked, const struct studio *studio, const struct seen (*parts)[MOST_READINGS], int count, char *why)
+{
+    struct stretch of = edges_find(cast->on_stage, cast->count, &cast->stored.skeleton, asked->text, asked->stretch, asked->least);
+    if (of.first == asked->stretch.first && of.count == asked->stretch.count) return true;
+    asked->stretch = of;
+    for (int i = 0; i < cast->count; i++) taken_free(&cast->on_stage[i].taken);
+    return take_parts(cast, asked, studio, parts, count, why);
+}
+
+static bool open_readings(struct cast *cast, struct asked *asked, char *why)
 {
     struct seen (*parts)[MOST_READINGS] = room_for(cast->count, sizeof *parts);
     struct studio studio;
@@ -133,7 +144,7 @@ static bool open_readings(struct cast *cast, const struct asked *asked, char *wh
     char because[REASON_ROOM];
     int count = 0;
     bool right = path_to(path, asked->data, asked->text->studio, why) && (studio_open(path, &studio, because) || blame(path, because, why));
-    right = right && open_parts(asked, &studio, parts, &count, why) && take_parts(cast, asked, &studio, parts, count, why);
+    right = right && open_parts(asked, &studio, parts, &count, why) && take_parts(cast, asked, &studio, parts, count, why) && (!asked->least || find_edges(cast, asked, &studio, parts, count, why));
     for (int i = 0; i < cast->count; i++) for (int k = 0; k < count; k++) seen_free(&parts[i][k]);
     free(parts);
     return right;
@@ -186,7 +197,7 @@ static bool says_enough(const struct dance_text *t, char *why)
     return !lacks || refuse(why, "the dance's text has no line \"%s\".", lacks);
 }
 
-bool cast_open(struct cast *cast, const struct asked *asked, char why[REASON_ROOM])
+bool cast_open(struct cast *cast, struct asked *asked, char why[REASON_ROOM])
 {
     path_of path;
     char because[REASON_ROOM];
