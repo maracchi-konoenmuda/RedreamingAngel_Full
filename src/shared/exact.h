@@ -3,11 +3,11 @@
  * Out:    the same
  * Test:   tests/2_carry/test_carry.c */
 #pragma once
+#include "both_ways.h"
 #include "space.h"
 #include <math.h>
 #include <stdbool.h>
 
-struct vec { double x, y, z; };
 struct quat { double x, y, z, w; };             /* a turn, 1 long */
 
 static const double HALF_ROUND = 3.14159265358979323846, DEGREES = 57.29577951308232;    /* radians; degrees in one of them */
@@ -15,14 +15,8 @@ static const struct quat NO_TURN = { 0, 0, 0, 1 };
 static const struct vec UPWARDS = { 0, 1, 0 };
 
 static inline struct vec vec_of(const double *k) { return (struct vec){ k[0], k[1], k[2] }; }
-static inline struct vec plus(struct vec a, struct vec b) { return (struct vec){ a.x + b.x, a.y + b.y, a.z + b.z }; }
-static inline struct vec minus(struct vec a, struct vec b) { return (struct vec){ a.x - b.x, a.y - b.y, a.z - b.z }; }
-static inline struct vec times(struct vec a, double by) { return (struct vec){ a.x * by, a.y * by, a.z * by }; }
 static inline struct vec plus_times(struct vec a, struct vec b, double by) { return plus(a, times(b, by)); }
 static inline struct vec mix_vecs(struct vec a, struct vec b, double share) { return plus(times(a, 1 - share), times(b, share)); }
-static inline double inner(struct vec a, struct vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-static inline struct vec across(struct vec a, struct vec b) { return (struct vec){ a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x }; }
-static inline double long_is(struct vec v) { return sqrt(inner(v, v)); }
 static inline struct vec unit_vec(struct vec v) { return times(v, 1 / fmax(long_is(v), 1e-12)); }
 static inline double limit(double v, double least, double most) { return v < least ? least : v > most ? most : v; }
 static inline struct vec without(struct vec v, struct vec way) { return minus(v, times(way, inner(v, way))); }    /* what of it is square to a way that is 1 long */

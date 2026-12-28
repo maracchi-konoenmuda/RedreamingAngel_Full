@@ -273,6 +273,7 @@ static void an_elbow_goes_out(void)
     }
     printf("  %.4f m deep before, %.4f now; the elbow goes by %.4f m, %.4f in one frame; the hand is %.6f m off and turned by %.6f\n", was, is, furthest, jump, off_by, turned);
     check(was > 0.025 && is < was - 0.005 && furthest > 0.01, "the elbow goes out, and the forearm with it");
+    check(furthest > 0.018, "it goes on until that is all it can do, as how deep the arm is is found out anew each time it went further");
     check(aside < 1e-4, "away from her, and never towards her");
     check(off_by < 1e-4 && turned < 1e-3, "while the hand stays where and as it is");
     check(jump < 0.004, "and that without a jump");

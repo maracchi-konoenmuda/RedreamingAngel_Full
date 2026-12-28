@@ -18,8 +18,6 @@ struct near_grid {
 };
 struct looks { int now, *looked; };                  /* of each triangle: at which look it was looked at last, as it may lie in several cells */
 
-static struct vec less_of(struct vec a, struct vec b) { return (struct vec){ fmin(a.x, b.x), fmin(a.y, b.y), fmin(a.z, b.z) }; }
-static struct vec more_of(struct vec a, struct vec b) { return (struct vec){ fmax(a.x, b.x), fmax(a.y, b.y), fmax(a.z, b.z) }; }
 static void widen(struct box *b, struct vec p) { b->low = less_of(b->low, p); b->high = more_of(b->high, p); }
 static struct box nothing(void) { return (struct box){ { INFINITY, INFINITY, INFINITY }, { -INFINITY, -INFINITY, -INFINITY } }; }
 
@@ -119,7 +117,7 @@ static void look_at(const struct near_grid *n, struct looks *l, int t, double pa
     l->looked[t] = l->now;
     if (beyond(place, &n->boxes[t]) >= best->far * best->far) return;
     for (int k = 0; k < 3; k++) { int corner = n->s->body.corners[t][k]; at[k] = mix_vecs(exactly(n->from->points[corner]), exactly(n->to->points[corner]), part); }
-    drawn_body_on_triangle(place, at[0], at[1], at[2], share);
+    on_triangle(place, at[0], at[1], at[2], share);
     struct vec on = plus(plus(times(at[0], share[0]), times(at[1], share[1])), times(at[2], share[2]));
     double far = long_is(minus(on, place));
     if (far < best->far) *best = (struct near_place){ t, { share[0], share[1], share[2] }, far, on };

@@ -32,91 +32,142 @@ static double too_deep(const struct shots *s, const struct within *p)
     return p->near_by.far - (!s->is_upper[p->point] ? MAY_TOUCH : s->of_chest[p->near_by.triangle] < HARDLY_ANY ? MAY_TOUCH_SIDE : MAY_BE_IN);
 }
 
-/* Has each side give way in one frame. False if nothing had to. */
-static bool press(const struct shots *s, struct shot *shot, struct at_work *k)
+/* Has each side give way in one frame, by what of her arms was found to be in her. False if nothing has to. */
+static bool press(const struct shots *s, struct shot *shot)
 {
     static const double SPREAD_LEAST = 0.1;                  /* a spot that the four hardly carry is not to pull them far */
-    bool any = false;
-    for (int time = 0; time < TRIES_IN_A_FRAME; time++) {
-        shot_set_chest(s, shot, k);
-        struct ahead_of of = shot_seen(s, &shot->pose);
-        struct quat spine = worn_round(s->her, &shot->pose, s->spine);
-        struct vec back_by[SIDES] = { 0 };
-        double weighs[SIDES] = { 0 }, more[SIDES] = { 0 };
-        int count = shot_find_within(s, shot, &of, k);
-        for (int i = 0; i < count; i++) {
-            const struct within *p = &k->found[i];
-            const struct nearest *n = &p->near_by;
-            bool upper = s->is_upper[p->point];
-            double much = upper ? n->far - MAY_PRESS : too_deep(s, p), sideways = inner(n->way, of.aside), left = 1 - sideways * sideways, by[SIDES] = { 0 };
-            if (much <= 0 || s->of_chest[n->triangle] < SOME_CHEST || (!upper && left < FROM_THE_SIDE)) continue;
-            for (int c = 0; c < 3; c++) for (int side = 0; side < SIDES; side++) by[side] += n->share[c] * s->by_side[s->body.corners[n->triangle][c]][side];
-            if (upper) {
-                /* The spot of her skin that the upper arm is nearest to is to come to it: how far it goes that way for each radian that the side turns. */
-                struct vec spot = plus_times(p->place, n->way, n->far), hangs = bone_in(&shot->pose, s->spine);
-                for (int side = 0; side < SIDES; side++) {
-                    if (by[side] <= 0 || shot->giving[side].turned >= CHEST_TURNS / DEGREES) continue;
-                    struct vec from = minus(spot, plus(hangs, turn_vec(spine, s->chests[side].base)));
-                    double gains = -inner(across(turn_vec(spine, s->inwards[side]), from), n->way) * by[side];
-                    if (gains > TURN_GAINS) more[side] = fmax(more[side], fmin(much / gains, TURN_AT_ONCE));
-                }
-                continue;
-            }
-            struct vec way = times(minus(n->way, times(of.aside, sideways)), -much / left);
-            double spread = fmax(by[LEFT] * by[LEFT] + by[RIGHT] * by[RIGHT], SPREAD_LEAST);
+    struct ahead_of of = shot_seen(s, &shot->pose);
+    struct quat spine = worn_round(s->her, &shot->pose, s->spine);
+    struct vec back_by[SIDES] = { 0 };
+    double weighs[SIDES] = { 0 }, more[SIDES] = { 0 };
+    for (int i = 0; i < shot->found_count; i++) {
+        const struct within *p = &shot->found[i];
+        const struct nearest *n = &p->near_by;
+        bool upper = s->is_upper[p->point];
+        double much = upper ? n->far - MAY_PRESS : too_deep(s, p), sideways = inner(n->way, of.aside), left = 1 - sideways * sideways, by[SIDES] = { 0 };
+        if (much <= 0 || s->of_chest[n->triangle] < SOME_CHEST || (!upper && left < FROM_THE_SIDE)) continue;
+        for (int c = 0; c < 3; c++) for (int side = 0; side < SIDES; side++) by[side] += n->share[c] * s->by_side[s->body.corners[n->triangle][c]][side];
+        if (upper) {
+            /* The spot of her skin that the upper arm is nearest to is to come to it: how far it goes that way for each radian that the side turns. */
+            struct vec spot = plus_times(p->place, n->way, n->far), hangs = bone_in(&shot->pose, s->spine);
             for (int side = 0; side < SIDES; side++) {
-                if (by[side] <= 0) continue;
-                back_by[side] = plus_times(back_by[side], way, by[side] / spread * much * by[side]);
-                weighs[side] += much * by[side];
+                if (by[side] <= 0 || shot->giving[side].turned >= CHEST_TURNS / DEGREES) continue;
+                struct vec from = minus(spot, plus(hangs, turn_vec(spine, s->chests[side].base)));
+                double gains = -inner(across(turn_vec(spine, s->inwards[side]), from), n->way) * by[side];
+                if (gains > TURN_GAINS) more[side] = fmax(more[side], fmin(much / gains, TURN_AT_ONCE));
             }
+            continue;
         }
-        if (fmax(weighs[LEFT], weighs[RIGHT]) <= 0 && fmax(more[LEFT], more[RIGHT]) <= 0) break;
-        any = true;
+        struct vec way = times(minus(n->way, times(of.aside, sideways)), -much / left);
+        double spread = fmax(by[LEFT] * by[LEFT] + by[RIGHT] * by[RIGHT], SPREAD_LEAST);
         for (int side = 0; side < SIDES; side++) {
-            struct giving *g = &shot->giving[side];
-            if (weighs[side] > 0) g->set_back = plus(g->set_back, turn_vec(back(worn_round(s->her, &shot->pose, s->chests[side].parent)), times(back_by[side], 1 / weighs[side])));
-            g->turned += more[side];
+            if (by[side] <= 0) continue;
+            back_by[side] = plus_times(back_by[side], way, by[side] / spread * much * by[side]);
+            weighs[side] += much * by[side];
         }
     }
-    return any;
+    if (fmax(weighs[LEFT], weighs[RIGHT]) <= 0 && fmax(more[LEFT], more[RIGHT]) <= 0) return false;
+    for (int side = 0; side < SIDES; side++) {
+        struct giving *g = &shot->giving[side];
+        if (weighs[side] > 0) g->set_back = plus(g->set_back, turn_vec(back(worn_round(s->her, &shot->pose, s->chests[side].parent)), times(back_by[side], 1 / weighs[side])));
+        g->turned += more[side];
+    }
+    return true;
 }
 
 /* ---- All frames ---- */
+
+/* What came of a frame when its chest began to give way from so far: it is the same again as long as its arms are where they were. All frames are evened again and again, and in
+ * most of them nothing is new. */
+enum { MOST_KNOWN = 32 };                                    /* of a frame. If there are more it begins anew, which only takes longer */
+struct pressed { int count; struct { struct giving from[SIDES], to[SIDES]; bool any; } known[MOST_KNOWN]; };
+
+struct at_press {                                            /* room for all frames, from one time to the next */
+    struct pressed *pressed;
+    bool *open, *asked, *any;                                /* of each frame: it is still at it; it was at all; something had to give way */
+    struct giving (*from)[SIDES];
+};
+
+static bool is_known(const struct pressed *p, struct shot *shot, bool *any)
+{
+    for (int i = 0; i < p->count; i++) if (!memcmp(p->known[i].from, shot->giving, sizeof shot->giving)) { memcpy(shot->giving, p->known[i].to, sizeof shot->giving); *any = p->known[i].any; return true; }
+    return false;
+}
+static void keep_known(struct pressed *p, const struct giving *from, const struct giving *to, bool any)
+{
+    if (p->count == MOST_KNOWN) p->count = 0;                /* then it is found out again */
+    memcpy(p->known[p->count].from, from, sizeof p->known[0].from);
+    memcpy(p->known[p->count].to, to, sizeof p->known[0].to);
+    p->known[p->count++].any = any;
+}
+
+static void set_chests(struct shots *s, const bool *those)   /* NULL: all */
+{
+    int f;
+#pragma omp parallel
+    {
+        struct at_work k = work_begin(s);
+#pragma omp for schedule(dynamic, 4)
+        for (f = 0; f < s->count; f++) if (!those || those[f]) shot_set_chest(s, &s->of[f], &k);
+        work_end(&k);
+    }
+}
+
+/* Has the chest give way in each frame, a few times, from where it is now. All frames go on side by side, so that what has to be asked is asked of all at once. */
+static bool press_from_here(struct shots *s, struct at_press *a)
+{
+    int f, count = s->count, open = 0;
+    bool any = false;
+    for (f = 0; f < count; f++) {
+        memcpy(a->from[f], s->of[f].giving, sizeof a->from[f]);
+        a->any[f] = false;
+        a->open[f] = !is_known(&a->pressed[f], &s->of[f], &a->any[f]);
+        a->asked[f] = a->open[f];
+        open += a->open[f];
+    }
+    for (int time = 0; time < TRIES_IN_A_FRAME && open; time++) {
+        set_chests(s, a->open);
+        shots_find_within(s, a->open);
+        open = 0;
+#pragma omp parallel for schedule(dynamic, 4) reduction(+ : open)
+        for (f = 0; f < count; f++) {
+            if (!a->open[f]) continue;
+            a->open[f] = press(s, &s->of[f]);
+            a->any[f] = a->any[f] || a->open[f];
+            open += a->open[f];
+        }
+    }
+    for (f = 0; f < count; f++) {
+        if (a->asked[f]) keep_known(&a->pressed[f], a->from[f], s->of[f].giving, a->any[f]);
+        any = any || a->any[f];
+    }
+    return any;
+}
 
 static void bell(int reach, double *weights) { for (int i = -reach; i <= reach; i++) weights[i + reach] = (1 + cos(i * HALF_ROUND / (reach + 1))) / (2 * reach + 2); }
 
 /* How far a side gives way comes and goes over a few frames. Evened out it is less than it has to be, so it is asked again. */
 enum { BACK_NUMBERS = 3 * SIDES };
-static void press_all(struct shots *s, int tries)
+static void press_all(struct shots *s, struct at_press *a, int tries)
 {
-    int f, count = s->count;
-    bool any = true;
+    int count = s->count;
     double *back_raw = room_for((size_t)count * BACK_NUMBERS, sizeof *back_raw), *back_now = room_for((size_t)count * BACK_NUMBERS, sizeof *back_now);
     double *turn_raw = room_for((size_t)count * SIDES, sizeof *turn_raw), *turn_now = room_for((size_t)count * SIDES, sizeof *turn_now), back_bell[2 * SET_BACK_EVENED + 1], turn_bell[2 * TURN_EVENED + 1];
     bell(SET_BACK_EVENED, back_bell);
     bell(TURN_EVENED, turn_bell);
-    for (int time = 0; time <= tries && any; time++) {
+    for (int time = 0; time <= tries; time++) {
         even_by(back_raw, count, BACK_NUMBERS, back_bell, SET_BACK_EVENED, true, back_now);
         even_by(turn_raw, count, SIDES, turn_bell, TURN_EVENED, true, turn_now);
-        any = false;
-#pragma omp parallel reduction(|| : any)
-        {
-            struct at_work k = work_begin(s);
-#pragma omp for schedule(dynamic, 4)
-            for (f = 0; f < count; f++) {
-                struct shot *shot = &s->of[f];
-                for (int side = 0; side < SIDES; side++) shot->giving[side] = (struct giving){ vec_of(back_now + (size_t)f * BACK_NUMBERS + 3 * side), turn_now[(size_t)f * SIDES + side] };
-                if (time == tries || !press(s, shot, &k)) { shot_set_chest(s, shot, &k); continue; }
-                any = true;
-                for (int side = 0; side < SIDES; side++) {
-                    size_t at = (size_t)f * BACK_NUMBERS + 3 * side;
-                    for (int axis = 0; axis < 3; axis++) back_raw[at + axis] += (&shot->giving[side].set_back.x)[axis] - back_now[at + axis];
-                    turn_raw[(size_t)f * SIDES + side] += shot->giving[side].turned - turn_now[(size_t)f * SIDES + side];
-                }
-            }
-            work_end(&k);
+        for (int f = 0; f < count; f++) for (int side = 0; side < SIDES; side++) s->of[f].giving[side] = (struct giving){ vec_of(back_now + (size_t)f * BACK_NUMBERS + 3 * side), turn_now[(size_t)f * SIDES + side] };
+        if (time == tries || !press_from_here(s, a)) break;
+        for (int f = 0; f < count; f++) for (int side = 0; side < SIDES && a->any[f]; side++) {
+            const struct giving *g = &s->of[f].giving[side];
+            size_t at = (size_t)f * BACK_NUMBERS + 3 * side;
+            for (int axis = 0; axis < 3; axis++) back_raw[at + axis] += (&g->set_back.x)[axis] - back_now[at + axis];
+            turn_raw[(size_t)f * SIDES + side] += g->turned - turn_now[(size_t)f * SIDES + side];
         }
     }
+    set_chests(s, NULL);
     free(back_raw);
     free(back_now);
     free(turn_raw);
@@ -160,12 +211,10 @@ static void turn_out(const struct shots *s, struct shot *shot, struct at_work *k
 }
 
 /* Which of her elbows still have to go out in a frame, and how much further. */
-static void ask_elbows(const struct shots *s, const struct shot *shot, struct at_work *k, double more[SIDES])
+static void ask_elbows(const struct shots *s, const struct shot *shot, double more[SIDES])
 {
-    struct ahead_of of = shot_seen(s, &shot->pose);
-    int count = shot_find_within(s, shot, &of, k);
-    for (int i = 0; i < count; i++) {
-        const struct within *p = &k->found[i];
+    for (int i = 0; i < shot->found_count; i++) {
+        const struct within *p = &shot->found[i];
         double much = too_deep(s, p) - LEAVES;
         if (much <= 0 || !s->elbow_can[p->side]) continue;
         double gains = inner(across(outwards(s, &shot->pose, p->side), minus(p->place, bone_in(&shot->pose, s->w->arms[p->side].upper))), p->near_by.way);
@@ -173,46 +222,58 @@ static void ask_elbows(const struct shots *s, const struct shot *shot, struct at
     }
 }
 
+/* So far as each goes out now. A frame in which none goes further than it already does stays as it is. */
+static void turn_elbows(struct shots *s, struct at_press *a, bool first_time, double *was[SIDES], double *goes_out[SIDES])
+{
+    int f;
+#pragma omp parallel
+    {
+        struct at_work k = work_begin(s);
+#pragma omp for schedule(dynamic, 4)
+        for (f = 0; f < s->count; f++) {
+            if (!first_time && was[LEFT][f] == goes_out[LEFT][f] && was[RIGHT][f] == goes_out[RIGHT][f]) continue;
+            for (int side = 0; side < SIDES; side++) turn_out(s, &s->of[f], &k, side, goes_out[side][f]);
+            shot_place_arms(s, &s->of[f], &k);
+            a->pressed[f].count = 0;
+        }
+        work_end(&k);
+    }
+}
+
 static void elbows_out(struct shots *s, double *goes_out[SIDES])
 {
     int f, count = s->count;
-    double *needs[SIDES], *wide = room_for(count, sizeof *wide), *now = room_for(count, sizeof *now), weights[2 * ELBOW_EVENED + 1];
+    struct at_press a = { room_for(count, sizeof *a.pressed), room_for(count, sizeof *a.open), room_for(count, sizeof *a.asked), room_for(count, sizeof *a.any), room_for(count, sizeof *a.from) };
+    double *needs[SIDES], *was[SIDES], *wide = room_for(count, sizeof *wide), *now = room_for(count, sizeof *now), weights[2 * ELBOW_EVENED + 1];
     bool further = true;
     bell(ELBOW_EVENED, weights);
-    for (int side = 0; side < SIDES; side++) needs[side] = room_for(count, sizeof *needs[side]);
+    for (int side = 0; side < SIDES; side++) { needs[side] = room_for(count, sizeof *needs[side]); was[side] = room_for(count, sizeof *was[side]); }
     for (int time = 0; time < ELBOW_TRIES && further; time++) {
-        press_all(s, TRIES);
-#pragma omp parallel
-        {
-            struct at_work k = work_begin(s);
-#pragma omp for schedule(dynamic, 4)
-            for (f = 0; f < count; f++) {
-                double more[SIDES] = { 0 };
-                ask_elbows(s, &s->of[f], &k, more);
-                for (int side = 0; side < SIDES; side++) if (more[side] > 0) needs[side][f] = fmax(needs[side][f], fmin(goes_out[side][f] + more[side], ELBOW_FURTHEST));
-            }
-            work_end(&k);
+        press_all(s, &a, TRIES);
+        shots_find_within(s, NULL);
+#pragma omp parallel for schedule(dynamic, 4)
+        for (f = 0; f < count; f++) {
+            double more[SIDES] = { 0 };
+            ask_elbows(s, &s->of[f], more);
+            for (int side = 0; side < SIDES; side++) if (more[side] > 0) needs[side][f] = fmax(needs[side][f], fmin(goes_out[side][f] + more[side], ELBOW_FURTHEST));
         }
         further = false;                                     /* if no elbow goes further, all the next times would find the same */
         for (int side = 0; side < SIDES; side++) {
             largest_near(needs[side], count, 2 * ELBOW_WIDE + 1, wide);
             even_by(wide, count, 1, weights, ELBOW_EVENED, true, now);
             further = further || memcmp(now, goes_out[side], count * sizeof *now);
+            memcpy(was[side], goes_out[side], count * sizeof *now);
             memcpy(goes_out[side], now, count * sizeof *now);
         }
-#pragma omp parallel
-        {
-            struct at_work k = work_begin(s);
-#pragma omp for schedule(static)
-            for (f = 0; f < count; f++) {
-                for (int side = 0; side < SIDES; side++) turn_out(s, &s->of[f], &k, side, goes_out[side][f]);
-                skin_place(&s->arms, s->of[f].pose.places, k.moved, s->of[f].arms);
-            }
-            work_end(&k);
-        }
+        turn_elbows(s, &a, !time, was, goes_out);
     }
-    press_all(s, TRIES_AT_LAST);
-    for (int side = 0; side < SIDES; side++) free(needs[side]);
+    press_all(s, &a, TRIES_AT_LAST);
+    for (int side = 0; side < SIDES; side++) { free(needs[side]); free(was[side]); }
+    free(a.pressed);
+    free(a.open);
+    free(a.asked);
+    free(a.any);
+    free(a.from);
     free(wide);
     free(now);
 }

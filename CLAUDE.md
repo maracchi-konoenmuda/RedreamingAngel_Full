@@ -8,7 +8,7 @@ Do not look into any other files or folders in `C:\Users\zhipe\Desktop\Claude` u
 
 - Work on one ticket per session. Its branch and worktree are both named `issue-<number>-<short-name>`, such as `issue-12-status-bar`.
 - Keep one current version of each file. Experiments go outside the repo and are deleted when their ticket closes.
-- Our own code is C and HLSL. Only the launchers of the AI models are Python (`docs/adr/0002-everything-in-c-but-the-models.md`).
+- Our own code is C and HLSL, and CUDA in `src/card/`, for what is asked of the graphics card (`docs/adr/0004-cuda-for-very-many-questions.md`). Only the launchers of the AI models are Python (`docs/adr/0002-everything-in-c-but-the-models.md`).
 - Every code file opens with what it does, `In:`, `Out:` and `Test:`. Every folder in `src/` has a `README.md`.
 - `data/` is private and `build/` can be made again; neither is ever committed. A new result in `data/` gets its line in `docs/data-list.md`: what made it, and whether the owner accepted it.
 - `.githooks/pre-commit` checks this. Never go around it. In a new clone, switch it on with `git config core.hooksPath .githooks`.

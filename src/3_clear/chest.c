@@ -7,8 +7,6 @@
 #include "chest.h"
 #include "memory.h"
 
-static struct vec less_of(struct vec a, struct vec b) { return (struct vec){ fmin(a.x, b.x), fmin(a.y, b.y), fmin(a.z, b.z) }; }
-static struct vec more_of(struct vec a, struct vec b) { return (struct vec){ fmax(a.x, b.x), fmax(a.y, b.y), fmax(a.z, b.z) }; }
 static struct vec kept_between(struct vec v, struct vec least, struct vec most) { return more_of(least, less_of(most, v)); }
 
 /* ---- What her own clips say ---- */

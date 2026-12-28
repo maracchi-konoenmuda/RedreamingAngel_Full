@@ -34,6 +34,7 @@ good; echo x > notes_final.md; expect stopped "a name with final" "version"
 good; echo x > plan-v2.md; expect stopped "a name with v2" "version"
 good; echo x > folder.md; echo x > golden.md; expect let-through "names that only contain old" ""
 good; echo "int x;" > src/5_play/song.c; expect stopped "code without its opening lines" 'lack "In:"'
+good; echo "int x;" > src/5_play/song.cu; expect stopped "CUDA without its opening lines" 'lack "In:"'
 good; rm tests/5_play/test_song.c; expect stopped "code whose test is missing" "does not exist"
 good; rm src/5_play/README.md; expect stopped "a folder without README" "has no README.md"
 
