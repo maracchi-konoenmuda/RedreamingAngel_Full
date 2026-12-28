@@ -7,5 +7,5 @@
 
 static const double SLOW_WAY = 14;                   /* pictures, the sigma of a bell curve: what goes to and fro faster than about once in a second is no part of the slow way */
 
-void calm_places(struct vec *places, int count);
+void calm_places(struct vec *places, int count);     /* z: how far away from the camera */
 void calm_turns(struct quat *turns, int count);      /* written down the same way round all through; not 1 long any more afterwards */

@@ -75,7 +75,8 @@ static struct beyond beyond_spots(const struct way_goes *w, int f)
 
 static struct spot_goes at_end(const struct footing *of, const struct foot_way *was, const struct foot_way *would, int f)    /* of the change, if the foot is in the air there */
 {
-    return (struct spot_goes){ .middle = was->ball[f], .off = of->ends_too || (!f && of->from_the_first) ? times(minus(would->ball[f], was->ball[f]), of->ends_too ? 1 : of->share[f]) : (struct vec){ 0 } };
+    double there = of->ends_too ? 1 : !f && of->from_the_first ? of->share[f] : 0;
+    return (struct spot_goes){ .middle = was->ball[f], .off = times(minus(would->ball[f], was->ball[f]), there) };
 }
 
 static struct foot_said keep_spots(const struct footing *of, const struct foot_way *was, const struct foot_way *would, struct foot_way *goes)

@@ -152,13 +152,12 @@ static void take_legs(const struct on_stage *who, const struct figure *figure, c
 /* Feet of the reading, before they go over into the movement as it is. The floor is where the ball of that foot mostly is; the lowest are wrong ones. */
 static void hold_heels(const struct skeleton *s, struct taken *t)
 {
-    static const double LOWEST_SHARE = 0.08;                 /* of 1 */
     double *high = room_for(t->count, sizeof *high), larger = leg_long(s, LEFT) / READ_LEG;
     for (int side = 0; side < SIDES; side++) {
         struct quat *turns = t->turns[on_side(FOOT, side)], built = s->round[s->is[on_side(FOOT, side)]];
         for (int f = 0; f < t->count; f++) high[f] = t->joints[leg_on(AT_BALL, side)][f].y * larger;
-        double floor_is = share_of(high, t->count, LOWEST_SHARE);
-        for (int f = 0; f < t->count; f++) turns[f] = unit_quat(both(heel_held(s, side, both(turns[f], built), high[f] - floor_is), back(built)));
+        double floor_is = stands_floor(high, t->count);
+        for (int f = 0; f < t->count; f++) turns[f] = unit_quat(both(heel_held(s, side, both(turns[f], built), high[f] - floor_is, NULL), back(built)));
     }
     free(high);
 }

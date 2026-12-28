@@ -389,7 +389,15 @@ static void on_the_tip_of_a_foot(void)
     }
     printf("  a foot is tipped by %.0f degrees, and its toes turn by at most %.0f from one frame to the next\n", tipped, most);
     check(most < 25, "toes do not turn round when a foot stands on its tip");
-    double least_ahead = 1, highest = 0;
+    double least_ahead = 1, highest = 0, other_foot = 0, other_toes = 0;
+    for (int who = 0; who < THREE; who++) for (int f = frame_at(2); f < frame_at(2.65); f++) {
+        struct posed there = pose(&r, who, STORED, f), here = pose(&r, who, 0, f);    /* all of them are built alike here, but for how large they are */
+        const struct turn none = { 0, 0, 0, 1 };
+        other_foot = fmax(other_foot, fabs(turned_off(&there, FOOT, none) - turned_off(&here, FOOT, none)));
+        other_toes = fmax(other_toes, fabs(turned_off(&there, TOE, none) - turned_off(&here, TOE, none)));
+    }
+    if (other_foot >= 1 || other_toes >= 5) printf("  her own foot goes %.1f degrees otherwise than the stored one, and her toes %.1f\n", other_foot, other_toes);
+    check(other_foot < 1 && other_toes < 5, "where her shoes leave as much room as the stored ones, her foot goes just as theirs, and her toes but for being laid flat");
     for (int outfit = 0; outfit < 3; outfit++) for (int f = frame_at(2.2); f < frame_at(2.45); f++) {
         struct posed p = pose(&r, DRACAENE, outfit, f);
         struct place way = one_long(off(p.at[TOE], p.at[FOOT]));
@@ -418,6 +426,20 @@ static double hips_shake(const char *into)                   /* m a frame, how f
     free_result(&r);
     return most;
 }
+static double head_nods(const char *into)                    /* degrees a frame, how far at most the head turns from one frame to the next */
+{
+    double most = 0;
+    write_readings();
+    carry(into);
+    struct result r = carried(into);
+    for (int f = frame_at(2.12); f < frame_at(2.58); f++) {
+        struct posed a = pose(&r, ELDREDA, 0, f), b = pose(&r, ELDREDA, 0, f + 1);
+        struct turn by_now = then(b.round[HEAD], undone(a.round[HEAD]));
+        most = fmax(most, 2 * atan2(sqrt(by_now.x * by_now.x + by_now.y * by_now.y + by_now.z * by_now.z), fabs(by_now.w)) * 180 / 3.14159265358979);
+    }
+    free_result(&r);
+    return most;
+}
 static void who_stands_still_does_not_twitch(void)
 {
     double still = hips_shake("still");
@@ -429,6 +451,26 @@ static void who_stands_still_does_not_twitch(void)
     printf("  hips change their way by %.3f mm a frame, by %.3f if one way flickers, and by %.3f if all shake\n", still * 1000, flickers * 1000, shakes * 1000);
     check(flickers < still + 0.00005, "one way of reading that loses a dancer again and again does not make them twitch");
     check(shakes < still + 0.00005, "nor does a reading that shakes");
+    they = (struct changes){ .jumps_away = 0.3 };
+    double jumps = hips_shake("jumps-away");
+    printf("  and by %.3f mm if one way has them further away again and again\n", jumps * 1000);
+    check(jumps < still + 0.00005, "one way of reading that is wrong in how far away a dancer is does not count");
+    they = (struct changes){ .only_stand = 1, .shifts = 0.01 };
+    write_readings();
+    carry("shifts");
+    struct result r = carried("shifts");
+    double shifts = 0;
+    struct place at = bone_at(&r, ELDREDA, 0, frame_at(1.5), PELVIS);
+    for (int f = frame_at(1.5); f < frame_at(2.6); f++) shifts = fmax(shifts, length_of(off(bone_at(&r, ELDREDA, 0, f, PELVIS), at)));
+    free_result(&r);
+    printf("  and go by %.1f mm if it has their legs shift by 10 mm in how far away they are\n", shifts * 1000);
+    check(shifts < 0.002, "nor does a reading move them to and fro whose legs shift a little to the camera and back");
+    they = (struct changes){ 0 };
+    double calm = head_nods("no-nods");
+    they.nods = 2.4;
+    double nods = head_nods("nods");
+    printf("  a head turns by %.3f degrees a frame, and by %.3f if its reading nods\n", calm, nods);
+    check(nods < calm + 0.08, "a head whose reading nods by a little to and fro is as calm");
     they = (struct changes){ 0 };
     write_readings();
 }

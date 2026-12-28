@@ -240,7 +240,7 @@ static void tell(void)
         printf("  %d. line %d: %s\n", k + 1, a->line->line, a->line->said);
         if (a->line->by == 0) { printf("    none of it, as its share is 0\n"); continue; }
         if (a->kind->comes == BY_ITSELF) printf("    frames %d to %d, which stay themselves\n", a->when.all.first, a->when.all.last);
-        else if (a->when.whole.first == a->when.all.first) printf("    from the dance's first frame to %d it is wholly there, and until %d it goes\n", a->when.whole.last, a->when.all.last);
+        else if (when_from_the_start(&a->when)) printf("    from the dance's first frame to %d it is wholly there, and until %d it goes\n", a->when.whole.last, a->when.all.last);
         else printf("    from frame %d on it comes, from %d to %d it is wholly there, and until %d it goes\n", a->when.all.first, a->when.whole.first, a->when.whole.last, a->when.all.last);
         for (int i = 0; i < all.text->dancer_count; i++) {
             if (!(a->line->who >> i & 1)) continue;

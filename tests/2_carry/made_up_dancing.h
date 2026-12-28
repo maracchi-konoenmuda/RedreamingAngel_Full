@@ -31,6 +31,10 @@ static struct changes {                                      /* all 0: nothing i
     double on_tip;                                           /* degrees that the left foot is tipped over its ball, from 2 to 2.65 s of the section; at 90 it stands on its tip */
     double flickers;                                         /* m that one of the three ways has legs and head elsewhere, for seven pictures, again and again */
     double shakes;                                           /* m at most that all of a reading goes to and fro against the hips, once in eleven pictures */
+    double jumps_away;                                       /* m that one of the three ways has all of a dancer further away, for seven pictures, again and again */
+    int only_stand;                                          /* 1: they do nothing else, all the time */
+    double shifts;                                           /* m that all of a reading has both legs further away and nearer against the hips, twice in a second */
+    double nods;                                             /* degrees that all of a reading has the head go to and fro, once in eleven pictures */
 } they;
 
 static double soft(double x) { x = min(max(x, 0), 1); return x * x * (3 - 2 * x); }
@@ -112,7 +116,7 @@ static void read_her(int who)
     for (int p = 0; p < PICTURES; p++) {
         double t = picture_seconds(p);
         double hips[3];
-        struct dancing d = they_dance(t);
+        struct dancing d = they_dance(they.only_stand ? 0 : t);
         for (int j = 0; j < JOINTS; j++) {
             double at[3] = { MADE_UP[who].mark[0] / atof(STUDIO_LARGER) + d.at[j].x, d.at[j].y, MADE_UP[who].mark[1] / atof(STUDIO_LARGER) + d.at[j].z }, seen[3], axes[3][3];
             if (is_hidden(who, p)) at[0] += they.jumps_when_hidden;
@@ -128,6 +132,7 @@ static void read_her(int who)
             }
             struct place x = { axes[0][0], axes[0][1], axes[0][2] }, y = { axes[1][0], axes[1][1], axes[1][2] };
             struct turn turned = to_axes(x, y, square_to(x, y));
+            if (j == J_HEAD) turned = then(turned, round_about((struct place){ 1, 0, 0 }, they.nods * sin(p * 0.55)));
             memcpy(turns[p][j], &turned, sizeof turned);
         }
     }
@@ -138,7 +143,10 @@ static void put_places(int way)
 {
     static float now[PICTURES][JOINTS][3];
     memcpy(now, places, sizeof now);
-    for (int p = 0; p < PICTURES; p++) for (int j = 1; j < JOINTS; j++) for (int k = 0; k < 3; k++) {
+    for (int p = 0; p < PICTURES; p++) for (int j = 0; j < JOINTS; j++) for (int k = 0; k < 3; k++) {
+        if (way == 0 && p / 7 % 2 && k == 2) now[p][j][k] += (float)they.jumps_away;
+        if (!j) continue;
+        if (j >= J_LEG && (j - J_LEG) % (J_LEFT_END - J_SHOULDER) < J_LEFT_END - J_LEG && k == 2) now[p][j][k] += (float)(they.shifts * sin(p * 0.21));
         if (way == 0 && p / 7 % 2 && (j >= J_LEG || j == J_HEAD)) now[p][j][k] += (float)(they.flickers * (k == 2 ? 1 : 0.3));
         now[p][j][k] += (float)(they.shakes * sin(p * 0.55 + 1.7 * k));
     }

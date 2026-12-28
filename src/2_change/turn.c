@@ -35,9 +35,13 @@ static bool read_turn(struct change *c, struct posed *p, const char *words, int 
         return true;
     }
     bool right = sscanf(words, " %lf %n%15s %n", &far, &end, word, &end) >= 1 && end && !words[end] && fabs(far) <= MOST;
-    change_pose_at(c, c->when.key != NO_FRAME ? c->when.key : c->when.whole.first, p);
-    struct vec about = right ? change_way(c, p, word) : (struct vec){ 0 };
-    for (int f = 0; f < c->count; f++) lines[f] = times(about, far / DEGREES);
+    bool by_a_pose = c->when.key != NO_FRAME;                /* otherwise what is her own goes with her while she turns round herself */
+    struct vec about = { 0 };
+    for (int f = 0; right && f < c->count; f++) {
+        if (by_a_pose) { if (!f) change_pose_at(c, c->when.key, p); } else posed_take(p, c->was, f);
+        about = change_way(c, p, word);
+        lines[f] = times(about, far / DEGREES);
+    }
     return long_is(about) > 0 || refuse(why, "turn needs %s", c->kind->needs);
 }
 

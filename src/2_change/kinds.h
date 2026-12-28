@@ -40,7 +40,8 @@ void kinds_name(char *to, size_t room);              /* all of their words */
 /* When: in frames of the timeline. */
 struct when { struct frames all, whole; int key, before; };    /* all: its first and last frame are the last that are not changed; key: of its key pose, and of the one before that; NO_FRAME if it is laid on frames */
 bool when_of(const struct dance_text *text, const struct change_text *line, const struct kind *kind, struct when *when, char why[REASON_ROOM]);
-/* Of each of its frames, how much of the change is there: 0 at both ends, and there as slow as can be; but what begins with the dance itself, and has no foot take a step of its own for it, is wholly there from its first frame on.
+bool when_from_the_start(const struct when *when);   /* whether it is wholly there from its first frame on, as nothing was before it */
+/* Of each of its frames, how much of the change is there: 0 at both ends, and there as slow as can be; but what is there from the start is wholly there from its first frame on.
  * waits: which share of the way to come and to go passes before it begins to. */
 void when_share(const struct when *when, double by, double waits, double *share);
 

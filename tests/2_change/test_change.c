@@ -227,6 +227,22 @@ static void one_on_another(void)
     free_result(&last);
 }
 
+/* While she turns round herself, what is her own left goes with her. */
+static void her_own_goes_with_her(void)
+{
+    struct result r = changed("change 290-480 Eldreda chest turn 20 own-left comes 40 goes 40\n", "own-left");
+    double most = 0;
+    for (int f = 335; f <= 435; f += 10) {
+        struct posed is = at_frame(&r, ELDREDA, 0, f), was = at_frame(&as_it_was, ELDREDA, 0, f);
+        struct turn by_now = then(is.round[SPINE2], undone(was.round[SPINE2]));
+        struct place about = one_long((struct place){ by_now.x, by_now.y, by_now.z }), left = turned_by(faces(yaw(f)), (struct place){ -1, 0, 0 });
+        most = fmax(most, acos(fmin(fabs(about.x * left.x + about.y * left.y + about.z * left.z), 1)) * 180 / PI);
+    }
+    if (most >= 1) printf("  it is turned about a line that is %.1f degrees off her own left\n", most);
+    check(most < 1, "a chest leans to where she faces in each frame, also while she turns");
+    free_result(&r);
+}
+
 static void as_much_as_is_asked(void)
 {
     struct result r = changed("change 290-480 Eldreda body turn 20 by 0.5\n", "half");
@@ -324,6 +340,7 @@ int main(void)
     it_is_at_another_time();
     a_written_move();
     one_on_another();
+    her_own_goes_with_her();
     as_much_as_is_asked();
     never_on_a_changed_dance();
     on_one_core();

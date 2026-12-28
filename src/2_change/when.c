@@ -48,6 +48,8 @@ bool when_of(const struct dance_text *t, const struct change_text *l, const stru
     return w->whole.first <= w->whole.last || refuse(why, "it takes longer to come and to go than there are frames from %d to %d.", w->all.first, w->all.last);
 }
 
+bool when_from_the_start(const struct when *w) { return w->whole.first == w->all.first; }
+
 void when_share(const struct when *w, double by, double waits, double *share)
 {
     double comes = w->whole.first - w->all.first, goes = w->all.last - w->whole.last;
