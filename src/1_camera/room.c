@@ -66,18 +66,22 @@ static double wall_away(const double way[2], const double a[2], const double b[2
     return far_away > 0 && share >= (goes_on ? -INFINITY : -0.01) && share <= 1.01 ? far_away : INFINITY;    /* a hundredth more: the walls meet, whatever the last digit */
 }
 
-double room_away(const struct room *r, double x, double y)
+double room_away(const struct room *r, double x, double y, int *surface)
 {
     const struct studio *s = &r->studio;
     const double seen[3] = { (x - s->middle[0]) / s->focal, (y - s->middle[1]) / s->focal, 1 };
     double way[3] = { 0 }, away = INFINITY;
     for (int k = 0; k < 3; k++) for (int j = 0; j < 3; j++) way[k] += seen[j] * s->turn[j][k];
     const double over_floor[2] = { way[0], way[2] };
+    *surface = FLOOR;
     if (way[1] < 0) away = -s->height / way[1];
-    for (int i = 0; i + 1 < r->edge_count; i++) away = fmin(away, wall_away(over_floor, r->edges[i], r->edges[i + 1], !i));
+    for (int i = 0; i + 1 < r->edge_count; i++) {
+        double wall = wall_away(over_floor, r->edges[i], r->edges[i + 1], !i);
+        if (wall < away) { away = wall; *surface = FIRST_WALL + i; }
+    }
     if (r->has_mirror) {
         double a[2] = { -r->mirror_left, 0 }, b[2] = { a[0] + 100 * sin(r->mirror_along), 100 * cos(r->mirror_along) }, mirror = wall_away(over_floor, a, b, false);
-        if (mirror < away) { if (mirror * way[1] + s->height > MIRRORS_FOOT) return 0; away = mirror; }
+        if (mirror < away) { if (mirror * way[1] + s->height > MIRRORS_FOOT) return 0; away = mirror; *surface = MIRRORS_BOARD; }
     }
     return isinf(away) || s->height + away * way[1] > HIGHEST ? 0 : away;
 }

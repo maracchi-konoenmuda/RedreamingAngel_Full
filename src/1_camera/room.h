@@ -5,7 +5,7 @@
 #pragma once
 #include "studio.h"
 
-enum { MOST_EDGES = 16 };
+enum { MOST_EDGES = 16, FLOOR = 0, MIRRORS_BOARD = 1, FIRST_WALL = 2, MOST_SURFACES = FIRST_WALL + MOST_EDGES - 1 };
 struct room {
     struct studio studio;
     double second;                             /* s of the video */
@@ -16,5 +16,5 @@ struct room {
 
 bool room_open(const wchar_t *camera, const wchar_t *points, struct room *room, char why[REASON_ROOM]);
 
-/* m along the way of sight, as the camera has it ahead of itself; 0 where it is not known: in the mirror, and up where the walls are not plain. */
-double room_away(const struct room *room, double x, double y);
+/* m along the way of sight, as the camera has it ahead of itself; 0 where it is not known: in the mirror, and up where the walls are not plain. surface: FLOOR, MIRRORS_BOARD, or which wall */
+double room_away(const struct room *room, double x, double y, int *surface);

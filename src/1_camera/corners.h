@@ -11,6 +11,7 @@ enum { WIDE = 1920, HIGH = 1080, PATCH = 12, PATCH_WIDE = 2 * PATCH + 1, MOST_CO
 struct corner {
     int x, y;
     double away;                               /* m */
+    int surface;                               /* of the room, that it is on */
     double sure[3];                            /* xx, xy, yy: how much an error to a side counts; along an edge not at all, as nothing is to be seen of it there */
     double counts;                             /* less where many are near each other */
     bool stays;                                /* false for what turned out to be no part of the room, as a shadow */

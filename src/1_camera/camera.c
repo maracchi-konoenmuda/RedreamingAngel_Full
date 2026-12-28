@@ -16,23 +16,34 @@
 #include <string.h>
 
 enum { EVERY = 5 };                            /* pictures: the camera hardly moves within a twelfth of a second, and even as it slips it goes evenly in between */
-enum { REACH = 12, AGAIN = 5, FAR_REACH = 44 };    /* pixels round where a spot is expected: from picture to picture, once it is known better, and if too little was found */
-static const double FAR_OFF = 8, LOST_REST = 3;    /* pixels: what counts at first; and if half of the spots lie further off than that, the camera may have jumped */
-static const double LOST_SHARE = 0.25;         /* of the spots; with fewer it is looked for further around */
+/* Pixels round where a spot is expected. By less, the few spots of a near wall get lost once the camera's place is a little wrong; then nothing puts it right, and it goes wrong further. */
+enum { REACH = 30 };
+static const double FAR_OFF = 20;              /* pixels: what counts at first, so that they are heard */
 enum { ROUNDS = 3 };                           /* times that it is told which spots are no part of the room */
 static const double AGREES = 2.5, AGREES_SHARE = 0.45, SEEN_SHARE = 0.2;    /* pixels; in so many of 1 of the pictures in which it is found, and it has to be found in so many. A shadow or a dancer does not */
 enum { SWEEPS = 8, NEAR_EACH_OTHER = 120 };    /* times that each picture is held to the ones beside it; pixels: spots in one such square count together as one */
 enum { ASIDE = 24 };                           /* pictures before and after, two seconds: a camera that trembled away and came back at once did not move, but was found wrongly */
-static const double NOT_SURE = 0.02;           /* m; the places on the floor are to be right within that */
+static const double MOST_LOUDER = 3;           /* times that a spot may count more for being one of few on its wall: it may be found wrongly */
+enum { ONE_STRETCH = 24 };                     /* pictures, two seconds: stretches that are not sure and lie nearer together are told as one */
+static const double NOT_SURE = 0.02;           /* m; the places on the floor are to be right within that. One that trembles by more is left out; one that is not sure otherwise is told, but nothing better is known there */
 
 static struct corner corners[MOST_CORNERS];
-struct looked { double (*at)[2]; bool *is; struct place_of_camera place; };    /* one picture */
+struct looked { double (*at)[2]; bool *is; struct place_of_camera place; bool left_out; };    /* one picture */
 
-static void share_out(int count)               /* so that a corner full of lettering counts no more than one with a single spot */
+/* A corner full of lettering counts no more than one with a single spot. And the wall that fills most of the picture counts no more than any other, as it is far away and hardly says where the floor is. */
+static void share_out(int count)
 {
     int in[HIGH / NEAR_EACH_OTHER + 1][WIDE / NEAR_EACH_OTHER + 1] = { 0 };
+    double of[MOST_SURFACES] = { 0 }, all = 0;
     for (int i = 0; i < count; i++) if (corners[i].stays) in[corners[i].y / NEAR_EACH_OTHER][corners[i].x / NEAR_EACH_OTHER]++;
-    for (int i = 0; i < count; i++) corners[i].counts = corners[i].stays ? 1.0 / in[corners[i].y / NEAR_EACH_OTHER][corners[i].x / NEAR_EACH_OTHER] : 0;
+    for (int i = 0; i < count; i++) {
+        corners[i].counts = corners[i].stays ? 1.0 / in[corners[i].y / NEAR_EACH_OTHER][corners[i].x / NEAR_EACH_OTHER] : 0;
+        of[corners[i].surface] += corners[i].counts;
+        all += corners[i].counts;
+    }
+    int used = 0;
+    for (int k = 0; k < MOST_SURFACES; k++) used += of[k] > 0;
+    for (int i = 0; i < count; i++) if (corners[i].stays) corners[i].counts *= fmin(all / used / of[corners[i].surface], MOST_LOUDER);
 }
 
 static struct spots_found spots_of(const struct looked *l) { return (struct spots_found){ l->at, l->is }; }
@@ -53,14 +64,6 @@ static struct looked look_at(const struct room *room, const uint8_t *picture, in
     struct spots_found found = spots_of(&l);
     look_near(room, picture, count, like, REACH, &l);
     lies_find(room, corners, count, &found, like, NULL, FAR_OFF, &l.place);
-    if (l.place.found < LOST_SHARE * count || l.place.rest > LOST_REST) {
-        look_near(room, picture, count, like, FAR_REACH, &l);
-        lies_find(room, corners, count, &found, like, NULL, FAR_REACH / 2, &l.place);
-    }
-    double camera[OF_CAMERA];
-    memcpy(camera, l.place.is, sizeof camera);
-    look_near(room, picture, count, camera, AGAIN, &l);
-    lies_find(room, corners, count, &found, camera, NULL, FAR_OFF, &l.place);
     return l;
 }
 
@@ -107,7 +110,9 @@ static void doubt_what_trembles(struct looked *all, int pictures)
             if (p + k < pictures) after[afters++] = all[p + k].place.ahead;
         }
         double a = middle_of(before, befores), b = middle_of(after, afters), is = all[p].place.ahead;
-        all[p].place.unsure = hypot(all[p].place.unsure, fmax(fmax(is - fmax(a, b), fmin(a, b) - is), 0));
+        double trembles = fmax(fmax(is - fmax(a, b), fmin(a, b) - is), 0);
+        all[p].left_out = trembles > NOT_SURE || !all[p].place.found;
+        all[p].place.unsure = hypot(all[p].place.unsure, trembles);
     }
 }
 
@@ -160,10 +165,10 @@ static bool write_moves(const wchar_t *into, const struct room *room, const stru
     fprintf(file, "# How the camera of the rehearsal video moved, measured by build\\camera.exe by the room alone. Of each line:\n"
                   "#   frame of the video | cm to the right, up and ahead of where camera.json has it | degrees that it is turned about its axes to the right, down and away\n"
                   "#   | how many spots of the room agree | pixels that half of them are off at most | cm by which a place on the floor 3 m ahead may be too near or too far\n"
-                  "# Pictures of which that is not known to %.0f cm have no line: the camera went evenly from the line before to the one after.\n", NOT_SURE * 100);
+                  "# Pictures in which it seemed to tremble by more than %.0f cm have no line: the camera went evenly from the line before to the one after.\n", NOT_SURE * 100);
     for (int p = 0; p < pictures; p++) {
         const struct place_of_camera *c = &all[p].place;
-        if (!(c->unsure < NOT_SURE)) continue;
+        if (all[p].left_out) continue;
         struct camera_line l = lies_line(room, c, p * EVERY);
         fprintf(file, "%5d  %7.3f %7.3f %7.3f  %8.4f %8.4f %8.4f  %4d %5.2f %5.2f\n", l.frame, l.at.x * 100, l.at.y * 100, l.at.z * 100, l.turned.x * DEGREES, l.turned.y * DEGREES, l.turned.z * DEGREES, c->found, c->rest, c->unsure * 100);
     }
@@ -177,7 +182,7 @@ static void tell(const struct room *room, const struct looked *all, int pictures
     int slips = 0, last = 0;
     for (int i = 0; i < count; i++) stay += corners[i].stays;
     for (int p = 0; p < pictures; p++) {
-        if (!(all[p].place.unsure < NOT_SURE)) continue;
+        if (all[p].left_out) continue;
         struct vec at = lies_line(room, &all[p].place, 0).at;
         double way = p ? long_is(minus(at, lies_line(room, &all[last].place, 0).at)) / (p > last ? p - last : 1) : 0;
         last = p;
@@ -186,11 +191,14 @@ static void tell(const struct room *room, const struct looked *all, int pictures
     }
     printf("%d pictures, and %d spots of the room, of %d that were tried\nat most the camera is %.1f cm from where it was measured; fastest it goes at %.2f s, %.1f cm in %.2f s\n",
            pictures, stay, count, most * 100, (double)slips * EVERY / FRAMES_A_SECOND, fastest * 100, (double)EVERY / FRAMES_A_SECOND);
-    for (int p = 0; p <= pictures; p++) {
+    for (int p = 0, until = 0; p <= pictures; p++) {
         bool is = p < pictures && !(all[p].place.unsure < NOT_SURE);
         unsure += is;
         if (is && from < 0) from = p;
-        if (!is && from >= 0) { printf("  not sure to %.0f cm from %.2f to %.2f s\n", NOT_SURE * 100, (double)from * EVERY / FRAMES_A_SECOND, (double)(p - 1) * EVERY / FRAMES_A_SECOND); from = -1; }
+        if (is) until = p;
+        if (from < 0 || (p < pictures && p - until <= ONE_STRETCH)) continue;
+        printf("  not sure to %.0f cm between %.2f and %.2f s\n", NOT_SURE * 100, (double)from * EVERY / FRAMES_A_SECOND, (double)until * EVERY / FRAMES_A_SECOND);
+        from = -1;
     }
     printf("sure to %.0f cm in %.1f of 100 pictures\n", NOT_SURE * 100, 100.0 * (pictures - unsure) / pictures);
 }

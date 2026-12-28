@@ -30,9 +30,9 @@ static void changes(const uint8_t *picture, int x, int y, int around, double to[
 static double least_change(const double c[3]) { return (c[0] + c[2]) / 2 - hypot((c[0] - c[2]) / 2, c[1]); }
 static double most_change(const double c[3]) { return (c[0] + c[2]) / 2 + hypot((c[0] - c[2]) / 2, c[1]); }
 
-static void make_corner(const uint8_t *picture, int x, int y, double away, struct corner *c)
+static void make_corner(const uint8_t *picture, int x, int y, double away, int surface, struct corner *c)
 {
-    *c = (struct corner){ .x = x, .y = y, .away = away, .stays = true };
+    *c = (struct corner){ .x = x, .y = y, .away = away, .surface = surface, .stays = true };
     changes(picture, x, y, PATCH, c->sure);
     double most = most_change(c->sure);
     for (int k = 0; k < 3; k++) c->sure[k] /= most;
@@ -59,9 +59,9 @@ int corners_pick(const uint8_t *picture, const struct room *room, struct corner 
             int at = 0;
             for (int i = 1; i < CELL * CELL; i++) if (good[i] > good[at]) at = i;
             if (good[at] < fmax(LEAST, LEAST_OF_BEST * best)) break;
-            int x = at % CELL, y = at / CELL;
-            double away = room_away(room, left + x, top + y);
-            if (away) make_corner(picture, left + x, top + y, away, &corners[count++]);
+            int x = at % CELL, y = at / CELL, surface;
+            double away = room_away(room, left + x, top + y, &surface);
+            if (away) make_corner(picture, left + x, top + y, away, surface, &corners[count++]);
             for (int v = max(y - APART, 0); v < min(y + APART + 1, CELL); v++) for (int u = max(x - APART, 0); u < min(x + APART + 1, CELL); u++) good[v * CELL + u] = 0;
         }
     }
@@ -85,7 +85,7 @@ static double between_three(double before, double at, double after) { double ben
 
 bool corner_find(const struct corner *c, const uint8_t *picture, const double near_by[2], int reach, double found[2])
 {
-    enum { MOST_REACH = 48, ROOM = 2 * MOST_REACH + 1 };
+    enum { MOST_REACH = 32, ROOM = 2 * MOST_REACH + 1 };
     static __declspec(thread) double is[ROOM][ROOM];
     int x = (int)floor(near_by[0] + 0.5), y = (int)floor(near_by[1] + 0.5), best_x = 0, best_y = 0, wide = 2 * reach + 1;
     if (reach > MOST_REACH || x - reach < PATCH || y - reach < PATCH || x + reach >= WIDE - PATCH || y + reach >= HIGH - PATCH) return false;

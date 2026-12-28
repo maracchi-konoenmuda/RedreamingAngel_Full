@@ -5,15 +5,15 @@
 
       build\camera.exe [--data <folder>] [--dance <file>] [--into <file>]
 
-It is done once for a video, and takes some two minutes. Nothing is written over. `build\carry.exe` takes the file from there; without it the camera is taken as still. The first lines of the file say what its numbers are.
+It is done once for a video, and takes some five minutes. Nothing is written over. `build\carry.exe` takes the file from there; without it the camera is taken as still. The first lines of the file say what its numbers are.
 
 ## How it goes
 
 1. In the picture on which the room was measured it chooses some hundred spots that can be known again, all over the picture. Of each it is known how far away it is, as it lies on the floor, on a wall or on the board under the mirror. What is seen in the mirror is left out.
-2. In every fifth picture it looks for them, and finds where the camera has to have been and how it was turned, so that they lie there. Of an edge only what goes across it counts.
+2. In every fifth picture it looks for them, and finds where the camera has to have been and how it was turned, so that they lie there. Of an edge only what goes across it counts, and the floor, the board and each wall count about alike, however much of the picture they fill.
 3. Spots that seldom agree with the others are no part of the room, but a shadow or a dancer. They are left out, and all pictures are done again.
 4. Each picture is held softly to the ones beside it. A slip stays as sudden as it was.
-5. It says how sure each picture is. Where a spot on the floor 3 m ahead is not known to 2 cm the picture gets no line, and the camera goes evenly from the line before to the one after.
+5. It says when a spot on the floor 3 m ahead is not known to 2 cm, and how sure each picture is stands in its line. A picture in which the camera seems to tremble away and back by more than that was found wrongly: it gets no line, and the camera goes evenly from the line before to the one after.
 
 ## What it cannot do
 
