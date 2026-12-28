@@ -222,13 +222,14 @@ change     396-552  Lindverne left-arm   place own-front 0.09 up 0.02 comes 26 g
 # Their hands lie level over the floor there, the palms down, until they close.
 change     366-494  Lindverne left-hand  bend back 48 comes 14 goes 16
 change     414-500  Eldreda   right-hand bend back 30 comes 40 goes 16
-# The arm raised to the sky was read leaning forward and with the elbow far out. The dancer's elbow leads up beside the ear and the forearm lies over the brow like a roof. As the hand opens she pushes it up, and the elbow stays softly bent.
+# The arm raised to the sky was read leaning forward and with the elbow far out. The dancer's elbow leads up beside the ear and the forearm lies over the brow like a roof. It stays there as the hand opens, and the elbow softly bent.
 change     528-1158 Eldreda   right-arm  turn -10 front comes 30 goes 24
 change     540-1158 Eldreda   right-arm  turn 28 up comes 60 goes 24
 change     528-1158 Eldreda   right-arm  turn -14 left comes 30 goes 24
-change     682-1158 Eldreda   right-arm  place up 0.05 comes 22 goes 24
-# At its end the palm is pushed up to the sky, the fingers a little behind her.
-change     690-1154 Eldreda   right-hand palm own-front+own-front+up fingers up+up+own-back comes 14 goes 18
+change     682-1158 Eldreda   right-arm  place own-left 0.07 down 0.01 comes 18 goes 24
+# At its end the hand opens across, as Dracaene's does at the same moment: a fan above the brow, its palm to the front and its fingers to her left, not up. The shadow of
+# Lindverne's dancer on the wall shows it.
+change     688-1154 Eldreda   right-hand palm own-front+own-front+own-right fingers own-left+own-left+own-left+own-front+up comes 13 goes 18
 # As Dracaene's dancer passes before hers, the reading takes the arm raised there for Eldreda's right one. In the mirror hers stays low and level.
 change     2000-2066 Eldreda   right-arm  size 0 about 2016 comes 16 goes 18
 # It trails a little as she turns to the audience.
@@ -459,13 +460,13 @@ change     1366-1451 Dracaene  arms       meet middle middle own-right 0.008 com
 change     570-1165 Eldreda   hips,chest,head  life MC_Idle_Loop by 0.7 comes 40 goes 30
 change     570-1255 Lindverne hips,chest,head  life MC_Idle_Loop 80 by 0.7 comes 40 goes 30
 
-# Lindverne's left arm goes up to the sky clear of her eyes, and stretches as the hand opens; it was read with the elbow bent and pushed out to the side.
+# Lindverne's left arm goes up clear of her eyes, and the forearm leans over the head as the hand opens; it was read with the elbow bent and pushed out to the side.
 # While Lindverne stands turned, her hips hung to her left, so that the knee nearest to the audience was bent as if she were about to sit. They are level now and further back over her feet, and the chest stays as it was.
 change     340-1228 Lindverne hips       turn -5 own-front comes 30 goes 24
 change     340-1228 Lindverne chest      turn 5 own-front comes 30 goes 24
 change     556-1228 Lindverne hips       place own-back 0.03 up 0.012 comes 40 goes 24
 change     548-1240 Lindverne left-arm   place up 0.085 own-front 0.01 comes 26 goes 18
-change     655-1240 Lindverne left-arm   place up 0.035 own-back 0.05 comes 42 goes 18
+change     655-1240 Lindverne left-arm   place own-right 0.08 down 0.02 comes 42 goes 18
 # Her half of the big heart: the elbow out to her left and the hand over the crown. It was read before the face.
 change     1349-1474 Lindverne left-arm  turn -50 own-up comes 25 goes 20
 change     1362-1474 Lindverne left-arm  place own-right 0.14 own-back 0.05 up 0.015 comes 15 goes 20
@@ -483,8 +484,8 @@ change     1597-1633 Lindverne left-arm  place own-left 0.065 up 0.015 comes 11 
 change     1484-1650 Lindverne hands      turn 30 in comes 16 goes 10
 change     1484-1650 Lindverne hands      turn 36 palm comes 16 goes 10
 
-# Her hands, as the video shows them: pushed up against the sky with the wrist bent back; before the brow and over the head on round wrists; level over the crown for the heart.
-change     686-1240 Lindverne left-hand  palm own-front fingers own-right+up comes 18 goes 20
+# Her hands, as the video shows them: opened across above the brow, as Dracaene's does, but with the left hand and so to her right; before the brow and over the head on round wrists; level over the crown for the heart.
+change     686-1240 Lindverne left-hand  palm own-front+own-front+own-left fingers own-right+own-right+own-right+own-front+up comes 15 goes 20
 change     1240-1284 Lindverne right-hand palm own-front+down fingers own-left+own-left+up comes 12 goes 22
 change     1240-1284 Lindverne left-hand palm own-front+down fingers own-right+own-right+up comes 12 goes 22
 change     1294-1348 Lindverne right-hand bend palm 35 comes 10 goes 12
