@@ -180,6 +180,8 @@ change     0-1255   Lindverne arms       hand Dancing01_Loop 405 left goes 16
 change     360-486  Dracaene  right-arm  hand Dancing01_Loop 95 right comes 8 goes 22
 change     371-498  Eldreda   right-arm  hand Dancing01_Loop 95 right comes 9 goes 24
 change     363-480  Lindverne left-arm   hand Dancing01_Loop 95 right comes 8 goes 18
+# Dracaene's right hand is half a fist and hangs loose all the slow way from the bow to above the head, as the dancer's does.
+change     486-704  Dracaene  right-arm  hand MC_Walk_End_L 17 left by 0.65 comes 50 goes 14
 change     686-840  Dracaene  right-arm  hand Dancing01_Loop 95 right comes 10 goes 16
 change     689-1165 Eldreda   right-arm  hand Dancing01_Loop 95 right comes 10 goes 16
 change     689-1255 Lindverne left-arm   hand Dancing01_Loop 95 right comes 10 goes 16
@@ -215,6 +217,9 @@ change     1102-1148  Dracaene  left-arm   turn -50 left comes 19 goes 24
 change     1102-1142  Dracaene  right-arm  turn -28 left comes 19 goes 18
 change     1122-1148  Dracaene  left-arm   place front 0.025 comes 12 goes 12
 change     1122-1160  Dracaene  right-arm  place left 0.04 front 0.04 comes 14 goes 16
+# At 700 to 734 the right hand shades the eyes from above the brow, so that the face is free; as read it was
+# before the one eye that is seen.
+change     684-744  Dracaene  right-arm  place up 0.055 left 0.03 comes 16 goes 16
 change     1143-1478  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
 change     1459-1666  Eldreda   arms       hand Dancing01_Loop 405 left comes 9 goes 8
 change     1647-1906  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
