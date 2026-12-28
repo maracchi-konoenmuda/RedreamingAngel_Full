@@ -107,7 +107,8 @@ moving-hold  5700
 #   when     frames of the timeline, bars and beats as in 29.3-31.1, or a move that is written above, in quotes. The first and
 #            the last frame stay as they are, and between them it comes and goes softly
 #   who      a name, some names with a comma between them, or all
-#   part     body, hips, chest, head, left-arm, right-arm, arms, left-leg, right-leg or legs, or some with a comma between them
+#   part     body, hips, chest, head, left-arm, right-arm, arms, left-hand, right-hand, hands, left-leg, right-leg or legs, or some with a comma
+#            between them; an arm is always meant with its hand
 #   what     and by how much. Behind it may stand "by 0.5" for half of it, and "comes 12 goes 30" for in how many frames
 # They look like this, without the #:
 #   change 2620-2800 all body later 6 at 2703
@@ -134,6 +135,10 @@ moving-hold  5700
 # And two set a single foot: step has it lift, go over by one low arc and land, whatever it did in between; planted keeps its ball where it is in that frame:
 #   change 2640-2690 Eldreda right-leg step 2650-2676 up 0.03 left 0.02
 #   change 2670-2740 Eldreda right-leg planted 2700
+# And two set a hand on an arm that goes on as before: bend has it bent at the wrist by so many degrees, back or palm, thumb or little, in or out; palm has the palm look
+# one way and the fingers point another, on the stage or, with own-, as she faces, with a + for what lies between two ways:
+#   change 2640-2800 Eldreda right-hand bend back 65
+#   change 2640-2800 Eldreda hands palm up fingers own-back+up
 # In a text that came out of that, "changed" and "changed-by" say what is in the dance, "made" from which dance frames were
 # made, and "chest-done" where the chest goes along already; no hand writes these.
 #

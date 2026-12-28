@@ -6,6 +6,7 @@
 #include "lay.h"
 #include "agreed.h"
 #include "feet.h"
+#include "joints.h"
 #include "memory.h"
 #include "said_words.h"
 #include <windows.h>
@@ -36,40 +37,6 @@ static void lay_places(const struct change *c, int bone, const double *share, st
 {
     const struct vec *was = c->was->places[bone], *to = c->to->places[bone];
     for (int f = 0; f < c->count; f++) if (share[f] != 0 && !same_vec(was[f], to[f])) goes[f] = share[f] == 1 ? to[f] : mix_vecs(was[f], to[f], share[f]);
-}
-
-/* ---- Knees and elbows ---- */
-
-static const double SOFT = 4;                         /* degrees: within so many of a limit it begins to hold */
-static double bends(struct quat q) { return same_round(2 * atan2(q.z, q.w)) * DEGREES; }    /* in all figures they bend about z */
-static double held(double x)                                  /* degrees beyond a limit, softly kept above 0 */
-{
-    return x >= SOFT ? x : x <= -SOFT ? 0 : (x + SOFT) * (x + SOFT) / (4 * SOFT);
-}
-/* A joint that was straighter than that already may stay so, but goes no further. Gives back by how much it was held, degrees. */
-static double hold_joint(struct quat was, struct quat *goes)
-{
-    double before = bends(was), now = bends(*goes);
-    double least = fmax(now, held(now - BENT_LEAST) + BENT_LEAST - fmax(held(before - BENT_LEAST) + BENT_LEAST - before, 0)), most = BENT_MOST - held(BENT_MOST - least) + fmax(held(BENT_MOST - before) - BENT_MOST + before, 0);
-    double is = fmin(least, most);
-    if (is != now) *goes = unit_quat(both(*goes, turn_of((struct vec){ 0, 0, (is - now) / DEGREES })));
-    return fabs(is - now);
-}
-static bool hold_joints(struct change *c, struct moves *goes, char *why)
-{
-    static const int JOINTS[] = { CALF, FOREARM };
-    static const char *const CALLED[] = { "knee", "elbow" };
-    enum { TOLD = 5, MOST_HELD = 45 };               /* degrees; less is nothing that anybody sees, and more is no longer the movement that was asked for */
-    for (int k = 0; k < _countof(JOINTS); k++) for (int side = 0; side < SIDES; side++) {
-        int bone = c->her->s.is[on_side(JOINTS[k], side)];
-        const struct quat *was = c->was->turns[bone];
-        double most = 0;
-        if (!is_asked(c, bone) || !was) continue;
-        for (int f = 0; f < c->count; f++) if (!same_quat(was[f], goes->turns[bone][f])) most = fmax(most, hold_joint(was[f], &goes->turns[bone][f]));
-        if (most > MOST_HELD) return refuse(why, "her %s %s would have to bend by %.0f degrees more than it can; a smaller change, or by with a smaller share, may do.", SIDE[side], CALLED[k], most);
-        if (most > TOLD) change_tell(c, "her %s %s is held, as it would bend by %.0f degrees more than it can; ", SIDE[side], CALLED[k], most);
-    }
-    return true;
 }
 
 /* ---- Legs ---- */
@@ -288,7 +255,7 @@ bool change_lay(struct change *c, struct moves *goes, char *why)
         if (c->was->turns[i]) lay_turns(c, i, c->waits[i] > 0 ? late : share, goes->turns[i]);
         if (c->was->places[i]) lay_places(c, i, share, goes->places[i]);
     }
-    bool right = (c->kind->comes == BY_ITSELF || hold_joints(c, goes, why)) && lay_legs(c, share, led, goes, why);
+    bool right = (c->kind->comes == BY_ITSELF || joints_hold(c, goes, why)) && lay_legs(c, share, led, goes, why);
     free(share);
     free(late);
     free(led);

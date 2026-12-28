@@ -46,4 +46,4 @@ static bool make_place(struct change *c, const char *words, char *why)
     return right;
 }
 const struct kind KIND_PLACE = { "place", "ways, and how many metres each: left, right, front, back, up or down on the stage as the audience sees it; own-left, own-right, own-front or own-back as she faces; "
-                                     "along her path or beside it; as in: place left 0.1 down 0.05", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_place };
+                                     "along her path or beside it; as in: place left 0.1 down 0.05", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_place, .moves_ends = true };
