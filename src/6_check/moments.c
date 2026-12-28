@@ -12,6 +12,7 @@
 #include <string.h>
 
 enum { CHOSEN = 4 };    /* so many it chooses by itself: enough that no quarter of a section goes unseen, and few enough to be looked at */
+enum { APART = FRAMES_A_SECOND / 2 };    /* frames that these are apart at least: two just before and just after the border of two quarters would show the same */
 
 bool moments_read(const wchar_t *at, struct moments *m)
 {
@@ -76,7 +77,9 @@ static struct moments choose(const struct scene *s)
     int first = s->section.first + dance_text_frame(s->text->begins), count = s->section.last - s->section.first + 1;
     for (int k = 0; k < CHOSEN; k++) {
         double most = -1;
-        for (int f = first + k * count / CHOSEN; f < first + (k + 1) * count / CHOSEN; f++) {
+        int from = first + k * count / CHOSEN;
+        if (chosen.count) from = max(from, chosen.frames[chosen.count - 1] + APART);
+        for (int f = from; f < first + (k + 1) * count / CHOSEN; f++) {
             struct moment m;
             int which = reading_at(s, f);
             if (which < 0 || !take_moment(s, which, f, &m)) continue;

@@ -210,11 +210,19 @@ static void moments(void)
 
     look("2 --at 380");
     check(says("At 0:06.33, frame 380", "", "") && !says(".png", "", ""), "without a folder there is only the table");
+    aside(ELDREDA, ALL_OF_HER, FROM - 1, FROM - 1, 0.5, 0, 0);    /* the most on both sides of where the second quarter begins */
+    aside(ELDREDA, ALL_OF_HER, FROM, FROM, 0.3, 0, 0);
     look("2 --pictures " FOLDER "\\pictures");
-    int count = 0;
-    for (const char *from = said; line_with(&from, "At 0:0", ", frame ", "studio's floor") != NULL;) count++;
-    check(count == 4, "if no moment is asked for it chooses one from each quarter");
+    int count = 0, before = 0, apart = 1;
+    const char *line;
+    for (const char *from = said; (line = line_with(&from, "At 0:0", ", frame ", "studio's floor")) != NULL; count++) {
+        int frame = atoi(strstr(line, ", frame ") + 8);
+        apart &= frame - before >= 30;
+        before = frame;
+    }
+    check(count == 4 && apart, "if no moment is asked for it chooses one from each quarter, half a second or more apart");
     check(look("2 --at 40") == CANNOT && says("Frame 40 is not of this section", "", ""), "a moment of another section is not shown, and it is said");
+    check(look("2 --at 1:01.5") == CANNOT && says("Frame 3690 is not of this section", "", ""), "a time is minutes and seconds");
     check(look("2 --at now") == CANNOT && says("\"now\" is no row of moments", "", "") && look("all --at 380") == CANNOT, "nor one that nobody understands, or of no single section");
     SetEnvironmentVariableW(NO_PICTURE, L"1");
     check(look("2 --at 380 --pictures " FOLDER "\\pictures") == CANNOT && says("NOT made", "over the video.png", "") && says("floor from above.png", "", ""), "where ffmpeg has no picture it says which one is not made, and makes the other");

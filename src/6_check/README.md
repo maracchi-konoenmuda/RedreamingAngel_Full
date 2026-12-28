@@ -13,7 +13,7 @@ It only names places to look at. Whether something is wrong there, the owner see
 
     build\check.exe Intro --at 120,300,0:06.5 --pictures build\intro
 
-After the faults come these moments: frames of the timeline, or minutes and seconds. Without `--at` it takes from each quarter of the section the moment in which most is off. Without `--pictures` there is only the table. The table says of each moment where she and her dancer stand on the studio's floor, which way they face, where each foot is, how far they are from each other, who is left, right, in front and behind, and how many pixels each joint is off.
+After the faults come these moments: frames of the timeline, or minutes and seconds. Without `--at` it takes from each quarter of the section the moment in which most is off, half a second or more apart. Without `--pictures` there is only the table. The table says of each moment where she and her dancer stand on the studio's floor, which way they face, where each foot is, how far they are from each other, who is left, right, in front and behind, and how many pixels each joint is off.
 
 | Picture | What it shows |
 |---|---|
