@@ -4,7 +4,6 @@
  * Test:   tests/3_swing/test_hair.c */
 #include "on_her.h"
 #include "memory.h"
-#include <omp.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -111,14 +110,6 @@ void on_her_end(struct on_her *o)
 
 /* ---- Kept off ---- */
 
-static const double REACH = 0.07;                    /* m; what is further off a surface, or deeper, has nothing to do with it */
-static const double NEAR_NECK = 0.025;               /* m; she is open where her neck ends below her head, so deeper than that it is not to be told there what is in her */
-static const double ROUND_BORDER = 3;                /* times as far as it is kept off: further out than that nothing is pushed */
-static const double ON_IT = 1e-3;                    /* m; so near to the surface the way to it says nothing about which way is out */
-static const double ANY = 1e-5;                      /* of 1; a smaller share of a corner is none */
-static const double NO_SQUARE = 1e-4;                /* what moves a piece's end by a share whose square is less moves none */
-
-struct touch { bool there; struct vec place, on, out; };    /* where the point is, the nearest place on the surface, and which way it is to go */
 struct keeper {
     const struct on_her *o;
     const struct lock_point *points;
@@ -126,10 +117,9 @@ struct keeper {
     int *own_hints, *hints;                          /* of each point and surface: the triangle that it was nearest to */
     double off;
     struct touch *touches;                           /* of each point and surface */
-    struct near_grid *near_by[MOST_SURFACES];
-    struct looks *(*looks)[MOST_SURFACES];           /* of each core */
+    struct near_tree *near_by[MOST_SURFACES];
     struct surface_at from[MOST_SURFACES], to[MOST_SURFACES];
-    struct vec *was;                                 /* where the end of each piece is before a push */
+    struct vec *was, *now;                           /* where the end of each piece is before a push, and after what has been pushed so far */
 };
 
 size_t keeper_hint_count(const struct keeper *k) { return (size_t)k->count * k->o->surface_count; }
@@ -142,11 +132,10 @@ struct keeper *keeper_begin(const struct on_her *o, bool all, int cores, double 
     k->touches = room_for(keeper_hint_count(k), sizeof *k->touches);
     k->own_hints = k->hints = room_for(keeper_hint_count(k), sizeof *k->hints);
     memset(k->hints, -1, keeper_hint_count(k) * sizeof *k->hints);
-    k->looks = room_for(cores, sizeof *k->looks);
     k->was = room_for(o->stage->bones, sizeof *k->was);
+    k->now = room_for(o->stage->bones, sizeof *k->now);
     for (int s = 0; s < o->surface_count; s++) {
         k->near_by[s] = near_begin(&o->surfaces[s]);
-        for (int c = 0; c < cores; c++) k->looks[c][s] = looks_begin(&o->surfaces[s]);
         surface_room(&k->from[s], &o->surfaces[s], o->stage->bones);
         surface_room(&k->to[s], &o->surfaces[s], o->stage->bones);
     }
@@ -154,11 +143,11 @@ struct keeper *keeper_begin(const struct on_her *o, bool all, int cores, double 
 }
 void keeper_end(struct keeper *k)
 {
-    for (int s = 0; s < k->o->surface_count; s++) { near_end(k->near_by[s]); for (int c = 0; c < k->cores; c++) looks_end(k->looks[c][s]); surface_leave(&k->from[s]); surface_leave(&k->to[s]); }
+    for (int s = 0; s < k->o->surface_count; s++) { near_end(k->near_by[s]); surface_leave(&k->from[s]); surface_leave(&k->to[s]); }
     free(k->touches);
     free(k->own_hints);
-    free(k->looks);
     free(k->was);
+    free(k->now);
     free(k);
 }
 
@@ -176,35 +165,20 @@ static void take_frames(struct keeper *k, int f, int next)
     k->next = next;
 }
 
-static struct vec point_at(const struct lock_point *p, const struct vec *at, const struct quat *round)
-{
-    struct vec sum = { 0 };
-    for (int i = 0; i < p->carry_count; i++) sum = plus_times(sum, plus(at[p->carry[i].bone], turn_vec(round[p->carry[i].bone], p->carry[i].seen)), p->carry[i].share);
-    return sum;
-}
-
-static bool touches(const struct keeper *k, struct looks *looks, int s, double part, struct vec place, int *hint, struct touch *t)
+static bool touches(const struct keeper *k, int s, double part, struct vec place, int *hint, struct touch *t)
 {
     const struct surface *on = &k->o->surfaces[s];
     const struct surface_at *from = &k->from[s], *to = k->next != k->f ? &k->to[s] : from;
     struct near_place n;
-    struct vec faces = { 0 };
-    bool border = true, neck = false;
-    bool found = near_find(k->near_by[s], looks, part, place, REACH, *hint, &n);
+    struct corner_faces corners[3];
+    bool found = near_find(k->near_by[s], part, place, REACH, *hint, &n);
     *hint = n.triangle;
     if (!found) return false;
     for (int c = 0; c < 3; c++) {
         int spot = on->spot[on->body.corners[n.triangle][c]];
-        faces = plus_times(faces, mix_vecs(from->out[spot], to->out[spot], part), n.share[c]);
-        if (n.share[c] <= ANY) continue;
-        border = border && on->border[spot];
-        neck = neck || on->neck[spot];
+        corners[c] = (struct corner_faces){ mix_vecs(from->out[spot], to->out[spot], part), on->border[spot], on->neck[spot] };
     }
-    struct vec way = minus(place, n.at);
-    double side = inner(way, faces);
-    if (border || (side > 0 && n.far > ROUND_BORDER * k->off) || (side < 0 && n.far > NEAR_NECK && neck)) return false;    /* round a border it may hang down behind */
-    *t = (struct touch){ .there = true, .place = place, .on = n.at, .out = n.far < ON_IT ? unit_vec(faces) : times(way, (side < 0 ? -1 : 1) / n.far) };
-    return true;
+    return touch_is(place, n.at, n.far, n.share, corners, k->off, t);
 }
 
 void keeper_meet(struct keeper *k, int f, int next, double part, const struct vec *at, const struct quat *round)
@@ -213,39 +187,25 @@ void keeper_meet(struct keeper *k, int f, int next, double part, const struct ve
     int i, surfaces = k->o->surface_count;
 #pragma omp parallel for schedule(static) num_threads(k->cores) if (k->cores > 1)
     for (i = 0; i < k->count; i++) {
-        struct vec place = point_at(&k->points[i], at, round);
-        struct looks **looks = k->looks[k->cores > 1 ? omp_get_thread_num() : 0];
+        struct vec place = lock_point_at(&k->points[i], at, round);
         for (int s = 0; s < surfaces; s++) {
             struct touch *t = &k->touches[i * surfaces + s];
-            if (!touches(k, looks[s], s, part, place, &k->hints[i * surfaces + s], t)) t->there = false;
+            if (!touches(k, s, part, place, &k->hints[i * surfaces + s], t)) t->there = false;
         }
     }
 }
 
 void keeper_again(struct keeper *k, const struct vec *at, const struct quat *round)
 {
-    for (int i = 0; i < k->count * k->o->surface_count; i++) if (k->touches[i].there) k->touches[i].place = point_at(&k->points[i / k->o->surface_count], at, round);
+    for (int i = 0; i < k->count * k->o->surface_count; i++) if (k->touches[i].there) k->touches[i].place = lock_point_at(&k->points[i / k->o->surface_count], at, round);
 }
 
 /* The pieces are as they were last set straight; what one point moves counts for the next. */
 bool keeper_push(struct keeper *k, struct hanging *hair)
 {
     bool any = false;
-    for (int i = 0; i < hair->count; i++) k->was[i] = hair->pieces[i].at;
-    for (int i = 0; i < k->count * k->o->surface_count; i++) {
-        const struct touch *t = &k->touches[i];
-        const struct lock_point *p = &k->points[i / k->o->surface_count];
-        if (!t->there) continue;
-        struct vec now = t->place;
-        double square = 0;
-        for (int e = 0; e < p->end_count; e++) {
-            now = plus_times(now, minus(hair->pieces[p->ends[e].piece].at, k->was[p->ends[e].piece]), p->ends[e].share);
-            square += p->ends[e].share * p->ends[e].share;
-        }
-        double missing = k->off - inner(minus(now, t->on), t->out);
-        if (missing <= 0 || square < NO_SQUARE) continue;
-        any = true;
-        for (int e = 0; e < p->end_count; e++) { struct vec *end = &hair->pieces[p->ends[e].piece].at; *end = plus_times(*end, t->out, missing * p->ends[e].share / fmax(square, LEAST_SQUARE)); }
-    }
+    for (int i = 0; i < hair->count; i++) k->was[i] = k->now[i] = hair->pieces[i].at;
+    for (int i = 0; i < k->count * k->o->surface_count; i++) if (k->touches[i].there && touch_push(&k->points[i / k->o->surface_count], &k->touches[i], k->off, k->was, k->now)) any = true;
+    for (int i = 0; i < hair->count; i++) hair->pieces[i].at = k->now[i];
     return any;
 }

@@ -74,6 +74,6 @@ That stands in the dance's text, for each dancer, and what each number means the
 | `tight.c` | lifts such a skirt off her, about where it hangs |
 | `on_her.c` | the points of long hair that are kept off her and her cape, and how what pushes them turns the pieces |
 | `surface.c` | what the hair lies on: the triangles of her and of her cape as they are drawn in a frame |
-| `near.c` | the triangle that is nearest to a point, by a grid |
+| `near.c` | the triangle that is nearest to a point, by a tree of boxes round all of them |
 | `moved_off.c` | moves evened-out hair off her for good |
 | `stage.c` | where her bones are on the stage in each frame |
