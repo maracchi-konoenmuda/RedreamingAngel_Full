@@ -8,6 +8,8 @@ Slowness hides faults: a section that takes minutes is looked at once, and not t
 
 **What it costs.** It runs on NVIDIA's cards only, and is a third language of our own. So each question is answered in C too, on all cores, with the same bytes; without the card or the toolkit everything builds and works, and says that it goes on without. That is also how the card is checked.
 
+**Since 28 December 2026 the card is trusted.** By the owner's word nothing new has to be compared with the processor any more: no second run of the tests without the card, no test that holds the two against each other, no timing of both. The answers in C stay for a computer without a card. Whether a result is right is tested as before.
+
 **What stays in C:** all that decides what is asked and what follows from it, all that goes step by step, each waiting for the one before, and whatever needs `sin`, `atan2` or the like, which the card rounds otherwise.
 
 How it is made to be the same, and how a question is added: [`src/card/README.md`](../../src/card/README.md).

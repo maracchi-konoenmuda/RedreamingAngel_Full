@@ -28,7 +28,7 @@ The owner works on this computer meanwhile.
 ## Building and testing
 
 - `test.cmd test_dance` builds, and runs that test alone. If tests cannot be built, the build names each of them.
-- What asks the graphics card gives the same bytes without it. If you touched any of that, run the tests once more with the variable `WITHOUT_CARD` set ([`src/card/`](../../src/card/README.md)).
+- What the graphics card works out is trusted: no run of the tests without it, and no comparing it with C ([ADR 0004](../adr/0004-cuda-for-very-many-questions.md)).
 - A test counts once it was seen to fail: `sh tests/try_fault.sh <file> '<sed expression>' <test>` puts a fault in, says whether the test saw it, and puts the file back. The test has to pass without the fault first. If the run was killed, call the script without words: until then `test.cmd` refuses. The script's first lines tell how to call it from PowerShell.
 - Done means: unless only text files changed, `test.cmd` ends with `0 of <all> tests failed` on the very commit that is handed over, so run it again after merging something in.
 - The last lines of a run name each failed test and the file that keeps its words.
