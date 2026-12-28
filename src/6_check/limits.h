@@ -47,12 +47,16 @@ static const struct limit TURN_JUMPS = { "Jumps in movement, hair or cloth: bone
 /* The most in the rough cut is 3.3, in a leap; all else stays below 2, the game's own dance too. */
 static const struct limit PLACE_JUMPS = { "Jumps in movement, hair or cloth: bones that go faster or slower from one frame to the next", PLACE_MAY_JUMP / 1000.0, "cm", 100, .joins = JOINS_JUMPS };
 
+/* On the stage, wherever its leg takes it. The quickest foot of the rough cut comes to 4.9, in Post-chorus 2, and of the game's own dance to 4.8. The feet of the Intro and Verse 1
+ * of 28 December 2026 that were seen to leap come to 5.7, 10.4 and 10.9. */
+static const struct limit FOOT_JUMPS = { "Jumps of feet on the stage: feet that go faster or slower from one frame to the next", 0.05, "cm", 100, .joins = JOINS_JUMPS };
+
 /* ---- Against the video, by_place.c. Lengths are those of the studio. All were chosen on the Intro of 28 December 2026, whose places, facing and legs were held against
  * the video by eye and are right, but for steps about half as wide as the dancers'. The owner has not been asked about any of them. ---- */
 
 enum { HELD_FOR = FRAMES_A_SECOND / 10 };      /* frames; the reading itself shakes for less */
 
-/* In that Intro nobody stands further aside than 7 cm, nor further to the back than 9 beyond what is unsure. So one who is 20 cm aside
+/* In that Intro nobody stands further aside than 7 cm, nor further to the back than 10 beyond what is unsure, before a wish put one of them 3 cm back. So one who is 20 cm aside
  * is found. To the front or back what is unsure comes on top, 8 cm at the least: there it takes about 20 to 25. */
 static const struct limit STANDS_ELSEWHERE = { "Places: standing elsewhere than the dancer", 0.1, "cm", 100, .joins = NEVER };
 
@@ -65,7 +69,7 @@ static const struct limit WRONG_SIDE = { "Sides: on the other side of another th
 /* The same of two feet, which are closer together. The scripts that found the wrong legs of Pre-chorus 1 went by it. */
 static const struct limit WRONG_LEG = { "Legs: the wrong one in front, or crossed, while the dancer's are not", 0.05, "cm", 100, .joins = NEVER };
 
-/* Of legs as long as the dancer's. Most sections stay below 9 cm in 95 of 100 frames. */
+/* Of legs as long as the dancer's. In 95 of 100 frames 11 of the 15 sections that go by the video stay below 11 cm. */
 static const struct limit STANCE_OFF = { "Stance: feet that stand to each other otherwise than the dancer's", 0.15, "cm", 100, .joins = NEVER };
 
 /* The steps of that Intro that are seen to be too short go 48 to 62 % of the way; one that is 4 cm short of 25 is good enough, and goes 84. */

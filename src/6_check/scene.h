@@ -24,6 +24,8 @@ void scene_close(struct scene *scene);
 struct frames scene_frames(const struct scene *scene, struct frames timeline);    /* the same, counted from the dance's first frame, which is 0 */
 /* Has the first section take in what is before it, and the last end with the dance. Opens the readings that go into it. */
 void scene_choose(struct scene *scene, int section);
+/* Whether the chosen section needs it: it goes into the section or comes near to it. Others may be open too, if all sections are looked over. */
+bool scene_needs(const struct scene *scene, int reading);
 
 /* What was measured of her in this outfit; NULL if she cannot be looked at. What cannot be looked at goes into found. */
 const struct measured *scene_look(const struct scene *scene, int dancer, int outfit, struct found *found);
