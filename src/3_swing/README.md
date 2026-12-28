@@ -11,7 +11,7 @@
 | `--frames 1200-1440` | these frames of the timeline instead of the section's |
 | `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
 
-How long it took is printed for each of them and in all, and how much of it went to long hair. That is most of it: Drop 1, 12 seconds of the dance, takes about half a minute with it and 4 seconds without.
+How long it took is printed for each of them and in all, and how much of it went to long hair. That is most of it: Drop 1, 12 seconds of the dance, took 42 to 78 seconds with it, while a game ran on the same computer, and 4 without.
 
 ## When
 
