@@ -163,18 +163,18 @@ change     285-560  Lindverne hips,chest stand MC_Idle_Loop at 345-372 comes 40 
 change     320-560  Dracaene  hips,chest stand MC_Idle_Loop at 345-372 comes 30 goes 40
 change     285-1165 Eldreda   head       stand MC_Idle_Loop at 345-372 comes 40 goes 30
 change     285-1255 Lindverne head       stand MC_Idle_Loop at 345-372 comes 40 goes 30
-change     320-2262 Dracaene  head       stand MC_Idle_Loop at 345-372 comes 30 goes 30
+change     320-800  Dracaene  head       stand MC_Idle_Loop at 345-372 comes 30 goes 40
 change     520-1165 Eldreda   hips,chest stand MC_Idle_Loop at 560-680 comes 40 goes 30
 change     520-1255 Lindverne hips,chest stand MC_Idle_Loop at 560-680 comes 40 goes 30
-change     520-2262 Dracaene  hips,chest stand MC_Idle_Loop at 560-680 comes 40 goes 30
+change     520-800  Dracaene  hips,chest stand MC_Idle_Loop at 560-680 comes 40 goes 40
 change     520-1165 Eldreda   head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
 change     520-1255 Lindverne head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
-change     520-2262 Dracaene  head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
+change     520-800  Dracaene  head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 40
 # With her back upright again, Eldreda would look up at the ceiling and not at her hand.
 change     520-1165 Eldreda   head       turn -6 own-left comes 40 goes 30
 # Until she turns round nobody sees Dracaene's arms. By what is seen right after it, she has both hands before the chest like the others.
 change     0-336    Dracaene  arms       size 0 about 340 goes 30
-change     0-840    Dracaene  arms       hand Dancing01_Loop 405 left goes 16
+change     0-850    Dracaene  arms       hand Dancing01_Loop 405 left goes 16
 change     0-1165   Eldreda   arms       hand Dancing01_Loop 405 left goes 16
 change     0-1255   Lindverne arms       hand Dancing01_Loop 405 left goes 16
 change     360-486  Dracaene  right-arm  hand Dancing01_Loop 95 right comes 8 goes 22
@@ -183,6 +183,48 @@ change     363-480  Lindverne left-arm   hand Dancing01_Loop 95 right comes 8 go
 change     686-840  Dracaene  right-arm  hand Dancing01_Loop 95 right comes 10 goes 16
 change     689-1165 Eldreda   right-arm  hand Dancing01_Loop 95 right comes 10 goes 16
 change     689-1255 Lindverne left-arm   hand Dancing01_Loop 95 right comes 10 goes 16
+# In Verse 1 each hand has the shape that it has in the video: flat, a fist like a cat's paw, spread, pointing with the thumb up or without, a heart before Dracaene's face,
+# and closed around the hand that it holds. Each stays until the next is there.
+change     811-1132  Dracaene  left-arm   hand MC_AFK 538 left comes 9 goes 8
+change     773-1132  Dracaene  right-arm  hand MC_AFK 538 left comes 9 goes 8
+change     1113-1166  Dracaene  arms       hand Dancing01_Loop 405 left comes 9 goes 8
+change     1147-1208  Dracaene  arms       hand MC_Stand_Photo 560 right comes 9 goes 8
+change     1189-1246  Dracaene  arms       hand Dancing01_Loop 405 left comes 9 goes 8
+change     1227-1286  Dracaene  arms       hand MC_Stand_Photo 560 right comes 9 goes 8
+change     1267-1388  Dracaene  arms       hand MC_AFK 538 left comes 9 goes 8
+change     1369-1478  Dracaene  arms       hand Dancing01_Loop 171 left comes 9 goes 8
+change     1459-1666  Dracaene  arms       hand Dancing01_Loop 405 left comes 9 goes 8
+change     1647-1850  Dracaene  arms       hand MC_Stand_Think_Loop 0 right comes 9 goes 8
+change     1831-1924  Dracaene  arms       hand Dancing01_Loop 405 left comes 9 goes 8
+change     1905-2016  Dracaene  left-arm   hand MC_Stand_Photo 560 right comes 9 goes 8
+change     1905-2016  Dracaene  right-arm  hand Gal_Shy_Start 18 left comes 9 goes 8
+change     1997-2090  Dracaene  arms       hand MC_AFK 538 left comes 9 goes 8
+change     2071-2220  Dracaene  arms       hand MC_Walk_End_L 17 left comes 9 goes 8
+change     2201-2262  Dracaene  arms       hand MC_AFK 538 left comes 9 goes 10
+change     1143-1478  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
+change     1459-1666  Eldreda   arms       hand Dancing01_Loop 405 left comes 9 goes 8
+change     1647-1906  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
+change     1887-1950  Eldreda   arms       hand Dancing01_Loop 405 left comes 9 goes 8
+change     1931-2090  Eldreda   arms       hand Dancing01_Loop 95 right comes 9 goes 8
+change     2071-2220  Eldreda   left-arm   hand MC_Stand_Photo 595 right comes 9 goes 8
+change     2071-2116  Eldreda   right-arm  hand Dancing01_Loop 95 right comes 9 goes 8
+change     2097-2170  Eldreda   right-arm  hand Dancing01_Loop 405 left comes 9 goes 8
+change     2151-2220  Eldreda   right-arm  hand MC_AFK 243 right comes 9 goes 8
+change     2201-2262  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 10
+change     1245-1290  Lindverne arms       hand MC_TurnAround_L 54 left comes 9 goes 8
+change     1271-1312  Lindverne arms       hand Dancing01_Loop 95 right comes 9 goes 8
+change     1293-1372  Lindverne arms       hand MC_TurnAround_L 54 left comes 9 goes 8
+change     1353-1396  Lindverne arms       hand Dancing01_Loop 95 right comes 9 goes 8
+change     1377-1486  Lindverne arms       hand MC_TurnAround_L 54 left comes 9 goes 8
+change     1467-1666  Lindverne arms       hand Dancing01_Loop 405 left comes 9 goes 8
+change     1647-1886  Lindverne arms       hand Dancing01_Loop 95 right comes 9 goes 8
+change     1867-1964  Lindverne arms       hand Dancing01_Loop 405 left comes 9 goes 8
+change     1945-2082  Lindverne arms       hand Dancing01_Loop 95 right comes 9 goes 8
+change     2063-2220  Lindverne right-arm  hand MC_AFK 207 right comes 9 goes 8
+change     2061-2116  Lindverne left-arm   hand Dancing01_Loop 95 right comes 9 goes 8
+change     2097-2170  Lindverne left-arm   hand Dancing01_Loop 405 left comes 9 goes 8
+change     2151-2220  Lindverne left-arm   hand MC_AFK 408 left comes 9 goes 8
+change     2201-2262  Lindverne arms       hand MC_TurnAround_L 54 left comes 9 goes 10
 change     0-310    Eldreda   body       life MC_Idle_Loop goes 40
 change     0-310    Lindverne body       life MC_Idle_Loop 80 goes 40
 change     0-310    Dracaene  body       life MC_Idle_Loop 160 goes 40
@@ -228,7 +270,7 @@ reading    10894-11443  180.5  2_readings/ending                    outlines-sam
 better-than-read 2263-5158
 
 # The frames in which they hold hands, so that arms touch because they are to.
-hold-hands 2075-2233
+hold-hands 2060-2186
 
 # Where a section is carried over to: the figure on whose skeleton the movement is stored; the folder with the movement
 # as it is now, one .motion for each dancer; and the stretches in which it goes from there onto each one's own bones.
@@ -281,8 +323,8 @@ file          6_characters_and_dance/Eldreda.character
 dance         6_characters_and_dance/Eldreda.dance
 outfit        6_characters_and_dance/Eldreda.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Eldreda.Moonlit.dance
-elsewhere     2075-2200 right 0.28 back 0.1
-reach         2078-2196 left hand right Dracaene
+elsewhere     2065-2200 right 0.28 back 0.24
+reach         2078-2188 left hand right Dracaene
 clips         5_characters/Eldreda.character
 outfit-clips  5_characters/Eldreda.Moonlit.outfit
 shoulders     3.0
@@ -317,7 +359,9 @@ file          6_characters_and_dance/Lindverne.character
 dance         6_characters_and_dance/Lindverne.dance
 outfit        6_characters_and_dance/Lindverne.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Lindverne.Moonlit.dance
-reach         2070-2196 right hand left Dracaene
+elsewhere     1300-1462 right 0.17
+elsewhere     1975-2030 right 0.08
+reach         2070-2188 right hand left Dracaene
 clips         5_characters/Lindverne.form
 outfit-clips  5_characters/Lindverne.Moonlit.outfit
 shoulders     3.1
@@ -352,10 +396,9 @@ foot          300-317 right stands
 foot          318-338 right air
 foot          2944-2954 left air
 foot          2955-2960 left stands
-reach         2078-2100 right hand left Eldreda
-reach         2070-2100 left hand right Lindverne
-reach         2150-2196 right hand left Eldreda
-reach         2150-2196 left hand right Lindverne
+elsewhere     850-1130 left 0.08
+reach         2078-2188 right hand left Eldreda
+reach         2070-2188 left hand right Lindverne
 reach         2852-2960 left hip
 hangs         CampusLead_Skirt      ring    15  0.95  0.3  21  0.012
 # Softer than fits her own clips best: what follows her arm so gently goes no further than there.

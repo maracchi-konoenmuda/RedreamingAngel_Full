@@ -70,8 +70,7 @@ dancer       Dracaene
   blink    9144 9320 9521 9682 9827 9964 10189 10381 10632 10874 11057 11317
 
 # Where the parts below lie over that, and in how many frames they come and go.
-over         0-745       20
-over         2089-5724   20
+over         0-5724      20
 over         8637-9514   20
 over         10344-10893 20
 # What is danced again has the same faces again: these frames have those from another one on.
@@ -103,10 +102,60 @@ dancer       Dracaene
   face     560    Gal_Happy_Loop
   blink    55 190 298 404 531 545 652
 
-# ---- Hand in hand ----
-#   under    a clip that goes round and round below the faces, and the frame in which it began; a line "face" covers it
-part         2089-2220
-under        MC_Idle_Loop 1944
+# ---- Verse 1, and its second half up to the bow ----
+# Dracaene is glad through the solo, shy behind the heart, and laughs with it as the arms go up. The two others smile while they hold
+# the hand high, and brighten as they come in, at 1145 and 1236. All three beam in their jumps, each at the own moment. They blink as a
+# move begins or the head goes over. In the bow, with the heads down, Eldreda and Dracaene have their eyes shut; Lindverne looks at the audience.
+# The moments are those of the dancers in the video, the faces themselves are Claude's choice.
+part         746-2220
+lives        MC_Idle_Loop 0
+lids         0.12
+from-before  27
+dancer       Eldreda
+  face     748    Facial_Happy
+  face     905    Gal_Shy_Loop
+  face     1035   Moonlit_Ani_MC_AFK
+  face     1140   Facial_Happy
+  face     1290   Moonlit_Ani_MC_AFK
+  face     1372   Gal_Shy_Loop
+  face     1462   Facial_Happy
+  face     1656   Moonlit_Ani_MC_AFK
+  face     1802   Gal_Shy_Loop
+  face     1884   Facial_Happy
+  face     1942   Moonlit_Ani_MC_AFK
+  face     2062   Facial_Happy
+  blink    812 968 1086 1146 1279 1384 1466 1582 1650 1768 1890 1937 2052 2101
+  shut     2160-2190 8 10 14
+dancer       Lindverne
+  face     748    laugh
+  face     830    Facial_Happy
+  face     1010   wide
+  face     1120   Facial_Happy
+  face     1232   wide
+  face     1330   Facial_Happy
+  face     1380   laugh
+  face     1468   wide
+  face     1652   laugh
+  face     1868   wide
+  face     1948   Facial_Happy
+  face     2060   laugh
+  face     2160   Facial_Happy
+  blink    781 893 1010 1150 1237 1341 1473 1560 1668 1800 1870 1949 2046 2107 2198
+dancer       Dracaene
+  face     748    Gal_Happy_Loop
+  face     836    Facial_Happy
+  face     1000   Gal_Happy_Loop
+  face     1118   UI_MainPage_01
+  face     1232   Facial_Happy
+  face     1366   Facial_Shy
+  face     1460   Facial_Happy
+  face     1652   Gal_Happy_Loop
+  face     1838   Facial_Happy
+  face     1908   UI_MainPage_01
+  face     2002   Facial_Happy
+  face     2070   Gal_Happy_Loop
+  blink    772 905 1012 1117 1192 1272 1371 1461 1534 1618 1742 1836 1906 1998 2063 2112
+  shut     2158-2190 8 10 14
 
 # ---- Pre-chorus 1 and Build 1, in beats; beat 0 is the first of bar 29 ----
 #   from-before   in so many frames it comes out of the face before the part
