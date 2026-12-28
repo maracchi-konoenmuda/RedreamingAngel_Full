@@ -146,7 +146,7 @@ moving-hold  5700
 # touches the floor halfway and lifts once more. So each foot gets one low arc of its own, and stands on one spot before and after it.
 # Her legs are short for the size of her shoes, so that the dancer's narrow crossing has the one go through the other. So she stands a little further back
 # and to the side until she turns, and both steps are that much longer.
-change     0-345    Dracaene  body       place back 0.085 right 0.03 goes 75
+change     0-345    Dracaene  body       place back 0.03 right 0.03 goes 75
 change     296-390  Dracaene  hips       place front 0.045 right 0.01 comes 24 goes 50
 change     0-320    Dracaene  right-leg  planted 258 goes 4
 change     284-385  Dracaene  left-leg   planted 362 comes 3 goes 20
@@ -294,8 +294,9 @@ studio-floor 1.262 -0.12 3.53
 #   elsewhere  from when until when she stands off the place that the studio's floor gives her, in metres as the audience sees
 #              it, where our three are built otherwise than the dancers: elsewhere 2600-2650 right 0.2 back 0.1. She goes
 #              there and back by the steps before and after, and hands that reach are made for where she then is
-#   foot       from when until when a foot stands, is in the air, or is lifted by so many metres, where the reading is
-#              wrong: foot 2600-2620 left stands, foot 2600-2620 left air, foot 2600-2620 right lifted 0.08
+#   foot       from when until when a foot stands, is in the air, drags along the floor, or is lifted by so many metres, where
+#              the reading is wrong: foot 2600-2620 left stands, foot 2600-2620 left air, foot 2600-2620 left drags,
+#              foot 2600-2620 right lifted 0.08
 #   reach      from when until when a hand is at her cheek, at her hip, or in the hand of another dancer; it is on its
 #              way for a third of a second before and after: reach 2600-2650 left cheek, reach 2600-2650 right hip,
 #              reach 2600-2650 left hand right Dracaene. If the other has such a line too, both hands meet halfway.
@@ -323,6 +324,7 @@ file          6_characters_and_dance/Eldreda.character
 dance         6_characters_and_dance/Eldreda.dance
 outfit        6_characters_and_dance/Eldreda.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Eldreda.Moonlit.dance
+foot          1172-1284 left drags
 elsewhere     2065-2200 right 0.28 back 0.24
 reach         2078-2188 left hand right Dracaene
 clips         5_characters/Eldreda.character
@@ -359,8 +361,6 @@ file          6_characters_and_dance/Lindverne.character
 dance         6_characters_and_dance/Lindverne.dance
 outfit        6_characters_and_dance/Lindverne.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Lindverne.Moonlit.dance
-elsewhere     1300-1462 right 0.17
-elsewhere     1975-2030 right 0.08
 reach         2070-2188 right hand left Dracaene
 clips         5_characters/Lindverne.form
 outfit-clips  5_characters/Lindverne.Moonlit.outfit
@@ -396,7 +396,6 @@ foot          300-317 right stands
 foot          318-338 right air
 foot          2944-2954 left air
 foot          2955-2960 left stands
-elsewhere     850-1130 left 0.08
 reach         2078-2188 right hand left Eldreda
 reach         2070-2188 left hand right Lindverne
 reach         2852-2960 left hip
