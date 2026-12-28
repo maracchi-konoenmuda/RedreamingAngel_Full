@@ -137,15 +137,17 @@ static void take_reading(const char *said)
 {
     if (text.reading_count == MOST_READINGS) wrong("there are too many readings; 64 are the most.");
     struct reading_text *r = &text.readings[text.reading_count];
-    char folder[FILE_ROOM], outlines[FILE_ROOM];
-    int end = 0;
-    if (sscanf(said, "%d-%d %lf %127s %127s %n", &r->frames.first, &r->frames.last, &r->begins, folder, outlines, &end) != 5 || !end || said[end]
-        || !(r->begins >= 0 && r->begins <= LATEST_READING))
+    char files[2 * FILE_ROOM] = "";
+    bool right = sscanf(said, "%d-%d %lf %255[^\n]", &r->frames.first, &r->frames.last, &r->begins, files) == 4 && r->begins >= 0 && r->begins <= LATEST_READING;
+    char *outlines = strrchr(files, ' '), *folder_ends = outlines;    /* the last word; before it stands the folder, which is called like a section and so may have blanks */
+    while (folder_ends && folder_ends > files && folder_ends[-1] == ' ') folder_ends--;
+    if (!right || !outlines || !outlines[1] || folder_ends == files)
         wrong("reading needs its frames, the second of its first picture, its folder and the file with the outlines, as in: reading 600-1199 10 readings/part-2 outlines.npz");
     if (r->frames.first < 0 || r->frames.last < r->frames.first) wrong("this reading ends before it begins.");
     if (text.reading_count && r->frames.first <= r[-1].frames.last) wrong("this reading begins before the one above it ends.");
-    take_name_of_file(r->folder, folder);
-    take_name_of_file(r->outlines, outlines);
+    take_name_of_file(r->outlines, outlines + 1);
+    *folder_ends = 0;
+    take_name_of_file(r->folder, files);
     text.reading_count++;
 }
 

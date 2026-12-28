@@ -205,12 +205,11 @@ studio     3_measures/camera.json
 
 # The stretches of the dance that were made from a reading of the video. Of each: its first and last frame, as the
 # timeline counts them; the second of the song that the reading's first picture shows; its folder; and the file with
-# the outlines that it was read by; dancers.outlines says that src/1_read made it, three ways. No name may have a blank in it. All other stretches do not go by the video:
+# the outlines that it was read by; dancers.outlines says that src/1_read made it, three ways. All other stretches do not go by the video:
 # hand in hand, both drops, and chorus 2, which repeats chorus 1.
 reading    0-745        0      7_read_again/Intro                   dancers.outlines
-reading    746-779      0      2_readings/intro                     outlines-sam2.npz
-reading    780-1559     13     2_readings/verse-1-first             outlines-sam2.npz
-reading    1560-2262    26     2_readings/verse-1-second            outlines-sam2.npz
+reading    746-1465   11.41667 7_read_again/Verse 1             dancers.outlines
+reading    1466-2262  23.71667 7_read_again/Verse 1, second half dancers.outlines
 reading    2263-2915    36.5   2_readings/pre-chorus-1-and-build-1  outlines-sam2.npz
 reading    2916-3663    47.5   2_readings/chorus-1-one              outlines-sam2.npz
 reading    3664-4413    60.5   2_readings/chorus-1-two              outlines-sam2.npz

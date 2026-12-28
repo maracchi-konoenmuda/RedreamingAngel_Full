@@ -187,6 +187,15 @@ static void by_a_line_that_names_it(void)
     int same = 1;
     for (int who = 0; who < THREE; who++) same &= same_bytes(r.movements[who], asked_for.movements[who]) && same_bytes(r.dances[who][0], asked_for.dances[who][0]) && !same_bytes(r.movements[who], as_it_was.movements[who]);
     check(same, "and gives just what it gives if its folder is named");
+    system("xcopy /e /i /q /y " HERE_NARROW "\\7_read_again\\Two \"" HERE_NARROW "\\7_read_again\\Two, once more\" >nul");
+    more_text = "reading 210-569 " READING_BEGINS " 7_read_again/Two, once more   dancers.outlines\n";
+    write_text();
+    check(carry_with("", "--earlier Two", "by-its-line") == 0, "a reading's folder may have blanks in its name, as a section may");
+    free_result(&r);
+    r = carried("by-its-line");
+    same = 1;
+    for (int who = 0; who < THREE; who++) same &= same_bytes(r.movements[who], asked_for.movements[who]);
+    check(same, "and it is the same reading");
     free_result(&r);
     free_result(&asked_for);
     more_text = "reading 210-569 1.5 7_read_again/Two dancers.outlines\n";
