@@ -36,7 +36,7 @@ All steps up to the check, one after another, are started by [`build\make.exe`](
 3. **Onto each one's own bones.** Limbs keep their own length; feet stand where they stood, and hands that meet or touch a face still do.
 4. **Hands that reach something**, if the dance's text says so.
 
-A dancer in flat shoes turns on the ball of a foot with the heel high up. The feet of the three slope already in their high heels, so theirs goes up as the dancer's does for half of the room that there is, from there on less and less, and never past the upright.
+A dancer in flat shoes turns on the ball of a foot with the heel high up. The feet of the three slope already in their high heels, so theirs goes up as the dancer's does for half of the room that there is, from there on less and less, and never past the upright. The floor lets go of a foot over some frames, or it would snap round in a kick.
 
 Steps 1 to 3 are what the earlier project did in Python and C#. The movement goes over a skeleton that none of the three has, because all the rest of the dance is stored on it, and a section has to go over into that.
 
@@ -56,7 +56,7 @@ The text explains each of these lines where it stands.
 
 A hand that reaches something is on its way for a third of a second before and after. The shoulder girdle helps a little, 6 degrees at most, and then the arm bends: always at the elbow, and that one way only. Where the arm is too short, or would have to bend further than an elbow can, it says by how much. Two hands that both have a line for each other meet halfway, in the frames in which both lines hold; in the others the one goes to where the other is in the end, whatever that one does itself. Three hands that each go to the next in a ring are refused. Of two held hands each palm lies against the other; which way they look is what is easiest for both wrists, so that no forearm has to twist for it.
 
-A foot whose last stand ends less than half a second before the section does counts as standing until the end, where the next section has it, if it is still at that spot by then. If it lifts in between and comes down there again, a line `foot` with `air` and one with `stands` say so. If it has gone more than 4 cm away by then, it is on its way in a step that goes on over the end: it stands where it stood, and goes over with that step. At the beginning of a section the same holds.
+A foot whose last stand ends less than half a second before the section does counts as standing until the end, where the next section has it, if it is still at that spot by then. If it lifts in between and comes down there again, a line `foot` with `air` and one with `stands` say so. If it has gone more than 4 cm away by then, it is on its way in a step that goes on over the end: it stands where it stood, and goes over with that step. Once it stands for the last time it stays there, however late that is. At the beginning of a section the same holds.
 
 Lines `change` are handed on as they are: [`src/2_change/`](../2_change/README.md) carries them out afterwards. The frames that are carried over hold no change any more, so the text that comes out says so.
 
