@@ -68,23 +68,6 @@ static bool is_back(const struct reach_text *one, const struct reach_text *other
         && one->frames.first <= other->frames.last && other->frames.first <= one->frames.last;
 }
 
-/* Two palms that meet look at one another as they do most while they are together: so a hand does not turn with what the reading shakes. */
-static struct vec looks_while_held(const struct reaching *all, const struct reach_text *r, struct frames held)
-{
-    struct vec sum = { 0 };
-    struct posed one, other;
-    posed_begin(&one, all[r->dancer].skeleton);
-    posed_begin(&other, all[r->other].skeleton);
-    for (int f = max(held.first, 0); f <= min(held.last, all[r->dancer].moves->frames - 1); f++) {
-        posed_take(&one, all[r->dancer].moves, f);
-        posed_take(&other, all[r->other].moves, f);
-        sum = plus(sum, minus(palm_looks(&one, r->side), palm_looks(&other, r->other_side)));
-    }
-    posed_end(&one);
-    posed_end(&other);
-    return long_is(sum) > 0 ? unit_vec(sum) : UPWARDS;
-}
-
 /* Half way between the two palms, or as near to that as both arms reach. */
 static struct vec meeting(const struct posed *poses, const struct reaching *all, const struct reach_text *r)
 {
@@ -129,27 +112,6 @@ static double both_go(const struct reach_text *r, const struct reach_text *other
 
 struct meets { double share; struct vec at, looks; };    /* of a line in a frame: how much of 1 she goes there; where; and how her palm looks */
 
-/* By how the arms were read, so that it is the same whoever asks, and whatever becomes of them. */
-static struct meets *find_meeting(const struct reaching *all, struct posed *poses, const struct reach_text *lines, int line_count, int nth, int frames)
-{
-    const struct reach_text *r = &lines[nth];
-    struct meets *to = room_for(frames, sizeof *to);
-    for (int k = 0; k < line_count && r->what == REACHES_HAND; k++) {
-        if (!is_back(r, &lines[k])) continue;
-        struct vec looks = looks_while_held(all, r, (struct frames){ max(r->frames.first, lines[k].frames.first), min(r->frames.last, lines[k].frames.last) });
-        for (int f = 0; f < frames; f++) {
-            double share = is_there(r, f) > 0 ? both_go(r, &lines[k], f) : 0;
-            if (share <= to[f].share) continue;
-            posed_take(&poses[r->dancer], all[r->dancer].moves, f);
-            posed_take(&poses[r->other], all[r->other].moves, f);
-            to[f] = (struct meets){ share, meeting(poses, all, r), looks };
-        }
-    }
-    return to;
-}
-
-/* ---- All of them ---- */
-
 static struct goal goal_of(const struct reaching *all, const struct posed *poses, const struct reach_text *r, const struct meets *meets)
 {
     const struct reaching *her = &all[r->dancer];
@@ -168,6 +130,76 @@ static struct goal goal_of(const struct reaching *all, const struct posed *poses
     g.palm = meets->share >= 1 ? meets->looks : meets->share > 0 ? unit_vec(mix_vecs(looks, meets->looks, meets->share)) : looks;
     return g;
 }
+
+/* So hard it is for both wrists, over all the frames in which they are held, if the palms look so at one another; 2 if all is at its end. */
+static double strain(const struct reaching *all, struct posed *poses, const struct reach_text *const pair[2], struct frames held, struct vec looks)
+{
+    enum { EVERY = 10 };                       /* frames; an arm goes softly */
+    double sum = 0;
+    int asked = 0;
+    for (int f = held.first; f <= held.last; f += EVERY, asked++) {
+        for (int i = 0; i < 2; i++) posed_take(&poses[pair[i]->dancer], all[pair[i]->dancer].moves, f);
+        struct vec at = meeting(poses, all, pair[0]);
+        for (int i = 0; i < 2; i++) {
+            struct meets to = { 1, at, times(looks, i ? -1 : 1) };
+            struct posed *p = &poses[pair[i]->dancer];
+            posed_take(p, all[pair[i]->dancer].moves, f);
+            struct goal g = goal_of(all, poses, pair[i], &to);
+            sum += arm_strain(p, pair[i]->side, &g);
+        }
+    }
+    return sum / asked;
+}
+
+/* Two palms that meet look at one another the same way as long as they are together: so a hand does not turn with what the reading shakes. It is the way that is easiest
+ * for both wrists, and among those that are alike the one that was read most. As it was read alone, a hand might have to go further round than any wrist does. */
+static struct vec looks_while_held(const struct reaching *all, struct posed *poses, const struct reach_text *r, const struct reach_text *other, struct frames held)
+{
+    enum { WAYS = 200 };                       /* some 10 degrees from one to the next, on half a ball; the other half are the same the other way about */
+    static const double AS_READ = 0.3;         /* so much a way that is square to what was read counts, beside the strain */
+    static const double GOLDEN = 2.39996322972865332;
+    bool turned = r->dancer * SIDES + r->side > other->dancer * SIDES + other->side;    /* the same whichever of both asks */
+    const struct reach_text *const pair[2] = { turned ? other : r, turned ? r : other };
+    struct vec sum = { 0 }, best = UPWARDS;
+    double least = INFINITY;
+    held = (struct frames){ max(held.first, 0), min(held.last, all[r->dancer].moves->frames - 1) };
+    if (held.last < held.first) return UPWARDS;
+    for (int f = held.first; f <= held.last; f++) {
+        for (int i = 0; i < 2; i++) posed_take(&poses[pair[i]->dancer], all[pair[i]->dancer].moves, f);
+        sum = plus(sum, minus(palm_looks(&poses[pair[0]->dancer], pair[0]->side), palm_looks(&poses[pair[1]->dancer], pair[1]->side)));
+    }
+    struct vec read = long_is(sum) > 0 ? unit_vec(sum) : UPWARDS;
+    for (int i = 0; i < WAYS * 2; i++) {
+        double y = (i / 2 + 0.5) / WAYS, wide = sqrt(1 - y * y), round = i / 2 * GOLDEN;
+        struct vec way = times((struct vec){ wide * cos(round), y, wide * sin(round) }, i % 2 ? -1 : 1);
+        double is = strain(all, poses, pair, held, way) + AS_READ * (1 - inner(way, read));
+        if (is >= least) continue;
+        least = is;
+        best = way;
+    }
+    return times(best, turned ? -1 : 1);
+}
+
+/* By how the arms were read, so that it is the same whoever asks, and whatever becomes of them. */
+static struct meets *find_meeting(const struct reaching *all, struct posed *poses, const struct reach_text *lines, int line_count, int nth, int frames)
+{
+    const struct reach_text *r = &lines[nth];
+    struct meets *to = room_for(frames, sizeof *to);
+    for (int k = 0; k < line_count && r->what == REACHES_HAND; k++) {
+        if (!is_back(r, &lines[k])) continue;
+        struct vec looks = looks_while_held(all, poses, r, &lines[k], (struct frames){ max(r->frames.first, lines[k].frames.first), min(r->frames.last, lines[k].frames.last) });
+        for (int f = 0; f < frames; f++) {
+            double share = is_there(r, f) > 0 ? both_go(r, &lines[k], f) : 0;
+            if (share <= to[f].share) continue;
+            posed_take(&poses[r->dancer], all[r->dancer].moves, f);
+            posed_take(&poses[r->other], all[r->other].moves, f);
+            to[f] = (struct meets){ share, meeting(poses, all, r), looks };
+        }
+    }
+    return to;
+}
+
+/* ---- All of them ---- */
 
 /* From where the hand is held outwards, so that both ways begin with what was chosen there. Gives back by how much the arm is too short while it is held, m. */
 static double put_line(struct reaching *her, struct posed *p, const struct reach_text *r, const struct goal *goals, const double *share, int frames)

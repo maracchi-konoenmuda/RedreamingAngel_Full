@@ -35,6 +35,8 @@ struct quat wrist_way(struct quat by, struct quat was, struct quat built)
     return fabs(about(other_way(by)) - to) < fabs(about(by) - to) ? other_way(by) : by;
 }
 
+double wrist_round(struct quat hand, struct quat built) { return short_way_round(about(hand) - about(built)); }
+
 double wrist_turns(struct quat by, struct quat was) { return about(by) + short_way_round(about(both(by, was)) - about(was) - about(by)); }
 
 void wrist_goes_along(const struct skeleton *s, struct moves *m, int side, int frame, double by)

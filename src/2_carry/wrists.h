@@ -12,6 +12,8 @@ int wrist_part(const struct skeleton *s, int side, int which);    /* -1 if she h
 /* built: how the hand was built. along: those two; NULL for one that she has not. */
 void wrist_calm(struct quat *hand, struct quat built, struct quat *const along[PARTS_OF_WRIST], int frames);
 
+double wrist_round(struct quat hand, struct quat built);    /* by how many degrees it is turned about the forearm, the short way round */
+
 /* A hand that is turned further, by so much and then as it was: which of the two ways round it goes; by how many degrees about the forearm; and the bones there go along. */
 struct quat wrist_way(struct quat by, struct quat was, struct quat built);
 double wrist_turns(struct quat by, struct quat was);

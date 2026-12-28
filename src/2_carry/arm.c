@@ -55,6 +55,18 @@ static double bend_for(struct posed *p, int side, const struct goal *g)
     return lacks;
 }
 
+double arm_strain(struct posed *p, int side, const struct goal *g)
+{
+    static const double ROUND = 90, BENT = 60;       /* degrees: so far a wrist goes about the forearm, and bends, before it is hard */
+    static const struct vec ALONG = { 1, 0, 0 };
+    int bone = p->s->is[on_side(HAND, side)];
+    struct quat built = p->s->turn[bone];
+    bend_for(p, side, g);
+    double round = wrist_round(p->turn[bone], built) / ROUND;
+    double bent = acos(limit(inner(turn_vec(p->turn[bone], ALONG), turn_vec(built, ALONG)), -1, 1)) * DEGREES / BENT;
+    return round * round * round * round + bent * bent * bent * bent;
+}
+
 static const int PARTS[] = { CLAVICLE, UPPER_ARM, FOREARM, HAND };
 _Static_assert(_countof(PARTS) == PARTS_OF_ARM, "a way has room for each");
 

@@ -11,6 +11,9 @@ struct vec arm_grip(const struct skeleton *s, int side);    /* the middle of the
 struct vec palm_at(const struct posed *p, int side);
 struct vec palm_looks(const struct posed *p, int side);
 
+/* So hard it is for her wrist if the arm is bent for it, in that frame: 1 if the hand is turned about the forearm, or bent, as far as it goes well, and far more beyond. p is bent after it. */
+double arm_strain(struct posed *p, int side, const struct goal *g);
+
 /* One goes frame by frame from where the hand is held outwards, with the same way, which is not begun at first. p: that frame. share: of 1. */
 enum { PARTS_OF_ARM = 4 };
 struct arm_way { bool begun; struct quat by[PARTS_OF_ARM]; };

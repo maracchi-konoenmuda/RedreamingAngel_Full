@@ -162,6 +162,23 @@ static void two_hold_hands(void)
     check(moved > 0.05, "and both go towards each other");
     free_result(&r);
 
+    /* Hands that were read far round about their forearms: the way in which their palms look on average is one that no wrist can turn to. */
+    they.twisted = 110;
+    write_readings();
+    carry("easy");
+    r = carried("easy");
+    double round_most = 0;
+    met = palms_apart(&r, ELDREDAS, DRACAENES, 350, 380);
+    for (int f = 350; f <= 380; f++) {
+        struct posed one = pose(&r, ELDREDA, 0, f), other = pose(&r, DRACAENE, 0, f);
+        round_most = max(round_most, max(fabs(goes_round(one.own[HAND])), fabs(goes_round(other.own[HAND + RIGHT]))));
+    }
+    printf("  held hands that were read far round turn %.0f degrees about the forearm at most, and are %.2f mm apart\n", round_most, met * 1000);
+    check(round_most < 100 && met < 0.002, "and the palms look at one another in a way that is easy for both wrists");
+    free_result(&r);
+    they.twisted = 0;
+    write_readings();
+
     of_her[ELDREDA] = "reach 370-440 " TO_HER;
     of_her[DRACAENE] = "reach 430-460 " BACK;
     carry("in-part");
