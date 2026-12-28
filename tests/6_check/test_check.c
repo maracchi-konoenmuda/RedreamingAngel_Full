@@ -42,6 +42,12 @@ static void jumps(void)
     check(!says("Dracaene, Ctr_", "frame", ""), "a skirt that turns within the limit is not; nor is what lies in another section");
     check(look("2") == FAULTS && names("55.0 degrees", "Dracaene, Ctr_Ribbon_01, Moonlit", 399, 400, 0), "what only Moonlit has is looked at too");
     nothing_wrong();
+    turn_from(DRACAENE, SKIRT_TURNS, 100, 60);
+    check(look("1") == FAULTS && names("60.0 degrees", "Dracaene, Ctr_Skirt_01, both outfits", 99, 100, 0), "a skirt that jumps is named");
+    more_text = "takes-off Skirt\n";
+    check(look_again("1") == FAULTS && names("60.0 degrees", "Dracaene, Ctr_Skirt_01, Moonlit", 99, 100, 0), "but if she has taken it off, only that of Moonlit");
+    more_text = "";
+    nothing_wrong();
     for (int f = 200; f < FRAMES; f += 2) turn_only(LINDVERNE, HAIR_TURNS, f, 40);
     check(look("2") == FAULTS && says("80.0 degrees", "Lindverne, Ctr_Hair_01, both outfits", ""), "hair that flips to and fro all the time jumps, though it goes equally fast");
 

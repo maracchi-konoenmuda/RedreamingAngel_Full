@@ -91,7 +91,7 @@ The limits themselves stand in `limits.h`, each with its name.
 ## What it does not see
 
 - arms in the chest, and capes, ribbons or hair in anything: only skirt, hips and thighs are looked at round the hips
-- what a dancer `takes-off`, in the default outfit
+- what is not drawn, as a cape that a dancer `takes-off`: neither whether an arm is in it nor how its bones jump
 - a foot that hangs a little over the floor while the dancer's is planted
 - how the camera moved, if there is no `camera-moves.txt` beside the studio's camera: then it takes it as still, which is up to 8 pixels wrong in the Intro, and says so
 - how a joint is turned, and fingers: only where the joints are is held against the dancer

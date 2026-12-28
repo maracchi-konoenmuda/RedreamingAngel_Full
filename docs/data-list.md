@@ -15,7 +15,7 @@ What is in `data/`. The files themselves are on the owner's computer only and ne
 | `9_before_faces_and_joins/` | 6 | 166 MB | the dances of the three in both outfits as they were before they had faces and before their sections were joined. `build\join.exe` takes from it the eyes of Eldreda and Dracaene in the choruses and the faces of the game's clip in the drops | `build\separate.exe` from the earlier Python tools' characters before faces and joins | - |
 | `10_research/` | grows | 38 MB, and 7 GB of the models | what was looked up, measured and tried before a decision, a folder for each day. `2026-12-27/` is behind ADR 0005: notes of eight researchers and what was checked of them, the golden standard measured for all three, hands of the dancers at each beat, and two films of the trial with the lost snap. `2026-12-28/filling/`, some 7 GB of it the two models themselves, is the trial of #59: moves of Drop 1 hidden and filled again, [by this rule](filling-hidden-movement.md), and where in the whole dance somebody is hidden; `what is installed.md` there says how the models are deleted | researchers, and small scripts beside the notes; no program reads it | - |
 | `11_clean_colors/` | 10 | 278 MB | the colors of ten textures of the three's clothes without the stairs along their edges, in all sizes, a `.colors` file each; the game's own stay in the characters' files | `build\clean.exe --into data\11_clean_colors` from `6_characters_and_dance/`, by [`dances/redreaming-angel.look`](../dances/redreaming-angel.look) | yes, 2026-12-28 |
-| `12_without_the_cape/` | 1 | 54 MB | Eldreda's dance in her default outfit, as in `6_characters_and_dance/` but for her long hair, which lay on the cape that she dances without now, and falls on her back in the whole dance | `build\swing.exe --dancer Eldreda --frames 1-11443` from `6_characters_and_dance/`, by the dance's text with only the two lines `hangs … on-her` left of hers, so that nothing else is worked out again | asked for on 2026-12-28; not seen yet |
+| `12_without_the_cape/` | 6 | 166 MB | **the dance that the viewer plays**, a file for each of the three in both outfits. Five are copies of those in `6_characters_and_dance/`; in Eldreda's for her default outfit only her long hair differs, in the whole dance: it lay on the cape that she dances without now, and falls on her back | `build\swing.exe`, [as below](#how-the-hair-in-12_without_the_cape-was-made) | asked for on 2026-12-28; not seen yet |
 
 ## Good to know
 
@@ -24,7 +24,7 @@ What is in `data/`. The files themselves are on the owner's computer only and ne
 - Of `2_readings/`, four have all three ways: `pre-chorus-1-and-build-1` begins at 36.5 s, `chorus-1-one` at 47.5, `chorus-1-two` at 60.5 and `chorus-1-three` at 73.5. Their outlines are in the order Dracaene, Lindverne, Eldreda.
 - The movement is stored on Sunna's skeleton, hence `skeleton-of-the-movement/Sunna.character`. She is not in the dance.
 - `5_characters/together.txt` is no longer read: the marks and the beginning of the dance stand in `dances/redreaming-angel.txt`.
-- The viewer reads the characters and their dance from `6_characters_and_dance/` alone. Their earlier files in `5_characters/`, with dance and combat still in them, are kept: `build\clear.exe --chest` learns from all clips in those of Eldreda and Lindverne, combat too, how far a chest goes.
+- The viewer reads the characters from `6_characters_and_dance/` and their dance from `12_without_the_cape/`. The dance in folder 6 is the one before, for going back. Their earlier files in `5_characters/`, with dance and combat still in them, are kept: `build\clear.exe --chest` learns from all clips in those of Eldreda and Lindverne, combat too, how far a chest goes.
 - Some older notes in `3_measures/notes/` are out of date where `camera.json` or `song-bars.md` says otherwise.
 - Not copied: the raw game data, and of Kei's motion all but the three files in `4_movement/faces-of-kei/`.
 - `5_characters/` has to stay: besides `clear.exe --chest`, `build\join.exe` takes from Eldreda's file there one face that comes from a clip of combat.
@@ -40,3 +40,9 @@ In PowerShell, in the project's folder, after `.\build.cmd`. It can be run again
         $from\Dracaene.form $from\Dracaene.Moonlit.outfit
 
 What goes and what stays, and how it is checked: [`src/0_separate/`](../src/0_separate/README.md). The form of the files: [`src/shared/form.h`](../src/shared/form.h).
+
+## How the hair in `12_without_the_cape/` was made
+
+    .\build\swing.exe --dancer Eldreda --frames 1-11443 --dance hair.txt --into build\try\hair "Intro"
+
+`hair.txt` was the dance's text with its line `takes-off`, in which all dances were still those in `6_characters_and_dance/`, and of Eldreda's lines `hangs` and `turns-with` only the two `on-her` were left, so that nothing but her long hair is worked out again. The program wants the name of a section, though the frames say which. Only `Eldreda.dance` was taken from what came out, as the hair of Moonlit was to stay as it is.

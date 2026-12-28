@@ -51,4 +51,5 @@ To bring it to a point, a turn, a tilt and a distance:
 
 - The stage: compare the dancers only.
 - In the dance, small parts for which no movement is stored swing live in both; pull request #41 lists those of Moonlit. Hair, skirts, capes and tails have stored movement, and look the same in both, until a section is worked out anew by `swing.exe` (`src/3_swing/README.md`).
+- In her default outfit Eldreda dances here without her cape, by `takes-off` in the dance's text, and her long hair was worked out anew for the whole dance. In Moonlit both are as before.
 - While somebody stands or is driven, they swing in both. Standing, at the same moment of the clip and after 20 s in it, the places are the same to 0.2 mm (`swing` here, `report` there). Driven, the steps fall differently, so what hangs loosely lies some millimetres apart, and up to 5 cm at its fastest.

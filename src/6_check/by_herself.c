@@ -118,6 +118,20 @@ static bool is_covered(const struct clip *clip, uint32_t which)
     return false;
 }
 
+/* Of each bone, whether it moves something, but nothing that is drawn: as those of a cape that she takes off. */
+static bool *find_unseen(const struct character *c)
+{
+    bool *unseen = room_for(c->bone_count, sizeof *unseen), *seen = room_for(c->bone_count, sizeof *seen);
+    for (uint32_t p = 0; p < c->part_count; p++) for (uint32_t j = 0; j < c->parts[p].head->joints; j++)
+        (c->parts[p].shown ? seen : unseen)[c->parts[p].joints[j].bone] = true;
+    for (uint32_t b = c->bone_count; b-- > 0;) {             /* children first, as a parent comes before them */
+        if (seen[b] && c->bones[b].parent >= 0) seen[c->bones[b].parent] = true;
+        unseen[b] &= !seen[b];
+    }
+    free(seen);
+    return unseen;
+}
+
 static void look_for_jumps(const struct scene *s, enum track_moves moves, double (*jumps)(const float *at), struct found *found)
 {
     for (int i = 0; i < s->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) {
@@ -126,14 +140,16 @@ static void look_for_jumps(const struct scene *s, enum track_moves moves, double
         const struct body *b = &s->bodies[i][outfit];
         char who[WHO_ROOM];
         scene_whose(s, i, SOMEBODY, NULL, who);
+        bool *unseen = find_unseen(&b->character);
         found_looked(found, 0, m->frames - 1);
         for (uint32_t k = 0; k < b->dance.clip.track_count; k++) {
             const struct track *t = &b->dance.clip.tracks[k];
             if (t->head.moves != (uint32_t)moves || (int)t->head.keys < m->frames) continue;    /* one key for all frames: it does not move */
-            if (is_covered(&b->dance.clip, k)) continue;
+            if (is_covered(&b->dance.clip, k) || unseen[t->head.target]) continue;
             for (int f = 1; f < m->frames - 1; f++)
                 found_add(found, jumps(&t->keys[(size_t)(f - 1) * track_numbers(moves)]), f, f, outfit, who, b->character.bones[t->head.target].name);
         }
+        free(unseen);
     }
 }
 void look_for_jumps_of_turn(const struct scene *s, struct found *found) { look_for_jumps(s, TRACK_TURN, turn_jumps, found); }

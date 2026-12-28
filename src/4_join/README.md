@@ -54,4 +54,4 @@ All of it stands in the text of faces, such as [`dances/redreaming-angel.faces`]
 
 ## How it was tried
 
-Laid on the dance as it was before it had faces and joins, `data/9_before_faces_and_joins`, over the whole song and all 16 borders, it gives today's rough cut, `data/6_characters_and_dance`, again: of 73.7 million numbers for bones every one the same bit by bit, and of the faces none off by more than 0.00000006.
+Laid on the dance as it was before it had faces and joins, `data/9_before_faces_and_joins`, over the whole song and all 16 borders, it gives the rough cut in `data/6_characters_and_dance` again: of 73.7 million numbers for bones every one the same bit by bit, and of the faces none off by more than 0.00000006.

@@ -195,9 +195,9 @@ static int same_picture(const struct picture *a, const struct picture *b)
  * They cannot be seen in it, so that a test sees the stage alone; write_character gives one who can. */
 static const wchar_t *const PRIVATE_FILES[] = {
     L"1_source\\song.wav", L"1_source\\rehearsal.mp4",
-    L"6_characters_and_dance\\Eldreda.character", L"6_characters_and_dance\\Eldreda.dance", L"6_characters_and_dance\\Eldreda.Moonlit.outfit", L"6_characters_and_dance\\Eldreda.Moonlit.dance",
-    L"6_characters_and_dance\\Lindverne.character", L"6_characters_and_dance\\Lindverne.dance", L"6_characters_and_dance\\Lindverne.Moonlit.outfit", L"6_characters_and_dance\\Lindverne.Moonlit.dance",
-    L"6_characters_and_dance\\Dracaene.character", L"6_characters_and_dance\\Dracaene.dance", L"6_characters_and_dance\\Dracaene.Moonlit.outfit", L"6_characters_and_dance\\Dracaene.Moonlit.dance",
+    L"6_characters_and_dance\\Eldreda.character", L"12_without_the_cape\\Eldreda.dance", L"6_characters_and_dance\\Eldreda.Moonlit.outfit", L"12_without_the_cape\\Eldreda.Moonlit.dance",
+    L"6_characters_and_dance\\Lindverne.character", L"12_without_the_cape\\Lindverne.dance", L"6_characters_and_dance\\Lindverne.Moonlit.outfit", L"12_without_the_cape\\Lindverne.Moonlit.dance",
+    L"6_characters_and_dance\\Dracaene.character", L"12_without_the_cape\\Dracaene.dance", L"6_characters_and_dance\\Dracaene.Moonlit.outfit", L"12_without_the_cape\\Dracaene.Moonlit.dance",
 };
 enum { PRIVATE_COUNT = sizeof PRIVATE_FILES / sizeof *PRIVATE_FILES };
 
@@ -209,11 +209,9 @@ static const wchar_t *made_up_data(const char *name)
     wchar_t path[MAX_PATH];
     swprintf_s(folder, MAX_PATH, L"build\\tests\\%hs-data", name);
     CreateDirectoryW(folder, NULL);
-    swprintf_s(path, MAX_PATH, L"%s\\1_source", folder);
-    CreateDirectoryW(path, NULL);
-    swprintf_s(path, MAX_PATH, L"%s\\6_characters_and_dance", folder);
-    CreateDirectoryW(path, NULL);
     for (int i = 0; i < PRIVATE_COUNT; i++) {
+        swprintf_s(path, MAX_PATH, L"%s\\%.*s", folder, (int)(wcschr(PRIVATE_FILES[i], L'\\') - PRIVATE_FILES[i]), PRIVATE_FILES[i]);
+        CreateDirectoryW(path, NULL);
         swprintf_s(path, MAX_PATH, L"%s\\%s", folder, PRIVATE_FILES[i]);
         FILE *file = _wfopen(path, L"wb");
         if (file) fclose(file);
