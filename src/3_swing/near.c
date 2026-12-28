@@ -5,11 +5,12 @@
  *
  * Which triangles lie side by side is found out once, as skin and clothes hold together; from frame to frame only the boxes go along. */
 #include "near.h"
+#include "held_off.h"
 #include "memory.h"
 #include <stdlib.h>
 #include <string.h>
 
-enum { IN_A_LEAF = 4, MOST_DEEP = 40 };              /* triangles; and nodes that wait to be looked at: a tree cut in halves is never deeper than some 20 */
+enum { IN_A_LEAF = 4, MOST_DEEP = 40 };              /* triangles: with fewer there are more boxes to go along in each frame, with more there is more to look at; and nodes that wait to be looked at: a tree cut in halves is never deeper than some 20 */
 
 struct box { struct vector low, high; };             /* in floats, as the points are, so it is exact */
 struct node { struct box box; int first, count, other; };    /* its triangles, in the order of the tree. Its one half is the next node, the other half that one; 0: it is a leaf */
@@ -92,6 +93,7 @@ static struct box round_triangle(const struct vector *points, const int *k)
     struct box a = { points[k[0]], points[k[0]] }, b = { points[k[1]], points[k[1]] }, c = { points[k[2]], points[k[2]] };
     return round_both(round_both(a, b), c);
 }
+/* One that is a needle only on the way between two frames is not known for one, and could be passed over. That does no harm: only C asks for places between frames, and gives the same each time. */
 static bool needle_in(const struct vector *points, const int *k) { return is_needle(exactly(points[k[0]]), exactly(points[k[1]]), exactly(points[k[2]]), FURTHEST_ASKED); }
 
 void near_from(struct near_tree *n, const struct surface_at *from, const struct surface_at *to)

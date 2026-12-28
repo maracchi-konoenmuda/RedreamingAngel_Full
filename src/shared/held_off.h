@@ -3,7 +3,7 @@
  * Out:    these ends, pushed so that the point is far enough off
  * Test:   tests/3_swing/test_pushed_off.c
  *
- * Read by C and by CUDA, as both_ways.h, so that both give the same to the last digit. */
+ * Read by C and by CUDA, as both_ways.h, so that both give the same to the last digit. How a point is carried by the ends of pieces (struct end, LEAST_SQUARE) goes for all that hangs. */
 #pragma once
 #include "both_ways.h"
 
@@ -56,7 +56,7 @@ BOTH_WAYS bool is_met_first(struct vec place, struct vec low, const struct vec_b
 #define REACH 0.07                           /* m; what is further off a surface, or deeper, has nothing to do with it */
 #define FURTHEST_ASKED 1.0                   /* m; as far off no triangle can be taken for one within reach: what on_triangle is off by grows with the square of that (is_needle) */
 #define NEAR_NECK 0.025                      /* m; she is open where her neck ends below her head, so deeper than that it is not to be told there what is in her */
-#define ROUND_BORDER 3                       /* times as far as it is kept off: further out than that nothing is pushed */
+#define ROUND_BORDER 3                       /* times as far as it is kept off: further out than that nothing is pushed, as the points before it do not push it in by that much in one go */
 #define ON_IT 1e-3                           /* m; so near to the surface the way to it says nothing about which way is out */
 #define ANY_SHARE 1e-5                       /* of 1; a smaller share of a corner is none */
 

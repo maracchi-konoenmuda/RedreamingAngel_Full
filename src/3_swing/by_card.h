@@ -1,5 +1,5 @@
 /* by_card.h: has the graphics card push all points of long hair off her and her cape, in many frames at once.
- * In:     the hair and what it lies on; in which frames, and how it hangs there
+ * In:     the hair and what it lies on; in which frames, and how it hangs there; for a test the variable CARD_STOPS_AFTER: after so many pushes it does as if the card had failed
  * Out:    the ends of its pieces, moved as keeper_meet and keeper_push of on_her.h move them, to the last digit
  * Test:   tests/3_swing/test_hair.c */
 #pragma once

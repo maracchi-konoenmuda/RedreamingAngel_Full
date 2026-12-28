@@ -27,7 +27,7 @@ And on the side of C, in [`src/shared/`](../shared/README.md):
 | `card_asks.h` | what can be asked, as a table of functions: read by both sides |
 | `card.c` | opens the library, or says why it goes on without |
 | `both_ways.h`, `held_off.h` | what decides, written once for both: read by both sides |
-| `in_body.c` | gives the question to the card, or answers it on all cores. No tool calls the card itself |
+| `in_body.c` | gives the question to the card, or answers it on all cores. No tool asks the card that by itself |
 
 What only one step asks has its C side there: [`src/3_swing/by_card.c`](../3_swing/README.md).
 
@@ -35,7 +35,7 @@ What only one step asks has its C side there: [`src/3_swing/by_card.c`](../3_swi
 
 The dance must not depend on whose computer it is made on, so nothing here is "nearly the same":
 
-- **What decides is written once**, in `both_ways.h`, in doubles. Sums, products, quotients and roots of these are rounded to the nearest double by the card as by the processor (NVIDIA's CUDA Programming Guide, "Mathematical Functions": 0 ULP for `+ - * /` and `sqrt`). `sin`, `atan2` and the like are not: they stay in C.
+- **What decides is written once**, in `both_ways.h` and `held_off.h`, in doubles. Sums, products, quotients and roots of these are rounded to the nearest double by the card as by the processor (NVIDIA's CUDA Programming Guide, "Mathematical Functions": 0 ULP for `+ - * /` and `sqrt`). `sin`, `atan2` and the like are not: they stay in C.
 - **`-fmad=false`** when it is built. Otherwise nvcc puts a product and a sum into one step, which rounds once and not twice, and that is another number.
 - **Of two that are equally near a rule says which counts**, on the card as in C, as the order in which many threads come to them is another one each time: for the arms the first triangle, for hair `is_met_first`.
 - **What goes one after another stays so.** What one point of the hair pushes counts for the next. So all threads look at the same time whether their point has something to push, the first that has pushes, and those behind it look again.

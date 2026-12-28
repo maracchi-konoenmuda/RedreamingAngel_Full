@@ -258,7 +258,7 @@ void hair_end(struct card_hair *h)
     if (!h) return;
     for (int i = 0; i < MOST_SURFACES; i++) {
         struct surface_room *s = &h->surfaces[i];
-        s->groups.those.leave(), s->groups.corners.leave(), s->groups.outer.leave();
+        groups_end(&s->groups);
         s->place_from.leave(), s->spot_from.leave(), s->border_from.leave(), s->neck_from.leave(), s->at_from.leave(), s->out_from.leave(), s->low_from.leave();
         s->grouped.leave(), s->place.leave(), s->spot.leave(), s->border.leave(), s->neck.leave(), s->at.leave(), s->out.leave(), s->low.leave(), s->balls.leave(), s->group_balls.leave();
     }

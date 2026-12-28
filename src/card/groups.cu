@@ -26,6 +26,8 @@ bool groups_begin(struct groups *g, int points, int triangles, const int (*corne
     return true;
 }
 
+void groups_end(struct groups *g) { g->those.leave(), g->corners.leave(), g->outer.leave(); }
+
 /* How far along that line a cube of the room is: the bits of x, y and z by turns. */
 static const int BITS = 10;                                  /* of each: a room of 1024 cubes each way */
 static unsigned along(const int cube[3])

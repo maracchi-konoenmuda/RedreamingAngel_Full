@@ -11,7 +11,7 @@
 static int passed, failed;
 static void check(bool right, const char *what) { if (right) passed++; else { failed++; printf("FAILED: %s\n", what); } }
 
-enum { DOWN = 24, ROUND = 48, POINTS = (DOWN + 1) * ROUND, MOST_TRIANGLES = 2 * DOWN * ROUND + 20, FRAMES = 6, PLACES = 3000 };
+enum { DOWN = 24, ROUND = 48, POINTS = (DOWN + 1) * ROUND, NEEDLES = 10, MOST_TRIANGLES = 2 * DOWN * ROUND + 20 + NEEDLES, FRAMES = 6, PLACES = 3000 };
 static int corners[MOST_TRIANGLES][3];
 static struct vector at[FRAMES][POINTS];
 static struct surface surface = { .body = { .corners = corners, .skin = { .count = POINTS } } };
@@ -21,7 +21,7 @@ static double off_by_chance(double far) { return (2 * by_chance() - 1) * far; }
 
 static void add_triangle(int a, int b, int c) { const int those[3] = { a, b, c }; memcpy(corners[surface.body.count++], those, sizeof those); }
 
-/* A round body whose rows meet at its poles, with some triangles twice and some needles right through it; in each frame it is turned, somewhere else and a little out of shape. */
+/* A round body whose rows meet at its poles, with some triangles twice and some narrow ones and needles right through it; in each frame it is turned, somewhere else and a little out of shape. */
 static void make_surface(void)
 {
     for (int d = 0; d < DOWN; d++) for (int r = 0; r < ROUND; r++) {
@@ -31,11 +31,18 @@ static void make_surface(void)
     }
     for (int i = 0; i < 10; i++) { int k[3]; memcpy(k, corners[100 + 131 * i], sizeof k); add_triangle(k[0], k[1], k[2]); }
     for (int i = 0; i < 10; i++) add_triangle(200 + 61 * i, 201 + 61 * i, 1100 - 37 * i);
-    for (int f = 0; f < FRAMES; f++) for (int d = 0; d <= DOWN; d++) for (int r = 0; r < ROUND; r++) {
-        double down = d * HALF_ROUND / DOWN, round = r * 2 * HALF_ROUND / ROUND;
-        struct vec v = turn_vec(turn_of((struct vec){ 0.1 * f, 0.2 * f, 0 }), (struct vec){ 0.16 * sin(down) * sin(round), 0.25 * cos(down), 0.1 * sin(down) * cos(round) });
-        double shakes = f ? 0.001 : 0;
-        at[f][d * ROUND + r] = (struct vector){ (float)(v.x + 0.02 * f + off_by_chance(shakes)), (float)(v.y + 1.2 + off_by_chance(shakes)), (float)(v.z + off_by_chance(shakes)) };
+    for (int i = 0; i < NEEDLES; i++) add_triangle(300 + 67 * i, 1000 - 41 * i, 150 + 53 * i);
+    for (int f = 0; f < FRAMES; f++) {
+        for (int d = 0; d <= DOWN; d++) for (int r = 0; r < ROUND; r++) {
+            double down = d * HALF_ROUND / DOWN, round = r * 2 * HALF_ROUND / ROUND;
+            struct vec v = turn_vec(turn_of((struct vec){ 0.1 * f, 0.2 * f, 0 }), (struct vec){ 0.16 * sin(down) * sin(round), 0.25 * cos(down), 0.1 * sin(down) * cos(round) });
+            double shakes = f ? 0.001 : 0;
+            at[f][d * ROUND + r] = (struct vector){ (float)(v.x + 0.02 * f + off_by_chance(shakes)), (float)(v.y + 1.2 + off_by_chance(shakes)), (float)(v.z + off_by_chance(shakes)) };
+        }
+        for (int t = surface.body.count - NEEDLES; t < surface.body.count; t++) {    /* a needle: its last corner lies between the two others, but for some thousandths of a millimetre */
+            struct vec on = mix_vecs(exactly(at[f][corners[t][0]]), exactly(at[f][corners[t][1]]), 0.4);
+            at[f][corners[t][2]] = (struct vector){ (float)(on.x + off_by_chance(5e-6)), (float)(on.y + off_by_chance(5e-6)), (float)(on.z + off_by_chance(5e-6)) };
+        }
     }
 }
 
@@ -91,20 +98,21 @@ static void ask_one(const struct near_tree *n, int from, int to, double part, st
 
 int main(void)
 {
-    static const double WITHIN = 0.07;                       /* m; as far as hair looks */
+    int needles = 0;
     make_surface();
     struct near_tree *n = near_begin(&surface);
     for (int f = 0; f < FRAMES; f++) for (int between = 0; between < 2; between++) {
         int to = between ? (f + 1) % FRAMES : f, last = -1;
         struct surface_at one = { .points = at[f] }, other = { .points = at[to] };
         near_from(n, &one, between ? &other : &one);
+        for (int i = 0; i < n->needle_count; i++) needles += n->needles[i] >= surface.body.count - NEEDLES;
         for (int i = 0; i < PLACES / FRAMES / 2; i++) {
             double part = between ? (i % 7) / 6.0 : 0;
             int t = (int)(by_chance() * (surface.body.count - 1));
             struct vec a = corner_in(f, to, part, t, 0), b = corner_in(f, to, part, t, 1), place;
             double off = i % 4 == 3 ? 0.12 : 0.03;
             place = i % 4 == 0 ? a : i % 4 == 1 ? mix_vecs(a, b, 0.5) : plus(a, (struct vec){ off_by_chance(off), off_by_chance(off), off_by_chance(off) });    /* right at a corner and in the middle of an edge several are equally near */
-            ask_one(n, f, to, part, place, WITHIN, i % 3 == 0 ? -1 : i % 3 == 1 ? t : last);
+            ask_one(n, f, to, part, place, REACH, i % 3 == 0 ? -1 : i % 3 == 1 ? t : last);
             last = t;
         }
     }
@@ -112,14 +120,14 @@ int main(void)
     if (others) printf("  %d of %d are otherwise\n", others, PLACES);
     printf("%d places had several triangles equally near, %d of them the hint; %d were beyond reach\n", equal, hints_counted, beyond_reach);
     check(!others, "the nearest is the one that looking at every triangle finds, and of two that are equally near the hint, or the one that is met first from cell to cell");
-    check(equal > 300 && hints_counted > 100 && beyond_reach > 30, "all of that was asked for");
+    check(equal > 300 && hints_counted > 100 && beyond_reach > 30 && needles == 2 * FRAMES * NEEDLES, "all of that was asked for, with needles among them");
 
     struct surface none = { 0 };
     struct near_place found;
     n = near_begin(&none);
     struct surface_at nowhere = { 0 };
     near_from(n, &nowhere, &nowhere);
-    check(!near_find(n, 0, (struct vec){ 0 }, WITHIN, -1, &found) && found.triangle == -1, "a surface without triangles has none that is nearest");
+    check(!near_find(n, 0, (struct vec){ 0 }, REACH, -1, &found) && found.triangle == -1, "a surface without triangles has none that is nearest");
     near_end(n);
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;

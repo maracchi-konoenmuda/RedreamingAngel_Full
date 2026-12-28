@@ -3,7 +3,6 @@
  * Out:    the nearest triangle, and where on it
  * Test:   tests/3_swing/test_near.c */
 #pragma once
-#include "held_off.h"
 #include "surface.h"
 
 struct near_tree;

@@ -3,8 +3,8 @@
  * Out:    the questions, as functions that the library gives out in one table
  * Test:   tests/shared/test_in_body.c
  *
- * Read by C and by CUDA, which is C++. Whoever changes anything here, or in what the functions are given, counts CARD_ASKS_AS up: a library with another number
- * is not used. How to add a question: src/card/README.md. */
+ * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, held_off.h), counts CARD_ASKS_AS up: a library with
+ * another number is not used. How to add a question: src/card/README.md. */
 #pragma once
 #include "both_ways.h"
 #include "held_off.h"
@@ -27,7 +27,7 @@ struct card_pushed { const struct vec *ends; const int *any; };    /* any: of ea
 
 struct card_asks {
     const char *(*begin)(void);              /* NULL, or why there is no card to ask */
-    const char *(*went_wrong)(void);         /* why the last function that gave back NULL did so */
+    const char *(*went_wrong)(void);         /* why a function gave back NULL or false: the first thing that went wrong */
 
     struct card_body *(*body_begin)(int points, int triangles, const int (*corners)[3], const bool *outer, int places, double within);
     struct card_poses (*body_room)(struct card_body *body, int poses);    /* to be filled in before asking; all NULL if there is none */

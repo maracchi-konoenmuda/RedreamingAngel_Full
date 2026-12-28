@@ -13,7 +13,7 @@
 /* So many at once: enough that the card is well at work, and so few that a question takes it milliseconds, as it draws the screen too; and so many are laid there at once. */
 enum { FRAMES_AT_ONCE = 256, LAID_AT_ONCE = 64 };
 
-struct by_card { const struct card_asks *asks; struct card_hair *hair; int first, pieces, bones, *bone; };    /* bone: of those that carry points, which of hers each is */
+struct by_card { const struct card_asks *asks; struct card_hair *hair; int first, pieces, bones, *bone, stops_after; };    /* bone: of those that carry points, which of hers each is; stops_after: only for a test */
 
 /* Both outfits ask at the same time, and what opens the library is for one at a time. */
 static const struct card_asks *the_card(void)
@@ -78,7 +78,8 @@ struct by_card *by_card_begin(const struct on_her *o, int pieces, int first, int
     if (!asks) return NULL;
     struct by_card *b = room_for(1, sizeof *b);
     struct card_surface surfaces[MOST_SURFACES];
-    *b = (struct by_card){ .asks = asks, .first = first, .pieces = pieces };
+    const char *stops = getenv("CARD_STOPS_AFTER");      /* so many questions: so a test sees what happens if the card fails on the way */
+    *b = (struct by_card){ .asks = asks, .first = first, .pieces = pieces, .stops_after = stops ? atoi(stops) : 0 };
     struct lock_point *points = points_by(b, o);
     for (int i = 0; i < o->surface_count; i++) {
         const struct surface *s = &o->surfaces[i];
@@ -108,7 +109,7 @@ bool by_card_push(struct by_card *b, struct hung *const *those, int count)
             for (int k = 0; k < b->pieces; k++) room.ends[(size_t)i * b->pieces + k] = h->hair.pieces[k].at;
         }
         struct card_pushed pushed = b->asks->hair_push(b->hair, now);
-        if (!pushed.ends) { it_failed(); return false; }
+        if (!pushed.ends || (b->stops_after && !--b->stops_after)) { it_failed(); return false; }
         for (i = 0; i < now; i++) {
             struct hung *h = those[from + i];
             h->any = pushed.any[i] != 0;

@@ -95,12 +95,12 @@ static void work_on_cores(const struct work *w)
 #pragma omp parallel
     {
         struct hung is;
-        struct vec *ends = room_for(w->pieces, sizeof *ends);
+        struct vec *ends = room_for(w->pieces, sizeof *ends), *sums = room_for(w->pieces, sizeof *sums);
         struct keeper *keeps = keeper_begin(w->o, true, 1, OFF_AT_LAST);
         begin_hung(&is, w);
         for (int time = 0; time <= TRIES; time++) {
 #pragma omp for schedule(dynamic, 4)
-            for (f = 0; f < count; f++) come_and_go(w, f, ends, !time);
+            for (f = 0; f < count; f++) come_and_go(w, f, sums, !time);
 #pragma omp for schedule(dynamic, 1)
             for (f = 0; f < count; f++) {
                 if (w->off[f]) continue;
@@ -120,6 +120,7 @@ static void work_on_cores(const struct work *w)
         keeper_end(keeps);
         end_hung(&is);
         free(ends);
+        free(sums);
     }
     free(hints);
 }
