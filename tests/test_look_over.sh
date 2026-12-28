@@ -20,23 +20,23 @@ awk -v who="$(tr '\n' ' ' < "$8/who")" -v out="$8" '
                     print "bar 0 beat 0 time 0:00.00 frame " f " marker 1 section none" }
     $2 == "picture" { close(out "/" $3 ".bmp"); print "x" > (out "/" $3 ".bmp") }' "$6" > "$8/shown.txt"
 A
-# A sheet for each 24 frames of the look; it holds the side and the number.
+# A sheet for each 32 frames of the look; it holds the side and the number.
 cat > "$place/ffmpeg" <<'A'
 #!/bin/sh
 for last in "$@"; do :; done
 while [ $# -gt 1 ]; do case $1 in -i) pictures=${2%/*} ;; -/filter:v) every=$(sed -n 's/.*mod(n,\([0-9]*\)).*/\1/p' "$2") ;; esac; shift; done
 count=$(ls "$pictures" | grep -c 'bmp$'); shown=$(((count + every - 1) / every)); sheet=1
-while [ $(((sheet - 1) * 24)) -lt $shown ]; do printf '%s' "$last" > "$(printf "$last" $sheet)"; sheet=$((sheet + 1)); done
+while [ $(((sheet - 1) * 32)) -lt $shown ]; do printf '%s' "$last" > "$(printf "$last" $sheet)"; sheet=$((sheet + 1)); done
 A
 cat > "$place/agy" <<'A'
 #!/bin/sh
 if [ "$1" = usage ]; then echo "Gemini Models	Weekly Limit Remaining	${LEFT:-90}%"; echo "Claude and GPT models	Weekly Limit Remaining	1%"; exit; fi
 [ -z "$SILENT" ] || exit 3
-frames=$(printf '%s' "$2" | sed -n 's/.*same frames, \([0-9]*\) to \([0-9]*\),.*/\1 \2/p')
+frames=$(printf '%s' "$2" | sed -n 's/.*frame from \([0-9]*\) to \([0-9]*\)[,.].*/\1 \2/p')
 echo "$frames $(ls | grep -c jpg) $(cat 1.jpg 2.jpg 3.jpg | grep -o '\(front\|side\|back\)-[a-z]*' | tr '\n' ' ')" >> "$NOTES"
 case "$frames" in
-    "0 23") echo "14-16 | right foot | floats | it is off the floor in picture 2 | 2" ;;
-    "24 47") printf '**24-25** | Right foot | floats | it hangs in the air | 3\r\n30 | head | leans | a little | 1\r\n' ;;
+    "0 31") echo "24-26 | right foot | floats | it is off the floor in picture 2 | 2" ;;
+    "32 63") printf '**34-35** | Right foot | floats | it hangs in the air | 3\r\n50 | head | leans | a little | 1\r\n' ;;
     "0 88") echo "Let me think about that." ;;
     *) echo "nothing" ;;
 esac
@@ -65,17 +65,17 @@ look 0 95 "$place/out"
 [ $code -ne 0 ] && printf '%s' "$said" | grep -q "2 questions have no answer: this check is missing"; check $? "an answer that keeps to no form counts as none, and that is said"
 her="$place/out/Somebody"
 [ "$(grep -c '^dancer' "$her/alone.txt") $(grep -c 'foot\|Another\|b\.dance' "$her/alone.txt")" = "1 0" ]; check $? "each is shown by herself"
-[ "$(ls "$her/sheets" | grep -c 'near.*jpg')" = 12 ]; check $? "every frame is on a sheet, from three sides"
+[ "$(ls "$her/sheets" | grep -c 'near.*jpg')" = 9 ]; check $? "every frame is on a sheet, from three sides"
 [ "$(grep -c ' picture ' "$her/side/script.txt")" = 96 ]; check $? "each frame is a picture"
 ls "$her"/*/*.bmp > /dev/null 2>&1; [ $? -ne 0 ]; check $? "the single pictures are gone"
 moved=$(awk '$1 > 5 && $2 == "drag" { sum += $4 } END { print sum }' "$her/front/script.txt")
-[ "$moved" -ge 137 ] && [ "$moved" -le 139 ]; check $? "the camera goes along with her, half a metre, not $moved pixels"
+[ "$moved" -ge 143 ] && [ "$moved" -le 145 ]; check $? "the camera goes along with her, half a metre, not $moved pixels"
 [ "$(awk '$1 > 5 && $2 == "press" && $3 == "Down"' "$her/side/script.txt" | wc -l | tr -d ' ')" -ge 14 ]; check $? "and from her side it goes back as she comes nearer"
-grep -q "^72 95 3 front-near side-near back-near $" "$NOTES"; check $? "one question has the same frames from three sides"
+grep -q "^64 95 3 front-near side-near back-near $" "$NOTES"; check $? "one question has the same frames from three sides"
 grep -q "^0 88 3 front-far side-far back-far $" "$NOTES"; check $? "and a far look follows a whole step"
-grep -q "^14-25 | right foot | floats | 2 | 2.5 | it hangs in the air | near-001,near-002$" "$her/findings.txt"; check $? "findings of neighbouring frames are one: $(cat "$her/findings.txt")"
+grep -q "^24-35 | right foot | floats | 2 | 2.5 | it hangs in the air | near-001,near-002$" "$her/findings.txt"; check $? "findings of neighbouring frames are one: $(cat "$her/findings.txt")"
 [ "$(grep -n 'right foot\|head |' "$her/findings.txt" | cut -d'|' -f2 | tr -d '\n')" = " right foot  head " ]; check $? "what is named most often and most surely stands first"
-grep -q "Answered: 4 of 5 questions, 2 of them with nothing wrong" "$her/findings.txt"; check $? "it says how many were answered"
+grep -q "Answered: 3 of 4 questions, 1 of them with nothing wrong" "$her/findings.txt"; check $? "it says how many were answered"
 
 count=$(wc -l < "$NOTES"); look 0 95 "$place/out" Somebody
 [ $(($(wc -l < "$NOTES") - count)) = 2 ]; check $? "run again, it asks only what has no answer yet"

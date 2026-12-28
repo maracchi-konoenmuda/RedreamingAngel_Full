@@ -16,8 +16,8 @@ AGY=${AGY:-agy}              # as in ask_gemini.sh
 AT_ONCE=${AT_ONCE:-8}        # questions side by side
 LONGEST=${LONGEST:-400}      # seconds for one answer
 VIEWERS=${VIEWERS:-3}        # hidden viewers side by side; each reads all of her files, and keeps a core or two busy
-ACROSS=${ACROSS:-6}; DOWN=${DOWN:-4}           # frames on a sheet
-WIDTH=${WIDTH:-384}; HEIGHT=${HEIGHT:-600}     # of one frame, in pixels
+ACROSS=${ACROSS:-8}; DOWN=${DOWN:-4}           # frames on a sheet
+WIDTH=${WIDTH:-400}; HEIGHT=${HEIGHT:-624}     # of one frame, in pixels
 STRIDE=${STRIDE:-8}          # the far look has every 8th frame, so that one sheet shows whole steps
 LEAST_LEFT=${LEAST_LEFT:-10} # percent of the quota; below that no more is asked
 
@@ -116,21 +116,21 @@ pictures() {   # <dancer> <side>
 # --- Questions ------------------------------------------------------------------------------------------------------------------------------
 
 question() {   # <near or far> <first> <last frame of the sheet>
-    if [ "$1" = near ]; then time="Every frame is there, 1/60 of a second apart, so neighbours hardly differ."
-    else time="Every ${STRIDE}th frame of a stretch is there. Follow each foot, each hand, the head and the line of the body from one to the next."; fi
+    if [ "$1" = near ]; then time="every frame from $2 to $3, 1/60 of a second apart, so neighbours hardly differ"
+    else time="every ${STRIDE}th frame from $2 to $3"; fi
     cat <<Q
-You check the animation of a 3D anime character for a dance, as a strict lead animator does. The three pictures show the same frames, $2 to $3, of one dancer: picture 1 from the front of the stage, 2 from a side of the stage, 3 from behind the stage. The yellow number is the frame. $time
+Three sheets of the same frames of one 3D anime dancer: picture 1 from the front of the stage, 2 from a side of the stage, 3 from behind it. The yellow numbers are the frames: $time.
 
-This is meant to be so, and is no fault: she stands calmly or dances, and may face any way; large stylised eyes, head and hair, long legs, horns or ears, a wide costume; high heels, so her heel is always higher than her toes; the dark stage with dots, and her shadow; the light and the edges of the picture.
+She stands calmly or dances, and may face any way. Meant to be so: the anime style, her horns or ears, a wide costume, heels higher than toes in her high-heeled shoes, the dark stage and her shadow. How hair and costume hang does not matter.
 
-Go over her from the top down, in each frame and in all three pictures: head and neck; shoulders; upper arms, elbows, forearms; hands and each finger; chest and back; hips; knees; ankles; feet and toes, and the floor under them. Ask of each: does it go into another part of her or into her clothes? Is it bent, twisted or stretched as no body can be? Is she upright and in balance over her feet? Does a foot that carries her stay on the floor and on its spot? Does anything move by a jerk, or go there and back without a reason?
+Look at her as a strict animator, from head to toes: head and neck, shoulders, elbows, each hand and its fingers, chest and back, hips, knees, ankles, feet and toes on the floor. Where does a part go into her body or her clothes, or bend as no body can? Follow the line from her feet over the hips to the head: where does she lean out of balance, and which way? Follow each foot by the dots of the floor: when is it down, when in the air, and is that one natural step, or does it float, slide, sink, or go up and down more than once? What jerks, or goes there and back without a reason? One look over each sheet is enough; do not think long.
 
-Answer with nothing but lines of this form, one for each fault, and no other words:
+Answer with nothing but one line for each fault, and no other words:
 first frame-last frame | part | kind | what is wrong in a few words, and in which picture it is seen | sure
 part is one of: head, neck, shoulders, left arm, right arm, left hand, right hand, chest, back, hips, left leg, right leg, left foot, right foot. Left and right are her own.
 kind is one of: goes into, bent wrongly, leans, floats, sinks, slides, jerks, other.
 sure is a number from 1 (perhaps) to 3 (certain).
-Name only what you see, not what might be. If nothing is wrong, answer with the one word: nothing
+If nothing is wrong, answer with the one word: nothing
 Q
 }
 
