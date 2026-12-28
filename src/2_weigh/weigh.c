@@ -62,7 +62,7 @@ static bool run(const struct anew_words *words, bool measures, char *why)
     for (int i = 0; i < count * n; i++) { const int f = i % n + first; counts[i] = f >= all.of.first && f <= all.of.last; may[i] = counts[i] && !accepted[f]; }
     for (int i = 0; i < count; i++) {
         body_take(&bodies[i][0], first, n, &moves[i]);
-        dancers[i] = (struct dancing){ &bodies[i][0], &moves[i], { all.text->dancers[i].mark_x, 0, all.text->dancers[i].mark_z }, accepted };
+        dancers[i] = (struct dancing){ &bodies[i][0], all.dancers[i].outfits > 1 ? &bodies[i][1] : NULL, &moves[i], { all.text->dancers[i].mark_x, 0, all.text->dancers[i].mark_z }, accepted };
     }
     known_take(dancers, count, n, all.text, first + all.begins, &k);
     printf(SAYS_WHICH_FRAMES "\n", all.section, all.of.first + all.begins, all.of.last + all.begins);

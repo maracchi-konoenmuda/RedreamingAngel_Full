@@ -8,9 +8,10 @@
 
 /* ---- What is wrong ---- */
 
-enum { SOUND, JUMPS, JUMPS_PULLED_BACK, JUMPS_LOW, LEAPS, LEANS, HOLDS_AND_TWISTS, ARMS_CROSS, ARMS_GO_THROUGH, ARMS_DIP, HAND_TWISTS, SINKS, SINKS_ON_ITS_WAY, FLOATS, SWINGS_INTO_ANOTHER, HURRIES, FOLDS, FOLDS_AND_TWISTS } now_does;
+enum { SOUND, JUMPS, JUMPS_PULLED_BACK, JUMPS_LOW, LEAPS, LEANS, HOLDS_AND_TWISTS, ARMS_CROSS, ARMS_GO_THROUGH, ARMS_DIP, HAND_TWISTS, SINKS, SINKS_ON_ITS_WAY, TIP_SINKS, FLOATS, SWINGS_INTO_ANOTHER, HURRIES, FOLDS, FOLDS_AND_TWISTS } now_does;
 enum { WRONG = LINDVERNE, UP_FROM = 380, UP_UNTIL = 404, LEAPS_AT = 392, LEANS_FROM = 370, LEANS_UNTIL = 416, CROSS_FROM = 350, CROSS_AT = 390 };    /* frames; both her feet stand from 370 to 420 */
-static const double A_FRAME = 1 / 60.0, PULLED = 0.2, LEAPT = 0.16, LEANT = 24, TWISTED = 165, SUNK = 0.03, FLOATED = 0.025, HURRIED = 200, DIPS = 0.6;    /* s; m; m; degrees; degrees; m; m; degrees; so much lower for each m of arm */
+static const double A_FRAME = 1 / 60.0, PULLED = 0.2, LEAPT = 0.16, LEANT = 24, TWISTED = 165, SUNK = 0.03, FLOATED = 0.025, HURRIED = 200, DIPS = 0.6, HEEL_UP = 40;    /* s; m; m; degrees; degrees; m; m; degrees; so much lower for each m of arm; degrees */
+static const double SOLE_ENDS = 0.2;                                  /* m; so far before her its flat ends, as she is built */
 static const struct place BESIDE_HER = { 0, 0, 0.85 };                /* m; from her mark to one beside the dancer in the middle, whose arm is a hand's breadth away then */
 
 /* She goes down, pushes herself off, and flies up and down as a stone does; and in the wrong one she is pulled back at the top within a few frames, as one camera misreads it. */
@@ -39,6 +40,8 @@ static struct place hips_of_her(int at)
     if (now_does == SWINGS_INTO_ANOTHER) hips = sum(hips, by(BESIDE_HER, 1 / LARGER[WRONG]));
     return hips;
 }
+/* Her right heel goes up over the front edge of the flat of its sole, which stays where it is. */
+static struct turn heel_up(int right, int f) { return round_about((struct place){ 1, 0, 0 }, now_does == TIP_SINKS && right ? HEEL_UP * (from_to(f, 372, 386) - from_to(f, 404, 418)) : 0); }
 static struct place ankle_of_her(int right, int f)
 {
     struct place at = foot_is(right, f);
@@ -49,6 +52,7 @@ static struct place ankle_of_her(int right, int f)
     if (now_does == LEAPS && !right && f >= LEAPS_AT) at.z += LEAPT * (1 - from_to(f, 420, 450));    /* back while that foot is on its way */
     if (now_does == SINKS && right) at.y -= SUNK * (from_to(f, 375, 385) - from_to(f, 405, 415));
     if (now_does == SINKS_ON_ITS_WAY && !right && f > STEPS[0][1].from && f < STEPS[0][1].until) at.y = 0.1 - SUNK * sin(PI * (f - STEPS[0][1].from) / (STEPS[0][1].until - STEPS[0][1].from));
+    if (now_does == TIP_SINKS) { const struct place edge = { 0, -built[FOOT].at.y, SOLE_ENDS - built[FOOT].at.z }; at = sum(at, off(edge, turned_by(heel_up(right, f), edge))); }
     at.y += floats_by(f);
     if (now_does == SWINGS_INTO_ANOTHER) at = sum(at, by(BESIDE_HER, 1 / LARGER[WRONG]));
     return at;
@@ -67,7 +71,7 @@ static struct turn leg_is(int b, int right, int of, int at)
     ahead = one_long(off(ahead, by(way, times_each(ahead, way))));
     struct place hinge = square_to(ahead, way), knee = sum(hip, sum(by(way, length / 2), by(ahead, aside))), x = one_long(off(hip, knee)), below = one_long(off(knee, ankle));
     struct turn thigh = to_axes(x, square_to(hinge, x), hinge), calf = to_axes(below, square_to(hinge, below), hinge);
-    return of == THIGH ? then(undone(hips), thigh) : of == CALF ? then(undone(thigh), calf) : then(undone(calf), built[b].round);
+    return of == THIGH ? then(undone(hips), thigh) : of == CALF ? then(undone(thigh), calf) : then(undone(calf), then(heel_up(right, f), built[b].round));
 }
 
 static struct turn shortest(struct place from, struct place to)      /* both 1 long */
@@ -319,6 +323,33 @@ static void soles_stay_on_the_floor(void)
     free_result(&is);
 }
 
+/* The tip of a shoe turns up, so it carries nobody; but it comes down first when a heel goes up. */
+static void tips_stay_on_the_floor(void)
+{
+    static const struct place TIP = { 0, 0.03, 0.3 };                /* m; as built, before the middle of the shoe */
+    struct place was_at[2][2];
+    for (int right = 0; right < 2; right++) for (int k = 0; k < 2; k++) {
+        struct place *corner = &PARTS[2 * right].at[2 + k];
+        was_at[right][k] = *corner;
+        *corner = (struct place){ corner->x, TIP.y, TIP.z };
+    }
+    struct result was = dance_so(TIP_SINKS), is = weighed("tip");
+    for (int moonlit = 0; moonlit < 2; moonlit++) {
+        double before = 9, after = 9;
+        for (int f = 370; f <= 420; f++) {
+            const struct posed one = at_frame(&was, WRONG, moonlit, f), two = at_frame(&is, WRONG, moonlit, f);
+            before = min(before, lowest_of_sole(&one, 1));
+            after = min(after, lowest_of_sole(&two, 1));
+        }
+        printf("the tip of her shoe is %.4f m high at the least, and %.4f before\n", after, before);
+        check(before < -0.03 && after > -0.01, "no tip of a shoe is in the floor, in neither outfit");
+    }
+    check(none_left("a sole is in the floor"), "and none is told");
+    free_result(&was);
+    free_result(&is);
+    for (int right = 0; right < 2; right++) for (int k = 0; k < 2; k++) PARTS[2 * right].at[2 + k] = was_at[right][k];
+}
+
 /* Where a bone of somebody is, as the hand of somebody sees it. So it stays if the two are held or folded, wherever they go. */
 static struct place seen_from(const struct result *r, int who, int hand, int other, int bone, int f)
 {
@@ -468,6 +499,7 @@ int main(void)
     arms_keep_their_side();
     a_joint_bends_as_joints_do();
     soles_stay_on_the_floor();
+    tips_stay_on_the_floor();
     hands_stay_folded();
     hands_stay_held();
     nobody_floats();

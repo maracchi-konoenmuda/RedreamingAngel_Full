@@ -58,6 +58,10 @@ BOTH_WAYS void w_feet(const struct weighed *w, int i, struct w_pulls *u)
             if (at.y < least) w_push(u, fig->soles[k].bone, at, -1, 0, at, vec_is(0, 1, 0), at.y - least, w->firm.floor, 1);
             if (at.y < -w->limits.in_floor) w_wrong(u, W_IN_FLOOR, -at.y);
         }
+        for (int k = side * W_EDGES / 2; k < (side + 1) * W_EDGES / 2; k++) {
+            const struct vec at = w_edge_is(fig, p, k);
+            if (at.y < -w->limits.in_floor) { w_push(u, fig->edges[k].toes > 0.5 ? toe : foot, at, -1, 0, at, vec_is(0, 1, 0), at.y + w->limits.in_floor, w->firm.floor, 1); w_wrong(u, W_IN_FLOOR, -at.y); }
+        }
     }
     if (g->floats > 0 && low.y > w->limits.floats) { w_push(u, lowest, low, -1, 0, low, vec_is(0, 1, 0), low.y - w->limits.floats, w->firm.floor, 1); w_wrong(u, W_FLOATS, low.y); }
 }

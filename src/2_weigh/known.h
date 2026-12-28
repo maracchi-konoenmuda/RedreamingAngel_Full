@@ -6,7 +6,7 @@
 #pragma once
 #include "figure.h"
 
-struct dancing { const struct body *body; const struct moves *moves; struct vec mark; const bool *accepted; };    /* one of them; moves: from the first frame of the known ones on */
+struct dancing { const struct body *body, *other; const struct moves *moves; struct vec mark; const bool *accepted; };    /* one of them; other: in her other outfit, or NULL; moves: from the first frame of the known ones on */
 struct known {
     struct weighed w;                                        /* all of it but what only the work itself needs */
     struct w_given *given;

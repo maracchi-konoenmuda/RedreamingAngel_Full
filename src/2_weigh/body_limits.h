@@ -3,7 +3,7 @@
  * Out:    the numbers, each with a name
  * Test:   tests/2_weigh/test_weigh.c
  *
- * What goes by the size of a figure is told in legs, the length from hip to ankle along the bones: 0.68 m of Dracaene, 0.86 of Eldreda with her heels. */
+ * What goes by the size of a figure is told in legs, the length from hip to ankle along the bones: 0.68 m of the smallest, 0.86 of the tallest with her heels. */
 #pragma once
 #include "weighed.h"
 
@@ -33,9 +33,10 @@ enum { FLIES_FOR = 7 };                      /* frames; who is off the floor for
 /* Why three of these are not less. flies, 0.002 m or 7 m/s2: in the small hops of Drop 1 a single frame, 5294, is up to 6.8 m/s2 off the way of a stone.
  * bent, 0.2 or 11 degrees beyond what was learned, which has 7 to spare already: of the game's clips, each held against all the others of the same dancer, 185 of 47503 frames go further than that, and 1554
  * further than 0.05; one that goes further, by 0.24, is no more than standing about, MC_Stand_Idle01_Loop. And for folded arms: W_FOLDED in src/shared/weighed_pulls.h. */
-/* From where on something is a fault, and how far it is brought back once it is one: a little further, so that it does not stop right where it is still seen. */
+/* From where on something is a fault, and how far it is brought back once it is one: a little further, so that it does not stop right where it is still seen.
+ * falls no further than 0.05: around a fault sound frames are brought back as far, and with 0.03 a raised leg swung out by 10 cm as a counterweight that nobody needed. */
 static const struct w_limits SEEN = { .slides = 0.012, .in_floor = 0.01, .falls = 0.06, .flies = 0.002, .pushed = 0.0045, .through = 0.012, .bent = 0.2, .changed = 1.25, .fast = 1.2, .floats = ON_THE_FLOOR },
-                             PULLED = { .slides = 0, .in_floor = 0.004, .falls = 0.03, .flies = 0.0001, .pushed = 0.0035, .through = 0.002, .bent = 0.1, .changed = 1, .fast = 1, .floats = 0.01 };
+                             PULLED = { .slides = 0, .in_floor = 0.004, .falls = 0.05, .flies = 0.0001, .pushed = 0.0035, .through = 0.002, .bent = 0.1, .changed = 1, .fast = 1, .floats = 0.01 };
 
 /* 1 over what counts as much as any other fault does: m; m; m; m from one frame to the next three times; m; radians; m; m. */
 static const struct w_firm FIRM = { .spot = 1 / 0.001, .heel = 1 / 0.004, .floor = 1 / 0.002, .changed = 1 / 0.001, .fast = 1 / 0.003, .falls = 1 / 0.006, .flies = 1 / 0.0002, .through = 1 / 0.003, .bent = 1 / 0.05, .tie = 1 / 0.003, .looks = 1 / 0.01 };

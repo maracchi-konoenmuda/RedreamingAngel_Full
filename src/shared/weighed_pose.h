@@ -40,6 +40,14 @@ BOTH_WAYS struct vec w_spin_back(struct vec u, struct vec turns)
 BOTH_WAYS struct vec w_on(const struct w_pose *p, int bone, struct vec at) { return plus(p->at[bone], turn_vec(p->round[bone], at)); }
 
 /* Where she is in a frame. */
+/* Where a place on a shoe is: her skin goes along with both bones, by their shares. */
+BOTH_WAYS struct vec w_edge_is(const struct w_figure *fig, const struct w_pose *p, int k)
+{
+    const struct w_edge *e = &fig->edges[k];
+    const int side = 2 * k / W_EDGES;
+    return plus(times(w_on(p, W_ON_SIDE(W_FOOT, side), e->on_foot), 1 - e->toes), times(w_on(p, W_ON_SIDE(W_TOE, side), e->on_toes), e->toes));
+}
+
 BOTH_WAYS void w_take_pose(const struct weighed *w, int i)
 {
     const struct w_figure *fig = &w->figures[i / w->frames];

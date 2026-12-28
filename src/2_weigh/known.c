@@ -65,6 +65,15 @@ static double sole_is(const struct w_figure *f, const struct w_pose *p, int side
     return low;
 }
 
+/* By how much a foot has to come up so that no part of the shoe is deeper in the floor than it may be. */
+static double comes_out(const struct w_figure *f, const struct w_pose *p, int side, double floats)
+{
+    struct vec at[W_SOLES / 2];
+    double low = sole_is(f, p, side, at);
+    for (int k = side * W_EDGES / 2; k < (side + 1) * W_EDGES / 2; k++) low = fmin(low, w_edge_is(f, p, k).y);
+    return fmax(-PULLED.in_floor - (low - floats), 0);
+}
+
 /* Where neither sole is on the floor: she jumps, or was read too high and only floats over it. */
 static void take_air(struct known *k, int her)
 {
@@ -173,10 +182,9 @@ static void take_feet(struct known *k, int her, double built[SIDES], int *room)
             struct vec middle = { 0 };
             for (int f = first; f < after; f++) middle = plus_times(middle, ball[f], 1.0 / (after - first));
             for (int f = first; f < after; f++) {
-                struct vec soles[W_SOLES / 2];
                 const struct vec off = { ball[f].x - middle.x, 0, ball[f].z - middle.z };
                 g[f].stand[side] = s;
-                g[f].ball[side] = plus((struct vec){ middle.x, ball[f].y + fmax(-PULLED.in_floor - (sole_is(&k->figures[her], &p[f], side, soles) - g[f].floats), 0), middle.z }, times(off, fmin(1, MAY_GIVE / fmax(long_is(off), 1e-9))));
+                g[f].ball[side] = plus((struct vec){ middle.x, ball[f].y + comes_out(&k->figures[her], &p[f], side, g[f].floats), middle.z }, times(off, fmin(1, MAY_GIVE / fmax(long_is(off), 1e-9))));
                 g[f].heel[side] = minus(p[f].at[W_ON_SIDE(W_FOOT, side)], p[f].at[W_ON_SIDE(W_TOE, side)]);
             }
         }
@@ -341,7 +349,7 @@ void known_take(const struct dancing *dancers, int dancer_count, int frames, con
     for (int w = 0; w < W_WAYS; w++) k->w.ways[w] = (struct vec){ cos(2 * HALF_ROUND * w / W_WAYS), 0, sin(2 * HALF_ROUND * w / W_WAYS) };
     for (int her = 0; her < dancer_count; her++) {
         const struct skeleton *s = &dancers[her].body->s;
-        figure_take(dancers[her].body, dancers[her].accepted, &k->figures[her]);
+        figure_take(dancers[her].body, dancers[her].other, dancers[her].accepted, &k->figures[her]);
         for (int side = 0; side < SIDES; side++) k->built[her][side] = s->at[s->is[on_side(TOE, side)]].y;
     }
 #pragma omp parallel

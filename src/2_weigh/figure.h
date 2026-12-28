@@ -15,5 +15,5 @@ void figure_seen(const struct body *b, const struct w_figure *f, const struct po
 /* Where her fingers begin on her palm, as her hand sees it. */
 struct vec figure_palm(const struct w_figure *f, int side);
 
-/* accepted: which frames of her dance are; learned from as her clips are. */
-void figure_take(const struct body *b, const bool *accepted, struct w_figure *f);
+/* other: she in her other outfit, whose shoes may not go into the floor either; NULL if she has one only. accepted: which frames of her dance are; learned from as her clips are. */
+void figure_take(const struct body *b, const struct body *other, const bool *accepted, struct w_figure *f);

@@ -20,13 +20,14 @@ enum { NUMBERS = 3 * (1 + WEIGHED_BONES), W_SIDES = 2 };
 enum {
     W_POINTS = 16,               /* places on her whose way through the room is looked at: how fast, and how suddenly it changes */
     W_MIDDLES = 3,               /* the first of these: hips, chest and head */
-    W_SOLES = 16,                /* places under her shoes, half of them under each */
+    W_SOLES = 16,                /* places under her shoes that carry her, half of them under each */
+    W_EDGES = 60,                /* places on her shoes, half of them on each, that come down first as a foot tilts: tips, heels and sides */
     W_ROUNDS = 24,               /* round pieces that her body is taken for */
     W_PAIRS = 160,               /* of these, which two of her own may not go through each other */
     W_WAYS = 16,                 /* over the floor, evenly round: so far she can lean each way */
     W_TIES = 4,                  /* places of hers that are held to another place, in one frame */
     W_KEPT = 6,                  /* pairs of which it is told on which side one is of the other, in one frame */
-    MOST_PUSHES = 72,            /* on one dancer in one frame */
+    MOST_PUSHES = 104,           /* on one dancer in one frame */
     W_WHOLE = 4,                 /* pulls on all of her weight in one frame */
     W_NEAR = 6,                  /* of a number in a frame, the one before and the one behind it: which two have to do with each other */
     W_HALF = 64,                 /* frames; the guess is worked out for twice as many at a time, and each frame is in two of these stretches */
@@ -40,12 +41,15 @@ struct w_place { int bone; struct vec at; };                 /* on a bone, as th
 struct w_round { int bone; struct vec from, to; double thick; };    /* all that is no further than thick from the line between these two */
 struct w_pair { int one, other; double may; };               /* which two round pieces; m, so deep they may be in each other */
 
+struct w_edge { struct vec on_foot, on_toes; double toes; };  /* a place on a shoe, as each of the two bones that carry it sees it; and the share that her toes carry, of 1 */
+
 /* How one of them is built, and what her body can. */
 struct w_figure {
     int parent[WEIGHED_BONES];
     double weight[WEIGHED_BONES], below[WEIGHED_BONES];      /* shares of 1: of each bone; and with all that hangs on it */
     struct vec middle[WEIGHED_BONES];                        /* of its weight, as the bone sees it */
     struct w_place points[W_POINTS], soles[W_SOLES], nose;
+    struct w_edge edges[W_EDGES];
     double most_changed[W_POINTS], most_fast[W_POINTS];      /* m, from one frame to the next */
     int round_count, pair_count;
     struct w_round rounds[W_ROUNDS];

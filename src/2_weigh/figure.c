@@ -93,6 +93,45 @@ static void find_soles(const struct body *b, struct w_figure *f)
     skin_free(&shoes);
 }
 
+static bool is_of_toes(const char *bone) { return strstr(bone, "Toe") != NULL; }
+
+/* However she tilts a foot, one of these places on her shoes is the lowest, or nearly: the tip if the heel is up, the end of the heel if the toes are up, the ball if she stands on it, a side if it rolls. */
+static void find_edges(const struct body *b, const struct body *other, struct w_figure *f)
+{
+    static const double TILTS[] = { -30, 0, 20, 45, 70 }, ROLLS[] = { -30, 0, 30 };    /* degrees; away from the ball, and to the side */
+    enum { OF_A_HALF = W_EDGES / 4 };
+    double best[W_EDGES];
+    for (int k = 0; k < W_EDGES; k++) {                      /* as they are if she has no shoes */
+        const struct w_place *sole = &f->soles[k * W_SOLES / W_EDGES];
+        const struct vec at = plus(b->s.at[bone_of(b, sole->bone)], turn_vec(b->s.round[bone_of(b, sole->bone)], sole->at));
+        const int side = 2 * k / W_EDGES;
+        best[k] = -INFINITY;
+        f->edges[k] = (struct w_edge){ on_bone(b, W_ON_SIDE(W_FOOT, side), at).at, on_bone(b, W_ON_SIDE(W_TOE, side), at).at, sole->bone == W_ON_SIDE(W_TOE, side) };
+    }
+    for (int outfit = 0; outfit < 2; outfit++) {
+        const struct body *is = outfit ? other : b;
+        if (!is) continue;
+        struct skin shoes;
+        skin_choose_soles(is->her, &shoes);
+        struct vector *at = room_for(shoes.count, sizeof *at);
+        skin_as_built(is->her, &shoes, at);
+        for (int i = 0; i < shoes.count; i++) {
+            const struct vec p = exactly(at[i]);
+            const int side = point_is_of(&shoes.points[i], LEFT) ? LEFT : RIGHT, half = p.z > built_at(is, TOE, side).z;
+            for (int k = 0; k < OF_A_HALF; k++) {
+                const double tilt = TILTS[k / _countof(ROLLS)] / DEGREES, roll = ROLLS[k % _countof(ROLLS)] / DEGREES;
+                const double far = cos(roll) * (sin(tilt) * (half ? p.z : -p.z) - cos(tilt) * p.y) + sin(roll) * p.x;
+                const int to = (side * 2 + half) * OF_A_HALF + k;
+                if (far <= best[to]) continue;
+                best[to] = far;
+                f->edges[to] = (struct w_edge){ on_bone(is, W_ON_SIDE(W_FOOT, side), p).at, on_bone(is, W_ON_SIDE(W_TOE, side), p).at, point_carried(is->her, &shoes, i, is_of_toes) };
+            }
+        }
+        free(at);
+        skin_free(&shoes);
+    }
+}
+
 /* ---- How thick she is ---- */
 
 enum { R_HIPS, R_BELLY, R_CHEST, R_HEAD, R_UPPER_ARM, R_FOREARM, R_PALM, R_THIGH, R_CALF, R_SHOE, R_TOES, R_OF_A_SIDE = R_TOES + 1 - R_UPPER_ARM, ROUNDS = R_UPPER_ARM + 2 * R_OF_A_SIDE };
@@ -210,12 +249,13 @@ void figure_seen(const struct body *b, const struct w_figure *f, const struct po
     }
 }
 
-void figure_take(const struct body *b, const bool *accepted, struct w_figure *f)
+void figure_take(const struct body *b, const struct body *other, const bool *accepted, struct w_figure *f)
 {
     *f = (struct w_figure){ 0 };
     find_parents(b, f);
     find_weights(b, f);
     find_soles(b, f);
+    find_edges(b, other, f);
     find_rounds(b, f);
     find_pairs(f);
     find_points(b, f);

@@ -18,7 +18,7 @@ Why it is done so, and what else was thought of: [ADR 0008](../../docs/adr/0008-
 | It says | when |
 |---|---|
 | a standing foot is off its spot | its ball is more than 2 cm from the middle of where it is while it stands |
-| a sole is in the floor | by more than 1 cm |
+| a sole is in the floor | by more than 1 cm, of the shoes of both outfits: the flat of it, and the tip, the heel and the sides, which come down first when a foot tilts |
 | a limb changes its way too suddenly, or goes too fast | by more than in Drop 1, which the game's animators made; each of 16 places on her has its own limit, told in the length of her leg. In the air hips, chest and head may do so only a third as much |
 | she would fall | the middle of her weight is further out than her feet can carry it. Whoever stands is a pendulum the wrong way up; so what counts is where her feet are now, and less and less where they were before and will be: a single step, or a fall that the other foot catches, is none |
 | her weight goes as nothing pushes it | in the air it does not fall as a stone does, by more than 7 m/s2; or on the floor it is pushed aside harder than feet can push |
@@ -39,7 +39,7 @@ Around a fault all of her may give: her hips may go elsewhere, and each of 22 bo
 
 When somebody leaves the floor and lands is told by the middle of the weight, not by the soles: it is the longest stretch that goes along one parabola. How high a jump goes follows from how long it takes, whatever her size; but none is made more than a quarter higher than it was read, as that would be another jump. It is told then as too low.
 
-Then it looks for the least that all springs together can pull. Once she goes otherwise, her feet, flights and reach are seen anew, and what is still wrong is worked at a second time. What it says in the end is what `--measure` finds in the dance that came out. If a forearm crosses the other one, it stays on its side of it; if it went through, it is led round.
+Then it looks for the least that all springs together can pull. Once she goes otherwise, her feet, flights and reach are seen anew, and what is still wrong is worked at a second time. What it says in the end is what `--measure` finds in the dance that came out. If a forearm dips through the other one and comes back, it stays on its side of it. What only slips past in under six frames, or goes from one side to the other, takes the shortest way.
 
 It is worked out for the default outfit; the other one gets the same.
 
@@ -52,7 +52,7 @@ For three sections there are about half a million numbers to find, and each has 
 | File | What it does |
 |---|---|
 | `weigh.c` | the command |
-| `figure.c` | how a dancer is built: weight, soles, thickness, and which parts may not go through each other |
+| `figure.c` | how a dancer is built: weight, soles and edges of her shoes, thickness, and which parts may not go through each other |
 | `learned.c` | how far her joints bend in what the animators made |
 | `known.c` | where each foot stands, how far her feet can carry her, when she is in the air, what she holds |
 | `passes.c` | on which side of the other a limb passes |
