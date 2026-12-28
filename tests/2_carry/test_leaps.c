@@ -4,6 +4,7 @@
 #define OWN_FOLDER "leaps"
 #include "run_carry.h"
 #include "made_up_outlines.h"
+#include "../../src/2_carry/goes_out.h"
 
 /* cm: how much somebody's bone goes quicker or slower towards the camera from one frame to the next, at most, between two moments of the section. */
 static double sharpest(const struct result *r, int bone, double from, double to)
@@ -80,6 +81,43 @@ static void a_step_as_high_as_it_was(void)
     check(as_read > 0.07 && held > 0.85 * as_read, "a step is as high as the dancer's, however long the foot is held to the floor before");
 }
 
+/* In a kick a foot points down steeply, and more so than the floor lets it. The floor lets go of it as it lifts, but not all at once. */
+static void a_foot_is_let_go(void)
+{
+    double sharp = 0, before = 0;
+    they = (struct changes){ .leaps = 0.4, .on_tip = 130 };
+    write_readings();
+    check(carry("kick") == 0, "a kick is carried over");
+    struct result r = carried("kick");
+    for (int f = frame_at(2.08); f < frame_at(2.35); f++) {
+        struct posed p = pose(&r, DRACAENE, STORED, f), q = pose(&r, DRACAENE, STORED, f + 1);
+        struct turn by_now = then(q.round[FOOT], undone(p.round[FOOT]));
+        double goes_round = 2 * atan2(sqrt(by_now.x * by_now.x + by_now.y * by_now.y + by_now.z * by_now.z), fabs(by_now.w)) * 180 / 3.14159265358979;
+        if (f > frame_at(2.08)) sharp = max(sharp, fabs(goes_round - before));
+        before = goes_round;
+    }
+    printf("  a foot that is lifted fast turns by at most %.1f degrees a frame quicker or slower\n", sharp);
+    check(sharp < 3.4, "a foot does not snap round as the floor lets go of it");
+    free_result(&r);
+    they = (struct changes){ 0 };
+    write_readings();
+}
+
+/* A hand is asked for what goes away from its shoulder, all as fast, until the arm is far too short. */
+static void an_arm_runs_out(void)
+{
+    static const double PART = 0.2, GOES = 0.015, STRAIGHT = 4;    /* m that the upper arm and the forearm are long, each; m a frame; degrees that an elbow stays bent */
+    static const double DEGREES_OF_ONE = 57.29577951308232;
+    double most = 2 * PART * cos(STRAIGHT / 2 / DEGREES_OF_ONE), bent[3] = { 0 }, sharp = 0;
+    for (int f = 0; f < 20; f++) {
+        bent[0] = bent[1], bent[1] = bent[2];
+        bent[2] = 2 * acos(goes_out(0.25 + f * GOES, most) / (2 * PART)) * DEGREES_OF_ONE;
+        if (f > 1) sharp = max(sharp, fabs(bent[2] - 2 * bent[1] + bent[0]));
+    }
+    printf("  as an arm runs out its elbow opens by at most %.1f degrees a frame quicker or slower\n", sharp);
+    check(sharp < 8 && bent[2] < 20, "a forearm does not snap as the arm runs out");
+}
+
 int main(void)
 {
     make_all();
@@ -88,6 +126,8 @@ int main(void)
     a_leap();
     one_foot_takes_over();
     a_step_as_high_as_it_was();
+    a_foot_is_let_go();
+    an_arm_runs_out();
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;
 }

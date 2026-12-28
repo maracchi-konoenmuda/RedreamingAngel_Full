@@ -139,24 +139,33 @@ static void tell_hands(const char *who, const struct went_along *w)
            w->wrist[LEFT] * DEGREES, w->wrist[RIGHT] * DEGREES);
 }
 
-/* How deep forearms and hands were in her as she is drawn, and where one still is. */
-static void tell_in(const char *who, const char *outfit, const struct went_along *w, int count, int from)    /* from: which of the timeline the first of these frames is */
+static double deepest(const struct went_along *w, int f) { return fmax(w->is_in[f][LEFT], w->is_in[f][RIGHT]); }
+/* How deep forearms and hands were in her as she is drawn, and where one still is; and whether that is because the section ends there, or because the hand is held. */
+static void tell_in(const struct dancer *d, int outfit, const struct went_along *w, const struct arm_asked asked[SIDES], struct frames of, int begins)
 {
     static const double IS_SEEN = 0.005;                     /* m; less is not told from a hand that lies on cloth */
+    const char *who = d->text->name;
     double most = 0;
-    bool *there = room_for(count, sizeof *there), *at_end = room_for(count, sizeof *at_end);
+    int count = of.last - of.first + 1, before = of.first - looked_at(of, (int)d->dances[0].clip.frames).first;    /* before: frames that asked has before the section */
+    bool goes_on[] = { of.first > 0, of.last < (int)d->dances[0].clip.frames - 1 }, any_end = false;
+    bool *there = room_for(count, sizeof *there), *at_end = room_for(count, sizeof *at_end), *held = room_for(count, sizeof *held);
     struct run run = { 0 };
-    for (int f = 0; f < count; f++) there[f] = w->is_in[f] > IS_SEEN;
-    while (next_run(there, count, &run)) for (int f = run.first; f < run.after; f++) at_end[f] = run.first < ARM_GIVES_WAY || run.after > count - ARM_GIVES_WAY;
-    for (int f = 0; f < count; f++) if (!at_end[f]) most = fmax(most, w->is_in[f]);
-    printf("  %s, %s: a forearm or hand was up to %.1f mm deep in her as she is drawn, and is %.1f now%s\n", who, outfit, w->was_in * 1000, most * 1000, at_end[0] || at_end[count - 1] ? ", but for where the section begins or ends" : "");
-    run = (struct run){ 0 };
+    for (int f = 0; f < count; f++) {
+        there[f] = deepest(w, f) > IS_SEEN;
+        for (int side = 0; side < SIDES; side++) held[f] |= w->is_in[f][side] > IS_SEEN && (asked[side].held[before + f] > 0 || asked[side].alone[before + f]);
+        at_end[f] = there[f] && !held[f] && ((goes_on[0] && f < ARM_GIVES_WAY) || (goes_on[1] && f >= count - ARM_GIVES_WAY));    /* so near to an end an arm may not go as far as it has to, or it would jump there */
+        any_end |= at_end[f];
+        if (!at_end[f]) most = fmax(most, deepest(w, f));
+    }
+    printf("  %s, %s: a forearm or hand was up to %.1f mm deep in her as she is drawn, and is %.1f now%s\n", who, OUTFIT_NAMES[outfit], w->was_in * 1000, most * 1000, any_end ? ", but for where the section begins or ends" : "");
     while (next_run(there, count, &run)) {
         double deep = 0;
-        for (int f = run.first; f < run.after; f++) deep = fmax(deep, w->is_in[f]);
-        printf("  " SAYS_STILL " IN HER: %s, %s, by up to %.1f mm from %d to %d%s\n", who, outfit, deep * 1000, run.first + from, run.after - 1 + from,
-               at_end[run.first] ? ": there it goes over into the dance beyond the section; with that in --frames too it is cured" : "");
+        bool all_at_end = true, any_held = false;
+        for (int f = run.first; f < run.after; f++) { deep = fmax(deep, deepest(w, f)); all_at_end &= at_end[f]; any_held |= held[f]; }
+        printf("  " SAYS_STILL " IN HER: %s, %s, by up to %.1f mm from %d to %d%s\n", who, OUTFIT_NAMES[outfit], deep * 1000, run.first + of.first + begins, run.after - 1 + of.first + begins,
+               any_held ? ": the hand is held there, so it does not come out" : all_at_end ? ": there it goes over into the dance beyond the section, and could go further with that in --frames too" : "");
     }
+    free(held);
     free(there);
     free(at_end);
 }
@@ -187,7 +196,7 @@ static bool chests_go_along(const wchar_t *data, const struct dance_text *text, 
         if (right && !chest_goes_along(worns[i], d->outfits, has_chest ? own : NULL, asked, of.first - worns[i][0].first, of.last - of.first + 1, went, because)) right = refuse(why, "%s: %s", d->text->name, because);
         for (int o = 0; right && has_chest && o < d->outfits; o++) tell_chest(d->text->name, OUTFIT_NAMES[o], &went[o]);
         if (right) tell_hands(d->text->name, &went[0]);
-        for (int o = 0; right && o < d->outfits; o++) tell_in(d->text->name, OUTFIT_NAMES[o], &went[o], of.last - of.first + 1, of.first + begins);
+        for (int o = 0; right && o < d->outfits; o++) tell_in(d, o, &went[o], asked, of, begins);
         for (int o = 0; o < d->outfits; o++) free(went[o].is_in);
         for (int o = OUTFITS - 1; o >= 0; o--) own_clips_close(&own[o]);
         for (int side = 0; side < SIDES; side++) {

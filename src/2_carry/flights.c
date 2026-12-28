@@ -1,7 +1,7 @@
 /* flights.c: takes a dancer who leaps evenly over the floor, from where they take off to where they land.
  * In:     what was read of a dancer; which foot stands when
  * Out:    where hips and legs are while neither foot is on the floor
- * Test:   tests/2_carry/test_carry.c
+ * Test:   tests/2_carry/test_leaps.c
  *
  * In the air nothing can push anybody: a body goes on over the floor as it took off, and only up and down does its way bend. But how far away somebody is the reading knows badly there, as no shoe on the
  * floor says it, and it may be off by 15 cm and back within half a second. So that goes evenly, and all of the body lies where it was seen in the picture, only so much nearer or further away. */

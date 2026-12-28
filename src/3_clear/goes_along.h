@@ -11,7 +11,7 @@
 struct went_along {
     double set_back, turned[SIDES], elbow[SIDES];            /* at most; m, and rad */
     double ahead[SIDES], up[SIDES], wrist[SIDES];            /* m, at most; how far each hand comes ahead of her and up; and rad, by which that bends the wrist otherwise */
-    double was_in, *is_in;                                   /* m; how deep a forearm or hand was in her clothes at most, and is in each frame. To be freed */
+    double was_in, (*is_in)[SIDES];                          /* m; how deep a forearm or hand was in her clothes at most, and is in each frame. To be freed */
 };
 
 /* worn: in the default outfit, and then in others whose dances borrow from that; own and went: one for each of them. own: NULL for whom no chest goes along: then only her arms

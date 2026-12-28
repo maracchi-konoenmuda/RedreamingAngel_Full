@@ -131,8 +131,9 @@ static double (*how_deep(struct worn *w, int first, int count))[SIDES]
     return deep;
 }
 
-/* Where an arm passes her quickly, elbow or hand may come into her elsewhere, or a few frames off. Where an arm is deeper in her than in the dance, that arm goes back to it, softly. was: of each outfit. */
-static void take_back(struct wears *all, int outfits, double (*const *was)[SIDES])
+/* Where an arm passes her quickly, elbow or hand may come into her elsewhere, or a few frames off. Where an arm is deeper in her than in the dance, that arm goes back to it, softly;
+ * and as far as both hands go as one, the other hand goes back with it. was: of each outfit; as_one: of 1, in each frame. */
+static void take_back(struct wears *all, int outfits, double (*const *was)[SIDES], const double *as_one)
 {
     enum { BACK_TRIES = 3 };
     static const double WORSE = 0.003;                       /* m; a little more than a hand may rest in clothes */
@@ -155,7 +156,8 @@ static void take_back(struct wears *all, int outfits, double (*const *was)[SIDES
         for (int o = 0; o < outfits; o++) {
             for (int f = 0; f < count; f++) for (int side = 0; side < SIDES; side++) {
                 struct arm_goes *a = &all[o].s.of[f].goes[side];
-                a->out *= 1 - worse[side][f], a->ahead *= 1 - worse[side][f], a->up *= 1 - worse[side][f];
+                double hand = fmax(worse[side][f], as_one[f] * worse[1 - side][f]);    /* an elbow goes out without its hand, so that goes back by itself */
+                a->out *= 1 - worse[side][f], a->ahead *= 1 - hand, a->up *= 1 - hand;
             }
             set_arms(&all[o]);
             press_all(&all[o].s, all[o].press, PRESS_AT_LAST);
@@ -199,18 +201,13 @@ bool chest_goes_along(struct worn *w, int outfits, const struct own_clips *own, 
         hands_find_way(all, outfits, coming);
         for (int o = 0; o < outfits; o++) elbows_out(&all[o], false);
         hands_rest(all, outfits, coming);
+        take_back(all, outfits, was, hands_as_one(coming));
         hands_end(coming);
-        take_back(all, outfits, was);
         lay_on_dance(all, outfits);
         for (int o = 0; o < outfits; o++) {
             went[o] = went_by(&all[o].s);
-            double (*is)[SIDES] = how_deep(&w[o], first, count);
-            went[o].is_in = room_for(count, sizeof *went[o].is_in);
-            for (int f = 0; f < count; f++) {
-                went[o].was_in = fmax(went[o].was_in, fmax(was[o][f][0], was[o][f][1]));
-                went[o].is_in[f] = fmax(is[f][0], is[f][1]);
-            }
-            free(is);
+            went[o].is_in = how_deep(&w[o], first, count);
+            for (int f = 0; f < count; f++) went[o].was_in = fmax(went[o].was_in, fmax(was[o][f][0], was[o][f][1]));
             free(was[o]);
         }
     }
