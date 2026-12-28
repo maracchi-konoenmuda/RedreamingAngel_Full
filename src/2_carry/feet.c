@@ -19,6 +19,7 @@ enum { LONG_STAND = 40, LEAVES_AIR = 24, IN_AIR = 4 };
 const double FOOT_IS_UP = 0.04;                      /* with less a foot that is hardly lifted beyond an end is given such frames, too */
 /* m. A longer way is a step, and lifted at least so much, and so many times its length more, up to that length. With nothing it goes along the floor if it was read so. */
 static const double NO_STEP = 0.04, LIFTS = 0.012, LIFTS_MORE = 0.09, LONGEST = 0.6;
+enum { LETS_GO = 6 };                                /* frames; a foot counts as standing until it is up to 8 cm up, and is held down until then. So fast it is as high as it was read again: over more it is low for most of a leap, over fewer it snaps up */
 /* Frames, and of 1 the last. The less it is evened, the more the hips go with each small thing that a foot is moved by; and by the last a foot counts a little even if both are in the air. */
 static const double SET_EVENED = 1.3, STANDS_EVENED = 4, HIPS_EVENED = 7, STANDS_LEAST = 0.04;
 /* Frames. Up and down the hips go as they were read, and with the feet only slowly. If the reading has a dancer too near, a foot that stands seems to be in the air, for the camera looks down on it, but the
@@ -75,17 +76,30 @@ static struct stood stood_begin(const struct vec *read, const struct stands *own
 }
 static void stood_end(struct stood *foot) { free(foot->stands.runs); free(foot->spots); free(foot->settled); }
 
-/* From one stand to the next what is added goes over evenly, and a step is lifted at least a little, but not if the foot drags. */
-static void step_over(const struct vec *ball, struct vec *by, int w, int u, double floor_is, bool drags)
+/* From one stand to the next what is added goes over evenly, and a step is lifted at least a little, but not if the foot drags. rest_from, rest_to: how far up it is moved in the middle of each of both
+ * stands; at their ends it is held down although it lifts already, and by that much no step is to be lower. */
+static void step_over(const struct vec *ball, struct vec *by, int w, int u, double rest_from, double rest_to, double floor_is, bool drags)
 {
     struct vec from = by[w], to = by[u];
-    double way = max(u - w, 1), up = -INFINITY;
+    double way = max(u - w, 1), up = -INFINITY, lets_go = fmin(LETS_GO, way / 2);
     for (int f = w; f <= u; f++) {
-        by[f] = plus_times(from, minus(to, from), eased((f - w) / way));
+        double gone = eased((f - w) / way);
+        by[f] = plus_times(from, minus(to, from), gone);
+        by[f].y = rest_from + (rest_to - rest_from) * gone + (from.y - rest_from) * (1 - eased((f - w) / lets_go)) + (to.y - rest_to) * (1 - eased((u - f) / lets_go));
         up = fmax(up, ball[f].y + by[f].y - floor_is);
     }
     double far = long_is(minus(plus(ball[u], by[u]), plus(ball[w], by[w]))), needed = far > NO_STEP && !drags ? LIFTS + LIFTS_MORE * fmin(far, LONGEST) : 0;
     for (int f = w; f <= u && up < needed; f++) by[f].y += (needed - fmax(up, 0)) * pow(sin(HALF_ROUND * (f - w) / way), 2);
+}
+
+/* How far up a foot is moved in the middle of a stand. */
+static double at_rest(const struct vec *by, struct run r)
+{
+    double *up = room_for(r.after - r.first, sizeof *up);
+    for (int f = r.first; f < r.after; f++) up[f - r.first] = by[f].y;
+    double rest = middle_of(up, r.after - r.first);
+    free(up);
+    return rest;
 }
 
 /* Whether the dance's text has a foot drag along the floor in one of these frames. */
@@ -107,7 +121,7 @@ static void set_foot_down(const struct vec *ball, const struct stood *foot, cons
     for (int i = 0; i < all.count; i++) {
         struct run r = all.runs[i];
         for (int f = r.first; f < r.after; f++) { raw[f] = minus(foot->spots[i], ball[f]); on[f] = 1; }
-        if (i) step_over(ball, raw, all.runs[i - 1].after - 1, r.first, ends->floor, said_to_drag(said, side, all.runs[i - 1].after, r.first - 1));
+        if (i) step_over(ball, raw, all.runs[i - 1].after - 1, r.first, at_rest(raw, all.runs[i - 1]), at_rest(raw, r), ends->floor, said_to_drag(said, side, all.runs[i - 1].after, r.first - 1));
     }
     if (all.count) {
         struct run first = all.runs[0], last = all.runs[all.count - 1];

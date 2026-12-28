@@ -44,6 +44,9 @@ static struct changes {                                      /* all 0: nothing i
     double camera_drifts;                                    /* pixels that all of the picture goes up, evenly from the reading's first picture to its last */
     double camera_slips;                                     /* m that the camera sinks, from 2.3 to 2.4 s of the section, and stays there */
     double neck;                                             /* degrees that neck and head are leant to their left, from 1.4 to 1.9 s of the section, and back from 2.5 s on */
+    double leaps;                                            /* m that all of them comes up in a leap, from 2.1 to 2.6 s of the section */
+    double at_once;                                          /* s; so much sooner the left foot steps aside, after the right one: by 0.15 it lifts as that one lands */
+    double right_further;                                    /* m; from its first step on, from 0.9 to 1.4 s of the section, the right foot is read so much further away */
 } they;
 
 static double soft(double x) { x = min(max(x, 0), 1); return x * x * (3 - 2 * x); }
@@ -75,6 +78,13 @@ static struct turn lies_now(struct place rests, struct place hinge, struct place
     return then(is, undone(was));
 }
 
+static const double LEAPS_FROM = 2.1, LEAPS_UNTIL = 2.6;
+static double leapt(double t)                                /* m */
+{
+    double gone = min(max((t - LEAPS_FROM) / (LEAPS_UNTIL - LEAPS_FROM), 0), 1);
+    return they.leaps * 4 * gone * (1 - gone);
+}
+
 static double bounced;                                       /* m that the hips are down now by they.bounces */
 
 static struct dancing they_dance(double t)                   /* t: s of the section; where they are is seen from their mark */
@@ -83,7 +93,7 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
     double there = from_to(t, 0.9, 2) - from_to(t, 2.7, 3.6), lifted = from_to(t, 1, 2) - from_to(t, 2.7, 3.7);
     struct turn whole = round_about((struct place){ 0, 1, 0 }, TURNED * there);
     struct place hips = { (ASIDE + they.further) * there, HIPS_HIGH - (DOWN + they.sinks) * there, 0 };
-    hips.y -= bounced;
+    hips.y += leapt(t) - bounced;
     if (they.paces) {
         struct place left = paced(t, 0), right = paced(t, 1);
         there = lifted = 0;
@@ -97,7 +107,7 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
     for (int j = J_NECK2; j <= J_HEAD; j++) { d.turned[j] = leant; d.at[j] = sum(d.at[J_NECK1], turned_by(leant, (struct place){ 0, OVER_HIPS[j] - OVER_HIPS[J_NECK1], 0 })); }
     for (int right = 0; right < 2; right++) {
         int from = right * J_RIGHT;
-        double way = right ? 1 : -1, step = right ? from_to(t, 0.9, 1.4) - from_to(t, 3.2, 3.6) : from_to(t, 1.5, 2) - from_to(t, 2.7, 3.1);
+        double way = right ? 1 : -1, step = right ? from_to(t, 0.9, 1.4) - from_to(t, 3.2, 3.6) : from_to(t, 1.5 - they.at_once, 2 - they.at_once) - from_to(t, 2.7, 3.1);
         struct place rests = { way, 0, 0 }, hinge = { 0, -way, 0 };
         /* the arms: hanging, and the left one lifted */
         double up = right ? 0 : lifted;
@@ -119,7 +129,7 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
         double high = 0.1 * sin(3.14159265358979 * step), creeps = right ? they.creeps * from_to(t, 1.95, 2.95) : 0;
         struct place hip = sum(hips, turned_by(whole, (struct place){ way * 0.09, -0.082, 0 })), ankle = { way * 0.09 + (ASIDE + they.further) * step, 0.083 + high, -creeps * (t < 3.2 ? 1 : step) };
         if (they.paces) ankle = sum((struct place){ way * 0.09, 0.083, 0 }, paced(t, right));
-        ankle.y += (they.bounces - bounced) / 2;
+        ankle.y += (they.bounces - bounced) / 2 + leapt(t);
         const struct place to_ball = { 0, -0.048, 0.13 + they.longer_feet };
         struct turn tips = round_about((struct place){ 1, 0, 0 }, right ? 0 : they.on_tip * (from_to(t, 2, 2.3) - from_to(t, 2.35, 2.65)));
         tips = then(round_about((struct place){ 0, 1, 0 }, right ? 0 : they.pivots * (from_to(t, 2.05, 2.5) - from_to(t, 2.7, 3.1))), tips);
@@ -185,6 +195,7 @@ static void read_her(int who)
             seen_by_moving_camera(at, t, seen);
             if (!j) memcpy(hips, seen, sizeof hips);
             for (int k = 0; k < 3; k++) places[p][j][k] = (float)(seen[k] + (t >= they.wrong_from && t < they.wrong_until ? hips[k] * they.wrong_away : 0));
+            if (j >= J_SHIN + J_RIGHT) places[p][j][2] += (float)(they.right_further * from_to(t, 0.9, 1.4));
             points[p][j][0] = (float)(seen[0] / seen[2] * FOCAL + MIDDLE[0]);
             points[p][j][1] = (float)(seen[1] / seen[2] * FOCAL + MIDDLE[1]);
             points[p][j][2] = 1;

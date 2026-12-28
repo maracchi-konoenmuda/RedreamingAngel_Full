@@ -5,6 +5,7 @@
 #include "onto_stored.h"
 #include "even.h"
 #include "feet.h"
+#include "flights.h"
 #include "heel.h"
 #include "legs.h"
 #include "limbs.h"
@@ -367,6 +368,7 @@ void onto_stored(struct on_stage *all, int count, const struct stored *stored, c
         struct moves ends[2];
         struct stands stands[SIDES] = { 0 };
         stands_find(&all[i].taken, leg_long(&stored->skeleton, LEFT) / READ_LEG, &all[i].said, stands);
+        flights_even(&all[i].taken, stands);
         soles_hold(&all[i].taken, stands);
         stands_free(stands);
         int hips = stored->skeleton.is[HIPS];
