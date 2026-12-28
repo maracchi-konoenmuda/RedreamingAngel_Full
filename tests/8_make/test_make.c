@@ -106,10 +106,10 @@ static void one_section(void)
     write_text(USUAL, "clips c\n");
     clear_results();
     check(make("Two") == 0, "a section is made anew by one command");
-    check(!strcmp(list, "carry earlier [Two]\nclear 110-230 chest [Two]\nswing [Two]\nclear [Two]\njoin inside [Two] kept\ncheck [Two] kept\n"),
+    check(!strcmp(list, "carry earlier [Two]\nweigh 110-230 [Two]\nclear 110-230 chest [Two]\nswing [Two]\nclear [Two]\njoin inside [Two] kept\ncheck [Two] kept\n"),
           "step after step, by the readings that the text names; the chest once, and only where it was carried over; all but the result only passed on");
     read_all(INTO "Two, made anew\\dance.txt", text, sizeof text);
-    check(strstr(text, "# carry\n# clear\n# swing\n# clear\n# join\n") != NULL, "each begins with what the one before it made");
+    check(strstr(text, "# carry\n# weigh\n# clear\n# swing\n# clear\n# join\n") != NULL, "each begins with what the one before it made");
     check(folders() == 1 && is_there(INTO "Two, made anew\\said.log"), "of all that was on the way nothing is left but what the steps said");
     check(strstr(said, "carries over ... ") && strstr(said, " s\r\n") && strstr(said, "what swing did") && strstr(said, "... and 1 more line"), "it says of each step what it did in short, and how long it took");
     for (int i = 0; i < _countof(MATTERS); i++) check(strstr(said, MATTERS[i]) != NULL, MATTERS[i]);    /* in the words of the steps themselves, from src/shared/said_words.h */
@@ -126,7 +126,7 @@ static void with_wishes(void)
     sprintf_s(text, sizeof text, "%schange 300-400 all body turn 5\n", USUAL);
     write_text(text, "clips c\n");
     clear_results();
-    check(make("Two") == 0 && !strncmp(list, "carry earlier [Two] kept\nchange [Two]\nclear 110-230 chest [Two]\n", 60), "what is wished for a section is carried out before the clothes");
+    check(make("Two") == 0 && !strncmp(list, "carry earlier [Two] kept\nchange [Two]\nweigh [Two]\nclear 110-230 chest [Two]\n", 72), "what is wished for a section is carried out before the clothes");
     check(folders() == 2 && is_there(INTO "Two, made anew, before the changes\\dance.txt") && strstr(said, "before the changes"), "the dance before the changes is kept, as they are always worked out from there");
     clear_results();
     check(make("One") == 0 && !strstr(list, "change"), "a wish for another section does nothing");
@@ -235,7 +235,7 @@ static void if_a_step_fails(void)
 
 int main(int count, char **word)
 {
-    static const char *const STEPS[] = { "read", "carry", "change", "clear", "swing", "join", "check" };
+    static const char *const STEPS[] = { "read", "carry", "change", "weigh", "clear", "swing", "join", "check" };
     char own[MAX_PATH], path[MAX_PATH];
     uint32_t dance[11] = { 0, 0, 0, 0, 0, 0, 1200 };         /* only how many frames it has is looked at */
     GetModuleFileNameA(NULL, own, sizeof own);

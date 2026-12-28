@@ -101,6 +101,8 @@ bool plan_section(struct plan *p, const struct dance_text *t, int section, int c
     else if (changes && p->count) p->steps[p->count - 1].kept = true;
     else if (changes) p->begins_kept = true;
     if (changes) add(p, (struct step){ .tool = CHANGE, .section = section, .frames = all });
+    /* Where the bodies stay nobody weighs them either. A change may reach further than what was carried over. */
+    if (carries || changes) add(p, (struct step){ .tool = WEIGH, .section = section, .frames = all, .where_carried = !changes });
     if (goes_along) add(p, (struct step){ .tool = CLEAR, .section = section, .where_carried = true, .chest = true });
     if (!goes_along || !same(carried, of)) add(p, (struct step){ .tool = CLEAR, .section = section, .frames = all });
     add(p, (struct step){ .tool = SWING, .section = section, .frames = all });

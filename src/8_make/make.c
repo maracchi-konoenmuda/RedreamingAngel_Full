@@ -18,8 +18,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const wchar_t *const PROGRAMS[TOOLS] = { L"read", L"carry", L"change", L"clear", L"swing", L"join" };
-static const char *const DOES[TOOLS] = { "reads the video", "carries over", "changes", "clears the arms", "has hair and clothes swing", "joins, and gives faces" };
+static const wchar_t *const PROGRAMS[TOOLS] = { L"read", L"carry", L"change", L"weigh", L"clear", L"swing", L"join" };
+static const char *const DOES[TOOLS] = { "reads the video", "carries over", "changes", "gives weight", "clears the arms", "has hair and clothes swing", "joins, and gives faces" };
 enum { THE_CHECK = TOOLS, KINDS };                                   /* of steps, as they are told at last */
 enum { CHECK_CANNOT = NO_MEMORY };                                  /* what check.exe ends with if it could not begin; with less it has looked, whatever it found */
 

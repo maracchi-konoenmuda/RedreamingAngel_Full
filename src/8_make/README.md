@@ -7,7 +7,7 @@
 
 It starts the steps one after another, and gives each what came out of the one before it:
 
-    carry  ->  change  ->  clear --chest  ->  swing  ->  clear  ->  join  ->  check
+    carry  ->  change  ->  weigh  ->  clear --chest  ->  swing  ->  clear  ->  join  ->  check
 
 It prints what each said in short, how long it took and how much of that it waited for the graphics card, what the check found, how long all steps of a kind took together, and where the result lies. The dance as it is does not change.
 
@@ -29,6 +29,7 @@ For Build 1, 6 s of the dance, it takes 14 s: 7 the swing, most of it Eldreda's 
 - **The other sections stay bit by bit.** Where this one ends it gives way itself.
 - **The chest** is set back once only, right where the section was carried over just before. Frames that were not carried over have it already.
 - **Changes** are carried out if the text has a line `change` for the section. As they are always worked out from the dance before them, that one is kept beside the result, in `<section>, made anew, before the changes`. Delete both together. A wish that reaches over the edge of a section is refused by `change.exe`, which says which `--frames` it needs.
+- **Weight** is given to the bodies ([`2_weigh`](../2_weigh/README.md)) where they were carried over, or if anything was changed. Where they stay as they are, as they are better than their reading, nobody weighs them either.
 - **If a step fails**, or could not be started, the check too, it stops, says which and why, and deletes all that was on the way. It deletes only what this run has made, and begins only if every folder that it will need is free.
 - **`all`** goes through the sections in the order of the song, and at last once more over the arms where two sections meet, as one section alone cannot get an arm out of clothes that is in them on both sides of its border. So chorus 2, which takes its movement from chorus 1 by a line `change`, gets the new one. To make one section alone out of such a result takes the arms at its borders back, but not those of its neighbours.
 - **One section after another**, also with `all`. Two that do not touch are done sooner side by side, 27 and 30 s instead of 42 for pre-chorus 2 and the ending. But a section begins with what the one before it became, where they meet; and a change learns from the whole dance. Only what lies between accepted frames could go side by side, and its frames would have to be put together again.

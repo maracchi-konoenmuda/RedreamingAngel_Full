@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\camera.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\camera.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\weigh.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -91,7 +91,7 @@ All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dan
 
     .\build\make.exe "Build 1"
 
-does all that the next parts tell, one step after the other: the section is carried over, changed as the dance's text wishes, its arms come out of the clothes, hair and clothes swing, it is joined with what is around it and gets its faces, and at last it is checked. It says of each step what it did, in short, and how long it took: a minute or two for a section. The result goes into a folder of its own, `data\8_carried_over\Build 1, made anew\`, and at the end stands the command that shows it. All other sections stay as they are, bit by bit, and what is accepted is never touched. `all` instead of a name makes the whole dance, in the order of the song; `--read` reads the video anew first. More in [`src/8_make/`](src/8_make/README.md).
+does all that the next parts tell, one step after the other: the section is carried over, changed as the dance's text wishes, the bodies get their weight, its arms come out of the clothes, hair and clothes swing, it is joined with what is around it and gets its faces, and at last it is checked. It says of each step what it did, in short, and how long it took: a minute or two for a section. The result goes into a folder of its own, `data\8_carried_over\Build 1, made anew\`, and at the end stands the command that shows it. All other sections stay as they are, bit by bit, and what is accepted is never touched. `all` instead of a name makes the whole dance, in the order of the song; `--read` reads the video anew first. More in [`src/8_make/`](src/8_make/README.md).
 
 Not all of the rough cut can be made again in C alone from the video: Build 1, chorus 1, hand in hand and the drops can honestly begin only with the movement as it is stored in `data/4_movement/3_shoes_on_floor`, and everything else with the readings.
 
@@ -106,6 +106,12 @@ brings that section, as it was read from the video, onto the three. The result g
     .\build\change.exe "Build 1"
 
 carries out the wishes that stand in the dance's text for that section, such as `change 2640-2800 Eldreda body turn 15`: a key pose earlier or later, a hold longer, a dancer or a part of her elsewhere, turned, larger or smaller, steps longer, an arc wider, all of it mirrored, or taken from elsewhere in the dance or from another dancer; a hand shaped as in one of the game's clips, or a moving hold after one; each by as much as is wished, and for one, two or all three. The result goes into a folder of its own, `data\8_carried_over\Build 1, changed\`. It is always worked out from the dance before any change, so a line can be altered or taken out again. How the lines are written, and how far each kind goes, stands in [`src/2_change/`](src/2_change/README.md).
+
+## Giving bodies their weight
+
+    .\build\weigh.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+
+puts right what no body can do, in all frames at once: a jump that is pulled back in the air, a foot that leaps, somebody who stands where they would fall, a forearm that goes through the other. What is sound stays bit by bit. With `--measure` it only says what is wrong. The result goes into a folder of its own, `data\8_carried_over\Build 1, weighed\`. More in [`src/2_weigh/`](src/2_weigh/README.md).
 
 ## Getting arms out of the clothes
 
@@ -167,6 +173,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Reading | the dancers' movement is read from the video, section by section | [`src/1_read/`](src/1_read/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | [`src/2_carry/`](src/2_carry/README.md) |
 | Changing | a move goes as somebody wishes: at another time, elsewhere, turned, larger, mirrored, or taken from elsewhere | [`src/2_change/`](src/2_change/README.md) |
+| Weight | bodies jump, stand and step as bodies do | [`src/2_weigh/`](src/2_weigh/README.md) |
 | Clothes | arms and hands are kept out of the clothes, and the chest goes along with the arms | [`src/3_clear/`](src/3_clear/README.md) |
 | Swing | hair and clothes swing by the dance | [`src/3_swing/`](src/3_swing/README.md) |
 | Joining | sections go on into each other, and the three get their faces | [`src/4_join/`](src/4_join/README.md) |

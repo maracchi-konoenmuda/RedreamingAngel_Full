@@ -5,8 +5,8 @@
 #pragma once
 #include "result.h"
 
-enum tool { READ, CARRY, CHANGE, CLEAR, SWING, JOIN, TOOLS };
-enum { MOST_OF_A_SECTION = 9, MOST_STEPS = MOST_SECTIONS * (MOST_OF_A_SECTION + 1), MOST_SAID = 1024 };
+enum tool { READ, CARRY, CHANGE, WEIGH, CLEAR, SWING, JOIN, TOOLS };
+enum { MOST_OF_A_SECTION = 10, MOST_STEPS = MOST_SECTIONS * (MOST_OF_A_SECTION + 1), MOST_SAID = 1024 };
 
 struct step {
     enum tool tool;
