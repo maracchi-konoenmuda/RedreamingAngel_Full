@@ -47,15 +47,15 @@ ROUND_WAYS float f3_long(struct f3 a) { return sqrtf(f3_inner(a, a)); }
 ROUND_WAYS struct f3 round_pull(struct f3 from, struct f3 to, struct f3 way, uint32_t kind)
 {
     struct f3 along = f3_mix(to, 1, from, -1), leaves = way, out = f3_is(0, 0, 0);
-    float length = f3_long(along), leaves_long, straight, far;
+    float length = f3_long(along), leaves_long, straight, off;
     if (kind == EDGE_ROUND) leaves = f3_mix(along, 1, way, -f3_inner(along, way));
     leaves_long = f3_long(leaves);
     if (kind != EDGE_STRAIGHT && length > 1e-9f && leaves_long > 1e-3f * (kind == EDGE_ROUND ? length : 1)) {
         straight = fmaxf(f3_inner(leaves, along) / (leaves_long * length), 0);
         out = f3_mix(leaves, length * (2.0f / 3) / ((1 + straight) * leaves_long), along, -1.0f / 3);
     }
-    far = f3_long(out);
-    if (far > ROUND_MOST * length) out = f3_mix(out, ROUND_MOST * length / far, out, 0);
+    off = f3_long(out);
+    if (off > ROUND_MOST * length) out = f3_mix(out, ROUND_MOST * length / off, out, 0);
     return f3_mix(f3_mix(from, 2.0f / 3, to, 1.0f / 3), 1, out, 1);
 }
 

@@ -25,7 +25,7 @@ struct finer_spot { uint32_t part, point; };    /* one of the points that lie th
 struct finer {
     uint32_t part_count, spot_count;
     struct finer_part *parts;        /* one for each of the character's */
-    struct finer_spot *spots;        /* the spots are counted through all parts, as parts touch each other */
+    struct finer_spot *spots;        /* the spots are counted through all parts, as parts touch each other. Those that a part says the place of follow each other */
     uint32_t round_count, line_count, straight_count;    /* of the ends of all edges: how many go how. For the tests, and to be told */
 };
 
@@ -34,5 +34,5 @@ void finer_make(const struct character *character, const struct edge_words *word
 void finer_free(struct finer *finer);
 
 /* Where a point is in a pose. to_stage: of each joint of its part, from the mesh to the stage; vertices: those of the part, or as an expression has shifted them.
- * The review room does the same on the graphics card, in finer.hlsl. */
+ * The review room does the same on the graphics card, in surface.hlsl. */
 struct f3 finer_place(const struct finer_part *part, const struct vertex *vertices, const struct matrix *to_stage, uint32_t point);

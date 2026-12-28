@@ -14,6 +14,9 @@ static const float SHARP_FROM = 75;          /* degrees between the two triangle
 static const float SHARP_IF_BROKEN = 25;     /* degrees; from here on an edge is sharp if whoever built her broke the light there. Below that a seam of the light is no edge to be seen */
 static const float BROKEN = 5;               /* degrees between the two normals of the file at an end of the edge; more than rounding makes of the same one */
 static const float ROUND_UP_TO = 170;        /* degrees, for what the text calls round; beyond, two sides lie on each other */
+static const uint32_t STONE = 24;            /* triangles at most of a cut stone or a spike, a small piece that touches nothing else; bent out, it would be a pebble. A button has 32 */
+static const float STONE_FROM = 50;          /* degrees: such a piece is one if any of its edges turns so far. A button of 8 sides has 45 */
+static const float CLOSE_OVER = 0.002f;      /* m; brows and lashes lie less than this over the skin of a face */
 static const float LINE_TURNS = 50;          /* degrees; a line that turns more at a spot has a corner there. A hem round a leg has 8 pieces or more, so 45 */
 
 /* ---- Triangles ---- */
@@ -41,6 +44,32 @@ static double angle_between(struct vector a, struct vector b)    /* radians */
     return atan2(vector_length(c), dot(a, b));
 }
 
+static struct vector corner_of(const struct finer_work *w, const struct piece *p, int k) { return w->vertex[p->corner[k]]->position; }
+
+static bool close_over(const struct finer_work *w, const struct piece *p, const struct piece *q)    /* the boxes round them do not lie apart */
+{
+    for (int axis = 0; axis < 3; axis++) {
+        float p_from = 1e9f, p_to = -1e9f, q_from = 1e9f, q_to = -1e9f;
+        for (int k = 0; k < 3; k++) {
+            struct vector a = corner_of(w, p, k), b = corner_of(w, q, k);
+            p_from = fminf(p_from, (&a.x)[axis]); p_to = fmaxf(p_to, (&a.x)[axis]);
+            q_from = fminf(q_from, (&b.x)[axis]); q_to = fmaxf(q_to, (&b.x)[axis]);
+        }
+        if (p_from > q_to + CLOSE_OVER || q_from > p_to + CLOSE_OVER) return false;
+    }
+    return true;
+}
+
+/* Brows and lashes are thin sheets close over the skin. If either were bent it would come through the other, and their edges would look frayed. */
+static void flatten_brows(struct finer_work *w)
+{
+    uint32_t *brows = room_for(w->pieces, sizeof *brows), count = 0;
+    for (uint32_t i = 0; i < w->pieces; i++) if (w->piece[i].on_face == FACE_BROW) { w->piece[i].flat = true; brows[count++] = i; }
+    for (uint32_t i = 0; i < w->pieces; i++)
+        for (uint32_t k = 0; k < count && w->piece[i].on_face == FACE_SKIN && !w->piece[i].flat; k++) w->piece[i].flat = close_over(w, &w->piece[i], &w->piece[brows[k]]);
+    free(brows);
+}
+
 static void take_pieces(struct finer_work *w, const struct edge_words *words, const char *who)
 {
     for (uint32_t i = 0, n = 0; i < w->her->part_count; i++) {
@@ -58,11 +87,14 @@ static void take_pieces(struct finer_work *w, const struct edge_words *words, co
             p->out = unit_vector(cross(way_between(at[0], at[1]), way_between(at[0], at[2])));
             for (int k = 0; k < 3; k++) p->size[k] = angle_between(way_between(at[k], at[(k + 1) % 3]), way_between(at[k], at[(k + 2) % 3]));
             p->are = said_of(w, words, who, p, material[t]);
+            const struct file_material *of = material[t] < w->her->material_count ? &w->her->materials[material[t]] : NULL;
             /* What lies in the eyes is flat pictures close before each other; bent, they would come through one another. */
-            p->kept = p->are == EDGES_SHARP || (material[t] < w->her->material_count && w->her->materials[material[t]].look == LOOK_EYES);
+            p->kept = p->are == EDGES_SHARP || (of && of->look == LOOK_EYES);
+            p->on_face = !of || of->look != LOOK_FACE ? NO_FACE : of->shows_through ? FACE_BROW : FACE_SKIN;
         }
         free(material);
     }
+    flatten_brows(w);
 }
 
 /* ---- Edges ---- */
@@ -112,13 +144,45 @@ static void pair_sides(struct finer_work *w, struct side *s, uint32_t count)
 /* All that hang on one edge take the same line along it, or there would be a gap: so where a flap hangs on a round surface, the edge is a line of both. */
 static void agree(const struct finer_work *w, struct side *s, uint32_t count)
 {
-    bool line = false, kept = false;
+    bool line = false, kept = false, flat = false;
     for (uint32_t i = 0; i < count; i++) {
         if (s[i].state == OPEN_EDGE && w->piece[s[i].piece].kept) s[i].state = KEPT_EDGE;
-        line |= s[i].state != ROUND_EDGE;
+        flat |= s[i].state == FLAT_EDGE || w->piece[s[i].piece].flat;
+        line |= s[i].state != ROUND_EDGE && s[i].state != FLAT_EDGE;
         kept |= s[i].state == KEPT_EDGE;
     }
-    for (uint32_t i = 0; i < count && line; i++) if (kept) s[i].state = KEPT_EDGE; else if (s[i].state == ROUND_EDGE) s[i].state = SHARP_EDGE;
+    kept |= flat && line;
+    for (uint32_t i = 0; i < count; i++) if (kept) s[i].state = KEPT_EDGE; else if (flat) s[i].state = FLAT_EDGE; else if (line && s[i].state == ROUND_EDGE) s[i].state = SHARP_EDGE;
+}
+
+static uint32_t whole_of(uint32_t *of, uint32_t spot)
+{
+    while (of[spot] != spot) spot = of[spot] = of[of[spot]];
+    return spot;
+}
+
+/* A stone stays as whoever built her cut it. A ball of 20 triangles, the fewest that anybody would take for one, turns by 42 degrees and gets round. */
+static void keep_stones(struct finer_work *w)
+{
+    struct whole { uint32_t triangles; bool turns; } *whole = room_for(w->spots, sizeof *whole);
+    uint32_t *of = room_for(w->spots, sizeof *of);
+    for (uint32_t i = 0; i < w->spots; i++) of[i] = i;
+    for (uint32_t i = 0; i < w->sides; i++) of[whole_of(of, w->side[i].high)] = whole_of(of, w->side[i].low);
+    for (uint32_t i = 0; i < w->sides; i++) {
+        const struct side *s = &w->side[i];
+        struct whole *its = &whole[whole_of(of, s->low)];
+        its->triangles += s->at == 0;
+        its->turns |= s->state == ROUND_EDGE && angle_between(w->piece[s->piece].out, w->piece[w->side[s->other].piece].out) > STONE_FROM / 360 * WHOLE_TURN;
+    }
+    for (uint32_t i = 0; i < w->sides; i++) {
+        const struct whole *its = &whole[whole_of(of, w->side[i].low)];
+        struct piece *p = &w->piece[w->side[i].piece];
+        if (its->triangles > STONE || !its->turns || p->are == EDGES_ROUND) continue;
+        p->kept = true;
+        w->side[i].state = KEPT_EDGE;
+    }
+    free(of);
+    free(whole);
 }
 
 static void find_edges(struct finer_work *w)
@@ -130,10 +194,8 @@ static void find_edges(struct finer_work *w)
             w->side[w->sides++] = (struct side){ .low = min(from, to), .high = max(from, to), .piece = n, .at = k, .from_low = from < to, .state = OPEN_EDGE, .other = NONE };
         }
     qsort(w->side, w->sides, sizeof *w->side, by_spots);
-    for (uint32_t i = 0; i < w->sides; i = end_of_group(w, i)) {
-        if (w->side[i].low != w->side[i].high) pair_sides(w, &w->side[i], end_of_group(w, i) - i);
-        agree(w, &w->side[i], end_of_group(w, i) - i);
-    }
+    for (uint32_t i = 0; i < w->sides; i = end_of_group(w, i)) if (w->side[i].low != w->side[i].high) pair_sides(w, &w->side[i], end_of_group(w, i) - i);
+    keep_stones(w);
     for (uint32_t i = 0; i < w->sides; i++) w->side_of[3 * w->side[i].piece + w->side[i].at] = i;
 }
 
@@ -147,9 +209,9 @@ static int fan_of(struct finer_work *w, int corner)
 
 static void find_fans(struct finer_work *w)
 {
-    for (uint32_t i = 0; i < 3 * w->pieces; i++) w->fan[i] = (int)i;
+    for (uint32_t i = 0; i < 3 * w->pieces; i++) { w->fan[i] = (int)i; w->out[i] = (struct vector){ 0 }; }
     for (uint32_t i = 0; i < w->sides; i++)
-        for (int low = 0; low < 2 && w->side[i].other != NONE && w->side[i].state == ROUND_EDGE; low++) {
+        for (int low = 0; low < 2 && w->side[i].other != NONE && (w->side[i].state == ROUND_EDGE || w->side[i].state == FLAT_EDGE); low++) {
             int a = fan_of(w, fan_at(&w->side[i], low)), b = fan_of(w, fan_at(&w->side[w->side[i].other], low));
             w->fan[max(a, b)] = min(a, b);
         }
@@ -169,7 +231,7 @@ struct line *finer_find_lines(const struct finer_work *w)
     struct line *lines = room_for(w->spots, sizeof *lines);
     for (uint32_t i = 0; i < w->sides; i = end_of_group(w, i)) {
         bool is_line = false, kept = false;
-        for (uint32_t k = i; k < end_of_group(w, i); k++) { is_line |= w->side[k].state != ROUND_EDGE; kept |= w->side[k].state == KEPT_EDGE; }
+        for (uint32_t k = i; k < end_of_group(w, i); k++) { is_line |= w->side[k].state != ROUND_EDGE && w->side[k].state != FLAT_EDGE; kept |= w->side[k].state == KEPT_EDGE; }
         if (!is_line || w->side[i].low == w->side[i].high) continue;
         for (int n = 0; n < 2; n++) {
             struct line *l = &lines[n ? w->side[i].high : w->side[i].low];
@@ -195,7 +257,7 @@ static struct edge_end line_end(const struct finer_work *w, const struct line *l
 
 struct edge_end finer_end_at(struct finer_work *w, const struct line *lines, const struct side *s, bool low)
 {
-    if (s->low == s->high || s->state == KEPT_EDGE) return (struct edge_end){ { 0, 0, 0 }, EDGE_STRAIGHT };
+    if (s->low == s->high || s->state == KEPT_EDGE || s->state == FLAT_EDGE) return (struct edge_end){ { 0, 0, 0 }, EDGE_STRAIGHT };
     if (s->state != ROUND_EDGE) return line_end(w, lines, low ? s->low : s->high, low ? s->high : s->low);
     struct vector out = w->out[fan_of(w, fan_at(s, low))];
     return (struct edge_end){ { out.x, out.y, out.z }, EDGE_ROUND };
@@ -205,10 +267,10 @@ static void fill_ends(struct finer_work *w)
 {
     struct line *lines = finer_find_lines(w);
     uint32_t *counts[] = { [EDGE_ROUND] = &w->to->round_count, [EDGE_LINE] = &w->to->line_count, [EDGE_STRAIGHT] = &w->to->straight_count };
-    uint32_t *first = room_for(w->her->part_count, sizeof *first);
+    for (int i = 0; i < 3; i++) *counts[i] = 0;
     for (uint32_t n = 0; n < w->pieces; n++) {
         const struct piece *p = &w->piece[n];
-        struct round_triangle *t = &w->to->parts[p->part].triangles[first[p->part]++];
+        struct round_triangle *t = &w->to->parts[p->part].triangles[n - w->first_piece[p->part]];
         for (int k = 0; k < 3; k++) {
             const struct side *next = &w->side[w->side_of[3 * n + k]], *last = &w->side[w->side_of[3 * n + (k + 2) % 3]];
             t->corner[k] = p->corner[k] - w->first[p->part];
@@ -219,13 +281,18 @@ static void fill_ends(struct finer_work *w)
         }
     }
     free(lines);
-    free(first);
+}
+
+void finer_find_ends(struct finer_work *w)
+{
+    for (uint32_t i = 0; i < w->sides; i = end_of_group(w, i)) agree(w, &w->side[i], end_of_group(w, i) - i);
+    find_fans(w);
+    fill_ends(w);
 }
 
 void finer_find_edges(struct finer_work *w, const struct edge_words *words, const char *who)
 {
     take_pieces(w, words, who);
     find_edges(w);
-    find_fans(w);
-    fill_ends(w);
+    finer_find_ends(w);
 }

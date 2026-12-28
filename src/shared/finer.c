@@ -73,7 +73,7 @@ static int by_place(const void *a, const void *b)
 
 static void find_spots(struct finer_work *w)
 {
-    uint32_t *space = find_spaces(w->her);
+    uint32_t *space = w->space = find_spaces(w->her);
     struct placed *all = room_for(w->vertices, sizeof *all);
     for (uint32_t v = 0; v < w->vertices; v++) all[v] = (struct placed){ w->vertex[v]->position, space[w->part_of[v]], v };
     qsort(all, w->vertices, sizeof *all, by_place);
@@ -85,7 +85,6 @@ static void find_spots(struct finer_work *w)
         if (found == UINT32_MAX) { found = w->spots++; w->place[found] = all[i].at; }
         w->spot[v] = found;
     }
-    free(space);
     free(all);
 }
 
@@ -94,11 +93,12 @@ static void find_spots(struct finer_work *w)
 void finer_make(const struct character *her, const struct edge_words *words, const char *who, struct finer *to)
 {
     struct finer_work w = { .her = her, .to = to };
-    uint32_t *first = room_for(her->part_count, sizeof *first);
+    uint32_t *first = room_for(her->part_count, sizeof *first), *first_piece = room_for(her->part_count, sizeof *first_piece);
     *to = (struct finer){ .part_count = her->part_count, .parts = room_for(her->part_count, sizeof *to->parts) };
     for (uint32_t i = 0; i < her->part_count; i++) {
         const struct file_part *head = her->parts[i].head;
         first[i] = w.vertices;
+        first_piece[i] = w.pieces;
         w.vertices += head->vertices;
         if (head->shown != PART_SHOWN) continue;
         to->parts[i].triangle_count = head->indices / 3;
@@ -106,6 +106,7 @@ void finer_make(const struct character *her, const struct edge_words *words, con
         w.pieces += head->indices / 3;
     }
     w.first = first;
+    w.first_piece = first_piece;
     w.vertex = room_for(w.vertices, sizeof *w.vertex);
     w.part_of = room_for(w.vertices, sizeof *w.part_of);
     w.spot = room_for(w.vertices, sizeof *w.spot);
@@ -118,8 +119,11 @@ void finer_make(const struct character *her, const struct edge_words *words, con
     w.out = room_for(3 * (size_t)w.pieces, sizeof *w.out);
     find_spots(&w);
     finer_find_edges(&w, words, who);
+    finer_keep_layers(&w);
     finer_cut_all(&w);
     free(first);
+    free(first_piece);
+    free(w.space);
     free((void *)w.vertex);
     free(w.part_of);
     free(w.spot);

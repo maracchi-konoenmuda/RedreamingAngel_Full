@@ -2,10 +2,9 @@
  * In:     src/shared/finer*.c and edge_words.c; and the dances of the three if data/ is there, or lies where the variable DATA_FOLDER says
  * Out:    ends with 1 if anything is wrong. Without the private files it says so, and only what is made up is tested */
 #include <windows.h>
-#undef far                                                   /* words of 16-bit Windows */
-#undef near
 #include "../../src/shared/finer.c"
 #include "../../src/shared/finer_edges.c"
+#include "../../src/shared/finer_layers.c"
 #include "../../src/shared/finer_points.c"
 #include "../../src/shared/edge_words.c"
 #include "../../src/shared/bone_name.c"
@@ -163,16 +162,18 @@ static void a_ball_and_a_box(void)
     finer_free(&f);
 }
 
-/* Two flat sides that lean against each other by so many degrees. */
+/* Two flat sides that lean against each other by so many degrees, cut into more strips than a stone has. */
 static float bent_at(double degrees, bool broken, const struct edge_words *words)
 {
     double a = degrees / 57.29577951;
-    struct vector p = v3(0, 0, 0), q = v3(0, 0, 0.1), l = v3(-0.1, 0, 0), k = v3(-0.1, 0, 0.1), r = v3(0.1 * cos(a), -0.1 * sin(a), 0), s = v3(0.1 * cos(a), -0.1 * sin(a), 0.1);
     struct finer f;
     begin();
     begin_part();
-    four_corners(l, k, q, p, broken ? NULL : EVEN_LIGHT);
-    four_corners(p, q, s, r, broken ? NULL : EVEN_LIGHT);
+    for (int i = 0; i < 8; i++) {
+        double from = i * 0.1, to = from + 0.1;
+        four_corners(v3(-0.1, 0, from), v3(-0.1, 0, to), v3(0, 0, to), v3(0, 0, from), broken ? NULL : EVEN_LIGHT);
+        four_corners(v3(0, 0, from), v3(0, 0, to), v3(0.1 * cos(a), -0.1 * sin(a), to), v3(0.1 * cos(a), -0.1 * sin(a), from), broken ? NULL : EVEN_LIGHT);
+    }
     finer_make(&somebody, words, "Eldreda", &f);
     float most = farthest_bent(&f);
     finer_free(&f);
@@ -187,8 +188,29 @@ static void write_words(const char *said)
     fclose(file);
 }
 
+/* A spike of so many sides on a flat bottom, like those on belts. Its sides are 58 degrees apart if there are 5 of them. */
+static float spike(int sides, const struct edge_words *words)
+{
+    struct finer f;
+    begin();
+    begin_part();
+    for (int i = 0; i < sides; i++) {
+        double a = i * 6.283185307 / sides, b = (i + 1) * 6.283185307 / sides;
+        struct vector from = v3(0.02 * cos(a), 0, -0.02 * sin(a)), to = v3(0.02 * cos(b), 0, -0.02 * sin(b));
+        triangle(from, to, v3(0, 0.03, 0), EVEN_LIGHT);
+        triangle(to, from, v3(0, 0, 0), EVEN_LIGHT);
+    }
+    finer_make(&somebody, words, "Eldreda", &f);
+    float most = farthest_bent(&f);
+    finer_free(&f);
+    return most;
+}
+
 static void what_is_sharp(void)
 {
+    check(spike(5, NULL) < 1e-7f, "a spike of few triangles stays as it was cut");
+    check(spike(16, NULL) > 1e-4f, "a cone gets round");
+
     check(bent_at(60, false, NULL) > 0.002f, "two sides that are 60 degrees apart, as those of a finger, get round");
     check(bent_at(85, false, NULL) < 1e-7f, "85 degrees stay sharp");
     check(bent_at(45, true, NULL) < 1e-7f, "45 degrees stay sharp where the light is broken too");
@@ -201,6 +223,7 @@ static void what_is_sharp(void)
     write_words("# a remark\n\nround  Eldreda   material  Clo*\nsharp  Lindverne bone Bip001 Neck\n");
     check(edge_words_open(FILE_OF_WORDS, &words, why) && words.count == 2, "a text of two lines is read");
     check(bent_at(85, true, &words) > 0.002f, "what the text calls round gets round, by its material");
+    check(spike(5, &words) > 1e-4f, "a spike too, if the text calls it round");
     write_words("round  *  material  Clo*\r\nsharp  Eld*  bone  Bip001 Neck  \r\n");
     check(edge_words_open(FILE_OF_WORDS, &words, why) && bent_at(40, false, &words) < 1e-7f, "what the text calls sharp stays, by its bone, whatever is said of its material");
     write_words("round * material Cloth\nsharp Eldreda arm L Hand\n");
@@ -211,6 +234,64 @@ static void what_is_sharp(void)
     check(edge_words_open(FILE_OF_WORDS, &words, why) && !words.count, "without a text nothing is said");
     edge_words_beside(L"C:\\some.where\\dance.txt", path, MAX_PATH);
     check(!wcscmp(path, L"C:\\some.where\\dance.edges"), "the text lies beside that of the dance");
+}
+
+/* A brow is a sheet, a little bent, close before the edge between two triangles of a ball, which is somebody's face. */
+static void a_brow(void)
+{
+    static struct file_material both[2];
+    static struct file_patch two[2];
+    struct finer f;
+    add_ball();
+    uint32_t skin = heads[0].indices;
+    four_corners(v3(-0.05, 0, 0.84), v3(0, 0, 0.8515), v3(0, 0.05, 0.8515), v3(-0.05, 0.05, 0.84), EVEN_LIGHT);
+    four_corners(v3(0, 0, 0.8515), v3(0.05, 0, 0.84), v3(0.05, 0.05, 0.84), v3(0, 0.05, 0.8515), EVEN_LIGHT);
+    both[0] = both[1] = material;
+    both[0].look = both[1].look = LOOK_FACE;
+    both[1].shows_through = 1;
+    two[0] = (struct file_patch){ 0, skin, 0 };
+    two[1] = (struct file_patch){ skin, 12, 1 };
+    heads[0].patches = 2;
+    parts[0].patches = two;
+    somebody.materials = both;
+    somebody.material_count = 2;
+    finer_make(&somebody, NULL, "Eldreda", &f);
+    float close = 0, elsewhere = 0;
+    for (uint32_t k = 0; k < f.parts[0].point_count; k++) {
+        float bent = apart(place_of(&f, 0, k), flat_place(&f, 0, k));
+        uint32_t of = f.parts[0].points[k].triangle;
+        if (of >= 20 || of == 6 || of == 15)    /* the brow, and the two behind it */
+            close = fmaxf(close, bent);
+        else elsewhere = fmaxf(elsewhere, bent);
+    }
+    check(close < 1e-7f, "a brow stays where it is, and so does the skin behind it");
+    check(elsewhere > 0.1f, "the rest of the face gets round");
+    finer_free(&f);
+}
+
+/* A limb of 8 sides, one of them flat under a sheet that lies 1 mm over it, like a patch on a sleeve. */
+static void a_sheet_over_a_limb(void)
+{
+    struct finer f;
+    const double side = 0.1 * cos(6.283185307 / 16);    /* how far the middle of a side is from the middle of the limb */
+    begin();
+    begin_part();
+    for (int i = 0; i < 8; i++) {
+        double a = (i - 0.5) * 6.283185307 / 8, b = (i + 0.5) * 6.283185307 / 8;
+        for (int k = 0; k < 2; k++) four_corners(v3(0.1 * cos(a), 0.1 * sin(a), k * 0.1), v3(0.1 * cos(b), 0.1 * sin(b), k * 0.1), v3(0.1 * cos(b), 0.1 * sin(b), k * 0.1 + 0.1), v3(0.1 * cos(a), 0.1 * sin(a), k * 0.1 + 0.1), EVEN_LIGHT);
+    }
+    begin_part();
+    four_corners(v3(side + 0.001, -0.03, 0.05), v3(side + 0.001, 0.03, 0.05), v3(side + 0.001, 0.03, 0.15), v3(side + 0.001, -0.03, 0.15), EVEN_LIGHT);
+    finer_make(&somebody, NULL, "Eldreda", &f);
+    float under = 0, elsewhere = 0;
+    for (uint32_t k = 0; k < f.parts[0].point_count; k++) {
+        struct f3 at = place_of(&f, 0, k);
+        if (at.x > 0 && fabsf(at.y) < 0.03f) under = fmaxf(under, at.x);
+        else if (at.x < 0) elsewhere = fmaxf(elsewhere, apart(at, flat_place(&f, 0, k)));
+    }
+    check(under < side + 0.0008f, "what lies under a sheet is not bent out through it");
+    check(elsewhere > 0.005f, "its other sides get round");
+    finer_free(&f);
 }
 
 /* A flat round of so many pieces, and a flat sheet; their outer edges are open. */
@@ -457,6 +538,8 @@ int main(void)
 {
     a_ball_and_a_box();
     what_is_sharp();
+    a_brow();
+    a_sheet_over_a_limb();
     hems();
     thin_cloth();
     a_tube_that_bends();
