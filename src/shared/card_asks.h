@@ -3,13 +3,14 @@
  * Out:    the questions, as functions that the library gives out in one table
  * Test:   tests/shared/test_in_body.c
  *
- * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, held_off.h, weighed*.h), counts CARD_ASKS_AS up: a library with
+ * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, held_off.h, weighed*.h, painted.h), counts CARD_ASKS_AS up: a library with
  * another number is not used. How to add a question: src/card/README.md. */
 #pragma once
 #include "both_ways.h"
 #include "held_off.h"
+#include "painted.h"
 
-enum { CARD_ASKS_AS = 3 };
+enum { CARD_ASKS_AS = 4 };
 
 /* Of places in somebody's poses: whether they are in her, and which triangle of her surface is nearest (in_body.h). One pose after another; a body and its places
  * have as many points in each. The room is the library's own, from where the card fetches things fastest. */
@@ -28,6 +29,19 @@ struct card_pushed { const struct vec *ends; const int *any; };    /* any: of ea
 /* Of dancers who are given their weight (weighed.h): one stage of the work after another (weighed_solve.h), all pieces of a stage at once. What is known of them is copied when it begins. */
 struct card_weighed;
 struct weighed;
+
+/* Of pictures (painted.h): each asks for all pixels, triangles or tiles of one, and waits for the answer. All give back false if it did not work. */
+struct card_paints {
+    bool (*cover)(const rgba *on_black, const rgba *on_white, size_t pixels, rgba *to);
+    bool (*nearest)(const uint8_t *marked, int wide, int high, struct way_there *to);
+    bool (*triangles)(const struct flat_triangle *those, int count, int wide, int high, int *first, int *how_many, uint8_t *turned);    /* of each pixel: the first that lies on it or INT_MAX, how many do, and which ways these turn */
+    bool (*along)(const struct painted *of, rgba *to);
+    bool (*even)(const struct painted *of, rgba *to);
+    bool (*flaws)(const struct painted *of, const rgba *smoothed, struct tile_flaws *to);                                              /* of each tile, those at the lower and right edge that are cut off too */
+    bool (*moved)(const struct painted *before, const struct painted *after, int64_t (*apart)[WAYS_MOVED]);                            /* the same */
+    bool (*tones)(const struct painted *before, const struct painted *after, const uint8_t *asked, struct tile_tones *to);             /* the same */
+    bool (*smaller)(const rgba *was_large, const rgba *is_large, const rgba *was_small, const uint16_t light[256], struct sizes of, rgba *to);
+};
 
 struct card_asks {
     const char *(*begin)(void);              /* NULL, or why there is no card to ask */
@@ -50,6 +64,8 @@ struct card_asks {
     bool (*weighed_scalars)(struct card_weighed *there, double *scalars);                 /* waits for all before it */
     bool (*weighed_numbers)(struct card_weighed *there, double *is);                      /* NUMBERS for each frame of each dancer */
     void (*weighed_end)(struct card_weighed *there);
+
+    struct card_paints paints;
 };
 
 /* The one function that the library gives out, by this name. NULL if it goes by another number. */

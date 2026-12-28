@@ -489,6 +489,9 @@ stretches    4_movement/stretches.txt
 # where its middle lies there, in metres to the audience's left and towards the audience.
 studio-floor 1.262 -0.12 3.53
 
+# A line "clean-colors" and a folder in data\ would show the clothes' colors as build\clean.exe cleaned them, by the lines in redreaming-angel.look.
+# There is none yet: the owner says first which places are faults.
+
 # Each dancer, and below her name: her mark, in metres from the middle of the stage to the audience's left
 # and towards the audience; the file with her, and the one with her dance; and both once more for her Moonlit
 # outfit. They come out of src/0_separate. A new try at a section changes only her dance. For the check of

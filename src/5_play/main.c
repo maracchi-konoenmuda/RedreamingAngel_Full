@@ -4,6 +4,7 @@
  * Test:   tests/5_play/test_start.c */
 #include "areas.h"
 #include "axes.h"
+#include "cleaned.h"
 #include "controls.h"
 #include "dance.h"
 #include "figure.h"
@@ -148,6 +149,7 @@ static void write_down(HWND window, double moment)
     WideCharToMultiByte(CP_UTF8, 0, title, -1, in_utf8, sizeof in_utf8, NULL, NULL);
     report_line("title %s", in_utf8);
     dance_write_down();
+    cleaned_write_down();
     timeline_write_down(window_size_of(window), song_at(), controls_mouse());
     video_write_down();
     report_line("keys %s", keys_shown() && !controls_bare() ? "shown" : "hidden");
@@ -322,6 +324,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     words_start();
     figure_start();
     dance_start(text, data);
+    cleaned_start(text, data);
     timeline_start(text, dance_length());
     for (int i = 0; i < text->dancer_count; i++)
         for (int k = 0; k < OUTFITS; k++)

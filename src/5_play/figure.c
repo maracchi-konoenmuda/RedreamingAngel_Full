@@ -3,6 +3,7 @@
  * Out:    the characters, drawn into the picture
  * Test:   tests/5_play/test_look.c */
 #include "figure.h"
+#include "cleaned.h"
 #include "dance_text.h"
 #include "head.h"
 #include "report.h"
@@ -43,7 +44,8 @@ struct figure {
         D3D12_GPU_VIRTUAL_ADDRESS vertices, joints, head;
     } *parts;
     int *textures;                            /* of each of her textures, its number on the graphics card */
-    int *texture_sets;                        /* of each material that is seen */
+    int *cleaned;                             /* the same of its cleaned colors, or of its own where there are none */
+    int *texture_sets, *clean_sets;           /* of each material that is seen, with the game's own colors and with the cleaned ones */
 };
 
 static int white, clear;
@@ -99,6 +101,21 @@ static int take_texture(struct figure *f, int32_t number, int if_none)
     return f->textures[number];
 }
 
+/* The colors of a material as they were cleaned. If they were not, those that the game has: then both sets are one. */
+static int take_cleaned(struct figure *f, int32_t number)
+{
+    if (f->cleaned[number] == NOT_TAKEN) {
+        const struct texture *texture = &f->her->textures[number];
+        struct clean_colors c;
+        if (f->in_default && texture->in_default >= 0) return f->cleaned[number] = take_cleaned(f->in_default, texture->in_default);
+        f->cleaned[number] = take_texture(f, number, white);
+        if (!cleaned_open(texture, &c)) return f->cleaned[number];
+        f->cleaned[number] = gpu_texture(c.colors, DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, c.head->wide, c.head->high, c.head->sizes, false);
+        colors_close(&c);
+    }
+    return f->cleaned[number];
+}
+
 static void take_material(struct figure *f, uint32_t number, struct paint *paint)
 {
     const struct file_material *m = &f->her->materials[number];
@@ -120,7 +137,10 @@ static void take_material(struct figure *f, uint32_t number, struct paint *paint
         set[TEXTURE_FINISH] = take_texture(f, m->finish, white);
         for (int i = 0; i < STUFFS; i++) set[TEXTURE_MATCAPS + i] = take_texture(f, m->matcaps[i], clear);    /* clear: it changes nothing */
     }
-    f->texture_sets[number] = gpu_texture_set(set);
+    f->clean_sets[number] = f->texture_sets[number] = gpu_texture_set(set);
+    const int own = set[TEXTURE_COLORS];
+    if (m->look != LOOK_DRAWN || m->texture < 0 || (set[TEXTURE_COLORS] = take_cleaned(f, m->texture)) == own) return;
+    f->clean_sets[number] = gpu_texture_set(set);
 }
 
 static void take_materials(struct figure *f)
@@ -186,9 +206,11 @@ struct figure *figure_create(const struct character *her, struct figure *in_defa
     f->in_default = in_default;
     f->parts = calloc((size_t)her->part_count + 1, sizeof *f->parts);
     f->textures = malloc(((size_t)her->texture_count + 1) * sizeof *f->textures);
+    f->cleaned = malloc(((size_t)her->texture_count + 1) * sizeof *f->cleaned);
     f->texture_sets = calloc((size_t)her->material_count + 1, sizeof *f->texture_sets);
-    if (!f->parts || !f->textures || !f->texture_sets) report_stop("There is no memory for a character.");
-    for (uint32_t i = 0; i < her->texture_count; i++) f->textures[i] = NOT_TAKEN;
+    f->clean_sets = calloc((size_t)her->material_count + 1, sizeof *f->clean_sets);
+    if (!f->parts || !f->textures || !f->cleaned || !f->texture_sets || !f->clean_sets) report_stop("There is no memory for a character.");
+    for (uint32_t i = 0; i < her->texture_count; i++) f->textures[i] = f->cleaned[i] = NOT_TAKEN;
     take_parts(f);
     take_materials(f);
     return f;
@@ -202,7 +224,9 @@ void figure_free(struct figure *f)
     free(f->parts);
     ID3D12Resource_Release(f->paints);
     free(f->textures);
+    free(f->cleaned);
     free(f->texture_sets);
+    free(f->clean_sets);
     free(f);
 }
 
@@ -288,7 +312,7 @@ static void use_material(ID3D12GraphicsCommandList *list, const struct figure *f
 {
     ID3D12GraphicsCommandList_SetGraphicsRootConstantBufferView(list, GPU_ROOT_MORE_CONSTANTS,
         ID3D12Resource_GetGPUVirtualAddress(f->paints) + material * sizeof(struct placed_paint));
-    gpu_use_texture_set(list, f->texture_sets[material]);
+    gpu_use_texture_set(list, (cleaned_shown() ? f->clean_sets : f->texture_sets)[material]);
 }
 
 /* mark: her own, other than 0. */

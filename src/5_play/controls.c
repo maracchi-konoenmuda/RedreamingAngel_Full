@@ -4,6 +4,7 @@
  * Test:   tests/5_play/test_review.c */
 #include "controls.h"
 #include "areas.h"
+#include "cleaned.h"
 #include "dance.h"
 #include "keys.h"
 #include "report.h"
@@ -157,6 +158,7 @@ static const struct key KEYS[] = {
     { L"F2", changes[0], VK_F2, change_first },
     { L"F3", changes[1], VK_F3, change_second },
     { L"F4", changes[2], VK_F4, change_third },
+    { L"C", L"shows the clothes' colors as the game has them; again, and they are the cleaned ones", 'C', cleaned_show_or_not },
     { choosing_keys, chooses, '1', choose_first },
     { L"", L"", '2', choose_second },
     { L"", L"", '3', choose_third },

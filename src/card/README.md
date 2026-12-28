@@ -7,7 +7,7 @@ This is CUDA, NVIDIA's language for its cards ([ADR 0004](../../docs/adr/0004-cu
 
     $env:WITHOUT_CARD = 1; .\build\clear.exe --chest "Intro"; $env:WITHOUT_CARD = $null
 
-Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, and [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once.
+Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once, and [`src/9_clean/`](../9_clean/README.md), which looks at every pixel of the clothes.
 
 ## The files
 
@@ -17,6 +17,7 @@ Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the che
 | `in_body.cu` | which of many places are in somebody's body, and which triangle of her surface each is nearest to |
 | `hair.cu` | pushes long hair off the surfaces that it lies on, in many frames at once |
 | `weighing.cu` | gives dancers their weight: one stage of that work after another, all frames at once |
+| `painting.cu` | goes over all pixels of a picture: which triangles lie on them, what is smoothed, what may be a fault, whether something has moved |
 | `nearest.h` | which triangle of a surface is nearest to a place, for one thread: both questions go by it |
 | `groups.cu` | puts triangles into groups of such that lie side by side, so that a whole group can be passed over at once |
 | `kept_room.h` | room on the card and beside it, which is kept from one question to the next |
@@ -28,6 +29,8 @@ And on the side of C, in [`src/shared/`](../shared/README.md):
 | `card_asks.h` | what can be asked, as a table of functions: read by both sides |
 | `card.c` | opens the library, or says why it goes on without |
 | `both_ways.h`, `held_off.h`, `weighed*.h` | what decides, written once for both: read by both sides |
+| `painted.h` | the same for pixels: what one of them becomes, and what is counted of a tile |
+| `on_pixels.c` | gives the questions about pictures to the card, or answers them on all cores |
 | `in_body.c` | gives the question to the card, or answers it on all cores. No tool asks the card that by itself |
 
 What only one step asks has its C side there: [`src/3_swing/by_card.c`](../3_swing/README.md) and [`src/2_weigh/rounds.c`](../2_weigh/README.md).

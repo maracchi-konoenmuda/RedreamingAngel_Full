@@ -60,7 +60,10 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `camera_moves.c` | how that camera moved, from the text file that `build\camera.exe` writes; and what a reading would be if it had not |
 | `npz.c`, `inflate.c` | read the files of numbers in which the earlier readings are stored |
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
-| `png.c` | has Windows write a picture as a `.png` |
+| `png.c` | has Windows write a picture as a `.png`, with or without what one can see through it, and read one |
+| `painted.h` | the pixels of a painted picture: what one of them becomes when it is smoothed, laid over or made smaller, and what is counted of a tile; for C and for the graphics card |
+| `on_pixels.c` | asks that of all pixels of a picture: the graphics card, or all cores |
+| `colors_file.c` | the cleaned colors of one texture as a file, tied to the texture that they were made from |
 | `bytes.c` | puts a file together in memory, and writes it so that nobody sees it before it is whole |
 | `in_memory.c` | what the steps of `make.exe` hand on to each other without the disk: the large files of a dance, which files are whole, how long the graphics card was asked |
 | `agreed.h` | numbers that several programs go by alike: the check's limits, and what else has to be the same |
@@ -75,6 +78,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `.character` | one character in her default outfit: bones, textures, materials, parts, face shapes, the game's clips in town, in menus, of moods and faces, and poses of the story; and settings for swinging, looking and driving | nothing |
 | `.outfit` | what is different in another outfit | the character's file that it was made with |
 | `.reading` | a dancer of the rehearsal video as the AI models read her: joints, turns and doubts; `reading_file.h` says how it is laid out | nothing |
+| `.colors` | the colors of one texture of her clothes once they are cleaned, in all sizes; `colors_file.h` says how it is laid out | the texture that it was made from |
 | `.dance` | what moves her, frame by frame, in one outfit. That of another outfit holds only what the default one's does not move | the character's or outfit's file that it was made for |
 
 Each says in its first bytes which kind and which version it is, and carries a checksum. A dance knows the checksum of the file it was made for, and is refused with any other. The dance of another outfit has to be as long as that of the default outfit, but does not say which one that is: so a new try at a section changes only the `.dance` file.

@@ -1,0 +1,31 @@
+# The colors of the three's clothes: what is never touched in their textures, and what is mended. build\clean.exe reads this file because it is called like the
+# dance's text beside it. A line is a word and what it says; one that begins with # is left out.
+#
+# TO SEE WHAT THERE IS TO MEND:   build\clean.exe --survey      It writes build\survey\survey.html, the worst first, with close-ups.
+# TO MEND A PLACE, add one line below its texture, and then:   build\clean.exe --into data\11_clean_colors
+#
+#   texture  whose lines follow, by its name in the game
+#   leave    is never touched: "all", a rectangle, or "piece" and one pixel of that piece; and why
+#   mend     along: takes the stairs out of slanted edges; even: takes out bands and the noise of packed blocks. Then "all" or a rectangle, and what lies there
+#   painted  a rectangle, the folder in data\ with a picture that a model painted for it, and what lies there
+#
+# A rectangle is its left and upper edge, its width and its height, in pixels of the texture. Skin, hair, faces and eyes need no line: the characters' files say
+# themselves where they are, and they are never touched. Round a mended place the change fades within 3 pixels, and stops at lines and hard edges.
+
+# ---- What is worn on the hips and below, and Dracaene's texture of hair and skin: left as they are ----
+
+texture Sunbringer_Body1_D
+leave piece 1268 751  worn round the hips
+texture Sunbringer_Moonlit_Body_Map1_D
+leave piece 1079 820  worn round the hips
+texture Sunbringer_Moonlit_Body_Map2_D
+leave piece 1990 1747  worn round the hips
+leave piece 56 1221  worn round the hips
+texture Lindverne_Body_Map1_D
+leave piece 1255 1439  worn round the hips
+texture Lindverne_Moonlit_Body_Map2_D
+leave piece 1077 1959  worn round the hips
+texture CampusLead_Body_Map1_D
+leave all  hair, skin and what is worn below
+texture CampusLead_Moonlit_Body_Map1_D
+leave all  hair, skin and what is worn below

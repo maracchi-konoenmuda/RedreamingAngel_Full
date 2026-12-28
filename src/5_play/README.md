@@ -46,6 +46,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `screenshot.c` | saves what is seen as a `.png` under a name of its own, and says what stands in its corner |
 | `panel.hlsli` | what the shaders of the words and of the timeline share |
 | `timeline.c`, `timeline.hlsl` | the timeline along the bottom, and which moment lies under the mouse |
+| `cleaned.c` | opens the cleaned colors of the clothes, and keeps whether they are seen or the game's own |
 | `private_files.c` | which private files are missing or cannot be used |
 | `gpu.c` | Direct3D 12: the device, and one picture after another in the window |
 | `gpu_inside.h` | what the files `gpu*.c` share, and nobody else needs |
@@ -135,7 +136,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `size 800 600` | gives the window another size |
 | `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
 | `card none`, `card real` | there is no sound card; the computer's own plays |
-| `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, the rehearsal video, whether the list of keys is shown, and whether the markings are |
+| `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, the rehearsal video, whether the list of keys is shown, whether the markings are, and whether the clothes' colors are the cleaned ones |
 | `feet` | writes down of each who is driven what she does, where the balls of her feet are, whether each is `planted` or `lifted`, which way she `faces`: 0 degrees is towards the audience, 90 towards its left; and where her `hips` are |
 | `swing` | writes down of each dancer, for each bone that has settings for swinging, how much of her clips leaves it to swing, from 0 to 1, and from where to where on the stage it lies, in metres |
 | `rate 144` | from now on there are so many pictures a second, 1 or more; at first it is 60 |

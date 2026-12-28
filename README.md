@@ -34,6 +34,7 @@ The song, the video and the characters are private and not in this repository. W
 | V | changes all dancers into Moonlit; if all wear it already, back into their default outfits |
 | F2, F3, F4 | changes Eldreda, Lindverne or Dracaene alone into Moonlit, or back |
 | H | hides all lines, numbers and writing, so that only the stage, the dancers and the rehearsal video are left; again, and all of it is back. For a clean picture of the dance alone, press F5 too |
+| C | shows the clothes in the colors that the game has; again, and they are the cleaned ones. It does something only if the dance's text names a folder of cleaned colors |
 | F5 | hides the rehearsal video, so that the dance fills the window; again, and it is back |
 | F12 | saves a screenshot of what is seen as a `.png` |
 | F1 | shows the list of all keys and mouse moves, and hides it |
@@ -131,6 +132,12 @@ has hair, capes and skirts of all three go along with the dance of that section,
 
 has hair, clothes and small bones go on in place and speed where that section begins and ends, and gives the three their faces. Who has which face when, who blinks, smiles, winks and sings stands in [`dances/redreaming-angel.faces`](dances/redreaming-angel.faces), with remarks that explain each word: one line there changes a face, and `.\build\join.exe --only faces "Chorus 1"` puts it in. The result goes into a folder of its own, `data\8_carried_over\Build 1, joined\`. More in [`src/4_join/`](src/4_join/README.md).
 
+## Cleaning the clothes' colors
+
+    .\build\clean.exe --survey
+
+looks for stairs along slanted edges, bands and the noise of packing in the colors of all clothes, and writes a page with a close-up of each place, `build\survey\survey.html`. What of it is mended stands in [`dances/redreaming-angel.look`](dances/redreaming-angel.look), a line for each place; without `--survey` the same program carries these lines out. Skin, hair and faces are never touched, and the game's own colors stay beside the new ones: C in the review room changes between them. How it goes: [`src/9_clean/`](src/9_clean/README.md).
+
 ## Finding faults
 
     .\build\check.exe "Verse 1"
@@ -181,12 +188,13 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |
 | Flow | the moves of a section are measured, and held against what they are meant to be | [`src/7_flow/`](src/7_flow/README.md) |
 | Making | one command does carrying over to checking, one after the other | [`src/8_make/`](src/8_make/README.md) |
+| Cleaning | stairs, bands and noise go out of the colors of the clothes, where the owner asks for it | [`src/9_clean/`](src/9_clean/README.md) |
 
 | Also | |
 |---|---|
 | [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a dance's text, the files of a character and of her dance, what was read of the video, and her pose |
 | [`src/card/`](src/card/README.md) | what is asked of the graphics card, in CUDA |
-| [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces` |
+| [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces`, and one with what is mended in its clothes, `.look` |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |
 | [`docs/adr/`](docs/adr/) | decisions, and why they were made |

@@ -7,7 +7,7 @@
 #include <string.h>
 
 enum { MOST_TEXTURES = 256 };             /* the three have some 10 each in every outfit */
-enum { MOST_SETS = 128 };                 /* of textures; one for each material, and the three have some 8 each */
+enum { MOST_SETS = 128 };                 /* of textures; one for each material, and one more where its colors were cleaned; the three have some 8 materials in every outfit */
 enum { PICTURE_ROOM = 4 << 20 };          /* bytes; a character's face and joints take a tenth of it */
 _Static_assert(GPU_DEPTH_VIEW == MOST_SETS * GPU_TEXTURES, "what is drawn is read from behind the sets");
 

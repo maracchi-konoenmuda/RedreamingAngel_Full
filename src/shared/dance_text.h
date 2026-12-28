@@ -113,6 +113,7 @@ struct dance_text {
     wchar_t stored_on[FILE_ROOM];        /* the figure on whose skeleton the movement is stored */
     wchar_t movement[FILE_ROOM];         /* the folder of the movement as it is, <dancer>.motion of each */
     wchar_t stretches[FILE_ROOM];        /* the stretches in which it goes onto each one's own bones; empty: it is one */
+    wchar_t clean_colors[FILE_ROOM];     /* the folder of the clothes' colors that src/9_clean cleaned; empty: all are the game's own */
     double studio_larger, studio_x, studio_z;    /* how the studio's floor lies on our stage: so many times as large, and its middle there, m. 0 if it is not said */
     int lost_count, foot_count, reach_count, elsewhere_count;
     struct lost_text lost[MOST_LOOKED_UP];
