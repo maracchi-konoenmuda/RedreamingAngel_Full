@@ -362,7 +362,7 @@ static void a_hand_comes_ahead(void)
 static void it_says_where_one_is_still_in_her(void)
 {
     they_dance_so(ELDREDA, 0, DEEP_IN_HER, 300, 640, HER_CLIPS_ARE);
-    check(run_on("dance.txt", "", "--chest Two", "ends") == 0 && strstr(said, "STILL IN HER: Eldreda, default outfit") && strstr(said, "to 509: there it goes over into the dance beyond the section"), "an arm is still in her as the section ends, and it says so");
+    check(run_on("dance.txt", "", "--chest Two", "ends") == 0 && strstr(said, "STILL IN HER: Eldreda, default outfit") && strstr(said, "to 509: there it goes over into the dance beyond the section") && !strstr(said, "is held there"), "an arm is still in her as the section ends, and it says so");
     struct result r = carried("ends");
     double jump = 0;
     for (int f = LAST - 30; f <= LAST + 1; f++) {
@@ -373,6 +373,22 @@ static void it_says_where_one_is_still_in_her(void)
     check(jump < 0.01, "and the hand does not jump there");
     free_result(&r);
     check(run_on("dance.txt", "", "--chest --frames 270-700 Two", "goes-on") == 0 && !strstr(said, "STILL IN HER"), "with the frames beyond it is out of her all the time, and nothing is said");
+}
+
+/* A hand that lies on her hip or cheek stays there, however deep the arm is, and no more frames would cure that. */
+static void a_hand_that_is_held_stays(void)
+{
+    they_dance_so(ELDREDA, 0, DEEP_IN_HER, 300, 640, HER_CLIPS_ARE "reach 250-620 left cheek\n");
+    check(run_on("dance.txt", "", "Two", "held-arms") == 0 && run_on("dance.txt", "", "--chest Two", "held") == 0, "a hand is held where the forearm is deep in her chest");
+    struct result arms = carried("held-arms"), r = carried("held");
+    double off_by = 0;
+    for (int f = FIRST; f <= LAST; f++) { struct posed a = pose(&arms, ELDREDA, 0, f), b = pose(&r, ELDREDA, 0, f); off_by = max(off_by, length_of(off(a.at[HAND], b.at[HAND]))); }
+    printf("  the held hand is %.6f m off\n", off_by);
+    check(off_by < 1e-4, "the hand is not pulled off what it touches");
+    check(strstr(said, "STILL IN HER: Eldreda, default outfit") && strstr(said, "to 509: the hand is held there") && !strstr(said, "could go further"), "it says that this is why the arm is still in her, and promises nothing");
+    const char *deep = strstr(said, "Eldreda, default outfit: a forearm");
+    check(deep && (deep = strstr(deep, "and is ")) != NULL && atof(deep + 7) > 20 && !strstr(said, "but for where the section"), "and that arm counts in how deep one is now");
+    free_result(&r); free_result(&arms);
 }
 
 /* A cuff that stands out from the arm is not to be in her either, though it hangs on a bone of its own. */
@@ -442,6 +458,7 @@ int main(void)
     an_elbow_goes_out();
     a_hand_comes_ahead();
     it_says_where_one_is_still_in_her();
+    a_hand_that_is_held_stays();
     a_cuff_too();
     only_her_arm();
     what_is_refused();
