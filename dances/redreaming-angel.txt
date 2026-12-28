@@ -361,7 +361,6 @@ change     2060-2208 Lindverne right-arm  held comes 14 goes 16
 # the two at the sides look up past the hand that they hold high. The rehearsal was filmed from low down, so whoever looked into the lens would look at the floor before the audience.
 # The long lines have them look there; the short ones on top say where the face points elsewhere, or the chin goes up, while the eyes stay on the audience as far as they can.
 # They stand below all lines that move the body, as they go by how hips and chest are then.
-# Only the deep bow of Lindverne goes further than a line look can lift the head; there the line turn after hers lifts it the rest of the way, so that she sees the audience.
 change     293-346    Eldreda    head       look audience up 4 by 0.8 comes 23 goes 22
 change     1146-2170  Eldreda    head       look audience up 4 comes 26 goes 24
 change     1490-1620  Eldreda    head       look audience up 8
@@ -376,7 +375,6 @@ change     1230-2262  Lindverne  head       look audience up 4 comes 32
 change     1646-1684  Lindverne  head       look audience up 14
 change     2026-2070  Lindverne  head       look audience left 12 up 4
 change     2096-2150  Lindverne  head       look audience up 13
-change     2160-2220  Lindverne  head       turn 34 own-left comes 18 goes 18
 change     286-400    Dracaene   head       look audience up 4 by 0.85 comes 36 goes 24
 change     590-650    Dracaene   head       look audience up 4 by 0.7 comes 22 goes 24
 change     688-756    Dracaene   head       look audience up 4 by 0.8 comes 18 goes 18
