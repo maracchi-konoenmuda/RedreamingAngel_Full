@@ -17,7 +17,6 @@
  * Coming in or going out over fewer frames she is seen to be pulled from the one dance into the other, over more less of the section is as it was read. */
 static const double COMES_FROM = IN_FROM, COMES = IN_OVER, GOES = OUT_FROM, GONE_BEFORE = OUT_BEFORE;
 static const double GOES_LATER = 0.6;                                          /* of how much later a bone comes in than her hips. By 1 the hands would not be gone by the end */
-static const double NECK_WITH_HEAD = 0.5;                                      /* of the way from the chest to the head, by which a neck is turned: the reading has it too stiff */
 static const double HAND_CALMED = 0.035;                                       /* s; an upper arm half as much. By more a quick hand gets round corners, by less it goes on shaking */
 enum { STANDS_AT_LEAST = 6, STEPS_AT_LEAST = 6 };                              /* frames: a shorter stand near the edge does not hold a foot back, and after a later one no time is left for a step */
 enum { SPEED_IN = 12, SPEED_OUT = 10, SPEED_LASTS = 18 };                      /* frames in which what is left of a difference at the edges goes, and of another speed there: over fewer it is seen as a jerk */
@@ -96,10 +95,8 @@ static struct quat held_out(const struct skeleton *s, int part)
 /* How each part is turned in the room; near the ends it goes over into the movement as it is. NULL for one that goes by what it hangs on. */
 static void take_world(const struct skeleton *s, const struct taken *t, struct quat *const as_it_is[PARTS_OF_BODY], struct stretch of, struct quat *world[PARTS_OF_BODY])
 {
-    struct quat *neck = room_for(t->count, sizeof *neck);
-    for (int f = 0; f < t->count; f++) neck[f] = mix_quats(near_to(t->turns[SPINE2][f], t->turns[HEAD][f]), t->turns[HEAD][f], NECK_WITH_HEAD);
     for (int part = 0; part < PARTS_OF_BODY; part++) {
-        const struct quat *read = part == NECK ? neck : t->turns[part];
+        const struct quat *read = t->turns[part];
         if (!read) continue;
         struct quat own = both(held_out(s, part), s->round[s->is[part]]);
         world[part] = room_for(t->count, sizeof *world[part]);
@@ -107,7 +104,6 @@ static void take_world(const struct skeleton *s, const struct taken *t, struct q
         turns_same_way_round(world[part], t->count);
         for (int f = 0; f < t->count; f++) world[part][f] = mix_quats(as_it_is[part][f], world[part][f], how_much(of, part, f));
     }
-    free(neck);
 }
 
 /* ---- Hips and feet ---- */

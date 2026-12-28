@@ -476,6 +476,31 @@ static void who_stands_still_does_not_twitch(void)
 }
 
 /* Whoever turns on the ball of a foot keeps that ball on its spot, and the ankle swings round it. A flat shoe is longer than one with a high heel, so the dancer's ankle swings wider than ours. */
+/* The neck of the reading is two bones, and ours is one: that has to point where both do together. */
+static void leans_the_neck(void)
+{
+    double least = 1000, most = 0;
+    they.neck = 30;
+    write_readings();
+    check(carry("neck") == 0, "a dancer can lean the head");
+    struct result r = carried("neck");
+    for (int who = 0; who < THREE && r.movements[who].at; who++) {
+        struct place goes[2];
+        for (int i = 0; i < 2; i++) {
+            struct posed p = pose(&r, who, 0, frame_at(i ? 2.2 : 1.2));
+            goes[i] = turned_by(undone(p.round[SPINE2]), one_long(off(p.at[HEAD], p.at[NECK])));
+        }
+        double leant = acos(min(goes[0].x * goes[1].x + goes[0].y * goes[1].y + goes[0].z * goes[1].z, 1)) * 180 / 3.14159265358979;
+        least = min(least, leant);
+        most = max(most, leant);
+    }
+    printf("  a neck that leans by %.0f degrees leans by %.1f to %.1f\n", they.neck, least, most);
+    check(least > 0.95 * they.neck && most < 1.05 * they.neck, "a neck bends as far as the dancer's");
+    free_result(&r);
+    they.neck = 0;
+    write_readings();
+}
+
 static void turns_on_the_ball_of_a_foot(void)
 {
     double aside = 0, slides = 0, turned = 0;
@@ -702,6 +727,7 @@ int main(void)
     a_step_over_a_border();
     on_the_tip_of_a_foot();
     who_stands_still_does_not_twitch();
+    leans_the_neck();
     turns_on_the_ball_of_a_foot();
     crosses_the_feet_far_away();
     lifted_at_its_ends();

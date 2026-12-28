@@ -38,6 +38,7 @@ static struct changes {                                      /* all 0: nothing i
     double longer_feet;                                      /* m that it is further from the ankle to the ball of a foot, as on flat shoes */
     int paces;                                               /* 1: they pace to their right and back instead, and cross their feet on the way */
     double pivots;                                           /* degrees that the left foot turns on its ball, from 2.05 to 2.5 s of the section; back as it steps back */
+    double neck;                                             /* degrees that neck and head are leant to their left, from 1.4 to 1.9 s of the section, and back from 2.5 s on */
 } they;
 
 static double soft(double x) { x = min(max(x, 0), 1); return x * x * (3 - 2 * x); }
@@ -84,6 +85,8 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
     for (int j = 0; j < JOINTS; j++) { d.turned[j] = whole; d.at[j] = hips; }
     static const double OVER_HIPS[J_SHOULDER] = { 0, 0.1, 0.2, 0.3, 0.45, 0.5, 0.55 };
     for (int j = 0; j < J_SHOULDER; j++) d.at[j].y += OVER_HIPS[j];
+    struct turn leant = then(round_about((struct place){ 0, 0, 1 }, -they.neck * (from_to(t, 1.4, 1.9) - from_to(t, 2.5, 3))), whole);
+    for (int j = J_NECK2; j <= J_HEAD; j++) { d.turned[j] = leant; d.at[j] = sum(d.at[J_NECK1], turned_by(leant, (struct place){ 0, OVER_HIPS[j] - OVER_HIPS[J_NECK1], 0 })); }
     for (int right = 0; right < 2; right++) {
         int from = right * J_RIGHT;
         double way = right ? 1 : -1, step = right ? from_to(t, 0.9, 1.4) - from_to(t, 3.2, 3.6) : from_to(t, 1.5, 2) - from_to(t, 2.7, 3.1);
