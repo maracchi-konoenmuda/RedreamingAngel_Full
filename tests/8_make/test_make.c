@@ -113,6 +113,8 @@ static void one_section(void)
     check(folders() == 1 && is_there(INTO "Two, made anew\\said.log"), "of all that was on the way nothing is left but what the steps said");
     check(strstr(said, "carries over ... ") && strstr(said, " s\r\n") && strstr(said, "what swing did") && strstr(said, "... and 1 more line"), "it says of each step what it did in short, and how long it took");
     for (int i = 0; i < _countof(MATTERS); i++) check(strstr(said, MATTERS[i]) != NULL, MATTERS[i]);    /* in the words of the steps themselves, from src/shared/said_words.h */
+    const char *took = strstr(said, "How long each step took:");
+    check(took && strstr(took, "has hair and clothes swing") && strstr(took, "the check") && strstr(took, " s, in 2 times"), "and at last how long all of a kind took together");
     check(strstr(said, "2 FAULTS") && strstr(said, "at frame 7") && !strstr(said, "Soles"), "and of the check what is beyond a limit");
     check(strstr(said, "Two, made anew\\dance.txt\"") != NULL, "and how to see it");
     check(make("Two") != 0 && strstr(said, "nothing is written over") && !list[0], "nothing is written over");
