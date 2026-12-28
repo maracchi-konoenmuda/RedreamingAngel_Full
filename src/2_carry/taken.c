@@ -308,6 +308,7 @@ bool taken_make(const struct seen *parts, int count, const struct studio *studio
     }
     if (right) {
         t->feet /= t->legs;
+        t->eye = studio->height / t->legs;
         into_frames(&all, studio, begins, of, t);
     }
     for (int k = 0; k < count; k++) {
