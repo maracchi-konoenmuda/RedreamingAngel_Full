@@ -78,7 +78,7 @@ static bool make_turn(struct change *c, const char *words, char *why)
         change_pose_at(c, about, &p);
         pivot = p.at[hips];
     }
-    for (int part = 0; right && part < (whole ? 1 : CHANGED_PARTS); part++) {    /* what hangs on the hips turns with them, and not once more */
+    for (int part = 0; right && part < (whole ? 1 : CHANGES_LEFT_FOOT); part++) {    /* what hangs on the hips turns with them, and not once more */
         if (!change_asks(c, part) || (part >= CHANGES_LEFT_HAND && change_asks(c, CHANGES_LEFT_ARM + side_of(part)))) continue;
         right = read_turn(c, &p, words, part, lines, why);
         for (int f = 0; right && f < c->count; f++) {

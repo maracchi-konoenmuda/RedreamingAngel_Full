@@ -20,6 +20,7 @@ enum how_it_comes {
     SOFTLY,
     BY_ITSELF,                       /* the kind sees to it, and lay.c lays it on wholly */
     PART_BY_PART,                    /* the same, but in the frames that comes and goes say, as one part goes before the other */
+    FRAME_BY_FRAME,                  /* the kind makes its own share of it in each frame, as what lies between both ends would leave the floor; else as SOFTLY, and so never so fast that it jumps */
 };
 /* What feet do that stand. */
 enum feet_do {
@@ -38,6 +39,7 @@ struct kind {
     bool (*make)(struct change *c, const char *words, char why[REASON_ROOM]);    /* false: it cannot be, and why */
     bool goes_by_a_pose;             /* and so about, which names one, says something */
     bool moves_ends;                 /* it says where a hand or a foot goes, which the arm or the leg carries: a hand alone cannot */
+    bool turns_feet;                 /* it knows what a foot alone does; all others take a foot with its leg */
 };
 const struct kind *kind_called(const char *word);    /* NULL if there is none */
 void kinds_name(char *to, size_t room);              /* all of their words */
