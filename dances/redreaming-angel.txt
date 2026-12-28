@@ -196,10 +196,14 @@ change     284-352  Eldreda   arms       place up 0.015 comes 22 goes 22
 change     362-560  Eldreda   left-arm   size 0 about 540 comes 24 goes 30
 # As the open hand pushes forward it was read sinking at once; the dancer's stays at the height of her chest a little longer.
 change     376-470  Eldreda   right-arm  place up 0.045 comes 14 goes 30
+# It says stop: the palm is pushed ahead, the fingers up, and it lets go only as she bows down.
+change     372-474  Eldreda   right-hand bend back 65 comes 12 goes 60
 # The arm raised to the sky was read leaning forward and with the elbow far out. The dancer's goes up beside the head, and as the hand opens she pushes it up, nearly straight.
 change     548-1158 Eldreda   right-arm  place own-back 0.05 up 0.03 comes 36 goes 24
 change     682-1158 Eldreda   right-arm  place own-back 0.05 up 0.08 own-left 0.04 comes 22 goes 24
 change     770-1158 Eldreda   right-arm  place up 0.03 comes 90 goes 24
+# At its end the palm is pushed up to the sky, the fingers a little behind her.
+change     690-1154 Eldreda   right-hand palm own-front+own-front+up fingers up+up+own-back comes 14 goes 18
 # As Dracaene's dancer passes before hers, the reading takes the arm raised there for Eldreda's right one. In the mirror hers stays low and level.
 change     2000-2066 Eldreda   right-arm  size 0 about 2016 comes 16 goes 18
 # It trails a little as she turns to the audience.
