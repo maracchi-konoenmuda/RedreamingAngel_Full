@@ -39,7 +39,7 @@ while IFS= read -r file; do
 
     # 3. Every code file says what it does, and names a test that exists.
     case "$lower" in
-        src/*.c|src/*.h|src/*.hlsl|src/*.hlsli|src/*.py)
+        src/*.c|src/*.h|src/*.hlsl|src/*.hlsli|src/*.cu|src/*.py)
             top=$(git show ":$file" | head -n 15 | tr -d '\r')
             for label in In: Out: Test:; do
                 printf '%s\n' "$top" | grep -Eq "^[ */#]*$label" || fault "$file" "its opening lines lack \"$label\""
