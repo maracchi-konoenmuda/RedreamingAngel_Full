@@ -123,23 +123,33 @@ moving-hold  5700
 #   change 2659-2703 all arms arc 1.3
 #   change 2655-2745 Lindverne body mirror
 #   change 2655-2745 Dracaene body take from Eldreda
-# Two more kinds go by the clips that the game's animators made for her, which are named by how they end: a hand is shaped as in one frame
+# Three more kinds go by the clips that the game's animators made for her, which are named by how they end: a hand is shaped as in one frame
 # of a clip, as its left or its right one if that is said; and life makes a moving hold as in a clip in which she stands, from
 # that frame of it on as the dance begins. What begins with the dance's first frame is there at once:
 #   change 2620-2800 all left-arm hand Dancing01_Loop 405 left comes 8 goes 20
 #   change 2640-2800 Eldreda body life MC_Idle_Loop 80 by 0.7
+# And she stands as upright as in such a clip, if she is compared with it in some frames in which she stands calmly; with sideways behind
+# them only to her sides:
+#   change 2600-2960 Eldreda body stand MC_Idle_Loop at 2640-2800
 # In a text that came out of that, "changed" and "changed-by" say what is in the dance, "made" from which dance frames were
 # made, and "chest-done" where the chest goes along already; no hand writes these.
 #
 # Intro. All three stand with both fists together before the chest, breathing as each does in her own standing clip, but not all at once.
 # Then one hand opens, flat and spread, closes again from the little finger on, and opens once more high up; the other stays a fist. The
 # frames are those of the dancers in the video. The fist and the open hand are those of the game's animators, in the clip of Drop 1.
-# The AI model has all three hold the upper back some 12 degrees further back than they do in their own standing clips, whichever way they face. On
-# high heels the neck then is behind the heels, and most of all Eldreda, who is the tallest, seems to tip over backwards. So the back comes forward,
-# also while they turn round, and the head goes back a part of that, to look where it looked. In profile both also tilt towards the camera.
-change     0-745    all       chest      turn -8 own-left goes 30
-change     0-745    all       head       turn 5 own-left goes 30
-change     0-325    Eldreda,Lindverne  chest  turn -4 left goes 40
+# The AI model reads all three tilted: the upper back some 12 degrees further back than in their own standing clips, and before the turn all of the back
+# towards the camera, which looks up from below. So each stands as upright as in the clip in which they stand: by the frames before the turn, by those
+# between turn and bow, and by those after the bow. As they look up at the raised hand then, only what tilts a head to the side is taken out there.
+# Dracaene tilts otherwise only as they land from the turn, and so goes over later than the others.
+change     0-325    Eldreda,Lindverne  body  stand MC_Idle_Loop at 10-280 goes 40
+change     0-350    Dracaene  body       stand MC_Idle_Loop at 10-280 goes 30
+change     285-560  Eldreda   hips,chest stand MC_Idle_Loop at 345-390 comes 40 goes 40
+change     285-560  Lindverne hips,chest stand MC_Idle_Loop at 345-372 comes 40 goes 40
+change     320-560  Dracaene  hips,chest stand MC_Idle_Loop at 345-372 comes 30 goes 40
+change     285-745  Eldreda,Lindverne  head  stand MC_Idle_Loop at 345-372 comes 40 goes 30
+change     320-745  Dracaene  head       stand MC_Idle_Loop at 345-372 comes 30 goes 30
+change     520-745  all       hips,chest stand MC_Idle_Loop at 560-680 comes 40 goes 30
+change     520-745  all       head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
 # Dracaene's legs are short for the size of her shoes, so that the dancer's narrow crossing has the one go through the other. So she stands a little
 # further back until she turns, and her right foot goes round behind the left one, as the dancer's does, with more room.
 change     0-326    Dracaene  body       place back 0.05 goes 46

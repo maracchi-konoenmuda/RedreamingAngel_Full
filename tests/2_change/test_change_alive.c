@@ -1,4 +1,4 @@
-/* test_change_alive.c: has hands take the shape of a clip, and a pose that is held live as she does where she stands, and looks from outside whether they do, and nothing else.
+/* test_change_alive.c: has hands take the shape of a clip, and a pose that is held live and be as upright as where she stands, and looks from outside whether they do, and nothing else.
  * In:     build/change.exe, and made-up dancers who have two such clips
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_alive"
@@ -124,6 +124,86 @@ static void not_all_at_once(void)
     free_result(&r);
 }
 
+/* ---- As upright as in the clip ---- */
+
+/* She is made to tilt first: hips to her side, back to her front and aside, and hips off her feet. In the clip she stands with straight hips over her feet, and leans from the first spine bone on. */
+#define TILTED "change 275-505 Eldreda hips turn 7 own-front\nchange 275-505 Eldreda hips place own-left 0.03\nchange 275-505 Eldreda chest turn 12 front\nchange 275-505 Eldreda head turn 9 own-front\n"
+enum { FROM_THERE = 300, TO_THERE = 480 };
+static const enum bone UPWARDS[][2] = { { SPINE, SPINE1 }, { SPINE1, SPINE2 }, { SPINE2, NECK }, { NECK, HEAD } };
+
+static struct place as_she_faces(struct place way, int f) { return turned_by(undone(faces(yaw(f))), way); }
+static struct place hips_off_feet(const struct posed *p, int f)
+{
+    return as_she_faces(off(by(sum(p->at[THIGH], p->at[THIGH + RIGHT]), 0.5), by(sum(p->at[FOOT], p->at[FOOT + RIGHT]), 0.5)), f);
+}
+static struct place points_to(const struct posed *p, int k, int f)      /* 0: where up is for her hips; then each bone of her back to the next */
+{
+    struct place way = k ? off(p->at[UPWARDS[k - 1][1]], p->at[UPWARDS[k - 1][0]]) : turned_by(p->round[ALL], (struct place){ 0, 1, 0 });
+    return one_long(as_she_faces(way, f));
+}
+static struct place in_that_clip(int k) { return turned_by(round_about((struct place){ 1, 0, 0 }, k < 2 ? 0 : LEANS), (struct place){ 0, 1, 0 }); }
+enum { POINTING = _countof(UPWARDS) + 1 };
+struct on_the_whole { struct place ways[POINTING], hips; };
+static struct on_the_whole on_the_whole(const struct result *r, int outfit)
+{
+    struct on_the_whole all = { 0 };
+    for (int f = FROM_THERE; f <= TO_THERE; f++) {
+        struct posed p = at_frame(r, ELDREDA, outfit, f);
+        for (int k = 0; k < POINTING; k++) all.ways[k] = sum(all.ways[k], points_to(&p, k, f));
+        all.hips = sum(all.hips, by(hips_off_feet(&p, f), 1.0 / (TO_THERE - FROM_THERE + 1)));
+    }
+    return all;
+}
+static struct turn turned_as_she_faces(const struct posed *is, const struct posed *was, int bone, int f)
+{
+    return then(undone(faces(yaw(f))), then(then(is->round[bone], undone(was->round[bone])), faces(yaw(f))));
+}
+
+static void she_stands_as_in_the_clip(void)
+{
+    static const enum bone SEEN[] = { ALL, SPINE1, HEAD };
+    struct result tilted = changed(TILTED, "tilted"), r = changed(TILTED "change 275-505 Eldreda body stand Breath_Loop at 300-480\n", "upright");
+    double off_clip = 0, off_feet = 0, unsteady = 0, sways = 0, feet = 0;
+    for (int outfit = 0; outfit < 2; outfit++) {
+        struct on_the_whole is = on_the_whole(&r, outfit);
+        for (int k = 0; k < POINTING; k++) off_clip = fmax(off_clip, degrees_between(is.ways[k], in_that_clip(k)));
+        off_feet = fmax(off_feet, hypot(is.hips.x, is.hips.z));
+        struct posed first = at_frame(&r, ELDREDA, outfit, FROM_THERE), first_was = at_frame(&tilted, ELDREDA, outfit, FROM_THERE);
+        struct place goes = off(hips_off_feet(&first, FROM_THERE), hips_off_feet(&first_was, FROM_THERE));
+        for (int f = FROM_THERE; f <= TO_THERE; f += 5) {
+            struct posed p = at_frame(&r, ELDREDA, outfit, f), was = at_frame(&tilted, ELDREDA, outfit, f);
+            for (int k = 0; k < _countof(SEEN); k++) unsteady = fmax(unsteady, off_by(turned_as_she_faces(&p, &was, SEEN[k], f), turned_as_she_faces(&first, &first_was, SEEN[k], FROM_THERE)));
+            struct place now = off(off(hips_off_feet(&p, f), hips_off_feet(&was, f)), goes);
+            sways = fmax(sways, hypot(now.x, now.z));
+            for (int right = 0; right < 2; right++) feet = fmax(feet, length_of(off(p.at[FOOT + right * RIGHT], was.at[FOOT + right * RIGHT])));
+        }
+    }
+    if (off_clip > 0.1 || off_feet > 0.001 || unsteady > 0.1 || sways > 0.001 || feet > 0.0002) printf("  %.3f degrees off the clip, hips %.4f m; uneven by %.3f degrees and %.4f m; feet %.4f m\n", off_clip, off_feet, unsteady, sways, feet);
+    check(off_clip <= 0.1, "hips, back, neck and head are on the whole as upright as in the clip, in both outfits");
+    check(off_feet <= 0.001, "and her hips are as far over her feet as there");
+    check(unsteady <= 0.1 && sways <= 0.001, "what is taken out is the same all the time and goes with her as she turns, so all that she does herself stays");
+    check(feet <= 0.0002, "her feet stay where they are");
+    nothing_else_of(&r, ELDREDA, 275, 505, "she stands upright, and nothing slides or jumps");
+    free_result(&r);
+
+    r = changed(TILTED "change 275-505 Eldreda head,chest,hips stand Breath_Loop at 300-480 sideways\n", "not-aside");
+    struct on_the_whole is = on_the_whole(&r, 0), was = on_the_whole(&tilted, 0);
+    double aside = 0, ahead = 0;
+    for (int k = 0; k < POINTING; k++) { aside = fmax(aside, fabs(is.ways[k].x / is.ways[k].y)); ahead = fmax(ahead, fabs(is.ways[k].z / is.ways[k].y - was.ways[k].z / was.ways[k].y)); }
+    aside = fmax(aside, fabs(is.hips.x));
+    if (aside > 0.002 || ahead > 0.002) printf("  %.4f aside, %.4f ahead\n", aside, ahead);
+    check(aside <= 0.002 && ahead <= 0.002, "with sideways she is tilted to no side, and leans to the front as she did");
+    free_result(&r);
+
+    r = changed(TILTED "change 275-505 Eldreda chest stand Breath_Loop at 300-480\n", "chest-only");
+    is = on_the_whole(&r, 0);
+    int same = 1;
+    for (int f = FROM_THERE; f <= TO_THERE; f += 10) { struct posed p = at_frame(&r, ELDREDA, 0, f), q = at_frame(&tilted, ELDREDA, 0, f); same &= off_by(p.round[ALL], q.round[ALL]) < 0.001 && length_of(off(p.at[ALL], q.at[ALL])) < 0.0001 && off_by(p.own[NECK], q.own[NECK]) < 0.001; }
+    check(degrees_between(is.ways[2], in_that_clip(2)) <= 0.1 && same, "a chest alone is as upright as there while hips and head go on as they did");
+    free_result(&r);
+    free_result(&tilted);
+}
+
 /* ---- From the first frame of the dance on ---- */
 
 static void it_begins_so(void)
@@ -159,6 +239,8 @@ static void what_cannot_be(void)
     check(refused("change 290-480 Eldreda left-arm hand Grip\n", "hand needs") && refused("change 290-480 Eldreda left-arm hand Grip 2 middle\n", "hand needs"), "a line that says too little, or what is no hand");
     check(refused("change 290-480 Eldreda head hand Grip 2\n", "hand needs"), "a part that has no hand");
     check(refused("change 290-480 Eldreda body life Breath_End\n", "does not go round"), "and a clip in which she would jump at the end");
+    check(refused("change 290-480 Eldreda body stand Breath_Loop\n", "stand needs") && refused("change 290-480 Eldreda body stand Breath_Loop at 300-480 upwards\n", "stand needs"), "one that does not say by which frames, or says more than can be meant");
+    check(refused("change 290-480 Eldreda chest turn 80 left\nchange 290-480 Eldreda chest stand Breath_Loop at 320-440\n", "does not stand in the frames 320 to 440"), "and frames in which she does not stand");
 }
 
 int main(void)
@@ -170,6 +252,7 @@ int main(void)
     the_other_hand_as_that_one();
     she_breathes();
     not_all_at_once();
+    she_stands_as_in_the_clip();
     it_begins_so();
     what_cannot_be();
     printf("%d right, %d wrong\n", passed, failed);
