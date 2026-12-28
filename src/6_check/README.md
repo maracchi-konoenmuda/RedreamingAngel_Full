@@ -36,7 +36,7 @@ In them she is where she stands. The check of the joints moves her to where the 
 
 What could not be looked at stands below each check with its reason, also where there are faults. A fault that lies across the border of two sections is told whole in both.
 
-It ends with 0 if everything was looked at and nothing is wrong, 1 if there are faults, 2 if there are none but not everything could be looked at, and 3 if it could not begin.
+It ends with 0 if everything was looked at and nothing is wrong, 1 if there are faults, 2 if there are none but not everything could be looked at, and 3 if it could not begin, or could not show a moment or a picture that was asked for; then there may be faults as well, and they are listed.
 
 ## What it looks for
 
@@ -61,7 +61,7 @@ It ends with 0 if everything was looked at and nothing is wrong, 1 if there are 
 | **Steps shorter than the dancer's**, of theirs that go 15 cm or further | 75 % of the way | those of that Intro that are seen to be too short go 48 to 62 % | not yet |
 | **Joints** far from where the picture has the dancer's: head, wrists, hips, knees, ankles | 15 cm | the wrists of that Intro are mostly 10 off | not yet |
 
-The last seven are held against the video, in the studio's metres, and what lasts less than 6 frames is left out. How far away from the camera a dancer stands, the reading knows badly. The shoes in the picture say it a second time. Only what is wrong by both, and by 8 cm beyond, counts, and the fault says how sure it is. So one who is 20 cm aside is always found; to the front or back it takes about 20 to 25. Drop 1 and Drop 2 are the game's own dance, not that of the video: they are left out, and it is said.
+The last seven are held against the video, in the studio's metres, and what lasts less than 6 frames is left out. How far away from the camera a dancer stands, the reading knows badly. The shoes in the picture say it a second time. Only what is wrong by both, and by 8 cm beyond, counts, and the fault says how sure it is. So one who is 20 cm aside is always found; to the front or back it takes about 20 to 25. A step is looked at from one stand of the dancer's foot to the next; where the picture does not show one of the two, that step is said to be not looked at. Drop 1 and Drop 2 are the game's own dance, not that of the video: they are left out, and it is said.
 
 In each of the two drops, which are the game's own dance, five soles and two steps are named for a heel that goes a little into the floor or along it. Nothing is wrong there.
 
@@ -76,7 +76,7 @@ What a fault is measured by, and when it is looked for at all, hangs on some sma
 | arms in clothes | how deep 97 % of the points of an arm are at most, so that a finger's tip in a fold is nothing | `src/shared/clothes.c` |
 | soles | what lies within 4.5 cm above the lowest point of the shoe as she was built | `src/shared/skin.c` |
 | steps | a foot steps if it goes 15 cm or further, faster than 0.35 m/s; it goes along the floor where its sole is less than 4 mm above it; the dancer draws theirs in if their ankle rises less than 2 cm | `by_video.c` |
-| skating | the dancer's foot is planted once it is slower than 0.26 m/s, until it is faster than 0.48, for a tenth of a second or more; hers if its sole is less than 3 cm above the floor. The moment that is told holds nine tenths of the slide | `by_video.c` |
+| skating | the dancer's foot is planted once it is slower than 0.26 m/s, until it is faster than 0.48, for a tenth of a second or more; hers if its sole is less than 3 cm above the floor. The moment that is told holds nine tenths of the slide | the dancer's in `reading.c`, hers in `by_video.c` |
 | heads that sway | both feet stand for 0.4 s or more: the dancer's as above, hers with the soles less than 1 cm above the floor and slower than 0.2 m/s | `by_video.c` |
 | shoulders | an arm is raised from 80 degrees on, for 0.3 s or more, as a shoulder may come a little after it; what counts is the middle of 0.3 s round each frame | `by_herself.c` |
 | arms in another | a trunk is taken for 17 cm thick round its middle line, a leg for 12, an arm for 6 | `limits.h` |
@@ -89,7 +89,7 @@ The limits themselves stand in `limits.h`, each with its name.
 
 - arms in the chest, and capes, ribbons or hair in anything: only skirt, hips and thighs are looked at round the hips
 - a foot that hangs a little over the floor while the dancer's is planted
-- how the camera moves: it is taken to stand still, which is up to 8 pixels wrong in the Intro
+- how the camera moved, if there is no `camera-moves.txt` beside the studio's camera: then it takes it as still, which is up to 8 pixels wrong in the Intro, and says so
 - how a joint is turned, and fingers: only where the joints are is held against the dancer
 - faces
 - two dancers in different outfits: each pair is looked at with both in the default outfit, and with both in Moonlit

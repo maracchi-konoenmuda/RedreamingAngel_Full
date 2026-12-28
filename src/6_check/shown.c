@@ -156,7 +156,7 @@ static void write_offs(struct canvas *c, const struct held *h, const char *name,
 {
     char words[128];
     canvas_words(c, x, y, 20, FROM_THERE, WHITE, name);
-    for (int k = 0, line = 1; k < HELD_JOINT_COUNT; k++) for (int side = 0; side < (HELD_JOINTS[k].joint < THIGH ? 1 : SIDES); side++, line++) {
+    for (int k = 0, line = 1; k < HELD_JOINT_COUNT; k++) for (int side = 0; side < sides_of(HELD_JOINTS[k].joint); side++, line++) {
         int joint = joint_of(HELD_JOINTS[k].joint, side);
         bool one = HELD_JOINTS[k].joint < THIGH;
         double off[2];

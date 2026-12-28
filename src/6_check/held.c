@@ -3,10 +3,9 @@
  * Out:    where the joints of both are in the studio, and hers once more on the dancer's body
  * Test:   tests/6_check/test_place.c */
 #include "held.h"
+#include "read_figure.h"
 #include <math.h>
 #include <stdlib.h>
-
-static const double FLAT_ANKLE = 0.048, FLAT_BALL = 0.035;    /* m; so high the ankle of a flat shoe is over the ball of the foot, and that over the floor: the AI model's figure as it stands */
 
 const char *held_not(const struct scene *s, int which, int dancer)
 {
@@ -37,9 +36,9 @@ static void wear(const struct vec h[JOINTS], const struct lengths *of, const dou
     for (int side = 0; side < SIDES; side++) {
         int hip = joint_of(THIGH, side), knee = joint_of(CALF, side), ankle = joint_of(FOOT, side), ball = joint_of(TOE, side);
         struct vec foot = minus(h[ankle], h[ball]), along = unit_vec((struct vec){ foot.x, 0, foot.z });
-        w[ball] = (struct vec){ h[ball].x, FLAT_BALL + fmax(h[ball].y - ball_stands[side], 0), h[ball].z };
-        /* Her heel is high and the dancer's flat: the ankle rises by as much of a turn as hers has from how she stands. */
-        double risen = asin(limit((foot.y - ankle_stands[side]) / long_is(foot), -1, 1)) + asin(limit(FLAT_ANKLE / of->foot, 0, 1));
+        w[ball] = (struct vec){ h[ball].x, READ_BALL + fmax(h[ball].y - ball_stands[side], 0), h[ball].z };
+        /* Her heel is high and the dancer's flat, as that of the AI model's figure: the ankle rises by as much of a turn as hers has from how she stands. */
+        double risen = asin(limit((foot.y - ankle_stands[side]) / long_is(foot), -1, 1)) + asin(limit((READ_ANKLE - READ_BALL) / of->foot, 0, 1));
         w[ankle] = plus(plus_times(w[ball], along, of->foot * cos(risen)), times(UPWARDS, of->foot * sin(risen)));
         w[knee] = reaches(w[ankle], h, ankle, knee, of->shin);
         w[hip] = reaches(w[knee], h, knee, hip, of->thigh);

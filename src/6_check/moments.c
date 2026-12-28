@@ -61,7 +61,7 @@ static int take_moment(const struct scene *s, int which, int timeline, struct mo
 static double off_there(const struct scene *s, const struct moment *m)
 {
     double sum = 0;
-    for (int i = 0; i < s->text->dancer_count; i++) for (int k = 0; k < HELD_JOINT_COUNT && m->there[i]; k++) for (int side = 0; side < (HELD_JOINTS[k].joint < THIGH ? 1 : SIDES); side++) {
+    for (int i = 0; i < s->text->dancer_count; i++) for (int k = 0; k < HELD_JOINT_COUNT && m->there[i]; k++) for (int side = 0; side < sides_of(HELD_JOINTS[k].joint); side++) {
         int joint = joint_of(HELD_JOINTS[k].joint, side);
         double off[2];
         shown_off(&m->held[i], joint, off);
@@ -130,7 +130,7 @@ static void say_dancer(const struct scene *s, int which, const struct moment *m,
     printf("  %-10s joints, pixels to the right and down, ~ is hidden:", "");
     for (int k = 0; k < HELD_JOINT_COUNT; k++) {
         printf("%s %s", k ? "," : "", HELD_JOINTS[k].name);
-        for (int side = 0; side < (HELD_JOINTS[k].joint < THIGH ? 1 : SIDES); side++) {
+        for (int side = 0; side < sides_of(HELD_JOINTS[k].joint); side++) {
             int joint = joint_of(HELD_JOINTS[k].joint, side);
             double off[2];
             shown_off(h, joint, off);

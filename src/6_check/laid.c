@@ -5,6 +5,7 @@
 #include "laid.h"
 #include "even.h"
 #include "memory.h"
+#include "read_figure.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,8 +16,7 @@ static const char *const CALLED[OF_ONE_SIDE] = { [NECK] = "Neck1", [HEAD] = "Hea
 static const char *const SIDE_CALLED[SIDES] = { "Left", "Right" };
 static const char *const TIPS[SIDES] = { "LeftToeEnd", "RightToeEnd" };
 
-static const double ANKLE_HIGH = 0.083, BALL_HIGH = 0.035, TIPS_HIGH = 0.019;    /* m; over the floor, as the AI model's figure stands: src/2_carry/taken.c */
-enum { FLOOR_SHAKES = 41 }; static const double FLOOR_EVENED = 14, JOINTS_EVENED = 1.6;    /* pictures; as there */
+static const double JOINTS_EVENED = 1.6;    /* pictures; as src/2_carry/taken.c evens out her joints against her hips */
 
 /* Tried on the Intro, by joints that are plain to see and others that are behind somebody: */
 static const double SURE = 0.35;           /* of how sure the AI model is of a point, about 0 to 1; what is hidden stays below */
@@ -41,42 +41,19 @@ static struct vec *take_joint(const struct seen *s, const struct studio *studio,
     return even;
 }
 
-/* ---- On the floor ---- */
-
-static double lowest(struct vec *const joints[JOINTS], struct vec *const tips[SIDES], int p, double size)    /* over how high they are when she stands */
+/* All her joints are moved, and the tips of her toes too, which are not kept. */
+static void lay_on_floor(struct vec *const joints[JOINTS], struct vec *const tips[SIDES], int pictures, double camera_high)
 {
-    double least = INFINITY;
+    struct vec *all[JOINTS + SIDES], *feet[SIDES][FEET_JOINTS];
+    int count = 0;
+    for (int j = 0; j < JOINTS; j++) if (joints[j]) all[count++] = joints[j];
     for (int side = 0; side < SIDES; side++) {
-        least = fmin(least, joints[joint_of(FOOT, side)][p].y - ANKLE_HIGH * size);
-        least = fmin(least, joints[joint_of(TOE, side)][p].y - BALL_HIGH * size);
-        least = fmin(least, tips[side][p].y - TIPS_HIGH * size);
+        all[count++] = tips[side];
+        feet[side][0] = joints[joint_of(FOOT, side)];
+        feet[side][1] = joints[joint_of(TOE, side)];
+        feet[side][2] = tips[side];
     }
-    return least;
-}
-
-static void move_all(struct vec *const joints[JOINTS], struct vec *const tips[SIDES], int p, struct vec eye, double size, struct vec by)
-{
-    for (int j = 0; j < JOINTS; j++) if (joints[j]) joints[j][p] = plus(plus_times(eye, minus(joints[j][p], eye), size), by);
-    for (int side = 0; side < SIDES; side++) tips[side][p] = plus(plus_times(eye, minus(tips[side][p], eye), size), by);
-}
-
-/* As large as she has to be for her feet to be on the floor, seen from the camera; and then along the line of sight until they are. */
-static void set_on_floor(struct vec *const joints[JOINTS], struct vec *const tips[SIDES], int n, double height)
-{
-    double *row = room_for(n, sizeof *row), *even = room_for(n, sizeof *even);
-    const struct vec eye = { 0, height, 0 }, nowhere = { 0 };
-    for (int p = 0; p < n; p++) row[p] = height / (height - lowest(joints, tips, p, 1));
-    double size = middle_of(row, n);
-    for (int p = 0; p < n; p++) move_all(joints, tips, p, eye, size, nowhere);
-    for (int p = 0; p < n; p++) row[p] = lowest(joints, tips, p, size);
-    even_shakes(row, n, FLOOR_SHAKES, even);
-    even_softly(even, n, FLOOR_EVENED, row);
-    for (int p = 0; p < n; p++) {
-        struct vec sight = minus(mix_vecs(joints[joint_of(FOOT, LEFT)][p], joints[joint_of(FOOT, RIGHT)][p], 0.5), eye);
-        move_all(joints, tips, p, eye, 1, times(sight, -row[p] / sight.y));
-    }
-    free(row);
-    free(even);
+    read_onto_floor(all, count, feet, pictures, camera_high);
 }
 
 /* ---- What the picture shows ---- */
@@ -162,7 +139,7 @@ void laid_take(const struct seen *s, const struct studio *studio, const struct c
         l->shown[j] = room_for(s->pictures, sizeof *l->shown[j]);
         take_points(s, studio, index_of(s, j), l->points[j], l->shown[j]);
     }
-    set_on_floor(l->joints, tips, s->pictures, studio->height);
+    lay_on_floor(l->joints, tips, s->pictures, studio->height);
     for (int side = 0; side < SIDES; side++) take_shoe(l, side, tips[side], floor_x[side], floor_z[side], stands[side]);
     l->lengths = lengths_of(l);
     l->is_there = true;

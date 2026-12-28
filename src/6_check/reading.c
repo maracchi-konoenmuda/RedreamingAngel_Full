@@ -116,7 +116,7 @@ static bool open_common(const struct dance_text *text, const struct reading_text
     return true;
 }
 
-void readings_open(const struct dance_text *text, const struct reading_text *of, const wchar_t *data, struct reading *readings)
+bool readings_open(const struct dance_text *text, const struct reading_text *of, const wchar_t *data, struct reading *readings)
 {
     struct studio studio;
     struct camera_moves moves = { 0 };
@@ -130,8 +130,10 @@ void readings_open(const struct dance_text *text, const struct reading_text *of,
         if (right) readings[i].is_there = open_dancer(folder, of, &text->dancers[i], &studio, &moves, &outlines, &readings[i]);
         else strcpy_s(readings[i].why, REASON_ROOM, why);
     }
+    bool says_moves = !right || moves.count;    /* if they cannot be used at all, that is told instead */
     camera_moves_free(&moves);
     seen_outlines_free(&outlines);
+    return says_moves;
 }
 
 void readings_close(struct reading *readings, int count)

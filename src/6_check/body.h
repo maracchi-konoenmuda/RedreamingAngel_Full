@@ -11,6 +11,7 @@
 enum joint { PELVIS, SPINE1, SPINE2, NECK, HEAD, THIGH, CALF, FOOT, TOE, UPPER_ARM, FOREARM, HAND, FINGER, OF_ONE_SIDE,
              JOINTS = OF_ONE_SIDE + OF_ONE_SIDE - THIGH };
 static inline int joint_of(int joint, int side) { return joint + side * (OF_ONE_SIDE - THIGH); }
+static inline int sides_of(int joint) { return joint < THIGH ? 1 : SIDES; }    /* how many of it there are */
 
 struct body {
     bool is_there;                   /* if not, why says what is wrong */

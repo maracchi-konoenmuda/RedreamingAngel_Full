@@ -22,5 +22,6 @@ struct reading {
 void foot_stands(const double *speed, int count, bool *stands);
 
 /* readings: room for as many as there are dancers. */
-void readings_open(const struct dance_text *text, const struct reading_text *of, const wchar_t *data, struct reading *readings);
+/* False if nothing says how the camera moved: then it is taken as still. */
+bool readings_open(const struct dance_text *text, const struct reading_text *of, const wchar_t *data, struct reading *readings);
 void readings_close(struct reading *readings, int count);

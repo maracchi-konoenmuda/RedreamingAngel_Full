@@ -15,6 +15,7 @@ struct scene {
     struct measured measured[MOST_DANCERS][OUTFITS];
     const wchar_t *data;
     bool is_read[MOST_READINGS];     /* only those that the chosen sections need */
+    bool is_told_still;              /* whether it was said that nothing says how the video's camera moved */
     struct reading readings[MOST_READINGS][MOST_DANCERS];
 };
 
