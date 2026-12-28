@@ -6,7 +6,7 @@ What is in `data/`. The files themselves are on the owner's computer only and ne
 |---|---|---|---|---|---|
 | `1_source/` | 2 | 135 MB | the rehearsal video and the song | not ours | - |
 | `2_readings/` | 157 | 544 MB | per part of the song: outlines, bodies (`.pt`) and joints of each dancer | SAM 2.1, SAM 3.1, GEM-X | no |
-| `3_measures/` | 13 | 0.2 MB | camera, dancers' profiles, joint ranges, bars, notes | measured from the video and the game's clips | no |
+| `3_measures/` | 14 | 0.4 MB | camera, dancers' profiles, joint ranges, bars, notes; `camera-moves.txt`, how the camera moved | measured from the video and the game's clips; how it moved, by `build\camera.exe` ([`src/1_camera/`](../src/1_camera/README.md)) | no |
 | `4_movement/` | 26 | 401 MB | the whole dance as movement, after each step; in `faces-of-kei/`, 3 files, Kei's motion of the choruses, of which only the five shapes for the words are read, by `build\join.exe` | the earlier Python tools | build 1 only, as "okayish" |
 | `5_characters/` | 9 | 1402 MB | the three in both outfits, with the rough cut of the dance; the stage | the earlier extractor and tools | the game's own clips, but not how they go over into the next part |
 | `6_characters_and_dance/` | 13 | 886 MB | the three in both outfits without the clips of combat, but with the seven poses of the story, which were marked as such; their dance, a file for each outfit; `clips-that-are-gone.txt`, the list of what went | `build\separate.exe` from `5_characters/`, [as below](#how-6_characters_and_dance-was-made) | yes: the dance as before, and which clips went |
