@@ -124,6 +124,42 @@ static void not_all_at_once(void)
     free_result(&r);
 }
 
+/* Where her elbow is about the line from shoulder to hand, degrees; the line itself has to stay. */
+static double elbow_about(const struct result *r, int f, int right)
+{
+    const struct posed is = at_frame(r, DRACAENE, 0, f), was = at_frame(&as_it_was, DRACAENE, 0, f);
+    const int upper = UPPER_ARM + right * RIGHT, elbow = FOREARM + right * RIGHT, hand = HAND + right * RIGHT;
+    const struct place way = one_long(off(was.at[hand], was.at[upper])), from = square_to(off(was.at[elbow], was.at[upper]), way), to = square_to(off(is.at[elbow], is.at[upper]), way);
+    const struct place side = { way.y * from.z - way.z * from.y, way.z * from.x - way.x * from.z, way.x * from.y - way.y * from.x };
+    return atan2(times_each(side, to), times_each(from, to)) * 180 / PI;
+}
+static void elbows_breathe(void)
+{
+    struct result r = changed("change 275-505 Dracaene arms life Breath_Loop elbows 4 comes 20 goes 20\n", "elbows");
+    double most[2] = { 0 }, least[2] = { 0 }, hands = 0, turned = 0, together = 0, size = 0;
+    for (int f = 300; f <= 480; f++) {
+        const struct posed is = at_frame(&r, DRACAENE, 0, f), was = at_frame(&as_it_was, DRACAENE, 0, f);
+        double at[2];
+        for (int right = 0; right < 2; right++) {
+            at[right] = elbow_about(&r, f, right);
+            most[right] = fmax(most[right], at[right]);
+            least[right] = fmin(least[right], at[right]);
+            hands = fmax(hands, length_of(off(is.at[HAND + right * RIGHT], was.at[HAND + right * RIGHT])));
+            turned = fmax(turned, degrees_between(turned_by(is.round[HAND + right * RIGHT], (struct place){ 1, 0, 0 }), turned_by(was.round[HAND + right * RIGHT], (struct place){ 1, 0, 0 })));
+        }
+        together += at[0] * -at[1];
+        size += fabs(at[0] * at[1]);
+    }
+    const double left = most[0] - least[0], right = most[1] - least[1], alike = together / size;
+    if (left < 3 || left > 4.1 || right < 3 || right > 4.1 || hands > 0.0002 || turned > 0.05) printf("  elbows go to and fro by %.2f and %.2f degrees, hands by %.5f m and %.3f degrees\n", left, right, hands, turned);
+    check(left >= 3 && left <= 4.1 && right >= 3 && right <= 4.1, "her elbows go to and fro by as much as was said");
+    check(hands <= 0.0002 && turned <= 0.05, "about hands that stay as they are");
+    if (fabs(alike) > 0.95) printf("  %.2f alike\n", alike);
+    check(fabs(alike) <= 0.95, "and not both at the same time");
+    nothing_else_of(&r, DRACAENE, 275, 505, "elbows that breathe let nothing slide or jump");
+    free_result(&r);
+}
+
 /* ---- As upright as in the clip ---- */
 
 /* She is made to tilt first: hips to her side, back to her front and aside, and hips off her feet. In the clip she stands with straight hips over her feet, and leans from the first spine bone on. */
@@ -247,6 +283,7 @@ static void what_cannot_be(void)
     check(refused("change 290-480 Eldreda left-arm hand Grip\n", "hand needs") && refused("change 290-480 Eldreda left-arm hand Grip 2 middle\n", "hand needs"), "a line that says too little, or what is no hand");
     check(refused("change 290-480 Eldreda head hand Grip 2\n", "hand needs"), "a part that has no hand");
     check(refused("change 290-480 Eldreda body life Breath_End\n", "does not go round"), "and a clip in which she would jump at the end");
+    check(refused("change 290-480 Eldreda arms life Breath_Loop elbows 16\n", "life needs") && refused("change 290-480 Eldreda chest life Breath_Loop elbows 3\n", "life needs"), "so are elbows that go too far, or that nobody asked for");
     check(refused("change 290-480 Eldreda body stand Breath_Loop\n", "stand needs") && refused("change 290-480 Eldreda body stand Breath_Loop at 300-480 upwards\n", "stand needs"), "one that does not say by which frames, or says more than can be meant");
     check(refused("change 290-480 Eldreda chest turn 80 left\nchange 290-480 Eldreda chest stand Breath_Loop at 320-440\n", "does not stand in the frames 320 to 440"), "and frames in which she does not stand");
 }
@@ -260,6 +297,7 @@ int main(void)
     the_other_hand_as_that_one();
     she_breathes();
     not_all_at_once();
+    elbows_breathe();
     she_stands_as_in_the_clip();
     it_begins_so();
     what_cannot_be();

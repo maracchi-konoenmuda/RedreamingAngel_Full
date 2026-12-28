@@ -1,6 +1,7 @@
 /* life.c: the kind of change that makes a moving hold: breath, small drifts and the eyes, as in a clip in which the game's animators have her stand.
  * In:     a clip of hers that goes round
- * Out:    what she does in that clip beside its middle pose, laid on the pose that she has: hips, back, neck, head, eyes, shoulders and fingers. Her feet stay
+ * Out:    what she does in that clip beside its middle pose, laid on the pose that she has: hips, back, neck, head, eyes, shoulders and fingers. Her feet stay.
+ *         If it is asked for, her elbows too go to and fro with each breath, about hands that stay
  * Test:   tests/2_change/test_change_alive.c */
 #include "kinds.h"
 #include "memory.h"
@@ -11,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Arms and legs are left out: they follow what carries them, and a hand that touches something goes on doing so. So are hair and clothes, which swing by themselves. */
+/* Arms and legs are left out: they follow what carries them, and a hand that touches something goes on doing so; her arms hang in the clip, so what they do there fits no arm that is held. So are hair and clothes, which swing by themselves. */
 static bool lives(const struct skeleton *s, int bone)
 {
     static const int IN_THE_MIDDLE[] = { HIPS, SPINE, SPINE1, SPINE2, NECK, HEAD }, ON_SIDES[] = { CLAVICLE, EYE };
@@ -71,14 +72,43 @@ static void drift(struct change *c, const struct skeleton *t, const struct moves
     posed_end(&in_clip);
 }
 
+/* An arm that is held is never quite still: with each breath its elbow goes out and in about the line from shoulder to hand, one a little after the other. An arm that is all but straight has no elbow to show. */
+static void elbows_breathe(struct change *c, double by, const double *moments, int round)
+{
+    static const double BREATH = 120, OTHER_LATER = 0.2, STRAIGHT = 0.985, BENT = 0.93;    /* frames of the clip, as in nearly all in which the three stand; of a breath; and how far the hand is, of the arm's length */
+    const struct skeleton *s = &c->her->s;
+    const double breaths = fmax(floor(round / BREATH + 0.5), 1);    /* whole ones, or it would jump where the clip goes round */
+    struct posed p;
+    posed_begin(&p, s);
+    for (int side = 0; side < SIDES; side++) {
+        const struct limb arm = limb_of(s, UPPER_ARM, side);
+        for (int f = 0; change_asks(c, CHANGES_LEFT_ARM + side) && f < c->count; f++) {
+            posed_take(&p, c->to, f);
+            const struct vec reach = minus(p.at[arm.end], p.at[arm.upper]);
+            const double is_long = long_is(minus(p.at[arm.lower], p.at[arm.upper])) + long_is(minus(p.at[arm.end], p.at[arm.lower]));
+            const double now = by / 2 * fades(long_is(reach) / is_long, BENT, STRAIGHT) * sin(2 * HALF_ROUND * (breaths * (moments[f] - BEFORE_IT) / round - OTHER_LATER * side));
+            const struct quat hand = p.round[arm.end];
+            body_turn(&p, arm.upper, turn_of(times(unit_vec(reach), now / DEGREES * (side ? -1 : 1))));
+            p.turn[arm.end] = unit_quat(both(back(p.round[arm.lower]), hand));
+            posed_follow(&p);
+            change_follow_arm(c, &p, side, f);
+        }
+    }
+    posed_end(&p);
+}
+
 static bool make_life(struct change *c, const char *words, char *why)
 {
+    static const double MOST = 15;                   /* degrees to and fro; in the clips it is 1 to 6 */
     const struct skeleton *s = &c->her->s;
     char clip[TEXT_ROOM];
-    int end = 0, begins = 0;
+    int end = 0, begins = 0, more = 0;
+    double elbows = 0;
     struct body there;
     struct moves all;
-    if (sscanf(words, " %63s %n%d %n", clip, &end, &begins, &end) < 1 || !end || words[end] || begins < 0) return refuse(why, "life needs %s", c->kind->needs);
+    bool right = sscanf(words, " %63s %n%d %n", clip, &end, &begins, &end) >= 1 && end && begins >= 0;
+    if (right && sscanf(words + end, "elbows %lf %n", &elbows, &more) == 1 && more) { end += more; right = elbows > 0 && elbows <= MOST && (change_asks(c, CHANGES_LEFT_ARM) || change_asks(c, CHANGES_RIGHT_ARM)); }
+    if (!right || words[end]) return refuse(why, "life needs %s", c->kind->needs);
     if (!change_clip(c, clip, &there, why)) return false;
     int round = (int)there.clip->frames - 1;                 /* the last key of a clip that goes round is its first */
     if (!there.clip->goes_round || round < 2) return refuse(why, "the clip %s does not go round, so she would jump at its end.", clip);
@@ -95,8 +125,10 @@ static bool make_life(struct change *c, const char *words, char *why)
         struct quat middle = middle_turn(all.turns[other] + BEFORE_IT, round);
         for (int f = 0; f < c->count; f++) c->to->turns[i][f] = unit_quat(both(c->was->turns[i][f], both(back(middle), turn_seen(all.turns[other], all.frames, moments[f]))));
     }
+    if (elbows > 0) elbows_breathe(c, elbows, moments, round);
     free(moments);
     moves_free(&all);
     return true;
 }
-const struct kind KIND_LIFE = { "life", "the end of the name of a clip that goes round, in which she stands, and the frame of it that she is in as the dance begins, 0 if it is not said, as in: body life Stand_Loop 80", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_life };
+const struct kind KIND_LIFE = { "life", "the end of the name of a clip that goes round, in which she stands, and the frame of it that she is in as the dance begins, 0 if it is not said; and for arms, if they are to, "
+                                        "by how many degrees up to 15 their elbows go to and fro with each breath, as in: body life Stand_Loop 80 or body life Stand_Loop 80 elbows 3", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_life };

@@ -162,6 +162,10 @@ _Avoid_: Follow-through, extra movement
 
 ### Weight and shape
 
+**Counterpose** (contrapposto):
+Hips and chest tilted or turned against each other, for example: as her left hip goes up, her left shoulder goes down.
+_Avoid_: Counter-rotation, S-curve
+
 **Center of mass** (solid drawing):
 The one point where all the weight can be thought to gather, near the pelvis.
 _Avoid_: Root, pivot
