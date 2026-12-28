@@ -93,7 +93,7 @@ static void an_arm_in_the_skirt(void)
     check(run_on(CLEARED, "", "Two", "again") == 0 && strstr(said, "none is changed"), "cleared again, no arm gives way");
     struct result again = carried("again");
     check(same_dances(&again, &r), "and the files are the same, byte by byte");
-    check(run_on("dance.txt", "set OMP_THREAD_LIMIT=1&& ", "Two", "one-core") == 0, "one core does it too");
+    check(run_on("dance.txt", "set OMP_NUM_THREADS=1&& ", "Two", "one-core") == 0, "one core does it too");
     struct result alone = carried("one-core");
     check(same_dances(&alone, &r), "one core gives the same bytes as all of them");
     check(run_on("dance.txt", "", "Three", "elsewhere") == 0 && strstr(said, "none is changed"), "a section without a fault is left as it is");

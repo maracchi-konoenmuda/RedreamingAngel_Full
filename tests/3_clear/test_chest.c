@@ -168,7 +168,7 @@ static void it_lags_behind(void)
         check(off_rule < 5e-4, "all four go together as in her own clips, whatever the clip of the dance itself says");
         check(jump < 0.1, "it does not jump");
     }
-    check(run_on("dance.txt", "set OMP_THREAD_LIMIT=1&& ", "--chest Two", "lags-one-core") == 0, "one core does it too");
+    check(run_on("dance.txt", "set OMP_NUM_THREADS=1&& ", "--chest Two", "lags-one-core") == 0, "one core does it too");
     struct result alone = carried("lags-one-core");
     check(same_dances(&alone, &r), "and gives the same bytes as all of them");
     free_result(&r); free_result(&alone);

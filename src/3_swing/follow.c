@@ -147,7 +147,7 @@ void follow(struct hanging *h, const struct stage *s, const struct led *led, con
     struct moment m = { room_for(s->bones, sizeof *m.at), room_for(s->bones, sizeof *m.round) };
     struct line *lines = room_for(h->body_count, sizeof *lines);
     struct vec *was = room_for(h->count, sizeof *was), *freely = room_for(h->count, sizeof *freely);
-    struct keeper *keeps = on_her ? keeper_begin(on_her, false, max(omp_get_num_procs() / SHARED_BY, 1), h->pieces[0].how->off) : NULL;
+    struct keeper *keeps = on_her ? keeper_begin(on_her, false, max(omp_get_max_threads() / SHARED_BY, 1), h->pieces[0].how->off) : NULL;
     int first = still ? 0 : 1, steps = on_her ? STEPS_ON_HER : STEPS;
     double step = 1 / (rate * steps);
     take_moment(s, 0, 0, &m);

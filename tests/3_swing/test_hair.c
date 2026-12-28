@@ -107,7 +107,7 @@ int main(void)
     if (apart > 3 || before > 0.5) printf("  %.2f degrees, and %.2f before\n", apart, before);
     check(before <= 0.5 && apart <= 3, "as she stands it hangs as it does then");
     check(else_as_it_was(&r, ELDREDA, FIRST, LAST), "nothing changes but the hair, and that only in the section");
-    check(run_on("dance.txt", "set OMP_THREAD_LIMIT=1&& ", "Two", "one-core") == 0, "one core does it too");
+    check(run_on("dance.txt", "set OMP_NUM_THREADS=1&& ", "Two", "one-core") == 0, "one core does it too");
     struct result alone = carried("one-core");
     check(same_dances(&alone, &r), "one core gives the same bytes as all of them");
     of_her[DRACAENE] = HAIR_HANGS;

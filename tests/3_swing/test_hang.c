@@ -106,7 +106,7 @@ static void as_she_turns(void)
     check(strstr(said, "Eldreda, Moonlit: 1 bone swings") && turned_from_standing(&as_it_was, ELDREDA, 1, LAST, RIBBON) > 1 && turned_from_standing(&r, ELDREDA, 1, LAST, RIBBON) < 1, "in Moonlit what only that has swings too");
     check(turned_apart(&r, &r, ELDREDA, 0, LAST, TAIL) == 0 && track_at(&r.dances[ELDREDA][1], 1, TAIL, 0) == NULL, "and what both have is stored once");
 
-    check(run_on("dance.txt", "set OMP_THREAD_LIMIT=1&& ", "Two", "one-core") == 0, "one core does it too");
+    check(run_on("dance.txt", "set OMP_NUM_THREADS=1&& ", "Two", "one-core") == 0, "one core does it too");
     struct result alone = carried("one-core");
     check(same_dances(&alone, &r), "one core gives the same bytes as all of them");
     check(run_on("dance.txt", "", "--dancer Lindverne Two", "one-dancer") == 0 && !strstr(said, "Eldreda"), "a section can be worked out for one dancer alone");

@@ -53,7 +53,7 @@ static void swing_hair(int i)
     double begins = now();
     int o;
     for (o = 0; o < d->outfits; o++) is[o].right = section_begin(&s[o], &d->characters[o], &she->tracks[o], all.text, i, all.of, whole_of(d, o), HAIR_ON_HER, used, is[o].why);
-#pragma omp parallel for schedule(static, 1) num_threads(OUTFITS)
+#pragma omp parallel for schedule(static, 1) num_threads(min(OUTFITS, omp_get_max_threads()))
     for (o = 0; o < d->outfits; o++) if (is[o].right) is[o].right = section_work_out(&s[o], &she->swung[o][1], is[o].why);
     for (o = 0; o < d->outfits; o++) {
         if (is[o].right) is[o].right = section_lay(&s[o], &she->swung[o][1], is[o].why);
