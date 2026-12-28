@@ -67,6 +67,12 @@ static void say_what_took(void)
     }
 }
 
+static void names_of(const struct dance_text *t, struct tied s, char *names, size_t room)
+{
+    if (s.first == s.last) strcpy_s(names, room, t->sections[s.first].name);
+    else sprintf_s(names, room, "%s to %s", t->sections[s.first].name, t->sections[s.last].name);
+}
+
 /* One step, with the options that its README lists. carried: where carry worked at last, which it says itself. */
 static bool do_step(const struct dance_text *t, const struct step *s, struct frames *carried, bool is_last, char *why)
 {
@@ -77,15 +83,20 @@ static bool do_step(const struct dance_text *t, const struct step *s, struct fra
     if (s->chest) wcscat_s(options, _countof(options), L" --chest");
     if (s->inside) wcscat_s(options, _countof(options), L" --inside");
     if (f.first <= f.last) swprintf_s(options + wcslen(options), _countof(options) - wcslen(options), L" --frames %d-%d", f.first, f.last);
-    printf("%-11s %s ...", s->across ? "Borders" : t->sections[s->section].name, DOES[s->tool]);
+    char names[2 * TEXT_ROOM + 8];
+    names_of(t, (struct tied){ s->section, s->last_section }, names, sizeof names);
+    printf("%-11s %s ...", s->across ? "Borders" : names, DOES[s->tool]);
     fflush(stdout);
     if (!work_do(&work, PROGRAMS[s->tool], options, t->sections[s->section].name, s->tool == READ ? IT_IS_A_READING : is_last ? IT_IS_THE_RESULT : s->kept ? IT_IS_KEPT : IT_IS_PASSED_ON, why)) return false;
     count_in(s->tool);
     say_seconds(work.seconds, work.card_seconds);
     printf("%s\n", s->chest ? ", with the chest" : "");
     said_tell(work.said, false);
-    if (s->tool == CARRY) *carried = said_frames(work.said);
-    return s->tool != CARRY || carried->first <= carried->last || refuse(why, "carry does not say which frames it carried over.");
+    if (s->tool != CARRY) return true;
+    const struct frames over = said_frames(work.said);
+    if (over.first > over.last) return refuse(why, "carry does not say which frames it carried over.");
+    *carried = s->goes_on ? (struct frames){ carried->first, over.last } : over;
+    return true;
 }
 
 static bool begin(const struct words *w, wchar_t data[MAX_PATH], wchar_t dance[MAX_PATH], wchar_t into[PATH_ROOM], const struct dance_text **text, bool *all, int *section, char *why)
@@ -110,15 +121,21 @@ static bool run(const struct words *w, char *why)
     wchar_t data[MAX_PATH], dance[MAX_PATH], into[PATH_ROOM];
     const struct dance_text *t;
     struct frames made_anew[MOST_SECTIONS], carried = { 0, -1 };
+    struct tied sections = { 0 };
     bool all, right = true;
     int first, made = 0, kept = 0, readings = 0;
     if (!begin(w, data, dance, into, &t, &all, &first, why)) return false;
     int frames = frames_of_dance(data, t, why);
     if (!frames) return false;
-    for (int i = first; i < (all ? t->section_count : first + 1); i++) {
-        if (plan_section(&plan, t, i, frames, w->by, &made_anew[made])) made++;
-        else if (!all) return refuse(why, "%s: %s.", t->sections[i].name, plan.says[i]);
-        else { printf("%s: %s\n", t->sections[i].name, plan.says[i]); plan.says[i][0] = 0; }
+    for (int i = first; i < (all ? t->section_count : first + 1); i = max(i, sections.last) + 1) {
+        int line;
+        char names[2 * TEXT_ROOM + 8];
+        sections = plan_tied(t, i, &line);
+        names_of(t, sections, names, sizeof names);
+        if (line) printf("%s are made together: line %d of the dance's text reaches over a border between them.\n", names, line);
+        if (plan_sections(&plan, t, sections, frames, w->by, &made_anew[made])) made++;
+        else if (!all) return refuse(why, "%s: %s.", names, plan.says[sections.first]);
+        else { printf("%s: %s\n", names, plan.says[sections.first]); plan.says[sections.first][0] = 0; }
     }
     if (!made) return refuse(why, "all of the dance is accepted, and stays.");
     if (made > 1) plan_across_borders(&plan, t, frames);
@@ -136,16 +153,21 @@ static bool run(const struct words *w, char *why)
     ULONGLONG began = GetTickCount64();
     for (int i = 0; i < plan.count && right; i++) {
         const struct step *s = &plan.steps[i];
-        if ((!i || s[-1].section != s->section) && plan.says[s->section][0]) printf("%s: this stays as it is:\n%s", t->sections[s->section].name, plan.says[s->section]);
+        if ((!i || s[-1].last_section < s->section) && plan.says[s->section][0]) printf("%s: this stays as it is:\n%s", t->sections[s->section].name, plan.says[s->section]);
         right = do_step(t, s, &carried, i == plan.count - 1, why);
     }
     if (!right) return false;
-    printf("The check ...");
-    fflush(stdout);
-    bool looked = work_do(&work, L"check", L"", all ? "all" : t->sections[first].name, NOTHING_COMES_OUT, why) || (work.ran && work.code < CHECK_CANNOT);
-    if (work.ran) { count_in(THE_CHECK); say_seconds(work.seconds, work.card_seconds); printf("\n"); }
-    else printf(" it has not looked\n");
-    if (looked) said_tell(work.said, true);
+    bool looked = true;
+    if (all) sections.first = sections.last;                /* it is asked for all of them at once */
+    for (int i = sections.first; i <= sections.last && looked; i++) {
+        if (sections.first < sections.last) printf("The check of %s ...", t->sections[i].name);
+        else printf("The check ...");
+        fflush(stdout);
+        looked = work_do(&work, L"check", L"", all ? "all" : t->sections[i].name, NOTHING_COMES_OUT, why) || (work.ran && work.code < CHECK_CANNOT);
+        if (work.ran) { count_in(THE_CHECK); say_seconds(work.seconds, work.card_seconds); printf("\n"); }
+        else printf(" it has not looked\n");
+        if (looked) said_tell(work.said, true);
+    }
     say_what_took();
     work_say_where(&work, (GetTickCount64() - began) / 1000.0);
     return looked;
