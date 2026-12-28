@@ -1,4 +1,5 @@
 /* test_make_again.c: makes a section of a made-up dance by the real programs, and again on top of what came out, and compares it with making it once.
+ *         Also starts the steps one by one, and compares; and counts what is written to the disk.
  * In:     build/make.exe and the steps beside it; made-up dancers who move, a reading of the video that has them go otherwise, lines "change"
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #define OWN_FOLDER "again"
@@ -75,9 +76,38 @@ static int same_all(const struct result *a, const struct result *b)
     return same;
 }
 
+/* ---- What is written to the disk ---- */
+
+static long long size_in(const char *folder)    /* of all files there */
+{
+    char path[MAX_PATH];
+    WIN32_FIND_DATAA found;
+    long long size = 0;
+    sprintf_s(path, sizeof path, HERE_NARROW "\\out\\%s\\*", folder);
+    HANDLE search = FindFirstFileA(path, &found);
+    if (search == INVALID_HANDLE_VALUE) return 0;
+    do size += found.nFileSizeLow; while (FindNextFileA(search, &found));
+    FindClose(search);
+    return size;
+}
+
+static long long written_so_far(HANDLE job)    /* bytes, by us and by all that we started since we are in it */
+{
+    JOBOBJECT_BASIC_AND_IO_ACCOUNTING_INFORMATION all = { 0 };
+    QueryInformationJobObject(job, JobObjectBasicAndIoAccountingInformation, &all, sizeof all, NULL);
+    return (long long)all.IoInfo.WriteTransferCount;
+}
+
 static void nothing_adds_up(void)
 {
-    struct result a = once("", "Two", "once"), b = again("once", "Two", "twice"), c = again("twice", "Two", "thrice");
+    HANDLE job = CreateJobObjectW(NULL, NULL);
+    check(AssignProcessToJobObject(job, GetCurrentProcess()), "what is written can be counted");
+    long long before = written_so_far(job);
+    struct result a = once("", "Two", "once");
+    long long written = written_so_far(job) - before, size = size_in("once");
+    if (written >= size * 3 / 2) printf("  %lld bytes were written for a result of %lld\n", written, size);
+    check(size > 0 && written < size * 3 / 2, "the dance is written once, with the result, however many steps there are");
+    struct result b = again("once", "Two", "twice"), c = again("twice", "Two", "thrice");
     check(!same_all(&a, &as_it_was), "the reading has them go otherwise than they did");
     check(same_all(&a, &b), "making a section again on top of its result gives what making it once gave, bit by bit");
     check(same_all(&a, &c), "and a third time too");
@@ -145,6 +175,35 @@ static void with_faces(void)
     DeleteFileW(L"build\\tests\\again\\dance.faces");
 }
 
+/* ---- The steps one by one ---- */
+
+static int step(const char *program, const char *options, const char *from, const char *into)    /* from: "" for the dance as it was */
+{
+    char command[1024];
+    sprintf_s(command, sizeof command, "\"build\\%s.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s%sdance.txt --into " HERE_NARROW "\\out\\%s %s Two >" HERE_NARROW "\\said.txt 2>&1\"", program, from, *from ? "\\" : "", into, options);
+    return system(command) == 0;
+}
+
+/* The dance is handed on in memory by make.exe, and by files if each step is started by itself. */
+static void as_one_by_one(void)
+{
+    static const struct { const char *program, *options; } THEM[] = { { "carry", "--earlier" }, { "change", "" }, { "clear", "" }, { "swing", "" }, { "clear", "" }, { "join", "--inside" } };
+    char from[32] = "", into[32] = "";
+    write_file(HERE, L"dance.faces", FACES, sizeof FACES - 1);
+    system("if exist " HERE_NARROW "\\out rd /s /q " HERE_NARROW "\\out");
+    CreateDirectoryW(L"build\\tests\\again\\out", NULL);
+    struct result made = once(TURNS, "Two", "made"), by_steps;
+    for (int i = 0; i < _countof(THEM); i++) {
+        sprintf_s(into, sizeof into, "step-%d", i);
+        check(step(THEM[i].program, THEM[i].options, from, into), THEM[i].program);
+        sprintf_s(from, sizeof from, "out\\%s", into);
+    }
+    by_steps = carried(into);
+    check(same_all(&made, &by_steps), "make.exe gives the same files as its steps one after another, bit by bit");
+    free_result(&made); free_result(&by_steps);
+    DeleteFileW(L"build\\tests\\again\\dance.faces");
+}
+
 int main(void)
 {
     more_clips = clips_of_faces;
@@ -152,6 +211,7 @@ int main(void)
     settings_of = fringes;
     for (int who = 0; who < THREE; who++) of_her[who] = "hangs Her_Fringe strand 10 0.3 0 0 0\n";
     make_them_move();
+    as_one_by_one();
     nothing_adds_up();
     with_wishes();
     where_bodies_stay();

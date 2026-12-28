@@ -3,6 +3,7 @@
  * Out:    the file, with its head and checksum. Until it is whole it is called <name>.part, which nobody reads
  * Test:   tests/1_read/test_read.c */
 #include "bytes.h"
+#include "in_memory.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,7 +43,7 @@ bool is_passed_on(void) { return GetEnvironmentVariableW(PASSED_ON, NULL, 0) != 
 bool file_name_it(const wchar_t *part, const wchar_t *path, char why[REASON_ROOM])
 {
     for (int waited = 0;; waited += BETWEEN_TRIES) {
-        if (MoveFileExW(part, path, MOVEFILE_REPLACE_EXISTING | (is_passed_on() ? 0 : MOVEFILE_WRITE_THROUGH))) return true;
+        if (MoveFileExW(part, path, MOVEFILE_REPLACE_EXISTING | (is_passed_on() ? 0 : MOVEFILE_WRITE_THROUGH))) { in_memory_name_it(part, path); return true; }
         DWORD error = GetLastError();
         bool held = error == ERROR_ACCESS_DENIED || error == ERROR_SHARING_VIOLATION;
         if (!held || waited >= WAIT_FOR_NAME) return refuse(why, "%ls cannot be given its name (error %lu).", part, error);
@@ -62,6 +63,8 @@ bool bytes_keep_text(const struct bytes *b, const wchar_t *path, char why[REASON
     return file_name_it(part, path, why);
 }
 
+bool bytes_hand_on(const struct bytes *b, const wchar_t *path, char why[REASON_ROOM]) { return (is_passed_on() && in_memory_put(path, b->all, b->size)) || bytes_keep_text(b, path, why); }
+
 void bytes_put_head(struct bytes *b, const struct file_kind *kind)
 {
     struct file_head head = { .version = kind->version, .length = (uint32_t)b->size, .checksum = file_checksum(b->all + sizeof head, b->size - sizeof head) };
@@ -73,7 +76,7 @@ bool bytes_keep(struct bytes *b, const wchar_t *path, const struct file_kind *ki
 {
     if (b->size > UINT32_MAX) return refuse(why, "%ls would be larger than 4 GB.", path);
     bytes_put_head(b, kind);
-    return bytes_keep_text(b, path, why);
+    return bytes_hand_on(b, path, why);
 }
 
 void bytes_free(struct bytes *b)

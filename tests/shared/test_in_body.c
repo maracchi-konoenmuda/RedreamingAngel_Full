@@ -11,6 +11,7 @@
 #define CARD_LIBRARY L"..\\card.dll"                         /* a test lies one folder deeper than the programs */
 #include "../../src/shared/card.c"
 #include "../../src/shared/in_body.c"
+#include "../../src/shared/in_memory.c"
 #include "../../src/shared/memory.c"
 
 static int passed, failed;

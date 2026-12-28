@@ -5,6 +5,7 @@
 #include "afresh.h"
 #include "bytes.h"
 #include "form.h"
+#include "in_memory.h"
 #include "memory.h"
 #include "place.h"
 #include "plan.h"
@@ -19,10 +20,12 @@
 
 static const wchar_t *const PROGRAMS[TOOLS] = { L"read", L"carry", L"change", L"clear", L"swing", L"join" };
 static const char *const DOES[TOOLS] = { "reads the video", "carries over", "changes", "clears the arms", "has hair and clothes swing", "joins, and gives faces" };
+enum { THE_CHECK = TOOLS, KINDS };                                   /* of steps, as they are told at last */
 enum { CHECK_CANNOT = NO_MEMORY };                                  /* what check.exe ends with if it could not begin; with less it has looked, whatever it found */
 
 static struct plan plan;
 static struct work work;
+static struct { int times; double seconds, card; } took[KINDS];      /* all steps of a kind together */
 
 struct words { const wchar_t *data, *dance, *into, *section; enum goes_by by; };
 
@@ -39,6 +42,31 @@ static int frames_of_dance(const wchar_t *data, const struct dance_text *t, char
     return right ? (int)begins.dance.frames : 0;
 }
 
+static void count_in(int kind)
+{
+    took[kind].times++;
+    took[kind].seconds += work.seconds;
+    took[kind].card += work.card_seconds;
+}
+
+static void say_seconds(double seconds, double card)
+{
+    printf(" %.1f s", seconds);
+    if (card > 0) printf(", %.1f s of it the graphics card", card);
+}
+
+static void say_what_took(void)
+{
+    printf("How long each step took:\n");
+    for (int i = 0; i < KINDS; i++) {
+        if (!took[i].times) continue;
+        printf("  %-26s", i == THE_CHECK ? "the check" : DOES[i]);
+        say_seconds(took[i].seconds, took[i].card);
+        if (took[i].times > 1) printf(", in %d times", took[i].times);
+        printf("\n");
+    }
+}
+
 /* One step, with the options that its README lists. carried: where carry worked at last, which it says itself. */
 static bool do_step(const struct dance_text *t, const struct step *s, struct frames *carried, bool is_last, char *why)
 {
@@ -52,7 +80,9 @@ static bool do_step(const struct dance_text *t, const struct step *s, struct fra
     printf("%-11s %s ...", s->across ? "Borders" : t->sections[s->section].name, DOES[s->tool]);
     fflush(stdout);
     if (!work_do(&work, PROGRAMS[s->tool], options, t->sections[s->section].name, s->tool == READ ? IT_IS_A_READING : is_last ? IT_IS_THE_RESULT : s->kept ? IT_IS_KEPT : IT_IS_PASSED_ON, why)) return false;
-    printf(" %.1f s%s\n", work.seconds, s->chest ? ", with the chest" : "");
+    count_in(s->tool);
+    say_seconds(work.seconds, work.card_seconds);
+    printf("%s\n", s->chest ? ", with the chest" : "");
     said_tell(work.said, false);
     if (s->tool == CARRY) *carried = said_frames(work.said);
     return s->tool != CARRY || carried->first <= carried->last || refuse(why, "carry does not say which frames it carried over.");
@@ -113,8 +143,10 @@ static bool run(const struct words *w, char *why)
     printf("The check ...");
     fflush(stdout);
     bool looked = work_do(&work, L"check", L"", all ? "all" : t->sections[first].name, NOTHING_COMES_OUT, why) || (work.ran && work.code < CHECK_CANNOT);
-    if (work.ran) printf(" %.1f s\n", work.seconds); else printf(" it has not looked\n");
+    if (work.ran) { count_in(THE_CHECK); say_seconds(work.seconds, work.card_seconds); printf("\n"); }
+    else printf(" it has not looked\n");
     if (looked) said_tell(work.said, true);
+    say_what_took();
     work_say_where(&work, (GetTickCount64() - began) / 1000.0);
     return looked;
 }
@@ -140,6 +172,7 @@ int wmain(int count, wchar_t **word)
                "What is not said is put into data\\8_carried_over\\<section>, made anew\n");
         return 1;
     }
+    if (!in_memory_begin()) printf("There is no memory to hand the dance on in: it goes by the disk.\n");    /* before any file is opened */
     right = run(&w, why);
     if (!right) printf("\n%s\n", why);
     if (!work_end(&work, why)) printf("The dance is as it was, and nothing new is there.\n");

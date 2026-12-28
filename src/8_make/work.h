@@ -1,6 +1,7 @@
 /* work.h: the programs of the steps, started one after another: each is given what the one before it made, which is deleted as soon as nobody needs it.
+ *         The large files of what is on the way lie in memory (src/shared/in_memory.h), and only the texts beside them in a folder.
  * In:     a step's program and options; the dance's text it all begins with
- * Out:    what the program said and how long it took; at the end one folder with the result, and none of those on the way
+ * Out:    what the program said, how long it took and how much of that the graphics card; at the end one folder with the result, and none of those on the way
  * Test:   tests/8_make/test_make.c */
 #pragma once
 #include "result.h"
@@ -13,7 +14,7 @@ struct work {
     wchar_t on_the_way[PATH_ROOM], file[MOST_PATH];            /* the folder of that dance if it is one to be deleted, else empty; how its text is called */
     wchar_t reading[PATH_ROOM];                                /* the last that was read */
     int steps, kept, readings;                                 /* how many folders of each kind this run has made */
-    double seconds;                                            /* of the last program */
+    double seconds, card_seconds;                              /* of the last program; how much of that it waited for the graphics card */
     unsigned long code;                                        /* what it ended with */
     bool ran;                                                  /* whether it could be started at all */
     char *said;                                                /* what it said */

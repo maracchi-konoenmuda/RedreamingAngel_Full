@@ -101,7 +101,7 @@ static bool keep_movement(const wchar_t *folder, const char *name, const struct 
 {
     wchar_t path[PATH_ROOM];
     swprintf_s(path, PATH_ROOM, L"%s\\%hs.motion", folder, name);
-    return bytes_keep_text(&(struct bytes){ movement->bytes, movement->size, movement->size }, path, why);
+    return bytes_hand_on(&(struct bytes){ movement->bytes, movement->size, movement->size }, path, why);
 }
 
 static bool keep_all(const wchar_t *folder, struct made *made, const double *share, const struct asked *asked, char *why)

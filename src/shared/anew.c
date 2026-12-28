@@ -4,6 +4,7 @@
  * Test:   tests/3_clear/test_clear.c */
 #include "anew.h"
 #include "even.h"
+#include "in_memory.h"
 #include "memory.h"
 #include "place.h"
 #include "written_lines.h"
@@ -100,6 +101,20 @@ static bool keep_dances(const wchar_t *folder, const struct anew *a, char *why)
     return true;
 }
 
+/* As the step before handed it on, or as it lies on the disk. */
+static bool copy_movement(const wchar_t *from, const wchar_t *to, char *why)
+{
+    size_t size;
+    const uint8_t *here = in_memory_open(from, &size);
+    if (here) {
+        bool right = bytes_hand_on(&(struct bytes){ (uint8_t *)here, size, size }, to, why);
+        file_close(here);
+        return right;
+    }
+    if (is_passed_on() && CreateHardLinkW(to, from, NULL)) return true;    /* the same file under a second name; nobody writes into one that is there */
+    return CopyFileW(from, to, TRUE) || refuse(why, "%ls cannot be copied (error %lu).", from, GetLastError());
+}
+
 /* The movement as it is stored goes along as it is, unless somebody has opened it here to change it, so that the folder holds all of this dance. */
 static bool keep_movement(const wchar_t *folder, const struct anew *a, char *why)
 {
@@ -108,9 +123,8 @@ static bool keep_movement(const wchar_t *folder, const struct anew *a, char *why
         swprintf_s(from, PATH_ROOM, L"%s\\%s\\%hs.motion", a->data, a->text->movement, a->text->dancers[i].name);
         swprintf_s(to, PATH_ROOM, L"%s\\%hs.motion", folder, a->text->dancers[i].name);
         const struct movement *m = &a->movements[i];
-        if (m->bytes) { if (!bytes_keep_text(&(struct bytes){ m->bytes, m->size, m->size }, to, why)) return false; continue; }
-        if (is_passed_on() && CreateHardLinkW(to, from, NULL)) continue;    /* the same file under a second name; nobody writes into one that is there */
-        if (!CopyFileW(from, to, TRUE)) return refuse(why, "%ls cannot be copied (error %lu).", from, GetLastError());
+        if (m->bytes) { if (!bytes_hand_on(&(struct bytes){ m->bytes, m->size, m->size }, to, why)) return false; }
+        else if (!copy_movement(from, to, why)) return false;
     }
     return true;
 }

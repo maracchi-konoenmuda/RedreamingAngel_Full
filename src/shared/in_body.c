@@ -233,7 +233,9 @@ static bool ask_card(const struct card_asks *asks, const struct drawn_body *b, i
             memcpy(room.places[(size_t)p * places], pose->places, places * sizeof *pose->places);
             room.of[p] = pose->of;
         }
+        card_is_asked();
         const int *answers = asks->body_ask(body, now);
+        card_has_answered();
         right = answers != NULL;
         if (right) memcpy(&triangles[(size_t)from * places], answers, (size_t)now * places * sizeof *triangles);
     }
