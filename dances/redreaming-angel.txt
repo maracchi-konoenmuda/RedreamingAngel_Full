@@ -336,7 +336,9 @@ foot          2955-2960 left stands
 reach         2862-2960 left hip
 hangs         Sunbringer_Cope       long    13  0.7   0.7  21  0.01
 hangs         Sunbringer_Cope2      long     9  0.55  0.6  14  0.01
-hangs         Sunbringer_StringB*   long    16  0.75  1.5  22  0
+hangs         Sunbringer_StringB    long    16  0.75  1.5  22  0
+# The two straps at the back of her waist have longer pieces: with less weight they stand up in the air as she bows.
+hangs         Sunbringer_StringB2   long    16  0.75  1.5  39  0
 hangs         Sunbringer_CopeString long    16  0.75  1.5  22  0
 hangs         Sunbringer_CopeF      strand  28  0.65  2.7  25  0
 hangs         Sunbringer_HairF      strand  32  0.95  1.4  21  0
