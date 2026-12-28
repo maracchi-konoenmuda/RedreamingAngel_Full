@@ -20,6 +20,7 @@
 
 /* Which feet stand is not known: one does if its sole is low and slow. Where both are a little over the floor and she does not fall as whoever leaps does, the lower one is meant to. */
 static const double LOW = 0.022, SLOW = 0.35;                /* m, and m/s */
+static const double RISES = 0.35;                            /* m/s: a sole that goes up or down faster is on its way, however near the floor. Held to it, it would pull the whole lift that follows down by 5 cm */
 static const double HOVERS = 0.06, FALLS = -4.5;             /* m: so high both may be without a leap; m/s2: hips that come down faster are in one */
 static const double AS_LOW = 0.004, CARRIES_LOW = 0.012, CARRIES_SLOW = 0.6;    /* m, m, m/s: of the lower one of these */
 static const double TURNS = 0.10;                            /* m/s: where the heel goes round the ball faster, the foot turns on that */
@@ -38,6 +39,8 @@ static void speeds(const struct vec *way, int n, double *speed)
     for (int f = 1; f + 1 < n; f++) speed[f] = hypot(way[f + 1].x - way[f - 1].x, way[f + 1].z - way[f - 1].z) * FRAMES_A_SECOND / 2;
     if (n > 2) { speed[0] = speed[1]; speed[n - 1] = speed[n - 2]; }
 }
+
+static double rises(const struct vec *way, int n, int f) { return f > 0 && f + 1 < n ? fabs(way[f + 1].y - way[f - 1].y) * FRAMES_A_SECOND / 2 : 0; }
 
 static void tidy(bool *there, int n)
 {
@@ -81,7 +84,7 @@ static void find_standing(struct vec *const soles[SIDES][SPOTS], const struct ve
             for (int f = 0; f < n; f++) {
                 double lower = fmin(high[LEFT][f], high[RIGHT][f]);
                 bool carries = lower > LOW && lower < HOVERS && !falls[f] && high[side][f] <= high[1 - side][f] + AS_LOW;
-                on[side][spot][f] = way[f].y < (carries ? high[side][f] + CARRIES_LOW : LOW) && speed[f] < (carries ? CARRIES_SLOW : SLOW);
+                on[side][spot][f] = way[f].y < (carries ? high[side][f] + CARRIES_LOW : LOW) && speed[f] < (carries ? CARRIES_SLOW : SLOW) && rises(way, n, f) < RISES;
             }
             tidy(on[side][spot], n);
         }

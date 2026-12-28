@@ -22,6 +22,7 @@ struct taken {
     struct vec *joints[LEG_JOINTS];          /* x to her left's other side as on our stage, y up from the floor, z ahead; m, as if her leg were READ_LEG long */
     double *fast[SIDES];                     /* m/s; the ball of a foot, as it goes in the picture */
     double *soles[SIDES];                    /* where the middle of a shoe is ahead, on the same axis and as long, by the line of its sole in the picture; NAN where that is not seen, NULL if nobody asked */
+    double eye;                              /* m; how high the camera is, on the same axes and as long: it stands over 0, 0 */
     double legs, feet;                       /* how long her own legs are, and how large her feet are then; 1 is the figure of the AI model */
     double legs_rounded;                     /* the same to a thousandth: by that she is laid on the stage */
 };
