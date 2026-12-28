@@ -19,20 +19,30 @@
 
 struct all_held { struct held *at; bool *there; float *much; int count; };    /* there: whether the dancer is seen in that frame; much: room for what is measured */
 
-static bool take_all(const struct scene *s, const struct stretch *t, const struct measured *m, int outfit, int dancer, struct found *found, struct all_held *all)
-{
-    const char *why = s->is_clip ? "as the game's own clip is danced there, and the way out of it leads from that into the video" : held_not(s, t->which, dancer);
-    if (why) { nothing_to_compare(t, found, outfit, s->text->dancers[dancer].name, why); return false; }
-    *all = (struct all_held){ room_for(t->count, sizeof *all->at), room_for(t->count, sizeof *all->there), room_for(t->count, sizeof *all->much), t->count };
-    for (int i = 0; i < t->count; i++) all->there[i] = held_take(s, t->which, dancer, m, t->first + i, &all->at[i]) && t->seen[i];
-    return true;
-}
 static void free_all(struct all_held *all)
 {
     free(all->at);
     free(all->there);
     free(all->much);
 }
+static bool take_all(const struct scene *s, const struct stretch *t, const struct measured *m, int outfit, int dancer, struct found *found, struct all_held *all)
+{
+    const char *name = s->text->dancers[dancer].name;
+    if (s->is_clip) { nothing_to_compare(t, found, outfit, name, "as the game's own clip is danced there, and the way out of it leads from that into the video"); return false; }
+    *all = (struct all_held){ room_for(t->count, sizeof *all->at), room_for(t->count, sizeof *all->there), room_for(t->count, sizeof *all->much), t->count };
+    bool any = false;    /* whether some reading of the section can be used */
+    for (int i = 0, after; i < t->count; i = after) {    /* reading by reading */
+        int which = t->filmed[i].which;
+        const char *why = held_not(s, which, dancer);
+        for (after = i; after < t->count && t->filmed[after].which == which; after++) all->there[after] = !why && held_take(s, which, dancer, m, t->first + after, &all->at[after]) && t->seen[after];
+        if (why) found_not(found, t->first + i, t->first + after - 1, outfit, name, why);
+        any |= !why && in_section(s, t, i, after);
+    }
+    if (!any) free_all(all);
+    return any;
+}
+/* Whether the foot of a dancer who is there is planted. */
+static bool is_planted(const struct stretch *t, const struct all_held *all, int i, int side) { return t->filmed[i].reading->feet[side].stands[all->at[i].picture]; }
 typedef void (*says)(const void *of, int at, char what[WHO_ROOM]);
 static void tell(const struct stretch *t, const struct all_held *all, struct found *found, int outfit, const char *who, says words)
 {
@@ -97,14 +107,14 @@ static void compare_sides(const struct stretch *t, const struct measured *m, int
     if (!take_all(s, t, m, outfit, dancer, found, &all)) return;
     bool *both = room_for(all.count, sizeof *both), *own = all.there;
     float *beside = room_for(all.count, sizeof *beside), *before = room_for(all.count, sizeof *before);
-    const struct reading *readings = s->readings[t->which];
     all.there = both;
     for (int other = dancer + 1; other < s->text->dancer_count; other++) {    /* what cannot be seen of the other is told where the other is looked at */
         const struct measured *hers = &s->measured[other][outfit];
-        if (!s->bodies[other][outfit].is_there || held_not(s, t->which, other)) continue;
+        if (!s->bodies[other][outfit].is_there) continue;
         for (int i = 0; i < all.count; i++) {
             struct held h;
-            both[i] = own[i] && held_take(s, t->which, other, hers, t->first + i, &h) && !readings[other].hidden[h.picture];
+            int which = t->filmed[i].which;
+            both[i] = own[i] && !held_not(s, which, other) && held_take(s, which, other, hers, t->first + i, &h) && !s->readings[which][other].hidden[h.picture];
             if (!both[i]) continue;
             struct vec ours = minus(held_feet(h.hers), held_feet(all.at[i].hers)), theirs = minus(held_feet(h.theirs), held_feet(all.at[i].theirs));
             beside[i] = (float)opposite(ours.x, theirs.x);
@@ -170,7 +180,7 @@ static void compare_stances(const struct stretch *t, const struct measured *m, i
     bool any = false;
     for (int i = 0; i < all.count; i++) {
         const struct held *h = &all.at[i];
-        all.there[i] = all.there[i] && t->reading->feet[LEFT].stands[h->picture] && t->reading->feet[RIGHT].stands[h->picture];
+        all.there[i] = all.there[i] && is_planted(t, &all, i, LEFT) && is_planted(t, &all, i, RIGHT);
         any |= all.there[i] && in_section(s, t, i, i + 1);
         struct vec hers = between_feet(h->hers, h->as_long, 0), least = between_feet(h->theirs, 1, held_feet_unsure(h).least), most = between_feet(h->theirs, 1, held_feet_unsure(h).most);
         struct vec line = minus(most, least);    /* somewhere on it the dancer's foot is: what counts is the nearest */
@@ -203,7 +213,7 @@ static void tell_lost_steps(const struct scene *s, const struct stretch *t, cons
     bool *stands = room_for(all->count, sizeof *stands), *lost = room_for(all->count, sizeof *lost), goes = false, any = false;
     int seen_well = 0, gone = 0;    /* gone: when the stand before ended */
     for (int i = 0; i < all->count; i++) {
-        stands[i] = all->there[i] && t->reading->feet[side].stands[all->at[i].picture];
+        stands[i] = all->there[i] && is_planted(t, all, i, side);
         goes |= all->there[i] && !stands[i] && in_section(s, t, i, i + 1);
     }
     for (struct run r = { 0 }; next_run(shown, all->count, &r);) seen_well++;
@@ -237,7 +247,7 @@ static void look_at_foot(const struct scene *s, const struct stretch *t, const s
         z[SHOE][i] = h->laid->shoe_z[side][h->picture];
         x[READ][i] = h->theirs[ball].x;
         z[READ][i] = h->theirs[ball].z;
-        stands[i] = all->there[i] && t->reading->feet[side].stands[h->picture] && h->laid->shown[ball][h->picture];
+        stands[i] = all->there[i] && is_planted(t, all, i, side) && h->laid->shown[ball][h->picture];
     }
     tell_lost_steps(s, t, all, side, stands, outfit, who, found);
     struct run before = { 0 }, r = { 0 };
@@ -301,8 +311,8 @@ static void compare_joints(const struct stretch *t, const struct measured *m, in
         char who[WHO_ROOM], why[WHO_ROOM];
         for (int i = 0; i < all.count; i++) {
             shown[i] = all.there[i] && all.at[i].laid->shown[joint][all.at[i].picture];
-            if (!all.there[i] || !in_section(s, t, i, i + 1)) continue;
-            if (shown[i]) { struct vec off = joint_off(&all.at[i], joint); all.much[i] = (float)hypot(off.x, off.y); continue; }
+            if (shown[i]) { struct vec off = joint_off(&all.at[i], joint); all.much[i] = (float)hypot(off.x, off.y); }
+            if (!all.there[i] || shown[i] || !in_section(s, t, i, i + 1)) continue;
             hidden++;
             first = min(first, i);
             last = i;

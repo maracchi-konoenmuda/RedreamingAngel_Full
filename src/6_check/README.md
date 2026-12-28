@@ -34,7 +34,7 @@ In them she is where she stands. The check of the joints moves her to where the 
 | `NOT ALL SEEN` | nothing is beyond the limit, but some of it could not be looked at |
 | `NOT MEASURED` | nothing of it could be looked at |
 
-What could not be looked at stands below each check with its reason, also where there are faults. A fault that lies across the border of two sections is told whole in both.
+What could not be looked at stands below each check with its reason, also where there are faults. A fault that lies across the border of two sections is told whole in both, also where one reading ends there and the next begins: readings without a gap between them are gone over as one, as far as they are opened for the section, which is those that come within 2 s of it.
 
 It ends with 0 if everything was looked at and nothing is wrong, 1 if there are faults, 2 if there are none but not everything could be looked at, and 3 if it could not begin, or could not show a moment or a picture that was asked for; then there may be faults as well, and they are listed.
 
@@ -106,7 +106,7 @@ The limits themselves stand in `limits.h`, each with its name.
 | `by_two.c` | room between two, and arms in another dancer |
 | `by_video.c` | steps, skating, heads that sway |
 | `by_place.c` | places, facing, sides, legs, stance, short steps, and joints, against the video |
-| `stretches.c` | which stretches of a section go by which reading |
+| `stretches.c` | which stretches of a section go by the video, and by which reading each of their frames does |
 | `held.c` | one of the three against her dancer in one frame, both in the studio, and how sure it is |
 | `laid.c` | lays a reading on the studio's floor, and says what of it the picture shows |
 | `view.c` | from the stage to the studio, and to its camera's picture |

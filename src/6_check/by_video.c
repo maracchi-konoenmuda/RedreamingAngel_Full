@@ -70,11 +70,16 @@ static double extent(const double *x, const double *z, int count)
     return far;
 }
 
+static const double *speed_of(const struct reading *r, int side) { return r->feet[side].speed; }
+static const double *foot_x(const struct reading *r, int side) { return r->feet[side].x; }
+static const double *foot_z(const struct reading *r, int side) { return r->feet[side].z; }
+static const double *head_x(const struct reading *r, int side) { (void)side; return r->head; }
+
 /* Whether the dancer's foot is planted, frame by frame. */
 static void theirs_stands(const struct stretch *t, int side, bool *stands)
 {
     double *speed = room_for(t->count, sizeof *speed);
-    for (int i = 0; i < t->count; i++) speed[i] = at_picture(t->reading->feet[side].speed, t->reading->pictures, picture_at(t, i));
+    theirs_along(t, speed_of, side, speed);
     foot_stands(speed, t->count, stands);
     free(speed);
 }
@@ -158,15 +163,14 @@ static struct run moment_of(const struct both_feet *b, struct run within, double
 /* Where the dancer's foot is planted in the picture and hers is on the floor or as good as, hers gets about no further than theirs. */
 static void compare_foot(const struct stretch *t, const struct measured *m, int side, int outfit, const struct scene *s, const char *who, struct found *found)
 {
-    const struct foot_seen *foot = &t->reading->feet[side];
     const struct vector *ball = m->joints[joint_of(TOE, side)] + t->first;
     bool any = false, *both = room_for(t->count, sizeof *both);
     struct both_feet b = { room_for(t->count, sizeof *b.x), room_for(t->count, sizeof *b.z), room_for(t->count, sizeof *b.theirs_x), room_for(t->count, sizeof *b.theirs_z) };
     theirs_stands(t, side, both);
+    theirs_go_along(t, foot_x, side, b.theirs_x);
+    theirs_go_along(t, foot_z, side, b.theirs_z);
     for (int i = 0; i < t->count; i++) {
         both[i] = both[i] && t->seen[i] && m->soles[side][t->first + i] < NEAR_FLOOR;
-        b.theirs_x[i] = at_picture(foot->x, t->reading->pictures, picture_at(t, i));
-        b.theirs_z[i] = at_picture(foot->z, t->reading->pictures, picture_at(t, i));
         b.x[i] = ball[i].x;
         b.z[i] = ball[i].z;
     }
@@ -233,10 +237,8 @@ static void compare_sways(const struct stretch *t, const struct measured *m, int
     char who[WHO_ROOM];
     scene_whose(s, dancer, SOMEBODY, NULL, who);
     both_feet_stand(t, m, still);
-    for (int i = 0; i < t->count; i++) {
-        hers[i] = m->joints[HEAD][t->first + i].x;
-        theirs[i] = at_picture(t->reading->head, t->reading->pictures, picture_at(t, i));
-    }
+    theirs_go_along(t, head_x, LEFT, theirs);
+    for (int i = 0; i < t->count; i++) hers[i] = m->joints[HEAD][t->first + i].x;
     /* Second by second, each half over the one before. */
     for (struct run r = { 0 }; next_run(still, t->count, &r);) {
         if (r.after - r.first < SHORTEST_STILL * FRAMES_A_SECOND) continue;
