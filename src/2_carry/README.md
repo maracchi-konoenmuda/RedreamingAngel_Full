@@ -17,6 +17,8 @@ It takes about 2 s for a section. At the end it says how to see the result, such
 
 A second section goes on top of the first if `--dance` names the text that came out of that one.
 
+All steps up to the check, one after another, are started by [`build\make.exe`](../8_make/README.md).
+
 **Nothing is written over.** A folder that is there already is refused, and the new one gets its name once all of it is written. Outside the section every number of the dance stays as it was, bit by bit. Within it, so does what no reading gives: fingers, eyes, face, hair, skirts and chest.
 
 ## What comes out

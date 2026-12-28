@@ -120,8 +120,8 @@ static void one_part_and_the_next(void)
     check(is(ELDREDA, 550, CLOSED, 1) && is(ELDREDA, 560, UP, 0.8) && is(ELDREDA, 600, UP, 0.2), "what is danced again has the same faces again");
     put_faces(GLOBAL "part 0-749\ngame 400 20\ndancer Eldreda\nface 0 Happy\n" OTHERS, ALL_OF_IT, "game");
     check(is(ELDREDA, 400, UP, 0.8) && is(ELDREDA, 410, UP, 0.425) && is(ELDREDA, 420, UP, 0.05) && is(ELDREDA, 500, CLOSED, 0.25), "from a moment on the face can be the one that the dance had before");
-    put_faces(GLOBAL "part 0-749\ndancer Eldreda\nface 0 Shy\neyes-as-before\n" OTHERS, ALL_OF_IT, "as_before");
-    check(is(ELDREDA, 100, CLOSED, 0.25) && is(ELDREDA, 100, LOWLID, 0) && is(ELDREDA, 100, UP, 0.2), "or the eyes alone");
+    put_faces(GLOBAL "part 0-749\ndancer Eldreda\nface 0 Shy\neyes-as-before\nblink 300\n" OTHERS, ALL_OF_IT, "as_before");
+    check(is(ELDREDA, 100, CLOSED, 0.25) && is(ELDREDA, 100, LOWLID, 0) && is(ELDREDA, 100, UP, 0.2) && is(ELDREDA, 300, CLOSED, 1), "or the eyes alone, with a blink more");
     put_faces(GLOBAL "clip Eldreda Dance stored.character\npart 0-749\ndancer Eldreda\nface 0 Happy\nface 100 Dance\n" OTHERS, ALL_OF_IT, "elsewhere");
     check(is(ELDREDA, 100, UP, 0.8) && is(ELDREDA, 200, UP, 0), "a clip can come from her file of the earlier project");
 }

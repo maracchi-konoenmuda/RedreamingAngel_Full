@@ -9,9 +9,11 @@ It takes about 1.5 s. It is the last step, once hair and clothes swing:
 
     carry  ->  change  ->  clear --chest  ->  swing  ->  clear  ->  join
 
+[`build\make.exe`](../8_make/README.md) does all of them by one command.
+
 | Option | What it changes |
 |---|---|
-| `--inside` | where the section ends it gives way itself, and what comes after it stays bit by bit |
+| `--inside` | where the section ends it gives way itself, and what comes after it stays bit by bit. `make.exe` always says it |
 | `--only borders`, `--only faces` | only the one half of the work |
 | `--faces <file>` | another text of faces. Without it the one beside the dance's text counts that is called the same but ends in `.faces` |
 | `--frames 1200-1440` | these frames of the timeline instead of the section's |

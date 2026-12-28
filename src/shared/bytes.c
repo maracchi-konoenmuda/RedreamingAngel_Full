@@ -37,10 +37,12 @@ bool bytes_begin(struct bytes *b) { return bytes_begin_with_room(b, FIRST_ROOM);
 
 enum { WAIT_FOR_NAME = 10000, BETWEEN_TRIES = 100 };    /* ms. A virus scanner or the search of Windows may hold a new file, or one in a new folder, for a moment */
 
+bool is_passed_on(void) { return GetEnvironmentVariableW(PASSED_ON, NULL, 0) != 0; }
+
 bool file_name_it(const wchar_t *part, const wchar_t *path, char why[REASON_ROOM])
 {
     for (int waited = 0;; waited += BETWEEN_TRIES) {
-        if (MoveFileExW(part, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true;
+        if (MoveFileExW(part, path, MOVEFILE_REPLACE_EXISTING | (is_passed_on() ? 0 : MOVEFILE_WRITE_THROUGH))) return true;
         DWORD error = GetLastError();
         bool held = error == ERROR_ACCESS_DENIED || error == ERROR_SHARING_VIOLATION;
         if (!held || waited >= WAIT_FOR_NAME) return refuse(why, "%ls cannot be given its name (error %lu).", part, error);
@@ -52,7 +54,7 @@ bool bytes_keep_text(const struct bytes *b, const wchar_t *path, char why[REASON
 {
     wchar_t part[2 * MAX_PATH];
     if (_snwprintf_s(part, _countof(part), _TRUNCATE, L"%s.part", path) < 0) return refuse(why, "the path of %ls is too long.", path);
-    FILE *file = _wfopen(part, L"wbc");    /* c: what fflush writes goes onto the disk itself, so that no power cut leaves half of it under its real name */
+    FILE *file = _wfopen(part, is_passed_on() ? L"wbT" : L"wbc");    /* c: what fflush writes goes onto the disk itself, so that no power cut leaves half of it under its real name; T: it stays in memory as long as there is room */
     if (!file) return refuse(why, "%ls cannot be written.", part);
     bool whole = fwrite(b->all, 1, b->size, file) == b->size && !fflush(file);
     whole = !fclose(file) && whole;

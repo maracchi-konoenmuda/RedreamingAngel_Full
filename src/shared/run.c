@@ -22,7 +22,7 @@ static HANDLE our_job(void)
 
 bool program_start(struct program *p, wchar_t *command, const wchar_t *log, enum pipe pipe, char why[REASON_ROOM])
 {
-    *p = (struct program){ .log = log };
+    *p = (struct program){ .log = log, .code = 1 };
     SECURITY_ATTRIBUTES inherited = { sizeof inherited, NULL, TRUE };
     HANDLE said = CreateFileW(log, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherited, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     HANDLE nothing = CreateFileW(L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherited, OPEN_EXISTING, 0, NULL);
@@ -55,14 +55,13 @@ bool program_start(struct program *p, wchar_t *command, const wchar_t *log, enum
 
 bool program_end(struct program *p, char why[REASON_ROOM])
 {
-    DWORD code = 1;
     if (p->pipe) fclose(p->pipe);
     if (!p->process) return false;
     WaitForSingleObject(p->process, INFINITE);
-    GetExitCodeProcess(p->process, &code);
+    GetExitCodeProcess(p->process, &p->code);
     CloseHandle(p->process);
     p->process = NULL;
-    return !code || refuse(why, "a program that was started ended with %lu. What it said is at the end of %ls", code, p->log);
+    return !p->code || refuse(why, "a program that was started ended with %lu. What it said is at the end of %ls", p->code, p->log);
 }
 
 bool program_run(wchar_t *command, const wchar_t *log, char why[REASON_ROOM])

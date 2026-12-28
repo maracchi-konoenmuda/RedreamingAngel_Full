@@ -8,7 +8,7 @@
 #include <wchar.h>
 
 enum pipe { NO_PIPE, FROM_IT, TO_IT };
-struct program { void *process; FILE *pipe; const wchar_t *log; };
+struct program { void *process; FILE *pipe; const wchar_t *log; unsigned long code; };    /* code: what it ended with, once it has */
 
 bool program_start(struct program *p, wchar_t *command, const wchar_t *log, enum pipe pipe, char why[REASON_ROOM]);    /* what it says is added to the log */
 bool program_end(struct program *p, char why[REASON_ROOM]);              /* closes the pipe and waits. False if it ended badly */

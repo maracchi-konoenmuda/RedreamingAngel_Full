@@ -1,0 +1,44 @@
+# 8_make: a section made anew, by one command
+
+- **In:** the name of a section, or `all`; the dance's text file, and the text of its faces beside it; from `data/` what they name. The programs of all steps, beside this one in `build\`
+- **Out:** in `data/8_carried_over/<section>, made anew/` the whole dance with this section made anew, a dance's text by which the review room shows it, and `said.log` with all that the steps said. For `all` the folder is `made anew`
+
+      build\make.exe [--read] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+
+It starts the steps one after another, and gives each what came out of the one before it:
+
+    carry  ->  change  ->  clear --chest  ->  swing  ->  clear  ->  join  ->  check
+
+It prints what each said in short, how long it took, what the check found, and where the result lies. The dance as it is does not change.
+
+| Option | What it changes |
+|---|---|
+| `--read` | reads the video anew first ([`1_read`](../1_read/README.md)), which takes minutes for a section, and carries that over. Without it the readings count that the dance's text names |
+| `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
+| `--dance <file>` | another dance to begin with, such as what came out before |
+
+For Build 1, 6 s of the dance, it takes 70 s: 2.5 carrying over, 10 the arms and the chest, 52 the swing, of which 48 are Eldreda's long hair, and 4, 1.5 and 3 clearing again, joining and the check. Most depends on that hair, and on how deep arms go into clothes.
+
+## What it takes care of
+
+- **What cannot be carried over stays as it is**, and is told: where they hold hands, the game's clip in the drops, and frames that no reading is of or that are too few by themselves. Their arms, hair, clothes and faces are made anew all the same, if they are not accepted.
+- **What is accepted is never touched**: a section that is `accepted` is refused, with `all` left out; of one that is `way-out-open` only the way out is worked on.
+- **The other sections stay bit by bit.** Where this one ends it gives way itself.
+- **The chest** is set back once only, right where the section was carried over just before. Frames that were not carried over have it already.
+- **Changes** are carried out if the text has a line `change` for the section. As they are always worked out from the dance before them, that one is kept beside the result, in `<section>, made anew, before the changes`. Delete both together. A wish that reaches over the edge of a section is refused by `change.exe`, which says which `--frames` it needs.
+- **If a step fails**, it stops, says which and why, and deletes all that was on the way.
+- **`all`** goes through the sections in the order of the song, and at last once more over the arms where two sections meet, as one section alone cannot get an arm out of clothes that is in them on both sides of its border. So chorus 2, which takes its movement from chorus 1 by a line `change`, gets the new one.
+- **The disk.** What is only passed on to the next step is not forced onto it: Windows holds it in memory as long as there is room, and it is deleted as soon as the next step has read it.
+
+## The files
+
+| File | What it does |
+|---|---|
+| `make.c` | the program |
+| `plan.c` | which steps a section needs, and which frames each is given |
+| `work.c` | starts a step, hands on what came out, and clears away |
+| `said.c` | what a step said, in short |
+
+## What the rough cut came from
+
+Not all of it can be made again from the video by these programs. Build 1, chorus 1, hand in hand and the drops can honestly begin only with the movement as it is stored in `data/4_movement/3_shoes_on_floor`, which older tools and hands made; everything else can begin with the readings. Carrying over chorus 1 or Build 1 from their readings gives another dance than the rough cut has.

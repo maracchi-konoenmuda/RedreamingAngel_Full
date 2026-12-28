@@ -222,8 +222,8 @@ static void face_of_part(const struct asked *a, int part, int frame, double *now
         go_to(b, now, found->faces[i], begun || i ? eased((frame - at) / of->comes) : 1, p->lids);
     }
     if (p->words) sing(a, frame, now);
-    for (int i = 0; i < of->eyes_count; i++) move_eyes(a, p, &of->eyes[i], frame, now);
     for (int i = 0; of->eyes_as_before && i < b->shapes; i++) if (b->eyes[i]) now[i] = before(a, i, frame);
+    for (int i = 0; i < of->eyes_count; i++) move_eyes(a, p, &of->eyes[i], frame, now);
     double games = p->game_takes > 0 ? eased((frame - p->game_from) / p->game_takes) : 0;
     for (int i = 0; games > 0 && i < b->shapes; i++) now[i] = now[i] * (1 - games) + before(a, i, frame) * games;
     for (int i = 0; p->words && i < b->shapes; i++) now[i] = limit(now[i], -1, 1);    /* a word on top of a face may be more than there is */

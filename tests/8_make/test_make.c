@@ -1,0 +1,196 @@
+/* test_make.c: has sections of a made-up dance made anew, with steps that only say what they were asked for, and looks at which came after which, and at what is left.
+ * In:     build/make.exe. This program itself plays the steps: it lies beside a second make.exe under their names
+ * Out:    how many tests passed and failed; ends with 1 if one failed */
+#include <windows.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define HERE "build\\tests\\make"
+#define DATA HERE "\\data"
+#define DANCE_TEXT DATA "\\dance.txt"
+#define INTO DATA "\\8_carried_over\\"
+
+/* ---- What plays a step ---- */
+
+static const char *option_of(int count, char **word, const char *name) { for (int i = 1; i + 1 < count; i++) if (!strcmp(word[i], name)) return word[i + 1]; return NULL; }
+static int is_said(int count, char **word, const char *name) { for (int i = 1; i < count; i++) if (!strcmp(word[i], name)) return 1; return 0; }
+static void read_all(const char *path, char *to, size_t room)
+{
+    FILE *file = fopen(path, "rb");
+    to[file ? fread(to, 1, room - 1, file) : 0] = 0;
+    if (file) fclose(file);
+}
+
+/* Adds what it was asked for to the list of all steps, and its name to the text that it hands on. */
+static int play(const char *name, int count, char **word)
+{
+    static char text[1 << 16];
+    char fails[32], path[MAX_PATH];
+    const char *into = option_of(count, word, "--into"), *dance = option_of(count, word, "--dance"), *frames = option_of(count, word, "--frames");
+    FILE *list = fopen(HERE "\\list.txt", "ab");
+    fprintf(list, "%s%s%s%s%s%s [%s]%s\n", name, frames ? " " : "", frames ? frames : "", is_said(count, word, "--chest") ? " chest" : "", is_said(count, word, "--inside") ? " inside" : "", is_said(count, word, "--earlier") ? " earlier" : "",
+            word[count - 1], getenv("DANCE_IS_PASSED_ON") ? "" : " kept");
+    fclose(list);
+    read_all(HERE "\\fails.txt", fails, sizeof fails);
+    printf("%s: frames %s\n  what %s did\n  and more\n  and more\n  and more\n  STILL something\n", word[count - 1], !strcmp(name, "carry") ? "110 to 230" : "0 to 0", name);
+    if (!strcmp(name, "check")) { printf("ok            Soles\n    the most is 0\n2 FAULTS      Jumps\n    at frame 7\nThere are faults: look at these places.\n"); return !strcmp(fails, name) ? 3 : 1; }
+    if (!into) return 0;
+    CreateDirectoryA(!strcmp(fails, name) ? strcat(strcpy(path, into), ".part") : into, NULL);
+    if (!strcmp(fails, name)) { printf("the clothes are on fire.\n"); return 1; }
+    read_all(dance, text, sizeof text);
+    sprintf_s(path, sizeof path, "%s\\%s", into, strrchr(dance, '\\') + 1);
+    FILE *file = fopen(path, "wb");
+    if (!file) { printf("cannot write %s\n", path); return 1; }
+    fprintf(file, "%s# %s\n", text, name);
+    fclose(file);
+    return 0;
+}
+
+/* ---- The tests ---- */
+
+static int passed, failed;
+static char said[1 << 16], list[1 << 16];
+static void check(int right, const char *what)
+{
+    if (right) passed++;
+    else { failed++; printf("FAILED: %s; the steps were:\n%s\nand it said:\n%s\n", what, list, said); }
+}
+
+static const char USUAL[] = "section 1-2 open One\nsection 3-4 okayish Two\nsection 5-6 accepted Three\nsection 7-8 way-out-open Four\nsection 9-10 open Five\n"    /* 240 frames each, from 0 on */
+                            "reading 0-479 0 r o\nreading 900-959 0 r o\nreading 960-1100 0 r o\n";
+static void write_text(const char *lines, const char *clips)
+{
+    FILE *file = fopen(DANCE_TEXT, "wb");
+    fprintf(file, "name Made up\nsong s\nvideo v\ntempo 120\nbeats 4\nfirst-bar 0\nbegins 0\nstudio c\n%sdancer One\nmark 0 0\noutline 1\nfile a.character\ndance a.dance\n%s", lines, clips);
+    fclose(file);
+}
+static int is_there(const char *path) { return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES; }
+static void clear_results(void) { system("if exist " DATA "\\8_carried_over rd /s /q " DATA "\\8_carried_over"); }
+static int make(const char *words)
+{
+    char command[1024];
+    DeleteFileA(HERE "\\list.txt");
+    sprintf_s(command, sizeof command, "\"" HERE "\\make.exe --data " DATA " --dance " DANCE_TEXT " %s >" HERE "\\said.txt 2>&1\"", words);
+    int code = system(command);
+    read_all(HERE "\\said.txt", said, sizeof said);
+    read_all(HERE "\\list.txt", list, sizeof list);
+    return code;
+}
+static int fails_at(const char *step) { FILE *file = fopen(HERE "\\fails.txt", "wb"); fputs(step, file); fclose(file); return 1; }
+static int folders(void)    /* how many lie beside each other where the results go */
+{
+    WIN32_FIND_DATAA found;
+    int count = 0;
+    HANDLE search = FindFirstFileA(INTO "*", &found);
+    if (search == INVALID_HANDLE_VALUE) return 0;
+    do count += found.cFileName[0] != '.'; while (FindNextFileA(search, &found));
+    FindClose(search);
+    return count;
+}
+
+static void one_section(void)
+{
+    char text[1 << 13];
+    write_text(USUAL, "clips c\n");
+    clear_results();
+    check(make("Two") == 0, "a section is made anew by one command");
+    check(!strcmp(list, "carry earlier [Two]\nclear 110-230 chest [Two]\nswing [Two]\nclear [Two]\njoin inside [Two] kept\ncheck [Two] kept\n"),
+          "step after step, by the readings that the text names; the chest once, and only where it was carried over; all but the result only passed on");
+    read_all(INTO "Two, made anew\\dance.txt", text, sizeof text);
+    check(strstr(text, "# carry\n# clear\n# swing\n# clear\n# join\n") != NULL, "each begins with what the one before it made");
+    check(folders() == 1 && is_there(INTO "Two, made anew\\said.log"), "of all that was on the way nothing is left but what the steps said");
+    check(strstr(said, "carries over ... ") && strstr(said, " s\r\n") && strstr(said, "what swing did") && strstr(said, "STILL something") && strstr(said, "... and 1 more line"), "it says of each step what it did in short, and how long it took");
+    check(strstr(said, "2 FAULTS") && strstr(said, "at frame 7") && !strstr(said, "Soles"), "and of the check what is beyond a limit");
+    check(strstr(said, "Two, made anew\\dance.txt\"") != NULL, "and how to see it");
+    check(make("Two") != 0 && strstr(said, "nothing is written over") && !list[0], "nothing is written over");
+}
+
+static void with_wishes(void)
+{
+    char text[1 << 14];
+    sprintf_s(text, sizeof text, "%schange 300-400 all body turn 5\n", USUAL);
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("Two") == 0 && !strncmp(list, "carry earlier [Two] kept\nchange [Two]\nclear 110-230 chest [Two]\n", 60), "what is wished for a section is carried out before the clothes");
+    check(folders() == 2 && is_there(INTO "Two, made anew, before the changes\\dance.txt") && strstr(said, "before the changes"), "the dance before the changes is kept, as they are always worked out from there");
+    clear_results();
+    check(make("One") == 0 && !strstr(list, "change"), "a wish for another section does nothing");
+    write_text(USUAL, "");
+    clear_results();
+    check(make("One") == 0 && !strstr(list, "chest"), "without a dancer's own clips no chest goes along");
+}
+
+static void what_stays(void)
+{
+    write_text(USUAL, "clips c\n");
+    clear_results();
+    check(make("Three") != 0 && strstr(said, "accepted") && !list[0], "a section that is accepted is not made anew");
+    check(make("Four") == 0 && !strncmp(list, "clear 900-959 [Four]\nswing 900-959 [Four]\nclear 900-959 [Four]\njoin 900-959 inside [Four]", 80), "of one whose way out alone is open only that is touched, and never its chest a second time");
+    check(strstr(said, "720 to 899 are accepted, and stay") && strstr(said, "to carry something over takes 100 frames"), "and what stays is told, with the reason");
+    clear_results();
+    check(make("Five") == 0 && strstr(list, "clear 110-230 chest [Five]\nclear [Five]\nswing [Five]") && strstr(said, "from 1101 to 1199: no reading"), "where a part is not carried over its arms are looked after all the same");
+    check(make("Six") != 0 && strstr(said, "Six"), "a section that is not there is refused");
+}
+
+static void all_of_them(void)
+{
+    static const char *const ORDER[] = { "carry earlier [One]", "join inside [One]\n", "carry earlier [Two]", "join inside [Two]\n", "clear 900-959 [Four]", "join 900-959 inside [Four]\n", "carry earlier [Five]", "join inside [Five]\n", "clear 0-479 [One]\nclear 900-1199 [Four] kept\n", "check [all]" };
+    clear_results();
+    check(make("all") == 0, "the whole dance can be made anew");
+    const char *at = list;
+    for (int i = 0; i < _countof(ORDER) && at; i++) at = strstr(at, ORDER[i]);
+    check(at && !strstr(list, "[Three]") && strstr(said, "Three: all of it is accepted"), "section by section in the order of the song, but for what is accepted; and at last the arms across the borders");
+    check(folders() == 1 && is_there(INTO "made anew\\dance.txt"), "with one result");
+}
+
+static void reading_anew(void)
+{
+    clear_results();
+    check(make("--read Two") == 0 && !strncmp(list, "read [Two] kept\ncarry [Two]\n", 28), "the video is read anew if that is asked for, and what came of it is carried over");
+}
+
+static void if_a_step_fails(void)
+{
+    static const char *const STEPS[] = { "carry", "clear", "swing", "join" };
+    clear_results();
+    for (int i = 0; i < _countof(STEPS); i++) {
+        fails_at(STEPS[i]);
+        check(make("Two") != 0 && strstr(said, "the clothes are on fire") && strstr(said, STEPS[i]) && strstr(said, "as it was"), "if a step fails, it says which and why");
+        const char *last = strrchr(list, '\n') ? list + strlen(list) - 1 : list;
+        while (last > list && last[-1] != '\n') last--;
+        check(!strncmp(last, STEPS[i], strlen(STEPS[i])), "and stops there");
+        check(!folders(), "and nothing is left of it");
+    }
+    fails_at("check");
+    check(make("Two") != 0 && is_there(INTO "Two, made anew\\dance.txt"), "if only the check cannot look, the result is there all the same");
+    fails_at("");
+}
+
+int main(int count, char **word)
+{
+    static const char *const STEPS[] = { "read", "carry", "change", "clear", "swing", "join", "check" };
+    char own[MAX_PATH], path[MAX_PATH];
+    uint32_t dance[11] = { 0, 0, 0, 0, 0, 0, 1200 };         /* only how many frames it has is looked at */
+    GetModuleFileNameA(NULL, own, sizeof own);
+    const char *name = strrchr(own, '\\') + 1;
+    for (int i = 0; i < _countof(STEPS); i++) if (!strncmp(name, STEPS[i], strlen(STEPS[i]))) return play(STEPS[i], count, word);
+
+    CreateDirectoryA(HERE, NULL);
+    CreateDirectoryA(DATA, NULL);
+    for (int i = 0; i < _countof(STEPS); i++) { sprintf_s(path, sizeof path, HERE "\\%s.exe", STEPS[i]); CopyFileA(own, path, FALSE); }
+    CopyFileA("build\\make.exe", HERE "\\make.exe", FALSE);
+    FILE *file = fopen(DATA "\\a.dance", "wb");
+    fwrite(dance, sizeof dance, 1, file);
+    fclose(file);
+    fails_at("");
+    one_section();
+    with_wishes();
+    what_stays();
+    all_of_them();
+    reading_anew();
+    if_a_step_fails();
+    printf("%d passed, %d failed\n", passed, failed);
+    return failed != 0;
+}

@@ -9,6 +9,8 @@ It takes about 2 s for a section. What was changed may put an arm into a skirt, 
 
     carry  ->  change  ->  clear --chest  ->  swing  ->  clear  ->  join
 
+[`build\make.exe`](../8_make/README.md) does all of them by one command.
+
 It also works on the dance as it is.
 
 | Option | What it changes |

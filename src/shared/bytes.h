@@ -18,4 +18,7 @@ void bytes_put_head(struct bytes *b, const struct file_kind *kind);      /* in t
 bool bytes_keep(struct bytes *b, const wchar_t *path, const struct file_kind *kind, char why[REASON_ROOM]);    /* writes the file over one of that name */
 bool bytes_keep_text(const struct bytes *b, const wchar_t *path, char why[REASON_ROOM]);                        /* the same without a head */
 void bytes_free(struct bytes *b);
+/* The one command that makes a section anew says by this word in the environment that what is written now is read once and deleted: then it is not forced onto the disk. */
+#define PASSED_ON L"DANCE_IS_PASSED_ON"
+bool is_passed_on(void);
 bool file_name_it(const wchar_t *part, const wchar_t *path, char why[REASON_ROOM]);    /* a file or a folder that is whole gets its real name */

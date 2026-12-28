@@ -36,6 +36,8 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `result.c` | which frames are asked for, and the folder of its own that a result goes into |
 | `anew.c` | what the steps share that work out some of a dance's section anew: takes the command, opens the dancers with their dances, and writes the dance with all that goes along |
 | `free_frames.c` | which frames may be made anew, and which are accepted |
+| `read_frames.c` | which frames can be carried over from the readings that the text names |
+| `run.c` | starts another program without a window, and has it end if we do |
 | `changed_lines.c` | the lines of a dance's text that say which changes are in it: put in, cut or taken out |
 | `tracks.c` | the keys of a dance, changed in place |
 | `bend.c` | a pose, and an arm or leg in it that is bent so that its end comes somewhere |

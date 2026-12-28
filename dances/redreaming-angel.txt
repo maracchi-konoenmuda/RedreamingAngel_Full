@@ -109,7 +109,7 @@ moving-hold  5700
 #   who      a name, some names with a comma between them, or all
 #   part     body, hips, chest, head, left-arm, right-arm, arms, left-leg, right-leg or legs, or some with a comma between them
 #   what     and by how much. Behind it may stand "by 0.5" for half of it, and "comes 12 goes 30" for in how many frames
-# No wish is open now. They would look like this, without the #:
+# They look like this, without the #:
 #   change 2620-2800 all body later 6 at 2703
 #   change 2620-2800 all chest,head,arms later 4 at 2703
 #   change 2670-2730 all body time 2695-2711 to 2698-2708
@@ -124,6 +124,10 @@ moving-hold  5700
 #   change 2655-2745 Lindverne body mirror
 #   change 2655-2745 Dracaene body take from Eldreda
 # In a text that came out of that, "changed" and "changed-by" say what is in the dance; no hand writes these.
+#
+# Chorus 2 goes like chorus 1: the choreography is the same, and chorus 1 was read more surely. What is wished for chorus 1 does not
+# come along by itself; say it here once more. Its faces are said to be the same in the file beside this one that ends in .faces.
+change     8637-9514 all body take 3468-4345
 
 # What the rest of this file up to the dancers says is only for carrying over, src/2_carry, for clearing arms, src/3_clear, and for the check of faults,
 # src/6_check.

@@ -9,6 +9,7 @@
 #include "memory.h"
 #include "onto_her.h"
 #include "place.h"
+#include "read_frames.h"
 #include "result.h"
 #include <windows.h>
 #include <locale.h>
@@ -16,7 +17,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { LEAST_FRAMES = 100 };             /* a section goes over into what is around it at both ends, and something has to be left between */
 enum { EDGE = 12 };                      /* frames at both ends in which a dancer's own bones give way to the dance as it is; the movement does it by itself, but what was worked out for them alone does not */
 static const wchar_t FOLDER[] = L"8_carried_over", READ_AGAIN[] = L"7_read_again";
 
@@ -179,31 +179,15 @@ static bool end_with_dance(struct stretch *of, const wchar_t *folder, const char
     return true;
 }
 
-/* The next frames of these, from first on, that lie in lines "reading" without a gap; false if there are none. */
-static bool next_read(const struct dance_text *t, int first, struct frames of, struct frames *read)
-{
-    bool found = false;
-    for (int k = 0; k < t->reading_count && first <= of.last; k++) {    /* one follows on the other */
-        struct frames f = t->readings[k].frames;
-        if (f.last < first || f.first > of.last) continue;
-        if (found && f.first > read->last + 1) break;
-        if (!found) read->first = max(f.first, first);
-        read->last = min(f.last, of.last);
-        found = true;
-    }
-    return found;
-}
-
 /* What no reading is of does not go by the video, and stays. Of more than one piece the longest is taken. */
 static bool keep_to_readings(const struct dance_text *t, struct stretch *of, char *why)
 {
     int begins = dance_text_frame(t->begins);
-    struct frames all = { of->first + begins, of->first + of->count - 1 + begins }, taken = { 0, -1 }, piece;
-    for (int from = all.first; next_read(t, from, all, &piece); from = piece.last + 1) if (piece.last - piece.first > taken.last - taken.first) taken = piece;
+    struct frames all = { of->first + begins, of->first + of->count - 1 + begins }, taken = read_longest(t, all), piece;
     if (taken.last < taken.first) return refuse(why, "the dance's text names no reading of these frames.");
     if (taken.last - taken.first + 1 < LEAST_FRAMES) return refuse(why, "of these frames the dance's text names readings of %d to %d only, and %d are needed.", taken.first, taken.last, LEAST_FRAMES);
     for (int from = all.first; from <= all.last; from = piece.last + 1) {
-        if (!next_read(t, from, all, &piece)) piece = (struct frames){ all.last + 1, all.last };
+        if (!read_next(t, from, all, &piece)) piece = (struct frames){ all.last + 1, all.last };
         if (piece.first > from) printf("frames %d to %d stay as they are: the dance's text names no reading of them\n", from, piece.first - 1);
         if (piece.first <= piece.last && piece.first != taken.first)
             printf("frames %d to %d stay as they are: %s\n", piece.first, piece.last, piece.last - piece.first + 1 < LEAST_FRAMES ? "they do not follow on the others that were read, and are too few by themselves"

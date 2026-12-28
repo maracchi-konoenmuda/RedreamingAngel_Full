@@ -98,6 +98,7 @@ static bool keep_movement(const wchar_t *folder, const struct anew *a, char *why
         wchar_t from[PATH_ROOM], to[PATH_ROOM];
         swprintf_s(from, PATH_ROOM, L"%s\\%s\\%hs.motion", a->data, a->text->movement, a->text->dancers[i].name);
         swprintf_s(to, PATH_ROOM, L"%s\\%hs.motion", folder, a->text->dancers[i].name);
+        if (is_passed_on() && CreateHardLinkW(to, from, NULL)) continue;    /* the same file under a second name; nobody writes into one that is there */
         if (!CopyFileW(from, to, TRUE)) return refuse(why, "%ls cannot be copied (error %lu).", from, GetLastError());
     }
     return true;

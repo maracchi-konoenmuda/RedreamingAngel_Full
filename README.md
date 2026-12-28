@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe` and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe` and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -87,6 +87,14 @@ The row below the sections shows what is accepted:
 
 All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dances/redreaming-angel.txt): song, video, tempo, sections and what is accepted of them, dancers, marks and files. Change it there; the program reads it when it starts, and names the line if something is wrong in it. The program plays the only text in `dances\`; `--dance <file>` plays another one, and is needed once there are several.
 
+## Making a section anew
+
+    .\build\make.exe "Build 1"
+
+does all that the next parts tell, one step after the other: the section is carried over, changed as the dance's text wishes, its arms come out of the clothes, hair and clothes swing, it is joined with what is around it and gets its faces, and at last it is checked. It says of each step what it did, in short, and how long it took: a minute or two for a section. The result goes into a folder of its own, `data\8_carried_over\Build 1, made anew\`, and at the end stands the command that shows it. All other sections stay as they are, bit by bit, and what is accepted is never touched. `all` instead of a name makes the whole dance, in the order of the song; `--read` reads the video anew first. More in [`src/8_make/`](src/8_make/README.md).
+
+Not all of the rough cut can be made again in C alone from the video: Build 1, chorus 1, hand in hand and the drops can honestly begin only with the movement as it is stored in `data/4_movement/3_shoes_on_floor`, and everything else with the readings.
+
 ## Carrying a section over
 
     .\build\carry.exe "Build 1"
@@ -160,6 +168,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Playing | the review room shows the dance | [`src/5_play/`](src/5_play/README.md) |
 | Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |
 | Flow | the moves of a section are measured, and held against what they are meant to be | [`src/7_flow/`](src/7_flow/README.md) |
+| Making | one command does carrying over to checking, one after the other | [`src/8_make/`](src/8_make/README.md) |
 
 | Also | |
 |---|---|

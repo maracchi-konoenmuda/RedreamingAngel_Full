@@ -82,7 +82,6 @@ What it cannot see, and only a look over the video shows: two dancers whom SAM 3
 | `like.c` | reads an earlier reading again by its outlines |
 | `earlier.c` | the files of the earlier project |
 | `compare.c` | how far two readings are apart, and the limit |
-| `run.c` | starts another program without a window |
 | `work.c` | the folder of a reading, and what of it is done |
 | `files.h` | how the files are laid out |
 
