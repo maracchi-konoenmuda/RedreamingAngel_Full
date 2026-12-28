@@ -5,12 +5,12 @@
 #include "bone_name.h"
 #include <string.h>
 
-static const char OF_THE_BODY[] = "Bip";    /* so begins every bone of the body itself; a number follows */
+const char OF_ALL[] = "Bip";
 
 static const char *behind_number(const char *bone)
 {
-    if (strncmp(bone, OF_THE_BODY, sizeof OF_THE_BODY - 1)) return NULL;
-    bone += sizeof OF_THE_BODY - 1;
+    if (strncmp(bone, OF_ALL, sizeof OF_ALL - 1)) return NULL;
+    bone += sizeof OF_ALL - 1;
     return bone + strspn(bone, "0123456789");
 }
 

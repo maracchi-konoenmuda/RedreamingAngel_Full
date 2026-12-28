@@ -29,6 +29,7 @@ static double deepest(const struct result *r, int who, int right, int from, int 
     return most;
 }
 static const double ALLOWED = 0.034;                         /* m: 3 cm, and a little as the program looks at each fifth point of an arm, and at a skirt between its points */
+static const double QUICKEST = 2.1;                          /* degrees in a frame: an arm that turns aside softly stays below it, and one that jumps goes far beyond */
 
 /* How suddenly upper arm and forearm go otherwise than before: degrees from one frame to the next. */
 static double quickest(const struct result *r, int who, int right)
@@ -70,9 +71,9 @@ static void an_arm_in_the_skirt(void)
     check(strstr(said, "Eldreda's left arm gives way") && !strstr(said, "Eldreda's right") && !strstr(said, "Lindverne's") && !strstr(said, "STILL"), "it says whose arm gave way");
     struct result r = carried("cleared");
     double left = deepest(&r, ELDREDA, 0, FIRST, LAST + 1), quick = quickest(&r, ELDREDA, 0);
-    if (left > ALLOWED || quick > 2.1) printf("  deep %.4f m, quickest %.2f degrees a frame\n", left, quick);
+    if (left > ALLOWED || quick > QUICKEST) printf("  deep %.4f m, quickest %.2f degrees a frame\n", left, quick);
     check(left <= ALLOWED, "no part of the section has the arm deeper in the skirt than is allowed, in either outfit");
-    check(quick <= 2.1, "an arm that gives way does not jump");
+    check(quick <= QUICKEST, "an arm that gives way does not jump");
     int bent = 1;
     double off_by = 0;
     for (int f = FIRST; f <= LAST; f++) {
@@ -175,8 +176,8 @@ static void where_a_section_ends(void)
     check(run_on("dance.txt", "", "Two", "ends") == 0 && strstr(said, "goes on so beyond the section"), "where a section ends, it is told that the arm goes on in the clothes");
     struct result r = carried("ends");
     double quick = quickest(&r, DRACAENE, 1);
-    if (quick > 2.1) printf("  quickest %.2f degrees a frame\n", quick);
-    check(quick <= 2.1, "it does not jump there");
+    if (quick > QUICKEST) printf("  quickest %.2f degrees a frame\n", quick);
+    check(quick <= QUICKEST, "it does not jump there");
     check(deepest(&r, DRACAENE, 1, FIRST + COMES_OUT, LAST - COMES_OUT) <= ALLOWED, "and half a second further in it is out");
     check(else_as_it_was(&r, DRACAENE, 1, FIRST, LAST + 1), "nothing before and behind the section changes");
     check(run_on("out\\ends\\dance.txt", "", "Two", "ends-again") == 0, "cleared again");
@@ -186,7 +187,7 @@ static void where_a_section_ends(void)
 
     check(run_on("dance.txt", "", "--frames 30-749 Two", "all") == 0 && !strstr(said, "STILL"), "over the whole dance the arm is out from its first frame to its last");
     r = carried("all");
-    check(deepest(&r, DRACAENE, 1, 0, FRAMES) <= ALLOWED && quickest(&r, DRACAENE, 1) <= 2.1, "in both outfits, without a jump");
+    check(deepest(&r, DRACAENE, 1, 0, FRAMES) <= ALLOWED && quickest(&r, DRACAENE, 1) <= QUICKEST, "in both outfits, without a jump");
     free_result(&r);
 }
 

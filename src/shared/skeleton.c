@@ -8,7 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char OF_ALL[] = "Bip";
 static const char *const NAMES[OF_ONE_SIDE] = { OF_ALL, "Pelvis", "Spine", "Spine1", "Spine2", "Neck", "Head", "Thigh", "Calf", "Foot", "Toe0", "Clavicle", "UpperArm", "Forearm",
                                                 "Hand", "Finger2", "Finger21", "Skn_%c_Eye" };
 
