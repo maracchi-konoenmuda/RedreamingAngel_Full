@@ -139,6 +139,11 @@ static void it_begins_so(void)
     if (most > 0.05) printf("  %.3f degrees\n", most);
     check(most <= 0.05, "what begins with the dance is there from its first frame on, and does not come first");
     free_result(&r);
+    check(change_with("change 30-250 Eldreda body place left 0.1\n", "One", "feet-first") == 0, "she can be elsewhere from the beginning");
+    r = carried("feet-first");
+    struct place hips = moved_by(&r, ELDREDA, 0, 30, ALL), foot = moved_by(&r, ELDREDA, 0, 30, FOOT);
+    check(length_of(hips) < 0.0001 && length_of(foot) < 0.0001, "but where feet have to go along it comes softly there too");
+    free_result(&r);
 }
 
 static void what_cannot_be(void)

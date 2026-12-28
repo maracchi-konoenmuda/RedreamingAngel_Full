@@ -1,7 +1,8 @@
 /* lay.c: lays a change on a dancer: as much of it as is there in each frame, on the parts that are asked for, with feet that stand and legs that reach.
  * In:     how she goes, and how she would go if the change were wholly there, as a kind of change made it
  * Out:    how she goes with it. What the change does not touch is the same bit by bit
- * Test:   tests/2_change/test_change.c */
+ * Test:   tests/2_change/test_change.c
+ *         What begins with the dance, or one part after another, is tested by tests/2_change/test_change_alive.c. */
 #include "lay.h"
 #include "agreed.h"
 #include "feet.h"

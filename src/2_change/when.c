@@ -1,7 +1,8 @@
 /* when.c: when a change is there: from which frame to which it is laid on, and how softly it comes and goes.
  * In:     a line of the dance's text, and the moves that it may name
  * Out:    its frames, and how much of it is there in each
- * Test:   tests/2_change/test_change.c */
+ * Test:   tests/2_change/test_change.c
+ *         What begins with the dance, or one part after another, is tested by tests/2_change/test_change_alive.c. */
 #include "kinds.h"
 #include "touch.h"
 #include <windows.h>
@@ -9,6 +10,8 @@
 enum { GOES_OVER = 42 };                             /* frames; to go over to another movement both feet have to step, one after the other */
 enum { LONG_AFTER = 120 };                           /* frames; what begins later than that after a move is not what follows it */
 enum { LEAST = 4 };                                  /* frames; what is shorter has nothing between its ends that could change */
+
+static const unsigned STEPPING = 1u << CHANGES_HIPS | 1u << CHANGES_LEFT_LEG | 1u << CHANGES_RIGHT_LEG;    /* parts for which feet may have to step, and that takes time */
 
 static int soft_way(const struct kind *kind) { return kind->feet == FEET_GO_OVER ? GOES_OVER : TOUCH_COMES; }
 
@@ -38,7 +41,7 @@ bool when_of(const struct dance_text *t, const struct change_text *l, const stru
     if (kind->comes == BY_ITSELF && (comes != NOT_SAID || goes != NOT_SAID)) return refuse(why, "%s comes and goes by itself: comes and goes say nothing here.", kind->word);
     if (l->move == NO_MOVE || on_the_way) {
         int soft = min(soft_way(kind), (w->all.last - w->all.first) / 3);
-        if (comes == NOT_SAID && w->all.first == dance_text_frame(t->begins)) comes = 0;    /* nothing was before it from which it could come */
+        if (comes == NOT_SAID && w->all.first == dance_text_frame(t->begins) && (kind->keeps_feet || !(l->parts & STEPPING))) comes = 0;    /* nothing was before it from which it could come */
         if (comes == NOT_SAID) comes = soft;
         if (goes == NOT_SAID) goes = soft;
     }

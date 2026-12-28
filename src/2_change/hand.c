@@ -12,17 +12,7 @@
 /* What share of its way each finger waits, from the thumb on: a hand closes from the little finger to the index, and the thumb lays itself over them last. */
 static const double WAITS[] = { 0.4, 0.3, 0.2, 0.1, 0 };
 
-static int finger_of(const char *name, int side)    /* 0 the thumb, 4 the little finger; -1 if the bone is no finger of that hand */
-{
-    static const char *const FINGERS[SIDES] = { "L Finger", "R Finger" };
-    size_t length = strlen(FINGERS[side]);
-    int nth = strncmp(name, FINGERS[side], length) ? -1 : name[length] - '0';
-    return nth >= 0 && nth < _countof(WAITS) ? nth : -1;
-}
-
 /* The bones of both hands need not have their axes alike: so what is mirrored is how each is turned from how she was built, as in mirror.c. */
-static struct quat turned_beside(struct quat q) { return (struct quat){ q.x, -q.y, -q.z, q.w }; }
-
 static bool shape_hand(struct change *c, const struct body *there, const struct moves *pose, int side, int from, char *why)
 {
     const struct skeleton *s = &c->her->s, *t = &there->s;
@@ -30,10 +20,10 @@ static bool shape_hand(struct change *c, const struct body *there, const struct 
     int fingers = 0;
     memcpy(round, t->round, t->count * sizeof *round);       /* the hand as she is built; only what hangs on it is asked for */
     memcpy(mirrored, s->round, s->count * sizeof *mirrored);
-    for (int i = 0; i < t->count; i++) if (finger_of(t->names[i], from) >= 0) round[i] = both(round[t->parent[i]], turn_in(t, pose, i, 0));    /* a parent before its children */
+    for (int i = 0; i < t->count; i++) if (body_finger(t->names[i], from) >= 0) round[i] = both(round[t->parent[i]], turn_in(t, pose, i, 0));    /* a parent before its children */
     for (int i = 0; i < s->count; i++) {
         char name[NAME_ROOM];
-        int nth = finger_of(s->names[i], side);
+        int nth = body_finger(s->names[i], side);
         if (nth < 0) continue;
         strcpy_s(name, sizeof name, s->names[i]);
         name[0] = from == LEFT ? 'L' : 'R';

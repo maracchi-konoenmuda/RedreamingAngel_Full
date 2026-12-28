@@ -24,6 +24,7 @@ void body_close(struct body *b);
 void body_take(const struct body *b, int first, int count, struct moves *m);
 
 void moves_copy(const struct moves *from, int first, int count, struct moves *to);    /* some of its frames */
+int body_finger(const char *name, int side);         /* 0 the thumb to 4 the little finger, of whichever of its bones; -1 if it is no finger of that hand */
 static inline bool same_vec(struct vec a, struct vec b) { return a.x == b.x && a.y == b.y && a.z == b.z; }
 static inline bool same_quat(struct quat a, struct quat b) { return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w; }
 

@@ -105,7 +105,7 @@ brings that section, as it was read from the video, onto the three. The result g
 
     .\build\change.exe "Build 1"
 
-carries out the wishes that stand in the dance's text for that section, such as `change 2640-2800 Eldreda body turn 15`: a key pose earlier or later, a hold longer, a dancer or a part of her elsewhere, turned, larger or smaller, steps longer, an arc wider, all of it mirrored, or taken from elsewhere in the dance or from another dancer; a hand shaped as in one of the game's clips, or a pose that is held brought to life by one; each by as much as is wished, and for one, two or all three. The result goes into a folder of its own, `data\8_carried_over\Build 1, changed\`. It is always worked out from the dance before any change, so a line can be altered or taken out again. How the lines are written, and how far each kind goes, stands in [`src/2_change/`](src/2_change/README.md).
+carries out the wishes that stand in the dance's text for that section, such as `change 2640-2800 Eldreda body turn 15`: a key pose earlier or later, a hold longer, a dancer or a part of her elsewhere, turned, larger or smaller, steps longer, an arc wider, all of it mirrored, or taken from elsewhere in the dance or from another dancer; a hand shaped as in one of the game's clips, or a moving hold after one; each by as much as is wished, and for one, two or all three. The result goes into a folder of its own, `data\8_carried_over\Build 1, changed\`. It is always worked out from the dance before any change, so a line can be altered or taken out again. How the lines are written, and how far each kind goes, stands in [`src/2_change/`](src/2_change/README.md).
 
 ## Getting arms out of the clothes
 

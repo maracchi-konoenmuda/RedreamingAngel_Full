@@ -122,6 +122,11 @@ static void one_part_and_the_next(void)
     put_faces(PLAIN "over 200-399 1\npart 200-299\ndancer Eldreda\nface 0 Happy\n" OTHERS "part 300-399\nunder Loop 280\nfrom-before 20\ninto-after 10\ndancer Eldreda\ndancer Lindverne\ndancer Dracaene\n", ALL_OF_IT, "under");
     check(is(ELDREDA, 300, UP, 0.8) && is(ELDREDA, 310, UP, 0.9) && is(ELDREDA, 325, UP, 0.75) && is(ELDREDA, 345, UP, 0.75), "a clip can go round below the faces, and the part come out of the one before it");
     check(is(ELDREDA, 395, UP, 0.75 * 0.5 + 0.2 * 0.5), "and go into the one after it");
+    put_faces(PLAIN "over 30-199 20\npart 30-199\ndancer Eldreda\nface 0 Happy\n" OTHERS, ALL_OF_IT, "from-the-first");
+    check(is(ELDREDA, 30, UP, 0.8) && is(ELDREDA, 190, UP, 0.5), "a part that begins with the dance is there from its first frame on");
+    put_faces(GLOBAL "part 0-749\nlives Loop 0\ndancer Eldreda\nface 0 Shy\nblink 300\n" OTHERS, ALL_OF_IT, "lives");    /* the middle of that clip is 0.665 */
+    check(is(ELDREDA, 110, UP, 0.2 + 1 - 0.665) && is(ELDREDA, 116, UP, 0.2 + 0.64 - 0.665) && is(ELDREDA, 120, UP, 0), "what a clip does beside its middle face can be laid on a face that stays");
+    check(is(ELDREDA, 110, ANGRY, 0.6) && is(ELDREDA, 300, CLOSED, 1), "and all else of the face is as it was");
     put_faces(PLAIN "over 200-299 1\nover 500-599 1\nagain 500-599 200\npart 200-299\ndancer Eldreda\nface 0 Happy\nblink 250\n" OTHERS, ALL_OF_IT, "again");
     check(is(ELDREDA, 550, CLOSED, 1) && is(ELDREDA, 560, UP, 0.8) && is(ELDREDA, 600, UP, 0.2), "what is danced again has the same faces again");
     put_faces(GLOBAL "part 0-749\ngame 400 20\ndancer Eldreda\nface 0 Happy\n" OTHERS, ALL_OF_IT, "game");
