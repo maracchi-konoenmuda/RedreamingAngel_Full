@@ -181,6 +181,15 @@ change     362-560  Eldreda   left-arm   size 0 about 540 comes 24 goes 30
 change     2000-2066 Eldreda   right-arm  size 0 about 2016 comes 16 goes 18
 # It trails a little as she turns to the audience.
 change     2018-2060 Eldreda   right-arm  turn 10 up comes 14 goes 14
+# As Eldreda sways to one side in Verse 1 the reading turns her too far from the audience: hips and chest by some 25 degrees where both arms reach over, and later, with
+# a fist beside each cheek, the chest alone by some 9, as wide as the dancer's hips and shoulders are in the picture. Her head and the arms that reach over stay as they were.
+change     1270-1360 Eldreda   hips       turn 24 up comes 20 goes 20
+change     1270-1360 Eldreda   head       turn -24 up comes 20 goes 20
+change     1276-1360 Eldreda   arms       turn -20 up comes 20 goes 20
+change     1460-1650 Eldreda   chest      turn 9 up comes 14 goes 20
+change     1460-1650 Eldreda   head       turn -9 up comes 14 goes 20
+change     1455-1650 Eldreda   right-arm  place left 0.03 up 0.05 comes 14 goes 20
+change     1460-1650 Eldreda   left-arm   place right 0.04 up 0.05 comes 14 goes 20
 change     0-850    Dracaene  arms       hand Dancing01_Loop 405 left goes 16
 change     0-1165   Eldreda   arms       hand Dancing01_Loop 405 left goes 16
 change     0-1255   Lindverne arms       hand Dancing01_Loop 405 left goes 16
