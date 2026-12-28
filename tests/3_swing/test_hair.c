@@ -1,5 +1,5 @@
 /* test_hair.c: long hair that lies on made-up dancers and on a cape: whether it is kept off both as they are drawn, by what the dance's text says it lies on.
- * In:     build/swing.exe, and made-up dancers with a round body, a cape and three locks, who bend down, and whose cape is lifted
+ * In:     build/swing.exe, and made-up dancers with a round body, a cape and three locks, who bend down, whose cape is lifted, and who hold their head far to the side
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "hair"
 #define MOST_POINTS 1200
@@ -74,6 +74,29 @@ static void how_near(const struct result *r, int who, int first, int last, doubl
     }
 }
 
+/* Later still: her head leans far to the side, and is held there. */
+enum { LEANS = 300, HANGS_BY = 400 };
+static const double LEANT = 45;                              /* degrees */
+static int leans_and_holds(int who, int moonlit, int b, int f, struct turn *own)
+{
+    (void)who; (void)moonlit;
+    if (b != HEAD) return b >= LOCKS && b < LOCKS + 6 ? (*own = built[b].turn, STANDS_OTHERWISE) : 0;
+    *own = then(round_about((struct place){ 0, 0, 1 }, LEANT * from_to(f, LEANS, LEANS + 20)), built[b].turn);
+    return MOVES;
+}
+static double most_from_down(const struct result *r, int who, int first, int last)    /* degrees, of any piece of the locks */
+{
+    double most = 0;
+    for (int f = first; f <= last; f++) {
+        struct posed p = pose(r, who, 0, f);
+        for (int i = 0; i < 6; i++) {
+            struct place goes = off(ends_at(&p, LOCKS + i, (struct place){ -PIECE_LONG, 0, 0 }), p.at[LOCKS + i]);
+            most = max(most, acos(max(-1, min(1, -goes.y / length_of(goes)))) * 180 / 3.14159265358979);
+        }
+    }
+    return most;
+}
+
 int main(void)
 {
     settings_of = settings_for_hair;
@@ -113,6 +136,17 @@ int main(void)
     of_her[DRACAENE] = HAIR_HANGS;
     write_text();
     check(run_on("dance.txt", "", "Two", "refused") && strstr(said, "lies-on"), "hair that lies on nobody knows what is refused");
+    danced = leans_and_holds;
+    write_bodies();
+    as_it_was = read_result("movement", "6_characters_and_dance");
+    of_her[DRACAENE] = "hangs Her_Long_Hair on-her 12 0.4 0.4 26 0.012\nlies-on *Hand\n";    /* these pieces are longer than real ones, and take more weight to come down */
+    write_text();
+    check(run_on("dance.txt", "", "Two", "leans") == 0, "a head that is held far to the side is worked out");
+    r = carried("leans");
+    was = most_from_down(&as_it_was, DRACAENE, HANGS_BY, LAST);
+    double hangs_at = most_from_down(&r, DRACAENE, HANGS_BY, LAST);
+    if (was < LEANT - 1 || hangs_at > 8) printf("  %.1f degrees from straight down, and %.1f if it only went along\n", hangs_at, was);
+    check(was > LEANT - 1 && hangs_at <= 8, "with nothing in the way her hair falls until it hangs near straight down");
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;
 }
