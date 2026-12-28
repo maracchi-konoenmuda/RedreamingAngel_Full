@@ -4,6 +4,7 @@
  * Test:   tests/2_carry/test_reach.c */
 #include "arm.h"
 #include "agreed.h"
+#include "goes_out.h"
 #include "touch.h"
 #include "wrists.h"
 #include <stdlib.h>
@@ -41,7 +42,7 @@ static double bend_for(struct posed *p, int side, const struct goal *g)
         struct vec x = times(unit_vec(without(fingers, g->palm)), -1);
         hand = turn_of_axes(x, g->palm, across(x, g->palm));
         struct vec whole = minus(minus(g->at, turn_vec(hand, arm_grip(s, side))), from), way = unit_vec(whole), aside = unit_vec(without(g->elbow, way));
-        double far = limit(long_is(whole), least, most), along = (a * a + far * far - b * b) / (2 * far);
+        double far = fmax(goes_out(long_is(whole), most), least), along = (a * a + far * far - b * b) / (2 * far);
         struct vec joint = plus(times(way, along), times(aside, sqrt(fmax(a * a - along * along, 0)))), hinge = across(aside, way);
         fingers = unit_vec(minus(times(way, far), joint));
         upper = lies(unit_vec(joint), hinge);
