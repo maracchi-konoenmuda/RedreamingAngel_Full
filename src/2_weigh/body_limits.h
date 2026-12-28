@@ -30,8 +30,8 @@ static const double EVEN_OF_STAY = 0.01;     /* of that, from one frame to the n
 enum { FLIES_FOR = 7 };                      /* frames; who is off the floor for less has only changed feet */
 
 /* From where on something is a fault, and how far it is brought back once it is one: a little further, so that it does not stop right where it is still seen. */
-static const struct w_limits SEEN = { .slides = 0.012, .in_floor = 0.01, .falls = 0.06, .flies = 0.0014, .pushed = 0.0045, .through = 0.012, .bent = 0.05, .changed = 1.25, .fast = 1.2 },
-                             PULLED = { .slides = 0, .in_floor = 0.004, .falls = 0.03, .flies = 0.0004, .pushed = 0.0035, .through = 0.002, .bent = 0, .changed = 1, .fast = 1 };
+static const struct w_limits SEEN = { .slides = 0.012, .in_floor = 0.01, .falls = 0.06, .flies = 0.0014, .pushed = 0.0045, .through = 0.012, .bent = 0.2, .changed = 1.25, .fast = 1.2 },
+                             PULLED = { .slides = 0, .in_floor = 0.004, .falls = 0.03, .flies = 0.0004, .pushed = 0.0035, .through = 0.002, .bent = 0.1, .changed = 1, .fast = 1 };
 
 /* 1 over what counts as much as any other fault does: m; m; m; m from one frame to the next three times; m; radians; m; m. */
 static const struct w_firm FIRM = { .spot = 1 / 0.001, .heel = 1 / 0.004, .floor = 1 / 0.002, .changed = 1 / 0.001, .fast = 1 / 0.003, .falls = 1 / 0.006, .flies = 1 / 0.0002, .through = 1 / 0.003, .bent = 1 / 0.05, .tie = 1 / 0.003, .looks = 1 / 0.01 };

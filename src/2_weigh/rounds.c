@@ -13,7 +13,7 @@
 #include <string.h>
 
 enum { ROUNDS = 60, STEPS = 30, TRIES = 4 };                 /* pulls are taken anew so often at the most; steps of the method in each round; and so often a step is halved that made nothing better */
-static const double HARDLY = 3e-3;                           /* of all that pulls: after two rounds that win less it is done */
+static const double HARDLY = 1e-3;                           /* of all that pulls: after three rounds that win less it is done */
 static const double CAREFUL_FIRST = 1, BOLDER = 3, MOST_CAREFUL = 1e6;    /* how firmly a step is kept small: less after one that was good as a whole, more after one of which only a share was */
 
 struct doer { struct weighed w; const struct card_asks *asks; struct card_weighed *there; bool failed; int asked, stops_after; };    /* stops_after: only for a test */
@@ -89,7 +89,7 @@ static void go_through(struct doer *d, struct worked_out *out)
     double careful = CAREFUL_FIRST;
     int hardly = 0;
     out->was = out->now = all_that_pulls(d);
-    for (out->rounds = 0; out->rounds < ROUNDS && hardly < 2 && !d->failed; out->rounds++) {
+    for (out->rounds = 0; out->rounds < ROUNDS && hardly < 3 && !d->failed; out->rounds++) {
         double share = 1, before = out->now;
         find_step(d, careful);
         now(d, W_KEEP, 0);
