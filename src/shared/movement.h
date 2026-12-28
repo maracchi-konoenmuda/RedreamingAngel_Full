@@ -18,9 +18,12 @@ struct movement {
 };
 
 int movement_frames(const wchar_t *path);    /* how many a file has, without opening it whole; 0 if it cannot be read */
+bool movement_read(const wchar_t *path, struct movement *movement, char why[REASON_ROOM]);    /* its bytes alone, whatever skeleton it is on: bones is NULL. Close it too */
 bool movement_open(const wchar_t *path, const struct skeleton *s, struct movement *movement, char why[REASON_ROOM]);
 void movement_close(struct movement *movement);
 
 /* Of the bones that are in the movement: frames from first on, so many. Before its beginning and beyond its end it stays as it is there. */
 void movement_take(const struct movement *movement, const struct skeleton *s, int first, int count, struct moves *m);
+bool movement_is_like(const struct movement *one, const struct movement *other);    /* as long, and of the same bones and shapes */
+void movement_copy(struct movement *to, const struct movement *from, int first, int last);    /* all that these frames hold, bones and shapes; both have to be alike */
 void movement_put(struct movement *movement, const struct skeleton *s, int first, const struct moves *m, const bool *moved);    /* only the bones that moved; the first frame of m is first */

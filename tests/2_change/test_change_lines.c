@@ -81,6 +81,7 @@ static void other_steps(void)
     free_result(&once);
     check(run_program("carry", "out\\changed\\dance.txt", "Two", "carried") == 0 && text_has("carried", LINE), "carrying over hands on what is asked for");
     check(!text_has("carried", "changed "), "but frames that are carried over anew hold no change any more, and the text says so");
+    check(run_program("carry", "out\\changed\\dance.txt", "--frames 270-400 Two", "half") == 0 && text_has("half", "changed    401-509 ") && text_has("half", "changed-by 401-480 all chest turn 10") && !text_has("half", " 270-509 "), "and of those that stay it still says what is in them");
 }
 
 int main(void)

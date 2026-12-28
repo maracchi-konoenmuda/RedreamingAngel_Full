@@ -17,10 +17,13 @@ struct step {
     bool across;                             /* over more than one section */
     bool kept;                               /* what comes out is needed later on, as the next step changes it */
 };
-struct plan { int count; struct step steps[MOST_STEPS]; char says[MOST_SECTIONS][MOST_SAID]; };    /* says: of each section what stays, and why; "" if nothing does */
+struct plan { int count; bool begins_kept; struct step steps[MOST_STEPS]; char says[MOST_SECTIONS][MOST_SAID]; };    /* says: of each section what stays, and why; "" if nothing does. begins_kept: the first step already changes what the run begins with */
 
-/* section: its place in the text. frames: of the whole dance. False if all of it is accepted, so that nothing may be made anew. */
-bool plan_section(struct plan *plan, const struct dance_text *text, int section, int frames, bool read_again);
+/* By which movement a section is made. The dance's text names frames whose movement is better than their reading: there the bodies stay, unless the reading is asked for. */
+enum goes_by { BY_WHAT_IS_BETTER, BY_THE_READING, BY_A_NEW_READING };
+
+/* section: its place in the text. frames: of the whole dance. of: those of the section that are made anew. False if all of it is accepted, so that nothing may be. */
+bool plan_section(struct plan *plan, const struct dance_text *text, int section, int frames, enum goes_by by, struct frames *of);
 
 /* Once several sections are made: an arm that is in clothes right where two of them meet can give way only if both do. */
 void plan_across_borders(struct plan *plan, const struct dance_text *text, int frames);

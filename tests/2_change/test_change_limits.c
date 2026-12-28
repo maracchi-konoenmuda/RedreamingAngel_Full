@@ -37,13 +37,50 @@ static void as_far_as_she_can(void)
 static void what_is_accepted(void)
 {
     more_text = "change 290-480 Eldreda body turn 20\n";
+    reading_frames = "400-600";
     write_text();
     more_text = "";
+    reading_frames = "260-600";
     for (int state = 0; state < 2; state++) {
         put_line("", state ? "section 3-4 " : "section 3-4 okayish Two", state ? "section 3-4 way-out-open Two\n" : "section 3-4 accepted Two\n");
         check(run_on("dance.txt", "", "Two", "accepted") == 1 && strstr(said, "--also-accepted"), "a section that is accepted stays as it is");
         check(run_on("dance.txt", "", "--also-accepted Two", "accepted") == 0, "unless it is asked for in plain words");
     }
+}
+
+/* Of a section whose way out alone is open only that may be changed: the frames that a line "reading" covers, here 260 to 420, and with other lines 400 to 600. */
+static void the_way_out(void)
+{
+    more_text = "change 410-490 Eldreda body turn 20\n";
+    reading_frames = "400-600";
+    write_text();
+    more_text = "";
+    put_line("", "section 3-4 ", "section 3-4 way-out-open Two\n");
+    check(run_on("dance.txt", "", "Two", "way-out") == 0, "the way out that is open can be changed");
+    struct result r = carried("way-out");
+    check(only_there(&r, ELDREDA, 410, 490), "and nothing before it is");
+    put_line("out\\way-out", "change 410-490", "change 410-490 Eldreda body turn 10\n");
+    check(run_on("out\\way-out\\dance.txt", "", "Two", "way-out-again") == 0, "and changed once more");
+    free_result(&r);
+    more_text = "change 380-490 Eldreda body turn 20\n";
+    write_text();
+    more_text = "";
+    put_line("", "section 3-4 ", "section 3-4 way-out-open Two\n");
+    check(run_on("dance.txt", "", "Two", "way-out") == 1 && strstr(said, "frame 381") && strstr(said, "--also-accepted"), "but not a frame before it");
+    reading_frames = "260-600";
+}
+
+/* Changed first, and accepted then. */
+static void accepted_since(void)
+{
+    struct result r = changed("change 290-480 Eldreda body turn 20\n", "before-accepted");
+    put_line("out\\before-accepted", "section 3-4 ", "section 3-4 accepted Two\n");
+    put_line("out\\before-accepted", "change 290-480", NULL);
+    check(run_on("out\\before-accepted\\dance.txt", "", "Two", "since") == 1 && strstr(said, "--also-accepted") && strstr(said, "accepted by now"), "a change that was accepted is not taken out, whatever is asked for by then");
+    check(run_on("out\\before-accepted\\dance.txt", "", "--also-accepted Two", "since") == 0, "unless that is asked for in plain words");
+    struct result back = carried("since");
+    check(same_dances(&back, &as_it_was), "and then it is out");
+    free_result(&r); free_result(&back);
 }
 
 int main(void)
@@ -53,6 +90,8 @@ int main(void)
     what_cannot_be();
     as_far_as_she_can();
     what_is_accepted();
+    the_way_out();
+    accepted_since();
     printf("%d right, %d wrong\n", passed, failed);
     return failed != 0;
 }

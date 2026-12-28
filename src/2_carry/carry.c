@@ -4,13 +4,13 @@
  * Out:    in 8_carried_over/<section>/: the movement with this section in it, a dance of each in each outfit, and a dance's text that names them
  * Test:   tests/2_carry/test_carry.c */
 #include "cast.h"
-#include "changed_lines.h"
 #include "keep.h"
 #include "memory.h"
 #include "onto_her.h"
 #include "place.h"
 #include "read_frames.h"
 #include "result.h"
+#include "written_lines.h"
 #include <windows.h>
 #include <locale.h>
 #include <stdio.h>
@@ -235,7 +235,7 @@ static bool run(const struct words *w, char *why)
     const wchar_t *file = wcsrchr(dance, L'\\');
     bool right = result_begin(into, part, why) && keep_all(part, made, share, &asked, why);
     swprintf_s(path, PATH_ROOM, L"%s%s", part, file ? file : dance);
-    right = right && keep_text(path, dance, asked.text, named, true, why) && changed_lines_put(path, (struct frames){ begins, begins + asked.stretch.count - 1 }, "", why) && file_name_it(part, into, why);
+    right = right && keep_text(path, dance, asked.text, named, true, why) && written_put(path, (struct frames){ begins, begins + asked.stretch.count - 1 }, WRITES_CHANGED | WRITES_CHANGED_BY | WRITES_CHEST_DONE, "", why) && file_name_it(part, into, why);
     for (int i = 0; i < cast.count; i++) { onto_end(&made[i].onto); moves_free(&made[i].hers); free(made[i].wanted); }
     free(share);
     cast_close(&cast);

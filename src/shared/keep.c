@@ -110,7 +110,7 @@ void keep_faces_name(wchar_t name[PATH_ROOM], const wchar_t *text)
     wcscat_s(name, PATH_ROOM, L".faces");
 }
 /* The text of its faces goes along, if it has one: whoever works on what came out finds it there. */
-static bool keep_faces(const wchar_t *path, const wchar_t *source, char *why)
+bool keep_faces(const wchar_t *path, const wchar_t *source, char why[REASON_ROOM])
 {
     wchar_t from[PATH_ROOM], to[PATH_ROOM];
     keep_faces_name(from, source);

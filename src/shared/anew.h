@@ -5,6 +5,7 @@
 #pragma once
 #include "dance_file.h"
 #include "keep.h"
+#include "movement.h"
 #include "result.h"
 
 struct anew_words { const wchar_t *data, *dance, *into, *frames, *section; };    /* NULL for what was not said */
@@ -13,13 +14,16 @@ bool anew_take_word(struct anew_words *words, int count, wchar_t **word, int *i)
 
 struct dancer { const struct dancer_text *text; int outfits; struct character characters[OUTFITS]; struct dance dances[OUTFITS]; };
 struct anew {
-    wchar_t data[260], dance[260], into[260], named[PATH_ROOM];    /* named: the folder as a dance's text names it */
+    wchar_t data[MOST_PATH], dance[MOST_PATH], into[MOST_PATH], named[PATH_ROOM];    /* named: the folder as a dance's text names it */
     const struct dance_text *text;
     const char *section;
-    struct frames of;                        /* in frames of the dance */
+    struct frames of;                        /* that are asked for, in frames of the dance */
     int begins;                              /* which frame of the timeline is the dance's first */
     struct dancer dancers[MOST_DANCERS];
     const char *changed;                     /* NULL, or the lines of the text that say which changes are now in these frames, instead of those that it has */
+    struct movement movements[MOST_DANCERS]; /* nothing in it if the movement stays as it is stored; whoever changes it opens it here */
+    bool says_nothing;                       /* of where the result is */
+    bool *chest_done;                        /* of each frame of the dance, whether the chest goes along there already */
 };
 
 /* behind: what the name of the folder has behind that of the section, if no other folder is asked for. Close it in any case. */

@@ -5,8 +5,10 @@
  *         The lines themselves are tested by tests/2_change/test_change_lines.c. */
 #include "anew.h"
 #include "before.h"
+#include "free_frames.h"
 #include "lay.h"
 #include "memory.h"
+#include "written_lines.h"
 #include <windows.h>
 #include <locale.h>
 #include <stdio.h>
@@ -17,7 +19,7 @@ enum { TOLD = 1024 };                                /* letters that may be said
 enum { LINES = 1 << 17 };                            /* letters: 256 changes with 255 each, twice over */
 static const wchar_t BEHIND[] = L", changed";        /* what its folder has behind the name of the section */
 static const char *const OUTFIT[OUTFITS] = { "default outfit", "Moonlit" };
-static const char *const ACCEPTED_AS[ACCEPTED_STATES] = { "open", "okayish", "accepted", "the game's clip and accepted" };
+static const char *const ACCEPTED_AS[ACCEPTED_STATES] = { "open", "okayish", "accepted", "accepted but for its way out" };
 
 struct asked { const struct change_text *line; const struct kind *kind; struct when when; };
 struct worked { struct body body; struct small_bones *small_ones; struct tracks tracks; struct moves was, goes; bool used, right; char why[REASON_ROOM], (*told)[TOLD]; };    /* one dancer in one outfit */
@@ -28,22 +30,24 @@ static struct worked works[MOST_DANCERS][OUTFITS];
 static struct source sources[MOST_DANCERS];
 static struct frames hull;                           /* frames of the timeline in which anything changes */
 static int asked_count;
+static struct pieces before;                         /* where the frames that are asked for come from */
 
 /* ---- Which changes ---- */
 
-static bool may_change(const struct asked *c, bool also_accepted, char *why)
+/* At its first and its last frame a change does nothing yet. */
+static bool may_change(const struct asked *c, const bool *is_free, char *why)
 {
     const struct dance_text *t = all.text;
-    for (int i = 0; i < t->section_count; i++) {
-        const struct section *s = &t->sections[i];
-        int first = dance_text_first_frame(t, s->first), after = dance_text_first_frame(t, s->last + 1);
-        if (also_accepted || s->accepted == OPEN || s->accepted == OKAYISH || c->when.all.last <= first || c->when.all.first >= after - 1) continue;
-        return refuse(why, "line %d changes frames %d to %d, and %s is %s: it stays as it is, unless --also-accepted is said.", c->line->line, c->when.all.first, c->when.all.last, s->name, ACCEPTED_AS[s->accepted]);
+    for (int f = c->when.all.first + 1; is_free && f < c->when.all.last; f++) {
+        if (is_free[f - all.begins]) continue;
+        int section = 0;
+        while (section + 1 < t->section_count && dance_text_first_frame(t, t->sections[section + 1].first) <= f) section++;
+        return refuse(why, "line %d changes frames %d to %d, and frame %d is accepted: %s is %s. It stays as it is, unless --also-accepted is said.", c->line->line, c->when.all.first, c->when.all.last, f, t->sections[section].name, ACCEPTED_AS[t->sections[section].accepted]);
     }
     return true;
 }
 
-static bool find_changes(bool also_accepted, char *why)
+static bool find_changes(const bool *is_free, char *why)
 {
     const struct frames of = { all.of.first + all.begins, all.of.last + all.begins };
     char because[REASON_ROOM], kinds[256];
@@ -57,7 +61,7 @@ static bool find_changes(bool also_accepted, char *why)
         if (c->when.all.last <= of.first || c->when.all.first >= of.last) continue;
         if (c->when.all.first < of.first || c->when.all.last > of.last)
             return refuse(why, "line %d changes frames %d to %d, and only %d to %d are asked for: say --frames %d-%d.", c->line->line, c->when.all.first, c->when.all.last, of.first, of.last, min(c->when.all.first, of.first), max(c->when.all.last, of.last));
-        if (!may_change(c, also_accepted, why)) return false;
+        if (!may_change(c, is_free, why)) return false;
         hull = asked_count ? (struct frames){ min(hull.first, c->when.all.first), max(hull.last, c->when.all.last) } : c->when.all;
         asked_count++;
     }
@@ -184,12 +188,11 @@ static bool say_what_is_in(char *lines, char *why)
     bool any = false;
     for (int k = 0; k < asked_count; k++) any |= asked[k].line->by != 0;
     if (!any) return true;
-    if (!before_lines(&all, lines, LINES, why)) return false;
+    if (!before_lines(&before, BEFORE_CHANGES, lines, LINES, why)) return false;
     for (int k = 0; k < asked_count; k++) {
-        size_t has = strlen(lines);
         const char *said = asked[k].line->said;
         if (asked[k].line->move == NO_MOVE) said += strcspn(said, " ") + 1;    /* the frames stand there already */
-        if (asked[k].line->by != 0 && _snprintf_s(lines + has, LINES - has, _TRUNCATE, "changed-by %d-%d %s\n", asked[k].when.all.first, asked[k].when.all.last, said) < 0) return refuse(why, "there are too many changes for a dance's text.");
+        if (asked[k].line->by != 0 && !written_changed_by(lines, LINES, asked[k].when.all, said)) return refuse(why, "there are too many changes for a dance's text.");
     }
     return true;
 }
@@ -200,11 +203,12 @@ static bool run(const struct anew_words *words, bool also_accepted, char *why)
     static char lines[LINES];
     if (!anew_open(&all, words, BEHIND, why)) return false;
     for (int i = 0; i < all.text->dancer_count; i++) for (int o = 0; o < all.dancers[i].outfits; o++) tracks_begin(&tracks[i][o], &all.dancers[i].dances[o], o + 1 < all.dancers[i].outfits ? &all.dancers[i].dances[o + 1] : NULL);
-    if (!find_changes(also_accepted, why)) return false;
-    bool had = false;
-    for (int k = 0; k < all.text->changed_count; k++) had |= all.text->changed[k].frames.first <= all.of.last + all.begins && all.text->changed[k].frames.last >= all.of.first + all.begins;
+    bool had = false, *is_free = also_accepted ? NULL : free_frames(all.text, (int)all.dancers[0].dances[0].clip.frames);
+    if (!find_changes(is_free, why)) return false;
+    if (!before_find(all.text, all.data, (struct frames){ all.of.first + all.begins, all.of.last + all.begins }, BEFORE_CHANGES, &before, why)) return false;
+    for (int k = 0; k < before.count; k++) had |= !before.of[k].is_there;
     if (!asked_count && !had) return refuse(why, "no line \"change\" of the dance's text lies in these frames, and none is in the dance.");
-    if (!before_put_back(&all, tracks, why)) return false;
+    if (!before_put_back(&all, tracks, &before, is_free, why)) return false;
     for (int i = 0; i < all.text->dancer_count; i++) for (int o = 0; o < all.dancers[i].outfits; o++) works[i][o].tracks = tracks[i][o];
     if (!work_all(why) || !say_what_is_in(lines, why)) return false;
     for (int i = 0; i < all.text->dancer_count; i++) for (int o = all.dancers[i].outfits - 1; o >= 0; o--) tracks_settle(&works[i][o].tracks);

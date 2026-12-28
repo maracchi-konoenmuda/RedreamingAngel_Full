@@ -123,7 +123,8 @@ moving-hold  5700
 #   change 2659-2703 all arms arc 1.3
 #   change 2655-2745 Lindverne body mirror
 #   change 2655-2745 Dracaene body take from Eldreda
-# In a text that came out of that, "changed" and "changed-by" say what is in the dance; no hand writes these.
+# In a text that came out of that, "changed" and "changed-by" say what is in the dance, "made" from which dance frames were
+# made, and "chest-done" where the chest goes along already; no hand writes these.
 #
 # Chorus 2 goes like chorus 1: the choreography is the same, and chorus 1 was read more surely. What is wished for chorus 1 does not
 # come along by itself; say it here once more. Its faces are said to be the same in the file beside this one that ends in .faces.
@@ -153,6 +154,11 @@ reading    7350-8129    122.5  2_readings/pre-chorus-2              outlines-sam
 reading    8130-8636    135.5  2_readings/break                     outlines-sam2.npz
 reading    9515-10343   157.5  2_readings/post-chorus-2             outlines-sam2.npz
 reading    10894-11443  180.5  2_readings/ending                    outlines-sam2.npz
+
+# Frames whose movement is better than their reading: after they were read, many tries by hand went into them, and two who came into
+# each other were led apart. There build\make.exe leaves the bodies as they are, and makes only the rest anew; --by-reading has it
+# carry the reading over all the same.
+better-than-read 2221-5158
 
 # The frames in which they hold hands, so that arms touch because they are to.
 hold-hands 2075-2233

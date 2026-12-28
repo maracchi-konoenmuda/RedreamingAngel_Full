@@ -3,7 +3,7 @@
 - **In:** the name of a section, or `all`; the dance's text file, and the text of its faces beside it; from `data/` what they name. The programs of all steps, beside this one in `build\`
 - **Out:** in `data/8_carried_over/<section>, made anew/` the whole dance with this section made anew, a dance's text by which the review room shows it, and `said.log` with all that the steps said. For `all` the folder is `made anew`
 
-      build\make.exe [--read] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+      build\make.exe [--read | --by-reading] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
 It starts the steps one after another, and gives each what came out of the one before it:
 
@@ -13,7 +13,8 @@ It prints what each said in short, how long it took, what the check found, and w
 
 | Option | What it changes |
 |---|---|
-| `--read` | reads the video anew first ([`1_read`](../1_read/README.md)), which takes minutes for a section, and carries that over. Without it the readings count that the dance's text names |
+| `--read` | reads the video anew first ([`1_read`](../1_read/README.md)), which takes minutes for a section, into a folder of its own beside the result, and carries that over, also where the dance is better than its reading. Without it the readings count that the dance's text names |
+| `--by-reading` | carries the readings over where a line `better-than-read` has the bodies stay, too |
 | `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
 | `--dance <file>` | another dance to begin with, such as what came out before |
 
@@ -22,12 +23,14 @@ For Build 1, 6 s of the dance, it takes 45 s: 2 carrying over, 5 the arms and th
 ## What it takes care of
 
 - **What cannot be carried over stays as it is**, and is told: where they hold hands, the game's clip in the drops, and frames that no reading is of or that are too few by themselves. Their arms, hair, clothes and faces are made anew all the same, if they are not accepted.
+- **Where the dance is better than its reading the bodies stay.** Many tries by hand went into some sections after they were read, and carrying the reading over would throw them away. The text's lines `better-than-read` name these frames. All the rest is done there: changes, arms, swing, join, faces and check. It says so. `--by-reading` carries over all the same.
+- **Making a section again is like making it once.** Lines `made` in the text that comes out name the dance and the movement from which its frames were made, each with a checksum. If the section is made on top of that result, it is first put back as it was there, bodies, faces and stored movement, and with it all that was changed since. So a line `change` can be altered, added or taken out, and nothing is laid on twice. If that dance before is gone, or is another by now, it is refused. If a result as it is shall count as the beginning, take its lines `made` out.
 - **What is accepted is never touched**: a section that is `accepted` is refused, with `all` left out; of one that is `way-out-open` only the way out is worked on.
 - **The other sections stay bit by bit.** Where this one ends it gives way itself.
 - **The chest** is set back once only, right where the section was carried over just before. Frames that were not carried over have it already.
 - **Changes** are carried out if the text has a line `change` for the section. As they are always worked out from the dance before them, that one is kept beside the result, in `<section>, made anew, before the changes`. Delete both together. A wish that reaches over the edge of a section is refused by `change.exe`, which says which `--frames` it needs.
-- **If a step fails**, it stops, says which and why, and deletes all that was on the way.
-- **`all`** goes through the sections in the order of the song, and at last once more over the arms where two sections meet, as one section alone cannot get an arm out of clothes that is in them on both sides of its border. So chorus 2, which takes its movement from chorus 1 by a line `change`, gets the new one.
+- **If a step fails**, or could not be started, the check too, it stops, says which and why, and deletes all that was on the way. It deletes only what this run has made, and begins only if every folder that it will need is free.
+- **`all`** goes through the sections in the order of the song, and at last once more over the arms where two sections meet, as one section alone cannot get an arm out of clothes that is in them on both sides of its border. So chorus 2, which takes its movement from chorus 1 by a line `change`, gets the new one. To make one section alone out of such a result takes the arms at its borders back, but not those of its neighbours.
 - **The disk.** Each step writes the whole dance, up to 260 MB, and the next one reads it from there; a file that a step leaves as it was is not written again. What is only passed on is deleted as soon as the next step has read it, but Windows has written it by then, marked as temporary or not. So Build 1 costs the SSD about 0.8 GB and the whole dance about 23 GB.
 
 ## The files
@@ -36,6 +39,7 @@ For Build 1, 6 s of the dance, it takes 45 s: 2 carrying over, 5 the arms and th
 |---|---|
 | `make.c` | the program |
 | `plan.c` | which steps a section needs, and which frames each is given |
+| `afresh.c` | what a run begins with: the dance as it was before these sections were made the last time |
 | `work.c` | starts a step, hands on what came out, and clears away |
 | `said.c` | what a step said, in short |
 

@@ -21,7 +21,7 @@ static float *keys_at(const struct movement *movement, int bone, int frame)
     return (float *)(movement->bytes + sizeof(struct movement_head) + movement->bones[bone] * size_of_bone(movement) + NAME_ROOM) + (size_t)frame * NUMBERS;
 }
 
-static bool read_whole(const wchar_t *path, struct movement *f, char *why)
+static bool read_bytes(const wchar_t *path, struct movement *f, char *why)
 {
     FILE *file = _wfopen(path, L"rb");
     if (!file) return refuse(why, "it cannot be opened.");
@@ -60,10 +60,10 @@ int movement_frames(const wchar_t *path)
     return right ? (int)head.frames : 0;
 }
 
-bool movement_open(const wchar_t *path, const struct skeleton *s, struct movement *f, char why[REASON_ROOM])
+bool movement_read(const wchar_t *path, struct movement *f, char why[REASON_ROOM])
 {
     *f = (struct movement){ 0 };
-    bool right = read_whole(path, f, why);
+    bool right = read_bytes(path, f, why);
     const struct movement_head *head = (const struct movement_head *)f->bytes;
     right = right && ((f->size >= sizeof *head && !memcmp(head->mark, MARK, sizeof head->mark)) || refuse(why, "it is no movement file."));
     right = right && ((head->frames && head->frames <= MOST_FRAMES && head->bones <= MOST_IN_IT && head->shapes <= MOST_IN_IT) || refuse(why, "its numbers make no sense."));
@@ -71,11 +71,18 @@ bool movement_open(const wchar_t *path, const struct skeleton *s, struct movemen
         f->frames = (int)head->frames;
         f->bone_count = (int)head->bones;
         size_t size = sizeof *head + f->bone_count * size_of_bone(f) + head->shapes * (NAME_ROOM + f->frames * sizeof(float));
-        right = (f->size == size || refuse(why, "it is not whole.")) && (head->rate == FRAMES_A_SECOND || refuse(why, "it has %g frames a second, and %d are needed.", head->rate, FRAMES_A_SECOND))
-             && find_bones(f, s, why);
+        right = (f->size == size || refuse(why, "it is not whole.")) && (head->rate == FRAMES_A_SECOND || refuse(why, "it has %g frames a second, and %d are needed.", head->rate, FRAMES_A_SECOND));
     }
     if (!right) movement_close(f);
     return right;
+}
+
+bool movement_open(const wchar_t *path, const struct skeleton *s, struct movement *f, char why[REASON_ROOM])
+{
+    if (!movement_read(path, f, why)) return false;
+    if (find_bones(f, s, why)) return true;
+    movement_close(f);
+    return false;
 }
 
 void movement_close(struct movement *f)
@@ -83,6 +90,32 @@ void movement_close(struct movement *f)
     free(f->bytes);
     free(f->bones);
     *f = (struct movement){ 0 };
+}
+
+/* Each bone, and after them each shape, has its name and then its numbers of one frame after another. */
+static uint8_t *thing_at(const struct movement *f, uint32_t nth, size_t *each)
+{
+    const uint32_t bones = (uint32_t)f->bone_count;
+    *each = (nth < bones ? NUMBERS : 1) * sizeof(float);
+    return f->bytes + sizeof(struct movement_head) + min(nth, bones) * size_of_bone(f) + (nth < bones ? 0 : nth - bones) * (NAME_ROOM + f->frames * sizeof(float));
+}
+static uint32_t things_in(const struct movement *f) { return (uint32_t)f->bone_count + ((const struct movement_head *)f->bytes)->shapes; }
+
+bool movement_is_like(const struct movement *one, const struct movement *other)
+{
+    bool like = one->size == other->size && !memcmp(one->bytes, other->bytes, sizeof(struct movement_head));
+    size_t each;
+    for (uint32_t i = 0; like && i < things_in(one); i++) like = !strncmp((const char *)thing_at(one, i, &each), (const char *)thing_at(other, i, &each), NAME_ROOM);
+    return like;
+}
+
+void movement_copy(struct movement *to, const struct movement *from, int first, int last)
+{
+    for (uint32_t i = 0; i < things_in(to); i++) {
+        size_t each;
+        const uint8_t *was = thing_at(from, i, &each);
+        memcpy(thing_at(to, i, &each) + NAME_ROOM + first * each, was + NAME_ROOM + first * each, (last - first + 1) * each);
+    }
 }
 
 void movement_take(const struct movement *movement, const struct skeleton *s, int first, int count, struct moves *m)

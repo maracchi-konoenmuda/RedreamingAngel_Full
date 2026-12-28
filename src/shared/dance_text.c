@@ -3,9 +3,11 @@
  * Out:    what it says, or in plain words what is wrong in it
  * Test:   tests/5_play/test_timeline.c
  *         What only the check needs is tested by tests/6_check/test_check.c, and what only carrying over needs by tests/2_carry/test_carry.c.
- *         What only swinging needs is tested by tests/3_swing/test_hang.c. The moves are read by dance_moves.c, and the changes by dance_changes.c. */
+ *         What only swinging needs is tested by tests/3_swing/test_hang.c. The moves are read by dance_moves.c, the changes by dance_changes.c,
+ *         and what the programs themselves write by written_lines.c. */
 #include "dance_text.h"
 #include "memory.h"
+#include "written_lines.h"
 #include <windows.h>
 #include <math.h>
 #include <setjmp.h>
@@ -152,6 +154,15 @@ static void take_hold(const char *said)
     int end = 0;
     if (sscanf(said, "%d-%d %n", &f->first, &f->last, &end) != 2 || !end || said[end] || f->first < 0 || f->last < f->first)
         wrong("hold-hands needs its first and its last frame, as in: hold-hands 1200-1290");
+}
+
+static void take_better(const char *said)
+{
+    if (text.better_count == MOST_READINGS) wrong("there are too many such lines; 64 are the most.");
+    struct frames *f = &text.better[text.better_count++];
+    int end = 0;
+    if (sscanf(said, "%d-%d %n", &f->first, &f->last, &end) != 2 || !end || said[end] || f->first < 0 || f->last < f->first)
+        wrong("better-than-read needs its first and its last frame, as in: better-than-read 1200-1290");
 }
 
 /* ---- What was looked up for a dancer, or is wanted otherwise than it was read ---- */
@@ -359,7 +370,7 @@ static void take_of_dancer(const char *word, const char *said)
 
 /* The words that may stand in it again and again. */
 static const struct { const char *word; void (*take)(const char *said); } OFTEN[] = {
-    { "section", take_section }, { "dancer", take_dancer }, { "reading", take_reading }, { "hold-hands", take_hold },
+    { "section", take_section }, { "dancer", take_dancer }, { "reading", take_reading }, { "hold-hands", take_hold }, { "better-than-read", take_better },
 };
 
 static void take_line(char *line, bool said_once[ONCE])
@@ -373,7 +384,7 @@ static void take_line(char *line, bool said_once[ONCE])
     while (often < _countof(OFTEN) && strcmp(word, OFTEN[often].word)) often++;
     char fault[TEXT_ROOM + 64];
     const char *amiss;
-    if (dance_moves_take(&text, word, said, &amiss) || dance_changes_take(&text, word, said, number, &amiss)) {
+    if (dance_moves_take(&text, word, said, &amiss) || dance_changes_take(&text, word, said, number, &amiss) || written_take(&text, word, said, &amiss)) {
         if (amiss) wrong(amiss);
         return;
     }

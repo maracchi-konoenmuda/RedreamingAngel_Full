@@ -3,11 +3,14 @@
  * Out:    all of that opened, and which frames are asked for; the dances as they were changed, the movement as it was, and a dance's text that names them
  * Test:   tests/3_clear/test_clear.c */
 #include "anew.h"
-#include "changed_lines.h"
+#include "even.h"
+#include "memory.h"
 #include "place.h"
+#include "written_lines.h"
 #include <windows.h>
 #include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static const wchar_t FOLDER[] = L"8_carried_over";
@@ -68,6 +71,10 @@ bool anew_open(struct anew *a, const struct anew_words *w, const wchar_t *behind
             a->of = (struct frames){ max(a->of.first - a->begins, 0), a->of.last == INT_MAX ? last : min(a->of.last - a->begins, last) };
             if (a->of.first > a->of.last) return refuse(why, "the dance is over before these frames.");
         }
+        if (!i) {
+            a->chest_done = room_for(last + 1, sizeof *a->chest_done);
+            for (int k = 0; k < text->chest_done_count; k++) for (int f = max(text->chest_done[k].first - a->begins, 0); f <= min(text->chest_done[k].last - a->begins, last); f++) a->chest_done[f] = true;
+        }
         if (last < a->of.last) return refuse(why, "the dance of %s is shorter than that of the others.", d->text->name);
     }
     return true;
@@ -76,6 +83,9 @@ bool anew_open(struct anew *a, const struct anew_words *w, const wchar_t *behind
 void anew_close(struct anew *a)
 {
     for (int i = 0; i < MOST_DANCERS; i++) for (int o = a->dancers[i].outfits - 1; o >= 0; o--) { dance_file_close(&a->dancers[i].dances[o]); character_close(&a->dancers[i].characters[o]); }
+    for (int i = 0; i < MOST_DANCERS; i++) if (a->movements[i].bytes) movement_close(&a->movements[i]);
+    free(a->chest_done);
+    a->chest_done = NULL;
 }
 
 /* ---- What comes out ---- */
@@ -91,17 +101,35 @@ static bool keep_dances(const wchar_t *folder, const struct anew *a, char *why)
     return true;
 }
 
-/* The movement as it is stored goes along as it is, so that the folder holds all of this dance. */
+/* The movement as it is stored goes along as it is, unless somebody has opened it here to change it, so that the folder holds all of this dance. */
 static bool keep_movement(const wchar_t *folder, const struct anew *a, char *why)
 {
     for (int i = 0; i < a->text->dancer_count && a->text->movement[0]; i++) {
         wchar_t from[PATH_ROOM], to[PATH_ROOM];
         swprintf_s(from, PATH_ROOM, L"%s\\%s\\%hs.motion", a->data, a->text->movement, a->text->dancers[i].name);
         swprintf_s(to, PATH_ROOM, L"%s\\%hs.motion", folder, a->text->dancers[i].name);
+        const struct movement *m = &a->movements[i];
+        if (m->bytes) { if (!bytes_keep_text(&(struct bytes){ m->bytes, m->size, m->size }, to, why)) return false; continue; }
         if (is_passed_on() && CreateHardLinkW(to, from, NULL)) continue;    /* the same file under a second name; nobody writes into one that is there */
         if (!CopyFileW(from, to, TRUE)) return refuse(why, "%ls cannot be copied (error %lu).", from, GetLastError());
     }
     return true;
+}
+
+/* Which frames have a chest that goes along may be others by now. */
+static bool keep_chests(const wchar_t *path, const struct anew *a, char *why)
+{
+    static char lines[MOST_CHANGES * 32];
+    int count = (int)a->dancers[0].dances[0].clip.frames, was = 0;
+    bool same = true;
+    lines[0] = 0;
+    for (struct run r = { 0 }; next_run(a->chest_done, count, &r);) {
+        const struct frames f = { r.first + a->begins, r.after - 1 + a->begins };
+        same = same && was < a->text->chest_done_count && a->text->chest_done[was].first == f.first && a->text->chest_done[was].last == f.last;
+        was++;
+        if (!written_chest_done(lines, sizeof lines, f)) return refuse(why, "there are too many stretches of frames for a dance's text.");
+    }
+    return (same && was == a->text->chest_done_count) || written_put(path, (struct frames){ 0, INT_MAX }, WRITES_CHEST_DONE, lines, why);
 }
 
 bool anew_keep(const struct anew *a, char *why)
@@ -112,7 +140,7 @@ bool anew_keep(const struct anew *a, char *why)
     swprintf_s(path, PATH_ROOM, L"%s%s", part, file ? file : a->dance);
     struct frames of = { a->of.first + a->begins, a->of.last + a->begins };
     if (!result_begin(a->into, part, why) || !keep_dances(part, a, why) || !keep_movement(part, a, why) || !keep_text(path, a->dance, a->text, a->named, a->text->movement[0] != 0, why)
-        || (a->changed && !changed_lines_put(path, of, a->changed, why)) || !file_name_it(part, a->into, why)) return false;
-    printf("It is in %ls\nTo see it: build\\RedreamingAngel.exe --dance \"%ls%ls\"\n", a->into, a->into, file ? file : a->dance);
+        || (a->changed && !written_put(path, of, WRITES_CHANGED | WRITES_CHANGED_BY, a->changed, why)) || !keep_chests(path, a, why) || !file_name_it(part, a->into, why)) return false;
+    if (!a->says_nothing) printf("It is in %ls\nTo see it: build\\RedreamingAngel.exe --dance \"%ls%ls\"\n", a->into, a->into, file ? file : a->dance);
     return true;
 }

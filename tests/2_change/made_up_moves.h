@@ -8,7 +8,9 @@
 #ifndef OWN_FOLDER
 #define OWN_FOLDER "change"
 #endif
+#ifndef PROGRAM
 #define PROGRAM "change"
+#endif
 #include "../2_carry/run_carry.h"
 
 enum { BEGINS = 30, FROM = FIRST + BEGINS, TO = LAST + BEGINS };    /* which frame of the timeline is the dance's first; the section Two: 270 to 509 */

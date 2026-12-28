@@ -16,7 +16,7 @@ It also works on the dance as it is.
 | Option | What it changes |
 |---|---|
 | `--frames 2592-2960` | these frames of the timeline instead of the section's |
-| `--also-accepted` | changes what is `accepted` or `way-out-open` too. Without it that is refused |
+| `--also-accepted` | changes and takes back what is accepted too. Without it a change that touches an accepted frame is refused, and so is one that was accepted meanwhile and would be taken out. Of a section that is `way-out-open` only the frames of its lines `reading` are open |
 | `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
 
 ## The lines
@@ -55,7 +55,7 @@ A wish is a line in the dance's text, before the first dancer:
 
 ## What always holds
 
-- **Always from the movement before any change.** A line `changed` in the text that comes out names the folder of that dance, with a checksum, and `changed-by` says what is in it. So a line can be altered or taken out, and the result changed again: it begins from there, and nothing is laid on twice. With all lines gone, or `by 0`, every file is the same as before, bit by bit. Whatever was done to these frames after the change, such as clearing arms, has to be done anew. If that dance before is gone or is another, it is refused. A section that is carried over anew has no change in it any more, and carrying over takes these lines out.
+- **Always from the movement before any change.** A line `changed` in the text that comes out names the folder of that dance, with a checksum, and `changed-by` says what is in it. So a line can be altered or taken out, and the result changed again: it begins from there, and nothing is laid on twice. With all lines gone, or `by 0`, every file is the same as before, bit by bit. Whatever was done to these frames after the change, such as clearing arms, has to be done anew. If that dance before is gone or is another, it is refused. A section that is carried over anew has no change in it any more, and carrying over takes these lines out, or cuts them to the frames that are left.
 - **Time goes forwards**, and smoothly: at both ends of the frames as fast as before. More than 3 times as fast or as slow is refused. Between two frames she is on the curve through those around them, turns by their quaternions. A face goes by the song and stays.
 - **A foot that stands does not slide.** She steps when she did; each stand gets one spot, where the change would have it on average. One that reaches over the change's ends stays where it was. With `mirror` and `take` each foot goes over by a step of its own, and back.
 - **Legs** are bent to where the feet are to be. Where one is too short the hips come down, by a quarter of a leg at most; more is refused, and it says by how much.
@@ -93,7 +93,6 @@ A file here with one `struct kind` in it, and its name in the list at the top of
 | File | What it does |
 |---|---|
 | `change.c` | takes the command, finds the lines, works on each dancer in each outfit, says what was done |
-| `before.c` | the dance as it was before any change |
 | `kinds.c` | the list of kinds, and what they share |
 | `time.c`, `elsewhere.c`, `turn.c`, `size.c`, `mirror.c`, `take.c` | the kinds: `later`, `earlier`, `hold` and `time`; `place`; `turn`; `size`, `steps` and `arc`; `mirror`; `take` |
 | `when.c` | in which frames a change is there, and how much of it |
@@ -103,4 +102,4 @@ A file here with one `struct kind` in it, and its name in the list at the top of
 | `body.c` | a dancer in one outfit: which bone belongs to which part, and how they go |
 | `warp.c` | time that goes otherwise |
 
-The lines are read by `dance_changes.c` in [`src/shared/`](../shared/README.md), which knows no kind; the command, the files, the keys and a leg that is bent come from there too.
+The lines are read by `dance_changes.c` in [`src/shared/`](../shared/README.md), which knows no kind; the command, the files, the keys and a leg that is bent come from there too, and so does the dance as it was before any change (`before.c`).

@@ -2,6 +2,7 @@
  * In:     the name of a section, or all; a dance's text, and in data/ what it names; the programs beside this one
  * Out:    in a folder of its own: the dance with that section made anew, a dance's text that names it, and said.log with all that the steps said
  * Test:   tests/8_make/test_make.c */
+#include "afresh.h"
 #include "bytes.h"
 #include "form.h"
 #include "place.h"
@@ -23,7 +24,7 @@ enum { CHECK_CANNOT = 3 };                                   /* what check.exe e
 static struct plan plan;
 static struct work work;
 
-struct words { const wchar_t *data, *dance, *into, *section; bool read_again; };
+struct words { const wchar_t *data, *dance, *into, *section; enum goes_by by; };
 
 /* How long the dance is stands in the head of the first dancer's. */
 static int frames_of_dance(const wchar_t *data, const struct dance_text *t, char *why)
@@ -41,24 +42,24 @@ static int frames_of_dance(const wchar_t *data, const struct dance_text *t, char
 /* One step, with the options that its README lists. carried: where carry worked at last, which it says itself. */
 static bool do_step(const struct dance_text *t, const struct step *s, struct frames *carried, bool is_last, char *why)
 {
-    wchar_t options[256] = L"";
+    wchar_t options[2 * PATH_ROOM] = L"";
     struct frames f = s->where_carried ? *carried : s->frames;
     if (s->earlier) wcscat_s(options, _countof(options), L" --earlier");
+    else if (s->tool == CARRY) swprintf_s(options, _countof(options), L" --reading \"%s\"", work.reading);
     if (s->chest) wcscat_s(options, _countof(options), L" --chest");
     if (s->inside) wcscat_s(options, _countof(options), L" --inside");
     if (f.first <= f.last) swprintf_s(options + wcslen(options), _countof(options) - wcslen(options), L" --frames %d-%d", f.first, f.last);
     printf("%-11s %s ...", s->across ? "Borders" : t->sections[s->section].name, DOES[s->tool]);
     fflush(stdout);
-    if (!work_do(&work, PROGRAMS[s->tool], options, t->sections[s->section].name, s->tool == READ ? NOTHING_COMES_OUT : is_last ? IT_IS_THE_RESULT : s->kept ? IT_IS_KEPT : IT_IS_PASSED_ON, why)) return false;
+    if (!work_do(&work, PROGRAMS[s->tool], options, t->sections[s->section].name, s->tool == READ ? IT_IS_A_READING : is_last ? IT_IS_THE_RESULT : s->kept ? IT_IS_KEPT : IT_IS_PASSED_ON, why)) return false;
     printf(" %.1f s%s\n", work.seconds, s->chest ? ", with the chest" : "");
     said_tell(work.said, false);
     if (s->tool == CARRY) *carried = said_frames(work.said);
     return s->tool != CARRY || carried->first <= carried->last || refuse(why, "carry does not say which frames it carried over.");
 }
 
-static bool begin(const struct words *w, const struct dance_text **text, bool *all, int *section, char *why)
+static bool begin(const struct words *w, wchar_t data[MAX_PATH], wchar_t dance[MAX_PATH], wchar_t into[PATH_ROOM], const struct dance_text **text, bool *all, int *section, char *why)
 {
-    wchar_t data[MAX_PATH], dance[MAX_PATH], into[PATH_ROOM];
     char asked[4 * TEXT_ROOM], because[REASON_ROOM];
     if (!(w->data ? result_path(w->data, data, why) : place_beside(L"data", data, why)) || !(w->dance ? result_path(w->dance, dance, why) : place_of_dance(dance, why))) return false;
     const struct dance_text *t = *text = dance_text_open(dance, because);
@@ -70,25 +71,37 @@ static bool begin(const struct words *w, const struct dance_text **text, bool *a
     if (w->into) wcscpy_s(into, PATH_ROOM, w->into);
     else if (*all) swprintf_s(into, PATH_ROOM, L"%s\\%s\\made anew", data, FOLDER);
     else swprintf_s(into, PATH_ROOM, L"%s\\%s\\%hs, made anew", data, FOLDER, t->sections[*section].name);
-    return work_begin(&work, data, dance, into, why);
+    return true;
 }
 
 static bool run(const struct words *w, char *why)
 {
+    static struct afresh afresh;
+    wchar_t data[MAX_PATH], dance[MAX_PATH], into[PATH_ROOM];
     const struct dance_text *t;
-    struct frames carried = { 0, -1 };
+    struct frames made_anew[MOST_SECTIONS], carried = { 0, -1 };
     bool all, right = true;
-    int first, made = 0;
-    if (!begin(w, &t, &all, &first, why)) return false;
-    int frames = frames_of_dance(work.data, t, why);
+    int first, made = 0, kept = 0, readings = 0;
+    if (!begin(w, data, dance, into, &t, &all, &first, why)) return false;
+    int frames = frames_of_dance(data, t, why);
     if (!frames) return false;
     for (int i = first; i < (all ? t->section_count : first + 1); i++) {
-        if (plan_section(&plan, t, i, frames, w->read_again)) made++;
+        if (plan_section(&plan, t, i, frames, w->by, &made_anew[made])) made++;
         else if (!all) return refuse(why, "%s: %s.", t->sections[i].name, plan.says[i]);
         else { printf("%s: %s\n", t->sections[i].name, plan.says[i]); plan.says[i][0] = 0; }
     }
     if (!made) return refuse(why, "all of the dance is accepted, and stays.");
     if (made > 1) plan_across_borders(&plan, t, frames);
+
+    /* All that can stand in the way is looked for before the first step. */
+    for (int i = 0; i < plan.count; i++) { kept += plan.steps[i].kept; readings += plan.steps[i].tool == READ; }
+    if (!afresh_find(&afresh, t, data, made_anew, made, why)) return false;
+    plan.begins_kept = plan.begins_kept && afresh.puts_back;
+    kept += plan.begins_kept;
+    if (!work_begin(&work, data, dance, into, kept, readings, why)) return false;
+    if (afresh.puts_back) printf("Something was done to these frames before: that is taken back first, so that nothing adds up.\n");
+    if (!afresh_begin(&afresh, &work, plan.begins_kept ? IT_IS_KEPT : IT_IS_PASSED_ON, why)) return false;
+    afresh_end(&afresh);
 
     ULONGLONG began = GetTickCount64();
     for (int i = 0; i < plan.count && right; i++) {
@@ -99,8 +112,8 @@ static bool run(const struct words *w, char *why)
     if (!right) return false;
     printf("The check ...");
     fflush(stdout);
-    bool looked = work_do(&work, L"check", L"", all ? "all" : t->sections[first].name, NOTHING_COMES_OUT, why) || (work.said && work.code < CHECK_CANNOT);
-    printf(" %.1f s\n", work.seconds);
+    bool looked = work_do(&work, L"check", L"", all ? "all" : t->sections[first].name, NOTHING_COMES_OUT, why) || (work.ran && work.code < CHECK_CANNOT);
+    if (work.ran) printf(" %.1f s\n", work.seconds); else printf(" it has not looked\n");
     if (looked) said_tell(work.said, true);
     work_say_where(&work, (GetTickCount64() - began) / 1000.0);
     return looked;
@@ -115,17 +128,21 @@ int wmain(int count, wchar_t **word)
     for (int i = 1; i < count && right; i++) {
         const wchar_t **option = !wcscmp(word[i], L"--data") ? &w.data : !wcscmp(word[i], L"--dance") ? &w.dance : !wcscmp(word[i], L"--into") ? &w.into : NULL;
         if (option) { if (i + 1 < count) *option = word[++i]; else right = false; }
-        else if (!wcscmp(word[i], L"--read")) w.read_again = true;
+        else if (!wcscmp(word[i], L"--read")) w.by = BY_A_NEW_READING;
+        else if (!wcscmp(word[i], L"--by-reading")) w.by = max(w.by, BY_THE_READING);
         else if (!w.section && wcsncmp(word[i], L"--", 2)) w.section = word[i];
         else right = false;
     }
     if (!right || !w.section) {
-        printf("make [--read] [--into <folder>] [--data <folder>] [--dance <file>] <section>|all\n"
-               "--read: reads the video anew first, which takes minutes; without it the readings that the dance's text names are taken. What is not said is put into data\\8_carried_over\\<section>, made anew\n");
+        printf("make [--read | --by-reading] [--into <folder>] [--data <folder>] [--dance <file>] <section>|all\n"
+               "--read: reads the video anew first, which takes minutes; without it the readings that the dance's text names are taken\n"
+               "--by-reading: carries the readings over in frames too whose movement the dance's text calls better than their reading; --read does that by itself\n"
+               "What is not said is put into data\\8_carried_over\\<section>, made anew\n");
         return 1;
     }
     right = run(&w, why);
     if (!right) printf("\n%s\n", why);
-    if (!work_end(&work)) printf("The dance is as it was, and nothing new is there.\n");
+    if (!work_end(&work, why)) printf("The dance is as it was, and nothing new is there.\n");
+    else if (why[0]) { printf("%s\n", why); right = false; }
     return !right;
 }

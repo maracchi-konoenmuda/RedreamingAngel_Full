@@ -5,12 +5,12 @@
 #pragma once
 #include "dance_text.h"
 
-enum { PATH_ROOM = 2 * 260 };                        /* letters; 260 is MAX_PATH of Windows */
+enum { MOST_PATH = 260, PATH_ROOM = 2 * MOST_PATH };    /* letters: MAX_PATH of Windows, which is not asked for here; and with more put behind such a path */
 
 /* As the timeline counts them. frames: NULL, or as in 1200-1440 instead of the section's. The last section goes on to INT_MAX, the end of the dance. */
 bool result_frames(const struct dance_text *text, const char *section, const wchar_t *frames, struct frames *of, char why[REASON_ROOM]);
 
-bool result_path(const wchar_t *of, wchar_t path[260], char why[REASON_ROOM]);    /* the whole path, without a \ at its end */
+bool result_path(const wchar_t *of, wchar_t path[MOST_PATH], char why[REASON_ROOM]);    /* the whole path, without a \ at its end */
 bool result_is_there(const wchar_t *path);
 bool result_named(const wchar_t *data, const wchar_t *folder, wchar_t to[PATH_ROOM], char why[REASON_ROOM]);    /* as a dance's text names that folder: from the data folder, with /. Both are whole paths */
 bool result_begin(const wchar_t *folder, const wchar_t *part, char why[REASON_ROOM]);    /* makes part, in which all is put before it gets its name by file_name_it */

@@ -6,6 +6,7 @@
 #include "bytes.h"
 #include "dance_file.h"
 #include "dance_text.h"
+#include "result.h"
 #include "skeleton.h"
 
 /* What is laid into a dance: frames from first on. Of a bone that is not wanted, or does not move in hers, nothing changes. share: of each frame, how much
@@ -19,8 +20,9 @@ bool keep_dance(const wchar_t *path, const struct character *her, const struct d
 enum { NAME_OF_DANCE = TEXT_ROOM + 16 };             /* letters */
 void keep_name(wchar_t name[NAME_OF_DANCE], const char *dancer, enum outfit outfit);    /* of the file of a dance */
 
-/* The text of a dance's faces lies beside the dance's own, and is called the same but for its ending. name: of 520 letters. */
-void keep_faces_name(wchar_t name[2 * 260], const wchar_t *text);
+/* The text of a dance's faces lies beside the dance's own, and is called the same but for its ending. */
+void keep_faces_name(wchar_t name[PATH_ROOM], const wchar_t *text);
+bool keep_faces(const wchar_t *path, const wchar_t *source, char why[REASON_ROOM]);    /* copies it from beside one text to beside another, if there is one */
 
 /* The text of its faces goes along, if there is one. The text as it is, but its dances are now those of a folder, as seen from the data folder. movement: so is its movement. */
 bool keep_text(const wchar_t *path, const wchar_t *source, const struct dance_text *text, const wchar_t *folder, bool movement, char why[REASON_ROOM]);

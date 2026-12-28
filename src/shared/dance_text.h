@@ -82,8 +82,10 @@ struct change_text {
     int comes, goes, about;          /* in how many frames; and the frame that it goes by, ABOUT_KEY or ABOUT_BEFORE. NOT_SAID if it is not said */
     char said[CHANGE_ROOM];          /* the line as it stands */
 };
-/* Frames that hold changes already: the folder of the dance as it was before them, and a checksum of that. */
-struct changed_text { struct frames frames; uint32_t checksum; wchar_t folder[FILE_ROOM]; };
+/* What the programs themselves say of frames that they have made, src/shared/written_lines.h. */
+struct lies_at { uint32_t checksum; wchar_t folder[FILE_ROOM]; };      /* a folder with a dance or a movement as it was before, and a checksum of that */
+struct changed_text { struct frames frames; struct lies_at dance; };              /* these frames hold changes */
+struct made_anew_text { struct frames frames; struct lies_at dance, movement; };       /* these were made anew by make.exe */
 
 struct dance_text {
     char name[TEXT_ROOM];
@@ -124,9 +126,18 @@ struct dance_text {
     struct move_text moves[MOST_MOVES];
 
     /* Only for src/2_change: */
-    int change_count, changed_count;
+    int change_count;
     struct change_text changes[MOST_CHANGES];
+
+    /* Only for src/8_make: */
+    int better_count;
+    struct frames better[MOST_READINGS];     /* the movement there is better than what was read of it */
+
+    /* What is in the dance already; whoever makes frames anew goes by it, and the programs alone write it: */
+    int changed_count, made_count, chest_done_count;
     struct changed_text changed[MOST_CHANGES];
+    struct made_anew_text made[MOST_CHANGES];
+    struct frames chest_done[MOST_CHANGES];
 };
 
 /* NULL if something is wrong in it; why then says what, and in which line. What it gives back stays until the program ends. */

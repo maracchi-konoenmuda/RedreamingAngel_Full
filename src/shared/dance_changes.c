@@ -1,4 +1,4 @@
-/* dance_changes.c: reads the lines of a dance's text that ask for a change of the dance, and those that say which changes are in it already.
+/* dance_changes.c: reads the lines of a dance's text that ask for a change of the dance.
  * In:     a line's word and what stands behind it, one line after another; once all are read, the moves and the dancers that these lines name
  * Out:    when, who, which part, what and how much of each change, or in plain words what is wrong in a line
  * Test:   tests/2_change/test_change_lines.c
@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char CHANGE[] = "change", CHANGED[] = "changed", CHANGED_BY[] = "changed-by", FOR_ALL[] = "all";
+static const char CHANGE[] = "change", FOR_ALL[] = "all";
 static const double MOST_BY = 3;                      /* times as much as is written; more is surely a slip of the pen */
 enum { LONGEST_WAY = 600 };                           /* frames in which a change may come or go */
 
@@ -23,28 +23,14 @@ static const struct { const char *word; unsigned parts; } PARTS_SAID[] = {
 
 /* ---- One line after another ---- */
 
-static const char *take_changed(struct dance_text *t, const char *said)
-{
-    if (t->changed_count == MOST_CHANGES) return "there are too many such lines; 256 are the most.";
-    struct changed_text *c = &t->changed[t->changed_count];
-    int at = 0, end = 0;
-    if (sscanf(said, "%d-%d %n%8x %n", &c->frames.first, &c->frames.last, &at, &c->checksum, &end) != 3 || !end || !said[end] || strspn(said + at, "0123456789abcdef") != 8 || c->frames.first < 0 || c->frames.last < c->frames.first
-        || !MultiByteToWideChar(CP_UTF8, 0, said + end, -1, c->folder, FILE_ROOM))
-        return "changed is written by change.exe alone: its frames, a checksum, and the folder with the dance before these changes.";
-    t->changed_count++;
-    return NULL;
-}
-
 bool dance_changes_take(struct dance_text *t, const char *word, const char *said, int line, const char **fault)
 {
-    bool asks = !strcmp(word, CHANGE), is_in = !strcmp(word, CHANGED);
     *fault = NULL;
-    if (!asks && !is_in && strcmp(word, CHANGED_BY)) return false;
+    if (strcmp(word, CHANGE)) return false;
     if (!*said) *fault = "nothing stands after this word.";
-    else if (is_in) *fault = take_changed(t, said);
-    else if (asks && t->change_count == MOST_CHANGES) *fault = "there are too many changes; 256 are the most.";
-    else if (asks && strlen(said) >= CHANGE_ROOM) *fault = "this is too long; 255 letters are the most.";
-    else if (asks) {
+    else if (t->change_count == MOST_CHANGES) *fault = "there are too many changes; 256 are the most.";
+    else if (strlen(said) >= CHANGE_ROOM) *fault = "this is too long; 255 letters are the most.";
+    else {
         struct change_text *c = &t->changes[t->change_count++];
         *c = (struct change_text){ .line = line };
         strcpy_s(c->said, CHANGE_ROOM, said);

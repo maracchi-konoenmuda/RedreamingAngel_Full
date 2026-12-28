@@ -28,10 +28,10 @@ static int play(const char *name, int count, char **word)
 {
     static char text[1 << 16];
     char fails[32], path[MAX_PATH];
-    const char *into = option_of(count, word, "--into"), *dance = option_of(count, word, "--dance"), *frames = option_of(count, word, "--frames");
+    const char *into = option_of(count, word, "--into"), *dance = option_of(count, word, "--dance"), *frames = option_of(count, word, "--frames"), *reading = option_of(count, word, "--reading");
     FILE *list = fopen(HERE "\\list.txt", "ab");
-    fprintf(list, "%s%s%s%s%s%s [%s]%s\n", name, frames ? " " : "", frames ? frames : "", is_said(count, word, "--chest") ? " chest" : "", is_said(count, word, "--inside") ? " inside" : "", is_said(count, word, "--earlier") ? " earlier" : "",
-            word[count - 1], getenv("DANCE_IS_PASSED_ON") ? "" : " kept");
+    fprintf(list, "%s%s%s%s%s%s%s%s [%s]%s\n", name, frames ? " " : "", frames ? frames : "", is_said(count, word, "--chest") ? " chest" : "", is_said(count, word, "--inside") ? " inside" : "", is_said(count, word, "--earlier") ? " earlier" : "",
+            reading ? " by " : "", reading && strrchr(reading, '\\') ? strrchr(reading, '\\') + 1 : "", word[count - 1], getenv("DANCE_IS_PASSED_ON") ? "" : " kept");
     fclose(list);
     read_all(HERE "\\fails.txt", fails, sizeof fails);
     printf("%s: frames %s\n  what %s did\n  and more\n  and more\n  and more\n  STILL something\n", word[count - 1], !strcmp(name, "carry") ? "110 to 230" : "0 to 0", name);
@@ -66,7 +66,7 @@ static const char USUAL[] = "section 1-2 open One\nsection 3-4 okayish Two\nsect
 static void write_text(const char *lines, const char *clips)
 {
     FILE *file = fopen(DANCE_TEXT, "wb");
-    fprintf(file, "name Made up\nsong s\nvideo v\ntempo 120\nbeats 4\nfirst-bar 0\nbegins 0\nstudio c\n%sdancer One\nmark 0 0\noutline 1\nfile a.character\ndance a.dance\n%s", lines, clips);
+    fprintf(file, "name Made up\nsong s\nvideo v\ntempo 120\nbeats 4\nfirst-bar 0\nbegins 0\nstudio c\n%sdancer One\nmark 0 0\noutline 1\nfile a.character\ndance d/One.dance\n%s", lines, clips);
     fclose(file);
 }
 static int is_there(const char *path) { return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES; }
@@ -151,7 +151,54 @@ static void all_of_them(void)
 static void reading_anew(void)
 {
     clear_results();
-    check(make("--read Two") == 0 && !strncmp(list, "read [Two] kept\ncarry [Two]\n", 28), "the video is read anew if that is asked for, and what came of it is carried over");
+    check(make("--read Two") == 0 && !strncmp(list, "read [Two] kept\ncarry by Two, made anew, read again [Two]\n", 57), "the video is read anew if that is asked for, into a folder of its own, and what came of it is carried over");
+    check(folders() == 2 && is_there(INTO "Two, made anew, read again") && strstr(said, "Two, made anew, read again"), "and the reading is kept, and it says where");
+}
+
+/* Frames that go better than their reading, as many tries by hand went into them. */
+static void better_than_read(void)
+{
+    char text[1 << 13];
+    sprintf_s(text, sizeof text, "%sbetter-than-read 240-600\n", USUAL);
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("Two") == 0 && !strncmp(list, "clear [Two]\nswing [Two]\nclear [Two]\njoin inside [Two] kept\n", 58), "where the dance goes better than its reading nothing is carried over, and all else is done");
+    check(strstr(said, "from 240 to 479") && strstr(said, "better than their reading") && strstr(said, "--by-reading"), "it says so, and by which option it is carried over all the same");
+    clear_results();
+    check(make("--by-reading Two") == 0 && !strncmp(list, "carry earlier [Two]\n", 20), "with that option it is");
+    clear_results();
+    check(make("--read Two") == 0 && strstr(list, "carry by"), "and so it is if the video is read anew");
+    sprintf_s(text, sizeof text, "%sbetter-than-read 300-479\n", USUAL);
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("Two") == 0 && !strstr(list, "carry") && strstr(said, "from 240 to 299") && strstr(said, "to carry something over takes 100 frames"), "what is left of the section beside them may be too short");
+    sprintf_s(text, sizeof text, "%sbetter-than-read 400-479\n", USUAL);
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("Two") == 0 && !strncmp(list, "carry 240-399 earlier [Two]\n", 28), "or is carried over by itself");
+    sprintf_s(text, sizeof text, "%sbetter-than-read 400\n", USUAL);
+    write_text(text, "clips c\n");
+    check(make("Two") != 0 && strstr(said, "better-than-read needs"), "a line without its frames is refused");
+    write_text(USUAL, "clips c\n");
+}
+
+/* What lies there from another run, or belongs to one that is at work, is nobody's to delete. */
+static void what_others_left(void)
+{
+    static const char *const LEFT[] = { "made anew.part", "made anew, before the changes 2", "made anew, before the changes 2.part", "made anew, on the way" };
+    char text[1 << 14], path[MAX_PATH];
+    sprintf_s(text, sizeof text, "%schange 100-200 all body turn 5\nchange 300-400 all body turn 5\n", USUAL);
+    write_text(text, "clips c\n");
+    for (int i = 0; i < _countof(LEFT); i++) {
+        clear_results();
+        CreateDirectoryA(DATA "\\8_carried_over", NULL);
+        sprintf_s(path, sizeof path, INTO "%s", LEFT[i]);
+        CreateDirectoryA(path, NULL);
+        check(make("all") != 0 && strstr(said, LEFT[i]) && !list[0], "it begins only if every folder that it will need is free");
+        check(is_there(path) && folders() == 1, "and deletes nothing that it has not made");
+    }
+    clear_results();
+    write_text(USUAL, "clips c\n");
 }
 
 static void if_a_step_fails(void)
@@ -166,6 +213,11 @@ static void if_a_step_fails(void)
         check(!strncmp(last, STEPS[i], strlen(STEPS[i])), "and stops there");
         check(!folders(), "and nothing is left of it");
     }
+    fails_at("");
+    system("move " HERE "\\check.exe " HERE "\\away.exe >nul");
+    check(make("Two") != 0 && strstr(said, "check: a program cannot be started") && is_there(INTO "Two, made anew\\dance.txt"), "a check that never ran is a failure, and it says why");
+    system("move " HERE "\\away.exe " HERE "\\check.exe >nul");
+    clear_results();
     fails_at("check");
     check(make("Two") != 0 && is_there(INTO "Two, made anew\\dance.txt"), "if only the check cannot look, the result is there all the same");
     fails_at("");
@@ -182,9 +234,10 @@ int main(int count, char **word)
 
     CreateDirectoryA(HERE, NULL);
     CreateDirectoryA(DATA, NULL);
+    CreateDirectoryA(DATA "\\d", NULL);
     for (int i = 0; i < _countof(STEPS); i++) { sprintf_s(path, sizeof path, HERE "\\%s.exe", STEPS[i]); CopyFileA(own, path, FALSE); }
     CopyFileA("build\\make.exe", HERE "\\make.exe", FALSE);
-    FILE *file = fopen(DATA "\\a.dance", "wb");
+    FILE *file = fopen(DATA "\\d\\One.dance", "wb");
     fwrite(dance, sizeof dance, 1, file);
     fclose(file);
     fails_at("");
@@ -193,6 +246,8 @@ int main(int count, char **word)
     what_stays();
     all_of_them();
     reading_anew();
+    better_than_read();
+    what_others_left();
     if_a_step_fails();
     printf("%d passed, %d failed\n", passed, failed);
     return failed != 0;
