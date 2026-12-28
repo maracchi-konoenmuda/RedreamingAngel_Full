@@ -138,3 +138,20 @@ static void look_for_jumps(const struct scene *s, enum track_moves moves, double
 }
 void look_for_jumps_of_turn(const struct scene *s, struct found *found) { look_for_jumps(s, TRACK_TURN, turn_jumps, found); }
 void look_for_jumps_of_place(const struct scene *s, struct found *found) { look_for_jumps(s, TRACK_POSITION, place_jumps, found); }
+
+/* A leg turns a little in thigh and knee, and its foot leaps by as much as the leg is long: no bone says so by itself. So here the foot is looked at where it is on the
+ * stage, by its ankle or its ball, whichever jumps more. */
+void look_for_jumps_of_feet(const struct scene *s, struct found *found)
+{
+    for (int i = 0; i < s->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) {
+        const struct measured *m = scene_look(s, i, outfit, found);
+        if (!m) continue;
+        found_looked(found, 0, m->frames - 1);
+        for (int side = 0; side < SIDES; side++) {
+            const struct vector *ankle = m->joints[joint_of(FOOT, side)], *ball = m->joints[joint_of(TOE, side)];
+            char who[WHO_ROOM];
+            scene_whose(s, i, side, "foot", who);
+            for (int f = 1; f < m->frames - 1; f++) found_add(found, fmax(place_jumps(&ankle[f - 1].x), place_jumps(&ball[f - 1].x)), f, f, outfit, who, "");
+        }
+    }
+}

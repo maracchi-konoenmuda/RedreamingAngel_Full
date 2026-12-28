@@ -54,6 +54,12 @@ static void jumps(void)
     check(look("2") == FAULTS && names("12.0 cm", "Lindverne, Bip002, both outfits", 269, 270, 0), "a dancer who is suddenly elsewhere is named");
     aside(LINDVERNE, ALL_OF_HER, 240, 269, 0, 0, 0.12);
     check(look("1") == FAULTS && look("2") == FAULTS && says("12.0 cm", "Lindverne, Bip002, both outfits", "frames 269 to 270"), "and where two sections are joined, in both of them");
+
+    nothing_wrong();
+    aside(ELDREDA, ALL_OF_HER, 270, FRAMES - 1, 0.04, 0, 0);
+    for (int b = L_FOOT; b <= L_TOE; b++) aside(ELDREDA, b, 270, FRAMES - 1, 0.04, 0, 0);
+    check(look("2") == FAULTS && names("8.0 cm", "Eldreda's left foot, both outfits", 269, 270, 0) && says("1 FAULT ", "Jumps of feet", ""), "a foot that leaps is named, though each bone that takes it there goes only half as far");
+    check(says("ok ", "bones that go faster or slower", ""), "and that is no jump of a bone");
 }
 
 static void raise(int who, int side, int first, int last)    /* the upper arm so far up that a shoulder goes up by 20 degrees with it */
@@ -232,7 +238,8 @@ static void sliding_feet(void)
         theirs[d][i][f][2] -= (float)(0.09 * min(f - 300, 100) / 100);
     }
     for (int i = L_BALL_SEEN; i <= L_TIP_SEEN; i++) theirs[LINDVERNE][i][350][0] += 0.3f;    /* and a foot is misread for a moment */
-    for (int d = 0; d < THREE; d++) for (int side = 0; side < 2; side++) { aside(d, TOES[side], 270, 285, 0, 0.1, 0); aside(d, TOES[side], 415, 430, 0, 0.1, 0); }
+    for (int d = 0; d < THREE; d++) for (int side = 0; side < 2; side++) for (int f = 0; f < 16; f++) for (int from = 270; from <= 415; from += 145)
+        way[d][TOES[side]][from + f][1] += (float)(0.1 * sin((f + 0.5) * 3.14159265358979 / 16));    /* hers step before and after, as feet do that do not leap */
     write_reading();
     more_text = BY_VIDEO;
     check(look("2") == FAULTS && says("5 FAULTS", "Skating", ""), "a foot that slides while the dancer's stands is a fault");

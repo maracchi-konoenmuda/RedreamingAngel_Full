@@ -53,13 +53,16 @@ It ends with 0 if everything was looked at and nothing is wrong, 1 if there are 
 | **Arms in another dancer**: trunk, legs and arms, for 3 frames | 0 cm | there is none in the rough cut; where they hold hands it does not look | not yet |
 | **Jumps**: a bone turns faster, slower or another way from one frame to the next | 50 degrees | about the most in what the owner had found good | yes, for hair and cloth |
 | **Jumps**: a bone goes faster, slower or another way from one frame to the next | 5 cm | 3.3 at most in the rough cut, in a leap | not yet |
+| **Jumps of feet** on the stage: a foot goes faster, slower or another way from one frame to the next | 5 cm | 4.9 at most in the rough cut; the feet that were seen to leap in the Intro and Verse 1 of 28 December 2026 come to 5.7, 10.4 and 10.9 | not yet |
 | **Places**: standing elsewhere than the dancer | 10 cm | 7 at most to the side in the Intro of 28 December 2026, whose places are right | not yet |
 | **Facing**: hips that face another way | 15 degrees | 5 at most in that Intro | not yet |
 | **Sides**: left, right, in front or behind another one, and the dancers the other way round | 10 cm, both | two nearly one behind another change sides by a sway | not yet |
 | **Legs**: the wrong one in front, or crossed, while the dancer's are not | 5 cm, both | what the search for the wrong legs of Pre-chorus 1 went by | not yet |
-| **Stance**: feet that stand to each other otherwise, on legs as long as the dancer's | 15 cm | most sections stay below 9 | not yet |
+| **Stance**: feet that stand to each other otherwise, on legs as long as the dancer's | 15 cm | 11 of the 15 sections that go by the video stay below 11 in 95 of 100 frames, one comes to 14, and three where stances are wrong to 39 and more | not yet |
 | **Steps shorter than the dancer's**, of theirs that go 15 cm or further | 75 % of the way | those of that Intro that are seen to be too short go 48 to 62 % | not yet |
 | **Joints** far from where the picture has the dancer's: head, wrists, hips, knees, ankles | 15 cm | the wrists of that Intro are mostly 10 off | not yet |
+
+The first two kinds of jump go by the bones, each as the one that it hangs on sees it. A leg that turns by a few degrees takes its foot 10 cm along, and no bone says so: hence the third, which goes by where ankle and ball of the foot are on the stage.
 
 The last seven are held against the video, in the studio's metres, and what lasts less than 6 frames is left out. How far away from the camera a dancer stands, the reading knows badly. The shoes in the picture say it a second time. Only what is wrong by both, and by 8 cm beyond, counts, and the fault says how sure it is. So one who is 20 cm aside is always found; to the front or back it takes about 20 to 25. A step is looked at from one stand of the dancer's foot to the next; where the picture does not show one of the two, that step is said to be not looked at. Drop 1 and Drop 2 are the game's own dance, not that of the video: they are left out, and it is said.
 
@@ -99,7 +102,7 @@ The limits themselves stand in `limits.h`, each with its name.
 | `check.c` | takes the section, runs all checks and says how it ended |
 | `checks.c` | the list of all checks |
 | `limits.h` | every limit, and why it is that much |
-| `by_herself.c` | arms in clothes, soles, shoulders and jumps |
+| `by_herself.c` | arms in clothes, soles, shoulders, and jumps of bones and feet |
 | `by_two.c` | room between two, and arms in another dancer |
 | `by_video.c` | steps, skating, heads that sway |
 | `by_place.c` | places, facing, sides, legs, stance, short steps, and joints, against the video |
