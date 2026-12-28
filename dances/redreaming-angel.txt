@@ -246,6 +246,9 @@ change     570-1255 Lindverne hips,chest,head  life MC_Idle_Loop 80 by 0.7 comes
 # Lindverne's left arm goes up to the sky clear of her eyes, and stretches as the hand opens; it was read with the elbow bent and pushed out to the side.
 change     548-1240 Lindverne left-arm   place up 0.085 own-front 0.01 comes 26 goes 18
 change     655-1240 Lindverne left-arm   place own-front 0.035 comes 42 goes 18
+# Her half of the big heart: the elbow out to her left and the hand over the crown. It was read before the face.
+change     1346-1474 Lindverne left-arm  turn -50 own-up comes 24 goes 20
+change     1346-1474 Lindverne left-arm  place own-right 0.14 own-back 0.05 up 0.015 comes 34 goes 20
 
 # The bow of Verse 1, hand in hand. The AI model saw it from the front alone and made her sit down for it. The dancer's legs stay all but straight: she folds at the hips until her back is
 # near level, and looks up to the audience meanwhile. In the dip before it she gives in the knees and leans over her feet. The hands stay where the one beside her holds hers.
