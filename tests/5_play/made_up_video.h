@@ -37,7 +37,8 @@ struct made_up_video {
     int gap_from, gap_to;    /* the frames from the one up to before the other are left out, and as many from half a second after them on come twice: Windows tells the mean rate,
                                 which so stays the same. Both 0: none */
     int second;              /* 1: another stream of pictures behind the first, all white */
-    int broadcast;           /* 1: a transport stream, of which several can stand one behind the other in a file */
+    int broadcast;           /* 1: as for broadcasting, so that several can stand one behind the other in a file; without a sound. Windows puts sound and pictures into such a file in another
+                                order each time, and by some of these it later drops up to a second of the frames before the next video, so that nobody is given them */
 };
 
 static void video_must(HRESULT result, const char *what)
@@ -136,15 +137,16 @@ static void write_a_video(const wchar_t *path, const struct made_up_video *v)
     video_must(MFCreateSinkWriterFromURL(path, NULL, container, &writer), "make the file");
     IMFAttributes_Release(container);
 
-    DWORD loud, streams[2] = { 0 };
+    DWORD loud = 0, streams[2] = { 0 };
+    const int is_loud = !v || !v->broadcast;
     IMFMediaType *type = loud_type(&MFAudioFormat_AAC);
     IMFMediaType_SetUINT32(type, &MF_MT_AUDIO_AVG_BYTES_PER_SECOND, 16000);
-    video_must(IMFSinkWriter_AddStream(writer, type, &loud), "add a sound");
+    if (is_loud) video_must(IMFSinkWriter_AddStream(writer, type, &loud), "add a sound");
     IMFMediaType_Release(type);
     type = loud_type(&MFAudioFormat_PCM);
     IMFMediaType_SetUINT32(type, &MF_MT_AUDIO_BLOCK_ALIGNMENT, 4);
     IMFMediaType_SetUINT32(type, &MF_MT_AUDIO_AVG_BYTES_PER_SECOND, 4 * LOUD_RATE);
-    video_must(IMFSinkWriter_SetInputMediaType(writer, loud, type, NULL), "take the sound");
+    if (is_loud) video_must(IMFSinkWriter_SetInputMediaType(writer, loud, type, NULL), "take the sound");
     IMFMediaType_Release(type);
     for (int i = 0; v && i <= v->second; i++) {
         IMFAttributes *how;
@@ -167,10 +169,12 @@ static void write_a_video(const wchar_t *path, const struct made_up_video *v)
     int below = v ? max(1, v->rate_below) : 1, tenths = v ? v->frames * below * 10 / v->rate + 1 : 10, next = 0;
     for (int tenth = 0; tenth < tenths; tenth++) {
         IMFMediaBuffer *buffer;
-        int samples = LOUD_RATE / 10;
-        int16_t *sound = (int16_t *)begin_sample(&buffer, (DWORD)samples * 4);
-        for (int i = 0; i < samples; i++) sound[2 * i] = sound[2 * i + 1] = (int16_t)(30000 * sin(2 * 3.14159265 * 440 * i / LOUD_RATE));
-        send_sample(writer, loud, buffer, (DWORD)samples * 4, tenth * SECOND / 10, SECOND / 10);
+        if (is_loud) {
+            int samples = LOUD_RATE / 10;
+            int16_t *sound = (int16_t *)begin_sample(&buffer, (DWORD)samples * 4);
+            for (int i = 0; i < samples; i++) sound[2 * i] = sound[2 * i + 1] = (int16_t)(30000 * sin(2 * 3.14159265 * 440 * i / LOUD_RATE));
+            send_sample(writer, loud, buffer, (DWORD)samples * 4, tenth * SECOND / 10, SECOND / 10);
+        }
         for (; v && next < v->frames && (LONGLONG)next * below * 10 < (LONGLONG)(tenth + 1) * v->rate; next++) {
             if (next >= v->gap_from && next < v->gap_to) continue;
             DWORD size = (DWORD)(v->width * v->height * 3 / 2);
