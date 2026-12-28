@@ -75,7 +75,7 @@ struct move_text {
 enum changed_part { CHANGES_HIPS, CHANGES_CHEST, CHANGES_HEAD, CHANGES_LEFT_ARM, CHANGES_RIGHT_ARM, CHANGES_LEFT_LEG, CHANGES_RIGHT_LEG,
                     CHANGES_LEFT_HAND, CHANGES_RIGHT_HAND, CHANGES_LEFT_FOOT, CHANGES_RIGHT_FOOT, CHANGED_PARTS };    /* an arm that is asked for is so with its hand, and a leg with its foot; either end may be asked for alone */
 enum { CHANGES_BODY = (1 << CHANGED_PARTS) - 1 };                                    /* all of them */
-enum { MOST_CHANGES = 1024, CHANGE_ROOM = 256 };                                     /* the first three of the 17 sections of ReDreaming Angel ask for over 300; room: letters, with the closing 0 */
+enum { MOST_CHANGES = 1024, CHANGE_ROOM = 256 };                                     /* three sections of one dance, worked through, asked for over 300; room: letters, with the closing 0 */
 enum { NOT_SAID = -1, ABOUT_KEY = -2, ABOUT_BEFORE = -3 };
 struct change_text {
     int line;                        /* of the text */
