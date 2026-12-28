@@ -275,9 +275,11 @@ static struct turn turn_as_it_is(int b, int f)
 }
 
 static double (*elbow_goes)(int who, int moonlit, int f, int right);    /* m; by which a test has the small bone at an elbow go; NULL: not at all */
+static struct place (*hips_go)(int who, int f);              /* by which a test has their hips go, as the stored figure is built; NULL: they stay on their marks */
 static struct place place_as_it_is(int b, int f)
 {
     struct place p = built[b].place;
+    if (hips_go && b == ALL) return hips_go(now_who, f);
     if (elbow_goes && (b == ELBOW || b == ELBOW + RIGHT)) p.y += elbow_goes(now_who, now_moonlit, f, b != ELBOW);
     if (b == ALL) p.y -= 0.8 * (1 - cos(KNEES_BENT * 3.14159265358979 / 180));    /* a leg is 0.8 m long */
     return p;

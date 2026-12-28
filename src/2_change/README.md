@@ -1,0 +1,104 @@
+# 2_change: a move, changed as somebody wishes
+
+- **In:** the name of a section; a dance's text file with lines `change`; from `data/` what it names: the three in both outfits and their dances
+- **Out:** in `data/8_carried_over/<section>, changed/` the whole dance with these changes in it, and a dance's text that says which they are and by which the review room shows it
+
+      build\change.exe [--also-accepted] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+
+It takes about 2 s for a section. What was changed may put an arm into a skirt, and hair and clothes do not know of it yet. So its place is after carrying over, and all that follows adapts by itself:
+
+    carry  ->  change  ->  clear --chest  ->  swing  ->  clear
+
+It also works on the dance as it is.
+
+| Option | What it changes |
+|---|---|
+| `--frames 2592-2960` | these frames of the timeline instead of the section's |
+| `--also-accepted` | changes what is `accepted` or `way-out-open` too. Without it that is refused |
+| `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
+
+## The lines
+
+A wish is a line in the dance's text, before the first dancer:
+
+    change  <when>  <who>  <part>  <kind and how much>  [about ...]  [by ...]  [comes ...]  [goes ...]
+
+    change  2640-2800  Eldreda  body  turn 15
+
+| | What may stand there |
+|---|---|
+| when | frames of the timeline: `2640-2800`; bars and beats, also tenths of a beat: `29.3-31.1.5`; or a written move in quotes: `"Step to the side"` |
+| who | a name, some with commas and no blank between them, or `all` |
+| part | `body`, `hips`, `chest`, `head`, `left-arm`, `right-arm`, `arms`, `left-leg`, `right-leg`, `legs`, or some with commas between them |
+| `about` | what a change goes by, for some kinds: a frame; `key`, the key pose of the move; `before`, the key pose before it |
+| `by` | so much of it: `0` is none, `0.5` half, `1` all, up to `3` |
+| `comes`, `goes` | in how many frames it comes and goes, if not as usual |
+
+| Kind | What it does | As in |
+|---|---|---|
+| `later`, `earlier` | a key pose comes so many frames later or earlier; on frames, those after `at`. For a part alone it begins later than the others: overlap | `later 6` · `later 6 at 2703` |
+| `hold` | a written moving hold is so many frames longer; below 0 shorter | `hold 12` |
+| `time` | what was seen in some frames is seen in others: a tsume shorter or longer | `time 2695-2711 to 2698-2708` |
+| `place` | elsewhere, by metres: `left` `right` `front` `back` of the stage as the audience sees it, `up` `down`, `own-left` ... as she faces, `along` her path or `beside` it. `hips place down` sinks her over feet that stay; with an arm or a leg its hand or foot moves | `place left 0.1 down 0.03` |
+| `turn` | turned further, in degrees, about `up` (to the audience's left; below 0 to its right), `left` or `front` of the stage, or `own-up` ...; or `turn audience`. `about` a frame turns her path round where she is then | `turn 15` · `turn 10 own-front` |
+| `size` | so many times as far from a pose that stays, which `about` has to name | `size 1.3 about before` |
+| `steps` | steps so many times as long, from where she begins or from `about` | `steps 1.2` |
+| `arc` | hand, foot or hips so many times as far off the straight way between two key poses; 0 goes straight | `arc 1.4` |
+| `mirror` | her left does what her right did. Without `about` she is led from where she was to where she has to be; `about` a frame mirrors her path too | `mirror` |
+| `take` | what is done in other frames, or by another dancer, or both, fitted to how long her legs are and how her shoes stand | `take 2600-2690` · `take "The arms change" from Eldreda` |
+
+**When it is there.** The first and the last frame that are named stay as they are, and nothing outside of them is touched. Between them a change comes and goes softly, by default in 20 frames each; `mirror` and `take` in 42, as both feet have to step over. Each takes a third of the frames at most. On a written move it comes on the way to the key pose, is wholly there as long as she holds that, and goes on the way to the next. `arc`, and all that goes `about key`, leaves both key poses as they are.
+
+**One on another.** Lines are carried out from top to bottom, each on what those above it made. So `own-front` below a `turn` is where she faces by then. Frames are always those of the timeline, and what stands in lines `move` is the dance before any change; a move that is taken from elsewhere is so too. It says in which order it went.
+
+## What always holds
+
+- **Always from the movement before any change.** A line `changed` in the text that comes out names the folder of that dance, with a checksum, and `changed-by` says what is in it. So a line can be altered or taken out, and the result changed again: it begins from there, and nothing is laid on twice. With all lines gone, or `by 0`, every file is the same as before, bit by bit. Whatever was done to these frames after the change, such as clearing arms, has to be done anew. If that dance before is gone or is another, it is refused. A section that is carried over anew has no change in it any more, and carrying over takes these lines out.
+- **Time goes forwards**, and smoothly: at both ends of the frames as fast as before. More than 3 times as fast or as slow is refused. Between two frames she is on the curve through those around them, turns by their quaternions. A face goes by the song and stays.
+- **A foot that stands does not slide.** She steps when she did; each stand gets one spot, where the change would have it on average. One that reaches over the change's ends stays where it was. With `mirror` and `take` each foot goes over by a step of its own, and back.
+- **Legs** are bent to where the feet are to be. Where one is too short the hips come down, by a quarter of a leg at most; more is refused, and it says by how much.
+- **Knees and elbows** bend one way, by 4 to 150 degrees. What would go further is held, and said; from 45 degrees too much on it is refused.
+- **An arm that is too short** gets as near as it can, and it says by how much it falls short. Its shoulder goes up with it as the game's animators have it.
+- Both outfits get it. What Moonlit moves by itself is changed there too.
+- Hair and clothes hang on her as they did, and go wherever she is taken; how they swing by then is for the step after this one.
+- Nothing is asked of what is touched by a line `reach` or `hold-hands`: it only says that somebody should look.
+
+## How far each kind goes
+
+Tried on Build 1, which has much walking and turning in it, for all three. Up to the first number `check.exe` finds nothing new in the body; from the second on it looks bad or is refused.
+
+| Kind | Fine up to | Beyond that |
+|---|---|---|
+| `later`, `earlier` | 8 frames in a stretch of 160 | 20: up to 1.4 times her pace. 40: up to 2 times, which looks hurried. Beyond 3 times refused |
+| `hold` | 8 frames between key poses 40 frames apart | the way to the next pose becomes so much faster: 1.6 times her pace at 8 |
+| `place` of the body | 0.2 m | 0.3 m: a foot that stands over the end of the change stays 30 cm behind. Where a leg is too short by a quarter: refused |
+| `place` of the hips | 0.35 m down; up next to nothing, as her legs are almost straight | |
+| `place` of a hand | 0.08 m up | 0.15 m: a shoulder too high, the hand 2 cm short. To the front from 0.1 m on hands fall short by 8 cm and arms get into clothes |
+| `turn` of the body | 30 degrees | 45: the hips are turned by as much against a foot that stands, as she makes no steps of her own for it. 60: a foot slides. 90 is bad |
+| `turn` of chest or head | 60 degrees | 90: the head sways. Arms go along and may get into clothes |
+| `size` of chest and head | 1.6 for the body; long hair tips over with the head at that, until its swing is worked out anew | 3: arms 7 cm in clothes |
+| `size` of the arms | 1.1 | 1.2: elbows are held by up to 25 degrees. 1.4 refused |
+| `steps` | 1.3 | 1.5 refused. Shorter ones for all three lead them into one another: 0.8 was too short |
+| `arc` | 1.3 | 2: hands fall short by up to 12 cm, arms 7 cm in clothes |
+| `mirror`, `take` | a stretch at whose ends she stands about still | where she walks there: refused, as her legs would lack 60 cm. For chest and arms alone it goes everywhere. Hips may be turned by up to 70 degrees against a foot |
+
+`check.exe` compares skating with the dancer's video, at the video's time. So it calls it skating when a changed foot steps at another time than there, or by a step of its own for `mirror` and `take`; look at these.
+
+## A new kind of change
+
+A file here with one `struct kind` in it, and its name in the list at the top of `kinds.c`. That is all; `kinds.h` says what it is given. Its function only says how she would go if the change were wholly there. Who, which part, how softly, by which share, standing feet, legs, joints, both outfits and the way back are done for it by `lay.c`.
+
+| File | What it does |
+|---|---|
+| `change.c` | takes the command, finds the lines, works on each dancer in each outfit, says what was done |
+| `before.c` | the dance as it was before any change |
+| `kinds.c` | the list of kinds, and what they share |
+| `time.c`, `elsewhere.c`, `turn.c`, `size.c`, `mirror.c`, `take.c` | the kinds: `later`, `earlier`, `hold` and `time`; `place`; `turn`; `size`, `steps` and `arc`; `mirror`; `take` |
+| `when.c` | in which frames a change is there, and how much of it |
+| `lay.c` | lays it on her: the parts that are asked for, joints, hips and legs |
+| `feet.c` | where feet go |
+| `small_bones.c` | the small bones round knees, elbows and shoulders, which go on as they do in the rest of her dance |
+| `body.c` | a dancer in one outfit: which bone belongs to which part, and how they go |
+| `warp.c` | time that goes otherwise |
+
+The lines are read by `dance_changes.c` in [`src/shared/`](../shared/README.md), which knows no kind; the command, the files, the keys and a leg that is bent come from there too.

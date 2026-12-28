@@ -2,11 +2,12 @@
  * In:     a file such as the one in dances/, which also explains its words
  * Out:    what it says, and which bar, beat and section a moment is in
  * Test:   tests/5_play/test_timeline.c
- *         What only the check needs is tested by tests/6_check/test_check.c, what only carrying over needs by tests/2_carry/test_carry.c, what only
- *         swinging needs by tests/3_swing/test_hang.c, and the moves by tests/7_flow/test_flow.c. */
+ *         What only the check needs is tested by tests/6_check/test_check.c, what only carrying over needs by tests/2_carry/test_carry.c, what only swinging
+ *         needs by tests/3_swing/test_hang.c, the moves by tests/7_flow/test_flow.c, and the changes by tests/2_change/test_change_lines.c. */
 #pragma once
 #include "reason.h"
 #include <stdbool.h>
+#include <stdint.h>
 #include <wchar.h>
 
 enum { MOST_DANCERS = 8, MOST_SECTIONS = 64, MOST_READINGS = 64, MOST_HOLDS = 16,
@@ -66,6 +67,24 @@ struct move_text {
     int like;                        /* which of the moves it is like; NO_MOVE if that is not said */
 };
 
+/* A change of the dance that is asked for, src/2_change. */
+enum changed_part { CHANGES_HIPS, CHANGES_CHEST, CHANGES_HEAD, CHANGES_LEFT_ARM, CHANGES_RIGHT_ARM, CHANGES_LEFT_LEG, CHANGES_RIGHT_LEG, CHANGED_PARTS };
+enum { CHANGES_BODY = (1 << CHANGED_PARTS) - 1 };                                    /* all of them */
+enum { MOST_CHANGES = 256, CHANGE_ROOM = 256 };                                      /* room: letters, with the closing 0 */
+enum { NOT_SAID = -1, ABOUT_KEY = -2, ABOUT_BEFORE = -3 };
+struct change_text {
+    int line;                        /* of the text */
+    struct frames frames;            /* as they are said, or those of the move */
+    int move;                        /* which of the moves it is laid on; NO_MOVE if it names frames */
+    unsigned who, parts;             /* a bit for each dancer, and for each changed_part */
+    char kind[16], words[128];       /* what is changed, and what more is said of that: only src/2_change knows what it means */
+    double by;                       /* the share of it that is wanted */
+    int comes, goes, about;          /* in how many frames; and the frame that it goes by, ABOUT_KEY or ABOUT_BEFORE. NOT_SAID if it is not said */
+    char said[CHANGE_ROOM];          /* the line as it stands */
+};
+/* Frames that hold changes already: the folder of the dance as it was before them, and a checksum of that. */
+struct changed_text { struct frames frames; uint32_t checksum; wchar_t folder[FILE_ROOM]; };
+
 struct dance_text {
     char name[TEXT_ROOM];
     double tempo, first_bar, begins;     /* beats a minute; when bar 1 and the dance begin, in seconds of the song */
@@ -103,6 +122,11 @@ struct dance_text {
     /* Only for src/7_flow: */
     int move_count;
     struct move_text moves[MOST_MOVES];
+
+    /* Only for src/2_change: */
+    int change_count, changed_count;
+    struct change_text changes[MOST_CHANGES];
+    struct changed_text changed[MOST_CHANGES];
 };
 
 /* NULL if something is wrong in it; why then says what, and in which line. What it gives back stays until the program ends. */
@@ -112,6 +136,12 @@ const struct dance_text *dance_text_open(const wchar_t *path, char why[REASON_RO
 bool dance_moves_take(struct dance_text *text, const char *word, const char *said, const char **fault);
 bool dance_moves_find_like(struct dance_text *text, char why[REASON_ROOM]);    /* once all lines are read */
 int dance_move_called(const struct dance_text *text, const char *name);       /* which move this is; NO_MOVE if none does */
+
+/* The same for the changes. line: its number in the text. */
+bool dance_changes_take(struct dance_text *text, const char *word, const char *said, int line, const char **fault);
+bool dance_changes_settle(struct dance_text *text, char why[REASON_ROOM]);    /* once all lines are read */
+bool dance_changes_when(const struct dance_text *text, const char **said, struct frames *frames, int *move);    /* frames, bars and beats, or a move in quotes; said goes on behind it */
+int dance_changes_dancer(const struct dance_text *text, const char *name);                                    /* -1 if nobody is called so */
 
 int dance_text_section(const struct dance_text *text, const char *asked);    /* by its number, from 1 on, or its name; -1 if there is none */
 

@@ -34,7 +34,7 @@ An arm is too deep where the check finds it so: 97 % of it, from the elbow on, m
 
 ## The chest
 
-A section that was carried over still has the chest of the dance before it. So the order is: carry over, `clear --chest`, then hair and clothes ([`src/3_swing/`](../3_swing/README.md)), which hang on the chest and need it as it stays, then `clear` once more without `--chest`. Without `--chest` no bone of the chest is touched.
+A section that was carried over still has the chest of the dance before it. So the order is: carry over, [change](../2_change/README.md) what somebody wishes otherwise, `clear --chest`, then hair and clothes ([`src/3_swing/`](../3_swing/README.md)), which hang on the chest and need it as it stays, then `clear` once more without `--chest`. Without `--chest` no bone of the chest is touched.
 
     .\build\clear.exe --chest --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 
@@ -61,7 +61,6 @@ At both ends of the section all this goes over into the dance as it is, within 1
 | `clear.c` | takes the command, asks what each arm is to keep to, and says what was done and what is left |
 | `arms.c` | finds the runs of frames in which an arm is too deep, has it give way, and lays that on her dance |
 | `give_way.c` | works out how a stiff arm gives way over a run of frames: the least, the most even, and out of the clothes |
-| `solve.c` | solves the equations for that |
 | `rounding.c` | the small bones round elbow and shoulder |
 | `goes_along.c` | the chest gives way to the arms, and elbows go out |
 | `shots.c` | her body, chest and arms in each frame: how deep an arm is in her as she is drawn |
@@ -69,6 +68,6 @@ At both ends of the section all this goes over into the dance as it is, within 1
 | `own_clips.c` | how the bones of her chest go in her own clips, from her file of the earlier project |
 | `worn.c` | a dancer in one outfit: how deep her arms are, how far out her clothes |
 
-The command, the files and the keys of a dance (`anew.c`, `tracks.c`) come from [`src/shared/`](../shared/README.md).
+The command, the files, the keys of a dance and what solves the equations (`anew.c`, `tracks.c`, `solve.c`) come from [`src/shared/`](../shared/README.md).
 
 `give_way.c` minimises what the earlier project's Python did, with the same weights, by another method (Gauss-Newton): it takes a second and not a quarter of a minute on a graphics card, and gives the same bytes on one core as on all.

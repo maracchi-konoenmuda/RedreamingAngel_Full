@@ -102,6 +102,29 @@ move         5659-5684 hands The hands change sides over the same base
 tells        the same pose, kept alive
 moving-hold  5700
 
+# Wishes: what is to go otherwise than it does. src/2_change carries them out, from top to bottom, each on what those above it
+# made; its README lists all kinds, and how far each goes. A line says
+#   when     frames of the timeline, bars and beats as in 29.3-31.1, or a move that is written above, in quotes. The first and
+#            the last frame stay as they are, and between them it comes and goes softly
+#   who      a name, some names with a comma between them, or all
+#   part     body, hips, chest, head, left-arm, right-arm, arms, left-leg, right-leg or legs, or some with a comma between them
+#   what     and by how much. Behind it may stand "by 0.5" for half of it, and "comes 12 goes 30" for in how many frames
+# No wish is open now. They would look like this, without the #:
+#   change 2620-2800 all body later 6 at 2703
+#   change 2620-2800 all chest,head,arms later 4 at 2703
+#   change 2670-2730 all body time 2695-2711 to 2698-2708
+#   change "Step to the side" Eldreda body hold 12
+#   change 2640-2800 all body place left 0.1
+#   change 2640-2800 Eldreda hips place down 0.05
+#   change 2640-2800 Lindverne body turn 15
+#   change 2640-2800 all chest turn audience by 0.5
+#   change "Step to the side" all chest,head size 1.3 about before
+#   change 2620-2860 all body steps 1.1
+#   change 2659-2703 all arms arc 1.3
+#   change 2655-2745 Lindverne body mirror
+#   change 2655-2745 Dracaene body take from Eldreda
+# In a text that came out of that, "changed" and "changed-by" say what is in the dance; no hand writes these.
+
 # What the rest of this file up to the dancers says is only for carrying over, src/2_carry, for clearing arms, src/3_clear, and for the check of faults,
 # src/6_check.
 #

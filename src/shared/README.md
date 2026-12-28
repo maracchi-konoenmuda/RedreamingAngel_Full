@@ -18,6 +18,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `cloths.c` | checks what is stored for swinging |
 | `reason.c` | says in plain words why a file cannot be used |
 | `dance_text.c` | reads a dance's text file, and says what is wrong in it |
+| `dance_changes.c` | reads which changes that text asks for, and which are in the dance already; what kinds there are only [`src/2_change/`](../2_change/README.md) knows |
 | `dance_moves.c` | reads what that text says of the moves: from which key pose to which, by which lead, and what the key pose tells |
 | `dance_count.c` | tells section, bar, beat and frame of a moment |
 | `place.c` | where the project's folders and the dance's text file lie, wherever a program is started from |
@@ -34,7 +35,10 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `keep.c` | writes a dance with a section that goes otherwise, and a dance's text that names it |
 | `result.c` | which frames are asked for, and the folder of its own that a result goes into |
 | `anew.c` | what the steps share that work out some of a dance's section anew: takes the command, opens the dancers with their dances, and writes the dance with all that goes along |
+| `changed_lines.c` | the lines of a dance's text that say which changes are in it: put in, cut or taken out |
 | `tracks.c` | the keys of a dance, changed in place |
+| `bend.c` | a pose, and an arm or leg in it that is bent so that its end comes somewhere |
+| `solve.c` | solves many equations at once |
 | `reading_file.c`, `bones.c` | read a `.reading`; the skeleton that GEM-X reads: what hangs on what |
 | `seen.c` | what the AI models saw of a dancer, from a `.reading` or from the earlier files: joints, how her feet go in the picture, where she is hidden |
 | `studio.c` | the camera of the rehearsal video, and where on the studio's floor a spot of its picture is |

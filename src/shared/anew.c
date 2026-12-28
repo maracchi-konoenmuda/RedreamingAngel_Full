@@ -3,6 +3,7 @@
  * Out:    all of that opened, and which frames are asked for; the dances as they were changed, the movement as it was, and a dance's text that names them
  * Test:   tests/3_clear/test_clear.c */
 #include "anew.h"
+#include "changed_lines.h"
 #include "place.h"
 #include <windows.h>
 #include <limits.h>
@@ -108,7 +109,9 @@ bool anew_keep(const struct anew *a, char *why)
     const wchar_t *file = wcsrchr(a->dance, L'\\');
     swprintf_s(part, PATH_ROOM, L"%s.part", a->into);
     swprintf_s(path, PATH_ROOM, L"%s%s", part, file ? file : a->dance);
-    if (!result_begin(a->into, part, why) || !keep_dances(part, a, why) || !keep_movement(part, a, why) || !keep_text(path, a->dance, a->text, a->named, a->text->movement[0] != 0, why) || !file_name_it(part, a->into, why)) return false;
+    struct frames of = { a->of.first + a->begins, a->of.last + a->begins };
+    if (!result_begin(a->into, part, why) || !keep_dances(part, a, why) || !keep_movement(part, a, why) || !keep_text(path, a->dance, a->text, a->named, a->text->movement[0] != 0, why)
+        || (a->changed && !changed_lines_put(path, of, a->changed, why)) || !file_name_it(part, a->into, why)) return false;
     printf("It is in %ls\nTo see it: build\\RedreamingAngel.exe --dance \"%ls%ls\"\n", a->into, a->into, file ? file : a->dance);
     return true;
 }

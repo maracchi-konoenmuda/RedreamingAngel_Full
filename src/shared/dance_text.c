@@ -3,7 +3,7 @@
  * Out:    what it says, or in plain words what is wrong in it
  * Test:   tests/5_play/test_timeline.c
  *         What only the check needs is tested by tests/6_check/test_check.c, and what only carrying over needs by tests/2_carry/test_carry.c.
- *         What only swinging needs is tested by tests/3_swing/test_hang.c. The moves are read by dance_moves.c. */
+ *         What only swinging needs is tested by tests/3_swing/test_hang.c. The moves are read by dance_moves.c, and the changes by dance_changes.c. */
 #include "dance_text.h"
 #include "memory.h"
 #include <windows.h>
@@ -372,9 +372,9 @@ static void take_line(char *line, bool said_once[ONCE])
     while (which < ONCE && strcmp(word, ONCE_WORDS[which])) which++;
     while (often < _countof(OFTEN) && strcmp(word, OFTEN[often].word)) often++;
     char fault[TEXT_ROOM + 64];
-    const char *of_move;
-    if (dance_moves_take(&text, word, said, &of_move)) {
-        if (of_move) wrong(of_move);
+    const char *amiss;
+    if (dance_moves_take(&text, word, said, &amiss) || dance_changes_take(&text, word, said, number, &amiss)) {
+        if (amiss) wrong(amiss);
         return;
     }
     if (which == ONCE && often == _countof(OFTEN) && !is_of_dancer(word)) {
@@ -420,7 +420,7 @@ static bool says_enough(const bool said_once[ONCE])
                           : d->outfit && d->clips[OUTFIT_DEFAULT][0] && !d->clips[OUTFIT_MOONLIT][0] ? "outfit-clips" : d->clips[OUTFIT_MOONLIT][0] && !d->clips[OUTFIT_DEFAULT][0] ? "clips" : NULL;
         if (lacks) return refuse(reason, "%s has no line \"%s\".", d->name, lacks);
     }
-    return find_whose() && dance_moves_find_like(&text, reason);
+    return find_whose() && dance_moves_find_like(&text, reason) && dance_changes_settle(&text, reason);
 }
 
 /* The text is read in one place, over and over. What was read moves out of it, so that a program can hold two dances against each other. */
