@@ -12,10 +12,8 @@ static const double ALONG[] = { 0.33, 0.67 };                /* of a piece: so f
 static const double ACROSS[] = { 0.25, 0.5, 0.75 };          /* of the way from one strip of a skirt to the next */
 static const double DOWN[] = { 0.5, 1 };                     /* of a strip of a tight skirt: so far down there are spots */
 static const double OVER_FLOOR = 0.01;                       /* m; so much more than half its thickness */
-static const double LEAST_SQUARE = 0.15;                     /* a spot far up a piece moves that one's end by no more than if its share's square were so much */
 static const double ANY = 1e-4;                              /* of 1; a smaller share is none */
 static const double NO_WAY = 1e-6;                           /* m; so near to the middle of a body there is no way out */
-static const double A_POINT = 1e-10;                         /* m2; a body that is no longer is a ball */
 
 /* ---- Which there are ---- */
 

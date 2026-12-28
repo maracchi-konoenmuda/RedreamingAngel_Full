@@ -6,6 +6,9 @@
 #include "character.h"
 #include "faces_text.h"
 
+/* What the game calls some shapes of a face, of all its characters: those that shut both eyes and the left one, and that pull a corner of the mouth up and out. */
+static const char EYES_CLOSE[] = "Fac_Eye_Close", LEFT_WINKS[] = "Fac_Eye_L_Wink", LEFT_CORNER_UP[] = "Fac_Mth_L_Up", LEFT_CORNER_OUT[] = "Fac_Mth_L_Out";
+
 struct face_clip { char name[CLIP_ROOM]; int frames; double *keys; };    /* keys: of each frame all shapes, as her file has them in order */
 struct face_named { char name[CLIP_ROOM]; double *shapes; };
 struct face_book {

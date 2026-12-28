@@ -4,8 +4,7 @@
  * Test:   tests/7_flow/test_flow.c */
 #pragma once
 #include "dancer.h"
-
-static const double DEGREES = 57.29577951308232;   /* in a radian */
+#include "exact.h"
 
 struct hanging {                     /* of one thing; NULL where the dance keys nothing of it */
     double *turns, *carried;         /* degrees a second: how fast its strands turn, and the bones that carry them; the mean of them all */

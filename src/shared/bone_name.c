@@ -26,6 +26,8 @@ bool carries_all_of_her(const char *bone)
     return behind && !*behind;
 }
 
+bool is_of_body(const char *bone) { return behind_number(bone) != NULL; }
+bool name_ends(const char *name, const char *end) { size_t n = strlen(name), of_end = strlen(end); return n >= of_end && !strcmp(name + n - of_end, end); }
 bool is_left(const char *bone) { return strstr(bone, " L ") || strstr(bone, "_L_"); }
 
 bool name_fits(const char *name, const char *asked)

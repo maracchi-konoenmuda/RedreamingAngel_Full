@@ -151,7 +151,7 @@ void follow(struct hanging *h, const struct stage *s, const struct led *led, con
     int first = still ? 0 : 1, steps = on_her ? STEPS_ON_HER : STEPS;
     double step = 1 / (rate * steps);
     take_moment(s, 0, 0, &m);
-    if (led) led_take(led, h, first, 0);
+    led_take(led, h, first, 0);
     if (still) begin_still(h, &m);
     else {
         for (int i = 0; i < h->count; i++) h->pieces[i].round = m.round[h->pieces[i].bone];
@@ -165,7 +165,7 @@ void follow(struct hanging *h, const struct stage *s, const struct led *led, con
         for (int k = 1; k <= steps; k++) {
             double part = (double)k / steps;
             take_moment(s, f, part, &m);
-            if (led) led_take(led, h, f, part);
+            led_take(led, h, f, part);
             for (int i = 0; i < h->count; i++) was[i] = h->pieces[i].at;
             for (int i = 0; i < h->count; i++) if (h->pieces[i].with < 0) swing(h, &h->pieces[i], &m, step);
             for (int i = 0; i < h->count; i++) freely[i] = h->pieces[i].at;
@@ -196,11 +196,10 @@ void follow(struct hanging *h, const struct stage *s, const struct led *led, con
 
 void follow_even(const struct hanging *h, const struct quat *turns, int count, struct quat *evened)
 {
-    static const double SLIPS[LIES_WORDS] = { [LIES_STRAND] = 1.5, [LIES_RING] = 1.5, [LIES_TIGHT] = 1.5, [LIES_LONG] = 3, [LIES_ON_HER] = 3 };    /* frames; what is long, her arms brush against */
-    static const double AS_FAR = 2.7;                /* times that; what is further away hardly counts */
+    static const double SLIPS[LIES_WORDS] = { [LIES_STRAND] = 1.5, [LIES_RING] = 1.5, [LIES_TIGHT] = 1.5, [LIES_LONG] = SLIPS_LONG, [LIES_ON_HER] = SLIPS_LONG };    /* frames */
     for (int i = 0; i < h->count; i++) {
         double wide = SLIPS[h->pieces[i].how->lies];
-        int most = (int)(AS_FAR * wide);
+        int most = (int)(SLIPS_AS_FAR * wide);
         for (int f = 0; f < count; f++) {
             struct quat of = turns[(size_t)f * h->count + i], sum = { 0 };
             for (int k = -most; k <= most; k++) {

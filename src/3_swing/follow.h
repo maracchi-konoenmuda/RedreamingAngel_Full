@@ -11,8 +11,10 @@
 struct moment { struct vec *at; struct quat *round; };    /* all her bones, and what hangs is laid on them as it is worked out */
 void follow_straighten(struct hanging *h, struct moment *m);    /* turns each piece to where its end was moved to, but not further than it may, and has it end as far away as it is long */
 
-/* led: what her thighs carry, or NULL. on_her: for hair that lies on her, or NULL. still: it begins hanging still. Otherwise it goes on from where the stage has it in its first two frames, and as fast. turns: of each frame all pieces. */
+/* led: what her thighs carry. on_her: for hair that lies on her, or NULL. still: it begins hanging still. Otherwise it goes on from where the stage has it in its first two frames, and as fast. turns: of each frame all pieces. */
 void follow(struct hanging *h, const struct stage *s, const struct led *led, const struct on_her *on_her, bool still, double rate, struct quat *turns);
 /* What slips off a leg does so within a frame or two: evened out over a few frames before and after, nothing jumps. */
-enum { EVENED_OVER = 8 };                            /* frames on either side, at most */
+#define SLIPS_LONG 3                                 /* frames; the sigma of the bell curve for what is long, as her arms brush against it. All else has less */
+#define SLIPS_AS_FAR 2.7                             /* times that; what is further away hardly counts */
+enum { EVENED_OVER = (int)(SLIPS_LONG * SLIPS_AS_FAR) };    /* frames on either side, at most */
 void follow_even(const struct hanging *h, const struct quat *turns, int count, struct quat *evened);

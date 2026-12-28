@@ -3,6 +3,7 @@
  * In:     the name of a section; the dance's text, and in data/ what it names: characters, dances, the movement, readings
  * Out:    in 8_carried_over/<section>/: the movement with this section in it, a dance of each in each outfit, and a dance's text that names them
  * Test:   tests/2_carry/test_carry.c */
+#include "agreed.h"
 #include "cast.h"
 #include "keep.h"
 #include "memory.h"
@@ -17,8 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { EDGE = 12 };                      /* frames at both ends in which a dancer's own bones give way to the dance as it is; the movement does it by itself, but what was worked out for them alone does not */
-static const wchar_t FOLDER[] = L"8_carried_over", READ_AGAIN[] = L"7_read_again";
+static const wchar_t READ_AGAIN[] = L"7_read_again";
 
 static struct cast cast;
 
@@ -136,7 +136,8 @@ static void carry(const struct asked *asked, struct made *made, double *share)
         foot->frames = (struct frames){ foot->frames.first - begins, foot->frames.last - begins };
         who->said.lines = own;
     }
-    for (int f = 0; f < of.count; f++) share[f] = (of.free_in ? 1 : eased((f + 1.0) / (EDGE + 1))) * (of.free_out ? 1 : eased((of.count - f) / (EDGE + 1.0)));
+    /* The movement goes over by itself, but what was worked out for her own bones alone does not. */
+    for (int f = 0; f < of.count; f++) share[f] = (of.free_in ? 1 : eased((f + 1.0) / (OVER_AT_ENDS + 1))) * (of.free_out ? 1 : eased((of.count - f) / (OVER_AT_ENDS + 1.0)));
     onto_stored(cast.on_stage, cast.count, &cast.stored, cast.beside, of, text);
 
     /* Every dancer, and then every stretch of each, by itself: so it is the same however many cores there are. */
@@ -215,7 +216,7 @@ static bool run(const struct words *w, char *why)
     if (!w->movement && !asked.text->movement[0]) return refuse(why, "the dance's text has no line \"movement\".");
     if (w->movement) wcscpy_s(movement, PATH_ROOM, w->movement); else swprintf_s(movement, PATH_ROOM, L"%s\\%s", data, asked.text->movement);
     if (w->reading) wcscpy_s(reading, PATH_ROOM, w->reading); else swprintf_s(reading, PATH_ROOM, L"%s\\%s\\%hs", data, READ_AGAIN, name);
-    swprintf_s(asked_into, PATH_ROOM, L"%s\\%s\\%hs", data, FOLDER, name);
+    swprintf_s(asked_into, PATH_ROOM, L"%s\\%s\\%hs", data, RESULTS, name);
     if (!result_path(w->into ? w->into : asked_into, into, why) || !result_named(data, into, named, why)) return false;
     if (result_is_there(into)) return refuse(why, "%ls is there already, and nothing is written over. Choose another folder by --into.", into);
     if (!end_with_dance(&asked.stretch, movement, asked.text->dancers[0].name, why) || (w->earlier && !keep_to_readings(asked.text, &asked.stretch, why))) return false;

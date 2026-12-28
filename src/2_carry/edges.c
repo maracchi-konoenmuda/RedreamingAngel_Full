@@ -6,12 +6,12 @@
 #include "memory.h"
 #include <stdlib.h>
 
-/* onto_stored.c goes over in some 40 frames at each end, the most of it in the middle of them: so many frames from the end that middle lies, and so many before and after it count. */
-enum { MIDDLE_IN = 19, MIDDLE_OUT = 25, ABOUT = 9 };
+/* Where a section goes over the most of it does so in the middle of those frames: so many frames from the end that middle lies, and so many before and after it count. */
+enum { MIDDLE_IN = IN_FROM + IN_OVER / 2, MIDDLE_OUT = (OUT_FROM + OUT_BEFORE) / 2, ABOUT = 9 };
 enum { FURTHEST = 36 };                                      /* frames that an end may lie further in: more than one beat of a fast song, so that every beat's calm part is within reach */
 enum { SETTLES = 12 };                                       /* frames after a key pose, if no moving hold is said: 0.2 s, in which a body comes to rest */
 static const double FAST = 1.25;                              /* times as fast as they mostly go in these frames: only there it lies in a fast stretch, and gives way */
-static const double WORTH_IT = 0.7;                          /* of how fast they go at the very end; a gain that is less than this is not worth the frames that it costs */
+static const double WORTH_IT = 0.7;                          /* of how fast they go at the very end: only where they are slower than that, a gain of a third or so, it is worth the frames that it costs */
 
 /* How fast bodies turn, those of the dance as it is and those that were read: degrees a frame, the mean of these parts and of all dancers. */
 static double *find_speeds(const struct on_stage *all, int count, const struct skeleton *s, struct stretch of)

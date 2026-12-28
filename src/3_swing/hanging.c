@@ -28,7 +28,6 @@ struct vec piece_begins(const struct piece *p, const struct vec *at, const struc
 
 /* ---- What the settings name, and what the text adds ---- */
 
-static struct vec exactly(struct vector v) { return (struct vec){ v.x, v.y, v.z }; }
 
 /* What is meant for menus has the same settings again, by another name. */
 static void settings_of(char to[NAME_ROOM], const char *cloth)

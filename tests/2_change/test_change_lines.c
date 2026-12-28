@@ -37,6 +37,15 @@ static void when_and_who(void)
     check(come_to_the_same("change 300-480 all chest turn 10 by 0.5 comes 30\n", "change   300-480\tall  chest turn 10 comes 30 by 0.5\n"), "it does not matter where the options stand, or how many blanks");
 }
 
+/* At 156 beats a minute a beat takes 23.08 frames, so hardly any begins with one. The nearest frame counts. */
+static void beats_between_frames(void)
+{
+    tempo = "156";
+    check(come_to_the_same("change 3.2-4.4.5 all chest turn 10\n", "change 238-388 all chest turn 10\n"), "a beat within a frame stands for the nearest: 237.7 and 387.7");
+    check(come_to_the_same("change 3.1-5.1 all chest turn 10\n", "change 215-399 all chest turn 10\n"), "and the beginnings of bars too: 214.6 and 399.2");
+    tempo = "120";
+}
+
 static void wrong_lines(void)
 {
     static const struct { const char *line, *says; } WRONG[] = {
@@ -93,6 +102,7 @@ int main(void)
     hang_clothes();
     make_them_move();
     when_and_who();
+    beats_between_frames();
     wrong_lines();
     other_steps();
     printf("%d right, %d wrong\n", passed, failed);

@@ -3,6 +3,7 @@
  * Out:    the same
  * Test:   tests/2_carry/test_carry.c */
 #pragma once
+#include "space.h"
 #include <math.h>
 #include <stdbool.h>
 
@@ -31,6 +32,8 @@ static inline struct quat unit_quat(struct quat q)
     double by = 1 / fmax(sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w), 1e-12);
     return (struct quat){ q.x * by, q.y * by, q.z * by, q.w * by };
 }
+static inline struct vec exactly(struct vector v) { return (struct vec){ v.x, v.y, v.z }; }
+static inline struct quat turn_exactly(struct turn t) { return unit_quat((struct quat){ t.x, t.y, t.z, t.w }); }
 static inline double alike(struct quat a, struct quat b) { return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w; }
 static inline struct quat other_way(struct quat q) { return (struct quat){ -q.x, -q.y, -q.z, -q.w }; }    /* the same turn, written down the other way */
 static inline struct quat near_to(struct quat q, struct quat to) { return alike(q, to) < 0 ? other_way(q) : q; }

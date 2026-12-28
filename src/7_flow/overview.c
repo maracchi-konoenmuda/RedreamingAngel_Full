@@ -179,7 +179,6 @@ static void say_matrix(const struct cast *cast, const struct overview_row *rows,
 
 /* ---- What stands below it ---- */
 
-static bool is_open(const char *said) { return !*said || !strcmp(said, LEFT_OPEN); }
 
 static void say_what_they_tell(const struct overview_row *rows, int count)
 {
@@ -187,8 +186,8 @@ static void say_what_they_tell(const struct overview_row *rows, int count)
     bool fits = true;
     for (int i = 0; i < count; i++) {
         const struct move_text *move = &rows[i].move.move;
-        no_name += is_open(move->name), no_tells += is_open(move->tells);
-        if (is_open(move->tells)) continue;
+        no_name += is_left_open(move->name), no_tells += is_left_open(move->tells);
+        if (is_left_open(move->tells)) continue;
         told[number++] = i;
         fits &= FRAMES_WIDE + strlen(move->tells) < HALF_WIDE;
     }

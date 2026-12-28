@@ -9,7 +9,6 @@ static const double TIED = 0.1;                      /* of 1; so much of the way
 static const double SLIDES = 0.02;                   /* m for each radian; so far what is lifted off comes away from her at the waist too, or her thighs would cut its upper part */
 static const double MOST_LIFTED = 0.05;              /* m at a time */
 static const double HARDLY = 0.02;                   /* m2 for each m2; a spot that lifting hardly moves away from the body stays */
-static const double A_POINT = 1e-10;                 /* m2; a body that is no longer is a ball */
 
 static struct vec level(struct vec v) { return (struct vec){ v.x, 0, v.z }; }
 

@@ -3,12 +3,12 @@
  * Out:    the same with that arm bent; and by how much it is too short
  * Test:   tests/2_carry/test_reach.c */
 #include "arm.h"
+#include "agreed.h"
 #include "touch.h"
 #include "wrists.h"
 #include <stdlib.h>
 
 static const double GIRDLE_SHARE = 0.15, GIRDLE_MOST = 6;    /* of the angle by which the arm turns, and degrees at most: more looks like a shrug */
-static const double BENT_LEAST = 4, BENT_MOST = 150;         /* degrees that an elbow is bent at least and at most, as in the earlier project's held hands */
 enum { TRIES = 8 };                                  /* the hand goes on as the forearm does, and that goes by where the hand is: so often it is worked out */
 
 /* In all figures an arm's bones lie along -x, and an elbow bends about z. */

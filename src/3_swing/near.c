@@ -18,7 +18,6 @@ struct near_grid {
 };
 struct looks { int now, *looked; };                  /* of each triangle: at which look it was looked at last, as it may lie in several cells */
 
-static struct vec exactly(struct vector v) { return (struct vec){ v.x, v.y, v.z }; }
 static struct vec less_of(struct vec a, struct vec b) { return (struct vec){ fmin(a.x, b.x), fmin(a.y, b.y), fmin(a.z, b.z) }; }
 static struct vec more_of(struct vec a, struct vec b) { return (struct vec){ fmax(a.x, b.x), fmax(a.y, b.y), fmax(a.z, b.z) }; }
 static void widen(struct box *b, struct vec p) { b->low = less_of(b->low, p); b->high = more_of(b->high, p); }

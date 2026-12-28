@@ -11,6 +11,8 @@
 
 struct from { const struct body *who; struct when when; };
 
+static const double SAME_PACE = 0.02;                /* of 1; nobody sees that something goes so little faster or slower */
+
 static bool read_from(struct change *c, const char *words, struct from *from, char *why)
 {
     struct change_text there = *c->line;
@@ -46,7 +48,7 @@ static bool match_times(struct change *c, const struct from *from, struct warp *
     w->count++;
     if (!warp_make(w, 0, c->when.all.first, why)) return false;
     double pace = w->seen[w->count - 1] / w->at[w->count - 1];
-    if (fabs(pace - 1) > 0.02) change_tell(c, "what is taken goes at %.2f times its pace; ", pace);
+    if (fabs(pace - 1) > SAME_PACE) change_tell(c, "what is taken goes at %.2f times its pace; ", pace);
     return true;
 }
 

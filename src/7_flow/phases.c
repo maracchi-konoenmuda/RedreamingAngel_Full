@@ -3,6 +3,7 @@
  * Out:    the phases of the move, and how much later than the lead each part begins
  * Test:   tests/7_flow/test_flow.c */
 #include "phases.h"
+#include "agreed.h"
 #include "even.h"
 #include "memory.h"
 #include <math.h>
@@ -26,7 +27,6 @@ static const double GETS_READY = 0.25;                /* beats before the writte
 static const double GOES_SOMEWHERE = 0.12;            /* legs; what ends nearer to where it was has no way that it could go back on */
 static const double LEAST_BACK = 0.1, MOST_BACK = 0.5;    /* shares of the way; what goes back further swings round in an arc */
 static const double AWAY = 0.1;                       /* legs; a part that is never further from the straight way goes straight */
-static const double PLANTED = 0.17, ON_FLOOR = 0.08;  /* legs a second, and legs above where the ball of a standing foot is */
 static const double ALL_THROUGH = 0.9;                /* share of a move */
 enum { ENOUGH_FOR_CARDBOARD = 4, ENOUGH_FOR_DOMINOES = 5 };    /* parts; fewer are chance: in the game's own dance four begin with the same wait between them now and then */
 
@@ -162,7 +162,7 @@ static void find_ways(const struct rows *r, int first, int count, struct phases 
 static struct planted planted_in(const struct rows *r, int side, int first, int count)
 {
     int still = 0, from = count, until = 0;
-#define STANDS(i) (r->slides[side][first + (i)] < PLANTED && r->heights[side][first + (i)] < ON_FLOOR)
+#define STANDS(i) (r->slides[side][first + (i)] < FOOT_SLOW && r->heights[side][first + (i)] < FOOT_LOW)
     for (int i = 0; i < count; i++) still += STANDS(i);
     while (from > 0 && STANDS(from - 1)) from--;
     while (until < count && STANDS(until)) until++;

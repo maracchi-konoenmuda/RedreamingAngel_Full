@@ -12,7 +12,6 @@
 
 enum { SPEED_GIVES = 18 };                                   /* frames in which another speed goes; over all of GIVES it would carry a bone far off its way */
 static const double SAME_TURN = 0.05, SAME_PLACE = 0.00005;  /* degrees, and m (of a size, of 1): less than this nobody sees, and it stays as it is */
-static const char OF_THE_BODY[] = "Bip";
 
 enum side border_side(const bool *is_free, int count, int border)
 {
@@ -63,7 +62,7 @@ void border_join(struct tracks *t, const struct character *her, int border, enum
     if (side == NO_SIDE_GIVES || border < 2 || border + 2 > (int)clip->frames) return;
     for (uint32_t i = clip->borrowed; i < clip->track_count; i++) {
         struct file_track head = clip->tracks[i].head;
-        if (head.moves > TRACK_SCALE || head.keys != clip->frames || !strncmp(her->bones[head.target].name, OF_THE_BODY, sizeof OF_THE_BODY - 1)) continue;
+        if (head.moves > TRACK_SCALE || head.keys != clip->frames || is_of_body(her->bones[head.target].name)) continue;
         uint32_t each = track_numbers(head.moves);
         const float *k = clip->tracks[i].keys, *near_by[4];
         for (int n = 0; n < 4; n++) near_by[n] = k + (size_t)(first + (n - 2) * way) * each;

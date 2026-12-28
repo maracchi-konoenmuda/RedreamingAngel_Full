@@ -14,7 +14,7 @@
 
 /* All these numbers are those of the earlier project, which gives no reason for their size; the accepted sections were made with them.
  * Coming in or going out over fewer frames she is seen to be pulled from the one dance into the other, over more less of the section is as it was read. */
-static const double COMES_FROM = 2, COMES = 34, GOES = 42, GONE_BEFORE = 8;    /* frames: the reading comes in after the first, over the second, and goes out over the third; it is gone so many before the end */
+static const double COMES_FROM = IN_FROM, COMES = IN_OVER, GOES = OUT_FROM, GONE_BEFORE = OUT_BEFORE;
 static const double GOES_LATER = 0.6;                                          /* of how much later a bone comes in than her hips. By 1 the hands would not be gone by the end */
 static const double NECK_WITH_HEAD = 0.5;                                      /* of the way from the chest to the head, by which a neck is turned: the reading has it too stiff */
 static const double HAND_CALMED = 0.035;                                       /* s; an upper arm half as much. By more a quick hand gets round corners, by less it goes on shaking */

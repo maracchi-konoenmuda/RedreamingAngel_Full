@@ -3,6 +3,7 @@
  * Out:    the movement with feet that stand flat: not tilted to the side, the toes flat if the heel is up, and no point of a sole deeper in the floor than when she just stands
  * Test:   tests/2_carry/test_carry.c */
 #include "shoes.h"
+#include "agreed.h"
 #include "even.h"
 #include "legs.h"
 #include "memory.h"
@@ -21,7 +22,7 @@ enum { STANDS_WIDE = 3 };                            /* frames: one stands as mu
 /* The earlier project gives no reason for the size of these, nor of the four numbers above; the accepted sections were made with them. The more they are evened
  * out, the longer before and after a shoe is raised for one frame in which it is in the floor. */
 static const double BALL_EVENED = 1.2, STANDS_EVENED = 2.5, RAISE_EVENED = 1.8, AGAIN_EVENED = 1.1, LEAST_NEARLY = 0.001;    /* frames, and m at last */
-enum { EDGE = 12, AGAIN = 12 };                      /* frames in which it comes in and goes out; times that what is raised is evened out */
+enum { AGAIN = 12 };                                 /* times that what is raised is evened out */
 
 static double heading(struct vec v) { return atan2(v.x, v.z); }
 static struct quat pitch(struct vec side, double angle) { return turn_of(times(side, angle)); }
@@ -211,7 +212,7 @@ void shoes_on_floor(struct on_stage *who, const struct stored *stored, const str
     double *share = room_for(n, sizeof *share);
     skeleton_pose(s, &stored->clips[0], 0, still, still_round);
     walk_begin(&w, s, &who->moves);
-    for (int f = 0; f < n; f++) share[f] = (of.free_in ? 1 : eased((double)f / EDGE)) * (of.free_out ? 1 : eased((double)(n - 1 - f) / EDGE));
+    for (int f = 0; f < n; f++) share[f] = (of.free_in ? 1 : eased((double)f / OVER_AT_ENDS)) * (of.free_out ? 1 : eased((double)(n - 1 - f) / OVER_AT_ENDS));
     for (int side = 0; side < SIDES; side++) {
         int ankle = s->is[on_side(FOOT, side)], toe = s->is[on_side(TOE, side)];
         double points = heading(minus(still[toe], still[ankle]));
@@ -235,7 +236,7 @@ void shoes_on_floor(struct on_stage *who, const struct stored *stored, const str
     memcpy(hips, w.hips, n * sizeof *hips);
     hips_within_reach(s, hips, w.offs, w.ankles, n);
     for (int f = 0; f < n; f++) {
-        double taken = fmin(share[f] * EDGE, 1);    /* the turns are wholly there almost at once, as they are of what comes in slowly by itself */
+        double taken = fmin(share[f] * OVER_AT_ENDS, 1);    /* the turns are wholly there almost at once, as they are of what comes in slowly by itself */
         if (share[f] <= 0) continue;
         hips[f] = mix_vecs(w.hips[f], hips[f], share[f]);
         to[f] = hips[f];

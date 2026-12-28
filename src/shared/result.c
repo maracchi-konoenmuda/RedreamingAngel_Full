@@ -7,6 +7,8 @@
 #include <limits.h>
 #include <stdio.h>
 
+const wchar_t RESULTS[] = L"8_carried_over";
+
 bool result_frames(const struct dance_text *text, const char *section, const wchar_t *frames, struct frames *of, char *why)
 {
     int nth = dance_text_section(text, section), begins = dance_text_frame(text->begins), first, last, end = 0;

@@ -5,6 +5,7 @@
 #pragma once
 #include "dance_text.h"
 
+extern const wchar_t RESULTS[];              /* the folder in the data in which all results lie, each in one of its own */
 enum { MOST_PATH = 260, PATH_ROOM = 2 * MOST_PATH };    /* letters: MAX_PATH of Windows, which is not asked for here; and with more put behind such a path */
 
 /* As the timeline counts them. frames: NULL, or as in 1200-1440 instead of the section's. The last section goes on to INT_MAX, the end of the dance. */

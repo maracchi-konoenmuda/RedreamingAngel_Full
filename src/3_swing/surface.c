@@ -8,12 +8,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const double ONE_SPOT = 1e-5;                 /* m; points nearer to each other than that are at the same spot */
 static const double OF_NECK = 0.3;                   /* of 1; what her neck carries more of is of it */
 static const double UP_TOO = 0.3;                    /* of 1; what faces up at her back counts as facing away from her, by so much */
 static const double FACES_AWAY = 0.1;                /* the cosine at least between where a triangle faces and the way out from her */
 
-static struct vec exactly(struct vector v) { return (struct vec){ v.x, v.y, v.z }; }
 static struct vec square_to(struct vec a, struct vec b, struct vec c) { return across(minus(b, a), minus(c, a)); }
 static bool is_called(const char *bone, const char *name) { const char *is = name_on_body(bone); return is && !strcmp(is, name); }
 static bool is_neck(const char *bone) { return is_called(bone, "Neck"); }
@@ -32,7 +30,6 @@ static bool is_asked(const char *bone)
 
 static struct vec middle_of_her(const struct character *her)    /* as she was built */
 {
-    static const struct clip NOTHING_MOVES = { .rate = 1, .length = 1 };
     struct stage built;
     struct vec middle = { 0 };
     stage_begin(&built, her, &NOTHING_MOVES, 0, 1, 0, 0);

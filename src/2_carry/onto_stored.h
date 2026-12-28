@@ -8,6 +8,9 @@
 #include "movement.h"
 #include "taken.h"
 
+/* Frames in which it goes over into the movement as it is: the reading comes in after the first, over the second; it goes out from so many before the end on, and is gone so many before it. */
+enum { IN_FROM = 2, IN_OVER = 34, OUT_FROM = 42, OUT_BEFORE = 8 };
+
 struct on_stage {                        /* one dancer */
     struct vec mark;                     /* m */
     double larger;                       /* than the stored figure, by her legs */

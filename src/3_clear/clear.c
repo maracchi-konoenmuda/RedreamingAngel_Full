@@ -4,6 +4,7 @@
  * Out:    in a folder of its own: the dance of each in each outfit, the movement as it is stored, and a dance's text that names them
  * Test:   tests/3_clear/test_clear.c
  *         What only the chest needs is tested by tests/3_clear/test_chest.c. */
+#include "agreed.h"
 #include "anew.h"
 #include "arms.h"
 #include "even.h"
@@ -14,9 +15,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { AT_THE_EDGE = 24 };                       /* frames; so near to where the section begins or ends an arm can give way in part only */
 static const wchar_t CLEARED[] = L", cleared";                /* what its folder has behind the name of the section */
-static const char *const SIDE[SIDES] = { "left", "right" }, *const OUTFIT[OUTFITS] = { "default outfit", "Moonlit" };
+static const char *const SIDE[SIDES] = { "left", "right" };
 
 static struct anew all;
 static struct worn worns[MOST_DANCERS][OUTFITS];
@@ -27,7 +27,7 @@ static bool wear_all(int dancer, struct frames of, char *why)
     struct dancer *d = &all.dancers[dancer];
     for (int o = 0; o < d->outfits; o++) {
         struct dance *borrows = o + 1 < d->outfits ? &d->dances[o + 1] : NULL;
-        if (!worn_begin(&worns[dancer][o], &d->characters[o], &d->dances[o], borrows, (struct spot){ d->text->mark_x, d->text->mark_z, 0 }, of, because)) return refuse(why, "%s, %s: %s", d->text->name, OUTFIT[o], because);
+        if (!worn_begin(&worns[dancer][o], &d->characters[o], &d->dances[o], borrows, (struct spot){ d->text->mark_x, d->text->mark_z, 0 }, of, because)) return refuse(why, "%s, %s: %s", d->text->name, OUTFIT_NAMES[o], because);
     }
     return true;
 }
@@ -43,7 +43,6 @@ static void ask(const struct dance_text *t, int dancer, int side, struct frames 
 {
     const struct worn *w = &worns[dancer][0];
     struct pose built;
-    static const struct clip NOTHING_MOVES = { .rate = 1, .length = 1 };
     if (!pose_create(w->her, &built)) stop_for_memory();
     pose_take(w->her, &NOTHING_MOVES, 0, &built);
     struct quat as_built = back(worn_round(w->her, &built, w->pelvis));
@@ -88,8 +87,8 @@ static int tell_left(int dancer, int side, const struct arm_asked *a, struct fra
             double most = 0;
             bool alone = false;
             for (int f = run.first; f < run.after; f++) { most = fmax(most, deep[f]); alone |= a->alone[f]; }
-            printf("  STILL TOO DEEP: %s's %s arm, %s, is up to %.1f cm deep from %d to %d%s\n", d->text->name, SIDE[side], OUTFIT[o], most * 100, run.first + begins, run.after - 1 + begins,
-                   alone ? ": that hand is in another's" : run.first < AT_THE_EDGE || run.after > count - AT_THE_EDGE ? ": it goes on so beyond the section, and would have to jump; say --frames, with frames on both sides of there" : "");
+            printf("  STILL TOO DEEP: %s's %s arm, %s, is up to %.1f cm deep from %d to %d%s\n", d->text->name, SIDE[side], OUTFIT_NAMES[o], most * 100, run.first + begins, run.after - 1 + begins,
+                   alone ? ": that hand is in another's" : run.first < ARM_GIVES_WAY || run.after > count - ARM_GIVES_WAY ? ": it goes on so beyond the section, and would have to jump; say --frames, with frames on both sides of there" : "");
             runs++;
         }
     }
@@ -149,8 +148,8 @@ static bool chests_go_along(const wchar_t *data, const struct dance_text *text, 
             if (!d->text->clips[o][0]) break;
             right = open_clips(data, d->text->clips[o], o ? &own[0] : NULL, &own[o], why);
             if (!right) break;
-            if (!chest_goes_along(w, &own[o], of.first - w->first, of.last - of.first + 1, &went, because)) { right = refuse(why, "%s, %s: %s", d->text->name, OUTFIT[o], because); break; }
-            tell_chest(d->text->name, OUTFIT[o], &went);
+            if (!chest_goes_along(w, &own[o], of.first - w->first, of.last - of.first + 1, &went, because)) { right = refuse(why, "%s, %s: %s", d->text->name, OUTFIT_NAMES[o], because); break; }
+            tell_chest(d->text->name, OUTFIT_NAMES[o], &went);
             any = true;
         }
         for (int o = OUTFITS - 1; o >= 0; o--) own_clips_close(&own[o]);

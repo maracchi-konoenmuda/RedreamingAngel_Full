@@ -62,7 +62,6 @@ static bool has_side(const struct skin *s, int side)
 
 void measure(const struct body *b, struct spot mark, struct measured *m)
 {
-    static const struct clip NOTHING_MOVES = { .rate = 1, .length = 1 };
     struct skin skins[KINDS];
     struct at_work w;
     *m = (struct measured){ .frames = (int)b->dance.clip.frames };

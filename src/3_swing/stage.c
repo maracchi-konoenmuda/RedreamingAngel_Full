@@ -6,8 +6,6 @@
 #include "memory.h"
 #include <stdlib.h>
 
-static struct vec exactly(struct vector v) { return (struct vec){ v.x, v.y, v.z }; }
-static struct quat turn_exactly(struct turn t) { return unit_quat((struct quat){ t.x, t.y, t.z, t.w }); }
 
 static void follow(const struct character *her, int bone, struct vec place, struct quat turn, struct vec *at, struct quat *round)
 {

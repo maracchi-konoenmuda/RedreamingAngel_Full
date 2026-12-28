@@ -139,7 +139,6 @@ void skin_one_of_each(const struct character *c, double same, struct skin *s)
 
 void skin_as_built(const struct character *c, const struct skin *s, struct vector *at)
 {
-    static const struct clip NOTHING_MOVES = { .rate = 1, .length = 1 };
     struct pose built;
     struct matrix *moved = room_for(s->joint_count, sizeof *moved);
     if (!pose_create(c, &built)) stop_for_memory();

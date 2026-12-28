@@ -17,6 +17,7 @@ enum { FRAMES_A_SECOND = 60 };                                         /* as the
 enum { TEXT_ROOM = 64, FILE_ROOM = 128 };                          /* letters of a name and of a file's, with the closing 0 */
 
 enum outfit { OUTFIT_DEFAULT, OUTFIT_MOONLIT, OUTFITS };
+extern const char *const OUTFIT_NAMES[OUTFITS];         /* as a person is told of them */
 enum accepted { OPEN, OKAYISH, ACCEPTED, WAY_OUT_OPEN, ACCEPTED_STATES };
 
 struct section { char name[TEXT_ROOM]; int first, last; enum accepted accepted; };    /* its first and last bar */
@@ -58,6 +59,7 @@ struct lies_on_text { int dancer; bool only_behind; char bones[4 * TEXT_ROOM]; }
 enum body_part { PART_HIPS, PART_CHEST, PART_HEAD, PART_ARMS, PART_HANDS, PART_FEET, BODY_PARTS };
 extern const char *const PART_WORDS[BODY_PARTS];
 extern const char LEFT_OPEN[];       /* stands for words that nobody has filled in yet */
+bool is_left_open(const char *said);
 enum { NO_FRAME = -1, NO_MOVE = -1, MOST_MOVES = 1024, MOVE_ROOM = 256 };    /* moves: one for each beat, and some 500 beats are in a song; room: letters, with the closing 0 */
 struct move_text {
     struct frames frames;            /* from the key pose before it to its own */
@@ -97,14 +99,13 @@ struct dance_text {
     const wchar_t *song, *video;
     wchar_t files[MOST_FILES][FILE_ROOM];    /* all that the review room shows, as seen from the data folder */
 
-    /* For the check and for carrying over: */
+    /* For all that makes a dance or checks it: */
     wchar_t studio[FILE_ROOM];           /* the camera of the rehearsal video; empty if it is not said */
     struct reading_text readings[MOST_READINGS];
 
-    /* Only for the check: */
-    struct frames holds[MOST_HOLDS];     /* they hold hands there */
+    struct frames holds[MOST_HOLDS];     /* they hold hands there: arms may touch, and stay as they are */
 
-    /* Only for carrying over: */
+    /* What the movement is and how it lies, and what of it was looked up: */
     wchar_t stored_on[FILE_ROOM];        /* the figure on whose skeleton the movement is stored */
     wchar_t movement[FILE_ROOM];         /* the folder of the movement as it is, <dancer>.motion of each */
     wchar_t stretches[FILE_ROOM];        /* the stretches in which it goes onto each one's own bones; empty: it is one */
@@ -114,14 +115,14 @@ struct dance_text {
     struct foot_text feet[MOST_LOOKED_UP];
     struct reach_text reaches[MOST_LOOKED_UP];
 
-    /* Only for swinging: */
+    /* What swings, and how: */
     int hangs_count, hangs_too_count, turns_with_count, lies_on_count;
     struct hangs_text hangs[MOST_LOOKED_UP];
     struct hangs_too_text hangs_too[MOST_LOOKED_UP];
     struct turns_with_text turns_with[MOST_LOOKED_UP];
     struct lies_on_text lies_on[MOST_LOOKED_UP];
 
-    /* Only for src/7_flow: */
+    /* What its moves are meant to be: */
     int move_count;
     struct move_text moves[MOST_MOVES];
 
@@ -147,6 +148,9 @@ const struct dance_text *dance_text_open(const wchar_t *path, char why[REASON_RO
 bool dance_moves_take(struct dance_text *text, const char *word, const char *said, const char **fault);
 bool dance_moves_find_like(struct dance_text *text, char why[REASON_ROOM]);    /* once all lines are read */
 int dance_move_called(const struct dance_text *text, const char *name);       /* which move this is; NO_MOVE if none does */
+
+/* The same for what hangs on a dancer. */
+bool dance_hangs_take(struct dance_text *text, const char *word, const char *said, const char **fault);
 
 /* The same for the changes. line: its number in the text. */
 bool dance_changes_take(struct dance_text *text, const char *word, const char *said, int line, const char **fault);

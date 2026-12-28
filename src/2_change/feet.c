@@ -6,14 +6,13 @@
  * Each stand of a foot gets one spot and one way to point, which it keeps from when it lands until it lifts: that is where the change would have it on average. A stand
  * that began before the change or goes on after it stays where it was. From one spot to the next the foot goes while it is in the air. */
 #include "feet.h"
+#include "agreed.h"
 #include "even.h"
 #include "memory.h"
 #include <windows.h>
 #include <stdlib.h>
 #include <string.h>
 
-/* As in src/7_flow, so that both mean the same by a planted foot. */
-static const double SLOWER = 0.17, LOWER = 0.08;     /* legs a second, and legs above where the ball of a standing foot is */
 enum { SHORTEST = 5, SHAKES = 4 };                   /* frames; a shorter stand is none, and a shorter gap is a foot that shook */
 enum { IN_AIR = 20 };                                /* frames at most after it lifts, and before it lands, in which a foot goes over from its spot to the way of the change; else half of the way */
 enum { STEP = 20 };                                  /* frames that a step of her own takes at most, a third of a second */
@@ -28,7 +27,7 @@ static void find_stands(const struct footing *of, const struct foot_way *w, bool
     for (int f = 0; f < count; f++) {
         int from = max(f - 1, 0), to = min(f + 1, count - 1);
         double fast = long_is(minus(w->ball[to], w->ball[from])) * FRAMES_A_SECOND / (to - from) / of->leg;
-        stands[f] = fast < SLOWER && w->ball[f].y - of->ball_stands < LOWER * of->leg;
+        stands[f] = fast < FOOT_SLOW && w->ball[f].y - of->ball_stands < FOOT_LOW * of->leg;
     }
     for (int longest = SHAKES, fill = 1; fill >= 0; fill--, longest = SHORTEST) for (int f = 0; f < count;) {    /* first what shook is filled, and then what is too short goes */
         int from = f;

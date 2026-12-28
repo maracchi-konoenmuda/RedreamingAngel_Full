@@ -202,9 +202,9 @@ static void it_is_at_another_time(void)
     nothing_else(&r, ELDREDA, 280, 500, "a part of her is later, and nothing else changes");
     free_result(&r);
 
-    r = changed("change \"Step to the side\" Eldreda body hold 10\n", "held");
+    r = changed("change \"Step to the side\" Eldreda body moving-hold 10\n", "held");
     check(from_moment(&r, ELDREDA, 370, 360, PELVIS, HAND + RIGHT) < 0.0001 && from_moment(&r, ELDREDA, 345, 345, PELVIS, HAND + RIGHT) < 0.0001, "a moving hold is longer, and begins when it did");
-    check(only_there(&r, ELDREDA, 290, 460) && body_is_sound(&r, ELDREDA), "a hold is longer, and nothing jumps");
+    check(only_there(&r, ELDREDA, 290, 460) && body_is_sound(&r, ELDREDA), "and nothing jumps");
     free_result(&r);
     r = changed("change 280-500 Eldreda body time 380-400 to 376-404\n", "slower");
     check(from_moment(&r, ELDREDA, 376, 380, PELVIS, HAND + RIGHT) < 0.0001 && from_moment(&r, ELDREDA, 404, 400, PELVIS, HAND + RIGHT) < 0.0001, "some frames take longer");

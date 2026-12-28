@@ -148,7 +148,7 @@ static void turn_out(const struct shots *s, struct shot *shot, struct at_work *k
     for (int i = 0; i < ARM_PARTS; i++) put_turn(pose, s->arm_bones[side][i], was[i]);
     k->marked[b->upper] = true;
     shot_place_again(s, shot, k, b->upper);
-    if (far < 1e-5) return;
+    if (far < IS_BESIDE) return;
     struct quat girdle = worn_round(s->her, pose, b->girdle), kept = worn_round(s->her, pose, b->hand);
     put_turn(pose, b->upper, unit_quat(both(back(girdle), both(turn_of(times(outwards(s, pose, side), far)), both(girdle, was[UPPER])))));
     struct quat hand = unit_quat(both(back(worn_round(s->her, pose, b->fore)), kept));

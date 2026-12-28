@@ -2,6 +2,7 @@
  * In:     a .character file, and an .outfit file that goes with it; form.h says how they are laid out
  * Out:    her bones, textures, materials, parts, face shapes and clips, and how she is driven; the same of her in the other outfit
  * Test:   tests/5_play/test_dance.c */
+#include "bone_name.h"
 #include "character_inside.h"
 #include <stdlib.h>
 #include <string.h>
@@ -244,4 +245,10 @@ void character_close(struct character *c)
     rest_free(&c->rest);
     file_close(c->file);
     *c = (struct character){ 0 };
+}
+
+int character_bone_of_body(const struct character *c, const char *name)
+{
+    for (uint32_t i = 0; i < c->bone_count; i++) { const char *is = name_on_body(c->bones[i].name); if (is && !strcmp(is, name)) return (int)i; }
+    return -1;
 }

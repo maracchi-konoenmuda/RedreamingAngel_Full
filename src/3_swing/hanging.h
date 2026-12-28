@@ -7,6 +7,9 @@
 #include "exact.h"
 #include "tracks.h"
 
+static const double LEAST_SQUARE = 0.15;             /* a spot far up a piece moves that one's end by no more than if its share's square were so much */
+static const double A_POINT = 1e-10;                 /* m2; a body that is no longer is a ball */
+
 /* What a piece is kept out of: a round body between two places on a bone, as thick at each as is said there. */
 struct body { int bone; struct vec from, to; double from_thick, to_thick; };
 struct bodies { int first, count; };                 /* of struct hanging */

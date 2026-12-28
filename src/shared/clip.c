@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+const struct clip NOTHING_MOVES = { .rate = 1, .length = 1 };
+
 _Static_assert(sizeof(struct file_clip) == 288 && sizeof(struct file_dance) == 24 && sizeof(struct file_track) == 12, "as in the file");
 
 uint32_t track_numbers(uint32_t moves)

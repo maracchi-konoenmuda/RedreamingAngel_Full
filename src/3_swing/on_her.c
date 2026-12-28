@@ -11,7 +11,6 @@
 /* ---- The points of the locks ---- */
 
 static const double OF_HAIR = 0.5;                   /* of 1; what the pieces carry more of is a point of theirs */
-static const double ONE_SPOT = 1e-5;                 /* m; points nearer to each other than that are one */
 static const double BEYOND_END = 1.2;                /* of a piece; so far along it a point goes with its end and more */
 enum { FEW = 14 };                                   /* of each piece */
 
@@ -83,7 +82,7 @@ bool on_her_begin(struct on_her *o, const struct hanging *hair, const struct sta
     *o = (struct on_her){ .stage = stage };
     for (int i = 0; i < text->lies_on_count; i++) {
         if (text->lies_on[i].dancer != dancer) continue;
-        if (o->surface_count == MOST_SURFACES) return refuse(why, "there are too many lines \"lies-on\" and \"lies-on-back-of\"; 4 are the most.");
+        if (o->surface_count == MOST_SURFACES) return refuse(why, "there are too many lines \"lies-on\" and \"lies-on-back-of\"; %d are the most.", MOST_SURFACES);
         surface_choose(&o->surfaces[o->surface_count++], hair->her, &text->lies_on[i]);
     }
     if (!o->surface_count) return refuse(why, "her hair lies on her, but no line \"lies-on\" says on what.");
@@ -117,7 +116,7 @@ static const double NEAR_NECK = 0.025;               /* m; she is open where her
 static const double ROUND_BORDER = 3;                /* times as far as it is kept off: further out than that nothing is pushed */
 static const double ON_IT = 1e-3;                    /* m; so near to the surface the way to it says nothing about which way is out */
 static const double ANY = 1e-5;                      /* of 1; a smaller share of a corner is none */
-static const double LEAST_SQUARE = 0.15, NO_SQUARE = 1e-4;    /* a point far up a piece moves that one's end by no more than if its share's square were the first; and none by less than the second */
+static const double NO_SQUARE = 1e-4;                /* what moves a piece's end by a share whose square is less moves none */
 
 struct touch { bool there; struct vec place, on, out; };    /* where the point is, the nearest place on the surface, and which way it is to go */
 struct keeper {

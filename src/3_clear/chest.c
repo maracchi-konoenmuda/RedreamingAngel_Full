@@ -7,8 +7,6 @@
 #include "chest.h"
 #include "memory.h"
 
-static struct vec exactly(struct vector v) { return (struct vec){ v.x, v.y, v.z }; }
-static struct quat quat_of(struct turn t) { return unit_quat((struct quat){ t.x, t.y, t.z, t.w }); }
 static struct vec less_of(struct vec a, struct vec b) { return (struct vec){ fmin(a.x, b.x), fmin(a.y, b.y), fmin(a.z, b.z) }; }
 static struct vec more_of(struct vec a, struct vec b) { return (struct vec){ fmax(a.x, b.x), fmax(a.y, b.y), fmax(a.z, b.z) }; }
 static struct vec kept_between(struct vec v, struct vec least, struct vec most) { return more_of(least, less_of(most, v)); }
@@ -24,8 +22,8 @@ static void take_standing(const struct character *her, struct chest *c)
     if (!pose_create(her, &pose)) stop_for_memory();
     for (uint32_t f = 0; f < clip->frames; f++) {
         pose_take(her, clip, f / (double)clip->rate, &pose);
-        struct quat own = near_to(quat_of(pose.placed[c->bones[0]].turn), first), round = NO_TURN;
-        for (int b = c->parent; b >= 0; b = her->bones[b].parent) round = both(quat_of(pose.placed[b].turn), round);
+        struct quat own = near_to(turn_exactly(pose.placed[c->bones[0]].turn), first), round = NO_TURN;
+        for (int b = c->parent; b >= 0; b = her->bones[b].parent) round = both(turn_exactly(pose.placed[b].turn), round);
         round = near_to(round, parent);
         first = (struct quat){ first.x + own.x, first.y + own.y, first.z + own.z, first.w + own.w };
         parent = (struct quat){ parent.x + round.x, parent.y + round.y, parent.z + round.z, parent.w + round.w };
@@ -62,12 +60,12 @@ bool chest_learn(const struct character *her, const struct own_clips *own, uint3
         theirs[k] = chest_bone(&own->her, side, k);
         if (c->bones[k] < 0 || theirs[k] < 0 || her->bones[c->bones[k]].parent != her->bones[c->bones[0]].parent) return false;
         c->place[k] = exactly(her->bones[c->bones[k]].built.position);
-        c->turn[k] = quat_of(her->bones[c->bones[k]].built.turn);
+        c->turn[k] = turn_exactly(her->bones[c->bones[k]].built.turn);
     }
     c->parent = her->bones[c->bones[0]].parent;
     if (c->parent < 0 || (c->hangs_on = her->bones[c->parent].parent) < 0) return false;
     c->base = exactly(her->bones[c->parent].built.position);
-    c->base_turn = quat_of(her->bones[c->parent].built.turn);
+    c->base_turn = turn_exactly(her->bones[c->parent].built.turn);
     take_standing(her, c);
     for (int i = 0; i < own->count; i++) {
         const struct chest_clip *clip = &own->clips[i];

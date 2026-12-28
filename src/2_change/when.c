@@ -3,14 +3,14 @@
  * Out:    its frames, and how much of it is there in each
  * Test:   tests/2_change/test_change.c */
 #include "kinds.h"
+#include "touch.h"
 #include <windows.h>
 
-enum { COMES = 20 };                                 /* frames, a third of a second: as long as a hand is on its way to what it reaches */
 enum { GOES_OVER = 42 };                             /* frames; to go over to another movement both feet have to step, one after the other */
 enum { LONG_AFTER = 120 };                           /* frames; what begins later than that after a move is not what follows it */
 enum { LEAST = 4 };                                  /* frames; what is shorter has nothing between its ends that could change */
 
-static int soft_way(const struct kind *kind) { return kind->feet == FEET_GO_OVER ? GOES_OVER : COMES; }
+static int soft_way(const struct kind *kind) { return kind->feet == FEET_GO_OVER ? GOES_OVER : TOUCH_COMES; }
 
 /* A move is laid on from the key pose before it to the one after it; what follows only later than usual does not count. */
 static void on_a_move(const struct dance_text *t, const struct change_text *l, const struct kind *kind, bool on_the_way, struct when *w)

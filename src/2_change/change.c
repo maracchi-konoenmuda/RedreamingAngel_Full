@@ -19,9 +19,8 @@
 
 static const double FAST_FROM = 0.5;                 /* of a jump; from here on it is said that a change is fast */
 enum { TOLD = 1024 };                                /* letters that may be said of a change of one dancer */
-enum { LINES = 1 << 17 };                            /* letters: 256 changes with 255 each, twice over */
+enum { LINES = 2 * MOST_CHANGES * CHANGE_ROOM };     /* letters: for each change its own line, and one for its frames */
 static const wchar_t BEHIND[] = L", changed";        /* what its folder has behind the name of the section */
-static const char *const OUTFIT[OUTFITS] = { "default outfit", "Moonlit" };
 static const char *const ACCEPTED_AS[ACCEPTED_STATES] = { "open", "okayish", "accepted", "accepted but for its way out" };
 
 struct asked { const struct change_text *line; const struct kind *kind; struct when when; };
@@ -131,7 +130,7 @@ static bool make_one(struct worked *w, int dancer, int outfit, int k)
     struct moves goes;
     struct change tells = { .told = w->told[k], .told_room = TOLD };
     bool right = carry_out(w, dancer, outfit, a, &a->when, w->told[k], a->kind->comes == SOFTLY ? adds : NULL, &goes, because);
-    if (!right) refuse(w->why, "line %d, %s, %s: %s", a->line->line, all.text->dancers[dancer].name, OUTFIT[outfit], because);
+    if (!right) refuse(w->why, "line %d, %s, %s: %s", a->line->line, all.text->dancers[dancer].name, OUTFIT_NAMES[outfit], because);
     else if (adds[WHERE_IT_COMES] > 1 || adds[WHERE_IT_GOES] > 1) {
         right = false;
         w->too_fast_at = k;
@@ -205,7 +204,7 @@ static bool work_all(char *why)
         sources[i].begins = all.begins;
         for (int o = 0; o < all.dancers[i].outfits; o++) {
             struct body *b = &works[i][o].body;
-            if (!body_open(b, &all.dancers[i].characters[o], &all.dancers[i].dances[o].clip, i || o ? &works[0][0].body.s : NULL, because)) return refuse(why, "%s, %s: %s", all.text->dancers[i].name, OUTFIT[o], because);
+            if (!body_open(b, &all.dancers[i].characters[o], &all.dancers[i].dances[o].clip, i || o ? &works[0][0].body.s : NULL, because)) return refuse(why, "%s, %s: %s", all.text->dancers[i].name, OUTFIT_NAMES[o], because);
             works[i][o].told = room_for(max(asked_count, 1), TOLD);
             sources[i].bodies[o] = b;
         }

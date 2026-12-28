@@ -11,7 +11,6 @@
 #include <string.h>
 
 static const wchar_t SWUNG[] = L", swung";           /* what its folder has behind the name of the section */
-static const char *const OUTFIT[OUTFITS] = { "default outfit", "Moonlit" };
 
 static struct anew all;
 struct of_her { bool asked, right; struct tracks tracks[OUTFITS]; struct swung swung[OUTFITS][WHAT_HANGS]; double seconds, seconds_hair; int failed_in; char why[REASON_ROOM]; };
@@ -80,8 +79,8 @@ static void tell(int i)
         const struct swung *s = she->swung[o];
         int bones = s[0].pieces + s[1].pieces;
         double joins = fmax(s[0].joins, s[1].joins) * DEGREES;
-        if (!bones) { printf("  %s, %s: %s\n", name, OUTFIT[o], o && she->swung[0][0].pieces + she->swung[0][1].pieces ? "all that swings is that of the default outfit" : "the dance's text names nothing of hers that is worked out"); continue; }
-        printf("  %s, %s: %d bone%s, up to %.0f degrees from how she stands", name, OUTFIT[o], bones, bones == 1 ? " swings" : "s swing", fmax(s[0].furthest, s[1].furthest) * DEGREES);
+        if (!bones) { printf("  %s, %s: %s\n", name, OUTFIT_NAMES[o], o && she->swung[0][0].pieces + she->swung[0][1].pieces ? "all that swings is that of the default outfit" : "the dance's text names nothing of hers that is worked out"); continue; }
+        printf("  %s, %s: %d bone%s, up to %.0f degrees from how she stands", name, OUTFIT_NAMES[o], bones, bones == 1 ? " swings" : "s swing", fmax(s[0].furthest, s[1].furthest) * DEGREES);
         if (s[1].pieces) printf("; %d of them are hair that lies on her, moved off her at last by up to %.1f cm", s[1].pieces, 100 * s[1].moved);
         if (joins >= 1) printf("; where the section begins the dance has one %.0f degrees otherwise, which dies away", joins);
         printf("\n");
@@ -113,7 +112,7 @@ static bool run(const struct anew_words *words, const wchar_t *dancer, char *why
     for (i = 0; i < count; i++) if (hers[i].asked) { hers[i].right = true; swing_one(i); }
     for (i = 0; i < count; i++) if (hers[i].asked && hers[i].right) swing_hair(i);
     for (i = 0; i < count; i++) for (int o = all.dancers[i].outfits - 1; o >= 0; o--) tracks_settle(&hers[i].tracks[o]);
-    for (i = 0; i < count; i++) if (hers[i].asked && !hers[i].right) return refuse(why, "%s, %s: %s", all.text->dancers[i].name, OUTFIT[hers[i].failed_in], hers[i].why);
+    for (i = 0; i < count; i++) if (hers[i].asked && !hers[i].right) return refuse(why, "%s, %s: %s", all.text->dancers[i].name, OUTFIT_NAMES[hers[i].failed_in], hers[i].why);
     if (!all_lines_used(why)) return false;
     printf("%s: frames %d to %d\n", all.section, all.of.first + all.begins, all.of.last + all.begins);
     for (i = 0; i < count; i++) if (hers[i].asked) tell(i);

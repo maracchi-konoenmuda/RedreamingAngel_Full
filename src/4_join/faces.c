@@ -12,8 +12,7 @@
 
 enum { EYES_GO = 4 };                                        /* frames in which the eyes go over into a blink and out of it */
 static const double SHUT = 0.9;                              /* of how far a smile shuts the eyes; from there on they count as shut */
-static const char SHUTS[] = "Fac_Eye_Close", SHUTS_LEFT[] = "Fac_Eye_L_Wink";    /* what the game calls them */
-static const char *const CORNERS[] = { "Fac_Mth_L_Up", "Fac_Mth_L_Down", "Fac_Mth_L_In", "Fac_Mth_L_Out", "Fac_Mth_R_Up", "Fac_Mth_R_Down", "Fac_Mth_R_In", "Fac_Mth_R_Out" };
+static const char *const CORNERS[] = { LEFT_CORNER_UP, "Fac_Mth_L_Down", "Fac_Mth_L_In", LEFT_CORNER_OUT, "Fac_Mth_R_Up", "Fac_Mth_R_Down", "Fac_Mth_R_In", "Fac_Mth_R_Out" };
 
 struct found { const double *faces[MOST_FACES], *turns[FACES_IN_TURN]; struct face_clip under; };    /* what the names of a part are for a dancer */
 struct face_of {
@@ -34,7 +33,7 @@ struct faces { const struct faces_text *text; const struct dance_text *dance; in
 static bool find_eyes(struct face_of *d, const struct faces_text *t, const bool *does, char *why)    /* only what is asked for, as not everybody has all of these clips */
 {
     bool blinks = does[EYES_BLINK], smiles = does[EYES_SMILE] || does[EYES_WINK], shuts = smiles || does[EYES_SHUT] || does[EYES_SHUT_LEFT];
-    int close = face_shape(&d->book, SHUTS), left = face_shape(&d->book, SHUTS_LEFT), n = d->book.shapes;
+    int close = face_shape(&d->book, EYES_CLOSE), left = face_shape(&d->book, LEFT_WINKS), n = d->book.shapes;
     if (blinks && !(d->blink = face_book_clip(&d->book, t->blink, why)).keys) return false;
     for (int f = 1; blinks && close >= 0 && f < d->blink.frames; f++) if (d->blink.keys[f * n + close] > d->blink.keys[d->down * n + close]) d->down = f;
     for (int k = 0; k < SMILE_CLIPS; k++) if ((k == 1 ? shuts : smiles) && !(d->smile[k] = face_book_clip(&d->book, t->smile[k], why)).keys) return false;

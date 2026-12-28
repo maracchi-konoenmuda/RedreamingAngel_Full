@@ -3,8 +3,8 @@
  * Out:    what it says, or in plain words what is wrong in it
  * Test:   tests/5_play/test_timeline.c
  *         What only the check needs is tested by tests/6_check/test_check.c, and what only carrying over needs by tests/2_carry/test_carry.c.
- *         What only swinging needs is tested by tests/3_swing/test_hang.c. The moves are read by dance_moves.c, the changes by dance_changes.c,
- *         and what the programs themselves write by written_lines.c. */
+ *         The moves are read by dance_moves.c, what hangs by dance_hangs.c, the changes by dance_changes.c, and what the programs themselves
+ *         write by written_lines.c. */
 #include "dance_text.h"
 #include "memory.h"
 #include "written_lines.h"
@@ -23,6 +23,8 @@ enum { MOST_BEATS = 32, MOST_BARS = 1000 };           /* in a bar, and in a song
 enum { MOST_OUTLINES = 64 };                          /* in a picture of a video; far more than dancers */
 static const double LARGEST = 10;                     /* times that a studio may be laid out on the stage */
 static const double HIGHEST_FOOT = 2, MOST_SHOULDERS = 45;    /* m, and degrees; nobody lifts a foot or a shoulder so far */
+
+const char *const OUTFIT_NAMES[OUTFITS] = { "default outfit", "Moonlit" };
 
 static struct dance_text text;
 static int number;                                    /* of the line that is read */
@@ -237,60 +239,6 @@ static void take_shoulders(const char *said)
     text.dancers[text.dancer_count - 1].shoulders = (float)one_number(said, -MOST_SHOULDERS, MOST_SHOULDERS, "shoulders needs by how many degrees they are to go higher, up to 45.");
 }
 
-/* ---- What of her hangs how softly ---- */
-
-static const double MOST_BACK = 200, MOST_DOWN = 100, MOST_OFF = 0.2;    /* 1/s, m/s2 and m; far beyond anything that hangs on somebody */
-
-static void one_more(int *count) { if (++*count > MOST_LOOKED_UP) wrong("there are too many such lines; 256 are the most."); }
-
-static void take_hangs(const char *said)
-{
-    static const char *const LIES[LIES_WORDS] = { "strand", "long", "ring", "tight", "on-her" };
-    static const char HANGS[] = "hangs needs the name of settings, strand, long, ring, tight or on-her, and five numbers, as in: hangs Her_Skirt ring 15 0.95 0.3 21 0.012";
-    char lies[16];
-    int end = 0;
-    one_more(&text.hangs_count);
-    struct hangs_text *h = &text.hangs[text.hangs_count - 1];
-    if (sscanf(said, "%63s %15s %lf %lf %lf %lf %lf %n", h->settings, lies, &h->back, &h->calmed, &h->air, &h->down, &h->off, &end) != 7 || !end || said[end]) wrong(HANGS);
-    h->lies = (enum lies)one_of(lies, LIES, LIES_WORDS);
-    if (h->lies == LIES_WORDS || !(h->back > 0 && h->back <= MOST_BACK && h->calmed >= 0 && h->calmed <= 1 && h->air >= 0 && h->air <= MOST_BACK && h->down >= 0 && h->down <= MOST_DOWN && h->off >= 0 && h->off <= MOST_OFF)) wrong(HANGS);
-    h->dancer = text.dancer_count - 1;
-}
-
-static void take_hangs_too(const char *said)
-{
-    static const char HANGS_TOO[] = "hangs-too needs a bone, the settings of a line \"hangs\" above it, and, if it keeps out of any bodies, the settings that name them, as in: hangs-too *_Ribbon_* Her_Hair Her_Skirt";
-    int end = 0, words, line = 0;
-    one_more(&text.hangs_too_count);
-    struct hangs_too_text *h = &text.hangs_too[text.hangs_too_count - 1];
-    words = sscanf(said, "%63s %63s %n%63s %n", h->bones, h->like, &end, h->bodies, &end);
-    if (words < 2 || !end || said[end]) wrong(HANGS_TOO);
-    h->dancer = text.dancer_count - 1;
-    while (line < text.hangs_count && (text.hangs[line].dancer != h->dancer || strcmp(text.hangs[line].settings, h->like))) line++;
-    if (line == text.hangs_count) wrong(HANGS_TOO);
-}
-
-static void take_turns_with(const char *said)
-{
-    int end = 0;
-    one_more(&text.turns_with_count);
-    struct turns_with_text *t = &text.turns_with[text.turns_with_count - 1];
-    if (sscanf(said, "%63s %63s %n", t->bone, t->with, &end) != 2 || !end || said[end]) wrong("turns-with needs a bone, and the one that it lies on, as in: turns-with Her_Belt_01 Her_Skirt_F_01");
-    t->dancer = text.dancer_count - 1;
-}
-
-static void take_lies_on(const char *said, bool only_behind)
-{
-    one_more(&text.lies_on_count);
-    struct lies_on_text *l = &text.lies_on[text.lies_on_count - 1];
-    if (!said[0] || strlen(said) >= sizeof l->bones) wrong("lies-on and lies-on-back-of need the bones that carry what hair lies on, up to 255 letters in a line, as in: lies-on *Spine* *Hand");
-    strcpy_s(l->bones, sizeof l->bones, said);
-    l->only_behind = only_behind;
-    l->dancer = text.dancer_count - 1;
-}
-static void take_lies_on_all(const char *said) { take_lies_on(said, false); }
-static void take_lies_on_back(const char *said) { take_lies_on(said, true); }
-
 static bool find_whose(void)
 {
     for (int i = 0; i < text.reach_count; i++) {
@@ -304,7 +252,6 @@ static bool find_whose(void)
 
 static const struct { const char *word; void (*take)(const char *said); } OF_DANCER[] = {
     { "lost", take_lost }, { "foot", take_foot }, { "reach", take_reach }, { "shoulders", take_shoulders },
-    { "hangs", take_hangs }, { "hangs-too", take_hangs_too }, { "turns-with", take_turns_with }, { "lies-on", take_lies_on_all }, { "lies-on-back-of", take_lies_on_back },
 };
 static int looked_up(const char *word)    /* which of these it is, or as many as there are */
 {
@@ -384,7 +331,7 @@ static void take_line(char *line, bool said_once[ONCE])
     while (often < _countof(OFTEN) && strcmp(word, OFTEN[often].word)) often++;
     char fault[TEXT_ROOM + 64];
     const char *amiss;
-    if (dance_moves_take(&text, word, said, &amiss) || dance_changes_take(&text, word, said, number, &amiss) || written_take(&text, word, said, &amiss)) {
+    if (dance_moves_take(&text, word, said, &amiss) || dance_hangs_take(&text, word, said, &amiss) || dance_changes_take(&text, word, said, number, &amiss) || written_take(&text, word, said, &amiss)) {
         if (amiss) wrong(amiss);
         return;
     }

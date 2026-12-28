@@ -15,27 +15,20 @@ enum { AT_ONCE = 8 };                        /* frames that a core takes at a ti
 static int bone_of_body(const struct character *c, int side, const char *name)
 {
     char whole[NAME_ROOM];
-    if (side < 0) strcpy_s(whole, sizeof whole, name); else sprintf_s(whole, sizeof whole, "%c %s", side == LEFT ? 'L' : 'R', name);
-    for (uint32_t i = 0; i < c->bone_count; i++) {
-        const char *is = name_on_body(c->bones[i].name);
-        if (is && !strcmp(is, whole)) return (int)i;
-    }
-    return -1;
+    sprintf_s(whole, sizeof whole, "%c %s", side == LEFT ? 'L' : 'R', name);
+    return character_bone_of_body(c, whole);
 }
 static int bone_of_wrist(const struct character *c, int side, int which)    /* Skn_L_ForeArm_Twist02 with one and Skn_Abc_L_ForeArm_Twist02 with another */
 {
-    char ends_in[NAME_ROOM];
-    sprintf_s(ends_in, sizeof ends_in, "_%c_ForeArm_Twist%02d", side == LEFT ? 'L' : 'R', which + 2);
-    for (uint32_t i = 0; i < c->bone_count; i++) {
-        size_t length = strlen(c->bones[i].name), end = strlen(ends_in);
-        if (length > end && !strcmp(c->bones[i].name + length - end, ends_in)) return (int)i;
-    }
+    char end[NAME_ROOM];
+    sprintf_s(end, sizeof end, "_%c_ForeArm_Twist%02d", side == LEFT ? 'L' : 'R', which + 2);
+    for (uint32_t i = 0; i < c->bone_count; i++) if (name_ends(c->bones[i].name, end)) return (int)i;
     return -1;
 }
 
 static bool find_bones(struct worn *w, char *why)
 {
-    if ((w->pelvis = bone_of_body(w->her, -1, "Pelvis")) < 0) return refuse(why, "she has no bone \"Pelvis\".");
+    if ((w->pelvis = character_bone_of_body(w->her, "Pelvis")) < 0) return refuse(why, "she has no bone \"Pelvis\".");
     for (int side = 0; side < SIDES; side++) {
         struct arm_bones *a = &w->arms[side];
         *a = (struct arm_bones){ .upper = bone_of_body(w->her, side, "UpperArm"), .fore = bone_of_body(w->her, side, "Forearm"), .hand = bone_of_body(w->her, side, "Hand"),

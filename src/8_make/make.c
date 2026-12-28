@@ -5,6 +5,7 @@
 #include "afresh.h"
 #include "bytes.h"
 #include "form.h"
+#include "memory.h"
 #include "place.h"
 #include "plan.h"
 #include "said.h"
@@ -16,10 +17,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const wchar_t FOLDER[] = L"8_carried_over";
 static const wchar_t *const PROGRAMS[TOOLS] = { L"read", L"carry", L"change", L"clear", L"swing", L"join" };
 static const char *const DOES[TOOLS] = { "reads the video", "carries over", "changes", "clears the arms", "has hair and clothes swing", "joins, and gives faces" };
-enum { CHECK_CANNOT = 3 };                                   /* what check.exe ends with if it could not begin; with less it has looked, whatever it found */
+enum { CHECK_CANNOT = NO_MEMORY };                                  /* what check.exe ends with if it could not begin; with less it has looked, whatever it found */
 
 static struct plan plan;
 static struct work work;
@@ -69,8 +69,8 @@ static bool begin(const struct words *w, wchar_t data[MAX_PATH], wchar_t dance[M
     *section = *all ? 0 : dance_text_section(t, asked);
     if (*section < 0) return refuse(why, "the dance has no section \"%s\".", asked);
     if (w->into) wcscpy_s(into, PATH_ROOM, w->into);
-    else if (*all) swprintf_s(into, PATH_ROOM, L"%s\\%s\\made anew", data, FOLDER);
-    else swprintf_s(into, PATH_ROOM, L"%s\\%s\\%hs, made anew", data, FOLDER, t->sections[*section].name);
+    else if (*all) swprintf_s(into, PATH_ROOM, L"%s\\%s\\made anew", data, RESULTS);
+    else swprintf_s(into, PATH_ROOM, L"%s\\%s\\%hs, made anew", data, RESULTS, t->sections[*section].name);
     return true;
 }
 

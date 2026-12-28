@@ -13,7 +13,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const wchar_t FOLDER[] = L"8_carried_over";
 
 bool anew_take_word(struct anew_words *w, int count, wchar_t **word, int *i)
 {
@@ -58,7 +57,7 @@ bool anew_open(struct anew *a, const struct anew_words *w, const wchar_t *behind
     int nth = dance_text_section(text, section);
     a->begins = dance_text_frame(text->begins);
     a->section = nth < 0 ? section : text->sections[nth].name;
-    swprintf_s(asked_into, PATH_ROOM, L"%s\\%s\\%hs%s", a->data, FOLDER, a->section, behind);
+    swprintf_s(asked_into, PATH_ROOM, L"%s\\%s\\%hs%s", a->data, RESULTS, a->section, behind);
     if (!result_path(w->into ? w->into : asked_into, a->into, why) || !result_named(a->data, a->into, a->named, why)) return false;
     if (result_is_there(a->into)) return refuse(why, "%ls is there already, and nothing is written over. Choose another folder by --into.", a->into);
 

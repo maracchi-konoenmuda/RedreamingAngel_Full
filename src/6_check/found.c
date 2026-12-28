@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char *const IN_OUTFIT[OUTFITS + 1] = { "default outfit", "Moonlit", "both outfits" };
+static const char *in_outfit(int outfit) { return outfit < OUTFITS ? OUTFIT_NAMES[outfit] : "both outfits"; }
 static const double SAME = 0.05;     /* of what is said, which has one digit behind the point: less than that is not seen */
 
 void found_begin(struct found *f, const struct limit *limit, struct frames section) { *f = (struct found){ .limit = limit, .section = section }; }
@@ -180,7 +180,7 @@ static void say_fault(const struct found *f, const struct fault *it, const struc
     bool looks_like_it = much != most && fabs(much - most) < SAME;    /* one digit more, so that a fault never reads as if it were just the limit */
     printf("%.*f %s  %s%s%s", looks_like_it ? 2 : 1, much, f->limit->unit, it->who, it->what[0] ? ", " : "", it->what);
     if (it->others) printf(" and %d more", it->others);
-    printf(", %s  ", IN_OUTFIT[it->outfit]);
+    printf(", %s  ", in_outfit(it->outfit));
     say_moment(it->frames, text, true);
     printf("\n");
 }
@@ -196,7 +196,7 @@ static void say_unseen(struct found *f, const struct dance_text *text)
         printf("    not looked at, %.*s:", (int)(length && f->unseen[i].why[length - 1] == '.' ? length - 1 : length), f->unseen[i].why);
         for (int k = i; k < f->unseen_count; k++) {
             if (strcmp(f->unseen[k].why, f->unseen[i].why)) continue;
-            printf("%s %s, %s, ", k == i ? "" : ";", f->unseen[k].who, IN_OUTFIT[f->unseen[k].outfit]);
+            printf("%s %s, %s, ", k == i ? "" : ";", f->unseen[k].who, in_outfit(f->unseen[k].outfit));
             say_moment(f->unseen[k].frames, text, false);
         }
         printf("\n");

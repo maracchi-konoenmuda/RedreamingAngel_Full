@@ -7,6 +7,8 @@
 #include "drawn_body.h"
 #include "stage.h"
 
+static const double ONE_SPOT = 1e-5;                 /* m; points nearer to each other than that are at the same spot */
+
 struct surface {
     struct drawn_body body;          /* its points, and only those triangles that count */
     int spot_count, *spot;           /* points at the same place are one spot; of each point which */

@@ -29,8 +29,6 @@ static bool shows(const struct clip *clip, const struct hanging *h, const int *t
     return true;
 }
 
-static struct vec exactly(struct vector v) { return (struct vec){ v.x, v.y, v.z }; }
-static struct quat turn_exactly(struct turn t) { return unit_quat((struct quat){ t.x, t.y, t.z, t.w }); }
 
 static void take_moments(struct moments *m, const struct hanging *h, const int *thighs)
 {

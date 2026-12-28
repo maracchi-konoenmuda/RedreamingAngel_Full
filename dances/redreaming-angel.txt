@@ -113,7 +113,7 @@ moving-hold  5700
 #   change 2620-2800 all body later 6 at 2703
 #   change 2620-2800 all chest,head,arms later 4 at 2703
 #   change 2670-2730 all body time 2695-2711 to 2698-2708
-#   change "Step to the side" Eldreda body hold 12
+#   change "Step to the side" Eldreda body moving-hold 12
 #   change 2640-2800 all body place left 0.1
 #   change 2640-2800 Eldreda hips place down 0.05
 #   change 2640-2800 Lindverne body turn 15

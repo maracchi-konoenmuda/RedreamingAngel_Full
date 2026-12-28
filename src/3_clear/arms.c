@@ -4,6 +4,7 @@
  * Out:    the same dance with other keys for her arms in those frames; and what was done and what is left
  * Test:   tests/3_clear/test_clear.c */
 #include "arms.h"
+#include "agreed.h"
 #include "even.h"
 #include "give_way.h"
 #include "memory.h"
@@ -13,9 +14,8 @@
 
 static const double TOO_DEEP = ARM_MAY_BE_IN / 1000.0;       /* m; where an arm begins to give way */
 static const double OUT_TO = 0.02;                           /* m; and until where. So much less that what came out once is not touched again */
-enum { COMES = 24 };                                         /* frames before and after in which it gives way more and more, and less and less; 0.4 s */
 enum { ROUNDS = 8 };                                         /* how often at most one run is worked out: near an elbow the skin does not go as a stiff arm would, and how firmly to push has to be found */
-static const double QUICKEST = 0.035;               /* rad, 2 degrees, from one frame to the next, of what gives way: twice the most in Build 1 as the owner accepted it. An arm that would need more is not to jump */
+static const double QUICKEST = 0.035;               /* rad, 2 degrees, from one frame to the next, of what gives way: twice the most in the first section that the owner accepted. An arm that would need more is not to jump */
 static const double TOUCHES = 0.001;                          /* m; a hand that touches something still does if it is no further from it */
 static const double SOFTLY_FIRST[] = { 0.01, 0.1 };           /* so firmly it is pushed before; pushed firmly at once a hand near her middle more often comes out on the longer way */
 static const double COMES_OUT = 0.0025;                      /* m from one frame to the next: an arm that is too deep in a frame that is not to change is given so much time to come out */
@@ -285,7 +285,7 @@ static void mark_runs(const struct one_arm *arm, int count, bool *there)
     memset(there, 0, count * sizeof *there);
     for (int f = 0; f < count; f++) {
         if (deepest(arm, f) <= TOO_DEEP || out_of_reach(arm, f)) continue;
-        for (int step = -1; step <= 1; step += 2) for (int k = f, last = f; k >= 0 && k < count && !alone[k] && abs(k - last) <= COMES; k += step) {
+        for (int step = -1; step <= 1; step += 2) for (int k = f, last = f; k >= 0 && k < count && !alone[k] && abs(k - last) <= ARM_GIVES_WAY; k += step) {
             if (deepest(arm, k) > TOO_DEEP) last = k;
             there[k] = true;
         }

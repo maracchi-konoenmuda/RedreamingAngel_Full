@@ -38,7 +38,7 @@ static void lay_places(const struct change *c, int bone, const double *share, st
 
 /* ---- Knees and elbows ---- */
 
-static const double BENT_LEAST = 4, BENT_MOST = 150, SOFT = 4;    /* degrees: as in carrying over; and within so many of them it begins to hold */
+static const double SOFT = 4;                         /* degrees: within so many of a limit it begins to hold */
 static double bends(struct quat q) { return same_round(2 * atan2(q.z, q.w)) * DEGREES; }    /* in all figures they bend about z */
 static double held(double x)                                  /* degrees beyond a limit, softly kept above 0 */
 {
@@ -72,9 +72,9 @@ static bool hold_joints(struct change *c, struct moves *goes, char *why)
 
 /* ---- Legs ---- */
 
-static const double STRETCHED = 0.998;               /* of a leg: so far the hips let it be stretched, as in carrying over */
 static const double COMES_DOWN = 0.25;               /* of a leg; further down she would sit */
 static const double SOFTLY_DOWN = 0.01;              /* m; within so much of a leg's reach the hips begin to come down */
+static const double IS_SEEN = 0.01, TWISTED = 30;    /* m, and degrees: from so much on it is told that hips come down, and that they turn against a foot; less nobody has to know */
 
 /* How much too high a hip is for the foot, m; below 0 if there is room left. */
 static double too_high(struct vec hip, struct vec ankle, double most)
@@ -179,9 +179,9 @@ static bool put_legs(struct change *c, struct moves *goes, const struct foot_way
     if (down > COMES_DOWN * s->leg)
         return refuse(why, "her legs are too short for that by %.0f cm at frame %d, more than she can go down for; %s.", down * 100, worst + c->when.all.first,
                       c->kind->feet == FEET_GO_OVER ? "to go over to another movement and back she has to stand about still where the change begins and where it ends, or needs longer to come and to go" : "a smaller change, or by with a smaller share, may do");
-    if (down > 0.01) change_tell(c, "her hips come down by up to %.0f cm so that her legs reach; ", down * 100);
+    if (down > IS_SEEN) change_tell(c, "her hips come down by up to %.0f cm so that her legs reach; ", down * 100);
     for (int side = 0; side < SIDES; side++) if (lacks[side] > SHORT) change_tell(c, "HER %s FOOT FALLS SHORT by up to %.1f cm; ", side ? "RIGHT" : "LEFT", lacks[side] * 100);
-    if (twisted * DEGREES > 30) change_tell(c, "her hips are turned by up to %.0f degrees against a foot, further than they were; ", twisted * DEGREES);
+    if (twisted * DEGREES > TWISTED) change_tell(c, "her hips are turned by up to %.0f degrees against a foot, further than they were; ", twisted * DEGREES);
     return true;
 }
 

@@ -103,18 +103,19 @@ The owner has not been asked about any of these. They were chosen on Drop 1, the
 | hardly moves | below 0.25 legs, or 60 degrees, a second | breath | `phases.c` |
 | only goes on | speeds up by less than a quarter of its fastest | a ripple in a turn that began in the move before is no beginning | `phases.c` |
 | begins together | 1 frame | nearer the eye does not part them | `phases.c` |
-| the whole body | hips and chest count twice as much as an arm, a hand or the head, legs one and a half times | or the hands, which are fastest, would drown the rest | `rows.c` |
+| the whole body | hips and chest count three times as much as one arm or one hand, and twice as much as the head; one leg one and a half times as much as an arm | or the hands, which are fastest, would drown the rest | `rows.c` |
 | tsume | faster than half of the fastest in the move | | `phases.c` |
 | tame | a quarter of a beat or longer | what is shorter is how a tsume begins | `phases.c` |
 | moving hold | the whole body below 0.5 legs a second, for two thirds of a beat | after the largest move of Drop 1 she is slow for half a beat and goes on | `phases.c` |
 | wind-back | 10 to 50 % of a way of 0.12 legs or more, before she is fastest | what goes back further swings round in an arc | `phases.c` |
 | breakdown | 0.1 legs or more | else it goes straight | `phases.c` |
-| planted | the ball below 0.17 legs a second, and less than 0.08 legs above where that of a standing foot is | | `phases.c` |
+| planted | the ball below 0.17 legs a second, and less than 0.08 legs above where that of a standing foot is | | `src/shared/agreed.h` |
 | the same key pose, the same end of a moving hold | an eighth and a quarter of a beat | the eye sees more | `phases.c` |
 | the latest answer of what hangs | 1 beat | later it answers to another move | `hangs.c` |
 | turns as its carrier does | from 0.5 on, 1 being best | below it the lateness is chance | `hangs.c` |
 | at rest | within 5 degrees of where it is in the last quarter of the moving hold | | `hangs.c` |
 | told in the matrix as going otherwise | more than 3 frames, a twentieth of a second; for Moonlit's swing also more than 5 degrees | three of different size are up to that far apart all the time in one and the same clip | `apart.h`, `swing_table.c` |
+| told once, as Moonlit goes as the default outfit does | within a frame; ways within 0.05 legs, speeds within 0.1 legs a second, what hangs within half a degree | nobody sees less | `alike.c` |
 | a proposed move | 0.7 beats or longer | what is shorter is a part of a move | `propose.c` |
 
 ## `--into`: for other programs

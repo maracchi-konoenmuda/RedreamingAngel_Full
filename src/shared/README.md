@@ -19,6 +19,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `reason.c` | says in plain words why a file cannot be used |
 | `dance_text.c` | reads a dance's text file, and says what is wrong in it |
 | `dance_changes.c` | reads which changes that text asks for; what kinds there are only [`src/2_change/`](../2_change/README.md) knows |
+| `dance_hangs.c` | the lines of a dance's text that say what hangs on a dancer, and how softly |
 | `dance_moves.c` | reads what that text says of the moves: from which key pose to which, by which lead, and what the key pose tells |
 | `dance_count.c` | tells section, bar, beat and frame of a moment |
 | `place.c` | where the project's folders and the dance's text file lie, wherever a program is started from |
@@ -43,6 +44,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `movement.c` | a movement as it is stored |
 | `tracks.c` | the keys of a dance, changed in place |
 | `bend.c` | a pose, and an arm or leg in it that is bent so that its end comes somewhere |
+| `small_bone.c` | how the small bones round a joint go with it, learned from many frames |
 | `solve.c` | solves many equations at once |
 | `reading_file.c`, `bones.c` | read a `.reading`; the skeleton that GEM-X reads: what hangs on what |
 | `seen.c` | what the AI models saw of a dancer, from a `.reading` or from the earlier files: joints, how her feet go in the picture, where she is hidden |
@@ -50,7 +52,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `npz.c`, `inflate.c` | read the files of numbers in which the earlier readings are stored |
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
 | `bytes.c` | puts a file together in memory, and writes it so that nobody sees it before it is whole |
-| `agreed.h` | limits that the check and those who make a dance go by alike |
+| `agreed.h` | numbers that several programs go by alike: the check's limits, and what else has to be the same |
 | `memory.c` | gives memory, and stops the program if there is none |
 | `swing.c` | works out where hair, clothes and what dangles hang, wherever her clips leave them still |
 | `vertex.h` | how vertices and stuffs lie in the file and in the graphics card's memory: both C and HLSL read it |

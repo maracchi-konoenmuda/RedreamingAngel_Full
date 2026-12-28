@@ -26,6 +26,8 @@ bool track_take(struct track *track, const char *what, struct reader *r);
 /* Reads so many tracks of a clip that has its frames, rate and length already. bones, shapes: how many there are to be moved.
  * what: how the clip is called in a sentence. False if there is something wrong; the reader then says why. */
 bool clip_read_tracks(struct clip *clip, uint32_t count, uint32_t bones, uint32_t shapes, const char *what, struct reader *r);
+extern const struct clip NOTHING_MOVES;      /* one frame in which she is as she was built */
+
 /* Another outfit's clip that is not as long as the default outfit's holds the whole movement of that outfit, and borrows nothing. The dance and the
  * clip in which she stands may not differ so. */
 bool clip_is_as_long(const struct clip *one, const struct clip *other);

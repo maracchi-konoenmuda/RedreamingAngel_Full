@@ -8,6 +8,7 @@
 
 const char *const PART_WORDS[BODY_PARTS] = { "hips", "chest", "head", "arms", "hands", "feet" };
 const char LEFT_OPEN[] = "open";
+bool is_left_open(const char *said) { return !*said || !strcmp(said, LEFT_OPEN); }
 
 static const char MOVE[] = "move needs its frames from key pose to key pose, its lead, and what she does, as in: move 600-623 hips Step to the side; "
                            "the lead is hips, chest, head, arms, hands or feet";

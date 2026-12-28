@@ -83,15 +83,15 @@ static bool make_earlier_by(struct change *c, const char *words, char *why) { re
 const struct kind KIND_LATER = { "later", "by how many frames, and on frames also which of them, as in: later 6, or: later 6 at 620-630, or: later 6 at 29.3", AT_KEY_POSE, BY_ITSELF, FEET_IN_TIME, make_later_by };
 const struct kind KIND_EARLIER = { "earlier", "by how many frames, and on frames also which of them, as in: earlier 6, or: earlier 6 at 620-630, or: earlier 6 at 29.3", AT_KEY_POSE, BY_ITSELF, FEET_IN_TIME, make_earlier_by };
 
-/* ---- hold: the moving hold of a written move, longer or shorter ---- */
+/* ---- moving-hold: that of a written move, longer or shorter ---- */
 
-static bool make_hold(struct change *c, const char *words, char *why)
+static bool make_moving_hold(struct change *c, const char *words, char *why)
 {
     int by, end = 0;
-    if (sscanf(words, " %d %n", &by, &end) != 1 || !end || words[end] || !by) return refuse(why, "hold needs %s", c->kind->needs);
+    if (sscanf(words, " %d %n", &by, &end) != 1 || !end || words[end] || !by) return refuse(why, "moving-hold needs %s", c->kind->needs);
     int held = c->line->move == NO_MOVE ? NO_FRAME : c->text->moves[c->line->move].held;
-    if (held == NO_FRAME) return refuse(why, "hold needs a written move with a line moving-hold; for any other frames say time, as in: time 620-630 to 620-642");
+    if (held == NO_FRAME) return refuse(why, "moving-hold needs a written move with a line moving-hold; for any other frames say time, as in: time 620-630 to 620-642");
     struct frames seen = { c->when.key, held }, at = { c->when.key, held + by };
     return make_later(c, &seen, &at, 1, why);
 }
-const struct kind KIND_HOLD = { "hold", "by how many frames the moving hold is to be longer, as in: hold 12; below 0 it is shorter", INTO_THE_NEXT, BY_ITSELF, FEET_IN_TIME, make_hold };
+const struct kind KIND_MOVING_HOLD = { "moving-hold", "by how many frames it is to be longer, as in: moving-hold 12; below 0 it is shorter", INTO_THE_NEXT, BY_ITSELF, FEET_IN_TIME, make_moving_hold };

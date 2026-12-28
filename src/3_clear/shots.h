@@ -48,5 +48,6 @@ void shot_set_chest(const struct shots *shots, struct shot *shot, struct at_work
 struct ahead_of shot_seen(const struct shots *shots, const struct pose *pose);                           /* which way she looks */
 int shot_find_within(const struct shots *shots, const struct shot *shot, const struct ahead_of *of, struct at_work *work);    /* all points of her arms that are in her, into work->found */
 
+static const double IS_BESIDE = 1e-5;        /* rad; what goes out less stays as it is */
 /* At both ends it goes over into what is there, but for where the dance itself begins or ends. goes_out: rad; only where an elbow goes out are her arms laid on it too. */
 void shots_lay_on_dance(struct shots *shots, double *goes_out[SIDES]);

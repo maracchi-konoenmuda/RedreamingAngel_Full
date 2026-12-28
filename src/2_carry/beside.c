@@ -2,22 +2,18 @@
  * In:     the figure on whose skeleton the movement is stored; a movement
  * Out:    how these bones go in it
  * Test:   tests/2_carry/test_carry.c
- *
- * What is learned: a small bone's place and turn are a sum, with weights of its own, of the numbers that say how the joints of its side are bent, and of their squares.
- * The weights are those that meet the clips best. */
+ */
 #include "beside.h"
 #include "memory.h"
+#include "small_bone.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-/* The joints of a side, and what is made of how each is turned: a line of three numbers. */
+/* The joints of a side; and forearm by hand, thigh by calf. */
 static const enum part_of_body JOINTS_BENT[] = { CLAVICLE, UPPER_ARM, FOREARM, HAND, THIGH, CALF, FOOT };
-enum { BENT = _countof(JOINTS_BENT), ELBOW = 2, KNEE = 5, NUMBERS = 1 + 6 * BENT + 6, PLACE_AND_TURN = 6 };    /* 1, the lines, their squares, forearm by hand, thigh by calf; and what comes out: three each */
-/* For each frame: so much a large weight costs, or two joints that always bend together would get any. Both are numbers of the earlier project, without a reason: how much it holds back a weight, and of
- * how many of 1 of the frames. The larger, the less the small bones go along. */
-static const double HELD_BACK = 0.02, OF_FRAMES = 0.05;
-
+static const struct joint_pair TOGETHER[] = { { 2, 3 }, { 4, 5 } };
+enum { BENT = _countof(JOINTS_BENT), NUMBERS = JOINT_NUMBERS(BENT, _countof(TOGETHER)) };
 struct small_bone { int bone, side; double weights[NUMBERS][PLACE_AND_TURN], least[PLACE_AND_TURN], most[PLACE_AND_TURN]; };    /* it goes no further than in the clips */
 struct beside { int count; struct small_bone *bones; };
 
@@ -33,42 +29,22 @@ static bool is_small(const char *name, int side)
 
 static void bent(const struct skeleton *s, const struct moves *m, int side, int f, double *to)
 {
-    double lines[3 * BENT];
+    struct vec lines[BENT];
     for (int j = 0; j < BENT; j++) {
         int bone = s->is[on_side(JOINTS_BENT[j], side)];
-        struct vec line = line_of(both(back(s->turn[bone]), turn_in(s, m, bone, f)));
-        memcpy(lines + 3 * j, &line, sizeof line);
+        lines[j] = line_of(both(back(s->turn[bone]), turn_in(s, m, bone, f)));
     }
-    *to++ = 1;
-    for (int i = 0; i < 3 * BENT; i++) *to++ = lines[i];
-    for (int i = 0; i < 3 * BENT; i++) *to++ = lines[i] * lines[i];
-    for (int k = 0; k < 3; k++) *to++ = lines[3 * ELBOW + k] * lines[3 * ELBOW + 3 + k];
-    for (int k = 0; k < 3; k++) *to++ = lines[3 * (KNEE - 1) + k] * lines[3 * KNEE + k];
+    joint_numbers(lines, BENT, TOGETHER, _countof(TOGETHER), to);
 }
 
-/* Solves a system of equations whose matrix is that of a best fit, for one right side; the matrix is taken apart once, by take_apart. */
-static void take_apart(double (*a)[NUMBERS])
-{
-    for (int i = 0; i < NUMBERS; i++) for (int j = 0; j <= i; j++) {
-        double sum = a[i][j];
-        for (int k = 0; k < j; k++) sum -= a[i][k] * a[j][k];
-        a[i][j] = j < i ? sum / a[j][j] : sqrt(sum);
-    }
-}
-static void solve_for(const double (*a)[NUMBERS], double *x)
-{
-    for (int i = 0; i < NUMBERS; i++) { for (int k = 0; k < i; k++) x[i] -= a[i][k] * x[k]; x[i] /= a[i][i]; }
-    for (int i = NUMBERS - 1; i >= 0; i--) { for (int k = i + 1; k < NUMBERS; k++) x[i] -= a[k][i] * x[k]; x[i] /= a[i][i]; }
-}
-
-static void learn_bone(const struct stored *stored, const double (*rows)[NUMBERS], const double (*apart)[NUMBERS], struct small_bone *b)
+static void learn_bone(const struct stored *stored, const double (*rows)[NUMBERS], const struct learning *learned, struct small_bone *b)
 {
     const struct skeleton *s = &stored->skeleton;
     double sums[PLACE_AND_TURN][NUMBERS] = { 0 };
     for (int g = 0; g < PLACE_AND_TURN; g++) { b->least[g] = INFINITY; b->most[g] = -INFINITY; }
     for (int c = 0; c < stored->clip_count; c++) for (int f = 0; f < stored->clips[c].frames; f++, rows++) {
-        struct vec place = place_of(s, &stored->clips[c], b->bone, f), line = line_of(both(back(s->turn[b->bone]), turn_in(s, &stored->clips[c], b->bone, f)));
-        const double goes[PLACE_AND_TURN] = { place.x, place.y, place.z, line.x, line.y, line.z };
+        double goes[PLACE_AND_TURN];
+        small_bone_is(place_of(s, &stored->clips[c], b->bone, f), s->turn[b->bone], turn_in(s, &stored->clips[c], b->bone, f), goes);
         for (int g = 0; g < PLACE_AND_TURN; g++) {
             b->least[g] = fmin(b->least[g], goes[g]);
             b->most[g] = fmax(b->most[g], goes[g]);
@@ -76,7 +52,7 @@ static void learn_bone(const struct stored *stored, const double (*rows)[NUMBERS
         }
     }
     for (int g = 0; g < PLACE_AND_TURN; g++) {
-        solve_for(apart, sums[g]);
+        learn_weights(learned, sums[g]);
         for (int i = 0; i < NUMBERS; i++) b->weights[i][g] = sums[g][i];
     }
 }
@@ -87,23 +63,23 @@ struct beside *beside_learn(const struct stored *stored)
     struct beside *all = room_for(1, sizeof *all);
     int frames = 0;
     for (int c = 0; c < stored->clip_count; c++) frames += stored->clips[c].frames;
-    double (*rows)[NUMBERS] = room_for(frames, sizeof *rows), (*apart)[NUMBERS] = room_for(NUMBERS, sizeof *apart);
+    double (*rows)[NUMBERS] = room_for(frames, sizeof *rows);
     for (int side = 0; side < SIDES; side++) {
         int row = 0;
         for (int c = 0; c < stored->clip_count; c++) for (int f = 0; f < stored->clips[c].frames; f++) bent(s, &stored->clips[c], side, f, rows[row++]);
-        memset(apart, 0, NUMBERS * sizeof *apart);
-        for (row = 0; row < frames; row++) for (int i = 0; i < NUMBERS; i++) for (int k = 0; k <= i; k++) apart[i][k] += rows[row][i] * rows[row][k];
-        for (int i = 0; i < NUMBERS; i++) apart[i][i] += HELD_BACK * OF_FRAMES * frames;
-        take_apart(apart);
+        struct learning learned;
+        learn_begin(&learned, NUMBERS);
+        for (row = 0; row < frames; row++) learn_frame(&learned, rows[row]);
+        if (!learn_ready(&learned)) stop_for_memory();    /* what each weight costs makes sure that there are some */
         for (int i = 0; i < s->count; i++) {
             if (!is_small(s->names[i], side)) continue;
             all->bones = more_room(all->bones, all->count, sizeof *all->bones);
             all->bones[all->count] = (struct small_bone){ .bone = i, .side = side };
-            learn_bone(stored, rows, apart, &all->bones[all->count++]);
+            learn_bone(stored, rows, &learned, &all->bones[all->count++]);
         }
+        learn_end(&learned);
     }
     free(rows);
-    free(apart);
     return all;
 }
 

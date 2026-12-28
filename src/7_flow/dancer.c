@@ -12,11 +12,9 @@
 
 static bool find_bone(struct dancer *d, const char *name, uint32_t *bone)
 {
-    for (uint32_t i = 0; i < d->character.bone_count; i++) {
-        const char *called = name_on_body(d->character.bones[i].name);
-        if (called && !strcmp(called, name)) { *bone = i; return true; }
-    }
-    return refuse(d->why, "she has no bone \"%s\".", name);
+    int found = character_bone_of_body(&d->character, name);
+    *bone = (uint32_t)found;
+    return found >= 0 || refuse(d->why, "she has no bone \"%s\".", name);
 }
 
 /* A foot goes as soon as its heel lifts, so its ankle is followed; whether it is planted, its ball tells, as it may swivel on that. */
@@ -31,7 +29,6 @@ static bool find_points(struct dancer *d)
 
 static bool measure_built(struct dancer *d)
 {
-    static const struct clip NOTHING_MOVES = { .rate = 1, .length = 1 };
     struct pose pose;
     uint32_t thigh, knee, ankle;
     if (!find_bone(d, "L Thigh", &thigh) || !find_bone(d, "L Calf", &knee) || !find_bone(d, "L Foot", &ankle)) return false;

@@ -11,8 +11,8 @@
 #include <string.h>
 
 /* A new kind goes in here, and nowhere else. */
-extern const struct kind KIND_TIME, KIND_LATER, KIND_EARLIER, KIND_HOLD, KIND_PLACE, KIND_TURN, KIND_SIZE, KIND_STEPS, KIND_ARC, KIND_MIRROR, KIND_TAKE;
-static const struct kind *const KINDS[] = { &KIND_TIME, &KIND_LATER, &KIND_EARLIER, &KIND_HOLD, &KIND_PLACE, &KIND_TURN, &KIND_SIZE, &KIND_STEPS, &KIND_ARC, &KIND_MIRROR, &KIND_TAKE };
+extern const struct kind KIND_TIME, KIND_LATER, KIND_EARLIER, KIND_MOVING_HOLD, KIND_PLACE, KIND_TURN, KIND_SIZE, KIND_STEPS, KIND_ARC, KIND_MIRROR, KIND_TAKE;
+static const struct kind *const KINDS[] = { &KIND_TIME, &KIND_LATER, &KIND_EARLIER, &KIND_MOVING_HOLD, &KIND_PLACE, &KIND_TURN, &KIND_SIZE, &KIND_STEPS, &KIND_ARC, &KIND_MIRROR, &KIND_TAKE };
 
 const struct kind *kind_called(const char *word)
 {

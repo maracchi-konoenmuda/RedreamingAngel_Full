@@ -3,6 +3,7 @@
  * Out:    how much there is of each shape of her face, in each frame of a clip, or in the one face that a clip stands for
  * Test:   tests/4_join/test_faces.c */
 #include "face_book.h"
+#include "bone_name.h"
 #include "earlier_form.h"
 #include "character_inside.h"
 #include "memory.h"
@@ -14,10 +15,9 @@
 
 /* What the game calls the shapes of a face, of all its characters. */
 static const char MOUTH[] = "Fac_Mth", BROWS[] = "Fac_Ebr", EYES[] = "Fac_Eye", LEFT_EYE[] = "Fac_Eye_L", LOWER_LID[] = "Lowlid", ANGRY[] = "Angry";
-static const char *const LIDS[] = { "Fac_Eye_Close", "Fac_Eye_L_Wink", "Fac_Eye_R_Wink" }, *const WIDEST[] = { "Fac_Mth_L_Up", "Fac_Mth_L_Out" };
+static const char *const LIDS[] = { EYES_CLOSE, LEFT_WINKS, "Fac_Eye_R_Wink" }, *const WIDEST[] = { LEFT_CORNER_UP, LEFT_CORNER_OUT };
 
 static bool begins_so(const char *name, const char *with) { return !strncmp(name, with, strlen(with)); }
-static bool ends_so(const char *name, const char *with) { size_t n = strlen(name), w = strlen(with); return n >= w && !strcmp(name + n - w, with); }
 
 int face_shape(const struct face_book *b, const char *name)
 {
@@ -37,7 +37,7 @@ void face_book_begin(struct face_book *b, const struct character *her, int dance
         b->brows[i] = begins_so(name, BROWS);
         b->eyes[i] = begins_so(name, EYES);
         b->left_eye[i] = begins_so(name, LEFT_EYE) && !strstr(name, LOWER_LID);
-        b->angry[i] = ends_so(name, ANGRY);
+        b->angry[i] = name_ends(name, ANGRY);
         for (int k = 0; k < _countof(LIDS); k++) b->lids[i] = b->lids[i] || !strcmp(name, LIDS[k]);
     }
 }
@@ -70,7 +70,7 @@ static bool take_earlier(struct face_book *b, const char *name, const wchar_t *f
     for (uint32_t i = 0; right && !to->keys && i < her.clip_count; i++) {
         const struct file_earlier_clip *head = take(&r, 1, sizeof *head, "a clip");
         right = head && ends(head->name, sizeof head->name);
-        bool is_it = right && head->frames && ends_so(head->name, name);
+        bool is_it = right && head->frames && name_ends(head->name, name);
         if (is_it) { to->frames = (int)head->frames; to->keys = room_of_clip(b, to->frames); }
         for (uint32_t k = 0; right && k < head->tracks; k++) {
             struct track t;
@@ -96,7 +96,7 @@ struct face_clip face_book_clip(struct face_book *b, const char *name, char why[
     }
     for (uint32_t i = 0; !c.keys && i < b->her->clip_count; i++) {
         const struct clip *clip = &b->her->clips[i];
-        if (!clip->frames || !ends_so(clip->head->name, name)) continue;
+        if (!clip->frames || !name_ends(clip->head->name, name)) continue;
         c.frames = (int)clip->frames;
         c.keys = room_of_clip(b, c.frames);
         for (uint32_t k = 0; k < clip->track_count; k++) if (clip->tracks[k].head.moves == TRACK_SHAPE) put_keys(c.keys, b->shapes, c.frames, (int)clip->tracks[k].head.target, &clip->tracks[k]);

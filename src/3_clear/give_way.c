@@ -5,7 +5,7 @@
  * Test:   tests/3_clear/test_clear.c
  *
  * What is asked for is one sum over all frames that is to be as small as it can be: how deep the arm is, how far it gives way, how fast that changes, and how suddenly.
- * What each weighs is what the earlier project had when the owner accepted Build 1. It is a sum of squares, so each step solves for the lowest point of a bowl
+ * What each weighs is what the earlier project had when the owner accepted a section for the first time. It is a sum of squares, so each step solves for the lowest point of a bowl
  * that fits it where it stands, and is taken only if the sum is less there. */
 #include "give_way.h"
 #include "memory.h"
@@ -188,6 +188,9 @@ double gives_quickest(const struct arm_run *run, const gives *p)
     return quickest;
 }
 
+/* As best fits are looked for everywhere: a step that makes it worse is taken again more carefully, and after one that helps the next may be bolder. Beyond the last a step is so short that none will help. */
+static const double CAREFUL_FIRST = 1e-3, CAREFUL_BY = 8, CAREFUL_LEAST = 1e-9, NO_WAY_ON = 1e9;
+
 void give_way(const struct arm_run *run, gives *by)
 {
     int n = run->frames, rows = n * GIVES;
@@ -195,8 +198,8 @@ void give_way(const struct arm_run *run, gives *by)
     double *a = room_for(numbers, sizeof *a), *apart = room_for(numbers, sizeof *apart), *down = room_for(rows, sizeof *down), *step = room_for(rows, sizeof *step);
     struct bowl *bowls = room_for(n, sizeof *bowls), *next = room_for(n, sizeof *next);
     gives *tried = room_for(n, sizeof *tried);
-    double sum = fit_all(run, by, bowls) + both_even(run, by, NULL, NULL), careful = 1e-3;    /* careful: how much steeper than it is each bowl is taken for */
-    for (int time = 0; time < MOST_STEPS && careful < 1e9; time++) {
+    double sum = fit_all(run, by, bowls) + both_even(run, by, NULL, NULL), careful = CAREFUL_FIRST;    /* careful: how much steeper than it is each bowl is taken for */
+    for (int time = 0; time < MOST_STEPS && careful < NO_WAY_ON; time++) {
         memset(a, 0, numbers * sizeof *a);
         for (int f = 0; f < n; f++) for (int i = 0; i < GIVES; i++) {
             down[f * GIVES + i] = bowls[f].down[i];
@@ -204,7 +207,7 @@ void give_way(const struct arm_run *run, gives *by)
         }
         both_even(run, by, a, down);
         double had = sum;
-        for (; careful < 1e9; careful *= 8) {
+        for (; careful < NO_WAY_ON; careful *= CAREFUL_BY) {
             memcpy(apart, a, numbers * sizeof *a);
             for (int row = 0; row < rows; row++) { apart[(size_t)row * (ROWS_BESIDE + 1) + ROWS_BESIDE] *= 1 + careful; step[row] = -down[row]; }
             if (!solve_take_apart(apart, rows, ROWS_BESIDE)) continue;
@@ -217,7 +220,7 @@ void give_way(const struct arm_run *run, gives *by)
             next = other;
             memcpy(by, tried, n * sizeof *by);
             sum = now;
-            careful = fmax(careful / 8, 1e-9);
+            careful = fmax(careful / CAREFUL_BY, CAREFUL_LEAST);
             break;
         }
         if (had - sum <= ENOUGH * had) break;

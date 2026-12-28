@@ -3,12 +3,13 @@
  * Out:    how thighs and calves are turned; where the hips are then
  * Test:   tests/2_carry/test_carry.c */
 #include "legs.h"
+#include "agreed.h"
 #include "even.h"
 #include "memory.h"
 #include <stdlib.h>
 #include <string.h>
 
-static const double STRETCHED = 0.998, STRAIGHTEST = 0.9995;    /* of a leg's length: so far the hips let it be stretched, and so far it ever is, or its knee would snap */
+static const double STRAIGHTEST = 0.9995;                       /* of a leg's length: so far it ever is stretched, or its knee would snap */
 enum { REACH_TIMES = 6, COMES_DOWN = 6 };                       /* it is asked so often; and the hips come down over so many frames before and after */
 static const double SNAPS = 12;                                 /* degrees that a knee may go the other way from one frame to the next: as much as in the game's dance */
 enum { SOFTEN_TIMES = 4, AROUND_SNAP = 20 };                    /* rounds; frames before and after a snap that are looked at */

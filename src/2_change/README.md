@@ -39,7 +39,7 @@ A wish is a line in the dance's text, before the first dancer:
 | Kind | What it does | As in |
 |---|---|---|
 | `later`, `earlier` | a key pose comes so many frames later or earlier; on frames, those after `at`, or bars and beats. For a part alone it begins later than the others: overlap | `later 6` · `later 6 at 2703` |
-| `hold` | a written moving hold is so many frames longer; below 0 shorter | `hold 12` |
+| `moving-hold` | that of a written move is so many frames longer; below 0 shorter | `moving-hold 12` |
 | `time` | what was seen in some frames is seen in others: a tsume shorter or longer. Bars and beats do too: `time 29.3-29.4 to 29.3.2-29.4` | `time 2695-2711 to 2698-2708` |
 | `place` | elsewhere, by metres: `left` `right` `front` `back` of the stage as the audience sees it, `up` `down`, `own-left` ... as she faces, `along` her path or `beside` it. `hips place down` sinks her over feet that stay; with an arm or a leg its hand or foot moves | `place left 0.1 down 0.03` |
 | `turn` | turned further, in degrees, about `up` (to the audience's left; below 0 to its right), `left` or `front` of the stage, or `own-up` ...; or `turn audience`. `about` a frame turns her path round where she is then | `turn 15` · `turn 10 own-front` |
@@ -75,7 +75,7 @@ Tried on Build 1, which has much walking and turning in it, for all three. Up to
 | Kind | Fine up to | Beyond that |
 |---|---|---|
 | `later`, `earlier` | 8 frames in a stretch of 160 | 20: up to 1.4 times her pace. 40: up to 2 times, which looks hurried. Beyond 3 times refused |
-| `hold` | 8 frames between key poses 40 frames apart | the way to the next pose becomes so much faster: 1.6 times her pace at 8 |
+| `moving-hold` | 8 frames between key poses 40 frames apart | the way to the next pose becomes so much faster: 1.6 times her pace at 8 |
 | `place` of the body | 0.2 m | 0.3 m: a foot that stands over the end of the change stays 30 cm behind. Where a leg is too short by a quarter: refused |
 | `place` of the hips | 0.35 m down; up next to nothing, as her legs are almost straight | |
 | `place` of a hand | 0.08 m up | 0.15 m: a shoulder too high, the hand 2 cm short. To the front from 0.1 m on hands fall short by 8 cm and arms get into clothes |
@@ -97,7 +97,7 @@ A file here with one `struct kind` in it, and its name in the list at the top of
 |---|---|
 | `change.c` | takes the command, finds the lines, works on each dancer in each outfit, says what was done |
 | `kinds.c` | the list of kinds, and what they share |
-| `time.c`, `elsewhere.c`, `turn.c`, `size.c`, `mirror.c`, `take.c` | the kinds: `later`, `earlier`, `hold` and `time`; `place`; `turn`; `size`, `steps` and `arc`; `mirror`; `take` |
+| `time.c`, `elsewhere.c`, `turn.c`, `size.c`, `mirror.c`, `take.c` | the kinds: `later`, `earlier`, `moving-hold` and `time`; `place`; `turn`; `size`, `steps` and `arc`; `mirror`; `take` |
 | `when.c` | in which frames a change is there, and how much of it |
 | `sudden.c` | whether it comes or goes so fast that it is a jump |
 | `lay.c` | lays it on her: the parts that are asked for, joints, hips and legs |

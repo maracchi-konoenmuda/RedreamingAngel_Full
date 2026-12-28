@@ -206,15 +206,14 @@ void say_as_line(const struct move_text *move)
     if (move->held != NO_FRAME) printf("moving-hold  %d\n", move->held);
 }
 
-static bool is_open(const char *said) { return !*said || !strcmp(said, LEFT_OPEN); }
 static void say_as_meant(const struct cast *cast, const struct move_text *move, bool is_written)
 {
     double at = (move->frames.last / (double)FRAMES_A_SECOND - cast->text->first_bar) * cast->text->tempo / 60;    /* of the key pose, in beats */
     int bar = (int)floor(at / cast->text->beats);
     printf("%s\n", move->name);
     printf("  frames %d to %d, %.2f beats, to the key pose in bar %d at beat %.1f\n", move->frames.first, move->frames.last, (move->frames.last - move->frames.first) / cast->beat, bar + 1, at - bar * cast->text->beats + 1);
-    if (!is_open(move->tells)) printf("  the key pose tells: %s\n", move->tells);
-    if (is_open(move->name) || is_open(move->tells)) printf("  not filled in yet: %s%s%s\n", is_open(move->name) ? "what she does" : "", is_open(move->name) && is_open(move->tells) ? ", and " : "", is_open(move->tells) ? "what the key pose tells" : "");
+    if (!is_left_open(move->tells)) printf("  the key pose tells: %s\n", move->tells);
+    if (is_left_open(move->name) || is_left_open(move->tells)) printf("  not filled in yet: %s%s%s\n", is_left_open(move->name) ? "what she does" : "", is_left_open(move->name) && is_left_open(move->tells) ? ", and " : "", is_left_open(move->tells) ? "what the key pose tells" : "");
     if (!is_written) return;
     printf("  the text: lead %s", PART_WORDS[move->lead]);
     if (move->held != NO_FRAME) printf(", moving hold until %d", move->held);

@@ -3,26 +3,21 @@
  * Out:    where the points of her body and arms are, which of the arms' are in her and where the way out is; and her chest and arms laid on her dance again
  * Test:   tests/3_clear/test_chest.c */
 #include "shots.h"
+#include "agreed.h"
 #include "memory.h"
 #include <stdlib.h>
 #include <string.h>
 
 static const double NEAR_ENOUGH = 0.07;                      /* m; further from her surface nothing is taken for in her */
 enum { RUN_IN = 90 };                                        /* frames before; after them nothing is left of how the lagging began */
-enum { EDGE = 12 };                                          /* frames in which the section goes over into what is there, as in carrying over */
 
 /* ---- What of her it is ---- */
 
-static bool ends_in(const char *name, const char *end)
-{
-    size_t a = strlen(name), b = strlen(end);
-    return a >= b && !strcmp(name + a - b, end);
-}
-static bool moves_torso(const char *bone) { return strstr(bone, "_Chest") || strstr(bone, "Spine") || ends_in(bone, "Neck") || strstr(bone, "_Pelvis") || ends_in(bone, "Pelvis"); }
+static bool moves_torso(const char *bone) { return strstr(bone, "_Chest") || strstr(bone, "Spine") || name_ends(bone, "Neck") || strstr(bone, "_Pelvis") || name_ends(bone, "Pelvis"); }
 static bool moves_chest(const char *bone) { return strstr(bone, "_Chest_Cj_") != NULL; }
 static bool moves_left(const char *bone) { return moves_chest(bone) && strstr(bone, "_L_"); }
 static bool moves_right(const char *bone) { return moves_chest(bone) && strstr(bone, "_R_"); }
-static bool moves_upper(const char *bone) { return ends_in(bone, "UpperArm") || strstr(bone, "_UpArm"); }
+static bool moves_upper(const char *bone) { return name_ends(bone, "UpperArm") || strstr(bone, "_UpArm"); }
 static bool moves_arm(const char *bone)
 {
     static const char *const ON_BODY[] = { "UpperArm", "Forearm", "Hand", "Finger" }, *const HANGS_ON_IT[] = { "_UpArm", "_ForeArm", "_Forearm", "_Elbow" };
@@ -37,16 +32,9 @@ static bool moves_arm(const char *bone)
 
 struct vec bone_in(const struct pose *pose, int bone) { const struct matrix *m = &pose->places[bone]; return (struct vec){ m->row[0][3], m->row[1][3], m->row[2][3] }; }
 
-static int bone_called(const struct character *her, const char *name)
-{
-    for (uint32_t i = 0; i < her->bone_count; i++) { const char *is = name_on_body(her->bones[i].name); if (is && !strcmp(is, name)) return (int)i; }
-    return -1;
-}
-
 /* Which way she looks as she was built: from her feet to her toes. */
 static bool find_ways(struct shots *s)
 {
-    static const struct clip NOTHING_MOVES = { .rate = 1, .length = 1 };
     static const char *const FEET[SIDES] = { "L Foot", "R Foot" }, *const TOES[SIDES] = { "L Toe0", "R Toe0" };
     struct pose built;
     struct vec ahead = { 0 };
@@ -55,7 +43,7 @@ static bool find_ways(struct shots *s)
     pose_place(s->her, (struct spot){ 0 }, &built);
     bool whole = true;
     for (int side = 0; side < SIDES; side++) {
-        int foot = bone_called(s->her, FEET[side]), toe = bone_called(s->her, TOES[side]);
+        int foot = character_bone_of_body(s->her, FEET[side]), toe = character_bone_of_body(s->her, TOES[side]);
         if (foot < 0 || toe < 0) { whole = false; break; }
         ahead = plus(ahead, minus(bone_in(&built, toe), bone_in(&built, foot)));
     }
@@ -146,7 +134,6 @@ int shot_find_within(const struct shots *s, const struct shot *shot, const struc
 }
 /* ---- From her dance and back into it ---- */
 
-static struct quat quat_of(struct turn t) { return unit_quat((struct quat){ t.x, t.y, t.z, t.w }); }
 
 static void take_shots(struct shots *s)
 {
@@ -183,7 +170,7 @@ static void take_shots(struct shots *s)
             skin_place(&s->body.skin, shot->pose.places, k.moved, shot->body);
             skin_place(&s->arms, shot->pose.places, k.moved, shot->arms);
             for (int side = 0; side < SIDES; side++) for (int i = 0; i < ARM_PARTS; i++)
-                shot->arm_was[side][i] = s->arm_bones[side][i] < 0 ? NO_TURN : quat_of(shot->pose.placed[s->arm_bones[side][i]].turn);
+                shot->arm_was[side][i] = s->arm_bones[side][i] < 0 ? NO_TURN : turn_exactly(shot->pose.placed[s->arm_bones[side][i]].turn);
         }
         work_end(&k);
     }
@@ -204,7 +191,7 @@ static void lay_turn(float *keys, int frame, struct turn turn, double share)
 {
     if (!keys) return;
     float *key = keys + (size_t)frame * 4;
-    struct quat was = { key[0], key[1], key[2], key[3] }, q = near_to(share < 1 ? mix_quats(was, quat_of(turn), share) : quat_of(turn), was);
+    struct quat was = { key[0], key[1], key[2], key[3] }, q = near_to(share < 1 ? mix_quats(was, turn_exactly(turn), share) : turn_exactly(turn), was);
     key[0] = (float)q.x, key[1] = (float)q.y, key[2] = (float)q.z, key[3] = (float)q.w;
 }
 
@@ -220,11 +207,11 @@ void shots_lay_on_dance(struct shots *s, double *goes_out[SIDES])
         for (int k = 0; k < CHEST_BONES; k++) { place[k] = tracks_keys(t, c->bones[k], TRACK_POSITION); turn[k] = tracks_keys(t, c->bones[k], TRACK_TURN); }
         for (int f = 0; f < s->count; f++) {
             const struct placement *placed = s->of[f].pose.placed;
-            int from_first = first ? f + 1 : EDGE + 1, from_last = first + s->count - 1 == last ? EDGE + 1 : s->count - f;
-            double share = eased(min(from_first, from_last) / (EDGE + 1.0));
+            int from_first = first ? f + 1 : OVER_AT_ENDS + 1, from_last = first + s->count - 1 == last ? OVER_AT_ENDS + 1 : s->count - f;
+            double share = eased(min(from_first, from_last) / (OVER_AT_ENDS + 1.0));
             lay_turn(parent, first + f, placed[c->parent].turn, share);
             for (int k = 0; k < CHEST_BONES; k++) { lay_place(place[k], first + f, placed[c->bones[k]].position, share); lay_turn(turn[k], first + f, placed[c->bones[k]].turn, share); }
-            for (int i = 0; i < ARM_PARTS && goes_out[side][f] >= 1e-5; i++) if (s->arm_bones[side][i] >= 0) lay_turn(arm[i], first + f, placed[s->arm_bones[side][i]].turn, share);
+            for (int i = 0; i < ARM_PARTS && goes_out[side][f] >= IS_BESIDE; i++) if (s->arm_bones[side][i] >= 0) lay_turn(arm[i], first + f, placed[s->arm_bones[side][i]].turn, share);
         }
     }
 }
