@@ -141,6 +141,9 @@ moving-hold  5700
 #   change 2640-2800 Eldreda hands palm up fingers own-back+up
 # A hand that somebody holds stays where it was before all lines, however those above it move the rest of her:
 #   change 2640-2800 Eldreda right-arm held
+# And look says whom or what she looks at, her eyes first and then her head: audience, left-hand, right-hand, down, another dancer, or read, as it was. Behind it may
+# stand how far her face points beside it, as the audience sees it, while her eyes stay on it:
+#   change 2640-2800 Eldreda head look audience left 20 up 5
 # In a text that came out of that, "changed" and "changed-by" say what is in the dance, "made" from which dance frames were
 # made, and "chest-done" where the chest goes along already; no hand writes these.
 #
@@ -177,8 +180,6 @@ change     520-800  Dracaene  hips,chest stand MC_Idle_Loop at 560-680 comes 40 
 change     520-1165 Eldreda   head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
 change     520-1255 Lindverne head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
 change     520-800  Dracaene  head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 40
-# With her back upright again, Eldreda would look up at the ceiling and not at her hand.
-change     520-1165 Eldreda   head       turn -6 own-left comes 40 goes 30
 # Lindverne holds both hands together at the throat, wrist beside wrist. They were read as crossed, and the forearms went through each other as she turned. So the pose is set
 # right where she stands turned, and stays with the chest from the start. In the bow her right fist is hidden behind her; it stays at the throat until it is seen again.
 change     330-385  Lindverne left-arm   place own-left 0.052 up 0.02 own-front 0.018 comes 14 goes 14
@@ -209,12 +210,10 @@ change     2000-2066 Eldreda   right-arm  size 0 about 2016 comes 16 goes 18
 # It trails a little as she turns to the audience.
 change     2018-2060 Eldreda   right-arm  turn 10 up comes 14 goes 14
 # As Eldreda sways to one side in Verse 1 the reading turns her too far from the audience: hips and chest by some 25 degrees where both arms reach over, and later, with
-# a fist beside each cheek, the chest alone by some 9, as wide as the dancer's hips and shoulders are in the picture. Her head and the arms that reach over stay as they were.
+# a fist beside each cheek, the chest alone by some 9, as wide as the dancer's hips and shoulders are in the picture. The arms that reach over stay where they were.
 change     1270-1360 Eldreda   hips       turn 24 up comes 20 goes 20
-change     1270-1360 Eldreda   head       turn -24 up comes 20 goes 20
 change     1276-1360 Eldreda   arms       turn -20 up comes 20 goes 20
 change     1460-1650 Eldreda   chest      turn 9 up comes 14 goes 20
-change     1460-1650 Eldreda   head       turn -9 up comes 14 goes 20
 change     1455-1650 Eldreda   right-arm  place left 0.03 up 0.05 comes 14 goes 20
 change     1460-1650 Eldreda   left-arm   place right 0.04 up 0.05 comes 14 goes 20
 # The left arm that reaches up at the side was read going up behind her head, which pushed her collar against the cheek.
@@ -355,6 +354,32 @@ change     2150-2214 Lindverne left-arm   turn 26 own-left comes 24 goes 20
 change     2202-2230 Lindverne left-arm   place up 0.13 comes 9 goes 9
 change     2202-2230 Lindverne right-arm  place up 0.13 front 0.06 comes 9 goes 9
 change     2060-2208 Lindverne right-arm  held comes 14 goes 16
+# As the dancers do in the video, all three look at the audience nearly all the time, wherever hips and chest go; not in the bows of Eldreda and Dracaene, and not while
+# the two at the sides look up past the hand that they hold high. The rehearsal was filmed from low down, so whoever looked into the lens would look at the floor before the audience.
+# The long lines have them look there; the short ones on top say where the face points elsewhere, or the chin goes up, while the eyes stay on the audience as far as they can.
+# They stand below all lines that move the body, as they go by how hips and chest are then.
+change     293-346    Eldreda    head       look audience up 4 by 0.8 comes 23 goes 22
+change     1146-2170  Eldreda    head       look audience up 4 comes 26 goes 24
+change     1490-1620  Eldreda    head       look audience up 8
+change     1688-1720  Eldreda    head       look audience up 14 comes 10 goes 10
+change     1720-1772  Eldreda    head       look audience right 25 up 12
+change     1808-1912  Eldreda    head       look audience left 32 up 10 comes 26 goes 24
+change     1922-2000  Eldreda    head       look audience left 18 up 4 comes 22 goes 24
+change     2090-2150  Eldreda    head       look audience up 13
+change     2190-2262  Eldreda    head       look audience right 45 up 12 comes 26
+change     300-352    Lindverne  head       look audience up 4 by 0.8 comes 20 goes 24
+change     1230-2262  Lindverne  head       look audience up 4 comes 32
+change     1646-1684  Lindverne  head       look audience up 14
+change     2026-2070  Lindverne  head       look audience left 12 up 4
+change     2096-2150  Lindverne  head       look audience up 13
+change     286-400    Dracaene   head       look audience up 4 by 0.85 comes 36 goes 24
+change     590-650    Dracaene   head       look audience up 4 by 0.7 comes 22 goes 24
+change     688-756    Dracaene   head       look audience up 4 by 0.8 comes 18 goes 18
+change     808-2170   Dracaene   head       look audience up 4 comes 24 goes 24
+change     1224-1294  Dracaene   head       look audience right 25 up 6 comes 22
+change     1852-2024  Dracaene   head       look audience left 30 up 8 comes 26 goes 26
+change     2096-2150  Dracaene   head       look audience up 13
+change     2196-2262  Dracaene   head       look audience up 13 comes 24
 
 # Chorus 2 goes like chorus 1: the choreography is the same, and chorus 1 was read more surely. What is wished for chorus 1 does not
 # come along by itself; say it here once more. Its faces are said to be the same in the file beside this one that ends in .faces.

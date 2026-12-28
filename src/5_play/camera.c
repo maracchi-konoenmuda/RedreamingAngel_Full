@@ -3,6 +3,7 @@
  * Out:    where its eye is and which way it looks
  * Test:   tests/5_play/test_camera.c */
 #include "camera.h"
+#include "agreed.h"
 #include <math.h>
 
 static const float QUARTER = 1.57079633f;           /* 90 degrees */
@@ -14,7 +15,7 @@ static const float TOO_NEAR = 0.1f;                 /* m; what is written at suc
 
 const float CAMERA_VIEW_DEGREES = 35;               /* narrow, so that bodies are not stretched at the edges */
 /* From the audience, at the height of its eyes; all three and the room for their steps are in the picture. */
-const struct camera CAMERA_START = { .target = { 0, 1, 0 }, .tilt = 0.09f, .distance = 8 };
+const struct camera CAMERA_START = { .target = { 0, LOOKED_AT_UP, 0 }, .tilt = AUDIENCE_TILT, .distance = AUDIENCE_DISTANCE };
 
 static float between(float low, float value, float high) { return value < low ? low : value > high ? high : value; }
 
