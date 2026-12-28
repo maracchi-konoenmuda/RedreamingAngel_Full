@@ -1,9 +1,9 @@
 # 7_flow: how the moves of a section flow
 
 - **In:** a section, by its number or its name; the dance's text file from `dances/`, with what it says of the moves; from `data/` the files of the three and of their dance, in both outfits
-- **Out:** a matrix of each move: a column for each dancer, and rows for the way from one key pose to the next, for each part of her body and for each thing that hangs on her. Beside it stands what the text says of the move, and where the two differ
+- **Out:** the moves of the section as one matrix on a screen or two: a row for each move, a column for each word. On asking, all of one move: a column for each dancer, and rows for the way from one key pose to the next, for each part of her body and for each thing that hangs on her. Both say where the text and the dance differ
 
-    build\flow.exe <section>|all [--dance <file>] [--data <folder>] [--against <another dance's text>] [--into <file>]
+    build\flow.exe <section>|all [--move "<what she does>"|--whole] [--dance <file>] [--data <folder>] [--against <another dance's text>] [--into <file>]
 
 Without a section it lists them all. A name with a blank in it goes in quotes: `build\flow.exe "Drop 1"`. It takes about 1 s for one section, 1.5 s for two versions of one, and 3 s for the whole song.
 
@@ -28,7 +28,27 @@ Moves stand in the order of the dance. No two are called the same. `open` in pla
 
 `carry.exe` and `clear.exe` copy these lines as they are.
 
-## What it says
+## The matrix
+
+One row for each move, no wider than a console of 160 letters. Lead and key pose are those of the text, all else is measured:
+
+| Column | What it holds |
+|---|---|
+| frames, key pose | from the key pose before to its own, and in which bar and at which beat that one lies |
+| what she does | cut between two words if it is long |
+| lead | the part that is to be seen first |
+| last to begin | the last part of all, and how many frames after the lead |
+| wind-back, breakdown | the part, `l`eft or `r`ight, and how much of its way it goes back, or how many legs it is from the straight way |
+| tame, settle | how many frames |
+| tsume, moving hold | from which frame until which. `none clear`: she is about as fast all through the move |
+
+A word stands for all of the dancers. `~` behind it: somebody goes otherwise by more than 3 frames, and who and how stands below. The word is then the one that most of them agree with. Only frames count for that: a wind-back at the same time by another part has no `~`. `*` behind it: it is measured otherwise than the text says, on somebody at least.
+
+Below the matrix stand, in this order: who goes otherwise; what the key poses tell; **swing over the whole section**, for each thing on each dancer how late it is, how far from hanging straight down on average and at most, and how many frames it takes to rest after the tsume that ends in the longest moving hold; what text and measurement disagree about; patterns to look at; and of a move that is `like` another, or with `--against`, what is more than 3 frames apart, `here | there (difference)`, counted in the frames of this dance's tempo. Of the other dance's swing it tells what is late otherwise over the whole section. Of Moonlit it only tells what differs from the default outfit.
+
+`--move "<what she does>"` tells all of that one move, as below. Its frames as they stand in the first column do too: `--move 5155-5175`. `--whole` tells all of every move, and names what the dance does not move. If no move is called so, it ends with 3.
+
+## All of one move
 
 | Row | What it means |
 |---|---|
@@ -47,7 +67,7 @@ Moves stand in the order of the dance. No two are called the same. `open` in pla
 | swing: from hanging | how far it is from hanging straight down, on average and at most. What is built to stand out sideways is always far from it |
 | swing: at rest | how many frames after the tsume it comes to rest. `-`: there is no moving hold, so the next move takes it from where it is. `goes on`: it does not come to rest in the moving hold |
 
-Speeds and ways are in lengths of her own leg, so that size makes no difference, and times in frames and in beats of the dance's own tempo. Moonlit has a column of its own only if the body goes otherwise in it, by more than a frame. Of what hangs, Moonlit's rows are those that the default outfit does not have or in which they differ. Things are named by the cloth settings in the character's file; those that the dance does not move are named at the end.
+Speeds and ways are in lengths of her own leg, so that size makes no difference, and times in frames and in beats of the dance's own tempo. Moonlit has a column of its own only if the body goes otherwise in it, by more than a frame. Of what hangs, Moonlit's rows are those that the default outfit does not have or in which they differ. Things are named by the cloth settings in the character's file; those that the dance does not move are named at the end by `--whole`, and counted without it.
 
 `DIFFERENT lead`, `DIFFERENT key pose` and `DIFFERENT moving hold` say where text and dance do not say the same. A key pose agrees anywhere between the end of the tsume and where she is slowest, as she settles into it all that time.
 
@@ -94,11 +114,12 @@ The owner has not been asked about any of these. They were chosen on Drop 1, the
 | the latest answer of what hangs | 1 beat | later it answers to another move | `hangs.c` |
 | turns as its carrier does | from 0.5 on, 1 being best | below it the lateness is chance | `hangs.c` |
 | at rest | within 5 degrees of where it is in the last quarter of the moving hold | | `hangs.c` |
+| told in the matrix as going otherwise | more than 3 frames, a twentieth of a second; for Moonlit's swing also more than 5 degrees | three of different size are up to that far apart all the time in one and the same clip | `apart.h`, `swing_table.c` |
 | a proposed move | 0.7 beats or longer | what is shorter is a part of a move | `propose.c` |
 
 ## `--into`: for other programs
 
-A text file in UTF-8, tabs between the columns, one value a line, and a first line with the names of the columns:
+Always all of the section, whatever is shown of it. A text file in UTF-8, tabs between the columns, one value a line, and a first line with the names of the columns:
 
     section  move  beside  first  last  dancer  outfit  part  measure  value
 
@@ -133,7 +154,12 @@ Of wind-back and breakdown each measure begins with that word, as in `breakdown,
 | `hangs.c` | finds in them how late things swing, how far, and when they rest |
 | `matrix.c` | puts both together for each dancer in each outfit |
 | `propose.c` | proposes moves where none are written |
-| `say.c` | tells a matrix, the differences between two, and where text and dance differ |
+| `overview.c` | tells all moves as one matrix, and what stands below it |
+| `swing_table.c` | the small table of how all that hangs swings |
+| `apart.c` | what is more than a few frames apart in two moves; wraps long lines |
+| `say.c` | tells all of one move, and the differences between two |
+| `differs.c` | where text and dance differ, and patterns to look at |
+| `alike.c` | what is the same in two columns, so that it is told once |
 | `into.c` | writes it for other programs |
 
 The lines are read by `dance_moves.c` of [`src/shared/`](../shared/README.md); where bones are at a moment is worked out by `pose.c` there, as in the review room.

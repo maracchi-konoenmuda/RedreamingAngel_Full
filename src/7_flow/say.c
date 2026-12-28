@@ -3,6 +3,8 @@
  * Out:    tables and sentences on the console. Where text and dance differ it says so, and never that one of them is wrong
  * Test:   tests/7_flow/test_flow.c */
 #include "say.h"
+#include "alike.h"
+#include "differs.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,54 +12,7 @@
 
 enum { WORD_ROOM = 64, FIRST_COLUMN = 31, COLUMN = 25, WIDE_COLUMN = 46 };    /* letters */
 
-/* ---- What is the same is told once ---- */
-
-/* A frame more or less is not seen. */
-static bool near_by(int a, int b) { return a == b || (a != NO_FRAME && b != NO_FRAME && abs(a - b) <= 1); }
-static bool same_way(const struct way_off *a, const struct way_off *b) { return near_by(a->frame, b->frame) && (a->frame == NO_FRAME || (a->part == b->part && a->side == b->side && fabs(a->much - b->much) < 0.05)); }
-static bool same_cell(const struct cell *a, const struct cell *b) { return near_by(a->begins, b->begins) && (a->begins == NO_FRAME || fabs(a->fast - b->fast) < 0.1); }
-bool same_body(const struct column *a, const struct column *b)
-{
-    const struct phases *p = &a->body, *q = &b->body;
-    if (!a->is_there || !b->is_there || a->is_statue != b->is_statue) return false;
-    for (int part = 0; part < BODY_PARTS; part++) if (!same_cell(&p->parts[part], &q->parts[part])) return false;
-    for (int side = 0; side < SIDES; side++) if (p->feet[side].is != q->feet[side].is || !near_by(p->feet[side].frame, q->feet[side].frame)) return false;
-    return p->is_tsume_clear == q->is_tsume_clear && near_by(p->tsume.first, q->tsume.first) && near_by(p->tsume.last, q->tsume.last) && fabs(p->fast - q->fast) < 0.1 && near_by(p->key_pose, q->key_pose)
-        && near_by(p->last_at, q->last_at) && near_by(p->quiet.first, q->quiet.first) && near_by(p->quiet.last, q->quiet.last) && same_way(&p->wind_back, &q->wind_back) && same_way(&p->breakdown, &q->breakdown);
-}
-
-static const struct hang_cell *thing_called(const struct column *c, const char *name)
-{
-    for (int i = 0; i < c->hang_count; i++) if (c->hangs[i].name && !strcmp(c->hangs[i].name, name)) return &c->hangs[i];
-    return NULL;
-}
-bool same_hanging(const struct column *c, const struct column *defaults, int i)
-{
-    const struct hang_cell *a = &c->hangs[i], *b = thing_called(defaults, a->name);
-    return b && a->is_late_known == b->is_late_known && a->late == b->late && a->rests == b->rests && a->rest == b->rest && fabs(a->mean - b->mean) < 0.5 && fabs(a->most - b->most) < 0.5;
-}
-
-const struct column *same_dancer(const struct cast *cast, int dancer, int outfit, const struct cast *other, const struct flow_matrix *that)
-{
-    for (int i = 0; i < other->text->dancer_count; i++)
-        if (!strcmp(cast->text->dancers[dancer].name, other->text->dancers[i].name)) return that->columns[i][outfit].is_there ? &that->columns[i][outfit] : NULL;
-    return NULL;
-}
-
-/* The columns that are told: Moonlit only if her body goes otherwise in it. */
-static bool is_told(const struct cast *cast, const struct flow_matrix *m, int dancer, int outfit)
-{
-    const struct column *c = &m->columns[dancer][outfit];
-    return dancer < cast->text->dancer_count && c->is_there && (outfit == OUTFIT_DEFAULT || !same_body(c, &m->columns[dancer][OUTFIT_DEFAULT]));
-}
-static void name_her(const struct cast *cast, int dancer, int outfit, char name[2 * TEXT_ROOM])
-{
-    sprintf_s(name, 2 * TEXT_ROOM, "%s%s", cast->text->dancers[dancer].name, outfit == OUTFIT_MOONLIT ? ", Moonlit" : "");
-}
-
 /* ---- The body ---- */
-
-static const char *side_of(int part, int side) { return part < PART_ARMS ? "" : side == LEFT ? " l" : " r"; }
 
 typedef void tell(double beat, const struct column *c, int which, char word[WORD_ROOM]);    /* which: part of the body, or foot */
 
@@ -154,7 +109,7 @@ static void say_row(const char *head, const struct cast *cast, const struct flow
     printf("  %-*s", FIRST_COLUMN, head);
     for (int i = 0; i < cast->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) if (is_told(cast, m, i, outfit)) {
         const struct column *c = &m->columns[i][outfit], *beside = that ? same_dancer(cast, i, outfit, other, that) : NULL;
-        char here[WORD_ROOM], there[WORD_ROOM], word[2 * TEXT_ROOM + 2 * WORD_ROOM];
+        char here[WORD_ROOM], there[WORD_ROOM], word[HER_NAME_ROOM + 2 * WORD_ROOM];
         if (!tell) name_her(cast, i, outfit, word);
         else if (that && !beside) strcpy_s(word, sizeof word, "she is not there");
         else if (that && tell == tell_part) tell_both_parts(cast->beat, c, other->beat, beside, which, word);
@@ -198,7 +153,7 @@ static void say_things(const struct cast *cast, const struct flow_matrix *m, con
     printf("  %-*s%-*s%-*s%s\n", FIRST_COLUMN, "Swing", COLUMN, that ? "late, here | there" : "late", COLUMN, "from hanging, degrees", "at rest after the tsume");
     for (int i = 0; i < cast->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) {
         const struct column *c = &m->columns[i][outfit], *beside = that ? same_dancer(cast, i, outfit, other, that) : NULL;
-        char name[2 * TEXT_ROOM], late[WORD_ROOM], rest[WORD_ROOM], from[WORD_ROOM];
+        char name[HER_NAME_ROOM], late[WORD_ROOM], rest[WORD_ROOM], from[WORD_ROOM];
         bool named = false;
         for (int k = 0; c->is_there && k < c->hang_count; k++) {
             const struct hang_cell *h = &c->hangs[k];
@@ -226,57 +181,20 @@ void say_hanging(const struct cast *cast, const struct flow_matrix *m)
     printf("\n");
 }
 
-void say_not_keyed(const struct cast *cast)
+void say_not_keyed(const struct cast *cast, bool is_whole)
 {
+    int still = 0;
     for (int i = 0; i < cast->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) {
         const struct dancer *d = &cast->dancers[i][outfit];
-        char name[2 * TEXT_ROOM];
+        char name[HER_NAME_ROOM];
         int count = 0;
         name_her(cast, i, outfit, name);
         if (!d->is_there && (outfit == OUTFIT_DEFAULT || cast->text->dancers[i].outfit)) printf("%s was not measured: %s\n", name, d->why);
-        for (int k = 0; d->is_there && k < d->thing_count; k++) if (!d->things[k].strand_count) printf(count++ ? ", %s" : "%s: the dance keys nothing of %s", count ? d->things[k].name : name, d->things[k].name);
+        for (int k = 0; d->is_there && k < d->thing_count; k++) if (!d->things[k].strand_count && !is_whole) still++;
+        else if (!d->things[k].strand_count) printf(count++ ? ", %s" : "%s: the dance keys nothing of %s", count ? d->things[k].name : name, d->things[k].name);
         if (count) printf("\n");
     }
-}
-
-/* ---- Text against dance ---- */
-
-static void say_lead_apart(const struct flow_matrix *m, const struct phases *p, const char *name, bool *apart)
-{
-    const char *written = PART_WORDS[m->move.lead];
-    const struct cell *cell = &p->parts[m->move.lead];
-    if (p->lead_at == NO_FRAME || cell->leads) return;
-    if (cell->begins == NO_FRAME) printf("  DIFFERENT lead: by the text %s, which hardly move on %s; there it is %s.\n", written, name, PART_WORDS[p->lead]);
-    else printf("  DIFFERENT lead: by the text %s; on %s it is %s, %d frames before.\n", written, name, PART_WORDS[p->lead], cell->begins - p->lead_at);
-    *apart = true;
-}
-static void say_key_pose_apart(const struct cast *cast, const struct flow_matrix *m, const struct phases *p, const char *name, bool *apart)
-{
-    int written = m->move.frames.last, held = m->move.held;
-    if (p->lead_at == NO_FRAME) return;
-    if (!agrees_on_key_pose(p, written, cast->beat)) {
-        if (p->key_pose == NO_FRAME) printf("  DIFFERENT key pose: by the text it is at %d; %s does not slow down there.\n", written, name);
-        else printf("  DIFFERENT key pose: by the text it is at %d; %s settles from %d to %d.\n", written, name, min(p->tsume.last, p->key_pose), p->key_pose);
-        *apart = true;
-    }
-    if (held != NO_FRAME && !agrees_on_hold(p, held, cast->beat)) {
-        if (p->quiet.first == NO_FRAME) printf("  DIFFERENT moving hold: by the text it goes until %d; %s has none.\n", held, name);
-        else printf("  DIFFERENT moving hold: by the text it goes until %d; on %s until %d.\n", held, name, p->quiet.last);
-        *apart = true;
-    }
-}
-
-/* What looks like a fault of GLOSSARY.md is only named, with its numbers. */
-static void say_patterns(const struct flow_matrix *m, const struct column *c, const char *name)
-{
-    const struct phases *p = &c->body;
-    if (p->is_cardboard) printf("  To look at: Cardboard on %s? Every part begins within %d frames, and they stop together too.\n", name, p->last_at - p->lead_at);
-    if (p->is_dominoes) {
-        printf("  To look at: Dominoes on %s? Every part begins the same wait after the one before:", name);
-        for (int part = 0; part < BODY_PARTS; part++) if (p->parts[part].begins != NO_FRAME) printf(" %s %+d", PART_WORDS[part], p->parts[part].begins - p->lead_at);
-        printf(".\n");
-    }
-    if (c->is_statue) printf("  To look at: Statue on %s? In the moving hold until %d nothing moves, no hair and no clothes either.\n", name, m->move.held);
+    if (still) printf("The dance keys nothing of %d other things that could hang; --whole names them.\n", still);
 }
 
 /* ---- A move ---- */
@@ -309,7 +227,7 @@ void say_move(const struct cast *cast, const struct flow_matrix *m, bool is_writ
         { "lead, and when it begins", tell_lead, 0 }, { "last to begin, after the lead", tell_last, 0 }, { "wind-back", tell_wind_back, 0 }, { "tame", tell_tame, 0 }, { "tsume, and how fast", tell_tsume, 0 },
         { "breakdown", tell_breakdown, 0 }, { "settle", tell_settle, 0 }, { "key pose", tell_key_pose, 0 }, { "moving hold", tell_quiet, 0 }, { "left foot", tell_foot, LEFT }, { "right foot", tell_foot, RIGHT },
     };
-    bool apart = false, any = false;
+    bool any = false;
     say_as_meant(cast, &m->move, is_written);
     for (int i = 0; i < cast->text->dancer_count; i++) {
         for (int outfit = 0; outfit < OUTFITS; outfit++) any |= m->columns[i][outfit].is_there;
@@ -321,17 +239,8 @@ void say_move(const struct cast *cast, const struct flow_matrix *m, bool is_writ
     printf("  Overlap: begins so many frames (beats) after the lead; *: to the eye with it. Then how fast, in lengths of her own leg a second; l, r: left or right\n");
     for (int part = 0; part < BODY_PARTS; part++) say_row(PART_WORDS[part], cast, m, NULL, NULL, tell_part, part);
     say_things(cast, m, NULL, NULL);
-    for (int i = 0; i < cast->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) if (is_told(cast, m, i, outfit)) {
-        const struct column *c = &m->columns[i][outfit];
-        char name[2 * TEXT_ROOM];
-        name_her(cast, i, outfit, name);
-        if (is_written) {
-            say_lead_apart(m, &c->body, name, &apart);
-            say_key_pose_apart(cast, m, &c->body, name, &apart);
-        }
-        say_patterns(m, c, name);
-    }
-    if (is_written && !apart) printf("  Lead and key pose are as the text says.\n");
+    if (is_written && !say_apart(cast, m, "  DIFFERENT ")) printf("  Lead and key pose are as the text says.\n");
+    say_patterns(cast, m, "  To look at: ");
     printf("\n");
 }
 

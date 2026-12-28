@@ -30,11 +30,21 @@ static int run_flow(const char *before, const char *options)
     read_into(written, sizeof written, HERE_NARROW "\\matrix.tsv");
     return code;
 }
-static int measure(const char *section)
+static int run_measure(const char *section, const char *shows)
 {
     char options[512];
-    sprintf_s(options, sizeof options, "%s --dance " HERE_NARROW "\\dance.txt --data " HERE_NARROW " --into " HERE_NARROW "\\matrix.tsv", section);
+    sprintf_s(options, sizeof options, "%s %s --dance " HERE_NARROW "\\dance.txt --data " HERE_NARROW " --into " HERE_NARROW "\\matrix.tsv", section, shows);
     return run_flow("", options);
+}
+static int measure(const char *section) { return run_measure(section, "--whole"); }
+
+/* As it comes without being asked for more: all moves as one matrix. Remembers the widest line of all runs. */
+static size_t widest;
+static int overview(const char *section)
+{
+    int code = run_measure(section, "");
+    for (const char *at = said; *at; at += at[strcspn(at, "\n")] == '\n') { size_t length = strcspn(at, "\n"); widest = max(widest, length); at += length; }
+    return code;
 }
 
 /* Whether one line of what it said holds all of these words. */
