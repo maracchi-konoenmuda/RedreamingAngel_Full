@@ -192,6 +192,30 @@ static void better_than_read(void)
     write_text(USUAL, "clips c\n");
 }
 
+/* A line that reaches over a border can be carried out only if both sections are made anew together. */
+static void tied_together(void)
+{
+    static const char TIED[] = "carry 0-479 earlier [One] kept\nchange 0-479 [One]\nclear 110-230 chest [One]\nswing 0-479 [One]\nclear 0-479 [One]\njoin 0-479 inside [One] kept\ncheck [One] kept\ncheck [Two] kept\n";
+    char text[1 << 14];
+    sprintf_s(text, sizeof text, "%schange 200-300 all body turn 5\n", USUAL);
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("Two") == 0 && !strcmp(list, TIED), "sections that a line ties together are made in one stretch, and each is checked");
+    check(strstr(said, "One to Two") && strstr(said, "are made together") && is_there(INTO "Two, made anew\\dance.txt"), "it says so, and the result bears the name that was asked for");
+    clear_results();
+    check(make("One") == 0 && !strcmp(list, TIED), "whichever of them is asked for");
+    clear_results();
+    check(make("--read One") == 0 && strstr(list, "read [One] kept\ncarry by One, made anew, read again [One]\nread [Two] kept\ncarry by One, made anew, read again 2 [Two] kept\nchange 0-479 [One]\nclear 110-230 chest [One]\n") == list, "the video is read anew for one after the other, and each is carried over before the change to all of them");
+    clear_results();
+    const char *once = make("all") == 0 ? strstr(list, "change") : NULL;
+    check(once && !strncmp(list, TIED, 100) && !strstr(once + 1, "change") && strstr(list, "carry earlier [Five]"), "of the whole dance too, and only once");
+    sprintf_s(text, sizeof text, "%schange 400-500 all body turn 5\nchange 60-239 all body turn 5\n", USUAL);
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("Two") == 0 && !strstr(list, "[One]") && !strstr(list, "[Three]"), "one that is accepted is tied to nothing, and neither is one that a line only touches");
+    write_text(USUAL, "clips c\n");
+}
+
 /* What lies there from another run, or belongs to one that is at work, is nobody's to delete. */
 static void what_others_left(void)
 {
@@ -257,6 +281,7 @@ int main(int count, char **word)
     all_of_them();
     reading_anew();
     better_than_read();
+    tied_together();
     what_others_left();
     if_a_step_fails();
     printf("%d passed, %d failed\n", passed, failed);

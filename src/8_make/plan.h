@@ -8,13 +8,18 @@
 enum tool { READ, CARRY, CHANGE, CLEAR, SWING, JOIN, TOOLS };
 enum { MOST_OF_A_SECTION = 9, MOST_STEPS = MOST_SECTIONS * (MOST_OF_A_SECTION + 1), MOST_SAID = 1024 };
 
+/* Sections that are made together, from the first of them to the last; mostly it is one. */
+struct tied { int first, last; };
+
 struct step {
     enum tool tool;
-    int section;
+    int section;                             /* the first of those that are made together */
+    int last_section;
     struct frames frames;                    /* of the timeline; its last before its first: those of the section */
     bool where_carried;                      /* instead of these: where the section was carried over at last */
     bool chest, earlier, inside;             /* options of clear, carry and join */
     bool across;                             /* over more than one section */
+    bool goes_on;                            /* carries over the section after one that was carried over just before, and made together with it */
     bool kept;                               /* what comes out is needed later on, as the next step changes it */
 };
 struct plan { int count; bool begins_kept; struct step steps[MOST_STEPS]; char says[MOST_SECTIONS][MOST_SAID]; };    /* says: of each section what stays, and why; "" if nothing does. begins_kept: the first step already changes what the run begins with */
@@ -22,8 +27,12 @@ struct plan { int count; bool begins_kept; struct step steps[MOST_STEPS]; char s
 /* By which movement a section is made. The dance's text names frames whose movement is better than their reading: there the bodies stay, unless the reading is asked for. */
 enum goes_by { BY_WHAT_IS_BETTER, BY_THE_READING, BY_A_NEW_READING };
 
-/* section: its place in the text. frames: of the whole dance. of: those of the section that are made anew. False if all of it is accepted, so that nothing may be. */
-bool plan_section(struct plan *plan, const struct dance_text *text, int section, int frames, enum goes_by by, struct frames *of);
+/* A line "change" that reaches over the border of two sections can be carried out only if both are made together. Says which these are for one section, and by which line; line: 0 if there is none.
+ * One that is accepted is not made anew, and so tied to nothing. */
+struct tied plan_tied(const struct dance_text *text, int section, int *line);
+
+/* sections: their places in the text. frames: of the whole dance. of: those of the sections that are made anew. False if all of it is accepted, so that nothing may be. */
+bool plan_sections(struct plan *plan, const struct dance_text *text, struct tied sections, int frames, enum goes_by by, struct frames *of);
 
 /* Once several sections are made: an arm that is in clothes right where two of them meet can give way only if both do. */
 void plan_across_borders(struct plan *plan, const struct dance_text *text, int frames);

@@ -61,14 +61,69 @@ static struct frames without_better(const struct dance_text *t, struct frames re
     return is_none(rest) ? rest : (struct frames){ rest.first + read.first, rest.last + read.first };
 }
 
-bool plan_section(struct plan *p, const struct dance_text *t, int section, int count, enum goes_by by, struct frames *made)
+static struct frames frames_of(const struct dance_text *t, struct tied s)
 {
-    char name[16], *says = p->says[section];
+    char name[16], why[REASON_ROOM];
+    struct frames first, last;
+    sprintf_s(name, sizeof name, "%d", s.first + 1);
+    result_frames(t, name, NULL, &first, why);
+    sprintf_s(name, sizeof name, "%d", s.last + 1);
+    result_frames(t, name, NULL, &last, why);
+    return (struct frames){ first.first, last.last };
+}
+
+struct tied plan_tied(const struct dance_text *t, int section, int *line)
+{
+    struct tied s = { section, section };
+    *line = 0;
+    for (int i = 0; i < t->change_count; i++) {
+        const struct frames is = frames_of(t, s), c = t->changes[i].frames;
+        const int next = c.first < is.first && c.last > is.first ? s.first - 1 : c.last > is.last && c.first < is.last ? s.last + 1 : -1;
+        if (next < 0 || next >= t->section_count || t->sections[next].accepted == ACCEPTED) continue;
+        if (!*line) *line = t->changes[i].line;
+        s = (struct tied){ min(s.first, next), max(s.last, next) };
+        i = -1;                                             /* the next section may be tied to another one by a line that was looked at already */
+    }
+    return s;
+}
+
+/* Which of the frames of are carried over, by the readings that the text names or by a new one. Says what stays, and why. */
+static struct frames what_is_carried(const struct dance_text *t, struct frames of, bool read_again, char *says)
+{
+    struct frames named = read_longest(t, of), carried = named;
+    if (carried.last - carried.first + 1 < LEAST_FRAMES) carried = read_again && of.last - of.first + 1 >= LEAST_FRAMES ? of : (struct frames){ 0, -1 };
+    if (is_none(carried) && is_none(named)) say(says, "  the bodies stay as they are: the dance's text names no reading of these frames\n");
+    else if (is_none(carried)) say(says, "  the bodies stay as they are: only %d to %d were read, and to carry something over takes %d frames\n", named.first, named.last, LEAST_FRAMES);
+    else {
+        if (carried.first > of.first) say(says, "  the bodies stay as they are from %d to %d: no reading is of these, or too short a one\n", of.first, carried.first - 1);
+        if (carried.last < of.last) say(says, "  the bodies stay as they are from %d to %d: no reading is of these, or too short a one\n", carried.last + 1, of.last);
+    }
+    return carried;
+}
+
+/* A section is read as a whole, and carry takes one reading at a time. So each is read and carried over by itself, and all that comes after is done to all of them. */
+static struct frames add_readings(struct plan *p, const struct dance_text *t, struct tied sections, struct frames of, int ends, bool kept)
+{
+    struct frames all = { 0, -1 };
+    for (int i = sections.first; i <= sections.last; i++) {
+        const struct frames whole = frames_of(t, (struct tied){ i, i }), part = { max(whole.first, of.first), min(whole.last, of.last) };
+        const struct frames carried = is_none(part) ? part : what_is_carried(t, part, true, p->says[sections.first]);
+        if (is_none(carried)) continue;
+        add(p, (struct step){ .tool = READ, .section = i, .last_section = i, .frames = OF_THE_SECTION });
+        add(p, (struct step){ .tool = CARRY, .section = i, .last_section = i, .frames = same(carried, (struct frames){ whole.first, min(whole.last, ends) }) ? OF_THE_SECTION : carried, .goes_on = !is_none(all) });
+        all = is_none(all) ? carried : (struct frames){ all.first, carried.last };
+    }
+    if (!is_none(all)) p->steps[p->count - 1].kept = kept;
+    return all;
+}
+
+bool plan_sections(struct plan *p, const struct dance_text *t, struct tied sections, int count, enum goes_by by, struct frames *made)
+{
+    const int section = sections.first, last = sections.last;
+    char *says = p->says[section];
     const bool read_again = by == BY_A_NEW_READING;
     int begins = dance_text_frame(t->begins), some_have_clips = 0;
-    struct frames whole;
-    sprintf_s(name, sizeof name, "%d", section + 1);
-    if (!result_frames(t, name, NULL, &whole, says)) return false;
+    struct frames whole = frames_of(t, sections);
     says[0] = 0;
     whole.last = min(whole.last, begins + count - 1);
     if (whole.first > whole.last) { say(says, "the dance is over before it"); return false; }
@@ -82,30 +137,23 @@ bool plan_section(struct plan *p, const struct dance_text *t, int section, int c
     if (of.first > whole.first) say(says, "  %d to %d are accepted, and stay\n", whole.first, of.first - 1);
     if (of.last < whole.last) say(says, "  %d to %d are accepted, and stay\n", of.last + 1, whole.last);
 
-    struct frames named = read_longest(t, of), carried = named;
-    if (carried.last - carried.first + 1 < LEAST_FRAMES) carried = read_again && of.last - of.first + 1 >= LEAST_FRAMES ? of : (struct frames){ 0, -1 };
-    if (is_none(carried) && is_none(named)) say(says, "  the bodies stay as they are: the dance's text names no reading of these frames\n");
-    else if (is_none(carried)) say(says, "  the bodies stay as they are: only %d to %d were read, and to carry something over takes %d frames\n", named.first, named.last, LEAST_FRAMES);
-    else {
-        if (carried.first > of.first) say(says, "  the bodies stay as they are from %d to %d: no reading is of these, or too short a one\n", of.first, carried.first - 1);
-        if (carried.last < of.last) say(says, "  the bodies stay as they are from %d to %d: no reading is of these, or too short a one\n", carried.last + 1, of.last);
-    }
-    const struct frames read = carried;
-    if (!is_none(carried) && by == BY_WHAT_IS_BETTER) carried = without_better(t, carried, says);
+    const bool changes = has_changes(t, of);
+    const struct frames read = read_again ? add_readings(p, t, sections, of, whole.last, changes) : what_is_carried(t, of, false, says);
+    const struct frames carried = !is_none(read) && by == BY_WHAT_IS_BETTER ? without_better(t, read, says) : read;
     for (int i = 0; i < t->dancer_count; i++) some_have_clips += t->dancers[i].clips[OUTFIT_DEFAULT][0] != 0;
 
-    const struct frames all = same(of, whole) ? OF_THE_SECTION : of;
-    bool carries = !is_none(carried), changes = has_changes(t, of), goes_along = carries && some_have_clips;
-    if (carries && read_again) add(p, (struct step){ .tool = READ, .section = section, .frames = OF_THE_SECTION });
-    if (carries) add(p, (struct step){ .tool = CARRY, .section = section, .frames = same(carried, read_again ? whole : read) ? OF_THE_SECTION : carried, .earlier = !read_again, .kept = changes });
+    const struct frames all = section == last && same(of, whole) ? OF_THE_SECTION : of;    /* a step is given the name of one section, and frames if there are more */
+    const bool carries = !is_none(carried), goes_along = carries && some_have_clips;
+    if (carries && !read_again) add(p, (struct step){ .tool = CARRY, .section = section, .last_section = last, .frames = section == last && same(carried, read) ? OF_THE_SECTION : carried, .earlier = true, .kept = changes });
+    else if (carries) {}
     else if (changes && p->count) p->steps[p->count - 1].kept = true;
     else if (changes) p->begins_kept = true;
-    if (changes) add(p, (struct step){ .tool = CHANGE, .section = section, .frames = all });
-    if (goes_along) add(p, (struct step){ .tool = CLEAR, .section = section, .where_carried = true, .chest = true });
-    if (!goes_along || !same(carried, of)) add(p, (struct step){ .tool = CLEAR, .section = section, .frames = all });
-    add(p, (struct step){ .tool = SWING, .section = section, .frames = all });
-    add(p, (struct step){ .tool = CLEAR, .section = section, .frames = all });
-    add(p, (struct step){ .tool = JOIN, .section = section, .frames = all, .inside = true });
+    if (changes) add(p, (struct step){ .tool = CHANGE, .section = section, .last_section = last, .frames = all });
+    if (goes_along) add(p, (struct step){ .tool = CLEAR, .section = section, .last_section = last, .where_carried = true, .chest = true });
+    if (!goes_along || !same(carried, of)) add(p, (struct step){ .tool = CLEAR, .section = section, .last_section = last, .frames = all });
+    add(p, (struct step){ .tool = SWING, .section = section, .last_section = last, .frames = all });
+    add(p, (struct step){ .tool = CLEAR, .section = section, .last_section = last, .frames = all });
+    add(p, (struct step){ .tool = JOIN, .section = section, .last_section = last, .frames = all, .inside = true });
     return true;
 }
 
@@ -117,7 +165,7 @@ void plan_across_borders(struct plan *p, const struct dance_text *t, int count)
         int section = 0;
         while (section + 1 < t->section_count && dance_text_first_frame(t, t->sections[section + 1].first) <= r.first + begins) section++;
         if (section + 1 < t->section_count && dance_text_first_frame(t, t->sections[section + 1].first) < r.after + begins)
-            add(p, (struct step){ .tool = CLEAR, .section = section, .frames = { r.first + begins, r.after - 1 + begins }, .across = true });
+            add(p, (struct step){ .tool = CLEAR, .section = section, .last_section = section, .frames = { r.first + begins, r.after - 1 + begins }, .across = true });
     }
     free(is_free);
 }
