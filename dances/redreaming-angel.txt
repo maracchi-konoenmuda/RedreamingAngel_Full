@@ -123,9 +123,32 @@ moving-hold  5700
 #   change 2659-2703 all arms arc 1.3
 #   change 2655-2745 Lindverne body mirror
 #   change 2655-2745 Dracaene body take from Eldreda
+# Two more kinds go by the clips that the game's animators made for her, which are named by how they end: a hand is shaped as in one frame
+# of a clip, as its left or its right one if that is said; and a pose that she holds lives as she does in a clip in which she stands, from
+# that frame of it on as the dance begins. What begins with the dance's first frame is there at once:
+#   change 2620-2800 all left-arm hand Dancing01_Loop 405 left comes 8 goes 20
+#   change 2640-2800 Eldreda body life MC_Idle_Loop 80 by 0.7
 # In a text that came out of that, "changed" and "changed-by" say what is in the dance, "made" from which dance frames were
 # made, and "chest-done" where the chest goes along already; no hand writes these.
 #
+# Intro. All three stand with both fists together before the chest, breathing as each does in her own standing clip, but not all at once.
+# Then one hand opens, flat and spread, closes again from the little finger on, and opens once more high up; the other stays a fist. The
+# frames are those of the dancers in the video. The fist and the open hand are those of the game's animators, in the clip of Drop 1.
+# Until she turns round nobody sees Dracaene's arms. By what is seen right after it, she has both hands before the chest like the others.
+change     0-336    Dracaene  arms       size 0 about 340 goes 30
+change     0-745    all       arms       hand Dancing01_Loop 405 left goes 16
+change     360-486  Dracaene  right-arm  hand Dancing01_Loop 95 right comes 8 goes 22
+change     371-498  Eldreda   right-arm  hand Dancing01_Loop 95 right comes 9 goes 24
+change     363-480  Lindverne left-arm   hand Dancing01_Loop 95 right comes 8 goes 18
+change     686-745  Dracaene  right-arm  hand Dancing01_Loop 95 right comes 10 goes 16
+change     689-745  Eldreda   right-arm  hand Dancing01_Loop 95 right comes 10 goes 16
+change     689-745  Lindverne left-arm   hand Dancing01_Loop 95 right comes 10 goes 16
+change     0-310    Eldreda   body       life MC_Idle_Loop goes 40
+change     0-310    Lindverne body       life MC_Idle_Loop 80 goes 40
+change     0-310    Dracaene  body       life MC_Idle_Loop 160 goes 40
+change     570-745  Eldreda   body       life MC_Idle_Loop by 0.7 comes 40 goes 30
+change     570-745  Lindverne body       life MC_Idle_Loop 80 by 0.7 comes 40 goes 30
+
 # Chorus 2 goes like chorus 1: the choreography is the same, and chorus 1 was read more surely. What is wished for chorus 1 does not
 # come along by itself; say it here once more. Its faces are said to be the same in the file beside this one that ends in .faces.
 change     8637-9514 all body take 3468-4345
@@ -138,9 +161,9 @@ studio     3_measures/camera.json
 
 # The stretches of the dance that were made from a reading of the video. Of each: its first and last frame, as the
 # timeline counts them; the second of the song that the reading's first picture shows; its folder; and the file with
-# the outlines that it was read by. No name may have a blank in it. All other stretches do not go by the video:
+# the outlines that it was read by; dancers.outlines says that src/1_read made it, three ways. No name may have a blank in it. All other stretches do not go by the video:
 # hand in hand, both drops, and chorus 2, which repeats chorus 1.
-reading    0-779        0      2_readings/intro                     outlines-sam2.npz
+reading    0-779        0      7_read_again/Intro                   dancers.outlines
 reading    780-1559     13     2_readings/verse-1-first             outlines-sam2.npz
 reading    1560-2088    26     2_readings/verse-1-second            outlines-sam2.npz
 reading    2221-2915    36.5   2_readings/pre-chorus-1-and-build-1  outlines-sam2.npz
