@@ -232,6 +232,9 @@ change     808-852  Dracaene  left-arm   turn -28 left comes 16 goes 20
 change     1134-1346 Dracaene hips       place back 0.035 comes 36 goes 22
 change     1134-1346 Dracaene chest      turn 7 left comes 36 goes 22
 change     1134-1346 Dracaene head       turn -7 left comes 36 goes 22
+# With the arms up before the bow Dracaene stands over the feet, not behind the heels; the hands stay in those of the two others.
+change     2098-2168 Dracaene hips       place front 0.045 comes 24 goes 20
+change     2098-2168 Dracaene arms       place back 0.045 comes 24 goes 20
 change     1143-1478  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
 change     1459-1666  Eldreda   arms       hand Dancing01_Loop 405 left comes 9 goes 8
 change     1647-1906  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 8
