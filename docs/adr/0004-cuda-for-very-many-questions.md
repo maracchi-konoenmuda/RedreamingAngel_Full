@@ -2,7 +2,7 @@
 
 Making a dance anew asks the graphics card, in CUDA, wherever very many questions do not wait for one another: first which points of the arms are in a dancer's body and where on her they are nearest to. The owner decided it on 27 December 2026. ADR 0003 had turned CUDA down, before it was measured. This takes its place in that one point; all else in it stays.
 
-Slowness hides faults: a section that takes minutes is looked at once, and not ten times. The Intro took four minutes for arms and chest alone, nearly all of that for looking for the nearest triangle, tens of millions of times. A trial with 203,166 real questions took 94 ms in C on all 24 cores with a grid, and 9 ms on the card with every triangle looked at.
+Slowness hides faults: a section that takes minutes is looked at once, and not ten times. The Intro took between two and four minutes for arms and chest alone, by how busy the computer was, and nearly all of that went for looking for the nearest triangle, tens of millions of times. A trial with 203,166 real questions took 94 ms in C on all 24 cores with a grid, and 9 ms on the card with every triangle looked at.
 
 **Why CUDA and not a compute shader in HLSL**, which ADR 0003 had in mind: a dance has to be the same bit by bit wherever it is made. NVIDIA says which operations in doubles are rounded as on the processor, and has a switch against putting a product and a sum into one step. And what decides can be written once, in a header that C and CUDA both read, so that it cannot come apart.
 

@@ -44,7 +44,7 @@ The rule and its numbers are those of the earlier project, whose outcome the own
 2. **It gives way.** Where a forearm or a hand is more than 5 mm in her, that side is set back as one piece, by 2 cm at most and hardly sideways. For an upper arm it turns inwards, by 15 degrees at most. Both come and go over a few frames.
 3. **The elbow goes out** where the arm is too deep even so, by 15 degrees at most about the line from shoulder to hand. The hand stays where and as it is.
 
-At both ends of the section all this goes over into the dance as it is, within 12 frames. It takes about 5 s for Build 1, and up to a minute and a half for a long section with arms at the chest all the time.
+At both ends of the section all this goes over into the dance as it is, within 12 frames. With the graphics card ([`src/card/`](../card/README.md)) it takes about 3 s for Build 1 and 10 s for a long section with arms at the chest all the time, such as the Intro. Without it that is done in C on all cores, which takes up to some 70 s; the same comes out, bit by bit.
 
 **Only once:** nothing tells an elbow that already went out from one that the dancer has there. A second time it might go out further, by up to 15 degrees again. So a line `chest-done` in the text that comes out names the frames, and `--chest` is refused wherever they are touched again. To do it anew, begin with the section as it was carried over, which takes that line out. The first rough cut has its chest too, but no such line.
 
@@ -63,7 +63,7 @@ At both ends of the section all this goes over into the dance as it is, within 1
 | `give_way.c` | works out how a stiff arm gives way over a run of frames: the least, the most even, and out of the clothes |
 | `rounding.c` | the small bones round elbow and shoulder |
 | `goes_along.c` | the chest gives way to the arms, and elbows go out |
-| `shots.c` | her body, chest and arms in each frame: how deep an arm is in her as she is drawn |
+| `shots.c` | her body, chest and arms in each frame: how deep an arm is in her as she is drawn. It asks that of all frames at once, of the graphics card if there is one |
 | `chest.c` | one side of her chest: how it lags behind, and how far it may go |
 | `own_clips.c` | how the bones of her chest go in her own clips, from her file of the earlier project |
 | `worn.c` | a dancer in one outfit: how deep her arms are, how far out her clothes |
