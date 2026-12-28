@@ -10,7 +10,7 @@
 #include <string.h>
 
 enum { TOLD = 3, WIDE = 150 };                               /* usual lines of a step, and letters of each: with that a section fits on a screen */
-static const char *const MATTERS[] = { SAYS_STILL, SAYS_NOTHING, SAYS_STAYS, SAYS_BUT_FOR, SAYS_COMES_LATER, SAYS_GOES_EARLIER, SAYS_WAS_ANOTHER, SAYS_TOO_SHORT, SAYS_SLIDES };
+static const char *const MATTERS[] = { SAYS_STILL, SAYS_NOTHING, SAYS_STAYS, SAYS_BUT_FOR, SAYS_COMES_LATER, SAYS_GOES_EARLIER, SAYS_WAS_ANOTHER, SAYS_TOO_SHORT, SAYS_SLIDES, SAYS_WITHOUT_CARD };
 
 static bool holds(const char *line, size_t length, const char *what)
 {

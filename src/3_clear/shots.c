@@ -87,15 +87,12 @@ static void choose_points(struct shots *s)
 
 struct at_work work_begin(const struct shots *s)
 {
-    return (struct at_work){ look_ahead_begin(&s->body), room_for((size_t)s->body.skin.joint_count + s->arms.joint_count, sizeof(struct matrix)), room_for(s->her->bone_count, sizeof(bool)),
-                             room_for(s->arms.count, sizeof(struct within)) };
+    return (struct at_work){ room_for((size_t)s->body.skin.joint_count + s->arms.joint_count, sizeof(struct matrix)), room_for(s->her->bone_count, sizeof(bool)) };
 }
 void work_end(struct at_work *k)
 {
-    look_ahead_end(k->look);
     free(k->moved);
     free(k->marked);
-    free(k->found);
 }
 
 void shot_place_again(const struct shots *s, struct shot *shot, struct at_work *k, int first)    /* first: of the bones that are marked */
@@ -104,14 +101,26 @@ void shot_place_again(const struct shots *s, struct shot *shot, struct at_work *
     memset(k->marked, 0, s->her->bone_count * sizeof *k->marked);
 }
 
+/* Points of her body that go with her chest may go with an arm too, so that is to be set again. */
+void shot_place_arms(const struct shots *s, struct shot *shot, struct at_work *k)
+{
+    skin_place(&s->arms, shot->pose.places, k->moved, shot->arms);
+    shot->is_set = shot->is_asked = false;
+}
+
 void shot_set_chest(const struct shots *s, struct shot *shot, struct at_work *k)
 {
+    if (shot->is_set && !memcmp(shot->wished, shot->giving, sizeof shot->wished)) { memcpy(shot->giving, shot->set, sizeof shot->giving); return; }
+    memcpy(shot->wished, shot->giving, sizeof shot->wished);
     for (int side = 0; side < SIDES; side++) {
         chest_set(&s->chests[side], shot->lag[side], s->inwards[side], &shot->giving[side], &shot->pose);
         k->marked[s->chests[side].parent] = true;
     }
     shot_place_again(s, shot, k, min(s->chests[LEFT].parent, s->chests[RIGHT].parent));
     skin_place_these(&s->body.skin, shot->pose.places, s->loose, s->loose_count, k->moved, shot->body);
+    memcpy(shot->set, shot->giving, sizeof shot->set);
+    shot->is_set = true;
+    shot->is_asked = false;
 }
 
 struct ahead_of shot_seen(const struct shots *s, const struct pose *pose)
@@ -120,20 +129,37 @@ struct ahead_of shot_seen(const struct shots *s, const struct pose *pose)
     return (struct ahead_of){ bone_in(pose, s->spine), turn_vec(spine, s->aside), turn_vec(spine, s->up), turn_vec(spine, s->ahead) };
 }
 
-/* All points of her arms that are in her. */
-int shot_find_within(const struct shots *s, const struct shot *shot, const struct ahead_of *of, struct at_work *k)
+static void take_answers(const struct shots *s, struct shot *shot, const int *triangles)
 {
     static const double ON_IT = 1e-5;                        /* m; there it has no way out */
     int count = 0;
-    look_ahead_from(k->look, shot->body, of);
+    for (int i = 0; i < s->arms.count; i++) count += triangles[i] != NOT_IN_HER;
+    if (count > shot->found_room) { free(shot->found); shot->found = room_for(count, sizeof *shot->found); shot->found_room = count; }
+    shot->found_count = 0;
     for (int i = 0; i < s->arms.count; i++) {
-        struct within p = { point_is_of(&s->arms.points[i], LEFT) ? LEFT : RIGHT, i, { shot->arms[i].x, shot->arms[i].y, shot->arms[i].z } };
-        if (look_ahead_is_in(k->look, p.place) && drawn_body_nearest(&s->body, shot->body, p.place, NEAR_ENOUGH, &p.near_by) && p.near_by.far >= ON_IT) k->found[count++] = p;
+        if (triangles[i] == NOT_IN_HER) continue;
+        struct within p = { point_is_of(&s->arms.points[i], LEFT) ? LEFT : RIGHT, i, exactly(shot->arms[i]) };
+        p.near_by = in_body_nearest(&s->body, shot->body, p.place, triangles[i]);
+        if (p.near_by.far >= ON_IT) shot->found[shot->found_count++] = p;
     }
-    return count;
+    shot->is_asked = true;
 }
-/* ---- From her dance and back into it ---- */
 
+void shots_find_within(struct shots *s, const bool *wanted)
+{
+    int i, count = 0, arms = s->arms.count;
+    for (int f = 0; f < s->count; f++) {
+        struct shot *shot = &s->of[f];
+        if (shot->is_asked || (wanted && !wanted[f])) continue;
+        s->poses[count] = (struct in_pose){ shot->body, shot->arms, shot_seen(s, &shot->pose) };
+        s->asked[count++] = f;
+    }
+    in_body_ask(&s->body, arms, NEAR_ENOUGH, s->poses, count, s->triangles);
+#pragma omp parallel for schedule(dynamic, 4)
+    for (i = 0; i < count; i++) take_answers(s, &s->of[s->asked[i]], &s->triangles[(size_t)i * arms]);
+}
+
+/* ---- From her dance and back into it ---- */
 
 static void take_shots(struct shots *s)
 {
@@ -239,14 +265,20 @@ bool shots_begin(struct shots *s, struct worn *w, const struct own_clips *own, i
     if (s->chests[RIGHT].hangs_on != s->spine || !find_ways(s)) return refuse(why, "both sides of her chest have to hang on one bone, and she needs feet and toes, by which it is seen where ahead is.");
     choose_points(s);
     s->of = room_for(count, sizeof *s->of);
+    s->poses = room_for(count, sizeof *s->poses);
+    s->asked = room_for(count, sizeof *s->asked);
+    s->triangles = room_for((size_t)count * s->arms.count, sizeof *s->triangles);
     take_shots(s);
     return true;
 }
 
 void shots_end(struct shots *s)
 {
-    for (int f = 0; f < s->count; f++) { pose_free(&s->of[f].pose); free(s->of[f].body); free(s->of[f].arms); }
+    for (int f = 0; f < s->count; f++) { pose_free(&s->of[f].pose); free(s->of[f].body); free(s->of[f].arms); free(s->of[f].found); }
     free(s->of);
+    free(s->poses);
+    free(s->asked);
+    free(s->triangles);
     drawn_body_free(&s->body);
     skin_free(&s->arms);
     free(s->of_chest);

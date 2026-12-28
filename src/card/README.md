@@ -1,0 +1,47 @@
+# card: what is asked of the graphics card
+
+- **In:** very many questions that do not wait for one another, such as which of a million places are in a dancer's body, and where on her each of these is nearest to
+- **Out:** the answers, the same to the last digit as C gives them
+
+This is CUDA, NVIDIA's language for its cards ([ADR 0004](../../docs/adr/0004-cuda-for-very-many-questions.md)). `build.cmd` makes one library of it, `build\card.dll`, if NVIDIA's CUDA toolkit is there, and the tools open that the first time they have such questions. If there is no toolkit, no library, no card or no fitting driver, or if the card fails on the way, the tool says so in one line, `It goes on without the graphics card, in C: ...`, and does the same on all cores. The variable `WITHOUT_CARD` leaves the card out, whatever it is set to:
+
+    $env:WITHOUT_CARD = 1; .\build\clear.exe --chest "Intro"; $env:WITHOUT_CARD = $null
+
+Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest.
+
+## The files
+
+| File | What it does |
+|---|---|
+| `library.cu` | says whether there is a card, and gives out the table of all questions |
+| `in_body.cu` | which of many places are in somebody's body, and which triangle of her surface each is nearest to |
+| `groups.cu` | puts triangles into groups of such that lie side by side, so that a whole group can be passed over at once |
+| `kept_room.h` | room on the card and beside it, which is kept from one question to the next |
+
+And on the side of C, in [`src/shared/`](../shared/README.md):
+
+| File | What it does |
+|---|---|
+| `card_asks.h` | what can be asked, as a table of functions: read by both sides |
+| `card.c` | opens the library, or says why it goes on without |
+| `both_ways.h` | what decides, written once for both: read by both sides |
+| `in_body.c` | gives the question to the card, or answers it on all cores. No tool calls the card itself |
+
+## Why both give the same
+
+The dance must not depend on whose computer it is made on, so nothing here is "nearly the same":
+
+- **What decides is written once**, in `both_ways.h`, in doubles. Sums, products, quotients and roots of these are rounded to the nearest double by the card as by the processor (NVIDIA's CUDA Programming Guide, "Mathematical Functions": 0 ULP for `+ - * /` and `sqrt`). `sin`, `atan2` and the like are not: they stay in C.
+- **`-fmad=false`** when it is built. Otherwise nvcc puts a product and a sum into one step, which rounds once and not twice, and that is another number.
+- **Of two that are equally near the first counts**, on the card as in C, as the order in which many threads come to them is another one each time.
+- **Floats only pass things over.** The card is 64 times as quick in floats as in doubles, so each place first looks roughly. But something is passed over only if it surely cannot be the answer: the comment beside each such limit says how far a float can be off there, and the limit is larger. An error in floats can only cost time.
+- **Needles**, triangles so thin that the rounding of doubles itself shows, are never passed over (`is_needle`).
+
+## How to add a question
+
+1. **See whether it is one for the card.** It answers many at once and takes some 0.2 ms each time it is asked, however little that is. So a hundred thousand places at once are for it, and four hundred at a time, one step after another, are not.
+2. **Write what decides into `both_ways.h`**, or use what is there: `way_to_triangle` is where on a triangle a place is nearest to, `goes_through` whether a line comes out of a surface.
+3. **A module in C** that the tool calls, as `src/shared/in_body.c`: it asks `card()`; if that gives NULL, or if the card did not do it (`card_failed()`), it works it out on all cores. Give the card so many at a time that it takes milliseconds: it draws the owner's screen too.
+4. **The functions of the question into `card_asks.h`**, at the end of `struct card_asks`, and count `CARD_ASKS_AS` up: then a library of before is not used by mistake.
+5. **A `.cu` file here**, with a header beside it; its functions into the table in `library.cu`, and its name into the line of `build.cmd` that calls nvcc. `kept_room.h` gives room, `teams_for` so many teams of threads as it takes. Triangles in groups are ready to be used: `groups_begin` and `groups_sort`, then a ball round each group for each pose, as `look_over_groups` in `in_body.cu` makes them, and `at_least`, which says in floats how far a triangle is at least.
+6. **A test** as `tests/shared/test_in_body.c`: it holds the card, and C, against looking at every triangle, with two that are equally near and with a place beyond reach.

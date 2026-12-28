@@ -1,7 +1,7 @@
 @echo off
 rem build.cmd: builds the viewer, the tools of the steps before it, the check, and the tests into build\.
-rem In:     src, tests; Visual Studio's C++ tools and a Windows SDK
-rem Out:    build\RedreamingAngel.exe, build\separate.exe, build\read.exe, build\carry.exe, build\change.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe, build\tests\*.exe
+rem In:     src, tests; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card
+rem Out:    build\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\separate.exe, build\read.exe, build\carry.exe, build\change.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe, build\tests\*.exe
 setlocal
 cd /d "%~dp0" || exit /b 1
 
@@ -21,6 +21,22 @@ if not exist build\obj mkdir build\obj
 if not exist build\tests mkdir build\tests
 rem A test whose source is gone, or that cannot be built, must not run on.
 del /q build\tests\test_*.exe build\tests\run_all.exe 2>nul
+
+rem What asks the graphics card is a library of its own, in CUDA. Without NVIDIA's toolkit there is none, and the tools do the same in C; an old one must not stay, as it would be of
+rem another version. -fmad=false: a product and a sum stay two steps, as in C, or the dance would be another one. The runtime is part of the library, so nothing has to lie beside it.
+rem Made ready for the owner's card (sm_120); for any other from the RTX 20s on the driver finishes it when it is first used.
+del /q build\card.dll 2>nul
+if exist build\card.dll (
+    echo build\card.dll cannot be replaced: a program that uses it is still running.
+    exit /b 1
+)
+set "NVCC="
+if defined CUDA_PATH if exist "%CUDA_PATH%\bin\nvcc.exe" set "NVCC=%CUDA_PATH%\bin\nvcc.exe"
+if not defined NVCC for /f "delims=" %%i in ('where nvcc.exe 2^>nul') do if not defined NVCC set "NVCC=%%i"
+if defined NVCC (
+    "%NVCC%" -shared -std=c++17 -O3 -fmad=false -Werror all-warnings -cudart static -gencode arch=compute_75,code=sm_120 -gencode arch=compute_75,code=compute_75 -Isrc\shared -Isrc\card ^
+       -Xcompiler "/utf-8 /O2 /MT /W3" -o build\card.dll src\card\library.cu src\card\groups.cu src\card\in_body.cu || exit /b 1
+) else echo Without NVIDIA's CUDA toolkit build\card.dll is not built: the tools work without the graphics card, and take longer.
 
 rem Shaders become headers, so that the program is one file. Each: its file, vs or ps, and its name without that.
 for %%s in (
@@ -75,7 +91,7 @@ cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\make.pdb /Febuild\make.exe sr
 rem The tests are compiled side by side. What the compiler says of one lies in build\obj\<test>.said, which goes once
 rem that test is built: those that are left failed. findstr ends when the last compiler has let go of the pipe.
 del /q build\obj\*.said 2>nul
-set "SOURCES=tests\0_separate\test_*.c tests\1_read\test_*.c tests\2_carry\test_*.c tests\2_change\test_*.c tests\3_clear\test_*.c tests\3_swing\test_*.c tests\4_join\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\7_flow\test_*.c tests\8_make\test_*.c tests\run_all.c"
+set "SOURCES=tests\0_separate\test_*.c tests\1_read\test_*.c tests\2_carry\test_*.c tests\2_change\test_*.c tests\3_clear\test_*.c tests\3_swing\test_*.c tests\4_join\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\7_flow\test_*.c tests\8_make\test_*.c tests\shared\test_*.c tests\run_all.c"
 for %%t in (%SOURCES%) do echo %%t was not compiled>build\obj\%%~nt.said
 (for %%t in (%SOURCES%) do @start "" /b cmd /c "cl %FLAGS% /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO >build\obj\%%~nt.said 2>&1 && del build\obj\%%~nt.said") | findstr "^"
 if exist build\obj\*.said (

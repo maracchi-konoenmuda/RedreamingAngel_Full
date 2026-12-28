@@ -14,6 +14,8 @@
 #define SAYS_TOO_SHORT "FALLS SHORT"                             /* a hand or foot, of where a change asks it to be */
 #define SAYS_SLIDES "SLIDES"                                     /* a foot that a change takes along the floor */
 
+#define SAYS_WITHOUT_CARD "It goes on without the graphics card, in C"    /* the same comes out, but later */
+
 /* Of the check: what it finds beyond a limit, and what it says at last. */
 #define SAYS_FAULT "FAULT"
 #define SAYS_FAULTS_AT_LAST "There are faults"
