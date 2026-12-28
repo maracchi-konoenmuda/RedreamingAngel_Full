@@ -38,7 +38,7 @@ case "$frames" in
     "0 31") echo "24-26 | right foot | floats | it is off the floor in picture 2 | 2" ;;
     "32 63") printf '**34-35** | Right foot | floats | it hangs in the air | 3\r\n50 | head | leans | a little | 1\r\n' ;;
     "0 88") echo "Let me think about that." ;;
-    *) echo "nothing" ;;
+    *) echo "head | nothing"; echo "right foot | nothing" ;;
 esac
 A
 chmod +x "$place/viewer" "$place/ffmpeg" "$place/agy"
@@ -58,6 +58,7 @@ mark    0 0
 file    b.character
 dance   b.dance
 A
+LOOKS="far near"; export LOOKS
 export NOTES="$place/notes" VIEWER="$place/viewer" FFMPEG="$place/ffmpeg" AGY="$place/agy"
 look() { said=$(sh tests/look_over.sh "$place/dance.txt" "$@" 2>&1); code=$?; }
 
@@ -69,18 +70,21 @@ her="$place/out/Somebody"
 [ "$(grep -c ' picture ' "$her/side/script.txt")" = 96 ]; check $? "each frame is a picture"
 ls "$her"/*/*.bmp > /dev/null 2>&1; [ $? -ne 0 ]; check $? "the single pictures are gone"
 moved=$(awk '$1 > 5 && $2 == "drag" { sum += $4 } END { print sum }' "$her/front/script.txt")
-[ "$moved" -ge 143 ] && [ "$moved" -le 145 ]; check $? "the camera goes along with her, half a metre, not $moved pixels"
+[ "$moved" -ge 109 ] && [ "$moved" -le 179 ]; check $? "the camera goes along with her, half a metre or 12 cm less or more, not $moved pixels"
 [ "$(awk '$1 > 5 && $2 == "press" && $3 == "Down"' "$her/side/script.txt" | wc -l | tr -d ' ')" -ge 14 ]; check $? "and from her side it goes back as she comes nearer"
 grep -q "^64 95 3 front-near side-near back-near $" "$NOTES"; check $? "one question has the same frames from three sides"
 grep -q "^0 88 3 front-far side-far back-far $" "$NOTES"; check $? "and a far look follows a whole step"
 grep -q "^24-35 | right foot | floats | 2 | 2.5 | it hangs in the air | near-001,near-002$" "$her/findings.txt"; check $? "findings of neighbouring frames are one: $(cat "$her/findings.txt")"
 [ "$(grep -n 'right foot\|head |' "$her/findings.txt" | cut -d'|' -f2 | tr -d '\n')" = " right foot  head " ]; check $? "what is named most often and most surely stands first"
-grep -q "Answered: 3 of 4 questions, 1 of them with nothing wrong" "$her/findings.txt"; check $? "it says how many were answered"
+grep -q "^Answered of the near look: 3 of 3 questions" "$her/findings.txt" && grep -q "^Answered of the far look: 0 of 1 questions" "$her/findings.txt" && grep -q "^1 of the answers named nothing" "$her/findings.txt"; check $? "it says how many were answered"
 
 count=$(wc -l < "$NOTES"); look 0 95 "$place/out" Somebody
 [ $(($(wc -l < "$NOTES") - count)) = 2 ]; check $? "run again, it asks only what has no answer yet"
-LEFT=5; export LEFT; look 0 95 "$place/little" Somebody
-[ $code -ne 0 ] && printf '%s' "$said" | grep -q "quota is nearly used up"; check $? "it stops when the quota runs out"
+LOOKS=far; look 0 95 "$place/far" Somebody
+[ "$(tail -n 1 "$NOTES" | cut -d' ' -f1-2) $(ls "$place/far/Somebody/answers" | grep -c near)" = "0 88 0" ]; check $? "the far look alone leaves the near one out"
+awk '$2 == "drag" && $1 > 5 { print $1; exit }' "$her/front/script.txt" | awk '{ exit !($1 > 5 + 11 / 60) }'; check $? "the camera stands still as long as she only sways"
+LOOKS="far near"; LEFT=5; export LEFT; look 0 95 "$place/little" Somebody
+[ $code -ne 0 ] && [ -z "$(ls "$place/little/Somebody/answers")" ] && printf '%s' "$said" | grep -q "quota is nearly used up"; check $? "it stops when the quota runs out"
 unset LEFT; SILENT=1; export SILENT; look 0 11 "$place/silent" Another
 [ $code -ne 0 ] && printf '%s' "$said" | grep -q "2 questions have no answer"; check $? "without agy it says that the check is missing"
 look 5 1 "$place/none"; [ $code -ne 0 ]; check $? "frames that go backwards are refused"

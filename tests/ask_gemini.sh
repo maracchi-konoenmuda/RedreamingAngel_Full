@@ -24,8 +24,11 @@ done
 # A folder of its own, with these pictures alone, and not under the names that they have here.
 asked=$(cd "$(dirname "$0")/.." && pwd)/build/asked/$(date +%Y%m%d-%H%M%S)-$$
 mkdir -p "$asked" || exit 1
-count=0
-for picture in "$@"; do count=$((count + 1)); cp -- "$picture" "$asked/$count.${picture##*.}" || exit 1; done
+count=0; names=
+for picture in "$@"; do
+    count=$((count + 1)); name=$count.${picture##*.}; names="$names${names:+, }$name"
+    cp -- "$picture" "$asked/$name" || exit 1
+done
 
 form=" Say what you see, where in the picture, and how sure you are."
 [ "$FORM" != own ] || form=     # the question itself says what the answer is to look like
@@ -33,7 +36,7 @@ form=" Say what you see, where in the picture, and how sure you are."
 cd "$asked" || exit 1
 timeout "$LONGEST" "$AGY" -p "$question
 
-The pictures lie in this folder, named 1 to $count. Only look at them: run no commands and change no files.$form" \
+The pictures lie in this folder: $names. Only look at them: run no commands and change no files.$form" \
     --model "$MODEL" --mode plan --sandbox --add-dir "$asked" > answer.txt 2>&1
 code=$?
 cat answer.txt

@@ -13,12 +13,13 @@ VIEWER=${VIEWER:-build/RedreamingAngel.exe}
 DATA=${DATA:-data}
 FFMPEG=${FFMPEG:-ffmpeg}
 AGY=${AGY:-agy}              # as in ask_gemini.sh
-AT_ONCE=${AT_ONCE:-8}        # questions side by side
-LONGEST=${LONGEST:-400}      # seconds for one answer
+AT_ONCE=${AT_ONCE:-16}       # questions side by side
+LONGEST=${LONGEST:-600}      # seconds for one answer; with 96 frames in it one takes some minutes
 VIEWERS=${VIEWERS:-3}        # hidden viewers side by side; each reads all of her files, and keeps a core or two busy
 ACROSS=${ACROSS:-8}; DOWN=${DOWN:-4}           # frames on a sheet
 WIDTH=${WIDTH:-400}; HEIGHT=${HEIGHT:-624}     # of one frame, in pixels
-STRIDE=${STRIDE:-8}          # the far look has every 8th frame, so that one sheet shows whole steps
+LOOKS=${LOOKS:-far}          # far: every STRIDEth frame, so that one sheet shows whole steps; "far near": then every frame too, which costs STRIDE times as much
+STRIDE=${STRIDE:-8} 
 LEAST_LEFT=${LEAST_LEFT:-10} # percent of the quota; below that no more is asked
 
 say() { echo "$(date +%H:%M:%S) $*"; }
@@ -48,8 +49,9 @@ alone() {
         !any && $1 ~ /^(name|song|video|tempo|beats|first-bar|begins|section)$/ || mine && $1 ~ /^(dancer|mark|file|dance)$/' "$dance"
 }
 
-# The viewer has no camera that goes along with a dancer. So the script drags it to her in each frame, as a hand would: across and up with the
-# right button, nearer or farther with the arrow keys. What a drag does stands in src/5_play/camera.c and controls.c.
+# The viewer has no camera that goes along with a dancer. So the script drags it to her, as a hand would: across and up with the right button,
+# nearer or farther with the arrow keys. What a drag does stands in src/5_play/camera.c and controls.c.
+# It stays where it is until her hips are ROAM from the middle: if it went along with each breath, feet that stand would seem to slide.
 camera() {   # <dancer> <side>
     awk -v her="$1" -v side="$2" -v first="$first" -v last="$last" -v width="$WIDTH" -v height="$HEIGHT" "$MOMENTS"'
         function whole(n) { return sprintf("%.0f", n) + 0 }
@@ -64,7 +66,7 @@ camera() {   # <dancer> <side>
         $2 == her { x[$1] = $3; z[$1] = $5; if (!hips) hips = $4 }
         END {
             if (!hips) { print "nobody by the name of " her " dances there" > "/dev/stderr"; exit 1 }
-            VIEW = 2 * 0.31530; TURN = 0.005; TILT = 0.09; START = 8; CLOSER = 0.9; GO = 2 / 60
+            VIEW = 2 * 0.31530; TURN = 0.005; TILT = 0.09; START = 8; CLOSER = 0.9; GO = 2 / 60; ROAM = 0.12    # m
             shown = 2.25 * hips; middle = 0.98 * hips            # so much of the height is seen: from below the floor to above her head
             turns = side == "front" ? 0 : side == "side" ? 314 : 628    # pixels; 0, 90 and 180 degrees
             turn = turns * TURN
@@ -81,11 +83,14 @@ camera() {   # <dancer> <side>
             for (f = first; f <= last; f++) {
                 if (key) printf "%.4f release %s\n", due(f), key
                 key = ""
-                go(due(f), f)
+                far = sqrt((x[f] - tx) ^ 2 + (z[f] - tz) ^ 2)
+                if (far > ROAM) comes = 1
+                if (comes) go(due(f), f)
                 printf "%.4f picture %05d\n", due(f), f
                 if (f == last) break
-                way = ahead(f + 1)
-                if (way > GO / 2 || way < -GO / 2) {             # held until the next frame
+                way = comes ? ahead(f + 1) : 0
+                if (way <= GO && way >= -GO) comes = 0           # there; it stays now
+                else {                                           # the key is held until the next frame
                     key = way > 0 ? "Up" : "Down"
                     printf "%.4f press %s\n", due(f), key
                     walk(way > 0 ? GO : -GO)
@@ -123,31 +128,35 @@ Three sheets of the same frames of one 3D anime dancer: picture 1 from the front
 
 She stands calmly or dances, and may face any way. Meant to be so: the anime style, her horns or ears, a wide costume, heels higher than toes in her high-heeled shoes, the dark stage and her shadow. How hair and costume hang does not matter.
 
-Look at her as a strict animator, from head to toes: head and neck, shoulders, elbows, each hand and its fingers, chest and back, hips, knees, ankles, feet and toes on the floor. Where does a part go into her body or her clothes, or bend as no body can? Follow the line from her feet over the hips to the head: where does she lean out of balance, and which way? Follow each foot by the dots of the floor: when is it down, when in the air, and is that one natural step, or does it float, slide, sink, or go up and down more than once? What jerks, or goes there and back without a reason? One look over each sheet is enough; do not think long.
+Go down her as a strict animator who looks for what is still wrong in a draft, and give a verdict on each part by itself:
+head and neck; shoulders; left arm; right arm; left hand; right hand; chest and back; hips; left leg; right leg; left foot; right foot. Left and right are her own.
+- Arms and hands: where exactly do fist, fingers and forearm end, and the body and the clothes begin? Is there air or touch between them, or is a piece of them swallowed?
+- Head, chest, back, hips: draw the line from the middle between her feet over the hips and the neck to the head, from the front, the side and behind. Is it upright, or which way does it tip?
+- Legs and feet: the camera shifts now and then, and all of the picture with it, so go by the dots of the floor beside each shoe and not by the edge of the picture. In which frames is each foot down, in which in the air? Is that one natural step, or does it float, sink, slide by more than half its own width from the dots, or go up and down more than once?
+- Everything: does it bend as no body can, jerk, or go there and back without a reason?
 
-Answer with nothing but one line for each fault, and no other words:
+Answer with nothing but lines, no other words. For a part with a fault, a line for each fault:
 first frame-last frame | part | kind | what is wrong in a few words, and in which picture it is seen | sure
-part is one of: head, neck, shoulders, left arm, right arm, left hand, right hand, chest, back, hips, left leg, right leg, left foot, right foot. Left and right are her own.
-kind is one of: goes into, bent wrongly, leans, floats, sinks, slides, jerks, other.
-sure is a number from 1 (perhaps) to 3 (certain).
-If nothing is wrong, answer with the one word: nothing
+kind is one of: goes into, bent wrongly, leans, floats, sinks, slides, jerks, other. sure is a number from 1 (perhaps) to 3 (certain).
+For a part without one:
+part | nothing
 Q
 }
 
 left() { "$AGY" usage 2>/dev/null | awk '/^Gemini/ { for (i = 1; i <= NF; i++) if ($i ~ /%$/) { p = $i + 0; if (!n++ || p < least) least = p } } END { print n ? least : 100 }'; }
 
-answered() { grep -Eqi '^[^|]*[0-9][^|]*[|].*[|].*[|]|^[^a-z|]*nothing' "$1"; }
+answered() { grep -Eqi '[|].*[|].*[|].*[|]|[|] *nothing' "$1"; }
 
 ask() {   # <dancer> <near or far> <number of the sheet>
     answer="$out/$1/answers/$2-$3"; sheets="$out/$1/sheets"
     [ -s "$answer.txt" ] || [ -f "$out/stopped" ] && return 0
+    [ "$(left)" -ge "$LEAST_LEFT" ] || { : > "$out/stopped"; return 0; }
     each=1; [ "$2" = near ] || each=$STRIDE
     from=$((first + (${3#"${3%%[!0]*}"} - 1) * frames * each)); to=$((from + (frames - 1) * each))
     while [ $to -gt "$last" ]; do to=$((to - each)); done
     for try in 1 2; do
         FORM=own sh "$here/ask_gemini.sh" "$(question "$2" $from $to)" "$sheets/front-$2-$3.jpg" "$sheets/side-$2-$3.jpg" "$sheets/back-$2-$3.jpg" \
             > "$answer.none" 2>&1 && answered "$answer.none" && { mv "$answer.none" "$answer.txt"; return 0; }
-        [ "$(left)" -ge "$LEAST_LEFT" ] || { : > "$out/stopped"; return 0; }
     done
 }
 
@@ -158,7 +167,8 @@ findings() {   # <dancer>
     of="$out/$1"; tab=$(printf '\t')
     echo "$1, frames $first to $last: what Gemini named. It is an opinion: look at each before you believe it."
     echo "The sheets are sheets/front-, side- and back-<name>.jpg: near has every frame, far every ${STRIDE}th."
-    echo "Answered: $(ls "$of/answers" | grep -c '\.txt$') of $(ls "$of/sheets" | grep -c '^front.*jpg$') questions, $(grep -Eil '^[^a-z|]*nothing' "$of"/answers/*.txt 2>/dev/null | wc -l | tr -d ' ') of them with nothing wrong."
+    for look in far near; do echo "Answered of the $look look: $(ls "$of/answers" | grep -c "^$look.*\.txt$") of $(ls "$of/sheets" | grep -c "^front-$look.*jpg$") questions."; done
+    echo "$(grep -EL '[|].*[|].*[|].*[|]' "$of"/answers/*.txt 2>/dev/null | wc -l | tr -d ' ') of the answers named nothing wrong."
     echo "frames | part | kind | named so many times | how sure, of 3 | what | sheets"
     for answer in "$of"/answers/*.txt; do
         [ -f "$answer" ] && awk -F'|' -v sheet="$(basename "$answer" .txt)" '
@@ -199,13 +209,13 @@ for her in "$@"; do for side in front side back; do echo "pictures $her $side"; 
 [ "$ONLY" != pictures ] || exit 0
 
 say "Questions; $(left)% of the quota is left"
-for look in far near; do    # the far look first: if the quota ends, it has seen all of the dance at least roughly
-    for her in "$@"; do ls "$out/$her/sheets" | sed -n "s/^front-$look-\([0-9]*\)\.jpg$/ask $her $look \1/p"; done
+for look in $LOOKS; do      # sheet by sheet of all of them: if the quota ends, all have been looked over equally far
+    for her in "$@"; do ls "$out/$her/sheets" | sed -n "s/^front-$look-\([0-9]*\)\.jpg$/ask $her $look \1/p"; done | sort -s -k4,4n
 done | side_by_side "$AT_ONCE"
 missing=0
 for her in "$@"; do
     findings "$her" > "$out/$her/findings.txt"
-    missing=$((missing + $(ls "$out/$her/sheets" | grep -c '^front.*jpg$') - $(ls "$out/$her/answers" | grep -c '\.txt$')))
+    for look in $LOOKS; do missing=$((missing + $(ls "$out/$her/sheets" | grep -c "^front-$look.*jpg$") - $(ls "$out/$her/answers" | grep -c "^$look.*\.txt$"))); done
     say "$out/$her/findings.txt"
 done
 say "Done; $(left)% of the quota is left"
