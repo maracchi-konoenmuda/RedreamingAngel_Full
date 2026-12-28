@@ -79,7 +79,7 @@ static bool press(const struct shots *s, struct shot *shot)
 
 /* What came of a frame when its chest began to give way from so far: it is the same again as long as its arms are where they were. All frames are evened again and again, and in
  * most of them nothing is new. */
-enum { MOST_KNOWN = 32 };                                    /* of a frame; more than there are tries */
+enum { MOST_KNOWN = 32 };                                    /* of a frame. If there are more it begins anew, which only takes longer */
 struct pressed { int count; struct { struct giving from[SIDES], to[SIDES]; bool any; } known[MOST_KNOWN]; };
 
 struct at_press {                                            /* room for all frames, from one time to the next */

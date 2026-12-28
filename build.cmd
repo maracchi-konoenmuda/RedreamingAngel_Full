@@ -33,10 +33,16 @@ if exist build\card.dll (
 set "NVCC="
 if defined CUDA_PATH if exist "%CUDA_PATH%\bin\nvcc.exe" set "NVCC=%CUDA_PATH%\bin\nvcc.exe"
 if not defined NVCC for /f "delims=" %%i in ('where nvcc.exe 2^>nul') do if not defined NVCC set "NVCC=%%i"
-if defined NVCC (
-    "%NVCC%" -shared -std=c++17 -O3 -fmad=false -Werror all-warnings -cudart static -gencode arch=compute_75,code=sm_120 -gencode arch=compute_75,code=compute_75 -Isrc\shared -Isrc\card ^
-       -Xcompiler "/utf-8 /O2 /MT /W3" -o build\card.dll src\card\library.cu src\card\groups.cu src\card\in_body.cu || exit /b 1
-) else echo Without NVIDIA's CUDA toolkit build\card.dll is not built: the tools work without the graphics card, and take longer.
+set CARD=-shared -std=c++17 -O3 -fmad=false -Werror all-warnings -cudart static -gencode arch=compute_75,code=sm_120 -gencode arch=compute_75,code=compute_75 -Isrc\shared -Isrc\card -Xcompiler "/utf-8 /O2 /MT /W3"
+if not defined NVCC echo Without NVIDIA's CUDA toolkit build\card.dll is not built: the tools work without the graphics card, and take longer.
+if not defined NVCC goto card_ready
+"%NVCC%" %CARD% -o build\card.dll src\card\library.cu src\card\groups.cu src\card\in_body.cu && goto card_ready
+rem Is it our code, or can this toolkit build nothing at all, as it is older than 13.3 or does not go with this Visual Studio? An empty file tells.
+del /q build\card.dll 2>nul
+type nul >build\obj\nothing.cu
+"%NVCC%" %CARD% -o build\obj\nothing.dll build\obj\nothing.cu >nul 2>&1 && exit /b 1
+echo This CUDA toolkit cannot build build\card.dll: the tools work without the graphics card, and take longer. It was made with toolkit 13.3.
+:card_ready
 
 rem Shaders become headers, so that the program is one file. Each: its file, vs or ps, and its name without that.
 for %%s in (
