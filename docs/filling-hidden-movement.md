@@ -41,6 +41,21 @@ The settings are those that the makers' documents name, chosen before the first 
 
 **What does not pass is out.** What passes in one way may be tried in the dance only where what is known is like that.
 
+## What came out, on 28 December 2026
+
+**Neither model passed in any way, so neither is used.** In so many moves they were nearer than the plain curve; both numbers have to reach what is needed:
+
+| What was hidden | Needed | Kimodo: hands, hips | MotionBricks: hands, hips |
+|---|---|---|---|
+| one move | 13 of 18 | 11 and 13 | 5 and 11 |
+| one move, a pose halfway known | 13 of 18 | 7 and 9 | takes no such pose |
+| two moves | 12 of 16 | 11 and 14 | 10 and 11 |
+| two moves, the key pose between them known | 12 of 16 | 10 and 12 | not asked |
+
+- Kimodo makes 64 versions. With two moves hidden the one nearest to the clip would have passed, with 14 and 12, but what a video shows does not find it. A better way of sorting would need a new test with other moves, as these have been seen now.
+- A first run of Kimodo with two moves hidden came to 12 and 12. It does not count, as it missed the poses it was given by up to 44 cm.
+- While it still seemed to pass, Kimodo was tried at 1:55.7 to 1:57.0 in a copy of the dance. Eldreda's leg went out to the side where the video shows nothing. Nothing of it was kept.
+
 ## The two forms
 
 Both are `.npz` files, metres, y up, she faces +z at the first key pose with her hips over the origin, and her left is at +x. Turns are quaternions x, y, z, w in space, against the SOMA figure with its arms held out. Joints are the 30 that both models have.
