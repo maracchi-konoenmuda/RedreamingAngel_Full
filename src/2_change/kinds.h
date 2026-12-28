@@ -16,7 +16,11 @@ enum when_there {
     INTO_THE_NEXT,                   /* the same, but it goes until the next key pose however late that move begins, if not later than two seconds */
     ON_THE_WAY,                      /* only between the two key poses: neither is changed */
 };
-enum how_it_comes { SOFTLY, BY_ITSELF };    /* BY_ITSELF: the kind sees to it, and lay.c lays it on wholly */
+enum how_it_comes {
+    SOFTLY,
+    BY_ITSELF,                       /* the kind sees to it, and lay.c lays it on wholly */
+    PART_BY_PART,                    /* the same, but in the frames that comes and goes say, as one part goes before the other */
+};
 /* What feet do that stand. */
 enum feet_do {
     FEET_KEEP_SPOTS,                 /* she steps when she did; a foot that stands may stand elsewhere, but never slides */

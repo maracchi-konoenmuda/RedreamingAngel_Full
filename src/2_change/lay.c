@@ -280,7 +280,7 @@ bool change_lay(struct change *c, struct moves *goes, char *why)
 {
     double *share = room_for(c->count, sizeof *share), *late = room_for(c->count, sizeof *late);
     when_share(&c->when, c->line->by, 0, share);
-    for (int f = 0; c->kind->comes == BY_ITSELF && f < c->count; f++) share[f] = 1;
+    for (int f = 0; c->kind->comes != SOFTLY && f < c->count; f++) share[f] = 1;
     struct vec *led = lead_over_floor(c);
     for (int i = 0; i < c->her->s.count; i++) {
         if (!is_asked(c, i)) continue;
