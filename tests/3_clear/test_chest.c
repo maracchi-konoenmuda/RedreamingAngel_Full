@@ -128,6 +128,11 @@ static void once_only(void)
     check(run_on("out\\lags\\dance.txt", "", "--chest --frames 500-620 Two", "lags-twice") != 0, "and so it is for frames that only reach into it");
     check(run_on("out\\lags\\dance.txt", "", "Two", "lags-arms") == 0 && run_on("out\\lags-arms\\dance.txt", "", "--chest Two", "lags-twice") != 0, "the arms alone can be cleared again, and that is not forgotten");
     check(run_on("out\\lags\\dance.txt", "", "--chest --frames 510-640 Two", "lags-beside") == 0, "beside it a chest can go along");
+    struct bytes text = read_bytes("out\\lags-beside", "dance.txt");
+    int lines = 0;
+    for (const char *at = (char *)text.at; at && (at = strstr(at, "\nchest-done")) != NULL; at++) lines++;
+    check(lines == 1 && strstr((char *)text.at, "270-640"), "one line then says so of all these frames, or a whole dance would have more of them than a text can hold");
+    free(text.at);
 }
 
 enum { SHAKES_FROM = 300, TURNS_FOR = 30, SHAKES_UNTIL = SHAKES_FROM + TURNS_FOR };

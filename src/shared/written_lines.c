@@ -79,7 +79,7 @@ static bool put_words(struct bytes *b, const char *words) { return bytes_put(b, 
 /* What is left of a stretch before and behind the frames that were made anew. */
 static bool put_rest(struct bytes *b, const char *word, struct frames of, struct frames anew, const char *behind)
 {
-    const struct frames rest[] = { { of.first, min(of.last, anew.first - 1) }, { max(of.first, anew.last + 1), of.last } };
+    const struct frames rest[] = { { of.first, min(of.last, anew.first - 1) }, { anew.last < of.last ? max(of.first, anew.last + 1) : of.last + 1, of.last } };
     bool right = true;
     for (int i = 0; i < _countof(rest) && right; i++) {
         char begins[64];
