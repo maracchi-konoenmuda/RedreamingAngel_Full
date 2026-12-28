@@ -2,13 +2,12 @@
  * In:     the moment of the dance, the camera, and the picture's pixels
  * Out:    the file, or in plain words why there is none
  * Test:   tests/5_play/test_screenshot.c */
-#define COBJMACROS
 #include "screenshot.h"
+#include "png.h"
 #include "timeline.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <wincodec.h>
 
 enum { MOST_OF_A_NAME = 999 };             /* of the same moment; then something else is wrong */
 enum { SIDE_ROOM = 24, PLACE_ROOM = 80 };  /* letters: "right 12.34", and two of these with a height; the rest is to spare */
@@ -53,42 +52,6 @@ void screenshot_about(const struct dance_text *text, double at, const struct cam
     _snwprintf_s(about, ABOUT_ROOM, _TRUNCATE, L"%s\n%s, frame %d\n%s\n%s\nCamera at %s\nLooks at %s", dance, time, dance_text_frame(at), section, bar, eye, target);
 }
 
-static HRESULT write_png(const wchar_t *path, const unsigned char *pixels, int width, int height, UINT row_bytes)
-{
-    IWICImagingFactory *factory = NULL;
-    IWICStream *stream = NULL;
-    IWICBitmapEncoder *encoder = NULL;
-    IWICBitmapFrameEncode *frame = NULL;
-    WICPixelFormatGUID format = GUID_WICPixelFormat24bppBGR;
-    UINT line_bytes = (UINT)width * 3;
-    unsigned char *line = malloc(line_bytes);
-    HRESULT came = CoInitializeEx(NULL, COINIT_MULTITHREADED), how = line ? S_OK : E_OUTOFMEMORY;
-    if (SUCCEEDED(how)) how = CoCreateInstance(&CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, &IID_IWICImagingFactory, (void **)&factory);
-    if (SUCCEEDED(how)) how = IWICImagingFactory_CreateStream(factory, &stream);
-    if (SUCCEEDED(how)) how = IWICStream_InitializeFromFilename(stream, path, GENERIC_WRITE);
-    if (SUCCEEDED(how)) how = IWICImagingFactory_CreateEncoder(factory, &GUID_ContainerFormatPng, NULL, &encoder);
-    if (SUCCEEDED(how)) how = IWICBitmapEncoder_Initialize(encoder, (IStream *)stream, WICBitmapEncoderNoCache);
-    if (SUCCEEDED(how)) how = IWICBitmapEncoder_CreateNewFrame(encoder, &frame, NULL);
-    if (SUCCEEDED(how)) how = IWICBitmapFrameEncode_Initialize(frame, NULL);
-    if (SUCCEEDED(how)) how = IWICBitmapFrameEncode_SetSize(frame, (UINT)width, (UINT)height);
-    if (SUCCEEDED(how)) how = IWICBitmapFrameEncode_SetPixelFormat(frame, &format);
-    if (SUCCEEDED(how) && !IsEqualGUID(&format, &GUID_WICPixelFormat24bppBGR)) how = E_UNEXPECTED;    /* every .png encoder takes it */
-    for (int y = 0; SUCCEEDED(how) && y < height; y++) {
-        const unsigned char *from = pixels + (size_t)y * row_bytes;
-        for (int x = 0; x < width; x++) for (int color = 0; color < 3; color++) line[x * 3 + color] = from[x * 4 + 2 - color];
-        how = IWICBitmapFrameEncode_WritePixels(frame, 1, line_bytes, line_bytes, line);
-    }
-    if (SUCCEEDED(how)) how = IWICBitmapFrameEncode_Commit(frame);
-    if (SUCCEEDED(how)) how = IWICBitmapEncoder_Commit(encoder);
-    if (frame) IWICBitmapFrameEncode_Release(frame);
-    if (encoder) IWICBitmapEncoder_Release(encoder);
-    if (stream) IWICStream_Release(stream);
-    if (factory) IWICImagingFactory_Release(factory);
-    if (SUCCEEDED(came)) CoUninitialize();
-    free(line);
-    return how;
-}
-
 /* Makes an empty file under the first name that is still free. Gives back 0, or what Windows says is wrong. */
 static DWORD take_a_name(const wchar_t *folder, const struct dance_text *text, double at, wchar_t name[MAX_PATH], wchar_t path[MAX_PATH])
 {
@@ -121,7 +84,7 @@ bool screenshot_save(const wchar_t *folder, const struct dance_text *text, doubl
     } else {
         wrong = take_a_name(folder, text, at, name, path);
         if (!wrong) {
-            HRESULT how = write_png(path, pixels, width, height, row_bytes);
+            HRESULT how = png_write(path, pixels, width, height, row_bytes);
             if (FAILED(how)) {
                 wrong = (DWORD)how;
                 DeleteFileW(path);    /* half a picture is none */
