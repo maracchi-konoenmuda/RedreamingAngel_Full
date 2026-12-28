@@ -131,12 +131,27 @@ moving-hold  5700
 # And she stands as upright as in such a clip, if she is compared with it in some frames in which she stands calmly; with sideways behind
 # them only to her sides:
 #   change 2600-2960 Eldreda body stand MC_Idle_Loop at 2640-2800
+# And two set a single foot: step has it lift, go over by one low arc and land, whatever it did in between; planted keeps its ball where it is in that frame:
+#   change 2640-2690 Eldreda right-leg step 2650-2676 up 0.03 left 0.02
+#   change 2670-2740 Eldreda right-leg planted 2700
 # In a text that came out of that, "changed" and "changed-by" say what is in the dance, "made" from which dance frames were
 # made, and "chest-done" where the chest goes along already; no hand writes these.
 #
 # Intro. All three stand with both fists together before the chest, breathing as each does in her own standing clip, but not all at once.
 # Then one hand opens, flat and spread, closes again from the little finger on, and opens once more high up; the other stays a fist. The
 # frames are those of the dancers in the video. The fist and the open hand are those of the game's animators, in the clip of Drop 1.
+# Dracaene's half turn is two steps, as in the video. The left foot lifts at 266, crosses behind the right one and lands on its ball at 287. On both balls,
+# heels up, she turns to the audience, and her weight goes over the left foot, whose heel comes down at 318. Only then the right foot lifts, at 317, goes
+# round close to the floor and lands beside the left one at 339; its heel comes down last. The left foot hides it on that way, so that what was read of it
+# touches the floor halfway and lifts once more. So each foot gets one low arc of its own, and stands on one spot before and after it.
+# Her legs are short for the size of her shoes, so that the dancer's narrow crossing has the one go through the other. So she stands a little further back
+# and to the side until she turns, and both steps are that much longer.
+change     0-345    Dracaene  body       place back 0.085 right 0.03 goes 75
+change     296-390  Dracaene  hips       place front 0.045 right 0.01 comes 24 goes 50
+change     0-320    Dracaene  right-leg  planted 258 goes 4
+change     284-385  Dracaene  left-leg   planted 362 comes 3 goes 20
+change     258-292  Dracaene  left-leg   step 265-288 up 0.035 left 0.025
+change     308-350  Dracaene  right-leg  step 315-341 up 0.03 left 0.015
 # The AI model reads all three tilted: the upper back some 12 degrees further back than in their own standing clips, and before the turn all of the back
 # towards the camera, which looks up from below. So each stands as upright as in the clip in which they stand: by the frames before the turn, by those
 # between turn and bow, and by those after the bow. As they look up at the raised hand then, only what tilts a head to the side is taken out there.
@@ -150,10 +165,8 @@ change     285-745  Eldreda,Lindverne  head  stand MC_Idle_Loop at 345-372 comes
 change     320-745  Dracaene  head       stand MC_Idle_Loop at 345-372 comes 30 goes 30
 change     520-745  all       hips,chest stand MC_Idle_Loop at 560-680 comes 40 goes 30
 change     520-745  all       head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
-# Dracaene's legs are short for the size of her shoes, so that the dancer's narrow crossing has the one go through the other. So she stands a little
-# further back until she turns, and her right foot goes round behind the left one, as the dancer's does, with more room.
-change     0-326    Dracaene  body       place back 0.05 goes 46
-change     309-341  Dracaene  right-leg  place back 0.12 left 0.03 up 0.05 comes 7 goes 9
+# With her back upright again, Eldreda would look up at the ceiling and not at her hand.
+change     520-745  Eldreda   head       turn -6 own-left comes 40 goes 30
 # Until she turns round nobody sees Dracaene's arms. By what is seen right after it, she has both hands before the chest like the others.
 change     0-336    Dracaene  arms       size 0 about 340 goes 30
 change     0-745    all       arms       hand Dancing01_Loop 405 left goes 16
@@ -323,6 +336,8 @@ dance         6_characters_and_dance/Dracaene.dance
 outfit        6_characters_and_dance/Dracaene.Moonlit.outfit
 outfit-dance  6_characters_and_dance/Dracaene.Moonlit.dance
 lost          6942-7020
+foot          300-317 right stands
+foot          318-338 right air
 foot          2944-2954 left air
 foot          2955-2960 left stands
 reach         2852-2960 left hip

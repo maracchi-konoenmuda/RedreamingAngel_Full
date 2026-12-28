@@ -4,42 +4,6 @@
  * Test:   tests/2_change/test_change.c */
 #include "kinds.h"
 #include "said_words.h"
-#include <stdio.h>
-#include <string.h>
-
-static const double FARTHEST = 5;                    /* m; the stage is not larger */
-
-/* The way that her hips go over the floor in these frames, or square to it, to the left of who goes there. */
-static bool path_way(const struct change *c, struct posed *p, bool beside, struct vec *way, char *why)
-{
-    static const double GOES = 0.05;                 /* m; whoever goes less has no path */
-    int hips = c->her->s.is[HIPS];
-    posed_take(p, c->was, 0);
-    struct vec from = p->at[hips];
-    posed_take(p, c->was, c->count - 1);
-    struct vec path = minus(p->at[hips], from);
-    path.y = 0;
-    if (long_is(path) < GOES) return refuse(why, "she goes only %.1f cm in these frames, and so there is no path; left, front or own-left would do.", long_is(path) * 100);
-    *way = unit_vec(path);
-    if (beside) *way = (struct vec){ -way->z, 0, way->x };
-    return true;
-}
-
-static bool read_way(struct change *c, struct posed *p, const char *words, struct vec *by, char *why)
-{
-    char word[16];
-    double far;
-    int end = 0, said = 0;
-    *by = (struct vec){ 0 };
-    for (; sscanf(words, " %15s %lf%n", word, &far, &end) == 2 && end; words += end, end = 0, said++) {
-        struct vec way = { 0 };
-        if (!strcmp(word, "along") || !strcmp(word, "beside")) { if (!path_way(c, p, *word == 'b', &way, why)) return false; }
-        else { change_pose_at(c, c->when.key != NO_FRAME ? c->when.key : c->when.whole.first, p); way = change_way(c, p, word); }
-        if (long_is(way) == 0 || !(fabs(far) <= FARTHEST)) break;
-        *by = plus_times(*by, way, far);
-    }
-    return (said && !words[strspn(words, " ")]) || refuse(why, "place needs %s", c->kind->needs);
-}
 
 static void move_arm(struct change *c, struct posed *p, int side, struct vec by)
 {
@@ -67,7 +31,7 @@ static bool make_place(struct change *c, const char *words, char *why)
     struct vec by;
     int hips = s->is[HIPS];
     posed_begin(&p, s);
-    bool right = read_way(c, &p, words, &by, why), carried = change_asks(c, CHANGES_HIPS);
+    bool right = change_ways(c, words, &by, why), carried = change_asks(c, CHANGES_HIPS);
     if (right && !carried && (change_asks(c, CHANGES_CHEST) || change_asks(c, CHANGES_HEAD))) right = refuse(why, "a chest or a head cannot be moved by itself, as bones keep their length; turn it, or move the hips.");
     for (int f = 0; right && carried && f < c->count && c->to->places[hips]; f++) {
         posed_take(&p, c->was, f);
