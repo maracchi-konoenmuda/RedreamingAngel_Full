@@ -249,6 +249,8 @@ change     655-1240 Lindverne left-arm   place own-front 0.035 comes 42 goes 18
 # Her half of the big heart: the elbow out to her left and the hand over the crown. It was read before the face.
 change     1346-1474 Lindverne left-arm  turn -50 own-up comes 24 goes 20
 change     1346-1474 Lindverne left-arm  place own-right 0.14 own-back 0.05 up 0.015 comes 34 goes 20
+# Her fists are at chin and cheek in the small sways, and not before the breast.
+change     1480-1660 Lindverne arms      place up 0.065 own-back 0.05 comes 20 goes 16
 
 # The bow of Verse 1, hand in hand. The AI model saw it from the front alone and made her sit down for it. The dancer's legs stay all but straight: she folds at the hips until her back is
 # near level, and looks up to the audience meanwhile. In the dip before it she gives in the knees and leans over her feet. The hands stay where the one beside her holds hers.
