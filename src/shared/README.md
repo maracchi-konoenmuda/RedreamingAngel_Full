@@ -30,9 +30,6 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `skin.c` | chooses points of her skin, clothes, soles or face, and tells where they are in a pose |
 | `clothes.c` | how far out clothes and body are round her hips, and how deep an arm is in them |
 | `drawn_body.c` | the surface of her body as it is drawn, and which of its triangles are seen from outside. Which bones carry the part that is meant is for the caller to say |
-| `round.h` | where a point of the finer surface is: on a curved patch over a triangle, as the pose has its corners. Read by C and by CUDA |
-| `finer.c`, `finer_edges.c`, `finer_layers.c`, `finer_points.c` | the finer surface of a character, made ready once: which vertices are one spot; where the surface is round and where it has an edge; what has to stay flat, as something else lies close over it; the points on the curved patches and the triangles between them. `finer_inside.h` is what the four share |
-| `edge_words.c` | reads the text that calls places of a dancer sharp, ridged or round, such as `dances/redreaming-angel.edges` |
 | `in_body.c` | of many places in many poses at once: which are in her body as it is drawn, and where on her each is nearest to. Asks the graphics card, or all cores |
 | `both_ways.h` | places, turns, triangles and lines in doubles, by the same words for C and for the graphics card, so that both give the same to the last digit |
 | `held_off.h` | a point of long hair and the surface it lies on: whether it is too near, and how it pushes the hair off; for C and for the graphics card |

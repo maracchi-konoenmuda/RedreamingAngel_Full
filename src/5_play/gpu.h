@@ -44,15 +44,6 @@ void gpu_stop(void);                          /* also reports what the debug lay
 ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const void *pixel, size_t pixel_size, unsigned ways);
 ID3D12Resource *gpu_buffer(const void *data, size_t size);    /* for what stays the same for many pictures */
 
-/* What the graphics card works out before it draws. Its shaders see b0 with GPU_WORK_CONSTANTS values, the buffers t0 to t5, and write u0 and u1. */
-enum { GPU_WORK_CONSTANTS = 4, GPU_WORK_READS = 6, GPU_WORK_WRITES = 2 };
-ID3D12PipelineState *gpu_work(const void *shader, size_t size);
-ID3D12Resource *gpu_card_buffer(size_t size);                 /* that the card itself writes */
-struct gpu_work_step { uint32_t constants[GPU_WORK_CONSTANTS]; D3D12_GPU_VIRTUAL_ADDRESS reads[GPU_WORK_READS], writes[GPU_WORK_WRITES]; uint32_t groups; };
-void gpu_work_begin(ID3D12PipelineState *work);               /* the steps from here on; between gpu_begin and the first drawing */
-void gpu_work_do(const struct gpu_work_step *step);
-void gpu_work_written(ID3D12Resource *buffer, bool drawn_from);    /* all is written: the next work reads it, or, drawn_from, what draws does until the picture's end */
-
 /* Before the first picture. Gives back a number to use it by; textures stay until gpu_stop. packed: 16 bytes for every 4 by 4 pixels. */
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT width, UINT height, UINT mips, bool packed);
 int gpu_texture_set(const int textures[GPU_TEXTURES]);    /* those that are used together; gives back a number to use them by */

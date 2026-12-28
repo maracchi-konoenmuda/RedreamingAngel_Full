@@ -19,7 +19,6 @@ static const float GO_SPEED = 2;           /* m/s; across the stage in a few sec
 
 static struct camera camera;
 static bool bare;
-static bool as_in_game;                    /* the dancers are drawn by the game's own triangles */
 static bool held[256];                     /* by virtual key */
 static UINT dragging;                      /* MK_LBUTTON or MK_RBUTTON, or 0; on the stage, and not on the timeline */
 static bool choosing;                      /* a moment on the timeline, by dragging along it */
@@ -29,7 +28,6 @@ static bool mouse_is_here;
 
 const struct camera *controls_camera(void) { return &camera; }
 bool controls_bare(void) { return bare; }
-bool controls_round(void) { return !as_in_game; }
 const POINT *controls_mouse(void) { return mouse_is_here && !dragging && !bare ? &mouse : NULL; }
 
 /* A drag belongs to where it began: along the timeline it leaves the camera alone, and on the stage the song. */
@@ -124,7 +122,6 @@ static void show_or_hide_list(void)
     bare = false;
 }
 
-static void round_or_not(void) { as_in_game = !as_in_game; }
 static void camera_home(void) { camera = CAMERA_START; }
 
 /* What F2 to F4 say in the list. Empty for one who is not in this dance or has no other outfit: no line then. And one line for the keys that choose. */
@@ -165,7 +162,6 @@ static const struct key KEYS[] = {
     { L"", L"", '3', choose_third },
     { L"W, A, S, D", L"drive her away from the camera, left, towards it and right: she runs. With Ctrl she walks, with Shift she sprints" },
     { L"F5", L"hides the rehearsal video, so that the dance fills the window; and brings it back", VK_F5, video_show_or_not },
-    { L"F8", L"draws the dancers by the few flat triangles of the game; again: round, as at the start", VK_F8, round_or_not },
     { L"H", L"hides all lines, numbers and writing, and brings them back", 'H', show_or_hide_markings },
     { L"F12", L"saves a screenshot, with time, section, bar and camera in its corner", VK_F12, shutter_press },
     { L"Click or drag on the timeline", L"goes to that moment; the song is silent while you drag" },

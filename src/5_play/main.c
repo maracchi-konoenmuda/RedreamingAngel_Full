@@ -113,7 +113,7 @@ static void draw_all(struct window_size window, const struct words *corner)
     struct writing writing = { window, corner };
     picture_draw(&(struct picture){
         .window = window, .areas = areas_of(window), .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses,
-        .with_marks = !controls_bare(), .round = controls_round(), .write = write_over, .with = &writing,
+        .with_marks = !controls_bare(), .write = write_over, .with = &writing,
     });
 }
 
@@ -151,7 +151,6 @@ static void write_down(HWND window, double moment)
     timeline_write_down(window_size_of(window), song_at(), controls_mouse());
     video_write_down();
     report_line("keys %s", keys_shown() && !controls_bare() ? "shown" : "hidden");
-    report_line("figures %s", controls_round() ? "round" : "as in the game");
     report_line("markings %s", controls_bare() ? "hidden" : "shown");
 }
 
@@ -324,16 +323,10 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     figure_start();
     dance_start(text, data);
     timeline_start(text, dance_length());
-    static struct edge_words edges;
-    wchar_t beside[MAX_PATH];
-    edge_words_beside(dance, beside, MAX_PATH);
-    if (!edge_words_open(beside, &edges, why)) report_stop("The text of what is sharp or round: %s (%ls)", why, beside);
     for (int i = 0; i < text->dancer_count; i++)
         for (int k = 0; k < OUTFITS; k++)
-            if (dance_character(i, k)) figures[i][k] = figure_create(dance_character(i, k), k == OUTFIT_DEFAULT ? NULL : figures[i][OUTFIT_DEFAULT], &edges, text->dancers[i].name);
+            if (dance_character(i, k)) figures[i][k] = figure_create(dance_character(i, k), k == OUTFIT_DEFAULT ? NULL : figures[i][OUTFIT_DEFAULT]);
     video_start(text, data);
-    for (int i = 0; i < text->dancer_count; i++)
-        for (int k = 0; k < OUTFITS; k++) if (figures[i][k]) figure_finish(figures[i][k]);
     find_missing();
     say_what_is_wrong(window);
 

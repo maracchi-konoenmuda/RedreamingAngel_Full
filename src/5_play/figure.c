@@ -6,7 +6,6 @@
 #include "dance_text.h"
 #include "head.h"
 #include "report.h"
-#include "surface.h"
 #include "figure_vs.h"
 #include "figure_ps.h"
 #include "laid_over_ps.h"
@@ -40,11 +39,9 @@ struct figure {
     UINT indices_size;
     struct {
         size_t first_vertex, first_index;
-        bool has_shapes;
+        bool has_shapes, is_there;            /* the second and the next are of this picture */
+        D3D12_GPU_VIRTUAL_ADDRESS vertices, joints, head;
     } *parts;
-    struct posed_part *posed;                 /* of each part, in this picture */
-    struct surface *surface;                  /* her finer one */
-    bool round;                               /* in this picture she is drawn by that */
     int *textures;                            /* of each of her textures, its number on the graphics card */
     int *texture_sets;                        /* of each material that is seen */
 };
@@ -143,7 +140,6 @@ static void take_materials(struct figure *f)
 
 void figure_start(void)
 {
-    surface_start();
     static const uint8_t ONE_WHITE_PIXEL[4] = { 255, 255, 255, 255 }, ONE_CLEAR_PIXEL[4] = { 0 };
     white = gpu_texture(ONE_WHITE_PIXEL, DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, false);
     clear = gpu_texture(ONE_CLEAR_PIXEL, DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, false);
@@ -166,7 +162,6 @@ void figure_start(void)
 
 void figure_stop(void)
 {
-    surface_stop();
     ID3D12PipelineState_Release(outline);
     ID3D12PipelineState_Release(face_outline);
     ID3D12PipelineState_Release(hair_shade);
@@ -183,7 +178,7 @@ void figure_stop(void)
     }
 }
 
-struct figure *figure_create(const struct character *her, struct figure *in_default, const struct edge_words *words, const char *who)
+struct figure *figure_create(const struct character *her, struct figure *in_default)
 {
     struct figure *f = calloc(1, sizeof *f);
     if (!f) report_stop("There is no memory for a character.");
@@ -192,25 +187,19 @@ struct figure *figure_create(const struct character *her, struct figure *in_defa
     f->parts = calloc((size_t)her->part_count + 1, sizeof *f->parts);
     f->textures = malloc(((size_t)her->texture_count + 1) * sizeof *f->textures);
     f->texture_sets = calloc((size_t)her->material_count + 1, sizeof *f->texture_sets);
-    f->posed = calloc((size_t)her->part_count + 1, sizeof *f->posed);
-    if (!f->parts || !f->textures || !f->texture_sets || !f->posed) report_stop("There is no memory for a character.");
+    if (!f->parts || !f->textures || !f->texture_sets) report_stop("There is no memory for a character.");
     for (uint32_t i = 0; i < her->texture_count; i++) f->textures[i] = NOT_TAKEN;
     take_parts(f);
     take_materials(f);
-    f->surface = surface_create(her, words, who);
     return f;
 }
-
-void figure_finish(struct figure *f) { surface_finish(f->surface); }
 
 void figure_free(struct figure *f)
 {
     if (!f) return;
     ID3D12Resource_Release(f->vertices);
     ID3D12Resource_Release(f->indices);
-    surface_free(f->surface);
     free(f->parts);
-    free(f->posed);
     ID3D12Resource_Release(f->paints);
     free(f->textures);
     free(f->texture_sets);
@@ -264,13 +253,13 @@ static void place_parts(struct figure *f, int number, const struct pose *pose)
 {
     for (uint32_t i = 0; i < f->her->part_count; i++) {
         const struct part *part = &f->her->parts[i];
-        bool there = part->head->shown == PART_SHOWN;    /* even if nothing of it is seen: another part's surface may go by its spots */
+        bool there = false;
         for (uint32_t k = 0; k < part->head->patches; k++) there |= is_seen(f->her, part, &part->patches[k]) || shades_face(part, &part->patches[k]);
-        f->posed[i].is_there = there;
+        f->parts[i].is_there = there;
         if (!there) continue;
-        f->posed[i].vertices = place_vertices(f, i, pose->shapes);
-        f->posed[i].joints = place_joints(part, pose->places);
-        f->posed[i].head = place_head(part, pose->places, number);
+        f->parts[i].vertices = place_vertices(f, i, pose->shapes);
+        f->parts[i].joints = place_joints(part, pose->places);
+        f->parts[i].head = place_head(part, pose->places, number);
     }
 }
 
@@ -302,26 +291,17 @@ static void use_material(ID3D12GraphicsCommandList *list, const struct figure *f
     gpu_use_texture_set(list, f->texture_sets[material]);
 }
 
-/* The triangles of one part that are drawn from here on: her finer ones, which stand on the stage already, or those of her file. */
-static void use_triangles(ID3D12GraphicsCommandList *list, const struct figure *f, uint32_t part, bool round)
-{
-    struct posed_part posed = round ? surface_part(f->surface, part, &f->posed[part]) : f->posed[part];
-    D3D12_INDEX_BUFFER_VIEW corners = { ID3D12Resource_GetGPUVirtualAddress(f->indices), f->indices_size, DXGI_FORMAT_R32_UINT };
-    if (round) corners = surface_corners(f->surface);
-    ID3D12GraphicsCommandList_IASetIndexBuffer(list, &corners);
-    ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_BUFFER, posed.vertices);
-    ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_SECOND_BUFFER, posed.joints);
-}
-
 /* mark: her own, other than 0. */
 static void draw_layer(ID3D12GraphicsCommandList *list, const struct figure *f, enum figure_layer layer, UINT mark)
 {
     const struct character *her = f->her;
+    D3D12_INDEX_BUFFER_VIEW corners = { ID3D12Resource_GetGPUVirtualAddress(f->indices), f->indices_size, DXGI_FORMAT_R32_UINT };
+    ID3D12GraphicsCommandList_IASetIndexBuffer(list, &corners);
     for (uint32_t i = 0; i < her->part_count; i++) {
-        if (!f->posed[i].is_there) continue;
-        bool round = f->round;
-        use_triangles(list, f, i, round);
-        ID3D12GraphicsCommandList_SetGraphicsRootConstantBufferView(list, GPU_ROOT_LAST_CONSTANTS, f->posed[i].head);
+        if (!f->parts[i].is_there) continue;
+        ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_BUFFER, f->parts[i].vertices);
+        ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(list, GPU_ROOT_SECOND_BUFFER, f->parts[i].joints);
+        ID3D12GraphicsCommandList_SetGraphicsRootConstantBufferView(list, GPU_ROOT_LAST_CONSTANTS, f->parts[i].head);
         for (uint32_t k = 0; k < her->parts[i].head->patches; k++) {
             const struct file_patch *patch = &her->parts[i].patches[k];
             bool seen = is_seen(her, &her->parts[i], patch), shades = layer == HAIR_SHADE && shades_face(&her->parts[i], patch);
@@ -331,12 +311,7 @@ static void draw_layer(ID3D12GraphicsCommandList *list, const struct figure *f, 
             if (seen) use_material(list, f, patch->material);
             /* What does not show through takes away the mark of a brow behind it. */
             ID3D12GraphicsCommandList_OMSetStencilRef(list, layer == FACES && !her->materials[patch->material].shows_through ? 0 : mark);
-            /* Eyes are flat pictures, and each corner has its own number of a color, which cannot be mixed. */
-            bool finer = f->round && !(seen && her->materials[patch->material].look == LOOK_EYES);
-            if (finer != round) use_triangles(list, f, i, round = finer);
-            struct stretch taken = { (UINT)(f->parts[i].first_index + patch->first), patch->count };
-            if (round) taken = surface_stretch(f->surface, i, patch->first, patch->count);
-            ID3D12GraphicsCommandList_DrawIndexedInstanced(list, taken.count, 1, taken.first, 0, 0);
+            ID3D12GraphicsCommandList_DrawIndexedInstanced(list, patch->count, 1, (UINT)(f->parts[i].first_index + patch->first), 0, 0);
         }
     }
 }
@@ -353,18 +328,9 @@ static struct vector light_seen_along(const float *forward)
     return unit_vector((struct vector){ l.x * c + l.z * s, l.y, l.z * c - l.x * s });
 }
 
-void figures_place(int count, struct figure *const *figures, const struct pose *const *poses, bool round)
+void figures_place(int count, struct figure *const *figures, const struct pose *const *poses)
 {
-    struct surface *surfaces[MOST_DANCERS] = { 0 };
-    const struct posed_part *posed[MOST_DANCERS] = { 0 };
-    for (int i = 0; i < count; i++) {
-        if (!figures[i]) continue;
-        place_parts(figures[i], i, poses[i]);
-        figures[i]->round = round;
-        surfaces[i] = figures[i]->surface;
-        posed[i] = figures[i]->posed;
-    }
-    if (round) surfaces_shape(count, surfaces, posed);
+    for (int i = 0; i < count; i++) if (figures[i]) place_parts(figures[i], i, poses[i]);
 }
 
 void figures_draw(ID3D12GraphicsCommandList *list, enum figure_layer layer, int count, struct figure *const *figures,

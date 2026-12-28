@@ -224,7 +224,7 @@ static void shown_beside_the_time(const wchar_t *data)
 static void list_of_keys(const wchar_t *data)
 {
     /* Written out here anew: all that can be pressed or moved. */
-    static const char *const ALL[] = { "F1", "F6", "Space", "F7", "Shift+F7", ", (comma)", ". (full stop)", "-", "=", "R", "V", "F2", "F3", "F4", "1, 2, 3", "W, A, S, D", "H", "F8", "F12", "Click or drag on the timeline", "Mouse over a section",
+    static const char *const ALL[] = { "F1", "F6", "Space", "F7", "Shift+F7", ", (comma)", ". (full stop)", "-", "=", "R", "V", "F2", "F3", "F4", "1, 2, 3", "W, A, S, D", "H", "F12", "Click or drag on the timeline", "Mouse over a section",
                                        "Drag with the left button", "Drag with the right button", "Wheel", "Arrow keys", "Page Up, Page Down", "Home" };
     show("review-keys", data, "0 write\n0 keys\n0 picture without\n0 press F1\n0 press F1\n0 press F1\n0 write\n0 picture with\n0 release F1\n0 key F1\n0 write\n0 picture again\n"
                               "0 size 720 450\n0 picture small-without\n0 key F1\n0 picture small-with\n0 size 1280 720\n0 picture large-again\n");

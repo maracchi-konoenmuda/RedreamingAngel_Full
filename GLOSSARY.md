@@ -37,13 +37,6 @@ How the game draws its characters: steps from lit to shadowed, outlines, shine a
 **Matcap**:
 A picture of a ball, from which metal and gloss take what they mirror.
 
-**Finer surface**:
-What the review room draws a character by: every triangle of the game's bent to go on evenly into the next, and cut into 16. What is sharp stays sharp.
-_Avoid_: Subdivision, tessellation, smoothing
-
-**Spot**:
-One place on her finer surface. All points that lie there move as one, though texture or light may break there.
-
 ### The song and going about the stage
 
 **Section**:
