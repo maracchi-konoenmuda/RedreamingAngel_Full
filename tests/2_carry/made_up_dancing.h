@@ -34,6 +34,7 @@ static struct changes {                                      /* all 0: nothing i
     int on_both;                                             /* 1: so is the right one */
     double tips_sooner;                                      /* s; so much sooner it is tipped, and stays so until then */
     double trails;                                           /* degrees that the left foot points down more in the middle of a step */
+    int blunts;                                              /* 1: the left foot steps aside from BLUNT_FROM to BLUNT_UNTIL as fast all the way, and stops dead; what is read has both ends blunted, as the AI model does */
     double steps_lower;                                      /* m; so much less than 10 cm a foot comes up in a step */
     double flickers;                                         /* m that one of the three ways has legs and head elsewhere, for seven pictures, again and again */
     double shakes;                                           /* m at most that all of a reading goes to and fro against the hips, once in eleven pictures */
@@ -61,6 +62,14 @@ static const double THERE_FROM = 2.05, THERE_UNTIL = 2.65;    /* s of the sectio
 
 /* Where a foot goes from step to step, if they pace: s of the section, and m to their right and ahead of where it stands at first. In between they stand crossed, from 1.1 to 1.2 s and from 1.8 to 1.9 s. */
 static const struct pace { double from, until, x, z; } PACES[2][4] = { { { 0.85, 1.1, 0.5, 0.14 }, { 1.9, 2.15, 0, 0 } }, { { 0.5, 0.75, 0.2, 0 }, { 1.2, 1.45, 0.5, 0 }, { 1.55, 1.8, 0.12, -0.14 }, { 2.3, 2.55, 0, 0 } } };
+static const double BLUNT_FROM = 1.5, BLUNT_UNTIL = 1.8;     /* s of the section */
+static double blunted(double t)
+{
+    enum { WIDE = 8 };                                       /* pictures, to each side */
+    double all = 0;
+    for (int k = -WIDE; k <= WIDE; k++) all += min(max((t + k / 60.0 - BLUNT_FROM) / (BLUNT_UNTIL - BLUNT_FROM), 0), 1);
+    return all / (2 * WIDE + 1);
+}
 static struct place paced(double t, int right)               /* y: how high it is lifted */
 {
     struct place at = { 0 };
@@ -112,7 +121,7 @@ static struct dancing they_dance(double t)                   /* t: s of the sect
     for (int j = J_NECK2; j <= J_HEAD; j++) { d.turned[j] = leant; d.at[j] = sum(d.at[J_NECK1], turned_by(leant, (struct place){ 0, OVER_HIPS[j] - OVER_HIPS[J_NECK1], 0 })); }
     for (int right = 0; right < 2; right++) {
         int from = right * J_RIGHT;
-        double way = right ? 1 : -1, step = right ? from_to(t, 0.9, 1.4) - from_to(t, 3.2, 3.6) : from_to(t, 1.5 - they.at_once, 2 - they.at_once) - from_to(t, 2.7, 3.1);
+        double way = right ? 1 : -1, step = right ? from_to(t, 0.9, 1.4) - from_to(t, 3.2, 3.6) : (they.blunts ? blunted(t) : from_to(t, 1.5 - they.at_once, 2 - they.at_once)) - from_to(t, 2.7, 3.1);
         struct place rests = { way, 0, 0 }, hinge = { 0, -way, 0 };
         /* the arms: hanging, and the left one lifted */
         double up = right ? 0 : lifted;

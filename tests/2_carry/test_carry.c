@@ -348,6 +348,32 @@ static void which_foot_stands(void)
     of_her[DRACAENE] = "";
 }
 
+/* A foot that steps quickly leaves its spot and comes down on the next one in one frame each. The AI model has it creep off and glide in. */
+static void lands_at_once(void)
+{
+    static const double HARDLY_OFF = 0.006;                  /* m */
+    static struct result r;
+    double latest = -1000, soonest = 1000;
+    they.blunts = 1;
+    write_readings();
+    carry("lands");
+    r = carried("lands");
+    for (int who = 0; who < THREE; who++) {
+        struct place from = bone_at(&r, who, STORED, frame_at(BLUNT_FROM) - 12, TOE), to = bone_at(&r, who, STORED, frame_at(BLUNT_UNTIL) + 12, TOE);
+        int leaves = frame_at(BLUNT_FROM) - 12, lands = frame_at(BLUNT_UNTIL) + 12;
+        while (length_of(off(bone_at(&r, who, STORED, leaves, TOE), from)) < HARDLY_OFF) leaves++;
+        while (length_of(off(bone_at(&r, who, STORED, lands, TOE), to)) < HARDLY_OFF) lands--;
+        latest = fmax(latest, lands + 1 - frame_at(BLUNT_UNTIL));
+        soonest = fmin(soonest, leaves - frame_at(BLUNT_FROM));
+    }
+    printf("  a quick step leaves its spot %.0f frames after the dancer's, and is at the next one %.0f after\n", soonest, latest);
+    check(latest <= 2, "a foot lands when the dancer's does, however softly it was read");
+    check(soonest >= -1, "and does not creep off before it");
+    free_result(&r);
+    they.blunts = 0;
+    write_readings();
+}
+
 /* The dance has the whole section in it already, and a part of it is carried over once more from the same reading, in frames of the timeline. So wherever that part
  * begins or ends, the foot has to go as it went. most: m that it is elsewhere; jump: m that it goes more, or less, in the frame over the border than it went there. */
 static void once_more(const struct result *was, const char *frames, int bone, int first, int last, int border, double *most, double *jump)
@@ -908,6 +934,7 @@ int main(void)
     lost_at_an_edge();
     which_foot_stands();
     a_step_over_a_border();
+    lands_at_once();
     on_the_tip_of_a_foot();
     a_foot_that_carries_nothing();
     who_stands_still_does_not_twitch();

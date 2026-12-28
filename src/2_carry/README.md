@@ -36,6 +36,8 @@ All steps up to the check, one after another, are started by [`build\make.exe`](
 3. **Onto each one's own bones.** Limbs keep their own length; feet stand where they stood, and hands that meet or touch a face still do.
 4. **Hands that reach something**, if the dance's text says so.
 
+The AI model blunts both ends of a step: the foot creeps off before it leaves, and still glides on after it landed. Where a foot stands is measured while it surely lies still, but ours is held there from the touch on, up to three frames sooner, and until it leaves. A line `foot` with `stands` or `air` says it to the frame.
+
 A dancer in flat shoes turns on the ball of a foot with the heel high up. The feet of the three slope already in their high heels, so theirs goes up as the dancer's does for half of the room that there is, from there on less and less, and never past the upright. That holds for a foot that carries her, or both of them. In the air it is the ankle that has no more room, however low the foot is: there it points nearly in the line of its shin, as in the game's clips. So does a foot that rests while the other one carries her, with its heel up far more than that one's: it stands on the tip of its shoe. The floor lets go of a foot over some frames, or it would snap round in a kick; and toes never point further down than their foot.
 
 Steps 1 to 3 are what the earlier project did in Python and C#. The movement goes over a skeleton that none of the three has, because all the rest of the dance is stored on it, and a section has to go over into that.

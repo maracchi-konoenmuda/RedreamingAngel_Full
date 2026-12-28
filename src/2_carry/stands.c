@@ -12,6 +12,11 @@ static const double LOW = 0.085, STILL = 1.5;        /* m over where the ball mo
 static const double LOWEST_SHARE = 0.08;             /* so many of 1 of a foot's frames are lower than its floor: the lowest are wrong ones */
 static const double BALL_EVENED = 1.5;               /* frames */
 enum { HOLE = 14, SHORTEST = 6, JOINS = 3 };         /* frames: a shorter hole may be none, no foot stands for less, and what was looked up goes on in a stand so near by */
+/* The AI model blunts both ends of a step: a foot that lands at once in the video still glides on for two or three frames there, and one that leaves at once creeps off before. So the dancer's foot has
+ * touched the floor as soon as it is so near its spot and so slow, and leaves it once it is as far off or as fast. Held against the video at 60 landings and take-offs of "Intro" and "Verse 1", most come
+ * out within a frame of it. */
+enum { BLUNTED = 3 };                                /* frames at most */
+static const double GLIDES_IN = 0.7, CREEPS_OFF = 1.2, NEAR_LANDING = 0.07, NEAR_LEAVING = 0.04;    /* m/s in the picture, and m over the floor */
 static const double SAME_SPOT = 0.05, NOT_UP = 0.055;    /* m: in a hole that is none the foot goes no further, and no higher */
 
 static void add(struct stands *s, int first, int after)
@@ -93,6 +98,34 @@ void stands_find(const struct taken *t, double larger, const struct said_of_feet
     }
     free(on);
     free(ball);
+    free(high);
+}
+
+/* Whether a line of the text has a stand begin or end there: then that is so to the frame. */
+static bool said_there(const struct said_of_feet *said, int side, int frame)
+{
+    for (int i = 0; i < said->count; i++) {
+        const struct foot_text *line = &said->lines[i];
+        if (line->side == side && (line->is == FOOT_STANDS || line->is == FOOT_IN_AIR) && (line->frames.first - said->of.first == frame || line->frames.last + 1 - said->of.first == frame)) return true;
+    }
+    return false;
+}
+
+void stands_from_touch(struct stands *s, const double *fast, const struct vec *ball, const struct said_of_feet *said, int side)
+{
+    int n = said->of.count;
+    double *high = room_for(n, sizeof *high);
+    for (int f = 0; f < n; f++) high[f] = ball[f].y;
+    double low = stands_floor(high, n) + LOW;
+    for (int i = 0; i < s->count; i++) {
+        struct run *r = &s->runs[i], was = *r;
+        if (was.after - was.first < SHORTEST) continue;      /* the first or the last frame alone, in a step that goes on over that end */
+        int least = said_there(said, side, was.first) ? was.first : max(was.first - BLUNTED, i ? s->runs[i - 1].after + 1 : 0);
+        int most = said_there(said, side, was.after) ? was.after : min(was.after + BLUNTED, i + 1 < s->count ? s->runs[i + 1].first - 1 : n);
+        const struct vec lands = ball[min(was.first + BLUNTED, was.after - 1)], leaves = ball[max(was.after - 1 - BLUNTED, was.first)];
+        while (r->first > least && fast[r->first - 1] < GLIDES_IN && high[r->first - 1] < low && hypot(ball[r->first - 1].x - lands.x, ball[r->first - 1].z - lands.z) < NEAR_LANDING) r->first--;
+        while (r->after < most && fast[r->after] < CREEPS_OFF && high[r->after] < low && hypot(ball[r->after].x - leaves.x, ball[r->after].z - leaves.z) < NEAR_LEAVING) r->after++;
+    }
     free(high);
 }
 

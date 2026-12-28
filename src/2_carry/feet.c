@@ -145,7 +145,7 @@ static void set_foot_down(const struct vec *ball, const struct stood *foot, cons
     free(on);
 }
 
-struct stance_off feet_set_down(const struct skeleton *s, struct vec *const ankles[SIDES], struct vec *const balls[SIDES], struct vec *hips, struct quat *const feet[SIDES], const struct stands stands[SIDES],
+struct stance_off feet_set_down(const struct skeleton *s, struct vec *const ankles[SIDES], struct vec *const balls[SIDES], struct vec *hips, struct quat *const feet[SIDES], double *const fast[SIDES], const struct stands stands[SIDES],
                    const struct ends *ends, const struct said_of_feet *said)
 {
     int n = said->of.count;
@@ -154,6 +154,7 @@ struct stance_off feet_set_down(const struct skeleton *s, struct vec *const ankl
     struct stood stood[SIDES];
     for (int side = 0; side < SIDES; side++) stood[side] = stood_begin(balls[side], &stands[side], ends, side, said->of);
     struct stance_off off = stances_find(balls, stood);
+    for (int side = 0; side < SIDES; side++) stands_from_touch(&stood[side].stands, fast[side], balls[side], said, side);
     for (int side = 0; side < SIDES; side++) {
         by[side] = room_for(n, sizeof *by[side]);
         on[side] = room_for(n, sizeof *on[side]);
