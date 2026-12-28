@@ -134,6 +134,9 @@ moving-hold  5700
 # And two set a single foot: step has it lift, go over by one low arc and land, whatever it did in between; planted keeps its ball where it is in that frame:
 #   change 2640-2690 Eldreda right-leg step 2650-2676 up 0.03 left 0.02
 #   change 2670-2740 Eldreda right-leg planted 2700
+# And look says whom or what she looks at, her eyes first and then her head: audience, left-hand, right-hand, down, another dancer, or read, as it was. Behind it may
+# stand how far her face points beside it, as the audience sees it, while her eyes stay on it:
+#   change 2640-2800 Eldreda head look audience left 20 up 5
 # In a text that came out of that, "changed" and "changed-by" say what is in the dance, "made" from which dance frames were
 # made, and "chest-done" where the chest goes along already; no hand writes these.
 #
@@ -170,8 +173,6 @@ change     520-800  Dracaene  hips,chest stand MC_Idle_Loop at 560-680 comes 40 
 change     520-1165 Eldreda   head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
 change     520-1255 Lindverne head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 30
 change     520-800  Dracaene  head       stand MC_Idle_Loop at 560-680 sideways comes 40 goes 40
-# With her back upright again, Eldreda would look up at the ceiling and not at her hand.
-change     520-1165 Eldreda   head       turn -6 own-left comes 40 goes 30
 # Until she turns round nobody sees Dracaene's arms. By what is seen right after it, she has both hands before the chest like the others.
 change     0-336    Dracaene  arms       size 0 about 340 goes 30
 change     0-850    Dracaene  arms       hand Dancing01_Loop 405 left goes 16
@@ -228,6 +229,31 @@ change     2201-2262  Lindverne arms       hand MC_TurnAround_L 54 left comes 9 
 change     0-310    Eldreda   body       life MC_Idle_Loop goes 40
 change     0-310    Lindverne body       life MC_Idle_Loop 80 goes 40
 change     0-310    Dracaene  body       life MC_Idle_Loop 160 goes 40
+# As the dancers do in the video, all three look at the audience nearly all the time, wherever hips and chest go; not in the bows of Eldreda and Dracaene, and not while
+# the two at the sides look up past the hand that they hold high. The rehearsal was filmed from low down, so whoever looked into the lens would look at the floor before the audience.
+# The long lines have them look there; the short ones on top say where the face points elsewhere, or the chin goes up, while the eyes stay on the audience as far as they can.
+change     293-346    Eldreda    head       look audience up 4 by 0.8 comes 23 goes 22
+change     1146-2170  Eldreda    head       look audience up 4 comes 26 goes 24
+change     1490-1620  Eldreda    head       look audience up 8
+change     1688-1720  Eldreda    head       look audience up 14 comes 10 goes 10
+change     1720-1772  Eldreda    head       look audience right 25 up 12
+change     1808-1912  Eldreda    head       look audience left 32 up 10 comes 26 goes 24
+change     1922-2000  Eldreda    head       look audience left 18 up 4 comes 22 goes 24
+change     2090-2150  Eldreda    head       look audience up 13
+change     2190-2262  Eldreda    head       look audience right 45 up 12 comes 26
+change     300-352    Lindverne  head       look audience up 4 by 0.8 comes 20 goes 24
+change     1230-2262  Lindverne  head       look audience up 4 comes 32
+change     1646-1684  Lindverne  head       look audience up 14
+change     2026-2070  Lindverne  head       look audience left 12 up 4
+change     2096-2150  Lindverne  head       look audience up 13
+change     286-400    Dracaene   head       look audience up 4 by 0.85 comes 36 goes 24
+change     590-650    Dracaene   head       look audience up 4 by 0.7 comes 22 goes 24
+change     688-756    Dracaene   head       look audience up 4 by 0.8 comes 18 goes 18
+change     808-2170   Dracaene   head       look audience up 4 comes 24 goes 24
+change     1224-1294  Dracaene   head       look audience right 25 up 6 comes 22
+change     1852-2024  Dracaene   head       look audience left 30 up 8 comes 26 goes 26
+change     2096-2150  Dracaene   head       look audience up 13
+change     2196-2262  Dracaene   head       look audience up 13 comes 24
 # While they dance the fingers and eyes go on, and the two at the sides breathe again as they hold the hand high.
 change     270-2262 Eldreda   arms       life MC_Idle_Loop comes 40 goes 20
 change     270-2262 Lindverne arms       life MC_Idle_Loop 80 comes 40 goes 20
