@@ -7,7 +7,7 @@
 
 It takes about 2 s for a section. What was changed may put an arm into a skirt, and hair and clothes do not know of it yet. So its place is after carrying over, and all that follows adapts by itself:
 
-    carry  ->  change  ->  clear --chest  ->  swing  ->  clear
+    carry  ->  change  ->  clear --chest  ->  swing  ->  clear  ->  join
 
 It also works on the dance as it is.
 

@@ -168,6 +168,14 @@ static void put_hung(const struct hung *part, double larger, int moonlit, uint32
     put_number(0); put_number(indices); put_number(material);
 }
 
+#ifndef MORE_SHAPES                                          /* a test may give their faces more shapes, such as "Frowns", */
+#define MORE_SHAPES
+#endif
+static const char *const SHAPES[] = { "Smiles", MORE_SHAPES };
+static double (*shaped)(int who, int shape, int f);          /* by which a test has all shapes move, in their dances and in the movement; NULL: only the first does */
+static double shape_as_it_is(int who, int shape, int f) { return shaped ? shaped(who, shape, f) : 0.5 + 0.5 * sin(0.03 * f); }
+static uint32_t shapes_moved(void) { return shaped ? _countof(SHAPES) : 1; }
+
 static void put_whole_body(double larger, int moonlit)
 {
     for (int b = 0; b < (moonlit ? MOONLIT_BONES : BONES); b++) {
@@ -183,13 +191,13 @@ static void put_whole_body(double larger, int moonlit)
     put_paint(0);
     number_at(file_size - (876 - 108), 2);                   /* how the second is painted: as a face */
     for (int i = 0; i < _countof(PARTS); i++) put_hung(&PARTS[i], larger, moonlit, i == FACE);
-    put_shape("Smiles", FACE, 0.01);
+    for (int i = 0; i < _countof(SHAPES); i++) put_shape(SHAPES[i], FACE, 0.01);
 }
 static uint32_t (*settings_of)(int who, int moonlit, int put);    /* by which a test has settings for what swings on the three; it says how many there are, and puts them if it is asked to; NULL: none */
 static uint32_t (*more_clips)(int put);                      /* by which a test has clips for them in their default outfits, besides the one in which they stand; as above */
 static void put_counts_of(int moonlit, uint32_t clips)
 {
-    put_number(moonlit ? MOONLIT_BONES : BONES); put_number(1); put_number(2); put_number(_countof(PARTS)); put_number(1); put_number(clips); put_number(0);
+    put_number(moonlit ? MOONLIT_BONES : BONES); put_number(1); put_number(2); put_number(_countof(PARTS)); put_number(_countof(SHAPES)); put_number(clips); put_number(0);
 }
 static void put_settings_of(int who, int moonlit)            /* and all that follows them */
 {
@@ -221,7 +229,9 @@ static uint32_t build_dancer_in_moonlit(int who, uint32_t goes_with)
     if (settings_of) number_at(file_size - 4, settings_of(who, 1, 0));
     for (uint32_t b = 0; b < BONES; b++) put_number(b);
     put_number(UINT32_MAX);                                  /* the ribbon is hers alone */
-    put_number(0); put_number(0); put_number(0);             /* her texture, her shape and her clip */
+    put_number(0);                                           /* her texture, */
+    for (uint32_t i = 0; i < _countof(SHAPES); i++) put_number(i);    /* her shapes */
+    put_number(0);                                           /* and her clip */
     put_whole_body(LARGER[who], 1);
     put_clip("Stand", 1, 1, UINT32_MAX, 2, 0, 0);
     put_settings_of(who, 1);
@@ -291,13 +301,15 @@ static void write_movement(int who, const wchar_t *folder)                      
     file_size = 0;
     build_body("Bip001");
     put("MOTION01", 8);
-    put_number(FRAMES); put_float(60); put_number(BONES - ALL); put_number(1);
+    put_number(FRAMES); put_float(60); put_number(BONES - ALL); put_number(shapes_moved());
     for (int b = ALL; b < BONES; b++) {
         put_words(built[b].name, 64);
         for (int f = 0; f < FRAMES; f++) { struct place p = place_as_it_is(b, f); struct turn t = turn_as_it_is(b, f); put_floats(3, &p.x); put_floats(4, &t.x); }
     }
-    put_words("Smiles", 64);
-    for (int f = 0; f < FRAMES; f++) put_float(0.5 + 0.5 * sin(0.03 * f));
+    for (uint32_t i = 0; i < shapes_moved(); i++) {
+        put_words(SHAPES[i], 64);
+        for (int f = 0; f < FRAMES; f++) put_float(shape_as_it_is(who, (int)i, f));
+    }
     swprintf_s(name, _countof(name), L"%ls\\%hs.motion", folder, MADE_UP[who].name);
     write_file(HERE, name, file_bytes, file_size);
 }
@@ -312,15 +324,21 @@ static void put_dance_track(uint32_t moves, int b, double larger)
     for (int f = 0; f < keys; f++) { struct turn t = turn_as_it_is(b, f); struct place p = by(place_as_it_is(b, f), larger); if (moves) put_floats(4, &t.x); else put_floats(3, &p.x); }
 }
 static int first_sized = BONES;                              /* by which a test has the dance say how large its last bones are */
+static double (*sized)(int b, int f);                        /* and how large, in each frame; NULL: as built, all the time */
 static void write_dance_of(int who, const uint32_t made_for[2])
 {
     now_who = who;
     now_moonlit = 0;
-    begin_dance(made_for[0], FRAMES, 2 * (BONES - ALL) + (BONES - first_sized) + 1, 0);
+    begin_dance(made_for[0], FRAMES, 2 * (BONES - ALL) + (BONES - first_sized) + shapes_moved(), 0);
     for (int b = ALL; b < BONES; b++) { put_dance_track(0, b, LARGER[who]); put_dance_track(1, b, LARGER[who]); }
-    for (int b = first_sized; b < BONES; b++) { put_track(2, (uint32_t)b, 1); put_floats(3, (double[]){ 1, 1, 1 }); }
-    put_track(3, 0, FRAMES);
-    for (int f = 0; f < FRAMES; f++) put_float(0.5 + 0.5 * sin(0.03 * f));
+    for (int b = first_sized; b < BONES; b++) {
+        put_track(2, (uint32_t)b, sized ? FRAMES : 1);
+        for (int f = 0; f < (sized ? FRAMES : 1); f++) { double size = sized ? sized(b, f) : 1; put_floats(3, (double[]){ size, size, size }); }
+    }
+    for (uint32_t i = 0; i < shapes_moved(); i++) {
+        put_track(3, i, FRAMES);
+        for (int f = 0; f < FRAMES; f++) put_float(shape_as_it_is(who, (int)i, f));
+    }
     close_file(DANCE_MARK, MADE_UP_VERSION);
     write_file(HERE, MADE_UP[who].dance, file_bytes, file_size);
     now_moonlit = 1;

@@ -1,0 +1,249 @@
+# The faces of ReDreaming Angel: who has which face when, who blinks, smiles and sings. src/4_join puts them into the dance; it reads
+# this file because it is called like the dance's text beside it. A line is a word and what it says; one that begins with # is left out.
+#
+# TO CHANGE A FACE OR A BLINK, change or add one line below the dancer's name in the part of the song that is meant, and then make the
+# section again, or its faces alone:
+#     build\join.exe --only faces "Chorus 1"
+# A moment is written as the part counts it (see "counts"), or as @ and a frame of the timeline, wherever it stands: face @3000 bright.
+# The timeline of the review room shows that number. The lines "face" of a dancer have to stand in the order of time.
+#
+#   face     when she begins to go over into which face. It stays until the next one
+#   comes    in how many frames she goes over; 27 if it is not said, 12 is quick
+#   blink    when her eyes are furthest shut, as often as there is room for in a line
+#   smile    from when until when she smiles with her eyes shut
+#   wink     the same with her left eye alone
+#   shut, shut-left   the same as smile and wink where they are slower: from-until, how much earlier it begins, and in how many frames
+#            the eyes shut and open again
+#
+# A face is a clip that the game made for that very character, by how its name ends, where the corners of her mouth are highest and
+# widest; or one of those that are put together below. What each of the three has:
+#   Lindverne   Facial_Happy laugh bright wide wink Special_Loop Facial_Shy StreetChasePose Facial_Surprise
+#   Eldreda     Facial_Happy Gal_Shy_Loop Moonlit_Ani_MC_AFK Idle_AFK UI_MainPage_01
+#   Dracaene    Facial_Happy Gal_Happy_Loop UI_MainPage_01 Facial_Shy Gal_Special_Loop
+# Any other clip that she has goes as well. If there is none it is said, and nothing is made.
+
+# Private files, as they are named in the data folder. The dance as it was before it had faces: from there come the eyes of Eldreda and
+# Dracaene in the choruses, and the faces of the game's own clip in both drops.
+before       9_before_faces_and_joins
+# The words that are sung, and the frame of the timeline in which that begins; and which shapes of a face are the five vowels.
+words-from   4_movement/faces-of-kei 2886
+vowels       Fac_Mth_AaTalk Fac_Mth_Ii Fac_Mth_Uu Fac_Mth_Ee Fac_Mth_UuOo
+# So much of a smile's corners is left while a word has the mouth wide open.
+corners-left 0.6
+# The clips by which eyes blink, and by which they shut in a smile, are shut, and open again.
+blink-by     Facial_Blink_Happy
+smile-by     Facial_Happy_EyesShut_Start Facial_Happy_EyesShut Facial_Happy_EyesShut_End
+# This clip is one of combat, and only her file of the earlier project has it.
+clip         Eldreda Idle_AFK 5_characters/Eldreda.character
+
+# Faces that are put together: a whole one, and mouth, brows or eyes of another. never-angry takes all that frowns out of the brows.
+made  laugh   Facial_Happy  mouth StreetChasePose
+made  bright  Facial_Happy  eyes Facial_Surprise  brows StreetChasePose  never-angry
+made  wide    Facial_Happy  eyes Facial_Surprise  never-angry
+made  wink    Facial_Happy  mouth StreetChasePose  brows StreetChasePose
+
+# ---- All along: plain faces, so that nobody is without one. Everything below is laid over them ----
+# A part has its first and last frame. Its other words:
+#   counts   how moments are written in it: in frames, or in beats or seconds since a frame
+#   lids     no face shuts the eyes further than this, of 1
+#   in-turn  every so many bars the next of these faces, over and over; it begins so many bars after bar 1
+part         0-11443
+counts       frames
+lids         0.12
+dancer       Eldreda
+  in-turn  2 0.6 Gal_Shy_Loop Facial_Happy Moonlit_Ani_MC_AFK Facial_Happy
+  blink    60 260 517 668 925 1098 1286 1528 1714 1918 2054 2285 2488 2664 2900
+  blink    3072 3264 3413 3599 3758 3924 4155 4324 4520 4782 5041 5268 5472 5640 5794
+  blink    6054 6254 6401 6615 6850 7063 7316 7453 7655 7847 7988 8204 8449 8659 8825
+  blink    9068 9268 9467 9698 9850 10090 10312 10548 10705 10943 11101 11243
+dancer       Lindverne
+  in-turn  2 0 Facial_Happy wide laugh wide
+  blink    60 276 444 581 715 955 1207 1419 1647 1851 2107 2346 2479 2724 2860
+  blink    3089 3244 3490 3693 3865 4053 4188 4337 4557 4775 4988 5171 5434 5696 5918
+  blink    6136 6359 6542 6692 6919 7121 7294 7490 7739 7994 8174 8381 8556 8766 8943
+  blink    9126 9376 9538 9752 9895 10137 10373 10537 10784 10924 11100 11252
+dancer       Dracaene
+  in-turn  2 1.2 Facial_Happy Gal_Happy_Loop UI_MainPage_01 Facial_Happy
+  blink    60 227 398 637 782 993 1221 1378 1517 1685 1904 2110 2262 2451 2672
+  blink    2859 3075 3335 3557 3741 3897 4075 4274 4524 4758 4932 5186 5381 5604 5750
+  blink    5896 6055 6303 6525 6769 6986 7172 7372 7583 7828 8018 8268 8481 8722 8920
+  blink    9144 9320 9521 9682 9827 9964 10189 10381 10632 10874 11057 11317
+
+# Where the parts below lie over that, and in how many frames they come and go.
+over         2089-5724   20
+over         8637-9514   20
+over         10344-10893 20
+# What is danced again has the same faces again: these frames have those from another one on.
+again        8637-9514   3468
+again        10344-10893 5175
+
+# ---- Hand in hand ----
+#   under    a clip that goes round and round below the faces, and the frame in which it began
+part         2089-2220
+under        MC_Idle_Loop 1944
+
+# ---- Pre-chorus 1 and Build 1, in beats; beat 0 is the first of bar 29 ----
+#   from-before   in so many frames it comes out of the face before the part
+#   into-after    and goes into the one after it
+part         2221-2885
+counts       beats 2591
+under        MC_Idle_Loop 2221
+from-before  27
+into-after   22
+lids         0.12
+dancer       Eldreda
+  face     -15.2  Facial_Happy
+  face     -9     Moonlit_Ani_MC_AFK
+  face     -7.4   Facial_Happy
+  face     -3     Moonlit_Ani_MC_AFK
+  face     -1.4   Facial_Happy
+  face     3      Gal_Shy_Loop
+  face     5.5    Facial_Happy
+  face     7.4    Moonlit_Ani_MC_AFK
+  face     11.2   Facial_Happy
+  blink    -14.6 -12.1 -9.2 -4.9 -2 0.8 4.9 8 11.4
+dancer       Lindverne
+  face     -15.2  Facial_Happy
+  face     -10.6  wide
+  face     -7.9   laugh
+  face     -5.2   Facial_Happy
+  face     -3     Facial_Happy
+  face     -1.5   wide
+  face     -0.3   laugh
+  face     1.8    Facial_Happy
+  face     3.2    wide
+  face     5.6    laugh
+  face     7.6    Facial_Happy
+  face     11.3   wide
+# A smile with the eyes shut, in the wide stance.
+  shut     1-1.5  0.25 9 12
+# One eye, with the second shake of the shoulders.
+  shut-left 6.5-7  0.2 8 10
+  blink    -15 -11.6 -8.3 -5 -2.1 2.9 5 7.9 11.5
+# While she leans, her hair hides more of one eye; so both look a little to her right, and the iris stands in the middle of what is free:
+# from-until, in how many beats it comes and goes, how many degrees, about which line as her head sees it, and the bones of the eyes.
+  eyes-aside 4.35-7 0.35 0.3 5  -0.999970707 0.007654096 -0.000001323  Skn_Wis_L_Eye Skn_Wis_R_Eye
+dancer       Dracaene
+  face     -15.2  Facial_Happy
+  face     -8.4   Gal_Happy_Loop
+  face     -6     Facial_Happy
+  face     -3     Gal_Happy_Loop
+  face     -1.3   Facial_Happy
+  face     4      UI_MainPage_01
+  face     5.5    Gal_Happy_Loop
+  face     9.2    Facial_Happy
+# A smile with the eyes shut, in the wide stance.
+  shut     2.9-3.3  0.25 9 12
+  blink    -15.1 -12.4 -8.1 -4.8 -2.2 0.6 5.2 7.3 11.1
+
+# ---- Chorus 1 and Post-chorus 1, in seconds from its first frame on ----
+#   words    they sing
+#   around   the eyes go over in so many frames before and after a blink or a smile, and not within it
+#   game     from when on, and in how many frames, the face goes over into the one of the game's own clip
+#   eyes-as-before   her eyes are not moved by the lines here, but as they were before the dance had these faces
+part         2886-5724
+counts       seconds 2886
+words
+around       4
+game         37.88 30
+dancer       Eldreda
+  face     0      Gal_Shy_Loop
+  face     2.1    Moonlit_Ani_MC_AFK
+  face     4.6    Idle_AFK
+  face     6.9    Facial_Happy
+  face     8.7    Gal_Shy_Loop
+  face     10.9   Moonlit_Ani_MC_AFK
+  face     13     Idle_AFK
+  face     15     Facial_Happy
+  face     17.2   Gal_Shy_Loop
+  face     20.2   UI_MainPage_01
+  face     22.4   Idle_AFK
+  face     25.6   Facial_Happy
+  face     27.8   Gal_Shy_Loop
+  face     29.2   UI_MainPage_01
+  face     30.3   Moonlit_Ani_MC_AFK
+  face     32     Idle_AFK
+  face     34.6   Gal_Shy_Loop
+  face     36.2   Facial_Happy
+  eyes-as-before
+dancer       Lindverne
+  comes    12
+  face     0      Facial_Happy
+  face     0.85   bright
+  face     2.45   laugh
+  face     3.7    bright
+  face     4.9    Special_Loop
+  face     5.9    bright
+  face     6.7    laugh
+  face     7.55   Facial_Happy
+  face     8.2    bright
+  face     9.05   laugh
+  face     10.3   Special_Loop
+  face     11.4   bright
+  face     12     laugh
+  face     13.3   Special_Loop
+  face     14.5   wink
+  face     15.45  bright
+  face     16.2   laugh
+  face     17.1   bright
+  face     17.7   laugh
+  face     18.3   bright
+  face     19.7   laugh
+  face     20.7   bright
+  face     21.8   Special_Loop
+  face     22.9   laugh
+  face     23.9   bright
+  face     25.1   laugh
+  face     26.7   Special_Loop
+  face     28.6   bright
+  face     29.5   laugh
+  face     30.5   Facial_Happy
+  face     31.25  bright
+  face     31.65  wink
+  face     32.5   Facial_Shy
+  face     33.3   laugh
+  face     34.3   Special_Loop
+  face     35.5   bright
+  face     36.6   laugh
+  blink    0.05
+  smile    2.6-3.45
+  blink    4.45
+  blink    5.75
+  blink    7.7
+  smile    9.15-9.95
+  smile    12.1-12.5
+  wink     14.7-15.3
+  smile    16.35-16.85
+  smile    17.8-18
+  smile    19.85-20.5
+  blink    24
+  blink    26.9
+  blink    28.5
+  smile    30.85-31.2
+  wink     31.8-32.4
+  blink    33.95
+  blink    35.4
+  blink    37.05
+dancer       Dracaene
+  comes    21
+  face     0      Facial_Happy
+  face     1.6    Gal_Happy_Loop
+  face     3.3    UI_MainPage_01
+  face     5.3    Facial_Shy
+  face     6.3    Facial_Happy
+  face     8.4    Gal_Special_Loop
+  face     9.7    Gal_Happy_Loop
+  face     11.7   UI_MainPage_01
+  face     13.9   Facial_Happy
+  face     15.8   Facial_Shy
+  face     16.8   Gal_Happy_Loop
+  face     19.2   Gal_Special_Loop
+  face     21.3   Facial_Happy
+  face     23.4   UI_MainPage_01
+  face     25.8   Gal_Happy_Loop
+  face     28     Facial_Shy
+  face     29.9   Facial_Happy
+  face     32.8   UI_MainPage_01
+  face     34     Gal_Happy_Loop
+  face     36     Facial_Happy
+  eyes-as-before

@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe`, `build\carry.exe`, `build\clear.exe`, `build\check.exe`, `build\flow.exe` and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe` and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -111,6 +111,12 @@ has shoulder, elbow and wrist give way wherever an arm of that section is deeper
 
 has hair, capes and skirts of all three go along with the dance of that section, or of one of them with `--dancer Lindverne`. They go on from where they are when the section begins. The result goes into a folder of its own, `data\8_carried_over\Build 1, swung\`. More in [`src/3_swing/`](src/3_swing/README.md).
 
+## Joining, and faces
+
+    .\build\join.exe --dance "data\8_carried_over\Build 1, swung\redreaming-angel.txt" "Build 1"
+
+has hair, clothes and small bones go on in place and speed where that section begins and ends, and gives the three their faces. Who has which face when, who blinks, smiles, winks and sings stands in [`dances/redreaming-angel.faces`](dances/redreaming-angel.faces), with remarks that explain each word: one line there changes a face, and `.\build\join.exe --only faces "Chorus 1"` puts it in. The result goes into a folder of its own, `data\8_carried_over\Build 1, joined\`. More in [`src/4_join/`](src/4_join/README.md).
+
 ## Finding faults
 
     .\build\check.exe "Verse 1"
@@ -150,7 +156,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Changing | a move goes as somebody wishes: at another time, elsewhere, turned, larger, mirrored, or taken from elsewhere | [`src/2_change/`](src/2_change/README.md) |
 | Clothes | arms and hands are kept out of the clothes, and the chest goes along with the arms | [`src/3_clear/`](src/3_clear/README.md) |
 | Swing | hair and clothes swing by the dance | [`src/3_swing/`](src/3_swing/README.md) |
-| Joining | sections are put together, with faces | not here yet: [#22](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/22) |
+| Joining | sections go on into each other, and the three get their faces | [`src/4_join/`](src/4_join/README.md) |
 | Playing | the review room shows the dance | [`src/5_play/`](src/5_play/README.md) |
 | Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |
 | Flow | the moves of a section are measured, and held against what they are meant to be | [`src/7_flow/`](src/7_flow/README.md) |
@@ -158,7 +164,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Also | |
 |---|---|
 | [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a dance's text, the files of a character and of her dance, what was read of the video, and her pose |
-| [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be |
+| [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces` |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |
 | [`docs/adr/`](docs/adr/) | decisions, and why they were made |

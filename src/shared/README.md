@@ -32,9 +32,10 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `touch.h` | where the middle of a palm is, when a hand is where a line `reach` has it, and which way is out there |
 | `skeleton.c` | anybody's bones in doubles, by names that are the same for everybody |
 | `exact.h` | places and turns in doubles |
-| `keep.c` | writes a dance with a section that goes otherwise, and a dance's text that names it |
+| `keep.c` | writes a dance with a section that goes otherwise, and a dance's text that names it; the text of its faces goes along |
 | `result.c` | which frames are asked for, and the folder of its own that a result goes into |
 | `anew.c` | what the steps share that work out some of a dance's section anew: takes the command, opens the dancers with their dances, and writes the dance with all that goes along |
+| `free_frames.c` | which frames may be made anew, and which are accepted |
 | `changed_lines.c` | the lines of a dance's text that say which changes are in it: put in, cut or taken out |
 | `tracks.c` | the keys of a dance, changed in place |
 | `bend.c` | a pose, and an arm or leg in it that is bent so that its end comes somewhere |

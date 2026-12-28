@@ -1,17 +1,18 @@
 # The private files
 
-What is in `data/`. The files themselves are on the owner's computer only and never in git. Those in the folders 1 to 5 were copied on 2026-12-26 from the earlier project, "12-20-2026 Sunna in C", and each copy was compared with its original by checksum. `data/checksums.txt` lists each of them with its checksum and where it came from.
+What is in `data/`. The files themselves are on the owner's computer only and never in git. Those in the folders 1 to 5 were copied on 2026-12-26, and folder 9 with `4_movement/faces-of-kei/` on 2026-12-27, from the earlier project, "12-20-2026 Sunna in C", and each copy was compared with its original by checksum. `data/checksums.txt` lists each of them with its checksum and where it came from.
 
 | Folder | Files | Size | What it is | Made by | Accepted by the owner |
 |---|---|---|---|---|---|
 | `1_source/` | 2 | 135 MB | the rehearsal video and the song | not ours | - |
 | `2_readings/` | 157 | 544 MB | per part of the song: outlines, bodies (`.pt`) and joints of each dancer | SAM 2.1, SAM 3.1, GEM-X | no |
 | `3_measures/` | 13 | 0.2 MB | camera, dancers' profiles, joint ranges, bars, notes | measured from the video and the game's clips | no |
-| `4_movement/` | 23 | 374 MB | the whole dance as movement, after each step | the earlier Python tools | build 1 only, as "okayish" |
+| `4_movement/` | 26 | 401 MB | the whole dance as movement, after each step; in `faces-of-kei/`, 3 files, Kei's motion of the choruses, of which only the five shapes for the words are read, by `build\join.exe` | the earlier Python tools | build 1 only, as "okayish" |
 | `5_characters/` | 9 | 1402 MB | the three in both outfits, with the rough cut of the dance; the stage | the earlier extractor and tools | the game's own clips, but not how they go over into the next part |
 | `6_characters_and_dance/` | 13 | 886 MB | the three in both outfits without the clips of combat, but with the seven poses of the story, which were marked as such; their dance, a file for each outfit; `clips-that-are-gone.txt`, the list of what went | `build\separate.exe` from `5_characters/`, [as below](#how-6_characters_and_dance-was-made) | yes: the dance as before, and which clips went |
 | `7_read_again/` | grows | some 40 MB for each section | sections of the video read again: bodies of the three as `.reading`, outlines, doubts, and all laid over the video; `who-is-who.txt`, two places on each dancer at some moments; `models.txt`, where the AI models lie | `build\read.exe "<section>"`, with SAM 3.1 and GEM-X ([`src/1_read/`](../src/1_read/README.md)); the lines of `who-is-who.txt` are those of the earlier project, and six moments more for Build 2 and Post-chorus 2 | no |
-| `8_carried_over/` | grows | some 260 MB for each section | the whole dance with a section carried over from the video: the movement as it is stored, the dances of the three in both outfits, and a dance's text that names them, for `--dance` | `build\carry.exe "<section>"` from `7_read_again/`, `6_characters_and_dance/` and `4_movement/3_shoes_on_floor/` ([`src/2_carry/`](../src/2_carry/README.md)). Build 1 is the first. `<section>, cleared` is the same with the arms out of the clothes, by `build\clear.exe "<section>"`, and with `--chest` the chest going along ([`src/3_clear/`](../src/3_clear/README.md)); `<section>, swung` the same with hair and clothes going by the new movement, by `build\swing.exe "<section>"` ([`src/3_swing/`](../src/3_swing/README.md)) | no: Build 1 is to be looked at |
+| `8_carried_over/` | grows | some 260 MB for each section | the whole dance with a section carried over from the video: the movement as it is stored, the dances of the three in both outfits, and a dance's text that names them, for `--dance` | `build\carry.exe "<section>"` from `7_read_again/`, `6_characters_and_dance/` and `4_movement/3_shoes_on_floor/` ([`src/2_carry/`](../src/2_carry/README.md)). Build 1 is the first. `<section>, cleared` is the same with the arms out of the clothes, by `build\clear.exe "<section>"`, and with `--chest` the chest going along ([`src/3_clear/`](../src/3_clear/README.md)); `<section>, swung` the same with hair and clothes going by the new movement, by `build\swing.exe "<section>"` ([`src/3_swing/`](../src/3_swing/README.md)); `<section>, joined` the same joined with what is around it, and with faces, by `build\join.exe "<section>"` ([`src/4_join/`](../src/4_join/README.md)) | no: Build 1 is to be looked at |
+| `9_before_faces_and_joins/` | 6 | 166 MB | the dances of the three in both outfits as they were before they had faces and before their sections were joined. `build\join.exe` takes from it the eyes of Eldreda and Dracaene in the choruses and the faces of the game's clip in the drops | `build\separate.exe` from the earlier Python tools' characters before faces and joins | - |
 
 ## Good to know
 
@@ -22,7 +23,8 @@ What is in `data/`. The files themselves are on the owner's computer only and ne
 - `5_characters/together.txt` is no longer read: the marks and the beginning of the dance stand in `dances/redreaming-angel.txt`.
 - The viewer reads the characters and their dance from `6_characters_and_dance/` alone. Their earlier files in `5_characters/`, with dance and combat still in them, are kept: `build\clear.exe --chest` learns from all clips in those of Eldreda and Lindverne, combat too, how far a chest goes.
 - Some older notes in `3_measures/notes/` are out of date where `camera.json` or `song-bars.md` says otherwise.
-- Not copied: Kei's motion, the raw game data, and the characters as they were before faces and seams.
+- Not copied: the raw game data, and of Kei's motion all but the three files in `4_movement/faces-of-kei/`.
+- `5_characters/` has to stay: besides `clear.exe --chest`, `build\join.exe` takes from Eldreda's file there one face that comes from a clip of combat.
 
 ## How `6_characters_and_dance/` was made
 
