@@ -309,6 +309,47 @@ static void which_foot_stands(void)
     of_her[DRACAENE] = "";
 }
 
+/* The dance has the whole section in it already, and a part of it is carried over once more from the same reading, in frames of the timeline. So wherever that part
+ * begins or ends, the foot has to go as it went. most: m that it is elsewhere; jump: m that it goes more, or less, in the frame over the border than it went there. */
+static void once_more(const struct result *was, const char *frames, int bone, int first, int last, int border, double *most, double *jump)
+{
+    char options[128];
+    sprintf_s(options, sizeof options, "--frames %s --movement " HERE_NARROW "\\out\\whole Two", frames);
+    check(carry_with("", options, "once-more") == 0, "a part of a section can be carried over onto it");
+    struct result r = carried("once-more");
+    *most = 0;
+    for (int f = first; f <= last; f++) *most = max(*most, length_of(off(bone_at(&r, DRACAENE, STORED, f - 30, bone), bone_at(was, DRACAENE, STORED, f - 30, bone))));
+    struct place goes = off(bone_at(&r, DRACAENE, STORED, border - 29, bone), bone_at(&r, DRACAENE, STORED, border - 30, bone));
+    struct place went = off(bone_at(was, DRACAENE, STORED, border - 29, bone), bone_at(was, DRACAENE, STORED, border - 30, bone));
+    *jump = length_of(off(goes, went));
+    free_result(&r);
+}
+/* The left foot steps from frame 360 to 390, and back from 432 to 456; the right one from 324 to 354. */
+static void a_step_over_a_border(void)
+{
+    static struct result whole, r;
+    double most, jump;
+    write_text();
+    check(carry_with("", "Two", "whole") == 0, "a section is carried over whole");
+    whole = carried("whole");
+    once_more(&whole, "270-451", TOE, 395, 451, 451, &most, &jump);
+    printf("  a foot whose step goes on over the end is at most %.1f cm elsewhere, and %.1f mm in the frame over it\n", most * 100, jump * 1000);
+    check(most < 0.03 && jump < 0.005, "a foot that is in mid-step where the section ends stood where it stood, and steps on");
+    once_more(&whole, "330-509", TOE + RIGHT, 330, 420, 329, &most, &jump);
+    printf("  and one whose step came in over the beginning %.1f cm, and %.1f mm\n", most * 100, jump * 1000);
+    check(most < 0.03 && jump < 0.005, "one that is in mid-step where it begins comes to stand where it stood");
+    free_result(&whole);
+
+    /* Beyond the border they stand on their marks, a step aside from where they were read to be. The foot has just been lifted there. */
+    check(carry_with("", "--frames 250-436 Two", "stands-there") == 0, "a section can end just as a foot is lifted");
+    r = carried("stands-there");
+    double slides = 0;
+    for (int f = 398; f < 436; f++) slides = max(slides, length_of(off(bone_at(&r, DRACAENE, STORED, f - 30, TOE), bone_at(&r, DRACAENE, STORED, 437 - 30, TOE))));
+    printf("  a foot that has hardly left its spot at the end slides %.2f mm\n", slides * 1000);
+    check(slides < 0.002, "a foot that is still at its spot at the end stands there until then, where the dance beyond has it");
+    free_result(&r);
+}
+
 /* A foot that is tipped beyond upright points back; but the toes on the floor under it go on pointing ahead. */
 static void on_the_tip_of_a_foot(void)
 {
@@ -493,6 +534,7 @@ int main(void)
     where_they_are_hidden();
     lost_at_an_edge();
     which_foot_stands();
+    a_step_over_a_border();
     on_the_tip_of_a_foot();
     lifted_at_its_ends();
     what_the_text_says();

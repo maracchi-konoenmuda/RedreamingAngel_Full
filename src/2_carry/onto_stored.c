@@ -256,7 +256,7 @@ static void put_turns(const struct skeleton *s, struct quat *const world[PARTS_O
 }
 
 /* How much a foot goes by the movement as it is towards the end of the stretch: nothing while it stands, or it would slide; it goes over with the step that it takes after its last stand.
- * feet_set_down has already put the last of its stands to where the other movement has it. all: how much she does otherwise. */
+ * feet_set_down has already put the last of its stands to where the other movement has it, if it is still there at the end. all: how much she does otherwise. */
 static double foot_over(const struct stands *feet, struct stretch of, int f, double all)
 {
     int n = of.count, left = -1;                             /* the frame in which it stands for the last time before it goes over */
