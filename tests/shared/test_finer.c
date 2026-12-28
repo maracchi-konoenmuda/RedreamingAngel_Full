@@ -226,10 +226,16 @@ static void what_is_sharp(void)
     check(spike(5, &words) > 1e-4f, "a spike too, if the text calls it round");
     write_words("round  *  material  Clo*\r\nsharp  Eld*  bone  Bip001 Neck  \r\n");
     check(edge_words_open(FILE_OF_WORDS, &words, why) && bent_at(40, false, &words) < 1e-7f, "what the text calls sharp stays, by its bone, whatever is said of its material");
+    write_words("ridged Eldreda thing Bip001 Neck of Clo*\n");
+    check(edge_words_open(FILE_OF_WORDS, &words, why) && bent_at(45, false, &words) < 1e-7f, "a ridge of 45 degrees stays where the text calls a thing ridged");
+    check(bent_at(30, false, &words) > 0.002f, "but what turns by 30 gets round there too");
+    check(bent_at(45, false, NULL) > 0.002f, "and without the text so does the ridge");
+    write_words("ridged Eldreda thing Bip001 Head\nridged * thing * of Leather\nridged Lindverne thing *\n");
+    check(edge_words_open(FILE_OF_WORDS, &words, why) && words.count == 3 && bent_at(45, false, &words) > 0.002f, "a thing that another bone carries, of another material or of somebody else is not meant");
     write_words("round * material Cloth\nsharp Eldreda arm L Hand\n");
     check(!edge_words_open(FILE_OF_WORDS, &words, why) && strstr(why, "line 2"), "a line that cannot be understood is told of");
     write_words("soft Eldreda bone L Hand\n");
-    check(!edge_words_open(FILE_OF_WORDS, &words, why) && strstr(why, "sharp or round"), "and so is one that says neither sharp nor round");
+    check(!edge_words_open(FILE_OF_WORDS, &words, why) && strstr(why, "sharp, ridged or round"), "and so is one that says none of the three");
     DeleteFileW(FILE_OF_WORDS);
     check(edge_words_open(FILE_OF_WORDS, &words, why) && !words.count, "without a text nothing is said");
     edge_words_beside(L"C:\\some.where\\dance.txt", path, MAX_PATH);
@@ -294,26 +300,31 @@ static void a_sheet_over_a_limb(void)
     finer_free(&f);
 }
 
-/* A flat round of so many pieces, and a flat sheet; their outer edges are open. */
-static void hems(void)
+/* A flat round of so many pieces, 1 m from its middle: how far its open edge is off a circle at most. */
+static float hem(int pieces, const struct edge_words *words)
 {
-    enum { PIECES = 10 };
     struct finer f;
-    float flat_off = 0, round_off = 0;
+    float off = 0;
     begin();
     begin_part();
-    for (int i = 0; i < PIECES; i++) {
-        double a = 6.283185307 * i / PIECES, b = 6.283185307 * (i + 1) / PIECES;
+    for (int i = 0; i < pieces; i++) {
+        double a = 6.283185307 * i / pieces, b = 6.283185307 * (i + 1) / pieces;
         triangle(v3(0, 0, 0), v3(sin(a), 0, cos(a)), v3(sin(b), 0, cos(b)), NULL);
     }
-    finer_make(&somebody, NULL, "Eldreda", &f);
-    for (uint32_t k = 0; k < f.parts[0].point_count; k++) {
-        if (f.parts[0].points[k].share[0] > 0) continue;    /* the first corner is the middle */
-        flat_off = fmaxf(flat_off, 1 - f3_long(flat_place(&f, 0, k)));
-        round_off = fmaxf(round_off, fabsf(1 - f3_long(place_of(&f, 0, k))));
-    }
-    check(flat_off > 0.04f && round_off * 20 < flat_off, "a hem of 10 pieces gets round along itself");
+    finer_make(&somebody, words, "Eldreda", &f);
+    for (uint32_t k = 0; k < f.parts[0].point_count; k++)
+        if (f.parts[0].points[k].share[0] == 0) off = fmaxf(off, fabsf(1 - f3_long(place_of(&f, 0, k))));    /* the first corner is the middle */
     finer_free(&f);
+    return off;
+}
+
+static void hems(void)
+{
+    struct finer f;
+    static struct edge_words ridged = { 1, { { EDGES_RIDGED, BY_THING, "*", "*", "*" } } };
+    check(hem(10, NULL) < 0.0024f, "a hem of 10 pieces gets round along itself; flat it is 49 mm off");
+    check(hem(13, &ridged) > 0.028f, "one of 13 pieces keeps its corners where the text calls a thing ridged");
+    check(hem(16, &ridged) < 0.001f, "but not one of 16");
 
     begin();
     begin_part();
@@ -491,7 +502,10 @@ static void one_who_dances(const struct character *c, const struct clip *dance, 
     const char *said = getenv("EVERY_FRAME");
     int frames = 0, every = said ? max(atoi(said), 1) : EVERY;
     if (!pose_create(c, &pose)) stop_for_memory();
-    finer_make(c, NULL, who, &f);
+    static struct edge_words words;
+    char why[REASON_ROOM] = "";
+    check(edge_words_open(L"dances\\redreaming-angel.edges", &words, why) && words.count, "the text of the dance says what is sharp or round");
+    finer_make(c, &words, who, &f);
     take_sides(c);
     struct matrix **to_stage = room_for(c->part_count, sizeof *to_stage);
     for (uint32_t i = 0; i < c->part_count; i++) to_stage[i] = room_for(c->parts[i].head->joints, sizeof **to_stage);

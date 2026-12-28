@@ -8,8 +8,8 @@
 enum { NONE = -1 };
 enum state { ROUND_EDGE, SHARP_EDGE, OPEN_EDGE, KEPT_EDGE, FLAT_EDGE };    /* kept: straight at both ends, as the text calls a place sharp. flat: straight too, but the surface goes on evenly beyond it */
 
-/* One triangle, of any part. corner: numbers of vertices, counted through all parts. flat: it must not be bent, as something else lies close over it */
-struct piece { uint32_t part, corner[3]; struct vector out; double size[3]; bool kept, flat; enum edges_are are; enum { NO_FACE, FACE_SKIN, FACE_BROW } on_face; };
+/* One triangle, of any part. corner: numbers of vertices, counted through all parts. bone: the one that carries most of it. flat: it must not be bent, as something else lies close over it */
+struct piece { uint32_t part, corner[3], bone, material; struct vector out; double size[3]; bool kept, flat; enum edges_are are; enum { NO_FACE, FACE_SKIN, FACE_BROW } on_face; };
 /* One side of a triangle. low, high: its two spots; from_low: it runs from the one to the other */
 struct side { uint32_t low, high, piece; uint8_t at; bool from_low; enum state state; int other; int curve; };
 
@@ -47,7 +47,7 @@ static inline uint32_t end_of_group(const struct finer_work *w, uint32_t i)
     return end;
 }
 
-struct line { int count; uint32_t to[2]; bool kept; };    /* of the sharp and open edges at a spot: how many, and where the first two lead */
+struct line { int count; uint32_t to[2]; bool kept, ridged; };    /* of the sharp and open edges at a spot: how many, and where the first two lead */
 
 /* finer_edges.c */
 void finer_find_edges(struct finer_work *work, const struct edge_words *words, const char *who);    /* once the spots are known; fills pieces, sides and fans, and the ends of all triangles */

@@ -88,7 +88,7 @@ The game's figures have few triangles, so fingers and limbs show corners. Unless
 2. `surface.hlsl` works out where each spot of the finer surface is, and then what each point of it says: a vertex like those of the file, but on the stage already. Points at one spot take their place from one number, so no pixel shows between two triangles.
 3. All layers draw these: colors, outlines, shadows and the shade of the hair. Their shaders know nothing of it; what they get for a joint leaves a vertex where it is.
 
-- **What stays** sharp is found by `finer_edges.c`; its numbers and reasons stand at its top. The text beside the dance's that ends in `.edges` can say it for single places.
+- **What stays** sharp is found by `finer_edges.c`; its numbers and reasons stand at its top. The text beside the dance's that ends in `.edges` can say it for single places: a bone's, a material's, or a thing's, which is all that hangs together and is of one material. **Ridged** there means that ridges from 35 degrees on stay and the rest gets round.
 - **Eyes** are always drawn from the file: their corners hold the number of a color, which cannot be mixed. Brows, lashes and the skin close behind them stay flat, or they would come through each other.
 - **Layers** close over each other, as a lining in a boot or a patch on a sleeve: what would be bent out through the other stays flat there (`finer_layers.c`).
 - **What presses on her** has its place: `struct spot_shift` in `layout.h` says for each spot by how much it is shifted, how much it is pressed, and how the way that is out tips. Nothing fills it yet; `surface.c` tells the shaders so with `shifted`, 0.

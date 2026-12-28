@@ -13,6 +13,8 @@
 static const float SHARP_FROM = 75;          /* degrees between the two triangles of an edge. Fingers of 6 sides are 60 apart, and have to get round */
 static const float SHARP_IF_BROKEN = 25;     /* degrees; from here on an edge is sharp if whoever built her broke the light there. Below that a seam of the light is no edge to be seen */
 static const float BROKEN = 5;               /* degrees between the two normals of the file at an end of the edge; more than rounding makes of the same one */
+static const float RIDGED_FROM = 35;         /* degrees; from here on an edge is sharp where the text calls a place ridged, however the light goes. The ridge round a boot's cuff turns by 37 and more, its round sides by 32 at most */
+static const float RIDGE_TURNS = 25;         /* degrees; a line that turns more at a spot has a corner there, in such a place */
 static const float ROUND_UP_TO = 170;        /* degrees, for what the text calls round; beyond, two sides lie on each other */
 static const uint32_t STONE = 24;            /* triangles at most of a cut stone or a spike, a small piece that touches nothing else; bent out, it would be a pebble. A button has 32 */
 static const float STONE_FROM = 50;          /* degrees: such a piece is one if any of its edges turns so far. A button of 8 sides has 45 */
@@ -21,21 +23,59 @@ static const float LINE_TURNS = 50;          /* degrees; a line that turns more 
 
 /* ---- Triangles ---- */
 
-/* The bone that carries most of the three corners together, and whatever the text says of it or of the material. */
-static enum edges_are said_of(const struct finer_work *w, const struct edge_words *words, const char *who, const struct piece *p, uint32_t material)
+static uint32_t bone_of(const struct finer_work *w, const struct piece *p)    /* that carries most of the three corners together */
 {
     float most = 0;
     uint32_t bone = 0;
-    if (!words || !words->count) return EDGES_AS_FOUND;
     for (int n = 0; n < 12; n++) {
         uint32_t asked = bone_at(w, p->corner[n / 4], n % 4);
         float sum = 0;
         for (int k = 0; k < 3; k++) sum += weight_of(w, p->corner[k], asked);
         if (sum > most) { most = sum; bone = asked; }
     }
-    enum edges_are by_bone = edge_words_of(words, true, who, w->her->bones[bone].name);
-    if (by_bone != EDGES_AS_FOUND || material >= w->her->material_count) return by_bone;
-    return edge_words_of(words, false, who, w->her->materials[material].name);
+    return bone;
+}
+
+static uint32_t whole_of(uint32_t *of, uint32_t one)    /* of what hangs together, the one that stands for all */
+{
+    while (of[one] != one) one = of[one] = of[of[one]];
+    return one;
+}
+
+struct carried { uint32_t thing, bone; };
+
+static int by_thing(const void *a, const void *b)
+{
+    const struct carried *p = a, *q = b;
+    return p->thing != q->thing ? (p->thing < q->thing ? -1 : 1) : p->bone != q->bone ? (p->bone < q->bone ? -1 : 1) : 0;
+}
+
+/* What the text says of each triangle: of its thing, or else of its bone, or else of its material. The sides have to be in order. */
+static void take_words(struct finer_work *w, const struct edge_words *words, const char *who)
+{
+    if (!words || !words->count) return;
+    uint32_t *of = room_for(w->pieces, sizeof *of), *bone = room_for(w->pieces, sizeof *bone), *most = room_for(w->pieces, sizeof *most);
+    struct carried *carried = room_for(w->pieces, sizeof *carried);
+    for (uint32_t i = 0; i < w->pieces; i++) of[i] = i;
+    for (uint32_t i = 0; i < w->sides; i = end_of_group(w, i))
+        for (uint32_t a = i; a < end_of_group(w, i); a++)
+            for (uint32_t b = a + 1; b < end_of_group(w, i); b++)
+                if (w->piece[w->side[a].piece].material == w->piece[w->side[b].piece].material) of[whole_of(of, w->side[b].piece)] = whole_of(of, w->side[a].piece);
+    for (uint32_t i = 0; i < w->pieces; i++) carried[i] = (struct carried){ whole_of(of, i), w->piece[i].bone = bone_of(w, &w->piece[i]) };
+    qsort(carried, w->pieces, sizeof *carried, by_thing);
+    for (uint32_t i = 0, end; i < w->pieces; i = end) {
+        for (end = i + 1; end < w->pieces && !by_thing(&carried[i], &carried[end]); ) end++;
+        if (end - i > most[carried[i].thing]) { most[carried[i].thing] = end - i; bone[carried[i].thing] = carried[i].bone; }
+    }
+    for (uint32_t i = 0; i < w->pieces; i++) {
+        struct piece *p = &w->piece[i];
+        const char *material = p->material < w->her->material_count ? w->her->materials[p->material].name : "";
+        p->are = edge_words_of(words, BY_THING, who, w->her->bones[bone[whole_of(of, i)]].name, material);
+        if (p->are == EDGES_AS_FOUND) p->are = edge_words_of(words, BY_BONE, who, w->her->bones[p->bone].name, material);
+        if (p->are == EDGES_AS_FOUND) p->are = edge_words_of(words, BY_MATERIAL, who, material, material);
+        p->kept |= p->are == EDGES_SHARP;
+    }
+    free(of); free(bone); free(most); free(carried);
 }
 
 static double angle_between(struct vector a, struct vector b)    /* radians */
@@ -70,7 +110,7 @@ static void flatten_brows(struct finer_work *w)
     free(brows);
 }
 
-static void take_pieces(struct finer_work *w, const struct edge_words *words, const char *who)
+static void take_pieces(struct finer_work *w)
 {
     for (uint32_t i = 0, n = 0; i < w->her->part_count; i++) {
         const struct part *part = &w->her->parts[i];
@@ -86,10 +126,10 @@ static void take_pieces(struct finer_work *w, const struct edge_words *words, co
             for (int k = 0; k < 3; k++) { p->corner[k] = w->first[i] + part->indices[3 * t + k]; at[k] = w->vertex[p->corner[k]]->position; }
             p->out = unit_vector(cross(way_between(at[0], at[1]), way_between(at[0], at[2])));
             for (int k = 0; k < 3; k++) p->size[k] = angle_between(way_between(at[k], at[(k + 1) % 3]), way_between(at[k], at[(k + 2) % 3]));
-            p->are = said_of(w, words, who, p, material[t]);
+            p->material = material[t];
             const struct file_material *of = material[t] < w->her->material_count ? &w->her->materials[material[t]] : NULL;
             /* What lies in the eyes is flat pictures close before each other; bent, they would come through one another. */
-            p->kept = p->are == EDGES_SHARP || (of && of->look == LOOK_EYES);
+            p->kept = of && of->look == LOOK_EYES;
             p->on_face = !of || of->look != LOOK_FACE ? NO_FACE : of->shows_through ? FACE_BROW : FACE_SKIN;
         }
         free(material);
@@ -116,6 +156,7 @@ static enum state state_between(const struct finer_work *w, const struct side *a
     double turned = DEGREES * angle_between(p->out, q->out), broken = 180;
     if (p->kept || q->kept) return KEPT_EDGE;
     if (p->are == EDGES_ROUND && q->are == EDGES_ROUND) return turned > ROUND_UP_TO ? SHARP_EDGE : ROUND_EDGE;
+    if ((p->are == EDGES_RIDGED || q->are == EDGES_RIDGED) && turned > RIDGED_FROM) return SHARP_EDGE;
     for (int low = 0; low < 2; low++)
         broken = fmin(broken, DEGREES * angle_between(w->vertex[corner_at(w, a, low)]->normal, w->vertex[corner_at(w, b, low)]->normal));
     return turned > SHARP_FROM || (turned > SHARP_IF_BROKEN && broken > BROKEN) ? SHARP_EDGE : ROUND_EDGE;
@@ -155,12 +196,6 @@ static void agree(const struct finer_work *w, struct side *s, uint32_t count)
     for (uint32_t i = 0; i < count; i++) if (kept) s[i].state = KEPT_EDGE; else if (flat) s[i].state = FLAT_EDGE; else if (line && s[i].state == ROUND_EDGE) s[i].state = SHARP_EDGE;
 }
 
-static uint32_t whole_of(uint32_t *of, uint32_t spot)
-{
-    while (of[spot] != spot) spot = of[spot] = of[of[spot]];
-    return spot;
-}
-
 /* A stone stays as whoever built her cut it. A ball of 20 triangles, the fewest that anybody would take for one, turns by 42 degrees and gets round. */
 static void keep_stones(struct finer_work *w)
 {
@@ -185,7 +220,7 @@ static void keep_stones(struct finer_work *w)
     free(whole);
 }
 
-static void find_edges(struct finer_work *w)
+static void find_edges(struct finer_work *w, const struct edge_words *words, const char *who)
 {
     w->sides = 0;
     for (uint32_t n = 0; n < w->pieces; n++)
@@ -194,6 +229,7 @@ static void find_edges(struct finer_work *w)
             w->side[w->sides++] = (struct side){ .low = min(from, to), .high = max(from, to), .piece = n, .at = k, .from_low = from < to, .state = OPEN_EDGE, .other = NONE };
         }
     qsort(w->side, w->sides, sizeof *w->side, by_spots);
+    take_words(w, words, who);
     for (uint32_t i = 0; i < w->sides; i = end_of_group(w, i)) if (w->side[i].low != w->side[i].high) pair_sides(w, &w->side[i], end_of_group(w, i) - i);
     keep_stones(w);
     for (uint32_t i = 0; i < w->sides; i++) w->side_of[3 * w->side[i].piece + w->side[i].at] = i;
@@ -230,14 +266,15 @@ struct line *finer_find_lines(const struct finer_work *w)
 {
     struct line *lines = room_for(w->spots, sizeof *lines);
     for (uint32_t i = 0; i < w->sides; i = end_of_group(w, i)) {
-        bool is_line = false, kept = false;
-        for (uint32_t k = i; k < end_of_group(w, i); k++) { is_line |= w->side[k].state != ROUND_EDGE && w->side[k].state != FLAT_EDGE; kept |= w->side[k].state == KEPT_EDGE; }
+        bool is_line = false, kept = false, ridged = false;
+        for (uint32_t k = i; k < end_of_group(w, i); k++) { is_line |= w->side[k].state != ROUND_EDGE && w->side[k].state != FLAT_EDGE; kept |= w->side[k].state == KEPT_EDGE; ridged |= w->piece[w->side[k].piece].are == EDGES_RIDGED; }
         if (!is_line || w->side[i].low == w->side[i].high) continue;
         for (int n = 0; n < 2; n++) {
             struct line *l = &lines[n ? w->side[i].high : w->side[i].low];
             if (l->count < 2) l->to[l->count] = n ? w->side[i].low : w->side[i].high;
             l->count++;
             l->kept |= kept;
+            l->ridged |= ridged;
         }
     }
     return lines;
@@ -250,7 +287,7 @@ static struct edge_end line_end(const struct finer_work *w, const struct line *l
     const struct line *l = &lines[from];
     if (l->count != 2 || l->kept) return STRAIGHT;
     struct vector on = unit_vector(way_between(w->place[from], w->place[to])), back = unit_vector(way_between(w->place[l->to[l->to[0] == to]], w->place[from]));
-    if (dot(on, back) < cosf(LINE_TURNS / 360 * WHOLE_TURN)) return STRAIGHT;
+    if (dot(on, back) < cosf((l->ridged ? RIDGE_TURNS : LINE_TURNS) / 360 * WHOLE_TURN)) return STRAIGHT;
     struct vector way = unit_vector((struct vector){ on.x + back.x, on.y + back.y, on.z + back.z });
     return (struct edge_end){ { way.x, way.y, way.z }, EDGE_LINE };
 }
@@ -292,7 +329,7 @@ void finer_find_ends(struct finer_work *w)
 
 void finer_find_edges(struct finer_work *w, const struct edge_words *words, const char *who)
 {
-    take_pieces(w, words, who);
-    find_edges(w);
+    take_pieces(w);
+    find_edges(w, words, who);
     finer_find_ends(w);
 }

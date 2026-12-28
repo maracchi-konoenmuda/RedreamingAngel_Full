@@ -1,6 +1,6 @@
-/* edge_words.c: the text that calls places of the dancers sharp or round, where the angle between their triangles does not tell.
+/* edge_words.c: the text that calls places of the dancers sharp, ridged or round, where the angle between their triangles does not tell.
  * In:     a file such as dances/redreaming-angel.edges, which also explains its words
- * Out:    what it says of a bone or a material of somebody, or in plain words what is wrong in it
+ * Out:    what it says of a bone, a thing or a material of somebody, or in plain words what is wrong in it
  * Test:   tests/shared/test_finer.c */
 #include "edge_words.h"
 #include "bone_name.h"
@@ -8,6 +8,8 @@
 #include <string.h>
 
 enum { LINE_ROOM = 512 };            /* letters */
+
+static const char *const ARE[] = { [EDGES_SHARP] = "sharp", [EDGES_RIDGED] = "ridged", [EDGES_ROUND] = "round" }, *const BY[] = { "bone", "thing", "material" };
 
 /* One line: what the places are, whose, and which. The name comes last, as those of bones have spaces in them. */
 static const char *take_line(char *line, struct edge_line *to)
@@ -17,12 +19,20 @@ static const char *take_line(char *line, struct edge_line *to)
     size_t length = strlen(line);
     while (length && strchr(" \t\r\n", line[length - 1])) line[--length] = 0;
     if (sscanf(line, "%15s %63s %15s %n", are, to->who, kind, &name) != 3 || !name || !line[name])
-        return "it needs sharp or round, a dancer, bone or material, and a name, as in: sharp * bone *Horn*";
-    to->are = !strcmp(are, "sharp") ? EDGES_SHARP : !strcmp(are, "round") ? EDGES_ROUND : EDGES_AS_FOUND;
-    if (to->are == EDGES_AS_FOUND) return "a line begins with sharp or round.";
-    to->by_bone = !strcmp(kind, "bone");
-    if (!to->by_bone && strcmp(kind, "material")) return "after the dancer comes bone or material.";
-    if (length - (size_t)name >= NAME_ROOM) return "this name is too long; 63 letters are the most.";
+        return "it needs sharp, ridged or round, a dancer, bone, thing or material, and a name, as in: sharp * bone *Horn*";
+    for (to->are = EDGES_SHARP; to->are <= EDGES_ROUND && strcmp(are, ARE[to->are]); ) to->are++;
+    if (to->are > EDGES_ROUND) return "a line begins with sharp, ridged or round.";
+    for (to->by = BY_BONE; to->by <= BY_MATERIAL && strcmp(kind, BY[to->by]); ) to->by++;
+    if (to->by > BY_MATERIAL) return "after the dancer comes bone, thing or material.";
+    char *of = strstr(line + name, " of ");
+    strcpy_s(to->of, NAME_ROOM, "*");
+    if (of && to->by != BY_MATERIAL) {
+        if (strlen(of + 4) >= NAME_ROOM) return "this name is too long; 63 letters are the most.";
+        strcpy_s(to->of, NAME_ROOM, of + 4 + strspn(of + 4, " \t"));
+        while (of > line + name && strchr(" \t", of[-1])) of--;
+        *of = 0;
+    }
+    if (strlen(line + name) >= NAME_ROOM) return "this name is too long; 63 letters are the most.";
     strcpy_s(to->what, NAME_ROOM, line + name);
     return NULL;
 }
@@ -53,11 +63,11 @@ void edge_words_beside(const wchar_t *dance, wchar_t *path, size_t room)
     _snwprintf_s(path, room, _TRUNCATE, L"%.*ls.edges", (int)(ending - dance), dance);
 }
 
-enum edges_are edge_words_of(const struct edge_words *words, bool bone, const char *who, const char *name)
+enum edges_are edge_words_of(const struct edge_words *words, enum edges_by by, const char *who, const char *name, const char *material)
 {
     for (int i = words ? words->count - 1 : -1; i >= 0; i--) {
         const struct edge_line *l = &words->lines[i];
-        if (l->by_bone == bone && name_fits(who, l->who) && name_fits(name, l->what)) return l->are;
+        if (l->by == by && name_fits(who, l->who) && name_fits(name, l->what) && name_fits(material, l->of)) return l->are;
     }
     return EDGES_AS_FOUND;
 }
