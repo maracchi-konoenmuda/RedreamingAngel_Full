@@ -247,8 +247,8 @@ change     570-1255 Lindverne hips,chest,head  life MC_Idle_Loop 80 by 0.7 comes
 change     548-1240 Lindverne left-arm   place up 0.085 own-front 0.01 comes 26 goes 18
 change     655-1240 Lindverne left-arm   place own-front 0.035 comes 42 goes 18
 # Her half of the big heart: the elbow out to her left and the hand over the crown. It was read before the face.
-change     1346-1474 Lindverne left-arm  turn -50 own-up comes 24 goes 20
-change     1346-1474 Lindverne left-arm  place own-right 0.14 own-back 0.05 up 0.015 comes 34 goes 20
+change     1349-1474 Lindverne left-arm  turn -50 own-up comes 25 goes 20
+change     1351-1474 Lindverne left-arm  place own-right 0.14 own-back 0.05 up 0.015 comes 26 goes 20
 # Her fists are at chin and cheek in the small sways, and not before the breast.
 change     1480-1660 Lindverne arms      place up 0.065 own-back 0.05 comes 20 goes 16
 
