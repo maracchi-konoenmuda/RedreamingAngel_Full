@@ -14,6 +14,7 @@
 #include "timeline.h"
 #include "video.h"
 #include <stdio.h>
+#include <string.h>
 #include <windowsx.h>
 
 static const float GO_SPEED = 2;           /* m/s; across the stage in a few seconds */
@@ -28,6 +29,24 @@ static int chosen = -1;                    /* the dancer whom the keys drive; -1
 static bool mouse_is_here;
 
 const struct camera *controls_camera(void) { return &camera; }
+
+static float lens[8];
+void controls_lens(const float values[8])
+{
+    memcpy(lens, values, sizeof lens);
+    camera_set(&camera, lens, lens + 3, lens[6], lens[7]);
+}
+void controls_shift(float right, float up, float focus)
+{
+    camera_set(&camera, lens, lens + 3, lens[6], lens[7]);
+    struct camera_view v = camera_look(&camera);
+    float eye[3], at[3];
+    for (int i = 0; i < 3; i++) {
+        eye[i] = v.eye[i] + v.right[i] * right + v.up[i] * up;
+        at[i] = v.eye[i] + v.forward[i] * focus;
+    }
+    camera_set(&camera, eye, at, lens[6], lens[7]);
+}
 bool controls_bare(void) { return bare; }
 const POINT *controls_mouse(void) { return mouse_is_here && !dragging && !bare ? &mouse : NULL; }
 

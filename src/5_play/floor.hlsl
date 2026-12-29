@@ -41,6 +41,15 @@ float dots(float2 place, float spacing, float2 dx, float2 dy)
     return covered * (1 - smoothstep(CLOSE, TOO_CLOSE, max(length(dx), length(dy)) / spacing));
 }
 
+/* In a film: a stage of the color of what lies around it, on which the dots are faint and white. */
+float4 colored(float2 place, float half_metre, float metre, float gone)
+{
+    float3 around = float3(own_0, own_1, own_2);
+    float3 ground = lerp(around * 0.90, around * float3(0.66, 0.62, 0.74), shadow_on_floor(float3(place.x, 0, place.y)));
+    ground = lerp(ground, around, smoothstep(3, 11, length(place)));
+    return float4(lerp(ground, float3(1, 1, 1), max(half_metre * 0.25, metre * 0.6) * (1 - gone)), 1);
+}
+
 float4 floor_ps(corner c) : SV_Target
 {
     float2 dx = ddx(c.floor), dy = ddy(c.floor);
@@ -50,6 +59,7 @@ float4 floor_ps(corner c) : SV_Target
         float dot_grey = lerp(HALF_METRE_DOT, METRE_DOT, metre);
         return float4(dot_grey, dot_grey, dot_grey, max(half_metre, metre) * (1 - gone));
     }
+    if (own_3 > 0) return colored(c.floor, half_metre, metre, gone);
     float3 greys = lerp(float3(FLOOR, HALF_METRE_DOT, METRE_DOT), float3(FLOOR_SHADED, HALF_METRE_DOT_SHADED, METRE_DOT_SHADED),
                         shadow_on_floor(float3(c.floor.x, 0, c.floor.y)));
     float grey = lerp(lerp(greys.x, greys.y, half_metre), greys.z, metre);

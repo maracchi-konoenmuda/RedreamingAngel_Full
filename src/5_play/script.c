@@ -3,6 +3,10 @@
  * Out:    the same window messages that a hand would cause
  * Test:   tests/5_play/test_start.c */
 #include "script.h"
+#include "controls.h"
+#include "dance.h"
+#include "film.h"
+#include "gpu.h"
 #include "report.h"
 #include "speaker.h"
 #include <stdio.h>
@@ -129,6 +133,30 @@ double script_rate(void) { return rate; }
 
 bool script_in_real_time(void) { return real_time; }
 
+static void set_stage(void)
+{
+    float color[4] = { 0, 0, 0, 1 };
+    if (sscanf(rest, "%f %f %f", &color[0], &color[1], &color[2]) != 3) report_stop("Script, line %d: stage needs red, green and blue from 0 to 1.", number);
+    film_stage(color);
+    gpu_ground(color);
+}
+
+static void set_effects(void)
+{
+    struct film_look look;
+    if (sscanf(rest, "%f %f %f %d", &look.strength, &look.aperture, &look.focus, &look.samples) != 4 || look.focus <= 0 || look.samples < 1)
+        report_stop("Script, line %d: effects needs a strength, the lens's opening and focus in metres, and a number of pictures.", number);
+    film_look(look);
+}
+
+static void set_lens(void)
+{
+    float v[8];
+    if (sscanf(rest, "%f %f %f %f %f %f %f %f", v, v + 1, v + 2, v + 3, v + 4, v + 5, v + 6, v + 7) != 8)
+        report_stop("Script, line %d: lens needs eye, target, height of the view and roll.", number);
+    controls_lens(v);
+}
+
 enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
 {
     for (;;) {
@@ -150,6 +178,10 @@ enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
                 report_stop("Script, line %d: wheel needs a number of notches.", number);
             SendMessageW(window, WM_MOUSEWHEEL, MAKEWPARAM(0, notches * WHEEL_DELTA), 0);
         } else if (!strcmp(word, "size")) resize(window);
+        else if (!strcmp(word, "lens")) set_lens();
+        else if (!strcmp(word, "stage")) set_stage();
+        else if (!strcmp(word, "effects")) set_effects();
+        else if (!strcmp(word, "joints")) dance_write_joints();
         else if (!strcmp(word, "card")) choose_card();
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
         else if (!strcmp(word, "feet")) return SCRIPT_FEET;

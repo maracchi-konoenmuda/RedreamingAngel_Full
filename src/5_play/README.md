@@ -41,6 +41,8 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `head.c` | which way a head looks |
 | `layout.h` | how bones, materials, the camera, panels and marks lie in memory. C and HLSL both read it, and `vertex.h` of `src/shared/`, which it includes |
 | `floor.c`, `floor.hlsl` | the floor and its dots; from below only the dots |
+| `film.c` | what a film asks for: the stage's color, how strong the effects are, and pictures through a lens that blurs what is not in focus |
+| `effects.c`, `effects.hlsl` | a film's beams of light, dust and petals |
 | `marks.c`, `marks.hlsl` | tells where everything is: the numbers, the center line, the front edge and the back wall. They are drawn before the dancers, and so never hide one |
 | `axes.c`, `axes.hlsl` | the ball in the upper right corner with the axes x, y and z |
 | `words.c`, `words.hlsl` | words over the picture: what is wrong with the private files, the list of keys, and what a screenshot says of itself |
@@ -167,6 +169,10 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `sections` | writes down where the timeline shows each section, what is accepted of it, and its name, whole and as shown |
 | `times` | writes down how long the pictures took since the last `times`, or since the beginning |
 | `sheet 255 -2- behind` | shows a row of the reference sheet instead of the stage: how bright the ground is, from 0 to 255; who stands where from left to right, by their numbers in the dance's text, `-` for nobody; and which side of them is seen, `front`, `side` or `behind`. `sheet off` brings the stage back |
+| `lens 0 1 6 0 0.9 0 27 0` | a film's camera from now on: where it is, where it looks, how high its view is and how far it is rolled, in degrees |
+| `stage 0.66 0.52 0.76` | the stage and what lies around it have this color, in red, green and blue |
+| `effects 0.85 0.047 5.2 48` | how strong beams, dust and petals are; how wide the lens is open and how far away it is sharp, in metres; and of how many pictures from all over the lens each one is made. 1 blurs nothing; more need `lens` |
+| `joints` | writes down of each dancer where hips, head, hands and feet are, and which way she faces |
 | `picture above` | saves what is shown as `above.bmp` |
 
 Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `Shift`, `Ctrl`, `Space`, `,`, `.`, `-`, `=`, every capital letter and digit, and `F1` to `F24`.

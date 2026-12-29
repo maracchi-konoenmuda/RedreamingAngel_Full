@@ -7,7 +7,9 @@
 #include "cleaned.h"
 #include "controls.h"
 #include "dance.h"
+#include "effects.h"
 #include "figure.h"
+#include "film.h"
 #include "floor.h"
 #include "glow.h"
 #include "gpu.h"
@@ -234,6 +236,8 @@ static void in_folder(const wchar_t *folder, const char *name, const wchar_t *ki
     if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%s\\%hs.%s", folder, name, kind) < 0) report_stop("The path of %s is too long.", name);
 }
 
+static void draw_one(struct window_size window) { draw_all(window, NULL); }
+
 static void run_hidden(HWND window, const wchar_t *folder)
 {
     double began = times_now();
@@ -268,7 +272,8 @@ static void run_hidden(HWND window, const wchar_t *folder)
             break;
         case SCRIPT_PICTURE:
             in_folder(folder, name, L"bmp", path);
-            if (!draw(window_size_of(window), path)) report_stop("Picture %s: the window has no size.", name);
+            if (film_now()->samples > 1 && has_size(window_size_of(window))) film_picture(window_size_of(window), path, draw_one);
+            else if (!draw(window_size_of(window), path)) report_stop("Picture %s: the window has no size.", name);
             report_line("picture %s", name);
             break;
         case SCRIPT_GO_ON:
@@ -351,6 +356,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     HWND window = open_window();
     gpu_start(window, report_hidden(), FLOOR_BACKGROUND);
     floor_start();
+    effects_start();
     glow_start();
     marks_start();
     axes_start();
@@ -384,6 +390,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     axes_stop();
     marks_stop();
     glow_stop();
+    effects_stop();
     floor_stop();
     gpu_stop();
     if (!all_left) {

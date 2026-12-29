@@ -12,5 +12,7 @@ bool controls_message(HWND window, UINT message, WPARAM w, LPARAM l);    /* fals
 void controls_pass(double seconds);          /* moves the camera, and drives who is chosen, by the keys that are held */
 
 const struct camera *controls_camera(void);
+void controls_lens(const float lens[8]);     /* a film's camera from now on: eye, target, height of the view and roll in degrees */
+void controls_shift(float right, float up, float focus);    /* the same from another point of its lens, in metres from the middle; what is so far away stays where it is in the picture */
 bool controls_bare(void);                    /* only the stage and the dancers are to be shown, without any marking or writing */
 const POINT *controls_mouse(void);           /* NULL while nothing under it is to be told of */

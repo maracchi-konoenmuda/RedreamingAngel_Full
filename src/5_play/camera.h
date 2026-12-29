@@ -12,6 +12,7 @@ struct camera {
     float target[3];
     float turn, tilt;    /* radians; turn 0 is the audience's side, tilt 90 degrees looks straight down */
     float distance;
+    float roll;              /* radians; above 0 the picture's upper edge leans to the right. Only a film's camera has any */
     float narrower;          /* so many times as narrow a view as CAMERA_VIEW_DEGREES. In this and the next 0 is as ever: the free camera has neither */
     float nothing_before;    /* m; how near to the eye something may be and still be drawn */
 };
@@ -33,6 +34,8 @@ float camera_degrees(struct picture_size picture);    /* from the top of the pic
 struct camera_spot { float x, y, metre; };
 bool camera_sees(const struct camera *camera, const float place[3], struct picture_size picture, struct camera_spot *spot);
 
+/* A film's camera: from where to where in metres, how high a view in degrees, and by how many degrees it is rolled. */
+void camera_set(struct camera *c, const float eye[3], const float target[3], float degrees, float roll);
 void camera_turn(struct camera *camera, float pixels_right, float pixels_down);
 void camera_slide(struct camera *camera, float pixels_right, float pixels_down, int view_height);    /* in pixels, as in picture_size */
 void camera_closer(struct camera *camera, float notches);

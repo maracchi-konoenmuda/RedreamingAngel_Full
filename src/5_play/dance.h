@@ -54,6 +54,7 @@ void dance_wait_for_chests(void);         /* of the outfits that are worn now, u
 void dance_change_outfit(int dancer);     /* into the next of those that she has: from the default into Moonlit, the further one, and back; there may be no such dancer */
 void dance_change_outfits(void);          /* all into Moonlit, unless all of them wear it already */
 void dance_write_down(void);
+void dance_write_joints(void);            /* a line for each dancer: the moment, and where hips, head, hands and feet are, and which way she faces */
 void dance_write_feet(void);              /* a line for each who is driven: where the balls of her feet are, which are planted, which way she faces, and where her hips are */
 void dance_write_chests(void);            /* a line for each whose chest gives way in what she wears: by how much of what her arms ask for, and the how manieth it was to be worked out, 0 if it is not yet */
 void dance_write_swing(void);             /* a line for each bone with settings for swinging: how much of the clips leaves it to swing, and from where to where it lies */

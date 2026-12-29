@@ -31,6 +31,10 @@ struct camera_view camera_look(const struct camera *c)
         .right = { -cosine, 0, sine },
         .up = { -sine * rise, level, -cosine * rise },
     };
+    if (c->roll != 0) {
+        float cr = cosf(c->roll), sr = sinf(c->roll);
+        for (int i = 0; i < 3; i++) { float r = v.right[i], u = v.up[i]; v.right[i] = r * cr + u * sr; v.up[i] = u * cr - r * sr; }
+    }
     for (int i = 0; i < 3; i++) v.eye[i] = c->target[i] - v.forward[i] * c->distance;
     return v;
 }
@@ -87,4 +91,11 @@ void camera_go(struct camera *c, float right, float up, float forward)
     c->target[0] += -cosine * right - sine * forward;
     c->target[1] += up;
     c->target[2] += sine * right - cosine * forward;
+}
+
+void camera_set(struct camera *c, const float eye[3], const float target[3], float degrees, float roll)
+{
+    float x = eye[0] - target[0], y = eye[1] - target[1], z = eye[2] - target[2];
+    *c = (struct camera){ .target = { target[0], target[1], target[2] }, .turn = atan2f(x, z), .tilt = atan2f(y, sqrtf(x * x + z * z)),
+        .distance = sqrtf(x * x + y * y + z * z), .roll = roll * QUARTER / 90, .narrower = camera_half_height() / tanf(degrees * QUARTER / 180) };
 }

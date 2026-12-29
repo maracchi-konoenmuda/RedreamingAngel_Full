@@ -3,6 +3,7 @@
  * Out:    the picture, ready to be shown
  * Test:   tests/5_play/test_smooth.c */
 #include "picture.h"
+#include "effects.h"
 #include "floor.h"
 #include "glow.h"
 #include "video.h"
@@ -36,7 +37,12 @@ struct step {
 };
 
 static void draw_floor(List *list, const struct picture *p) { floor_draw(list, p->camera, areas_picture(p->areas)); }
-static void draw_floor_behind(List *list, const struct picture *p) { if (!from_below(p)) draw_floor(list, p); }
+static void draw_floor_behind(List *list, const struct picture *p)
+{
+    if (!from_below(p)) draw_floor(list, p);
+    effects_beams(list, p->camera, areas_picture(p->areas));
+}
+static void draw_motes(List *list, const struct picture *p) { effects_motes(list, p->camera, areas_picture(p->areas)); }
 static void draw_floor_before(List *list, const struct picture *p) { if (from_below(p)) draw_floor(list, p); }
 static void draw_marks(List *list, const struct picture *p) { if (p->with_marks) marks_draw(list, p->camera, p->window, p->areas); }
 static void draw_video(List *list, const struct picture *p) { video_draw(list, p->areas.video); }
@@ -62,6 +68,7 @@ static const struct step STEPS[] = {
     { "outlines", 0, GPU_STAGE | GPU_DEPTH, DANCERS, .layer = OUTLINES },
     { "what is laid over a dancer: last, or there would be nothing yet for it to lie over", GPU_DEPTH, GPU_STAGE, DANCERS, .layer = LAID_OVER },
     { "the floor's dots, seen from below, before the dancers", 0, GPU_STAGE, DRAWN, .draw = draw_floor_before },
+    { "a film's dust and petals", GPU_DEPTH, GPU_STAGE, DRAWN, .draw = draw_motes },
     { "the stage into the window, with smooth edges", GPU_STAGE, GPU_WINDOW, SMOOTHED, IN_DANCE_AREA },
     { "what glows on the stage, at half the size", GPU_STAGE, GLOW_1, GLOW, .glow = { GLOW_TAKEN } },
     { "its light, at half that size", GLOW_1, GLOW_2, GLOW, .glow = { GLOW_SMALLER, 0 } },

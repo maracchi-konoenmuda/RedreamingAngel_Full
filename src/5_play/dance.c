@@ -5,6 +5,7 @@
  * Test:   tests/5_play/test_dance.c */
 #include "dance.h"
 #include "chests.h"
+#include "head.h"
 #include "dancer.h"
 #include "private_files.h"
 #include "report.h"
@@ -296,6 +297,30 @@ void dance_write_down(void)
         struct vector hips = bone_place(&dance_pose(i)->places[pose_hips(&d->character)]);
         const char *worn = dancers[i].wears == OUTFIT_DEFAULT ? "default" : dancers[i].wears == OUTFIT_MOONLIT ? "Moonlit" : d->character.name + NAME_ROOM;
         report_line("%s %s hips %.4f %.4f %.4f wears %s", name, does, hips.x, hips.y, hips.z, worn);
+    }
+}
+
+void dance_write_joints(void)
+{
+    static const char *const NAMES[] = { "Head", "L Hand", "R Hand", "L Foot", "R Foot" };
+    for (int i = 0; i < text->dancer_count; i++) {
+        const struct character *c = &dressed(i)->character;
+        const struct pose *pose = dance_pose(i);
+        char line[400];
+        struct vector h = bone_place(&pose->places[pose_hips(c)]);
+        int n = sprintf_s(line, sizeof line, "%.4f %s %.3f %.3f %.3f", song_at(), text->dancers[i].name, h.x, h.y, h.z);
+        for (int k = 0; k < _countof(NAMES); k++) {
+            int b = character_bone_of_body(c, NAMES[k]);
+            if (b < 0) report_stop("no bone %s", NAMES[k]);
+            struct vector p = bone_place(&pose->places[b]);
+            n += sprintf_s(line + n, sizeof line - n, " %.3f %.3f %.3f", p.x, p.y, p.z);
+        }
+        for (uint32_t p = 0; p < c->part_count; p++) if (c->parts[p].head->head != NO_BONE) {
+            struct head_values f = head_of(&c->parts[p], pose->places);
+            n += sprintf_s(line + n, sizeof line - n, " %.3f %.3f %.3f", f.faces.x, f.faces.y, f.faces.z);
+            break;
+        }
+        report_line("J %s", line);
     }
 }
 
