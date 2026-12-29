@@ -18,7 +18,7 @@ for l in open(os.path.dirname(os.path.abspath(__file__))+"/score.txt",encoding="
     for m in mv.split(";"):
         w,q=m.split(":"); q=[float(v) for v in q.split(",")]; now=q+now[len(q):]
         a,b=(float(w[1:])-.5,float(w[1:])+.5) if w[0]=="@" else map(float,w.split("-")); K.append((a,b,now))
-    shots.append(dict(bar=bar,cam=cam[0],join="+" in cam,back="=" in cam,a=fr(bar),who=who,mode=mode,start=p,keys=K,move="pop" if bar in("33.1","57.1") else "dance",what=what,mm=[p[3],now[3]],az=[p[0],now[0]],el=[p[1],now[1]],H=[p[2],now[2]]))
+    shots.append(dict(bar=bar,cam=cam[0],join="+" in cam,back="=" in cam,home="H" in cam,a=fr(bar),who=who,mode=mode,start=p,keys=K,move="pop" if bar in("33.1","57.1") else "dance",what=what,mm=[p[3],now[3]],az=[p[0],now[0]],el=[p[1],now[1]],H=[p[2],now[2]]))
 for s,n in zip(shots,shots[1:]+[None]): s["b"]=n["a"] if n else N
 def smooth(v,sig):
     k=np.exp(-.5*(np.arange(-3*sig,3*sig+1)/sig)**2); k/=k.sum(); p=np.pad(v,((3*sig,3*sig),(0,0)),mode="edge")
@@ -32,8 +32,9 @@ def spring(goal,z=.60,w=20.):                                         # follows 
         out.append(x)
     return np.array(out)
 BEAT=60*60/156
-CAMERAS=dict(A=("crane, front middle",24,50,3.0),B=("steadicam, wide",24,70,2.0),C=("long lens, audience's left",70,200,2.0),D=("long lens, audience's right",70,200,2.0),E=("handheld, at the stage",28,135,2.0),F=("long lens, middle",70,200,2.0))
-APER=np.zeros(N); LOG=[]; EXT=30
+CAMERAS=dict(A=("crane, front middle",24,50,3.0),B=("steadicam, at home in the middle",24,70,2.5),C=("long lens, audience's left",70,200,2.0),D=("long lens, audience's right",70,200,2.0),E=("handheld, at the stage",28,135,2.0),F=("long lens, middle",70,200,2.0),G=("gimbal, goes with them",28,100,2.5))
+APER=np.zeros(N); LOG=[]
+def over(p,s): return int(min(46,.47*(p["b"]-p["a"]),.47*(s["b"]-s["a"])))    # so many pictures before and after the bar one shot of a take turns into the next
 def rig(s,J,lo,hi,seat=None):
     """one camera on frames lo to hi, which may reach beyond its shot; seat: where its operator stands as the shot begins"""
     a,b=s["a"],s["b"]; n=hi-lo; at=np.clip(np.arange(lo,hi),0,N-1); full=s["mode"] in("full","wide"); ids=[FULL[c] for c in s["who"]]
@@ -77,17 +78,19 @@ def build(J):
     J=[J[n] for n in NAMES]; out=np.zeros((N,8)); notes=[]; left={}; LOG.clear(); R=[]
     for k,s in enumerate(shots):
         a,b=s["a"],s["b"]; p=shots[k-1] if k else None; q=shots[k+1] if k+1<len(shots) else None
-        lo=a-EXT if s["join"] else a; hi=b+EXT if q and q["join"] else b; seat=None; why="starts here"
+        lo=a-over(p,s) if s["join"] else a; hi=b+over(s,q) if q and q["join"] else b; seat=None; why="starts here"
         if s["join"]: assert p["cam"]==s["cam"]; why="goes on without a cut"
         else:
             assert not p or p["cam"]!=s["cam"],s["bar"]
             if s["cam"] in left:
                 f0,was=left[s["cam"]]; free=(a-f0)/60; r=rig(s,J,lo,hi); want=r["eye"][0]; far=np.linalg.norm(want-was); can=CAMERAS[s["cam"]][3]*max(free-.3,0)
-                if s["back"]: seat=was; why=f"back after {free:.1f} s, stands where it was left"
+                if s["home"]: seat=home; far=np.linalg.norm(home-was); assert far<=can,(s["bar"],far,can); why=f"walked {far:.1f} m home in {free:.1f} s off the air"
+                elif s["back"]: seat=was; why=f"back after {free:.1f} s, stands where it was left"
                 elif far>can: seat=was+(want-was)*can/far; why=f"had {free:.1f} s, came {can:.1f} of {far:.1f} m"
                 else: why=f"moved {far:.1f} m in {free:.1f} s off the air"
         r=rig(s,J,lo,hi,seat); s["lo"]=lo; R.append(r); LOG.append((s["bar"],s["cam"],why)); s["r"]=r
         left[s["cam"]]=(b,r["eye"][b-1-lo].copy())
+        if s["bar"]=="33.1": home=r["eye"][0].copy()
         for key in("eye","at","mm","roll","foc","ap"):
             v=r[key][a-lo:b-lo]; s[key]=v
     # two shots of one take: the camera passes over from the one into the other
@@ -96,7 +99,7 @@ def build(J):
         i=slice(s["a"],s["b"]); E[i],A[i],m[i],ro[i],FOCUS[i],APER[i]=(s[x] for x in("eye","at","mm","roll","foc","ap"))
     for k,s in enumerate(shots):
         if not s["join"]: continue
-        p=shots[k-1]; i=np.arange(s["a"]-EXT,s["a"]+EXT); w=jerk((np.arange(2*EXT)+.5)/(2*EXT)); x,y=p["r"],s["r"]; u,v=i-p["lo"],i-s["lo"]; W=w[:,None]
+        p=shots[k-1]; EXT=over(p,s); i=np.arange(s["a"]-EXT,s["a"]+EXT); w=jerk((np.arange(2*EXT)+.5)/(2*EXT)); x,y=p["r"],s["r"]; u,v=i-p["lo"],i-s["lo"]; W=w[:,None]
         E[i]=x["eye"][u]*(1-W)+y["eye"][v]*W; A[i]=x["at"][u]*(1-W)+y["at"][v]*W; m[i]=np.exp(np.log(x["mm"][u])*(1-w)+np.log(y["mm"][v])*w); ro[i]=x["roll"][u]*(1-w)+y["roll"][v]*w
         FOCUS[i]=x["foc"][u]*(1-w)+y["foc"][v]*w; APER[i]=x["ap"][u]*(1-w)+y["ap"][v]*w
         if s is not shots[-1] or True: left[s["cam"]]=(s["b"],E[s["b"]-1].copy())

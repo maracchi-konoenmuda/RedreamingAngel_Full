@@ -8,7 +8,7 @@ Films the dance up to the end of Drop 1, with all three in their Moonlit outfits
 | File | What it does |
 |---|---|
 | `score.txt` | what each move means, and how the camera answers it: the text to change |
-| `shots.py` | makes of it where each of six cameras is in every picture |
+| `shots.py` | makes of it where each of seven cameras is in every picture |
 | `cut.py` | films every picture and cuts it with the song |
 | `board.py` | a storyboard, and what is wrong with a shot |
 | `check.py` | looks for jumps, hidden cuts and frozen pictures in a finished film |
@@ -28,13 +28,15 @@ From this branch's folder, after `build.cmd`:
     python film/cut.py "<main folder>" "<film.mp4>"
     python film/check.py "<film.mp4>"
 
-Filming takes about 6 minutes, with five hidden viewers at once. The folder `build\film\joints` has to be there first. The words that the scripts give the viewer (`lens`, `stage`, `effects`, `joints`) are in `src/5_play/README.md`.
+Filming takes about 7 minutes, with five hidden viewers at once. The folder `build\film\joints` has to be there first. The words that the scripts give the viewer (`lens`, `stage`, `effects`, `joints`) are in `src/5_play/README.md`.
 
 ## The rules of the camera
 
 - It cuts two pictures before the bar, at 156 beats a minute.
 - It never looks up at a skirt by more than 10 degrees, and nobody hides whose face is shown.
 - A camera has a place. It is found where it was left, or as far from there as its operator can walk while another one films.
+- Long takes pass from one dancer to the next; close shots tilt, shots of all three stand level.
+- The chorus and the drop come back to one home view, where that camera stood when the chorus began.
 - The versions before this one are in the history of this folder, one commit each.
 
 ## How others film
