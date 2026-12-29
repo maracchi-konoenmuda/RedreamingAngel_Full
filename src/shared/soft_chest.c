@@ -72,7 +72,7 @@ struct soft_chest *soft_chest_begin(const struct character *her)
     s->arms = (const struct soft_corners *)cage->arms.triangles, s->arm_triangles = cage->arms.triangle_count;
     s->drawn = (const struct soft_corners *)c->drawn.triangles, s->hers = c->drawn.triangle_count;
     s->lies = c->drawn.all, s->drawn_points = drawn->count;
-    s->soft = cage->soft + outermost;
+    s->soft = cage->soft;
     return c;
 }
 void soft_chest_end(struct soft_chest *c)

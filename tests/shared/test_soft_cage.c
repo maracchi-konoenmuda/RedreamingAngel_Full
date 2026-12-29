@@ -67,20 +67,53 @@ static void as_she_was_built(void)
     check(!over, "it reaches out over all of her clothes");
     check(off < NEARLY, "each point is where the cage has it");
     check(pendant == PENDANT_POINTS, "a pendant that hangs before her chest goes along wholly");
-    float least = 1, most = 0, ribs = 0, side = 0, step = 0, edge = 0;
-    for (int n = 0; n < cage_nodes(size); n++) {
-        const int x = n % size.wide, y = n / size.wide % size.high, z = n / size.wide / size.high;
-        if (!z || !x || !y || x == size.wide - 1 || y == size.high - 1) ribs = fmaxf(ribs, cage.soft[n]);
+    float least = 1, most = 0, rim = 0, side = 0, step = 0, edge = 0;
+    for (int n = 0; n < size.wide * size.high; n++) {        /* each column */
+        const int x = n % size.wide, y = n / size.wide;
+        if (!x || !y || x == size.wide - 1 || y == size.high - 1) rim = fmaxf(rim, cage.soft[n]);
         most = fmaxf(most, cage.soft[n]), least = fminf(least, cage.soft[n]);
-        if (z == size.deep - 1 && x == size.wide / 12) side = fmaxf(side, cage.soft[n]);
+        if (x == size.wide / 12) side = fmaxf(side, cage.soft[n]);
         if (x == 1 || y == 1 || x == size.wide - 2 || y == size.high - 2) edge = fmaxf(edge, cage.soft[n]);
         if (x) step = fmaxf(step, fabsf(cage.soft[n] - cage.soft[n - 1]));
     }
     printf("cage %d x %d x %d, %d points; soft from %.2f to %.2f, %.2f at her side, %.2f one column in from the edge, and up to %.2f more from column to column\n", size.wide, size.high, size.deep, cage.point_count, least, most, side, edge, step);
-    check(ribs == 0 && least == 0, "nothing gives way at her ribs and at the edges");
+    check(rim == 0 && least == 0, "nothing gives way at the edges");
     check(step < 0.35f && edge < 0.12f, "it is not soft here and hard right beside it");
     check(most > 0.95f && most <= 1, "her chest is soft");
-    check(side > 0.1f && side < 0.6f, "over her ribs she gives way a little");
+    check(side * SOFT_WAY > 0.037f && side * SOFT_WAY < 0.042f, "over her ribs she gives way by the 4 cm of flesh that she is taken to have there, but for what a column keeps");
+}
+/* ---- How the columns stand and end ---- */
+
+static struct vec node_at(int x, int y, int z) { return vec_of_floats(cage.built[cage_node(size, x, y, z)]); }    /* as she was built, seen from her spine */
+static void columns_stand(void)
+{
+    double off = 0, hollow = 0, tight = 0;
+    int in_hollow = 0;
+    for (int y = 0; y < size.high; y++) for (int x = 0; x < size.wide; x++) {
+        const struct vec ribs = node_at(x, y, 0), out = node_at(x, y, size.deep - 1);
+        const double round = atan2(out.x, out.z + 0.10), up = out.y + 1.25;    /* her spine is 1.25 m up */
+        off = fmax(off, fabs(ribs.x * (out.z + 0.10) - out.x * (ribs.z + 0.10)) / hypot(out.x, out.z + 0.10));
+        const double over = hypot(out.x, out.z + 0.10) - (0.154 + 0.08 * sqrt(breast((float)round, (float)up, -1) + breast((float)round, (float)up, 1)));    /* over her clothes, as make_trunk has them */
+        if (fabs(round) < 0.06 && fabs(up - 1.30) < 0.03) hollow += over, in_hollow++;
+        else if (fabs(fabs(round) - 0.36) < 0.1 && fabs(up - 1.30) < 0.03) tight = fmax(tight, over);
+    }
+    hollow /= in_hollow;
+    printf("columns are up to %.4f mm beside the way out from 10 cm behind her spine; the cage ends %.2f mm over her clothes between her breasts, and up to %.2f on them\n", 1000 * off, 1000 * hollow, 1000 * tight);
+    check(off < 1e-5, "all columns stand out from 10 cm behind the bone of her spine");
+    check(hollow < 0.008 && tight < 0.0025, "they end tight over her clothes, between her breasts too");
+}
+static void shoulders_go_along(void)
+{
+    int wholly = 0, by_less = 0;
+    bool right = true;
+    for (int i = 0; i < cage.point_count; i++) {
+        const struct soft_point *p = &cage.points[i];
+        if (!p->part || p->on[2] >= 1) continue;
+        const float arm = 1 - on_arms[p->part - 1][p->vertex].weights.x;    /* the rest is her collar bone's, and so her trunk's */
+        right = right && fabsf(p->share - fminf(2 * (1 - arm), 1)) < 1e-5f, wholly += arm > 0.3f && arm <= 0.5f, by_less += arm > 0.5f;
+    }
+    printf("of her shoulders %d points go along that are an arm's by a third to a half, and %d that are more of an arm\n", wholly, by_less);
+    check(right && wholly && by_less, "what is an arm's by up to a half goes wholly along with the cage, and from there on ever less");
 }
 
 static void as_she_moves(void)
@@ -99,6 +132,14 @@ static void as_she_moves(void)
     check(furthest(rest, built, on_ribs, all) > 0.012, "the cage goes with her chest");
     check(furthest(rest, built, 0, on_ribs) < NEARLY, "her ribs do not");
     check(off_by(rest) < NEAR_ENOUGH, "her skin is where the cage has it");
+    double sum = 0, uneven = 0;
+    for (int y = 0; y < size.high; y++) for (int x = 1; x + 1 < size.wide; x++) {    /* how her chest carries her outermost layer: how far one goes otherwise than the mean of the two beside it */
+        const int n = cage_node(size, x, y, size.deep - 1);
+        const double goes = rest[n][1] - built[n][1], beside = (rest[n - 1][1] - built[n - 1][1] + rest[n + 1][1] - built[n + 1][1]) / 2;
+        sum += goes * goes, uneven += (goes - beside) * (goes - beside);
+    }
+    printf("uneven from node to node by %.4f of how far they go\n", sqrt(uneven / sum));
+    check(sqrt(uneven / sum) < 0.1, "and it goes smoothly from node to node");
 }
 
 static void her_arms(void)
@@ -127,20 +168,6 @@ static void her_arms(void)
     check(!twice, "a point on a seam is there once");
 }
 
-/* ---- What is soft, and where that ends ---- */
-
-static void softer_outwards(void)
-{
-    const int columns = size.wide * size.high;
-    bool grows = true, evenly = true;
-    for (int c = 0; c < columns; c++) for (int z = 1; z < size.deep; z++) {
-        const float soft = cage.soft[z * columns + c], under = cage.soft[(z - 1) * columns + c], top = cage.soft[(size.deep - 1) * columns + c];
-        if (top <= 0) continue;
-        grows = grows && soft > under;
-        evenly = evenly && fabsf(soft - under - top / (float)(size.deep - 1)) < 1e-5f;
-    }
-    check(grows && evenly, "from her ribs outwards she gets softer, evenly from layer to layer");
-}
 static void whose_arm_it_is(void)
 {
     static const struct pull PULLS[3] = { { .bone = HEAD, .share = 0.2f }, { .bone = FORE, .share = 0.5f }, { .bone = UPPER, .share = 0.3f } };
@@ -274,9 +301,10 @@ int main(void)
     place_her((struct spot){ 0 }, built);
     check(furthest(cage.built, built, 0, cage_nodes(size)) == 0, "it says where its nodes are as she was built");
     as_she_was_built();
+    columns_stand();
+    shoulders_go_along();
     as_she_moves();
     her_arms();
-    softer_outwards();
     whose_arm_it_is();
     by_her_trunk();
     by_a_lonely_triangle();

@@ -14,15 +14,13 @@
 
 enum { LAYERS = 6 };                                         /* 6 to 20 mm from one to the next, by how thick her flesh is */
 
-/* Seen from the side of the skin, x to the left and y up, the third way goes out: as places are left-handed here, the numbers of such a cell multiply to less than 0. Who works with it goes by its size at rest. */
-static struct vector *lay_nodes(const struct wrap *w, struct cage_size s, float *soft)
+/* Seen from the side of the skin, x to the left and y up, the third way goes out: as places are left-handed here, the numbers of such a cell multiply to less than 0. */
+static struct vector *lay_nodes(const struct wrap *w, struct cage_size s)
 {
     struct vector *nodes = room_for(cage_nodes(s), sizeof *nodes);
     for (int z = 0; z < s.deep; z++) for (int y = 0; y < s.high; y++) for (int x = 0; x < s.wide; x++) {
-        const int n = cage_node(s, x, y, z), column = y * s.wide + x;
-        const float out = (float)z / (float)(s.deep - 1);
-        nodes[n] = wrap_built(w, (struct vector){ (float)x, (float)y, mix(w->ribs[column], w->out[column], out) });
-        soft[n] = w->soft[column] * out;                     /* evenly: so much of the way that the outermost layer may go */
+        const int column = y * s.wide + x;
+        nodes[cage_node(s, x, y, z)] = wrap_built(w, (struct vector){ (float)x, (float)y, mix(w->ribs[column], w->out[column], (float)z / (float)(s.deep - 1)) });
     }
     return nodes;
 }
@@ -40,9 +38,9 @@ bool soft_cage_lay(struct soft_cage *c, const struct character *her)
     if (wrap_lay(&w, &s, built.places)) {
         const struct cage_size size = c->size = (struct cage_size){ w.wide, w.high, LAYERS };
         c->trunk = s.trunk;
-        c->soft = room_for(cage_nodes(size), sizeof *c->soft);
+        c->soft = w.soft, w.soft = NULL;                     /* it stays with the cage */
         c->built = room_for(cage_nodes(size), sizeof *c->built);
-        struct vector *nodes = lay_nodes(&w, size, c->soft);
+        struct vector *nodes = lay_nodes(&w, size);
         c->points = points_take(&s, &w, size, nodes, built.places, &c->point_count);
         nodes_go_with(&c->nodes, &s, size, nodes, built.places, c->points, c->point_count);
         arms_take(&c->arms, &s, built.places);

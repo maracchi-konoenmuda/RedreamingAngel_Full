@@ -95,7 +95,7 @@ static double jolt_of(void)
 static double may_go(const struct soft_cage *cage, int column)    /* m */
 {
     const int outer = column + node_count - column_count;
-    return fmin(0.93 * long_is(minus(vec_of_floats(cage->built[outer]), vec_of_floats(cage->built[column]))), 0.075 * cage->soft[outer]);
+    return fmin(0.93 * long_is(minus(vec_of_floats(cage->built[outer]), vec_of_floats(cage->built[column]))), 0.075 * cage->soft[column]);
 }
 /* How steep the sides of a dent are: the most that a column goes deeper than one beside it that could go further, for each m between them. */
 static double steepest(const struct soft_cage *cage)
@@ -130,7 +130,7 @@ static bool all_within(const struct soft_chest *c)
     bool within = true;
     for (int n = 0; n < column_count; n++) {
         const double by = long_is(vec_of_floats(goes[n + outer]));
-        within = within && !long_is(vec_of_floats(goes[n])) && by <= may_go(cage, n) + 1e-5 && (cage->soft[n + outer] > 0 || !by);
+        within = within && !long_is(vec_of_floats(goes[n])) && by <= may_go(cage, n) + 1e-5 && (cage->soft[n] > 0 || !by);
     }
     return within;
 }

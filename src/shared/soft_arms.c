@@ -122,7 +122,7 @@ static int bucket_of(const struct pull *pulls, int count)
     for (size_t i = 0; i < count * sizeof *pulls; i++) sum = (sum ^ bytes[i]) * 16777619u;
     return (int)(sum % BUCKETS);
 }
-/* Which of the points it is; a new one if there is none such yet. Where two pieces of a texture meet, the file has a point twice, and the solver is to have it once. */
+/* Which of the points it is; a new one if there is none such yet. Where two pieces of a texture meet, the file has a point twice, and here it is wanted once. */
 static int point_of(struct arms *a, struct known *known, const struct part *part, uint32_t vertex)
 {
     struct pull pulls[4] = { 0 };

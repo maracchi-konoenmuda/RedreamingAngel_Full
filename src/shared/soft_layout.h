@@ -17,5 +17,5 @@ struct soft_point { uint32_t part, vertex, cell; float on[3], share; };
 /* Of a point that goes with several bones: how much with one of them, and where that bone sees the point, times that much. So no more than sums are left for each frame. */
 struct pull { int bone; float at[3], share; };
 
-#define SOFT_WAY 0.075f                                      /* m; so far a node with soft 1 may go at the most, and one with soft 0.3 only 0.3 of that: so it fades to nothing at the edge without a step */
+#define SOFT_WAY 0.075f                                      /* m; so far a column with soft 1 may go at the most, and one with soft 0.3 only 0.3 of that: so it fades to nothing at the edge without a step */
 #define SOFT_LEAVES 0.07f                                    /* of its thickness: so much of a column of nodes stays, or its cells would be flat */
