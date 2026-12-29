@@ -64,9 +64,46 @@ static void heel_up(void)
     free_result(&r);
 }
 
+/* Where her right shoe ends behind on the floor: of its lowest points as she is built the one furthest behind. */
+static struct place heel_of(const struct posed *p)
+{
+    enum { SHOE = 3 };                                       /* of PARTS: her right heel */
+    double least = 1, behind = 1;
+    struct place heel = { 0 };
+    for (int i = 0; i < PARTS[SHOE].count; i++) least = fmin(least, point_of(&PARTS[SHOE], i, p->moonlit).y);
+    for (int i = 0; i < PARTS[SHOE].count; i++) {
+        const struct place at = point_of(&PARTS[SHOE], i, p->moonlit);
+        if (at.y > least + 0.01 || at.z >= behind) continue;
+        behind = at.z;
+        heel = at;
+    }
+    return hangs(p, PARTS[SHOE].bone, heel);
+}
+static void toes_up(void)
+{
+    struct result r = changed("change 340-450 Lindverne right-foot roll toes 20\n", "toes");
+    double tilt = 0, together = 0, slides = 0, sinks = 0, higher = 1;
+    for (int f = COMES; f <= GONE; f++) {
+        const struct posed is = at_frame(&r, LINDVERNE, 0, f), was = at_frame(&as_it_was, LINDVERNE, 0, f);
+        const struct place heel = heel_of(&is), before = heel_of(&was);
+        slides = fmax(slides, hypot(heel.x - before.x, heel.z - before.z));
+        sinks = fmax(sinks, fabs(lowest_of_sole(&is, 1) - lowest_of_sole(&was, 1)));
+        if (f < WHOLE || f > GOES) continue;
+        const struct place up = turned_by(turned_since(&r, LINDVERNE, 0, f, FOOT + RIGHT), (struct place){ 0, 1, 0 }), of_toes = turned_by(turned_since(&r, LINDVERNE, 0, f, TOE + RIGHT), (struct place){ 0, 1, 0 });
+        tilt = fmax(tilt, fmax(fabs(degrees_between(up, (struct place){ 0, 1, 0 }) - 20), up.z < 0 ? 0 : 90));
+        together = fmax(together, degrees_between(up, of_toes));
+        higher = fmin(higher, moved_by(&r, LINDVERNE, 0, f, TOE + RIGHT).y);
+    }
+    printf("  %.2f degrees from it, the toes %.2f from the foot and %.3f m higher; the heel slides %.4f m, the sole is %.4f m off the floor\n", tilt, together, higher, slides, sinks);
+    check(tilt <= 0.1 && together <= 0.1 && higher >= 0.03, "her toes go up with the whole shoe");
+    check(slides <= 0.006 && sinks <= 0.0005, "over a heel that stays where it is on the floor");
+    check(only_there(&r, LINDVERNE, COMES, GONE) && body_is_sound(&r, LINDVERNE), "and nothing else moves or jumps");
+    free_result(&r);
+}
+
 static void what_cannot_be(void)
 {
-    check(refused("change 340-450 Eldreda right-leg roll inner 30\n", "roll needs") && refused("change 340-450 Eldreda right-foot roll inner 90\n", "roll needs") && refused("change 340-450 Eldreda right-foot roll inner 20 outer 10\n", "roll needs"), "a foot rolls one way, as far as an ankle goes");
+    check(refused("change 340-450 Eldreda right-leg roll inner 30\n", "roll needs") && refused("change 340-450 Eldreda right-foot roll inner 90\n", "roll needs") && refused("change 340-450 Eldreda right-foot roll heel 20 toes 10\n", "roll needs") && refused("change 340-450 Eldreda right-foot roll inner 20 outer 10\n", "roll needs"), "a foot rolls one way, as far as an ankle goes");
     check(refused("change 340-450 Eldreda right-foot place up 0.05\n", "say right-leg"), "where a foot goes, its leg takes it");
     check(refused("change 340-450 Eldreda right-foot roll inner 50 out 80 comes 1\n", "too fast"), "and it does not jump there");
 }
@@ -77,6 +114,7 @@ int main(void)
     make_them_move();
     on_to_an_edge();
     heel_up();
+    toes_up();
     what_cannot_be();
     printf("%d right, %d wrong\n", passed, failed);
     return failed != 0;
