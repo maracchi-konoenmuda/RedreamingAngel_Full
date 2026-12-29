@@ -36,6 +36,7 @@ For each dancer in each outfit: in how many frames something gives way, how far 
 | `flesh.c` | asks the card for the flesh, or works it out on all cores |
 | `flesh_lists.c` | lists cells, surface and edges before the first frame |
 | `drawn.c` | lets columns down where a drawn triangle is too wide for a dent |
+| `follows.c` | follows the arms frame after frame, and begins afresh beside one that is stuck |
 | `evened.c` | evens all of it over time |
 
 What decides stands in `src/shared/pressed_*.h`, for the card and for C.

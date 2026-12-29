@@ -6,7 +6,7 @@
 #include "card.h"
 #include "dance_file.h"
 #include "evened.h"
-#include "flesh.h"
+#include "follows.h"
 #include "memory.h"
 #include "place.h"
 #include "result.h"
@@ -30,6 +30,7 @@ struct place { wchar_t data[MOST_PATH], dance[MOST_PATH], into[MOST_PATH]; const
 struct told {
     int first, pressed, stretches;                           /* frames in which something gives way */
     int left_frames, most_left_at, went_at;
+    int afresh;                                              /* so often an arm was stuck, and a fresh beginning went on */
     const char *most_left_by;                                /* the bone of the arm that is left in most; NULL if only that much is known */
     struct vector most_left_where;                           /* m, as the bone of her spine sees it that all goes by */
     float most_left, went, least_volume, most_volume, smallest;    /* went: m; so far a node went from one frame to the next at most, as the bone of her spine sees it, beyond what her bones carried it */
@@ -69,7 +70,7 @@ static bool work_out(const struct cage *c, const struct clip *clip, struct frame
     float (*rest)[3] = room_for(nodes, sizeof *rest), (*arms)[3] = room_for((size_t)c->flesh.arm_points + 1, sizeof *arms), (*goes)[3] = room_for(nodes, sizeof *goes), (*were)[3] = room_for(nodes, sizeof *were);
     struct flesh_told *told = room_for(max(of.last - of.first + 1, 0), sizeof *told);    /* of each frame, as they are evened some frames later */
     struct pose pose;
-    struct flesh *flesh = NULL;
+    struct follows *flesh = NULL;
     struct evened *evened = evened_begin(c);
     struct drawn_told drawn;
     bool right = true, went_before = false;
@@ -83,9 +84,8 @@ static bool work_out(const struct cage *c, const struct clip *clip, struct frame
         pose_place(c->her, (struct spot){ 0 }, &pose);
         cage_place(c, pose.places, rest, arms);
         const struct flesh_asked asked = { rest, arms };
-        const bool begins = !flesh && cage_is_touched(c, rest, arms);
-        if (begins) flesh = flesh_begin(&c->flesh);
-        if (flesh) right = begins ? flesh_start(flesh, &asked, goes, now) : flesh_next(flesh, &asked, goes, now);
+        if (!flesh && cage_is_touched(c, rest, arms)) flesh = follows_begin(&c->flesh);
+        if (flesh) right = follows_next(flesh, &asked, goes, now);
         if (!right) break;
         evened_take(evened, pose.places, rest, arms, flesh && (now->touching || any_goes(goes, nodes)) ? goes : NULL);
         if (f == of.last) evened_over(evened);
@@ -97,7 +97,8 @@ static bool work_out(const struct cage *c, const struct clip *clip, struct frame
             went_before = any, given++;
         }
     }
-    if (flesh) flesh_end(flesh);
+    if (flesh) t->afresh = follows_afresh(flesh);
+    follows_end(flesh);
     evened_free(evened);
     pose_free(&pose);
     free(rest), free(arms), free(goes), free(were), free(told);
@@ -114,6 +115,7 @@ static void say(const struct told *t, const struct cage *c, int begins, double s
     if (t->most_left_by) sprintf_s(there, sizeof there, ", there by %s, %.0f %.0f %.0f mm from %s", t->most_left_by, t->most_left_where.x * MM, t->most_left_where.y * MM, t->most_left_where.z * MM, c->her->bones[c->trunk].name);
     if (t->left_frames) printf("    " SAYS_STILL " IN HER: an arm by up to %.1f mm, at %d%s; by more than %.0f mm in %d frames\n", t->most_left * MM, t->most_left_at + begins, there, LEFT_IN_IS_TOLD * MM, t->left_frames);
     else printf("    every arm got to where it was to be\n");
+    if (t->afresh) printf("    %d times an arm was stuck, and flesh went on from a fresh beginning\n", t->afresh);
 }
 
 /* One dancer in one outfit, from her files to what is said of her. */
