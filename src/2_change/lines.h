@@ -1,5 +1,5 @@
 /* lines.h: carries out the lines "change" of a dance's text on all dancers, one line after another. For a program that stays open it keeps what each line made and what it went by, so that
- *          after the text was changed only those lines are carried out anew that have to do with it; what comes out is the same as if all were.
+ *          after the text was changed only those lines are carried out anew that have to do with it; what comes out is the same as if all were, but for less than anybody could see.
  * In:     the dancers and their dance before any change; the lines of the text as it now is
  * Out:    how each of them goes in each outfit, and what is to be said of each line; or which line cannot be, and why
  * Test:   tests/2_change/test_change.c */

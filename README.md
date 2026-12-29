@@ -116,6 +116,12 @@ carries out the wishes that stand in the dance's text for that section, such as 
 
 puts right what no body can do, in all frames at once: a jump that is pulled back in the air, a foot that leaps, somebody who stands where they would fall, a forearm that goes through the other. What is sound stays bit by bit. With `--measure` it only says what is wrong. The result goes into a folder of its own, `data\8_carried_over\Build 1, weighed\`. More in [`src/2_weigh/`](src/2_weigh/README.md).
 
+## Seeing a wish at once
+
+    .\build\wish.exe --open --text my.txt --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+
+stays open while somebody writes lines `change` in that text, and `.\build\wish.exe --text my.txt` says about a second later which frames go otherwise by now, or why a line cannot be. More in [`src/2_wish/`](src/2_wish/README.md).
+
 ## Getting arms out of the clothes
 
     .\build\clear.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
@@ -196,6 +202,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Carrying over | the movement is brought onto the Sunbringers | [`src/2_carry/`](src/2_carry/README.md) |
 | Changing | a move goes as somebody wishes: at another time, elsewhere, turned, larger, mirrored, or taken from elsewhere | [`src/2_change/`](src/2_change/README.md) |
 | Weight | bodies jump, stand and step as bodies do | [`src/2_weigh/`](src/2_weigh/README.md) |
+| Wishes | a wished change is worked out a moment after it was written down | [`src/2_wish/`](src/2_wish/README.md) |
 | Clothes | arms and hands are kept out of the clothes, and the chest goes along with the arms | [`src/3_clear/`](src/3_clear/README.md) |
 | Swing | hair and clothes swing by the dance | [`src/3_swing/`](src/3_swing/README.md) |
 | Joining | sections go on into each other, and the three get their faces | [`src/4_join/`](src/4_join/README.md) |

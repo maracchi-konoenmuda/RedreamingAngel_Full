@@ -1,0 +1,169 @@
+/* wish.c: stays open while somebody works on the dance, and shows what a wished change makes of it a moment after it was written down.
+ * In:     the dance that was carried over, a dance's text with lines "change" that somebody goes on writing in, and calls of this program while it is open
+ * Out:    to each call: which frames go otherwise now, what is said of the lines, or why a line cannot be; if it is asked for, the dance in a folder of its own
+ * Test:   tests/2_wish/test_wish.c
+ *
+ * The one that stays open and the one that is called talk by a named pipe, which nobody on another computer can open. A call is its words, one to a line; the answer is what it prints. */
+#include "at_work.h"
+#include "even.h"
+#include <windows.h>
+#include <locale.h>
+#include <omp.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { CALL_ROOM = 1 << 15, SAID_ROOM = 1 << 17 };           /* letters; bytes */
+static const DWORD WAITS = 60000;                            /* ms; so long a call waits for one before it */
+
+static struct at_work work;
+static char said[SAID_ROOM];
+static size_t said_long;
+
+static void say(const char *form, ...)
+{
+    va_list with;
+    va_start(with, form);
+    const int more = _vsnprintf_s(said + said_long, SAID_ROOM - said_long, _TRUNCATE, form, with);
+    va_end(with);
+    said_long = more < 0 ? SAID_ROOM - 1 : said_long + more;
+}
+
+/* ---- The one that stays open ---- */
+
+struct call { char more[8 * CHANGE_ROOM]; const wchar_t *into; bool closes; };
+
+static bool take_call(wchar_t *words, struct call *c, char *why)
+{
+    wchar_t *rest = NULL;
+    *c = (struct call){ 0 };
+    for (wchar_t *word = wcstok_s(words, L"\n", &rest); word; word = wcstok_s(NULL, L"\n", &rest)) {
+        const bool is_line = !wcscmp(word, L"--line"), is_into = !wcscmp(word, L"--into");
+        if (!wcscmp(word, L"--close")) { c->closes = true; continue; }
+        wchar_t *next = is_line || is_into ? wcstok_s(NULL, L"\n", &rest) : NULL;
+        if (!next) return refuse(why, "\"%ls\" is not understood.", word);
+        if (is_into) { c->into = next; continue; }
+        char line[CHANGE_ROOM];
+        if (!WideCharToMultiByte(CP_UTF8, 0, next, -1, line, sizeof line, NULL, NULL) || strlen(c->more) + strlen(line) + 2 > sizeof c->more) return refuse(why, "the lines that are tried are too long.");
+        strcat_s(c->more, sizeof c->more, line);
+        strcat_s(c->more, sizeof c->more, "\n");
+    }
+    return true;
+}
+
+static void say_others(void)
+{
+    bool any = false;
+    for (struct run r = { 0 }; next_run(work.others, work.frames, &r);) {
+        say("%s%d to %d", any ? ", " : "frames that go otherwise by the lines: ", r.first + work.first + work.all.begins, r.after - 1 + work.first + work.all.begins);
+        any = true;
+    }
+    say(any ? "\n" : "nothing goes otherwise\n");
+}
+
+static bool answer(wchar_t *words, bool *closes)
+{
+    struct call c;
+    char why[REASON_ROOM];
+    if (!take_call(words, &c, why)) { say("%s\n", why); return false; }
+    if ((*closes = c.closes)) { say("closed\n"); return true; }
+    const bool right = at_work_again(&work, c.more, why);
+    if (!right) say("%s\n", why);
+    say_others();
+    say("the lines took %.0f ms, the weight %.0f ms\n", work.took_lines * 1000, work.took_weight * 1000);
+    if (c.into && !at_work_keep(&work, c.into, why)) { say("%s\n", why); return false; }
+    return right;
+}
+
+static bool read_all(HANDLE pipe, void *to, DWORD room, DWORD *size)    /* one message */
+{
+    return ReadFile(pipe, to, room, size, NULL) && *size > 0;
+}
+
+static int stay_open(const wchar_t *name)
+{
+    static wchar_t words[CALL_ROOM];
+    bool closes = false;
+    while (!closes) {
+        HANDLE pipe = CreateNamedPipeW(name, PIPE_ACCESS_DUPLEX | FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_REJECT_REMOTE_CLIENTS, 1, SAID_ROOM, sizeof words, 0, NULL);
+        if (pipe == INVALID_HANDLE_VALUE) { printf("One is open already for this text.\n"); return 1; }
+        DWORD size = 0, sent;
+        if ((ConnectNamedPipe(pipe, NULL) || GetLastError() == ERROR_PIPE_CONNECTED) && read_all(pipe, words, sizeof words - sizeof *words, &size)) {
+            words[size / sizeof *words] = 0;
+            said_long = 1;                                   /* the first byte says whether all is right */
+            said[0] = answer(words, &closes) ? '+' : '-';
+            WriteFile(pipe, said, (DWORD)said_long, &sent, NULL);
+            FlushFileBuffers(pipe);
+        }
+        DisconnectNamedPipe(pipe);
+        CloseHandle(pipe);
+    }
+    return 0;
+}
+
+/* ---- The one that is called ---- */
+
+static int call(const wchar_t *name, int count, wchar_t **word)
+{
+    static wchar_t words[CALL_ROOM];
+    HANDLE pipe;
+    DWORD size, mode = PIPE_READMODE_MESSAGE;
+    for (int i = 0; i < count; i++) {
+        wchar_t whole[MOST_PATH];
+        char why[REASON_ROOM];
+        const bool is_path = i && !wcscmp(word[i - 1], L"--into");    /* the other one may have been started elsewhere */
+        if (is_path && !result_path(word[i], whole, why)) { printf("%s\n", why); return 1; }
+        if (wcslen(words) + wcslen(word[i]) + MOST_PATH > CALL_ROOM) { printf("This is too long.\n"); return 1; }
+        wcscat_s(words, CALL_ROOM, is_path ? whole : word[i]);
+        wcscat_s(words, CALL_ROOM, L"\n");
+    }
+    if (!words[0]) wcscpy_s(words, CALL_ROOM, L"\n");
+    while ((pipe = CreateFileW(name, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL)) == INVALID_HANDLE_VALUE)
+        if (GetLastError() != ERROR_PIPE_BUSY || !WaitNamedPipeW(name, WAITS)) { printf("None is open for this text. Open one: build\\wish.exe --open --dance <the text of the dance that was carried over> --text <your text> <section>\n"); return 1; }
+    SetNamedPipeHandleState(pipe, &mode, NULL, NULL);
+    const bool answered = WriteFile(pipe, words, (DWORD)(wcslen(words) * sizeof *words), &size, NULL) && ReadFile(pipe, said, sizeof said - 1, &size, NULL) && size > 0;
+    CloseHandle(pipe);
+    if (!answered) { printf("The one that is open did not answer.\n"); return 1; }
+    said[size] = 0;
+    printf("%s", said + 1);
+    return said[0] != '+';
+}
+
+/* The pipe is called by the text that is worked on, so that two may be open for two of them. */
+static bool pipe_of(const wchar_t *text, wchar_t name[64], char *why)
+{
+    wchar_t path[MOST_PATH];
+    if (!result_path(text, path, why)) return false;
+    _wcslwr_s(path, MOST_PATH);
+    swprintf_s(name, 64, L"\\\\.\\pipe\\redreaming-angel-wish-%08x", file_checksum((const uint8_t *)path, wcslen(path) * sizeof *path));
+    return true;
+}
+
+int wmain(int count, wchar_t **word)
+{
+    struct anew_words words = { 0 };
+    const wchar_t *text = NULL;
+    wchar_t name[64], *rest[256];
+    char why[REASON_ROOM];
+    int left = 0;
+    bool opens = false, right = true;
+    setlocale(LC_CTYPE, ".UTF8");
+    for (int i = 1; i < count && right; i++) {
+        if (!wcscmp(word[i], L"--open")) opens = true;
+        else if (!wcscmp(word[i], L"--text") && i + 1 < count) text = word[++i];
+        else if (opens) right = anew_take_word(&words, count, word, &i);
+        else if (left < _countof(rest)) rest[left++] = word[i];
+    }
+    if (!right || !text || (opens && !words.section)) {
+        printf("wish --open --text <file> --dance <file> [--data <folder>] [--frames <first>-<last>] <section>\n  stays open for whoever writes lines \"change\" in that text; the dance is the one that carry.exe made\n"
+               "wish --text <file> [--line \"change ...\"]... [--into <folder>]\n  what the text makes of it now, with these lines behind all others if any are named\nwish --text <file> --close\n");
+        return 1;
+    }
+    if (!pipe_of(text, name, why)) { printf("%s\n", why); return 1; }
+    if (!opens) return call(name, left, rest);
+    if (!at_work_open(&work, &words, text, why)) { printf("%s\n", why); if (!work.is) return 1; }
+    printf("open; the lines took %.1f s, the weight %.1f s\n", work.took_lines, work.took_weight);
+    fflush(stdout);
+    return stay_open(name);                                  /* what is open goes with the program */
+}

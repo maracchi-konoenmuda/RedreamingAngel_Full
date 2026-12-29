@@ -4,7 +4,7 @@
  * Test:   tests/2_change/test_change.c
  *
  * What a line makes hangs on how she goes in its own frames, and in those that it looks at besides, which kinds.c notes. So as long as none of these goes otherwise than when
- * the line was carried out, it would make the same to the last bit, and what it made is put in again. For that it is enough to keep of each line how the bones were that it changed. */
+ * the line was carried out, it would make the same, and what it made is put in again. For that it is enough to keep of each line how the bones were that it changed. */
 #include "lines.h"
 #include "agreed.h"
 #include "lay.h"
@@ -200,6 +200,11 @@ static void change_over(struct lines *l, int dancer, struct made_line *m)
     }
 }
 
+/* A line such as steady hangs all of its frames together, so that a change at one end is felt at the other in the twelfth digit. What is less than anybody could ever see is none. */
+static const double NOTHING = 1e-7;                  /* m, and of a turn's four numbers: a ten-thousandth of a millimetre */
+static bool other_vec(struct vec a, struct vec b) { return fabs(a.x - b.x) + fabs(a.y - b.y) + fabs(a.z - b.z) > NOTHING; }
+static bool other_quat(struct quat a, struct quat b) { return fabs(a.x - b.x) + fabs(a.y - b.y) + fabs(a.z - b.z) + fabs(a.w - b.w) > NOTHING; }
+
 /* Marks the frames in which what she does now is not what is kept in this line. */
 static void mark_others(const struct lines *l, int dancer, const struct made_line *m, bool *others)
 {
@@ -207,7 +212,7 @@ static void mark_others(const struct lines *l, int dancer, const struct made_lin
     for (int o = 0; o < outfits_of(l, dancer); o++) {
         const struct moves *all = &l->works[dancer][o].goes, *is = &m->others[o];
         for (int i = 0; i < is->bones; i++) for (int f = 0; f < is->frames; f++)
-            others[first + f] |= (is->places[i] && !same_vec(all->places[i][first + f], is->places[i][f])) || (is->turns[i] && !same_quat(all->turns[i][first + f], is->turns[i][f]));
+            others[first + f] |= (is->places[i] && other_vec(all->places[i][first + f], is->places[i][f])) || (is->turns[i] && other_quat(all->turns[i][first + f], is->turns[i][f]));
     }
 }
 
@@ -279,7 +284,7 @@ static void work_on(struct lines *l, int dancer)
             if (l->keeps) for (int o = 0; o < outfits; o++) if (made.others[o].places) put_in(&l->works[dancer][o].goes, a->when.all.first - l->hull.first, &made.others[o], NULL);
         }
         if (is_known) { mark_others(l, dancer, &was[at], others); forget(l, &was[at]); }
-        if (right) { if (l->keeps) mark_others(l, dancer, &made, others); now[count++] = made; }
+        if (right) { if (l->keeps && !is_known) mark_others(l, dancer, &made, others); now[count++] = made; }    /* a new one: all that it does */
         else forget(l, &made);
         if (!right && !l->keeps) break;
     }
