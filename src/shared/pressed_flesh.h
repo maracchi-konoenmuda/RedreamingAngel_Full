@@ -24,6 +24,7 @@ struct flesh_asked { const float (*rest)[3], (*arms)[3]; };
 /* What comes back of a frame. */
 struct flesh_told {
     float left_in;                                           /* m; so far the arm that is furthest from where it was to be stays before it, as the flesh gives no further. 0: all arrived */
+    float behind;                                            /* m; so far a node that is not soft at all, and has to go where her bones go, stays behind them: then cells are jammed, and that does not come undone by itself */
     float pushes;                                            /* how hard the flesh pushes back in all, in newton */
     float volume;                                            /* of the soft cells, against how large they are at rest: 1 is the same */
     float smallest;                                          /* the cell that is pressed together most, against its size at rest: above 0, or it would be inside out */

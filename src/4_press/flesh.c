@@ -199,6 +199,7 @@ static bool tell(struct flesh *f, const struct flesh_asked *asked, bool begins, 
     if (held_back) let_go(f);
     all_of(f, F_NO_COUNT, 0, 0);
     all_of(f, F_LEFT, 0, 0);
+    all_of(f, F_STUCK, 0, 0);
     if (begins || held_back || any_aside) see_who_presses(f, begins);
     look_for_pairs(f);
     all_of(f, F_PAIR_PUSHES, ALL_COLOURS, 0);
@@ -218,6 +219,7 @@ static bool tell(struct flesh *f, const struct flesh_asked *asked, bool begins, 
     f->still = !c.bits[BIT_TOUCHING] && !c.bits[BIT_ASIDE] && float_of(c.bits[BIT_LEFT]) == 0 && float_of(c.bits[BIT_FURTHEST]) < STILL;
     if (f->still) return nothing_presses(f, goes, told);
     told->left_in = most_float(float_of(c.bits[BIT_LEFT]), float_of(c.bits[BIT_DEEP]));
+    told->behind = float_of(c.bits[BIT_STUCK]);
     told->pushes = (float)c.wholes[WHOLE_PUSHES] / WHOLE_OF_PULL;
     told->volume = c.wholes[WHOLE_VOLUME_AT_REST] ? (float)((double)c.wholes[WHOLE_VOLUME] / c.wholes[WHOLE_VOLUME_AT_REST]) : 1;
     told->smallest = float_of(c.bits[BIT_SMALLEST]);
