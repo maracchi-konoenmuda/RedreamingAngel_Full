@@ -674,7 +674,7 @@ change     1627-1643 Lindverne right-foot  roll inner 14 comes 6 goes 6
 # In the small steps of bars 17 and 18 the heel leaves the floor first and the toes hang.
 change     1510-1527 Lindverne left-foot   roll heel 26 comes 7 goes 8
 change     1531-1548 Lindverne right-foot  roll heel 28 comes 6 goes 8
-change     1555-1573 Lindverne left-foot   roll heel 26 comes 7 goes 8
+change     1555-1576 Lindverne left-foot   roll heel 26 comes 7 goes 9
 change     1578-1593 Lindverne right-foot  roll heel 30 comes 6 goes 7
 change     1600-1620 Lindverne left-foot   roll heel 26 comes 7 goes 9
 change     1627-1643 Lindverne right-foot  roll heel 16 comes 6 goes 6
@@ -1085,7 +1085,7 @@ foot          321-333 left drags
 foot          1251-1265 right drags
 foot          1350-1354 right lifted 0.012
 foot          1533-1545 right lifted 0.045
-foot          1557-1569 left lifted 0.02
+foot          1557-1573 left lifted 0.045
 foot          1580-1590 right lifted 0.045
 # Her chest gives way by up to 5 cm where her arms press on it, so these may stay close to her.
 chest-gives   0.05
