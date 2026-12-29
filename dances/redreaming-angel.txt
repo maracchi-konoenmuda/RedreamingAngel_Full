@@ -490,8 +490,8 @@ change     1266-1352 Eldreda   right-arm  turn 50 own-front comes 34 goes 20
 change     1266-1352 Eldreda   right-arm  place own-front 0.12 own-left 0.24 up 0.16 comes 34 goes 20
 # On its way there the hand passes close before her waist and the elbow swings out wide, so that the upper arm goes round her chest and not through it.
 change     1284-1308 Eldreda   right-arm  place own-right 0.12 own-front 0.04 comes 12 goes 12
-change     1276-1350 Eldreda   right-arm  turn 35 left comes 24 goes 16
-change     1276-1350 Eldreda   right-arm  place front 0.165 up 0.12 comes 24 goes 16
+change     1290-1350 Eldreda   right-arm  turn 35 left comes 14 goes 16
+change     1290-1350 Eldreda   right-arm  place front 0.165 up 0.12 comes 14 goes 16
 change     1278-1348 Eldreda   right-hand palm up+up+right fingers right+right+down comes 22 goes 16
 # Her half of the big heart: the upper hand lies flat over the head like a roof, its palm down, and the lower one is open, its palm up and to the audience.
 change     1354-1458 Eldreda   right-hand palm down+down+down+front fingers right+right+right+right+down comes 20 goes 16
@@ -569,8 +569,9 @@ change     1230-1286 Lindverne hands      bend back 80 in 92 thumb 0 comes 22 go
 change     1258-1306 Lindverne right-hand palm own-front+own-front+up fingers up+up+own-left comes 18 goes 18
 change     1258-1300 Lindverne left-hand palm own-front+own-front+up fingers up+up+own-right comes 18 goes 18
 change     1288-1350 Lindverne right-arm  turn -50 left comes 15 goes 14
+change     1288-1350 Lindverne right-arm  place up 0.13 front 0.03 comes 15 goes 14
 change     1290-1350 Lindverne right-hand palm up+up+up+front fingers left+left+left+left+down comes 14 goes 14
-change     1288-1350 Lindverne left-arm   turn 35 left comes 16 goes 14
+change     1288-1350 Lindverne left-arm   turn 45 left comes 16 goes 14
 change     1288-1350 Lindverne left-arm   place front 0.17 up 0.015 comes 16 goes 14
 change     1290-1348 Lindverne left-hand  palm up+up+left fingers left+left+down comes 14 goes 14
 change     1354-1470 Lindverne left-hand  palm down+down+down+front fingers left+left+left+left+down comes 20 goes 20
@@ -578,12 +579,14 @@ change     1354-1470 Lindverne left-hand  fingers fingers 6 8 spread 2 thumb 14 
 change     1352-1466 Lindverne right-hand palm front+front+up fingers left+down+down comes 16 goes 16
 change     1352-1466 Lindverne right-hand fingers fingers 8 10 spread 4 thumb 55 6 4 4 comes 14 goes 14
 # Beside the face she shows the backs of two spread hands, the palms to herself. The arms turn in for it, as the wrists alone cannot, and the hands stay beside the face.
-change     1636-1882 Lindverne right-arm  turn -60 up comes 14 goes 14
-change     1636-1882 Lindverne left-arm   turn 60 up comes 14 goes 14
-change     1636-1882 Lindverne right-arm  place left 0.22 comes 14 goes 14
-change     1636-1882 Lindverne left-arm   place right 0.17 comes 14 goes 14
-change     1640-1878 Lindverne right-hand palm back+back+back+up fingers up+up+up+up+left by 0.88 comes 12 goes 12
-change     1640-1878 Lindverne left-hand  palm back+back+back+up fingers up+up+up+up+right by 0.88 comes 12 goes 12
+change     1636-1882 Lindverne right-arm  turn -20 up comes 14 goes 14
+change     1636-1882 Lindverne left-arm   turn 40 up comes 14 goes 14
+change     1636-1882 Lindverne right-arm  place left 0.073 comes 14 goes 14
+change     1636-1882 Lindverne left-arm   place right 0.13 comes 14 goes 14
+change     1812-1882 Lindverne left-arm   turn 28 up comes 20 goes 14
+change     1812-1882 Lindverne left-arm   place left 0.022 back 0.17 comes 20 goes 14
+change     1640-1878 Lindverne right-hand palm back+back+back+right+up fingers up+up+up+up+left by 0.88 comes 12 goes 12
+change     1640-1878 Lindverne left-hand  palm back+back+back+left fingers up+up+up+front by 0.88 comes 12 goes 12
 change     1941-2058 Lindverne left-hand  palm left+front fingers down+down+front comes 10 goes 16
 change     1941-2058 Lindverne right-hand palm front+front+left+up fingers left+down+down comes 10 goes 16
 
