@@ -3,7 +3,8 @@
  * Out:    of each how it is drawn, as soon as it is there; and one line that says how long all of them took
  * Test:   tests/5_play/test_chests.c
  *
- * One thread does it, with some cores, and all of these come after whatever else runs on the computer. What it has made is not changed any more once done is set, so the picture reads it without waiting. */
+ * One thread does it, with some cores. At the window all of these come after whatever else runs on the computer; in a hidden run they do not, as there the picture waits for them, and on a crowded computer that
+ * would be for minutes. What it has made is not changed any more once done is set, so the picture reads it without waiting. */
 #include "chests.h"
 #include "card.h"
 #include "report.h"
@@ -86,7 +87,7 @@ static unsigned __stdcall work(void *nothing)
     bool worn;
     (void)nothing;
     omp_set_num_threads(max(1, min(min(omp_get_num_procs() / OF_ALL_CORES, MOST_HANDS), omp_get_max_threads())));
-    all_hands_come(THREAD_PRIORITY_LOWEST);
+    if (!report_hidden()) all_hands_come(THREAD_PRIORITY_LOWEST);
     for (struct wanted *w; (w = next_one(&worn)) != NULL;) {
         work_out(w);
         AcquireSRWLockExclusive(&one_by_one);
@@ -96,7 +97,7 @@ static unsigned __stdcall work(void *nothing)
         if (worn) worn_after = times_now() - began;
         if (w->dent) give++, frames = max(frames, w->clip->frames);
     }
-    all_hands_come(THREAD_PRIORITY_NORMAL);                  /* others may be given these threads next */
+    if (!report_hidden()) all_hands_come(THREAD_PRIORITY_NORMAL);    /* others may be given these threads next */
     if (give && !is_left())
         report_say("Chests give way in %d outfits, in %u frames: worked out %s in %.1f s, what is worn after %.1f s.", give, frames, card() ? "by the graphics card" : "in C", times_now() - began, worn_after);
     return 0;
