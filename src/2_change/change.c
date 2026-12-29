@@ -14,6 +14,7 @@
 #include "said_words.h"
 #include <windows.h>
 #include <locale.h>
+#include <omp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,7 +26,7 @@ static const wchar_t BEHIND[] = L", changed";        /* what its folder has behi
 static const char *const ACCEPTED_AS[ACCEPTED_STATES] = { "open", "okayish", "accepted", "accepted but for its way out" };
 
 struct asked { const struct change_text *line; const struct kind *kind; struct when when; };
-struct worked { struct body body; struct small_bones *small_ones; struct tracks tracks; struct moves was, goes; bool used, right, is_too_fast; int too_fast_at, least[SUDDEN_ENDS]; char why[REASON_ROOM], (*told)[TOLD]; };    /* one dancer in one outfit */
+struct worked { struct body body; struct small_bones *small_ones; struct tracks tracks; struct moves was, goes; struct kept *kept; bool used, right, is_too_fast; int too_fast_at, least[SUDDEN_ENDS]; char why[REASON_ROOM], (*told)[TOLD]; };    /* one dancer in one outfit */
 
 static struct anew all;
 static struct asked asked[MOST_CHANGES];
@@ -84,7 +85,7 @@ static bool carry_out(struct worked *w, int dancer, int outfit, const struct ask
     int first = a->when.all.first - hull.first;
     struct moves was, to;
     struct change c = { .text = all.text, .line = a->line, .kind = a->kind, .when = *when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .was = &was, .to = &to,
-                        .waits = room_for(w->body.s.count, sizeof *c.waits), .sources = sources, .dancer = dancer, .outfit = outfit, .all = &w->goes, .all_first = hull.first, .all_in_default = &works[dancer][0].goes, .told = told, .told_room = TOLD };
+                        .waits = room_for(w->body.s.count, sizeof *c.waits), .sources = sources, .dancer = dancer, .outfit = outfit, .all = &w->goes, .all_first = hull.first, .all_in_default = &works[dancer][0].goes, .kept = w->kept, .told = told, .told_room = TOLD };
     moves_copy(&w->goes, first, c.count, &was);
     moves_copy(&was, 0, c.count, &to);
     moves_copy(&was, 0, c.count, goes);
@@ -189,7 +190,9 @@ static void work_on(int dancer)
     for (int o = 0; o < outfits; o++) begin_work(dancer, o);
     for (int k = 0; k < asked_count && w->used; k++) {
         if (!(asked[k].line->who >> dancer & 1) || asked[k].line->by == 0) continue;
-        for (int o = outfits - 1; o >= 0; o--) if (w[o].right) w[o].right = make_one(&w[o], dancer, o, k);
+        struct kept kept = { NULL, NULL };
+        for (int o = outfits - 1; o >= 0; o--) { w[o].kept = &kept; if (w[o].right) w[o].right = make_one(&w[o], dancer, o, k); }
+        if (kept.made) kept.let_go(kept.made);
     }
 }
 
@@ -229,6 +232,7 @@ static bool work_all(char *why)
         }
     }
     /* The dances themselves stay as they are until all is worked out: so whoever takes a move from another takes it as it was before any change. */
+    omp_set_nested(1);                               /* or what one dancer has to share out would go to nobody */
 #pragma omp parallel for schedule(dynamic, 1)
     for (one = 0; one < dancers; one++) work_on(one);
     for (int i = 0; i < dancers; i++) for (int o = 0; o < all.dancers[i].outfits; o++) if (!works[i][o].right && !works[i][o].is_too_fast) return refuse(why, "%s", works[i][o].why);

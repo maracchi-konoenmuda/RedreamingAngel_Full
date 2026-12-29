@@ -162,46 +162,51 @@ static void hold_back(struct steady_legs *l, const struct ways *w, int side, con
     free(hips);
 }
 
-struct steady_legs *steady_legs_feet(const struct ways *w, const struct body *hers, double degrees)
+static void steady_foot(struct steady_legs *l, const struct ways *w, int side)
 {
-    const struct change *c = &w->in_default;
-    const struct skeleton *s = &c->her->s;
-    const bool asked[SIDES] = { change_asks(c, CHANGES_LEFT_LEG), change_asks(c, CHANGES_RIGHT_LEG) };
-    if (!(degrees > 0) || (!asked[LEFT] && !asked[RIGHT])) return NULL;
-    struct steady_legs *l = room_for(1, sizeof *l);
-    l->frames = w->frames;
-    l->degrees = degrees;
-    soles_take(c->her, l->in_default);
-    soles_take(hers, l->of_her);
+    const struct skeleton *s = &w->in_default.her->s;
+    const int foot = s->is[on_side(FOOT, side)], toe = s->is[on_side(TOE, side)];
+    const size_t numbers = (size_t)l->frames * A_TURN;
+    double *as_it_was = room_for(numbers, sizeof *as_it_was), *toes_as_were = room_for(numbers, sizeof *toes_as_were);
     struct quat *round = room_for(s->count, sizeof *round);
     struct posed was, p;
     posed_begin(&was, s);
     posed_begin(&p, s);
-    for (int side = 0; side < SIDES; side++) {
-        if (!(l->asked[side] = asked[side])) continue;
-        const int foot = s->is[on_side(FOOT, side)], toe = s->is[on_side(TOE, side)];
-        double *as_it_was = room_for((size_t)l->frames * A_TURN, sizeof *as_it_was), *toes_as_were = room_for((size_t)l->frames * A_TURN, sizeof *toes_as_were);
-        l->foot[side] = room_for((size_t)l->frames * A_TURN, sizeof **l->foot);
-        l->toes[side] = room_for((size_t)l->frames * A_TURN, sizeof **l->toes);
-        l->swing[side] = room_for(l->frames, sizeof **l->swing);
-        l->ankle[side] = room_for(l->frames, sizeof **l->ankle);
-        l->nearer[side] = room_for(l->frames, sizeof **l->nearer);
-        for (int f = 0; f < l->frames; f++) {
-            ways_pose(w, f, &was, &p, round);
-            put_turn(as_it_was, f, was.round[foot]);
-            put_turn(toes_as_were, f, was.round[toe]);
-        }
-        memcpy(l->foot[side], as_it_was, (size_t)l->frames * A_TURN * sizeof *as_it_was);
-        memcpy(l->toes[side], toes_as_were, (size_t)l->frames * A_TURN * sizeof *toes_as_were);
-        steady_turn(l->foot[side], l->frames, s->round[foot], degrees);
-        steady_turn(l->toes[side], l->frames, s->round[toe], degrees);    /* by itself, so that toes that lie flat stay flat while the heel is steadied */
-        hold_back(l, w, side, as_it_was, toes_as_were);
-        free(as_it_was);
-        free(toes_as_were);
+    l->foot[side] = room_for(numbers, sizeof **l->foot);
+    l->toes[side] = room_for(numbers, sizeof **l->toes);
+    l->swing[side] = room_for(l->frames, sizeof **l->swing);
+    l->ankle[side] = room_for(l->frames, sizeof **l->ankle);
+    l->nearer[side] = room_for(l->frames, sizeof **l->nearer);
+    for (int f = 0; f < l->frames; f++) {
+        ways_pose(w, f, &was, &p, round);
+        put_turn(as_it_was, f, was.round[foot]);
+        put_turn(toes_as_were, f, was.round[toe]);
     }
+    memcpy(l->foot[side], as_it_was, numbers * sizeof *as_it_was);
+    memcpy(l->toes[side], toes_as_were, numbers * sizeof *toes_as_were);
+    steady_turn(l->foot[side], l->frames, s->round[foot], l->degrees);
+    steady_turn(l->toes[side], l->frames, s->round[toe], l->degrees);    /* by itself, so that toes that lie flat stay flat while the heel is steadied */
+    hold_back(l, w, side, as_it_was, toes_as_were);
     posed_end(&was);
     posed_end(&p);
     free(round);
+    free(as_it_was);
+    free(toes_as_were);
+}
+
+struct steady_legs *steady_legs_feet(const struct ways *w, double degrees)
+{
+    const struct change *c = &w->in_default;
+    const bool asked[SIDES] = { change_asks(c, CHANGES_LEFT_LEG), change_asks(c, CHANGES_RIGHT_LEG) };
+    int side;
+    if (!(degrees > 0) || (!asked[LEFT] && !asked[RIGHT])) return NULL;
+    struct steady_legs *l = room_for(1, sizeof *l);
+    l->frames = w->frames;
+    l->degrees = degrees;
+    memcpy(l->asked, asked, sizeof asked);
+    soles_take(c->her, l->in_default);
+#pragma omp parallel for
+    for (side = 0; side < SIDES; side++) if (l->asked[side]) steady_foot(l, w, side);
     return l;
 }
 
@@ -247,7 +252,9 @@ static void swings_of(const struct steady_legs *l, const struct ways *w, int sid
 
 void steady_legs_knees(struct steady_legs *l, const struct ways *w)
 {
-    for (int side = 0; side < SIDES; side++) {
+    int side;
+#pragma omp parallel for
+    for (side = 0; side < SIDES; side++) {
         if (!l->asked[side]) continue;
         double *way = l->swing[side], *as_it_was = room_for(l->frames, sizeof *as_it_was);
         swings_of(l, w, side, way);
@@ -256,6 +263,21 @@ void steady_legs_knees(struct steady_legs *l, const struct ways *w)
         for (int f = 0; f < l->frames; f++) way[f] -= as_it_was[f];
         free(as_it_was);
     }
+}
+
+void steady_legs_free(struct steady_legs *l)
+{
+    if (!l) return;
+    for (int side = 0; side < SIDES; side++) { free(l->foot[side]); free(l->toes[side]); free(l->swing[side]); free(l->ankle[side]); free(l->nearer[side]); }
+    soles_free(l->in_default);
+    free(l);
+}
+
+void steady_legs_begin(struct steady_legs *l, const struct body *hers)
+{
+    if (!l) return;
+    soles_take(hers, l->of_her);
+    l->most_foot = l->most_knee = l->short_of = 0;
 }
 
 void steady_legs_lay(struct steady_legs *l, const struct ways *w, struct change *c, const struct posed *p, int f, double share)
@@ -303,10 +325,7 @@ void steady_legs_end(struct steady_legs *l, struct change *c)
 {
     static const double SHORT = 0.005;               /* m that a foot may fall short without a word */
     if (!l) return;
+    soles_free(l->of_her);
     if (l->most_foot > 0 || l->most_knee > 0) change_tell(c, "her feet are turned up to %.1f degrees elsewhere, and her knees swung up to %.1f; ", l->most_foot * DEGREES, l->most_knee * DEGREES);
     if (l->short_of > SHORT) change_tell(c, "A FOOT of hers " SAYS_TOO_SHORT " by up to %.1f cm; ", l->short_of * 100);
-    for (int side = 0; side < SIDES; side++) { free(l->foot[side]); free(l->toes[side]); free(l->swing[side]); free(l->ankle[side]); free(l->nearer[side]); }
-    soles_free(l->in_default);
-    soles_free(l->of_her);
-    free(l);
 }

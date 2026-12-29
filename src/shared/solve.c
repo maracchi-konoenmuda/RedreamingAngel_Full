@@ -3,20 +3,30 @@
  * Out:    what solves it
  * Test:   tests/3_clear/test_clear.c */
 #include "solve.h"
+#include "memory.h"
 #include <math.h>
 #include <stdlib.h>
 
 #define AT(row, col) a[(size_t)(row) * (beside + 1) + (col) - (row) + beside]
 
+/* Column by column, each taken off all behind it at once: what is taken off a number comes in the same order as row by row, and so it is the same to the last bit, but the innermost loop does several at a time. */
 bool solve_take_apart(double *a, int rows, int beside)
 {
-    for (int i = 0; i < rows; i++) for (int j = max(i - beside, 0); j <= i; j++) {
-        double sum = AT(i, j);
-        for (int k = max(i - beside, 0); k < j; k++) if (k >= j - beside) sum -= AT(i, k) * AT(j, k);
-        if (j == i && !(sum > 0)) return false;
-        AT(i, j) = j < i ? sum / AT(j, j) : sqrt(sum);
+    double *column = room_for(beside + 1, sizeof *column);
+    bool right = true;
+    for (int k = 0; k < rows && right; k++) {
+        const int last = min(k + beside, rows - 1);
+        if (!(AT(k, k) > 0)) { right = false; break; }
+        const double root = AT(k, k) = sqrt(AT(k, k));
+        for (int i = k + 1; i <= last; i++) column[i - k - 1] = AT(i, k) /= root;
+        for (int i = k + 1; i <= last; i++) {
+            double *row = &AT(i, k + 1);
+            const double by = column[i - k - 1];
+            for (int j = 0; j < i - k; j++) row[j] -= by * column[j];
+        }
     }
-    return true;
+    free(column);
+    return right;
 }
 
 void solve_for(const double *a, int rows, int beside, double *x)

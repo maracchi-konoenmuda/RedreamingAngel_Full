@@ -281,6 +281,18 @@ static struct result arms_steadied(int add_up, const char *into)
     return changed("change 275-505 Eldreda head,arms steady 0 2 comes 20 goes 20\n", into);
 }
 
+/* What a line works out is kept for her other outfits, but not for the line behind it: neither head nor arms hang on the other, so one line after the other does the same as one for both. */
+static void each_line_counts(void)
+{
+    struct result both = arms_steadied(0, "in-one-line"), one_by_one = changed("change 275-505 Eldreda head steady 0 2 comes 20 goes 20\nchange 275-505 Eldreda arms steady 0 2 comes 20 goes 20\n", "in-two-lines");
+    double most = 0;
+    for (int outfit = 0; outfit < 2; outfit++) for (int i = 0; i < _countof(STEADIED); i++) for (int f = COMES; f <= GONE; f++) most = fmax(most, apart(round_of(&both, outfit, f, STEADIED[i].bone), round_of(&one_by_one, outfit, f, STEADIED[i].bone)));
+    if (most > 0.01) printf("  a bone is turned %.3f degrees otherwise by two lines than by one\n", most);
+    check(most <= 0.01, "a second line that steadies does as much as if it stood alone");
+    free_result(&both);
+    free_result(&one_by_one);
+}
+
 static void light_bones_may_go_further(void)
 {
     static const double USED = 0.85;                                 /* of what it may; less than a share smaller would leave it */
@@ -592,6 +604,7 @@ int main(void)
     lines_before_count();
     a_bounce_stays();
     light_bones_may_go_further();
+    each_line_counts();
     nothing_adds_up();
     no_knee_snaps();
     legs_are_steadied();

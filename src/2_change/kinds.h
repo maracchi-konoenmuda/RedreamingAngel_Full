@@ -52,6 +52,9 @@ bool when_from_the_start(const struct when *when);   /* whether it is wholly the
  * waits: which share of the way to come and to go passes before it begins to. */
 void when_share(const struct when *when, double by, double waits, double *share);
 
+/* What a kind has worked out of one line for one dancer that is the same in each of her outfits: made for the first one that is worked on, and taken again for the others. */
+struct kept { void *made; void (*let_go)(void *made); };    /* made: NULL as long as there is nothing; let_go: frees it */
+
 /* One change, for one dancer in one outfit. Frames are counted from 0, its first one. */
 struct change {
     const struct dance_text *text;
@@ -69,6 +72,7 @@ struct change {
     const struct source *sources; int dancer, outfit;    /* everybody before any change */
     const struct moves *all; int all_first;    /* all frames that are worked on, and which of the timeline is the first */
     const struct moves *all_in_default;    /* the same of her in the default outfit, from which others borrow what they have no movement of their own for */
+    struct kept *kept;
     char *told; size_t told_room;    /* what is to be said of it */
 };
 struct source { struct body *bodies[OUTFITS]; int begins; };    /* of a dancer; NULL for an outfit that she has not; begins: which frame of the timeline is the dance's first */

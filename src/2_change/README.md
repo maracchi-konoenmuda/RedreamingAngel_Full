@@ -132,7 +132,7 @@ Tried on Build 1, which has much walking and turning in it, for all three. Up to
 
 ## A new kind of change
 
-A file here with one `struct kind` in it, and its name in the list at the top of `kinds.c`. That is all; `kinds.h` says what it is given. Its function only says how she would go if the change were wholly there. Who, which part, how softly, by which share, standing feet, legs, joints, both outfits and the way back are done for it by `lay.c`.
+A file here with one `struct kind` in it, and its name in the list at the top of `kinds.c`. That is all; `kinds.h` says what it is given. Its function only says how she would go if the change were wholly there. Who, which part, how softly, by which share, standing feet, legs, joints, both outfits and the way back are done for it by `lay.c`. What takes long and is the same in all of her outfits goes into `kept`: made for the first one, it is taken again for the others, as `steadied.c` does.
 
 | File | What it does |
 |---|---|
@@ -142,7 +142,7 @@ A file here with one `struct kind` in it, and its name in the list at the top of
 | `steady_legs.c` | for `steady`: the legs, their feet first and then their knees; `steadied.h` is what it and `steadied.c` tell each other |
 | `soles.c` | the soles of her shoes under a foot that is turned, for `roll` and `steady` |
 | `steady_number.c` | for `steady`: one number that is a thing of its own, as how far a heel is lifted: it goes elsewhere only by as much as it ripples there |
-| `steady_way.c`, `calmest_way.c` | for `steady`: how far a way may go elsewhere in each frame, less where a big swing turns; and the calmest way in that room |
+| `steady_way.c`, `calmest_way.c` | for `steady`: how far a way may go elsewhere in each frame, less where a big swing turns; and the calmest way in that room. All bones are steadied at the same time, on all cores and not on the graphics card: for 42 ways of 1,773 frames the card was slower, as each way is one long system of equations; and cut into windows, of 64 to 256 frames with 40 to 300 more on either side, it was no quicker on the cores and came out up to 0.8 to 1.8 degrees elsewhere |
 | `when.c` | in which frames a change is there, and how much of it |
 | `sudden.c` | whether it comes or goes so fast that it is a jump |
 | `lay.c` | lays it on her: the parts that are asked for, hips and legs |

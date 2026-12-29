@@ -42,10 +42,17 @@ static struct ways ways_of(const struct change *c, double metres, double degrees
     w.in_default.her = c->sources[c->dancer].bodies[0];
     w.in_default.all = c->all_in_default;
     w.in_default.count = 0;                          /* it is all looked up there, and nothing in how she goes in this outfit */
+    w.in_default.was = NULL;                         /* these are gone once this outfit is done, and the ways are kept for the next one */
+    w.in_default.to = NULL;
+    w.in_default.waits = NULL;
+    w.in_default.kept = NULL;
+    w.in_default.told = NULL;
     const struct skeleton *s = &w.in_default.her->s;
     w.turns = room_for(s->count, sizeof *w.turns);
     w.may = room_for(s->count, sizeof *w.may);
     w.is_finger = room_for(s->count, sizeof *w.is_finger);
+    w.itself = room_for(s->count, sizeof *w.itself);
+    for (int i = 0; i < s->count; i++) w.itself[i] = i;
     for (int k = 0; degrees > 0 && k < _countof(ONE); k++) if (change_asks(c, ONE[k].part)) add_bone(&w, s->is[ONE[k].bone], ONE[k].may, false);
     for (int side = 0; degrees > 0 && side < SIDES; side++) {
         for (int k = 0; k < _countof(OF_TWO); k++) if (change_asks(c, OF_TWO[k].part + side)) add_bone(&w, s->is[on_side(OF_TWO[k].bone, side)], OF_TWO[k].may, false);
@@ -70,6 +77,7 @@ static void ways_free(struct ways *w)
     free(w->hips);
     free(w->may);
     free(w->is_finger);
+    free(w->itself);
 }
 
 /* Turns her in p, in whatever outfit, as she would be. there: the same frame in the default outfit, as it was; bones: of each of her bones, which one it is there, or -1. round: room for all her bones.
@@ -106,13 +114,11 @@ double leg_bent_by(const struct skeleton *s, int side, double degrees)    /* m f
 void ways_pose(const struct ways *w, int f, struct posed *was, struct posed *p, struct quat *round)
 {
     const struct skeleton *s = &w->in_default.her->s;
-    int *bones = bones_of(s, s);
     pose_in_default(w, f, was);
     pose_in_default(w, f, p);
-    turn_her(w, bones, was, p, f, round);
+    turn_her(w, w->itself, was, p, f, round);
     if (w->hips) body_put_place(p, s->is[HIPS], vec_of(w->hips + (size_t)f * A_PLACE));
     posed_follow(p);
-    free(bones);
 }
 
 /* Each leg is a leash from her ankle to where her hips have to be for it. Where a leg is all but straight a millimeter bends its knee by degrees: so there it gets no straighter than it was, or the knee would snap. */
@@ -147,20 +153,34 @@ static bool stands_still(const double *way, int frames, int numbers)
     return true;
 }
 
-/* Gives back her legs, if they are steadied, to be laid and then ended. */
-static struct steady_legs *steady_all(struct ways *w, const struct body *hers, double metres, double degrees)
+/* All that is worked out of a line, as she goes in the default outfit: so it is the same for each of them. */
+struct steadied { struct ways w; struct steady_legs *legs; };    /* legs: NULL if they are not steadied */
+static void let_go(void *made)
 {
-    for (int i = 0; i < w->in_default.her->s.count; i++)
+    struct steadied *all = made;
+    ways_free(&all->w);
+    steady_legs_free(all->legs);
+    free(all);
+}
+
+static struct steadied *steady_all(const struct change *c, double metres, double degrees)
+{
+    struct steadied *all = room_for(1, sizeof *all);
+    struct ways *w = &all->w;
+    int i;
+    *w = ways_of(c, metres, degrees);
+#pragma omp parallel for schedule(dynamic, 1)
+    for (i = 0; i < w->in_default.her->s.count; i++)    /* no bone waits for another one */
         if (w->turns[i] && !stands_still(w->turns[i], w->frames, A_TURN)) steady_way(w->turns[i], w->frames, A_TURN, sin(degrees * w->may[i] / DEGREES / 2), NULL, 0);    /* four numbers that differ by the sine of half an angle are at most turned apart by that angle */
-    struct steady_legs *legs = steady_legs_feet(w, hers, degrees);    /* her hips after her feet, as legs hang on both */
+    all->legs = steady_legs_feet(w, degrees);        /* her hips after her feet, as legs hang on both */
     if (w->hips && !stands_still(w->hips, w->frames, A_PLACE)) {
         struct leash leashes[SIDES];
-        legs_as_leashes(w, legs, leashes);
+        legs_as_leashes(w, all->legs, leashes);
         steady_way(w->hips, w->frames, A_PLACE, metres, leashes, SIDES);
         for (int side = 0; side < SIDES; side++) { free(leashes[side].at); free(leashes[side].is_long); }
     }
-    if (legs) steady_legs_knees(legs, w);
-    return legs;
+    if (all->legs) steady_legs_knees(all->legs, w);
+    return all;
 }
 
 static bool make_steady(struct change *c, const char *words, char *why)
@@ -170,15 +190,18 @@ static bool make_steady(struct change *c, const char *words, char *why)
     double metres, degrees, most = 0, most_hips = 0;
     int end = 0;
     if (sscanf(words, " %lf %lf %n", &metres, &degrees, &end) != 2 || !end || words[end] || !(metres >= 0 && metres <= MOST_METRES) || !(degrees >= 0 && degrees <= MOST_DEGREES)) return refuse(why, "steady needs %s", c->kind->needs);
-    struct ways w = ways_of(c, metres, degrees);
+    if (!c->kept->made) *c->kept = (struct kept){ steady_all(c, metres, degrees), let_go };
+    const struct steadied *all = c->kept->made;
+    const struct ways w = all->w;
+    struct steady_legs *legs = all->legs;
     struct quat *round = room_for(s->count, sizeof *round);
     int *bones = bones_of(s, &w.in_default.her->s);
     struct posed p, there;
-    struct steady_legs *legs = steady_all(&w, c->her, metres, degrees);
     double *share = room_for(c->count, sizeof *share);
     when_share(&c->when, c->line->by, 0, share);
     posed_begin(&p, s);
     posed_begin(&there, &w.in_default.her->s);
+    steady_legs_begin(legs, c->her);
     for (int f = 0; f < c->count; f++) {
         posed_take(&p, c->was, f);
         pose_in_default(&w, f + AROUND, &there);
@@ -199,7 +222,6 @@ static bool make_steady(struct change *c, const char *words, char *why)
     free(round);
     free(bones);
     free(share);
-    ways_free(&w);
     if (most_hips > 0) change_tell(c, "her hips go up to %.1f cm elsewhere; ", most_hips * 100);
     if (most > 0) change_tell(c, "her bones are turned up to %.1f degrees elsewhere; ", most);
     steady_legs_end(legs, c);
