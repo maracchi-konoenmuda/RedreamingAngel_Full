@@ -460,7 +460,35 @@ change     1458-1652  Eldreda   hands      fingers fingers 80 95 thumb 15 40 40 
 change     1887-1942  Eldreda   hands      fingers fingers 80 95 thumb 15 40 40 65 comes 11 goes 12
 change     1467-1656 Lindverne hands      fingers fingers 80 95 thumb 15 40 40 65 comes 14 goes 8
 # Lindverne's fists burst open into two stars, one on each side of the face; no clip has such a spread hand. Later the left hand is offered open, and it closes in the dip and stays a loose fist until the bow is over.
-change     1643-1886 Lindverne hands      fingers fingers -6 4 spread 13 thumb 52 6 0 0 comes 8 goes 8
+change     1643-1886 Lindverne hands      fingers fingers -6 4 spread 18 thumb 52 6 0 0 comes 8 goes 8
+# The fingers of these stars flutter until the arms stand still: each bends and stretches in its turn, the little one first, some three times a second.
+change     1655-1668 Lindverne hands      fingers index 4 8 middle 6 8 ring 32 20 little 46 26 spread 18 comes 7 goes 6
+change     1662-1674 Lindverne hands      fingers index 22 16 middle 44 26 ring 38 22 little 12 10 spread 18 comes 6 goes 6
+change     1668-1680 Lindverne hands      fingers index 44 26 middle 22 16 ring 4 8 little 12 10 spread 18 comes 6 goes 6
+change     1674-1686 Lindverne hands      fingers index 4 8 middle 6 8 ring 32 20 little 46 26 spread 18 comes 6 goes 6
+change     1680-1691 Lindverne hands      fingers index 22 16 middle 44 26 ring 38 22 little 12 10 spread 18 comes 6 goes 5
+change     1686-1697 Lindverne hands      fingers index 44 26 middle 22 16 ring 4 8 little 12 10 spread 18 comes 5 goes 6
+change     1691-1702 Lindverne hands      fingers index 4 8 middle 6 8 ring 32 20 little 46 26 spread 18 comes 6 goes 5
+change     1697-1708 Lindverne hands      fingers index 22 16 middle 44 26 ring 38 22 little 12 10 spread 18 comes 5 goes 6
+change     1702-1713 Lindverne hands      fingers index 44 26 middle 22 16 ring 4 8 little 12 10 spread 18 comes 6 goes 5
+change     1708-1719 Lindverne hands      fingers index 4 8 middle 6 8 ring 32 20 little 46 26 spread 18 comes 5 goes 6
+change     1713-1724 Lindverne hands      fingers index 22 16 middle 44 26 ring 38 22 little 12 10 spread 18 comes 6 goes 5
+change     1719-1730 Lindverne hands      fingers index 44 26 middle 22 16 ring 4 8 little 12 10 spread 18 comes 5 goes 6
+change     1724-1736 Lindverne hands      fingers index 4 8 middle 6 8 ring 32 20 little 46 26 spread 18 comes 6 goes 6
+change     1730-1743 Lindverne hands      fingers index 22 16 middle 44 26 ring 38 22 little 12 10 spread 18 comes 6 goes 7
+change     1736-1749 Lindverne hands      fingers index 44 26 middle 22 16 ring 4 8 little 12 10 spread 18 comes 7 goes 6
+change     1743-1755 Lindverne hands      fingers index 4 8 middle 6 8 ring 32 20 little 46 26 spread 18 comes 6 goes 6
+change     1749-1761 Lindverne hands      fingers index 22 16 middle 44 26 ring 38 22 little 12 10 spread 18 comes 6 goes 6
+change     1755-1767 Lindverne hands      fingers index 44 26 middle 22 16 ring 4 8 little 12 10 spread 18 comes 6 goes 6
+change     1761-1774 Lindverne hands      fingers index 4 8 middle 6 8 ring 32 20 little 46 26 spread 18 comes 6 goes 7
+change     1767-1780 Lindverne hands      fingers index 22 16 middle 44 26 ring 38 22 little 12 10 spread 18 comes 7 goes 6
+change     1774-1787 Lindverne hands      fingers index 44 26 middle 22 16 ring 4 8 little 12 10 spread 18 comes 6 goes 7
+change     1780-1794 Lindverne hands      fingers index 4 8 middle 6 8 ring 32 20 little 46 26 spread 18 comes 7 goes 7
+change     1787-1800 Lindverne hands      fingers index 22 16 middle 44 26 ring 38 22 little 12 10 spread 18 comes 7 goes 6
+change     1794-1807 Lindverne hands      fingers index 44 26 middle 22 16 ring 4 8 little 12 10 spread 18 comes 6 goes 7
+change     1800-1813 Lindverne hands      fingers index 4 8 middle 6 8 ring 32 20 little 46 26 spread 18 comes 7 goes 6
+change     1807-1819 Lindverne hands      fingers index 22 16 middle 44 26 ring 38 22 little 12 10 spread 18 comes 6 goes 6
+change     1813-1825 Lindverne hands      fingers index 44 26 middle 22 16 ring 4 8 little 12 10 spread 18 comes 6 goes 6
 change     1867-1951 Lindverne left-hand  fingers fingers 80 95 thumb 15 40 40 65 comes 9 goes 10
 change     1867-1951 Lindverne right-hand fingers fingers 80 95 thumb 15 40 40 65 comes 9 goes 10
 change     1938-2094 Lindverne left-hand  fingers fingers 2 12 spread 9 thumb 45 10 10 10 comes 12 goes 12
@@ -643,6 +671,13 @@ change     317-335 Lindverne left-foot  roll toes 20 comes 6 goes 6
 change     1558-1571 Lindverne left-leg  place down 0.026 comes 5 goes 6
 change     1248-1265 Lindverne right-foot  roll toes 14 comes 5 goes 7
 change     1627-1643 Lindverne right-foot  roll inner 14 comes 6 goes 6
+# In the small steps of bars 17 and 18 the heel leaves the floor first and the toes hang.
+change     1510-1527 Lindverne left-foot   roll heel 26 comes 7 goes 8
+change     1531-1548 Lindverne right-foot  roll heel 28 comes 6 goes 8
+change     1555-1573 Lindverne left-foot   roll heel 26 comes 7 goes 8
+change     1578-1593 Lindverne right-foot  roll heel 30 comes 6 goes 7
+change     1600-1620 Lindverne left-foot   roll heel 26 comes 7 goes 9
+change     1627-1643 Lindverne right-foot  roll heel 16 comes 6 goes 6
 # Out of the bow Eldreda steps far back and to the right, into the gap between the other two, and Lindverne to the left; the stored movement they join at 2263 stands elsewhere.
 # So they are taken over by steps: each shift ends as the foot lifts that stood in it. Both stretch as they arrive; read, they stayed low in the knees with the hips too far forward.
 change     2202-2350 Eldreda   body       place right 0.21 back 0.10 comes 32 goes 54
@@ -1047,9 +1082,9 @@ foot          290-294 right stands
 foot          321-333 left drags
 foot          1251-1265 right drags
 foot          1350-1354 right lifted 0.012
-foot          1534-1543 right lifted 0.022
+foot          1533-1545 right lifted 0.045
 foot          1557-1569 left lifted 0.02
-foot          1581-1588 right lifted 0.02
+foot          1580-1590 right lifted 0.045
 # Her chest gives way by up to 5 cm where her arms press on it, so these may stay close to her.
 chest-gives   0.05
 clips         5_characters/Lindverne.form
