@@ -85,9 +85,10 @@ again        10344-10893 5175
 # As the owner wants it. All three think with their eyes calmly shut, from the first frame on, while what little moves in each face as she stands goes on. As bar 3
 # is about to become bar 4 they open their eyes, one a moment after the other, and look shyly, while they turn to the audience. Then the moves say which face it is: happy
 # as a hand opens to the front, at bar 5; shy again as it closes and is drawn in; happy as it goes up. From there on one smile grows out of the
-# other, as the owner picked them: gentle, wider, a laugh (Lindverne's), a cheeky one; before each new one the lids sink halfway, a soft blink. On the last beat before Verse 1, once the hands
-# have opened, they smile with their eyes shut, and open them in its first beat. In Eldreda's own shy face the mouth is all but still, so she has the small smile
-# of her happy one with it. A blink goes with most changes of a face, and none is near the moment in which they open their eyes.
+# other, as the owner picked them: gentle, wider, a laugh (Lindverne's), a cheeky one. In frame 700, as the palms open, their eyes are shut in a smile, and they
+# open around 747, on the first beat of Verse 1. In Eldreda's own shy face the mouth is all but still, so she has the small smile
+# of her happy one with it. They blink about once in three seconds, never two at once, as in the game's clips in
+# which they stand; more of it looks like twinkling.
 part         0-745
 lives        MC_Idle_Loop 0
 lids         0.35
@@ -98,16 +99,13 @@ dancer       Eldreda
   face     486    bashful
   face     586    Facial_Happy
   comes    16
-  face     620    beams
-  face     654    Gal_Happy_Loop
-  face     688    Moonlit_Ani_MC_AFK
-  face     714    Facial_Happy
+  face     606    beams
+  face     636    Gal_Happy_Loop
+  face     664    Moonlit_Ani_MC_AFK
+  face     692    Facial_Happy
   shut-calm 0-270 12 12 14
-  blink    326 377 446 497 560 592
-  shut     626-626 8 16 9
-  shut     660-660 8 16 9
-  shut     694-694 8 16 9
-  shut     722-745 6 12 14
+  blink    390 560
+  shut     700-743 10 10 9
 dancer       Lindverne
   face     0      Facial_Think
   face     264    Facial_Shy
@@ -115,16 +113,13 @@ dancer       Lindverne
   face     480    Facial_Shy
   face     580    Facial_Happy
   comes    16
-  face     616    beams
-  face     650    laugh
-  face     686    Special_Start
-  face     712    Facial_Happy
+  face     602    beams
+  face     632    laugh
+  face     662    Special_Start
+  face     690    Facial_Happy
   shut-calm 0-272 12 12 14
-  blink    320 371 428 491 548 586
-  shut     622-622 8 16 9
-  shut     656-656 8 16 9
-  shut     692-692 8 16 9
-  shut     720-745 6 12 14
+  blink    428 590
+  shut     700-745 10 10 9
 dancer       Dracaene
   face     0      Facial_Think
   face     260    Facial_Shy
@@ -132,16 +127,13 @@ dancer       Dracaene
   face     474    Facial_Shy
   face     574    Facial_Happy
   comes    16
-  face     610    beams
-  face     646    Gal_Happy_Loop
-  face     682    MC_Stand_Photo
-  face     710    Facial_Happy
+  face     598    beams
+  face     628    Gal_Happy_Loop
+  face     658    MC_Stand_Photo
+  face     688    Facial_Happy
   shut-calm 0-268 12 12 14
-  blink    332 365 437 485 540 580
-  shut     616-616 8 16 9
-  shut     652-652 8 16 9
-  shut     688-688 8 16 9
-  shut     718-745 6 12 14
+  blink    352 505
+  shut     700-741 10 10 9
 
 # ---- Verse 1, and its second half up to the bow ----
 # Dracaene is glad through the solo, beams behind the heart as the dancer does, and laughs with it as the arms go up. The two others smile while they hold
@@ -165,8 +157,8 @@ dancer       Eldreda
   face     1884   Facial_Happy
   face     1942   Moonlit_Ani_MC_AFK
   face     2062   Facial_Happy
-  shut     722-750 6 12 14
-  blink    826 968 1086 1146 1279 1384 1466 1582 1650 1768 1890 1937 2052 2101
+  shut     700-743 10 10 9
+  blink    968 1146 1384 1582 1768 1937 2101
   shut     2160-2190 8 10 14
 dancer       Lindverne
   face     746    Facial_Happy
@@ -183,8 +175,8 @@ dancer       Lindverne
   face     1948   Facial_Happy
   face     2060   laugh
   face     2160   Facial_Happy
-  shut     720-748 6 12 14
-  blink    808 893 1010 1150 1237 1341 1473 1560 1668 1800 1870 1949 2046 2107 2198
+  shut     700-745 10 10 9
+  blink    893 1150 1341 1560 1800 1949 2107
 dancer       Dracaene
   face     746    Facial_Happy
   face     748    Gal_Happy_Loop
@@ -199,8 +191,8 @@ dancer       Dracaene
   face     1908   UI_MainPage_01
   face     2002   Facial_Happy
   face     2070   Gal_Happy_Loop
-  shut     718-746 6 12 14
-  blink    798 905 1012 1117 1192 1272 1371 1461 1534 1618 1742 1836 1906 1998 2063 2112
+  shut     700-741 10 10 9
+  blink    905 1117 1272 1461 1618 1836 1998
   shut     2158-2190 8 10 14
 
 # ---- Pre-chorus 1 and Build 1, in beats; beat 0 is the first of bar 29 ----
