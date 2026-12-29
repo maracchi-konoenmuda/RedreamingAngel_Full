@@ -6,7 +6,7 @@ import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.dir
 import subprocess,sys,os,time,threading
 import numpy as np
 MAIN,OUT=sys.argv[1:3]; N=5915; P=5; W,H=1920,1080; LOW=0x4000; from shots import build,stage_at,fr,fx_at; CAM,NOTES=build(np.load(S+"/joints.npz")); print([x for x in NOTES if "BLOCK" in x or "widened" in x or "jump" in x])
-bad=[];fail=[]
+fail=[]
 w=np.cumsum([fx_at(i,CAM)[3]+3 for i in range(N)]); EDGE=[0]+[int(np.searchsorted(w,w[-1]*k/P)) for k in range(1,P)]+[N]
 F1,F2=fr("33.1"),fr("57.1")
 def white(i,px):
@@ -28,22 +28,16 @@ def part(k):
     e=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{H}","-r","60","-i","-",
       "-filter_complex","vflip,format=gbrp,split[a][b];[b]gblur=sigma=16[c];[a][c]blend=all_mode=lighten:all_opacity=0.28,eq=saturation=1.05,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p","-c:v","libx264","-preset","medium","-crf","15","-threads","5",
       "-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-color_range","tv",f"{d}.mp4"],stdin=subprocess.PIPE,creationflags=LOW)
-    first=None
     for i in range(a,b):
         f,n=f"{d}/p{i:05d}.bmp",f"{d}/p{i+1:05d}.bmp"
         while not (os.path.exists(n) or v.poll() is not None): time.sleep(.005)
         data=open(f,"rb").read(); assert len(data)==54+W*H*3,(f,len(data))
         os.remove(f); e.stdin.write(white(i,memoryview(data)[54:]))
-        if False:
-            q=np.frombuffer(data,np.uint8,offset=54).reshape(H,W,3)
-            s=np.concatenate([q[:12].reshape(-1),q[-12:].reshape(-1),q[:,:12].reshape(-1),q[:,-12:].reshape(-1)]).astype(np.int16)
-            if first is None: first=s
-            if ((s-first)>25).sum()>6: bad.append(i)
     e.stdin.close(); assert e.wait()==0 and v.wait()==0
   except Exception as x: fail.append((k,repr(x)))
 t=time.time(); T=[threading.Thread(target=part,args=(k,)) for k in range(P)]
 [x.start() for x in T];[x.join() for x in T]
-print("filmed in %.0f s"%(time.time()-t),"faults",fail,"frames at the edge",sorted(bad)[:20],len(bad))
+print("filmed in %.0f s"%(time.time()-t),"faults",fail)
 if fail: sys.exit(1)
 open(f"{S}/cut/list.txt","w").write("".join(f"file '{k}.mp4'\n" for k in range(P)))
 D=N/60
