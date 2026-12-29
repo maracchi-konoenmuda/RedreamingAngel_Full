@@ -571,8 +571,8 @@ change     1258-1300 Lindverne left-hand palm own-front+own-front+up fingers up+
 change     1288-1350 Lindverne right-arm  turn -50 left comes 15 goes 14
 change     1288-1350 Lindverne right-arm  place up 0.13 front 0.03 comes 15 goes 14
 change     1290-1350 Lindverne right-hand palm up+up+up+front fingers left+left+left+left+down comes 14 goes 14
-change     1288-1350 Lindverne left-arm   turn 45 left comes 16 goes 14
-change     1288-1350 Lindverne left-arm   place front 0.17 up 0.015 comes 16 goes 14
+change     1288-1350 Lindverne left-arm   turn 34 left comes 16 goes 14
+change     1288-1350 Lindverne left-arm   place front 0.195 up 0.035 comes 16 goes 14
 change     1290-1348 Lindverne left-hand  palm up+up+left fingers left+left+down comes 14 goes 14
 change     1354-1470 Lindverne left-hand  palm down+down+down+front fingers left+left+left+left+down comes 20 goes 20
 change     1354-1470 Lindverne left-hand  fingers fingers 6 8 spread 2 thumb 14 26 8 8 comes 18 goes 16
