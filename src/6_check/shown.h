@@ -3,7 +3,7 @@
  * Out:    two .png files
  * Test:   tests/6_check/test_place.c */
 #pragma once
-#include "held.h"
+#include "held_against.h"
 
 struct moment { int frame; bool there[MOST_DANCERS]; struct held held[MOST_DANCERS]; };    /* frame: of the timeline; there: false if she or her dancer cannot be shown */
 

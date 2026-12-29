@@ -1,8 +1,8 @@
-/* held.c: holds one of the three against her dancer in one frame.
+/* held_against.c: holds one of the three against her dancer in one frame.
  * In:     the scene, with the readings of the chosen section open
  * Out:    where the joints of both are in the studio, and hers once more on the dancer's body
  * Test:   tests/6_check/test_place.c */
-#include "held.h"
+#include "held_against.h"
 #include "read_figure.h"
 #include <math.h>
 #include <stdlib.h>
@@ -30,15 +30,28 @@ double held_nearest(double off, struct unsure further) { return off > further.mo
 static struct vec middle(const struct vec j[JOINTS], int joint) { return mix_vecs(j[joint_of(joint, LEFT)], j[joint_of(joint, RIGHT)], 0.5); }
 static struct vec reaches(struct vec from, const struct vec j[JOINTS], int a, int b, double far) { return plus_times(from, unit_vec(minus(j[b], j[a])), far); }
 
+/* How steeply a foot stands, radians, and which way along the floor from its ball to its heel. In a high heel it is steep already, and with the heel up it may go past upright: then the ankle is ahead of the ball, and
+ * the foot has not turned round for that. ahead: which way she faces. */
+static double foot_rises(struct vec foot, struct vec ahead, struct vec *along)
+{
+    static const double STEEP = 0.5;                         /* of 1; a foot that is further along the floor than this is not upright, whichever way it points */
+    const double flat = hypot(foot.x, foot.z);
+    const bool past = flat < STEEP * long_is(foot) && inner(foot, ahead) > 0;
+    *along = times(unit_vec((struct vec){ foot.x, 0, foot.z }), past ? -1 : 1);
+    return atan2(foot.y, past ? -flat : flat);
+}
+
 /* From the balls of the feet, which stay where hers are, up to the hands and the head. */
 static void wear(const struct vec h[JOINTS], const struct lengths *of, const double ball_stands[SIDES], const double ankle_stands[SIDES], struct vec w[JOINTS])
 {
+    const struct vec to_left = minus(h[joint_of(THIGH, LEFT)], h[joint_of(THIGH, RIGHT)]), ahead = unit_vec((struct vec){ to_left.z, 0, -to_left.x });    /* the camera looks along z */
     for (int side = 0; side < SIDES; side++) {
         int hip = joint_of(THIGH, side), knee = joint_of(CALF, side), ankle = joint_of(FOOT, side), ball = joint_of(TOE, side);
-        struct vec foot = minus(h[ankle], h[ball]), along = unit_vec((struct vec){ foot.x, 0, foot.z });
+        struct vec foot = minus(h[ankle], h[ball]), along;
+        const double rises = foot_rises(foot, ahead, &along);
         w[ball] = (struct vec){ h[ball].x, READ_BALL + fmax(h[ball].y - ball_stands[side], 0), h[ball].z };
         /* Her heel is high and the dancer's flat, as that of the AI model's figure: the ankle rises by as much of a turn as hers has from how she stands. */
-        double risen = asin(limit((foot.y - ankle_stands[side]) / long_is(foot), -1, 1)) + asin(limit((READ_ANKLE - READ_BALL) / of->foot, 0, 1));
+        double risen = rises - asin(limit(ankle_stands[side] / long_is(foot), -1, 1)) + asin(limit((READ_ANKLE - READ_BALL) / of->foot, 0, 1));
         w[ankle] = plus(plus_times(w[ball], along, of->foot * cos(risen)), times(UPWARDS, of->foot * sin(risen)));
         w[knee] = reaches(w[ankle], h, ankle, knee, of->shin);
         w[hip] = reaches(w[knee], h, knee, hip, of->thigh);
@@ -88,3 +101,14 @@ bool held_take(const struct scene *s, int which, int dancer, const struct measur
     h->feet_further = l->further[LEFT][picture] - l->further[RIGHT][picture];
     return true;
 }
+
+struct vec held_joint_moved(const struct held *h, int joint, struct vec by)
+{
+    double at[2] = { 0 };
+    struct vec place = plus(h->worn[joint], (struct vec){ by.x, 0, by.z });
+    if (!view_in_picture(&h->laid->studio, place, at)) return (struct vec){ 0 };
+    const double *point = h->laid->points[joint][h->picture];
+    double pixel = h->theirs[joint].z / h->laid->studio.focal;
+    return (struct vec){ (at[0] - point[0]) * pixel, (at[1] - point[1]) * pixel, 0 };
+}
+struct vec held_joint_off(const struct held *h, int joint) { return held_joint_moved(h, joint, minus(held_feet(h->theirs), held_feet(h->worn))); }

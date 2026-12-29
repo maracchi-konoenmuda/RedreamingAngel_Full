@@ -1,4 +1,4 @@
-/* held.h: one of the three held against her dancer in one frame: both in the studio, and she once more as if she had the dancer's body.
+/* held_against.h: one of the three held against her dancer in one frame: both in the studio, and she once more as if she had the dancer's body.
  * In:     the scene, with the readings of the chosen section open
  * Out:    where the joints of both are, what of it the picture shows, and how sure it is how far away the dancer stands
  * Test:   tests/6_check/test_place.c */
@@ -30,3 +30,6 @@ struct unsure { double least, most; };
 struct unsure held_unsure(const struct held *held);
 struct unsure held_feet_unsure(const struct held *held);    /* the same of the left foot against the right one */
 double held_nearest(double off, struct unsure further);     /* how far off she is to the back at least, m; less than 0: to the front. 0 if she may be right */
+/* How far a joint of hers is from where the picture has the dancer's, m at the dancer's distance; she is moved to where the dancer stands first, as that is looked at by itself. */
+struct vec held_joint_off(const struct held *held, int joint);
+struct vec held_joint_moved(const struct held *held, int joint, struct vec by);    /* the same if she is moved over the floor by so much, m in the studio */

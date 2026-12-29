@@ -6,7 +6,7 @@
  * All lengths are those of the studio, where the dancers are: ours is made as much smaller as the dance's text says. */
 #include "checks.h"
 #include "even.h"
-#include "held.h"
+#include "held_against.h"
 #include "limits.h"
 #include "memory.h"
 #include "stretches.h"
@@ -281,23 +281,11 @@ void look_for_short_steps(const struct scene *s, struct found *found) { by_the_v
 
 /* ---- Her joints in the picture ---- */
 
-/* How far a joint of hers is from where the picture has the dancer's, m at the dancer's distance; she is moved to where the dancer stands first, as that is looked at by itself. */
-static struct vec joint_off(const struct held *h, int joint)
-{
-    double at[2] = { 0 };
-    struct vec by = minus(held_feet(h->theirs), held_feet(h->worn));
-    struct vec place = plus(h->worn[joint], (struct vec){ by.x, 0, by.z });
-    if (!view_in_picture(&h->laid->studio, place, at)) return (struct vec){ 0 };
-    const double *point = h->laid->points[joint][h->picture];
-    double pixel = h->theirs[joint].z / h->laid->studio.focal;
-    return (struct vec){ (at[0] - point[0]) * pixel, (at[1] - point[1]) * pixel, 0 };
-}
-
 struct of_joint { const struct all_held *all; int joint; };
 static void which_off(const void *of, int at, char what[WHO_ROOM])
 {
     const struct of_joint *it = of;
-    struct vec off = joint_off(&it->all->at[at], it->joint);
+    struct vec off = held_joint_off(&it->all->at[at], it->joint);
     sprintf_s(what, WHO_ROOM, "%.0f to the %s and %.0f %s", fabs(off.x) * 100, off.x > 0 ? "right" : "left", fabs(off.y) * 100, off.y > 0 ? "down" : "up");
 }
 
@@ -311,7 +299,7 @@ static void compare_joints(const struct stretch *t, const struct measured *m, in
         char who[WHO_ROOM], why[WHO_ROOM];
         for (int i = 0; i < all.count; i++) {
             shown[i] = all.there[i] && all.at[i].laid->shown[joint][all.at[i].picture];
-            if (shown[i]) { struct vec off = joint_off(&all.at[i], joint); all.much[i] = (float)hypot(off.x, off.y); }
+            if (shown[i]) { struct vec off = held_joint_off(&all.at[i], joint); all.much[i] = (float)hypot(off.x, off.y); }
             if (!all.there[i] || shown[i] || !in_section(s, t, i, i + 1)) continue;
             hidden++;
             first = min(first, i);
