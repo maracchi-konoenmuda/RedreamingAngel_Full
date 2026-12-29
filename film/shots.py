@@ -14,12 +14,16 @@ shots=[]; import os
 KEYS=5
 for l in open(os.path.dirname(os.path.abspath(__file__))+"/score.txt",encoding="utf8"):
     if l[0]=="#" or not l.strip(): continue
-    bar,cam,who,mode,st,mv,what=l.strip().split("|"); p=[float(v) for v in st.split(",")]; p+=[0]*(KEYS-len(p)); K=[]; now=p
+    more=l[0]==">"; w=l.strip().lstrip(">").split("|"); slot=w.pop(4) if more else None
+    bar,cam,who,mode,st,mv,what=w; p=[float(v) for v in st.split(",")]; p+=[0]*(KEYS-len(p)); K=[]; now=p
     for m in mv.split(";"):
         w,q=m.split(":"); q=[float(v) for v in q.split(",")]; now=q+now[len(q):]
         a,b=(float(w[1:])-.5,float(w[1:])+.5) if w[0]=="@" else map(float,w.split("-")); K.append((a,b,now))
-    shots.append(dict(bar=bar,cam=cam[0],join="+" in cam,back="=" in cam,home="H" in cam,a=fr(bar),who=who,mode=mode,start=p,keys=K,move="pop" if bar in("33.1","57.1") else "dance",what=what,mm=[p[3],now[3]],az=[p[0],now[0]],el=[p[1],now[1]],H=[p[2],now[2]]))
+    (shots[-1]["tiles"] if more else shots).append(dict(slot=slot,tiles=[],bar=bar,cam=cam[0],join="+" in cam,back="=" in cam,home="H" in cam,a=fr(bar),who=who,mode=mode,start=p,keys=K,move="pop" if bar in("33.1","57.1") else "dance",what=what,mm=[p[3],now[3]],az=[p[0],now[0]],el=[p[1],now[1]],H=[p[2],now[2]]))
 for s,n in zip(shots,shots[1:]+[None]): s["b"]=n["a"] if n else N; s["take"]=s["join"] or bool(n and n["join"])
+for s in shots:
+    for p in s["tiles"]: p["b"]=s["b"]; p["take"]=False; assert s["a"]<=p["a"]<s["b"],p["bar"]
+    if s["tiles"]: s["slot"]=next(x for x in(("left","right") if len(s["tiles"])==1 else ("left","middle","right")) if x not in[p["slot"] for p in s["tiles"]])
 def smooth(v,sig):
     k=np.exp(-.5*(np.arange(-3*sig,3*sig+1)/sig)**2); k/=k.sum(); p=np.pad(v,((3*sig,3*sig),(0,0)),mode="edge")
     return np.stack([np.convolve(p[:,i],k,"valid") for i in range(v.shape[1])],1)
@@ -67,7 +71,7 @@ def over(p,s): return int(min(46,.47*(p["b"]-p["a"]),.47*(s["b"]-s["a"])))    # 
 def rig(s,J,lo,hi,seat=None):
     """one camera on frames lo to hi, which may reach beyond its shot; seat: where its operator stands as the shot begins"""
     a,b=s["a"],s["b"]; n=hi-lo; at=np.clip(np.arange(lo,hi),0,N-1); full=s["mode"] in("full","wide"); ids=[FULL[c] for c in s["who"]]
-    P0=np.array(s["start"],float); keys=[(x,y,np.array(q,float)) for x,y,q in s["keys"]]; sig=36 if full else 7 if s["bar"] in("21.1","61.1") else 12 if s["bar"]=="32.1" else 20
+    P0=np.array(s["start"],float); keys=[(x,y,np.array(q,float)) for x,y,q in s["keys"]]; sig=36 if full else 7 if s["bar"] in("21.1","44.4","61.1") else 12 if s["bar"]=="32.1" else 20
     pad=3*sig; aa=np.clip(np.arange(lo-pad,hi+pad),0,N-1); sm=lambda v:smooth(v,sig)[pad:-pad]
     if full:
         c=np.mean([(J[i][aa,0:3]+J[i][aa,3:6])/2 for i in ids],0); x=[J[i][aa,0] for i in ids]; c[:,0]=(np.max(x,0)+np.min(x,0))/2; c=sm(c)
@@ -102,6 +106,24 @@ def rig(s,J,lo,hi,seat=None):
     foc=np.linalg.norm(c2-eye,axis=1) if full else smooth(((J[ids[0]][at,3:6]-eye)*fw).sum(1)[:,None],4)[:,0]
     ap=np.zeros(n) if full else mm/1000/np.where(mm>86,2.8,STOP.get(s["bar"],1.8))
     s["scale"]=scale; return dict(eye=eye,at=c2,mm=mm,roll=ro,foc=foc,ap=ap)
+def faults(s,J,a,b,eye,c2,mm):
+    """what is wrong with a shot: a look up a skirt, a hidden face, too near, too fast, too wide"""
+    n=b-a; th=12/mm; seg=[j[a:b] for j in J]; full=s["mode"] in("full","wide"); fw=c2-eye; fw/=np.linalg.norm(fw,axis=1)[:,None]; rt=np.cross(np.array([0,1.,0]),fw); rt/=np.linalg.norm(rt,axis=1)[:,None]; up=np.cross(fw,rt)
+    nt=[]; blocked=0; under=0
+    for o in range(3):
+        q=seg[o][:,0:3]-[0,.12,0]-eye; z=(q*fw).sum(1); vis=(np.abs((q*rt).sum(1)/z/th/(16/9))<1.1)&(np.abs((q*up).sum(1)/z/th)<1.1)&(z>0); g=np.degrees(np.arctan2(q[:,1],np.hypot(q[:,0],q[:,2]))); under=max(under,g[vis].max() if vis.any() else 0)
+        if len(s["who"])>1 or o==FULL[s["who"]]: continue
+        tgt=seg[FULL[s["who"]]][:,3:6]+[0,.05,0]; w=tgt-eye; LL=(w*w).sum(1); hit=np.zeros(n,bool)
+        for x in(0,.25,.5,.75,1,1.15):
+            p=seg[o][:,0:3]*(1-x)+seg[o][:,3:6]*x; u=((p-eye)*w).sum(1)/LL; hit|=(u>0)&(u<.95)&(np.linalg.norm(eye+w*u[:,None]-p,axis=1)<.24)
+        blocked=max(blocked,hit.mean())
+    s["under"]=under; near=min(np.linalg.norm(seg[o][:,3:6]-eye,axis=1).min() for o in range(3)); spd=np.linalg.norm(np.diff(eye,axis=0),axis=1).max()*60
+    if under>10: nt.append(f"UNDER {under:.0f}")
+    if s["scale"]>1.3: nt.append(f"widened x{s['scale']:.2f}")
+    if blocked>.05: nt.append(f"BLOCKED {blocked:.0%}")
+    if near<.7: nt.append(f"near {near:.2f} m")
+    if spd>7: nt.append(f"fast {spd:.1f} m/s")
+    return nt
 def build(J):
     """the camera of the whole film: every camera remembers where it was left, and walks on while another one films"""
     J=[J[n] for n in NAMES]; listen(J); out=np.zeros((N,8)); notes=[]; left={}; LOG.clear(); R=[]
@@ -122,6 +144,11 @@ def build(J):
         if s["bar"]=="33.1": home=r["eye"][0].copy()
         for key in("eye","at","mm","roll","foc","ap"):
             v=r[key][a-lo:b-lo]; s[key]=v
+        for x in s["tiles"]:                                  # the cameras of its other panels, whose operators walk by the same rules
+            assert x["cam"]!=s["cam"],x["bar"]; seat=None; f0,was=left.get(x["cam"],(None,None)); free=99 if f0 is None else (x["a"]-f0)/60
+            r=rig(x,J,x["a"],x["b"]); far=0 if f0 is None else np.linalg.norm(r["eye"][0]-was); can=CAMERAS[x["cam"]][3]*max(free-.3,0)
+            if far>can: seat=was+(r["eye"][0]-was)*can/far; r=rig(x,J,x["a"],x["b"],seat)
+            x.update(r); left[x["cam"]]=(x["b"],r["eye"][-1].copy()); x["why"]=f"{far:.1f} m to go in {free:.1f} s" if f0 is not None else "starts here"
     # two shots of one take: the camera passes over from the one into the other
     E,A=np.zeros((N,3)),np.zeros((N,3)); m,ro=np.zeros(N),np.zeros(N)
     for s in shots:
@@ -139,26 +166,14 @@ def build(J):
         if s["move"]=="pop":
             h=2*np.linalg.norm(c2-eye,axis=1)*th; fv=fv*(1+.40*(1-spring(np.r_[0,np.ones(n-1)],.62,15.)))
             t=np.arange(n)/2; rng=np.random.default_rng(k); ks=rng.uniform(-1,1,(n//2+2,2)); q=np.stack([np.interp(t,np.arange(len(ks)),ks[:,x]) for x in(0,1)],1)*(.011*h*np.exp(-np.arange(n)/7))[:,None]; c2=c2+rt*q[:,:1]+up*q[:,1:]
-        out[a:b]=np.c_[eye,c2,fv,ro[a:b]]; nt=[]; blocked=0; under=0
-        for o in range(3):
-            q=seg[o][:,0:3]-[0,.12,0]-eye; z=(q*fw).sum(1); vis=(np.abs((q*rt).sum(1)/z/th/(16/9))<1.1)&(np.abs((q*up).sum(1)/z/th)<1.1)&(z>0); g=np.degrees(np.arctan2(q[:,1],np.hypot(q[:,0],q[:,2]))); under=max(under,g[vis].max() if vis.any() else 0)
-            if len(s["who"])>1 or o==FULL[s["who"]]: continue
-            tgt=seg[FULL[s["who"]]][:,3:6]+[0,.05,0]; w=tgt-eye; LL=(w*w).sum(1); hit=np.zeros(n,bool)
-            for x in(0,.25,.5,.75,1,1.15):
-                p=seg[o][:,0:3]*(1-x)+seg[o][:,3:6]*x; u=((p-eye)*w).sum(1)/LL; hit|=(u>0)&(u<.95)&(np.linalg.norm(eye+w*u[:,None]-p,axis=1)<.24)
-            blocked=max(blocked,hit.mean())
-        s["under"]=under; near=min(np.linalg.norm(seg[o][:,3:6]-eye,axis=1).min() for o in range(3)); spd=np.linalg.norm(np.diff(eye,axis=0),axis=1).max()*60
-        if under>10: nt.append(f"UNDER {under:.0f}")
-        if s["scale"]>1.3: nt.append(f"widened x{s['scale']:.2f}")
-        if blocked>.05: nt.append(f"BLOCKED {blocked:.0%}")
-        if near<.7: nt.append(f"near {near:.2f} m")
-        if spd>7: nt.append(f"fast {spd:.1f} m/s")
-        notes.append(f"{k+1:2d} bar {s['bar']:5s} {n/60:4.1f}s cam {s['cam']} {mm.min():3.0f}-{mm.max():3.0f} mm  {LOG[k][2]}; "+", ".join(nt))
+        out[a:b]=np.c_[eye,c2,fv,ro[a:b]]; notes.append(f"{k+1:2d} bar {s['bar']:5s} {n/60:4.1f}s cam {s['cam']} {mm.min():3.0f}-{mm.max():3.0f} mm  {LOG[k][2]}; "+", ".join(faults(s,J,a,b,eye,c2,mm)))
+        for x in s["tiles"]:
+            x["cams"]=np.c_[x["eye"],x["at"],np.degrees(2*np.arctan(12/x["mm"])),x["roll"]]; notes.append(f"   + {x['bar']:5s} {(x['b']-x['a'])/60:4.1f}s cam {x['cam']} {x['mm'].min():3.0f}-{x['mm'].max():3.0f} mm  {x['slot']}, {x['why']}; "+", ".join(faults(x,J,x["a"],x["b"],x["eye"],x["at"],x["mm"])))
     return out,notes
 
 STOP={"32.1":5.6,"36.1":2.8}
 STRENGTH=((1,.7),(9,.85),(25,.7),(29,.95),(33,1.3),(49,.95),(57,1.6))
-def fx_at(i,cam):
-    k=[n for n,s in enumerate(shots) if s["a"]<=i][-1]; s=shots[k]; c=cam[i]
+def fx_at(i,cam,tile=None):
+    k=[n for n,s in enumerate(shots) if s["a"]<=i][-1]; s=tile or shots[k]
     st=[v for b,v in STRENGTH if i>=(0 if b==1 else fr(f"{b}.1"))][-1]
-    A=float(APER[i]); return (st,A,max(float(FOCUS[i])-(.06 if s["mode"] not in("full","wide") else 0),.4),48 if A>.001 else 1)
+    A,focus=(float(APER[i]),float(FOCUS[i])) if tile is None else (float(tile["ap"][i-tile["a"]]),float(tile["foc"][i-tile["a"]])); return (st,A,max(focus-(.06 if s["mode"] not in("full","wide") else 0),.4),48 if A>.001 else 1)

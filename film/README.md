@@ -9,7 +9,8 @@ Films the dance up to the end of Drop 1, with all three in their Moonlit outfits
 |---|---|
 | `score.txt` | what each move means, and how the camera answers it: the text to change |
 | `shots.py` | makes of it where each of seven cameras is in every picture |
-| `cut.py` | films every picture and cuts it with the song |
+| `tiles.py` | puts two or three cameras into one picture, in panels |
+| `cut.py` | films every picture and cuts it with the song; with two bars named, only that much |
 | `board.py` | a storyboard, and what is wrong with a shot |
 | `check.py` | looks for jumps, hidden cuts and frozen pictures in a finished film |
 | `pace.py`, `along.py` | how the camera moves, and how much it goes with the dancers |
@@ -28,7 +29,7 @@ From this branch's folder, after `build.cmd`:
     python film/cut.py "<main folder>" "<film.mp4>"
     python film/check.py "<film.mp4>"
 
-Filming takes about 7 minutes, with five hidden viewers at once. The folder `build\film\joints` has to be there first. The words that the scripts give the viewer (`lens`, `stage`, `effects`, `joints`) are in `src/5_play/README.md`.
+Filming takes about 9 minutes, with five hidden viewers at once. The folder `build\film\joints` has to be there first. The words that the scripts give the viewer (`lens`, `stage`, `effects`, `joints`) are in `src/5_play/README.md`.
 
 ## The rules of the camera
 
@@ -37,6 +38,8 @@ Filming takes about 7 minutes, with five hidden viewers at once. The folder `bui
 - A camera has a place. It is found where it was left, or as far from there as its operator can walk while another one films.
 - Long takes pass from one dancer to the next; close shots tilt, shots of all three stand level.
 - In a long take it covers ground while they move and waits while they hold, and answers every strike of a hand with a small push that way.
+- Two or three panels stand side by side where the dancers answer each other or move as one: bars 21, 30, 48, 56 and 60. A panel slides in on the beat.
+- Where a new face comes just before a transition and is turned to us, it gets a short close-up. `dances/redreaming-angel.faces` says when each comes; its frames are the film's pictures.
 - Before the chorus whole bodies and close faces take turns.
 - The chorus and the drop come back to one home view, where that camera stood when the chorus began.
 - The versions before this one are in the history of this folder, one commit each.
