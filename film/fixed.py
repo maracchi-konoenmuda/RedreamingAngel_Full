@@ -1,0 +1,42 @@
+# fixed.py: films the dance with a camera that never moves.
+# In:     the main folder with data/, and where the film is to go
+# Out:    the film
+# Run:    python film/fixed.py "<main folder>" "<film.mp4>"
+import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.dirname(HERE); S=REPO+"/build/film"; sys.path.insert(0,HERE); os.makedirs(S,exist_ok=True)
+import subprocess,sys,os,time,threading
+import numpy as np
+MAIN,OUT=sys.argv[1:3]; N=5915; P=3; W,H=1920,1080; LOW=0x4000  # below normal
+bad=[];fail=[]
+def part(k):
+  try:
+    a,b=N*k//P,N*(k+1)//P; d=f"{S}/fixed/{k}"; os.makedirs(d,exist_ok=True)
+    L=["0 size 1920 1080","0 key F5","0 key H","0 key V","0 wheel 5","1 key F6"]
+    for i in range(a,b):
+        L.append("%.9f picture p%05d"%(1+i/60,i))
+        if i in(a,b-1): L.append("%.9f write"%(1+i/60))
+    open(f"{d}.txt","w").write("\n".join(L)+"\n")
+    v=subprocess.Popen([REPO+"/build/RedreamingAngel.exe","--hidden",f"{d}.txt","--out",d,"--data",MAIN+"/data"],cwd=MAIN,creationflags=LOW)
+    e=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{H}","-r","60","-i","-",
+      "-vf","vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p","-c:v","libx264","-preset","medium","-crf","15","-threads","5",
+      "-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-color_range","tv",f"{d}.mp4"],stdin=subprocess.PIPE,creationflags=LOW)
+    first=None
+    for i in range(a,b):
+        f,n=f"{d}/p{i:05d}.bmp",f"{d}/p{i+1:05d}.bmp"
+        while not (os.path.exists(n) or v.poll() is not None): time.sleep(.005)
+        data=open(f,"rb").read(); assert len(data)==54+W*H*3,(f,len(data))
+        os.remove(f); e.stdin.write(memoryview(data)[54:])
+        if i%3==0:
+            q=np.frombuffer(data,np.uint8,offset=54).reshape(H,W,3)
+            s=np.concatenate([q[:12].reshape(-1),q[-12:].reshape(-1),q[:,:12].reshape(-1),q[:,-12:].reshape(-1)]).astype(np.int16)
+            if first is None: first=s
+            if ((s-first)>25).sum()>6: bad.append(i)
+    e.stdin.close(); assert e.wait()==0 and v.wait()==0
+  except Exception as x: fail.append((k,repr(x)))
+t=time.time(); T=[threading.Thread(target=part,args=(k,)) for k in range(P)]
+[x.start() for x in T];[x.join() for x in T]
+print("filmed in %.0f s"%(time.time()-t),"faults",fail,"frames at the edge",sorted(bad)[:20],len(bad))
+if fail: sys.exit(1)
+open(f"{S}/fixed/list.txt","w").write("".join(f"file '{k}.mp4'\n" for k in range(P)))
+D=N/60
+subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-i",f"{S}/fixed/list.txt","-i",MAIN+"/data/1_source/song.wav","-map","0:v","-map","1:a","-c:v","copy",
+ "-af",f"atrim=0:{D},afade=t=out:st={D-0.05:.4f}:d=0.05","-c:a","aac","-b:a","256k","-movflags","+faststart",OUT],check=True)
