@@ -5,8 +5,9 @@
 import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.dirname(HERE); S=REPO+"/build/film"; sys.path.insert(0,HERE); os.makedirs(S,exist_ok=True)
 import subprocess,sys,os,time,threading
 import numpy as np
-MAIN,OUT=sys.argv[1:3]; N=5915; P=3; W,H=1920,1080; LOW=0x4000; from shots import build,stage_at,fr; CAM,NOTES=build(np.load(S+"/joints.npz")); print([x for x in NOTES if "BLOCK" in x or "widened" in x or "jump" in x])
+MAIN,OUT=sys.argv[1:3]; N=5915; P=3; W,H=1920,1080; LOW=0x4000; from shots import build,stage_at,fr,fx_at; CAM,NOTES=build(np.load(S+"/joints.npz")); print([x for x in NOTES if "BLOCK" in x or "widened" in x or "jump" in x])
 bad=[];fail=[]
+w=np.cumsum([fx_at(i,CAM)[3]+3 for i in range(N)]); EDGE=[0]+[int(np.searchsorted(w,w[-1]*k/P)) for k in range(1,P)]+[N]
 F1,F2=fr("33.1"),fr("57.1")
 def white(i,px):
     w=max(1-i/30,(i-(N-40))/38,*[.65*(1-(i-f)/14)**2 if 0<=i-f<14 else 0 for f in(F1,F2)])
@@ -14,10 +15,11 @@ def white(i,px):
     v=np.frombuffer(px,np.uint8).astype(np.float32); return (v+(255-v)*min(w,1)).astype(np.uint8).tobytes()
 def part(k):
   try:
-    a,b=N*k//P,N*(k+1)//P; d=f"{S}/cut/{k}"; os.makedirs(d,exist_ok=True)
+    a,b=EDGE[k],EDGE[k+1]; d=f"{S}/cut/{k}"; os.makedirs(d,exist_ok=True)
     L=["0 size 1920 1080","0 key F5","0 key H","0 key V","1 key F6"]
     for i in range(a,b):
         if i==a or stage_at(i)!=stage_at(i-1): L.append("%.9f stage %f %f %f"%((1+i/60,)+stage_at(i)))
+        L.append("%.9f effects %.4f %.4f %.4f %d"%((1+i/60,)+fx_at(i,CAM)))
         L.append("%.9f lens %s"%(1+i/60," ".join("%.5f"%v for v in CAM[i])))
         L.append("%.9f picture p%05d"%(1+i/60,i))
         if i in(a,b-1): L.append("%.9f write"%(1+i/60))
