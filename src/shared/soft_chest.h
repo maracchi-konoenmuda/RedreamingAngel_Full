@@ -9,7 +9,7 @@
 #include "soft_cage.h"
 
 struct soft_chest;
-struct soft_chest *soft_chest_begin(const struct character *her);    /* NULL if she has none that gives way. It hangs on the outfit alone, and takes a second or some; she has to stay open as long */
+struct soft_chest *soft_chest_begin(const struct character *her);    /* NULL if she has none that gives way. It hangs on the outfit alone, and takes some 0.15 s: several may begin side by side, each in a thread of its own. She has to stay open as long */
 void soft_chest_end(struct soft_chest *c);                   /* NULL: nothing to do */
 const struct soft_cage *soft_chest_cage(const struct soft_chest *c);    /* its nodes as she was built, and which drawn points go with them */
 

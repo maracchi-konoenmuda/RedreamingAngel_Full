@@ -20,6 +20,6 @@ struct soft_cage {
     struct arms arms;
 };
 
-/* It hangs on the outfit alone, and takes half a second or more. False if she has no chest that gives way: nothing to free then. */
+/* It hangs on the outfit alone, and takes some 0.15 s; several outfits may be laid side by side, each by a thread of its own. False if she has no chest that gives way: nothing to free then. */
 bool soft_cage_lay(struct soft_cage *c, const struct character *her);
 void soft_cage_free(struct soft_cage *c);

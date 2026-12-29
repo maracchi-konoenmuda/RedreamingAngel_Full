@@ -3,7 +3,7 @@
  * Out:    the cage as she was built, and which bones carry it; each drawn point that goes with it, and where in it; the triangles of her arms
  * Test:   tests/shared/test_soft_cage.c
  *
- * It is laid once, as she was built, and then carried by her bones: so it goes as smoothly as they do, and nothing is looked for anew in a frame. soft_wrap.c says how far out it goes and how soft she is,
+ * It is laid once, as she was built, and then carried by her bones: so it goes as smoothly as they do, and nothing is looked for anew in a frame. soft_wrap.c says how far out it goes and how soft she is, by the help of soft_lift.c,
  * soft_points.c which drawn points are in it, soft_bones.c which bones carry it, and soft_arms.c what presses. */
 #include "soft_cage.h"
 #include "memory.h"

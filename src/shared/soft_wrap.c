@@ -4,6 +4,7 @@
  * Test:   tests/shared/test_soft_cage.c */
 #include "soft_wrap.h"
 #include "memory.h"
+#include "soft_lift.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -13,7 +14,6 @@ static const float APART = 0.01f;                            /* m from column to
 static const float TAKEN_AT = 0.22f;                         /* m from the pillar; between her side, at 0.15, and the furthest of her chest, at 0.28 */
 static const float ABOVE_AND_BELOW = 0.05f;                  /* m; so far the columns go beyond what is soft: her skin is drawn along that far, and softness has to come down to 0 within it */
 static const float ALREADY_SOFT = 0.1f;                      /* of 1; so much of a point has to go with her chest */
-static const float OVER_HER = 0.0015f;                       /* m; so far over her clothes the columns end at least */
 static const float STEEPEST = 2.5f;                          /* m further out for each m aside at most, as under a breast: steeper cells would be slivers */
 static const float SPOTS_APART = 0.0025f;                    /* m; so near to one another her surface is looked at: four spots from column to column */
 static const float ENOUGH = 5e-5f;                           /* m; a spot that is over the columns' end by less than that is not */
@@ -25,10 +25,7 @@ static const float GIVES_ON_RIBS = 0.55f;                    /* of 1; so soft th
 static const float FADES = 0.045f;                           /* m from the edge over which softness comes up: nearly as far as ABOVE_AND_BELOW */
 static const float FADES_ROUND = 0.025f;                     /* m; the same towards her back, where it comes up sooner, as her upper arms lie against her sides there */
 static const float SOFT_BESIDE = 0.03f;                      /* m; from her chest to where she is as soft as on her ribs only */
-enum { SMOOTHS = 3, FILLS = 2000 };                          /* times each column becomes the mean of those round it; and what is over her chest that of its neighbours, until nothing changes */
-
-struct over { float x, y, out, soft; };                      /* a spot of her surface, as the columns see it */
-struct overs { struct over *of; int count; };
+enum { SMOOTHS = 3, FILLS = 2000 };                          /* times each column becomes the mean of those round it; and at most, what is over her chest that of its neighbours: after 900 nothing changes */
 
 /* ---- Places ---- */
 
@@ -43,13 +40,16 @@ struct vector wrap_built(const struct wrap *w, struct vector seen)
     return (struct vector){ sinf(round) * seen.z, w->lowest + seen.y * APART, cosf(round) * seen.z + w->behind };
 }
 
-float wrap_between(const struct wrap *w, const float *of, float x, float y)
+struct spanned spanned_of(const struct wrap *w, float x, float y)
 {
-    const int mx = (int)fminf(fmaxf(x, 0), (float)(w->wide - 2)), my = (int)fminf(fmaxf(y, 0), (float)(w->high - 2));
-    const float *low = &of[my * w->wide + mx], *high = low + w->wide, a = x - (float)mx, b = y - (float)my;
-    const float one = a > b ? low[0] + a * (low[1] - low[0]) + b * (high[1] - low[1]) : low[0] + b * (high[0] - low[0]) + a * (high[1] - high[0]);
-    const float other = a + b < 1 ? low[0] + a * (low[1] - low[0]) + b * (high[0] - low[0]) : high[1] + (1 - a) * (high[0] - high[1]) + (1 - b) * (low[1] - high[1]);
-    return fminf(one, other);
+    const int mx = (int)fminf(fmaxf(x, 0), (float)(w->wide - 2)), my = (int)fminf(fmaxf(y, 0), (float)(w->high - 2)), low = my * w->wide + mx, high = low + w->wide;
+    const float a = x - (float)mx, b = y - (float)my;
+    const bool aside = a > b, near_first = a + b < 1;
+    struct spanned is = { .column = (uint16_t)low, .last = (uint16_t)(high + 1), .middle = (uint16_t)(aside ? low + 1 : high), .from = (uint16_t)(near_first ? low : high + 1) };
+    is.to[0] = (uint16_t)(near_first ? low + 1 : high), is.to[1] = (uint16_t)(near_first ? high : low + 1);
+    is.to_middle = aside ? a : b, is.to_last = aside ? b : a;
+    is.by[0] = near_first ? a : 1 - a, is.by[1] = near_first ? b : 1 - b;
+    return is;
 }
 
 /* ---- Her surface ---- */
@@ -124,6 +124,23 @@ static void even_out(const struct wrap *w, float *of, float by)
 {
     for (int y = 0; y < w->high; y++) for (int x = 0; x < w->wide; x++) of[y * w->wide + x] += by * (mean_beside(w, of, x, y) - of[y * w->wide + x]);
 }
+/* Each of these becomes the mean of its neighbours, until nothing changes to the last digit. */
+static void fill(const struct wrap *w, float *of, const bool *these)
+{
+    int count = 0, *which = room_for(columns(w), sizeof *which);
+    for (int n = 0; n < columns(w); n++) if (these[n]) which[count++] = n;
+    bool changes = true;
+    for (int t = 0; t < FILLS && changes; t++) {
+        changes = false;
+        for (int i = 0; i < count; i++) {
+            const int n = which[i];
+            const float mean = mean_beside(w, of, n % w->wide, n / w->wide);
+            changes = changes || mean != of[n];
+            of[n] = mean;
+        }
+    }
+    free(which);
+}
 /* No column ends further in than one beside it by more than that. */
 static void not_steeper(const struct wrap *w, float *of, float most)
 {
@@ -132,22 +149,6 @@ static void not_steeper(const struct wrap *w, float *of, float most)
         if (x + before >= 0 && x + before < w->wide) of[n] = fmaxf(of[n], of[n + before] - most);
         if (y + before >= 0 && y + before < w->high) of[n] = fmaxf(of[n], of[n + before * w->wide] - most);
     }
-}
-/* Lifts the four columns round a spot, each by how near it is, until the spot is OVER_HER under them. How far that was at most. */
-static float lift(const struct wrap *w, float *of, const struct overs *o)
-{
-    float most = 0;
-    for (int i = 0; i < o->count; i++) {
-        const struct over *p = &o->of[i];
-        const float left = p->out + OVER_HER - wrap_between(w, of, p->x, p->y);
-        if (left <= 0) continue;
-        const int mx = (int)fminf(p->x, (float)(w->wide - 2)), my = (int)fminf(p->y, (float)(w->high - 2));
-        const float a = p->x - (float)mx, b = p->y - (float)my, by[4] = { (1 - a) * (1 - b), a * (1 - b), (1 - a) * b, a * b };
-        const float lifts = left / (by[0] * by[0] + by[1] * by[1] + by[2] * by[2] + by[3] * by[3]);
-        for (int k = 0; k < 4; k++) of[(my + k / 2) * w->wide + mx + k % 2] += lifts * by[k];
-        most = fmaxf(most, left);
-    }
-    return most;
 }
 
 /* As tight as it goes over all that was looked at: first the outermost spot near each column, and then let down, evened out and lifted by turns. chest: gets how soft the outermost spots are. */
@@ -162,15 +163,17 @@ static void end_columns(struct wrap *w, const struct overs *o, float *chest)
     for (int n = 0; n < columns(w); n++) if (w->out[n] > 0) least = fminf(least, w->out[n]);
     bool *none = room_for(columns(w), sizeof *none);
     for (int n = 0; n < columns(w); n++) if (!(w->out[n] > 0)) none[n] = true, w->out[n] = least;
-    for (int t = 0; t < FILLS; t++) for (int n = 0; n < columns(w); n++) if (none[n]) w->out[n] = mean_beside(w, w->out, n % w->wide, n / w->wide);
+    fill(w, w->out, none);
+    struct lifts *l = lifts_begin(w, o);
     for (int t = 0; t < SINKINGS; t++) {
         for (int n = 0; n < columns(w); n++) w->out[n] = none[n] ? mean_beside(w, w->out, n % w->wide, n / w->wide) : w->out[n] - SINKS;
         even_out(w, w->out, EVENS);
-        lift(w, w->out, o);
+        lift(l, w->out);
         not_steeper(w, w->out, STEEPEST * APART);
     }
     free(none);
-    for (int t = 0; t < FITS && lift(w, w->out, o) > ENOUGH; t++);
+    for (int t = 0; t < FITS && lift(l, w->out) > ENOUGH; t++);
+    lifts_end(l);
 }
 
 /* ---- Where they begin, and how soft she is ---- */
@@ -180,8 +183,10 @@ static float eased_up(float share) { share = fminf(fmaxf(share, 0), 1); return s
 /* Her ribs lie under what is not soft; and under her chest as if they went on from there. No deeper than the bones by which it hangs on them. */
 static void begin_columns(struct wrap *w, const float *chest, float deepest)
 {
-    for (int n = 0; n < columns(w); n++) w->ribs[n] = w->out[n] - FLESH_ON_RIBS;
-    for (int t = 0; t < FILLS; t++) for (int n = 0; n < columns(w); n++) if (chest[n] > 0) w->ribs[n] = mean_beside(w, w->ribs, n % w->wide, n / w->wide);
+    bool *is_soft = room_for(columns(w), sizeof *is_soft);
+    for (int n = 0; n < columns(w); n++) w->ribs[n] = w->out[n] - FLESH_ON_RIBS, is_soft[n] = chest[n] > 0;
+    fill(w, w->ribs, is_soft);
+    free(is_soft);
     for (int t = 0; t < SMOOTHS; t++) even_out(w, w->ribs, 1);
     for (int n = 0; n < columns(w); n++) w->ribs[n] = fminf(chest[n] > 0 ? fmaxf(w->ribs[n], deepest) : w->ribs[n], w->out[n] - FLESH_ON_RIBS);
 }

@@ -72,7 +72,8 @@ static bool find_cell(const struct wrap *w, struct cage_size s, const struct vec
     if (on[0] < -OUTSIDE || on[1] < -OUTSIDE || on[0] > 1 + OUTSIDE || on[1] > 1 + OUTSIDE || on[2] < -OUTSIDE) return false;
     for (int i = 0; i < 3; i++) p->on[i] = (float)fmin(fmax(on[i], 0), 1);
     if (on[2] <= 1 + OUTSIDE) return true;
-    const float over = seen.z - wrap_between(w, w->out, fminf(fmaxf(seen.x, 0), (float)(w->wide - 1)), fminf(fmaxf(seen.y, 0), (float)(w->high - 1)));
+    const struct spanned ends = spanned_of(w, fminf(fmaxf(seen.x, 0), (float)(w->wide - 1)), fminf(fmaxf(seen.y, 0), (float)(w->high - 1)));
+    const float over = seen.z - spanned_at(&ends, w->out);
     p->share *= fminf(fmaxf((NOT_ON_HER - over) / (NOT_ON_HER - BEFORE_HER), 0), 1);
     return p->share > 0;
 }

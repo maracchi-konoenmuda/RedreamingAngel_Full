@@ -151,6 +151,98 @@ static void whose_arm_it_is(void)
     arms_free(&some);
 }
 
+/* ---- What is done quicker than one by one, and has to come out the same ---- */
+
+static void by_her_trunk(void)
+{
+    static const double STEP = 0.035;                        /* m */
+    const struct matrix *built_places;
+    struct sorted s;
+    int differs = 0, by_it = 0, all = 0;
+    pose_take(&her, &NOTHING_MOVES, 0, &pose), pose_place(&her, (struct spot){ 0 }, &pose);
+    built_places = pose.places;
+    sorted_begin(&s, &her);
+    struct trunk trunk = trunk_of(&s, built_places);
+    for (double x = -0.3; x < 0.3; x += STEP) for (double y = 1; y < 1.6; y += STEP) for (double z = -0.2; z < 0.3; z += STEP) {
+        const struct vector at = { (float)x, (float)y, (float)z };
+        bool is = false;
+        double share[3];
+        for (int t = 0; t < trunk.count && !is; t++) is = long_is(way_to_triangle(vec_is(at.x, at.y, at.z), trunk.all[t].corners[0], trunk.all[t].corners[1], trunk.all[t].corners[2], share)) < CLEAR;
+        differs += is != is_by_trunk(at, &trunk), by_it += is, all++;
+    }
+    printf("%d of %d places are by her trunk of %d triangles\n", by_it, all, trunk.count);
+    check(!differs && by_it && by_it < all, "what is by her trunk is so whether its triangles are looked at in groups or one by one");
+    free(trunk.all), free(trunk.groups);
+    sorted_free(&s);
+}
+static void by_a_lonely_triangle(void)                      /* each has to count, wherever in its group it is */
+{
+    enum { COUNT = 40 };
+    struct of_trunk all[COUNT];
+    int found = 0, beside = 0;
+    for (int t = 0; t < COUNT; t++) all[t] = with_box(vec_is(t, 0, 0), vec_is(t + 0.1, 0, 0), vec_is(t, 0.1, 0));    /* a metre from one to the next */
+    struct trunk trunk = { all, COUNT };
+    put_in_groups(&trunk);
+    for (int t = 0; t < COUNT; t++) found += is_by_trunk((struct vector){ (float)t, 0, 0.02f }, &trunk), beside += is_by_trunk((struct vector){ (float)t + 0.5f, 0, 0 }, &trunk);
+    check(found == COUNT && !beside, "of triangles far from one another each is found, and nothing between them");
+    free(trunk.groups);
+}
+static float by_chance(void) { static uint32_t so_far = 1; so_far = so_far * 1664525u + 1013904223u; return (float)(so_far >> 8) / (float)(1 << 24); }    /* 0 to 1, the same in each run */
+static void neighbours_pull(void)
+{
+    const struct cage_size s = { 5, 4, 3 };
+    enum { NODES = 60, FIRST = 20 };
+    static several x[NODES], to[NODES];
+    static double plain[NODES];
+    several products;
+    double sum = 0;
+    for (int n = 0; n < NODES; n++) for (int k = 0; k < SEVERAL; k++) x[n][k] = by_chance();
+    for (int z = 0; z < s.deep; z++) for (int y = 0; y < s.high; y++) for (int c = 0; c < s.wide; c++) {    /* from each to the next in each way, and back */
+        const int n = cage_node(s, c, y, z), next[3] = { c + 1 < s.wide ? n + 1 : n, y + 1 < s.high ? n + s.wide : n, z + 1 < s.deep ? n + s.wide * s.high : n };
+        for (int k = 0; k < 3; k++) { const double by = SMOOTH * (x[n][2] - x[next[k]][2]); plain[n] += by, plain[next[k]] -= by; }
+    }
+    const struct wishes none = { NULL, 0, s };
+    pulled_by(&none, x, to, FIRST, products);
+    bool same = true;
+    for (int n = 0; n < NODES; n++) same = same && to[n][2] == plain[n], sum += n >= FIRST ? x[n][2] * plain[n] : 0;
+    check(same && products[2] == sum, "each node is pulled by those beside it as if they came one after another, to the last digit");
+}
+static void filled_in(void)
+{
+    enum { WIDE = 9, ALL = 9 * 7 };
+    const struct wrap w = { .wide = WIDE, .high = 7 };
+    float of[ALL], was[ALL];
+    bool these[ALL], even = true, kept = true;
+    for (int n = 0; n < ALL; n++) was[n] = of[n] = by_chance(), these[n] = n % WIDE > 2 && n % WIDE < 7 && n / WIDE != 3;
+    fill(&w, of, these);
+    for (int n = 0; n < ALL; n++) if (these[n]) even = even && of[n] == mean_beside(&w, of, n % WIDE, n / WIDE); else kept = kept && of[n] == was[n];
+    check(even && kept, "what is filled in is the mean of what is round it, and the rest stays");
+}
+static void each_bone_for_itself(void)
+{
+    static int THESE[] = { SPINE, LEFT_INNER, COLLAR, RIGHT_ROOT, RIGHT_INNER, PELVIS };
+    enum { COUNT = sizeof THESE / sizeof *THESE };
+    const int nodes_here = cage_nodes(size), from = size.wide * size.high;
+    struct sorted s;
+    bool same = true, *asked = room_for(BONES, sizeof *asked);
+    sorted_begin(&s, &her);
+    const struct wishes w = take_wishes(&s, size, cage.points, cage.point_count, asked);
+    const struct asked_bones some = { THESE, COUNT };
+    several *asks = asks_of(&s, &w, &some), *beside = room_for((size_t)(COUNT / SEVERAL + 1) * nodes_here, sizeof *beside);
+    for (int b = 0; b < COUNT; b += SEVERAL) find_shares(&w, shares_for(asks, size, b), shares_for(beside, size, b), from);
+    double most = 0;
+    for (int b = 0; b < COUNT; b++) {
+        const struct asked_bones one = { &THESE[b], 1 };
+        several *its = asks_of(&s, &w, &one), *alone = room_for(nodes_here, sizeof *alone);
+        find_shares(&w, its, alone, from);
+        for (int n = 0; n < nodes_here; n++) same = same && !memcmp(&alone[n][0], &shares_for(beside, size, b)[n][b % SEVERAL], sizeof(double)), most = fmax(most, alone[n][0]);
+        free(its), free(alone);
+    }
+    check(same && most > 0.5, "what a node goes with a bone comes out the same alone and beside others");
+    free(asks), free(beside), free(asked), free(w.of);
+    sorted_free(&s);
+}
+
 /* ---- What is drawn of her ---- */
 
 static void only_what_is_hers(void)
@@ -186,6 +278,11 @@ int main(void)
     her_arms();
     softer_outwards();
     whose_arm_it_is();
+    by_her_trunk();
+    by_a_lonely_triangle();
+    neighbours_pull();
+    filled_in();
+    each_bone_for_itself();
     only_what_is_hers();
     soft_cage_free(&cage);
     strcpy(bones[LEFT_INNER].name, "Skn_L_Other_01"), strcpy(bones[LEFT_OUTER].name, "Skn_L_Other_04"), strcpy(bones[RIGHT_INNER].name, "Skn_R_Other_01");

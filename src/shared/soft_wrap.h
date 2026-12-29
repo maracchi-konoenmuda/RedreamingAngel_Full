@@ -19,5 +19,17 @@ void wrap_free(struct wrap *w);
 
 struct vector wrap_seen(const struct wrap *w, struct vector built);    /* x, y: in columns; z: m from the pillar */
 struct vector wrap_built(const struct wrap *w, struct vector seen);
-/* The least height of a spot between four columns: whichever way the square between them is cut into two triangles. of: one number of each column */
-float wrap_between(const struct wrap *w, const float *of, float x, float y);
+
+/* The least height of a spot between four columns: whichever way the square between them is cut into two triangles. Which corners count for it hangs on the spot alone, and is worked out once.
+ * Cut from the first corner to the last: by way of the middle one, on that side of the cut on which the spot lies. Cut the other way: from one corner to two others. */
+struct spanned {
+    uint16_t column, last, middle, from, to[2];              /* column: the first of the four. There are some 1500 in all; and the shorter this is, the quicker a hundred thousand of them are read */
+    float to_middle, to_last, by[2];                         /* so much of each of these ways */
+};
+struct spanned spanned_of(const struct wrap *w, float x, float y);
+static inline float spanned_at(const struct spanned *b, const float *of)    /* of: one number of each column */
+{
+    const float first = of[b->column], middle = of[b->middle], from = of[b->from];
+    const float one = first + b->to_middle * (middle - first) + b->to_last * (of[b->last] - middle), other = from + b->by[0] * (of[b->to[0]] - from) + b->by[1] * (of[b->to[1]] - from);
+    return one < other ? one : other;
+}
