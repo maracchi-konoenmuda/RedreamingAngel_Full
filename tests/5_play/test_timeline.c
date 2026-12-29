@@ -10,9 +10,9 @@ enum { NAMES_FROM = 46, NAMES_TO = 70, SIGNS_FROM = 73, SIGNS_TO = 84, ON_NAMES 
 /* The spec's table, and for each section its first and last frame at 60 a second, worked out by hand with fractions. */
 #define CLIP "game's clip accepted, its way out open"
 static const struct in_spec { int first, last; double from; const char *name, *accepted; int first_frame; const char *first_time; int last_frame; const char *last_time; } SPEC[] = {
-    { 1, 8, 0.11, "Intro", "open", 7, "0:00.12", 745, "0:12.42" },
-    { 9, 16, 12.42, "Verse 1", "open", 746, "0:12.43", 1483, "0:24.72" },
-    { 17, 24, 24.72, "Verse 1, second half", "open", 1484, "0:24.73", 2221, "0:37.02" },
+    { 1, 8, 0.11, "Intro", "accepted", 7, "0:00.12", 745, "0:12.42" },
+    { 9, 16, 12.42, "Verse 1", "accepted", 746, "0:12.43", 1483, "0:24.72" },
+    { 17, 24, 24.72, "Verse 1, second half", "accepted", 1484, "0:24.73", 2221, "0:37.02" },
     { 25, 28, 37.03, "Pre-chorus 1", "open", 2222, "0:37.03", 2591, "0:43.18" },
     { 29, 32, 43.19, "Build 1", "okayish", 2592, "0:43.20", 2960, "0:49.33" },
     { 33, 48, 49.34, "Chorus 1", "open", 2961, "0:49.35", 4437, "1:13.95" },
