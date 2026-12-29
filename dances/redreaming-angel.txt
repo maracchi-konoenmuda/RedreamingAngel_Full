@@ -767,10 +767,14 @@ change     848-944    Dracaene   head       look audience right 14 up 4 comes 16
 change     998-1046   Dracaene   head       look audience right 15 up 4 comes 12 goes 12
 change     1120-1204  Dracaene   head       look audience left 24 up 4 comes 16 goes 14
 change     1222-1294  Dracaene   head       look audience right 34 up 6 comes 18 goes 18
-change     1268-1350  Dracaene   head       look audience right 20 up 6 comes 10 goes 16
+# As the other two present her she plays the innocent, as if she did not know what they mean: the head goes away and to the side, and the eyes come back to the audience. The same behind her hand after the shot.
+change     1268-1350 Dracaene  head       look audience right 28 up 4 comes 10 goes 16
+change     1272-1352 Dracaene  head       turn -9 own-front comes 14 goes 14
 change     1464-1530  Dracaene   head       look audience left 16 up 4 comes 14 goes 16
 change     1842-1912  Dracaene   head       look audience left 26 up 8 comes 18 goes 14
-change     1890-2024  Dracaene   head       look audience left 42 up 8 comes 16 goes 26
+change     1890-2004 Dracaene  head       look audience left 42 up 8 comes 16 goes 10
+change     1996-2068 Dracaene  head       look audience left 20 up 2 comes 10 goes 26
+change     1998-2064 Dracaene  head       turn 7 own-front comes 12 goes 22
 change     2096-2150  Dracaene   head       look audience up 13
 change     2196-2262  Dracaene   head       look audience up 13 comes 24
 

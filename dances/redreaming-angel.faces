@@ -65,7 +65,10 @@ made  sweet     Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R
 made  sweeter   Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Mth_Down 0.3  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_LowlidUp 1
 made  knowing   Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 0.8  shape Fac_Mth_L_Out 0.5  shape Fac_Mth_R_Out 0.4  shape Fac_Ebr_L_Relax 0.8  shape Fac_Ebr_R_Relax 0.8  shape Fac_Eye_HalfClose 0.4  shape Fac_Eye_LowlidUp 0.4
 made  innocent  Facial_Idle   never-angry  shape Fac_Mth_L_Up 0.5  shape Fac_Mth_R_Up 0.5  shape Fac_Mth_L_In 0.5  shape Fac_Mth_R_In 0.5  shape Fac_Ebr_L_Up 0.9  shape Fac_Ebr_R_Up 0.9  shape Fac_Eye_L_Open 0.7  shape Fac_Eye_R_Open 0.7
-made  pleading  Facial_Idle   never-angry  shape Fac_Mth_L_Up 0.3  shape Fac_Mth_R_Up 0.3  shape Fac_Mth_L_In 0.7  shape Fac_Mth_R_In 0.7  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Ebr_L_Sad 0.6  shape Fac_Ebr_R_Sad 0.6  shape Fac_Eye_L_Open 0.8  shape Fac_Eye_R_Open 0.8
+# Her game: when it suits her she is a little girl who does not quite understand what is being said. The smile goes, the mouth is tiny, the brow worried, and
+# the eyes are earnest. It comes under a slow blink, with the head turned away and to the side and the eyes on the audience all the while.
+made  who-me    Facial_Idle   never-angry  shape Fac_Mth_Aa1 0.2  shape Fac_Mth_L_In 0.7  shape Fac_Mth_R_In 0.7  shape Fac_Ebr_L_Sad 0.95  shape Fac_Ebr_R_Sad 0.95  shape Fac_Eye_Sad 0.5  shape Fac_Eye_L_Open 0.2  shape Fac_Eye_R_Open 0.2
+made  not-me    Facial_Idle   never-angry  shape Fac_Mth_L_In 0.9  shape Fac_Mth_R_In 0.9  shape Fac_Ebr_L_Sad 0.9  shape Fac_Ebr_R_Sad 0.9  shape Fac_Ebr_L_Up 0.5  shape Fac_Ebr_R_Up 0.5  shape Fac_Eye_L_Open 0.6  shape Fac_Eye_R_Open 0.6
 
 # ---- All along: plain faces, so that nobody is without one. Everything below is laid over them ----
 # A part has its first and last frame. Its other words:
@@ -166,8 +169,9 @@ dancer       Dracaene
 
 # ---- Verse 1, and its second half up to the bow ----
 # Dracaene goes between a knowing smile and a played innocence through the solo. Behind the heart she shuts her eyes in a smile as her head goes over, and
-# peeks out of it with large ones. Eldreda is composed, now keen, now a little proud, and her small smile comes and goes. Lindverne laughs. They blink as a
-# move begins or the head goes over. In the bow, with the heads down, Eldreda and Dracaene have their eyes shut; Lindverne looks at the audience.
+# peeks out of it with large ones. While the other two present her as the one who leads she looks as if she did not know why, and after her shot as if it had
+# not been her. Eldreda is composed, now keen, now a little proud, and her small smile comes and goes. Lindverne laughs. They blink as a move begins or the
+# head goes over. In the bow, with the heads down, Eldreda and Dracaene have their eyes shut; Lindverne looks at the audience.
 # The moments are those of the dancers in the video, the faces themselves are Claude's choice.
 part         746-2220
 lives        MC_Idle_Loop 0
@@ -243,8 +247,10 @@ dancer       Dracaene
   face     1112   innocent
   face     1148   sweet
   face     1232   knowing
-  face     1290   pleading
-  face     1366   sweeter
+  comes    10
+  face     1274   who-me
+  comes    18
+  face     1346   sweeter
   face     1428   innocent
   face     1466   sweet
   face     1540   innocent
@@ -254,10 +260,13 @@ dancer       Dracaene
   face     1836   sweet
   face     1908   innocent
   face     1952   knowing
-  face     2004   sweet
-  face     2070   sweeter
+  comes    8
+  face     1998   not-me
+  comes    18
+  face     2046   sweeter
   face     2146   tender
   shut     700-741 10 10 9
+  shut-calm 1276-1288 6 9 13
   shut     1398-1430 8 9 9
   shut     1694-1722 7 8 9
   blink    905 1117 1272 1461 1618 1836 1998
