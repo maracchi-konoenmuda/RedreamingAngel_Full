@@ -197,3 +197,12 @@ bool dance_changes_settle(struct dance_text *t, char why[REASON_ROOM])
     }
     return true;
 }
+
+bool dance_changes_one(const struct dance_text *t, const char *said, struct change_text *c, char why[REASON_ROOM])
+{
+    *c = (struct change_text){ 0 };
+    if (strlen(said) >= CHANGE_ROOM) return refuse(why, "this is too long; 255 letters are the most.");
+    strcpy_s(c->said, CHANGE_ROOM, said);
+    const char *fault = settle(t, c);
+    return !fault || refuse(why, "%s", fault);
+}

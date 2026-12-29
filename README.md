@@ -120,7 +120,7 @@ puts right what no body can do, in all frames at once: a jump that is pulled bac
 
     .\build\wish.exe --open --text my.txt --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 
-stays open while somebody writes lines `change` in that text, and `.\build\wish.exe --text my.txt` says about a second later which frames go otherwise by now, or why a line cannot be. More in [`src/2_wish/`](src/2_wish/README.md).
+stays open while somebody writes lines `change` in that text, and `.\build\wish.exe --text my.txt` says about a second later which frames go otherwise by now, or why a line cannot be. With `--solve` it finds the numbers of a line by the dancer in the video, and with `--pictures` it shows both on one sheet. More in [`src/2_wish/`](src/2_wish/README.md).
 
 ## Getting arms out of the clothes
 

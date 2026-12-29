@@ -6,6 +6,7 @@
  * The one that stays open and the one that is called talk by a named pipe, which nobody on another computer can open. A call is its words, one to a line; the answer is what it prints. */
 #include "at_work.h"
 #include "even.h"
+#include "numbers.h"
 #include "pictures.h"
 #include <windows.h>
 #include <locale.h>
@@ -33,7 +34,7 @@ static void say(const char *form, ...)
 
 /* ---- The one that stays open ---- */
 
-struct call { char more[8 * CHANGE_ROOM]; const wchar_t *into; bool closes; struct pictures_asked pictures; };
+struct call { char more[(MOST_SOLVED + 16) * (CHANGE_ROOM + 8)], solves[MOST_SOLVED][CHANGE_ROOM]; int solve_count; const wchar_t *into; bool closes; struct pictures_asked pictures; };
 
 static bool take_who(const wchar_t *name, uint32_t *who)
 {
@@ -55,16 +56,23 @@ static bool take_pictures(const wchar_t *word, const wchar_t *next, struct pictu
 static bool take_call(wchar_t *words, struct call *c, char *why)
 {
     wchar_t *rest = NULL;
-    *c = (struct call){ .pictures.of = { NO_FRAME, NO_FRAME } };
+    memset(c, 0, sizeof *c);
+    c->pictures.of = (struct frames){ NO_FRAME, NO_FRAME };
     for (wchar_t *word = wcstok_s(words, L"\n", &rest); word; word = wcstok_s(NULL, L"\n", &rest)) {
-        const bool is_line = !wcscmp(word, L"--line"), is_into = !wcscmp(word, L"--into");
+        const bool is_line = !wcscmp(word, L"--line"), is_into = !wcscmp(word, L"--into"), solves = !wcscmp(word, L"--solve");
         if (!wcscmp(word, L"--close")) { c->closes = true; continue; }
         wchar_t *next = wcstok_s(NULL, L"\n", &rest);
-        if (!next || (!is_line && !is_into && !take_pictures(word, next, &c->pictures))) return refuse(why, "\"%ls %ls\" is not understood.", word, next ? next : L"");
-        if (!is_line && !is_into) continue;
+        if (!next || (!is_line && !is_into && !solves && !take_pictures(word, next, &c->pictures))) return refuse(why, "\"%ls %ls\" is not understood.", word, next ? next : L"");
+        if (!is_line && !is_into && !solves) continue;
         if (is_into) { c->into = next; continue; }
         char line[CHANGE_ROOM];
         if (!WideCharToMultiByte(CP_UTF8, 0, next, -1, line, sizeof line, NULL, NULL) || strlen(c->more) + strlen(line) + 2 > sizeof c->more) return refuse(why, "the lines that are tried are too long.");
+        if (solves) {
+            const char *from = strncmp(line, "change ", 7) ? line : line + 7;
+            if (c->solve_count == MOST_SOLVED) return refuse(why, "too many lines are to be solved; %d are the most.", MOST_SOLVED);
+            strcpy_s(c->solves[c->solve_count++], CHANGE_ROOM, from + strspn(from, " "));
+            continue;
+        }
         strcat_s(c->more, sizeof c->more, line);
         strcat_s(c->more, sizeof c->more, "\n");
     }
@@ -81,13 +89,31 @@ static void say_others(void)
     say(any ? "\n" : "nothing goes otherwise\n");
 }
 
+/* Finds the numbers of the lines in question and puts these behind the others that are tried, so that all that follows shows them. */
+static bool solve(struct call *c, char *why)
+{
+    static struct numbers found;
+    static char more[sizeof c->more];
+    char *lines[MOST_SOLVED];
+    const double began = omp_get_wtime();
+    for (int k = 0; k < c->solve_count; k++) lines[k] = c->solves[k];
+    if (!at_work_again(&work, c->more, why)) return false;    /* they come behind all others, as these now are */
+    if (!numbers_find(&work, lines, c->solve_count, &found, why)) return false;
+    strcpy_s(more, sizeof more, c->more);
+    for (int k = 0; k < found.count; k++) { say("%s\n", found.lines[k]); strcat_s(more, sizeof more, found.lines[k]); strcat_s(more, sizeof more, "\n"); }
+    say("%s\n%d ways were tried in %.0f ms\n", found.says, found.tried, (omp_get_wtime() - began) * 1000);
+    strcpy_s(c->more, sizeof c->more, more);
+    return true;
+}
+
 static bool answer(wchar_t *words, bool *closes)
 {
-    struct call c;
+    static struct call c;
     char why[REASON_ROOM];
     if (!take_call(words, &c, why)) { say("%s\n", why); return false; }
     if ((*closes = c.closes)) { say("closed\n"); return true; }
     if (c.pictures.path) pictures_begin(&work, &c.pictures);
+    if (c.solve_count && !solve(&c, why)) { say("%s\n", why); return false; }
     const bool right = at_work_again(&work, c.more, why);
     if (!right) say("%s\n", why);
     say_others();
@@ -184,6 +210,7 @@ int wmain(int count, wchar_t **word)
     if (!right || !text || (opens && !words.section)) {
         printf("wish --open --text <file> --dance <file> [--data <folder>] [--frames <first>-<last>] <section>\n  stays open for whoever writes lines \"change\" in that text; the dance is the one that carry.exe made\n"
                "wish --text <file> [--line \"change ...\"]... [--into <folder>]\n  what the text makes of it now, with these lines behind all others if any are named\n"
+               "  [--solve \"change ... turn ? left ...\"]... finds the numbers for each ? that bring her nearest to the dancer in the video, and shows the lines with them\n"
                "  [--pictures <file.png> [--shown <first>-<last>] [--who <name>]... [--side front|left|right|back|top] [--each <n>]]\n  and a sheet of pictures: the video, ours from its camera, and ours from a side\nwish --text <file> --close\n");
         return 1;
     }

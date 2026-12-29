@@ -170,6 +170,7 @@ bool dance_hangs_take(struct dance_text *text, const char *word, const char *sai
 /* The same for the changes. line: its number in the text. */
 bool dance_changes_take(struct dance_text *text, const char *word, const char *said, int line, const char **fault);
 bool dance_changes_settle(struct dance_text *text, char why[REASON_ROOM]);    /* once all lines are read */
+bool dance_changes_one(const struct dance_text *text, const char *said, struct change_text *line, char why[REASON_ROOM]);    /* what stands behind the word "change", of a line that is not in the text */
 bool dance_changes_when(const struct dance_text *text, const char **said, struct frames *frames, int *move);    /* frames, bars and beats, or a move in quotes; said goes on behind it */
 int dance_changes_dancer(const struct dance_text *text, const char *name);                                    /* -1 if nobody is called so */
 

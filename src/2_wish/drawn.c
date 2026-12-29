@@ -96,13 +96,22 @@ static struct matrix enlarged(struct matrix m, double larger, double x, double z
     return m;
 }
 
+void drawn_pose(const struct at_work *w, int her, const struct moves *goes, int nth, int frame, struct pose *pose)
+{
+    const struct dancer *d = &w->all.dancers[her];
+    const struct clip *clip = &d->dances[0].clip;
+    pose_take(&d->characters[0], clip, frame / (double)clip->rate, pose);
+    for (int b = 0; nth >= 0 && nth < goes->frames && b < goes->bones; b++) {
+        if (goes->places[b]) { const struct vec v = goes->places[b][nth]; pose->placed[b].position = (struct vector){ (float)v.x, (float)v.y, (float)v.z }; }
+        if (goes->turns[b]) { const struct quat q = goes->turns[b][nth]; pose->placed[b].turn = (struct turn){ (float)q.x, (float)q.y, (float)q.z, (float)q.w }; }
+    }
+}
+
 /* What no change moves, such as her face and what swings, is as the dance has it that was carried over. */
 struct drawn_poses drawn_take(const struct at_work *w, int her, const int *frames, int count, double larger)
 {
     const struct dancer *d = &w->all.dancers[her];
     const struct character *c = &d->characters[0];
-    const struct clip *clip = &d->dances[0].clip;
-    const struct moves *goes = &w->goes[her];
     const int joints = joints_of(c), *is = w->lines.works[her][0].body.s.is;
     struct drawn_poses p = { room_for((size_t)count * 2 * joints + 1, sizeof *p.joints), room_for((size_t)count * 2 * c->shape_count + 1, sizeof *p.shapes), room_for((size_t)count * 2 * c->bone_count + 1, sizeof *p.places) };
     int n;
@@ -112,12 +121,7 @@ struct drawn_poses drawn_take(const struct at_work *w, int her, const int *frame
         if (!pose_create(c, &pose)) stop_for_memory();
 #pragma omp for schedule(static)
         for (n = 0; n < count; n++) {
-            const int f = frames[n] - w->first;
-            pose_take(c, clip, frames[n] / (double)clip->rate, &pose);
-            for (int b = 0; f >= 0 && f < goes->frames && b < goes->bones; b++) {
-                if (goes->places[b]) { const struct vec v = goes->places[b][f]; pose.placed[b].position = (struct vector){ (float)v.x, (float)v.y, (float)v.z }; }
-                if (goes->turns[b]) { const struct quat q = goes->turns[b][f]; pose.placed[b].turn = (struct turn){ (float)q.x, (float)q.y, (float)q.z, (float)q.w }; }
-            }
+            drawn_pose(w, her, &w->goes[her], frames[n] - w->first, frames[n], &pose);
             pose_place(c, (struct spot){ d->text->mark_x, d->text->mark_z, 0 }, &pose);
             const struct matrix *left = &pose.places[is[on_side(FOOT, LEFT)]], *right = &pose.places[is[on_side(FOOT, RIGHT)]];
             const double x = (left->row[0][3] + right->row[0][3]) / 2, z = (left->row[2][3] + right->row[2][3]) / 2;
