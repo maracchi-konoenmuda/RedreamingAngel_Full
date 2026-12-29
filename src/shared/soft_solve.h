@@ -5,4 +5,4 @@
 #pragma once
 #include "soft_at.h"
 
-void soft_solve(struct soft_at *s);                          /* s->steps and s->left: room for all frames. No other row that is written into has to be there */
+bool soft_solve(struct soft_at *s);                          /* s->steps and s->left: room for all frames. No other row that is written into has to be there. False if there is no memory for it */

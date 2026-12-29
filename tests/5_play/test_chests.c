@@ -161,14 +161,54 @@ static void comes_beside_the_picture(const wchar_t *data)
     check(before == 1 && near_to(beside.front[0], chest_front() - PRESSES, SEEN_TO), "until it is as deep as the arm lies in it");
 }
 
+/* ---- In dances that take long to be worked out. Nothing moves in them, so their files are small ---- */
+
+static int done_as_number(int nth)                           /* 0 if it is not there yet */
+{
+    int number = 0;
+    const char *said = nth_shown("chest Eldreda gives ", nth);
+    if (said) sscanf(said, "chest Eldreda gives %*f done as number %d", &number);
+    return number;
+}
+static void with_a_dance_of(const wchar_t *data, uint32_t frames)
+{
+    still_for = frames;
+    write_legged(data, ELDREDA, 1);
+    her_chest_gives(data, 1);
+}
+/* She has three outfits. The thread may already be at the first as the keys are pressed. */
+static void what_she_wears_comes_first(const wchar_t *data)
+{
+    with_a_dance_of(data, 20000);
+    show("chests-changed", data, "0" SMALL "0 key F6\n0 key F2\n0 key F2\n0 chests\n");
+    const int number = done_as_number(0);
+    if (number != 1 && number != 2) printf("it was done as number %d\n", number);
+    check(number == 1 || number == 2, "the outfit that she has changed into is worked out before the one that she passed over");
+}
+/* More frames than any computer has memory for. */
+static void without_memory(const wchar_t *data)
+{
+    with_a_dance_of(data, 2000000000);
+    show("chests-no-memory", data, "0" SMALL "0 key F6\n1" LARGE "1 picture 0\n1 write\n1 chests\n");
+    const struct seen_camera c = camera_written(0);
+    const struct moment m = moment_written(0);
+    struct picture p = open_picture("0");
+    const double *hips = m.her[ELDREDA].hips;
+    const enum color before = color_at(&p, &c, hips[0] - chest_front() + PRESSES / 2, hips[1] + ON_SPINE[SPINE].at[1] + ARM_UP, hips[2]);
+    check(strstr(shown, "no memory for how a chest gives way: ") && said_to_give(0) == 0, "if there is no memory for it the viewer says so");
+    check(before != NONE, "and goes on, and draws her as without");
+    free(p.pixels);
+}
+
 /* The viewer is left while it is still being worked out. */
 static void left_early(const wchar_t *data)
 {
     static const DWORD SOON = 30000;                         /* ms; far more than the viewer takes to start on a busy computer, and far less than a run that hangs */
-    her_chest_gives(data, 1);
+    with_a_dance_of(data, 100000);
     const DWORD began = GetTickCount();
-    show("chests-left", data, "0 card real\n0 chests\n");
+    show("chests-left", data, "0" SMALL "0 card real\n0.5 chests\n");
     check(said_to_give(0) == 0, "the test itself: it is not there yet");
+    check(strstr(shown, "left while a chest was still being worked out") != NULL, "and what it still looks at is left alone, as the program ends without it");
     check(GetTickCount() - began < SOON, "who leaves the viewer meanwhile does not wait for it");
 }
 
@@ -182,6 +222,8 @@ int main(void)
     as_the_dance_ends(data);
     as_she_is_driven_away(data);
     comes_beside_the_picture(data);
+    what_she_wears_comes_first(data);
     left_early(data);
+    without_memory(data);
     return finish();
 }

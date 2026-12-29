@@ -13,7 +13,7 @@ struct soft_chest *soft_chest_begin(const struct character *her);    /* NULL if 
 void soft_chest_end(struct soft_chest *c);                   /* NULL: nothing to do */
 const struct soft_cage *soft_chest_cage(const struct soft_chest *c);    /* its nodes as she was built, and which drawn points go with them */
 
-/* clip: her dance in that outfit. of: in its frames; those before and after it are cut off, and nothing gives way in them. c has to stay as long as what comes back. */
+/* clip: her dance in that outfit. of: in its frames; those before and after it are cut off, and nothing gives way in them. c has to stay as long as what comes back. NULL if there is no memory for so many frames. */
 struct soft_goes;
 struct soft_goes *soft_chest_solve(const struct soft_chest *c, const struct clip *clip, struct frames of);
 void soft_goes_end(struct soft_goes *g);                     /* NULL: nothing to do */

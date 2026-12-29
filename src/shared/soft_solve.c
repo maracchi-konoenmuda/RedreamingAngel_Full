@@ -63,31 +63,38 @@ static bool do_stage(void *with, int stage, int which)
     if (stage == SOFT_IN_TIME) { float *was = s->goes; s->goes = s->spare, s->spare = was; }
     return true;
 }
-static void solve_in_c(struct soft_at of)
+static bool solve_in_c(struct soft_at of)                    /* false if there is no memory for it */
 {
     struct soft_at *s = &of;
     const int part = s->frames < FRAMES_IN_C ? s->frames : FRAMES_IN_C;
     uint64_t *left = s->left;
     uint16_t *steps = s->steps;
-#define MAKE_ROOM(type, name, count) s->name = room_for(count, sizeof *s->name);
+    const size_t all = (size_t)s->frames * s->columns;
+    bool room = true;
+#define MAKE_ROOM(type, name, count) room = (s->name = room_if_any(count, sizeof *s->name)) != NULL && room;
     SOFT_OF_PART(MAKE_ROOM, part)
-    s->goes = room_for((size_t)s->frames * s->columns, sizeof *s->goes), s->spare = room_for((size_t)s->frames * s->columns, sizeof *s->spare), s->most = room_for((size_t)s->frames * s->columns, sizeof *s->most);
-    memset(left, 0, s->frames * sizeof *left), memset(steps, 0, (size_t)s->frames * s->columns * sizeof *steps);
-    soft_run(begin_part, do_stage, s, s->frames, part);
+    MAKE_ROOM(float, goes, all)
+    MAKE_ROOM(float, spare, all)
+    MAKE_ROOM(float, most, all)
+    if (room) {
+        memset(left, 0, s->frames * sizeof *left), memset(steps, 0, all * sizeof *steps);
+        soft_run(begin_part, do_stage, s, s->frames, part);
+    }
 #define GIVE_BACK(type, name, count) free(s->name);
     SOFT_OF_PART(GIVE_BACK, part)
     free(s->goes), free(s->spare), free(s->most);
+    return room;
 }
 
-void soft_solve(struct soft_at *s)
+bool soft_solve(struct soft_at *s)
 {
     const struct card_asks *asks = s->columns <= SOFT_COLUMNS_ON_CARD ? card() : NULL;
     if (asks) {
         card_is_asked();
         const bool right = asks->chest_solve(s);
         card_has_answered();
-        if (right) return;
+        if (right) return true;
         card_failed();
     }
-    solve_in_c(*s);
+    return solve_in_c(*s);
 }

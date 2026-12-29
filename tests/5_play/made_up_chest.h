@@ -103,10 +103,12 @@ static void put_chest_parts(uint32_t first, uint32_t glass)
 
 /* The back of the arm lies PRESSES behind where her chest is furthest out, but for the first frames of the dance: then it is held before her. */
 enum { LIES_FROM = 40 };
+static uint32_t still_for;    /* frames; if it is not 0 her dance is so long and nothing moves in it, which takes no more room in the file */
 static const double HELD_OFF = 0.3;    /* m */
 static void put_arm_on_chest(uint32_t first)
 {
+    const int keys = still_for ? 1 : DANCE_FRAMES;
     const double *upper = ON_SPINE[UPPER_LEFT].at;
-    put_track(0, first + FORE_LEFT, DANCE_FRAMES);
-    for (int i = 0; i < DANCE_FRAMES; i++) put_floats(3, (double[]){ ARM_LONG / 2 - upper[0], ARM_UP - upper[1], chest_front() - PRESSES + ARM_THICK + (i < LIES_FROM ? HELD_OFF : 0) - upper[2] });
+    put_track(0, first + FORE_LEFT, (uint32_t)keys);
+    for (int i = 0; i < keys; i++) put_floats(3, (double[]){ ARM_LONG / 2 - upper[0], ARM_UP - upper[1], chest_front() - PRESSES + ARM_THICK + (i < LIES_FROM && !still_for ? HELD_OFF : 0) - upper[2] });
 }

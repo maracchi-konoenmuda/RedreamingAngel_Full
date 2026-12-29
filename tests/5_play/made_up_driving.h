@@ -283,10 +283,11 @@ static uint32_t build_legged(int who, int moonlit, uint32_t goes_with)
 static void build_legged_dance(int who, int moonlit, uint32_t made_for, int turned)
 {
     const struct made_up *her = &MADE_UP[who];
-    begin_dance(made_for, DANCE_FRAMES, moonlit ? 0 : 6 + (swinging ? hanging_tracks(1) : 0) + (soft ? 1 : 0), (uint32_t)moonlit);
+    const uint32_t frames = soft && still_for ? still_for : DANCE_FRAMES, keys = soft && still_for ? 1 : DANCE_FRAMES;
+    begin_dance(made_for, frames, moonlit ? 0 : 6 + (swinging ? hanging_tracks(1) : 0) + (soft ? 1 : 0), (uint32_t)moonlit);
     if (!moonlit) {
-        put_track(0, 1, DANCE_FRAMES);
-        for (int i = 0; i < DANCE_FRAMES; i++) put_floats(3, (double[]){ her->from[0] + her->goes[0] * i / 60, HIPS_HIGH - 2 * BONE_OF_LEG * (1 - cos(ASTRIDE)), her->from[1] + her->goes[1] * i / 60 });
+        put_track(0, 1, keys);
+        for (uint32_t i = 0; i < keys; i++) put_floats(3, (double[]){ her->from[0] + her->goes[0] * i / 60, HIPS_HIGH - 2 * BONE_OF_LEG * (1 - cos(ASTRIDE)), her->from[1] + her->goes[1] * i / 60 });
         put_track(1, 1, 1); put_turn(turned ? -90 : 0);
         for (int foot = 0; foot < 2; foot++) {    /* the thigh, and the foot by as much back, so that it is level */
             double half = (foot ? ASTRIDE : -ASTRIDE) / 2;

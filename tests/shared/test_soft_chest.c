@@ -9,6 +9,7 @@
 #include "../../src/shared/soft_chest.c"
 #include "../../src/shared/soft_solve.c"
 #include "made_up_dancer.h"
+#include <setjmp.h>
 
 /* ---- Her dance: only her left arm moves, without any turn, so that it stays the tube that it was built as ---- */
 
@@ -292,6 +293,21 @@ static void if_the_card_fails(const struct soft_chest *c)
     check(soft_still_in(g, 0).deep > 0.03f && soft_still_in(g, 0).bone && asked == 1, "one behind her ribs is told there too");
     soft_goes_end(g);
 }
+static jmp_buf back;
+static void it_ends(void) { longjmp(back, 1); }
+static void if_there_is_no_memory(const struct soft_chest *c)
+{
+    static struct track still = { { TRACK_POSITION, UPPER, 1 }, (const float *)&AWAY };
+    const struct clip endless = { .rate = RATE, .frames = INT_MAX - 1, .length = 1, .track_count = 1, .tracks = &still };    /* a year of dance: no computer has room for all of its frames */
+    check(!soft_chest_solve(c, &endless, (struct frames){ 0, INT_MAX - 2 }), "if there is no memory for so many frames it says so, and the program goes on");
+    struct soft_at s = c->at;
+    s.frames = INT_MAX - 1;
+    check(!solve_in_c(s), "and so do all cores, if it is only there that it lacks");
+    memory_ends_by(it_ends);
+    if (!setjmp(back)) { room_for(SIZE_MAX / 2, 1); check(false, "there is no such room"); }
+    else check(true, "what cannot go on without memory ends as the program wants it to");
+    memory_ends_by(NULL);
+}
 
 /* Triangles of some 3 cm, which go straight across a dent: only each fourth point of her is a corner. And arms of very many. */
 static void draw_her_coarsely(void)
@@ -331,6 +347,7 @@ int main(int count, char **word)
 
     draw_her_coarsely();
     c = soft_chest_begin(&her);
+    if_there_is_no_memory(c);
     node_count = cage_nodes(c->cage.size), column_count = c->at.columns;
     goes = realloc(goes, node_count * sizeof *goes), then = realloc(then, node_count * sizeof *then), before_then = realloc(before_then, node_count * sizeof *then);
     gives_way(c, "her in triangles of 3 cm");

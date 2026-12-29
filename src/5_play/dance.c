@@ -53,8 +53,8 @@ static void read_dancer(const wchar_t *data, const struct dancer_text *who, stru
     if (defaults->is_there && who->further_outfit) read_dressed(data, who->further_outfit, NULL, NULL, defaults, &d->in[OUTFIT_FURTHER]);
 }
 
-/* How their chests give way to their arms is worked out beside the picture: the default outfits first, unless others are worn meanwhile. */
-static void begin_chests(void)
+/* The default outfits first, unless others are worn meanwhile. */
+void dance_begin_chests(void)
 {
     for (int outfit = 0; outfit < OUTFITS_WORN; outfit++) for (int i = 0; i < text->dancer_count; i++) {
         struct dressed *d = &dancers[i].in[outfit];
@@ -78,7 +78,7 @@ void dance_start(const struct dance_text *of, const wchar_t *data)
     omp_set_nested(1);
     if (private_files_find(data, text->song, path) && !song_open(path, why)) private_files_cannot_use(text->song, why);
     for (int i = 0; i < text->dancer_count; i++) read_dancer(data, &text->dancers[i], &dancers[i]);
-    begin_chests();
+    for (int i = 0; i < text->dancer_count; i++) for (int k = 0; k < OUTFITS_WORN; k++) dancers[i].in[k].chest = NO_CHEST;
 }
 
 bool dance_stop(void)
@@ -318,7 +318,7 @@ void dance_write_chests(void)
     const struct when when = now();
     for (int i = 0; i < text->dancer_count; i++) {
         const struct dressed *d = dressed(i);
-        if (d->is_there && d->chest != NO_CHEST) report_line("chest %s gives %.3f", text->dancers[i].name, gives_by(d) * dancer_dances_by(&dancers[i], &when));
+        if (d->is_there && d->chest != NO_CHEST) report_line("chest %s gives %.3f done as number %d", text->dancers[i].name, gives_by(d) * dancer_dances_by(&dancers[i], &when), chests_nth(d->chest));
     }
 }
 

@@ -93,7 +93,8 @@ static struct seen_by *all_seen(const struct soft_chest *c, const struct clip *c
 {
     const int bones = c->at.bones, trunk = c->cage.trunk;
     const struct character *her = c->cage.her;
-    struct seen_by *seen = room_for((size_t)(of.last - of.first + 1) * bones, sizeof *seen);
+    struct seen_by *seen = room_if_any((size_t)(of.last - of.first + 1) * bones, sizeof *seen);    /* NULL: there is no memory for it */
+    if (!seen) return NULL;
     int f;                                                   /* OpenMP wants it from outside the loop, in C */
 #pragma omp parallel
     {
@@ -122,11 +123,12 @@ struct soft_goes *soft_chest_solve(const struct soft_chest *c, const struct clip
     if (of.last < of.first) return g;
     struct soft_at s = c->at;
     const int frames = s.frames = of.last - of.first + 1, columns = s.columns;
-    struct seen_by *seen = all_seen(c, clip, of);
-    g->steps = room_for((size_t)frames * columns, sizeof *g->steps), g->left = room_for(frames, sizeof *g->left), g->any = room_for(frames, sizeof *g->any);
+    g->steps = room_if_any((size_t)frames * columns, sizeof *g->steps), g->left = room_if_any(frames, sizeof *g->left), g->any = room_if_any(frames, sizeof *g->any);
+    struct seen_by *seen = g->steps && g->left && g->any ? all_seen(c, clip, of) : NULL;
     s.seen = seen, s.steps = g->steps, s.left = g->left;
-    soft_solve(&s);
+    const bool right = seen && soft_solve(&s);
     free(seen);
+    if (!right) { soft_goes_end(g); return NULL; }
     for (int f = 0; f < frames; f++) for (int n = 0; n < columns && !g->any[f]; n++) g->any[f] = g->steps[(size_t)f * columns + n] != 0;
     return g;
 }

@@ -29,6 +29,7 @@ void in_chest_measure(const struct body *b, struct in_chest *in)
     in->bone = room_for(in->frames, sizeof *in->bone);
     in->side = room_for(in->frames, sizeof *in->side);
     struct soft_goes *goes = soft_chest_solve(chest, &b->dance.clip, (struct frames){ 0, in->frames - 1 });
+    if (!goes) stop_for_memory();
     for (int f = 0; f < in->frames; f++) {
         const struct soft_still still = soft_still_in(goes, f);
         in->deep[f] = still.deep, in->bone[f] = still.bone;

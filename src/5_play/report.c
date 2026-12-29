@@ -26,11 +26,13 @@ void report_line(const char *format, ...)
 {
     if (!shown) return;
     va_list values;
+    _lock_file(shown);    /* no other line gets into this one */
     va_start(values, format);
     vfprintf(shown, format, values);
     va_end(values);
     fputc('\n', shown);
     fflush(shown);
+    _unlock_file(shown);
 }
 
 /* This is a program with a window, so it has no console. That of who started it is taken for this one line and let go of again: whoever closes it would end the viewer too. */

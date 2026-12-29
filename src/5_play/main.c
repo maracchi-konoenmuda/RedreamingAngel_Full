@@ -13,6 +13,7 @@
 #include "gpu.h"
 #include "keys.h"
 #include "marks.h"
+#include "memory.h"
 #include "picture.h"
 #include "place.h"
 #include "private_files.h"
@@ -307,10 +308,13 @@ static void run_shown(HWND window)
         if (!next_picture(window)) WaitMessage();
 }
 
+static void without_memory(void) { report_stop("There is not enough memory."); }
+
 int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
 {
     (void)self; (void)before; (void)line; (void)how;
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    memory_ends_by(without_memory);
 
     int count;
     wchar_t **words = CommandLineToArgvW(GetCommandLineW(), &count);
@@ -361,6 +365,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     video_start(text, data);
     find_missing();
     say_what_is_wrong(window);
+    dance_begin_chests();
 
     if (script) run_hidden(window, folder);
     else run_shown(window);
@@ -381,6 +386,9 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     glow_stop();
     floor_stop();
     gpu_stop();
-    if (!all_left) report_leave(0);
+    if (!all_left) {
+        report_line("left while a chest was still being worked out");
+        report_leave(0);
+    }
     return 0;
 }
