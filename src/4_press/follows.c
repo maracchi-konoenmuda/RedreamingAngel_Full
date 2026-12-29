@@ -13,10 +13,10 @@
 #include <string.h>
 
 static const float STUCK = 0.001f;                           /* m; so much of an arm may be left in her, or flesh be behind her bones: an arm is held off her by about as much */
-static const float BETTER = 0.5f;                            /* of what is left in: if a fresh beginning leaves more than that, she does not leap for it */
-static const float CRUMPLED = 0.05f;                         /* of her volume: nor for one that loses so much more of it. Drawn back far, she may come out of it in folds */
-static const float WORSE = 1.25f;                            /* times as much left in as at the last try: then it is worth another soon */
-enum { SOON = 3, SELDOM = 12 };                              /* frames from one try to the next: a beginning takes as long as some twenty frames, and an arm swings by in ten */
+static const float BETTER = 0.7f;                            /* of what is left in: if a fresh beginning leaves more than that, she does not leap for it */
+static const float CRUMPLED = 0.1f;                          /* of her volume: nor for one that loses so much more of it. Drawn back far, she may come out of it in folds */
+static const float WORSE = 1.5f;                             /* times as much as at the last try: then it is worth another at once. So an arm that sweeps by brings some few tries, and no more */
+enum { SELDOM = 12 };                                        /* frames until the next try if it gets no worse: a beginning takes as long as some twenty frames */
 
 struct follows {
     const struct flesh_of *of;
@@ -49,7 +49,7 @@ bool follows_next(struct follows *f, const struct flesh_asked *asked, float (*go
     const float by = stuck_by(told);
     if (by <= STUCK) { f->tried_at = 0; return true; }
     f->since++;
-    if (f->tried_at > 0 && f->since < (by > f->tried_at * WORSE ? SOON : SELDOM)) return true;
+    if (f->tried_at > 0 && by < f->tried_at * WORSE && f->since < SELDOM) return true;
     f->since = 0, f->tried_at = by;
     struct flesh_told by_new;
     if (!f->beside) f->beside = flesh_begin(f->of);
