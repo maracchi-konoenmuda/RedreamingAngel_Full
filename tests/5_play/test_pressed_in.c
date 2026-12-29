@@ -262,7 +262,7 @@ static void flat_flesh(struct pressed_in *p)
         was[i].normal = normal, was[i].tangent = (float4){ t.x, t.y, t.z, 1 };
     }
     memcpy(dress, was, sizeof dress), memcpy(is, was, sizeof is);
-    pressed_in_take(p, FLAT_AND_LEANS / RATE, pose.places);
+    pressed_in_take(p, FLAT_AND_LEANS / RATE, 1, pose.places);
     pressed_in_lay(p, DRESS, pose.places, is);
     const float turned = degrees_between(was[0].normal, is[0].normal), leant = dot(was[0].normal, as_way(was[0].tangent)), leans = dot(is[0].normal, as_way(is[0].tangent));
     printf("pressed nearly flat: turned by %.1f degrees; what is painted leans by %.3f, before by %.3f\n", turned, leans, leant);
@@ -289,7 +289,7 @@ static void beside_one(struct pressed_in *p)
 {
     struct vertex is[ON_DRESS];
     memcpy(is, dress, sizeof is);
-    pressed_in_take(p, ONE_GOES / RATE, pose.places);
+    pressed_in_take(p, ONE_GOES / RATE, 1, pose.places);
     pressed_in_lay(p, DRESS, pose.places, is);
     check(!memcmp(&is[0].position, &dress[0].position, sizeof is[0].position) && degrees_between(dress[0].normal, is[0].normal) > 0.5f, "where a cell only bounds on one that is pressed, nothing goes, but it turns already, or there would be an edge");
 }

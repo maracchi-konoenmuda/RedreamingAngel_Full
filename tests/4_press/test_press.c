@@ -78,8 +78,8 @@ static void gives_way(void)
     check(frames > GOES_AGAIN - COMES - 2 * TAKES && frames < GOES_AGAIN - COMES + 30, "and until it is gone and the flesh is back, half a second at the most");
     check(run_on("dance.txt", "", "", "again") == 0 && same_made("all", "again", IN_DEFAULT_OUTFIT) && same_made("all", "again", IN_THE_OTHER) && same_made("all", "again", IN_THE_FURTHER), "without a section it is the whole dance too; and the same dance gives the same file, byte by byte");
     char command[256];
-    check(run_on("dance.txt", "", "--frames 30-150 all", "early") == 0 && strstr(said, "no arm presses into her") && !strstr(said, "give way, from") && !same_made("all", "early", IN_DEFAULT_OUTFIT), "of frames in which no arm is near yet nothing gives way, as the timeline counts them");
-    sprintf_s(command, sizeof command, "build\\press.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\out\\again --frames 30-150 all >nul 2>&1");
+    check(run_on("dance.txt", "", "--frames 30-110 all", "early") == 0 && strstr(said, "no arm presses into her") && !strstr(said, "give way, from") && !same_made("all", "early", IN_DEFAULT_OUTFIT), "of frames in which no arm is near yet nothing gives way, as the timeline counts them");
+    sprintf_s(command, sizeof command, "build\\press.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\out\\again --frames 30-110 all >nul 2>&1");
     check(system(command) == 0 && same_made("early", "again", IN_DEFAULT_OUTFIT), "a file that is there is replaced");
 }
 /* Frames in the middle, in all of which the arm lies in her. */

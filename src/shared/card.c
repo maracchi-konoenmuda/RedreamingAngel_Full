@@ -14,7 +14,7 @@
 
 static const struct card_asks *library_asks;
 static bool looked;
-static SRWLOCK looks = SRWLOCK_INIT;           /* of these two */
+static SRWLOCK one_by_one = SRWLOCK_INIT;       /* of these two */
 static SRWLOCK waits = SRWLOCK_INIT;
 static int waiting;                          /* how many wait for an answer right now */
 static double asked_at;                      /* s; when the first of these began to */
@@ -61,11 +61,11 @@ static void look_for_it(void)
 
 const struct card_asks *card(void)
 {
-    AcquireSRWLockExclusive(&looks);
+    AcquireSRWLockExclusive(&one_by_one);
     if (!looked) look_for_it();
     looked = true;
     const struct card_asks *asks = library_asks;
-    ReleaseSRWLockExclusive(&looks);
+    ReleaseSRWLockExclusive(&one_by_one);
     return asks;
 }
 
@@ -84,7 +84,7 @@ void card_has_answered(void)
 
 void card_failed(void)
 {
-    AcquireSRWLockExclusive(&looks);
+    AcquireSRWLockExclusive(&one_by_one);
     if (library_asks) goes_on_without(library_asks->went_wrong());
-    ReleaseSRWLockExclusive(&looks);
+    ReleaseSRWLockExclusive(&one_by_one);
 }
