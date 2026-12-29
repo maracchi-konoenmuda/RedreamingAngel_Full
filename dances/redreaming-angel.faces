@@ -274,44 +274,46 @@ dancer       Dracaene
 # ---- Pre-chorus 1, in frames of the timeline ----
 #   from-before   in so many frames it comes out of the face before the part
 #   into-after    and goes into the one after it. Of two parts side by side only one can go over into the other's face
-# Up out of the bow, apart, and Lindverne to the front; the arms fly out twice, two of them spin round, and all three point at their cheeks.
+# Up to 2262 the faces are those that were accepted with Verse 1. Then up out of the bow, apart, and Lindverne to the front; the arms fly out twice, two of them spin round, and all three point at their cheeks.
 part         2221-2591
 counts       frames
 under        MC_Idle_Loop 2221
 from-before  27
 lids         0.12
 dancer       Eldreda
+  face     2240.2 Facial_Happy
   comes    18
-  face     2221   soft
-  face     2286   calm
+  face     2264   soft
+  face     2288   calm
   face     2322   proud
   face     2384   soft
   face     2416   proud
   face     2476   keen
   face     2516   calm
   face     2550   warm
-  blink    2242 2302 2388 2484 2544
+  blink    2254.1 2302 2388 2484 2544
 dancer       Lindverne
+  face     2240.2 Facial_Happy
   comes    18
-  face     2221   glad-l
-  face     2278   bright
+  face     2264   glad-l
+  face     2284   bright
   face     2298   laughs-l
   face     2330   tender
   face     2382   smirk
   face     2412   glad-l
   face     2480   bright
   face     2546   laughs-l
-  blink    2248 2296 2376 2470 2540
+  blink    2244.8 2296 2376 2470 2530
 dancer       Dracaene
+  face     2240.2 Facial_Happy
   comes    18
-  face     2221   tender
-  face     2262   sweet
+  face     2264   sweet
   face     2310   knowing
   face     2384   innocent
   face     2420   sweet
   face     2476   innocent
   face     2546   sweeter
-  blink    2238 2292 2380 2492 2548
+  blink    2242.54 2292 2380 2492 2548
 
 # ---- Build 1, in beats; beat 0 is the first of bar 29 ----
 part         2592-2885
