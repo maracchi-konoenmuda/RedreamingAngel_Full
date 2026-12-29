@@ -38,6 +38,8 @@ static float stands_by(const struct when *when)        /* the share of standing;
     return share * share * (3 - 2 * share);
 }
 
+bool dancer_dances(const struct dancer *d, const struct when *when) { return !d->driven.is_on && stands_by(when) < 1; }
+
 /* Not placed yet: as seen from her mark. Before the first frame of her dance she waits in it. */
 static void take_pose(struct dressed *d, const struct when *when, struct pose *pose)
 {

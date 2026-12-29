@@ -6,6 +6,7 @@
 #pragma once
 #include "dance_text.h"
 #include "drive.h"
+#include "pressed_in.h"
 #include "speaker.h"
 
 void dance_start(const struct dance_text *text, const wchar_t *data);    /* a file that is missing or damaged is told, and the others go on without it */
@@ -42,6 +43,8 @@ void dance_pass(double seconds);          /* so much time has passed */
 const struct character *dance_character(int dancer, enum outfit outfit);    /* NULL without its file */
 enum outfit dance_outfit(int dancer);                   /* that she wears now */
 const struct pose *dance_pose(int dancer);              /* as she is now, in that; only if her file is there */
+
+const struct pressed_in *dance_pressed(int dancer, const struct pose *pose);    /* how her arms press into her in that pose, which is that of dance_pose; NULL if they do not. Of each it holds until she is asked for again */
 
 /* The song and where they are in the dance stay as they are. V passes over who has no Moonlit outfit. */
 void dance_change_outfit(int dancer);     /* into the next of those that she has: from the default into Moonlit, the further one, and back; there may be no such dancer */

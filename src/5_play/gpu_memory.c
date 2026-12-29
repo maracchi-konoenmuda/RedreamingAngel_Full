@@ -8,7 +8,7 @@
 
 enum { MOST_TEXTURES = 256 };             /* the three have some 10 each in every outfit */
 enum { MOST_SETS = 128 };                 /* of textures; one for each material, and one more where its colors were cleaned; the three have some 8 materials in every outfit */
-enum { PICTURE_ROOM = 4 << 20 };          /* bytes; a character's face and joints take a tenth of it */
+enum { PICTURE_ROOM = 16 << 20 };         /* bytes; a character's face and joints take half a million of them. Of who presses an arm into herself all parts that give way come too, up to 4.4 millions if that were all of her */
 _Static_assert(GPU_DEPTH_VIEW == MOST_SETS * GPU_TEXTURES, "what is drawn is read from behind the sets");
 
 static ID3D12GraphicsCommandList *copying;    /* its own, as something may be copied while a picture is put together */

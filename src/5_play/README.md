@@ -30,6 +30,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `areas.c` | where in the window the video and the dance lie |
 | `picture.c` | the list of all steps that make a picture, in order, each with what it reads and what it writes |
 | `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, one layer for each step that asks for it: their shadows, how far away they are, faces, eyes, bangs, the other colors, outlines, and what lies over them |
+| `pressed_in.c` | draws a dancer's chest as her arms press into it, from the `.pressed` file beside her dance; without that file nothing gives way |
 | `shadow.hlsl`, `shadow.hlsli` | how far everything is from the light, and so where the light does not reach |
 | `disc.hlsli` | places spread evenly over a disc, for the soft edges of shadows and of the hair's shade on a face |
 | `glow.c`, `glow.hlsl` | spreads the light of what glows over the air around it |

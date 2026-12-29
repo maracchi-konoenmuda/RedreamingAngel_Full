@@ -53,7 +53,7 @@ static struct matrix into_place(const struct dancer_text *d, int place)
     } };
 }
 
-void sheet_draw(struct window_size window, const struct dance_text *text, struct figure *const worn[MOST_DANCERS], const struct pose *const poses[MOST_DANCERS],
+void sheet_draw(struct window_size window, const struct dance_text *text, struct figure *const worn[MOST_DANCERS], const struct pose *const poses[MOST_DANCERS], const struct pressed_in *const pressed[MOST_DANCERS],
                 const uint32_t bones[MOST_DANCERS])
 {
     struct figure *there[MOST_DANCERS] = { 0 };
@@ -72,7 +72,7 @@ void sheet_draw(struct window_size window, const struct dance_text *text, struct
     }
     const struct camera from = { .target = { 0, SHEET_HIGH / 2 - SHEET_FLOOR, 0 }, .distance = AWAY, .narrower = 2 * camera_half_height() * AWAY / SHEET_HIGH, .nothing_before = NOTHING_BEFORE };
     picture_draw(&(struct picture){
-        .window = window, .areas = { .dance = { 0, 0, window.width, window.height } }, .camera = &from, .dancers = text->dancer_count, .figures = there, .poses = so, .only_dancers = true,
+        .window = window, .areas = { .dance = { 0, 0, window.width, window.height } }, .camera = &from, .dancers = text->dancer_count, .figures = there, .poses = so, .pressed = pressed, .only_dancers = true,
     });
     for (int i = 0; i < MOST_DANCERS; i++) free(placed[i].places);
 }

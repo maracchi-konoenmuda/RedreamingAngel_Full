@@ -43,6 +43,7 @@ static int play(const char *name, int count, char **word)
     printf("%s: frames %s\n  what %s did\n  and more\n  and more\n  and more\n", word[count - 1], !strcmp(name, "carry") ? "110 to 230" : "0 to 0", name);
     for (int i = 0; i < _countof(MATTERS); i++) printf("  %s\n", MATTERS[i]);
     if (!strcmp(name, "check")) { printf("ok            Soles\n    the most is 0\n2 FAULTS      Jumps\n    at frame 7\nThere are faults: look at these places.\n"); return !strcmp(fails, name) ? 3 : 1; }
+    if (!strcmp(name, "press") && !strcmp(fails, name)) { printf("the flesh is on fire.\n"); return 1; }
     if (!into) return 0;
     const char *nth = strrchr(into, '\\') + 1;
     sprintf_s(path, sizeof path, "%.*s%d", (int)(nth - into), into, atoi(nth) - 2);    /* what the one before the last made */
@@ -235,6 +236,26 @@ static void what_others_left(void)
     write_text(USUAL, "clips c\n");
 }
 
+/* Flesh that gives way lies beside the dance, and is worked out for all of it once the result is there. */
+static void flesh_gives_way(void)
+{
+    char text[1 << 13];
+    sprintf_s(text, sizeof text, "clips c\nchest-gives 0.06\n");
+    write_text(USUAL, text);
+    clear_results();
+    check(make("Two") == 0 && strstr(list, "join inside [Two] kept\npress [all] kept\ncheck [Two] kept\n"), "where a dancer's text says so flesh gives way, in all of the dance, after the last step and before the check");
+    const char *took = strstr(said, "How long each step took:");
+    check(took && strstr(took, "has flesh give way") && strstr(said, "The dance has flesh give way ..."), "it says so, and how long it took");
+    clear_results();
+    check(make("all") == 0 && strstr(list, "press [all]") && !strstr(strstr(list, "press [all]") + 1, "press"), "and once only, however many sections are made");
+    clear_results();
+    fails_at("press");
+    check(make("Two") != 0 && strstr(said, "the flesh is on fire") && strstr(list, "check [Two]") && is_there(INTO "Two, made anew\\dance.txt"), "if that fails it says why, but the dance is there, and is looked at");
+    fails_at("");
+    write_text(USUAL, "clips c\n");
+    clear_results();
+}
+
 static void if_a_step_fails(void)
 {
     static const char *const STEPS[] = { "carry", "clear", "swing", "join" };
@@ -259,7 +280,7 @@ static void if_a_step_fails(void)
 
 int main(int count, char **word)
 {
-    static const char *const STEPS[] = { "read", "carry", "change", "weigh", "clear", "swing", "join", "check" };
+    static const char *const STEPS[] = { "read", "carry", "change", "weigh", "clear", "swing", "join", "press", "check" };
     char own[MAX_PATH], path[MAX_PATH];
     uint32_t dance[11] = { 0, 0, 0, 0, 0, 0, 1200 };         /* only how many frames it has is looked at */
     GetModuleFileNameA(NULL, own, sizeof own);
@@ -283,6 +304,7 @@ int main(int count, char **word)
     better_than_read();
     tied_together();
     what_others_left();
+    flesh_gives_way();
     if_a_step_fails();
     printf("%d passed, %d failed\n", passed, failed);
     return failed != 0;

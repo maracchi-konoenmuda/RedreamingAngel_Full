@@ -11,6 +11,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `character.c` | reads a character's file or an outfit's, and checks it; hides the parts of her default outfit that she takes off for a dance |
 | `outfit.c` | puts an outfit together with the default one, with which it shares most |
 | `dance_file.c` | reads the dance of one character in one outfit, or borrows that of her default outfit for one that has none |
+| `pressed_file.c` | how a dancer's flesh gives way in a dance: written frame by frame, read and checked, and given out for any moment; also says how such a file is called |
 | `clip.c` | reads what moves her in a clip or a dance |
 | `reader.c` | opens a file of any of these kinds and checks that it is whole; gives out its things one after another |
 | `character_inside.h` | what those share who read a character or her dance |
@@ -34,6 +35,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `both_ways.h` | places, turns, triangles and lines in doubles, by the same words for C and for the graphics card, so that both give the same to the last digit |
 | `held_off.h` | a point of long hair and the surface it lies on: whether it is too near, and how it pushes the hair off; for C and for the graphics card |
 | `weighed.h`, `weighed_pose.h`, `weighed_pulls.h`, `weighed_solve.h` | dancers who are given their weight ([`src/2_weigh/`](../2_weigh/README.md)): what is known of them, where they are, what pulls at them, and by which step the pulls become weaker; for C and for the graphics card |
+| `pressed_flesh.h`, `pressed_near.h`, `pressed_at.h`, `pressed_steps.h`, `pressed_run.h`, `pressed_do.h` | flesh that gives way to arms: what a cage of it is and how it pushes back, where it comes near an arm and how far both may go, all that is known of them, and the work stage by stage; for C and for the graphics card |
 | `card.c`, `card_asks.h` | opens the library that asks the graphics card ([`src/card/`](../card/README.md)), or says why it goes on without; what can be asked |
 | `touch.h` | where the middle of a palm is, when a hand is where a line `reach` has it, and which way is out there |
 | `skeleton.c` | anybody's bones in doubles, by names that are the same for everybody |

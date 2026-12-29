@@ -6,12 +6,14 @@
 #include "dance_file.h"
 #include "dance_text.h"
 #include "drive.h"
+#include "pressed_in.h"
 #include "swing.h"
 
 struct dressed {                         /* she in one of her outfits */
     bool is_there;
     struct character character;
     struct dance dance;
+    struct pressed_in *pressed;          /* how her arms press into her in this dance; NULL if that was not worked out */
     struct pose now, other, after;       /* after: only while she is driven, as her clips have her at the last step */
     struct swing_state *hangs;           /* what swings on her, at the last step */
 };
@@ -41,6 +43,7 @@ void dressed_free_room(struct dressed *d);
 bool dancer_far_from(const struct dancer *d, const struct when *when);                            /* whether what swings has to be worked out from long before, as after a jump: some 30 ms on one core for each outfit */
 void dancer_go_on(struct dancer *d, const struct when *when, struct spot mark, double seconds);    /* so much time has passed, and it is now that moment */
 void dancer_ask(struct dancer *d, const struct when *when, struct spot mark, struct asked asked);  /* she is driven from then on, unless she is asked for nothing */
+bool dancer_dances(const struct dancer *d, const struct when *when);                               /* not driven, and not come to stand yet */
 void dancer_let_go(struct dancer *d);                                                              /* back to where the moment has her */
 
 /* As she is now, in what she wears. */

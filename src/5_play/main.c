@@ -110,17 +110,22 @@ static void write_over(ID3D12GraphicsCommandList *list, const void *with)
 static void draw_all(struct window_size window, const struct words *corner)
 {
     const struct pose *poses[MOST_DANCERS] = { 0 };
+    const struct pressed_in *pressed[MOST_DANCERS] = { 0 };
     struct figure *worn[MOST_DANCERS] = { 0 };
-    for (int i = 0; i < text->dancer_count; i++) if ((worn[i] = figures[i][dance_outfit(i)]) != NULL) poses[i] = dance_pose(i);
+    for (int i = 0; i < text->dancer_count; i++) {
+        if ((worn[i] = figures[i][dance_outfit(i)]) == NULL) continue;
+        poses[i] = dance_pose(i);
+        pressed[i] = dance_pressed(i, poses[i]);
+    }
     if (sheet_is_chosen()) {
         uint32_t bones[MOST_DANCERS] = { 0 };
         for (int i = 0; i < text->dancer_count; i++) if (worn[i]) bones[i] = dance_character(i, dance_outfit(i))->bone_count;
-        sheet_draw(window, text, worn, poses, bones);
+        sheet_draw(window, text, worn, poses, pressed, bones);
         return;
     }
     struct writing writing = { window, corner };
     picture_draw(&(struct picture){
-        .window = window, .areas = areas_of(window), .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses,
+        .window = window, .areas = areas_of(window), .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses, .pressed = pressed,
         .with_marks = !controls_bare(), .write = write_over, .with = &writing,
     });
 }

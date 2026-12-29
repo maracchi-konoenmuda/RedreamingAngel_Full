@@ -230,17 +230,27 @@ void figure_free(struct figure *f)
     free(f);
 }
 
-/* A part that has shapes goes to the graphics card anew for each picture. They are few and small: faces. */
-static D3D12_GPU_VIRTUAL_ADDRESS place_vertices(const struct figure *f, uint32_t number, const float *shapes)
+/* A part that has shapes goes to the graphics card anew for each picture, and so does one that gives way while an arm presses into it.
+ * The first are few and small: faces; of the others each dancer has a few, with her chest and the clothes on it. pressed: NULL if nothing presses. */
+static D3D12_GPU_VIRTUAL_ADDRESS place_vertices(const struct figure *f, uint32_t number, const struct pose *pose, const struct pressed_in *pressed)
 {
     const struct character *her = f->her;
     const struct part *part = &her->parts[number];
-    if (!f->parts[number].has_shapes) return ID3D12Resource_GetGPUVirtualAddress(f->vertices) + f->parts[number].first_vertex * sizeof(struct vertex);
+    const bool gives_way = pressed && pressed_in_moves(pressed, number);
+    const float *shapes = pose->shapes;
+    if (!f->parts[number].has_shapes && !gives_way) return ID3D12Resource_GetGPUVirtualAddress(f->vertices) + f->parts[number].first_vertex * sizeof(struct vertex);
     D3D12_GPU_VIRTUAL_ADDRESS place;
     size_t size = part->head->vertices * sizeof(struct vertex);
+    if (!f->parts[number].has_shapes) {           /* large, but nothing of it is read again */
+        struct vertex *there = gpu_for_this_picture(size, &place);
+        memcpy(there, part->vertices, size);
+        pressed_in_lay(pressed, number, pose->places, there);
+        return place;
+    }
     struct vertex *shifted = malloc(size + 1);    /* the graphics card's memory is slow to read */
     if (!shifted) report_stop("There is no memory for a face.");
     memcpy(shifted, part->vertices, size);
+    if (gives_way) pressed_in_lay(pressed, number, pose->places, shifted);
     for (uint32_t i = 0; i < her->shape_count; i++) {
         const struct shape *shape = &her->shapes[i];
         if (shape->head->part != number || shapes[i] == 0) continue;
@@ -273,7 +283,7 @@ static D3D12_GPU_VIRTUAL_ADDRESS place_head(const struct part *part, const struc
 }
 
 /* What this picture takes of her. number: which of the dancers she is, from 0. */
-static void place_parts(struct figure *f, int number, const struct pose *pose)
+static void place_parts(struct figure *f, int number, const struct pose *pose, const struct pressed_in *pressed)
 {
     for (uint32_t i = 0; i < f->her->part_count; i++) {
         const struct part *part = &f->her->parts[i];
@@ -281,7 +291,7 @@ static void place_parts(struct figure *f, int number, const struct pose *pose)
         for (uint32_t k = 0; k < part->head->patches; k++) there |= is_seen(f->her, part, &part->patches[k]) || shades_face(part, &part->patches[k]);
         f->parts[i].is_there = there;
         if (!there) continue;
-        f->parts[i].vertices = place_vertices(f, i, pose->shapes);
+        f->parts[i].vertices = place_vertices(f, i, pose, pressed);
         f->parts[i].joints = place_joints(part, pose->places);
         f->parts[i].head = place_head(part, pose->places, number);
     }
@@ -352,9 +362,9 @@ static struct vector light_seen_along(const float *forward)
     return unit_vector((struct vector){ l.x * c + l.z * s, l.y, l.z * c - l.x * s });
 }
 
-void figures_place(int count, struct figure *const *figures, const struct pose *const *poses)
+void figures_place(int count, struct figure *const *figures, const struct pose *const *poses, const struct pressed_in *const *pressed)
 {
-    for (int i = 0; i < count; i++) if (figures[i]) place_parts(figures[i], i, poses[i]);
+    for (int i = 0; i < count; i++) if (figures[i]) place_parts(figures[i], i, poses[i], pressed[i]);
 }
 
 void figures_draw(ID3D12GraphicsCommandList *list, enum figure_layer layer, int count, struct figure *const *figures,
