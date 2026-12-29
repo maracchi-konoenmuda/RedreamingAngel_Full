@@ -139,14 +139,6 @@ static void looks_at_the_last(void)
     drawn_end(d);
     cage.flesh.arm_corners = all, cage.flesh.arm_triangles = count;
 }
-static void only_what_is_hers(void)
-{
-    struct drawn *d = drawn_begin(&cage);
-    bool hers = d->count > 0;
-    for (int t = 0; t < d->count; t++) for (int m = 0; m < 3; m++) { const struct pressed_point *p = &d->all[d->triangles[t].points[m]]; hers = hers && (!p->part || on_arms[p->part - 1][p->vertex].weights.x > 0.5f); }    /* her collar bones, from which the arms grow */
-    check(hers, "an arm is not looked at as if it were what is pressed");
-    drawn_end(d);
-}
 static void stays_if_nothing_is_near(void)
 {
     struct drawn *d = drawn_begin(&cage);
@@ -179,7 +171,6 @@ int main(void)
     none_inside_out();
     says_how_much_is_left();
     looks_at_the_last();
-    only_what_is_hers();
     stays_if_nothing_is_near();
     says_what_is_left();
     cage_free(&cage);

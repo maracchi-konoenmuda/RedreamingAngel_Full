@@ -1,12 +1,13 @@
-/* whose.h: what of a dancer her trunk is, what her chest, what hangs on both, and what her arms are: by the bones that each drawn point goes with.
+/* soft_whose.h: what of a dancer her trunk is, what her chest, what hangs on both, and what her arms are: by the bones that each drawn point goes with.
  * In:     her file, with one outfit
  * Out:    of each bone and each drawn point, whose it is; and where points are that go with several bones
- * Test:   tests/4_press/test_cage.c */
+ * Test:   tests/shared/test_soft_cage.c */
 #pragma once
 #include "character.h"
+#include "soft_layout.h"
 #include "space.h"
 
-enum whose { NOBODY, OF_TRUNK, HANGS_ON_TRUNK, OF_ARM };     /* NOBODY: head, hair, legs */
+enum whose { OF_NOBODY, OF_TRUNK, HANGS_ON_TRUNK, OF_ARM };     /* OF_NOBODY: head, hair, legs */
 
 struct sorted {
     const struct character *her;
@@ -21,8 +22,7 @@ float share_whose(const struct sorted *s, const struct part *part, uint32_t vert
 float share_of_chest(const struct sorted *s, const struct part *part, uint32_t vertex);
 bool is_seen(const struct sorted *s, const struct file_patch *patch);
 
-/* Points that each go with some bones: a pull says how much with one of them, and where that bone sees the point, times that much. So no more than sums are left for each frame. */
-struct pull { int bone; float at[3], share; };
+/* Points that each go with some bones, each by a pull (soft_layout.h). */
 struct carried { int count, *first; struct pull *pulls; };   /* the pulls of point i: from first[i] to before first[i + 1] */
 void carried_add(struct carried *c, const struct pull *pulls, int count);    /* one more point */
 void carried_free(struct carried *c);

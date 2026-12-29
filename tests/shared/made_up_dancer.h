@@ -1,15 +1,15 @@
 /* made_up_dancer.h: a dancer whose chest is soft, made up of some numbers, for the tests of the cage and of what is drawn.
- * In:     src/4_press/cage.c and what it needs
+ * In:     src/shared/soft_cage.c and what it needs
  * Out:    her, in the pose in which she was built
- * Test:   tests/4_press/test_cage.c, tests/4_press/test_drawn.c, tests/4_press/test_evened.c */
+ * Test:   tests/shared/test_soft_cage.c, tests/shared/test_soft_chest.c, and those in tests/4_press that lay a cage */
 #pragma once
-#include "../../src/4_press/cage.c"
-#include "../../src/4_press/arms.c"
-#include "../../src/4_press/goes_in.c"
-#include "../../src/4_press/goes_with.c"
-#include "../../src/4_press/unfold.c"
-#include "../../src/4_press/whose.c"
-#include "../../src/4_press/wrap.c"
+#include "../../src/shared/soft_cage.c"
+#include "../../src/shared/soft_arms.c"
+#include "../../src/shared/soft_points.c"
+#include "../../src/shared/soft_bones.c"
+#include "../../src/shared/soft_whose.c"
+#include "../../src/shared/soft_wrap.c"
+#include "../../src/shared/soft_drawn.c"
 #include "../../src/shared/pose.c"
 #include "../../src/shared/character.c"
 #include "../../src/shared/clip.c"

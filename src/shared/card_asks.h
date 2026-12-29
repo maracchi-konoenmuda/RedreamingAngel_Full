@@ -3,7 +3,7 @@
  * Out:    the questions, as functions that the library gives out in one table
  * Test:   tests/shared/test_in_body.c
  *
- * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, held_off.h, weighed*.h, pressed_*.h, and those of pictures below), counts CARD_ASKS_AS up: a library with
+ * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, held_off.h, weighed*.h, pressed_*.h, soft_*.h, and those of pictures below), counts CARD_ASKS_AS up: a library with
  * another number is not used. How to add a question: src/card/README.md. */
 #pragma once
 #include "both_ways.h"
@@ -13,8 +13,9 @@
 #include "on_texture.h"
 #include "painted.h"
 #include "pressed_at.h"
+#include "soft_at.h"
 
-enum { CARD_ASKS_AS = 8 };
+enum { CARD_ASKS_AS = 9 };
 
 /* Of places in somebody's poses: whether they are in her, and which triangle of her surface is nearest (in_body.h). One pose after another; a body and its places
  * have as many points in each. The room is the library's own, from where the card fetches things fastest. */
@@ -83,6 +84,8 @@ struct card_asks {
     bool (*flesh_pairs)(struct card_flesh *there, int room);                              /* room for so many; what was there is gone */
     bool (*flesh_goes)(struct card_flesh *there, float (*goes)[3]);
     void (*flesh_end)(struct card_flesh *there);
+
+    bool (*chest_solve)(const struct soft_at *s);                                         /* a soft chest that gives way to arms (soft_run.h), in all frames at once: fills its steps and left, and waits for them */
 };
 
 /* The one function that the library gives out, by this name. NULL if it goes by another number. */

@@ -1,4 +1,4 @@
-/* cage.h: the cage round a dancer's chest, clothes and all, that her flesh is worked out in; which points of her go with it, and what of her arms presses.
+/* cage.h: the cage round a dancer's chest that her flesh is worked out in, frame after frame (src/shared/soft_cage.h lays it); and what of her arms presses.
  * In:     her file, with one outfit; where her bones are in a frame
  * Out:    the cage as she was built and in that frame; each drawn point that goes with it, and where in it; the triangles of her arms and their places
  * Test:   tests/4_press/test_cage.c */
@@ -22,4 +22,6 @@ void cage_free(struct cage *c);
 void cage_place(const struct cage *c, const struct matrix *places, float (*rest)[3], float (*arms)[3]);
 /* Whether any arm is so near to the cage in that frame that it could press. */
 bool cage_is_touched(const struct cage *c, const float (*rest)[3], const float (*arms)[3]);
+struct soft_cage;
+const struct soft_cage *cage_laid(const struct cage *c);     /* as src/shared/soft_cage.h knows it */
 const char *cage_arm_bone(const struct cage *c, int arm_point);    /* the bone that an arm point goes with most, by its name in her file */

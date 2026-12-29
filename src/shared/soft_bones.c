@@ -1,13 +1,13 @@
-/* goes_with.c: which of her bones each node of the cage goes with, and how much: so that it is carried as the drawn points near it are, and smoothly from node to node.
+/* soft_bones.c: which of her bones each node of the cage goes with, and how much: so that it is carried as the drawn points near it are, and smoothly from node to node.
  * In:     the nodes as she was built; the drawn points in the cage
  * Out:    of each node its bones
- * Test:   tests/4_press/test_cage.c
+ * Test:   tests/shared/test_soft_cage.c
  *
  * For each bone the shares of the nodes are looked for that, blended in each cell, come nearest to the shares of the drawn points there, and differ little from node to node: a sum of squares, whose
  * least is found by going down along ways that do not undo one another (conjugate gradients). The layer on her ribs goes as the skin over it would without a chest: under her chest with the bone of her
  * spine alone, and beside it with collarbones and belly, or the flesh beside her chest would be torn as she raises a shoulder or bends. Arms count for nothing: what goes with an arm
- * by half goes with her trunk by the other half, and the nodes go as that does; or raising an arm would turn the cells of her armpit inside out. Where the drawn skin folds, the nodes do too: unfold.c opens them. */
-#include "goes_with.h"
+ * by half goes with her trunk by the other half, and the nodes go as that does; or raising an arm would turn the cells of her armpit inside out. Where the drawn skin folds, the nodes do too: src/4_press/unfold.c opens them. */
+#include "soft_bones.h"
 #include "memory.h"
 #include <stdlib.h>
 #include <string.h>

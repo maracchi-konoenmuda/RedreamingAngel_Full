@@ -1,9 +1,11 @@
-/* made_up_arm.h: an arm that is laid into the chest of the dancer of made_up_dancer.h, as deep as one likes, and how deep any spot of what is drawn of her is in it then.
+/* made_up_arm.h: an arm that is laid into the chest of the dancer of tests/shared/made_up_dancer.h, as deep as one likes, and how deep any spot of what is drawn of her is in it then.
  * In:     the cage round her
  * Out:    the places of nodes and arms, and that depth
  * Test:   tests/4_press/test_drawn.c, tests/4_press/test_evened.c */
 #pragma once
-#include "made_up_dancer.h"
+#include "../../src/4_press/unfold.c"
+#include "../../src/4_press/cage.c"
+#include "../shared/made_up_dancer.h"
 #include "../../src/4_press/drawn.c"
 
 typedef float place[3];

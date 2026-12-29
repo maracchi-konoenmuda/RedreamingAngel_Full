@@ -1,9 +1,9 @@
-/* wrap.h: columns that stand all round a dancer's chest, from her ribs to right over her clothes: where each begins and ends, and how soft she is there.
+/* soft_wrap.h: columns that stand all round a dancer's chest, from her ribs to right over her clothes: where each begins and ends, and how soft she is there.
  * In:     her file, with one outfit, as she was built
  * Out:    the columns; and places as they see them, and back
- * Test:   tests/4_press/test_cage.c */
+ * Test:   tests/shared/test_soft_cage.c */
 #pragma once
-#include "whose.h"
+#include "soft_whose.h"
 
 /* They stand out from a pillar behind her, x columns from her right to her left and y columns up. */
 struct wrap {

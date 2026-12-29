@@ -1,8 +1,8 @@
-/* wrap.c: columns that stand all round a dancer's chest, from her ribs to right over her clothes: where each begins and ends, and how soft she is there.
+/* soft_wrap.c: columns that stand all round a dancer's chest, from her ribs to right over her clothes: where each begins and ends, and how soft she is there.
  * In:     her file, with one outfit, as she was built
  * Out:    the columns; and places as they see them, and back
- * Test:   tests/4_press/test_cage.c */
-#include "wrap.h"
+ * Test:   tests/shared/test_soft_cage.c */
+#include "soft_wrap.h"
 #include "memory.h"
 #include <stdlib.h>
 #include <string.h>

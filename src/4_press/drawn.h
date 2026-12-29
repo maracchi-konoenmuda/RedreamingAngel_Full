@@ -4,8 +4,9 @@
  * Test:   tests/4_press/test_drawn.c */
 #pragma once
 #include "cage.h"
+#include "soft_behind.h"
 
-#define DRAWN_SEES 0.015f                                    /* m; what lies further behind what is drawn is somewhere else and does not go through it: that is for flesh.h to tell */
+#define DRAWN_SEES SOFT_SEES                                   /* m; what lies further behind what is drawn is somewhere else and does not go through it: that is for flesh.h to tell */
 
 struct drawn;
 struct drawn *drawn_begin(const struct cage *c);             /* c has to stay as long */

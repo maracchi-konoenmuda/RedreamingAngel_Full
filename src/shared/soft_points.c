@@ -1,15 +1,15 @@
-/* goes_in.c: which drawn points of a dancer go along with the cage round her chest, and where in it each lies.
+/* soft_points.c: which drawn points of a dancer go along with the cage round her chest, and where in it each lies.
  * In:     her file, with one outfit; the nodes of the cage, as she was built
  * Out:    of each such point its cell, where in that, and by how much it goes along
- * Test:   tests/4_press/test_cage.c */
-#include "goes_in.h"
+ * Test:   tests/shared/test_soft_cage.c */
+#include "soft_points.h"
 #include "both_ways.h"
 #include "memory.h"
 #include <stdlib.h>
 
 static const float BEFORE_HER = 0.03f, NOT_ON_HER = 0.06f;   /* m over the cage: bows and pendants that hang there go along as what is under them does; and from the first to the second ever less, down to not at all */
 static const float ARM_FROM = 0.5f;                          /* of 1: from there on what goes with an arm goes along with the cage ever less, and with the arm alone not at all. Up to there it goes wholly, or an arm would stay in the fold of her armpit */
-static const float ON_IT = 1e-4f;                            /* of a cell; so little outside may be from rounding */
+static const float OUTSIDE = 1e-4f;                            /* of a cell; so little outside may be from rounding */
 
 void corner_shares(const float on[3], float shares[8])
 {
@@ -24,7 +24,7 @@ static struct vec corner_at(struct cage_size s, const struct vector *nodes, uint
 }
 
 /* Where in a cell a place is: by Newton, as a cell is no box. It may turn out to lie beyond it. */
-static void lies_on(struct cage_size s, const struct vector *nodes, uint32_t cell, struct vec place, double on[3])
+static void is_in_cell(struct cage_size s, const struct vector *nodes, uint32_t cell, struct vec place, double on[3])
 {
     enum { TRIES = 12 };                                     /* each doubles how many digits are right; the first few find the way in a slanting cell */
     static const double NO_FURTHER = 3;                      /* cells beyond: that far off it only matters which way */
@@ -59,19 +59,19 @@ static bool find_cell(const struct wrap *w, struct cage_size s, const struct vec
     for (int walks = 0; ; walks++) {
         bool there = true;
         p->cell = (uint32_t)cage_node(s, c[0], c[1], c[2]);
-        lies_on(s, nodes, p->cell, vec_is(at.x, at.y, at.z), on);
+        is_in_cell(s, nodes, p->cell, vec_is(at.x, at.y, at.z), on);
         for (int i = 0; i < 3 && walks < WALKS; i++) {
-            const int goes = on[i] < -ON_IT && c[i] > 0 ? -1 : on[i] > 1 + ON_IT && c[i] < most[i] ? 1 : 0;
+            const int goes = on[i] < -OUTSIDE && c[i] > 0 ? -1 : on[i] > 1 + OUTSIDE && c[i] < most[i] ? 1 : 0;
             c[i] += goes, on[i] = fmin(fmax(on[i] - goes, 0), 1);
             there = there && !goes;
         }
         if (there) break;
         if (walks == WALKS) return false;
     }
-    lies_on(s, nodes, p->cell, vec_is(at.x, at.y, at.z), on);
-    if (on[0] < -ON_IT || on[1] < -ON_IT || on[0] > 1 + ON_IT || on[1] > 1 + ON_IT || on[2] < -ON_IT) return false;
+    is_in_cell(s, nodes, p->cell, vec_is(at.x, at.y, at.z), on);
+    if (on[0] < -OUTSIDE || on[1] < -OUTSIDE || on[0] > 1 + OUTSIDE || on[1] > 1 + OUTSIDE || on[2] < -OUTSIDE) return false;
     for (int i = 0; i < 3; i++) p->on[i] = (float)fmin(fmax(on[i], 0), 1);
-    if (on[2] <= 1 + ON_IT) return true;
+    if (on[2] <= 1 + OUTSIDE) return true;
     const float over = seen.z - wrap_between(w, w->out, fminf(fmaxf(seen.x, 0), (float)(w->wide - 1)), fminf(fmaxf(seen.y, 0), (float)(w->high - 1)));
     p->share *= fminf(fmaxf((NOT_ON_HER - over) / (NOT_ON_HER - BEFORE_HER), 0), 1);
     return p->share > 0;

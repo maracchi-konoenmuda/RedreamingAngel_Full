@@ -29,12 +29,7 @@ For each dancer in each outfit: in how many frames something gives way, how far 
 | File | What it does |
 |---|---|
 | `press.c` | the program: dancers and outfits side by side, frame after frame |
-| `cage.c` | the cage, and where it is in a frame |
-| `wrap.c` | where each column begins and ends, and how soft she is there |
-| `goes_with.c` | which bones carry each node |
-| `goes_in.c` | which drawn points go along with it |
-| `whose.c` | what is trunk, chest and arm, by the bones |
-| `arms.c` | what of her arms presses |
+| `cage.c` | where the cage is in a frame, and whether an arm is near it |
 | `unfold.c` | opens cells that her bones, or columns that are let down, have turned inside out |
 | `flesh.c` | asks the card for the flesh, or works it out on all cores |
 | `flesh_lists.c` | lists cells, surface and edges before the first frame |
@@ -42,4 +37,4 @@ For each dancer in each outfit: in how many frames something gives way, how far 
 | `follows.c` | follows the arms frame after frame, and begins afresh beside one that is stuck |
 | `evened.c` | evens all of it over time |
 
-What decides stands in `src/shared/pressed_*.h`, for the card and for C.
+What decides stands in `src/shared/pressed_*.h`, for the card and for C. The cage is laid by [`src/shared/soft_cage.c`](../shared/README.md) and what belongs to it, as `soft_chest.c` there goes by the same one: that works out all frames at once, in a second, and is to take the place of this step.

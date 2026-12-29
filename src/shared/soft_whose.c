@@ -1,8 +1,8 @@
-/* whose.c: what of a dancer her trunk is, what her chest, what hangs on both, and what her arms are: by the bones that each drawn point goes with.
+/* soft_whose.c: what of a dancer her trunk is, what her chest, what hangs on both, and what her arms are: by the bones that each drawn point goes with.
  * In:     her file, with one outfit
  * Out:    of each bone and each drawn point, whose it is; and where points are that go with several bones
- * Test:   tests/4_press/test_cage.c */
-#include "whose.h"
+ * Test:   tests/shared/test_soft_cage.c */
+#include "soft_whose.h"
 #include "bone_name.h"
 #include "memory.h"
 #include <stdlib.h>
@@ -21,9 +21,9 @@ static enum whose whose_bone(const struct character *her, const bool *swings, in
         if (!name) continue;
         if (strstr(name, "UpperArm") || strstr(name, "Forearm") || strstr(name, "Hand") || strstr(name, "Finger")) return OF_ARM;
         if (strstr(name, "Spine") || strstr(name, "Clavicle") || strstr(name, "Neck") || strstr(name, "Pelvis")) return hangs ? HANGS_ON_TRUNK : OF_TRUNK;
-        return NOBODY;
+        return OF_NOBODY;
     }
-    return NOBODY;
+    return OF_NOBODY;
 }
 
 void sorted_begin(struct sorted *s, const struct character *her)

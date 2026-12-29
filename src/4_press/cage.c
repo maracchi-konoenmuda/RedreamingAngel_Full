@@ -1,81 +1,34 @@
-/* cage.c: the cage round a dancer's chest, clothes and all, that her flesh is worked out in; which points of her go with it, and what of her arms presses.
- * In:     her file, with one outfit; where her bones are in a frame
- * Out:    the cage as she was built and in that frame; each drawn point that goes with it, and where in it; the triangles of her arms and their places
- * Test:   tests/4_press/test_cage.c
- *
- * It is laid once, as she was built, and then carried by her bones: so it goes as smoothly as they do, and nothing is looked for anew in a frame. wrap.c says how far out it goes and how soft she is,
- * goes_in.c which drawn points are in it, goes_with.c which bones carry it, unfold.c what is done where the skin folds, and arms.c what presses. */
+/* cage.c: the cage round a dancer's chest in a frame, no cell of it turned inside out; and whether an arm is near it then.
+ * In:     the cage as it was laid (src/shared/soft_cage.h); where her bones are in a frame
+ * Out:    where its nodes and the points of her arms are in that frame
+ * Test:   tests/4_press/test_cage.c */
 #include "cage.h"
-#include "arms.h"
-#include "goes_in.h"
-#include "goes_with.h"
+#include "both_ways.h"
 #include "memory.h"
+#include "soft_cage.h"
 #include "unfold.h"
-#include "wrap.h"
 #include <stdlib.h>
 
-enum { LAYERS = 6 };                                         /* 6 to 20 mm from one to the next, by how thick her flesh is */
 static const float COULD_PRESS = 0.01f;                      /* m from the outermost layer: from there on a stretch is worked out, so that an arm that comes slowly is met before it touches. One that comes faster is in her in the first frame, which flesh_start is for */
 static const float GIVES = 0.02f;                            /* of 1; an arm that is only by what is less soft presses nothing: there the cage ends */
 
-struct cage_inside {
-    float *soft;
-    struct carried nodes;
-    struct arms arms;
-    struct small_cells *cells;
-};
-
-/* Seen from the side of the skin, x to the left and y up, the third way goes out: as places are left-handed here, the numbers of such a cell multiply to less than 0. Who works with it goes by its size at rest. */
-static struct vector *lay_nodes(const struct wrap *w, struct cage_size s, float *soft)
-{
-    struct vector *nodes = room_for(cage_nodes(s), sizeof *nodes);
-    for (int z = 0; z < s.deep; z++) for (int y = 0; y < s.high; y++) for (int x = 0; x < s.wide; x++) {
-        const int n = cage_node(s, x, y, z), column = y * s.wide + x;
-        const float out = (float)z / (float)(s.deep - 1);
-        nodes[n] = wrap_built(w, (struct vector){ (float)x, (float)y, mix(w->ribs[column], w->out[column], out) });
-        soft[n] = w->soft[column] * out;                     /* evenly: so much of the way that the outermost layer may go */
-    }
-    return nodes;
-}
+struct cage_inside { struct soft_cage laid; struct small_cells *cells; };
 
 bool cage_begin(struct cage *c, const struct character *her)
 {
-    struct sorted s;
-    struct wrap w;
-    struct pose built;
+    struct soft_cage laid;
     *c = (struct cage){ .her = her, .trunk = -1 };
-    if (!pose_create(her, &built)) stop_for_memory();
-    pose_take(her, &NOTHING_MOVES, 0, &built);
-    pose_place(her, (struct spot){ 0 }, &built);
-    sorted_begin(&s, her);
-    if (wrap_lay(&w, &s, built.places)) {
-        struct cage_inside *in = c->inside = room_for(1, sizeof *in);
-        const struct cage_size size = { w.wide, w.high, LAYERS };
-        in->soft = room_for(cage_nodes(size), sizeof *in->soft);
-        struct vector *nodes = lay_nodes(&w, size, in->soft);
-        c->points = points_take(&s, &w, size, nodes, built.places, &c->point_count);
-        nodes_go_with(&in->nodes, &s, size, nodes, built.places, c->points, c->point_count);
-        arms_take(&in->arms, &s, built.places);
-        c->trunk = s.trunk;
-        c->flesh = (struct flesh_of){ size, in->soft, in->arms.points.count, in->arms.triangle_count, in->arms.triangles };
-        float (*as_built)[3] = room_for(cage_nodes(size), sizeof *as_built);
-        for (int n = 0; n < cage_nodes(size); n++) as_built[n][0] = nodes[n].x, as_built[n][1] = nodes[n].y, as_built[n][2] = nodes[n].z;
-        in->cells = small_cells_take(size, as_built);
-        free(as_built), free(nodes);
-    }
-    wrap_free(&w);
-    sorted_free(&s);
-    pose_free(&built);
-    return c->trunk >= 0;
+    if (!soft_cage_lay(&laid, her)) return false;
+    c->inside = room_for(1, sizeof *c->inside);
+    *c->inside = (struct cage_inside){ laid, small_cells_take(laid.size, laid.built) };
+    c->trunk = laid.trunk, c->points = laid.points, c->point_count = laid.point_count;
+    c->flesh = (struct flesh_of){ laid.size, laid.soft, laid.arms.points.count, laid.arms.triangle_count, laid.arms.triangles };
+    return true;
 }
-
 void cage_free(struct cage *c)
 {
     if (!c->inside) return;
-    free(c->points);
-    free(c->inside->soft);
-    carried_free(&c->inside->nodes);
-    arms_free(&c->inside->arms);
+    soft_cage_free(&c->inside->laid);
     small_cells_free(c->inside->cells);
     free(c->inside);
     *c = (struct cage){ .trunk = -1 };
@@ -84,19 +37,13 @@ void cage_free(struct cage *c)
 void cage_place(const struct cage *c, const struct matrix *places, float (*rest)[3], float (*arms)[3])
 {
     struct matrix *seen = seen_from(c->her, places, c->trunk);
-    carried_place(&c->inside->nodes, seen, rest);
+    carried_place(&c->inside->laid.nodes, seen, rest);
     unfold(c->inside->cells, rest);
-    carried_place(&c->inside->arms.points, seen, arms);
+    carried_place(&c->inside->laid.arms.points, seen, arms);
     free(seen);
 }
-
-const char *cage_arm_bone(const struct cage *c, int arm_point)
-{
-    const struct carried *of = &c->inside->arms.points;
-    const struct pull *most = &of->pulls[of->first[arm_point]];
-    for (int i = of->first[arm_point]; i < of->first[arm_point + 1]; i++) if (of->pulls[i].share > most->share) most = &of->pulls[i];
-    return c->her->bones[most->bone].name;
-}
+const struct soft_cage *cage_laid(const struct cage *c) { return &c->inside->laid; }
+const char *cage_arm_bone(const struct cage *c, int arm_point) { return arms_bone(&c->inside->laid.arms, c->her, arm_point); }
 
 /* ---- Whether an arm is near ---- */
 

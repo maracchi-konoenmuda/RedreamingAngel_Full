@@ -6,9 +6,6 @@
 #include "dance_file.h"
 #include "pressed_flesh.h"
 
-/* A drawn point that goes with the cage: in the cell whose least node is cell, and so far on in it each way, from 0 to 1. share: how much it goes along. */
-struct pressed_point { uint32_t part, vertex, cell; float on[3], share; };
-
 /* What it is called, beside the dance that she dances in that outfit: as that dance, with .pressed behind it. If the outfit has no dance of its own and borrows that of the default outfit, it is called
  * as the outfit's file, or two outfits would share a name. outfit: NULL, or the file of such an outfit. False if the name is longer than room. */
 bool pressed_name(const wchar_t *dance, const wchar_t *outfit, wchar_t *name, size_t room);

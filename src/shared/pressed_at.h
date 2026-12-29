@@ -85,11 +85,6 @@ struct flesh_run { int from, aims, again; float drag; bool until_there, looks; }
 /* What is told of it now and then, as asking for it takes a while. */
 struct flesh_counted { uint32_t bits[FLESH_BITS]; int64_t wholes[FLESH_WHOLES]; };
 
-/* ---- Floats as bits ---- */
-
-BOTH_WAYS uint32_t bits_of(float f) { union { float f; uint32_t u; } both; both.f = f; return both.u; }
-BOTH_WAYS float float_of(uint32_t u) { union { float f; uint32_t u; } both; both.u = u; return both.f; }
-
 /* ---- Many at once ---- */
 
 BOTH_WAYS void add_to(int64_t *to, float is, float parts)

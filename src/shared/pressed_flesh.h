@@ -6,11 +6,8 @@
  * Read by C and by CUDA, as both_ways.h, so that both give the same. */
 #pragma once
 #include "both_ways.h"
-
-/* A cage lies round her chest in layers, from her ribs out to beyond her clothes. Node (x, y, z): x round her from her right to her left, y up her, z outwards. */
-struct cage_size { int wide, high, deep; };                  /* nodes each way */
-BOTH_WAYS int cage_node(struct cage_size s, int x, int y, int z) { return (z * s.high + y) * s.wide + x; }
-BOTH_WAYS int cage_nodes(struct cage_size s) { return s.wide * s.high * s.deep; }
+#include "in_floats.h"
+#include "soft_layout.h"
 
 /* What stays the same in all frames. All places are in metres, as seen from the bone of her spine that her chest hangs on, so that her walking and turning moves nothing here. */
 struct flesh_of {
@@ -31,21 +28,6 @@ struct flesh_told {
     int touching;                                            /* outer nodes that an arm touches */
 };
 
-/* ---- Places, in floats ----
- *
- * All below is in floats, as the card is 64 times as quick in them, and a place in the cage is told to 0.00003 mm by them. */
-struct vecf { float x, y, z; };
-BOTH_WAYS struct vecf vecf_is(float x, float y, float z) { struct vecf s; s.x = x; s.y = y; s.z = z; return s; }
-BOTH_WAYS struct vecf vecf_plus(struct vecf a, struct vecf b) { return vecf_is(a.x + b.x, a.y + b.y, a.z + b.z); }
-BOTH_WAYS struct vecf vecf_less(struct vecf a, struct vecf b) { return vecf_is(a.x - b.x, a.y - b.y, a.z - b.z); }
-BOTH_WAYS struct vecf vecf_by(struct vecf a, float by) { return vecf_is(a.x * by, a.y * by, a.z * by); }
-BOTH_WAYS float vecf_inner(struct vecf a, struct vecf b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-BOTH_WAYS struct vecf vecf_across(struct vecf a, struct vecf b) { return vecf_is(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x); }
-BOTH_WAYS float vecf_long(struct vecf a) { return sqrtf(vecf_inner(a, a)); }
-BOTH_WAYS struct vecf vecf_towards(struct vecf a, struct vecf b, float share) { return vecf_plus(a, vecf_by(vecf_less(b, a), share)); }
-BOTH_WAYS float least_float(float a, float b) { return a < b ? a : b; }
-BOTH_WAYS float most_float(float a, float b) { return a > b ? a : b; }
-
 /* ---- How flesh gives way ----
  *
  * The energy of a small tetrahedron, for each m3 of it at rest: stable Neo-Hookean (Smith, de Goes and Kim 2018) without its last term, which here is not needed, as no cell is let turn inside out.
@@ -65,7 +47,6 @@ BOTH_WAYS float most_float(float a, float b) { return a > b ? a : b; }
 #define FLESH_SLIDES 0.005f                                  /* m; and further than that it does not go along her at all, or an edge of cloth would be seen to be dragged */
 #define FLESH_SWELLS 0.008f                                  /* m; nor further out than that: rather it loses some volume */
 #define FLESH_HELD 4.0f                                      /* N/m; a node that is half soft is held so firmly to its place at rest; at soft 1 not at all, and towards 0 more and more */
-#define FLESH_WAY 0.075f                                     /* m; so far a node with soft 1 may go at the most, and one with soft 0.3 only 0.3 of that: so it fades to nothing at the edge without a step */
 
 /* What pulls at a node, and how that changes as it goes: always the way to less, as no part of it is below 0. */
 struct pulled { struct vecf pull; float xx, yy, zz, xy, xz, yz; };
