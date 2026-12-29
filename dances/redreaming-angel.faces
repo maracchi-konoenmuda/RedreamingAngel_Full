@@ -45,18 +45,27 @@ made  wide    Facial_Happy  eyes Facial_Surprise  never-angry
 made  wink    Facial_Happy  mouth StreetChasePose  brows StreetChasePose
 made  bashful Facial_Shy    mouth Facial_Happy
 made  beams   Facial_Happy  mouth Dancing01_Loop
-# With more in them, for when they are to be read from afar. Lindverne's laugh has a shape of its own, so what laughs stands here twice.
-made  glad     Facial_Happy  never-angry  shape Fac_Mth_Laugh 0.35  shape Fac_Ebr_L_Up 0.35  shape Fac_Ebr_R_Up 0.35
-made  laughs   Facial_Happy  never-angry  shape Fac_Mth_Laugh 0.75  shape Fac_Ebr_L_Up 0.5  shape Fac_Ebr_R_Up 0.5
-made  glee     Facial_Happy  never-angry  shape Fac_Mth_Laugh 0.9  shape Fac_Ebr_L_Up 0.6  shape Fac_Ebr_R_Up 0.6  shape Fac_Eye_LowlidUp 0.8  shape Fac_Eye_HalfClose 0.35
+# With more in them, for when they are to be read from afar. How the players know the three: Eldreda composed and stern, a frown quicker than a smile, and her
+# smile small; Dracaene gentle, calm and knowing, and playing the innocent with large eyes; Lindverne quick to laugh. So the first two keep their lips closed,
+# as in all faces that the game has for them, and what goes on is in their eyes, brows and the corners of the mouth. Lindverne alone laughs with her mouth open.
 made  glad-l     Facial_Happy  never-angry  shape Fac_Mth_Laugh2 0.35  shape Fac_Ebr_L_Up 0.35  shape Fac_Ebr_R_Up 0.35
 made  laughs-l   Facial_Happy  never-angry  shape Fac_Mth_Laugh2 0.75  shape Fac_Ebr_L_Up 0.5  shape Fac_Ebr_R_Up 0.5
 made  glee-l     Facial_Happy  never-angry  shape Fac_Mth_Laugh2 0.9  shape Fac_Ebr_L_Up 0.6  shape Fac_Ebr_R_Up 0.6  shape Fac_Eye_LowlidUp 0.8  shape Fac_Eye_HalfClose 0.35
-made  aah      Facial_Happy  never-angry  shape Fac_Mth_AaTalk 0.45  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Eye_L_Open 0.4  shape Fac_Eye_R_Open 0.4
-made  oh       Facial_Happy  never-angry  shape Fac_Mth_UuOo 0.55  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_L_Open 0.5  shape Fac_Eye_R_Open 0.5
 made  smirk    Facial_Happy  never-angry  shape Fac_Mth_L_Up 0.95  shape Fac_Mth_L_Out 0.6  shape Fac_Mth_R_Up 0.15  shape Fac_Mth_R_Out 0  shape Fac_Ebr_R_Up 0.75  shape Fac_Eye_HalfClose 0.12
 made  tender   Facial_Shy  never-angry  shape Fac_Mth_L_Up 0.7  shape Fac_Mth_R_Up 0.7  shape Fac_Eye_HalfClose 0.3  shape Fac_Ebr_L_Relax 0.7  shape Fac_Ebr_R_Relax 0.7
-made  pout     Facial_Shy  shape Fac_Mth_Uu 0.6  shape Fac_Ebr_L_Angry 0.35  shape Fac_Ebr_R_Angry 0.35  shape Fac_Mth_L_Up 0  shape Fac_Mth_R_Up 0
+# Eldreda's
+made  calm     Facial_Idle   never-angry  shape Fac_Mth_L_Up 0.35  shape Fac_Mth_R_Up 0.35
+made  soft     Facial_Happy  never-angry  shape Fac_Mth_L_Up 0.7  shape Fac_Mth_R_Up 0.7  shape Fac_Ebr_L_Relax 0.5  shape Fac_Ebr_R_Relax 0.5  shape Fac_Eye_LowlidUp 0.3
+made  warm     Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.5  shape Fac_Mth_R_Out 0.5  shape Fac_Ebr_L_Up 0.35  shape Fac_Ebr_R_Up 0.35  shape Fac_Eye_LowlidUp 0.6
+made  keen     Facial_Idle   shape Fac_Mth_L_Up 0.2  shape Fac_Mth_R_Up 0.2  shape Fac_Ebr_L_Angry 0.35  shape Fac_Ebr_R_Angry 0.35  shape Fac_Eye_HalfClose 0.1
+made  proud    Facial_Idle   shape Fac_Mth_L_Up 0.9  shape Fac_Mth_L_Out 0.5  shape Fac_Mth_R_Up 0.25  shape Fac_Ebr_L_Angry 0.2  shape Fac_Ebr_R_Up 0.45  shape Fac_Eye_HalfClose 0.12
+made  curious  Facial_Idle   never-angry  shape Fac_Mth_L_Up 0.4  shape Fac_Mth_R_Up 0.4  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_L_Open 0.3  shape Fac_Eye_R_Open 0.3
+# Dracaene's
+made  sweet     Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.3  shape Fac_Mth_R_Out 0.3  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_L_Open 0.5  shape Fac_Eye_R_Open 0.5
+made  sweeter   Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Mth_Down 0.3  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_LowlidUp 1
+made  knowing   Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 0.8  shape Fac_Mth_L_Out 0.5  shape Fac_Mth_R_Out 0.4  shape Fac_Ebr_L_Relax 0.8  shape Fac_Ebr_R_Relax 0.8  shape Fac_Eye_HalfClose 0.4  shape Fac_Eye_LowlidUp 0.4
+made  innocent  Facial_Idle   never-angry  shape Fac_Mth_L_Up 0.5  shape Fac_Mth_R_Up 0.5  shape Fac_Mth_L_In 0.5  shape Fac_Mth_R_In 0.5  shape Fac_Ebr_L_Up 0.9  shape Fac_Ebr_R_Up 0.9  shape Fac_Eye_L_Open 0.7  shape Fac_Eye_R_Open 0.7
+made  pleading  Facial_Idle   never-angry  shape Fac_Mth_L_Up 0.3  shape Fac_Mth_R_Up 0.3  shape Fac_Mth_L_In 0.7  shape Fac_Mth_R_In 0.7  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Ebr_L_Sad 0.6  shape Fac_Ebr_R_Sad 0.6  shape Fac_Eye_L_Open 0.8  shape Fac_Eye_R_Open 0.8
 
 # ---- All along: plain faces, so that nobody is without one. Everything below is laid over them ----
 # A part has its first and last frame. Its other words:
@@ -109,17 +118,17 @@ dancer       Eldreda
   face     0      Facial_Think
   face     262    bashful
   face     328    tender
-  face     366    glad
+  face     366    soft
   face     436    tender
   face     486    bashful
   face     560    tender
   comes    20
-  face     586    smirk
+  face     586    calm
   comes    16
-  face     608    beams
-  face     634    glad
-  face     658    laughs
-  face     684    smirk
+  face     608    soft
+  face     634    warm
+  face     658    curious
+  face     684    proud
   shut-calm 0-270 12 12 14
   blink    390 560
   shut     700-743 10 10 9
@@ -142,22 +151,22 @@ dancer       Lindverne
 dancer       Dracaene
   face     0      Facial_Think
   face     260    Facial_Shy
-  face     354    glad
-  face     420    tender
+  face     354    sweet
+  face     420    knowing
   face     474    Facial_Shy
-  face     566    glad
+  face     566    innocent
   comes    16
-  face     598    beams
-  face     626    laughs
-  face     656    oh
-  face     684    glee
+  face     598    sweet
+  face     626    sweeter
+  face     656    innocent
+  face     684    sweeter
   shut-calm 0-268 12 12 14
   blink    352 505
   shut     700-741 10 10 9
 
 # ---- Verse 1, and its second half up to the bow ----
-# Dracaene is glad through the solo, beams behind the heart as the dancer does, and laughs with it as the arms go up. The two others smile while they hold
-# the hand high, and brighten as they come in, at 1145 and 1236. All three beam in their jumps, each at the own moment. They blink as a
+# Dracaene goes between a knowing smile and a played innocence through the solo. Behind the heart she shuts her eyes in a smile as her head goes over, and
+# peeks out of it with large ones. Eldreda is composed, now keen, now a little proud, and her small smile comes and goes. Lindverne laughs. They blink as a
 # move begins or the head goes over. In the bow, with the heads down, Eldreda and Dracaene have their eyes shut; Lindverne looks at the audience.
 # The moments are those of the dancers in the video, the faces themselves are Claude's choice.
 part         746-2220
@@ -166,27 +175,27 @@ lids         0.12
 from-before  27
 dancer       Eldreda
   comes    22
-  face     748    glad
-  face     786    tender
-  face     856    smirk
-  face     930    glad
-  face     1012   tender
-  face     1048   laughs
-  face     1112   smirk
-  face     1146   glad
-  face     1232   laughs
-  face     1290   smirk
+  face     748    soft
+  face     786    calm
+  face     856    proud
+  face     930    keen
+  face     1012   soft
+  face     1048   warm
+  face     1112   proud
+  face     1146   calm
+  face     1232   warm
+  face     1290   keen
   face     1372   tender
-  face     1462   glad
-  face     1540   laughs
-  face     1606   smirk
-  face     1674   oh
-  face     1714   glad
-  face     1802   tender
-  face     1884   laughs
-  face     1942   smirk
-  face     2004   glad
-  face     2062   laughs
+  face     1462   soft
+  face     1540   warm
+  face     1606   proud
+  face     1674   curious
+  face     1714   soft
+  face     1802   keen
+  face     1884   warm
+  face     1942   proud
+  face     2004   calm
+  face     2062   warm
   face     2136   tender
   shut     700-743 10 10 9
   blink    968 1146 1384 1582 1768 1937 2101
@@ -196,21 +205,21 @@ dancer       Lindverne
   face     746    Facial_Happy
   face     750    laughs-l
   face     800    glad-l
-  face     834    oh
+  face     834    bright
   face     866    glee-l
   face     936    glad-l
   face     1006   smirk
   face     1060   laughs-l
   face     1120   glad-l
-  face     1172   pout
-  face     1224   aah
+  face     1172   bright
+  face     1224   laugh
   face     1262   laughs-l
   face     1330   smirk
   face     1380   glee-l
   face     1468   glad-l
-  face     1540   aah
+  face     1540   laugh
   face     1598   laughs-l
-  face     1644   oh
+  face     1644   wide
   face     1688   glee-l
   face     1790   tender
   face     1866   laughs-l
@@ -224,30 +233,33 @@ dancer       Lindverne
 dancer       Dracaene
   comes    18
   face     746    Facial_Happy
-  face     748    glad
-  face     800    oh
-  face     836    laughs
-  face     905    glee
-  face     978    glad
-  face     1020   aah
-  face     1058   laughs
-  face     1112   oh
-  face     1148   glee
-  face     1232   glad
-  face     1290   tender
-  face     1366   glee
-  face     1460   glad
-  face     1540   laughs
-  face     1600   aah
-  face     1650   glee
-  face     1760   smirk
-  face     1836   laughs
-  face     1908   oh
-  face     1952   glad
-  face     2004   laughs
-  face     2070   glee
+  face     748    sweet
+  face     800    innocent
+  face     836    sweet
+  face     905    sweeter
+  face     978    knowing
+  face     1020   innocent
+  face     1058   sweeter
+  face     1112   innocent
+  face     1148   sweet
+  face     1232   knowing
+  face     1290   pleading
+  face     1366   sweeter
+  face     1428   innocent
+  face     1466   sweet
+  face     1540   innocent
+  face     1600   sweet
+  face     1650   sweeter
+  face     1760   knowing
+  face     1836   sweet
+  face     1908   innocent
+  face     1952   knowing
+  face     2004   sweet
+  face     2070   sweeter
   face     2146   tender
   shut     700-741 10 10 9
+  shut     1398-1430 8 9 9
+  shut     1694-1722 7 8 9
   blink    905 1117 1272 1461 1618 1836 1998
   shut     2158-2190 8 10 14
 
