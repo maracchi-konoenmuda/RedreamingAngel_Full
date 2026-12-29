@@ -1,6 +1,6 @@
 /* pressed_file.c: how a dancer's flesh gives way in a dance: written frame by frame into one file, and read again.
  * In:     for each frame how far the nodes of a cage go, and which drawn points go with them; or a .pressed file
- * Out:    that file; or from it, for any moment, how far each node goes. A file that is damaged or was made for another version of her is refused in plain words
+ * Out:    that file; or from it, for any moment, how far each node goes. A file that is damaged, or was made for another version of her or another dance, is refused in plain words
  * Test:   tests/4_press/test_pressed_file.c
  *
  * A .pressed is little-endian: file_head with "SUN PRES"; file_pressed; where the nodes are as she was built, three floats each; the points (struct pressed_point), by part and vertex;
@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const struct file_kind PRESSED_FILE = { "SUN PRES", 1, "a file of how flesh gives way" };
+static const struct file_kind PRESSED_FILE = { "SUN PRES", 2, "a file of how flesh gives way" };
 static const char WHAT[] = "how flesh gives way";
 
 static const float STEP = 0.000005f;                         /* m; a two-hundredth of a millimetre: nobody sees it, and with it 16 bits reach 16 cm, further than flesh gives way */
@@ -22,6 +22,7 @@ static const float FASTEST = 1000;                           /* frames a second 
 
 struct file_pressed {
     uint32_t made_for;                                       /* the checksum of her file, the character's or the outfit's */
+    struct danced danced;                                    /* and those of her dance's files */
     float rate;                                              /* frames a second */
     uint32_t frames;                                         /* of the dance */
     uint32_t trunk, wide, high, deep;                        /* the bone that all is seen from; nodes each way */
@@ -56,6 +57,11 @@ bool pressed_name(const wchar_t *dance, const wchar_t *outfit, wchar_t *name, si
     wcscat_s(name, room, file);
     wcscat_s(name, room, KIND);
     return true;
+}
+
+struct danced pressed_danced(const struct dance *dance, const struct dance *in_default)
+{
+    return (struct danced){ dance->file ? checksum_in_head(dance->file) : 0, in_default ? checksum_in_head(in_default->file) : 0 };
 }
 
 /* ---- What has to be right, in what is written and in what is read ---- */
@@ -112,10 +118,10 @@ static void put_away(struct pressed_writer *w)
     free(w);
 }
 
-struct pressed_writer *pressed_write(const wchar_t *path, const struct character *her, float rate, uint32_t frames, int trunk, struct cage_size size, const float (*built)[3],
+struct pressed_writer *pressed_write(const wchar_t *path, const struct character *her, struct danced danced, float rate, uint32_t frames, int trunk, struct cage_size size, const float (*built)[3],
                                      const struct pressed_point *points, int point_count, char why[REASON_ROOM])
 {
-    const struct file_pressed head = { checksum_in_head(her->file), rate, frames, (uint32_t)trunk, (uint32_t)size.wide, (uint32_t)size.high, (uint32_t)size.deep, (uint32_t)max(point_count, 0) };
+    const struct file_pressed head = { checksum_in_head(her->file), danced, rate, frames, (uint32_t)trunk, (uint32_t)size.wide, (uint32_t)size.high, (uint32_t)size.deep, (uint32_t)max(point_count, 0) };
     if (!head_is_right(&head, her, why) || !built_is_right(built, cage_nodes(size), why) || !points_are_right(points, head.points, size, her, why)) return NULL;
     const size_t nodes = (size_t)cage_nodes(size);
     struct pressed_writer *w = room_for(1, sizeof *w);
@@ -194,11 +200,12 @@ static bool movers_are_right(const uint32_t *movers, uint32_t count, uint32_t no
     return right || refuse(why, "a node moves twice, or is not there.");
 }
 
-static bool read_all(struct pressed_file *f, const struct character *her, struct reader *r)
+static bool read_all(struct pressed_file *f, const struct character *her, struct danced danced, struct reader *r)
 {
     const struct file_pressed *h = f->head = take(r, 1, sizeof *h, WHAT);
     if (!h) return false;
     if (h->made_for != checksum_in_head(her->file)) return refuse(r->why, "it was made for another version of her %s file.", her->defaults ? "outfit's" : "character's");
+    if (h->danced.own != danced.own || h->danced.in_default != danced.in_default) return refuse(r->why, "it was worked out for another dance than the one that she dances now: press.exe has to do it anew.");
     if (!head_is_right(h, her, r->why)) return false;
     const int nodes = cage_nodes(size_of(h));
     if (!(f->built = take(r, (size_t)nodes, sizeof *f->built, WHAT)) || !built_is_right(f->built, nodes, r->why)) return false;
@@ -211,12 +218,12 @@ static bool read_all(struct pressed_file *f, const struct character *her, struct
     return !r->left || refuse(r->why, "it goes on after its last frame.");
 }
 
-struct pressed_file *pressed_open(const wchar_t *path, const struct character *her, char why[REASON_ROOM])
+struct pressed_file *pressed_open(const wchar_t *path, const struct character *her, struct danced danced, char why[REASON_ROOM])
 {
     struct reader r = { .why = why };
     struct pressed_file *f = room_for(1, sizeof *f);
     f->file = file_open(path, &PRESSED_FILE, &r);
-    if (f->file && read_all(f, her, &r)) return f;
+    if (f->file && read_all(f, her, danced, &r)) return f;
     pressed_close(f);
     return NULL;
 }
@@ -256,19 +263,19 @@ static void add_frame(const struct pressed_file *f, const struct file_pressed_fr
     for (uint32_t i = 0; i < of->movers; i++) for (int k = 0; k < 3; k++) goes[f->movers[i]][k] += share * STEP * (float)steps[i][k];
 }
 
-bool pressed_at(const struct pressed_file *f, double seconds, float (*goes)[3])
+bool pressed_at(const struct pressed_file *f, double seconds, float share, float (*goes)[3])
 {
     const struct file_pressed_frame *const end = f->frames + f->head->pressed;
-    if (!f->head->pressed) return false;
+    if (!f->head->pressed || !(share > 0)) return false;
     const double at = fmax(fmin(seconds * f->head->rate, (double)f->head->frames - 1), 0);    /* before its beginning and beyond its end she stays as she is there */
     const uint32_t before = (uint32_t)at;
-    const float share = (float)(at - before);
+    const float share_of_next = (float)(at - before);
     const struct file_pressed_frame *one = first_from(f, before), *next = one;
     if (one < end && one->frame == before) next++; else one = NULL;
-    if (next >= end || next->frame != before + 1 || !(share > 0)) next = NULL;
+    if (next >= end || next->frame != before + 1 || !(share_of_next > 0)) next = NULL;
     if (!one && !next) return false;
     memset(goes, 0, (size_t)cage_nodes(size_of(f->head)) * sizeof *goes);
-    if (one) add_frame(f, one, 1 - share, goes);
-    if (next) add_frame(f, next, share, goes);
+    if (one) add_frame(f, one, share * (1 - share_of_next), goes);
+    if (next) add_frame(f, next, share * share_of_next, goes);
     return true;
 }

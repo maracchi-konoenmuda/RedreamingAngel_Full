@@ -2,31 +2,34 @@
  * In:     build/press.exe, and a made-up dancer with a body and a chest of round shapes
  * Out:    ends with 1 if anything is wrong. How the flesh gives way is looked at in test_flesh.c, test_drawn.c and test_pressed_file.c */
 #define OWN_FOLDER "press"
-#define PROGRAM "press"
-#define MOST_POINTS 1200
-#define MORE_WORN { "Body", SPINE2, 0 }, { "Left chest", CHEST1, 0 }, { "Right chest", CHEST1 + RIGHT, 0 },
-#include "../3_clear/lay_arm.h"
-#include "../3_clear/made_up_egg.h"
+#include "into_her.h"
 
-enum { HER_BODY = SLEEVES + 4, HER_CHEST };                  /* of PARTS */
-enum { COMES = 100, GOES_AGAIN = 220, BEFORE_THE_TIMELINE = 30 };    /* frames of the dance; its first is the 30th of the timeline */
-static const struct lies INTO_HER = { { -0.54, -0.65, 0.35 }, { 0.93, 0.36, 0.02 } };
-static const char GIVES[] = "chest-gives 0.06\n";
+static const struct lies A_LITTLE_TOO_DEEP = { { -0.54, -0.65, 0.253 }, { 0.93, 0.36, 0.02 } };    /* some millimetres of her hand are left in her there */
+enum { IN_FILE_HEAD = 16, OF_DANCE = 24, OF_DEFAULT = 28 };  /* where a file says its checksum, and a .pressed those of the dances that it was worked out for */
 
-static void shape_her(void)
+static uint32_t number_of(struct bytes b, size_t at) { uint32_t n = 0; if (b.at && b.size >= at + sizeof n) memcpy(&n, b.at + at, sizeof n); return n; }
+static uint32_t sum_of(const wchar_t *dance) { char name[MAX_PATH]; sprintf_s(name, sizeof name, "%ls", dance); struct bytes b = read_bytes(".", name); const uint32_t sum = number_of(b, IN_FILE_HEAD); free(b.at); return sum; }
+static int is_for(const char *into, int outfit, uint32_t dance, uint32_t in_default)
 {
-    const struct place chest = { -0.07, 1.3, 0.07 }, wide = { 0.05, 0.05, 0.05 };    /* m, as she is built; of the left side */
-    make_egg(&PARTS[HER_BODY], (struct place){ 0, 1.25, 0 }, (struct place){ 0.12, 0.2, 0.08 });
-    make_egg(&PARTS[HER_CHEST], chest, wide);
-    make_egg(&PARTS[HER_CHEST + 1], (struct place){ -chest.x, chest.y, chest.z }, wide);
+    struct bytes b = made(into, HER_FILES[outfit]);
+    const int is = number_of(b, OF_DANCE) == dance && number_of(b, OF_DEFAULT) == in_default;
+    free(b.at);
+    return is;
 }
-static struct bytes made(const char *into, const char *name) { char folder[64]; sprintf_s(folder, sizeof folder, "out\\%s", into); return read_bytes(folder, name); }
-static int is_made(const char *into, const char *name) { struct bytes b = made(into, name); const int is = b.at != NULL; free(b.at); return is; }
+/* What it says of the nth file in how many frames flesh gives way, and from which on. */
+static int frames_told(int nth, int *from)
+{
+    int frames = 0, stretches = 0;
+    const char *at = said;
+    for (int i = 0; at && i <= nth; i++) at = strstr(at + 1, " frames in ");
+    while (at && at > said && at[-1] != ' ') at--;
+    return at && sscanf_s(at, "%d frames in %d stretch give way, from %d on", &frames, &stretches, from) == 3 && stretches == 1 ? frames : 0;
+}
 
 /* How far the node that goes furthest goes in a frame of the dance, mm. The file: src/shared/pressed_file.h. */
 static float goes_by(struct bytes b, uint32_t frame)
 {
-    enum { HEAD = 20, WIDE = 4, HIGH, DEEP, POINTS, MOVERS, PRESSED, NUMBERS };    /* bytes before its numbers, and which is which */
+    enum { HEAD = 20, WIDE = 6, HIGH, DEEP, POINTS, MOVERS, PRESSED, NUMBERS };    /* bytes before its numbers, and which is which */
     enum { NODE = 12, POINT = 28, MOVER = 4, STEP = 6 };     /* bytes */
     const float step = 0.005f;                               /* mm */
     if (!b.at) return -1;
@@ -57,28 +60,52 @@ static void a_part_alone(void)
 
 static void without_the_line(void)
 {
-    they_dance_so(ELDREDA, 0, INTO_HER, COMES, GOES_AGAIN, "");
+    lay_into_her(INTO_HER, "");
     check(run_on("dance.txt", "", "", "without") == 0 && strstr(said, "nothing is to be done"), "if no dancer's text says that her chest gives way nothing is done, and it says so");
     check(!is_made("without", "Eldreda.dance.pressed"), "and nothing is made");
 }
 static void gives_way(void)
 {
-    they_dance_so(ELDREDA, 0, INTO_HER, COMES, GOES_AGAIN, GIVES);
+    lay_into_her(INTO_HER, GIVES);
     check(run_on("dance.txt", "", "all", "all") == 0 && strstr(said, "The flesh gives way."), "a forearm in her chest is pressed in");
-    check(is_made("all", "Eldreda.dance.pressed") && is_made("all", "Eldreda.Moonlit.dance.pressed"), "in either outfit, each in a file that is called after its dance");
+    check(all_made("all") == HER_OUTFITS, "in every outfit, each in a file that is called after its dance; or after the outfit, if that has none of its own");
+    const uint32_t default_dance = sum_of(MADE_UP[ELDREDA].dance), moonlit_dance = sum_of(MADE_UP[ELDREDA].moonlit_dance);
+    check(default_dance && moonlit_dance && is_for("all", IN_DEFAULT_OUTFIT, default_dance, 0) && is_for("all", IN_THE_OTHER, moonlit_dance, default_dance) && is_for("all", IN_THE_FURTHER, 0, default_dance), "and each says for which dance it is: her own, that of her default outfit, or both");
     check(!is_made("all", "Lindverne.dance.pressed") && !is_made("all", "Dracaene.dance.pressed") && !strstr(said, "Lindverne"), "but not for those whose text does not say so");
-    int frames = 0, stretches = 0, from = 0;
-    const char *at = strstr(said, " frames in ");
-    if (at) { while (at > said && at[-1] != ' ') at--; if (sscanf_s(at, "%d frames in %d", &frames, &stretches) != 2) frames = 0; at = strstr(at, "from "); if (at) from = atoi(at + 5); }
-    check(from >= COMES + BEFORE_THE_TIMELINE && from < COMES + TAKES + BEFORE_THE_TIMELINE && stretches == 1, "from when the arm comes, in frames of the timeline");
+    int from = 0;
+    const int frames = frames_told(0, &from);
+    check(from >= COMES + BEFORE_THE_TIMELINE && from < COMES + TAKES + BEFORE_THE_TIMELINE, "from when the arm comes, in frames of the timeline");
     check(frames > GOES_AGAIN - COMES - 2 * TAKES && frames < GOES_AGAIN - COMES + 30, "and until it is gone and the flesh is back, half a second at the most");
-    struct bytes first = made("all", "Eldreda.dance.pressed");
-    check(run_on("dance.txt", "", "", "again") == 0 && same_bytes(first, made("again", "Eldreda.dance.pressed")), "without a section it is the whole dance too; and the same dance gives the same file, byte by byte");
+    check(run_on("dance.txt", "", "", "again") == 0 && same_made("all", "again", IN_DEFAULT_OUTFIT) && same_made("all", "again", IN_THE_OTHER) && same_made("all", "again", IN_THE_FURTHER), "without a section it is the whole dance too; and the same dance gives the same file, byte by byte");
     char command[256];
-    check(run_on("dance.txt", "", "--frames 30-100 all", "early") == 0 && strstr(said, "no arm presses into her") && !same_bytes(first, made("early", "Eldreda.dance.pressed")), "of frames in which no arm is near nothing gives way");
-    sprintf_s(command, sizeof command, "build\\press.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\out\\early >nul 2>&1");
-    check(system(command) == 0 && same_bytes(first, made("early", "Eldreda.dance.pressed")), "a file that is there is replaced");
-    free(first.at);
+    check(run_on("dance.txt", "", "--frames 30-150 all", "early") == 0 && strstr(said, "no arm presses into her") && !strstr(said, "give way, from") && !same_made("all", "early", IN_DEFAULT_OUTFIT), "of frames in which no arm is near yet nothing gives way, as the timeline counts them");
+    sprintf_s(command, sizeof command, "build\\press.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\out\\again --frames 30-150 all >nul 2>&1");
+    check(system(command) == 0 && same_made("early", "again", IN_DEFAULT_OUTFIT), "a file that is there is replaced");
+}
+/* Frames in the middle, in all of which the arm lies in her. */
+static void only_some_frames(void)
+{
+    enum { FIRST = 200, LAST = 229, AT_AN_END = 6 };         /* frames of the timeline; the last few may be made softer or not */
+    int from = 0;
+    char options[64];
+    sprintf_s(options, sizeof options, "--frames %d-%d all", FIRST, LAST);
+    check(run_on("dance.txt", "", options, "some") == 0, "it can be asked for some frames alone");
+    const int frames = frames_told(0, &from);
+    check(from >= FIRST && from < FIRST + AT_AN_END && frames <= LAST - FIRST + 1 && frames > LAST - FIRST - 2 * AT_AN_END + 1, "from the first of them to the last flesh gives way then");
+}
+/* An arm for which no flesh can make room. */
+static void too_deep(void)
+{
+    enum { DEEP_IN_THE_CAGE = 8 };                           /* mm; as the flesh was worked out more than 11 of her arm are left in the cage: what counts is what is drawn */
+    double by = 0;
+    int at = 0, frames = 0;
+    lay_into_her(A_LITTLE_TOO_DEEP, GIVES);
+    check(run_on("dance.txt", "", "--frames 165-168 all", "a-little") == 0, "an arm that is too deep is no fault of the program");
+    const char *left = strstr(said, "STILL IN HER");
+    check(left && sscanf_s(left, "STILL IN HER: an arm by up to %lf mm, at %d", &by, &at) == 2 && by > 1 && by < DEEP_IN_THE_CAGE && at >= 165 && at <= 168 && strstr(left, "there by Bip001 L Hand"), "of a hand that is left in what is drawn it says how deep, when and where");
+    lay_into_her(THROUGH_HER, GIVES);
+    check(run_on("dance.txt", "", "--frames 165-168 all", "deep") == 0 && (left = strstr(said, "STILL IN HER")) != NULL && sscanf_s(left, "STILL IN HER: an arm by up to %lf mm, at %d", &by, &at) == 2 && by > 15, "and so it does of one behind her ribs");
+    check(left && (left = strstr(left, "mm in ")) != NULL && sscanf_s(left, "mm in %d frames", &frames) == 1 && frames == 4, "and in how many frames");
 }
 static void wrong_words(void)
 {
@@ -95,6 +122,8 @@ int main(void)
     without_the_line();
     gives_way();
     a_part_alone();
+    only_some_frames();
+    too_deep();
     wrong_words();
     printf("%d passed, %d failed\n", passed, failed);
     return failed != 0;

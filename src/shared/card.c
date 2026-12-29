@@ -14,6 +14,7 @@
 
 static const struct card_asks *library_asks;
 static bool looked;
+static SRWLOCK looks = SRWLOCK_INIT;           /* of these two */
 static SRWLOCK waits = SRWLOCK_INIT;
 static int waiting;                          /* how many wait for an answer right now */
 static double asked_at;                      /* s; when the first of these began to */
@@ -44,21 +45,28 @@ static HMODULE open_library(void)
     return LoadLibraryExW(path, NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
 }
 
-const struct card_asks *card(void)
+static void look_for_it(void)
 {
-    if (looked) return library_asks;
-    looked = true;
-    if (GetEnvironmentVariableW(L"WITHOUT_CARD", NULL, 0)) { goes_on_without("the variable WITHOUT_CARD is set"); return NULL; }
+    if (GetEnvironmentVariableW(L"WITHOUT_CARD", NULL, 0)) { goes_on_without("the variable WITHOUT_CARD is set"); return; }
     HMODULE library = open_library();
-    if (!library) { goes_on_without("there is no card.dll beside the program, as build.cmd makes it only with NVIDIA's CUDA toolkit"); return NULL; }
+    if (!library) { goes_on_without("there is no card.dll beside the program, as build.cmd makes it only with NVIDIA's CUDA toolkit"); return; }
     card_asks_function *get = (card_asks_function *)(void *)GetProcAddress(library, CARD_ASKS_FUNCTION);
     library_asks = get ? get(CARD_ASKS_AS) : NULL;
-    if (!library_asks) { goes_on_without("card.dll is of another version than this program; run build.cmd"); return NULL; }
+    if (!library_asks) { goes_on_without("card.dll is of another version than this program; run build.cmd"); return; }
     card_is_asked();
     const char *why = library_asks->begin();
     card_has_answered();
     if (why) goes_on_without(why);
-    return library_asks;
+}
+
+const struct card_asks *card(void)
+{
+    AcquireSRWLockExclusive(&looks);
+    if (!looked) look_for_it();
+    looked = true;
+    const struct card_asks *asks = library_asks;
+    ReleaseSRWLockExclusive(&looks);
+    return asks;
 }
 
 void card_is_asked(void)
@@ -74,4 +82,9 @@ void card_has_answered(void)
     ReleaseSRWLockExclusive(&waits);
 }
 
-void card_failed(void) { goes_on_without(library_asks->went_wrong()); }
+void card_failed(void)
+{
+    AcquireSRWLockExclusive(&looks);
+    if (library_asks) goes_on_without(library_asks->went_wrong());
+    ReleaseSRWLockExclusive(&looks);
+}

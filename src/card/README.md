@@ -7,7 +7,7 @@ This is CUDA, NVIDIA's language for its cards ([ADR 0004](../../docs/adr/0004-cu
 
     $env:WITHOUT_CARD = 1; .\build\clear.exe --chest "Intro"; $env:WITHOUT_CARD = $null
 
-Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once, [`src/9_clean/`](../9_clean/README.md), which looks at every pixel of the clothes, [`src/9_sheet/`](../9_sheet/README.md), which cuts the figures out of what is drawn, and `src/4_press/`, which presses arms into flesh.
+Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once, [`src/9_clean/`](../9_clean/README.md), which looks at every pixel of the clothes, [`src/9_sheet/`](../9_sheet/README.md), which cuts the figures out of what is drawn, and [`src/4_press/`](../4_press/README.md), which presses arms into flesh.
 
 ## The files
 
@@ -35,7 +35,7 @@ And on the side of C, in [`src/shared/`](../shared/README.md):
 | `on_pixels.c` | gives the questions about pictures to the card, or answers them on all cores |
 | `in_body.c` | gives the question to the card, or answers it on all cores. No tool asks the card that by itself |
 
-What only one step asks has its C side there: [`src/3_swing/by_card.c`](../3_swing/README.md) [`src/2_weigh/rounds.c`](../2_weigh/README.md) and `src/4_press/flesh.c`.
+What only one step asks has its C side there: [`src/3_swing/by_card.c`](../3_swing/README.md), [`src/2_weigh/rounds.c`](../2_weigh/README.md) and [`src/4_press/flesh.c`](../4_press/README.md).
 
 ## Why both give the same
 

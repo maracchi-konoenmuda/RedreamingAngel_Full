@@ -25,6 +25,7 @@ static struct file_head her_file = { .version = 1, .checksum = MADE_FOR };
 static struct file_part heads[2] = { { .name = "body", .vertices = 50 }, { .name = "dress", .vertices = 20 } };
 static struct part parts[2] = { { .head = &heads[0] }, { .head = &heads[1] } };
 static const struct character HER = { .file = (const uint8_t *)&her_file, .bone_count = 2, .part_count = 2, .parts = parts };
+static const struct danced DANCE = { 0x7654321, 0xABCDEF };
 static const struct pressed_point THOSE[LAID] = { { 0, 3, 0, { 0, 0.5f, 1 }, 1 }, { 0, 49, WIDE * HIGH + WIDE + 2, { 0.25f, 0, 0 }, 0.5f }, { 1, 0, 1, { 0, 0, 0 }, 0 } };
 static float built[NODES][3], goes[NODES][3];
 static char why[REASON_ROOM];
@@ -41,7 +42,7 @@ static const float (*frame_of(int frame))[3]
     return (const float (*)[3])goes;
 }
 
-static struct pressed_writer *begin(void) { return pressed_write(WHOLE, &HER, RATE, FRAMES, TRUNK, CAGE, (const float (*)[3])built, THOSE, LAID, why); }
+static struct pressed_writer *begin(void) { return pressed_write(WHOLE, &HER, DANCE, RATE, FRAMES, TRUNK, CAGE, (const float (*)[3])built, THOSE, LAID, why); }
 static bool write_whole(void)
 {
     struct pressed_writer *w = begin();
@@ -55,7 +56,7 @@ static bool is_at(const struct pressed_file *f, double frame, float share_of_nex
     static float is[NODES][3];
     const int before = (int)frame;
     memset(is, 77, sizeof is);                               /* what was there must not shine through */
-    if (!pressed_at(f, frame / RATE, is)) return false;
+    if (!pressed_at(f, frame / RATE, 1, is)) return false;
     for (int n = 0; n < NODES; n++) for (int k = 0; k < 3; k++) if (!(fabsf(is[n][k] - mix(gone(before, n, k), gone(before + 1, n, k), share_of_next)) < NEAR_ENOUGH)) return false;
     return true;
 }
@@ -63,13 +64,13 @@ static bool is_still(const struct pressed_file *f, double seconds)
 {
     static float is[NODES][3];
     is[3][1] = 5;
-    return !pressed_at(f, seconds, is) && is[3][1] == 5;
+    return !pressed_at(f, seconds, 1, is) && is[3][1] == 5;
 }
 
 static void reads_again(void)
 {
     int count = 0;
-    struct pressed_file *f = pressed_open(WHOLE, &HER, why);
+    struct pressed_file *f = pressed_open(WHOLE, &HER, DANCE, why);
     check(f != NULL, "what was written can be read");
     if (!f) { printf("%s\n", why); return; }
     const struct cage_size size = pressed_size(f);
@@ -84,6 +85,28 @@ static void reads_again(void)
     pressed_close(f);
 }
 
+static void fades(void)
+{
+    static float whole_way[NODES][3], is[NODES][3];
+    struct pressed_file *f = pressed_open(WHOLE, &HER, DANCE, why);
+    bool right = f && pressed_at(f, 11.5 / RATE, 1, whole_way) && pressed_at(f, 11.5 / RATE, 0.25f, is);
+    for (int n = 0; n < NODES && right; n++) for (int k = 0; k < 3; k++) right = right && fabsf(is[n][k] - 0.25f * whole_way[n][k]) < 1e-8f;
+    check(right, "if she is in her dance by a quarter only, each node goes a quarter of the way");
+    is[3][1] = 5;
+    check(f && !pressed_at(f, 11.5 / RATE, 0, is) && is[3][1] == 5, "and if she is not in it any more, nothing is said");
+    pressed_close(f);
+}
+/* A dance is another one if either of its files is: another outfit takes most of its movement from the default one's. */
+static void counts_for_one_dance(void)
+{
+    static const uint8_t OWN[sizeof(struct file_head)] = { [16] = 7 }, DEFAULT[sizeof(struct file_head)] = { [16] = 9 };    /* files of which only the checksum is looked at */
+    const struct dance own = { .file = OWN }, in_default = { .file = DEFAULT }, borrowed = { 0 };
+    const struct danced first = pressed_danced(&own, NULL), other_outfit = pressed_danced(&own, &in_default), further = pressed_danced(&borrowed, &in_default);
+    check(first.own == 7 && first.in_default == 0 && other_outfit.own == 7 && other_outfit.in_default == 9 && further.own == 0 && further.in_default == 9, "a dance is known by its file, and by that of the default outfit if it takes from it");
+    static const struct danced OTHERS[] = { { 0x7654321, 0 }, { 0x7654321, 0xABCDEE }, { 0x7654320, 0xABCDEF }, { 0, 0xABCDEF } };
+    for (int i = 0; i < _countof(OTHERS); i++) check(!pressed_open(WHOLE, &HER, OTHERS[i], why) && strstr(why, "another dance"), "a file that was worked out for another dance is refused");
+}
+
 static void ends_stay(void)
 {
     struct pressed_writer *w = begin();
@@ -91,11 +114,11 @@ static void ends_stay(void)
     if (!w) { check(false, "a second file can be written"); return; }
     pressed_write_frame(w, 0, frame_of(20)), pressed_write_frame(w, FRAMES - 1, frame_of(10));
     check(pressed_write_end(w, why), "the first and the last frame can be pressed");
-    struct pressed_file *f = pressed_open(WHOLE, &HER, why);
-    check(f && pressed_at(f, -1, is) && fabsf(is[NODES - 1][0] + 0.1f) < NEAR_ENOUGH && pressed_at(f, 99, is) && fabsf(is[5][0] - gone(10, 5, 0)) < NEAR_ENOUGH, "she waits in the first frame and stays in the last as she is there");
+    struct pressed_file *f = pressed_open(WHOLE, &HER, DANCE, why);
+    check(f && pressed_at(f, -1, 1, is) && fabsf(is[NODES - 1][0] + 0.1f) < NEAR_ENOUGH && pressed_at(f, 99, 1, is) && fabsf(is[5][0] - gone(10, 5, 0)) < NEAR_ENOUGH, "she waits in the first frame and stays in the last as she is there");
     pressed_close(f);
     w = begin();
-    check(w && pressed_write_end(w, why) && (f = pressed_open(WHOLE, &HER, why)) != NULL && is_still(f, 0.1), "a dance in which nothing presses is a file too");
+    check(w && pressed_write_end(w, why) && (f = pressed_open(WHOLE, &HER, DANCE, why)) != NULL && is_still(f, 0.1), "a dance in which nothing presses is a file too");
     pressed_close(f);
 }
 
@@ -119,7 +142,7 @@ static void refuses_to_write(void)
     check(!writes((const float (*)[3])goes, 5, 6), "and one that goes nowhere");
     memcpy(wrong, THOSE, sizeof wrong);
     wrong[0].vertex = 49;
-    check(!pressed_write(WHOLE, &HER, RATE, FRAMES, TRUNK, CAGE, (const float (*)[3])built, wrong, LAID, why), "and a point that is there twice");
+    check(!pressed_write(WHOLE, &HER, DANCE, RATE, FRAMES, TRUNK, CAGE, (const float (*)[3])built, wrong, LAID, why), "and a point that is there twice");
     check(GetFileAttributesW(WHOLE) == INVALID_FILE_ATTRIBUTES, "and none of them leaves a file");
 }
 
@@ -146,7 +169,7 @@ static bool opens(const uint8_t *bytes, size_t size)
 {
     put_changed(bytes, size);
     why[0] = 0;
-    struct pressed_file *f = pressed_open(CHANGED, &HER, why);
+    struct pressed_file *f = pressed_open(CHANGED, &HER, DANCE, why);
     pressed_close(f);
     return f != NULL;
 }
@@ -157,8 +180,8 @@ static void make_right(uint8_t *bytes, size_t size)
     memcpy(bytes + 12, numbers, sizeof numbers);
 }
 
-enum { AT_HEAD = 20, AT_RATE = AT_HEAD + 4, AT_FRAMES = AT_HEAD + 8, AT_TRUNK = AT_HEAD + 12, AT_WIDE = AT_HEAD + 16, AT_LAID_COUNT = AT_HEAD + 28, AT_MOVER_COUNT = AT_HEAD + 32, AT_PRESSED = AT_HEAD + 36,
-       AT_BUILT = AT_HEAD + 40, AT_LAID = AT_BUILT + 12 * NODES, AT_MOVERS = AT_LAID + 28 * LAID };
+enum { AT_HEAD = 20, AT_RATE = AT_HEAD + 12, AT_FRAMES = AT_HEAD + 16, AT_TRUNK = AT_HEAD + 20, AT_WIDE = AT_HEAD + 24, AT_LAID_COUNT = AT_HEAD + 36, AT_MOVER_COUNT = AT_HEAD + 40, AT_PRESSED = AT_HEAD + 44,
+       AT_BUILT = AT_HEAD + 48, AT_LAID = AT_BUILT + 12 * NODES, AT_MOVERS = AT_LAID + 28 * LAID };
 
 static void refused(size_t at, uint32_t number, const char *says, const char *what)
 {
@@ -179,6 +202,7 @@ static void refuses_wrong_numbers(void)
     memcpy(&movers, whole + AT_MOVER_COUNT, sizeof movers);
     const size_t at_frames = AT_MOVERS + 4 * movers;
     refused(AT_HEAD, MADE_FOR + 1, "made for another version of her character's file", "a file for another version of her is refused");
+    refused(AT_HEAD + 4, DANCE.own + 1, "another dance", "so is one for another dance");
     refused(AT_RATE, 0, "frames a second", "one without a rate");
     refused(AT_RATE, as_number(-60), "frames a second", "one that goes backwards");
     refused(AT_RATE, as_number(1e6f), "frames a second", "one that is faster than any dance");
@@ -246,8 +270,8 @@ static void stands_anything(void)
     for (size_t at = AT_HEAD; at < UP_TO; at += 4) for (int i = 0; i < _countof(ODD) && (at < PLAIN_FROM || at >= AT_LAID); i++) {
         memcpy(changed, whole, whole_size), memcpy(changed + at, &ODD[i], 4), make_right(changed, whole_size);
         put_changed(changed, whole_size);
-        struct pressed_file *f = pressed_open(CHANGED, &HER, why);
-        for (int frame = -1; f && frame <= FRAMES; frame++) pressed_at(f, (frame + 0.5) / RATE, is);
+        struct pressed_file *f = pressed_open(CHANGED, &HER, DANCE, why);
+        for (int frame = -1; f && frame <= FRAMES; frame++) pressed_at(f, (frame + 0.5) / RATE, 1, is);
         if (f) read++; else refused_ones++;
         pressed_close(f);
     }
@@ -272,6 +296,8 @@ int main(void)
     check(write_whole(), "a file is written");
     read_bytes();
     reads_again();
+    fades();
+    counts_for_one_dance();
     refuses_wrong_numbers();
     refuses_damaged();
     stands_anything();

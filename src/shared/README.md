@@ -11,7 +11,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `character.c` | reads a character's file or an outfit's, and checks it; hides the parts of her default outfit that she takes off for a dance |
 | `outfit.c` | puts an outfit together with the default one, with which it shares most |
 | `dance_file.c` | reads the dance of one character in one outfit, or borrows that of her default outfit for one that has none |
-| `pressed_file.c` | how a dancer's flesh gives way in a dance: written frame by frame, read and checked, and given out for any moment; also says how such a file is called |
+| `pressed_file.c` | how a dancer's flesh gives way in a dance: written frame by frame, read and checked, and given out for any moment; also says how such a file is called, and for which dance it is |
 | `clip.c` | reads what moves her in a clip or a dance |
 | `reader.c` | opens a file of any of these kinds and checks that it is whole; gives out its things one after another |
 | `character_inside.h` | what those share who read a character or her dance |
@@ -87,8 +87,9 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `.reading` | a dancer of the rehearsal video as the AI models read her: joints, turns and doubts; `reading_file.h` says how it is laid out | nothing |
 | `.colors` | the colors of one texture of her clothes once they are cleaned, in all sizes; `colors_file.h` says how it is laid out | the texture that it was made from |
 | `.dance` | what moves her, frame by frame, in one outfit. That of another outfit holds only what the default one's does not move | the character's or outfit's file that it was made for |
+| `.pressed` | how her flesh gives way in a dance, frame by frame, where her own arms press into it; `pressed_file.c` says how it is laid out | the character's or outfit's file, and the dance: that of the outfit, that of the default outfit, or both |
 
-Each says in its first bytes which kind and which version it is, and carries a checksum. A dance knows the checksum of the file it was made for, and is refused with any other. The dance of another outfit has to be as long as that of the default outfit, but does not say which one that is: so a new try at a section changes only the `.dance` file.
+Each says in its first bytes which kind and which version it is, and carries a checksum. A dance knows the checksum of the file it was made for, and is refused with any other. The dance of another outfit has to be as long as that of the default outfit, but does not say which one that is: so a new try at a section changes only the `.dance` file. A `.pressed` does say it, by the checksums of all dances that move her in it: laid over any other dance it would dent her where no arm is.
 
 The settings for swinging, looking and driving are taken over from the earlier project as they are. Nothing reads those for looking yet.
 

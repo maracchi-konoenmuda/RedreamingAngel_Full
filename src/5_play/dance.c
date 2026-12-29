@@ -44,13 +44,13 @@ static void read_dressed(const wchar_t *data, const wchar_t *file, const wchar_t
     if (!dressed_make_room(d)) report_stop("There is no memory for a dancer.");
 }
 
-/* How her arms press into her lies beside the dance that she dances. borrowed: NULL, or her outfit's file if it has no dance of its own. A file that is not there is nothing to tell: then nothing gives way. */
-static void read_pressed(const wchar_t *data, const wchar_t *dance, const wchar_t *borrowed, struct dressed *d)
+/* How her arms press into her lies beside the dance that she dances, and counts for that alone. borrowed: NULL, or her outfit's file if it has no dance of its own. defaults: as above. A file that is not there is nothing to tell: then nothing gives way. */
+static void read_pressed(const wchar_t *data, const wchar_t *dance, const wchar_t *borrowed, const struct dressed *defaults, struct dressed *d)
 {
     wchar_t name[2 * MAX_PATH], path[2 * MAX_PATH];
     char why[REASON_ROOM];
     if (!d->is_there || !pressed_name(dance, borrowed, name, _countof(name)) || !private_files_find(data, name, path)) return;
-    d->pressed = pressed_in_begin(path, &d->character, why);
+    d->pressed = pressed_in_begin(path, &d->character, pressed_danced(&d->dance, defaults ? &defaults->dance : NULL), why);
     if (!d->pressed && why[0]) private_files_cannot_use(name, why);
 }
 
@@ -60,9 +60,9 @@ static void read_dancer(const wchar_t *data, const struct dancer_text *who, stru
     read_dressed(data, who->file, who->dance, who->takes_off, NULL, defaults);
     if (defaults->is_there && who->outfit) read_dressed(data, who->outfit, who->outfit_dance, NULL, defaults, &d->in[OUTFIT_MOONLIT]);
     if (defaults->is_there && who->further_outfit) read_dressed(data, who->further_outfit, NULL, NULL, defaults, &d->in[OUTFIT_FURTHER]);
-    read_pressed(data, who->dance, NULL, defaults);
-    read_pressed(data, who->outfit_dance, NULL, &d->in[OUTFIT_MOONLIT]);
-    read_pressed(data, who->dance, who->further_outfit, &d->in[OUTFIT_FURTHER]);
+    read_pressed(data, who->dance, NULL, NULL, defaults);
+    read_pressed(data, who->outfit_dance, NULL, defaults, &d->in[OUTFIT_MOONLIT]);
+    read_pressed(data, who->dance, who->further_outfit, defaults, &d->in[OUTFIT_FURTHER]);
 }
 
 void dance_start(const struct dance_text *of, const wchar_t *data)
@@ -258,7 +258,7 @@ const struct pressed_in *dance_pressed(int dancer, const struct pose *pose)
 {
     const struct when when = now();
     struct pressed_in *pressed = dressed(dancer)->pressed;
-    return pressed && dancer_dances(&dancers[dancer], &when) && pressed_in_take(pressed, when.danced, pose->places) ? pressed : NULL;
+    return pressed && pressed_in_take(pressed, when.danced, dancer_dances_by(&dancers[dancer], &when), pose->places) ? pressed : NULL;
 }
 
 void dance_write_down(void)

@@ -30,7 +30,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `areas.c` | where in the window the video and the dance lie |
 | `picture.c` | the list of all steps that make a picture, in order, each with what it reads and what it writes |
 | `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, one layer for each step that asks for it: their shadows, how far away they are, faces, eyes, bangs, the other colors, outlines, and what lies over them |
-| `pressed_in.c` | draws a dancer's chest as her arms press into it, from the `.pressed` file beside her dance; without that file nothing gives way |
+| `pressed_in.c` | draws a dancer's chest as her arms press into it, from the `.pressed` file beside her dance, and softly out of that as the dance ends or she is driven away; without that file, or if it was worked out for another dance, nothing gives way |
 | `shadow.hlsl`, `shadow.hlsli` | how far everything is from the light, and so where the light does not reach |
 | `disc.hlsli` | places spread evenly over a disc, for the soft edges of shadows and of the hair's shade on a face |
 | `glow.c`, `glow.hlsl` | spreads the light of what glows over the air around it |
@@ -100,7 +100,7 @@ What the dance's text says that she `takes-off` stays in her file, but it is nei
 
 The dance is a file of its own for each outfit; that of Moonlit holds only what the default outfit's dance does not move. A dance is refused if it was made for another version of the character or outfit. Without her dance a dancer is not there; without her Moonlit file or the dance for it she keeps her default outfit.
 
-A dancer may have one more, by the line `further-outfit`: F2 to F4 go from the default outfit into Moonlit, from there into that one and back, and pass over what is not there. It has no dance of its own. She dances the one of her default outfit in it, borrowed in memory, so whatever is changed there is there at once. V knows only Moonlit and the default outfit, and takes her out of the further one too. No other step looks at it. It comes out of [`src/0_dress/`](../0_dress/README.md).
+A dancer may have one more, by the line `further-outfit`: F2 to F4 go from the default outfit into Moonlit, from there into that one and back, and pass over what is not there. It has no dance of its own. She dances the one of her default outfit in it, borrowed in memory, so whatever is changed there is there at once. V knows only Moonlit and the default outfit, and takes her out of the further one too. Of all that makes a dance only [`src/4_press/`](../4_press/README.md) looks at it, which has her chest give way in it. It comes out of [`src/0_dress/`](../0_dress/README.md).
 
 What the files hold: [`src/shared/`](../shared/README.md). They come out of [`src/0_separate/`](../0_separate/README.md).
 

@@ -22,7 +22,7 @@ if not exist build\tests mkdir build\tests
 rem A test whose source is gone, or that cannot be built, must not run on.
 del /q build\tests\test_*.exe build\tests\run_all.exe 2>nul
 
-rem What asks the graphics card is a library of its own, in CUDA. Without NVIDIA's toolkit there is none, and the tools do the same in C; an old one must not stay, as it would be of
+rem What asks the graphics card is a library of its own, in CUDA. Without NVIDIA's toolkit there is none, and the tools do the same in C, to the last digit but for flesh; an old one must not stay, as it would be of
 rem another version. -fmad=false: a product and a sum stay two steps, as in C, or the dance would be another one. The runtime is part of the library, so nothing has to lie beside it.
 rem Made ready for the owner's card (sm_120); for any other from the RTX 20s on the driver finishes it when it is first used.
 del /q build\card.dll 2>nul

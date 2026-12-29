@@ -43,7 +43,7 @@ void dressed_free_room(struct dressed *d);
 bool dancer_far_from(const struct dancer *d, const struct when *when);                            /* whether what swings has to be worked out from long before, as after a jump: some 30 ms on one core for each outfit */
 void dancer_go_on(struct dancer *d, const struct when *when, struct spot mark, double seconds);    /* so much time has passed, and it is now that moment */
 void dancer_ask(struct dancer *d, const struct when *when, struct spot mark, struct asked asked);  /* she is driven from then on, unless she is asked for nothing */
-bool dancer_dances(const struct dancer *d, const struct when *when);                               /* not driven, and not come to stand yet */
+float dancer_dances_by(const struct dancer *d, const struct when *when);                           /* by how much of 1 she is in her dance: less and less as she comes to stand, or is driven out of it */
 void dancer_let_go(struct dancer *d);                                                              /* back to where the moment has her */
 
 /* As she is now, in what she wears. */

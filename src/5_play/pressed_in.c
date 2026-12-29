@@ -130,11 +130,11 @@ static struct ways changes(const float (*of)[3], const struct around side[3])
 
 static bool is_still(const float goes[3]) { return goes[0] == 0 && goes[1] == 0 && goes[2] == 0; }
 
-bool pressed_in_take(struct pressed_in *p, double seconds, const struct matrix *places)
+bool pressed_in_take(struct pressed_in *p, double seconds, float share, const struct matrix *places)
 {
     const struct cage_size s = p->size;
     (void)places;                                            /* all is seen from her trunk, wherever that is */
-    if (!pressed_at(p->file, seconds, p->goes)) return false;
+    if (!pressed_at(p->file, seconds, share, p->goes)) return false;
     for (int z = 0; z < s.deep; z++) for (int y = 0; y < s.high; y++) for (int x = 0; x < s.wide; x++) {
         const int n = cage_node(s, x, y, z);
         struct around side[3];
@@ -300,11 +300,11 @@ static void take_cage(struct pressed_in *p)
     }
 }
 
-struct pressed_in *pressed_in_begin(const wchar_t *path, const struct character *her, char why[REASON_ROOM])
+struct pressed_in *pressed_in_begin(const wchar_t *path, const struct character *her, struct danced danced, char why[REASON_ROOM])
 {
     why[0] = 0;
     if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES) return NULL;
-    struct pressed_file *file = pressed_open(path, her, why);
+    struct pressed_file *file = pressed_open(path, her, danced, why);
     if (!file) return NULL;
     struct pressed_in *p = room_for(1, sizeof *p);
     *p = (struct pressed_in){ .her = her, .file = file, .trunk = pressed_trunk(file) };

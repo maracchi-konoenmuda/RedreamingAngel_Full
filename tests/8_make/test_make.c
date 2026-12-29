@@ -42,8 +42,8 @@ static int play(const char *name, int count, char **word)
     read_all(HERE "\\fails.txt", fails, sizeof fails);
     printf("%s: frames %s\n  what %s did\n  and more\n  and more\n  and more\n", word[count - 1], !strcmp(name, "carry") ? "110 to 230" : "0 to 0", name);
     for (int i = 0; i < _countof(MATTERS); i++) printf("  %s\n", MATTERS[i]);
-    if (!strcmp(name, "check")) { printf("ok            Soles\n    the most is 0\n2 FAULTS      Jumps\n    at frame 7\nThere are faults: look at these places.\n"); return !strcmp(fails, name) ? 3 : 1; }
-    if (!strcmp(name, "press") && !strcmp(fails, name)) { printf("the flesh is on fire.\n"); return 1; }
+    if (!strcmp(name, "check")) { printf("ok            Soles\n    the most is 0\n2 FAULTS      Jumps\n    at frame 7\nThere are faults: look at these places.\n"); if (!strcmp(fails, "press and check")) printf("the eyes are shut.\n"); return strstr(fails, name) ? 3 : 1; }
+    if (!strcmp(name, "press") && !strncmp(fails, name, strlen(name))) { printf("the flesh is on fire.\n"); return 1; }
     if (!into) return 0;
     const char *nth = strrchr(into, '\\') + 1;
     sprintf_s(path, sizeof path, "%.*s%d", (int)(nth - into), into, atoi(nth) - 2);    /* what the one before the last made */
@@ -240,7 +240,7 @@ static void what_others_left(void)
 static void flesh_gives_way(void)
 {
     char text[1 << 13];
-    sprintf_s(text, sizeof text, "clips c\nchest-gives 0.06\n");
+    sprintf_s(text, sizeof text, "clips c\nchest-gives 0.06\ndancer Two\nmark 1 0\noutline 2\nfile b.character\ndance d/Two.dance\n");    /* the last one's does not, and that counts for her alone */
     write_text(USUAL, text);
     clear_results();
     check(make("Two") == 0 && strstr(list, "join inside [Two] kept\npress [all] kept\ncheck [Two] kept\n"), "where a dancer's text says so flesh gives way, in all of the dance, after the last step and before the check");
@@ -251,7 +251,18 @@ static void flesh_gives_way(void)
     clear_results();
     fails_at("press");
     check(make("Two") != 0 && strstr(said, "the flesh is on fire") && strstr(list, "check [Two]") && is_there(INTO "Two, made anew\\dance.txt"), "if that fails it says why, but the dance is there, and is looked at");
+    took = strstr(said, "How long each step took:");
+    check(strstr(said, "The dance has flesh give way ... ") && strstr(said, " s\r\n    press failed at") && strstr(said, "\nThe check ... ") && took && strstr(took, "has flesh give way"), "it is said right below that step, and what comes next begins a line of its own; and how long it took is told too");
+    clear_results();
+    fails_at("press and check");
+    const int code = make("Two");
+    const char *last = strstr(said, "All that the steps said");
+    check(code != 0 && last && strstr(last, "the flesh is on fire") && strstr(last, "the eyes are shut"), "if the check cannot look either, both reasons stand at the end");
     fails_at("");
+    system("move " HERE "\\press.exe " HERE "\\away.exe >nul");
+    clear_results();
+    check(make("Two") != 0 && strstr(said, "it could not begin\r\n    press: a program cannot be started") && strstr(list, "check [Two]"), "if that program is not there it says so, and the dance is looked at");
+    system("move " HERE "\\away.exe " HERE "\\press.exe >nul");
     write_text(USUAL, "clips c\n");
     clear_results();
 }
@@ -292,9 +303,8 @@ int main(int count, char **word)
     CreateDirectoryA(DATA "\\d", NULL);
     for (int i = 0; i < _countof(STEPS); i++) { sprintf_s(path, sizeof path, HERE "\\%s.exe", STEPS[i]); CopyFileA(own, path, FALSE); }
     CopyFileA("build\\make.exe", HERE "\\make.exe", FALSE);
-    FILE *file = fopen(DATA "\\d\\One.dance", "wb");
-    fwrite(dance, sizeof dance, 1, file);
-    fclose(file);
+    static const char *const DANCES[] = { DATA "\\d\\One.dance", DATA "\\d\\Two.dance" };
+    for (int i = 0; i < _countof(DANCES); i++) { FILE *file = fopen(DANCES[i], "wb"); fwrite(dance, sizeof dance, 1, file); fclose(file); }
     fails_at("");
     one_section();
     with_wishes();

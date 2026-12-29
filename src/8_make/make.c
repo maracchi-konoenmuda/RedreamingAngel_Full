@@ -108,12 +108,11 @@ static bool press(const struct dance_text *t, char *why)
     if (!gives) return true;
     printf("The dance %s ...", name_of(THE_PRESS));
     fflush(stdout);
-    if (!work_do(&work, L"press", L"", "all", NOTHING_COMES_OUT, why)) return false;
-    count_in(THE_PRESS);
-    say_seconds(work.seconds, work.card_seconds);
-    printf("\n");
-    said_tell(work.said, false);
-    return true;
+    const bool gave_way = work_do(&work, L"press", L"", "all", NOTHING_COMES_OUT, why);
+    if (work.ran) { count_in(THE_PRESS); say_seconds(work.seconds, work.card_seconds); printf("\n"); }
+    else printf(" it could not begin\n");
+    if (gave_way) said_tell(work.said, false); else printf("    %s\n    The dance is there all the same. To do this step once more: build\\press.exe --dance \"%ls\"\n", why, work.dance);
+    return gave_way;
 }
 
 static bool begin(const struct words *w, wchar_t data[MAX_PATH], wchar_t dance[MAX_PATH], wchar_t into[PATH_ROOM], const struct dance_text **text, bool *all, int *section, char *why)
@@ -189,7 +188,8 @@ static bool run(const struct words *w, char *why)
     }
     say_what_took();
     work_say_where(&work, (GetTickCount64() - began) / 1000.0);
-    if (looked && !gave_way) strcpy_s(why, REASON_ROOM, why_not);
+    if (!looked && !gave_way) { char both[REASON_ROOM]; strcpy_s(both, REASON_ROOM, why); refuse(why, "%s\n%s", why_not, both); }
+    else if (!gave_way) strcpy_s(why, REASON_ROOM, why_not);
     return looked && gave_way;
 }
 

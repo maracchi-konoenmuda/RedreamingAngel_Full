@@ -137,6 +137,7 @@ struct worn {
     struct dance dance;
     const char *name;
     const wchar_t *outfit;                                   /* as the text names its file; NULL: the default one */
+    struct danced danced_by;                                 /* the files of that dance */
     const wchar_t *named, *borrowed;                         /* her dance as the text names it, by which the file is called; NULL, or her outfit's file if she has no dance of her own in it */
     struct cage cage;
     struct told told;
@@ -169,7 +170,7 @@ static void press_one(const struct place *p, struct worn *w)
     cage_place(c, built.places, nodes, arms);
     bool done = false;
     for (int again = 0; w->right && !done && again < 2; again++) {    /* the second time if the card failed */
-        struct pressed_writer *to = pressed_write(path, &w->her, w->dance.clip.rate, w->dance.clip.frames, c->trunk, c->flesh.size, nodes, c->points, c->point_count, because);
+        struct pressed_writer *to = pressed_write(path, &w->her, w->danced_by, w->dance.clip.rate, w->dance.clip.frames, c->trunk, c->flesh.size, nodes, c->points, c->point_count, because);
         if (!to) { w->right = refuse(w->why, "%ls: %s", because_of, because); break; }
         done = work_out(c, &w->dance.clip, of, to, &w->told);
         if (!done) pressed_write_forget(to);
@@ -193,10 +194,11 @@ static bool open_worn(const struct place *p, const struct dancer_text *t, const 
     w->opened = defaults ? character_open_outfit(path, &defaults->her, &w->her, because) : character_open_without(path, t->takes_off, &w->her, because);
     if (!w->opened) return refuse(why, "%ls: %s", path, because);
     const struct dance *in_default = defaults ? &defaults->dance : NULL;
-    if (!file) { w->danced = dance_file_borrow(&w->her, in_default, &w->dance, because); return w->danced || refuse(why, "%s: %s", w->her.name, because); }
-    swprintf_s(path, PATH_ROOM, L"%s/%s", p->data, file);
-    w->danced = dance_file_open(path, &w->her, in_default, &w->dance, because);
-    return w->danced || refuse(why, "%ls: %s", path, because);
+    if (file) swprintf_s(path, PATH_ROOM, L"%s/%s", p->data, file);
+    w->danced = file ? dance_file_open(path, &w->her, in_default, &w->dance, because) : dance_file_borrow(&w->her, in_default, &w->dance, because);
+    if (!w->danced) return refuse(why, "%ls: %s", path, because);
+    w->danced_by = pressed_danced(&w->dance, in_default);
+    return true;
 }
 static bool open_dancer(const struct place *p, const struct dancer_text *t, struct worn *all, int *count, char *why)
 {

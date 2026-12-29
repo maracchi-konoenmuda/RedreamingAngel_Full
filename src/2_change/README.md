@@ -7,7 +7,7 @@
 
 It takes about 2 s for a section. What was changed may put an arm into a skirt, and hair and clothes do not know of it yet. So its place is after carrying over, and all that follows adapts by itself:
 
-    carry  ->  change  ->  weigh  ->  clear --chest  ->  swing  ->  clear  ->  join
+    carry  ->  change  ->  weigh  ->  clear --chest  ->  swing  ->  clear  ->  join  ->  press
 
 [`build\make.exe`](../8_make/README.md) does all of them by one command.
 
