@@ -474,6 +474,8 @@ change     1278-1348  Eldreda   left-hand  palm front fingers right+right+right+
 change     1236-1284 Eldreda   right-arm  turn 7 own-front comes 14 goes 14
 change     1266-1352 Eldreda   right-arm  turn 50 own-front comes 34 goes 20
 change     1266-1352 Eldreda   right-arm  place own-front 0.12 own-left 0.24 up 0.16 comes 34 goes 20
+# On its way there the hand passes close before her waist and the elbow swings out wide, so that the upper arm goes round her chest and not through it.
+change     1284-1308 Eldreda   right-arm  place own-right 0.12 own-front 0.04 comes 12 goes 12
 change     1278-1348  Eldreda   right-hand palm back+back+up fingers right+right+right+down+front comes 22 goes 16
 # Her half of the big heart: the hand lies flat over the head, its palm up.
 change     1350-1462  Eldreda   right-hand bend back 62 in 90 thumb 0 comes 22 goes 18
