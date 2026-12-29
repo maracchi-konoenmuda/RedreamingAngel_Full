@@ -696,16 +696,48 @@ change     1648-1850 Dracaene  chest,head,arms  counter tilt -0.8 turn 1.7 lean 
 # They stand upright on the whole; what they sway and jump goes on.
 change     1512-1664 Dracaene  hips,chest,head  stand MC_Idle_Loop at 1530-1640 sideways comes 24 goes 18
 change     1640-1856 Dracaene  hips,chest,head  stand MC_Idle_Loop at 1666-1840 sideways comes 18 goes 14
-# She draws herself up over both feet, and then her hips swing from side to side, one side to a beat, while she sinks and rises.
+# She draws herself up over both feet, and then her hips swing from side to side, one side to a beat, while she sinks and rises. The hip that goes out comes forward and up; the chest stays where it is, turned to the front, and head and arms hardly move. For each beat: hips to the side, up at that side, forward at that side, and the chest back twice.
 change     1630-1660 Dracaene  hips       place left 0.045 comes 9 goes 11
-change     1654-1678 Dracaene  hips       place left 0.055 comes 12 goes 12
-change     1677-1701 Dracaene  hips       place right 0.055 comes 12 goes 12
-change     1700-1724 Dracaene  hips       place left 0.055 comes 12 goes 12
-change     1723-1747 Dracaene  hips       place right 0.055 comes 12 goes 12
-change     1746-1770 Dracaene  hips       place left 0.055 comes 12 goes 12
-change     1769-1793 Dracaene  hips       place right 0.055 comes 12 goes 12
-change     1792-1816 Dracaene  hips       place left 0.055 comes 12 goes 12
-change     1815-1839 Dracaene  hips       place right 0.055 comes 12 goes 12
+change     1654-1678 Dracaene  hips       place right 0.052 comes 12 goes 12
+change     1654-1678 Dracaene  hips       turn -1.5 own-front comes 12 goes 12
+change     1654-1678 Dracaene  hips       turn 7 up comes 12 goes 12
+change     1654-1678 Dracaene  chest      turn -7 up comes 12 goes 12
+change     1654-1678 Dracaene  chest      turn -3 own-front comes 12 goes 12
+change     1677-1701 Dracaene  hips       place left 0.052 comes 12 goes 12
+change     1677-1701 Dracaene  hips       turn 1.5 own-front comes 12 goes 12
+change     1677-1701 Dracaene  hips       turn -7 up comes 12 goes 12
+change     1677-1701 Dracaene  chest      turn 7 up comes 12 goes 12
+change     1677-1701 Dracaene  chest      turn 2.5 own-front comes 12 goes 12
+change     1700-1724 Dracaene  hips       place right 0.052 comes 12 goes 12
+change     1700-1724 Dracaene  hips       turn -1.5 own-front comes 12 goes 12
+change     1700-1724 Dracaene  hips       turn 7 up comes 12 goes 12
+change     1700-1724 Dracaene  chest      turn -7 up comes 12 goes 12
+change     1700-1724 Dracaene  chest      turn -3 own-front comes 12 goes 12
+change     1723-1747 Dracaene  hips       place left 0.052 comes 12 goes 12
+change     1723-1747 Dracaene  hips       turn 1.5 own-front comes 12 goes 12
+change     1723-1747 Dracaene  hips       turn -7 up comes 12 goes 12
+change     1723-1747 Dracaene  chest      turn 7 up comes 12 goes 12
+change     1723-1747 Dracaene  chest      turn 2.5 own-front comes 12 goes 12
+change     1746-1770 Dracaene  hips       place right 0.052 comes 12 goes 12
+change     1746-1770 Dracaene  hips       turn -1.5 own-front comes 12 goes 12
+change     1746-1770 Dracaene  hips       turn 7 up comes 12 goes 12
+change     1746-1770 Dracaene  chest      turn -7 up comes 12 goes 12
+change     1746-1770 Dracaene  chest      turn -3 own-front comes 12 goes 12
+change     1769-1793 Dracaene  hips       place left 0.052 comes 12 goes 12
+change     1769-1793 Dracaene  hips       turn 1.5 own-front comes 12 goes 12
+change     1769-1793 Dracaene  hips       turn -7 up comes 12 goes 12
+change     1769-1793 Dracaene  chest      turn 7 up comes 12 goes 12
+change     1769-1793 Dracaene  chest      turn 2.5 own-front comes 12 goes 12
+change     1792-1816 Dracaene  hips       place right 0.052 comes 12 goes 12
+change     1792-1816 Dracaene  hips       turn -1.5 own-front comes 12 goes 12
+change     1792-1816 Dracaene  hips       turn 7 up comes 12 goes 12
+change     1792-1816 Dracaene  chest      turn -7 up comes 12 goes 12
+change     1792-1816 Dracaene  chest      turn -3 own-front comes 12 goes 12
+change     1815-1839 Dracaene  hips       place left 0.052 comes 12 goes 12
+change     1815-1839 Dracaene  hips       turn 1.5 own-front comes 12 goes 12
+change     1815-1839 Dracaene  hips       turn -7 up comes 12 goes 12
+change     1815-1839 Dracaene  chest      turn 7 up comes 12 goes 12
+change     1815-1839 Dracaene  chest      turn 2.5 own-front comes 12 goes 12
 change     1646-1852 Dracaene  chest      turn -1.8 own-front comes 14 goes 14
 change     1476-1668 Eldreda   hips             place left 0.045 comes 24 goes 16
 change     1744-1950 Eldreda   hips             place left 0.03 comes 24 goes 20
