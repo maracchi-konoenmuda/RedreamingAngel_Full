@@ -19,6 +19,10 @@ const float *film_stage_color(void) { return has_stage ? stage : NULL; }
 void film_look(struct film_look look) { now = look; }
 const struct film_look *film_now(void) { return &now; }
 
+static unsigned only;
+void film_only(unsigned dancers) { only = dancers; }
+bool film_leaves_out(int dancer) { return only && !(only >> dancer & 1); }
+
 /* Light is added up as light, not as the numbers of a picture: so a bright spot out of focus stays bright. */
 enum { STEPS = 4096, THREADS = 4 };
 static const float GAMMA = 2.2f;

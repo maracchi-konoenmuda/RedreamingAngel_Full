@@ -5,6 +5,7 @@
 #include "figure.h"
 #include "cleaned.h"
 #include "dance_text.h"
+#include "film.h"
 #include "head.h"
 #include "report.h"
 #include "figure_vs.h"
@@ -379,7 +380,7 @@ void figures_draw(ID3D12GraphicsCommandList *list, enum figure_layer layer, int 
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(list, GPU_ROOT_CONSTANTS, sizeof values / 4, &values, 0);
     ID3D12GraphicsCommandList_IASetPrimitiveTopology(list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     for (int i = 0; i < count; i++) {
-        if (!figures[i]) continue;
+        if (!figures[i] || film_leaves_out(i)) continue;
         if (layer == HAIR_SHADE) gpu_draw_aside(i);
         draw_layer(list, figures[i], layer, 1 + (UINT)i);
     }

@@ -172,6 +172,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `lens 0 1 6 0 0.9 0 27 0` | a film's camera from now on: where it is, where it looks, how high its view is and how far it is rolled, in degrees |
 | `stage 0.66 0.52 0.76` | the stage and what lies around it have this color, in red, green and blue |
 | `effects 0.85 0.047 5.2 48` | how strong beams, dust and petals are; how wide the lens is open and how far away it is sharp, in metres; and of how many pictures from all over the lens each one is made. 1 blurs nothing; more need `lens` |
+| `only 1 3` | leaves all but these dancers off the stage, with their shadows, counted as the dance's text names them; without a number all are back |
 | `joints` | writes down of each dancer where hips, head, hands and feet are, and which way she faces |
 | `picture above` | saves what is shown as `above.bmp` |
 

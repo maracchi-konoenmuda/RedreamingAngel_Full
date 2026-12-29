@@ -149,6 +149,19 @@ static void set_effects(void)
     film_look(look);
 }
 
+static void set_only(void)
+{
+    unsigned dancers = 0;
+    for (const char *at = rest; ; ) {
+        int who, read;
+        if (sscanf(at, "%d%n", &who, &read) != 1) break;
+        if (who < 1 || who > 31) report_stop("Script, line %d: only needs the places of dancers, from 1 on, or nothing for all.", number);
+        dancers |= 1u << (who - 1);
+        at += read;
+    }
+    film_only(dancers);
+}
+
 static void set_lens(void)
 {
     float v[8];
@@ -181,6 +194,7 @@ enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
         else if (!strcmp(word, "lens")) set_lens();
         else if (!strcmp(word, "stage")) set_stage();
         else if (!strcmp(word, "effects")) set_effects();
+        else if (!strcmp(word, "only")) set_only();
         else if (!strcmp(word, "joints")) dance_write_joints();
         else if (!strcmp(word, "card")) choose_card();
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;

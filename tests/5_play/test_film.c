@@ -1,4 +1,4 @@
-/* test_film.c: films the empty stage: another color, a camera of its own, a lens that blurs, and beams of light.
+/* test_film.c: films the stage: another color, a camera of its own, a lens that blurs, beams of light, and only some of the dancers.
  * In:     build/RedreamingAngel.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #include "hidden_viewer.h"
@@ -17,6 +17,29 @@ static int brightest(const struct picture *p, double right, double down)
     int most = 0;
     for (int y = (int)down - 3; y <= (int)down + 3; y++) for (int x = (int)right - 3; x <= (int)right + 3; x++) most = max(most, pixel(p, x, y)[1]);
     return most;
+}
+
+/* How many of 100 pixels are not the same in two pictures. */
+static double other(const struct picture *a, const struct picture *b)
+{
+    int count = 0;
+    for (int y = 0; y < a->height; y++) for (int x = 0; x < a->width; x++) count += memcmp(pixel(a, x, y), pixel(b, x, y), 3) != 0;
+    return 100.0 * count / a->width / a->height;
+}
+
+static void only_some(void)
+{
+    const wchar_t *data = made_up_data("film_only");
+    for (int who = 0; who < THREE; who++) write_character(data, who, 1, NO_FAULT);
+    show("film_only", data, "0 key H\n0 picture all\n0 only 1\n0 picture first\n0 only 2 3\n0 picture others\n0 only\n0 picture back\n");
+    struct picture all = open_picture("all"), first = open_picture("first"), others = open_picture("others"), back = open_picture("back");
+    int nowhere = 0;
+    for (int y = 0; y < all.height; y++) for (int x = 0; x < all.width; x++)
+        nowhere += memcmp(pixel(&all, x, y), pixel(&first, x, y), 3) && memcmp(pixel(&all, x, y), pixel(&others, x, y), 3);
+    printf("the first alone changes %.2f of 100 pixels, the others alone %.2f; in neither lie %d pixels\n", other(&all, &first), other(&all, &others), nowhere);
+    check(other(&all, &first) > 0.05 && other(&all, &others) > 0.05 && other(&first, &others) > 0.05, "who is not named is off the stage");
+    check(nowhere * 1000 < all.width * all.height, "and the others are drawn as ever");
+    check(same_picture(&all, &back), "without a number all are back");
 }
 
 int main(void)
@@ -55,5 +78,6 @@ int main(void)
     double below = down - colored.height / 2.0;
     check(near_sharp > corner[1] + 30, "the dot is there, so the view is as high as the script says");
     check(abs(brightest(&rolled, rolled.width / 2.0 - below, rolled.height / 2.0) - near_sharp) <= 12, "the roll turns the picture to the right");
+    only_some();
     return finish();
 }

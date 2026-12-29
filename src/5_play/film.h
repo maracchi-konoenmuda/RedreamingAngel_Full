@@ -17,5 +17,8 @@ struct film_look {
 void film_look(struct film_look look);
 const struct film_look *film_now(void);
 
+void film_only(unsigned dancers);               /* a bit for each who is on the stage, the first the lowest; 0 is all of them */
+bool film_leaves_out(int dancer);
+
 /* One picture out of many, each from another point of the lens; draw draws one. */
 void film_picture(struct window_size size, const wchar_t *path, void (*draw)(struct window_size size));
