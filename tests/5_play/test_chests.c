@@ -8,7 +8,8 @@
 /* ---- How far before her hips her chest ends, at the height of the arm. She stands with her side to the audience ---- */
 
 static const double SEEN_TO = 0.005;                         /* m; a pixel is 2.7 mm wide there */
-#define LARGE "0 size 3840 2160\n"
+#define LARGE " size 3840 2160\n"                               /* while pictures are saved; in between they are small, to leave the computer to the other tests */
+#define SMALL " size 640 360\n"
 enum { MOST_SEEN = 8 };
 struct seen { double front[MOST_SEEN]; };                    /* m, in each picture */
 static struct seen look(const char *name, const wchar_t *data, const char *script, int count)    /* its pictures are called 0, 1 and so on, and each is followed by a write */
@@ -64,7 +65,7 @@ static double said_to_give(int nth)                          /* of 1; -1 if it i
 static void in_each_outfit(const wchar_t *data)
 {
     enum { WORN = 3, SEEN };                                 /* the first picture is taken before the arm lies on her */
-    static const char DANCES[] = LARGE "0 key F6\n0.7 picture 0\n0.7 write\n1.5 picture 1\n1.5 write\n1.5 key F2\n1.5 picture 2\n1.5 write\n1.5 chests\n1.5 key F2\n1.5 picture 3\n1.5 write\n";
+    static const char DANCES[] = "0" SMALL "0 key F6\n0.7" LARGE "0.7 picture 0\n0.7 write\n0.7" SMALL "1.5" LARGE "1.5 picture 1\n1.5 write\n1.5 key F2\n1.5 picture 2\n1.5 write\n1.5 chests\n1.5 key F2\n1.5 picture 3\n1.5 write\n";
     static const char *const SAYS[WORN] = { "her chest gives way in her default outfit, as deep as the arm lies in it", "in Moonlit", "and in her further outfit" }, *const PICTURES[SEEN] = { "0", "1", "2", "3" };
     her_chest_gives(data, 0);
     const struct seen without = look("chests-without", data, DANCES, SEEN);
@@ -98,7 +99,7 @@ static void in_each_outfit(const wchar_t *data)
 /* The dance ends while the arm presses. */
 static void as_the_dance_ends(const wchar_t *data)
 {
-    static const char ENDS[] = LARGE "0 key F6\n4.4 picture 0\n4.4 write\n4.4 chests\n4.575 picture 1\n4.575 write\n4.575 chests\n4.675 picture 2\n4.675 write\n4.675 chests\n"
+    static const char ENDS[] = "0" SMALL "0 key F6\n4.4" LARGE "4.4 picture 0\n4.4 write\n4.4 chests\n4.575 picture 1\n4.575 write\n4.575 chests\n4.675 picture 2\n4.675 write\n4.675 chests\n"
                                      "4.775 picture 3\n4.775 write\n4.775 chests\n4.9 picture 4\n4.9 write\n4.9 chests\n";
     static const double UNTIL = 0.35, AFTER[] = { 0, 0.075, 0.175, 0.275, 0.4 };    /* s; so long she takes to come to stand; the pictures after the end of the dance, at 4.5 s */
     her_chest_gives(data, 0);
@@ -118,7 +119,7 @@ static void as_the_dance_ends(const wchar_t *data)
 /* She is driven out of a dance that is stopped, the way she faces. */
 static void as_she_is_driven_away(const wchar_t *data)
 {
-    static const char DRIVEN[] = LARGE "0 key F6\n2 key Space\n2 key 1\n2 picture 0\n2 write\n2 press D\n2.0333 picture 1\n2.0333 write\n2.1667 picture 2\n2.1667 write\n2.6 picture 3\n2.6 write\n";
+    static const char DRIVEN[] = "0" SMALL "0 key F6\n2" LARGE "2 key Space\n2 key 1\n2 picture 0\n2 write\n2 press D\n2.0333 picture 1\n2.0333 write\n2.1667 picture 2\n2.1667 write\n2.6 picture 3\n2.6 write\n";
     her_chest_gives(data, 0);
     const struct seen without = look("chests-driven-without", data, DRIVEN, 4);
     her_chest_gives(data, 1);
@@ -140,10 +141,10 @@ static void comes_beside_the_picture(const wchar_t *data)
     enum { SAID = 170, TO_FRAME = 90 };                      /* times, a tenth of a second apart: a busy computer takes some seconds to work it out; and where the song stands, a second after her dance began */
     static const double AT_ONCE = 0.45;                      /* of 1, in a tenth of a second; it takes 0.4 s, and goes fastest in the middle */
     static char script[1 << 13];
-    int used = sprintf_s(script, sizeof script, LARGE "0 card real\n0 key F6\n0 key Space\n");
+    int used = sprintf_s(script, sizeof script, "0" SMALL "0 card real\n0 key F6\n0 key Space\n");
     for (int i = 0; i < TO_FRAME; i++) used += sprintf_s(script + used, sizeof script - used, "0 key .\n");
     for (int i = 0; i < SAID; i++) used += sprintf_s(script + used, sizeof script - used, "%.1f chests\n", 0.1 * i);
-    sprintf_s(script + used, sizeof script - used, "%.1f picture 0\n%.1f write\n", 0.1 * SAID, 0.1 * SAID);
+    sprintf_s(script + used, sizeof script - used, "%.1f" LARGE "%.1f picture 0\n%.1f write\n", 0.1 * SAID, 0.1 * SAID, 0.1 * SAID);
     her_chest_gives(data, 1);
     const struct seen beside = look("chests-beside", data, script, 1);
     double before = 0, most = 0;
