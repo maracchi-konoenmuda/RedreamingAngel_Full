@@ -57,6 +57,7 @@ For three sections there are about half a million numbers to find, and each has 
 | `known.c` | where each foot stands, how far her feet can carry her, when she is in the air, what she holds |
 | `passes.c` | on which side of the other a limb passes |
 | `body_limits.h` | every limit, how firmly each thing holds, and why |
+| `weights.c` | which frames may change, and the two times. Once a whole dance was weighed it does some frames of it again, from where it ended there |
 | `rounds.c` | the order of the work, on the card or in C. What each stage does is in `src/shared/weighed*.h` |
 | `told.c` | says what is wrong |
 | `put_on.c` | puts what was found into her dance, with the small bones round her joints |

@@ -349,7 +349,8 @@ void known_take(const struct dancing *dancers, int dancer_count, int frames, con
     for (int w = 0; w < W_WAYS; w++) k->w.ways[w] = (struct vec){ cos(2 * HALF_ROUND * w / W_WAYS), 0, sin(2 * HALF_ROUND * w / W_WAYS) };
     for (int her = 0; her < dancer_count; her++) {
         const struct skeleton *s = &dancers[her].body->s;
-        figure_take(dancers[her].body, dancers[her].other, dancers[her].accepted, &k->figures[her]);
+        if (dancers[her].figure) k->figures[her] = *dancers[her].figure;
+        else figure_take(dancers[her].body, dancers[her].other, dancers[her].accepted, &k->figures[her]);
         for (int side = 0; side < SIDES; side++) k->built[her][side] = s->at[s->is[on_side(TOE, side)]].y;
     }
 #pragma omp parallel

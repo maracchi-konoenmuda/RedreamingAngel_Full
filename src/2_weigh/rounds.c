@@ -57,9 +57,9 @@ static const double *scalars_of(struct doer *d)
     if (d->asks && !d->failed) d->failed = !d->asks->weighed_scalars(d->there, d->w.scalars);
     return d->w.scalars;
 }
-static double all_that_pulls(struct doer *d)
+static double all_that_pulls(struct doer *d, bool first)
 {
-    now(d, W_POSES, 0);
+    now(d, W_POSES, !first);
     now(d, W_SPOTS, 0);
     now(d, W_PULLS, 0);
     now(d, W_SOME, 0);
@@ -100,14 +100,14 @@ static void go_through(struct doer *d, struct worked_out *out)
 {
     double careful = CAREFUL_FIRST;
     int hardly = 0;
-    out->was = out->now = all_that_pulls(d);
+    out->was = out->now = all_that_pulls(d, true);
     for (out->rounds = 0; out->rounds < ROUNDS && hardly < 3 && !d->failed; out->rounds++) {
         double share = 1, before = out->now;
         find_step(d, careful);
         now(d, W_KEEP, 0);
         for (int t = 0; ; t++, share /= 2) {
             now(d, W_TRY, t < TRIES ? share : 0);
-            out->now = all_that_pulls(d);
+            out->now = all_that_pulls(d, false);
             if (out->now < before || t == TRIES || d->failed) break;
         }
         const bool better = out->now < before;
@@ -116,13 +116,20 @@ static void go_through(struct doer *d, struct worked_out *out)
     }
 }
 
-void rounds_work(const struct known *k, struct worked_out *out)
+static void begin_at(struct weighed *w, const double *start)
+{
+    const size_t bytes = (size_t)w_all(w) * NUMBERS * sizeof *w->is;
+    if (start) memcpy(w->is, start, bytes); else memset(w->is, 0, bytes);
+}
+
+void rounds_work(const struct known *k, const double *start, bool by_cores, struct worked_out *out)
 {
     const char *stops = getenv("CARD_STOPS_AFTER");          /* so many stages: so a test sees what happens if the card fails on the way */
-    struct doer d = { .w = k->w, .asks = card(), .stops_after = stops ? atoi(stops) : 0 };
+    struct doer d = { .w = k->w, .asks = by_cores ? NULL : card(), .stops_after = stops ? atoi(stops) : 0 };
     const ULONGLONG began = GetTickCount64();
     *out = (struct worked_out){ 0 };
     take_room(&d.w);
+    begin_at(&d.w, start);
     if (d.asks) {
         card_is_asked();
         d.there = d.asks->weighed_begin(&d.w);
@@ -132,7 +139,7 @@ void rounds_work(const struct known *k, struct worked_out *out)
         if (d.there) d.asks->weighed_end(d.there);
         card_has_answered();
         out->by_card = !d.failed;
-        if (d.failed) { card_failed(); d.asks = NULL; d.failed = false; memset(d.w.is, 0, (size_t)w_all(&d.w) * NUMBERS * sizeof *d.w.is); }
+        if (d.failed) { card_failed(); d.asks = NULL; d.failed = false; begin_at(&d.w, start); }
     }
     if (!out->by_card) go_through(&d, out);
     out->took = (GetTickCount64() - began) / 1000.0;
@@ -159,14 +166,27 @@ double *rounds_together(const struct known *k, double *first, double *then)
     return first;
 }
 
+struct vec *rounds_spots(const struct known *k, const double *is)
+{
+    struct doer d = { .w = k->w };
+    take_room(&d.w);
+    begin_at(&d.w, is);
+    now(&d, W_POSES, 0);
+    now(&d, W_SPOTS, 0);
+    struct vec *spots = d.w.spots;
+    d.w.spots = NULL;
+    leave_room(&d.w);
+    return spots;
+}
+
 struct w_pulls *rounds_look(const struct known *k, const struct w_limits *limits, const double *is)
 {
     struct doer d = { .w = k->w };
     take_room(&d.w);
     d.w.limits = *limits;
     d.w.sees_all = true;
-    if (is) memcpy(d.w.is, is, (size_t)w_all(&d.w) * NUMBERS * sizeof *is);
-    all_that_pulls(&d);
+    begin_at(&d.w, is);
+    all_that_pulls(&d, true);
     struct w_pulls *pulls = d.w.pulls;
     d.w.pulls = NULL;
     leave_room(&d.w);

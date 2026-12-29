@@ -289,13 +289,13 @@ BOTH_WAYS int w_count_of(const struct weighed *w, int stage)    /* how many piec
     return stage == W_SPOTS ? w->stand_count : stage == W_BANDS || stage == W_GUESS ? w->dancers * w_stretches(w) * NUMBERS : stage == W_SOME ? (all + W_SUMS - 1) / W_SUMS : stage > W_SOME ? 1 : all;
 }
 
-/* One piece of one stage. by: of W_TRY, how much of the step; of W_ALL_LEFT, 0 in the first round; of W_NEARS and W_BACK_OF_STEP, how careful it is. */
+/* One piece of one stage. by: of W_TRY, how much of the step; of W_POSES, 0 if nobody was looked at yet, and else who may not change is where she was; of W_ALL_LEFT, 0 in the first round; of W_NEARS and W_BACK_OF_STEP, how careful it is. */
 BOTH_WAYS void w_do(const struct weighed *w, int stage, int i, double by)
 {
     const long long from = (long long)i * NUMBERS;
     double sum = 0;
     switch (stage) {
-    case W_POSES: w_take_pose(w, i); break;
+    case W_POSES: if (by == 0 || w->given[i].is_free) w_take_pose(w, i); break;
     case W_PULLS: w_take_pulls(w, i); break;
     case W_SPOTS: w_take_spot(w, i); break;
     case W_KEEP: for (int n = 0; n < NUMBERS; n++) w->was[from + n] = w->is[from + n]; break;
@@ -306,7 +306,7 @@ BOTH_WAYS void w_do(const struct weighed *w, int stage, int i, double by)
     case W_BANDS: w_take_band(w, i); break;
     case W_GUESS: w_take_guess(w, i); break;
     case W_ALONG: for (int n = 0; n < NUMBERS; n++) w->along[from + n] = w->guess[from + n] + w->scalars[W_ON] * w->along[from + n]; break;
-    case W_GOES: w_take_goes(w, i, w->along); break;
+    case W_GOES: if (w->given[i].is_free) w_take_goes(w, i, w->along); break;    /* all others stay at 0 */
     case W_PULLED: w_take_pulled(w, i); break;
     case W_BACK_OF_STEP:
         w_take_back(w, i, w->along, true, by);
