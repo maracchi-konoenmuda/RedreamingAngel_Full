@@ -80,7 +80,7 @@ bool lines_find(struct lines *l, const bool *is_free, char *why)
 /* ---- One dancer in one outfit ---- */
 
 /* Where a line is laid on: all frames that are worked on, of her in this outfit and in the default one, and which of the timeline is their first. */
-struct laid_on { struct moves *all; const struct moves *in_default; int first; struct kept *kept; bool *looked; };
+struct laid_on { struct moves *all; const struct moves *in_default; int first; struct kept *kept; bool *looked; struct known_ways *known; };
 
 /* Carries a line out for her as if it came and went as when says. adds: NULL, or how much of a jump that is. goes: begun by this, and to be freed. */
 static bool carry_out(const struct lines *l, int dancer, int outfit, const struct laid_on *on, const struct asked *a, const struct when *when, char *told, double *adds, struct moves *goes, char *why)
@@ -89,7 +89,7 @@ static bool carry_out(const struct lines *l, int dancer, int outfit, const struc
     struct moves was, to;
     struct change c = { .text = l->text, .line = &a->line, .kind = a->kind, .when = *when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .was = &was, .to = &to,
                         .waits = room_for(w->body.s.count, sizeof *c.waits), .sources = l->sources, .dancer = dancer, .outfit = outfit, .all = on->all, .all_first = on->first, .all_in_default = on->in_default,
-                        .looked = on->looked, .kept = on->kept, .told = told, .told_room = LINE_TOLD };
+                        .looked = on->looked, .kept = on->kept, .known = on->known, .told = told, .told_room = LINE_TOLD };
     moves_copy(on->all, a->when.all.first - on->first, c.count, &was);
     moves_copy(&was, 0, c.count, &to);
     moves_copy(&was, 0, c.count, goes);
@@ -155,7 +155,7 @@ static bool make_one(struct lines *l, int dancer, int outfit, const struct asked
 {
     static const char *const FAST[SUDDEN_ENDS] = { "comes", "goes" };
     struct worked *w = &l->works[dancer][outfit];
-    const struct laid_on on = { &w->goes, &l->works[dancer][0].goes, l->hull.first, kept, made->looked };
+    const struct laid_on on = { &w->goes, &l->works[dancer][0].goes, l->hull.first, kept, made->looked, l->keeps ? &made->known : NULL };
     char because[REASON_ROOM];
     double adds[SUDDEN_ENDS] = { 0 };
     struct moves goes;
@@ -185,6 +185,7 @@ static void forget(const struct lines *l, struct made_line *m)
     for (int o = 0; l->keeps && o < OUTFITS; o++) if (m->others[o].places) moves_free(&m->others[o]);
     free(m->looked);
     free(m->told);
+    known_ways_free(&m->known);
 }
 
 /* What it made is taken out of how she goes, and kept; or, if it is out, put in again. */
@@ -234,13 +235,13 @@ static void begin_work(struct lines *l, int dancer, int outfit)
     if (!l->keeps) moves_copy(m, 0, m->frames, &w->goes);
 }
 
-/* For each line the default outfit comes last: while another is worked on it is still as the line found it. */
-static bool make_line(struct lines *l, int dancer, const struct asked *a, struct made_line *made)
+/* For each line the default outfit comes last: while another is worked on it is still as the line found it. known: what it found the last time, which goes over to what is made now; or nothing. */
+static bool make_line(struct lines *l, int dancer, const struct asked *a, struct known_ways known, struct made_line *made)
 {
     struct worked *w = l->works[dancer];
     struct kept kept = { NULL, NULL };
     bool right = true;
-    *made = (struct made_line){ .asked = *a, .looked = room_for(l->hull.last - l->hull.first + 1, sizeof *made->looked), .told = room_for(OUTFITS, sizeof *made->told) };
+    *made = (struct made_line){ .asked = *a, .looked = room_for(l->hull.last - l->hull.first + 1, sizeof *made->looked), .told = room_for(OUTFITS, sizeof *made->told), .known = known };
     for (int o = 0; o < OUTFITS; o++) w[o].right = true, w[o].is_too_fast = false;
     for (int o = outfits_of(l, dancer) - 1; o >= 0; o--) { w[o].right = make_one(l, dancer, o, a, &kept, made); right &= w[o].right; }
     if (kept.made) kept.let_go(kept.made);
@@ -278,7 +279,8 @@ static void work_on(struct lines *l, int dancer)
             now[count++].asked = *a;
             continue;
         }
-        const bool right = make_line(l, dancer, a, &made);
+        const bool right = make_line(l, dancer, a, is_known ? was[at].known : (struct known_ways){ 0 }, &made);
+        if (is_known) was[at].known = (struct known_ways){ 0 };
         if (!right) {
             if (l->failed_at[dancer] < 0) l->failed_at[dancer] = k;
             if (l->keeps) for (int o = 0; o < outfits; o++) if (made.others[o].places) put_in(&l->works[dancer][o].goes, a->when.all.first - l->hull.first, &made.others[o], NULL);
@@ -391,7 +393,7 @@ bool lines_try(const struct lines *l, int dancer, const struct asked *those, int
     moves_copy(&l->works[dancer][0].goes, window.first - l->hull.first, window.last - window.first + 1, goes);
     for (int k = 0; right && k < count; k++) {
         struct kept kept = { NULL, NULL };
-        const struct laid_on on = { goes, goes, window.first, &kept, NULL };
+        const struct laid_on on = { goes, goes, window.first, &kept, NULL, NULL };
         double adds[SUDDEN_ENDS] = { 0 };
         struct moves one;
         const struct asked *a = &those[k];

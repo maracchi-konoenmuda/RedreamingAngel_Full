@@ -5,6 +5,7 @@
  * Test:   tests/2_change/test_change.c */
 #pragma once
 #include "anew.h"
+#include "calmest_way.h"
 #include "kinds.h"
 #include "sudden.h"
 #include "tracks.h"
@@ -12,7 +13,7 @@
 enum { LINE_TOLD = 1024 };                           /* letters that may be said of a change of one dancer */
 
 struct asked { struct change_text line; const struct kind *kind; struct when when; };    /* line: a copy, as the text may be read anew */
-struct made_line { struct asked asked; bool *looked; struct moves others[OUTFITS]; char (*told)[LINE_TOLD]; };    /* looked: of each frame that is worked on, whether it went by it; others: of the bones and frames that it changed, how they were before; while it is taken out: how they are with it */
+struct made_line { struct asked asked; bool *looked; struct moves others[OUTFITS]; char (*told)[LINE_TOLD]; struct known_ways known; };    /* looked: of each frame that is worked on, whether it went by it; others: of the bones and frames that it changed, how they were before; while it is taken out: how they are with it */
 struct worked {                                      /* one dancer in one outfit */
     struct body body;
     struct small_bones *small_ones;

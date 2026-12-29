@@ -86,7 +86,7 @@ static void come_onto(const struct leash *leash, double within, const double *wa
     }
 }
 
-void steady_way(double *way, int frames, int numbers, double within, const struct leash *leashes, int leash_count)
+void steady_way(double *way, int frames, int numbers, double within, const struct leash *leashes, int leash_count, struct known_way *known)
 {
     const size_t rows = (size_t)frames * numbers;
     struct wall walls[WALLS];
@@ -99,7 +99,7 @@ void steady_way(double *way, int frames, int numbers, double within, const struc
     hold_swings(way, frames, numbers, from, walls[THE_SWINGS].narrow);
     for (int k = 0; k < leash_count; k++) come_onto(&leashes[k], within, way, frames, from, &walls[FIRST_LEASH + k]);
     memcpy(walls[THE_SWINGS].middle, from, rows * sizeof *from);
-    calmest_way(from, frames, numbers, walls, count);
+    calmest_way(from, frames, numbers, walls, count, known);
     for (size_t i = 0; i < rows; i++) way[i] = from[i] * within;
     for (int k = 0; k < count; k++) { free(walls[k].middle); free(walls[k].narrow); }
     free(from);

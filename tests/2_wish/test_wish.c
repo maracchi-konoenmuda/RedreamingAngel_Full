@@ -116,6 +116,16 @@ static void a_fault_beside_it(void)
     check(off_with(FALLS "change 440-480 Lindverne head turn 12 up\n") < MAY_BE_OFF, "and stays so while something beside it is worked out again");
 }
 
+/* A line that hangs all of its frames together: only around what is new it is looked for again, and it comes out as if all had been. */
+static void a_steady_line_over_it(void)
+{
+#define STEADY "change 275-505 Lindverne hips,chest,head,arms steady 0.015 3 comes 20 goes 20\nchange 275-505 Lindverne legs steady 0 3 comes 20 goes 20\n"
+    check(off_with(STEADY) < MAY_BE_OFF, "a steady line over nearly all of it");
+    check(off_with("change 300-326 Lindverne chest turn 9 front comes 10 goes 10\n" STEADY) < MAY_BE_OFF, "is found again where something before it is new");
+    check(off_with("change 300-326 Lindverne chest turn 9 front comes 10 goes 10\nchange 450-480 Lindverne hips place left 0.03 comes 10 goes 10\n" STEADY) < MAY_BE_OFF, "and at a second place");
+    check(off_with("change 450-480 Lindverne hips place left 0.03 comes 10 goes 10\n" STEADY) < MAY_BE_OFF, "and where something is gone again");
+}
+
 static int says_frames(int *first, int *last)                /* which go otherwise, by what it says; false if none */
 {
     const char *at = strstr(said, "by the lines: ");
@@ -155,6 +165,7 @@ int main(void)
     check(open_it(""), "it opens");
     follows_the_text();
     a_fault_beside_it();
+    a_steady_line_over_it();
     only_what_is_touched();
     says_what_cannot_be();
     check(wish("--close") == 0, "it closes");

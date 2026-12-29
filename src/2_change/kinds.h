@@ -55,6 +55,8 @@ void when_share(const struct when *when, double by, double waits, double *share)
 /* What a kind has worked out of one line for one dancer that is the same in each of her outfits: made for the first one that is worked on, and taken again for the others. */
 struct kept { void *made; void (*let_go)(void *made); };    /* made: NULL as long as there is nothing; let_go: frees it */
 
+struct known_ways;
+
 /* One change, for one dancer in one outfit. Frames are counted from 0, its first one. */
 struct change {
     const struct dance_text *text;
@@ -74,6 +76,7 @@ struct change {
     const struct moves *all_in_default;    /* the same of her in the default outfit, from which others borrow what they have no movement of their own for */
     bool *looked;                    /* NULL, or of each of these frames, whether it was looked at besides its own: change_pose_at notes it */
     struct kept *kept;
+    struct known_ways *known;        /* NULL, or what this line found the last time and may go by to be quicker; see calmest_way.h */
     char *told; size_t told_room;    /* what is to be said of it */
 };
 struct source { struct body *bodies[OUTFITS]; int begins; };    /* of a dancer; NULL for an outfit that she has not; begins: which frame of the timeline is the dance's first */

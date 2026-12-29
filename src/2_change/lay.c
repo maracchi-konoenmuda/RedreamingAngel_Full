@@ -56,19 +56,24 @@ static double softly(double x) { return x >= SOFTLY_DOWN ? x : x <= -SOFTLY_DOWN
 static void see_feet(const struct change *c, const struct moves *m, const struct moves *asked, struct foot_way ways[SIDES])    /* asked: NULL, or what is taken for the parts that are asked for */
 {
     const struct skeleton *s = &c->her->s;
-    struct posed p;
-    posed_begin(&p, s);
-    for (int f = 0; f < c->count; f++) {
-        posed_take(&p, m, f);
-        for (int i = 0; asked && i < s->count; i++) if (is_asked(c, i)) { p.place[i] = place_of(s, asked, i, f); p.turn[i] = turn_in(s, asked, i, f); }
-        if (asked) posed_follow(&p);
-        for (int side = 0; side < SIDES; side++) {
-            ways[side].ankle[f] = p.at[s->is[on_side(FOOT, side)]];
-            ways[side].ball[f] = p.at[s->is[on_side(TOE, side)]];
-            ways[side].turn[f] = p.round[s->is[on_side(FOOT, side)]];
+    int f;
+#pragma omp parallel
+    {
+        struct posed p;
+        posed_begin(&p, s);
+#pragma omp for schedule(static)
+        for (f = 0; f < c->count; f++) {
+            posed_take(&p, m, f);
+            for (int i = 0; asked && i < s->count; i++) if (is_asked(c, i)) { p.place[i] = place_of(s, asked, i, f); p.turn[i] = turn_in(s, asked, i, f); }
+            if (asked) posed_follow(&p);
+            for (int side = 0; side < SIDES; side++) {
+                ways[side].ankle[f] = p.at[s->is[on_side(FOOT, side)]];
+                ways[side].ball[f] = p.at[s->is[on_side(TOE, side)]];
+                ways[side].turn[f] = p.round[s->is[on_side(FOOT, side)]];
+            }
         }
+        posed_end(&p);
     }
-    posed_end(&p);
 }
 
 /* By how much the hips come down in each frame so that both legs reach; soon enough before, and so long after, that they never drop at once. */
@@ -76,30 +81,35 @@ static double *come_down(const struct change *c, const struct moves *goes, const
 {
     enum { AHEAD = 12 };                             /* frames; a fifth of a second to come down, and as long to rise */
     const struct skeleton *s = &c->her->s;
-    struct posed p, before;
     double *lower = room_for(c->count, sizeof *lower), *most = room_for(c->count, sizeof *most);
-    posed_begin(&p, s);
-    posed_begin(&before, s);
-    for (int f = 0; f < c->count; f++) {
-        double sum = 0;
-        posed_take(&p, goes, f);
-        posed_take(&before, c->was, f);
-        for (int side = 0; side < SIDES; side++) {
-            double reach = leg_long(s, side) * STRETCHED;
-            int hip = s->is[on_side(THIGH, side)];
-            double by = fmax(softly(too_high(p.at[hip], to[side].ankle[f], reach)) - softly(too_high(before.at[hip], was[side].ankle[f], reach)), 0);
-            sum += by * by * by * by;
+    int f;
+#pragma omp parallel
+    {
+        struct posed p, before;
+        posed_begin(&p, s);
+        posed_begin(&before, s);
+#pragma omp for schedule(static)
+        for (f = 0; f < c->count; f++) {
+            double sum = 0;
+            posed_take(&p, goes, f);
+            posed_take(&before, c->was, f);
+            for (int side = 0; side < SIDES; side++) {
+                double reach = leg_long(s, side) * STRETCHED;
+                int hip = s->is[on_side(THIGH, side)];
+                double by = fmax(softly(too_high(p.at[hip], to[side].ankle[f], reach)) - softly(too_high(before.at[hip], was[side].ankle[f], reach)), 0);
+                sum += by * by * by * by;
+            }
+            lower[f] = sqrt(sqrt(sum));
         }
-        lower[f] = sqrt(sqrt(sum));
+        posed_end(&p);
+        posed_end(&before);
     }
-    for (int f = 0; f < c->count; f++) for (int k = max(f - AHEAD, 0); k <= min(f + AHEAD, c->count - 1); k++) most[f] = fmax(most[f], lower[k]);
-    for (int f = 0; f < c->count; f++) {
+    for (f = 0; f < c->count; f++) for (int k = max(f - AHEAD, 0); k <= min(f + AHEAD, c->count - 1); k++) most[f] = fmax(most[f], lower[k]);
+    for (f = 0; f < c->count; f++) {
         double sum = 0, all = 0;
         for (int k = -AHEAD; k <= AHEAD; k++) { double counts = 1 + cos(HALF_ROUND * k / (AHEAD + 1)); all += counts; sum += counts * most[max(0, min(f + k, c->count - 1))]; }
         lower[f] = sum / all * (when_from_the_start(&c->when) ? 1 : eased((double)f / AHEAD)) * eased((double)(c->count - 1 - f) / AHEAD);
     }
-    posed_end(&p);
-    posed_end(&before);
     free(most);
     return lower;
 }
@@ -125,41 +135,48 @@ static bool put_legs(struct change *c, struct moves *goes, const struct foot_way
 {
     static const double SAME = 1e-7, SHORT = 0.005;    /* m, and of a turn's numbers; m that a foot may fall short without a word */
     const struct skeleton *s = &c->her->s;
-    struct posed p, before;
-    struct quat *turns = room_for(s->count, sizeof *turns);
     double *lowers = come_down(c, goes, was, to), down = 0, lacks[SIDES] = { 0 }, twisted = 0;
-    int hips = s->is[HIPS], worst = 0;
-    posed_begin(&p, s);
-    posed_begin(&before, s);
-    for (int f = 0; f < c->count; f++) {
-        double lower = lowers[f];
-        posed_take(&p, goes, f);
-        posed_take(&before, c->was, f);
-        if (lower > down) { down = lower; worst = f; }
-        if (lower > 0 && goes->places[hips]) {
-            body_put_place(&p, hips, minus(p.at[hips], (struct vec){ 0, lower, 0 }));
-            posed_follow(&p);
-            goes->places[hips][f] = p.place[hips];
+    int hips = s->is[HIPS], worst = 0, f;
+    for (f = 0; f < c->count; f++) if (lowers[f] > down) { down = lowers[f]; worst = f; }
+#pragma omp parallel
+    {
+        struct posed p, before;
+        struct quat *turns = room_for(s->count, sizeof *turns);
+        double lack[SIDES] = { 0 }, twist = 0;
+        posed_begin(&p, s);
+        posed_begin(&before, s);
+#pragma omp for schedule(static)
+        for (f = 0; f < c->count; f++) {
+            const double lower = lowers[f];
+            posed_take(&p, goes, f);
+            posed_take(&before, c->was, f);
+            if (lower > 0 && goes->places[hips]) {
+                body_put_place(&p, hips, minus(p.at[hips], (struct vec){ 0, lower, 0 }));
+                posed_follow(&p);
+                goes->places[hips][f] = p.place[hips];
+            }
+            for (int side = 0; side < SIDES; side++) {
+                struct limb leg = limb_of(s, THIGH, side);
+                struct vec ankle = to[side].ankle[f];
+                struct quat turn = near_to(to[side].turn[f], p.round[leg.end]);
+                if (long_is(minus(p.at[leg.end], ankle)) < SAME && alike(p.round[leg.end], turn) > 1 - SAME * SAME) continue;
+                memcpy(turns, p.turn, s->count * sizeof *turns);
+                lack[side] = fmax(lack[side], limb_put(&p, leg, ankle));
+                p.turn[leg.end] = unit_quat(both(back(p.round[leg.lower]), turn));
+                twist = fmax(twist, fabs(same_round((body_faces(s, p.round[hips], hips) - body_faces(s, before.round[hips], hips)) - (body_faces(s, turn, leg.end) - body_faces(s, before.round[leg.end], leg.end)))));
+                small_follow(c->small_ones, LEGS, side, turns, &p);
+                for (int k = 0, bone; small_is_on(c->small_ones, LEGS, side, k, &bone); k++) body_store(&p, bone, goes, f);
+                const int bones[] = { leg.upper, leg.lower, leg.end };
+                for (int k = 0; k < _countof(bones); k++) body_store(&p, bones[k], goes, f);
+                posed_follow(&p);
+            }
         }
-        for (int side = 0; side < SIDES; side++) {
-            struct limb leg = limb_of(s, THIGH, side);
-            struct vec ankle = to[side].ankle[f];
-            struct quat turn = near_to(to[side].turn[f], p.round[leg.end]);
-            if (long_is(minus(p.at[leg.end], ankle)) < SAME && alike(p.round[leg.end], turn) > 1 - SAME * SAME) continue;
-            memcpy(turns, p.turn, s->count * sizeof *turns);
-            lacks[side] = fmax(lacks[side], limb_put(&p, leg, ankle));
-            p.turn[leg.end] = unit_quat(both(back(p.round[leg.lower]), turn));
-            twisted = fmax(twisted, fabs(same_round((body_faces(s, p.round[hips], hips) - body_faces(s, before.round[hips], hips)) - (body_faces(s, turn, leg.end) - body_faces(s, before.round[leg.end], leg.end)))));
-            small_follow(c->small_ones, LEGS, side, turns, &p);
-            for (int k = 0, bone; small_is_on(c->small_ones, LEGS, side, k, &bone); k++) body_store(&p, bone, goes, f);
-            const int bones[] = { leg.upper, leg.lower, leg.end };
-            for (int k = 0; k < _countof(bones); k++) body_store(&p, bones[k], goes, f);
-            posed_follow(&p);
-        }
+#pragma omp critical(legs_put)
+        { lacks[LEFT] = fmax(lacks[LEFT], lack[LEFT]); lacks[RIGHT] = fmax(lacks[RIGHT], lack[RIGHT]); twisted = fmax(twisted, twist); }
+        posed_end(&p);
+        posed_end(&before);
+        free(turns);
     }
-    posed_end(&p);
-    posed_end(&before);
-    free(turns);
     free(lowers);
     if (down > COMES_DOWN * s->leg)
         return refuse(why, "her legs are too short for that by %.0f cm at frame %d, more than she can go down for; %s.", down * 100, worst + c->when.all.first,
