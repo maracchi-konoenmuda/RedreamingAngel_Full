@@ -1,8 +1,8 @@
 # bar | camera, + = goes on without a cut, H = from the home view, = means it comes back to where it was left | who | mode | start: angle,pitch,height,lens[,roll] | moves in beats: a-b = one curve, @t = with her strike at t | what she means > what the camera does
 1.1|G|ELD|wide|25,40,4.2,28|1-8.2:4,8,2.8|They pray, turned inward > the camera sinks to them as slowly as a breath
 3.1|G+|E|close|48,12,.85,85|1-3.6:44,5,.62,85,6|Eyes shut, hands clasped > it comes near and disturbs nothing
-3.4|G+|ELD|full|-8,5,2.6,35|2-4.8:14,6,2.5|They wake and turn to each other > it turns the other way round them
-5.1|G+|EL|full|10,12,2.45,40|1-4.3:14,-2,2.4|A deep bow, a hand held out to the other > it bows with them
+4.2|G+|ELD|full|-8,5,2.6,35|.2-2.8:14,6,2.5|They wake and turn to each other > it turns the other way round them
+5.1|G+|EL|full|10,12,2.45,40|.2-3.2:14,-2,2.4|A deep bow, a hand held out to the other > it bows with them
 6.1|G+|L|med|28,2,1.0,85,-5|1.8-4.4:24,12,.85,85,-9|She rises out of the bow > it rises with her
 7.1|G+|E|med|-12,6,1.1,70,0|1-4.4:-26,-9,1.0,70,9|Her arm grows over her head > it sinks, so that she grows
 8.1|G+|D|med|0,20,1.1,70,0|1-4:2,6,.72,85|The small one wakes in the middle > it comes down to her like a hand
@@ -19,12 +19,12 @@
 22.1|A|ELD|full|22,44,2.7,35|1-4.4:12,33,2.5|They crouch together like cats > it sneaks down to them
 23.1|A+|ELD|full|0,8,2.4,35|2.8-4.3:0,-5,2.55,28;5.1-6.8:0,28,2.6,32;7.5-8.9:4,6,2.5,35|Hand in hand: hands up, a bow, up again > low as they tower, over their backs as they bow, down to their faces
 25.1|B|ELD|full|-34,6,2.6,28|@1.3:-26,18,2.6;3.5-5.3:-4,6,2.5;7.2-8.7:8,2,2.45|They fling themselves across each other > it is flung along
-27.1|B+|L|med|14,4,1.4,40|2-3.4:10,8,.95,40,7;3.8-5:4,12,1.35,40,0;@6.8:-6,3,.72,60,-10|Arms down, then she springs to her pose by the eye > down, then right up to her
-29.1|C|D|med|26,20,1.0,85|1.4-3.8:14,10,.8,85,8;@4.6:8,6,.72,85,10|Hands at her cheeks, she hops and listens > it tilts its head with her
+27.1|B+|L|med|14,4,2.2,35|2-3.4:10,8,1.9,35,5;3.8-5:4,12,2.1,35,0;@6.8:-6,3,.85,68,-10|Arms down, then she springs to her pose by the eye > all of her, then right up to her
+29.1|C|ELD|full|30,16,2.7,85|1.4-3.8:22,9,2.5,85,4;@4.6:18,6,2.35,85,6|Hands at her cheeks, she hops, and the others with her > all three from the side, so that the hop is seen
 30.1|F|E|close|10,-2,.62,100,-8|1-2.9:16,-3,.54|She turns away, proud > just her face, for half a bar
 30.3|D|L|close|-16,8,.62,100,8|1-2.9:-12,6,.54|She answers beside her > the same, mirrored
 31.1|A|ELD|full|-14,28,2.8,35|1-3.9:32,50,2.8;4-4.9:26,42,2.7|All three whirl through each other > it whirls up with them
-32.1|E|D|close|0,12,.95,100|@1.3:-3,8,.85;1.9-4.6:-8,1,.5,50,10|A finger at her hat, then it aims at you > the music holds its breath, it cannot look away
+32.1|E|D|close|0,10,1.9,50|@1.3:-3,8,1.75;1.9-4.6:-8,1,.55,85,10|A finger at her hat, then it aims at you > first all of her, then it cannot look away
 33.1|B|ELD|full|0,3,2.5,28|@4.3:0,3,2.35;5-7:0,3,2.4;@8.3:0,3,2.3|Chorus: they flick the finger up, then point to the sky > home: the view that the chorus comes back to
 35.1|B+|E|med|14,4,1.4,40|@2.3:12,13,1.05,40,6;@3.4:8,6,.9,40,8;@4.4:-2,2,1.2,40,-10|Point, draw in, throw it aside > down, near, and thrown aside with her
 36.1|E|D|rise|10,24,.62,35|@3:1,12,.68,35,8;@4.4:2,7,.82,35,0|She skips > first the boots, then up to her face, then a skip back

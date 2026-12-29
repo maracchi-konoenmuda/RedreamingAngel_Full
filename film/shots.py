@@ -19,7 +19,7 @@ for l in open(os.path.dirname(os.path.abspath(__file__))+"/score.txt",encoding="
         w,q=m.split(":"); q=[float(v) for v in q.split(",")]; now=q+now[len(q):]
         a,b=(float(w[1:])-.5,float(w[1:])+.5) if w[0]=="@" else map(float,w.split("-")); K.append((a,b,now))
     shots.append(dict(bar=bar,cam=cam[0],join="+" in cam,back="=" in cam,home="H" in cam,a=fr(bar),who=who,mode=mode,start=p,keys=K,move="pop" if bar in("33.1","57.1") else "dance",what=what,mm=[p[3],now[3]],az=[p[0],now[0]],el=[p[1],now[1]],H=[p[2],now[2]]))
-for s,n in zip(shots,shots[1:]+[None]): s["b"]=n["a"] if n else N
+for s,n in zip(shots,shots[1:]+[None]): s["b"]=n["a"] if n else N; s["take"]=s["join"] or bool(n and n["join"])
 def smooth(v,sig):
     k=np.exp(-.5*(np.arange(-3*sig,3*sig+1)/sig)**2); k/=k.sum(); p=np.pad(v,((3*sig,3*sig),(0,0)),mode="edge")
     return np.stack([np.convolve(p[:,i],k,"valid") for i in range(v.shape[1])],1)
@@ -33,7 +33,36 @@ def spring(goal,z=.60,w=20.):                                         # follows 
     return np.array(out)
 BEAT=60*60/156
 CAMERAS=dict(A=("crane, front middle",24,50,3.0),B=("steadicam, at home in the middle",24,70,2.5),C=("long lens, audience's left",70,200,2.0),D=("long lens, audience's right",70,200,2.0),E=("handheld, at the stage",28,135,2.0),F=("long lens, middle",70,200,2.0),G=("gimbal, goes with them",28,100,2.5))
-APER=np.zeros(N); LOG=[]
+APER=np.zeros(N); LOG=[]; SPEED=np.ones((3,N)); HANDS=[]
+WAIT,EAGER=.09,1.9                                                      # in a long take: how much the camera still goes while they hold, and how much more while they move
+PUSH=dict(full=.05,wide=.04,med=.085,close=.07); NUDGE=.03              # its answer to a strike: so much nearer, and so much of the picture's height the way the hand goes
+def listen(J):
+    """how fast each dancer moves in every picture, and when which hand of hers strikes which way"""
+    HANDS.clear()
+    for i,j in enumerate(J):
+        SPEED[i]=smooth(sum(np.linalg.norm(np.gradient(j[:,k:k+3],axis=0),axis=1) for k in(0,3,6,9))[:,None]*60,5)[:N,0]
+        V=[np.gradient(smooth(j[:,k:k+3]-j[:,0:3],2),axis=0)*60 for k in(6,9)]; v=[np.linalg.norm(x,axis=1) for x in V]; h=v[0]+v[1]
+        HANDS.append([(f,min(h[f]/5,1),V[0][f]+V[1][f]) for f in range(9,N-10) if h[f]==h[f-9:f+10].max() and h[f]>1.2])
+def danced(u,start,length,ids):
+    """an S-curve that goes on while they move and waits while they hold"""
+    g=np.linspace(0,1,241); e=np.mean([SPEED[i] for i in ids],0)[np.clip(np.round(start+g*length).astype(int),0,N-1)]
+    d=np.cumsum(g*g*(1-g)**2*(WAIT+e/e.mean())**EAGER); return np.interp(np.clip(u,0,1),g,d/d[-1])
+def answers(E,A,m):
+    """a small push on every strike in a long take: in with the hand, and slowly back"""
+    first=0
+    for k,s in enumerate(shots):
+        if not s["join"]: first=s["a"]
+        if not s["take"]: continue
+        last=next((q["a"] for q in shots[k+1:] if not q["join"]),N); f=np.arange(first,last); near=np.zeros(len(f)); way=np.zeros((len(f),3))
+        for o in [FULL[c] for c in s["who"]]:
+            for at,force,v in HANDS[o]:
+                if not s["a"]<=at<s["b"]: continue
+                w=force*jerk((f-at+9)/18)*(1-jerk((f-at-9)/30)); near=np.maximum(near,w*PUSH[s["mode"]]); way+=(w*NUDGE/len(s["who"]))[:,None]*v/max(np.linalg.norm(v),1.)
+        s["near"],s["way"],s["span"]=near,way,f
+    for s in shots:
+        if not s["take"]: continue
+        f=s["span"]; to=A[f]-E[f]; d=np.linalg.norm(to,axis=1)[:,None]; fw=to/d; way=s["way"]-(s["way"]*fw).sum(1)[:,None]*fw; h=2*d*(12/m[f])[:,None]
+        E[f]+=to*s["near"][:,None]+way*h*.5; A[f]+=way*h; FOCUS[f]-=d[:,0]*s["near"]; E[f,1]=np.maximum(E[f,1],.22)
 def over(p,s): return int(min(46,.47*(p["b"]-p["a"]),.47*(s["b"]-s["a"])))    # so many pictures before and after the bar one shot of a take turns into the next
 def rig(s,J,lo,hi,seat=None):
     """one camera on frames lo to hi, which may reach beyond its shot; seat: where its operator stands as the shot begins"""
@@ -47,7 +76,7 @@ def rig(s,J,lo,hi,seat=None):
     def place(P0,keys,scale):
         f=np.arange(lo,hi)-a; pre=60; f=np.arange(lo-a-pre,hi-a)+3; g=np.tile(P0,(len(f),1)); g[:,3]=np.log(g[:,3]); last=P0.copy(); last[3]=math.log(last[3])
         for x0,x1,q in keys:
-            q=q.copy(); q[3]=math.log(q[3]); g+=(q-last)*jerk((f-2-(x0-1)*BEAT)/((x1-x0)*BEAT))[:,None]; last=q
+            q=q.copy(); q[3]=math.log(q[3]); u=(f-2-(x0-1)*BEAT)/((x1-x0)*BEAT); g+=(q-last)*(danced(u,a+(x0-1)*BEAT,(x1-x0)*BEAT,ids) if s["take"] else jerk(u))[:,None]; last=q
         g=np.stack([spring(g[:,k],.66,24.) for k in range(KEYS)],1)[pre:]; az,el,h,mm=np.radians(g[:,0]),np.radians(g[:,1]),g[:,2]*scale,np.exp(g[:,3]); th=12/mm
         if full: c2=c.copy()
         else:
@@ -75,7 +104,7 @@ def rig(s,J,lo,hi,seat=None):
     s["scale"]=scale; return dict(eye=eye,at=c2,mm=mm,roll=ro,foc=foc,ap=ap)
 def build(J):
     """the camera of the whole film: every camera remembers where it was left, and walks on while another one films"""
-    J=[J[n] for n in NAMES]; out=np.zeros((N,8)); notes=[]; left={}; LOG.clear(); R=[]
+    J=[J[n] for n in NAMES]; listen(J); out=np.zeros((N,8)); notes=[]; left={}; LOG.clear(); R=[]
     for k,s in enumerate(shots):
         a,b=s["a"],s["b"]; p=shots[k-1] if k else None; q=shots[k+1] if k+1<len(shots) else None
         lo=a-over(p,s) if s["join"] else a; hi=b+over(s,q) if q and q["join"] else b; seat=None; why="starts here"
@@ -99,10 +128,11 @@ def build(J):
         i=slice(s["a"],s["b"]); E[i],A[i],m[i],ro[i],FOCUS[i],APER[i]=(s[x] for x in("eye","at","mm","roll","foc","ap"))
     for k,s in enumerate(shots):
         if not s["join"]: continue
-        p=shots[k-1]; EXT=over(p,s); i=np.arange(s["a"]-EXT,s["a"]+EXT); w=jerk((np.arange(2*EXT)+.5)/(2*EXT)); x,y=p["r"],s["r"]; u,v=i-p["lo"],i-s["lo"]; W=w[:,None]
+        p=shots[k-1]; EXT=over(p,s); i=np.arange(s["a"]-EXT,s["a"]+EXT); w=danced((np.arange(2*EXT)+.5)/(2*EXT),s["a"]-EXT,2*EXT,sorted({FULL[c] for c in p["who"]+s["who"]})); x,y=p["r"],s["r"]; u,v=i-p["lo"],i-s["lo"]; W=w[:,None]
         E[i]=x["eye"][u]*(1-W)+y["eye"][v]*W; A[i]=x["at"][u]*(1-W)+y["at"][v]*W; m[i]=np.exp(np.log(x["mm"][u])*(1-w)+np.log(y["mm"][v])*w); ro[i]=x["roll"][u]*(1-w)+y["roll"][v]*w
         FOCUS[i]=x["foc"][u]*(1-w)+y["foc"][v]*w; APER[i]=x["ap"][u]*(1-w)+y["ap"][v]*w
         if s is not shots[-1] or True: left[s["cam"]]=(s["b"],E[s["b"]-1].copy())
+    answers(E,A,m)
     for k,s in enumerate(shots):
         a,b=s["a"],s["b"]; n=b-a; eye,c2,mm=E[a:b],A[a:b],m[a:b]; th=12/mm; fv=np.degrees(2*np.arctan(th)); seg=[j[a:b] for j in J]; full=s["mode"] in("full","wide")
         fw=c2-eye; fw/=np.linalg.norm(fw,axis=1)[:,None]; rt=np.cross(np.array([0,1.,0]),fw); rt/=np.linalg.norm(rt,axis=1)[:,None]; up=np.cross(fw,rt)
@@ -112,7 +142,7 @@ def build(J):
         out[a:b]=np.c_[eye,c2,fv,ro[a:b]]; nt=[]; blocked=0; under=0
         for o in range(3):
             q=seg[o][:,0:3]-[0,.12,0]-eye; z=(q*fw).sum(1); vis=(np.abs((q*rt).sum(1)/z/th/(16/9))<1.1)&(np.abs((q*up).sum(1)/z/th)<1.1)&(z>0); g=np.degrees(np.arctan2(q[:,1],np.hypot(q[:,0],q[:,2]))); under=max(under,g[vis].max() if vis.any() else 0)
-            if full or o==FULL[s["who"]]: continue
+            if len(s["who"])>1 or o==FULL[s["who"]]: continue
             tgt=seg[FULL[s["who"]]][:,3:6]+[0,.05,0]; w=tgt-eye; LL=(w*w).sum(1); hit=np.zeros(n,bool)
             for x in(0,.25,.5,.75,1,1.15):
                 p=seg[o][:,0:3]*(1-x)+seg[o][:,3:6]*x; u=((p-eye)*w).sum(1)/LL; hit|=(u>0)&(u<.95)&(np.linalg.norm(eye+w*u[:,None]-p,axis=1)<.24)

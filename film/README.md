@@ -36,6 +36,8 @@ Filming takes about 7 minutes, with five hidden viewers at once. The folder `bui
 - It never looks up at a skirt by more than 10 degrees, and nobody hides whose face is shown.
 - A camera has a place. It is found where it was left, or as far from there as its operator can walk while another one films.
 - Long takes pass from one dancer to the next; close shots tilt, shots of all three stand level.
+- In a long take it covers ground while they move and waits while they hold, and answers every strike of a hand with a small push that way.
+- Before the chorus whole bodies and close faces take turns.
 - The chorus and the drop come back to one home view, where that camera stood when the chorus began.
 - The versions before this one are in the history of this folder, one commit each.
 
