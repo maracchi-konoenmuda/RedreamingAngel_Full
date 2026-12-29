@@ -926,6 +926,20 @@ change     2444-2502  Dracaene   body       place right 0.14 comes 20 goes 24
 change     2262-2350  Eldreda    body       place left 0.11 back 0.10 comes 30 goes 50
 change     2350-2510  Eldreda    body       place right 0.12 comes 60 goes 50
 change     2440-2840  Eldreda    body       place front 0.15 comes 60 goes 50
+# Lindverne's feet as the dancer's: the left one closes in, then lands across the right one, her weight over it; the back foot stays low.
+change     2262-2470  Lindverne  hips       place left 0.12 comes 44 goes 60
+change     2344-2404  Lindverne  right-leg  place down 0.11 comes 14 goes 14
+change     2380-2510  Lindverne  right-leg  place left 0.10 back 0.09 comes 18 goes 14
+change     2262-2290  Lindverne  left-leg   step 2263-2281 up 0.03
+change     2262-2470  Lindverne  left-leg   place left 0.22 comes 18 goes 50
+# Eldreda's right foot lands further front; the left one stays behind on its toes, heel up, and draws in along the floor. The reading lost it there, hidden behind Lindverne.
+change     2286-2412  Eldreda    right-leg  place front 0.20 comes 22 goes 14
+change     2286-2412  Eldreda    hips       place front 0.10 comes 30 goes 40
+change     2300-2366  Eldreda    left-leg   planted 2304 comes 6 goes 22
+change     2320-2382  Eldreda    left-foot  roll heel 45 comes 14 goes 20
+change     2318-2378  Eldreda    left-leg   place right 0.24 back 0.10 comes 20 goes 20
+change     2331-2386  Eldreda    left-leg   place down 0.12 comes 8 goes 14
+change     2331-2352  Eldreda    left-leg   place down 0.06 comes 7 goes 7
 # Dracaene's left side is one long stretch from hip to armpit, her left shoulder pulled up. Her raised arm goes steeply up; as read it pointed half to the front.
 # As it comes down the forearm is upright, so the turn goes before that. The other arm stays level while the chest leans.
 change     2276-2376  Dracaene   chest,head counter lean 12 comes 40 goes 22
