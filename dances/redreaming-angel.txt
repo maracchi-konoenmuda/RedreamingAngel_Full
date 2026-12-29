@@ -926,8 +926,11 @@ change     2444-2502  Dracaene   body       place right 0.14 comes 20 goes 24
 change     2262-2350  Eldreda    body       place left 0.11 back 0.10 comes 30 goes 50
 change     2350-2510  Eldreda    body       place right 0.12 comes 60 goes 50
 change     2440-2840  Eldreda    body       place front 0.15 comes 60 goes 50
-# Dracaene's raised arm goes steeply up; as read it pointed half to the front.
-change     2288-2394  Dracaene   left-arm   turn -32 left comes 28 goes 28
+# Dracaene's left side is one long stretch from hip to armpit, her left shoulder pulled up. Her raised arm goes steeply up; as read it pointed half to the front.
+# As it comes down the forearm is upright, so the turn goes before that. The other arm stays level while the chest leans.
+change     2276-2376  Dracaene   chest,head counter lean 12 comes 40 goes 22
+change     2280-2372  Dracaene   left-arm   turn -32 left comes 36 goes 20
+change     2290-2376  Dracaene   right-arm  turn 14 front comes 26 goes 22
 # Lindverne's hands come before her chest, first in the turn and not at her belly.
 change     2282-2332  Lindverne  arms       place up 0.08 comes 19 goes 24
 # Then her palms come together under her chin, and leave her face free on the way.
@@ -964,6 +967,8 @@ change     2262-2286  all        hands      bend palm 25 comes 9 goes 9
 change     2278-2304  all        hands      bend back 35 comes 9 goes 9
 change     2314-2366  all        hands      bend palm 28 comes 11 goes 10
 change     2358-2388  all        hands      bend back 32 comes 10 goes 10
+# Dracaene's raised hand folds over the wrist, palm down, and the fingers reach out to the side.
+change     2304-2364  Dracaene   left-hand  palm down+down+right fingers right+right+up comes 14 goes 12
 change     2406-2454  all        hands      bend palm 28 comes 11 goes 10
 change     2446-2478  all        hands      bend back 35 comes 10 goes 10
 change     2476-2550  all        hands      bend back 65 in 10 thumb 0 comes 12 goes 9
