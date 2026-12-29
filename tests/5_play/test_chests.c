@@ -133,14 +133,16 @@ static void as_she_is_driven_away(const wchar_t *data)
     check(goes_in(&with, &without, 3, 0), "until nothing of it is left");
 }
 
-/* In a run that keeps real time the picture does not wait, as for whoever looks at the window. The song is stopped in the dance meanwhile. */
+/* In a run that keeps real time the picture does not wait, as for whoever looks at the window. The song stands still in the dance meanwhile: it is gone to
+ * frame by frame before the first picture, as a real song would be over before a busy computer has drawn some. */
 static void comes_beside_the_picture(const wchar_t *data)
 {
-    enum { SAID = 170, STOPS = 15 };                         /* times, a tenth of a second apart: a busy computer takes some seconds to work it out; and after so many the song stops */
+    enum { SAID = 170, TO_FRAME = 90 };                      /* times, a tenth of a second apart: a busy computer takes some seconds to work it out; and where the song stands, a second after her dance began */
     static const double AT_ONCE = 0.45;                      /* of 1, in a tenth of a second; it takes 0.4 s, and goes fastest in the middle */
     static char script[1 << 13];
-    int used = sprintf_s(script, sizeof script, LARGE "0 card real\n0 key F6\n");
-    for (int i = 0; i < SAID; i++) used += sprintf_s(script + used, sizeof script - used, "%.1f chests\n%s", 0.1 * i, i == STOPS ? "1.5 key Space\n" : "");
+    int used = sprintf_s(script, sizeof script, LARGE "0 card real\n0 key F6\n0 key Space\n");
+    for (int i = 0; i < TO_FRAME; i++) used += sprintf_s(script + used, sizeof script - used, "0 key .\n");
+    for (int i = 0; i < SAID; i++) used += sprintf_s(script + used, sizeof script - used, "%.1f chests\n", 0.1 * i);
     sprintf_s(script + used, sizeof script - used, "%.1f picture 0\n%.1f write\n", 0.1 * SAID, 0.1 * SAID);
     her_chest_gives(data, 1);
     const struct seen beside = look("chests-beside", data, script, 1);
