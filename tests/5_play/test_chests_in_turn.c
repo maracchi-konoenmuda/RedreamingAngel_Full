@@ -80,6 +80,7 @@ static void what_is_worn_comes_first(void)
     check(comes_next() == 1, "to the last");
     SetEvent(may_end);
     check(chests_wait_for(1) && chests_nth(2) == 1 && chests_nth(3) == 2 && chests_nth(0) == 3 && chests_nth(1) == 4, "and of each it is told the how manieth it was");
+    check(WaitForSingleObject(thread, LONG_ENOUGH) == WAIT_OBJECT_0, "the thread ends by itself once all are done");    /* what it says comes last, and not at all if she is left before */
     check(chests_end() && ended == CHESTS, "in the end all are given back");
     check(!strncmp(said, "Chests give way in 4 outfits, in 100 frames: worked out by the graphics card in ", 80), "it says how many there were, and by what");
 }
