@@ -136,7 +136,8 @@ A file here with one `struct kind` in it, and its name in the list at the top of
 
 | File | What it does |
 |---|---|
-| `change.c` | takes the command, finds the lines, works on each dancer in each outfit, says what was done |
+| `change.c` | takes the command, says what was done |
+| `lines.c` | finds the lines, and carries them out on each dancer in each outfit. For a program that stays open it keeps what each line made, and carries out anew only those that have to do with a new wording |
 | `kinds.c` | the list of kinds, and what they share |
 | `time.c`, `elsewhere.c`, `turn.c`, `size.c`, `mirror.c`, `take.c`, `hand.c`, `life.c`, `counter.c`, `drag.c`, `steadied.c`, `stand.c`, `step.c`, `wrist.c`, `held.c`, `look.c`, `fingers.c`, `meet.c`, `roll.c`, `curve.c` | the kinds: `later`, `earlier`, `moving-hold` and `time`; `place`; `turn`; `size`, `steps` and `arc`; `mirror`; `take`; `hand`; `life`; `counter`; `drag`; `steady`; `stand`; `step` and `planted`; `bend` and `palm`; `held`; `look`; `fingers`; `meet`; `roll`; `curve` |
 | `steady_legs.c` | for `steady`: the legs, their feet first and then their knees; `steadied.h` is what it and `steadied.c` tell each other |

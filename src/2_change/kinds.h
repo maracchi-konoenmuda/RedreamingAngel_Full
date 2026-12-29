@@ -72,6 +72,7 @@ struct change {
     const struct source *sources; int dancer, outfit;    /* everybody before any change */
     const struct moves *all; int all_first;    /* all frames that are worked on, and which of the timeline is the first */
     const struct moves *all_in_default;    /* the same of her in the default outfit, from which others borrow what they have no movement of their own for */
+    bool *looked;                    /* NULL, or of each of these frames, whether it was looked at besides its own: change_pose_at notes it */
     struct kept *kept;
     char *told; size_t told_room;    /* what is to be said of it */
 };
