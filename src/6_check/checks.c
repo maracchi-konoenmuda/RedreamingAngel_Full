@@ -6,8 +6,15 @@
 #include "limits.h"
 #include <stdlib.h>
 
+static bool gives_way(const struct dance_text *text)
+{
+    for (int i = 0; i < text->dancer_count; i++) if (text->dancers[i].chest_gives > 0) return true;
+    return false;
+}
+
 const struct check CHECKS[] = {
     { &ARM_IN_CLOTHES, look_for_arms_in_clothes },
+    { &STILL_IN_CHEST, look_for_arms_in_chest, gives_way },
     { &SOLE_IN_FLOOR, look_for_soles_in_floor },
     { &STEP_ALONG_FLOOR, look_for_missing_steps },
     { &FOOT_SLIDES, look_for_sliding_feet },

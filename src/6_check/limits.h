@@ -15,6 +15,10 @@ enum { JOINS_JUMPS = FRAMES_A_SECOND / 4 };    /* frames: what hangs on one bone
 static const struct limit ARM_IN_CLOTHES = { "Arms in clothes or body", ARM_MAY_BE_IN / 1000.0, "cm", 100, .joins = NEVER };
 enum { SHORTEST_IN = FRAMES_A_SECOND / 20 };    /* frames that an arm is in clothes or in another dancer; what is shorter is hardly seen: it is told, but does not count */
 
+/* In what is drawn once her chest has given way, where the dance's text says that it does. Then no softness makes room any more, and the arm has to go elsewhere. The owner has accepted
+ * how she gives way; less than this is a crease where the skin of both meets. */
+static const struct limit STILL_IN_CHEST = { "Arms deeper in a chest than it can give way: the arm has to move", 0.003, "mm", 1000, .joins = NEVER };
+
 /* The game's own clips have the tips of the toes up to so deep in the floor. What is looked at is the whole sole: in the game's own dance one goes
  * down to 1.4 cm for a frame or two. */
 static const struct limit SOLE_IN_FLOOR = { "Soles in the floor", SOLE_MAY_BE_IN / 1000.0, "cm", 100, .joins = NEVER };
