@@ -47,7 +47,7 @@ The rule of 1 to 3 is that of the earlier project, whose outcome the owner has a
 
 At both ends of the section all this goes over into the dance as it is, within 12 frames, and a hand comes out by no more than 2.5 mm for each frame from there. So where the dance beyond the section has a hand in the clothes, the last frames of the section have it there too. It says so, `STILL IN HER`, with how deep and in which frames. Say `--frames` with the frames beyond, or clear the next section together with this one. What is deeper than in the dance by all this, as may happen where an arm passes her quickly, goes back to how it was there; and an arm that is in her for a few frames only is left so, and told. With the graphics card ([`src/card/`](../card/README.md)) it took some 40 s for the Intro, which has hands at the chest nearly all the time, while other programs were at work. Without it that is done in C on all cores and takes longer; the same comes out, bit by bit.
 
-**A chest that gives way when she is drawn.** Whoever has a line `chest-gives` in the dance's text is drawn with her arms pressed into her chest ([`src/5_play/`](../5_play/README.md)). So a forearm or a hand may be that much deeper in her there than 2 and 4 say, the less the less her chest carries what it is in; an upper arm may not. What `clear` prints then is what is left besides that, and it says so.
+**A chest that gives way when she is drawn.** Whoever has a line `chest-gives` in the dance's text is drawn with her arms pressed into her chest: [`src/5_play/`](../5_play/README.md) works out how when it starts, and shows it. The number is for `clear` alone: a forearm or a hand may be that much deeper in her there than 2 and 4 say, the less the less her chest carries what it is in; an upper arm may not. What `clear` prints then is what is left besides that, and it says so. Of her chest only 1 is laid on the dance: 2 is worked out, so that elbows and hands keep the room they had by it, and is then left out, as the soft chest does the same by itself, in each frame by as much as the arm asks. With both, a side slid by 17 mm and back in the Intro while she held still, as her breathing took an arm over the depth at which 2 begins.
 
 **Only once:** nothing tells an elbow that already went out from one that the dancer has there. A second time it might go out further, by up to 15 degrees again. So a line `chest-done` in the text that comes out names the frames, and `--chest` is refused wherever they are touched again. To do it anew, begin with the section as it was carried over, which takes that line out. The first rough cut has its chest too, but no such line.
 
@@ -66,7 +66,7 @@ At both ends of the section all this goes over into the dance as it is, within 1
 | `give_way.c` | works out how a stiff arm gives way over a run of frames: the least, the most even, and out of the clothes |
 | `rounding.c` | the small bones round elbow and shoulder |
 | `goes_along.c` | the order of all this for one dancer: the chest, the elbows, the hands; and how deep an arm is before and after |
-| `presses.c` | the chest gives way to the arms |
+| `presses.c` | the chest gives way to the arms, or its bones stay if it is soft |
 | `hands.c` | the hands come out: tries the ways, and takes the best row of them |
 | `set_arm.c` | one arm in one frame, with its elbow further out and its hand further ahead and up |
 | `shots.c` | her body, chest and arms in each frame: how deep an arm is in her as she is drawn. It asks that of all frames at once, of the graphics card if there is one |

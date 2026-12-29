@@ -34,6 +34,12 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `both_ways.h` | places, turns, triangles and lines in doubles, by the same words for C and for the graphics card, so that both give the same to the last digit |
 | `held_off.h` | a point of long hair and the surface it lies on: whether it is too near, and how it pushes the hair off; for C and for the graphics card |
 | `weighed.h`, `weighed_pose.h`, `weighed_pulls.h`, `weighed_solve.h` | dancers who are given their weight ([`src/2_weigh/`](../2_weigh/README.md)): what is known of them, where they are, what pulls at them, and by which step the pulls become weaker; for C and for the graphics card |
+| `soft_chest.c` | **a chest that gives way to her own arms**: worked out for all frames of a dance at once, and given out for any moment; and how deep an arm is still in her |
+| `soft_cage.c`, `soft_drawn.c` | the cage of columns round such a chest, laid once for each outfit; and the drawn triangles that it carries |
+| `soft_wrap.c`, `soft_lift.c`, `soft_points.c`, `soft_bones.c`, `soft_whose.c`, `soft_arms.c` | how that is laid: where each column begins and ends and how soft she is there; how it is lifted off all that is drawn under it; which drawn points are in it; which bones carry it; what of her is trunk, chest and arm; what of her arms presses |
+| `soft_solve.c` | gives the question of all frames to the card, or answers it on all cores |
+| `soft_layout.h`, `soft_at.h`, `soft_deep.h`, `soft_spread.h`, `soft_behind.h`, `soft_run.h` | how the cage is laid out, all that is known of it and of the arms, how deep each column has to go, how the skin and time spread that, where an arm shows through what is drawn, and in which order it comes; for C and for the graphics card |
+| `in_floats.h` | places in floats, by the same words for C and for the graphics card |
 | `card.c`, `card_asks.h` | opens the library that asks the graphics card ([`src/card/`](../card/README.md)), or says why it goes on without; what can be asked |
 | `touch.h` | where the middle of a palm is, when a hand is where a line `reach` has it, and which way is out there |
 | `skeleton.c` | anybody's bones in doubles, by names that are the same for everybody |

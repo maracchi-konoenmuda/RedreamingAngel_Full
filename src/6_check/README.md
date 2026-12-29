@@ -1,11 +1,11 @@
 # 6_check: the faults of a section
 
-- **In:** a section, by its number or its name; the dance's text file from `dances/`; from `data/` the files of the three and of their dance, in both outfits, what was read of the rehearsal video, and its camera
+- **In:** a section, by its number or its name; the dance's text file from `dances/`; from `data/` the files of the three and of their dance, in both outfits and, for whoever has a chest that gives way, in the further one, what was read of the rehearsal video, and its camera
 - **Out:** a list of faults with moment and dancer, and of what could not be looked at; if asked for, single moments held against the video, in a table and in two pictures of each
 
     build\check.exe <section>|all [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]
 
-Without a section it lists them all. A name with a blank in it goes in quotes: `build\check.exe "Verse 1"`. It takes about 5 s for one section and 30 s for all 17 of them, and up to twice as long while a game is running. It measures the whole dance each time.
+Without a section it lists them all. A name with a blank in it goes in quotes: `build\check.exe "Verse 1"`. It takes about 5 s for one section and 30 s for all 17 of them, and up to twice as long while a game is running. Where chests give way, working that out adds some 4 s, however many sections are asked for. It measures the whole dance each time.
 
 It only names places to look at. Whether something is wrong there, the owner sees in the review room: frames and times are those of its timeline.
 
@@ -44,6 +44,7 @@ It ends with 0 if everything was looked at and nothing is wrong, 1 if there are 
 |---|---|---|---|
 | **Arms in clothes or body**, from the elbow on | 3 cm | as deep as in the game's own clips | yes |
 | the same, for how long | 3 frames | what is shorter is hardly seen | not yet |
+| **Arms deeper in a chest than it can give way**, of whoever has a line `chest-gives` | 3 mm, for 3 frames | less is a crease where skin meets skin | not yet; how the chest gives way is |
 | **Soles in the floor**, the whole sole | 1 cm | as deep as the tips of the toes in the game's own clips | yes |
 | **Steps missing**: a foot goes along the floor from one spot to the next | 70 % of the way | in the game's own dance the front of a foot does for 69 % | not yet |
 | **Skating**: a planted foot slides while the dancer's is planted too | 10 cm further than theirs | 24 cm where the owner saw one slide; what was good stayed below 5 | yes |
@@ -62,13 +63,17 @@ It ends with 0 if everything was looked at and nothing is wrong, 1 if there are 
 | **Steps shorter than the dancer's**, of theirs that go 15 cm or further | 75 % of the way | those of that Intro that are seen to be too short go 48 to 62 % | not yet |
 | **Joints** far from where the picture has the dancer's: head, wrists, hips, knees, ankles | 15 cm | the wrists of that Intro are mostly 10 off | not yet |
 
+A chest that gives way makes room for an arm as far as it can. What is still in her then no softness helps: the arm has to move. [`soft_chest.c`](../shared/README.md) works out both, so what is looked at is what the review room draws. Here the further outfit is looked at too. Of each frame only the deepest arm is known, so a stretch is told of the dancer, with the arm that is deepest in it, in which frame and by which bone; `the other too` says that in some of its frames the other arm is deeper. If nobody has a line `chest-gives`, nothing is said of it. In the two drops it is looked at as well, as arms in clothes are.
+
+The same spot is never told twice: arms in clothes are looked for round the hips, up to 15 to 17 cm above them, and the chest that gives way begins 17 to 21 cm above them; no drawn point belongs to both. But one arm can be in her clothes with the hand and in her chest higher up, and then each is told.
+
 The first two kinds of jump go by the bones, each as the one that it hangs on sees it. A leg that turns by a few degrees takes its foot 10 cm along, and no bone says so: hence the third, which goes by where ankle and ball of the foot are on the stage.
 
 The last seven are held against the video, in the studio's metres, and what lasts less than 6 frames is left out. How far away from the camera a dancer stands, the reading knows badly. The shoes in the picture say it a second time. Only what is wrong by both, and by 8 cm beyond, counts, and the fault says how sure it is. So one who is 20 cm aside is always found; to the front or back it takes about 20 to 25. A step is looked at from one stand of the dancer's foot to the next; where the picture does not show one of the two, that step is said to be not looked at. Drop 1 and Drop 2 are the game's own dance, not that of the video: they are left out, and it is said.
 
 In each of the two drops, which are the game's own dance, five soles and two steps are named for a heel that goes a little into the floor or along it. Nothing is wrong there.
 
-Every dancer, both arms, both feet, every pair of dancers and every pair of their arms are looked at, in both outfits.
+Every dancer, both arms, both feet, every pair of dancers and every pair of their arms are looked at, in both outfits. Only for a chest that gives way there is the further outfit too.
 
 Skating, heads that sway and steps are held against the dancer in the video. So the first two are looked at only where the dance goes by a reading; where the dancer is hidden behind another, nothing can be said. A step along the floor is no fault if the dancer draws that foot in along the floor as well. Which stretches go by which reading, an earlier one or one that [`1_read`](../1_read/README.md) made, and where they hold hands, stands in the dance's text.
 
@@ -90,7 +95,8 @@ The limits themselves stand in `limits.h`, each with its name.
 
 ## What it does not see
 
-- arms in the chest, and capes, ribbons or hair in anything: only skirt, hips and thighs are looked at round the hips
+- arms in the chest of a dancer without a line `chest-gives`, and capes, ribbons or hair in anything: but for a chest that gives way, only skirt, hips and thighs are looked at, round the hips
+- an arm further than 5 cm behind the ribs of a chest that gives way: from there on nothing is told of it
 - what is not drawn, as a cape that a dancer `takes-off`: neither whether an arm is in it nor how its bones jump
 - a foot that hangs a little over the floor while the dancer's is planted
 - how the camera moved, if there is no `camera-moves.txt` beside the studio's camera: then it takes it as still, which is up to 8 pixels wrong in the Intro, and says so
@@ -103,7 +109,7 @@ The limits themselves stand in `limits.h`, each with its name.
 | `check.c` | takes the section, runs all checks and says how it ended |
 | `checks.c` | the list of all checks |
 | `limits.h` | every limit, and why it is that much |
-| `by_herself.c` | arms in clothes, soles, shoulders, and jumps of bones and feet |
+| `by_herself.c` | arms in clothes and in a chest that gives way, soles, shoulders, and jumps of bones and feet |
 | `by_two.c` | room between two, and arms in another dancer |
 | `by_video.c` | steps, skating, heads that sway |
 | `by_place.c` | places, facing, sides, legs, stance, short steps, and joints, against the video |
@@ -118,6 +124,7 @@ The limits themselves stand in `limits.h`, each with its name.
 | `scene.c` | opens and measures the dancers, and opens the readings a section needs |
 | `body.c` | opens a dancer in one outfit and finds her joints |
 | `measure.c` | goes over the whole dance on all cores: where her joints are, how high her soles, how deep her arms are in clothes |
+| `in_chest.c` | how deep an arm is still in a chest that has given way, in every frame |
 | `reading.c` | makes the readings of a dancer ready: her head, her feet, and where she is hidden |
 
 Where bones are at a moment is worked out by `pose.c` of [`src/shared/`](../shared/README.md), as in the review room. From there come too how deep an arm is in clothes (`clothes.c`), what the AI models saw (`seen.c`), the points of her skin, the studio's camera, and the small work on rows of numbers.

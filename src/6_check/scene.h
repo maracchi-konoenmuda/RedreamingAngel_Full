@@ -4,6 +4,7 @@
  * Test:   tests/6_check/test_check.c */
 #pragma once
 #include "found.h"
+#include "in_chest.h"
 #include "measure.h"
 #include "reading.h"
 
@@ -11,8 +12,9 @@ struct scene {
     const struct dance_text *text;
     struct frames section;           /* frames of the dance, the first is 0 */
     bool is_clip;                    /* the game's own clip is danced in it, and the dancers in the video do not dance that */
-    struct body bodies[MOST_DANCERS][OUTFITS];
+    struct body bodies[MOST_DANCERS][OUTFITS_WORN];    /* the further outfit only of whoever has a chest that gives way: she dances the same in it, but her sleeves and what lies on her chest are others */
     struct measured measured[MOST_DANCERS][OUTFITS];
+    struct in_chest in_chests[MOST_DANCERS][OUTFITS_WORN];    /* the same */
     const wchar_t *data;
     bool is_read[MOST_READINGS];     /* only those that the chosen sections need */
     bool is_told_still;              /* whether it was said that nothing says how the video's camera moved */
@@ -27,7 +29,9 @@ void scene_choose(struct scene *scene, int section);
 /* Whether the chosen section needs it: it goes into the section or comes near to it. Others may be open too, if all sections are looked over. */
 bool scene_needs(const struct scene *scene, int reading);
 
-/* What was measured of her in this outfit; NULL if she cannot be looked at. What cannot be looked at goes into found. */
+/* Whether she can be looked at in this outfit. If not, that goes into found, but for a further outfit that she has not. */
+bool scene_shows(const struct scene *scene, int dancer, int outfit, struct found *found);
+/* What was measured of her in this outfit, not the further one; NULL if she cannot be looked at. What cannot be looked at goes into found. */
 const struct measured *scene_look(const struct scene *scene, int dancer, int outfit, struct found *found);
 
 void scene_not(const struct scene *scene, struct found *found, int outfit, const char *who, const char *why);    /* it could not be looked at in the whole section */

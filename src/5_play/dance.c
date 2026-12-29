@@ -4,6 +4,7 @@
  * Out:    the pose of each
  * Test:   tests/5_play/test_dance.c */
 #include "dance.h"
+#include "chests.h"
 #include "dancer.h"
 #include "private_files.h"
 #include "report.h"
@@ -15,6 +16,7 @@
 #include <string.h>
 
 static const double DEGREES = 57.2957795;              /* in a radian */
+static const double GIVES_AFTER = 0.4;                 /* s; so softly a dancer's chest begins to give way once it is worked out how: her flesh goes up to 5 cm, and must not leap */
 static const double FRAME = 1.0 / FRAMES_A_SECOND;     /* s; the last moment that can be gone to is so long before the end */
 
 static const struct speed SPEEDS[] = { { 0.25, L"Quarter speed" }, { 0.5, L"Half speed" }, { 1, L"Full speed" } };
@@ -51,6 +53,23 @@ static void read_dancer(const wchar_t *data, const struct dancer_text *who, stru
     if (defaults->is_there && who->further_outfit) read_dressed(data, who->further_outfit, NULL, NULL, defaults, &d->in[OUTFIT_FURTHER]);
 }
 
+/* The default outfits first, unless others are worn meanwhile. */
+void dance_begin_chests(void)
+{
+    for (int outfit = 0; outfit < OUTFITS_WORN; outfit++) for (int i = 0; i < text->dancer_count; i++) {
+        struct dressed *d = &dancers[i].in[outfit];
+        d->chest = d->is_there && text->dancers[i].chest_gives > 0 ? chests_add(&d->character, &d->dance.clip) : NO_CHEST;
+        d->given_for = 0;
+        chests_wear(d->chest, dancers[i].wears == (enum outfit)outfit);
+    }
+    chests_begin();
+}
+static void wears(struct dancer *d, enum outfit outfit)
+{
+    d->wears = outfit;
+    for (int i = 0; i < OUTFITS_WORN; i++) chests_wear(d->in[i].chest, i == (int)outfit);
+}
+
 void dance_start(const struct dance_text *of, const wchar_t *data)
 {
     wchar_t path[2 * MAX_PATH];
@@ -59,11 +78,13 @@ void dance_start(const struct dance_text *of, const wchar_t *data)
     omp_set_nested(1);
     if (private_files_find(data, text->song, path) && !song_open(path, why)) private_files_cannot_use(text->song, why);
     for (int i = 0; i < text->dancer_count; i++) read_dancer(data, &text->dancers[i], &dancers[i]);
+    for (int i = 0; i < text->dancer_count; i++) for (int k = 0; k < OUTFITS_WORN; k++) dancers[i].in[k].chest = NO_CHEST;
 }
 
-void dance_stop(void)
+bool dance_stop(void)
 {
     song_close();
+    if (!chests_end()) return false;    /* the dancers are still looked at */
     for (int i = 0; i < text->dancer_count; i++) {
         for (int outfit = OUTFITS_WORN - 1; outfit >= 0; outfit--) {    /* the default last, as the others lead into it */
             struct dressed *d = &dancers[i].in[outfit];
@@ -74,6 +95,7 @@ void dance_stop(void)
             d->is_there = false;
         }
     }
+    return true;
 }
 
 static bool is_there(int dancer) { return dancers[dancer].in[OUTFIT_DEFAULT].is_there; }
@@ -205,6 +227,7 @@ void dance_pass(double seconds)
 {
     double slowed = seconds * dance_speed()->times;
     pass(song_state() == SONG_STILL ? slowed : seconds);    /* the song slows itself down */
+    for (int i = 0; i < text->dancer_count; i++) for (int k = 0; k < OUTFITS_WORN; k++) if (chests_dent(dancers[i].in[k].chest)) dancers[i].in[k].given_for += min(seconds, LONGEST_STEP);
     const struct when when = now();
     catch_up(&when);
     for (int i = 0; i < text->dancer_count; i++) if (is_there(i)) dancer_go_on(&dancers[i], &when, mark_of(i), slowed);
@@ -221,14 +244,16 @@ void dance_change_outfit(int dancer)
 {
     if (dancer >= text->dancer_count || !is_there(dancer)) return;
     struct dancer *d = &dancers[dancer];
-    do d->wears = (d->wears + 1) % OUTFITS_WORN; while (!d->in[d->wears].is_there);
+    enum outfit next = d->wears;
+    do next = (next + 1) % OUTFITS_WORN; while (!d->in[next].is_there);
+    wears(d, next);
 }
 
 void dance_change_outfits(void)
 {
     bool all = true;
     for (int i = 0; i < text->dancer_count; i++) if (dancers[i].in[OUTFIT_MOONLIT].is_there) all &= dancers[i].wears == OUTFIT_MOONLIT;
-    for (int i = 0; i < text->dancer_count; i++) if (dancers[i].in[OUTFIT_MOONLIT].is_there) dancers[i].wears = all ? OUTFIT_DEFAULT : OUTFIT_MOONLIT;
+    for (int i = 0; i < text->dancer_count; i++) if (dancers[i].in[OUTFIT_MOONLIT].is_there) wears(&dancers[i], all ? OUTFIT_DEFAULT : OUTFIT_MOONLIT);
 }
 
 const struct pose *dance_pose(int dancer)
@@ -236,6 +261,24 @@ const struct pose *dance_pose(int dancer)
     const struct when when = now();
     catch_up(&when);
     return dancer_pose(&dancers[dancer], &when, mark_of(dancer));
+}
+
+static float gives_by(const struct dressed *d)           /* of 1: from 0, before it is worked out how */
+{
+    const float come = (float)min(d->given_for / GIVES_AFTER, 1);
+    return come * come * (3 - 2 * come);
+}
+const struct dent *dance_dent(int dancer, const struct pose *pose)
+{
+    const struct when when = now();
+    const struct dressed *d = dressed(dancer);
+    struct dent *dent = chests_dent(d->chest);
+    if (!dent) return NULL;
+    return dent_take(dent, when.danced, gives_by(d) * dancer_dances_by(&dancers[dancer], &when), pose->places) ? dent : NULL;
+}
+void dance_wait_for_chests(void)
+{
+    for (int i = 0; i < text->dancer_count; i++) if (chests_wait_for(dressed(i)->chest)) dressed(i)->given_for = GIVES_AFTER;
 }
 
 void dance_write_down(void)
@@ -267,6 +310,15 @@ void dance_write_feet(void)
         report_line("feet %s %s left %.4f %.4f %.4f %s right %.4f %.4f %.4f %s faces %.1f hips %.4f %.4f %.4f", text->dancers[i].name, drive_does(driven, her),
                     left.x, left.y, left.z, driven->feet[LEFT].planted ? "planted" : "lifted", right.x, right.y, right.z,
                     driven->feet[RIGHT].planted ? "planted" : "lifted", short_way(driven->spot.turn) * DEGREES, hips.x, hips.y, hips.z);
+    }
+}
+
+void dance_write_chests(void)
+{
+    const struct when when = now();
+    for (int i = 0; i < text->dancer_count; i++) {
+        const struct dressed *d = dressed(i);
+        if (d->is_there && d->chest != NO_CHEST) report_line("chest %s gives %.3f done as number %d", text->dancers[i].name, gives_by(d) * dancer_dances_by(&dancers[i], &when), chests_nth(d->chest));
     }
 }
 

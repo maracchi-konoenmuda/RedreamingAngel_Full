@@ -358,7 +358,19 @@ static void a_hand_comes_ahead(void)
     free_result(&r); free_result(&arms);
 }
 
-/* A chest that gives way when she is drawn: the arm comes out only as far as it is deeper than that. */
+/* A chest that gives way when she is drawn: the arm comes out only as far as it is deeper than that and a side was set back for it before; and the bones of her chest stay. */
+static double slides_by(const struct result *r)              /* m; the most that a side slides, in either outfit */
+{
+    double most = 0;
+    for (int outfit = 0; outfit < 2; outfit++) for (int f = FIRST; f <= LAST; f++) for (int side = 0; side <= RIGHT; side += RIGHT) most = max(most, length_of(gone(r, outfit, f, CHEST1 + side)));
+    return most;
+}
+static double turns_by(const struct result *r)               /* rad; the same of how it turns */
+{
+    double most = 0;
+    for (int outfit = 0; outfit < 2; outfit++) for (int f = FIRST; f <= LAST; f++) for (int side = 0; side <= RIGHT; side += RIGHT) most = max(most, length_of(line_of(r, outfit, f, CHEST + side)));
+    return most;
+}
 static double comes_out_by(const struct result *r, double *is)    /* m; the hand, where it does so least */
 {
     double least = 1;
@@ -380,7 +392,24 @@ static void a_chest_gives(void)
     const double by_20 = comes_out_by(&r, &is_by_20);
     free_result(&r);
     printf("  the hand comes out by %.4f m, and by %.4f if her chest gives; the forearm stays %.4f m deep, and %.4f\n", by, by_20, is, is_by_20);
-    check(by_20 < by - 0.005 && is_by_20 > is + 0.005 && is_by_20 < 0.02 + 0.0045, "the hand comes out by so much less, and the arm stays no deeper than her chest gives and may be pressed besides");
+    check(by_20 < by - 0.005 && is_by_20 > is + 0.005 && is_by_20 < 0.02 + 0.0201 + 0.0045, "the hand comes out by so much less, and the arm stays no deeper than her chest gives, was set back and may be pressed besides");
+    double slides[2], turned[2];                             /* if her chest does not give way, and if it does, but by less than the arm asks */
+    static const char *const GIVES[] = { HER_CLIPS_ARE, "chest-gives 0.004\n" HER_CLIPS_ARE };
+    for (int gives = 0; gives < 2; gives++) {
+        they_dance_so(ELDREDA, 0, ACROSS_HER, 300, 420, GIVES[gives]);
+        check(run_on("dance.txt", "", "--chest Two", "bones") == 0, "a forearm lies across her chest again");
+        r = carried("bones");
+        slides[gives] = slides_by(&r);
+        free_result(&r);
+        they_dance_so(ELDREDA, 0, AT_HER_SIDE, 300, 420, GIVES[gives]);
+        check(run_on("dance.txt", "", "--chest Two", "bones") == 0, "and an upper arm against it");
+        r = carried("bones");
+        turned[gives] = turns_by(&r);
+        free_result(&r);
+    }
+    printf("  a side slides by %.4f m and turns by %.4f rad, and by %.4f and %.4f if her chest gives\n", slides[0], turned[0], slides[1], turned[1]);
+    check(slides[0] > 0.004 && slides[1] < 0.002, "her chest gives way as she is drawn, so its bones do not slide as well");
+    check(turned[0] > 0.02 && turned[1] < 0.005, "nor do they turn");
     write_all(ELDREDA, "chest-gives 0.07\n" HER_CLIPS_ARE);
     check(run_on("dance.txt", "", "--chest Two", "refused") && strstr(said, "up to 0.06"), "no chest gives way by 7 cm");
     write_all(ELDREDA, "chest-gives 0.02\nchest-gives 0.03\n" HER_CLIPS_ARE);

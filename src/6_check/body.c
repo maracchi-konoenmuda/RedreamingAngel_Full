@@ -30,14 +30,15 @@ static bool open_files(const wchar_t *data, const wchar_t *file, const wchar_t *
 {
     wchar_t path[2 * MAX_PATH], dance_path[2 * MAX_PATH];
     char why[REASON_ROOM];
-    if (_snwprintf_s(path, _countof(path), _TRUNCATE, L"%s/%s", data, file) < 0 || _snwprintf_s(dance_path, _countof(dance_path), _TRUNCATE, L"%s/%s", data, dance) < 0)
+    if (_snwprintf_s(path, _countof(path), _TRUNCATE, L"%s/%s", data, file) < 0 || (dance && _snwprintf_s(dance_path, _countof(dance_path), _TRUNCATE, L"%s/%s", data, dance) < 0))
         return refuse(b->why, "the path of %ls is too long.", file);
     if (!(defaults ? character_open_outfit(path, &defaults->character, &b->character, why) : character_open_without(path, takes_off, &b->character, why)))
         return refuse(b->why, "%ls: %s", file, why);
-    if (!dance_file_open(dance_path, &b->character, defaults ? &defaults->dance : NULL, &b->dance, why)) refuse(b->why, "%ls: %s", dance, why);
-    else if (b->dance.clip.rate != FRAMES_A_SECOND) refuse(b->why, "%ls: it has %g frames a second, and %d are needed.", dance, b->dance.clip.rate, FRAMES_A_SECOND);
+    const struct dance *in_default = defaults ? &defaults->dance : NULL;
+    if (!(dance ? dance_file_open(dance_path, &b->character, in_default, &b->dance, why) : dance_file_borrow(&b->character, in_default, &b->dance, why))) refuse(b->why, "%ls: %s", dance ? dance : file, why);
+    else if (b->dance.clip.rate != FRAMES_A_SECOND) refuse(b->why, "%ls: it has %g frames a second, and %d are needed.", dance ? dance : file, b->dance.clip.rate, FRAMES_A_SECOND);
     else if (find_joints(b)) return true;
-    if (b->dance.file) dance_file_close(&b->dance);
+    dance_file_close(&b->dance);
     character_close(&b->character);
     return false;
 }

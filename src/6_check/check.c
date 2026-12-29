@@ -53,6 +53,7 @@ static enum verdict look_over(int section, const struct moments *moments, bool w
     printf("\n");
     for (int i = 0; i < CHECK_COUNT; i++) {
         struct found found;
+        if (CHECKS[i].is_for && !CHECKS[i].is_for(scene.text)) continue;
         found_begin(&found, CHECKS[i].limit, scene.section);
         CHECKS[i].look(&scene, &found);
         verdict = worse(verdict, found_say(&found, scene.text));

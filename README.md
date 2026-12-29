@@ -6,11 +6,11 @@ The three Sunbringers, Eldreda, Lindverne and Dracaene, dance the whole of the s
 
 ## Build and test
 
-You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build Tools) with "Desktop development with C++", which brings a Windows SDK. With an NVIDIA card and NVIDIA's [CUDA toolkit](https://developer.nvidia.com/cuda-downloads) (built with 13.3) arms and chest take a fraction of the time; without either everything is built all the same, and gives the same dance. In a command window, in this folder:
+You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build Tools) with "Desktop development with C++", which brings a Windows SDK. With an NVIDIA card and NVIDIA's [CUDA toolkit](https://developer.nvidia.com/cuda-downloads) (built with 13.3) arms and chest take a fraction of the time; without either everything is built all the same, and gives the same dance. Only how a chest gives way to arms need not be the same to the last digit then. In a command window, in this folder:
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\dress.exe`, `build\camera.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\weigh.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\dress.exe`, `build\camera.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\weigh.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\clean.exe`, `build\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -156,7 +156,7 @@ makes another outfit out of clothes that somebody made for her as a mod of the g
 
     .\build\check.exe "Verse 1"
 
-looks over that section and lists its faults with moment and dancer: arms in clothes, soles in the floor, missing steps, sliding feet, swaying heads, low shoulders, too little room between two, arms in another dancer, jumps, and, held against the video, wrong places, facing, sides, legs, stances, steps that are too short and joints that are far off. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
+looks over that section and lists its faults with moment and dancer: arms in clothes, arms deeper in a chest than it can give way, soles in the floor, missing steps, sliding feet, swaying heads, low shoulders, too little room between two, arms in another dancer, jumps, and, held against the video, wrong places, facing, sides, legs, stances, steps that are too short and joints that are far off. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
 
     .\build\check.exe Intro --at 120,300,0:06.5 --pictures build\intro
 
@@ -199,7 +199,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Clothes | arms and hands are kept out of the clothes, and the chest goes along with the arms | [`src/3_clear/`](src/3_clear/README.md) |
 | Swing | hair and clothes swing by the dance | [`src/3_swing/`](src/3_swing/README.md) |
 | Joining | sections go on into each other, and the three get their faces | [`src/4_join/`](src/4_join/README.md) |
-| Playing | the review room shows the dance | [`src/5_play/`](src/5_play/README.md) |
+| Playing | the review room shows the dance, and has a chest give way where a dancer's own arms press into it | [`src/5_play/`](src/5_play/README.md) |
 | Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |
 | Flow | the moves of a section are measured, and held against what they are meant to be | [`src/7_flow/`](src/7_flow/README.md) |
 | Making | one command does carrying over to checking, one after the other | [`src/8_make/`](src/8_make/README.md) |

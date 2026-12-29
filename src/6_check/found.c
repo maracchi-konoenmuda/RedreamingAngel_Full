@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char *in_outfit(int outfit) { return outfit < OUTFITS ? OUTFIT_NAMES[outfit] : "both outfits"; }
+static const char *in_outfit(int outfit) { return outfit < OUTFITS ? OUTFIT_NAMES[outfit] : outfit == OUTFIT_FURTHER ? "further outfit" : "both outfits"; }
 static const double SAME = 0.05;     /* of what is said, which has one digit behind the point: less than that is not seen */
 
 void found_begin(struct found *f, const struct limit *limit, struct frames section) { *f = (struct found){ .limit = limit, .section = section }; }
@@ -139,9 +139,11 @@ static void leave_section(struct found *f)
     f->fault_count = left;
 }
 
+/* The further one is always told by itself: few checks look at it. */
+static bool are_both(int a, int b) { return a + b == OUTFIT_DEFAULT + OUTFIT_MOONLIT && a != b; }
 static bool same_fault(const struct found *f, const struct fault *a, const struct fault *b)
 {
-    return a->outfit != b->outfit && !strcmp(a->who, b->who) && !strcmp(a->what, b->what) && a->frames.first == b->frames.first && a->frames.last == b->frames.last
+    return are_both(a->outfit, b->outfit) && !strcmp(a->who, b->who) && !strcmp(a->what, b->what) && a->frames.first == b->frames.first && a->frames.last == b->frames.last
         && fabs(a->much - b->much) * f->limit->units < SAME;
 }
 
@@ -160,7 +162,7 @@ static void join_outfits(struct found *f)
     for (int i = 0; i < f->unseen_count; i++) {
         const struct unseen *it = &f->unseen[i];
         int k = 0;
-        while (k < left && !(f->unseen[k].outfit != it->outfit && !strcmp(f->unseen[k].who, it->who) && !strcmp(f->unseen[k].why, it->why)
+        while (k < left && !(are_both(f->unseen[k].outfit, it->outfit) && !strcmp(f->unseen[k].who, it->who) && !strcmp(f->unseen[k].why, it->why)
                              && f->unseen[k].frames.first == it->frames.first && f->unseen[k].frames.last == it->frames.last)) k++;
         if (k < left) f->unseen[k].outfit = IN_BOTH;
         else f->unseen[left++] = *it;

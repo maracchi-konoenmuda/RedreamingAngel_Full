@@ -3,11 +3,11 @@
 - **In:** very many questions that do not wait for one another, such as which of a million places are in a dancer's body, and where on her each of these is nearest to
 - **Out:** the answers, the same to the last digit as C gives them
 
-This is CUDA, NVIDIA's language for its cards ([ADR 0004](../../docs/adr/0004-cuda-for-very-many-questions.md)). `build.cmd` makes one library of it, `build\card.dll`, if NVIDIA's CUDA toolkit is there, and the tools open that the first time they have such questions. If there is no toolkit, no library, no card or no fitting driver, or if the card fails on the way, the tool says so in one line, `It goes on without the graphics card, in C: ...`, and does the same on all cores. The variable `WITHOUT_CARD` leaves the card out, whatever it is set to:
+This is CUDA, NVIDIA's language for its cards ([ADR 0004](../../docs/adr/0004-cuda-for-very-many-questions.md)). What goes over the frames of a dance is asked for all of them at once ([ADR 0010](../../docs/adr/0010-all-frames-at-once-as-matrices.md)). `build.cmd` makes one library of it, `build\card.dll`, if NVIDIA's CUDA toolkit is there, and the tools open that the first time they have such questions. If there is no toolkit, no library, no card or no fitting driver, or if the card fails on the way, the tool says so in one line, `It goes on without the graphics card, in C: ...`, and does the same on all cores. The variable `WITHOUT_CARD` leaves the card out, whatever it is set to:
 
     $env:WITHOUT_CARD = 1; .\build\clear.exe --chest "Intro"; $env:WITHOUT_CARD = $null
 
-Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once, [`src/9_clean/`](../9_clean/README.md), which looks at every pixel of the clothes, and [`src/9_sheet/`](../9_sheet/README.md), which cuts the figures out of what is drawn.
+Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once, [`src/9_clean/`](../9_clean/README.md), which looks at every pixel of the clothes, [`src/9_sheet/`](../9_sheet/README.md), which cuts the figures out of what is drawn, and [`src/shared/soft_chest.c`](../shared/README.md), which has a chest give way to arms in all frames of a dance at once.
 
 ## The files
 
@@ -18,6 +18,7 @@ Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the che
 | `hair.cu` | pushes long hair off the surfaces that it lies on, in many frames at once |
 | `weighing.cu` | gives dancers their weight: one stage of that work after another, all frames at once |
 | `painting.cu` | goes over all pixels of a picture: which triangles lie on them, what is smoothed, what may be a fault, whether something has moved |
+| `chest.cu` | has a soft chest give way to arms: one stage of that work for some two thousand frames in one launch |
 | `nearest.h` | which triangle of a surface is nearest to a place, for one thread: both questions go by it |
 | `groups.cu` | puts triangles into groups of such that lie side by side, so that a whole group can be passed over at once |
 | `kept_room.h` | room on the card and beside it, which is kept from one question to the next |
@@ -30,6 +31,8 @@ And on the side of C, in [`src/shared/`](../shared/README.md):
 | `card.c` | opens the library, or says why it goes on without |
 | `both_ways.h`, `held_off.h`, `weighed*.h` | what decides, written once for both: read by both sides |
 | `painted.h`, `on_texture.h`, `flaws.h`, `came_back.h` | the same for pictures: what a pixel becomes, which triangles lie on it, what is counted of a tile |
+| `soft_at.h`, `soft_deep.h`, `soft_spread.h`, `soft_behind.h`, `soft_run.h`, `soft_layout.h`, `in_floats.h` | how a soft chest gives way in all frames at once: all that is known of it, the stages, and their order; in floats |
+| `soft_solve.c` | gives the question of such a chest to the card, or answers it on all cores: for the review room and the check |
 | `on_pixels.c` | gives the questions about pictures to the card, or answers them on all cores |
 | `in_body.c` | gives the question to the card, or answers it on all cores. No tool asks the card that by itself |
 
@@ -44,7 +47,8 @@ The dance must not depend on whose computer it is made on, so nothing here is "n
 - **Of two that are equally near a rule says which counts**, on the card as in C, as the order in which many threads come to them is another one each time: for the arms the first triangle, for hair `is_met_first`.
 - **What goes one after another stays so.** What one point of the hair pushes counts for the next. So all threads look at the same time whether their point has something to push, the first that has pushes, and those behind it look again.
 - **Sums of many are made of the same few in the same order.** What pulls at a dancer in a frame is gathered by the thread of that frame, one thing after another; and what is summed up over all frames is summed up over each 128 of them first, and then over these sums. Only whole numbers are added to by several threads at once, as what is counted of a tile of a picture: there the order makes no difference.
-- **Floats only pass things over.** The card is 64 times as quick in floats as in doubles, so each place first looks roughly. But something is passed over only if it surely cannot be the answer: the comment beside each such limit says how far a float can be off there, and the limit is larger. An error in floats can only cost time.
+- **A chest that gives way is the exception** (`chest.cu`). It is worked out in floats, on the card and in C, by the same headers, and nobody holds the two against each other. But the card always gives the same bytes for the same arms: each thread writes its own number, or raises one that many raise, and only the greatest stays.
+- **Otherwise floats only pass things over.** The card is 64 times as quick in floats as in doubles, so each place first looks roughly. But something is passed over only if it surely cannot be the answer: the comment beside each such limit says how far a float can be off there, and the limit is larger. An error in floats can only cost time.
 - **Needles**, triangles so thin that the rounding of doubles itself shows, are never passed over (`is_needle`).
 
 ## How to add a question

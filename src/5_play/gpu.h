@@ -74,6 +74,8 @@ void gpu_smooth(enum gpu_picture from, enum gpu_picture to, int left, int top); 
 void gpu_draw_into(int left, int top, int width, int height);    /* from now on into this part, in pixels, and as if it were the whole */
 void gpu_draw_aside(int which);                          /* from now on into this square, counted from 0 */
 void *gpu_for_this_picture(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place);    /* memory to write to, which shaders see at that place */
+void *gpu_read_often(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place);          /* the same for what several steps of the picture read, in vertex shaders: it goes over into the card's own memory once, or the card would fetch it anew in each step. All of it before gpu_all_is_placed */
+void gpu_all_is_placed(void);                            /* once for each picture, before anything is drawn from it */
 /* Ends the picture without showing it in the window, and hands it to take: red, green, blue and one more byte; the top row first. */
 void gpu_end_unseen(void (*take)(const unsigned char *pixels, int width, int height, UINT row_bytes));
 void gpu_end(const wchar_t *picture);         /* the path to save it at, or NULL */

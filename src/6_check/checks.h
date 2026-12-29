@@ -4,13 +4,15 @@
  * Test:   tests/6_check/test_check.c */
 #pragma once
 #include "scene.h"
+#include <stdbool.h>
 
-struct check { const struct limit *limit; void (*look)(const struct scene *scene, struct found *found); };
+struct check { const struct limit *limit; void (*look)(const struct scene *scene, struct found *found); bool (*is_for)(const struct dance_text *text); };    /* is_for: NULL for any dance; of one that it is not for, nothing is said */
 extern const struct check CHECKS[];
 extern const int CHECK_COUNT;
 
 /* by_herself.c: what one dancer alone is enough for */
 void look_for_arms_in_clothes(const struct scene *scene, struct found *found);
+void look_for_arms_in_chest(const struct scene *scene, struct found *found);
 void look_for_soles_in_floor(const struct scene *scene, struct found *found);
 void look_for_low_shoulders(const struct scene *scene, struct found *found);
 void look_for_jumps_of_turn(const struct scene *scene, struct found *found);

@@ -6,7 +6,7 @@
 #include "dance_text.h"
 #include <stdbool.h>
 
-enum { IN_BOTH = OUTFITS };
+enum { IN_BOTH = OUTFITS_WORN };     /* instead of an outfit: in both that have a dance of their own */
 enum { WHO_ROOM = 128, WHY_ROOM = 256 };    /* letters */
 enum { NEVER = -1 };
 

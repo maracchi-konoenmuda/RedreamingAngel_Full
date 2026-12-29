@@ -245,6 +245,13 @@ int drive_clips(const struct driven *d, const struct character *her, struct in_c
     return count;
 }
 
+float drive_in_dance(const struct driven *d)
+{
+    float left = d->layers[0].state == AS_IN_DANCE ? 1.0f : 0.0f;
+    for (int i = 1; i < d->count; i++) left *= 1 - share_of(&d->layers[i]);
+    return left;
+}
+
 const char *drive_does(const struct driven *d, const struct character *her)
 {
     static const char *const GOES[PACES] = { "walks", "runs", "sprints" };

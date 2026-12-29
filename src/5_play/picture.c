@@ -90,7 +90,7 @@ void picture_draw(const struct picture *p)
 {
     struct picture_size stage = areas_picture(p->areas);
     ID3D12GraphicsCommandList *list = gpu_begin((struct gpu_size){ p->window.width, p->window.height }, (struct gpu_size){ stage.width, stage.height });
-    figures_place(p->dancers, p->figures, p->poses);
+    figures_place(p->dancers, p->figures, p->poses, p->dents);
     for (int i = 0; i < _countof(STEPS); i++) {
         const struct step *s = &STEPS[i];
         if (p->only_dancers && (s->kind == DRAWN || s->kind == GLOW)) continue;

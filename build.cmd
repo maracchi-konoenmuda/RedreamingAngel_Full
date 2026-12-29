@@ -22,7 +22,7 @@ if not exist build\tests mkdir build\tests
 rem A test whose source is gone, or that cannot be built, must not run on.
 del /q build\tests\test_*.exe build\tests\run_all.exe 2>nul
 
-rem What asks the graphics card is a library of its own, in CUDA. Without NVIDIA's toolkit there is none, and the tools do the same in C; an old one must not stay, as it would be of
+rem What asks the graphics card is a library of its own, in CUDA. Without NVIDIA's toolkit there is none, and the tools do the same in C, to the last digit but for a chest that gives way; an old one must not stay, as it would be of
 rem another version. -fmad=false: a product and a sum stay two steps, as in C, or the dance would be another one. The runtime is part of the library, so nothing has to lie beside it.
 rem Made ready for the owner's card (sm_120); for any other from the RTX 20s on the driver finishes it when it is first used.
 del /q build\card.dll 2>nul
@@ -36,7 +36,7 @@ if not defined NVCC for /f "delims=" %%i in ('where nvcc.exe 2^>nul') do if not 
 set CARD=-shared -std=c++17 -O3 -fmad=false -Werror all-warnings -cudart static -gencode arch=compute_75,code=sm_120 -gencode arch=compute_75,code=compute_75 -Isrc\shared -Isrc\card -Xcompiler "/utf-8 /O2 /MT /W3"
 if not defined NVCC echo Without NVIDIA's CUDA toolkit build\card.dll is not built: the tools work without the graphics card, and take longer.
 if not defined NVCC goto card_ready
-"%NVCC%" %CARD% -o build\card.dll src\card\library.cu src\card\groups.cu src\card\in_body.cu src\card\hair.cu src\card\weighing.cu src\card\painting.cu && goto card_ready
+"%NVCC%" %CARD% -o build\card.dll src\card\library.cu src\card\groups.cu src\card\in_body.cu src\card\hair.cu src\card\weighing.cu src\card\painting.cu src\card\chest.cu && goto card_ready
 rem Is it our code, or can this toolkit build nothing at all, as it is older than 13.3 or does not go with this Visual Studio? An empty file tells.
 del /q build\card.dll 2>nul
 type nul >build\obj\nothing.cu

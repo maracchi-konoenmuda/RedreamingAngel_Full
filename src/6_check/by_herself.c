@@ -1,4 +1,4 @@
-/* by_herself.c: the checks for which one dancer alone is enough: arms in her clothes, soles in the floor, low shoulders, and jumps.
+/* by_herself.c: the checks for which one dancer alone is enough: arms in her clothes and in a chest that gives way, soles in the floor, low shoulders, and jumps.
  * In:     the scene
  * Out:    what each found, and what it could not look at
  * Test:   tests/6_check/test_check.c */
@@ -8,6 +8,7 @@
 #include "memory.h"
 #include "shoulder.h"
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 void look_for_arms_in_clothes(const struct scene *s, struct found *found)
@@ -22,6 +23,36 @@ void look_for_arms_in_clothes(const struct scene *s, struct found *found)
         }
     }
 }
+
+/* ---- Arms in a chest that gives way ---- */
+
+/* Only the arm that is deepest is told of a frame. So a stretch is hers and not one arm's, or it would fall apart where the other one is deeper for a moment. */
+struct in_stretch { const struct in_chest *in; int begins; };    /* begins: which frame of the timeline the dance's first is */
+static void say_which_arm(const void *of, int at, char what[WHO_ROOM])
+{
+    const struct in_stretch *s = of;
+    const struct in_chest *in = s->in;
+    bool other_too = false;
+    for (int way = -1; way <= 1; way += 2) for (int f = at; f >= 0 && f < in->frames && in->deep[f] > STILL_IN_CHEST.most; f += way) other_too |= in->side[f] != in->side[at];
+    if (!in->bone[at]) return;                               /* nothing of any arm is in her */
+    sprintf_s(what, WHO_ROOM, "%s arm, deepest in frame %d by %s%s", in->side[at] == LEFT ? "left" : "right", at + s->begins, in->bone[at], other_too ? ", the other too" : "");
+}
+
+void look_for_arms_in_chest(const struct scene *s, struct found *found)
+{
+    for (int i = 0; i < s->text->dancer_count; i++) for (int outfit = 0; s->text->dancers[i].chest_gives > 0 && outfit < OUTFITS_WORN; outfit++) {
+        if (!scene_shows(s, i, outfit, found)) continue;
+        const struct in_chest *in = &s->in_chests[i][outfit];
+        const char *name = s->text->dancers[i].name;
+        if (!in->frames) { scene_not(s, found, outfit, name, "as she has no chest that can give way, though the dance's text says that it does"); continue; }
+        if (in->frames <= s->section.last) found_not(found, in->frames, s->section.last, outfit, name, "as her dance is over before");
+        found_looked(found, 0, in->frames - 1);
+        const struct in_stretch says = { in, dance_text_frame(s->text->begins) };
+        found_where(found, &(struct along){ .much = in->deep, .count = in->frames, .says = say_which_arm, .of = &says }, SHORTEST_IN, outfit, name);
+    }
+}
+
+/* ---- Soles ---- */
 
 void look_for_soles_in_floor(const struct scene *s, struct found *found)
 {

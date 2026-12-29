@@ -13,6 +13,7 @@ struct picture {
     int dancers;
     struct figure *const *figures;         /* as many as dancers; NULL where nobody is */
     const struct pose *const *poses;
+    const struct dent *const *dents;    /* how the chest of each gives way to her arms; NULL where it does not */
     bool with_marks;
     bool only_dancers;                     /* nothing else, and no glow round them; write is not asked then */
     void (*write)(ID3D12GraphicsCommandList *list, const void *with);    /* what lies over the stage */

@@ -129,6 +129,12 @@ static void drive_on(struct dancer *d, const struct when *when)    /* by a step 
 
 static float share_of_drive(const struct dancer *d) { return share_of_step(d->driven_for, d->steps); }
 
+float dancer_dances_by(const struct dancer *d, const struct when *when)
+{
+    const float left = d->driven.is_on ? mix(drive_in_dance(&d->before), drive_in_dance(&d->driven), share_of_drive(d)) : 1;
+    return left * (1 - stands_by(when));
+}
+
 static void drive(struct dancer *d, const struct when *when, double seconds)
 {
     d->driven_for += fmin(seconds, LONGEST_STEP);

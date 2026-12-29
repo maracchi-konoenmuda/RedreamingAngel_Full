@@ -154,6 +154,7 @@ enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
         else if (!strcmp(word, "feet")) return SCRIPT_FEET;
         else if (!strcmp(word, "swing")) return SCRIPT_SWING;
+        else if (!strcmp(word, "chests")) return SCRIPT_CHESTS;
         else if (!strcmp(word, "rate")) choose_rate();
         else if (!strcmp(word, "keys")) return SCRIPT_KEYS;
         else if (!strcmp(word, "numbers")) return SCRIPT_NUMBERS;

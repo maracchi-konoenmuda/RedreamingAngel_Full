@@ -41,4 +41,6 @@ void drive_pose_between(const struct driven *between, const struct character *he
  * Gives back how many there are then. */
 int drive_clips(const struct driven *d, const struct character *her, struct in_clip in[], int count);
 
+float drive_in_dance(const struct driven *d);    /* by how much of 1 she is still in the dance that she leaves */
+
 const char *drive_does(const struct driven *d, const struct character *her);    /* in one word */

@@ -18,6 +18,9 @@ void scene_open(struct scene *s, const struct dance_text *text, const wchar_t *d
         struct body *bodies = s->bodies[i];
         body_open(data, who->file, who->dance, who->takes_off, NULL, &bodies[OUTFIT_DEFAULT]);
         if (who->outfit) body_open(data, who->outfit, who->outfit_dance, NULL, &bodies[OUTFIT_DEFAULT], &bodies[OUTFIT_MOONLIT]);
+        const bool gives = who->chest_gives > 0;
+        if (gives && who->further_outfit) body_open(data, who->further_outfit, NULL, NULL, &bodies[OUTFIT_DEFAULT], &bodies[OUTFIT_FURTHER]);
+        for (int outfit = 0; gives && outfit < OUTFITS_WORN; outfit++) if (bodies[outfit].is_there) in_chest_measure(&bodies[outfit], &s->in_chests[i][outfit]);
         for (int outfit = 0; outfit < OUTFITS; outfit++)
             if (bodies[outfit].is_there) measure(&bodies[outfit], (struct spot){ who->mark_x, who->mark_z, 0 }, &s->measured[i][outfit]);
     }
@@ -26,8 +29,9 @@ void scene_open(struct scene *s, const struct dance_text *text, const wchar_t *d
 void scene_close(struct scene *s)
 {
     for (int i = 0; i < MOST_DANCERS; i++)
-        for (int outfit = OUTFITS - 1; outfit >= 0; outfit--) {    /* the default last, as the other leads into it */
-            measured_free(&s->measured[i][outfit]);
+        for (int outfit = OUTFITS_WORN - 1; outfit >= 0; outfit--) {    /* the default last, as the others lead into it */
+            in_chest_free(&s->in_chests[i][outfit]);
+            if (outfit < OUTFITS) measured_free(&s->measured[i][outfit]);
             body_close(&s->bodies[i][outfit]);
         }
     for (int i = 0; i < MOST_READINGS; i++) if (s->is_read[i]) readings_close(s->readings[i], s->text->dancer_count);
@@ -73,19 +77,25 @@ void scene_choose(struct scene *s, int section)
 
 void scene_not(const struct scene *s, struct found *found, int outfit, const char *who, const char *why) { found_not(found, s->section.first, s->section.last, outfit, who, why); }
 
-const struct measured *scene_look(const struct scene *s, int dancer, int outfit, struct found *found)
+bool scene_shows(const struct scene *s, int dancer, int outfit, struct found *found)
 {
     const struct body *b = &s->bodies[dancer][outfit];
     const char *name = s->text->dancers[dancer].name;
-    if (outfit == OUTFIT_MOONLIT && !s->text->dancers[dancer].outfit) { scene_not(s, found, outfit, name, "as the dance's text names no other outfit of hers"); return NULL; }
+    if (outfit == OUTFIT_MOONLIT && !s->text->dancers[dancer].outfit) { scene_not(s, found, outfit, name, "as the dance's text names no other outfit of hers"); return false; }
+    if (outfit == OUTFIT_FURTHER && !s->text->dancers[dancer].further_outfit) return false;
     if (!b->is_there) {
         char why[REASON_ROOM + 32];
         sprintf_s(why, sizeof why, "as she cannot be shown: %s", b->why);
         scene_not(s, found, outfit, name, why);
-        return NULL;
     }
+    return b->is_there;
+}
+
+const struct measured *scene_look(const struct scene *s, int dancer, int outfit, struct found *found)
+{
+    if (!scene_shows(s, dancer, outfit, found)) return NULL;
     const struct measured *m = &s->measured[dancer][outfit];
-    if (m->frames <= s->section.last) found_not(found, m->frames, s->section.last, outfit, name, "as her dance is over before");
+    if (m->frames <= s->section.last) found_not(found, m->frames, s->section.last, outfit, s->text->dancers[dancer].name, "as her dance is over before");
     return m;
 }
 

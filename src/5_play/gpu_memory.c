@@ -8,7 +8,7 @@
 
 enum { MOST_TEXTURES = 256 };             /* the three have some 10 each in every outfit */
 enum { MOST_SETS = 128 };                 /* of textures; one for each material, and one more where its colors were cleaned; the three have some 8 materials in every outfit */
-enum { PICTURE_ROOM = 4 << 20 };          /* bytes; a character's face and joints take a tenth of it */
+enum { PICTURE_ROOM = 16 << 20 };         /* bytes; a character's face and joints take half a million of them. Of who presses an arm into herself all parts that give way come too, up to 4.4 millions if that were all of her */
 _Static_assert(GPU_DEPTH_VIEW == MOST_SETS * GPU_TEXTURES, "what is drawn is read from behind the sets");
 
 static ID3D12GraphicsCommandList *copying;    /* its own, as something may be copied while a picture is put together */
@@ -17,7 +17,13 @@ static ID3D12DescriptorHeap *view_heap;       /* what the shaders may read */
 static ID3D12Resource *textures[MOST_TEXTURES];
 static int texture_count, set_count;
 static UINT view_step;
-static struct { ID3D12Resource *memory; unsigned char *place; size_t used; } rooms[GPU_FRAMES];    /* what gpu_for_this_picture gives out */
+static struct {
+    ID3D12Resource *memory;               /* what gpu_for_this_picture gives out: the computer's own, which the card reads over the bus */
+    unsigned char *place;
+    size_t used;
+    ID3D12Resource *near_card;            /* as large, in the card's own memory: what is read many times goes over into the same place there */
+    bool goes_over;                       /* whether anything does in this picture */
+} rooms[GPU_FRAMES];
 
 ID3D12DescriptorHeap *gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE type, UINT count, D3D12_DESCRIPTOR_HEAP_FLAGS flags)
 {
@@ -61,6 +67,7 @@ void gpu_memory_start(void)
     for (int i = 0; i < GPU_FRAMES; i++) {
         rooms[i].memory = gpu_make_buffer(PICTURE_ROOM, D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
         gpu_must(ID3D12Resource_Map(rooms[i].memory, 0, (&(D3D12_RANGE){ 0, 0 }), (void **)&rooms[i].place), "write to memory");
+        rooms[i].near_card = gpu_make_buffer(PICTURE_ROOM, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_STATE_COMMON);
     }
     gpu_must(ID3D12Device_CreateCommandAllocator(gpu.device, D3D12_COMMAND_LIST_TYPE_DIRECT, &IID_ID3D12CommandAllocator, (void **)&copying_from),
              "make room for copying");
@@ -71,7 +78,7 @@ void gpu_memory_start(void)
 
 void gpu_memory_stop(void)
 {
-    for (int i = 0; i < GPU_FRAMES; i++) ID3D12Resource_Release(rooms[i].memory);
+    for (int i = 0; i < GPU_FRAMES; i++) { ID3D12Resource_Release(rooms[i].memory); ID3D12Resource_Release(rooms[i].near_card); }
     for (int i = 0; i < texture_count; i++) ID3D12Resource_Release(textures[i]);
     ID3D12GraphicsCommandList_Release(copying);
     ID3D12CommandAllocator_Release(copying_from);
@@ -81,6 +88,7 @@ void gpu_memory_stop(void)
 void gpu_memory_begin(void)
 {
     rooms[gpu.current].used = 0;
+    rooms[gpu.current].goes_over = false;
     ID3D12GraphicsCommandList_SetDescriptorHeaps(gpu.list, 1, &view_heap);
 }
 
@@ -182,4 +190,19 @@ void *gpu_for_this_picture(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place)
     rooms[gpu.current].used = min((at + size + GPU_PLACED_AT - 1) & ~(size_t)(GPU_PLACED_AT - 1), PICTURE_ROOM);
     *place = ID3D12Resource_GetGPUVirtualAddress(rooms[gpu.current].memory) + at;
     return rooms[gpu.current].place + at;
+}
+
+/* The card copies it before it draws anything of the picture, so by then all of it has been written. As with gpu_buffer, Direct3D itself takes the card's buffer from D3D12_RESOURCE_STATE_COMMON to being copied into. */
+void *gpu_read_often(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place)
+{
+    unsigned char *there = gpu_for_this_picture(size, place);
+    const UINT64 at = (UINT64)(there - rooms[gpu.current].place);
+    ID3D12GraphicsCommandList_CopyBufferRegion(gpu.list, rooms[gpu.current].near_card, at, rooms[gpu.current].memory, at, size);
+    rooms[gpu.current].goes_over = true;
+    *place = ID3D12Resource_GetGPUVirtualAddress(rooms[gpu.current].near_card) + at;
+    return there;
+}
+void gpu_all_is_placed(void)
+{
+    if (rooms[gpu.current].goes_over) gpu_change(gpu.list, rooms[gpu.current].near_card, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
 }

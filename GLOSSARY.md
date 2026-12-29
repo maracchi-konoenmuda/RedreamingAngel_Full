@@ -30,7 +30,7 @@ _Avoid_: Skin, costume
 The second outfit that each of the three Sunbringers has. Eldreda's is a short dark top, blue and white skirt and brown boots; no cape belongs to it.
 
 **Further outfit**:
-One more outfit of a dancer, to be chosen in the review room alone. It has no dance of its own: in it she dances as in her default outfit. Eldreda's is the black one: a fitted tunic with straps, trousers, belts and pouches, from a mod of the game.
+One more outfit of a dancer, to be chosen in the review room. It has no dance of its own: in it she dances as in her default outfit. Only how her chest gives way is worked out for it by itself, as other clothes lie on her. Eldreda's is the black one: a fitted tunic with straps, trousers, belts and pouches, from a mod of the game.
 _Avoid_: Third outfit, mod
 
 ### How she is drawn
@@ -83,6 +83,16 @@ How some clothes move to and fro all the time, also while she stands quite still
 keyed does not sway. It needs nothing that moves them; what swings answers to how she moves. In the dance hair and clothes
 sway as in a clip in which she stands, where the dance's text says so, and swing about that.
 _Avoid_: Idle motion, wind, wave
+
+**Giving way**:
+How the chest of a dancer goes in where her own forearms, hands or sleeves press into it, and her clothes with it. The review room works it out
+for all frames of a dance at once, when it starts.
+_Avoid_: Soft body, collision, deformation
+
+**Cage**:
+Columns of nodes round a chest, from the ribs to over the clothes, by which it is worked out how it gives way: a column goes down where an arm
+presses, and draws those beside it along, as skin does. What is drawn goes along with them.
+_Avoid_: Lattice, grid, mesh, which is what is drawn
 
 ## How somebody moves
 

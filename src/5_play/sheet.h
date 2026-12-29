@@ -9,5 +9,5 @@
 /* "off", or how bright the ground is, who stands where from left to right, and which side of them is seen: "255 -2- behind". False if it is none of that. */
 bool sheet_choose(const char *words, int dancers);
 bool sheet_is_chosen(void);
-void sheet_draw(struct window_size window, const struct dance_text *text, struct figure *const worn[MOST_DANCERS], const struct pose *const poses[MOST_DANCERS],
+void sheet_draw(struct window_size window, const struct dance_text *text, struct figure *const worn[MOST_DANCERS], const struct pose *const poses[MOST_DANCERS], const struct dent *const dents[MOST_DANCERS],
                 const uint32_t bones[MOST_DANCERS]);
