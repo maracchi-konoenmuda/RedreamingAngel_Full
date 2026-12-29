@@ -106,6 +106,16 @@ static void follows_the_text(void)
     for (int i = 0; i < _countof(TEXTS); i++) check(off_with(TEXTS[i].lines) < MAY_BE_OFF, TEXTS[i].what);
 }
 
+/* Her hips are too far aside until 345, so that she is put right until 385; what is worked out again for a line at 440 begins in between. */
+static void a_fault_beside_it(void)
+{
+#define FALLS "change 290-345 Lindverne hips place left 0.3 comes 20 goes 12\n"
+    check(off_with(FALLS) < MAY_BE_OFF, "somebody who would fall is put right");
+    const struct result with = carried("two"), without = carried("one");
+    check(most_off(&with, &without) > MAY_BE_OFF, "and there was something to be put right");
+    check(off_with(FALLS "change 440-480 Lindverne head turn 12 up\n") < MAY_BE_OFF, "and stays so while something beside it is worked out again");
+}
+
 static int says_frames(int *first, int *last)                /* which go otherwise, by what it says; false if none */
 {
     const char *at = strstr(said, "by the lines: ");
@@ -144,6 +154,7 @@ int main(void)
     check(run("build\\wish.exe --text " HERE_NARROW "\\work.txt") == 1 && strstr(said, "None is open"), "without one that is open it says so");
     check(open_it(""), "it opens");
     follows_the_text();
+    a_fault_beside_it();
     only_what_is_touched();
     says_what_cannot_be();
     check(wish("--close") == 0, "it closes");

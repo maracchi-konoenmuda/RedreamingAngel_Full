@@ -100,7 +100,7 @@ static void weigh(struct at_work *w, int first, int count, const bool *may)
     struct weighed_times times;
     struct known k;
     struct weights out;
-    bool *all_may = room_for((size_t)dancers * count, sizeof *all_may), *accepted = room_for(w->all.dancers[0].dances[0].clip.frames, sizeof *accepted);
+    bool *all_may = room_for((size_t)dancers * count, sizeof *all_may), *counts = room_for((size_t)dancers * count, sizeof *counts), *accepted = room_for(w->all.dancers[0].dances[0].clip.frames, sizeof *accepted);
     for (int f = 0; f < (int)w->all.dancers[0].dances[0].clip.frames; f++) accepted[f] = !w->is_free[f];
     weighed_times_begin(&times, dancers * count);
     times.by_cores = count < w->frames;
@@ -108,7 +108,11 @@ static void weigh(struct at_work *w, int first, int count, const bool *may)
         const struct worked *of = w->lines.works[her];
         moves_copy(&w->before[her], first, count, &moves[her]);
         dancing[her] = (struct dancing){ &of[0].body, w->all.dancers[her].outfits > 1 ? &of[1].body : NULL, &moves[her], { w->all.text->dancers[her].mark_x, 0, w->all.text->dancers[her].mark_z }, accepted, w->is ? &w->figures[her] : NULL };
-        for (int f = 0; f < count; f++) all_may[her * count + f] = may[f] && w->is_free[w->first + first + f];
+        for (int f = 0; f < count; f++) {                    /* a fault beside these frames counts too: what puts it right reaches into them */
+            const int at = w->first + first + f;
+            counts[her * count + f] = w->is_free[at] && at >= w->all.of.first && at <= w->all.of.last;
+            all_may[her * count + f] = may[f] && counts[her * count + f];
+        }
         for (int t = 0; t < WEIGHED_TIMES; t++) {
             memcpy(times.is[t] + (size_t)her * count * NUMBERS, w->times.is[t] + ((size_t)her * w->frames + first) * NUMBERS, (size_t)count * NUMBERS * sizeof *times.is[t]);
             memcpy(times.spots[t] + (size_t)her * count * SIDES, w->times.spots[t] + ((size_t)her * w->frames + first) * SIDES, (size_t)count * SIDES * sizeof *times.spots[t]);
@@ -116,7 +120,7 @@ static void weigh(struct at_work *w, int first, int count, const bool *may)
     }
     known_take(dancing, dancers, count, w->all.text, w->first + first + w->all.begins, &k);
     if (!w->is) { w->is = room_for((size_t)dancers * w->frames * NUMBERS, sizeof *w->is); memcpy(w->figures, k.figures, dancers * sizeof *w->figures); }
-    weights_work(&k, all_may, all_may, rounds_look(&k, &SEEN, NULL), &times, &out);
+    weights_work(&k, counts, all_may, rounds_look(&k, &SEEN, NULL), &times, &out);
     for (int her = 0; her < dancers; her++) for (int f = 0; f < count; f++) {
         const size_t from = (size_t)her * count + f, to = (size_t)her * w->frames + first + f;
         if (!all_may[from]) continue;
@@ -138,6 +142,7 @@ static void weigh(struct at_work *w, int first, int count, const bool *may)
     free(out.is);
     free(out.pulls);
     free(all_may);
+    free(counts);
     free(accepted);
 }
 
