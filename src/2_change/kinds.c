@@ -164,7 +164,8 @@ static bool path_way(const struct change *c, struct posed *p, bool beside, struc
     return true;
 }
 
-bool change_ways(const struct change *c, const char *words, struct vec *by, char *why)
+/* here: the pose that says what is her own; NULL for the key pose, or the one in which the change begins */
+static bool ways_in(const struct change *c, const char *words, const struct posed *here, struct vec *by, char *why)
 {
     char word[16];
     double much;
@@ -176,10 +177,19 @@ bool change_ways(const struct change *c, const char *words, struct vec *by, char
     for (; right && sscanf(words, " %15s %lf%n", word, &much, &end) == 2 && end; words += end, end = 0, said++) {
         struct vec way = { 0 };
         if (!strcmp(word, "along") || !strcmp(word, "beside")) right = path_way(c, &p, *word == 'b', &way, why);
+        else if (here) way = change_way(c, here, word);
         else { change_pose_at(c, c->when.key != NO_FRAME ? c->when.key : c->when.whole.first, &p); way = change_way(c, &p, word); }
         if (long_is(way) == 0 || !(fabs(much) <= FARTHEST)) break;
         *by = plus_times(*by, way, much);
     }
     posed_end(&p);
     return right && ((said && !words[strspn(words, " ")]) || refuse(why, "%s needs %s", c->kind->word, c->kind->needs));
+}
+bool change_ways(const struct change *c, const char *words, struct vec *by, char *why) { return ways_in(c, words, NULL, by, why); }
+struct vec change_ways_in(const struct change *c, const char *words, const struct posed *p)
+{
+    char why[REASON_ROOM];
+    struct vec by;
+    ways_in(c, words, p, &by, why);
+    return by;
 }

@@ -42,6 +42,23 @@ static void palms_meet(void)
     free_result(&r);
 }
 
+static void go_round_with_her(void)
+{
+    struct result r = changed("change 290-480 Eldreda body turn 90\nchange 290-480 Eldreda arms meet wrist wrist own-right 0.06 up 0.01\n", "round");
+    double most = 0, turned = 0;
+    for (int f = 310; f <= 460; f += 10) {
+        struct posed p = at_frame(&r, ELDREDA, 0, f), was = at_frame(&as_it_was, ELDREDA, 0, f);
+        struct place own = off(p.at[THIGH + RIGHT], p.at[THIGH]), before = off(was.at[THIGH + RIGHT], was.at[THIGH]);
+        own.y = before.y = 0;
+        own = by(own, 1 / length_of(own));
+        turned = fmax(turned, length_of(off(own, by(before, 1 / length_of(before)))));
+        most = fmax(most, length_of(off(off(p.at[HAND + RIGHT], p.at[HAND]), sum(by(own, 0.06), (struct place){ 0, 0.01, 0 }))));
+    }
+    if (most > 0.003) printf("  %.4f m from it\n", most);
+    check(most <= 0.003 && turned > 1, "as she turns round, what is her own right goes round with her");
+    free_result(&r);
+}
+
 static void what_cannot_be(void)
 {
     check(refused("change 290-480 Eldreda left-arm meet palm palm\n", "meet needs") && refused("change 290-480 Eldreda hands meet palm palm\n", "meet needs") && refused("change 290-480 Eldreda body meet palm palm\n", "meet needs"), "it takes both arms, and nothing else");
@@ -56,6 +73,7 @@ int main(void)
     make_them_move();
     fingertips_meet();
     palms_meet();
+    go_round_with_her();
     what_cannot_be();
     printf("%d right, %d wrong\n", passed, failed);
     return failed != 0;

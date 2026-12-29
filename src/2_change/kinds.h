@@ -84,5 +84,6 @@ void change_lift_shoulder(struct posed *p, int side, double lifted);        /* a
 double change_reach(struct posed *p, int side, struct vec to);              /* bends an arm so that its hand comes there, turned as before, and has the shoulder go along; gives back by how much it falls short, m */
 void change_follow_arm(struct change *c, struct posed *p, int side, int frame);    /* takes over an arm that was bent or turned in p, with its shoulder and its small bones */
 bool change_ways(const struct change *c, const char *words, struct vec *by, char why[REASON_ROOM]);    /* ways and how many metres each, as in: left 0.1 down 0.03; also along her path or beside it */
+struct vec change_ways_in(const struct change *c, const char *words, const struct posed *p);    /* the same, once these words were found right, where own- goes by how she faces in p */
 bool change_moments(const struct change *c, const char *words, struct frames *f, int *end);            /* one moment or two, in frames or in bars and beats, as everywhere in a dance's text; but no move, as that says when the whole change is. end: how many letters it took */
 struct vec change_way(const struct change *c, const struct posed *p, const char *word);      /* 1 long; left, right, front, back, up or down on the stage, or own-left and so on by which way she faces in that pose; 0 if it is none */
