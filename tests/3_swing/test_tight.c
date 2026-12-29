@@ -1,5 +1,5 @@
 /* test_tight.c: a short tight skirt: whether it lies on made-up dancers' thighs as the game's animators had it in clips of theirs, and is lifted off where a thigh goes elsewhere.
- * In:     build/swing.exe, and made-up dancers who have a clip in which they sit down, and who lift one leg or both in the dance
+ * In:     build/swing.exe, and made-up dancers who have a clip in which they sit down and one in which the skirt alone sways, and who lift one leg or both in the dance
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "tight"
 #define EVEN_MORE_BONES FLAPS, BELT = FLAPS + 4,
@@ -8,7 +8,7 @@
 
 /* In the clip both thighs go up, and what lies on them with them; all of it goes up her hips and gets shorter. */
 enum { CLIP_FRAMES = 121 };
-static const double SITS = 80, FLAP_UP = 0.05, FLAP_SHORTER = 0.2, FLAP_LONG = 0.15;    /* degrees; m and of 1, once she sits; m */
+static const double SITS = 80, FLAP_UP = 0.05, FLAP_SHORTER = 0.2, FLAP_LONG = 0.15, FLAP_SWAYS = 10;    /* degrees; m and of 1, once she sits; m; degrees */
 static int on_thighs(int b) { return b == FLAPS || b == BELT; }
 static struct turn forwards(double degrees) { return round_about((struct place){ 1, 0, 0 }, -degrees); }
 static struct turn as_seen(int b, struct turn in_room)       /* a bone turned so on the stage, as its parent sees it while that is as it was built */
@@ -16,10 +16,13 @@ static struct turn as_seen(int b, struct turn in_room)       /* a bone turned so
     struct turn on = built[built[b].parent].round;
     return then(undone(on), then(in_room, then(on, built[b].turn)));
 }
-static uint32_t clip_where_they_sit(int put)
+static uint32_t clips_of_flaps(int put)
 {
     static const int MOVED[] = { THIGH, THIGH + RIGHT, FLAPS, FLAPS + 1, FLAPS + 2, FLAPS + 3, BELT };
-    if (!put) return 1;
+    if (!put) return 2;
+    put_clip("Breeze", 5, 1, UINT32_MAX, CLIP_FRAMES, 1, 0);    /* the front flap goes to and fro, and her thighs do not */
+    put_track(1, FLAPS, CLIP_FRAMES);
+    for (int f = 0; f < CLIP_FRAMES; f++) { struct turn t = as_seen(FLAPS, forwards(FLAP_SWAYS * sin(2 * 3.14159265358979 * f / (CLIP_FRAMES - 1)))); put_floats(4, &t.x); }
     put_clip("Sits", 5, 0, UINT32_MAX, CLIP_FRAMES, 2 + 3 * 5, 0);
     for (int i = 0; i < _countof(MOVED); i++) {
         int b = MOVED[i], flap = b >= FLAPS;
@@ -31,7 +34,7 @@ static uint32_t clip_where_they_sit(int put)
         put_track(2, (uint32_t)b, CLIP_FRAMES);
         for (int f = 0; f < CLIP_FRAMES; f++) put_floats(3, (double[]){ 1 - FLAP_SHORTER * f / (CLIP_FRAMES - 1), 1, 1 });
     }
-    return 1;
+    return 2;
 }
 static uint32_t settings_for_flaps(int who, int moonlit, int put)
 {
@@ -80,7 +83,7 @@ static double in_thigh(const struct result *r, int who, int f)    /* m; the fron
 int main(void)
 {
     settings_of = settings_for_flaps;
-    more_clips = clip_where_they_sit;
+    more_clips = clips_of_flaps;
     first_sized = FLAPS;
     danced = sits_and_kicks;
     make_all();
@@ -121,6 +124,12 @@ int main(void)
     }
     if (apart > 0.5) printf("  %.3f degrees or cm apart\n", apart);
     check(apart <= 0.5, "come to the same");
+
+    for (int who = 0; who < THREE; who++) of_her[who] = HANGS_TIGHT "sways Breeze 0 0-700 by 1 comes 0 goes 0\n";
+    write_text();
+    check(run_on("dance.txt", "", "Two", "sways") == 0, "a line that has her clothes sway as in a clip is read");
+    struct result sways = carried("sways");
+    check(same_dances(&sways, &r), "and what her thighs carry stays with them, bit by bit");
 
     for (int who = 0; who < THREE; who++) of_her[who] = "hangs Her_Flaps tight 16 0.85 0.8 22 0.012\nturns-with Ctr_Belt_01 Ctr_F_Flab_01\n";
     write_text();

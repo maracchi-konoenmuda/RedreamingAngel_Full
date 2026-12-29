@@ -1,6 +1,6 @@
 # 3_swing: hair, capes and skirts that go along with the dance
 
-- **In:** the name of a section; the dance's text file, with its lines `hangs`; from `data/` what it names: the three in both outfits and their dances
+- **In:** the name of a section; the dance's text file, with its lines `hangs` and `sways`; from `data/` what it names: the three in both outfits and their dances
 - **Out:** in `data/8_carried_over/<section>, swung/` the whole dance, with hair and clothes of this section anew, and a dance's text by which the review room shows it
 
       build\swing.exe [--dancer <name>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
@@ -44,6 +44,7 @@ Each piece is drawn to where it would be if it had only gone along with what it 
 - **A skirt** (`ring`) keeps out between its strips as well.
 - **A short tight skirt** (`tight`) is carried by her thighs. Turned alone, as other skirts are, the top of a lifted thigh would cut it; in the game's clips its strips also slide up her hips and get shorter. So where they are is taken from all the moments of her own clips at which her thighs are much the same, and that alone is what they are drawn to. Where a thigh goes as in none of the clips, the skirt is lifted off it like a hinged flap. What lies on a strip (`turns-with`) goes with it. For this one, places and sizes are stored too.
 - **Long hair that lies on her** (`on-her`) comes last, when the clothes that it lies on hang where they will. It is kept off her as she is drawn, triangle by triangle, and not off round bodies; and off the back of her cape, whatever the front of that does. What she `takes-off` for the dance holds nothing up. Six steps make a frame. After it is evened out it is moved off once more where it still lies too near. But where a lock is between her arm and her hip and is pushed one way in one frame and the other way in the next, pushing on does not help: there it stays in her for some frames, at most by some centimetres, and is not thrown to and fro.
+- **As while she idles** (`sways`). In the game's standing clip hair goes to and fro by 4 to 35 degrees; what only hangs on somebody who stands does so by 0.2 to 5. So in the frames of such a line each piece is not drawn to how it hangs as she stands, but to that and, on top of it, what its bone does in the clip beside its own middle there, by the share that is asked. Only the goal sways: hair lags behind it, swings on and is kept out of her as ever. By a share of 1, in the Intro, the hair of Lindverne and Dracaene goes about as far as in the clip (1.1 and 1.0 times, the median of its bones). Eldreda's goes 1.3 times as far, and some pieces of her long hair up to 2.7 times: a smaller share holds that back. The clip goes on in the frames before the dance, so that hair is flowing in the first one already. What a clip leaves still, and what her thighs carry, does not sway.
 - **Evened out.** What slips off an arm does so within a frame or two. So each turn is evened out over the frames around it: 4 on either side, and 8 for what is `long`. That lets it back into an arm or a thigh by some centimetres at a few moments, in the earlier dance too.
 - **Tipping points.** Where cloth meets an arm or a leg, the hem of a cape may go to either side of it, and which one hangs by the last digit of a number. The same section gives the same bytes each time; but a dance that is otherwise by a hair may have a hem elsewhere for a second.
 
@@ -71,6 +72,7 @@ That stands in the dance's text, for each dancer, and what each number means the
 | `hanging.c` | which bones hang, on what, by which line, and how they hang as she stands |
 | `follow.c` | the steps: lagging behind, swinging on, setting straight, and evening out |
 | `spots.c` | the spots by which all that is kept out of her |
+| `sways.c` | how hair and clothes sway in a clip in which she stands, and when they do so in the dance |
 | `led.c` | how her thighs carry a short tight skirt in the game's clips of her |
 | `tight.c` | lifts such a skirt off her, about where it hangs |
 | `on_her.c` | the points of long hair that are kept off her and her cape, and how what pushes them turns the pieces |

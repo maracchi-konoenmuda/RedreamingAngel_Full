@@ -93,12 +93,13 @@ bool section_work_out(struct swinging *s, struct swung *swung, char why[REASON_R
     *swung = (struct swung){ .pieces = h->count };
     if (!h->count) return true;
     bool hair = h->pieces[0].how->lies == LIES_ON_HER, right = hair ? on_her_begin(&on_her, h, &s->stage, s->text, s->dancer, why) : led_find(&s->led, h, &s->stage, why);
+    right = right && sways_find(&s->sways, h, &s->stage, s->within, s->text, s->dancer, why);
     if (right) {
         struct quat *turns = room_for((size_t)s->stage.count * h->count, sizeof *turns);
         s->turns = room_for((size_t)s->stage.count * h->count, sizeof *s->turns);
-        follow(h, &s->stage, &s->led, hair ? &on_her : NULL, s->still, s->dance->dance->clip.rate, turns);
+        follow(h, &s->stage, &s->led, &s->sways, hair ? &on_her : NULL, s->still, s->dance->dance->clip.rate, turns);
         follow_even(h, turns, s->stage.count, s->turns);
-        if (hair) swung->moved = moved_off(h, &on_her, max(s->first - MOVED_OVER, 0), s->stage.count - 1, s->turns);
+        if (hair) swung->moved = moved_off(h, &on_her, &s->sways, max(s->first - MOVED_OVER, 0), s->stage.count - 1, s->turns);
         free(turns);
     }
     on_her_end(&on_her);
@@ -112,7 +113,7 @@ bool section_lay(struct swinging *s, struct swung *swung, char why[REASON_ROOM])
     if (!h->count) return true;
     if (!lay_led(h, &s->stage, &s->led, s->dance, s->turns, s->of, s->first, goes_on, why)) return false;    /* before anything of the turns goes over */
     if (goes_on) join_before(h, &s->stage, s->turns, s->first, s->last, &swung->joins);
-    for (int f = s->first; f <= s->last; f++) for (int i = 0; i < h->count; i++) swung->furthest = fmax(swung->furthest, goes_by(s->turns[(size_t)f * h->count + i], h->pieces[i].rest));
+    for (int f = s->first; f <= s->last; f++) for (int i = 0; i < h->count; i++) swung->furthest = fmax(swung->furthest, goes_by(s->turns[(size_t)f * h->count + i], h->pieces[i].stands));
     lay_on_dance(h, s->dance, s->turns + (size_t)s->first * h->count, s->last - s->first + 1, s->of.first);
     return true;
 }
@@ -122,6 +123,7 @@ void section_end(struct swinging *s)
     if (s->hangs.count) stage_end(&s->stage);
     hanging_end(&s->hangs);
     free(s->led.of);
+    free(s->sways.of);
     free(s->turns);
     *s = (struct swinging){ 0 };
 }

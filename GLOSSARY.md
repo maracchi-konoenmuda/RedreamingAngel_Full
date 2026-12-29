@@ -80,7 +80,8 @@ _Avoid_: Physics, cloth simulation, secondary motion
 
 **Sway**:
 How some clothes move to and fro all the time, also while she stands quite still, by the game's settings. What is
-keyed does not sway. It needs nothing that moves them; what swings answers to how she moves.
+keyed does not sway. It needs nothing that moves them; what swings answers to how she moves. In the dance hair and clothes
+sway as in a clip in which she stands, where the dance's text says so, and swing about that.
 _Avoid_: Idle motion, wind, wave
 
 ## How somebody moves

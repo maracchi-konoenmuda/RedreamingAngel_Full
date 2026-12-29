@@ -6,5 +6,5 @@
 #include "follow.h"
 #include "on_her.h"
 
-/* Only the frames from first to last. turns: of each frame all pieces. Gives back how far a piece was moved at most, in m. */
-double moved_off(const struct hanging *hair, const struct on_her *o, int first, int last, struct quat *turns);
+/* Only the frames from first to last. sways: what of it goes as in a clip of hers. turns: of each frame all pieces. Gives back how far a piece was moved at most, in m. */
+double moved_off(const struct hanging *hair, const struct on_her *o, const struct sways *sways, int first, int last, struct quat *turns);

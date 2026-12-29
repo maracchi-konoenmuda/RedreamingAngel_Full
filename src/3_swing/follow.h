@@ -7,12 +7,13 @@
 #include "led.h"
 #include "on_her.h"
 #include "stage.h"
+#include "sways.h"
 
 struct moment { struct vec *at; struct quat *round; };    /* all her bones, and what hangs is laid on them as it is worked out */
 void follow_straighten(struct hanging *h, struct moment *m);    /* turns each piece to where its end was moved to, but not further than it may, and has it end as far away as it is long */
 
-/* led: what her thighs carry. on_her: for hair that lies on her, or NULL. still: it begins hanging still. Otherwise it goes on from where the stage has it in its first two frames, and as fast. turns: of each frame all pieces. */
-void follow(struct hanging *h, const struct stage *s, const struct led *led, const struct on_her *on_her, bool still, double rate, struct quat *turns);
+/* led: what her thighs carry. sways: what goes as in a clip of hers. on_her: for hair that lies on her, or NULL. still: it begins hanging still. Otherwise it goes on from where the stage has it in its first two frames, and as fast. turns: of each frame all pieces. */
+void follow(struct hanging *h, const struct stage *s, const struct led *led, const struct sways *sways, const struct on_her *on_her, bool still, double rate, struct quat *turns);
 /* What slips off a leg does so within a frame or two: evened out over a few frames before and after, nothing jumps. */
 #define SLIPS_LONG 3                                 /* frames; the sigma of the bell curve for what is long, as her arms brush against it. All else has less */
 #define SLIPS_AS_FAR 2.7                             /* times that; what is further away hardly counts */

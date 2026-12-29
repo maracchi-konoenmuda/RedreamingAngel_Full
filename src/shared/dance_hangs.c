@@ -1,7 +1,8 @@
-/* dance_hangs.c: reads the lines of a dance's text that say what of a dancer hangs how softly, and on what of her it lies.
+/* dance_hangs.c: reads the lines of a dance's text that say what of a dancer hangs how softly, on what of her it lies, and when it sways as in a clip.
  * In:     a line's word and what stands behind it, one line after another
  * Out:    what hangs, or in plain words what is wrong in a line
- * Test:   tests/3_swing/test_hang.c */
+ * Test:   tests/3_swing/test_hang.c
+ *         The lines sways are tested by tests/3_swing/test_sways.c. */
 #include "dance_text.h"
 #include <stdio.h>
 #include <string.h>
@@ -52,11 +53,22 @@ static const char *take_lies_on(struct dance_text *t, const char *said, bool onl
     return NULL;
 }
 
+static const char *take_sways(struct dance_text *t, const char *said)
+{
+    struct sways_text *w = &t->sways[t->sways_count - 1];
+    int end = 0;
+    w->dancer = t->dancer_count - 1;
+    bool right = sscanf(said, "%63s %d %d-%d by %lf comes %d goes %d %n", w->clip, &w->begins, &w->frames.first, &w->frames.last, &w->by, &w->comes, &w->goes, &end) == 7 && end && !said[end];
+    right = right && w->begins >= 0 && w->frames.first >= 0 && w->frames.first <= w->frames.last && w->by > 0 && w->by <= 1 && w->comes >= 0 && w->comes <= LONGEST_WAY && w->goes >= 0 && w->goes <= LONGEST_WAY;
+    return right ? NULL : "sways needs the end of a clip's name, the frame of it that she is in as the dance begins, from when until when, by which share up to 1, and in how many frames it comes and goes, 600 at most, "
+                          "as in: sways Stand_Loop 80 570-1255 by 0.7 comes 40 goes 30";
+}
+
 bool dance_hangs_take(struct dance_text *t, const char *word, const char *said, const char **fault)
 {
-    static const char *const WORDS[] = { "hangs", "hangs-too", "turns-with", "lies-on", "lies-on-back-of" };
-    enum { HANGS, HANGS_TOO, TURNS_WITH, LIES_ON, LIES_ON_BACK, ALL };
-    int *const COUNTS[ALL] = { &t->hangs_count, &t->hangs_too_count, &t->turns_with_count, &t->lies_on_count, &t->lies_on_count }, which = 0;
+    static const char *const WORDS[] = { "hangs", "hangs-too", "turns-with", "lies-on", "lies-on-back-of", "sways" };
+    enum { HANGS, HANGS_TOO, TURNS_WITH, LIES_ON, LIES_ON_BACK, SWAYS, ALL };
+    int *const COUNTS[ALL] = { &t->hangs_count, &t->hangs_too_count, &t->turns_with_count, &t->lies_on_count, &t->lies_on_count, &t->sways_count }, which = 0;
     *fault = NULL;
     while (which < ALL && strcmp(word, WORDS[which])) which++;
     if (which == ALL) return false;
@@ -65,6 +77,6 @@ bool dance_hangs_take(struct dance_text *t, const char *word, const char *said, 
     else if (*COUNTS[which] == MOST_LOOKED_UP) *fault = "there are too many such lines; 256 are the most.";
     if (*fault) return true;
     ++*COUNTS[which];
-    *fault = which == HANGS ? take_hangs(t, said) : which == HANGS_TOO ? take_hangs_too(t, said) : which == TURNS_WITH ? take_turns_with(t, said) : take_lies_on(t, said, which == LIES_ON_BACK);
+    *fault = which == HANGS ? take_hangs(t, said) : which == HANGS_TOO ? take_hangs_too(t, said) : which == TURNS_WITH ? take_turns_with(t, said) : which == SWAYS ? take_sways(t, said) : take_lies_on(t, said, which == LIES_ON_BACK);
     return true;
 }

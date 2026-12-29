@@ -5,6 +5,7 @@
 #pragma once
 #include "led.h"
 #include "on_her.h"
+#include "sways.h"
 
 enum what_hangs { ALL_BUT_HAIR_ON_HER, HAIR_ON_HER, WHAT_HANGS };    /* in this order, as that hair lies on the rest */
 struct swinging {
@@ -16,6 +17,7 @@ struct swinging {
     struct hanging hangs;            /* no pieces if there is nothing to do */
     struct stage stage;
     struct led led;
+    struct sways sways;
     struct quat *turns;              /* of each frame of the stage all pieces, as what they hang on sees them */
 };
 struct swung { int pieces; double furthest, joins, moved; };    /* rad: how far one got from how it hangs as she stands; how far one is, where the section begins, from what is there; m: how far hair was moved off her at last */

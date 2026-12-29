@@ -142,7 +142,7 @@ static void note(const struct hanging *h, const struct quat *round, struct quat 
     }
 }
 
-void follow(struct hanging *h, const struct stage *s, const struct led *led, const struct on_her *on_her, bool still, double rate, struct quat *turns)
+void follow(struct hanging *h, const struct stage *s, const struct led *led, const struct sways *sways, const struct on_her *on_her, bool still, double rate, struct quat *turns)
 {
     struct moment m = { room_for(s->bones, sizeof *m.at), room_for(s->bones, sizeof *m.round) };
     struct line *lines = room_for(h->body_count, sizeof *lines);
@@ -152,6 +152,7 @@ void follow(struct hanging *h, const struct stage *s, const struct led *led, con
     double step = 1 / (rate * steps);
     take_moment(s, 0, 0, &m);
     led_take(led, h, first, 0);
+    sways_take(sways, h, first, 0);
     if (still) begin_still(h, &m);
     else {
         for (int i = 0; i < h->count; i++) h->pieces[i].round = m.round[h->pieces[i].bone];
@@ -166,6 +167,7 @@ void follow(struct hanging *h, const struct stage *s, const struct led *led, con
             double part = (double)k / steps;
             take_moment(s, f, part, &m);
             led_take(led, h, f, part);
+            sways_take(sways, h, f, part);
             for (int i = 0; i < h->count; i++) was[i] = h->pieces[i].at;
             for (int i = 0; i < h->count; i++) if (h->pieces[i].with < 0) swing(h, &h->pieces[i], &m, step);
             for (int i = 0; i < h->count; i++) freely[i] = h->pieces[i].at;

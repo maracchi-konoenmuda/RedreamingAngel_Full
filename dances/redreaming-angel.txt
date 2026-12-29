@@ -746,6 +746,10 @@ clean-colors  11_clean_colors
 #              the bodies that they are kept out of, if any
 #   turns-with what lies on a strip of a tight skirt, and is lifted off her only as that is: which bone, on which
 #   lies-on    what hair by a line "on-her" lies on: the bones that carry it. lies-on-back-of the same, but only what of it faces away from her
+#   sways      hair and clothes flow while she stands, as in a clip of hers that goes round: how its name ends, the frame of it that she is in as
+#              the dance begins, from when until when, by which share of what they do there (up to 1), and in how many frames of these it comes and
+#              goes, 0 for at once: sways MC_Idle_Loop 80 570-1255 by 0.7 comes 40 goes 30. All of these words are needed. They hang by the lines above
+#              as ever, and are only drawn to where the clip has them. Lines that overlap follow one another
 # What no line names is small; it swings while the dance is shown.
 # At the end of Build 1 all three hop, and their left feet land just before the section ends. Without the two lines "foot"
 # that say so each would count as standing there all the time, where it lands.

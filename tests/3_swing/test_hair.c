@@ -1,5 +1,5 @@
 /* test_hair.c: long hair that lies on made-up dancers and on a cape: whether it is kept off both as they are drawn, by what the dance's text says it lies on.
- * In:     build/swing.exe, with build/card.dll if it was built, and made-up dancers with a round body, a cape and three locks, who bend down, whose cape is lifted, and who hold their head far to the side
+ * In:     build/swing.exe, with build/card.dll if it was built, and made-up dancers with a round body, a cape and three locks, who bend down, whose cape is lifted, who hold their head far to the side, and whose hair sways as in a clip of theirs
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "hair"
 #define MOST_POINTS 1200
@@ -124,8 +124,41 @@ static double most_jump(const struct result *r, int who, int first, int last)   
     return most;
 }
 
+/* At last they stand still, and their hair sways as in a clip that goes round: aslant to and fro, and turning about itself, further forwards than their backs are away. */
+enum { ROUND = 120, SWAYS_FROM = 300 };                      /* frames */
+static const double SWAYS = 14;                              /* degrees */
+static struct turn swayed(double f) { return round_about((struct place){ 1, 0, 2 }, SWAYS * sin(2 * 3.14159265358979 * f / ROUND)); }
+static uint32_t clip_of_air(int put)
+{
+    if (!put) return 1;
+    put_clip("Her_Breeze_Loop", 5, 1, UINT32_MAX, ROUND + 1, 3, 0);
+    for (int b = LOCKS; b < LOCKS + 3; b++) {
+        put_track(1, (uint32_t)b, ROUND + 1);
+        for (int f = 0; f <= ROUND; f++) { struct turn t = then(built[b].turn, swayed(f)); put_floats(4, &t.x); }
+    }
+    return 1;
+}
+static int stands(int who, int moonlit, int b, int f, struct turn *own)
+{
+    (void)who; (void)moonlit; (void)f;
+    return b >= LOCKS && b < LOCKS + 6 ? (*own = built[b].turn, STANDS_OTHERWISE) : 0;
+}
+static double off_the_clip(const struct result *r, int who, int first, int last)    /* degrees, the most of any upper piece */
+{
+    double most = 0;
+    for (int f = first; f <= last; f++) {
+        struct posed p = pose(r, who, 0, f);
+        for (int b = LOCKS; b < LOCKS + 3; b++) {
+            struct turn t = then(undone(then(built[b].turn, swayed(f))), p.own[b]);
+            most = max(most, 2 * atan2(sqrt(t.x * t.x + t.y * t.y + t.z * t.z), fabs(t.w)) * 180 / 3.14159265358979);
+        }
+    }
+    return most;
+}
+
 int main(void)
 {
+    more_clips = clip_of_air;
     settings_of = settings_for_hair;
     danced = lifts_and_bends;
     build_body("Bip001");
@@ -206,6 +239,23 @@ int main(void)
     check(run_on("dance.txt", "set WITHOUT_CARD=1&& ", "Two", "flips-in-c") == 0, "without the card too");
     in_c = carried("flips-in-c");
     check(same_dances(&in_c, &r), "and gives the same bytes");
+    danced = stands;
+    write_bodies();
+    as_it_was = read_result("movement", "6_characters_and_dance");
+#define HAIR_SWAYS "hangs Her_Long_Hair on-her 40 1 0 0 0.012\nsways Breeze_Loop 0 330-600 by 1 comes 0 goes 0\n"    /* so stiff that it is all but where the clip has it */
+    of_her[ELDREDA] = HAIR_SWAYS "lies-on *Spine*\n";
+    of_her[LINDVERNE] = of_her[DRACAENE] = HAIR_SWAYS "lies-on *Hand\n";
+    write_text();
+    check(run_on("dance.txt", "", "Two", "sways") == 0, "long hair that sways while she stands is worked out");
+    r = carried("sways");
+    double freely = off_the_clip(&r, DRACAENE, SWAYS_FROM + 20, LAST), most = 0;
+    for (int f = SWAYS_FROM + 20; f <= LAST; f++) most = max(most, turned_from_standing(&r, ELDREDA, 0, f, LOCKS + 1));
+    how_near(&r, DRACAENE, SWAYS_FROM + 20, LAST, &was, &cape);
+    how_near(&r, ELDREDA, SWAYS_FROM, LAST, &body, &cape);
+    if (freely > 2 || most < 0.8 * SWAYS || was > -0.005 || body < 0.006) printf("  %.2f degrees off the clip; %.2f to and fro; %.4f m off her where nothing says that it lies on her, and %.4f\n", freely, most, was, body);
+    check(freely <= 2, "it goes as in the clip, about itself too");
+    check(was < -0.005 && body >= 0.006, "and is kept off her where the clip would have it in her");
+    check(most >= 0.8 * SWAYS, "while it sways away from her as far as there");
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;
 }

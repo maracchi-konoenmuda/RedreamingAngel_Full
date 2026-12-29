@@ -21,6 +21,7 @@ enum { TRIES = 32, PUSHES = 4 };                     /* so often all is looked a
 struct work {
     const struct hanging *hair;
     const struct on_her *o;
+    const struct sways *sways;
     int first, count, pieces;                        /* first: of the frames of the stage */
     const struct quat *turns;                        /* how they were turned */
     struct vec *raw, *moved;                         /* m, seen from her head: how far each end was pushed in this frame so far, in all, and how far it is moved, with what the frames beside it have */
@@ -86,6 +87,7 @@ static void hang(const struct work *w, int f, struct hung *is, struct vec *ends)
     const struct vec *moved = w->moved + in_frame(w, f);
     int hung = h->pieces[0].parent;                  /* her head: what is moved is seen from there */
     is->frame = w->first + f;
+    sways_take(w->sways, h, is->frame, 0);           /* it is set straight by how it is drawn to hang in this frame */
     memcpy(is->m.at, stage_at(s, is->frame), s->bones * sizeof *is->m.at);
     memcpy(is->m.round, stage_round(s, is->frame), s->bones * sizeof *is->m.round);
     for (int i = 0; i < h->count; i++) {
@@ -203,9 +205,9 @@ static bool work_by_card(const struct work *w)
     return right;
 }
 
-double moved_off(const struct hanging *hair, const struct on_her *o, int first, int last, struct quat *turns)
+double moved_off(const struct hanging *hair, const struct on_her *o, const struct sways *sways, int first, int last, struct quat *turns)
 {
-    struct work w = { .hair = hair, .o = o, .first = first, .count = last - first + 1, .pieces = hair->count, .turns = turns + (size_t)first * hair->count };
+    struct work w = { .hair = hair, .o = o, .sways = sways, .first = first, .count = last - first + 1, .pieces = hair->count, .turns = turns + (size_t)first * hair->count };
     size_t all = in_frame(&w, w.count);
     double most = 0;
     w.raw = room_for(all, sizeof *w.raw);

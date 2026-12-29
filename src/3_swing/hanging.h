@@ -23,11 +23,12 @@ struct piece {
     const struct hangs_text *how;
     struct bodies bodies;
     struct vec place, tip;                           /* m; where it begins, as the parent sees it, and where it ends, as it sees that itself */
-    struct quat rest, leans;                         /* how it is turned as she stands; and how its parent is then, on the stage */
+    struct quat stands, leans;                       /* how it is turned as she stands; and how its parent is then, on the stage */
+    struct quat rest;                                /* how it is drawn to be turned at the moment: as she stands, but for what sways (sways.h) or her thighs carry (led.h) */
     double length, thick, furthest;                  /* m, m, rad */
     double firm;                                     /* only for hair that lies on her: how firmly the settings have it, 1 for each step of the game */
     double back, sinks;                              /* 1/s: how fast it is drawn back; m/s2: how it comes down if it is higher than it is drawn to be */
-    /* Only for a tight skirt, which her thighs carry (led.h); place, rest, tip and length are then as they are at the moment: */
+    /* Only for a tight skirt, which her thighs carry (led.h); place, tip and length are then as they are at the moment: */
     bool led;
     struct vec whole;                                /* its tip, if it is as large as it was built */
     struct vec outwards, hinge;                      /* which way is away from the middle of her, and the line about which it is lifted that way; as the parent sees them */

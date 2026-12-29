@@ -3,7 +3,7 @@
  * Out:    what it says, and which bar, beat and section a moment is in
  * Test:   tests/5_play/test_timeline.c
  *         What only the check needs is tested by tests/6_check/test_check.c, what only carrying over needs by tests/2_carry/test_carry.c, what only swinging
- *         needs by tests/3_swing/test_hang.c, the moves by tests/7_flow/test_flow.c, and the changes by tests/2_change/test_change_lines.c. */
+ *         needs by tests/3_swing/test_hang.c and test_sways.c, the moves by tests/7_flow/test_flow.c, and the changes by tests/2_change/test_change_lines.c. */
 #pragma once
 #include "reason.h"
 #include <stdbool.h>
@@ -14,6 +14,7 @@ enum { MOST_DANCERS = 8, MOST_SECTIONS = 64, MOST_READINGS = 64, MOST_HOLDS = 16
        MOST_LOOKED_UP = 256 };    /* far more than any dance has yet */
 enum { MOST_FILES = 2 + 5 * MOST_DANCERS };                        /* the song, the video, and five of each dancer */
 enum { FRAMES_A_SECOND = 60 };                                         /* as the timeline counts them, from the song's beginning */
+enum { LONGEST_WAY = 600 };                                        /* frames in which something that is asked for may come or go */
 enum { TEXT_ROOM = 64, FILE_ROOM = 128 };                          /* letters of a name and of a file's, with the closing 0 */
 
 /* The first two have a dance of their own, and all that makes a dance or checks it goes by them alone. The further one dances that of the default outfit; only the review room knows it. */
@@ -57,6 +58,7 @@ enum lies { LIES_STRAND, LIES_LONG, LIES_RING, LIES_TIGHT, LIES_ON_HER, LIES_WOR
 struct hangs_text { int dancer; char settings[TEXT_ROOM]; enum lies lies; double back, calmed, air, down, off; };    /* back, air: 1/s; calmed: of 1; down: m/s2; off: m */
 struct hangs_too_text { int dancer; char bones[TEXT_ROOM], like[TEXT_ROOM], bodies[TEXT_ROOM]; };                     /* like, bodies: names of settings; bodies: empty for none */
 struct turns_with_text { int dancer; char bone[TEXT_ROOM], with[TEXT_ROOM]; };    /* it lies on the other, and is pushed off her only as that is */
+struct sways_text { int dancer; char clip[TEXT_ROOM]; int begins; struct frames frames; double by; int comes, goes; };    /* it hangs as in that clip, by its end; begins: the frame of it that she is in as the dance begins; by: of 1; comes, goes: in how many frames, within the others */
 struct lies_on_text { int dancer; bool only_behind; char bones[4 * TEXT_ROOM]; };    /* what long hair lies on: all that these bones carry; or only what of that faces away from her */
 
 /* A move of the dance, as it is meant; it holds for all of the dancers. What it is in the dance itself, src/7_flow measures. */
@@ -125,11 +127,12 @@ struct dance_text {
     struct elsewhere_text elsewheres[MOST_LOOKED_UP];
 
     /* What swings, and how: */
-    int hangs_count, hangs_too_count, turns_with_count, lies_on_count;
+    int hangs_count, hangs_too_count, turns_with_count, lies_on_count, sways_count;
     struct hangs_text hangs[MOST_LOOKED_UP];
     struct hangs_too_text hangs_too[MOST_LOOKED_UP];
     struct turns_with_text turns_with[MOST_LOOKED_UP];
     struct lies_on_text lies_on[MOST_LOOKED_UP];
+    struct sways_text sways[MOST_LOOKED_UP];
 
     /* What its moves are meant to be: */
     int move_count;

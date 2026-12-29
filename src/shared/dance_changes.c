@@ -13,7 +13,6 @@
 
 static const char CHANGE[] = "change", SHAPE[] = "shape", FOR_ALL[] = "all";
 static const double MOST_BY = 3;                      /* times as much as is written; more is surely a slip of the pen */
-enum { LONGEST_WAY = 600 };                           /* frames in which a change may come or go */
 
 static const struct { const char *word; unsigned parts; } PARTS_SAID[] = {
     { "body", CHANGES_BODY }, { "hips", 1u << CHANGES_HIPS }, { "chest", 1u << CHANGES_CHEST }, { "head", 1u << CHANGES_HEAD },

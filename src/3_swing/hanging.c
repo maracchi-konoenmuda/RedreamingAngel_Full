@@ -162,7 +162,7 @@ static bool add_pieces(struct hanging *h, struct tracks *dance, const struct gro
         struct piece p = {
             .bone = bone, .parent = parent, .above = above, .root = above < 0 ? h->count : h->pieces[above].root, .depth = within ? h->pieces[above].depth + 1 : 0, .down = above < 0 ? 0 : h->pieces[above].down + 1,
             .strip = within ? h->pieces[above].strip : (*strips)++, .how = g->how, .bodies = g->bodies, .place = stands->place[bone], .tip = end->is_end ? end->end : stands->place[end->bone],
-            .rest = stands->turn[bone], .leans = stands->round[parent], .thick = end->thick, .furthest = end->furthest, .back = g->how->back, .with = -1,
+            .stands = stands->turn[bone], .rest = stands->turn[bone], .leans = stands->round[parent], .thick = end->thick, .furthest = end->furthest, .back = g->how->back, .with = -1,
         };
         p.goes_on = within && long_is(minus(h->pieces[above].tip, p.place)) < AT_ITS_END;
         p.whole = p.tip;
@@ -203,7 +203,7 @@ static bool add_turning_with(struct hanging *h, struct tracks *dance, const stru
     p.strip = -1;
     p.with = with;
     p.place = stands->place[bone];
-    p.rest = stands->turn[bone];
+    p.stands = p.rest = stands->turn[bone];
     p.tip = p.whole = END_UNNAMED;
     p.length = long_is(p.tip);
     p.bodies.count = 0;
