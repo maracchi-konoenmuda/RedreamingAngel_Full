@@ -20,5 +20,5 @@ for pg in range((len(shots)+per-1)//per):
     for m,k in enumerate(range(pg*per,min(len(shots),(pg+1)*per))):
         for c,q in enumerate((6,50,94)):
             p=Image.open(f"{d}/s{k+1:02d}_{q}.bmp").resize((400,225)); x=(m%2)*1220+c*400; y=(m//2)*225; im.paste(p,(x,y))
-            if c==0: ImageDraw.Draw(im).text((x+5,y+3),f"{k+1} bar {shots[k]['bar']}  {'-'.join('%d'%v for v in shots[k]['mm'])} mm",font=F,fill="yellow")
+            if c==0: ImageDraw.Draw(im).text((x+5,y+3),f"{k+1} bar {shots[k]['bar']} {shots[k]['move']} {'-'.join('%d'%v for v in shots[k]['mm'])} mm",font=F,fill="yellow")
     im.save(f"{S}/board{pg}.png")

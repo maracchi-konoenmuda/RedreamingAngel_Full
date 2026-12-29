@@ -7,60 +7,61 @@ N=5915; NAMES=("Eldreda","Lindverne","Dracaene")
 # bar.beat | who | mode | visible height m, start>end | angle, start>end (+ = from the audience's left) | camera pitch, start>end | lens mm (full frame, 24 mm high), start>end | move | what
 # mode: full = everyone named whole in the picture; med/close = follows her head
 T="""
-1.1  ELD wide  3.9>2.8   0>0      14>3   28      ease  Crane down and push in on the three, still
-3.1  E   close .70>.62   56>46    1>0    100     lin   Eldreda, eyes shut, hands clasped
-3.4  ELD full  2.7>2.5   -6>4     3>3    35      lin   The turn, all three
-5.1  EL  full  2.5>2.3   10>4     0>0    50      lin   The bow, reaching for each other
-6.1  L   med   1.15>.95  38>32    1>0    85      lin   Lindverne looks across to Eldreda
-7.1  E   med   1.15>.95  -38>-32  0>0    85      lin   Reverse: Eldreda looks across to Lindverne
-8.1  D   med   1.2>.85   0>0      0>0    50>85   ease  Dracaene between them, push in
-9.1  ELD full  2.7>2.7   6>6      0>0    50      lin   She comes forward, the camera rests
-11.1 D   med   1.55>1.2  24>-8    0>0    35      ease  Dracaene, half orbit
-13.1 E   med   1.45>1.3  20>12    0>0    50      snap  Eldreda opens to the audience
-14.1 L   med   1.35>1.2  -24>-16  0>0    50      snap  Lindverne opens in turn
-15.1 D   close .85>.62   4>0      0>0    135     ease  The heart
-16.1 ELD full  2.7>2.6   -14>6    7>4    35      lin   They change places
-18.1 E   med   1.1>.95   -22>-12  0>0    85      lin   Eldreda in the middle
-19.1 L   close .85>.72   -20>-12  0>0    100     lin   Lindverne, claws
-20.1 ELD full  2.5>2.5   26>26    0>0    85      lin   Diagonal, the camera rests
-21.1 D   close .80>.68   -16>-22  0>0    85      tight Finger gun
-22.1 ELD full  2.7>2.7   22>14    27>24  35      lin   From high up: gathering
-23.1 ELD full  2.35>2.8  0>0      -2>9   35>28   ease  Hand in hand, crane up over the bow
-25.1 ELD full  2.7>2.4   -34>-8   5>2    28      ease  Long orbit into the pre-chorus
-27.1 L   med   1.4>.75   12>2     0>0    50>85   ease  Lindverne in front, long push in
-29.1 D   med   1.1>.95   28>20    0>0    85      lin   Build: Dracaene
-30.1 E   med   1.1>.95   24>16    0>0    85      lin   Build: Eldreda
-31.1 ELD full  2.9>2.8   4>10     30>25  24      lin   From high up: all three cross
-32.1 D   close .80>.55   -4>0     0>0    135>50  track The music holds its breath: Dracaene's face
-33.1 ELD full  2.5>2.5   0>0      0>0    28      punch Chorus: punch, then the camera rests
-35.1 E   med   1.45>1.3  16>8     0>0    50      track Eldreda leans
-36.1 D   rise  .80>.70   10>0     2>0    35      track From marching feet up to the face
-37.1 ELD full  2.4>2.8   -6>0     -2>7   28      snap  Hands up, crane up
-38.1 L   med   1.2>1.05  -24>-14  0>0    85      lin   Lindverne
-39.1 D   med   1.1>.70   -12>4    0>0    50>100  ease  Dracaene, long push in
-41.1 ELD full  2.4>2.4   26>-8    0>0    35      ease  Truck across
-43.1 L   med   1.3>1.1   14>8     0>0    50      track Lindverne leans
-44.1 ELD full  2.3>2.8   8>0      0>0    50>28   ease  Pull back, hands up
-46.1 E   close .85>.66   18>8     0>0    85      track Eldreda close
-47.1 L   close .72>.56   -20>-10  0>0    100     lin   Lindverne close
-48.1 D   close .72>.55   0>0      0>0    135     lin   Dracaene close
-49.1 ELD full  2.7>2.6   12>-4    5>4    40      lin   Post-chorus: change of places
-50.3 E   med   1.4>1.0   -14>-2   0>0    35>50   ease  Eldreda steps in front
-52.1 L   med   1.4>1.05  16>4     0>0    35>50   ease  Lindverne steps in front
-53.1 ELD full  2.7>2.6   -10>8    24>20  35      lin   From high up through the change
-54.3 D   med   1.3>.95   -14>-4   0>0    35>50   ease  Dracaene steps in front
-55.3 ELD full  2.6>2.4   0>0      2>0    85      lin   All three find their marks
-56.1 E   close .75>.66   14>10    0>0    100     lin   Quick: Eldreda
-56.3 L   close .70>.62   -14>-10  0>0    100     lin   Quick: Lindverne
-56.4 D   close .66>.60   0>0      0>0    135     track Quicker: Dracaene
-57.1 ELD full  2.5>2.6   -4>6     -6>-6  24      punch Drop: punch, low hero wide
-59.1 L   med   1.35>1.2  -20>-10  -2>-1  35      track Lindverne, arm up
-60.1 E   med   1.35>1.2  24>14    -2>-1  35      track Eldreda, arm up
-61.1 D   close .85>.65   8>0      0>0    85      track Dracaene close
-62.1 ELD full  2.5>2.8   0>0      0>0    50      lin   Arms wide, the camera rests
-63.1 ELD wide  2.75>3.2  -30>0    0>9    35>24   ease  The turn and the last pose, arc and crane away
+1.1  ELD wide  3.9>2.8   0>0      14>3   28      ease   Crane down and push in on the three, still
+3.1  E   close .70>.62   56>46    1>0    100     drift  Eldreda, eyes shut, hands clasped
+3.4  ELD full  2.7>2.5   -6>4     3>3    35      glide  The turn, all three
+5.1  EL  full  2.5>2.3   10>4     0>0    50      drift  The bow, reaching for each other
+6.1  L   med   1.15>.95  38>32    1>0    85      glide  Lindverne looks across to Eldreda
+7.1  E   med   1.15>.95  -38>-32  0>0    85      glide  Reverse: Eldreda looks across to Lindverne
+8.1  D   med   1.2>.85   0>0      0>0    50>85   ease   Dracaene between them, push in
+9.1  ELD full  2.7>2.7   6>6      0>0    50      hold   She comes forward, the camera rests
+11.1 D   med   1.55>1.2  24>-8    0>0    35      ease   Dracaene, half orbit
+13.1 E   med   1.45>1.3  20>12    0>0    50      snap   Eldreda opens to the audience
+14.1 L   med   1.35>1.2  -24>-16  0>0    50      snap   Lindverne opens in turn
+15.1 D   close .85>.62   4>0      0>0    135     glide  The heart
+16.1 ELD full  2.7>2.6   -14>6    7>4    35      glide  They change places
+18.1 E   med   1.1>.95   -22>-12  0>0    85      drift  Eldreda in the middle
+19.1 L   close 1.25>.74  -20>-12  0>0    100     rush1  Lindverne, claws
+20.1 ELD full  2.5>2.5   26>26    0>0    85      hold   Diagonal, the camera rests
+21.1 D   close .80>.68   -16>-22  0>0    85      tight  Finger gun
+22.1 ELD full  2.7>2.7   22>14    27>24  35      drift  From high up: gathering
+23.1 ELD full  2.35>2.8  0>0      -2>9   35>28   ease   Hand in hand, crane up over the bow
+25.1 ELD full  2.7>2.4   -34>-8   5>2    28      ease   Long orbit into the pre-chorus
+27.1 L   med   1.4>.75   12>2     0>0    50>85   ease   Lindverne in front, long push in
+29.1 D   med   1.1>.95   28>20    0>0    85      glide  Build: Dracaene
+30.1 E   med   1.1>.95   24>16    0>0    85      glide  Build: Eldreda
+31.1 ELD full  2.9>2.8   4>10     30>25  24      hold   From high up: all three cross
+32.1 D   close .80>.55   -4>0     0>0    135>50  ease   The music holds its breath: Dracaene's face
+33.1 ELD full  2.5>2.5   0>0      0>0    28      pop    Chorus: punch, then the camera rests
+35.1 E   med   1.45>1.3  16>8     0>0    50      glide  Eldreda leans
+36.1 D   rise  .80>.70   10>0     2>0    35      rush2  From marching feet up to the face
+37.1 ELD full  2.4>2.8   -6>0     -2>7   28      snap   Hands up, crane up
+38.1 L   med   1.2>1.05  -24>-14  0>0    85      drift  Lindverne
+39.1 D   med   1.1>.70   -12>4    0>0    50>100  ease   Dracaene, long push in
+41.1 ELD full  2.4>2.4   26>-8    0>0    35      ease   Truck across
+43.1 L   med   1.3>1.1   14>8     0>0    50      glide  Lindverne leans
+44.1 ELD full  2.3>2.8   8>0      0>0    50>28   ease   Pull back, hands up
+46.1 E   close 1.4>.68   18>8     0>0    85      rush1  Eldreda close
+47.1 L   close .72>.56   -20>-10  0>0    100     drift  Lindverne close
+48.1 D   close .72>.55   0>0      0>0    135     drift  Dracaene close
+49.1 ELD full  2.7>2.6   12>-4    5>4    40      glide  Post-chorus: change of places
+50.3 E   med   1.4>1.0   -14>-2   0>0    35>50   ease   Eldreda steps in front
+52.1 L   med   1.4>1.05  16>4     0>0    35>50   glide  Lindverne steps in front
+53.1 ELD full  2.7>2.6   -10>8    24>20  35      glide  From high up through the change
+54.3 D   med   1.6>.95   -14>-4   0>0    35>50   rush1  Dracaene steps in front
+55.3 ELD full  2.6>2.4   0>0      2>0    85      hold   All three find their marks
+56.1 E   close .75>.66   14>10    0>0    100     hold   Quick: Eldreda
+56.3 L   close .70>.62   -14>-10  0>0    100     hold   Quick: Lindverne
+56.4 D   close .66>.60   0>0      0>0    135     hold   Quicker: Dracaene
+57.1 ELD full  2.5>2.6   -4>6     -6>-6  24      pop    Drop: punch, low hero wide
+59.1 L   med   1.35>1.2  -20>-10  -2>-1  35      snap   Lindverne, arm up
+60.1 E   med   1.35>1.2  24>14    -2>-1  35      snap   Eldreda, arm up
+61.1 D   close .85>.68   8>0      0>0    85      jolt2  Dracaene close
+62.1 ELD full  2.5>2.8   0>0      0>0    50      drift  Arms wide, the camera rests
+63.1 ELD wide  2.75>3.2  -30>0    0>9    35>24   ease   The turn and the last pose, arc and crane away
 """
-ROLL={"59.1":(-4,-2),"60.1":(4,2)}
+ROLL={"59.1":(-3,-3),"60.1":(3,3)}
+FOCUS=np.zeros(N)
 STAGE=((1,(.42,.36,.62)),(9,(.66,.52,.76)),(25,(.42,.36,.62)),(33,(.88,.66,.77)),(49,(.66,.52,.76)),(57,(.88,.66,.77)))
 def stage_at(i): 
     return [c for b,c in STAGE if i>=(0 if b==1 else fr(f"{b}.1"))][-1]
@@ -75,16 +76,33 @@ def smooth(v,sig):
     k=np.exp(-.5*(np.arange(-3*sig,3*sig+1)/sig)**2); k/=k.sum(); p=np.pad(v,((3*sig,3*sig),(0,0)),mode="edge")
     return np.stack([np.convolve(p[:,i],k,"valid") for i in range(v.shape[1])],1)
 FULL={"E":0,"L":1,"D":2}; TOP=(.34,.36,.27)
+def jerk(x): x=np.clip(x,0,1); return x**3*(x*(6*x-15)+10)          # the S-curve: at rest at both ends
+def spring(goal,z=.60,w=20.):                                         # follows goal, runs a little past it and settles
+    x,v,out=goal[0],0.,[]
+    for g in goal:
+        for _ in range(16): v+=(w*w*(g-x)-2*z*w*v)/960; x+=v/960
+        out.append(x)
+    return np.array(out)
+BEAT=60*60/156
+def profile(m,n):
+    """progress 0..1 for each picture, and where the camera is at rest at the start and at the end"""
+    f=np.arange(n); k=2+BEAT*float(m[-1]) if m[-1].isdigit() else 0
+    if m=="hold": return np.zeros(n),0,n
+    if m=="pop": return np.zeros(n),0,n
+    if m in("drift","tight"): return f/max(n-1,1),0,n
+    if m=="glide": return jerk(f/(.76*n)),1,int(n*.76)
+    if m=="ease": return jerk((f-.02*n)/(.88*n)),1,int(n*.90)
+    if m=="snap": return .93*spring(jerk((f+3)/12))+.07*f/n,1,min(28,n-8)
+    if m[:4]=="rush": return spring(jerk((f-k)/11)),int(k),int(min(k+28,n-8))
+    if m[:4]=="jolt": return spring((f>=k)*1.,.62,48.),int(k),int(min(k+8,n-6))
 def build(J):
     J=[J[n] for n in NAMES]; out=np.zeros((N,8)); notes=[]
     for k,s in enumerate(shots):
-        a,b=s["a"],s["b"]; n=b-a; t=np.arange(n)/max(n-1,1)
-        if s["move"]=="ease": t=t*t*(3-2*t)
-        if s["move"]=="snap": t=1-(1-t)**4
+        a,b=s["a"],s["b"]; n=b-a; t,r0,r1=profile(s["move"],n)
         lerp=lambda p:p[0]+(p[1]-p[0])*t
         H,az,el=lerp(s["H"]),np.radians(lerp(s["az"])),np.radians(lerp(s["el"])); mm=s["mm"][0]*(s["mm"][-1]/s["mm"][0])**t; th=12/mm
         ids=[FULL[c] for c in s["who"]]; seg=[j[a:b] for j in J]
-        full=s["mode"] in("full","wide"); sig=36 if full else 4 if s["move"]=="tight" else 9 if s["move"]=="track" else 20
+        full=s["mode"] in("full","wide"); sig=36 if full else 4 if s["move"]=="tight" else 12
         pts=[]
         if full:
             for i in ids:
@@ -96,24 +114,39 @@ def build(J):
             i=ids[0]; hd=smooth(seg[i][:,3:6],sig); f=smooth(seg[i][:,18:21],sig)
             pts=[seg[i][:,3:6]+[0,.24,0], seg[i][:,3:6]+[0,-.1,0]]
         scale=.72 if s["mode"]=="full" else 1.
+        def key(p):                                                  # two keyframes and the curve between them
+            if s["move"] in("hold","pop"): return np.repeat(p.mean(0)[None],n,0)
+            if s["move"]=="drift": A,B=p[:n//3].mean(0),p[-(n//3):].mean(0)
+            else: A,B=p[:max(r0,6)].mean(0),p[min(r1,n-6):].mean(0)
+            return A+(B-A)*t[:,None]
+        follow=s["move"]=="tight"
         while True:
             h=H*scale
-            if full: c2=c.copy(); c2[:,1]=.88
+            if full: c2=c.copy() if follow else key(c); c2[:,1]=.88
             else:
-                right=np.stack([-np.cos(az),0*az,np.sin(az)],1); side=(f*right).sum(1)
+                hk,fk=(hd,f) if follow else (key(hd),key(f))
+                right=np.stack([-np.cos(az),0*az,np.sin(az)],1); side=(fk*right).sum(1)
                 lead=(.13 if s["mode"]!="ots" else -.10)*h*np.clip(side,-1,1)
-                c2=hd+right*lead[:,None]; c2[:,1]=hd[:,1]+.27-h*.43
+                c2=hk+right*lead[:,None]; c2[:,1]=hk[:,1]+.27-h*.43
                 if s["mode"]=="rise":
-                    q=np.clip((np.arange(n)-46)/24,0,1); q=q*q*q*(q*(6*q-15)+10); c2[:,1]=.30*(1-q)+c2[:,1]*q; pts=[]
+                    q=t; c2[:,1]=.30*(1-q)+c2[:,1]*q; pts=[]
             d=h/2/th; d=np.broadcast_to(d,(n,)); eye=c2+np.stack([np.sin(az)*np.cos(el),np.sin(el),np.cos(az)*np.cos(el)],1)*d[:,None]; eye[:,1]=np.maximum(eye[:,1],.22)
             fw=c2-eye; fw/=np.linalg.norm(fw,axis=1)[:,None]; rt=np.cross(np.array([0,1.,0]),fw); rt/=np.linalg.norm(rt,axis=1)[:,None]; up=np.cross(fw,rt)
             U=V=0; 
             for p in pts:
                 q=p-eye; z=(q*fw).sum(1); u=(q*rt).sum(1)/z/th/(16/9); v=(q*up).sum(1)/z/th; U=max(U,np.abs(u).max()); V=max(V,np.abs(v).max())
-            if (U<.92 and V<.92) or scale>2.2: break
+            if U<.94 and V<.94: break
+            if scale>(1.12 if s["mode"]!="full" else 1.25) and not follow: follow=True; scale=.72 if s["mode"]=="full" else 1.; continue
+            if scale>2.2: break
             scale*=1.02
         fv=np.degrees(2*np.arctan(12/mm))
-        if s["move"]=="punch": fv=fv*(1+.40*np.clip(1-np.arange(n)/14,0,1)**3)
+        if s["move"]=="pop":
+            fv=fv*(1+.40*(1-spring(np.r_[0,np.ones(n-1)],.62,15.)))
+            m=np.arange(n)/2; rng=np.random.default_rng(k); ks=rng.uniform(-1,1,(n//2+2,2)); q=np.stack([np.interp(m,np.arange(len(ks)),ks[:,x]) for x in(0,1)],1)
+            q*=(.011*h*np.exp(-np.arange(n)/7))[:,None]; c2=c2+rt*q[:,:1]+up*q[:,1:]          # a key every two pictures, gone in a third of a second
+        if full: FOCUS[a:b]=d
+        else: FOCUS[a:b]=smooth((((hd if follow else seg[ids[0]][:,3:6])-eye)*fw).sum(1)[:,None],4)[:,0]
+        s["follow"]=follow
         ro=ROLL.get(s["bar"],(0,0)); out[a:b]=np.c_[eye,c2,fv,ro[0]+(ro[1]-ro[0])*t]
         # blocked: somebody else's body between lens and her
         blocked=0
@@ -130,6 +163,7 @@ def build(J):
         spd=np.linalg.norm(np.diff(eye,axis=0),axis=1).max()*60
         s.update(scale=scale,blocked=blocked)
         nt=[]
+        if follow: nt.append("follows her")
         if scale>1.25: nt.append(f"widened x{scale:.2f}")
         if blocked>.02: nt.append(f"BLOCKED {blocked:.0%}")
         if near<.7: nt.append(f"near {near:.2f} m")
@@ -150,4 +184,4 @@ def fx_at(i,cam):
     st=[v for b,v in STRENGTH if i>=(0 if b==1 else fr(f"{b}.1"))][-1]
     f=float(np.linalg.norm(c[:3]-c[3:6])); mm=12/math.tan(math.radians(c[6]/2))
     stop=STOP.get(s["bar"],2.8 if mm>86 else 1.8)
-    return (st,0.,f,1) if s["mode"] in("full","wide") else (st,mm/1000/stop,max(f-.06,.4),48)
+    return (st,0.,f,1) if s["mode"] in("full","wide") else (st,mm/1000/stop,max(float(FOCUS[i])-.06,.4),48)
