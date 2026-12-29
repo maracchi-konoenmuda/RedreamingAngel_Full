@@ -8,6 +8,24 @@
 #include <string.h>
 
 
+/* ---- Which bones ---- */
+
+bool moves_trunk(const char *bone) { return strstr(bone, "_Chest") || strstr(bone, "Spine") || name_ends(bone, "Neck") || strstr(bone, "_Pelvis") || name_ends(bone, "Pelvis"); }
+bool moves_upper_arm(const char *bone) { return name_ends(bone, "UpperArm") || strstr(bone, "_UpArm"); }
+bool moves_arm(const char *bone)
+{
+    static const char *const ON_BODY[] = { "UpperArm", "Forearm", "Hand", "Finger" }, *const HANGS_ON_IT[] = { "_UpArm", "_ForeArm", "_Forearm", "_Elbow", "_Finesse", "_Wristband" };    /* _Finesse: at the wrist; cuffs hang on it */
+    const char *name = name_on_body(bone);
+    for (int i = 0; i < _countof(ON_BODY); i++) if (name && strlen(name) > 2 && !strncmp(name + 2, ON_BODY[i], strlen(ON_BODY[i]))) return true;    /* behind L or R */
+    for (int i = 0; i < _countof(HANGS_ON_IT); i++) {
+        const char *at = strstr(bone, HANGS_ON_IT[i]);
+        if (at && at - bone >= 2 && at[-2] == '_' && (at[-1] == 'L' || at[-1] == 'R')) return true;
+    }
+    return false;
+}
+
+double arm_may_be_in(bool is_upper, double of_chest) { return !is_upper ? 0.001 : of_chest < 0.3 ? 0.017 : 0.03; }
+
 /* ---- Which triangles ---- */
 
 static const double CARRIED = 0.5;           /* of 1; what the bones carry more of is of that part */
