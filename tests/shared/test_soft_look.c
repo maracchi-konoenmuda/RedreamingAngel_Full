@@ -3,7 +3,7 @@
  * Out:    ends with 1 if anything is wrong. With --measures it also says what was measured
  *
  * If one of these fails, she is drawn otherwise than she was. That may be right, but only the owner can say so: then the numbers here go along.
- * Not judged yet: those of a dancer drawn in large triangles, whose deepest dents are by 0.4 and 2 mm less since a column counts once for a spot; what was accepted is 36.275 and 72.825 mm. */
+ * The owner saw the look with these numbers in the whole dance and accepted it on the same day. Before, a column could count several times for a spot: dents in large triangles were 0.4 and 2 mm deeper. */
 #include <windows.h>
 #undef far                                                   /* words of 16-bit Windows */
 #undef near
