@@ -13,10 +13,10 @@
 #include <string.h>
 
 static const float STUCK = 0.001f;                           /* m; so much of an arm may be left in her, or flesh be behind her bones: an arm is held off her by about as much */
-static const float BETTER = 0.7f;                            /* of what is left in: if a fresh beginning leaves more than that, she does not leap for it */
+static const float BETTER = 0.85f;                           /* of what is left in: if a fresh beginning leaves more than that, she does not leap for it */
 static const float CRUMPLED = 0.1f;                          /* of her volume: nor for one that loses so much more of it. Drawn back far, she may come out of it in folds */
 static const float WORSE = 1.5f;                             /* times as much as at the last try: then it is worth another at once. So an arm that sweeps by brings some few tries, and no more */
-enum { SELDOM = 12 };                                        /* frames until the next try if it gets no worse: a beginning takes as long as some twenty frames */
+enum { SELDOM = 4 };                                         /* frames until the next try if it gets no worse. A beginning takes as long as some twenty frames; but an arm that swings by is free again within ten, and until then she would lie wrong */
 
 struct follows {
     const struct flesh_of *of;
