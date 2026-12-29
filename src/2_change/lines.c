@@ -256,7 +256,7 @@ static void work_on(struct lines *l, int dancer)
     bool *others = l->others[dancer], any = had > 0;
     for (int i = 0; i < l->asked_count; i++) any |= is_for(&l->asked[i], dancer);
     l->failed_at[dancer] = -1;
-    for (int o = 0; (any || l->keeps) && !l->works[dancer][o].goes.places && o < outfits; o++) begin_work(l, dancer, o);
+    for (int o = 0; (any || l->keeps) && o < outfits && !l->works[dancer][o].goes.places; o++) begin_work(l, dancer, o);
     for (; k < l->asked_count && same < had; k++) {      /* what stands before the first line that is another one stays as it is */
         if (!is_for(&l->asked[k], dancer)) continue;
         if (!same_line(&l->asked[k], &was[same].asked)) break;

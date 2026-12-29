@@ -100,7 +100,12 @@ static bool solve(struct call *c, char *why)
     if (!at_work_again(&work, c->more, why)) return false;    /* they come behind all others, as these now are */
     if (!numbers_find(&work, lines, c->solve_count, &found, why)) return false;
     strcpy_s(more, sizeof more, c->more);
-    for (int k = 0; k < found.count; k++) { say("%s\n", found.lines[k]); strcat_s(more, sizeof more, found.lines[k]); strcat_s(more, sizeof more, "\n"); }
+    for (int k = 0; k < found.count; k++) {
+        if (strlen(more) + strlen(found.lines[k]) + 2 > sizeof more) return refuse(why, "the lines that are tried are too long.");
+        say("%s\n", found.lines[k]);
+        strcat_s(more, sizeof more, found.lines[k]);
+        strcat_s(more, sizeof more, "\n");
+    }
     say("%s\n%d ways were tried in %.0f ms\n", found.says, found.tried, (omp_get_wtime() - began) * 1000);
     strcpy_s(c->more, sizeof c->more, more);
     return true;
@@ -171,8 +176,12 @@ static int call(const wchar_t *name, int count, wchar_t **word)
         wcscat_s(words, CALL_ROOM, L"\n");
     }
     if (!words[0]) wcscpy_s(words, CALL_ROOM, L"\n");
-    while ((pipe = CreateFileW(name, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL)) == INVALID_HANDLE_VALUE)
-        if (GetLastError() != ERROR_PIPE_BUSY || !WaitNamedPipeW(name, WAITS)) { printf("None is open for this text. Open one: build\\wish.exe --open --dance <the text of the dance that was carried over> --text <your text> <section>\n"); return 1; }
+    for (int gone = 0; (pipe = CreateFileW(name, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL)) == INVALID_HANDLE_VALUE;) {
+        enum { LOOKS = 15, BETWEEN_MS = 20 };                /* between two calls it is not there for a moment */
+        const DWORD because = GetLastError();
+        if (because == ERROR_FILE_NOT_FOUND && gone++ < LOOKS) { Sleep(BETWEEN_MS); continue; }
+        if (because != ERROR_PIPE_BUSY || (!WaitNamedPipeW(name, WAITS) && GetLastError() != ERROR_FILE_NOT_FOUND)) { printf("None is open for this text. Open one: build\\wish.exe --open --dance <the text of the dance that was carried over> --text <your text> <section>\n"); return 1; }
+    }
     SetNamedPipeHandleState(pipe, &mode, NULL, NULL);
     const bool answered = WriteFile(pipe, words, (DWORD)(wcslen(words) * sizeof *words), &size, NULL) && ReadFile(pipe, said, sizeof said - 1, &size, NULL) && size > 0;
     CloseHandle(pipe);
@@ -206,6 +215,7 @@ int wmain(int count, wchar_t **word)
         else if (!wcscmp(word[i], L"--text") && i + 1 < count) text = word[++i];
         else if (opens) right = anew_take_word(&words, count, word, &i);
         else if (left < _countof(rest)) rest[left++] = word[i];
+        else { printf("This is too long.\n"); return 1; }
     }
     if (!right || !text || (opens && !words.section)) {
         printf("wish --open --text <file> --dance <file> [--data <folder>] [--frames <first>-<last>] <section>\n  stays open for whoever writes lines \"change\" in that text; the dance is the one that carry.exe made\n"

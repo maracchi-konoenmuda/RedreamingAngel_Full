@@ -111,6 +111,47 @@ static void only_what_is_touched(void)
     check(wish("") == 0 && says_frames(&first, &last) && first > 430 && last < 460 && !strstr(said, "turn 10 up"), "and is gone the next time");
 }
 
+/* The text that is written in, with other words in one place. */
+static void put_otherwise(const char *lines, const char *was, const char *is)
+{
+    static char text[72 << 10], other[72 << 10];
+    put_text(lines, "work.txt");
+    FILE *file = fopen(HERE_NARROW "\\work.txt", "rb");
+    text[fread(text, 1, sizeof text - 1, file)] = 0;
+    fclose(file);
+    char *at = strstr(text, was);
+    check(at != NULL, "what is put otherwise is there");
+    if (!at) return;
+    *at = 0;
+    const int size = sprintf_s(other, sizeof other, "%s%s%s", text, is, at + strlen(was));
+    file = fopen(HERE_NARROW "\\work.txt", "wb");
+    fwrite(other, 1, size, file);
+    fclose(file);
+}
+#define OKAYISH "okayish Two"
+#define ACCEPTED_NOW "accepted Two"
+
+static void other_lines_of_the_text(void)
+{
+    of_her[LINDVERNE] = "foot 300-320 left stands\n";
+    put_text(HIPS TURNS, "work.txt");
+    of_her[LINDVERNE] = "";
+    check(wish("") == 1 && strstr(said, "carry it over again"), "a line that carrying over goes by is not taken in silence");
+    put_otherwise(HIPS TURNS, OKAYISH, ACCEPTED_NOW);
+    check(wish("") == 1 && strstr(said, "open it again"), "nor that a section is accepted by now");
+    put_text(HIPS TURNS, "work.txt");
+    check(wish("") == 0, "and with the text as it was it goes on");
+}
+
+/* The text that is written in says what is accepted, and not the one that was carried over. */
+static void accepted_stays(void)
+{
+    put_otherwise("", OKAYISH, ACCEPTED_NOW);
+    check(open_it(""), "a section that is accepted meanwhile opens");
+    check(wish("--line \"change 330-400 Lindverne left-arm turn 10 left comes 16 goes 14\"") == 1 && strstr(said, "is accepted"), "but nothing in it is changed");
+    close_it();
+}
+
 static void says_what_cannot_be(void)
 {
     put_text(HIPS "change 330-400 Lindverne left-arm turn 170 left comes 1 goes 1\n" TURNS, "work.txt");
@@ -137,7 +178,9 @@ int main(void)
     a_steady_line_over_it();
     only_what_is_touched();
     says_what_cannot_be();
+    other_lines_of_the_text();
     close_it();
+    accepted_stays();
     printf("%d right, %d wrong\n", passed, failed);
     return failed > 0;
 }

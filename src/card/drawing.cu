@@ -11,6 +11,7 @@
 
 enum { FINER = 2, SPOTS = FINER * FINER };    /* spots across and down in each pixel */
 enum { FIGURE_AT = 28 };                     /* the number of a triangle has that of its dancer above these bits */
+static constexpr float NEAREST = 0.05f;          /* m from the camera; nothing nearer is drawn */
 static constexpr float FURTHEST = 64;            /* m; as far as anything is seen */
 
 struct placed { float3 at, faces; };
@@ -90,7 +91,7 @@ static __device__ struct seen_triangle see(const struct there_figure &f, const s
     for (int k = 0; k < 3; k++) {
         const float3 at = f.placed[(size_t)tile.pose * f.points + t.corners[k]].at;
         const float far = along(tile.camera[2], at) + tile.camera[2][3];
-        if (!(far > 0.05f && far < FURTHEST)) return s;
+        if (!(far > NEAREST && far < FURTHEST)) return s;
         s.near[k] = 1 / far;
         s.x[k] = (along(tile.camera[0], at) + tile.camera[0][3]) * s.near[k] * FINER;
         s.y[k] = (along(tile.camera[1], at) + tile.camera[1][3]) * s.near[k] * FINER;
@@ -173,7 +174,7 @@ static __device__ unsigned char as_byte(float light)    /* as a screen wants it 
 }
 
 struct color_question {
-    struct there_figure figures[8];
+    struct there_figure figures[8];          /* more than ever dance; figures_draw refuses if there are more */
     const struct sheet_tile *tiles;
     int wide, high;                          /* of pixels */
     const unsigned long long *nearest;
@@ -205,6 +206,7 @@ struct color_question {
         const float3 to_eye = unit(of_three(tiles[tile].eye) - at), up = make_float3(0, 1, 0);
         const bool from_behind = dot(faces, to_eye) < 0;
         faces = unit(from_behind ? faces * -1 : faces);
+        /* The light comes from above and beside whoever looks, so that a form is seen from every side; it falls off softly, and never to nothing, as all has to be told apart. */
         const float3 to_light = unit(to_eye + up * 0.8f + cross(up, to_eye) * 0.5f);
         const float falls = fminf(fmaxf((dot(faces, to_light) - 0.25f) / 0.2f, 0), 1);
         float light = 0.55f + 0.45f * falls * falls * (3 - 2 * falls);

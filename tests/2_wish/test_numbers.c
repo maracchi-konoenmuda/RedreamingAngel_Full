@@ -129,9 +129,11 @@ static void no_arm_into_her(void)
     close_it();
 }
 
+#define LONG_NOTHING "                                                                                              "
 static void what_cannot_be_found(void)
 {
     static const struct { const char *line, *because, *what; } NOT[] = {
+        { "change 330-400 Eldreda left-arm turn ? left comes 16 goes 14" LONG_NOTHING LONG_NOTHING, "too long", "a line that has no room for its numbers" },
         { "change 330-400 Eldreda left-arm turn?left comes 16 goes 14", "by itself", "a ? within a word" },
         { "change 330-400 Eldreda hands fingers ?", "can be found for", "a kind without numbers that the video shows" },
         { "change 330-400 all left-arm turn ? left comes 16 goes 14", "one dancer", "more than one dancer" },
@@ -141,7 +143,7 @@ static void what_cannot_be_found(void)
     dance_in_video("change 460-480 Eldreda head turn 1 up comes 5 goes 5\n");
     check(open_it(""), "it opens");
     for (int i = 0; i < _countof(NOT); i++) {
-        char words[256];
+        char words[512];
         sprintf_s(words, sizeof words, "--solve \"%s\"", NOT[i].line);
         const int code = wish(words);
         if (!strstr(said, NOT[i].because)) printf("  %s", said);

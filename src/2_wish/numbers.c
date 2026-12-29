@@ -6,7 +6,7 @@
  * Each try carries the lines out by the very code that carries them out later, so no try can promise what the line then does not do: how far her joints bend, that feet stand and that nothing jumps is seen to
  * there. All frames count at once. How all of them go with each number is tried side by side on all cores; that gives one small system of equations, whose answer is tried in several lengths, side by side too, and
  * so on until nothing gets better. It begins at nothing, and at the best of many wild guesses, as an arm may come to a place by two ways. A try takes a few milliseconds and there are some hundred of them: no work
- * for the graphics card (docs/adr/0010-all-frames-at-once-on-the-card.md: what a few hundred sums settle stays in C). But whether an arm lies in her as she is drawn is asked of thousands of points against thousands
+ * for the graphics card (docs/adr/0010-all-frames-at-once-as-matrices.md: what a few hundred sums settle stays in C). But whether an arm lies in her as she is drawn is asked of thousands of points against thousands
  * of triangles, so all tries that go side by side ask that together, in one question to the card. */
 #include "numbers.h"
 #include "arms_in.h"
@@ -30,7 +30,7 @@ static const struct { const char *form; double begins, least, most, step, about;
     [METRES] = { "%.3f", 0, -0.6, 0.6, 0.01, 0.1 }, [DEGREES_OF] = { "%.1f", 0, -120, 120, 2, 30 }, [FRAMES_OF] = { "%.0f", 12, 2, 60, 2, 10 }, [SHARES] = { "%.2f", 1, 0, 3, 0.05, 0.5 },
 };
 static const double ROLLS_MOST = 40;                         /* degrees; a foot rolls only the way that is said, and not further */
-enum { MOST_WANTED = 64 };
+enum { MOST_WANTED = 64, LONGEST_NUMBER = 12 };              /* letters, with the closing 0 */
 struct sought { int sort; double begins, least, most; };
 
 struct search {
@@ -57,6 +57,9 @@ static bool take_wanted(struct search *s, const char *line, char *why)
 {
     char words[CHANGE_ROOM], kind[16] = "", before[32] = "", *rest = NULL;
     int nth = 0;
+    size_t room = strlen(line) + LONGEST_NUMBER;
+    for (const char *c = line; *c; c++) if (*c == '?') room += LONGEST_NUMBER;
+    if (room >= CHANGE_ROOM) return refuse(why, "this line is too long with its numbers: \"%s\".", line);
     strcpy_s(words, sizeof words, line);
     for (char *word = strtok_s(words, " ", &rest); word; word = strtok_s(NULL, " ", &rest), nth++) {
         if (nth == 3) strcpy_s(kind, sizeof kind, strlen(word) < sizeof kind ? word : "");
@@ -77,7 +80,7 @@ static bool take_wanted(struct search *s, const char *line, char *why)
 static void write_line(const struct search *s, int nth, const double *x, int *at, char to[CHANGE_ROOM])
 {
     size_t used = 0;
-    for (const char *c = s->lines[nth]; *c && used + 12 < CHANGE_ROOM; c++) {
+    for (const char *c = s->lines[nth]; *c && used + LONGEST_NUMBER < CHANGE_ROOM; c++) {
         if (*c != '?') { to[used++] = *c; continue; }
         double v = x[*at];
         char said[32];
@@ -226,6 +229,10 @@ static void try_all(const struct search *s, const double *x, int count, struct t
 
 enum { ROUNDS_MOST = 12, LENGTHS = 12, WILD = 32, FOLLOWED = 2 };    /* rounds; steps that are tried side by side; guesses, and how many of them are followed */
 static const double HARDLY_BETTER = 0.002;                   /* of all that is wrong */
+static const double EACH_LENGTH = 4;                         /* so many times as careful is one step as the one before it; */
+enum { AS_CAREFUL = 6 };                                     /* and this one weighs care as much as what is wrong: some are bolder, as many more careful */
+static const double LEAST_WAY = 1e-6, NEVER_NOTHING = 1e-9;  /* for a number that changes nothing: the system still has an answer, and leaves it where it is */
+static const double WILD_BY = 1.3, WILD_FRAMES_BY = 0.6;     /* of what is usual of its sort; frames less, or most guesses would be cut off at the least that can be */
 
 static double held_in(const struct sought *w, double x) { return fmin(fmax(x, w->least), w->most); }
 
@@ -269,11 +276,11 @@ static void follow(const struct search *s, double *x, struct tried *best, int *t
             for (int m = 0; m <= k; m++) { double sum = 0; for (int i = 0; i < lefts; i++) sum += ways[(size_t)k * lefts + i] * ways[(size_t)m * lefts + i]; whole[k * n + m] = whole[m * n + k] = sum; }
         }
         for (int l = 0; l < LENGTHS; l++) {                  /* the more careful the shorter, and the more along what is wrongest */
-            const double careful = pow(4, l - 6);
+            const double careful = pow(EACH_LENGTH, l - AS_CAREFUL);
             double *to = many + (size_t)l * n;
             memcpy(a, whole, (size_t)n * n * sizeof *a);
             memcpy(to, back, n * sizeof *to);
-            for (int k = 0; k < n; k++) a[k * n + k] += careful * fmax(whole[k * n + k], 1e-6) + 1e-9;
+            for (int k = 0; k < n; k++) a[k * n + k] += careful * fmax(whole[k * n + k], LEAST_WAY) + NEVER_NOTHING;
             const bool can = solve_small(a, to, n);
             for (int k = 0; k < n; k++) to[k] = held_in(&s->wanted[k], x[k] + (can ? to[k] * SORT[s->wanted[k].sort].about : 0));
         }
@@ -304,7 +311,7 @@ static bool search(const struct search *s, double *best_x, struct tried *best, i
     uint32_t seed = 1;
     for (int i = 0; i < WILD; i++) for (int k = 0; k < n; k++) {    /* the first is none: there she is as she is now */
         const struct sought *w = &s->wanted[k];
-        x[i * n + k] = i ? held_in(w, w->begins + (2 * chance(&seed) - 1) * (w->sort == FRAMES_OF ? 0.6 : 1.3) * SORT[w->sort].about) : w->begins;
+        x[i * n + k] = i ? held_in(w, w->begins + (2 * chance(&seed) - 1) * (w->sort == FRAMES_OF ? WILD_FRAMES_BY : WILD_BY) * SORT[w->sort].about) : w->begins;
     }
     const int guesses = n ? WILD : 1;
     try_all(s, x, guesses, t);
@@ -330,6 +337,7 @@ static bool search(const struct search *s, double *best_x, struct tried *best, i
 
 /* ---- What is said of it ---- */
 
+static const double NOT_MOVED = 0.002;                       /* m, at the most in any frame: such a joint is not told of */
 /* How far off the joints are on average that go otherwise, cm; and how deep she is in somebody at the most. */
 static void say_how_near(const struct search *s, const struct tried *was, const struct tried *is, char *to, size_t room)
 {
@@ -349,7 +357,7 @@ static void say_how_near(const struct search *s, const struct tried *was, const 
             sums[1] += hypot(b[0], b[1]);
             moved = fmax(moved, hypot(a[0] - b[0], a[1] - b[1]));
         }
-        if (moved < 0.002) continue;
+        if (moved < NOT_MOVED) continue;
         used += sprintf_s(to + used, room - used, "%s%s %.1f cm, was %.1f, seen in %d of %d frames", used ? "; " : "", BESIDE_NAMES[k], sums[1] / counts / shown * 100, sums[0] / counts / shown * 100, shown, n);
     }
     if (!used) used += sprintf_s(to, room, "no joint that the video shows goes otherwise");

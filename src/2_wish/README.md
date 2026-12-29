@@ -21,8 +21,9 @@ It is quick because it works out only what a new wording touches:
 
 **The numbers** of a line can be found instead of guessed: with `--solve` a `?` stands wherever one is looked for, for `turn`, `place` and `roll`, and behind `comes`, `goes` and `by`. It answers with the finished lines, with how far off the dancer in the video she is with them and was without them, and with how deep an arm is in a body; the pictures and `--into` then show her with them. Whoever works puts the lines into the text. All lines of one call are for one dancer, and are solved together. A line without a `?` is only judged. Things to know:
 
-- Each try carries the lines out by the code that carries them out later. So no joint bends further than it can, feet stand, and what it says is what the line does. Some hundred tries are made, side by side on all cores, over all asked frames at once. The graphics card is asked how deep her arms are in her as she is drawn, for all tries together (ADR 0010).
-- Head, shoulders, hips and legs count by how they go otherwise than usual, and not by where they are: that she stands elsewhere, or leans a little all the time, is for other lines. The dancers in the video wander off slowly while ours may stand; that is taken out too.
+- Each try carries the lines out by the code that carries them out later. So no joint bends further than it can, feet stand, and what it says is what the line does. Some hundred tries are made, side by side on all cores, over all asked frames at once. The graphics card is asked how deep her arms are in her as she is drawn, for all tries together (ADR 0010). They ask that of 24 frames at most, evenly spread; what is said at the end goes by every frame, so an arm that is in her between them is told.
+- How far off she is said to be is before the weight is worked out again with the new lines. The pictures are after it, so they may differ a little.
+- Head, shoulders, hips and legs count by how they go otherwise than usual, and not by where they are: that she stands elsewhere, or leans a little all the time, is for other lines. The dancers in the video wander off slowly while ours may stand; that is taken out too. What is usual is learned from the asked frames and 60 beside them on both sides. So what she is to hold through nearly all of a long stretch would count as usual: ask for shorter ones.
 - How far away from the camera something is counts a fifth, as nobody sees it well in one picture.
 - It brings her to where the dancer's joints were read, and no further. A move that was meant larger than it is in the video has to be said in numbers.
 - Which kinds of lines, which frames, and how fast they come and go is for whoever asks. Fingers and palms were not read; they are said in words as before.
@@ -34,7 +35,7 @@ It is quick because it works out only what a new wording touches:
 - Hair, cloth, and arms in clothes are as they were in the dance that was carried over: they are only right in what `make.exe` makes. The outfit is the default one.
 - They need the graphics card and ffmpeg.
 
-If other lines than `change` and `shape` were changed since the dance was carried over, it says so and does not open.
+If other lines than `change` and `shape` were changed since the dance was carried over, it says so and does not open; changed while it is open, the call is refused. What the text says is accepted stays as it is, and if that is changed meanwhile, it has to be opened again.
 
 | File | What it does |
 |---|---|

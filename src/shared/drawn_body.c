@@ -24,7 +24,9 @@ bool moves_arm(const char *bone)
     return false;
 }
 
-double arm_may_be_in(bool is_upper, double of_chest) { return !is_upper ? 0.001 : of_chest < 0.3 ? 0.017 : 0.03; }
+static const double SKIN_ON_SKIN = 0.001, UPPER_ARM_BESIDE = 0.017, UPPER_ARM_IN_CHEST = 0.03;    /* m */
+static const double HARDLY_ANY_CHEST = 0.3;  /* of 1 */
+double arm_may_be_in(bool is_upper, double of_chest) { return !is_upper ? SKIN_ON_SKIN : of_chest < HARDLY_ANY_CHEST ? UPPER_ARM_BESIDE : UPPER_ARM_IN_CHEST; }
 
 /* ---- Which triangles ---- */
 

@@ -27,6 +27,16 @@ static bool carried_by_the_same(const struct dance_text *a, const struct dance_t
            !memcmp(a->lost, b->lost, sizeof a->lost) && !memcmp(a->elsewheres, b->elsewheres, sizeof a->elsewheres) && !memcmp(a->holds, b->holds, sizeof a->holds);
 }
 
+/* Which frames are accepted is settled when the dance is opened: what was weighed then goes by it. */
+static bool frees_the_same(const struct at_work *w, const struct dance_text *text)
+{
+    const int length = (int)w->all.dancers[0].dances[0].clip.frames;
+    bool *is_free = free_frames(text, length);
+    const bool same = !memcmp(is_free, w->is_free, length * sizeof *is_free);
+    free(is_free);
+    return same;
+}
+
 /* The file with some more lines before its first dancer, under a name of its own for as long as it is read. */
 static bool with_more(const wchar_t *path, const char *more, wchar_t to[MAX_PATH], char *why)
 {
@@ -52,6 +62,9 @@ static bool read_text(struct at_work *w, const char *more, char *why)
     const struct dance_text *text = dance_text_open(more[0] ? tried : w->text, because);
     if (more[0]) DeleteFileW(tried);
     if (!text) return refuse(why, "%ls: %s", w->text, because);
+    const char *not = !carried_by_the_same(w->carried, text) ? "other lines than \"change\" and \"shape\" are not as they were when this dance was carried over: carry it over again first."
+        : w->is_free && !frees_the_same(w, text) ? "other frames are accepted than when it was opened: close it and open it again." : NULL;
+    if (not) { free((void *)text); return refuse(why, "%s", not); }
     if (w->all.text != w->carried) free((void *)w->all.text);
     w->all.text = w->lines.text = text;
     return true;
@@ -222,15 +235,14 @@ bool at_work_open(struct at_work *w, const struct anew_words *words, const wchar
     if (!anew_open(&w->all, words, L", wished", why)) return false;
     const struct frames of = { w->all.of.first + w->all.begins, w->all.of.last + w->all.begins };
     const int length = (int)w->all.dancers[0].dances[0].clip.frames, dancers = w->all.text->dancer_count;
-    w->is_free = free_frames(w->all.text, length);
-    for (int i = 0; i < dancers; i++) for (int o = 0; o < w->all.dancers[i].outfits; o++) tracks_begin(&tracks[i][o], &w->all.dancers[i].dances[o], o + 1 < w->all.dancers[i].outfits ? &w->all.dancers[i].dances[o + 1] : NULL);
-    if (!before_find(w->all.text, w->all.data, of, BEFORE_CHANGES, &pieces, why) || !before_put_back(&w->all, tracks, &pieces, w->is_free, why)) return false;
-    free(pieces.of);
     if (text && !result_path(text, w->text, why)) return false;
     if (!text) wcscpy_s(w->text, MOST_PATH, w->all.dance);
     w->carried = w->all.text;
     if (!read_text(w, "", why)) return false;
-    if (!carried_by_the_same(w->carried, w->all.text)) return refuse(why, "other lines than \"change\" and \"shape\" are not as they were when this dance was carried over: carry it over again first.");
+    w->is_free = free_frames(w->all.text, length);           /* by the text that is written in: what it says is accepted stays as it is */
+    for (int i = 0; i < dancers; i++) for (int o = 0; o < w->all.dancers[i].outfits; o++) tracks_begin(&tracks[i][o], &w->all.dancers[i].dances[o], o + 1 < w->all.dancers[i].outfits ? &w->all.dancers[i].dances[o + 1] : NULL);
+    if (!before_find(w->carried, w->all.data, of, BEFORE_CHANGES, &pieces, why) || !before_put_back(&w->all, tracks, &pieces, w->is_free, why)) return false;
+    free(pieces.of);
     lines_begin(&w->lines, w->all.text, w->all.dancers, w->all.begins, of, true);
     const double began = now_s();
     const bool right = lines_find(&w->lines, w->is_free, because) && lines_work(&w->lines, because);
