@@ -5,7 +5,7 @@
 #include "cage.h"
 #include "card.h"
 #include "dance_file.h"
-#include "drawn.h"
+#include "evened.h"
 #include "flesh.h"
 #include "memory.h"
 #include "place.h"
@@ -32,7 +32,7 @@ struct told {
     int left_frames, most_left_at, went_at;
     const char *most_left_by;                                /* the bone of the arm that is left in most; NULL if only that much is known */
     struct vector most_left_where;                           /* m, as the bone of her spine sees it that all goes by */
-    float most_left, let_down, went, least_volume, most_volume, smallest;    /* let_down: m, by drawn.c; went: m; so far a node went from one frame to the next at most, as the bone of her spine sees it, beyond what her bones carried it */
+    float most_left, went, least_volume, most_volume, smallest;    /* went: m; so far a node went from one frame to the next at most, as the bone of her spine sees it, beyond what her bones carried it */
 };
 
 /* ---- One dancer in one outfit ---- */
@@ -55,47 +55,52 @@ static void count_in(struct told *t, const struct cage *c, int frame, const stru
     const float left = deeper ? told->left_in : drawn->deep;
     t->left_frames += left > LEFT_IN_IS_TOLD;
     if (left > t->most_left) { t->most_left = left; t->most_left_at = frame; t->most_left_by = deeper || drawn->point < 0 ? NULL : cage_arm_bone(c, drawn->point); t->most_left_where = drawn->at; }
-    t->let_down = fmaxf(t->let_down, drawn->let_down);
     if (went > t->went) { t->went = went; t->went_at = frame; }
     t->least_volume = fminf(t->least_volume, told->volume);
     t->most_volume = fmaxf(t->most_volume, told->volume);
     t->smallest = fminf(t->smallest, told->smallest);
 }
 
-/* Frame after frame, from the first one in which an arm is near. From then on the flesh is never let go of: once nothing presses any more and it is at rest, a frame costs nearly nothing.
+/* Frame after frame. From the first one on in which an arm is near the flesh is never let go of: once nothing presses any more and it is at rest, a frame costs nearly nothing.
  * of: in frames of the dance. False if the card has failed: then all has to be done again, and flesh.c does it in C. */
 static bool work_out(const struct cage *c, const struct clip *clip, struct frames of, struct pressed_writer *to, struct told *t)
 {
     const int nodes = cage_nodes(c->flesh.size);
     float (*rest)[3] = room_for(nodes, sizeof *rest), (*arms)[3] = room_for((size_t)c->flesh.arm_points + 1, sizeof *arms), (*goes)[3] = room_for(nodes, sizeof *goes), (*were)[3] = room_for(nodes, sizeof *were);
+    struct flesh_told *told = room_for(max(of.last - of.first + 1, 0), sizeof *told);    /* of each frame, as they are evened some frames later */
     struct pose pose;
     struct flesh *flesh = NULL;
-    struct drawn *drawn = drawn_begin(c);
+    struct evened *evened = evened_begin(c);
+    struct drawn_told drawn;
     bool right = true, went_before = false;
+    int given = of.first;
     if (!pose_create(c->her, &pose)) stop_for_memory();
     *t = (struct told){ .least_volume = 1, .most_volume = 1, .smallest = 1 };
     for (int f = of.first; f <= of.last && right; f++) {
-        struct flesh_told told;
+        struct flesh_told *now = &told[f - of.first];
+        *now = (struct flesh_told){ .volume = 1, .smallest = 1 };
         pose_take(c->her, clip, f / (double)clip->rate, &pose);
         pose_place(c->her, (struct spot){ 0 }, &pose);
         cage_place(c, pose.places, rest, arms);
-        if (!flesh && !cage_is_touched(c, rest, arms)) continue;
-        const bool begins = !flesh;
         const struct flesh_asked asked = { rest, arms };
+        const bool begins = !flesh && cage_is_touched(c, rest, arms);
         if (begins) flesh = flesh_begin(&c->flesh);
-        right = begins ? flesh_start(flesh, &asked, goes, &told) : flesh_next(flesh, &asked, goes, &told);
+        if (flesh) right = begins ? flesh_start(flesh, &asked, goes, now) : flesh_next(flesh, &asked, goes, now);
         if (!right) break;
-        const struct drawn_told let_down = told.touching || any_goes(goes, nodes) ? drawn_let_down(drawn, pose.places, rest, arms, goes) : (struct drawn_told){ .point = -1 };
-        const bool any = any_goes(goes, nodes);
-        count_in(t, c, f, &told, &let_down, any, went_before, begins ? 0 : longest_of(goes, were, nodes));
-        pressed_write_frame(to, (uint32_t)f, goes);          /* what is wrong with it, pressed_write_end says */
-        memcpy(were, goes, nodes * sizeof *were);
-        went_before = any;
+        evened_take(evened, pose.places, rest, arms, flesh && (now->touching || any_goes(goes, nodes)) ? goes : NULL);
+        if (f == of.last) evened_over(evened);
+        while (evened_give(evened, goes, &drawn)) {
+            const bool any = any_goes(goes, nodes);
+            count_in(t, c, given, &told[given - of.first], &drawn, any, went_before, given == of.first ? 0 : longest_of(goes, were, nodes));
+            if (any) pressed_write_frame(to, (uint32_t)given, goes);    /* what is wrong with it, pressed_write_end says */
+            memcpy(were, goes, nodes * sizeof *were);
+            went_before = any, given++;
+        }
     }
     if (flesh) flesh_end(flesh);
-    drawn_end(drawn);
+    evened_free(evened);
     pose_free(&pose);
-    free(rest), free(arms), free(goes), free(were);
+    free(rest), free(arms), free(goes), free(were), free(told);
     return right;
 }
 

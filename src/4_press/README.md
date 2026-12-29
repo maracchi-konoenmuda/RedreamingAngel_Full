@@ -13,6 +13,7 @@
 2. **Flesh.** Each cell is cut into six pieces that push back when they are bent or lose volume, and more than in proportion the deeper they are pressed. The outermost layer hardly stretches, as cloth and skin do. Nodes are held to their places round her and up her: her clothes stay where they are, and flesh gives way inwards.
 3. **Arms.** Hands, arms and sleeves go to their places in small steps. After each step nothing may go further than half the way to what is near it (Divide and Truncate). So nothing ever goes through anything, and nothing has to be taken out again.
 4. **What is drawn.** Some drawn triangles are 3 cm wide and go straight across a dent. Where an arm would still show through one, the columns under it are let down a little more.
+5. **Over time.** Flesh that is worked out from one frame to the next does not know what comes: it trembles as an arm rubs along her, and leaps where one slips off a fold. But the whole dance is known. So each node takes the middle of six frames before and after, and columns go down softly before an arm comes.
 
 Each frame goes on from the one before, so where a dent lies hangs on how the arm came there. That is why a stretch cannot be cut into pieces that are worked on side by side: a piece that begins in the middle finds another dent. Why it is done this way at all: [ADR 0009](../../docs/adr/0009-flesh-is-worked-out-once.md).
 
@@ -35,5 +36,6 @@ For each dancer in each outfit: in how many frames something gives way, how far 
 | `flesh.c` | asks the card for the flesh, or works it out on all cores |
 | `flesh_lists.c` | lists cells, surface and edges before the first frame |
 | `drawn.c` | lets columns down where a drawn triangle is too wide for a dent |
+| `evened.c` | evens all of it over time |
 
 What decides stands in `src/shared/pressed_*.h`, for the card and for C.

@@ -1,11 +1,12 @@
 /* drawn.c: lets the flesh down a little further where what is drawn of her would still go through an arm, as her drawn triangles are too large to follow a dent.
  * In:     the cage, where nodes and arms are in a frame, and how far the nodes go by flesh.h
- * Out:    how far they go then; and how deep the arms still are in what is drawn, and where
+ * Out:    how far each column of nodes has to go down for that, and how far the nodes go then; and how deep the arms still are in what is drawn, and where
  * Test:   tests/4_press/test_drawn.c
  *
  * Her outermost layer has a node each centimetre and lies round an arm; but some of her drawn triangles are 3 cm wide, and such a one goes straight across a dent, and through what lies in it. So each
  * drawn triangle near an arm is looked at, and where a spot of the arm is behind it, the columns of nodes that carry it are let down, by the least that does it. A column is let down evenly from its
- * outermost node to her ribs, never further than flesh gives way there, never much further than those beside it, and never back at once: so nothing of this is seen as an edge or a jump. */
+ * outermost node to her ribs, never further than flesh gives way there, and never much further than those beside it: so nothing of this is seen as an edge. Each frame is looked at by itself;
+ * evened.c sees to it that nothing of it is seen as a jump. */
 #include "drawn.h"
 #include "both_ways.h"
 #include "goes_in.h"
@@ -21,7 +22,6 @@ static const double STEEP = 0.2;                             /* cosine; a triang
 static const float MOSTLY = 0.5f;                            /* of 1: a triangle is one of her trunk, or of cloth that hangs there, if each of its corners goes with that by more */
 static const double LEAVES = 0.07;                           /* of its thickness: so much of a column stays, or its cells would be flat */
 static const double SLOPE = 0.5;                             /* m let down for each m from one column to the next, at most */
-static const double COMES_BACK = 0.0015;                     /* m in a frame at most, once nothing asks for it any more */
 enum { LOOKS_AGAIN = 4, TURNS = 25 };                        /* so often it is looked at what is behind what; and so often each of these spots is seen to, one after another */
 enum { RUN = 16 };                                           /* triangles of an arm that are passed over together if they are far off */
 enum { ACROSS = 4 };                                         /* columns round a drawn point */
@@ -39,7 +39,7 @@ struct drawn {
     int runs;
     float (*carried)[3];                                     /* of each drawn point: where her bones have it, */
     struct vec *is, *out;                                    /* where it is then, and which way the column there goes, 1 long */
-    double *down, *was, *most;                               /* of each column: how far it is let down, in this frame and in the one before; and may be */
+    double *down, *most;                                     /* of each column: how far it is let down, and may be */
     struct vec *up;                                          /* of each column: which way it goes */
 };
 
@@ -105,14 +105,14 @@ struct drawn *drawn_begin(const struct cage *c)
     d->arm_boxes = room_for(c->flesh.arm_triangles, sizeof *d->arm_boxes), d->run_boxes = room_for(d->runs, sizeof *d->run_boxes);
     d->carried = room_for(d->points_in_all, sizeof *d->carried);
     d->is = room_for(d->points_in_all, sizeof *d->is), d->out = room_for(d->points_in_all, sizeof *d->out);
-    d->down = room_for(columns, sizeof *d->down), d->was = room_for(columns, sizeof *d->was), d->most = room_for(columns, sizeof *d->most), d->up = room_for(columns, sizeof *d->up);
+    d->down = room_for(columns, sizeof *d->down), d->most = room_for(columns, sizeof *d->most), d->up = room_for(columns, sizeof *d->up);
     return d;
 }
 void drawn_end(struct drawn *d)
 {
     if (!d) return;
     carried_free(&d->points);
-    free(d->all), free(d->triangles), free(d->arm), free(d->arm_boxes), free(d->run_boxes), free(d->carried), free(d->is), free(d->out), free(d->down), free(d->was), free(d->most), free(d->up);
+    free(d->all), free(d->triangles), free(d->arm), free(d->arm_boxes), free(d->run_boxes), free(d->carried), free(d->is), free(d->out), free(d->down), free(d->most), free(d->up);
     free(d);
 }
 
@@ -285,11 +285,12 @@ static void even_down(struct drawn *d, const float (*rest)[3])
     }
 }
 
-struct drawn_told drawn_let_down(struct drawn *d, const struct matrix *places, const float (*rest)[3], const float (*arms)[3], float (*goes)[3])
+int drawn_columns(const struct drawn *d) { return d->c->flesh.size.wide * d->c->flesh.size.high; }
+
+struct drawn_told drawn_look(struct drawn *d, const struct matrix *places, const float (*rest)[3], const float (*arms)[3], const float (*goes)[3], double *down)
 {
     const struct cage *c = d->c;
-    const struct cage_size s = c->flesh.size;
-    const int columns = s.wide * s.high;
+    const int columns = drawn_columns(d);
     struct drawn_told told = { .point = -1 };
     double *before = room_for(columns, sizeof *before);
     struct matrix *seen = seen_from(c->her, places, c->trunk);
@@ -297,7 +298,7 @@ struct drawn_told drawn_let_down(struct drawn *d, const struct matrix *places, c
     free(seen);
     place_arms(d, arms);
     find_columns(d, rest, goes);
-    for (int n = 0; n < columns; n++) d->down[n] = fmin(fmax(d->was[n] - COMES_BACK, 0), d->most[n]);
+    memset(d->down, 0, columns * sizeof *d->down);
     for (int look_nth = 0; look_nth <= LOOKS_AGAIN; look_nth++) {
         int count;
         place_points(d, goes);
@@ -319,15 +320,18 @@ struct drawn_told drawn_let_down(struct drawn *d, const struct matrix *places, c
         even_down(d, rest);
         free(behind);
     }
-    for (int n = 0; n < columns; n++) {
-        told.let_down = fmaxf(told.let_down, (float)d->down[n]);
-        for (int z = 1; z < s.deep && d->down[n] > 0; z++) {
-            const double by = d->down[n] * z / (s.deep - 1);
-            float *node = goes[n + z * columns];
-            node[0] -= (float)(d->up[n].x * by), node[1] -= (float)(d->up[n].y * by), node[2] -= (float)(d->up[n].z * by);
-        }
-        d->was[n] = d->down[n];
-    }
+    for (int n = 0; n < columns; n++) down[n] = d->down[n], told.let_down = fmaxf(told.let_down, (float)down[n]);
     free(before);
     return told;
+}
+
+void drawn_let_down(struct drawn *d, const float (*rest)[3], const double *down, float (*goes)[3])
+{
+    const int columns = drawn_columns(d), deep = d->c->flesh.size.deep;
+    find_columns(d, rest, goes);
+    for (int n = 0; n < columns; n++) for (int z = 1; z < deep; z++) {
+        const double by = fmin(down[n], d->most[n]) * z / (deep - 1);
+        float *node = goes[n + z * columns];
+        if (by > 0) node[0] -= (float)(d->up[n].x * by), node[1] -= (float)(d->up[n].y * by), node[2] -= (float)(d->up[n].z * by);
+    }
 }

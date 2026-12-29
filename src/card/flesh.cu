@@ -18,6 +18,7 @@ struct card_flesh {
     void *rooms[MOST_ROOMS];
     int room_count;
     cudaStream_t queue;                      /* its own, so that several can be worked on at once */
+    cudaEvent_t done;                        /* to wait for it */
     kept_room<struct near_pair, ON_CARD> pairs;
     kept_room<struct vecf, FETCHED> asked, told;    /* a frame, and what comes of it */
     kept_room<struct flesh_counted, FETCHED> counted;
@@ -33,6 +34,9 @@ template <typename T> static bool row_on_card(card_flesh *c, T *&to, const T *fr
     return !failed(known && count ? cudaMemcpyAsync(got, from, bytes, cudaMemcpyHostToDevice, c->queue) : cudaMemsetAsync(got, 0, bytes, c->queue));
 }
 
+/* Until all is done that it was given. The core sleeps meanwhile: cudaStreamSynchronize would keep it turning, one for each dancer in each outfit. */
+static bool waits(card_flesh *c) { return !failed(cudaEventRecord(c->done, c->queue)) && !failed(cudaEventSynchronize(c->done)); }
+
 struct card_flesh *flesh_begin(const struct flesh_at *f)
 {
     card_flesh *c = new (std::nothrow) card_flesh();
@@ -41,12 +45,13 @@ struct card_flesh *flesh_begin(const struct flesh_at *f)
     c->at.pairs = NULL;
     c->at.pair_room = c->at.pair_count = 0;
     if (failed(cudaStreamCreate(&c->queue))) { delete c; return NULL; }
+    if (failed(cudaEventCreateWithFlags(&c->done, cudaEventBlockingSync | cudaEventDisableTiming))) { cudaStreamDestroy(c->queue); delete c; return NULL; }
     bool right = c->asked.for_so_many((size_t)f->nodes + f->arm_points) && c->told.for_so_many(f->nodes) && c->counted.for_so_many(1);
 #define KNOWN_ROW(type, name, count) right = right && row_on_card<type>(c, c->at.name, f->name, count, true);
 #define CHANGING_ROW(type, name, count) right = right && row_on_card<type>(c, c->at.name, NULL, count, false);
     FLESH_KNOWN(KNOWN_ROW)
     FLESH_CHANGES(CHANGING_ROW)
-    if (right && !failed(cudaStreamSynchronize(c->queue))) return c;
+    if (right && waits(c)) return c;
     flesh_end(c);
     return NULL;
 }
@@ -54,7 +59,7 @@ struct card_flesh *flesh_begin(const struct flesh_at *f)
 bool flesh_frame(struct card_flesh *c, const float (*rest)[3], const float (*arms)[3])
 {
     const struct flesh_at *f = &c->at;
-    if (failed(cudaStreamSynchronize(c->queue))) return false;       /* the frame before may still be on its way */
+    if (!waits(c)) return false;       /* the frame before may still be on its way */
     memcpy(c->asked.at, rest, f->nodes * sizeof(struct vecf));
     if (f->arm_points) memcpy(c->asked.at + f->nodes, arms, f->arm_points * sizeof(struct vecf));
     return !failed(cudaMemcpyAsync(f->rest_to, c->asked.at, f->nodes * sizeof(struct vecf), cudaMemcpyHostToDevice, c->queue)) &&
@@ -149,14 +154,14 @@ bool flesh_run(struct card_flesh *c, const struct flesh_run *run)
 bool flesh_counted(struct card_flesh *c, struct flesh_counted *to)
 {
     if (failed(cudaMemcpyAsync(c->counted.at->bits, c->at.bits, sizeof to->bits, cudaMemcpyDeviceToHost, c->queue)) || failed(cudaMemcpyAsync(c->counted.at->wholes, c->at.wholes, sizeof to->wholes, cudaMemcpyDeviceToHost, c->queue)) ||
-        failed(cudaStreamSynchronize(c->queue))) return false;
+        !waits(c)) return false;
     *to = *c->counted.at;
     c->at.pair_count = (int)to->bits[BIT_PAIRS];
     return true;
 }
 bool flesh_pairs(struct card_flesh *c, int room)
 {
-    if (failed(cudaStreamSynchronize(c->queue)) || !c->pairs.for_so_many(room)) return false;
+    if (!waits(c) || !c->pairs.for_so_many(room)) return false;
     c->at.pairs = c->pairs.at;
     c->at.pair_room = room;
     return true;
@@ -164,18 +169,19 @@ bool flesh_pairs(struct card_flesh *c, int room)
 bool flesh_goes(struct card_flesh *c, float (*goes)[3])
 {
     const size_t bytes = c->at.nodes * sizeof(struct vecf);
-    if (failed(cudaMemcpyAsync(c->told.at, c->at.goes, bytes, cudaMemcpyDeviceToHost, c->queue)) || failed(cudaStreamSynchronize(c->queue))) return false;
+    if (failed(cudaMemcpyAsync(c->told.at, c->at.goes, bytes, cudaMemcpyDeviceToHost, c->queue)) || !waits(c)) return false;
     memcpy(goes, c->told.at, bytes);
     return true;
 }
 void flesh_end(struct card_flesh *c)
 {
-    cudaStreamSynchronize(c->queue);
+    waits(c);
     for (int k = 0; k < c->room_count; k++) cudaFree(c->rooms[k]);
     c->pairs.leave();
     c->asked.leave();
     c->told.leave();
     c->counted.leave();
+    cudaEventDestroy(c->done);
     cudaStreamDestroy(c->queue);
     delete c;
 }
