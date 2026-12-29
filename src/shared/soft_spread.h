@@ -1,7 +1,7 @@
 /* soft_spread.h: how the skin spreads a dent from the columns that an arm presses to those round them, and how all of it goes over time.
  * In:     of each column of a frame how far it has to go and may go; then of all frames how far each goes
  * Out:    how far each goes
- * Test:   tests/shared/test_soft_chest.c
+ * Test:   tests/shared/test_soft_look.c
  *
  * Read by C and by CUDA. In a frame the columns are red and black like the squares of a board, and each goes by its neighbours, which all are of the other color: so all of one color are worked out at once.
  * These numbers give the look that the owner has accepted. */
@@ -13,7 +13,7 @@
 #define SOFT_REACH 5.0f                                      /* columns, of a centimetre each: a dent is down to a third of its depth that far beside the arm */
 #define SOFT_SPREADS 120                                     /* one color after the other: each has 60 turns, after which nothing changes that is seen */
 #define SOFT_OVER 1.7f                                       /* times as far as its neighbours say a column goes each turn: so it settles much sooner (over-relaxation, which needs less than 2) */
-#define SOFT_FASTEST 0.007f                                  /* m a frame of 1/60 s; so what has to be deep begins earlier, and only by as much as it has to */
+#define SOFT_FASTEST 0.007f                                  /* m a frame of 1/60 s; so what has to be deep begins earlier, and only by as much as it has to. Only where a column goes as far as it may, and that changes from frame to frame, is it quicker: up to 9.4 mm in a whole dance */
 #define SOFT_AROUND 2                                        /* frames each way that are evened, so that nothing begins or ends at a stroke; more would be seen as sluggish */
 
 struct soft_beside { int count, of[4]; };                    /* columns */
@@ -52,7 +52,7 @@ BOTH_WAYS void soft_spread(struct cage_size size, float *goes, const float *need
 
 /* ---- Over time: all frames are known ---- */
 
-enum { SOFT_NO_FASTER, SOFT_MOST_AROUND, SOFT_MEAN_AROUND, SOFT_TIMES };    /* first as slow as it has to be; then the corners are rounded, never below what is needed */
+enum { SOFT_NO_FASTER, SOFT_MOST_AROUND, SOFT_MEAN_AROUND, SOFT_TIMES };    /* first as slow as it has to be; then the corners are rounded, never below what is needed, but no further than it may go in that frame */
 BOTH_WAYS float soft_counts(int away) { return away == 0 ? 2.0f : away == 1 || away == -1 ? 1.5f : 0.5f; }    /* a bell: 1 + cos(away / (SOFT_AROUND + 1) of half a turn) */
 /* from, most: of all frames */
 BOTH_WAYS float soft_in_time(const struct soft_at *s, int what, const float *from, int frame, int n)

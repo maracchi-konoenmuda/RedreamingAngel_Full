@@ -1,7 +1,7 @@
 /* soft_deep.h: where the columns of a soft chest and the arms are in a frame, and how deep each column has to go so that no arm is in it.
  * In:     the bones of that frame (soft_at.h)
  * Out:    the places; how far each column may go; how far it has to
- * Test:   tests/shared/test_soft_chest.c
+ * Test:   tests/shared/test_soft_look.c
  *
  * Read by C and by CUDA. f: a frame, counted from the first of its part. No frame asks for another one: so all can be worked out at once, and it does not matter how an arm came there. */
 #pragma once

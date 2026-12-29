@@ -1,7 +1,7 @@
 /* soft_behind.h: looks at each drawn triangle of a soft chest whether an arm shows through it, and has the columns that carry it go further, or tells how deep the arm is.
  * In:     where all is in a frame, and how far the columns go (soft_at.h)
  * Out:    how far these columns have to go; or how deep an arm is still in her, and which of its triangles
- * Test:   tests/shared/test_soft_chest.c
+ * Test:   tests/shared/test_soft_look.c
  *
  * Read by C and by CUDA. There is a column each centimetre, but some of her drawn triangles are 3 cm wide, and such a one goes straight across a dent, and through what lies in it. */
 #pragma once

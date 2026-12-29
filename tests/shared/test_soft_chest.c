@@ -309,7 +309,8 @@ static void if_there_is_no_memory(const struct soft_chest *c)
     memory_ends_by(NULL);
 }
 
-/* Triangles of some 3 cm, which go straight across a dent: only each fourth point of her is a corner. And arms of very many. */
+/* Triangles of some 3 cm, which go straight across a dent: only each fourth point of her is a corner. And arms of so many that a team of the card has to look at them in several turns, as in the files of the game:
+ * the upper half of an arm comes in the first of these and the lower one in a later one, and between them the last triangle of its hand again and again. So whatever a turn loses is missed. */
 static void draw_her_coarsely(void)
 {
     enum { EACH = 4 };
@@ -321,11 +322,14 @@ static void draw_her_coarsely(void)
     corners(&to, ON_TRUNK, ON_TRUNK + 1, ON_TRUNK + 2, ON_TRUNK + 3);
     her_part.indices = her_patch.count = (uint32_t)(to - her_corners);
 
-    enum { TIMES = 8 };                                      /* each triangle of her arms is there so often: so there are more than one team of the card has threads, as in the files of the game */
-    static uint32_t many[TIMES * sizeof arm_corners / sizeof *arm_corners];
-    for (int k = 0; k < TIMES; k++) memcpy(many + k * arm_patch.count, arm_corners, arm_patch.count * sizeof *many);
+    enum { OF_TEAM = 256 * SOFT_RUN, BETWEEN = 2 * OF_TEAM };    /* triangles: so many a team looks at in a turn, a run for each of its threads; and so many come between */
+    static uint32_t many[3 * BETWEEN + sizeof arm_corners / sizeof *arm_corners];
+    const uint32_t all = arm_patch.count, before = all / 3 / 2 * 3;
+    memcpy(many, arm_corners, before * sizeof *many);
+    for (uint32_t i = 0; i < 3 * BETWEEN; i++) many[before + i] = arm_corners[all - 3 + i % 3];
+    memcpy(many + before + 3 * BETWEEN, arm_corners + before, (all - before) * sizeof *many);
     parts[1].indices = parts[2].indices = many;
-    arm_part.indices = arm_patch.count *= TIMES;
+    arm_part.indices = arm_patch.count = all + 3 * BETWEEN;
 }
 
 int main(int count, char **word)
@@ -343,11 +347,11 @@ int main(int count, char **word)
     whichever_way_it_came(c);
     behind_her_ribs(c);
     between_two_frames(c);
+    if_there_is_no_memory(c);
     soft_chest_end(c);
 
     draw_her_coarsely();
     c = soft_chest_begin(&her);
-    if_there_is_no_memory(c);
     node_count = cage_nodes(c->cage.size), column_count = c->at.columns;
     goes = realloc(goes, node_count * sizeof *goes), then = realloc(then, node_count * sizeof *then), before_then = realloc(before_then, node_count * sizeof *then);
     gives_way(c, "her in triangles of 3 cm");
