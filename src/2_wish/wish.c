@@ -6,6 +6,7 @@
  * The one that stays open and the one that is called talk by a named pipe, which nobody on another computer can open. A call is its words, one to a line; the answer is what it prints. */
 #include "at_work.h"
 #include "even.h"
+#include "pictures.h"
 #include <windows.h>
 #include <locale.h>
 #include <omp.h>
@@ -32,17 +33,35 @@ static void say(const char *form, ...)
 
 /* ---- The one that stays open ---- */
 
-struct call { char more[8 * CHANGE_ROOM]; const wchar_t *into; bool closes; };
+struct call { char more[8 * CHANGE_ROOM]; const wchar_t *into; bool closes; struct pictures_asked pictures; };
+
+static bool take_who(const wchar_t *name, uint32_t *who)
+{
+    char called[NAME_ROOM];
+    WideCharToMultiByte(CP_UTF8, 0, name, -1, called, sizeof called, NULL, NULL);
+    for (int i = 0; i < work.all.text->dancer_count; i++) if (!strcmp(called, work.all.text->dancers[i].name)) { *who |= 1u << i; return true; }
+    return false;
+}
+/* What is said of the pictures; false if it is not understood. */
+static bool take_pictures(const wchar_t *word, const wchar_t *next, struct pictures_asked *p)
+{
+    if (!wcscmp(word, L"--pictures")) { p->path = next; return true; }
+    if (!wcscmp(word, L"--shown")) return swscanf_s(next, L"%d-%d", &p->of.first, &p->of.last) == 2 && p->of.first <= p->of.last;
+    if (!wcscmp(word, L"--who")) return take_who(next, &p->who);
+    if (!wcscmp(word, L"--each")) return (p->each = _wtoi(next)) > 0;
+    return !wcscmp(word, L"--side") && pictures_side(next, &p->side);
+}
 
 static bool take_call(wchar_t *words, struct call *c, char *why)
 {
     wchar_t *rest = NULL;
-    *c = (struct call){ 0 };
+    *c = (struct call){ .pictures.of = { NO_FRAME, NO_FRAME } };
     for (wchar_t *word = wcstok_s(words, L"\n", &rest); word; word = wcstok_s(NULL, L"\n", &rest)) {
         const bool is_line = !wcscmp(word, L"--line"), is_into = !wcscmp(word, L"--into");
         if (!wcscmp(word, L"--close")) { c->closes = true; continue; }
-        wchar_t *next = is_line || is_into ? wcstok_s(NULL, L"\n", &rest) : NULL;
-        if (!next) return refuse(why, "\"%ls\" is not understood.", word);
+        wchar_t *next = wcstok_s(NULL, L"\n", &rest);
+        if (!next || (!is_line && !is_into && !take_pictures(word, next, &c->pictures))) return refuse(why, "\"%ls %ls\" is not understood.", word, next ? next : L"");
+        if (!is_line && !is_into) continue;
         if (is_into) { c->into = next; continue; }
         char line[CHANGE_ROOM];
         if (!WideCharToMultiByte(CP_UTF8, 0, next, -1, line, sizeof line, NULL, NULL) || strlen(c->more) + strlen(line) + 2 > sizeof c->more) return refuse(why, "the lines that are tried are too long.");
@@ -68,10 +87,17 @@ static bool answer(wchar_t *words, bool *closes)
     char why[REASON_ROOM];
     if (!take_call(words, &c, why)) { say("%s\n", why); return false; }
     if ((*closes = c.closes)) { say("closed\n"); return true; }
+    if (c.pictures.path) pictures_begin(&work, &c.pictures);
     const bool right = at_work_again(&work, c.more, why);
     if (!right) say("%s\n", why);
     say_others();
     say("the lines took %.0f ms, the weight %.0f ms\n", work.took_lines * 1000, work.took_weight * 1000);
+    if (c.pictures.path) {
+        char says[REASON_ROOM] = "";
+        const double began = omp_get_wtime();
+        if (!pictures_make(&work, &c.pictures, says, why)) { say("no pictures: %s\n", why); return false; }
+        say("%s: %.0f ms; %ls\n", says, (omp_get_wtime() - began) * 1000, c.pictures.path);
+    }
     if (c.into && !at_work_keep(&work, c.into, why)) { say("%s\n", why); return false; }
     return right;
 }
@@ -112,7 +138,7 @@ static int call(const wchar_t *name, int count, wchar_t **word)
     for (int i = 0; i < count; i++) {
         wchar_t whole[MOST_PATH];
         char why[REASON_ROOM];
-        const bool is_path = i && !wcscmp(word[i - 1], L"--into");    /* the other one may have been started elsewhere */
+        const bool is_path = i && (!wcscmp(word[i - 1], L"--into") || !wcscmp(word[i - 1], L"--pictures"));    /* the other one may have been started elsewhere */
         if (is_path && !result_path(word[i], whole, why)) { printf("%s\n", why); return 1; }
         if (wcslen(words) + wcslen(word[i]) + MOST_PATH > CALL_ROOM) { printf("This is too long.\n"); return 1; }
         wcscat_s(words, CALL_ROOM, is_path ? whole : word[i]);
@@ -157,7 +183,8 @@ int wmain(int count, wchar_t **word)
     }
     if (!right || !text || (opens && !words.section)) {
         printf("wish --open --text <file> --dance <file> [--data <folder>] [--frames <first>-<last>] <section>\n  stays open for whoever writes lines \"change\" in that text; the dance is the one that carry.exe made\n"
-               "wish --text <file> [--line \"change ...\"]... [--into <folder>]\n  what the text makes of it now, with these lines behind all others if any are named\nwish --text <file> --close\n");
+               "wish --text <file> [--line \"change ...\"]... [--into <folder>]\n  what the text makes of it now, with these lines behind all others if any are named\n"
+               "  [--pictures <file.png> [--shown <first>-<last>] [--who <name>]... [--side front|left|right|back|top] [--each <n>]]\n  and a sheet of pictures: the video, ours from its camera, and ours from a side\nwish --text <file> --close\n");
         return 1;
     }
     if (!pipe_of(text, name, why)) { printf("%s\n", why); return 1; }

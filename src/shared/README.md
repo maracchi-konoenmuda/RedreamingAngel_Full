@@ -64,9 +64,12 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `steady.c` | makes one reading of the three ways, by how steady each is |
 | `studio.c` | the camera of the rehearsal video, and where on the studio's floor a spot of its picture is |
 | `camera_moves.c` | how that camera moved, from the text file that `build\camera.exe` writes; and what a reading would be if it had not |
+| `view.c` | from the stage to the studio, and to its camera's picture |
 | `npz.c`, `inflate.c` | read the files of numbers in which the earlier readings are stored |
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
 | `png.c` | has Windows write a picture as a `.png`, with or without what one can see through it, and read one |
+| `canvas.c` | lines, rings and words in a picture |
+| `sheet_asks.h` | what the graphics card is given to draw dancers in many frames and from several places at once |
 | `painted.h` | the pixels of a painted picture: how much of one a figure covers, where something is drawn, and what a change makes of it, in the smaller sizes too; for C and for the graphics card |
 | `on_texture.h` | which triangles of somebody lie on a pixel of her texture; for both |
 | `flaws.h` | how stairs along an edge and bands go smooth, and where in a texture there are some; for both |
