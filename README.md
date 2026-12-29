@@ -138,7 +138,7 @@ has hair, clothes and small bones go on in place and speed where that section be
 
     .\build\press.exe --dance "data\8_carried_over\Build 1, made anew\redreaming-angel.txt"
 
-works out how the chest of a dancer gives way where her own forearms, hands and sleeves press into it, in all her outfits, if the dance's text has a line `chest-gives` for her. It puts a file beside each dance, `Eldreda.dance.pressed`, which the review room plays back. Such a file counts for that very dance alone: once the dance is another, be it by a single face, the review room says so and goes on without it, until `press.exe` has been run again. It takes long: 2,300 frames took some six minutes, and their five files have 370 MB together. For some frames alone say `--frames 200-600`. More in [`src/4_press/`](src/4_press/README.md).
+works out how the chest of a dancer gives way where her own forearms, hands and sleeves press into it, in all her outfits, if the dance's text has a line `chest-gives` for her. It puts a file beside each dance, `Eldreda.dance.pressed`, which counts for that very dance alone. The review room no longer reads it: it works out by itself, within some seconds of its start, how a chest gives way. `press.exe` takes long: 2,300 frames took some six minutes, and their five files have 370 MB together. For some frames alone say `--frames 200-600`. More in [`src/4_press/`](src/4_press/README.md).
 
 ## Cleaning the clothes' colors
 

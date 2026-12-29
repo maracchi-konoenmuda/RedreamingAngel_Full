@@ -1,7 +1,7 @@
 # 4_press: flesh that gives way where a dancer's own arms press into it
 
 - **In:** the dance's text file; from `data/` what it names: each dancer whose lines have `chest-gives` above 0, in all her outfits, and her dances
-- **Out:** beside each of these dances a file that is called the same with `.pressed` behind it. The review room plays it back; without it nothing gives way. Her further outfit has no dance: its file is called after the outfit, `Eldreda.Black.outfit.pressed`
+- **Out:** beside each of these dances a file that is called the same with `.pressed` behind it. The review room no longer reads it: it works out by itself how a chest gives way, by [`src/shared/soft_chest.c`](../shared/README.md). Her further outfit has no dance: its file is called after the outfit, `Eldreda.Black.outfit.pressed`
 
       build\press.exe [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] [<section>|all]
 

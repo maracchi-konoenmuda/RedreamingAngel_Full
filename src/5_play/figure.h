@@ -6,7 +6,7 @@
 #include "camera.h"
 #include "gpu.h"
 #include "pose.h"
-#include "pressed_in.h"
+#include "dent.h"
 
 struct figure;                /* one character on the graphics card */
 
@@ -29,8 +29,8 @@ enum figure_layer {
     LAID_OVER,
 };
 /* One layer of all of them, as light runs along the edge of one where she stands before another. A figure may be NULL: then her pose is not looked at.
- * They are placed once for each picture, before the first layer. pressed: of each how her arms press into her in this picture, or NULL. */
-void figures_place(int count, struct figure *const *figures, const struct pose *const *poses, const struct pressed_in *const *pressed);
+ * They are placed once for each picture, before the first layer. dents: of each how her chest gives way in this picture, or NULL. */
+void figures_place(int count, struct figure *const *figures, const struct pose *const *poses, const struct dent *const *dents);
 void figures_draw(ID3D12GraphicsCommandList *list, enum figure_layer layer, int count, struct figure *const *figures,
                   const struct camera *camera, struct picture_size picture);
 void figure_free(struct figure *figure);                            /* NULL: nothing to do */

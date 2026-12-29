@@ -85,8 +85,8 @@ sway as in a clip in which she stands, where the dance's text says so, and swing
 _Avoid_: Idle motion, wind, wave
 
 **Giving way**:
-How the chest of a dancer goes in where her own forearms, hands or sleeves press into it, and her clothes with it. It is worked out once
-for a dance, and played back.
+How the chest of a dancer goes in where her own forearms, hands or sleeves press into it, and her clothes with it. The review room works it out
+for all frames of a dance at once, when it starts.
 _Avoid_: Soft body, collision, deformation
 
 **Cage**:

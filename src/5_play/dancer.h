@@ -6,14 +6,14 @@
 #include "dance_file.h"
 #include "dance_text.h"
 #include "drive.h"
-#include "pressed_in.h"
 #include "swing.h"
 
 struct dressed {                         /* she in one of her outfits */
     bool is_there;
     struct character character;
     struct dance dance;
-    struct pressed_in *pressed;          /* how her arms press into her in this dance; NULL if that was not worked out */
+    int chest;                           /* which of chests.h it is, if hers gives way in this outfit; or NO_CHEST */
+    double given_for;                    /* s; so long it has been worked out: she gives way softly from then on */
     struct pose now, other, after;       /* after: only while she is driven, as her clips have her at the last step */
     struct swing_state *hangs;           /* what swings on her, at the last step */
 };

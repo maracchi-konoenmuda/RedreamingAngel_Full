@@ -6,11 +6,11 @@
 #pragma once
 #include "dance_text.h"
 #include "drive.h"
-#include "pressed_in.h"
+#include "dent.h"
 #include "speaker.h"
 
 void dance_start(const struct dance_text *text, const wchar_t *data);    /* a file that is missing or damaged is told, and the others go on without it */
-void dance_stop(void);
+bool dance_stop(void);                    /* false if something is still being worked out: then the program has to end by report_leave */
 
 void dance_begin(void);                   /* with the song, from the beginning */
 void dance_pause_or_go_on(void);
@@ -44,11 +44,15 @@ const struct character *dance_character(int dancer, enum outfit outfit);    /* N
 enum outfit dance_outfit(int dancer);                   /* that she wears now */
 const struct pose *dance_pose(int dancer);              /* as she is now, in that; only if her file is there */
 
-const struct pressed_in *dance_pressed(int dancer, const struct pose *pose);    /* how her arms press into her in that pose, which is that of dance_pose; NULL if they do not. Of each it holds until she is asked for again */
+/* How her chest gives way to her arms in that pose, which is that of dance_pose; NULL if it does not. Of each it holds until she is asked for again. It is worked out beside the picture after the start,
+ * and she is drawn as without until it is there; then it comes softly. */
+const struct dent *dance_dent(int dancer, const struct pose *pose);
+void dance_wait_for_chests(void);         /* of the outfits that are worn now, until they are there, and there at once in whole: for a run that has to be the same each time */
 
 /* The song and where they are in the dance stay as they are. V passes over who has no Moonlit outfit. */
 void dance_change_outfit(int dancer);     /* into the next of those that she has: from the default into Moonlit, the further one, and back; there may be no such dancer */
 void dance_change_outfits(void);          /* all into Moonlit, unless all of them wear it already */
 void dance_write_down(void);
 void dance_write_feet(void);              /* a line for each who is driven: where the balls of her feet are, which are planted, which way she faces, and where her hips are */
+void dance_write_chests(void);            /* a line for each whose chest gives way in what she wears: by how much of what her arms ask for */
 void dance_write_swing(void);             /* a line for each bone with settings for swinging: how much of the clips leaves it to swing, and from where to where it lies */

@@ -107,25 +107,35 @@ static void write_over(ID3D12GraphicsCommandList *list, const void *with)
     if (!w->corner && shutter_notice()) words_draw(shutter_notice(), list, w->window.width, w->window.height);
 }
 
+/* So that each hidden run gives the same pictures. Who looks at the window does not wait: there the chests begin to give way while the dance goes on, and so they do where a run keeps real time. */
+static void wait_for_chests(void)
+{
+    if (!report_hidden() || script_in_real_time()) return;
+    const double since = times_now();
+    dance_wait_for_chests();
+    times_waited(since);
+}
+
 static void draw_all(struct window_size window, const struct words *corner)
 {
+    wait_for_chests();
     const struct pose *poses[MOST_DANCERS] = { 0 };
-    const struct pressed_in *pressed[MOST_DANCERS] = { 0 };
+    const struct dent *dents[MOST_DANCERS] = { 0 };
     struct figure *worn[MOST_DANCERS] = { 0 };
     for (int i = 0; i < text->dancer_count; i++) {
         if ((worn[i] = figures[i][dance_outfit(i)]) == NULL) continue;
         poses[i] = dance_pose(i);
-        pressed[i] = dance_pressed(i, poses[i]);
+        dents[i] = dance_dent(i, poses[i]);
     }
     if (sheet_is_chosen()) {
         uint32_t bones[MOST_DANCERS] = { 0 };
         for (int i = 0; i < text->dancer_count; i++) if (worn[i]) bones[i] = dance_character(i, dance_outfit(i))->bone_count;
-        sheet_draw(window, text, worn, poses, pressed, bones);
+        sheet_draw(window, text, worn, poses, dents, bones);
         return;
     }
     struct writing writing = { window, corner };
     picture_draw(&(struct picture){
-        .window = window, .areas = areas_of(window), .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses, .pressed = pressed,
+        .window = window, .areas = areas_of(window), .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses, .dents = dents,
         .with_marks = !controls_bare(), .write = write_over, .with = &writing,
     });
 }
@@ -240,6 +250,10 @@ static void run_hidden(HWND window, const wchar_t *folder)
         case SCRIPT_WRITE: write_down(window, moment); break;
         case SCRIPT_FEET: dance_write_feet(); break;
         case SCRIPT_SWING: dance_write_swing(); break;
+        case SCRIPT_CHESTS:
+            wait_for_chests();
+            dance_write_chests();
+            break;
         case SCRIPT_KEYS: keys_write_down(); break;
         case SCRIPT_NUMBERS: marks_write_down(controls_camera(), window_size_of(window)); break;
         case SCRIPT_SECTIONS: timeline_write_sections(window_size_of(window)); break;
@@ -355,7 +369,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     for (int i = 0; i < text->dancer_count; i++)
         for (int k = 0; k < OUTFITS_WORN; k++) figure_free(figures[i][k]);
     video_stop();
-    dance_stop();
+    const bool all_left = dance_stop();
     figure_stop();
     timeline_stop();
     keys_stop();
@@ -367,5 +381,6 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     glow_stop();
     floor_stop();
     gpu_stop();
+    if (!all_left) report_leave(0);
     return 0;
 }

@@ -1,8 +1,10 @@
-/* test_pressed_in.c: plays back how a made-up dancer's chest gives way, and looks at where her skin is drawn then and which way it faces.
- * In:     src/5_play/pressed_in.c and what it needs
+/* test_dent.c: has a made-up dancer's chest give way as the test says, and looks at where her skin is drawn then and which way it faces.
+ * In:     src/5_play/dent.c and what it needs. In place of soft_chest.c the test itself says how far each node goes
  * Out:    what was wrong, and how long it took for 20,000 points; ends with 1 if anything was wrong */
-#include "../../src/5_play/pressed_in.c"
-#include "../../src/shared/pressed_file.c"
+#include <windows.h>
+#undef far                                                   /* words of 16-bit Windows */
+#undef near
+#include "../../src/5_play/dent.c"
 #include "../../src/shared/pose.c"
 #include "../../src/shared/clip.c"
 #include "../../src/shared/bytes.c"
@@ -15,10 +17,6 @@
 static int passed, failed;
 static void check(bool right, const char *what) { if (right) passed++; else { failed++; printf("FAILED: %s\n", what); } }
 
-#define PLACE L"build\\tests\\pressed in"
-#define PRESSED PLACE L"\\her.pressed"
-#define MISSING PLACE L"\\none.pressed"
-
 /* ---- The dancer: a sheet of skin that curves round her chest, seen in her file from another side than she stands; an arm; and a cage round the skin ---- */
 
 enum { ROOT, SPINE, CHEST, BONES };
@@ -27,9 +25,7 @@ enum { ACROSS = 150, UP = 134, ON_SKIN = ACROSS * UP, ON_DRESS = 3 };    /* 20,1
 enum { WIDE = 40, HIGH = 32, DEEP = 6, NODES = WIDE * HIGH * DEEP };
 enum { LEAN = 5, DENT = 10, FLAT_AND_LEANS = 20, ONE_GOES = 24, FRAMES = 60 };    /* frames in which something presses: one in which all is bent alike, one with a dent, one in which flesh is pressed nearly flat and leans, and one in which a single node goes */
 static const float RATE = 60;
-static const struct danced DANCE = { 5, 0 };
 static const struct cage_size CAGE = { WIDE, HIGH, DEEP };
-static struct file_head her_file = { .version = 1, .checksum = 99 };
 static struct file_bone bones[BONES] = {
     { "Bip001", -1, { { 0, 1, 0 }, { 0, 0, 0, 1 }, { 1, 1, 1 } } },
     { "Bip001 Spine2", ROOT, { { 0, 0.3f, 0 }, { 0.6f, 0, 0, 0.8f }, { 1, 1, 1 } } },
@@ -38,12 +34,11 @@ static struct file_part heads[PARTS] = { { .name = "skin", .vertices = ON_SKIN, 
 static struct file_joint joints[2];
 static struct vertex skin[ON_SKIN], dress[ON_DRESS], laid[ON_SKIN];
 static struct part parts[PARTS] = { { .head = &heads[SKIN], .vertices = skin, .joints = joints }, { .head = &heads[ARM], .vertices = dress, .joints = joints }, { .head = &heads[DRESS], .vertices = dress, .joints = joints } };
-static const struct character HER = { .file = (const uint8_t *)&her_file, .bone_count = BONES, .bones = bones, .part_count = PARTS, .parts = parts };
+static const struct character HER = { .bone_count = BONES, .bones = bones, .part_count = PARTS, .parts = parts };
 static struct pressed_point points[ON_SKIN + ON_DRESS];
-static float built[NODES][3], goes[NODES][3];
+static float built[NODES][3];
 static struct vector lies[ON_SKIN + ON_DRESS];               /* of each point, as her spine saw it as she was built */
 static struct pose pose;
-static char why[REASON_ROOM];
 
 /* Round her spine, up her, and outwards; each from 0 to 1. */
 static struct vector in_cage(float round, float up, float out)
@@ -132,17 +127,24 @@ static struct vector gone(int frame, struct vector at)
     return (struct vector){ 0.2f * GOES_IN * share, 0, GOES_IN * share };
 }
 
-static bool write_pressed(void)
+/* In place of soft_chest.c, with a dance of so many frames in which something presses in some. */
+struct soft_chest { struct soft_cage cage; };
+static struct soft_chest chest;
+const struct soft_cage *soft_chest_cage(const struct soft_chest *c) { return &c->cage; }
+static bool presses(int frame) { return frame == LEAN || frame == DENT || frame == FLAT_AND_LEANS || frame == ONE_GOES; }
+bool soft_chest_at(const struct soft_goes *none, double seconds, float share, const struct matrix *places, float (*goes)[3])
 {
-    struct pressed_writer *w = pressed_write(PRESSED, &HER, DANCE, RATE, FRAMES, SPINE, CAGE, (const float (*)[3])built, points, _countof(points), why);
-    if (!w) return false;
-    static const int PRESSED_IN[] = { LEAN, DENT, FLAT_AND_LEANS, ONE_GOES };
-    for (int k = 0; k < _countof(PRESSED_IN); k++) {
-        const int frame = PRESSED_IN[k];
-        for (int n = 0; n < NODES; n++) { const struct vector g = frame == ONE_GOES ? (struct vector){ 0, 0, n == cage_node(CAGE, 21, 15, 4) ? -0.01f : 0 } : gone(frame, vector_of(built[n])); goes[n][0] = g.x, goes[n][1] = g.y, goes[n][2] = g.z; }
-        pressed_write_frame(w, (uint32_t)frame, (const float (*)[3])goes);
+    const double at = fmin(seconds * RATE, FRAMES - 1);
+    const int before = (int)(at + 1e-6);
+    const float shares[2] = { share * (1 - (float)(at - before)), share * (float)(at - before) };
+    (void)none, (void)places;
+    if (!presses(before) && !(shares[1] > 1e-6f && presses(before + 1))) return false;
+    memset(goes, 0, sizeof built);
+    for (int k = 0; k < 2; k++) for (int n = 0; n < NODES && presses(before + k); n++) {
+        const struct vector g = before + k == ONE_GOES ? (struct vector){ 0, 0, n == cage_node(CAGE, 21, 15, 4) ? -0.01f : 0 } : gone(before + k, vector_of(built[n]));
+        goes[n][0] += shares[k] * g.x, goes[n][1] += shares[k] * g.y, goes[n][2] += shares[k] * g.z;
     }
-    return pressed_write_end(w, why);
+    return true;
 }
 
 /* ---- What is seen ---- */
@@ -155,7 +157,7 @@ static void stand_somewhere(void)                            /* turned, and with
     pose.placed[CHEST].position.y -= 0.02f, pose.placed[CHEST].scale = (struct vector){ 1.05f, 1.05f, 1.05f };
     pose_place(&HER, (struct spot){ 0.5f, -1.2f, 2.1f }, &pose);
 }
-static void lay(const struct pressed_in *p) { memcpy(laid, skin, sizeof laid); pressed_in_lay(p, SKIN, pose.places, laid); }
+static void lay(const struct dent *d) { memcpy(laid, skin, sizeof laid); dent_lay(d, SKIN, pose.places, laid); }
 
 /* How far off the points are from where the flesh takes them, at most (m). */
 static float off_place(int frame, const struct vertex *was, const struct vertex *is, int count, int first)
@@ -189,11 +191,11 @@ static struct faces look_at(const struct vertex *v)
     return most;
 }
 
-static void bends_alike(struct pressed_in *p)
+static void bends_alike(struct dent *d)
 {
-    static const float SAME = 0.00001f, AS_IT_LIES = 0.3f;   /* m, two steps of the file; degrees, what is lost as neighbours are not as near as can be */
-    check(pressed_in_take(p, LEAN / RATE, 1, pose.places), "in a frame in which something presses there is something to do");
-    lay(p);
+    static const float SAME = 0.00001f, AS_IT_LIES = 0.3f;   /* m, far less than is seen; degrees, what is lost as neighbours are not as near as can be */
+    check(dent_take(d, LEAN / RATE, 1, pose.places), "in a frame in which something presses there is something to do");
+    lay(d);
     const float off = off_place(LEAN, skin, laid, ON_SKIN, 0);
     const struct faces faces = look_at(laid), before = look_at(skin);
     float unit = 0;
@@ -213,11 +215,11 @@ static void bends_alike(struct pressed_in *p)
 
 static const float IN_A_CELL = 0.0022f;                      /* m; so far off is what goes evenly within a cell of a centimetre from a dent that is 25 mm deep over 30 mm */
 
-static void dents(struct pressed_in *p)
+static void dents(struct dent *d)
 {
     static const float NEARLY = 9, NO_EDGE = 6;              /* degrees: a cell is a centimetre large, and within it the dent is no straight line; and from point to point, some 2 mm apart */
-    pressed_in_take(p, DENT / RATE, 1, pose.places);
-    lay(p);
+    dent_take(d, DENT / RATE, 1, pose.places);
+    lay(d);
     const float off = off_place(DENT, skin, laid, ON_SKIN, 0);
     const struct faces faces = look_at(laid);
     int same = 0, far_off = 0;
@@ -232,20 +234,20 @@ static void dents(struct pressed_in *p)
     check(far_off > 1000 && same == far_off, "where nothing is pressed nothing changes, to the last bit");
 }
 
-static void shares(struct pressed_in *p)
+static void shares(struct dent *d)
 {
     struct vertex is[ON_DRESS];
     memcpy(is, dress, sizeof is);
-    pressed_in_take(p, DENT / RATE, 1, pose.places);
-    pressed_in_lay(p, DRESS, pose.places, is);
+    dent_take(d, DENT / RATE, 1, pose.places);
+    dent_lay(d, DRESS, pose.places, is);
     check(off_place(DENT, dress, is, ON_DRESS, ON_SKIN) < IN_A_CELL, "what goes along by half goes half as far");
     check(!memcmp(&is[2], &dress[2], sizeof *is) && memcmp(&is[1], &dress[1], sizeof *is), "and what does not go along stays, to the last bit");
-    check(pressed_in_moves(p, SKIN) && pressed_in_moves(p, DRESS) && !pressed_in_moves(p, ARM), "skin and dress may move, her arm does not");
-    pressed_in_lay(p, ARM, pose.places, is);
+    check(dent_moves(d, SKIN) && dent_moves(d, DRESS) && !dent_moves(d, ARM), "skin and dress may move, her arm does not");
+    dent_lay(d, ARM, pose.places, is);
 }
 
 /* A fold of her dress stands steeply out of her, and what is painted on it does not run quite square to where it faces. */
-static void flat_flesh(struct pressed_in *p)
+static void flat_flesh(struct dent *d)
 {
     static const float STEEP = 1.15f, LEANS = 0.1f;          /* radians between where the fold faces and outwards; cosine of what is painted on it with that */
     struct vertex is[ON_DRESS], was[ON_DRESS];
@@ -262,8 +264,8 @@ static void flat_flesh(struct pressed_in *p)
         was[i].normal = normal, was[i].tangent = (float4){ t.x, t.y, t.z, 1 };
     }
     memcpy(dress, was, sizeof dress), memcpy(is, was, sizeof is);
-    pressed_in_take(p, FLAT_AND_LEANS / RATE, 1, pose.places);
-    pressed_in_lay(p, DRESS, pose.places, is);
+    dent_take(d, FLAT_AND_LEANS / RATE, 1, pose.places);
+    dent_lay(d, DRESS, pose.places, is);
     const float turned = degrees_between(was[0].normal, is[0].normal), leant = dot(was[0].normal, as_way(was[0].tangent)), leans = dot(is[0].normal, as_way(is[0].tangent));
     printf("pressed nearly flat: turned by %.1f degrees; what is painted leans by %.3f, before by %.3f\n", turned, leans, leant);
     check(turned > 1 && turned < 60, "a steep fold on flesh that is pressed nearly flat turns with the flesh, and does not face into her");
@@ -271,45 +273,35 @@ static void flat_flesh(struct pressed_in *p)
     memcpy(dress, in_her_file, sizeof dress);
 }
 
-static void carried_by_two(struct pressed_in *p)             /* bones, as at the rim of her chest */
+static void carried_by_two(struct dent *d)             /* bones, as at the rim of her chest */
 {
     for (int i = 0; i < ON_SKIN; i++) skin[i].weights.y = (float)(i % ACROSS) / ACROSS, skin[i].weights.x = 1 - skin[i].weights.y;
-    pressed_in_take(p, LEAN / RATE, 1, pose.places);
-    lay(p);
+    dent_take(d, LEAN / RATE, 1, pose.places);
+    lay(d);
     check(off_place(LEAN, skin, laid, ON_SKIN, 0) < 0.00001f, "between two bones that go different ways it lies there too");
-    pressed_in_take(p, (LEAN - 0.9999) / RATE, 1, pose.places);
-    lay(p);
+    dent_take(d, (LEAN - 0.9999) / RATE, 1, pose.places);
+    lay(d);
     float most = 0;
     for (int i = 0; i < ON_SKIN; i++) most = fmaxf(most, fmaxf(degrees_between(laid[i].normal, skin[i].normal), degrees_between(as_way(laid[i].tangent), as_way(skin[i].tangent))));
     printf("just touched: turned by %.4f degrees\n", most);
     check(most < 0.05f, "she begins to turn from how she faces in her file, without a jump");
 }
 
-static void beside_one(struct pressed_in *p)
+static void beside_one(struct dent *d)
 {
     struct vertex is[ON_DRESS];
     memcpy(is, dress, sizeof is);
-    pressed_in_take(p, ONE_GOES / RATE, 1, pose.places);
-    pressed_in_lay(p, DRESS, pose.places, is);
+    dent_take(d, ONE_GOES / RATE, 1, pose.places);
+    dent_lay(d, DRESS, pose.places, is);
     check(!memcmp(&is[0].position, &dress[0].position, sizeof is[0].position) && degrees_between(dress[0].normal, is[0].normal) > 0.5f, "where a cell only bounds on one that is pressed, nothing goes, but it turns already, or there would be an edge");
 }
 
-static void stays_still(struct pressed_in *p)
+static void stays_still(struct dent *d)
 {
-    check(!pressed_in_take(p, 0, 1, pose.places) && !pressed_in_take(p, 7 / RATE, 1, pose.places) && !pressed_in_take(p, 30 / RATE, 1, pose.places), "in a frame without a touch there is nothing to do");
+    check(!dent_take(d, 0, 1, pose.places) && !dent_take(d, 7 / RATE, 1, pose.places) && !dent_take(d, 30 / RATE, 1, pose.places), "in a frame without a touch there is nothing to do");
 }
 
-static void begins(void)
-{
-    strcpy_s(why, sizeof why, "something");
-    check(!pressed_in_begin(MISSING, &HER, DANCE, why) && !why[0], "a file that is not there is nothing to tell");
-    her_file.checksum++;
-    check(!pressed_in_begin(PRESSED, &HER, DANCE, why) && strstr(why, "made for another version"), "one for another version of her is told");
-    her_file.checksum--;
-    pressed_in_end(NULL);
-}
-
-static void take_times(struct pressed_in *p)
+static void take_times(struct dent *d)
 {
     enum { TIMES = 200 };
     LARGE_INTEGER a, b, c, each;
@@ -317,9 +309,9 @@ static void take_times(struct pressed_in *p)
     QueryPerformanceFrequency(&each);
     for (int i = 0; i < TIMES; i++) {
         QueryPerformanceCounter(&a);
-        pressed_in_take(p, (LEAN + 0.0001 * (i % 9)) / RATE, 1, pose.places);
+        dent_take(d, (LEAN + 0.0001 * (i % 9)) / RATE, 1, pose.places);
         QueryPerformanceCounter(&b);
-        pressed_in_lay(p, SKIN, pose.places, laid);
+        dent_lay(d, SKIN, pose.places, laid);
         QueryPerformanceCounter(&c);
         const double one = 1000.0 * (double)(b.QuadPart - a.QuadPart) / (double)each.QuadPart, two = 1000.0 * (double)(c.QuadPart - b.QuadPart) / (double)each.QuadPart;
         take += one / TIMES, laying += two / TIMES, longest = fmax(longest, one + two);
@@ -329,24 +321,21 @@ static void take_times(struct pressed_in *p)
 
 int main(void)
 {
-    CreateDirectoryW(L"build", NULL), CreateDirectoryW(L"build\\tests", NULL), CreateDirectoryW(PLACE, NULL);
     make_her();
-    check(write_pressed(), "a file is written");
-    begins();
-    struct pressed_in *p = pressed_in_begin(PRESSED, &HER, DANCE, why);
-    check(p != NULL, "it can be played back");
-    if (!p) { printf("%s\n", why); return 1; }
+    chest.cage = (struct soft_cage){ .her = &HER, .trunk = SPINE, .size = CAGE, .built = built, .points = points, .point_count = _countof(points) };
+    struct dent *d = dent_begin(&chest, NULL);
     stand_somewhere();
-    bends_alike(p);
-    dents(p);
-    shares(p);
-    beside_one(p);
-    stays_still(p);
-    flat_flesh(p);
+    bends_alike(d);
+    dents(d);
+    shares(d);
+    beside_one(d);
+    stays_still(d);
+    flat_flesh(d);
     stand_somewhere();
-    carried_by_two(p);
-    take_times(p);
-    pressed_in_end(p);
+    carried_by_two(d);
+    take_times(d);
+    dent_end(d);
+    dent_end(NULL);
     pose_free(&pose);
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;

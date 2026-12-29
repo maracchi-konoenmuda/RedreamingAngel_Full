@@ -33,7 +33,7 @@ struct dancer_text {
     const wchar_t *further_outfit;       /* one more, for the review room and press.exe; NULL if she has none */
     int outline;                         /* which of the outlines in a reading is hers, from 1 on; 0 if it is not said */
     float shoulders;                     /* degrees; so much higher they go than usual in the game's clips for arms that are lifted so high, as they come out lower on her than on the stored skeleton */
-    float chest_gives;                   /* m; so deep clear.exe leaves a forearm or a hand of hers in her chest; above 0 press.exe has it give way there, as far as it needs to */
+    float chest_gives;                   /* m; so deep clear.exe leaves a forearm or a hand of hers in her chest; above 0 the review room has it give way there, as far as it needs to */
     wchar_t clips[OUTFITS][FILE_ROOM];   /* only for clearing: her files of the earlier project, which hold all her own clips; empty if it is not said */
 };
 

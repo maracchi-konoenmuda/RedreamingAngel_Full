@@ -15,6 +15,7 @@ enum script_step {
     SCRIPT_PICTURE,    /* save a picture of it */
     SCRIPT_FEET,       /* write down where the dancers' feet are */
     SCRIPT_SWING,      /* write down where what swings on them is */
+    SCRIPT_CHESTS,     /* write down by how much the dancers' chests give way */
     SCRIPT_KEYS,       /* write down the list of keys */
     SCRIPT_NUMBERS,    /* write down where the stage's numbers are */
     SCRIPT_SECTIONS,   /* write down how the timeline shows them */
