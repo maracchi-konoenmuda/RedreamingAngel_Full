@@ -15,7 +15,7 @@ The first one stays open. The second one asks it what the text makes of the danc
 It is quick because it works out only what a new wording touches:
 
 - **Of the lines** each keeps what it made, and which frames it looked at. Only those are carried out anew that have to do with it; what the others made is taken out and put in again.
-- **Of the weight** only the frames are done that go otherwise, with 80 more on both sides. All others are held as they were when the whole stretch was weighed, and the work begins where it ended then. By itself such a piece would come out up to 4 cm elsewhere.
+- **Of the weight** only the frames are done that go otherwise, with 80 more on both sides. All others are held as they were when the whole stretch was weighed, and the work begins where it ended when the program was opened. By itself such a piece would come out up to 4 cm elsewhere. Whoever has no new line, and touches nobody who has, stays to the last bit: worked out again too, she ended 5 mm elsewhere, and what came out hung on what had been tried before.
 - **Between them** numbers are rounded as they are in a file. Without that a foot may count as standing here and not there.
 
 **The pictures** show of each frame the dancer in the video, ours seen by the video's camera, and ours from the front or the side that is named; left and right are as the audience has them. Frames and dancers that are not named are those that go otherwise by the call; from 161 frames on only each second one is shown, and so on. Things to know:

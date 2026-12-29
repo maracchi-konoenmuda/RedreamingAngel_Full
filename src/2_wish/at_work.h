@@ -16,9 +16,11 @@ struct at_work {
     struct moves before[MOST_DANCERS];           /* with the changes and without the weight, in the default outfit */
     struct moves goes[MOST_DANCERS];             /* with both */
     double *is;                                  /* the numbers that give them their weight */
-    struct weighed_times times;
+    struct weighed_times times, opened;           /* how it came out the last time, and when it was opened */
     struct w_figure figures[MOST_DANCERS];
     bool *others;                                /* of each of these frames, whether anybody goes otherwise there since the last time */
+    bool *theirs;                                /* the same of each dancer by herself */
+    uint8_t *touched;                            /* of each frame of each dancer, whom she pushed against or held since it was opened: a bit for each */
     double took_lines, took_weight;              /* s */
 };
 

@@ -9,16 +9,18 @@
 static const double MAY_BE_OFF = 0.003;                      /* m; what the owner asked for */
 /* ---- Held against the others ---- */
 
-static double most_off(const struct result *a, const struct result *b)
+static double most_off_of(int first_who, int last_who, const struct result *a, const struct result *b)
 {
     static const int JOINTS[] = { ALL, SPINE1, HEAD, THIGH, CALF, FOOT, TOE, UPPER_ARM, FOREARM, HAND, KNUCKLE, KNUCKLE + RIGHT, THIGH + RIGHT, CALF + RIGHT, FOOT + RIGHT, TOE + RIGHT, UPPER_ARM + RIGHT, FOREARM + RIGHT, HAND + RIGHT };
     double most = 0;
-    for (int who = 0; who < THREE; who++) for (int outfit = 0; outfit < 2; outfit++) for (int f = 0; f < FRAMES; f++) {
+    for (int who = first_who; who <= last_who; who++) for (int outfit = 0; outfit < 2; outfit++) for (int f = 0; f < FRAMES; f++) {
         const struct posed p = pose(a, who, outfit, f), q = pose(b, who, outfit, f);
         for (int i = 0; i < _countof(JOINTS); i++) most = max(most, length_of(off(p.at[JOINTS[i]], q.at[JOINTS[i]])));
     }
     return most;
 }
+
+static double most_off(const struct result *a, const struct result *b) { return most_off_of(0, THREE - 1, a, b); }
 
 /* By how far she is anywhere from where the two programs have her, m, if the text has these lines. */
 static double off_with(const char *lines)
@@ -61,6 +63,25 @@ static void a_fault_beside_it(void)
     const struct result with = carried("two"), without = carried("one");
     check(most_off(&with, &without) > MAY_BE_OFF, "and there was something to be put right");
     check(off_with(FALLS "change 440-480 Lindverne head turn 12 up\n") < MAY_BE_OFF, "and stays so while something beside it is worked out again");
+}
+
+/* Lindverne is put right in the very frames in which Eldreda gets another line: worked out again too, she would end a little elsewhere each time. */
+static void who_is_not_asked_stays(void)
+{
+    static const char *const LINES[] = { FALLS, FALLS "change 300-340 Eldreda head turn 12 up comes 10 goes 10\n", FALLS "change 300-340 Eldreda head turn 5 up comes 10 goes 10\n" };
+    struct result with[3];
+    static const char *const INTO[] = { "stays0", "stays1", "stays2" };
+    for (int i = 0; i < 3; i++) {
+        char words[256];
+        forget(INTO[i]);
+        put_text(LINES[i], "work.txt");
+        sprintf_s(words, sizeof words, "--into " HERE_NARROW "\\out\\%s", INTO[i]);
+        check(wish(words) == 0, "a line for Eldreda alone");
+        with[i] = carried(INTO[i]);
+    }
+    check(most_off_of(LINDVERNE, LINDVERNE, &with[0], &with[1]) == 0 && most_off_of(LINDVERNE, LINDVERNE, &with[0], &with[2]) == 0, "whoever has no new line, and touches nobody who has, stays to the last bit");
+    check(most_off_of(ELDREDA, ELDREDA, &with[0], &with[1]) > 0, "and she who has one goes otherwise");
+    for (int i = 0; i < 3; i++) forget(INTO[i]);
 }
 
 /* A line that hangs all of its frames together: only around what is new it is looked for again, and it comes out as if all had been. */
@@ -112,6 +133,7 @@ int main(void)
     check(open_it(""), "it opens");
     follows_the_text();
     a_fault_beside_it();
+    who_is_not_asked_stays();
     a_steady_line_over_it();
     only_what_is_touched();
     says_what_cannot_be();

@@ -91,8 +91,35 @@ static void take_before(struct at_work *w, int her, const bool *of)
     }
 }
 
+/* Whom each dancer pushes against or holds, in frames of a stretch from first on. True if somebody is new. */
+static bool touches(struct at_work *w, const struct known *k, const struct w_pulls *pulls, int first)
+{
+    const int n = k->w.frames;
+    bool more = false;
+    for (int i = 0; i < k->w.dancers * n; i++) {
+        uint8_t *whom = &w->touched[(size_t)(i / n) * w->frames + first + i % n], was = *whom;
+        for (int p = 0; p < pulls[i].push_count; p++) if (pulls[i].pushes[p].other_her >= 0) *whom |= 1 << pulls[i].pushes[p].other_her;
+        for (int t = 0; t < k->given[i].tie_count; t++) *whom |= 1 << k->given[i].ties[t].other_her;
+        more |= *whom != was;
+    }
+    return more;
+}
+
+/* Who may change in a stretch: a dancer who goes otherwise, and one who touches her. All others stay to the last bit: worked out again, they would only end a little elsewhere on the same way. */
+static void who_may(const struct at_work *w, int first, int count, const bool *may, bool *hers)
+{
+    const int dancers = w->all.text->dancer_count;
+    for (int i = 0; i < dancers * count; i++) hers[i] = !w->opened.is[0] && may[i % count];
+    for (int round = 0; w->opened.is[0] && round < dancers; round++) for (int her = 0; her < dancers; her++) for (int f = 0; f < count; f++) {
+        const size_t at = (size_t)her * w->frames + first + f;
+        bool moves = w->theirs[at];
+        for (int other = 0; other < dancers; other++) moves |= other != her && (w->touched[at] >> other & 1) && hers[other * count + f];
+        for (int i = max(f - REACHES, 0); moves && i <= min(f + REACHES, count - 1); i++) hers[her * count + i] = may[i];
+    }
+}
+
 /* Gives them their weight in frames from first on, so many of those that are weighed. may: of each of them, whether anybody may change there. */
-static void weigh(struct at_work *w, int first, int count, const bool *may)
+static void weigh_once(struct at_work *w, int first, int count, const bool *may, bool *more)
 {
     const int dancers = w->all.text->dancer_count;
     struct dancing dancing[MOST_DANCERS];
@@ -100,8 +127,9 @@ static void weigh(struct at_work *w, int first, int count, const bool *may)
     struct weighed_times times;
     struct known k;
     struct weights out;
-    bool *all_may = room_for((size_t)dancers * count, sizeof *all_may), *counts = room_for((size_t)dancers * count, sizeof *counts), *accepted = room_for(w->all.dancers[0].dances[0].clip.frames, sizeof *accepted);
+    bool *all_may = room_for((size_t)dancers * count, sizeof *all_may), *hers = room_for((size_t)dancers * count, sizeof *hers), *counts = room_for((size_t)dancers * count, sizeof *counts), *accepted = room_for(w->all.dancers[0].dances[0].clip.frames, sizeof *accepted);
     for (int f = 0; f < (int)w->all.dancers[0].dances[0].clip.frames; f++) accepted[f] = !w->is_free[f];
+    who_may(w, first, count, may, hers);
     weighed_times_begin(&times, dancers * count);
     times.by_cores = count < w->frames;
     for (int her = 0; her < dancers; her++) {
@@ -111,16 +139,23 @@ static void weigh(struct at_work *w, int first, int count, const bool *may)
         for (int f = 0; f < count; f++) {                    /* a fault beside these frames counts too: what puts it right reaches into them */
             const int at = w->first + first + f;
             counts[her * count + f] = w->is_free[at] && at >= w->all.of.first && at <= w->all.of.last;
-            all_may[her * count + f] = may[f] && counts[her * count + f];
+            all_may[her * count + f] = hers[her * count + f] && counts[her * count + f];
         }
-        for (int t = 0; t < WEIGHED_TIMES; t++) {
-            memcpy(times.is[t] + (size_t)her * count * NUMBERS, w->times.is[t] + ((size_t)her * w->frames + first) * NUMBERS, (size_t)count * NUMBERS * sizeof *times.is[t]);
-            memcpy(times.spots[t] + (size_t)her * count * SIDES, w->times.spots[t] + ((size_t)her * w->frames + first) * SIDES, (size_t)count * SIDES * sizeof *times.spots[t]);
+        for (int t = 0; t < WEIGHED_TIMES; t++) for (int f = 0; f < count; f++) {    /* from where it was opened and not from the last time: else what comes out would hang on what was tried before */
+            const struct weighed_times *from = all_may[her * count + f] && w->opened.is[t] ? &w->opened : &w->times;
+            const size_t to = (size_t)her * count + f, at = (size_t)her * w->frames + first + f;
+            memcpy(times.is[t] + to * NUMBERS, from->is[t] + at * NUMBERS, NUMBERS * sizeof *times.is[t]);
+            memcpy(times.spots[t] + to * SIDES, from->spots[t] + at * SIDES, SIDES * sizeof *times.spots[t]);
         }
     }
     known_take(dancing, dancers, count, w->all.text, w->first + first + w->all.begins, &k);
     if (!w->is) { w->is = room_for((size_t)dancers * w->frames * NUMBERS, sizeof *w->is); memcpy(w->figures, k.figures, dancers * sizeof *w->figures); }
-    weights_work(&k, counts, all_may, rounds_look(&k, &SEEN, NULL), &times, &out);
+    struct w_pulls *pulls = rounds_look(&k, &SEEN, NULL);
+    touches(w, &k, pulls, first);
+    if (w->opened.is[0]) who_may(w, first, count, may, hers);
+    for (int i = 0; i < dancers * count; i++) all_may[i] = hers[i] && counts[i];
+    weights_work(&k, counts, all_may, pulls, &times, &out);
+    *more = touches(w, &k, out.pulls, first);
     for (int her = 0; her < dancers; her++) for (int f = 0; f < count; f++) {
         const size_t from = (size_t)her * count + f, to = (size_t)her * w->frames + first + f;
         if (!all_may[from]) continue;
@@ -142,8 +177,15 @@ static void weigh(struct at_work *w, int first, int count, const bool *may)
     free(out.is);
     free(out.pulls);
     free(all_may);
+    free(hers);
     free(counts);
     free(accepted);
+}
+
+static void weigh(struct at_work *w, int first, int count, const bool *may)
+{
+    bool more = true;
+    for (int i = 0; more && i < 2; i++) { weigh_once(w, first, count, may, &more); more &= w->opened.is[0] != NULL; }    /* whoever is only touched now that another has her weight gives way too */
 }
 
 /* Each stretch of frames that may go otherwise is weighed for itself, with those beside it held as they are. */
@@ -197,11 +239,18 @@ bool at_work_open(struct at_work *w, const struct anew_words *words, const wchar
     w->first = max(w->all.of.first - WEIGHED_BESIDE, 0);
     w->frames = min(w->all.of.last + WEIGHED_BESIDE, length - 1) - w->first + 1;
     w->others = room_for(w->frames, sizeof *w->others);
+    w->theirs = room_for((size_t)dancers * w->frames, sizeof *w->theirs);
+    w->touched = room_for((size_t)dancers * w->frames, sizeof *w->touched);
     weighed_times_begin(&w->times, dancers * w->frames);
     for (int i = 0; i < dancers; i++) { body_take(&w->lines.works[i][0].body, w->first, w->frames, &w->before[i]); take_before(w, i, NULL); moves_copy(&w->before[i], 0, w->frames, &w->goes[i]); }
     bool *may = room_for(w->frames, sizeof *may);
     for (int f = 0; f < w->frames; f++) may[f] = f + w->first >= w->all.of.first && f + w->first <= w->all.of.last;
     weigh(w, 0, w->frames, may);
+    weighed_times_begin(&w->opened, dancers * w->frames);
+    for (int t = 0; t < WEIGHED_TIMES; t++) {
+        memcpy(w->opened.is[t], w->times.is[t], (size_t)dancers * w->frames * NUMBERS * sizeof *w->times.is[t]);
+        memcpy(w->opened.spots[t], w->times.spots[t], (size_t)dancers * w->frames * SIDES * sizeof *w->times.spots[t]);
+    }
     w->took_weight = now_s() - began - w->took_lines;
     free(may);
     return right || refuse(why, "%s", because);
@@ -213,12 +262,13 @@ bool at_work_again(struct at_work *w, const char *more, char *why)
     const int from = w->lines.hull.first - w->all.begins - w->first, n = w->lines.hull.last - w->lines.hull.first + 1;
     bool any = false;
     memset(w->others, 0, w->frames * sizeof *w->others);
+    memset(w->theirs, 0, (size_t)w->all.text->dancer_count * w->frames * sizeof *w->theirs);
     if (!read_text(w, more, why) || !lines_find(&w->lines, w->is_free, why)) return false;
     const bool right = lines_work(&w->lines, why);
     w->took_lines = now_s() - began;
     for (int i = 0; i < w->all.text->dancer_count; i++) {
         bool *others = w->lines.others[i];
-        for (int f = 0; f < n; f++) if (others[f] && (others[f] = goes_otherwise(w, i, f))) any = w->others[from + f] = true;
+        for (int f = 0; f < n; f++) if (others[f] && (others[f] = goes_otherwise(w, i, f))) any = w->others[from + f] = w->theirs[(size_t)i * w->frames + from + f] = true;
         take_before(w, i, others);
     }
     if (any) weigh_again(w);
