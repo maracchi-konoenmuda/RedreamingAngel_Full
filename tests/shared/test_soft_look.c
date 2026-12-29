@@ -2,7 +2,8 @@
  * In:     src/shared/soft_chest.c and what it needs; build/card.dll if it was built, and a card if there is one
  * Out:    ends with 1 if anything is wrong. With --measures it also says what was measured
  *
- * If one of these fails, she is drawn otherwise than she was. That may be right, but only the owner can say so: then the numbers here go along. */
+ * If one of these fails, she is drawn otherwise than she was. That may be right, but only the owner can say so: then the numbers here go along.
+ * Not judged yet: those of a dancer drawn in large triangles, whose deepest dents are by 0.4 and 2 mm less since a column counts once for a spot; what was accepted is 36.275 and 72.825 mm. */
 #include <windows.h>
 #undef far                                                   /* words of 16-bit Windows */
 #undef near
@@ -100,6 +101,30 @@ static void is_seen_through(float under, double by_right, const char *what)
     for (int n = 0; n < COLUMNS; n++) most = fmax(most, 1000 * need[n]);
     check(near_to(most, by_right, 0.02, "a drawn triangle is let down by"), what);
 }
+/* The tip of an arm, a centimetre under the middle of a small drawn triangle whose corners all lie among the same four columns: so far go the two on the one side and the two on the other.
+ * Were a column counted anew for each corner, it would go further than the tip needs, and swing by more than the arm as this breathes. */
+static void tip_under(float across, double nearer, double further, const char *what)    /* of a cell, from the first two to the others; mm */
+{
+    static const float CORNERS[3][2] = { { -0.04f, -0.4f }, { 0.08f, 0 }, { -0.04f, 0.4f } };    /* of a cell, from the middle of the triangle */
+    static const float UNDER = 0.01f, OUT_OF_HER = 0.05f;       /* m; the other two corners of the arm's triangle are that far outside */
+    struct soft_at s = board(1);
+    const int first = column_at(MIDDLE, MIDDLE);
+    for (int m = 0; m < 3; m++) {
+        const float x = across + CORNERS[m][0], y = 0.5f + CORNERS[m][1];
+        lies[m] = (struct soft_point){ .cell = (uint32_t)(first + 4 * COLUMNS), .on = { x, y, 1 }, .share = 1 };
+        at[s.drawn_first + m] = vecf_is(at[first].x + 0.01f * x, at[first].y + 0.01f * y, DEEP);
+    }
+    arm_under(&s, -OUT_OF_HER);
+    at[s.arm_first] = vecf_is(at[first].x + 0.01f * across, at[first].y + 0.005f, DEEP - UNDER);
+    do_frame(&s, SOFT_NEAR, 0), do_frame(&s, SOFT_BEHIND, 0);
+    bool right = true;
+    for (int n = 0; n < COLUMNS; n++) {
+        const int x = n % WIDE - MIDDLE, y = n / WIDE - MIDDLE;
+        const double by_right = (y == 0 || y == 1) ? x == 0 ? nearer : x == 1 ? further : 0 : 0;
+        if (by_right || need[n]) right = near_to(1000 * need[n], by_right, 0.02, "a column round a tip goes") && right;
+    }
+    check(right, what);
+}
 static void in_time(struct soft_at *s) { for (int what = 0; what < SOFT_TIMES; what++) do_stage(s, SOFT_IN_TIME, what); }
 static void goes_as_quick(void)
 {
@@ -156,7 +181,7 @@ static void draw_her_coarsely(void)
 
 int main(int count, char **word)
 {
-    static const struct dent FINE[] = { { 0.01f, 0.742, 14.940, 299 }, { 0.03f, 2.426, 34.905, 591 }, { 0.06f, 6.018, 64.900, 823 } }, COARSE[] = { { 0.01f, 0.715, 14.905, 287 }, { 0.03f, 2.464, 36.275, 590 }, { 0.06f, 6.324, 72.825, 835 } };
+    static const struct dent FINE[] = { { 0.01f, 0.742, 14.940, 299 }, { 0.03f, 2.426, 34.905, 591 }, { 0.06f, 6.018, 64.900, 823 } }, COARSE[] = { { 0.01f, 0.718, 14.905, 289 }, { 0.03f, 2.480, 35.840, 592 }, { 0.06f, 6.325, 70.810, 835 } };
     measures = count > 1 && !strcmp(word[1], "--measures");
     spreads_as_far();
     slopes_as_steep();
@@ -164,6 +189,8 @@ int main(int count, char **word)
     is_seen_through(0.01f, 10.5, "an arm that shows through a drawn triangle between two columns is let out");
     is_seen_through(0.014f, 14.5, "also if it is up to 1.5 cm under it");
     is_seen_through(0.02f, 0, "what is further under it does not show through it");
+    tip_under(0.4f, 10.5, 10.5, "the columns round the tip of an arm go down by what it needs, all alike, however many corners hang on them");
+    tip_under(0.05f, 10.5 / 0.9625, 10.5 / 0.9625 / 4, "but one that moves the skin there by a fortieth only, by a quarter of that");
     goes_as_quick();
 
     make_her();

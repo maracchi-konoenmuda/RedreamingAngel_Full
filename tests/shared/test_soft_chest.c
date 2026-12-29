@@ -272,6 +272,27 @@ static void between_two_frames(const struct soft_chest *c)
     free(is), free(after);
 }
 
+/* She holds still and breathes: the arm goes to and fro by a millimetre, at many places, and where it presses hardly more may go. */
+static void only_breathes(const struct soft_chest *c)
+{
+    enum { PLACES = 40, EACH = 60, AWAY_BY = 12, ACROSS = 8 };    /* frames; a second at each place, and over a fifth of one it is looked at what goes */
+    static const float BREATH = 0.0005f;                     /* m each way */
+    double most = 0;
+    for (int p = 0; p < PLACES; p++) for (int f = 0; f < EACH; f++) {
+        const struct vector lies = on_her_by(DEEPER * (0.5f + 0.25f * (float)(p % 5)));
+        const float breath = BREATH * sinf((float)f * 2 * (float)PI / EACH);
+        arm_at[p * EACH + f] = (struct vector){ lies.x + 0.006f * (float)(p % ACROSS) + breath, lies.y + 0.009f * (float)(p / ACROSS) + breath, lies.z + breath };
+    }
+    struct soft_goes *g = solve_all(c, PLACES * EACH);
+    for (int p = 0; p < PLACES; p++) for (int f = AWAY_BY; f + 2 * AWAY_BY < EACH; f += 4) {    /* not where it comes from one place to the next */
+        at_frame(g, p * EACH + f, 1, goes), at_frame(g, p * EACH + f + AWAY_BY, 1, then);
+        most = fmax(most, furthest(goes, then));
+    }
+    if (measures) printf("the arm breathes by %.1f mm: her chest goes by up to %.2f mm in %d frames\n", 2000 * BREATH, 1000 * most, AWAY_BY);
+    check(furthest(goes, NULL) > 0.02 && most < 0.003, "while the arm only breathes her chest holds still");
+    soft_goes_end(g);
+}
+
 /* The card gives no answer: it is said once, and all cores do it. */
 static int asked;
 static bool fails(const struct soft_at *s) { (void)s; asked++; return false; }
@@ -347,6 +368,7 @@ int main(int count, char **word)
     whichever_way_it_came(c);
     behind_her_ribs(c);
     between_two_frames(c);
+    only_breathes(c);
     if_there_is_no_memory(c);
     soft_chest_end(c);
 

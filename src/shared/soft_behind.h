@@ -11,7 +11,8 @@
 #define SOFT_SEES 0.015f                                     /* m; what lies further behind what is drawn is somewhere else and does not go through it: that the columns tell */
 #define SOFT_STEEP 0.2f                                      /* cosine; a triangle that is seen more from its edge than that along the columns is not helped by letting these down */
 #define SOFT_SETTLED 1e-5f                                   /* m; so much more, or rounding would leave an arm just before the gap */
-#define SOFT_HARDLY 1e-6f                                    /* of 1; a spot whose columns move it by less than the root of that cannot be helped */
+#define SOFT_COUNTS 0.1f                                     /* of 1; a column that moves a spot by less goes down by so much less than the others: none begins or ends at a stroke as the spot wanders */
+#define SOFT_HARDLY 1e-6f                                    /* of 1; a spot that all its columns together move by less than about the root of that cannot be helped */
 #define SOFT_BEYOND 0.05f                                    /* m; so far behind her ribs an arm is still told: in front, and at her sides, that is within her trunk */
 enum { SOFT_ACROSS = 4, SOFT_CARRY = 3 * SOFT_ACROSS };      /* columns round a drawn point, and round a triangle */
 
@@ -91,6 +92,22 @@ BOTH_WAYS void soft_look_at(const struct soft_hers *h, const struct soft_flat *t
         worst->triangle = triangle;
     }
 }
+/* The columns that carry a spot of a triangle, and by which share each moves it. Corners of small triangles hang on the same ones; each is there once, or it would be pressed for each corner anew. */
+struct soft_carries { int count, columns[SOFT_CARRY]; float by[SOFT_CARRY]; };
+BOTH_WAYS struct soft_carries soft_carries_of(const struct soft_hers *h, const float on[3])
+{
+    struct soft_carries c;
+    c.count = 0;
+    for (int q = 0; q < SOFT_CARRY; q++) {
+        const float by = h->by[q] * on[q / SOFT_ACROSS];
+        int k = 0;
+        if (!(by > 0)) continue;
+        while (k < c.count && c.columns[k] != h->columns[q]) k++;
+        if (k == c.count) c.columns[c.count++] = h->columns[q], c.by[k] = 0;
+        c.by[k] += by;
+    }
+    return c;
+}
 /* tells: only says how deep the arm is; otherwise the columns get to know. */
 BOTH_WAYS void soft_behind(const struct soft_at *s, int f, int triangle, bool tells)
 {
@@ -123,12 +140,13 @@ BOTH_WAYS void soft_behind(const struct soft_at *s, int f, int triangle, bool te
     if (worst.triangle < 0) return;
     if (tells) { if (worst.at.over < 0) soft_tell(s, f, -worst.at.over * t.faces, worst.triangle); return; }
     const float lacks = SOFT_GAP / t.faces - worst.at.over + SOFT_SETTLED;
-    float by[SOFT_CARRY], all = 0;
-    for (int q = 0; q < SOFT_CARRY; q++) { by[q] = h.by[q] * worst.at.on[q / SOFT_ACROSS]; all += by[q] * by[q]; }
+    const struct soft_carries c = soft_carries_of(&h, worst.at.on);
+    float all = 0;
+    for (int k = 0; k < c.count; k++) all += c.by[k] * least_float(c.by[k] / SOFT_COUNTS, 1);
     if (all < SOFT_HARDLY || lacks <= 0) return;
-    for (int q = 0; q < SOFT_CARRY; q++) {                   /* each goes by how much it counts for that spot: together the least that does it */
-        const size_t of_all = soft_row_of_all(s, f) + h.columns[q];
-        if (by[q] > 0) soft_raise(&s->need[soft_row(s, f) + h.columns[q]], least_float(s->goes[of_all] + lacks * by[q] / all, most_float(s->most[of_all], 0)));
+    for (int k = 0; k < c.count; k++) {                      /* all go about as far as the spot has to, and together just so far: one that went further for the others would leave a hole */
+        const size_t of_all = soft_row_of_all(s, f) + c.columns[k];
+        soft_raise(&s->need[soft_row(s, f) + c.columns[k]], least_float(s->goes[of_all] + lacks * least_float(c.by[k] / SOFT_COUNTS, 1) / all, most_float(s->most[of_all], 0)));
     }
 }
 /* An arm that lies further behind what is drawn than soft_behind sees, as she can give way no further, or as it is behind her ribs. */
