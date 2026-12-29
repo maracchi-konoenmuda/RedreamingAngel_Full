@@ -892,25 +892,13 @@ change     376-2068   Lindverne  hips,chest,head,arms  steady 0.015 3 comes 20 g
 change     376-2068   Dracaene   hips,chest,head,arms  steady 0.015 3 comes 20 goes 20
 # Here they hold hands, and each is steadied by herself: so by less, or their hands would come apart.
 change     2048-2262  all        hips,chest,head,arms  steady 0.005 1 comes 20
-# Tight, but not frozen, and so below the lines that steady: breath through the calm clip of the game, weight that goes slowly from one foot to the other while the middle one dances alone,
-# and heads that turn, one after the other: first to her in the middle, then to each other.
+# Tight, but not frozen, and so below the lines that steady: breath through the calm clip of the game. No more than that: while Dracaene dances alone the two at the sides hold still and look up
+# past the hand that is high, as the dancers do, from the Intro's end until each of them opens her arms. The owner wants no glances and no shifting of weight there.
 change     376-1160   Eldreda    hips,chest,head,arms  life MC_Idle_Loop 0 elbows 2 comes 40 goes 30
 change     376-1255   Lindverne  hips,chest,head,arms  life MC_Idle_Loop 80 elbows 2 comes 40 goes 30
 change     376-770    Dracaene   hips,chest,head,arms  life MC_Idle_Loop 160 elbows 2 by 0.8 comes 40 goes 30
-change     740-850    Eldreda    hips       place own-left 0.014 comes 46 goes 46
-change     815-945    Eldreda    hips       place own-right 0.012 comes 46 goes 46
-change     910-1040   Eldreda    hips       place own-left 0.014 comes 46 goes 46
-change     1005-1130  Eldreda    hips       place own-right 0.012 comes 46 goes 46
-change     770-890    Lindverne  hips       place own-right 0.016 comes 46 goes 46
-change     855-985    Lindverne  hips       place own-left 0.013 comes 46 goes 46
-change     950-1080   Lindverne  hips       place own-right 0.016 comes 46 goes 46
-change     1045-1190  Lindverne  hips       place own-left 0.013 comes 46 goes 46
 # Their legs are as steady, now that the hips have come to where they will be: knees do not swing in and out, feet do not turn and tilt to and fro. Lifts of a heel, steps and jumps stay as they are.
 change     0-2262     all        legs       steady 0 3 goes 20
-change     778-884    Eldreda    head       look Dracaene by 0.85 comes 28 goes 30
-change     826-930    Lindverne  head       look Dracaene by 0.85 comes 28 goes 30
-change     1010-1106  Eldreda    head       look Lindverne comes 28 goes 30
-change     1002-1110  Lindverne  head       look Eldreda comes 28 goes 30
 # And below them only what touches, as that has to be exact.
 # The fingertips of the left hand rest lightly on the front of her left shoulder: the elbow at her side, the wrist high.
 change     1278-1346  Dracaene  left-arm   turn -5 own-front comes 16 goes 14

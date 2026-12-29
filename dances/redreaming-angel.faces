@@ -212,7 +212,7 @@ dancer       Lindverne
   face     834    bright
   face     866    glee-l
   face     936    glad-l
-  face     1006   smirk
+  face     1006   tender
   face     1060   laughs-l
   face     1120   glad-l
   face     1172   bright
@@ -232,7 +232,6 @@ dancer       Lindverne
   face     2060   glee-l
   face     2150   glad-l
   shut     700-745 10 10 9
-  wink     1026-1050
   blink    893 1150 1341 1560 1800 1949 2107
 dancer       Dracaene
   comes    18
