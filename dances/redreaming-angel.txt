@@ -905,6 +905,8 @@ change     770-890    Lindverne  hips       place own-right 0.016 comes 46 goes 
 change     855-985    Lindverne  hips       place own-left 0.013 comes 46 goes 46
 change     950-1080   Lindverne  hips       place own-right 0.016 comes 46 goes 46
 change     1045-1190  Lindverne  hips       place own-left 0.013 comes 46 goes 46
+# Their legs are as steady, now that the hips have come to where they will be: knees do not swing in and out, feet do not turn and tilt to and fro. Lifts of a heel, steps and jumps stay as they are.
+change     0-2262     all        legs       steady 0 3 goes 20
 change     778-884    Eldreda    head       look Dracaene by 0.85 comes 28 goes 30
 change     826-930    Lindverne  head       look Dracaene by 0.85 comes 28 goes 30
 change     1010-1106  Eldreda    head       look Lindverne comes 28 goes 30
