@@ -404,6 +404,14 @@ change     1356-1458  Dracaene  hands      fingers fingers 34 57 38 thumb 10 90 
 change     842-1111   Dracaene  right-hand palm down fingers own-right by 0.85 comes 22 goes 18
 change     842-1111   Dracaene  left-hand  palm down fingers own-left by 0.85 comes 22 goes 18
 change     1278-1348  Dracaene  right-hand palm down fingers own-right by 0.85 comes 14 goes 20
+# On that beat both hands droop from the wrists.
+change     1108-1127 Dracaene  hands      bend palm 58 comes 9 goes 8
+change     1108-1126 Dracaene  hands      fingers fingers 22 18 thumb 30 8 6 6 comes 8 goes 7
+# A finger gun: the forefinger aims, the thumb is up, the right hand holds the arm below it. After the shot it kicks up and lands before her mouth, the back of the hand to the audience, and she looks over it.
+change     1904-2032 Dracaene  left-hand  fingers index 0 2 0 middle 84 96 ring 88 96 little 90 96 thumb 64 0 2 2 comes 9 goes 8
+change     1906-2002 Dracaene  left-hand  palm back fingers left+left+left+left+up comes 12 goes 10
+change     1991-2013 Dracaene  left-hand  palm back+right fingers up+up+left comes 9 goes 9
+change     2001-2032 Dracaene  left-hand  palm back fingers right+right+right+up comes 9 goes 9
 # Both hands point to the same side, first at Eldreda and then at Lindverne, each as a finger gun: the thumb up along with the index finger, the other three folded in.
 # In the long line at the end the hands hang softly from the wrists.
 change     1147-1208  Dracaene  hands      fingers index 0 2 0 middle 84 96 ring 88 96 little 90 96 thumb 64 0 2 2 comes 9 goes 8
