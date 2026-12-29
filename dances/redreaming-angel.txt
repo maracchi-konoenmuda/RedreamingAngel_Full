@@ -598,12 +598,14 @@ change     1944-1994 Eldreda   hips       place up 0.04 left 0.01 comes 14 goes 
 change     1950-1990 Dracaene  hips       place up 0.02 comes 14 goes 14
 # In the wide stance before it that foot points well outwards too.
 change     1642-1894 Lindverne left-foot  roll out 32 comes 18 goes 18
-# Two turns on the heel were read as steps: the foot stays close to the floor. The small step at 1558 hangs low in the air until 1570, and at 1627 the right foot only rolls on to its inner edge.
+# Two turns on the heel were read as steps; the foot goes round on its heel, its toes a few centimetres up. The small step at 1558 hangs low in the air until 1570, and at 1627 the right foot only rolls on to its inner edge.
 # As the Intro's turn begins the right heel comes up first, over the toe.
 change     291-303 Lindverne right-foot  roll heel 18 comes 6 goes 6
 change     320-336 Lindverne left-leg  place down 0.014 comes 5 goes 5
+change     328-335 Lindverne left-leg  place down 0.011 comes 4 goes 3
+change     317-335 Lindverne left-foot  roll toes 20 comes 6 goes 6
 change     1558-1571 Lindverne left-leg  place down 0.026 comes 5 goes 6
-change     1251-1267 Lindverne right-leg  place down 0.01 comes 5 goes 5
+change     1248-1265 Lindverne right-foot  roll toes 14 comes 5 goes 7
 change     1627-1643 Lindverne right-foot  roll inner 14 comes 6 goes 6
 # Out of the bow Eldreda steps far back and to the right, into the gap between the other two, and Lindverne to the left; the stored movement they join at 2263 stands elsewhere.
 # So they are taken over by steps: each shift ends as the foot lifts that stood in it. Both stretch as they arrive; read, they stayed low in the knees with the hips too far forward.
