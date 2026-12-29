@@ -813,9 +813,10 @@ change     548-612    Eldreda    head       look Lindverne comes 20 goes 21
 change     1146-2156  Eldreda    head       look audience up 4 comes 26 goes 14
 change     1490-1620  Eldreda    head       look audience up 8
 change     1688-1720  Eldreda    head       look audience up 14 comes 10 goes 10
-change     1720-1772  Eldreda    head       look audience right 25 up 12
-change     1808-1912  Eldreda    head       look audience left 32 up 10 comes 26 goes 24
+change     1720-1758  Eldreda    head       look audience right 25 up 12 comes 12 goes 20
+change     1772-1912  Eldreda    head       look audience left 32 up 10 comes 24 goes 24
 change     1922-2000  Eldreda    head       look audience left 18 up 4 comes 22 goes 24
+change     2010-2058  Eldreda    head       look down by 0.7 comes 18 goes 18
 change     2090-2146  Eldreda    head       look audience up 13 goes 12
 change     2206-2262  Eldreda    head       look audience right 45 up 12 comes 20
 change     298-366    Lindverne  head       look audience up 4 by 0.8 comes 18 goes 22
@@ -825,8 +826,10 @@ change     1230-2262  Lindverne  head       look audience up 4 comes 32
 # Lindverne looks to the floor as she gathers, and up to the ceiling as the hands burst open; she throws the chin up for the jump, and lifts it as the three come together.
 change     1626-1664  Lindverne  head       look down by 0.55 comes 13 goes 6
 change     1642-1686  Lindverne  head       look audience up 25 comes 12 goes 18
+change     1692-1760  Lindverne  head       look audience right 24 comes 22 goes 18
 change     1864-1908  Lindverne  head       look audience up 18 comes 14 goes 20
 change     2026-2070  Lindverne  head       look audience left 12 up 4
+change     2022-2064  Lindverne  head       look Dracaene by 0.55 comes 16 goes 18
 change     2044-2088  Lindverne  head       look audience up 17 comes 16 goes 14
 change     2096-2150  Lindverne  head       look audience up 13
 change     286-400    Dracaene   head       look audience up 4 by 0.85 comes 36 goes 24
