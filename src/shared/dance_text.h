@@ -17,7 +17,7 @@ enum { FRAMES_A_SECOND = 60 };                                         /* as the
 enum { LONGEST_WAY = 600 };                                        /* frames in which something that is asked for may come or go */
 enum { TEXT_ROOM = 64, FILE_ROOM = 128 };                          /* letters of a name and of a file's, with the closing 0 */
 
-/* The first two have a dance of their own, and all that makes a dance or checks it goes by them alone. The further one dances that of the default outfit; only the review room and press.exe know it. */
+/* The first two have a dance of their own, and all that makes a dance or checks it goes by them alone. The further one dances that of the default outfit; only the review room knows it, and check.exe where her chest gives way. */
 enum outfit { OUTFIT_DEFAULT, OUTFIT_MOONLIT, OUTFITS, OUTFIT_FURTHER = OUTFITS, OUTFITS_WORN };
 extern const char *const OUTFIT_NAMES[OUTFITS];         /* as a person is told of them */
 enum accepted { OPEN, OKAYISH, ACCEPTED, WAY_OUT_OPEN, ACCEPTED_STATES };
@@ -30,7 +30,7 @@ struct dancer_text {
     const wchar_t *file, *dance;         /* she in her default outfit, and her dance in it */
     char takes_off[TEXT_ROOM];           /* which parts of her default outfit she dances without, as name_fits takes it; empty if she wears all of it */
     const wchar_t *outfit, *outfit_dance;    /* the same in Moonlit; NULL if she has no such outfit */
-    const wchar_t *further_outfit;       /* one more, for the review room and press.exe; NULL if she has none */
+    const wchar_t *further_outfit;       /* one more, for the review room, and for check.exe where her chest gives way; NULL if she has none */
     int outline;                         /* which of the outlines in a reading is hers, from 1 on; 0 if it is not said */
     float shoulders;                     /* degrees; so much higher they go than usual in the game's clips for arms that are lifted so high, as they come out lower on her than on the stored skeleton */
     float chest_gives;                   /* m; so deep clear.exe leaves a forearm or a hand of hers in her chest; above 0 the review room has it give way there, as far as it needs to */

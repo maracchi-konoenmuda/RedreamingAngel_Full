@@ -67,7 +67,7 @@ static double deepest(const struct soft_cage *cage, struct vector arm)
     double most = 0;
     for (uint32_t v = 0; v < ON_TRUNK; v++) at[v] = vec_is(on_her[v].position.x, on_her[v].position.y, on_her[v].position.z);
     for (int i = 0; i < cage->point_count; i++) {
-        const struct pressed_point *p = &cage->points[i];
+        const struct soft_point *p = &cage->points[i];
         float shares[8];
         if (p->part || p->vertex >= ON_TRUNK) continue;
         corner_shares(p->on, shares);

@@ -30,7 +30,7 @@ _Avoid_: Skin, costume
 The second outfit that each of the three Sunbringers has. Eldreda's is a short dark top, blue and white skirt and brown boots; no cape belongs to it.
 
 **Further outfit**:
-One more outfit of a dancer, to be chosen in the review room. It has no dance of its own: in it she dances as in her default outfit. Only how her flesh gives way is worked out for it by itself, as other clothes lie on her. Eldreda's is the black one: a fitted tunic with straps, trousers, belts and pouches, from a mod of the game.
+One more outfit of a dancer, to be chosen in the review room. It has no dance of its own: in it she dances as in her default outfit. Only how her chest gives way is worked out for it by itself, as other clothes lie on her. Eldreda's is the black one: a fitted tunic with straps, trousers, belts and pouches, from a mod of the game.
 _Avoid_: Third outfit, mod
 
 ### How she is drawn
@@ -90,7 +90,8 @@ for all frames of a dance at once, when it starts.
 _Avoid_: Soft body, collision, deformation
 
 **Cage**:
-The nodes round a chest, from the ribs to over the clothes, by which it is worked out how flesh gives way. What is drawn goes along with them.
+Columns of nodes round a chest, from the ribs to over the clothes, by which it is worked out how it gives way: a column goes down where an arm
+presses, and draws those beside it along, as skin does. What is drawn goes along with them.
 _Avoid_: Lattice, grid, mesh, which is what is drawn
 
 ## How somebody moves

@@ -14,7 +14,6 @@ BOTH_WAYS struct vecf vecf_by(struct vecf a, float by) { return vecf_is(a.x * by
 BOTH_WAYS float vecf_inner(struct vecf a, struct vecf b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 BOTH_WAYS struct vecf vecf_across(struct vecf a, struct vecf b) { return vecf_is(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x); }
 BOTH_WAYS float vecf_long(struct vecf a) { return sqrtf(vecf_inner(a, a)); }
-BOTH_WAYS struct vecf vecf_towards(struct vecf a, struct vecf b, float share) { return vecf_plus(a, vecf_by(vecf_less(b, a), share)); }
 BOTH_WAYS struct vecf vecf_unit(struct vecf a) { const float l = vecf_long(a); return l > 0 ? vecf_by(a, 1 / l) : a; }
 BOTH_WAYS float least_float(float a, float b) { return a < b ? a : b; }
 BOTH_WAYS float most_float(float a, float b) { return a > b ? a : b; }

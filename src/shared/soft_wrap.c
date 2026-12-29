@@ -21,7 +21,7 @@ enum { SINKINGS = 400, FITS = 400 };                         /* times: found by 
 static const float SINKS = 0.0003f;                          /* m each time, to be lifted again by what is under it: so it comes to lie tight in hollows too, as between her chest and her side */
 static const float EVENS = 0.02f;                            /* of the way to the mean of its four neighbours, each time: with 0.1 the hollows fill up by up to 2 cm */
 static const float FLESH_ON_RIBS = 0.04f;                    /* m; so thick she is taken to be over her ribs, clothes and all, where her chest is not soft. Nothing in her file says so */
-static const float GIVES_ON_RIBS = 0.55f;                    /* of 1; so soft that is: that lets it give way by all but nothing of these 4 cm, see FLESH_WAY in pressed_flesh.h; how far it does the cells decide, which push back without end before that */
+static const float GIVES_ON_RIBS = 0.55f;                    /* of 1; so soft that is: that lets it give way by all of these 4 cm but what SOFT_LEAVES says, see SOFT_WAY in soft_layout.h */
 static const float FADES = 0.045f;                           /* m from the edge over which softness comes up: nearly as far as ABOVE_AND_BELOW */
 static const float FADES_ROUND = 0.025f;                     /* m; the same towards her back, where it comes up sooner, as her upper arms lie against her sides there */
 static const float SOFT_BESIDE = 0.03f;                      /* m; from her chest to where she is as soft as on her ribs only */

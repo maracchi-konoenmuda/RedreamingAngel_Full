@@ -16,7 +16,7 @@ struct soft_cage {
     float *soft;                                             /* of each node: 0 for one that goes with her bones and nothing else, up to 1 */
     float (*built)[3];                                       /* of each node, m: where it is as she was built */
     struct carried nodes;                                    /* what carries each node */
-    struct pressed_point *points; int point_count;           /* what is drawn and goes with it, sorted by part and vertex */
+    struct soft_point *points; int point_count;              /* what is drawn and goes with it, sorted by part and vertex */
     struct arms arms;
 };
 

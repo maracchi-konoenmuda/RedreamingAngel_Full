@@ -35,7 +35,7 @@ static struct file_joint joints[2];
 static struct vertex skin[ON_SKIN], dress[ON_DRESS], laid[ON_SKIN];
 static struct part parts[PARTS] = { { .head = &heads[SKIN], .vertices = skin, .joints = joints }, { .head = &heads[ARM], .vertices = dress, .joints = joints }, { .head = &heads[DRESS], .vertices = dress, .joints = joints } };
 static const struct character HER = { .bone_count = BONES, .bones = bones, .part_count = PARTS, .parts = parts };
-static struct pressed_point points[ON_SKIN + ON_DRESS];
+static struct soft_point points[ON_SKIN + ON_DRESS];
 static float built[NODES][3];
 static struct vector lies[ON_SKIN + ON_DRESS];               /* of each point, as her spine saw it as she was built */
 static struct pose pose;
@@ -48,10 +48,10 @@ static struct vector in_cage(float round, float up, float out)
 }
 static struct vector vector_of(const float *k) { return (struct vector){ k[0], k[1], k[2] }; }
 
-static struct pressed_point point_at(uint32_t part, uint32_t vertex, float x, float y, float z, float share, struct vector *is)    /* x, y, z: in cells */
+static struct soft_point point_at(uint32_t part, uint32_t vertex, float x, float y, float z, float share, struct vector *is)    /* x, y, z: in cells */
 {
     const int cx = (int)x, cy = (int)y, cz = (int)z, cell = cage_node(CAGE, cx, cy, cz);
-    const struct pressed_point p = { part, vertex, (uint32_t)cell, { x - (float)cx, y - (float)cy, z - (float)cz }, share };
+    const struct soft_point p = { part, vertex, (uint32_t)cell, { x - (float)cx, y - (float)cy, z - (float)cz }, share };
     struct vector rows[4];
     for (int k = 0; k < 4; k++) { const int n = cell + (k & 1) * WIDE + (k >> 1) * WIDE * HIGH; rows[k] = mix_vectors(vector_of(built[n]), vector_of(built[n + 1]), p.on[0]); }
     *is = mix_vectors(mix_vectors(rows[0], rows[1], p.on[1]), mix_vectors(rows[2], rows[3], p.on[1]), p.on[2]);

@@ -32,7 +32,7 @@ BOTH_WAYS void soft_column(const struct soft_at *s, int f, int n)
     const float thick = vecf_long(way);
     s->thick[i] = thick;
     s->up[i] = vecf_unit(way);
-    s->most[soft_row_of_all(s, f) + n] = least_float(thick * (1 - FLESH_LEAVES), s->soft[n] * FLESH_WAY);
+    s->most[soft_row_of_all(s, f) + n] = least_float(thick * (1 - SOFT_LEAVES), s->soft[n] * SOFT_WAY);
 }
 
 /* ---- What of the arms is near ---- */

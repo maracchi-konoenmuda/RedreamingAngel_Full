@@ -25,7 +25,7 @@ BOTH_WAYS struct soft_hers soft_hers_is(const struct soft_at *s, int f, int tria
     h.out = vecf_is(0, 0, 0);
     for (int m = 0; m < 3; m++) {
         const int point = s->drawn[triangle].of[m];
-        const struct pressed_point *p = &s->lies[point];
+        const struct soft_point *p = &s->lies[point];
         const int cell = (int)p->cell, column = cell % s->columns;
         const float layer = p->share * (cell / s->columns + p->on[2]) / (s->size.deep - 1);    /* 0 on her ribs, 1 outside */
         struct vecf out = vecf_is(0, 0, 0);

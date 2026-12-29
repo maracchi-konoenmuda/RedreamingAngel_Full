@@ -906,7 +906,7 @@ clean-colors  11_clean_colors
 #              file and its bones still move, but it is not drawn, and her arms and hair go where it would be. If she puts it on again, her
 #              long hair has to be worked out anew, or all dances have to be those in 6_characters_and_dance, where it lies on her cape
 #   further-outfit  one more outfit, to be chosen in the review room. It needs no dance: she dances in it as in her default outfit,
-#              and nothing that makes a dance or checks it looks at it but build\press.exe, which has her chest give way in it too
+#              and nothing that makes a dance looks at it. The review room has her chest give way in it too, and build\check.exe looks at that
 # For carrying over, all in frames as the timeline counts them, and as many lines of each as are needed:
 #   shoulders  so many degrees higher they go than usual in the game's clips for an arm that is lifted so high, as on her
 #              they come out lower; where the dancer's go otherwise than usual, up to 12 degrees of that are added
@@ -960,7 +960,7 @@ foot          1948-1972 left drags
 elsewhere     1921-2045 right 0.28 back 0.24
 elsewhere     2060-2200 right 0.34 back 0.24
 reach         2078-2192 left hand right Dracaene
-# Her chest gives way where her arms press on it, so build\clear.exe leaves them up to 5 cm deep in her. How far it does then is up to build\press.exe.
+# Her chest gives way where her arms press on it, so build\clear.exe leaves them up to 5 cm deep in her. How far it does then the review room works out when it starts.
 chest-gives   0.05
 clips         5_characters/Eldreda.character
 outfit-clips  5_characters/Eldreda.Moonlit.outfit
@@ -1013,7 +1013,7 @@ foot          1350-1354 right lifted 0.012
 foot          1534-1543 right lifted 0.022
 foot          1557-1569 left lifted 0.02
 foot          1581-1588 right lifted 0.02
-# Her chest gives way where her arms press on it, so build\clear.exe leaves them up to 5 cm deep in her. How far it does then is up to build\press.exe.
+# Her chest gives way where her arms press on it, so build\clear.exe leaves them up to 5 cm deep in her. How far it does then the review room works out when it starts.
 chest-gives   0.05
 clips         5_characters/Lindverne.form
 outfit-clips  5_characters/Lindverne.Moonlit.outfit

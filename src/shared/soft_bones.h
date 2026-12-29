@@ -5,4 +5,4 @@
 #pragma once
 #include "soft_points.h"
 
-void nodes_go_with(struct carried *nodes_go, const struct sorted *s, struct cage_size size, const struct vector *nodes, const struct matrix *built, const struct pressed_point *points, int count);
+void nodes_go_with(struct carried *nodes_go, const struct sorted *s, struct cage_size size, const struct vector *nodes, const struct matrix *built, const struct soft_point *points, int count);

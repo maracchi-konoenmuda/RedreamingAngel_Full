@@ -25,7 +25,7 @@ struct soft_at {
     ROW(struct pull, all_pulls, s->pulls) \
     ROW(struct soft_corners, arms, s->arm_triangles) \
     ROW(struct soft_corners, drawn, s->hers)                 /* counted from drawn_first */ \
-    ROW(struct pressed_point, lies, s->drawn_points)         /* where in the cage */ \
+    ROW(struct soft_point, lies, s->drawn_points)            /* where in the cage */ \
     ROW(float, soft, s->columns)                             /* 0 to 1 */
 /* then those of a part of the frames, for so many frames as a part may have; */
 #define SOFT_OF_PART(ROW, part) \

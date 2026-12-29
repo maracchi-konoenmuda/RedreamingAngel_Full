@@ -6,7 +6,7 @@
  * For each bone the shares of the nodes are looked for that, blended in each cell, come nearest to the shares of the drawn points there, and differ little from node to node: a sum of squares, whose
  * least is found by going down along ways that do not undo one another (conjugate gradients). The layer on her ribs goes as the skin over it would without a chest: under her chest with the bone of her
  * spine alone, and beside it with collarbones and belly, or the flesh beside her chest would be torn as she raises a shoulder or bends. Arms count for nothing: what goes with an arm
- * by half goes with her trunk by the other half, and the nodes go as that does; or raising an arm would turn the cells of her armpit inside out. Where the drawn skin folds, the nodes do too: src/4_press/unfold.c opens them. */
+ * by half goes with her trunk by the other half, and the nodes go as that does; or raising an arm would turn the cells of her armpit inside out. Where the drawn skin folds, the nodes do too; but of each column only the two at its ends are placed by this in a dance (soft_chest.c). */
 #include "soft_bones.h"
 #include "memory.h"
 #include <emmintrin.h>
@@ -14,7 +14,7 @@
 #include <string.h>
 
 static const float HARDLY_HERS = 0.3f;                       /* of 1; what goes with her trunk by less than that says little about it */
-static const double SMOOTH = 0.1;                            /* so much a difference from node to node counts, against 1 for all drawn points of a cell together. With 0.01 the drawn skin is followed by 0.2 mm nearer in the mean, but between her breasts, where the game goes from one to the other within a centimetre, what unfold.c has to open changed 3 times as much from frame to frame */
+static const double SMOOTH = 0.1;                            /* so much a difference from node to node counts, against 1 for all drawn points of a cell together. With 0.01 the drawn skin is followed by 0.2 mm nearer in the mean, but between her breasts, where the game goes from one to the other within a centimetre, what folds there changed 3 times as much from frame to frame */
 static const float LEAST = 0.004f;                           /* of 1; less of a bone is left out: some 5 of 25 stay */
 enum { STEPS = 400 };                                        /* at most; mostly THERE comes first */
 static const double THERE = 1e-10;                           /* of what was off to begin with, squared */
@@ -105,7 +105,7 @@ static void find_shares(const struct wishes *w, const several *asks, several *x,
     free(off), free(way), free(pull);
 }
 
-static struct wishes take_wishes(const struct sorted *s, struct cage_size size, const struct pressed_point *points, int count, bool *asked)
+static struct wishes take_wishes(const struct sorted *s, struct cage_size size, const struct soft_point *points, int count, bool *asked)
 {
     struct wishes w = { room_for(count, sizeof *w.of), 0, size };
     int *in_cell = room_for(cage_nodes(size), sizeof *in_cell);
@@ -199,7 +199,7 @@ static struct carried carried_by(struct cage_size size, const struct vector *nod
     return go;
 }
 
-void nodes_go_with(struct carried *go, const struct sorted *s, struct cage_size size, const struct vector *nodes, const struct matrix *built, const struct pressed_point *points, int count)
+void nodes_go_with(struct carried *go, const struct sorted *s, struct cage_size size, const struct vector *nodes, const struct matrix *built, const struct soft_point *points, int count)
 {
     const int all = (int)s->her->bone_count;
     bool *asked = room_for(all, sizeof *asked);

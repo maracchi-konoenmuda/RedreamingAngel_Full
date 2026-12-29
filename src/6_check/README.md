@@ -5,7 +5,7 @@
 
     build\check.exe <section>|all [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]
 
-Without a section it lists them all. A name with a blank in it goes in quotes: `build\check.exe "Verse 1"`. It takes about 5 s for one section and 30 s for all 17 of them, and up to twice as long while a game is running. Where chests give way, laying the cages round them adds some 10 s, however many sections are asked for. It measures the whole dance each time.
+Without a section it lists them all. A name with a blank in it goes in quotes: `build\check.exe "Verse 1"`. It takes about 5 s for one section and 30 s for all 17 of them, and up to twice as long while a game is running. Where chests give way, working that out adds some 4 s, however many sections are asked for. It measures the whole dance each time.
 
 It only names places to look at. Whether something is wrong there, the owner sees in the review room: frames and times are those of its timeline.
 
@@ -63,7 +63,7 @@ It ends with 0 if everything was looked at and nothing is wrong, 1 if there are 
 | **Steps shorter than the dancer's**, of theirs that go 15 cm or further | 75 % of the way | those of that Intro that are seen to be too short go 48 to 62 % | not yet |
 | **Joints** far from where the picture has the dancer's: head, wrists, hips, knees, ankles | 15 cm | the wrists of that Intro are mostly 10 off | not yet |
 
-A chest that gives way makes room for an arm as far as it can. What is still in her then no softness helps: the arm has to move. [`soft_chest.c`](../shared/README.md) works out both, so what is looked at is what the new way draws. Here the further outfit is looked at too. Of each frame only the deepest arm is known, so a stretch is told of the dancer, with the arm that is deepest in it, in which frame and by which bone; `the other too` says that in some of its frames the other arm is deeper. If nobody has a line `chest-gives`, nothing is said of it. In the two drops it is looked at as well, as arms in clothes are.
+A chest that gives way makes room for an arm as far as it can. What is still in her then no softness helps: the arm has to move. [`soft_chest.c`](../shared/README.md) works out both, so what is looked at is what the review room draws. Here the further outfit is looked at too. Of each frame only the deepest arm is known, so a stretch is told of the dancer, with the arm that is deepest in it, in which frame and by which bone; `the other too` says that in some of its frames the other arm is deeper. If nobody has a line `chest-gives`, nothing is said of it. In the two drops it is looked at as well, as arms in clothes are.
 
 The same spot is never told twice: arms in clothes are looked for round the hips, up to 15 to 17 cm above them, and the chest that gives way begins 17 to 21 cm above them; no drawn point belongs to both. But one arm can be in her clothes with the hand and in her chest higher up, and then each is told.
 

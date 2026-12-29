@@ -20,7 +20,7 @@
 
 static const wchar_t *const PROGRAMS[TOOLS] = { L"read", L"carry", L"change", L"weigh", L"clear", L"swing", L"join" };
 static const char *const DOES[TOOLS] = { "reads the video", "carries over", "changes", "gives weight", "clears the arms", "has hair and clothes swing", "joins, and gives faces" };
-enum { THE_PRESS = TOOLS, THE_CHECK, KINDS };                                   /* of steps, as they are told at last */
+enum { THE_CHECK = TOOLS, KINDS };                                   /* of steps, as they are told at last */
 enum { CHECK_CANNOT = NO_MEMORY };                                  /* what check.exe ends with if it could not begin; with less it has looked, whatever it found */
 
 static struct plan plan;
@@ -55,13 +55,12 @@ static void say_seconds(double seconds, double card)
     if (card > 0) printf(", %.1f s of it the graphics card", card);
 }
 
-static const char *name_of(int kind) { return kind == THE_CHECK ? "the check" : kind == THE_PRESS ? "has flesh give way" : DOES[kind]; }
 static void say_what_took(void)
 {
     printf("How long each step took:\n");
     for (int i = 0; i < KINDS; i++) {
         if (!took[i].times) continue;
-        printf("  %-26s", name_of(i));
+        printf("  %-26s", i == THE_CHECK ? "the check" : DOES[i]);
         say_seconds(took[i].seconds, took[i].card);
         if (took[i].times > 1) printf(", in %d times", took[i].times);
         printf("\n");
@@ -98,21 +97,6 @@ static bool do_step(const struct dance_text *t, const struct step *s, struct fra
     if (over.first > over.last) return refuse(why, "carry does not say which frames it carried over.");
     *carried = s->goes_on ? (struct frames){ carried->first, over.last } : over;
     return true;
-}
-
-/* What gives way lies beside the dance, in files that bear the sum of all of it. So it is worked out for the whole of the result, once that is there; without the line chest-gives nothing is. */
-static bool press(const struct dance_text *t, char *why)
-{
-    bool gives = false;
-    for (int i = 0; i < t->dancer_count; i++) gives = gives || t->dancers[i].chest_gives > 0;
-    if (!gives) return true;
-    printf("The dance %s ...", name_of(THE_PRESS));
-    fflush(stdout);
-    const bool gave_way = work_do(&work, L"press", L"", "all", NOTHING_COMES_OUT, why);
-    if (work.ran) { count_in(THE_PRESS); say_seconds(work.seconds, work.card_seconds); printf("\n"); }
-    else printf(" it could not begin\n");
-    if (gave_way) said_tell(work.said, false); else printf("    %s\n    The dance is there all the same. To do this step once more: build\\press.exe --dance \"%ls\"\n", why, work.dance);
-    return gave_way;
 }
 
 static bool begin(const struct words *w, wchar_t data[MAX_PATH], wchar_t dance[MAX_PATH], wchar_t into[PATH_ROOM], const struct dance_text **text, bool *all, int *section, char *why)
@@ -173,9 +157,7 @@ static bool run(const struct words *w, char *why)
         right = do_step(t, s, &carried, i == plan.count - 1, why);
     }
     if (!right) return false;
-    char why_not[REASON_ROOM];                              /* flesh does not give way: the dance is right all the same, and is looked at, and the check has reasons of its own */
     bool looked = true;
-    const bool gave_way = press(t, why_not);
     if (all) sections.first = sections.last;                /* it is asked for all of them at once */
     for (int i = sections.first; i <= sections.last && looked; i++) {
         if (sections.first < sections.last) printf("The check of %s ...", t->sections[i].name);
@@ -188,9 +170,7 @@ static bool run(const struct words *w, char *why)
     }
     say_what_took();
     work_say_where(&work, (GetTickCount64() - began) / 1000.0);
-    if (!looked && !gave_way) { char both[REASON_ROOM]; strcpy_s(both, REASON_ROOM, why); refuse(why, "%s\n%s", why_not, both); }
-    else if (!gave_way) strcpy_s(why, REASON_ROOM, why_not);
-    return looked && gave_way;
+    return looked;
 }
 
 int wmain(int count, wchar_t **word)

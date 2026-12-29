@@ -5,9 +5,9 @@
 
       build\join.exe [--inside] [--only borders|faces] [--faces <file>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
-It takes about 1.5 s. It comes once hair and clothes swing, and is the last step that changes the dance; `press` only puts beside it how flesh gives way ([`4_press`](../4_press/README.md)):
+It takes about 1.5 s. It is the last step, once hair and clothes swing:
 
-    carry  ->  change  ->  weigh  ->  clear --chest  ->  swing  ->  clear  ->  join  ->  press
+    carry  ->  change  ->  weigh  ->  clear --chest  ->  swing  ->  clear  ->  join
 
 [`build\make.exe`](../8_make/README.md) does all of them by one command.
 

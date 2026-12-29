@@ -27,7 +27,7 @@ static struct vec drawn(uint32_t part, uint32_t vertex)
     free(seen);
     return vec_is(at.x, at.y, at.z);
 }
-static struct vec carried_there(const struct pressed_point *p, const place *by)    /* where the cage has it */
+static struct vec carried_there(const struct soft_point *p, const place *by)    /* where the cage has it */
 {
     float shares[8];
     struct vec at = { 0, 0, 0 };
@@ -46,7 +46,7 @@ static double off_by(const place *by)
 {
     double most = 0;
     for (int i = 0; i < cage.point_count; i++) {
-        const struct pressed_point *p = &cage.points[i];
+        const struct soft_point *p = &cage.points[i];
         if (p->on[2] < 1 && p->part == 0 && p->vertex < ON_TRUNK) most = fmax(most, long_is(minus(drawn(p->part, p->vertex), carried_there(p, by))));
     }
     return most;
@@ -58,7 +58,7 @@ static void as_she_was_built(void)
     int in[SKINS] = { 0 }, over = 0, pendant = 0;
     double off = 0;
     for (int i = 0; i < cage.point_count; i++) {
-        const struct pressed_point *p = &cage.points[i];
+        const struct soft_point *p = &cage.points[i];
         const bool trunk = p->part == 0 && p->vertex < ON_TRUNK;
         pendant += p->part == 0 && !trunk && p->share == 1;
         if (trunk) in[p->vertex / (ROUND * UP)]++, over += p->on[2] >= 1, off = fmax(off, long_is(minus(drawn(0, p->vertex), carried_there(p, built))));
@@ -254,7 +254,7 @@ static void only_what_is_hers(void)
     for (int t = 0; t < d.triangle_count; t++) {
         bool any = false;
         for (int m = 0; m < 3; m++) {
-            const struct pressed_point *p = &d.all[d.triangles[t][m]];
+            const struct soft_point *p = &d.all[d.triangles[t][m]];
             hers = hers && (!p->part || on_arms[p->part - 1][p->vertex].weights.x > 0.5f);    /* her collar bones, from which the arms grow */
             any = any || p->share > 0, beside_it += p->share == 0;
         }

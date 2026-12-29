@@ -45,7 +45,7 @@ static void is_in_cell(struct cage_size s, const struct vector *nodes, uint32_t 
 }
 
 /* Goes from cell to cell until it is the right one; what lies over the cage is put on its outermost layer. False if it lies beside it or under it. */
-static bool find_cell(const struct wrap *w, struct cage_size s, const struct vector *nodes, struct vector at, struct pressed_point *p)
+static bool find_cell(const struct wrap *w, struct cage_size s, const struct vector *nodes, struct vector at, struct soft_point *p)
 {
     enum { WALKS = 12 };                                     /* cells; the first guess is hardly ever off by more than one or two */
     const struct vector seen = wrap_seen(w, at);
@@ -78,15 +78,15 @@ static bool find_cell(const struct wrap *w, struct cage_size s, const struct vec
     return p->share > 0;
 }
 
-struct pressed_point *points_take(const struct sorted *s, const struct wrap *w, struct cage_size size, const struct vector *nodes, const struct matrix *built, int *count)
+struct soft_point *points_take(const struct sorted *s, const struct wrap *w, struct cage_size size, const struct vector *nodes, const struct matrix *built, int *count)
 {
-    struct pressed_point *points = NULL;
+    struct soft_point *points = NULL;
     *count = 0;
     for (uint32_t i = 0; i < s->her->part_count; i++) {
         const struct part *part = &s->her->parts[i];
         for (uint32_t v = 0; part->shown && v < part->head->vertices; v++) {
             const float hers = share_whose(s, part, v, OF_TRUNK) + share_whose(s, part, v, HANGS_ON_TRUNK), arm = share_whose(s, part, v, OF_ARM);
-            struct pressed_point p = { .part = i, .vertex = v, .share = fminf(fminf(hers + arm, 1), (1 - arm) / (1 - ARM_FROM)) };
+            struct soft_point p = { .part = i, .vertex = v, .share = fminf(fminf(hers + arm, 1), (1 - arm) / (1 - ARM_FROM)) };
             struct pull pulls[4];
             const int pulled = pulls_of(part, v, pulls);
             if (!(hers > 0) || !(p.share > 0) || !find_cell(w, size, nodes, place_pulled(built, pulls, pulled), &p)) continue;

@@ -11,7 +11,6 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `character.c` | reads a character's file or an outfit's, and checks it; hides the parts of her default outfit that she takes off for a dance |
 | `outfit.c` | puts an outfit together with the default one, with which it shares most |
 | `dance_file.c` | reads the dance of one character in one outfit, or borrows that of her default outfit for one that has none |
-| `pressed_file.c` | how a dancer's flesh gives way in a dance: written frame by frame, read and checked, and given out for any moment; also says how such a file is called, and for which dance it is |
 | `clip.c` | reads what moves her in a clip or a dance |
 | `reader.c` | opens a file of any of these kinds and checks that it is whole; gives out its things one after another |
 | `character_inside.h` | what those share who read a character or her dance |
@@ -35,7 +34,6 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `both_ways.h` | places, turns, triangles and lines in doubles, by the same words for C and for the graphics card, so that both give the same to the last digit |
 | `held_off.h` | a point of long hair and the surface it lies on: whether it is too near, and how it pushes the hair off; for C and for the graphics card |
 | `weighed.h`, `weighed_pose.h`, `weighed_pulls.h`, `weighed_solve.h` | dancers who are given their weight ([`src/2_weigh/`](../2_weigh/README.md)): what is known of them, where they are, what pulls at them, and by which step the pulls become weaker; for C and for the graphics card |
-| `pressed_flesh.h`, `pressed_near.h`, `pressed_at.h`, `pressed_steps.h`, `pressed_far.h`, `pressed_run.h`, `pressed_do.h` | flesh that gives way to arms: what a cage of it is and how it pushes back, where it comes near an arm and how far both may go, all that is known of them, and the work stage by stage; for C and for the graphics card |
 | `soft_chest.c` | **a chest that gives way to her own arms**: worked out for all frames of a dance at once, and given out for any moment; and how deep an arm is still in her |
 | `soft_cage.c`, `soft_drawn.c` | the cage of columns round such a chest, laid once for each outfit; and the drawn triangles that it carries |
 | `soft_wrap.c`, `soft_lift.c`, `soft_points.c`, `soft_bones.c`, `soft_whose.c`, `soft_arms.c` | how that is laid: where each column begins and ends and how soft she is there; how it is lifted off all that is drawn under it; which drawn points are in it; which bones carry it; what of her is trunk, chest and arm; what of her arms presses |
@@ -93,9 +91,8 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `.reading` | a dancer of the rehearsal video as the AI models read her: joints, turns and doubts; `reading_file.h` says how it is laid out | nothing |
 | `.colors` | the colors of one texture of her clothes once they are cleaned, in all sizes; `colors_file.h` says how it is laid out | the texture that it was made from |
 | `.dance` | what moves her, frame by frame, in one outfit. That of another outfit holds only what the default one's does not move | the character's or outfit's file that it was made for |
-| `.pressed` | how her flesh gives way in a dance, frame by frame, where her own arms press into it; `pressed_file.c` says how it is laid out | the character's or outfit's file, and the dance: that of the outfit, that of the default outfit, or both |
 
-Each says in its first bytes which kind and which version it is, and carries a checksum. A dance knows the checksum of the file it was made for, and is refused with any other. The dance of another outfit has to be as long as that of the default outfit, but does not say which one that is: so a new try at a section changes only the `.dance` file. A `.pressed` does say it, by the checksums of all dances that move her in it: laid over any other dance it would dent her where no arm is.
+Each says in its first bytes which kind and which version it is, and carries a checksum. A dance knows the checksum of the file it was made for, and is refused with any other. The dance of another outfit has to be as long as that of the default outfit, but does not say which one that is: so a new try at a section changes only the `.dance` file.
 
 The settings for swinging, looking and driving are taken over from the earlier project as they are. Nothing reads those for looking yet.
 

@@ -6,11 +6,11 @@ The three Sunbringers, Eldreda, Lindverne and Dracaene, dance the whole of the s
 
 ## Build and test
 
-You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build Tools) with "Desktop development with C++", which brings a Windows SDK. With an NVIDIA card and NVIDIA's [CUDA toolkit](https://developer.nvidia.com/cuda-downloads) (built with 13.3) arms and chest take a fraction of the time; without either everything is built all the same, and gives the same dance. Only how flesh gives way is no longer the same to the last digit then, and takes very long. In a command window, in this folder:
+You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build Tools) with "Desktop development with C++", which brings a Windows SDK. With an NVIDIA card and NVIDIA's [CUDA toolkit](https://developer.nvidia.com/cuda-downloads) (built with 13.3) arms and chest take a fraction of the time; without either everything is built all the same, and gives the same dance. Only how a chest gives way to arms need not be the same to the last digit then. In a command window, in this folder:
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\dress.exe`, `build\camera.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\weigh.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\press.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\clean.exe`, `build\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\dress.exe`, `build\camera.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\weigh.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\clean.exe`, `build\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -94,7 +94,7 @@ All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dan
 
     .\build\make.exe "Build 1"
 
-does all that the next parts tell, one step after the other: the section is carried over, changed as the dance's text wishes, the bodies get their weight, its arms come out of the clothes, hair and clothes swing, it is joined with what is around it and gets its faces, flesh gives way where arms press into it, and at last it is checked. It says of each step what it did, in short, and how long it took: a minute or two for a section, and many minutes more for the flesh, which is worked out for the whole dance each time. The result goes into a folder of its own, `data\8_carried_over\Build 1, made anew\`, and at the end stands the command that shows it. All other sections stay as they are, bit by bit, and what is accepted is never touched. `all` instead of a name makes the whole dance, in the order of the song; `--read` reads the video anew first. More in [`src/8_make/`](src/8_make/README.md).
+does all that the next parts tell, one step after the other: the section is carried over, changed as the dance's text wishes, the bodies get their weight, its arms come out of the clothes, hair and clothes swing, it is joined with what is around it and gets its faces, and at last it is checked. It says of each step what it did, in short, and how long it took: a minute or two for a section. The result goes into a folder of its own, `data\8_carried_over\Build 1, made anew\`, and at the end stands the command that shows it. All other sections stay as they are, bit by bit, and what is accepted is never touched. `all` instead of a name makes the whole dance, in the order of the song; `--read` reads the video anew first. More in [`src/8_make/`](src/8_make/README.md).
 
 Not all of the rough cut can be made again in C alone from the video: Build 1, chorus 1, hand in hand and the drops can honestly begin only with the movement as it is stored in `data/4_movement/3_shoes_on_floor`, and everything else with the readings.
 
@@ -134,12 +134,6 @@ has hair, capes and skirts of all three go along with the dance of that section,
 
 has hair, clothes and small bones go on in place and speed where that section begins and ends, and gives the three their faces. Who has which face when, who blinks, smiles, winks and sings stands in [`dances/redreaming-angel.faces`](dances/redreaming-angel.faces), with remarks that explain each word: one line there changes a face, and `.\build\join.exe --only faces "Chorus 1"` puts it in. The result goes into a folder of its own, `data\8_carried_over\Build 1, joined\`. More in [`src/4_join/`](src/4_join/README.md).
 
-## Having flesh give way
-
-    .\build\press.exe --dance "data\8_carried_over\Build 1, made anew\redreaming-angel.txt"
-
-works out how the chest of a dancer gives way where her own forearms, hands and sleeves press into it, in all her outfits, if the dance's text has a line `chest-gives` for her. It puts a file beside each dance, `Eldreda.dance.pressed`, which counts for that very dance alone. The review room no longer reads it: it works out by itself, within some seconds of its start, how a chest gives way. `press.exe` takes long: 2,300 frames took some six minutes, and their five files have 370 MB together. For some frames alone say `--frames 200-600`. More in [`src/4_press/`](src/4_press/README.md).
-
 ## Cleaning the clothes' colors
 
     .\build\clean.exe --survey
@@ -162,7 +156,7 @@ makes another outfit out of clothes that somebody made for her as a mod of the g
 
     .\build\check.exe "Verse 1"
 
-looks over that section and lists its faults with moment and dancer: arms in clothes, soles in the floor, missing steps, sliding feet, swaying heads, low shoulders, too little room between two, arms in another dancer, jumps, and, held against the video, wrong places, facing, sides, legs, stances, steps that are too short and joints that are far off. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
+looks over that section and lists its faults with moment and dancer: arms in clothes, arms deeper in a chest than it can give way, soles in the floor, missing steps, sliding feet, swaying heads, low shoulders, too little room between two, arms in another dancer, jumps, and, held against the video, wrong places, facing, sides, legs, stances, steps that are too short and joints that are far off. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
 
     .\build\check.exe Intro --at 120,300,0:06.5 --pictures build\intro
 
@@ -205,8 +199,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Clothes | arms and hands are kept out of the clothes, and the chest goes along with the arms | [`src/3_clear/`](src/3_clear/README.md) |
 | Swing | hair and clothes swing by the dance | [`src/3_swing/`](src/3_swing/README.md) |
 | Joining | sections go on into each other, and the three get their faces | [`src/4_join/`](src/4_join/README.md) |
-| Pressing | flesh gives way where a dancer's own arms press into it | [`src/4_press/`](src/4_press/README.md) |
-| Playing | the review room shows the dance | [`src/5_play/`](src/5_play/README.md) |
+| Playing | the review room shows the dance, and has a chest give way where a dancer's own arms press into it | [`src/5_play/`](src/5_play/README.md) |
 | Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |
 | Flow | the moves of a section are measured, and held against what they are meant to be | [`src/7_flow/`](src/7_flow/README.md) |
 | Making | one command does carrying over to checking, one after the other | [`src/8_make/`](src/8_make/README.md) |

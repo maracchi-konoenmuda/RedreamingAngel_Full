@@ -14,7 +14,7 @@ static int point_at(const struct soft_cage *c, uint32_t part, uint32_t vertex)  
     int low = 0, high = c->point_count;
     while (low < high) {
         const int middle = (low + high) / 2;
-        const struct pressed_point *p = &c->points[middle];
+        const struct soft_point *p = &c->points[middle];
         if (p->part < part || (p->part == part && p->vertex < vertex)) low = middle + 1; else high = middle;
     }
     return low < c->point_count && c->points[low].part == part && c->points[low].vertex == vertex ? low : -1;
@@ -22,7 +22,7 @@ static int point_at(const struct soft_cage *c, uint32_t part, uint32_t vertex)  
 static int beside(struct soft_drawn *d, uint32_t part, uint32_t vertex)    /* a corner beside the cage, once each time it is asked for */
 {
     d->all = more_room(d->all, d->count, sizeof *d->all);
-    d->all[d->count] = (struct pressed_point){ .part = part, .vertex = vertex };
+    d->all[d->count] = (struct soft_point){ .part = part, .vertex = vertex };
     return d->count++;
 }
 static void take_triangles(struct soft_drawn *d, const struct soft_cage *c, const struct sorted *s)

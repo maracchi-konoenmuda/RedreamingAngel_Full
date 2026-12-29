@@ -12,4 +12,4 @@ void corner_shares(const float on[3], float shares[8]);      /* of corner x + 2 
 int corner_node(struct cage_size size, uint32_t cell, int corner);
 
 /* nodes: as the room sees them. Sorted by part and vertex. */
-struct pressed_point *points_take(const struct sorted *s, const struct wrap *w, struct cage_size size, const struct vector *nodes, const struct matrix *built, int *count);
+struct soft_point *points_take(const struct sorted *s, const struct wrap *w, struct cage_size size, const struct vector *nodes, const struct matrix *built, int *count);

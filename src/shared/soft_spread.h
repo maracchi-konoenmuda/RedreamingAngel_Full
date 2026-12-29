@@ -57,7 +57,7 @@ BOTH_WAYS float soft_counts(int away) { return away == 0 ? 2.0f : away == 1 || a
 /* from, most: of all frames */
 BOTH_WAYS float soft_in_time(const struct soft_at *s, int what, const float *from, int frame, int n)
 {
-    const int far = what == SOFT_NO_FASTER ? (int)(FLESH_WAY / SOFT_FASTEST) + 1 : SOFT_AROUND;
+    const int far = what == SOFT_NO_FASTER ? (int)(SOFT_WAY / SOFT_FASTEST) + 1 : SOFT_AROUND;
     float is = 0, all = 0;
     for (int away = -far; away <= far; away++) {
         const int other = frame + away, there = other < 0 ? 0 : other >= s->frames ? s->frames - 1 : other;

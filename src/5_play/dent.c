@@ -33,7 +33,7 @@ struct dent {
     const struct soft_cage *cage;
     const struct soft_goes *gives;
     struct cage_size size;
-    const struct pressed_point *points;
+    const struct soft_point *points;
     int *first;                                              /* of each part the first of its points, and one more */
     struct ways *built;                                      /* of each point, how her bones turn it as she was built, seen from the trunk */
     struct outwards *outwards;                               /* of each point, as she was built, seen from the trunk */
@@ -150,7 +150,7 @@ bool dent_take(struct dent *d, double seconds, float share, const struct matrix 
 bool dent_moves(const struct dent *d, uint32_t part) { return d->first[part + 1] > d->first[part]; }
 
 /* What the 8 nodes round a point do, blended. False if none of them does anything. */
-static bool blend(const struct dent *d, const struct pressed_point *point, struct node_now *is)
+static bool blend(const struct dent *d, const struct soft_point *point, struct node_now *is)
 {
     const int up = d->size.wide, out = d->size.wide * d->size.high, cell = (int)point->cell;
     const uint8_t *s = d->stirs + cell;
@@ -245,7 +245,7 @@ void dent_lay(const struct dent *d, uint32_t number, const struct matrix *places
 
 /* ---- Begin and end ---- */
 
-static struct outwards outwards_at(const struct dent *d, const struct pressed_point *point)
+static struct outwards outwards_at(const struct dent *d, const struct soft_point *point)
 {
     const float (*built)[3] = (const float (*)[3])d->cage->built;
     struct vector ways[3] = { 0 };                           /* from one side of its cell to the other */

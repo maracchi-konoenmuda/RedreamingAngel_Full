@@ -6,7 +6,7 @@
 #include "soft_cage.h"
 
 struct soft_drawn {
-    struct pressed_point *all; int count;                    /* the cage's points; and after them the corners beside it, which stay where they are: their share is 0 */
+    struct soft_point *all; int count;                       /* the cage's points; and after them the corners beside it, which stay where they are: their share is 0 */
     struct carried carried;                                  /* all of them */
     int (*triangles)[3], triangle_count;                     /* of `all` */
 };

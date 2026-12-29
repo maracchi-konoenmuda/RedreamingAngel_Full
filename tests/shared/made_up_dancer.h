@@ -1,7 +1,7 @@
-/* made_up_dancer.h: a dancer whose chest is soft, made up of some numbers, for the tests of the cage and of what is drawn.
+/* made_up_dancer.h: a dancer whose chest is soft, made up of some numbers, for the tests of the cage and of how her chest gives way.
  * In:     src/shared/soft_cage.c and what it needs
  * Out:    her, in the pose in which she was built
- * Test:   tests/shared/test_soft_cage.c, tests/shared/test_soft_lift.c, tests/shared/test_soft_chest.c, and those in tests/4_press that lay a cage */
+ * Test:   tests/shared/test_soft_cage.c, tests/shared/test_soft_lift.c, tests/shared/test_soft_chest.c */
 #pragma once
 #include "../../src/shared/soft_cage.c"
 #include "../../src/shared/soft_arms.c"

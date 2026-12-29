@@ -7,7 +7,7 @@
 
 It starts the steps one after another, and gives each what came out of the one before it:
 
-    carry  ->  change  ->  weigh  ->  clear --chest  ->  swing  ->  clear  ->  join  ->  press  ->  check
+    carry  ->  change  ->  weigh  ->  clear --chest  ->  swing  ->  clear  ->  join  ->  check
 
 It prints what each said in short, how long it took and how much of that it waited for the graphics card, what the check found, how long all steps of a kind took together, and where the result lies. The dance as it is does not change.
 
@@ -18,7 +18,7 @@ It prints what each said in short, how long it took and how much of that it wait
 | `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
 | `--dance <file>` | another dance to begin with, such as what came out before |
 
-For Build 1, 6 s of the dance, it takes 14 s: 7 the swing, most of it Eldreda's long hair, 3 the check, and 1 or 2 each other step. For the Intro, 12 s of the dance, it takes 38 s with `--by-reading`, 14 of them for the arms and the chest. The whole dance with `--by-reading` takes 8.6 minutes, 4 of them clearing arms and 3.5 the swing; before the graphics card was asked, and while a game was running, it took 26. Most depends on that hair, and on how deep arms go into clothes. These times are from before there was `press`. It comes on top of them, whichever section is made: it takes the whole dance each time, and some six minutes for 2,300 frames in which arms press. For all of the dance that may be half an hour; nobody has measured it yet.
+For Build 1, 6 s of the dance, it takes 14 s: 7 the swing, most of it Eldreda's long hair, 3 the check, and 1 or 2 each other step. For the Intro, 12 s of the dance, it takes 38 s with `--by-reading`, 14 of them for the arms and the chest. The whole dance with `--by-reading` takes 8.6 minutes, 4 of them clearing arms and 3.5 the swing; before the graphics card was asked, and while a game was running, it took 26. Most depends on that hair, and on how deep arms go into clothes.
 
 ## What it takes care of
 
@@ -31,7 +31,6 @@ For Build 1, 6 s of the dance, it takes 14 s: 7 the swing, most of it Eldreda's 
 - **Changes** are carried out if the text has a line `change` for the section. As they are always worked out from the dance before them, that one is kept beside the result, in `<section>, made anew, before the changes`. Delete both together.
 - **Weight** is given to the bodies ([`2_weigh`](../2_weigh/README.md)) where they were carried over, or if anything was changed. Where they stay as they are, as they are better than their reading, nobody weighs them either.
 - **Sections that a line ties together are made together.** A line `change` that reaches over the border of two sections can be carried out only if both are made anew. So these are carried over, changed and dressed in one stretch, whichever of them is asked for, and each is checked; it says so, and by which line. The first three sections are tied so. One that is accepted is tied to nothing. With `--read` each is read and carried over by itself. To begin with those before as they are now, take their lines `change`, `changed` and `changed-by` out of the text that came out.
-- **Flesh gives way at last** ([`4_press`](../4_press/README.md)), if a dancer has a line `chest-gives`: once the result is there, and for all of the dance, as its files count for that very dance alone. If this step fails, the dance is right all the same: it stays, and is checked. Why it failed is told below the step and once more at the end, and `make.exe` ends as after any fault.
 - **If a step fails**, or could not be started, it stops, says which and why, and deletes all that was on the way. If only the check could not look, the result stays, and it says so. It deletes only what this run has made, and begins only if every folder that it will need is free.
 - **`all`** goes through the sections in the order of the song, and at last once more over the arms where two sections meet, as one section alone cannot get an arm out of clothes that is in them on both sides of its border. So chorus 2, which takes its movement from chorus 1 by a line `change`, gets the new one. To make one section alone out of such a result takes the arms at its borders back, but not those of its neighbours.
 - **One section after another**, also with `all`. Two that do not touch are done sooner side by side, 27 and 30 s instead of 42 for pre-chorus 2 and the ending. But a section begins with what the one before it became, where they meet; and a change learns from the whole dance. Only what lies between accepted frames could go side by side, and its frames would have to be put together again.

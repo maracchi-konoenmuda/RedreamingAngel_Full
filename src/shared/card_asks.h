@@ -3,7 +3,7 @@
  * Out:    the questions, as functions that the library gives out in one table
  * Test:   tests/shared/test_in_body.c
  *
- * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, held_off.h, weighed*.h, pressed_*.h, soft_*.h, and those of pictures below), counts CARD_ASKS_AS up: a library with
+ * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, held_off.h, weighed*.h, soft_*.h, and those of pictures below), counts CARD_ASKS_AS up: a library with
  * another number is not used. How to add a question: src/card/README.md. */
 #pragma once
 #include "both_ways.h"
@@ -12,10 +12,9 @@
 #include "held_off.h"
 #include "on_texture.h"
 #include "painted.h"
-#include "pressed_at.h"
 #include "soft_at.h"
 
-enum { CARD_ASKS_AS = 9 };
+enum { CARD_ASKS_AS = 10 };
 
 /* Of places in somebody's poses: whether they are in her, and which triangle of her surface is nearest (in_body.h). One pose after another; a body and its places
  * have as many points in each. The room is the library's own, from where the card fetches things fastest. */
@@ -34,10 +33,6 @@ struct card_pushed { const struct vec *ends; const int *any; };    /* any: of ea
 /* Of dancers who are given their weight (weighed.h): one stage of the work after another (weighed_solve.h), all pieces of a stage at once. What is known of them is copied when it begins. */
 struct card_weighed;
 struct weighed;
-
-/* Of flesh that gives way to arms (pressed_at.h): one stage of the work after another (pressed_steps.h), all things of a stage at once. What never changes is copied when it begins. */
-struct card_flesh;
-struct flesh_run;
 
 /* Of pictures (painted.h, on_texture.h, flaws.h, came_back.h): each asks for all pixels, triangles or tiles of one, and waits for the answer. All give back false if it did not work. */
 struct card_paints {
@@ -75,15 +70,6 @@ struct card_asks {
     void (*weighed_end)(struct card_weighed *there);
 
     struct card_paints paints;
-
-    struct card_flesh *(*flesh_begin)(const struct flesh_at *f);                          /* NULL if there is no room */
-    bool (*flesh_frame)(struct card_flesh *there, const float (*rest)[3], const float (*arms)[3]);    /* where all is to be in the next frame: into rest_to and arm_to */
-    bool (*flesh_do)(struct card_flesh *there, int stage, int which, float by, int count);    /* count: as flesh_things says. Does not wait for it */
-    bool (*flesh_run)(struct card_flesh *there, const struct flesh_run *run);             /* a whole run of steps at once. Does not wait for it; bits[BIT_NO_ROOM]: 1 more than the step that found no room for its pairs, or 0 */
-    bool (*flesh_counted)(struct card_flesh *there, struct flesh_counted *to);            /* waits for all before it. From now on there are as many pairs as it says */
-    bool (*flesh_pairs)(struct card_flesh *there, int room);                              /* room for so many; what was there is gone */
-    bool (*flesh_goes)(struct card_flesh *there, float (*goes)[3]);
-    void (*flesh_end)(struct card_flesh *there);
 
     bool (*chest_solve)(const struct soft_at *s);                                         /* a soft chest that gives way to arms (soft_run.h), in all frames at once: fills its steps and left, and waits for them */
 };
