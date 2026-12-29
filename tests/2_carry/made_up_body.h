@@ -135,10 +135,13 @@ static struct hung PARTS[] = {
 };
 enum { FACE = 5 };
 static const double LOWER_IN_MOONLIT = 0.003;                /* m; her soles */
+#ifndef SOLES_ASIDE_IN_MOONLIT
+#define SOLES_ASIDE_IN_MOONLIT 0                             /* m; a test that needs shoes of another shape there sets it before this file */
+#endif
 static struct place point_of(const struct hung *part, int i, int moonlit)
 {
     struct place p = part->at[i];
-    if (moonlit && p.y == 0) p.y -= LOWER_IN_MOONLIT;
+    if (moonlit && p.y == 0) { p.y -= LOWER_IN_MOONLIT; p.x += SOLES_ASIDE_IN_MOONLIT; }
     return p;
 }
 
@@ -325,6 +328,7 @@ static void put_dance_track(uint32_t moves, int b, double larger)
 }
 static int first_sized = BONES;                              /* by which a test has the dance say how large its last bones are */
 static double (*sized)(int b, int f);                        /* and how large, in each frame; NULL: as built, all the time */
+static int legs_go_in_moonlit;                               /* whether a test has her legs move by themselves there too, else they are borrowed as well */
 static void write_dance_of(int who, const uint32_t made_for[2])
 {
     now_who = who;
@@ -342,10 +346,11 @@ static void write_dance_of(int who, const uint32_t made_for[2])
     close_file(DANCE_MARK, MADE_UP_VERSION);
     write_file(HERE, MADE_UP[who].dance, file_bytes, file_size);
     now_moonlit = 1;
-    begin_dance(made_for[1], FRAMES, 3 + 2 * (CHEST4 - CHEST + 1), 0);
+    begin_dance(made_for[1], FRAMES, 3 + 2 * (CHEST4 - CHEST + 1) + (legs_go_in_moonlit ? 2 * (TOE - THIGH + 1) : 0), 0);
     put_dance_track(1, UPPER_ARM, LARGER[who]);
     put_dance_track(1, HAND, LARGER[who]);
     put_dance_track(1, RIBBON, LARGER[who]);
+    for (int b = THIGH; legs_go_in_moonlit && b <= TOE; b++) { put_dance_track(1, b, LARGER[who]); put_dance_track(1, b + RIGHT, LARGER[who]); }
     for (int b = CHEST; b <= CHEST4 + RIGHT; b++) if (b <= CHEST4 || b >= CHEST + RIGHT) put_dance_track(b == CHEST || b == CHEST + RIGHT, b, LARGER[who]);
     close_file(DANCE_MARK, MADE_UP_VERSION);
     write_file(HERE, MADE_UP[who].moonlit_dance, file_bytes, file_size);

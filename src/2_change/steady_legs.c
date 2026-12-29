@@ -15,9 +15,8 @@
 /* So many times as far as was said a knee may be swung, tried on a dance: it is about 10 cm off the line that it swings about, so 1 degree of it is 2 mm, and of a foot's turn 2 mm are seen at the heel too.
  * A foot is turned by no more than was said: further, the heels that are lifted and set down in small steps lose too much of their way. */
 static const double KNEE_MAY = 1.5;
-static const double BENT = 20;                       /* degrees; a leg that is less bent than this gets no straighter than it was, as 1 mm bends its knee by half a degree there and by more the straighter it is */
 static const double SURE = 0.001;                    /* m; so much does the hinge of a knee say where the knee points, or a leg that is all but straight would point anywhere */
-enum { AHEAD = 12, SHORTLY = 4 };                    /* frames in which a foot that is held back gets there, and leaves again, a fifth of a second; and one that is taken nearer to its hip */
+enum { AHEAD = 12, SHORTLY = 4 };                    /* a foot that is held back gets there, and leaves again, in twice as many frames, 0.4 s: slower than any ripple, so that this makes none; and one that is taken nearer to its hip, by no more than 3 mm, in 0.13 s */
 
 struct steady_legs {
     bool asked[SIDES];
@@ -86,7 +85,7 @@ static void steady_turn(double *way, int frames, struct quat built, double degre
  * and to keep its way would hand every tremble of the foot on to the ankle, and so to the knee. */
 static struct vec ankle_under(const struct sole *sole, const struct posed *was, int side, struct quat foot, struct quat toes)
 {
-    static const double ON_FLOOR = 0.01, IN_AIR_FROM = 0.05;    /* m that the lowest point of the shoe is up */
+    static const double ON_FLOOR = 0.01, IN_AIR_FROM = 0.05;    /* m that the lowest point of the shoe is up: what stands is up to 1 cm off the floor in the readings; and over 4 cm more a foot goes from the one to the other in some frames, and not in one */
     const int ankle = was->s->is[on_side(FOOT, side)], toe = was->s->is[on_side(TOE, side)];
     const double up = sole_lowest(sole, was->at[ankle], was->round[ankle], was->at[toe], was->round[toe]);
     return mix_vecs(sole_over_ball(sole, was, side, foot, toes), was->at[ankle], eased((up - ON_FLOOR) / (IN_AIR_FROM - ON_FLOOR)));
@@ -95,11 +94,6 @@ static struct vec ankle_under(const struct sole *sole, const struct posed *was, 
 /* So far an ankle may be taken nearer to its hip, m, so that a leg that is all but straight gets no straighter: a shoe that is 3 mm off the floor is not seen, a knee that snaps is. */
 static const double SLACK = 0.003;
 static struct vec nearer(struct vec ankle, struct vec hip, double by) { return plus(ankle, times(unit_vec(minus(hip, ankle)), by)); }
-
-static double may_reach(const struct posed *was, int side)    /* m from hip to ankle: no straighter than it was, or than a leg that is well bent */
-{
-    return fmax(long_is(minus(was->at[was->s->is[on_side(THIGH, side)]], was->at[was->s->is[on_side(FOOT, side)]])), leg_bent_by(was->s, side, BENT));
-}
 
 /* Bends her leg so that its ankle comes there, swings the knee round the line from hip to ankle by so much, and turns foot and toes so in the room. */
 static double put_leg(struct posed *p, int side, struct vec ankle, struct quat foot, struct quat toes, double swing)
@@ -121,7 +115,7 @@ static double put_leg(struct posed *p, int side, struct vec ankle, struct quat f
 /* Where the leg is all but straight, so much of the way of its foot is taken that it gets no straighter, and no more than that shortly before and after. */
 static void hold_back(struct steady_legs *l, const struct ways *w, int side, const double *as_it_was, const double *toes_as_were)
 {
-    enum { HALVINGS = 16 };
+    enum { HALVINGS = 16 };                          /* then the share is known to a 65,000th, far finer than anybody sees */
     const struct skeleton *s = &w->in_default.her->s;
     const int hip = s->is[on_side(THIGH, side)];
     double *takes = room_for(l->frames, sizeof *takes), *reaches_by = room_for(l->frames, sizeof *reaches_by);
@@ -132,7 +126,7 @@ static void hold_back(struct steady_legs *l, const struct ways *w, int side, con
     posed_begin(&p, s);
     for (int f = 0; f < l->frames; f++) {
         ways_pose(w, f, &was, &p, round);
-        reaches_by[f] = may_reach(&was, side);
+        reaches_by[f] = leg_may_reach(&was, side);
         double fits = 0, too_far = 1;
         for (int k = 0; k <= HALVINGS; k++) {
             const double share = k ? (fits + too_far) / 2 : 1;

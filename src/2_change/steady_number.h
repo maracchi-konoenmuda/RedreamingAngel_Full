@@ -5,8 +5,8 @@
 #pragma once
 #include <stdbool.h>
 
-/* way: overwritten. within: more than 0. has_rest: 0 is where it lies at rest, as a shoe that is flat on the floor: there it stays. */
+/* way: radians, overwritten. within: more than 0. has_rest: at 0, and at each whole round, it lies at rest, as a shoe that is flat on the floor: there it stays. */
 void steady_number(double *way, int frames, double within, bool has_rest);
 
-/* Has what is needed in single frames be there from so many frames before each of them until as many after it, and come and go softly. */
+/* Has what is needed in single frames come and go softly: it begins twice so many frames before each of them, is wholly there in it, and is gone twice as many after it. */
 void widen_softly(double *by, int frames, int ahead);

@@ -14,7 +14,7 @@ struct ways { struct change in_default; int frames; double **turns, *hips, *may;
 
 /* Frame f of the ways in the default outfit: as it was, and in p as she will be but for her legs, which hang on her hips as they did. round: room for all her bones. */
 void ways_pose(const struct ways *w, int f, struct posed *was, struct posed *p, struct quat *round);
-double leg_bent_by(const struct skeleton *s, int side, double degrees);    /* m from hip to ankle */
+double leg_may_reach(const struct posed *was, int side);    /* m from hip to ankle: no straighter than it was, or than a leg that is well bent */
 
 /* The legs, in three steps, as each one builds on what came before: first the feet, then the hips as their leashes say, then the knees. */
 struct steady_legs;

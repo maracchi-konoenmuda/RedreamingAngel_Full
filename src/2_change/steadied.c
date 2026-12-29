@@ -31,7 +31,11 @@ static void put_turn(double *way, int f, struct quat q)    /* written down so th
     k[0] = q.x, k[1] = q.y, k[2] = q.z, k[3] = q.w;
 }
 
-static void pose_in_default(const struct ways *w, int f, struct posed *p) { change_pose_at(&w->in_default, w->in_default.when.all.first + f - AROUND, p); }
+static void pose_in_default(const struct ways *w, int f, struct posed *p)
+{
+    const struct change *c = &w->in_default;
+    change_pose_at(c, max(c->when.all.first + f - AROUND, c->sources[c->dancer].begins), p);    /* before the dance's first frame there is only the clip without the lines above, and to go over from that would be a jump that nobody sees */
+}
 
 static struct ways ways_of(const struct change *c, double metres, double degrees)
 {
@@ -105,10 +109,13 @@ static int *bones_of(const struct skeleton *s, const struct skeleton *there)
     return bones;
 }
 
-double leg_bent_by(const struct skeleton *s, int side, double degrees)    /* m from hip to ankle */
+double leg_may_reach(const struct posed *was, int side)
 {
+    static const double BENT = 20;                   /* degrees; from here on 1 mm bends a knee by less than a degree, and the straighter it is the more */
+    const struct skeleton *s = was->s;
     const double upper = long_is(s->place[s->is[on_side(CALF, side)]]), lower = long_is(s->place[s->is[on_side(FOOT, side)]]);
-    return sqrt(upper * upper + lower * lower + 2 * upper * lower * cos(degrees / DEGREES));
+    const double well_bent = sqrt(upper * upper + lower * lower + 2 * upper * lower * cos(BENT / DEGREES));
+    return fmax(long_is(minus(was->at[s->is[on_side(THIGH, side)]], was->at[s->is[on_side(FOOT, side)]])), well_bent);
 }
 
 void ways_pose(const struct ways *w, int f, struct posed *was, struct posed *p, struct quat *round)
@@ -124,7 +131,6 @@ void ways_pose(const struct ways *w, int f, struct posed *was, struct posed *p, 
 /* Each leg is a leash from her ankle to where her hips have to be for it. Where a leg is all but straight a millimeter bends its knee by degrees: so there it gets no straighter than it was, or the knee would snap. */
 static void legs_as_leashes(const struct ways *w, const struct steady_legs *legs, struct leash leashes[SIDES])
 {
-    static const double BENT = 20;                   /* degrees; from here on 1 mm bends a knee by less than half a degree */
     const struct skeleton *s = &w->in_default.her->s;
     struct quat *round = room_for(s->count, sizeof *round);
     struct posed was, p;
@@ -136,10 +142,9 @@ static void legs_as_leashes(const struct ways *w, const struct steady_legs *legs
         for (int side = 0; side < SIDES; side++) {
             const int hip = s->is[on_side(THIGH, side)];
             struct vec ankle = was.at[s->is[on_side(FOOT, side)]];
-            const double had = long_is(minus(was.at[hip], ankle));
             steady_legs_ankle(legs, side, f, &ankle);
             leashes[side].at[f] = minus(ankle, minus(p.at[hip], p.at[s->is[HIPS]]));
-            leashes[side].is_long[f] = fmax(had, leg_bent_by(s, side, BENT));
+            leashes[side].is_long[f] = leg_may_reach(&was, side);
         }
     }
     posed_end(&was);
@@ -202,6 +207,7 @@ static bool make_steady(struct change *c, const char *words, char *why)
     posed_begin(&p, s);
     posed_begin(&there, &w.in_default.her->s);
     steady_legs_begin(legs, c->her);
+    if (w.hips && !legs) for (int side = 0; side < SIDES; side++) change_ankles(c, side);    /* by 0 degrees legs that were asked for are not steadied: as with hips alone, her feet stay where they were */
     for (int f = 0; f < c->count; f++) {
         posed_take(&p, c->was, f);
         pose_in_default(&w, f + AROUND, &there);

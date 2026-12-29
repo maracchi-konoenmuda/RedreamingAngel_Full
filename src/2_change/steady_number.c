@@ -22,7 +22,7 @@ static const double OF_A_SWING = 0.01;               /* where a swing turns that
 static const double AT_LEAST = 0.07;                 /* so far it may always go elsewhere, as it needs some room to be looked for in: 0.2 degrees */
 static const double FRAMES_OFF = 0.7;                /* of its way in one frame: where it goes quickly it may be so much early or late */
 static const double SPARE = 1.4;                     /* times half of a ripple: as much as takes it out, and some more for one that lies on a slope */
-enum { CLOSE = 5, AHEAD = 5 };                       /* frames to either side: in which a ripple has to be seen, or a way that creeps for a second would be one; and in which the room for it opens and closes */
+enum { CLOSE = 5, AHEAD = 5 };                       /* frames to either side: in which a ripple has to be seen, or a way that creeps for a second would be one; and in twice which the room for it opens and closes */
 
 void widen_softly(double *by, int frames, int ahead)
 {
@@ -55,7 +55,7 @@ static void ripples_around(const double *way, int frames, double *ripples)
 }
 
 /* narrow: one over how far it may go elsewhere in each frame. */
-static void find_room(const double *way, int frames, bool has_rest, double *narrow)
+static void find_room(const double *way, int frames, double within, bool has_rest, double *narrow)
 {
     double *room = room_for(frames, sizeof *room);
     int *turns = room_for(frames, sizeof *turns);
@@ -63,7 +63,7 @@ static void find_room(const double *way, int frames, bool has_rest, double *narr
     for (int f = 0; f < frames; f++) {
         const double goes = f && f + 1 < frames ? fabs(way[f + 1] - way[f - 1]) / 2 : 0;
         room[f] = fmin(AT_LEAST + FRAMES_OFF * goes + SPARE * room[f], 1);
-        if (has_rest) room[f] = fmin(room[f], AT_LEAST + fabs(way[f]));    /* the nearer to rest, the less: what lies flat stays flat */
+        if (has_rest) room[f] = fmin(room[f], AT_LEAST + fabs(same_round(way[f] * within)) / within);    /* the nearer to rest, the less: what lies flat stays flat, also once it has gone round */
     }
     const int count = find_turns(way, frames, 1, RIPPLE, turns);
     for (int k = 1; k + 1 < count; k++) {
@@ -87,7 +87,7 @@ void steady_number(double *way, int frames, double within, bool has_rest)
     if (stands_still(way, frames)) return;
     struct wall wall = { room_for(frames, sizeof *wall.middle), room_for(frames, sizeof *wall.narrow) };
     for (int f = 0; f < frames; f++) wall.middle[f] = way[f] /= within;
-    find_room(way, frames, has_rest, wall.narrow);
+    find_room(way, frames, within, has_rest, wall.narrow);
     calmest_way(way, frames, 1, &wall, 1);
     for (int f = 0; f < frames; f++) way[f] *= within;
     free(wall.middle);
