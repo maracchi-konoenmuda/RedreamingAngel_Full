@@ -2,18 +2,20 @@
 
 Whatever is worked out for what is drawn goes to the graphics card as matrices for all frames at once, and not frame after frame. This holds for every step that makes a dance and for whatever the review room prepares before it draws. The owner decided it on 29 December 2026: "don't solve by the picture, you have the geometric 3D coordinates in matrix! Solve the matrix with CUDA".
 
-**What showed it.** A dancer's chest gives way to her arms ([ADR 0009](0009-flesh-is-worked-out-once.md)). The solver for that goes on from the frame before, so nothing of one outfit could be done side by side. A trial asks the same of all frames at once. Measured on 29 December 2026 with an RTX 5090, for two dancers in five outfits:
+**What showed it.** A dancer's chest gives way to her arms ([ADR 0009](0009-a-chest-gives-way-when-a-dance-is-loaded.md)). The first solver for that went on from the frame before, so nothing of one outfit could be done side by side. The way that took its place asks the same of all frames at once. Measured on 29 December 2026 with an RTX 5090, for two dancers in five outfits:
 
 | | Frame after frame | All frames at once |
 |---|---|---|
 | Solving Intro and Verse 1, 1,701 frames | some 250 s | 0.8 to 1.1 s |
-| The program from start to end | 252 s | 20 to 23 s |
-| Solving the whole song, 11,444 frames | not run, some 28 minutes at that speed | 4.3 s |
+| From start to end: opening the files, laying the cages, solving those 1,701 frames | 252 s, with writing the files | 2.1 to 2.4 s |
+| Solving the whole song, 11,444 frames | not run, some 28 minutes at that speed | 2.9 s |
+| The same from start to end | not run | 4.2 s |
+| In the review room, whole song: what is worn, and all five outfits | not run | 1.5 to 1.8 s, and 5.2 to 5.4 s |
 | Farthest that she gives way from one frame to the next, Intro and Verse 1 | 9.6 mm | 7.4 mm |
 
-Of those 20 seconds some 14 go for laying the cages. These hang on the outfit and not on the dance, so once is enough.
+The first trial still took 20 s from start to end, 14 of them for laying the cages on the processor. Nobody would have looked there by the time of the card alone. Laying all five now takes 0.7 s. They hang on the outfit and not on the dance, so once is enough.
 
-**It is not the card alone.** The slow solver ran on the same card. What made the difference is another question: how deep an arm wants to be in each spot now, and how the skin spreads that, with no word of how the arm came there. So it is not the same answer either. Both differ by 2 to 3 mm on average and by up to 35 mm in single spots; arms are left in her in about the same frames.
+**It is not the card alone.** The first solver ran on the same card. What made the difference is another question: how deep an arm wants to be in each spot now, and how the skin spreads that, with no word of how the arm came there. So it is not the same answer either. Both differed by 2 to 3 mm on average and by up to 35 mm in single spots; arms were left in her in about the same frames.
 
 ## The rule
 
@@ -29,4 +31,4 @@ Of those 20 seconds some 14 go for laying the cages. These hang on the outfit an
 
 **What it costs.** A form without memory leaves something out: here, that flesh is dragged along by an arm that slides over it. All frames of an outfit have to find room on the card together. And it takes NVIDIA's cards to be this quick.
 
-**What it does not decide.** The trial is not in the project yet, and ADR 0009 stays as it is until the owner has accepted the look of the new way.
+**What came of the first one.** On 29 December 2026 the owner saw what the trial gives, accepted its look, and it took the place of the solver before it, which is gone.
