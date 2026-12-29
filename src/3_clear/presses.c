@@ -154,6 +154,12 @@ static bool press_from_here(struct shots *s, struct at_press *a)
 
 void bell(int reach, double *weights) { for (int i = -reach; i <= reach; i++) weights[i + reach] = (1 + cos(i * HALF_ROUND / (reach + 1))) / (2 * reach + 2); }
 
+void press_none(struct shots *s)
+{
+    for (int f = 0; f < s->count; f++) memset(s->of[f].giving, 0, sizeof s->of[f].giving);
+    set_chests(s, NULL);
+}
+
 /* How far a side gives way comes and goes over a few frames. Evened out it is less than it has to be, so it is asked again. */
 enum { BACK_NUMBERS = 3 * SIDES };
 void press_all(struct shots *s, struct at_press *a, int tries)

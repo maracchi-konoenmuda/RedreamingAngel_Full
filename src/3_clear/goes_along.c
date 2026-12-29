@@ -203,6 +203,9 @@ bool chest_goes_along(struct worn *w, int outfits, const struct own_clips *own, 
         hands_rest(all, outfits, coming);
         take_back(all, outfits, was, hands_as_one(coming));
         hands_end(coming);
+        /* A soft chest gives way where she is drawn, by as much as each frame asks. Its bones would do so once more, and all at once: an arm that breathes about the depth at which they
+         * begin had a whole side slide by 17 mm and back while she held still. So they stay. Her arms keep the room that they had with that. */
+        for (int o = 0; o < outfits; o++) if (w[o].chest_gives > 0) press_none(&all[o].s);
         lay_on_dance(all, outfits);
         for (int o = 0; o < outfits; o++) {
             went[o] = went_by(&all[o].s);
