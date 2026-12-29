@@ -37,7 +37,7 @@ __declspec(dllexport) const struct card_asks *card_asks(int asks_as) { return as
 /* ---- The test ---- */
 
 #define BESIDE HERE_NARROW "\\build"                          /* a second press.exe, and the card that fails */
-static const char FRAMES_ASKED[] = "--frames 160-163 all";   /* the arm lies in her there */
+static const char FRAMES_ASKED[] = "--frames 132-135 all", NO_ARM[] = "--frames 30-33 all";    /* the arm touches her only in the last few of the 24 frames that are worked out beyond the first: each takes long in C */
 
 static int times_said(const char *what) { int times = 0; for (const char *at = said; (at = strstr(at, what)) != NULL; at++) times++; return times; }
 
@@ -54,6 +54,7 @@ int main(void)
 
     _putenv("WITHOUT_CARD=1");
     check(run_on("dance.txt", "", FRAMES_ASKED, "in-c") == 0 && all_made("in-c") == HER_OUTFITS && strstr(said, "WITHOUT_CARD"), "without a card flesh is worked out in C");
+    check(run_on("dance.txt", "", NO_ARM, "still") == 0 && !same_made("in-c", "still", IN_DEFAULT_OUTFIT), "and gives way there, as nothing does where no arm is");
     _putenv("WITHOUT_CARD=");
     const int code = run_on("dance.txt", HERE_NARROW "\\", FRAMES_ASKED, "fails");
     check(code == 0 && strstr(said, "The flesh gives way."), "if the card fails for all outfits at once the work goes on");
