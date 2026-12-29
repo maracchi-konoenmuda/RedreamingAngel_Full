@@ -4,8 +4,9 @@
  * Test:   tests/5_play/test_pressed_in.c
  *
  * A drawn point goes as far as the 8 nodes of its cell go, blended. Which way it faces follows from how much further its neighbourhood goes on one side than on the other. That is worked out at the nodes
- * and blended too: so it goes over from cell to cell without an edge, which would be seen in the light. The shaders move her points by her bones, so it is said of each how it would have to lie on her as
- * she was built for them to carry it there. */
+ * and blended too: so it goes over from cell to cell without an edge, which would be seen in the light. But flesh under an arm is pressed nearly flat, and what is blended there may say that it is turned
+ * inside out, by which a normal would point into her: then it goes by how the layer turns that the point lies in, and less by how thin it gets. The shaders move her points by her bones, so it is said
+ * of each how it would have to lie on her as she was built for them to carry it there. */
 #include "pressed_in.h"
 #include "memory.h"
 #include "pose.h"
@@ -18,10 +19,15 @@ enum { HANDS = 4 };                                          /* so many cores sh
 enum { ALONE = 1000 };                                       /* points: for fewer it does not pay to wake other cores */
 static const float FLAT = 1e-12f;                            /* m3, or of 1; a cell or a bone that is smaller than that has no way back out of it */
 
+static const float THINNEST = 0.2f;                          /* of its volume as her bones carry it: flesh pressed together further than that turns a normal by its layer alone, or some points in a dent face into her */
+enum { HALVES = 8 };                                         /* so near is it told how far a layer may turn that is folded itself: 1/256 of the way */
+
 struct ways { float of[3][3]; };                             /* what becomes of a way, and not of a place: each row times (x, y, z) */
 struct node_now { float goes[3], bends[3][3]; };             /* m; bends: how much further it goes for each m further on, as she was built */
 _Static_assert(sizeof(struct node_now) == 12 * sizeof(float), "blended as twelve numbers");
 enum { NUMBERS = 12 };
+
+struct outwards { struct vector out, layer; };               /* from layer to layer; and what is square to the layer, so long that both multiplied give 1. 0 where cells are flat */
 
 struct pressed_in {
     const struct character *her;
@@ -31,6 +37,7 @@ struct pressed_in {
     const struct pressed_point *points;
     int *first;                                              /* of each part the first of its points, and one more */
     struct ways *built;                                      /* of each point, how her bones turn it as she was built, seen from the trunk */
+    struct outwards *outwards;                               /* of each point, as she was built, seen from the trunk */
     struct ways *to_cells;                                   /* of each node, from a way in m to shares of the way from its one side to the other */
     float (*goes)[3];                                        /* of each node, now */
     struct node_now *nodes;
@@ -63,10 +70,14 @@ static struct ways facing(const struct ways *w)
                             { m[2][1] * m[0][2] - m[2][2] * m[0][1], m[2][2] * m[0][0] - m[2][0] * m[0][2], m[2][0] * m[0][1] - m[2][1] * m[0][0] },
                             { m[0][1] * m[1][2] - m[0][2] * m[1][1], m[0][2] * m[1][0] - m[0][0] * m[1][2], m[0][0] * m[1][1] - m[0][1] * m[1][0] } } };
 }
+static float size_after(const struct ways *w, const struct ways *f)    /* f: what it faces. How much larger what is in the way gets; below 0: turned inside out */
+{
+    return w->of[0][0] * f->of[0][0] + w->of[0][1] * f->of[0][1] + w->of[0][2] * f->of[0][2];
+}
 static bool undo(const struct ways *w, struct ways *back)    /* false if there is no way back */
 {
     const struct ways f = facing(w);
-    const float size = w->of[0][0] * f.of[0][0] + w->of[0][1] * f.of[0][1] + w->of[0][2] * f.of[0][2];
+    const float size = size_after(w, &f);
     if (!(fabsf(size) > FLAT)) return false;
     for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) back->of[i][k] = f.of[k][i] / size;
     return true;
@@ -157,10 +168,51 @@ static bool blend(const struct pressed_in *p, const struct pressed_point *point,
     return true;
 }
 
+/* What is done to her as her bones carry her now, and which way she faces by it. bent: what is added to a way. */
+static struct ways pressed_by(const struct ways *bent, const struct ways *back)
+{
+    struct ways pressed = both(bent, back);
+    for (int k = 0; k < 3; k++) pressed.of[k][k] += 1;
+    return pressed;
+}
+static float room_left(const struct ways *bends, const struct ways *built, const struct ways *back, struct ways *bent, struct ways *turns)
+{
+    *bent = both(bends, built);
+    const struct ways pressed = pressed_by(bent, back);
+    *turns = facing(&pressed);
+    return size_after(&pressed, turns);
+}
+/* How a point turns: bent and turns. As much of how thin its layers get is left out that THINNEST is left; that changes the room evenly, so it is known at once how much. If the layer itself is folded, it turns only so far as that. */
+static void turn_point(const struct pressed_in *p, int number, struct ways bends, const struct ways *back, struct ways *bent, struct ways *turns)
+{
+    const struct ways *built = &p->built[number];
+    const struct outwards *o = &p->outwards[number];
+    const float room = room_left(&bends, built, back, bent, turns);
+    if (room >= THINNEST) return;
+    const struct vector thinner = way(&bends, o->out);
+    const float further[3] = { thinner.x, thinner.y, thinner.z }, layer[3] = { o->layer.x, o->layer.y, o->layer.z };
+    struct ways even = bends;                                /* as if all layers went as far as this one */
+    for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) even.of[i][k] -= further[i] * layer[k];
+    const float room_then = room_left(&even, built, back, bent, turns);
+    if (room_then > THINNEST) {
+        const float share = (room_then - THINNEST) / (room_then - room);
+        for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) bends.of[i][k] = mix(even.of[i][k], bends.of[i][k], share);
+        room_left(&bends, built, back, bent, turns);
+        return;
+    }
+    float share = 0;
+    for (float step = 0.5f; step > 1.0f / (1 << (HALVES + 1)); step /= 2) {
+        for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) bends.of[i][k] = (share + step) * even.of[i][k];
+        if (room_left(&bends, built, back, bent, turns) >= THINNEST) share += step;
+    }
+    for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) bends.of[i][k] = share * even.of[i][k];
+    room_left(&bends, built, back, bent, turns);
+}
+
 static void lay_point(const struct pressed_in *p, int number, const struct ways *joints, const struct vertex *was, struct vertex *is)
 {
     struct node_now now;
-    struct ways back, bends;
+    struct ways back, bends, bent, turns;
     if (!blend(p, &p->points[number], &now)) return;
     const struct ways carried = carried_by(joints, was);
     if (!undo(&carried, &back)) return;                      /* a bone without any size: nothing of it is seen */
@@ -170,15 +222,14 @@ static void lay_point(const struct pressed_in *p, int number, const struct ways 
     is->position = (struct vector){ was->position.x + goes.x, was->position.y + goes.y, was->position.z + goes.z };
 
     /* From how she was built to how it is bent now; the bones' own turning is in the first and is taken out again by the last. */
-    const struct ways bent = both(&bends, &p->built[number]);
+    turn_point(p, number, bends, &back, &bent, &turns);
+    const struct vector normal = unit_vector(way(&back, unit_vector(way(&turns, way(&carried, was->normal)))));
     const struct vector tangent = { was->tangent.x, was->tangent.y, was->tangent.z }, further = way(&bent, tangent), further_back = way(&back, further);
     const struct vector along = unit_vector((struct vector){ tangent.x + further_back.x, tangent.y + further_back.y, tangent.z + further_back.z });
-    is->tangent.x = along.x, is->tangent.y = along.y, is->tangent.z = along.z;    /* the fourth stays: to which side v grows */
-
-    struct ways pressed = both(&bent, &back);                /* what is done to her as her bones carry her now */
-    for (int k = 0; k < 3; k++) pressed.of[k][k] += 1;
-    const struct ways turns = facing(&pressed);
-    is->normal = unit_vector(way(&back, unit_vector(way(&turns, way(&carried, was->normal)))));
+    const float leans = dot(normal, along), leant = dot(was->normal, tangent), across = sqrtf(fmaxf(1 - leant * leant, 0));    /* flesh is pushed aside too: that is taken out again, so that both are as square to each other as in her file */
+    const struct vector square = unit_vector((struct vector){ along.x - leans * normal.x, along.y - leans * normal.y, along.z - leans * normal.z });
+    is->normal = normal;
+    is->tangent.x = across * square.x + leant * normal.x, is->tangent.y = across * square.y + leant * normal.y, is->tangent.z = across * square.z + leant * normal.z;    /* the fourth stays: to which side v grows */
 }
 
 void pressed_in_lay(const struct pressed_in *p, uint32_t number, const struct matrix *places, struct vertex *vertices)
@@ -196,6 +247,23 @@ void pressed_in_lay(const struct pressed_in *p, uint32_t number, const struct ma
 
 /* ---- Begin and end ---- */
 
+static struct outwards outwards_at(const struct pressed_in *p, const struct pressed_point *point)
+{
+    const float (*built)[3] = pressed_built(p->file);
+    struct vector ways[3] = { 0 };                           /* from one side of its cell to the other */
+    for (int corner = 0; corner < 8; corner++) {
+        const float *at = built[(int)point->cell + (corner & 1) + (corner >> 1 & 1) * p->size.wide + (corner >> 2) * p->size.wide * p->size.high];
+        for (int k = 0; k < 3; k++) {
+            float share = corner >> k & 1 ? 1.0f : -1.0f;
+            for (int other = 0; other < 3; other++) if (other != k) share *= corner >> other & 1 ? point->on[other] : 1 - point->on[other];
+            ways[k] = (struct vector){ ways[k].x + share * at[0], ways[k].y + share * at[1], ways[k].z + share * at[2] };
+        }
+    }
+    const struct vector faces = cross(ways[0], ways[1]);
+    const float size = dot(faces, ways[2]);
+    if (!(fabsf(size) > FLAT)) return (struct outwards){ 0 };
+    return (struct outwards){ ways[2], { faces.x / size, faces.y / size, faces.z / size } };
+}
 static void take_points(struct pressed_in *p)
 {
     const struct character *her = p->her;
@@ -203,7 +271,8 @@ static void take_points(struct pressed_in *p)
     int count, next = 0;
     p->points = pressed_points(p->file, &count);
     p->first = room_for((size_t)her->part_count + 1, sizeof *p->first);
-    p->built = room_for((size_t)count, sizeof *p->built);
+    p->built = room_for((size_t)count, sizeof *p->built), p->outwards = room_for((size_t)count, sizeof *p->outwards);
+    for (int i = 0; i < count; i++) p->outwards[i] = outwards_at(p, &p->points[i]);
     if (!pose_create(her, &built)) stop_for_memory();
     pose_take(her, &NOTHING_MOVES, 0, &built);
     pose_place(her, (struct spot){ 0 }, &built);
@@ -239,8 +308,8 @@ struct pressed_in *pressed_in_begin(const wchar_t *path, const struct character 
     if (!file) return NULL;
     struct pressed_in *p = room_for(1, sizeof *p);
     *p = (struct pressed_in){ .her = her, .file = file, .trunk = pressed_trunk(file) };
-    take_points(p);
     take_cage(p);
+    take_points(p);
     return p;
 }
 
@@ -248,6 +317,6 @@ void pressed_in_end(struct pressed_in *p)
 {
     if (!p) return;
     pressed_close(p->file);
-    free(p->first), free(p->built), free(p->goes), free(p->nodes), free(p->stirs), free(p->to_cells);
+    free(p->first), free(p->built), free(p->outwards), free(p->goes), free(p->nodes), free(p->stirs), free(p->to_cells);
     free(p);
 }

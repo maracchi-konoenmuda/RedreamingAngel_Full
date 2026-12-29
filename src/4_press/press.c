@@ -21,7 +21,9 @@
 
 static const float LEFT_IN_IS_TOLD = 0.001f;                 /* m; what is less is not seen, as the arm is held off her that far */
 static const float MM = 1000, PERCENT = 100;
-enum { AT_ONCE = 6 };                                        /* so many dancers in an outfit are worked on side by side: five fill the card, and more only wait for each other */
+enum { AT_ONCE = 5 };                                        /* so many dancers in an outfit are worked on side by side: these fill the card, and more only wait for each other */
+enum { FADES = 24 };                                         /* frames before and after those that are asked for: in 0.4 s a dent of 7 cm comes and goes by less than 5 mm a frame */
+static const float HALF_TURN = 3.14159265f;                  /* radians */
 
 struct words { const wchar_t *data, *dance, *into, *frames, *section; };
 struct place { wchar_t data[MOST_PATH], dance[MOST_PATH], into[MOST_PATH]; const struct dance_text *text; struct frames of; int begins; };    /* into: empty if each file is to lie beside its dance. of: in frames of the timeline */
@@ -49,17 +51,25 @@ static bool any_goes(const float (*goes)[3], int count)
     for (int n = 0; n < count; n++) if (goes[n][0] || goes[n][1] || goes[n][2]) return true;
     return false;
 }
-static void count_in(struct told *t, const struct cage *c, int frame, const struct flesh_told *told, const struct drawn_told *drawn, bool goes, bool went_before, float went)
+/* left_in: m, by flesh.h. drawn: of the frame as it is written. */
+static void count_in(struct told *t, const struct cage *c, int frame, float left_in, const struct drawn_told *drawn, bool goes, bool went_before, float went)
 {
     if (goes) { if (!t->pressed) t->first = frame; t->pressed++; t->stretches += !went_before; }
-    const bool deeper = told->left_in > DRAWN_SEES;          /* where an arm did not come out of the cage at all */
-    const float left = deeper ? told->left_in : drawn->deep;
+    const bool deeper = left_in > DRAWN_SEES;          /* where an arm did not come out of the cage at all */
+    const float left = deeper ? left_in : drawn->deep;
     t->left_frames += left > LEFT_IN_IS_TOLD;
     if (left > t->most_left) { t->most_left = left; t->most_left_at = frame; t->most_left_by = deeper || drawn->point < 0 ? NULL : cage_arm_bone(c, drawn->point); t->most_left_where = drawn->at; }
     if (went > t->went) { t->went = went; t->went_at = frame; }
-    t->least_volume = fminf(t->least_volume, told->volume);
-    t->most_volume = fmaxf(t->most_volume, told->volume);
-    t->smallest = fminf(t->smallest, told->smallest);
+    t->least_volume = fminf(t->least_volume, drawn->volume);
+    t->most_volume = fmaxf(t->most_volume, drawn->volume);
+    t->smallest = fminf(t->smallest, drawn->smallest);
+}
+
+/* How much of a dent is there: all of it in the frames that are asked for. The dance goes on before and after them, and there it comes and goes softly, or her chest would leap. */
+static float is_there(struct frames of, int frame)
+{
+    const int beyond = max(max(of.first - frame, frame - of.last), 0);
+    return 0.5f + 0.5f * cosf(HALF_TURN * (float)beyond / (FADES + 1));
 }
 
 /* Frame after frame. From the first one on in which an arm is near the flesh is never let go of: once nothing presses any more and it is at rest, a frame costs nearly nothing.
@@ -68,40 +78,43 @@ static bool work_out(const struct cage *c, const struct clip *clip, struct frame
 {
     const int nodes = cage_nodes(c->flesh.size);
     float (*rest)[3] = room_for(nodes, sizeof *rest), (*arms)[3] = room_for((size_t)c->flesh.arm_points + 1, sizeof *arms), (*goes)[3] = room_for(nodes, sizeof *goes), (*were)[3] = room_for(nodes, sizeof *were);
-    struct flesh_told *told = room_for(max(of.last - of.first + 1, 0), sizeof *told);    /* of each frame, as they are evened some frames later */
+    const struct frames all = of.last < of.first ? of : (struct frames){ max(of.first - FADES, 0), min(of.last + FADES, (int)clip->frames - 1) };
+    float *left_in = room_for(max(all.last - all.first + 1, 0), sizeof *left_in);    /* of each frame, as they are evened some frames later */
     struct pose pose;
     struct follows *flesh = NULL;
     struct evened *evened = evened_begin(c);
     struct drawn_told drawn;
     bool right = true, went_before = false;
-    int given = of.first;
+    int given = all.first;
     if (!pose_create(c->her, &pose)) stop_for_memory();
     *t = (struct told){ .least_volume = 1, .most_volume = 1, .smallest = 1 };
-    for (int f = of.first; f <= of.last && right; f++) {
-        struct flesh_told *now = &told[f - of.first];
-        *now = (struct flesh_told){ .volume = 1, .smallest = 1 };
+    for (int f = all.first; f <= all.last && right; f++) {
+        struct flesh_told now = { 0 };
         pose_take(c->her, clip, f / (double)clip->rate, &pose);
         pose_place(c->her, (struct spot){ 0 }, &pose);
         cage_place(c, pose.places, rest, arms);
         const struct flesh_asked asked = { rest, arms };
         if (!flesh && cage_is_touched(c, rest, arms)) flesh = follows_begin(&c->flesh);
-        if (flesh) right = follows_next(flesh, &asked, goes, now);
+        if (flesh) right = follows_next(flesh, &asked, goes, &now);
         if (!right) break;
-        evened_take(evened, pose.places, rest, arms, flesh && (now->touching || any_goes(goes, nodes)) ? goes : NULL);
-        if (f == of.last) evened_over(evened);
+        left_in[f - all.first] = now.left_in;
+        evened_take(evened, pose.places, rest, arms, flesh && (now.touching || any_goes(goes, nodes)) ? goes : NULL);
+        if (f == all.last) evened_over(evened);
         while (evened_give(evened, goes, &drawn)) {
+            const float there = is_there(of, given);
+            if (there < 1) for (int n = 0; n < nodes; n++) for (int k = 0; k < 3; k++) goes[n][k] *= there;
             const bool any = any_goes(goes, nodes);
-            count_in(t, c, given, &told[given - of.first], &drawn, any, went_before, given == of.first ? 0 : longest_of(goes, were, nodes));
+            if (given >= of.first && given <= of.last) count_in(t, c, given, left_in[given - all.first], &drawn, any, went_before, given == of.first ? 0 : longest_of(goes, were, nodes));
             if (any) pressed_write_frame(to, (uint32_t)given, goes);    /* what is wrong with it, pressed_write_end says */
             memcpy(were, goes, nodes * sizeof *were);
-            went_before = any, given++;
+            went_before = any && given >= of.first, given++;
         }
     }
     if (flesh) t->afresh = follows_afresh(flesh);
     follows_end(flesh);
     evened_free(evened);
     pose_free(&pose);
-    free(rest), free(arms), free(goes), free(were), free(told);
+    free(rest), free(arms), free(goes), free(were), free(left_in);
     return right;
 }
 
@@ -241,7 +254,7 @@ int wmain(int count, wchar_t **word)
         else right = false;
     }
     if (!right) {
-        printf("press [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] [<section>|all]\nWorks out how the chest of each dancer whose text has a line chest-gives gives way to her arms. What is not said is put beside her dance, and what lay there is replaced. In frames that are not asked for nothing gives way\n");
+        printf("press [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] [<section>|all]\nWorks out how the chest of each dancer whose text has a line chest-gives gives way to her arms. What is not said is put beside her dance, and what lay there is replaced. In frames that are not asked for nothing gives way, but that a dent at the first or last one comes and goes within 0.4 s beyond it\n");
         return 1;
     }
     right = begin(&p, &w, why);

@@ -23,6 +23,38 @@ static void shape_her(void)
 static struct bytes made(const char *into, const char *name) { char folder[64]; sprintf_s(folder, sizeof folder, "out\\%s", into); return read_bytes(folder, name); }
 static int is_made(const char *into, const char *name) { struct bytes b = made(into, name); const int is = b.at != NULL; free(b.at); return is; }
 
+/* How far the node that goes furthest goes in a frame of the dance, mm. The file: src/shared/pressed_file.h. */
+static float goes_by(struct bytes b, uint32_t frame)
+{
+    enum { HEAD = 20, WIDE = 4, HIGH, DEEP, POINTS, MOVERS, PRESSED, NUMBERS };    /* bytes before its numbers, and which is which */
+    enum { NODE = 12, POINT = 28, MOVER = 4, STEP = 6 };     /* bytes */
+    const float step = 0.005f;                               /* mm */
+    if (!b.at) return -1;
+    const uint32_t *is = (const uint32_t *)(b.at + HEAD);
+    const uint32_t (*frames)[2] = (const uint32_t (*)[2])(b.at + HEAD + NUMBERS * sizeof *is + (size_t)is[WIDE] * is[HIGH] * is[DEEP] * NODE + (size_t)is[POINTS] * POINT + (size_t)is[MOVERS] * MOVER);
+    const int16_t (*goes)[3] = (const int16_t (*)[3])(frames + is[PRESSED]);
+    float most = 0;
+    for (uint32_t f = 0; f < is[PRESSED]; goes += frames[f++][1]) if (frames[f][0] == frame)
+        for (uint32_t n = 0; n < frames[f][1]; n++) most = fmaxf(most, step * sqrtf((float)goes[n][0] * goes[n][0] + (float)goes[n][1] * goes[n][1] + (float)goes[n][2] * goes[n][2]));
+    return most;
+}
+/* The arm lies in her before the first of these frames and after the last. */
+static void a_part_alone(void)
+{
+    enum { FIRST = 150, LAST = 180, BEYOND = 24 };           /* frames of the dance; the last: over which a dent comes and goes */
+    char options[64];
+    sprintf_s(options, sizeof options, "--frames %d-%d all", FIRST + BEFORE_THE_TIMELINE, LAST + BEFORE_THE_TIMELINE);
+    check(run_on("dance.txt", "", options, "part") == 0 && strstr(said, "31 frames in 1 stretch "), "of a part in which an arm lies in her all the time it tells of just these frames");
+    struct bytes part = made("part", "Eldreda.dance.pressed");
+    float step = 0, whole = 0;                               /* the dent where it is largest */
+    for (int f = FIRST - BEYOND - 1; f <= LAST + BEYOND; f++) whole = fmaxf(whole, goes_by(part, f)), step = fmaxf(step, fabsf(goes_by(part, f + 1) - goes_by(part, f)));
+    check(goes_by(part, FIRST) > 5 && goes_by(part, LAST) > 0.8f * whole, "and in the first and the last of them she gives way as much as the arm asks for");
+    check(goes_by(part, FIRST - BEYOND - 1) == 0 && goes_by(part, LAST + BEYOND + 1) == 0, "24 frames beyond them there is none");
+    check(step < 0.12f * whole, "and on the way there it comes and goes softly");
+    if (step >= 0.12f * whole) printf("   %.2f mm from one frame to the next, of %.2f\n", step, whole);
+    free(part.at);
+}
+
 static void without_the_line(void)
 {
     they_dance_so(ELDREDA, 0, INTO_HER, COMES, GOES_AGAIN, "");
@@ -62,6 +94,7 @@ int main(void)
     make_all();
     without_the_line();
     gives_way();
+    a_part_alone();
     wrong_words();
     printf("%d passed, %d failed\n", passed, failed);
     return failed != 0;

@@ -14,14 +14,14 @@
 
 static const double HALF_TURN = 3.14159265358979;            /* radians */
 enum { AROUND = 6 };                                         /* frames before and after, 1/60 s each: what is over in less is a tremble or a leap; flesh that is let go is back in a fifth of a second */
-enum { KEPT = 6 * AROUND };                                  /* frames that are not done with: AROUND until one is evened, twice that until it is given, and twice that for how far those before it go down */
+enum { KEPT = 6 * AROUND };                                  /* frames that are not done with: AROUND until one is evened, twice that until it is given, twice that for how far those before it go down; and one that is taken before another is given */
 
 struct frame {
     struct matrix *places;
     float (*rest)[3], (*arms)[3], (*goes)[3], (*even)[3];    /* goes: as it was taken; even: the middle of those around */
     double *down;                                            /* of each column */
-    struct drawn_told told;
     bool still;                                              /* nothing gives way in it: goes is not filled */
+    bool all_still;                                          /* nor in those around it */
 };
 struct evened {
     const struct cage *c;
@@ -76,10 +76,11 @@ static void even_goes(struct evened *e, int frame)
         const float share = (float)e->shares[k + AROUND];
         if (by->still) continue;
         still = false;
-        for (int n = 0; n < e->nodes; n++) for (int m = 0; m < 3; m++) f->even[n][m] += share * by->goes[n][m];
+        for (int n = 0; n < e->nodes; n++) if (e->c->flesh.soft[n] > 0) for (int m = 0; m < 3; m++) f->even[n][m] += share * by->goes[n][m];    /* what is not soft goes with her bones, even where flesh.h had jammed it */
     }
     memset(f->down, 0, e->columns * sizeof *f->down);
-    f->told = still ? (struct drawn_told){ .point = -1 } : drawn_look(e->drawn, f->places, f->rest, f->arms, f->even, f->down);
+    f->all_still = still;
+    if (!still) drawn_look(e->drawn, f->places, f->rest, f->arms, f->even, f->down);
 }
 
 bool evened_give(struct evened *e, float (*goes)[3], struct drawn_told *told)
@@ -96,7 +97,7 @@ bool evened_give(struct evened *e, float (*goes)[3], struct drawn_told *told)
     const struct frame *f = kept(e, frame);
     memcpy(goes, f->even, e->nodes * sizeof *goes);
     drawn_let_down(e->drawn, f->rest, down, goes);
-    *told = f->told;
+    *told = f->all_still ? (struct drawn_told){ .volume = 1, .smallest = 1, .point = -1 } : drawn_is(e->drawn, f->places, f->rest, f->arms, goes);
     free(down), free(most);
     return true;
 }
