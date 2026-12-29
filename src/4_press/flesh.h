@@ -1,6 +1,6 @@
 /* flesh.h: has flesh give way to arms, frame after frame: the graphics card works it out, or all cores do.
  * In:     the cage, the arms, and for one frame after another where both would be (pressed_flesh.h)
- * Out:    how far each node goes from where it would be; the flesh is never in an arm, and no cell of it inside out
+ * Out:    how far each node goes from where it would be, so that nothing went through anything and no cell was turned inside out; and how far an arm that found no room stays before the flesh
  * Test:   tests/4_press/test_flesh.c */
 #pragma once
 #include "pressed_flesh.h"

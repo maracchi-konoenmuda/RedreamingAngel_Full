@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const float MOSTLY_ARM = 0.5f;                            /* of 1: a triangle belongs to what each of its corners goes with by more than that */
+static const float MOSTLY_ARM = 0.5f;                       /* of 1: a triangle belongs to what each of its corners goes with by more than that */
 static const float CLEAR = 0.025f;                           /* m; the folds of the armpit and what is sewn on there reach up to 2 cm from her trunk */
 
 struct side { int upper; struct vector from, along; float begins; };    /* begins: m along the upper arm */

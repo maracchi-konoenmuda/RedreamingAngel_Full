@@ -1,11 +1,10 @@
 /* flesh.c: has flesh give way to arms, frame after frame: the graphics card works it out, or all cores do.
  * In:     the cage, the arms, and for one frame after another where both would be
- * Out:    how far each node goes from where it would be; the flesh is never in an arm, and no cell of it inside out
+ * Out:    how far each node goes from where it would be, so that nothing went through anything and no cell was turned inside out; and how far an arm that found no room stays before the flesh
  * Test:   tests/4_press/test_flesh.c
  *
- * What a stage does is in src/shared/pressed_steps.h and pressed_do.h, for C and the card. Here is only in which order they come:
- * a frame is some small steps. In each, flesh and arms are to go a little further; all that is near is looked for; then the nodes give way, colour by colour (Vertex Block Descent), as if all could go
- * where it would; and at last each goes only so far that nothing ends in anything. If the card fails, that frame is not done, and the stretch has to begin again, in C. */
+ * What a stage does is in src/shared/pressed_steps.h, pressed_far.h and pressed_do.h, and in which order the stages of a step come in pressed_run.h, for C and the card. Here is what is round that: how a
+ * stretch begins, in how many steps a frame is done, which triangles of the arms press, and what is told of it. If the card fails, that frame is not done, and the stretch has to begin again, in C. */
 #include "flesh.h"
 #include "card.h"
 #include "flesh_lists.h"
@@ -16,7 +15,7 @@
 #include <string.h>
 
 static const float FRAME = 1 / 60.0f;                        /* s */
-static const float DRAG = 0.12f;                             /* N s/m; how hard it is for a node to go anywhere: pressed flesh takes some tenths of a second to come back, so that no node goes more than 3 mm in a frame by itself */
+static const float DRAG = 0.12f;                             /* N s/m; how hard it is for a node to go anywhere: the last of a dent goes slower and slower, a tenth of it left after each frame. That no node leaps is the work of BY_ITSELF */
 static const float BY_ITSELF = 0.0025f;                      /* m; so much further than the arm a node may go in a frame at the most, or it is seen to jump, as where her skin slips off an edge */
 static const float STEP = 0.0024f;                           /* m; so far an arm near by goes in a step at the most: a little less than it may if something is just beyond where pairs are looked for */
 enum { STEPS_LEAST = 2, STEPS_MOST = 24, MORE_STEPS = 4 };   /* in a frame: 24 are 6 cm, 3.5 m/s; and so many more if an arm has not arrived */
@@ -28,7 +27,8 @@ static const float WELL_BEGUN = 0.001f;                      /* m; with more tha
 static const float CELL_STARTS = 0.02f;                      /* of its volume at rest: that much each cell has to have then */
 static const float STILL = 1e-5f;                            /* m; flesh that nothing touches and that is that near to rest is at rest */
 static const float COMES_NEAR = 0.02f;                       /* m; arms that come as near as that are counted for how many steps a frame has */
-enum { PAIRS_AT_FIRST = 1 << 16, FEW = 256 };                /* fewer things than that are not worth waking the other cores */
+static int pairs_at_first = 1 << 16;                         /* so many pairs there is room for at first: far more than the arms of any test came near to. Only a test sets another number, to see what happens if that is too little */
+enum { FEW = 256 };                                          /* fewer things than that are not worth waking the other cores */
 
 struct flesh {
     struct flesh_at at;                                      /* in C, or as the card was given it */
@@ -249,7 +249,7 @@ static void get_ready(struct flesh *f, const struct vecf *rest)
         if (!f->there) card_failed();
     }
     if (!f->there) take_rows(a);
-    room_for_pairs(f, PAIRS_AT_FIRST);
+    room_for_pairs(f, pairs_at_first);
 }
 /* The card failed: the next stretch is worked out in C. */
 static bool give_up_card(struct flesh *f)

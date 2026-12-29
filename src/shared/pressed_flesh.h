@@ -1,7 +1,7 @@
 /* pressed_flesh.h: soft flesh as a cage of nodes linked by small tetrahedra, and arms that press into it: how it is told, and what decides how it gives way.
  * In:     nothing
  * Out:    the layout of the cage; what is asked of a frame and what comes back
- * Test:   tests/4_press/test_flesh.c
+ * Test:   tests/4_press/test_apart.c
  *
  * Read by C and by CUDA, as both_ways.h, so that both give the same. */
 #pragma once

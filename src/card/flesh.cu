@@ -3,7 +3,7 @@
  * Out:    how far each node goes
  * Test:   tests/4_press/test_flesh.c
  *
- * All that is worked out stands in src/shared/pressed_steps.h and the headers that it reads, and C reads them too. Where several threads write to one number, they add whole numbers, or keep the least
+ * All that is worked out stands in src/shared/pressed_do.h and the headers that it reads, and C reads them too; the order within a step in pressed_run.h beside it. Where several threads write to one number, they add whole numbers, or keep the least
  * or the greatest: so it does not matter which is done first, and the same input gives the same bytes. */
 #include "flesh.h"
 #include "kept_room.h"
@@ -12,7 +12,7 @@
 #include <new>
 #include <string.h>
 
-enum { MOST_ROOMS = 64 };                    /* rows of struct flesh_at: 19 that never change, and 27 that do */
+enum { MOST_ROOMS = 64 };                    /* rows of struct flesh_at: 17 that never change, and 27 that do */
 struct card_flesh {
     struct flesh_at at;                      /* its rows lie on the card */
     void *rooms[MOST_ROOMS];
@@ -89,10 +89,7 @@ bool flesh_do(struct card_flesh *c, int stage, int which, float by, int count)
 /* ---- A whole run of steps in one question ---- */
 
 /* So many teams at the most: each thread does thing after thing of a stage, and then all wait for each other, which takes the longer the more there are. */
-#ifndef TEAMS
-#define TEAMS 64
-#endif
-enum { TEAMS_IN_A_RUN = TEAMS };
+enum { TEAMS_IN_A_RUN = 64 };
 struct running { cooperative_groups::grid_group all; int *pairs; };
 __device__ static bool is_of_pairs(int stage) { return stage == F_PAIR_PUSHES || stage == F_PAIR_BACK || stage == F_PAIR_CUTS; }
 __device__ static void nodes_of(const struct flesh_at *f, int colour, float drag)

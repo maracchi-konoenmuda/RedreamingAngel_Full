@@ -1,5 +1,5 @@
-/* made_up_flesh.h: flesh and arms that never were, a slab, a mound, a ball, a round bar and one with a sharp edge, and what is to be seen of them, all by its own geometry in doubles.
- * In:     nothing
+/* made_up_flesh.h: flesh and arms that never were, a slab, a mound, a ball, a round bar and one with a sharp edge, a wedge and a spike of a few large triangles, and what is to be seen of them, all by its own geometry in doubles.
+ * In:     MADE_UP_WIDE and MADE_UP_HIGH, if the flesh is not to be as large as a chest is
  * Out:    cages of nodes a centimetre apart, triangles of arms, and whether one goes through the other
  *
  * Nothing here is the solver's: how a surface is cut into triangles is told once more, and so is everything else. */
@@ -7,7 +7,11 @@
 #include <math.h>
 #include <string.h>
 
-enum { WIDE = 44, HIGH = 30, DEEP = 6, NODES = WIDE * HIGH * DEEP, SKIN = 2 * (WIDE - 1) * (HIGH - 1), MOST_ARM = 4000 };
+#ifndef MADE_UP_WIDE
+#define MADE_UP_WIDE 44
+#define MADE_UP_HIGH 30
+#endif
+enum { WIDE = MADE_UP_WIDE, HIGH = MADE_UP_HIGH, DEEP = 6, NODES = WIDE * HIGH * DEEP, SKIN = 2 * (WIDE - 1) * (HIGH - 1), MOST_ARM = 4000 };
 #define APART 0.01                                           /* m; from node to node */
 static float rest[NODES][3], soft[NODES], arm_shape[MOST_ARM][3], arm[MOST_ARM][3], arm_before[MOST_ARM][3], goes[NODES][3], goes_before[NODES][3];
 static int arm_corners[2 * MOST_ARM][3], arm_points, arm_triangles;
@@ -66,6 +70,17 @@ static void make_tube(double radius, double length, bool sharp)    /* length: m;
         if (r + 1 < rings) add_corner(b, b + ROUND, a + ROUND);
     }
 }
+/* An arm of few corners, as sleeves and nails have them: below is an edge along y, or a point if it has no length, and above that a flat top. Its point or edge is where a tube has its middle. */
+static void add_wedge(double length, double wide, double high)    /* m */
+{
+    const int first = arm_points;
+    const double end = length / 2 + (length > 0 ? 0 : wide / 2);
+    const double at[6][3] = { { 0, -length / 2, 0 }, { 0, length / 2, 0 }, { -wide / 2, -end, high }, { wide / 2, -end, high }, { wide / 2, end, high }, { -wide / 2, end, high } };
+    static const int ON[8][3] = { { 0, 2, 3 }, { 1, 4, 5 }, { 0, 3, 4 }, { 0, 5, 2 }, { 2, 5, 4 }, { 2, 4, 3 }, { 0, 4, 1 }, { 0, 1, 5 } };    /* the last two are nothing at a point */
+    for (int i = 0; i < 6; i++) for (int k = 0; k < 3; k++) arm_shape[first + i][k] = (float)at[i][k];
+    arm_points += 6;
+    for (int t = 0; t < (length > 0 ? 8 : 6); t++) add_corner(first + (length > 0 || ON[t][0] != 1 ? ON[t][0] : 0), first + ON[t][1], first + ON[t][2]);
+}
 static void put_arm(double x, double y, double z)
 {
     memcpy(arm_before, arm, sizeof arm);
@@ -98,12 +113,20 @@ static void bounds_of(const struct point *t, double low[3], double high[3])
     low[0] = fmin(fmin(t[0].x, t[1].x), t[2].x); low[1] = fmin(fmin(t[0].y, t[1].y), t[2].y); low[2] = fmin(fmin(t[0].z, t[1].z), t[2].z);
     high[0] = fmax(fmax(t[0].x, t[1].x), t[2].x); high[1] = fmax(fmax(t[0].y, t[1].y), t[2].y); high[2] = fmax(fmax(t[0].z, t[1].z), t[2].z);
 }
+static bool all_above(void)                                 /* whether the whole arm is higher than any of the skin: then nobody has to look at each two triangles */
+{
+    double skin = -1, low = 1;
+    for (int n = NODES - WIDE * HIGH; n < NODES; n++) skin = fmax(skin, node_at(n).z);
+    for (int i = 0; i < arm_points; i++) low = fmin(low, arm[i][2]);
+    return low > skin;
+}
 /* How many triangles of the skin go through one of the arm. The arm is where it was to be. */
 static int gone_through(void)
 {
     static struct point skins[SKIN][3];
     static double lows[SKIN][3], highs[SKIN][3];
     int found = 0;
+    if (all_above()) return 0;
     for (int t = 0; t < SKIN; t++) { for (int k = 0; k < 3; k++) skins[t][k] = node_at(skin_corner(t, k)); bounds_of(skins[t], lows[t], highs[t]); }
     for (int a = 0; a < arm_triangles; a++) {
         const struct point is[3] = { arm_at(arm_corners[a][0]), arm_at(arm_corners[a][1]), arm_at(arm_corners[a][2]) };
@@ -131,9 +154,13 @@ static double lies_under(void)
         int over = 0;
         for (int t = 0; t < SKIN; t++) if (is.x >= lows[t][0] && is.x <= highs[t][0] && is.y >= lows[t][1] && is.y <= highs[t][1]) over += pierces(is, up, skins[t]);
         if (over % 2 == 0) continue;
-        for (int t = 0; t < SKIN; t++) for (int a = 0; a <= 8; a++) for (int b = 0; a + b <= 8; b++) {    /* a net of spots on each triangle: 1.3 mm apart, so it tells the way up to 1 mm too far */
-            const struct point *c = skins[t], at = { c[0].x + a / 8.0 * (c[1].x - c[0].x) + b / 8.0 * (c[2].x - c[0].x), c[0].y + a / 8.0 * (c[1].y - c[0].y) + b / 8.0 * (c[2].y - c[0].y), c[0].z + a / 8.0 * (c[1].z - c[0].z) + b / 8.0 * (c[2].z - c[0].z) };
-            nearest = fmin(nearest, length_of(less(at, is)));
+        for (int t = 0; t < SKIN; t++) {
+            const struct point off = { fmax(fmax(lows[t][0] - is.x, is.x - highs[t][0]), 0), fmax(fmax(lows[t][1] - is.y, is.y - highs[t][1]), 0), fmax(fmax(lows[t][2] - is.z, is.z - highs[t][2]), 0) };
+            if (length_of(off) >= nearest) continue;
+            for (int a = 0; a <= 8; a++) for (int b = 0; a + b <= 8; b++) {    /* a net of spots on each triangle: 1.3 mm apart, so it tells the way up to 1 mm too far */
+                const struct point *c = skins[t], at = { c[0].x + a / 8.0 * (c[1].x - c[0].x) + b / 8.0 * (c[2].x - c[0].x), c[0].y + a / 8.0 * (c[1].y - c[0].y) + b / 8.0 * (c[2].y - c[0].y), c[0].z + a / 8.0 * (c[1].z - c[0].z) + b / 8.0 * (c[2].z - c[0].z) };
+                nearest = fmin(nearest, length_of(less(at, is)));
+            }
         }
         deepest = fmax(deepest, nearest);
     }

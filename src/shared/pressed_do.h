@@ -1,9 +1,9 @@
-/* pressed_do.h: which of an arm's triangles press, what is told of a frame, and the table of all stages of pressed_steps.h.
+/* pressed_do.h: which of an arm's triangles press, what is told of a frame, and the table of all stages.
  * In:     flesh and arms (pressed_at.h), a stage, and which thing of it
  * Out:    that thing, one stage further
- * Test:   tests/4_press/test_flesh.c */
+ * Test:   tests/4_press/test_apart.c */
 #pragma once
-#include "pressed_steps.h"
+#include "pressed_far.h"
 
 /* ---- Which of the arms' triangles press ---- */
 

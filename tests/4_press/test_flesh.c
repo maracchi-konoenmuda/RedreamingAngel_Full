@@ -183,8 +183,11 @@ static void swings(void)
 static void same_again(void)
 {
     static float first[12][NODES][3];
-    bool same = true;
-    for (int go = 0; go < 2; go++) {
+    static const char *const WHAT[3] = { "", "the same arms give the same flesh, to the last bit", "and so they do if there is little room for what is near at first, and it has to be asked for again in the middle of a frame" };
+    const int usual = pairs_at_first;
+    for (int go = 0; go < 3; go++) {
+        bool same = true;
+        pairs_at_first = go == 2 ? 4 : usual;                /* pairs: far more are near */
         begin(2);
         struct flesh *f = flesh_begin(&of);
         for (int k = 0; k < 12; k++) {
@@ -192,9 +195,10 @@ static void same_again(void)
             if (!go) memcpy(first[k], goes, sizeof goes);
             else same = same && !memcmp(first[k], goes, sizeof goes);
         }
+        if (go) check(same, WHAT[go]);
         flesh_end(f);
     }
-    check(same, "the same arms give the same flesh, to the last bit");
+    pairs_at_first = usual;
 }
 
 int main(int count, char **words)

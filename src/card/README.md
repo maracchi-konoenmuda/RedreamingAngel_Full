@@ -31,7 +31,7 @@ And on the side of C, in [`src/shared/`](../shared/README.md):
 | `card.c` | opens the library, or says why it goes on without |
 | `both_ways.h`, `held_off.h`, `weighed*.h` | what decides, written once for both: read by both sides |
 | `painted.h`, `on_texture.h`, `flaws.h`, `came_back.h` | the same for pictures: what a pixel becomes, which triangles lie on it, what is counted of a tile |
-| `pressed_flesh.h`, `pressed_near.h`, `pressed_at.h`, `pressed_steps.h`, `pressed_run.h`, `pressed_do.h` | how flesh gives way, where flesh and arms come near each other, all that is known of both, and the stages; in floats |
+| `pressed_flesh.h`, `pressed_near.h`, `pressed_at.h`, `pressed_steps.h`, `pressed_far.h`, `pressed_run.h`, `pressed_do.h` | how flesh gives way, where flesh and arms come near each other, all that is known of both, and the stages; in floats |
 | `on_pixels.c` | gives the questions about pictures to the card, or answers them on all cores |
 | `in_body.c` | gives the question to the card, or answers it on all cores. No tool asks the card that by itself |
 

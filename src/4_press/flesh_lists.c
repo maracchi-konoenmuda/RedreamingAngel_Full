@@ -25,13 +25,6 @@ static void list_cells(struct flesh_at *f, struct cage_size s)
         for (int n = 0; n < 3; n++) { on[ORDERS[k][n]] = 1; c[n + 1] = cage_node(s, x + on[0], y + on[1], z + on[2]); }
         if (k >= 3) { const int kept = c[1]; c[1] = c[2]; c[2] = kept; }
     }
-    f->node_from = room_for((size_t)f->nodes + 1, sizeof(int));
-    f->node_cells = room_for(4 * (size_t)f->cells, sizeof(int));
-    for (int k = 0; k < 4 * f->cells; k++) f->node_from[f->cell_nodes[k] + 1]++;
-    for (int n = 0; n < f->nodes; n++) f->node_from[n + 1] += f->node_from[n];
-    int *next = room_for(f->nodes, sizeof(int));
-    for (int k = 0; k < 4 * f->cells; k++) { const int n = f->cell_nodes[k]; f->node_cells[f->node_from[n] + next[n]++] = k; }
-    free(next);
 }
 
 static void list_colours(struct flesh_at *f, struct cage_size s)

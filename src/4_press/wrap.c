@@ -67,6 +67,8 @@ static void take_triangle(const struct wrap *w, struct overs *o, const struct ve
     float longest = 0;
     for (int i = 0; i < 3; i++) longest = fmaxf(longest, vector_length(way_between(at[i], at[(i + 1) % 3])));
     const int steps = (int)fmaxf(ceilf(longest / SPOTS_APART), 1);
+    /* NOT RIGHT: b is taken of what a leaves, so a strip along the edge from corner 1 to 2 is not looked at, how soft a spot is does not quite go with where it is, and a spot beside the columns gives its own
+     * to the one before it. To mend it lays the cage up to 18 mm further out at its lower edge, and 1 to 10 where she is soft: every dent of a dance comes out a little different then. */
     for (int i = 0; i <= steps; i++) for (int k = 0; k + i <= steps; k++) {
         const float a = (float)i / (float)steps, b = (float)k / (float)steps;
         take_spot(w, o, mix_vectors(mix_vectors(at[0], at[1], a), at[2], a < 1 ? b : 0), 0);

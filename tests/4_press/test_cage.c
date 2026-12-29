@@ -164,6 +164,88 @@ static void her_arms(void)
     check(!cage_is_touched(&cage, rest, arms), "and one before it does not");
 }
 
+/* ---- What is soft, and where that ends ---- */
+
+static void softer_outwards(void)
+{
+    const int columns = size.wide * size.high;
+    bool grows = true, evenly = true;
+    for (int c = 0; c < columns; c++) for (int z = 1; z < size.deep; z++) {
+        const float soft = cage.flesh.soft[z * columns + c], under = cage.flesh.soft[(z - 1) * columns + c], top = cage.flesh.soft[(size.deep - 1) * columns + c];
+        if (top <= 0) continue;
+        grows = grows && soft > under;
+        evenly = evenly && fabsf(soft - under - top / (float)(size.deep - 1)) < 1e-5f;
+    }
+    check(grows && evenly, "from her ribs outwards she gets softer, evenly from layer to layer");
+}
+/* Her as she stands, and an arm of which all is within 1 mm of one place. */
+static bool touches_at(const place *stands, struct vec at)
+{
+    for (int i = 0; i < cage.flesh.arm_points; i++) arms[i][0] = (float)(at.x + 0.001 * (i % 3 == 0)), arms[i][1] = (float)(at.y + 0.001 * (i % 3 == 1)), arms[i][2] = (float)(at.z + 0.001 * (i % 3 == 2));
+    return cage_is_touched(&cage, stands, arms);
+}
+static struct vec beyond(int x, int y, double by)            /* m; over a column, outwards */
+{
+    const struct vec top = vec_of_floats(built[cage_node(size, x, y, size.deep - 1)]), under = vec_of_floats(built[cage_node(size, x, y, size.deep - 2)]);
+    return plus_times(top, unit_vec(minus(top, under)), by);
+}
+static void an_arm_wholly_in_her(void)
+{
+    static const double NEAR_HER = 0.01;                     /* m; from there on an arm may press */
+    int thick = 0;                                           /* the column where most is over the middle of her flesh */
+    double over = 0;
+    for (int c = 0; c < size.wide * size.high; c++) {
+        const double is = long_is(minus(vec_of_floats(built[(size.deep - 1) * size.wide * size.high + c]), vec_of_floats(built[2 * size.wide * size.high + c])));
+        if (cage.flesh.soft[(size.deep - 1) * size.wide * size.high + c] > 0.5f && is > over) over = is, thick = c;
+    }
+    check(over > 2 * NEAR_HER, "there is a place where she is thick enough for that");
+    check(touches_at(built, vec_of_floats(built[2 * size.wide * size.high + thick])), "an arm that lies wholly in her touches her, though none of her skin is near it");
+}
+static void where_it_ends(void)
+{
+    static const double OVER = 0.006;                        /* m */
+    const int middle = size.high / 2, side = size.wide / 12;
+    const float *top = &cage.flesh.soft[cage_node(size, 0, 0, size.deep - 1)];
+    const struct vec corner = vec_of_floats(built[cage_node(size, 0, 0, size.deep - 1)]);
+    check(top[middle * size.wide + side] > 0.1f && top[middle * size.wide + side] < 0.7f && touches_at(built, beyond(side, middle, OVER)), "an arm at her side touches her, where she gives way a little");
+    check(top[size.wide + 1] < 0.02f && !touches_at(built, plus_times(corner, unit_vec(minus(corner, vec_of_floats(built[cage_node(size, 1, 1, size.deep - 1)]))), OVER)), "one just off the corner of the cage, where nothing gives way, does not");
+}
+/* She is five times as large here, so that a thin arm finds room between her nodes. */
+static void an_edge_through_a_square(void)
+{
+    static const double LARGE = 5, AWAY = 3, THIN = 0.0005;   /* times; m to its two ends; m */
+    static const float ON[2] = { 0.7f, 0.3f };               /* of the way from node to node: beside the line that cuts the square */
+    const int x = size.wide / 2, y = size.high / 2, all = cage_nodes(size);
+    place *large = room_for(all, sizeof *large);
+    for (int n = 0; n < all; n++) for (int k = 0; k < 3; k++) large[n][k] = (float)(LARGE * built[n][k]);
+    struct vec at[2], ends[2];
+    double nearest = INFINITY;
+    for (int k = 0; k < 2; k++) {                            /* in the outermost layer, and in the one at her ribs */
+        const uint32_t cell = (uint32_t)cage_node(size, x, y, k ? 0 : size.deep - 2);
+        struct pressed_point p = { .cell = cell, .on = { ON[0], ON[1], k ? 0.0f : 1.0f } };
+        at[k] = carried_there(&p, (const place *)large);
+    }
+    const struct vec along = unit_vec(minus(at[0], at[1]));
+    ends[0] = plus_times(at[0], along, AWAY), ends[1] = plus_times(at[1], along, -AWAY);
+    for (int n = 0; n < all; n++) { const struct vec off = minus(vec_of_floats(large[n]), at[0]); nearest = fmin(nearest, long_is(minus(off, times(along, inner(off, along))))); }
+    check(nearest > 0.011, "none of her nodes is near it");
+    for (int i = 0; i < cage.flesh.arm_points; i++) for (int k = 0; k < 3; k++) arms[i][k] = (float)((const double[3]){ ends[0].x, ends[0].y, ends[0].z })[k];
+    const int *corners = cage.flesh.arm_corners[0];
+    for (int c = 1; c < 3; c++) arms[corners[c]][0] = (float)ends[1].x, arms[corners[c]][1] = (float)(ends[1].y + THIN * c), arms[corners[c]][2] = (float)ends[1].z;
+    check(cage_is_touched(&cage, (const place *)large, arms), "a thin arm that goes right through between her nodes touches her");
+    free(large);
+}
+static void whose_arm_it_is(void)
+{
+    static const struct pull PULLS[3] = { { .bone = HEAD, .share = 0.2f }, { .bone = FORE, .share = 0.5f }, { .bone = UPPER, .share = 0.3f } };
+    struct cage_inside inside = { 0 };
+    const struct cage other = { .her = &her, .inside = &inside };
+    carried_add(&inside.arms.points, PULLS, 1);
+    carried_add(&inside.arms.points, PULLS, 3);
+    check(!strcmp(cage_arm_bone(&other, 1), "Bip001 L Forearm") && !strcmp(cage_arm_bone(&other, 0), "Bip001 Head"), "a point of an arm is named after the bone that it goes with most");
+    carried_free(&inside.arms.points);
+}
+
 int main(void)
 {
     make_her();
@@ -174,6 +256,11 @@ int main(void)
     as_she_was_built();
     as_she_moves();
     her_arms();
+    softer_outwards();
+    an_arm_wholly_in_her();
+    where_it_ends();
+    an_edge_through_a_square();
+    whose_arm_it_is();
     cage_free(&cage);
     strcpy(bones[LEFT_INNER].name, "Skn_L_Other_01"), strcpy(bones[LEFT_OUTER].name, "Skn_L_Other_04"), strcpy(bones[RIGHT_INNER].name, "Skn_R_Other_01");
     check(!cage_begin(&cage, &her) && cage.trunk == -1, "who has no such chest has no cage");

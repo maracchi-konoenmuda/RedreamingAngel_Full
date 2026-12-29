@@ -1,8 +1,8 @@
-/* pressed_run.h: in which order the stages of pressed_steps.h come as flesh gives way to arms, step after step: told once, for C and for the card.
+/* pressed_run.h: in which order the stages of pressed_steps.h and pressed_far.h come as flesh gives way to arms, step after step: told once, for C and for the card.
  * In:     ALL_OF(stage, which, by), which does a stage to all things that it has; FLESH_BIT(bit), what is counted right now; LOOK_AGAIN, whether there is more room for pairs now;
  *         RUNS, how its functions are declared; WITH and GIVEN, what these take and are given besides
  * Out:    the functions
- * Test:   tests/4_press/test_flesh.c
+ * Test:   tests/4_press/test_apart.c
  *
  * In a step flesh and arms are to go a little further; all that is near is looked for; then the nodes give way, colour by colour (Vertex Block Descent), as if all could go where it would;
  * and at last each goes only so far that nothing ends in anything. On the card a whole run of steps is one question: asking anew for each stage took five times as long as the stage. */

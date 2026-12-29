@@ -1,7 +1,7 @@
 /* pressed_at.h: all that is known of flesh and arms while it is worked out how the one gives way to the other: what it consists of, and where everything is.
  * In:     nothing
  * Out:    the rows, each told once, so that C and the card make the same room for them; and how many threads add to one number without the order counting
- * Test:   tests/4_press/test_flesh.c */
+ * Test:   tests/4_press/test_apart.c */
 #pragma once
 #include "pressed_near.h"
 #include <stdint.h>
@@ -30,11 +30,9 @@ struct flesh_at {
 #define FLESH_KNOWN(ROW) \
     ROW(float, soft, f->nodes) \
     ROW(int, cell_nodes, 4 * f->cells) \
-    ROW(int, node_from, f->nodes + 1)                        /* the corners of cells at a node: from here on in node_cells, up to where the next node begins */ \
-    ROW(int, node_cells, 4 * f->cells)                       /* 4 times the cell, and which corner */ \
     ROW(int, colour_from, FLESH_COLOURS + 1) \
     ROW(int, by_colour, f->colour_nodes)                     /* the nodes that can give way: no two of a colour share a cell */ \
-    ROW(int, ring_from, f->nodes + 1)                        /* the same for what lies beside a node on the outermost layer */ \
+    ROW(int, ring_from, f->nodes + 1)                        /* what lies beside a node on the outermost layer: from here on in ring, up to where the next node begins */ \
     ROW(int, ring, f->rings) \
     ROW(int, skin_point, f->skin_points)                     /* the surface: its nodes, triangles and edges, patch by patch */ \
     ROW(int, skin_triangle, 3 * f->skin_triangles) \
@@ -81,10 +79,10 @@ struct flesh_at {
 };
 #define FLESH_COLOURS 8                                      /* x, y and z odd or even */
 
-/* What is told of it now and then, as asking for it takes a while. */
 /* Steps one after another: the first `aims` go on from the frame before to this one, and `again` more only make up for what is left. drag: N s/m by s. until_there: enough once every arm is where it has to be.
  * from: the first one, and looks: it was begun already, but there was no room for its pairs. */
 struct flesh_run { int from, aims, again; float drag; bool until_there, looks; };
+/* What is told of it now and then, as asking for it takes a while. */
 struct flesh_counted { uint32_t bits[FLESH_BITS]; int64_t wholes[FLESH_WHOLES]; };
 
 /* ---- Floats as bits ---- */

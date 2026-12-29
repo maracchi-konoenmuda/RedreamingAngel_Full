@@ -1,7 +1,7 @@
 /* pressed_near.h: where a triangle of flesh and one of an arm come near each other, how hard they push there, and how far each may go so that none ever goes through the other.
  * In:     where their corners are, where nothing is in anything, and where they would go
  * Out:    the pairs that are near; the share of its way that each corner may go
- * Test:   tests/4_press/test_flesh.c
+ * Test:   tests/4_press/test_apart.c
  *
  * After Divide and Truncate (arXiv 2604.15513): a plane is put between any two that are near, and each stays on its side. Here the plane may move along while both go, as long as it keeps its direction:
  * then flesh that gives way makes room for the arm behind it within one step. That holds as all go straight and evenly: who is on its side of the plane at first and at last is so all the while.

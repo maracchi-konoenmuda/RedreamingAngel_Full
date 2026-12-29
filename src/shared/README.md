@@ -35,7 +35,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `both_ways.h` | places, turns, triangles and lines in doubles, by the same words for C and for the graphics card, so that both give the same to the last digit |
 | `held_off.h` | a point of long hair and the surface it lies on: whether it is too near, and how it pushes the hair off; for C and for the graphics card |
 | `weighed.h`, `weighed_pose.h`, `weighed_pulls.h`, `weighed_solve.h` | dancers who are given their weight ([`src/2_weigh/`](../2_weigh/README.md)): what is known of them, where they are, what pulls at them, and by which step the pulls become weaker; for C and for the graphics card |
-| `pressed_flesh.h`, `pressed_near.h`, `pressed_at.h`, `pressed_steps.h`, `pressed_run.h`, `pressed_do.h` | flesh that gives way to arms: what a cage of it is and how it pushes back, where it comes near an arm and how far both may go, all that is known of them, and the work stage by stage; for C and for the graphics card |
+| `pressed_flesh.h`, `pressed_near.h`, `pressed_at.h`, `pressed_steps.h`, `pressed_far.h`, `pressed_run.h`, `pressed_do.h` | flesh that gives way to arms: what a cage of it is and how it pushes back, where it comes near an arm and how far both may go, all that is known of them, and the work stage by stage; for C and for the graphics card |
 | `card.c`, `card_asks.h` | opens the library that asks the graphics card ([`src/card/`](../card/README.md)), or says why it goes on without; what can be asked |
 | `touch.h` | where the middle of a palm is, when a hand is where a line `reach` has it, and which way is out there |
 | `skeleton.c` | anybody's bones in doubles, by names that are the same for everybody |
