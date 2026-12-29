@@ -3,7 +3,7 @@
 - **In:** very many questions that do not wait for one another, such as which of a million places are in a dancer's body, and where on her each of these is nearest to
 - **Out:** the answers, the same to the last digit as C gives them
 
-This is CUDA, NVIDIA's language for its cards ([ADR 0004](../../docs/adr/0004-cuda-for-very-many-questions.md)). `build.cmd` makes one library of it, `build\card.dll`, if NVIDIA's CUDA toolkit is there, and the tools open that the first time they have such questions. If there is no toolkit, no library, no card or no fitting driver, or if the card fails on the way, the tool says so in one line, `It goes on without the graphics card, in C: ...`, and does the same on all cores. The variable `WITHOUT_CARD` leaves the card out, whatever it is set to:
+This is CUDA, NVIDIA's language for its cards ([ADR 0004](../../docs/adr/0004-cuda-for-very-many-questions.md)). What goes over the frames of a dance is asked for all of them at once ([ADR 0010](../../docs/adr/0010-all-frames-at-once-as-matrices.md)). `build.cmd` makes one library of it, `build\card.dll`, if NVIDIA's CUDA toolkit is there, and the tools open that the first time they have such questions. If there is no toolkit, no library, no card or no fitting driver, or if the card fails on the way, the tool says so in one line, `It goes on without the graphics card, in C: ...`, and does the same on all cores. The variable `WITHOUT_CARD` leaves the card out, whatever it is set to:
 
     $env:WITHOUT_CARD = 1; .\build\clear.exe --chest "Intro"; $env:WITHOUT_CARD = $null
 
