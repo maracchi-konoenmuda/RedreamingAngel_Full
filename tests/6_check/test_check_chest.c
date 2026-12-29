@@ -14,8 +14,8 @@ enum { BEFORE_THE_TIMELINE = 30 };                           /* frames; the danc
 static const char GIVES[] = "chest-gives 0.06\nfurther-outfit " FURTHER "\n";
 static const char THE_CHECK[] = "Arms deeper in a chest than it can give way";
 static const char *const HER_OUTFITS[] = { ", default outfit", ", Moonlit", ", further outfit" };
-/* The first lies where her chest can make room for it, the second further in than it can. */
-#define INTO_HER { { -0.54, -0.65, 0.35 }, { 0.93, 0.36, 0.02 } }
+/* The first lies where her chest makes room for it, but for some 2 mm; the second further in than it can. */
+#define INTO_HER { { -0.54, -0.65, 0.21 }, { 0.93, 0.36, 0.02 } }
 #define TOO_DEEP { { -0.54, -0.65, 0.15 }, { 0.93, 0.36, 0.02 } }
 
 /* ---- How she dances: an arm lies somewhere from one frame to the next, and is away before and after ---- */
@@ -113,7 +113,7 @@ static void deeper_than_it_can(void)
     check(says("One", "too short to count", "frames 210 to 211") && !says("One", "too short to count", "frames 230 to 232") && says("One", "frames 230 to 232", HER_OUTFITS[2]), "two frames are too short to count, but are told; three count");
     check(counts("One", "6 FAULTS"), "so many are counted");
     check(!strstr(said, "mm  Lindverne") && !strstr(said, "mm  Dracaene"), "nobody is named whose text has no such line");
-    check(counts("Two", "ok"), "where her chest makes room for the arm nothing is wrong, nor is what lies in another section told");
+    check(counts("Two", "ok") && says("Two", "the most is ", "mm  Eldreda, left arm"), "where her chest makes room for the arm nothing is wrong, though a little is left; nor is what lies in another section told");
     check(named("Three", "right", HER_OUTFITS[2], RIGHT_COMES, RIGHT_LEAVES) > 3, "a right arm is called so");
     const double left = named("Three", "left", HER_OUTFITS[2], BOTH_COME, BOTH_LEAVE), other = named("Three", "right", HER_OUTFITS[2], BOTH_COME, BOTH_LEAVE);
     check(fmax(left, other) > 3 && says("Three", "the other too", HER_OUTFITS[2]) && !says("Three", "the other too", "frames 530 to 549"), "if one arm is in her right after the other it is one fault, and says that it is both");
