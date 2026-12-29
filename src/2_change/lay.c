@@ -104,6 +104,22 @@ static double *come_down(const struct change *c, const struct moves *goes, const
     return lower;
 }
 
+/* Legs that the kind has made go into what is laid as they are, with the small bones round their knees. */
+static void take_made(const struct change *c, struct moves *goes)
+{
+    const struct skeleton *s = &c->her->s;
+    for (int side = 0; side < SIDES; side++) {
+        if (!change_asks(c, CHANGES_LEFT_LEG + side)) continue;
+        const struct limb leg = limb_of(s, THIGH, side);
+        const int bones[] = { leg.upper, leg.lower, leg.end, s->is[on_side(TOE, side)] };
+        for (int k = 0, bone = 0; k < _countof(bones) || small_is_on(c->small_ones, LEGS, side, k - _countof(bones), &bone); k++) {
+            if (k < _countof(bones)) bone = bones[k];
+            if (goes->turns[bone]) memcpy(goes->turns[bone], c->to->turns[bone], c->count * sizeof **goes->turns);
+            if (goes->places[bone]) memcpy(goes->places[bone], c->to->places[bone], c->count * sizeof **goes->places);
+        }
+    }
+}
+
 /* Has the hips come down where a leg is too short, and puts both feet where they are to be. */
 static bool put_legs(struct change *c, struct moves *goes, const struct foot_way was[SIDES], const struct foot_way to[SIDES], char *why)
 {
@@ -207,6 +223,9 @@ static bool lay_legs(struct change *c, const double *share, const struct vec *le
     for (int side = 0; side < SIDES; side++) { foot_way_begin(&was[side], c->count); foot_way_begin(&would[side], c->count); foot_way_begin(&to[side], c->count); }
     see_feet(c, c->was, NULL, was);
     if (in_time) see_feet(c, c->to, NULL, would); else see_feet(c, c->was, c->to, would);
+    struct foot_way made[SIDES];                     /* where the kind has put them */
+    for (int side = 0; side < SIDES; side++) foot_way_begin(&made[side], c->count);
+    if (c->legs_made) see_feet(c, goes, NULL, made);
     for (int side = 0; side < SIDES; side++) {
         const struct footing of = { c->count, s->leg, s->at[s->is[on_side(TOE, side)]].y, share, { c->when.whole.first - c->when.all.first, c->when.whole.last - c->when.all.first }, c->kind->feet, when_from_the_start(&c->when), false };
         for (int f = 0; c->ankles[side] && f < c->count; f++) {
@@ -229,6 +248,10 @@ static bool lay_legs(struct change *c, const double *share, const struct vec *le
             for (int f = 0; f < c->count; f++) { to[side].ankle[f] = was[side].ankle[f]; to[side].turn[f] = was[side].turn[f]; }
             continue;
         }
+        if (c->legs_made) {
+            for (int f = 0; f < c->count; f++) { to[side].ankle[f] = made[side].ankle[f]; to[side].turn[f] = made[side].turn[f]; }
+            continue;
+        }
         struct foot_said said = foot_goes(&of, &was[side], &would[side], taken, &to[side]);
         if (said.kept_back > TOLD) change_tell(c, "her %s foot stands, and so stays up to %.0f cm from where the change alone would have it; ", SIDE[side], said.kept_back * 100);
         if (said.steps) change_tell(c, "her %s foot goes over by %d step%s of its own; ", SIDE[side], said.steps, said.steps == 1 ? "" : "s");
@@ -238,7 +261,7 @@ static bool lay_legs(struct change *c, const double *share, const struct vec *le
             change_tell(c, "HER %s FOOT " SAYS_SLIDES " by up to %.0f cm%s; ", side ? "RIGHT" : "LEFT", slides * 100, hips ? "" : ", as her hips go on as before: body, or hips,legs, would take them along");
     }
     bool right = put_legs(c, goes, was, to, why);
-    for (int side = 0; side < SIDES; side++) { foot_way_end(&was[side]); foot_way_end(&would[side]); foot_way_end(&to[side]); }
+    for (int side = 0; side < SIDES; side++) { foot_way_end(&was[side]); foot_way_end(&would[side]); foot_way_end(&to[side]); foot_way_end(&made[side]); }
     free(taken);
     return right;
 }
@@ -255,7 +278,9 @@ bool change_lay(struct change *c, struct moves *goes, char *why)
         if (c->was->turns[i]) lay_turns(c, i, c->waits[i] > 0 ? late : share, goes->turns[i]);
         if (c->was->places[i]) lay_places(c, i, share, goes->places[i]);
     }
-    bool right = (c->kind->comes == BY_ITSELF || joints_hold(c, goes, why)) && lay_legs(c, share, led, goes, why);
+    bool right = c->kind->comes == BY_ITSELF || joints_hold(c, goes, why);
+    if (right && c->legs_made) take_made(c, goes);
+    right = right && lay_legs(c, share, led, goes, why);
     free(share);
     free(late);
     free(led);

@@ -1,7 +1,8 @@
 /* soles.c: the soles of her shoes under a foot that is turned: how low they are then, and how the foot is raised or lowered so that they stay where they were.
  * In:     a dancer as built; a pose of her, and how foot and toes are to be turned in the room
  * Out:    where the ankle has to be for that
- * Test:   tests/2_change/test_change_roll.c */
+ * Test:   tests/2_change/test_change_roll.c
+ *         For a foot that is steadied, tests/2_change/test_change_steady.c. */
 #include "soles.h"
 #include "memory.h"
 #include "skin.h"

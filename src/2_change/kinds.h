@@ -65,6 +65,7 @@ struct change {
     struct moves *to;                /* the same at first; the kind changes it into how she would go. What is not of the parts that are asked for is not taken over */
     double *waits;                   /* of each bone: 0 at first; see when_share. For parts that begin one after another */
     struct vec *ankles[SIDES];       /* where the ankles would be: NULL at first, and as the bones have them. See change_ankles */
+    bool legs_made;                  /* the kind has put the legs that are asked for where they are to be, as far as the change is there in each frame: lay.c takes them as they are */
     const struct source *sources; int dancer, outfit;    /* everybody before any change */
     const struct moves *all; int all_first;    /* all frames that are worked on, and which of the timeline is the first */
     const struct moves *all_in_default;    /* the same of her in the default outfit, from which others borrow what they have no movement of their own for */

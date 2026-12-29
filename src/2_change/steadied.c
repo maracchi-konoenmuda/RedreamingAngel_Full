@@ -1,25 +1,19 @@
 /* steadied.c: the kind of change that steadies her: ripples go out of her ways, and where she all but stands she stands still. Big ways, hits and landings stay.
  * In:     how she goes in the frames of the line and a little beyond them; by how many metres and degrees she may go elsewhere at most
- * Out:    hips, trunk, shoulders, arms and fingers on the calmest way within that. Her feet stay, and her legs bend for it
+ * Out:    hips, trunk, shoulders, arms and fingers on the calmest way within that. Her feet stay, and her legs bend for it; if legs are asked for, they are steadied by steady_legs.c
  * Test:   tests/2_change/test_change_steady.c
  *
  * What is steadied is how a bone is turned in the room, and not against the one on which it hangs: so no error adds to that of another along an arm. It is not called steady.c as one of src/shared is, and both go into one program. */
-#include "kinds.h"
 #include "memory.h"
 #include "steady_way.h"
+#include "steadied.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-enum { AROUND = 40 };                                /* frames beyond both ends of the line that are looked at too, as a way could go anywhere in the ball at a free end; a ripple is shorter than 24 */
 /* So many times as far as was said each bone may be turned. What is light and far out ripples more, and moves least with it when turned: a hand turned by 4 degrees has its fingertips go by 1 cm,
  * while a chest turned so would take shoulders, head and arms along by 3 cm. */
 static const double HEAD_MAY = 1.25, UPPER_ARM_MAY = 1.25, FOREARM_MAY = 1.5, HAND_MAY = 2;
-
-/* The way of each bone that is steadied, from AROUND frames before the line to as many after it. In the room; but that of a finger against what it hangs on, as hands stay shaped however arms go.
- * All of it as she goes in the default outfit. In another one each bone goes on being turned against that as it was: some bones of an arm have a movement of their own there and others borrow theirs,
- * and would not fit any more if one were steadied by itself. */
-struct ways { struct change in_default; int frames; double **turns, *hips, *may; bool *is_finger; };    /* of each bone; NULL if it is not steadied. hips: NULL, or their place. may: times */
 
 static void add_bone(struct ways *w, int bone, double may, bool is_finger)
 {
@@ -103,39 +97,48 @@ static int *bones_of(const struct skeleton *s, const struct skeleton *there)
     return bones;
 }
 
-static double leg_bent_by(const struct skeleton *s, int side, double degrees)    /* m from hip to ankle */
+double leg_bent_by(const struct skeleton *s, int side, double degrees)    /* m from hip to ankle */
 {
     const double upper = long_is(s->place[s->is[on_side(CALF, side)]]), lower = long_is(s->place[s->is[on_side(FOOT, side)]]);
     return sqrt(upper * upper + lower * lower + 2 * upper * lower * cos(degrees / DEGREES));
 }
 
+void ways_pose(const struct ways *w, int f, struct posed *was, struct posed *p, struct quat *round)
+{
+    const struct skeleton *s = &w->in_default.her->s;
+    int *bones = bones_of(s, s);
+    pose_in_default(w, f, was);
+    pose_in_default(w, f, p);
+    turn_her(w, bones, was, p, f, round);
+    if (w->hips) body_put_place(p, s->is[HIPS], vec_of(w->hips + (size_t)f * A_PLACE));
+    posed_follow(p);
+    free(bones);
+}
+
 /* Each leg is a leash from her ankle to where her hips have to be for it. Where a leg is all but straight a millimeter bends its knee by degrees: so there it gets no straighter than it was, or the knee would snap. */
-static void legs_as_leashes(const struct ways *w, struct leash leashes[SIDES])
+static void legs_as_leashes(const struct ways *w, const struct steady_legs *legs, struct leash leashes[SIDES])
 {
     static const double BENT = 20;                   /* degrees; from here on 1 mm bends a knee by less than half a degree */
     const struct skeleton *s = &w->in_default.her->s;
-    int *bones = bones_of(s, s);
     struct quat *round = room_for(s->count, sizeof *round);
     struct posed was, p;
     posed_begin(&was, s);
     posed_begin(&p, s);
     for (int side = 0; side < SIDES; side++) leashes[side] = (struct leash){ room_for(w->frames, sizeof(struct vec)), room_for(w->frames, sizeof(double)) };
     for (int f = 0; f < w->frames; f++) {
-        pose_in_default(w, f, &was);
-        pose_in_default(w, f, &p);
-        turn_her(w, bones, &was, &p, f, round);
-        posed_follow(&p);
+        ways_pose(w, f, &was, &p, round);            /* her hips are still where they were */
         for (int side = 0; side < SIDES; side++) {
             const int hip = s->is[on_side(THIGH, side)];
-            const struct vec ankle = was.at[s->is[on_side(FOOT, side)]];
+            struct vec ankle = was.at[s->is[on_side(FOOT, side)]];
+            const double had = long_is(minus(was.at[hip], ankle));
+            steady_legs_ankle(legs, side, f, &ankle);
             leashes[side].at[f] = minus(ankle, minus(p.at[hip], p.at[s->is[HIPS]]));
-            leashes[side].is_long[f] = fmax(long_is(minus(was.at[hip], ankle)), leg_bent_by(s, side, BENT));
+            leashes[side].is_long[f] = fmax(had, leg_bent_by(s, side, BENT));
         }
     }
     posed_end(&was);
     posed_end(&p);
     free(round);
-    free(bones);
 }
 
 static bool stands_still(const double *way, int frames, int numbers)
@@ -144,31 +147,36 @@ static bool stands_still(const double *way, int frames, int numbers)
     return true;
 }
 
-static void steady_all(struct ways *w, double metres, double degrees)
+/* Gives back her legs, if they are steadied, to be laid and then ended. */
+static struct steady_legs *steady_all(struct ways *w, const struct body *hers, double metres, double degrees)
 {
     for (int i = 0; i < w->in_default.her->s.count; i++)
         if (w->turns[i] && !stands_still(w->turns[i], w->frames, A_TURN)) steady_way(w->turns[i], w->frames, A_TURN, sin(degrees * w->may[i] / DEGREES / 2), NULL, 0);    /* four numbers that differ by the sine of half an angle are at most turned apart by that angle */
-    if (!w->hips || stands_still(w->hips, w->frames, A_PLACE)) return;
-    struct leash leashes[SIDES];
-    legs_as_leashes(w, leashes);                     /* her hips last, as legs hang on how these are turned */
-    steady_way(w->hips, w->frames, A_PLACE, metres, leashes, SIDES);
-    for (int side = 0; side < SIDES; side++) { free(leashes[side].at); free(leashes[side].is_long); }
+    struct steady_legs *legs = steady_legs_feet(w, hers, degrees);    /* her hips after her feet, as legs hang on both */
+    if (w->hips && !stands_still(w->hips, w->frames, A_PLACE)) {
+        struct leash leashes[SIDES];
+        legs_as_leashes(w, legs, leashes);
+        steady_way(w->hips, w->frames, A_PLACE, metres, leashes, SIDES);
+        for (int side = 0; side < SIDES; side++) { free(leashes[side].at); free(leashes[side].is_long); }
+    }
+    if (legs) steady_legs_knees(legs, w);
+    return legs;
 }
 
 static bool make_steady(struct change *c, const char *words, char *why)
 {
     static const double MOST_METRES = 0.05, MOST_DEGREES = 10;    /* beyond that it is no ripple any more that goes, but the dance */
-    const unsigned may_be = 1u << CHANGES_HIPS | 1u << CHANGES_CHEST | 1u << CHANGES_HEAD | 1u << CHANGES_LEFT_ARM | 1u << CHANGES_RIGHT_ARM | 1u << CHANGES_LEFT_HAND | 1u << CHANGES_RIGHT_HAND;
     const struct skeleton *s = &c->her->s;
     double metres, degrees, most = 0, most_hips = 0;
     int end = 0;
-    if (c->line->parts & ~may_be) return refuse(why, "steady is not for legs and feet: these keep their spots, and bend for hips that are steadied, by themselves; say hips,chest,head,arms.");
     if (sscanf(words, " %lf %lf %n", &metres, &degrees, &end) != 2 || !end || words[end] || !(metres >= 0 && metres <= MOST_METRES) || !(degrees >= 0 && degrees <= MOST_DEGREES)) return refuse(why, "steady needs %s", c->kind->needs);
     struct ways w = ways_of(c, metres, degrees);
     struct quat *round = room_for(s->count, sizeof *round);
     int *bones = bones_of(s, &w.in_default.her->s);
     struct posed p, there;
-    steady_all(&w, metres, degrees);
+    struct steady_legs *legs = steady_all(&w, c->her, metres, degrees);
+    double *share = room_for(c->count, sizeof *share);
+    when_share(&c->when, c->line->by, 0, share);
     posed_begin(&p, s);
     posed_begin(&there, &w.in_default.her->s);
     for (int f = 0; f < c->count; f++) {
@@ -183,15 +191,19 @@ static bool make_steady(struct change *c, const char *words, char *why)
         for (int side = 0; degrees > 0 && side < SIDES; side++) if (change_asks(c, CHANGES_LEFT_ARM + side)) change_follow_arm(c, &p, side, f);    /* before anything of it is stored, as the small bones go by how it was */
         if (w.hips) c->to->places[s->is[HIPS]][f] = p.place[s->is[HIPS]];
         for (int i = 0; i < s->count; i++) if (bones[i] >= 0 && w.turns[bones[i]] && c->to->turns[i]) c->to->turns[i][f] = p.turn[i];
+        if (legs) steady_legs_lay(legs, &w, c, &p, f, share[f]);    /* after the rest, as it goes by hips and trunk in p */
     }
+    c->legs_made = legs != NULL;
     posed_end(&p);
     posed_end(&there);
     free(round);
     free(bones);
+    free(share);
     ways_free(&w);
     if (most_hips > 0) change_tell(c, "her hips go up to %.1f cm elsewhere; ", most_hips * 100);
     if (most > 0) change_tell(c, "her bones are turned up to %.1f degrees elsewhere; ", most);
+    steady_legs_end(legs, c);
     return true;
 }
-const struct kind KIND_STEADY = { "steady", "by how many metres at most her hips may go elsewhere, up to 0.05, and by how many degrees at most a bone may be turned elsewhere, up to 10, for hips, chest, head, arms or hands, as in: hips,chest,head,arms steady 0.01 2",
+const struct kind KIND_STEADY = { "steady", "by how many metres at most her hips may go elsewhere, up to 0.05, and by how many degrees at most a bone may be turned elsewhere, up to 10, for any part of her, as in: hips,chest,head,arms steady 0.01 2, or: legs steady 0 3",
                                   AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_steady };
