@@ -11,7 +11,7 @@ Whatever is worked out for what is drawn goes to the graphics card as matrices f
 | Solving the whole song, 11,444 frames | not run, some 28 minutes at that speed | 2.9 s |
 | The same from start to end | not run | 4.2 s |
 | In the review room, whole song: what is worn, and all five outfits | not run | 1.5 to 1.8 s, and 5.2 to 5.4 s |
-| Farthest that she gives way from one frame to the next, Intro and Verse 1 | 9.6 mm | 7.4 mm |
+| Farthest that she gives way from one frame to the next, Intro and Verse 1 | 9.6 mm | 7.4 mm: 7, but for where she can give way no further |
 
 The first trial still took 20 s from start to end, 14 of them for laying the cages on the processor. Nobody would have looked there by the time of the card alone. Laying all five now takes 0.7 s. They hang on the outfit and not on the dance, so once is enough.
 
@@ -20,7 +20,7 @@ The first trial still took 20 s from start to end, 14 of them for laying the cag
 ## The rule
 
 1. **Look first for a form in which no frame asks for the one before.** "It has always gone on from the last frame" is no reason.
-2. **Time comes afterwards, or into the same question.** All frames are known, so what is to go smoothly is evened over all of them at the end: nothing goes faster than so much a frame, and begins earlier for that. If the frames truly hang together, all of them are one system of equations, as in [ADR 0008](0008-every-body-its-weight-in-all-frames-at-once.md).
+2. **Time comes afterwards, or into the same question.** All frames are known, so what is to go smoothly is evened over all of them at the end: nothing goes faster than so much a frame, and begins earlier for that. If there is also a limit to how far it may go in each frame, that one comes last and counts more. If the frames truly hang together, all of them are one system of equations, as in [ADR 0008](0008-every-body-its-weight-in-all-frames-at-once.md).
 3. **Send what is small and work out there what is large.** The matrices of the bones go over once; points, surfaces and contacts are made from them on the card and never leave it. Only the answer comes back.
 4. **Few large launches.** One launch does one stage for all frames; loops within a frame run on the card. Each stays far below the two seconds after which Windows resets a card.
 5. **What does not hang on the dance is done once** and kept: cages, neighbours, which bone carries what.
