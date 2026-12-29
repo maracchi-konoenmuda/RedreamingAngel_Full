@@ -6,9 +6,10 @@ import numpy as np
 from shots import *
 # where the bars cross the upper and the lower edge of the picture, as shares of its width: the bar between two panels, and the two between three
 SLANT=((.64,.36),(.50,.235),(.855,.505))                              # the owner's sketch: quick, for faces that come one after the other
-SHAPE={"21.1":((.40,.58),)*3,                                         # leans the other way, as she leans into her shot
- "48.1":((.5,.5),(.265,.375),(.735,.625)),                            # a curtain that opens around the one in the middle
- "60.1":((.54,.46),(.385,.305),(.695,.615))}                          # all but upright, so that whole bodies have room
+SHAPE={"19.1":((.42,.58),)*3,                                         # leans the other way
+ "39.3":((.42,.58),(.25,.41),(.59,.75)),
+ "47.1":((.5,.5),(.265,.375),(.735,.625)),                            # a curtain that opens around the one in the middle
+ "59.1":((.54,.46),(.385,.305),(.695,.615))}                          # all but upright, so that whole bodies have room
 PAST_LEFT=(-.06,-.34); PAST_RIGHT=(1.34,1.06)
 WIDE=(.040,.027)                                                      # how wide a bar is up there and down there
 LEAN=.36                                                              # how far down the picture a face stands
@@ -28,7 +29,7 @@ def plan(s):
 def stands(s,cams,who):
     """how far across her camera's picture she stands, on average"""
     e,a,f=cams[:,:3],cams[:,3:6],np.tan(np.radians(cams[:,6]/2)); fw=a-e; fw/=np.linalg.norm(fw,axis=1)[:,None]; rt=np.cross([0,1.,0],fw); rt/=np.linalg.norm(rt,axis=1)[:,None]
-    q=who-e; return float(np.mean(.5+(q*rt).sum(1)/(q*fw).sum(1)/f/(16/9)/2))
+    q=who-e; return float(np.median(.5+(q*rt).sum(1)/(q*fw).sum(1)/f/(16/9)/2))
 def prepare(J,cam):
     for s in shots:
         if not s["tiles"]: continue
@@ -38,6 +39,13 @@ def prepare(J,cam):
 def split(i):
     """the panels of picture i besides its shot, or none"""
     s=[s for s in shots if s["a"]<=i][-1]; return s,[x for x in s["tiles"] if x["a"]<=i]
+def alone(i,x=None):
+    """who is on the stage for a panel, as the viewer's word only wants it: whom it is about; all for a shot without panels"""
+    s,more=split(i)
+    if x is None:
+        if not s["tiles"] or (s["join"] and s["bars"][i-s["a"],4]<.95): return "only"    # in a take the others leave only once the panel hides them
+        x=s
+    return "only %d"%(FULL[x["who"][0]]+1)
 def compose(i,pictures):
     """pictures: height x width x 3, the upper edge first; that of the shot, then those of its panels"""
     s,more=split(i); H,W=pictures[0].shape[:2]; b=s["bars"][i-s["a"]]; y=(np.arange(H)+.5)/H; x=np.arange(W)+.5

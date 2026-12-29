@@ -5,7 +5,7 @@
 import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.dirname(HERE); S=REPO+"/build/film"; sys.path.insert(0,HERE); os.makedirs(S,exist_ok=True)
 import subprocess,sys,os,time,threading
 import numpy as np
-MAIN,OUT=sys.argv[1:3]; N=5915; P=5; W,H=1920,1080; LOW=0x4000; from shots import build,stage_at,fr,fx_at; from tiles import prepare,split,compose; J=np.load(S+"/joints.npz"); CAM,NOTES=build(J); prepare(J,CAM); print([x for x in NOTES if "BLOCK" in x or "widened" in x or "jump" in x])
+MAIN,OUT=sys.argv[1:3]; N=5915; P=5; W,H=1920,1080; LOW=0x4000; from shots import build,stage_at,fr,fx_at; from tiles import prepare,split,compose,alone; J=np.load(S+"/joints.npz"); CAM,NOTES=build(J); prepare(J,CAM); print([x for x in NOTES if "BLOCK" in x or "widened" in x or "jump" in x])
 fail=[]
 w=np.cumsum([fx_at(i,CAM)[3]+3+sum(fx_at(i,CAM,x)[3]+12 for x in split(i)[1]) for i in range(N)]); FROM,TO=(fr(sys.argv[3]),fr(sys.argv[4])) if len(sys.argv)>4 else (0,N); w0=w[FROM-1] if FROM else 0; EDGE=[FROM]+[int(np.searchsorted(w,w0+(w[TO-1]-w0)*k/P)) for k in range(1,P)]+[TO]
 F1,F2=fr("33.1"),fr("57.1")
@@ -20,6 +20,7 @@ def part(k):
     for i in range(a,b):
         if i==a or stage_at(i)!=stage_at(i-1): L.append("%.9f stage %f %f %f"%((1+i/60,)+stage_at(i)))
         for m,x in reversed(list(enumerate([None]+split(i)[1]))):     # the panels first, so that the shot's own picture tells that all are there
+            L.append("%.9f %s"%(1+i/60,alone(i,x)))
             L.append("%.9f effects %.4f %.4f %.4f %d"%((1+i/60,)+fx_at(i,CAM,x)))
             L.append("%.9f lens %s"%(1+i/60," ".join("%.5f"%v for v in(CAM[i] if x is None else x["cams"][i-x["a"]]))))
             L.append("%.9f picture p%05d%s"%(1+i/60,i,f"_{m}" if m else ""))

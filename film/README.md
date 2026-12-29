@@ -29,7 +29,7 @@ From this branch's folder, after `build.cmd`:
     python film/cut.py "<main folder>" "<film.mp4>"
     python film/check.py "<film.mp4>"
 
-Filming takes about 9 minutes, with five hidden viewers at once. The folder `build\film\joints` has to be there first. The words that the scripts give the viewer (`lens`, `stage`, `effects`, `joints`) are in `src/5_play/README.md`.
+Filming takes about 9 minutes, with five hidden viewers at once. The folder `build\film\joints` has to be there first. The words that the scripts give the viewer (`lens`, `stage`, `effects`, `only`, `joints`) are in `src/5_play/README.md`.
 
 ## The rules of the camera
 
@@ -38,8 +38,9 @@ Filming takes about 9 minutes, with five hidden viewers at once. The folder `bui
 - A camera has a place. It is found where it was left, or as far from there as its operator can walk while another one films.
 - Long takes pass from one dancer to the next; close shots tilt, shots of all three stand level.
 - In a long take it covers ground while they move and waits while they hold, and answers every strike of a hand with a small push that way.
-- Two or three panels stand side by side where the dancers answer each other or move as one: bars 21, 30, 48, 56 and 60. A panel slides in on the beat.
+- Two or three panels stand side by side where the dancers answer each other or move as one: bars 19, 29, 39, 47, 55 and 59, for about 2 to 2.7 seconds each. A panel slides in on the beat, and shows its own dancer alone: the others are off the stage for that picture.
 - Where a new face comes just before a transition and is turned to us, it gets a short close-up. `dances/redreaming-angel.faces` says when each comes; its frames are the film's pictures.
+- Each of the three has about as long to herself. Dracaene leads: she stands in the middle of the panels of three.
 - Before the chorus whole bodies and close faces take turns.
 - The chorus and the drop come back to one home view, where that camera stood when the chorus began.
 - The versions before this one are in the history of this folder, one commit each.
