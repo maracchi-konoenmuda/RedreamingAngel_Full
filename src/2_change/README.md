@@ -136,13 +136,14 @@ A file here with one `struct kind` in it, and its name in the list at the top of
 
 | File | What it does |
 |---|---|
-| `change.c` | takes the command, finds the lines, works on each dancer in each outfit, says what was done |
+| `change.c` | takes the command, says what was done |
+| `lines.c` | finds the lines, and carries them out on each dancer in each outfit. For a program that stays open it keeps what each line made, and carries out anew only those that have to do with a new wording |
 | `kinds.c` | the list of kinds, and what they share |
 | `time.c`, `elsewhere.c`, `turn.c`, `size.c`, `mirror.c`, `take.c`, `hand.c`, `life.c`, `counter.c`, `drag.c`, `steadied.c`, `stand.c`, `step.c`, `wrist.c`, `held.c`, `look.c`, `fingers.c`, `meet.c`, `roll.c`, `curve.c` | the kinds: `later`, `earlier`, `moving-hold` and `time`; `place`; `turn`; `size`, `steps` and `arc`; `mirror`; `take`; `hand`; `life`; `counter`; `drag`; `steady`; `stand`; `step` and `planted`; `bend` and `palm`; `held`; `look`; `fingers`; `meet`; `roll`; `curve` |
 | `steady_legs.c` | for `steady`: the legs, their feet first and then their knees; `steadied.h` is what it and `steadied.c` tell each other |
 | `soles.c` | the soles of her shoes under a foot that is turned, for `roll` and `steady` |
 | `steady_number.c` | for `steady`: one number that is a thing of its own, as how far a heel is lifted: it goes elsewhere only by as much as it ripples there |
-| `steady_way.c`, `calmest_way.c` | for `steady`: how far a way may go elsewhere in each frame, less where a big swing turns; and the calmest way in that room. All bones are steadied at the same time, on all cores and not on the graphics card: for 42 ways of 1,773 frames the card was slower, as each way is one long system of equations; and cut into windows, of 64 to 256 frames with 40 to 300 more on either side, it was no quicker on the cores and came out up to 0.8 to 1.8 degrees elsewhere |
+| `steady_way.c`, `calmest_way.c` | for `steady`: how far a way may go elsewhere in each frame, less where a big swing turns; and the calmest way in that room. All bones are steadied at the same time, on all cores and not on the graphics card: for 42 ways of 1,773 frames the card was slower, as each way is one long system of equations; and cut into windows, of 64 to 256 frames with 40 to 300 more on either side, it was no quicker on the cores and came out up to 0.8 to 1.8 degrees elsewhere. A program that stays open keeps each way with its walls, and looks for it again only around the frames in which a wall is another one: tied to the old way at both ends, and in more frames until nothing is felt there |
 | `when.c` | in which frames a change is there, and how much of it |
 | `sudden.c` | whether it comes or goes so fast that it is a jump |
 | `lay.c` | lays it on her: the parts that are asked for, hips and legs |

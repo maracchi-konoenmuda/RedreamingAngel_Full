@@ -29,7 +29,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `shoulder.c` | how far a shoulder goes up with its arm in the game's clips |
 | `skin.c` | chooses points of her skin, clothes, soles or face, and tells where they are in a pose |
 | `clothes.c` | how far out clothes and body are round her hips, and how deep an arm is in them |
-| `drawn_body.c` | the surface of her body as it is drawn, and which of its triangles are seen from outside. Which bones carry the part that is meant is for the caller to say |
+| `drawn_body.c` | the surface of her body as it is drawn, and which of its triangles are seen from outside. Which bones carry the part that is meant is for the caller to say; those of trunk and arms, and how deep an arm may be in her, stand here |
 | `in_body.c` | of many places in many poses at once: which are in her body as it is drawn, and where on her each is nearest to. Asks the graphics card, or all cores |
 | `both_ways.h` | places, turns, triangles and lines in doubles, by the same words for C and for the graphics card, so that both give the same to the last digit |
 | `held_off.h` | a point of long hair and the surface it lies on: whether it is too near, and how it pushes the hair off; for C and for the graphics card |
@@ -64,9 +64,12 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `steady.c` | makes one reading of the three ways, by how steady each is |
 | `studio.c` | the camera of the rehearsal video, and where on the studio's floor a spot of its picture is |
 | `camera_moves.c` | how that camera moved, from the text file that `build\camera.exe` writes; and what a reading would be if it had not |
+| `view.c` | from the stage to the studio, and to its camera's picture |
 | `npz.c`, `inflate.c` | read the files of numbers in which the earlier readings are stored |
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
 | `png.c` | has Windows write a picture as a `.png`, with or without what one can see through it, and read one |
+| `canvas.c` | lines, rings and words in a picture |
+| `sheet_asks.h` | what the graphics card is given to draw dancers in many frames and from several places at once |
 | `painted.h` | the pixels of a painted picture: how much of one a figure covers, where something is drawn, and what a change makes of it, in the smaller sizes too; for C and for the graphics card |
 | `on_texture.h` | which triangles of somebody lie on a pixel of her texture; for both |
 | `flaws.h` | how stairs along an edge and bands go smooth, and where in a texture there are some; for both |

@@ -114,12 +114,11 @@ The limits themselves stand in `limits.h`, each with its name.
 | `by_video.c` | steps, skating, heads that sway |
 | `by_place.c` | places, facing, sides, legs, stance, short steps, and joints, against the video |
 | `stretches.c` | which stretches of a section go by the video, and by which reading each of their frames does |
-| `held.c` | one of the three against her dancer in one frame, both in the studio, and how sure it is |
+| `held_against.c` | one of the three against her dancer in one frame, both in the studio, and how sure it is |
+| `stands.c` | how high ball and ankle of a foot are while it stands |
 | `laid.c` | lays a reading on the studio's floor, and says what of it the picture shows |
-| `view.c` | from the stage to the studio, and to its camera's picture |
 | `moments.c` | chooses single moments, and says their table |
 | `shown.c` | the two pictures of a moment |
-| `canvas.c` | lines, rings and words in a picture |
 | `found.c` | gathers what a check found and what it could not look at, and says it |
 | `scene.c` | opens and measures the dancers, and opens the readings a section needs |
 | `body.c` | opens a dancer in one outfit and finds her joints |

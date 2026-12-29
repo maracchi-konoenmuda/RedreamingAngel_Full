@@ -1,0 +1,51 @@
+# 2_wish: a wished change, seen a moment after it was written down
+
+- **In:** the dance as [`src/2_carry`](../2_carry/README.md) made it; a dance's text in which somebody goes on writing lines `change`; calls of the same program while it is open
+- **Out:** to each call which frames go otherwise now, or why a line cannot be. With `--pictures <file.png>` one sheet on which the dancer in the video and ours are seen side by side. With `--into <folder>` the whole dance as it now is, to be compared
+
+      build\wish.exe --open --text <your text> --dance <the text of the dance that was carried over> [--data <folder>] [--frames <first>-<last>] "Verse 1"
+      build\wish.exe --text <your text> [--line "change 1288-1350 Lindverne left-arm turn 34 left"]... [--into <folder>]
+                      [--solve "change 1288-1350 Lindverne left-arm turn ? left comes 16 goes 14"]...
+                      [--pictures <file.png> [--shown <first>-<last>] [--who <name>]... [--side front|left|right|back|top] [--each <n>]]
+      build\wish.exe --text <your text> --close
+
+The first one stays open. The second one asks it what the text makes of the dance by now; lines that are named by `--line` are tried behind all others, for this one time. Nothing is ever written into the text.
+
+**The final dance is that of [`make.exe`](../8_make/README.md).** This program does what [`change.exe`](../2_change/README.md) and [`weigh.exe`](../2_weigh/README.md) do, by the same code, so that no joint is more than 3 mm elsewhere. It knows nothing of what comes after them: arms that get into clothes, hair and cloth that swing.
+
+It is quick because it works out only what a new wording touches:
+
+- **Of the lines** each keeps what it made, and which frames it looked at. Only those are carried out anew that have to do with it; what the others made is taken out and put in again.
+- **Of the weight** only the frames are done that go otherwise, with 80 more on both sides. All others are held as they were when the whole stretch was weighed, and the work begins where it ended when the program was opened. By itself such a piece would come out up to 4 cm elsewhere. Whoever has no new line, and touches nobody who has, stays to the last bit: worked out again too, she ended 5 mm elsewhere, and what came out hung on what had been tried before.
+- **Between them** numbers are rounded as they are in a file. Without that a foot may count as standing here and not there.
+
+**The numbers** of a line can be found instead of guessed: with `--solve` a `?` stands wherever one is looked for, for `turn`, `place` and `roll`, and behind `comes`, `goes` and `by`. It answers with the finished lines, with how far off the dancer in the video she is with them and was without them, and with how deep an arm is in a body; the pictures and `--into` then show her with them. Whoever works puts the lines into the text. All lines of one call are for one dancer, and are solved together. A line without a `?` is only judged. Things to know:
+
+- Each try carries the lines out by the code that carries them out later. So no joint bends further than it can, feet stand, and what it says is what the line does. Some hundred tries are made, side by side on all cores, over all asked frames at once. The graphics card is asked how deep her arms are in her as she is drawn, for all tries together (ADR 0010). They ask that of 24 frames at most, evenly spread; what is said at the end goes by every frame, so an arm that is in her between them is told.
+- How far off she is said to be is before the weight is worked out again with the new lines. The pictures are after it, so they may differ a little.
+- Head, shoulders, hips and legs count by how they go otherwise than usual, and not by where they are: that she stands elsewhere, or leans a little all the time, is for other lines. The dancers in the video wander off slowly while ours may stand; that is taken out too. What is usual is learned from the asked frames and 60 beside them on both sides. So what she is to hold through nearly all of a long stretch would count as usual: ask for shorter ones.
+- How far away from the camera something is counts a fifth, as nobody sees it well in one picture.
+- It brings her to where the dancer's joints were read, and no further. A move that was meant larger than it is in the video has to be said in numbers.
+- Which kinds of lines, which frames, and how fast they come and go is for whoever asks. Fingers and palms were not read; they are said in words as before.
+
+**The pictures** show of each frame the dancer in the video, ours seen by the video's camera, and ours from the front or the side that is named; left and right are as the audience has them. Frames and dancers that are not named are those that go otherwise by the call; from 161 frames on only each second one is shown, and so on. Things to know:
+
+- The stage is larger than the studio's floor (`studio-floor`) and ours are not. Seen by the studio's camera each of them is enlarged by as much around the middle between her feet, so that she is as tall as the dancer whose steps she takes.
+- The crop goes along with ours and not with the dancer. Whoever stands elsewhere is seen to do so.
+- Hair, cloth, and arms in clothes are as they were in the dance that was carried over: they are only right in what `make.exe` makes. The outfit is the default one.
+- They need the graphics card and ffmpeg.
+
+If other lines than `change` and `shape` were changed since the dance was carried over, it says so and does not open; changed while it is open, the call is refused. What the text says is accepted stays as it is, and if that is changed meanwhile, it has to be opened again.
+
+| File | What it does |
+|---|---|
+| `wish.c` | the command: the one that stays open, and the one that is called |
+| `pictures.c` | the sheet: which frames and who, the cameras, and what is put where |
+| `drawn.c` | makes a dancer ready for the graphics card, which draws her |
+| `filmed.c` | has ffmpeg fetch the frames of the video beside the other work, and keeps them |
+| `numbers.c` | finds the numbers of lines that bring her nearest to the dancer in the video |
+| `beside.c` | how far each joint of hers is off the dancer's, by the yardstick of [`src/6_check/`](../6_check/README.md) |
+| `arms_in.c` | how deep her arms are in her as she is drawn, in very many poses at once |
+| `at_work.c` | the stretch of the dance that is worked on, and what of it goes otherwise after the text was changed |
+
+The lines are carried out by `lines.c` of [`src/2_change/`](../2_change/README.md), the weight by `weights.c` of [`src/2_weigh/`](../2_weigh/README.md).

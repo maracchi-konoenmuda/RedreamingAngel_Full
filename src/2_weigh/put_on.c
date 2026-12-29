@@ -4,7 +4,6 @@
  * Test:   tests/2_weigh/test_weigh.c */
 #include "put_on.h"
 #include "memory.h"
-#include "small_bones.h"
 #include "weighed_pose.h"
 #include <stdlib.h>
 #include <string.h>
@@ -44,14 +43,9 @@ static bool store(const struct body *b, const struct moves *was, const struct mo
     return true;
 }
 
-bool put_on(const struct body *b, const struct known *k, int her, const double *is, int first, struct tracks *tracks, bool borrows, char *why)
+void put_on_moves(const struct body *b, const struct w_figure *figure, const struct small_bones *small_ones, const double *is, const struct moves *was, struct moves *goes)
 {
-    const int n = k->w.frames;
-    struct moves was, goes;
     int f;
-    body_take(b, first, n, &was);
-    moves_copy(&was, 0, n, &goes);
-    struct small_bones *small_ones = small_learn(b);
 #pragma omp parallel
     {
         struct posed before, p;
@@ -59,25 +53,34 @@ bool put_on(const struct body *b, const struct known *k, int her, const double *
         posed_begin(&before, &b->s);
         posed_begin(&p, &b->s);
 #pragma omp for schedule(static)
-        for (f = 0; f < n; f++) {
-            const double *u = is + ((size_t)her * n + f) * NUMBERS;
+        for (f = 0; f < was->frames; f++) {
+            const double *u = is + (size_t)f * NUMBERS;
             bool any = false;
             for (int i = 0; i < NUMBERS; i++) any |= u[i] != 0;
             if (!any) continue;
-            posed_take(&before, &was, f);
-            posed_take(&p, &was, f);
+            posed_take(&before, was, f);
+            posed_take(&p, was, f);
             memcpy(turns, p.turn, b->s.count * sizeof *turns);
-            turn_all(b, &k->figures[her], u, &before, &p);
+            turn_all(b, figure, u, &before, &p);
             for (int limb = 0; limb < LIMB_KINDS; limb++) for (int side = 0; side < SIDES; side++) {
                 small_follow(small_ones, limb, side, turns, &p);
-                for (int s = 0, bone; small_is_on(small_ones, limb, side, s, &bone); s++) body_store(&p, bone, &goes, f);
+                for (int s = 0, bone; small_is_on(small_ones, limb, side, s, &bone); s++) body_store(&p, bone, goes, f);
             }
-            for (int w = 0; w < WEIGHED_BONES; w++) if (!w || !is_none(u + 3 + 3 * w)) body_store(&p, b->s.is[WEIGHED_PART[w]], &goes, f);
+            for (int w = 0; w < WEIGHED_BONES; w++) if (!w || !is_none(u + 3 + 3 * w)) body_store(&p, b->s.is[WEIGHED_PART[w]], goes, f);
         }
         posed_end(&before);
         posed_end(&p);
         free(turns);
     }
+}
+
+bool put_on(const struct body *b, const struct known *k, int her, const double *is, int first, struct tracks *tracks, bool borrows, char *why)
+{
+    const int n = k->w.frames;
+    struct moves was, goes;
+    body_take(b, first, n, &was);
+    moves_copy(&was, 0, n, &goes);
+    put_on_moves(b, &k->figures[her], small_learn(b), is + (size_t)her * n * NUMBERS, &was, &goes);
     const bool right = store(b, &was, &goes, first, tracks, borrows, why);
     moves_free(&was);
     moves_free(&goes);

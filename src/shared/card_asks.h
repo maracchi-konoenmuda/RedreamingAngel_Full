@@ -12,9 +12,10 @@
 #include "held_off.h"
 #include "on_texture.h"
 #include "painted.h"
+#include "sheet_asks.h"
 #include "soft_at.h"
 
-enum { CARD_ASKS_AS = 10 };
+enum { CARD_ASKS_AS = 12 };
 
 /* Of places in somebody's poses: whether they are in her, and which triangle of her surface is nearest (in_body.h). One pose after another; a body and its places
  * have as many points in each. The room is the library's own, from where the card fetches things fastest. */
@@ -33,6 +34,8 @@ struct card_pushed { const struct vec *ends; const int *any; };    /* any: of ea
 /* Of dancers who are given their weight (weighed.h): one stage of the work after another (weighed_solve.h), all pieces of a stage at once. What is known of them is copied when it begins. */
 struct card_weighed;
 struct weighed;
+
+struct card_figure;
 
 /* Of pictures (painted.h, on_texture.h, flaws.h, came_back.h): each asks for all pixels, triangles or tiles of one, and waits for the answer. All give back false if it did not work. */
 struct card_paints {
@@ -72,6 +75,10 @@ struct card_asks {
     struct card_paints paints;
 
     bool (*chest_solve)(const struct soft_at *s);                                         /* a soft chest that gives way to arms (soft_run.h), in all frames at once: fills its steps and left, and waits for them */
+
+    struct card_figure *(*figure_begin)(const struct sheet_figure *of);                   /* a dancer to be drawn (sheet_asks.h), who stays on the card. NULL if there is no room */
+    const uint8_t *(*figures_draw)(struct card_figure *const *figures, const struct sheet_asked *asked);    /* one tile after another, four bytes a pixel; there until the next time. NULL if it did not work */
+    void (*figure_end)(struct card_figure *figure);
 };
 
 /* The one function that the library gives out, by this name. NULL if it goes by another number. */

@@ -173,6 +173,29 @@ static void joints(void)
     check(!says("cm", "right wrist", ", frames") && is_well("Places:") && is_well("Stance"), "and nothing else is");
 }
 
+/* Ours stands in high heels and the dancer in flat shoes; both lift the left heel as far, by which the high one goes past upright. From the side, as from the front nobody would see it. */
+static void put_ankle(int who, int first, int last, double rises)    /* degrees that the foot stands steep on its ball */
+{
+    const double r = rises * 3.14159265358979 / 180, *ball = HERS[L_TOE].at;
+    for (int f = first; f <= last; f++) {
+        way[who][L_FOOT][f][1] = (float)(ball[1] + 0.13 * sin(r));
+        way[who][L_FOOT][f][2] = (float)(ball[2] - 0.13 * cos(r));
+    }
+}
+static void high_heels(void)
+{
+    enum { HIGH = 50, LIFTED = 35 };
+    begin();
+    put_ankle(LINDVERNE, FROM, UNTIL, 22.6 + LIFTED);        /* 22.6: as they are built */
+    turn_her(LINDVERNE, 0, FRAMES - 1, 90);
+    they_dance_the_same();
+    turn_her(LINDVERNE, 0, FRAMES - 1, -90);
+    put_ankle(LINDVERNE, 0, FRAMES - 1, 22.6 + HIGH);
+    put_ankle(LINDVERNE, FROM, UNTIL, 22.6 + HIGH + LIFTED);
+    turn_her(LINDVERNE, 0, FRAMES - 1, 90);
+    check(look_at_it() != CANNOT && is_well("Joints far"), "a high heel that is lifted until the foot is past upright has not turned round");
+}
+
 static void not_from_the_video(void)
 {
     begin();
@@ -351,6 +374,7 @@ int main(void)
     legs();
     steps();
     joints();
+    high_heels();
     not_from_the_video();
     across_a_border();
     readings_that_disagree();

@@ -133,24 +133,29 @@ void ways_pose(const struct ways *w, int f, struct posed *was, struct posed *p, 
 static void legs_as_leashes(const struct ways *w, const struct steady_legs *legs, struct leash leashes[SIDES])
 {
     const struct skeleton *s = &w->in_default.her->s;
-    struct quat *round = room_for(s->count, sizeof *round);
-    struct posed was, p;
-    posed_begin(&was, s);
-    posed_begin(&p, s);
+    int f;
     for (int side = 0; side < SIDES; side++) leashes[side] = (struct leash){ room_for(w->frames, sizeof(struct vec)), room_for(w->frames, sizeof(double)) };
-    for (int f = 0; f < w->frames; f++) {
-        ways_pose(w, f, &was, &p, round);            /* her hips are still where they were */
-        for (int side = 0; side < SIDES; side++) {
-            const int hip = s->is[on_side(THIGH, side)];
-            struct vec ankle = was.at[s->is[on_side(FOOT, side)]];
-            steady_legs_ankle(legs, side, f, &ankle);
-            leashes[side].at[f] = minus(ankle, minus(p.at[hip], p.at[s->is[HIPS]]));
-            leashes[side].is_long[f] = leg_may_reach(&was, side);
+#pragma omp parallel
+    {
+        struct quat *round = room_for(s->count, sizeof *round);
+        struct posed was, p;
+        posed_begin(&was, s);
+        posed_begin(&p, s);
+#pragma omp for schedule(static)
+        for (f = 0; f < w->frames; f++) {
+            ways_pose(w, f, &was, &p, round);        /* her hips are still where they were */
+            for (int side = 0; side < SIDES; side++) {
+                const int hip = s->is[on_side(THIGH, side)];
+                struct vec ankle = was.at[s->is[on_side(FOOT, side)]];
+                steady_legs_ankle(legs, side, f, &ankle);
+                leashes[side].at[f] = minus(ankle, minus(p.at[hip], p.at[s->is[HIPS]]));
+                leashes[side].is_long[f] = leg_may_reach(&was, side);
+            }
         }
+        posed_end(&was);
+        posed_end(&p);
+        free(round);
     }
-    posed_end(&was);
-    posed_end(&p);
-    free(round);
 }
 
 static bool stands_still(const double *way, int frames, int numbers)
@@ -173,16 +178,19 @@ static struct steadied *steady_all(const struct change *c, double metres, double
 {
     struct steadied *all = room_for(1, sizeof *all);
     struct ways *w = &all->w;
+    const int bones = c->sources[c->dancer].bodies[0]->s.count;
+    struct known_way *known = NULL;                 /* of each bone, then of her hips' place, then of her legs */
     int i;
+    if (c->known) { known_ways_room(c->known, bones + 1 + WAYS_OF_LEGS); known = c->known->of; }
     *w = ways_of(c, metres, degrees);
 #pragma omp parallel for schedule(dynamic, 1)
     for (i = 0; i < w->in_default.her->s.count; i++)    /* no bone waits for another one */
-        if (w->turns[i] && !stands_still(w->turns[i], w->frames, A_TURN)) steady_way(w->turns[i], w->frames, A_TURN, sin(degrees * w->may[i] / DEGREES / 2), NULL, 0, false);    /* four numbers that differ by the sine of half an angle are at most turned apart by that angle */
-    all->legs = steady_legs_feet(w, degrees);        /* her hips after her feet, as legs hang on both */
+        if (w->turns[i] && !stands_still(w->turns[i], w->frames, A_TURN)) steady_way(w->turns[i], w->frames, A_TURN, sin(degrees * w->may[i] / DEGREES / 2), NULL, 0, false, known ? known + i : NULL);    /* four numbers that differ by the sine of half an angle are at most turned apart by that angle */
+    all->legs = steady_legs_feet(w, degrees, known ? known + bones + 1 : NULL);        /* her hips after her feet, as legs hang on both */
     if (w->hips && !stands_still(w->hips, w->frames, A_PLACE)) {
         struct leash leashes[SIDES];
         legs_as_leashes(w, all->legs, leashes);
-        steady_way(w->hips, w->frames, A_PLACE, metres, leashes, SIDES, level);
+        steady_way(w->hips, w->frames, A_PLACE, metres, leashes, SIDES, level, known ? known + bones : NULL);
         for (int side = 0; side < SIDES; side++) { free(leashes[side].at); free(leashes[side].is_long); }
     }
     if (all->legs) steady_legs_knees(all->legs, w);
@@ -202,33 +210,40 @@ static bool make_steady(struct change *c, const char *words, char *why)
     const struct steadied *all = c->kept->made;
     const struct ways w = all->w;
     struct steady_legs *legs = all->legs;
-    struct quat *round = room_for(s->count, sizeof *round);
-    int *bones = bones_of(s, &w.in_default.her->s);
-    struct posed p, there;
+    int *bones = bones_of(s, &w.in_default.her->s), f;
     double *share = room_for(c->count, sizeof *share);
     when_share(&c->when, c->line->by, 0, share);
-    posed_begin(&p, s);
-    posed_begin(&there, &w.in_default.her->s);
     steady_legs_begin(legs, c->her);
     if (w.hips && !legs) for (int side = 0; side < SIDES; side++) change_ankles(c, side);    /* by 0 degrees legs that were asked for are not steadied: as with hips alone, her feet stay where they were */
-    for (int f = 0; f < c->count; f++) {
-        posed_take(&p, c->was, f);
-        pose_in_default(&w, f + AROUND, &there);
-        if (w.hips) {
-            const struct vec goes = minus(vec_of(w.hips + (size_t)(f + AROUND) * A_PLACE), there.at[there.s->is[HIPS]]);
-            most_hips = fmax(most_hips, long_is(goes));
-            body_put_place(&p, s->is[HIPS], plus(p.at[s->is[HIPS]], goes));
+#pragma omp parallel
+    {
+        struct quat *round = room_for(s->count, sizeof *round);
+        struct posed p, there;
+        double turned = 0, goes_by = 0;
+        posed_begin(&p, s);
+        posed_begin(&there, &w.in_default.her->s);
+#pragma omp for schedule(static)
+        for (f = 0; f < c->count; f++) {
+            posed_take(&p, c->was, f);
+            pose_in_default(&w, f + AROUND, &there);
+            if (w.hips) {
+                const struct vec goes = minus(vec_of(w.hips + (size_t)(f + AROUND) * A_PLACE), there.at[there.s->is[HIPS]]);
+                goes_by = fmax(goes_by, long_is(goes));
+                body_put_place(&p, s->is[HIPS], plus(p.at[s->is[HIPS]], goes));
+            }
+            turned = fmax(turned, turn_her(&w, bones, &there, &p, f + AROUND, round));
+            for (int side = 0; degrees > 0 && side < SIDES; side++) if (change_asks(c, CHANGES_LEFT_ARM + side)) change_follow_arm(c, &p, side, f);    /* before anything of it is stored, as the small bones go by how it was */
+            if (w.hips) c->to->places[s->is[HIPS]][f] = p.place[s->is[HIPS]];
+            for (int i = 0; i < s->count; i++) if (bones[i] >= 0 && w.turns[bones[i]] && c->to->turns[i]) c->to->turns[i][f] = p.turn[i];
+            if (legs) steady_legs_lay(legs, &w, c, &p, f, share[f]);    /* after the rest, as it goes by hips and trunk in p */
         }
-        most = fmax(most, turn_her(&w, bones, &there, &p, f + AROUND, round));
-        for (int side = 0; degrees > 0 && side < SIDES; side++) if (change_asks(c, CHANGES_LEFT_ARM + side)) change_follow_arm(c, &p, side, f);    /* before anything of it is stored, as the small bones go by how it was */
-        if (w.hips) c->to->places[s->is[HIPS]][f] = p.place[s->is[HIPS]];
-        for (int i = 0; i < s->count; i++) if (bones[i] >= 0 && w.turns[bones[i]] && c->to->turns[i]) c->to->turns[i][f] = p.turn[i];
-        if (legs) steady_legs_lay(legs, &w, c, &p, f, share[f]);    /* after the rest, as it goes by hips and trunk in p */
+#pragma omp critical(steadied)
+        { most = fmax(most, turned); most_hips = fmax(most_hips, goes_by); }
+        posed_end(&p);
+        posed_end(&there);
+        free(round);
     }
     c->legs_made = legs != NULL;
-    posed_end(&p);
-    posed_end(&there);
-    free(round);
     free(bones);
     free(share);
     if (most_hips > 0) change_tell(c, "her hips go up to %.1f cm elsewhere; ", most_hips * 100);

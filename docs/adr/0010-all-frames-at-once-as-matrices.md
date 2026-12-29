@@ -27,7 +27,7 @@ The first trial still took 20 s from start to end, 14 of them for laying the cag
 6. **Measure from start to end,** and not the card alone, or the slowest part is not seen.
 7. **A quicker way is another way until it is shown not to be.** Hold both results against each other in numbers, and show the owner both before the slow one goes.
 
-**Where it does not fit.** Hair and clothes that swing are where they are because of where they were, and a dancer who is driven by hand has no frames to come. There, first ask whether rule 2 helps; if not, dancers, outfits and stretches that do not touch go side by side. What a few hundred sums settle stays in C ([ADR 0004](0004-cuda-for-very-many-questions.md)), and drawing itself stays in Direct3D ([ADR 0001](0001-direct3d-12-on-windows-first.md)).
+**Where it does not fit.** Hair and clothes that swing are where they are because of where they were, and a dancer who is driven by hand has no frames to come. There, first ask whether rule 2 helps; if not, dancers, outfits and stretches that do not touch go side by side. What a few hundred sums settle stays in C ([ADR 0004](0004-cuda-for-very-many-questions.md)), and drawing itself stays in Direct3D ([ADR 0001](0001-direct3d-12-on-windows-first.md)). Only the sheets of small pictures by which a wished change is looked at (#84) are drawn by CUDA: some hundred poses at once that lie on the card already, decide nothing, and are never what the viewer shows.
 
 **What it costs.** A form without memory leaves something out: here, that flesh is dragged along by an arm that slides over it. All frames of an outfit have to find room on the card together. And it takes NVIDIA's cards to be this quick.
 

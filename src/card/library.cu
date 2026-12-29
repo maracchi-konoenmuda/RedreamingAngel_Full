@@ -3,6 +3,7 @@
  * Out:    the table, or nothing if the program goes by another number
  * Test:   tests/shared/test_in_body.c */
 #include "chest.h"
+#include "drawing.h"
 #include "hair.h"
 #include "in_body.h"
 #include "kept_room.h"
@@ -40,6 +41,6 @@ static const char *begin(void)
 
 static const struct card_asks ASKS = { begin, went_wrong, body_begin, body_room, body_ask, body_end, hair_begin, hair_lay_room, hair_lay, hair_room, hair_push, hair_end,
                                        weighed_begin, weighed_do, weighed_scalars, weighed_numbers, weighed_end, PAINTS,
-                                       chest_solve };
+                                       chest_solve, figure_begin, figures_draw, figure_end };
 
 extern "C" __declspec(dllexport) const struct card_asks *card_asks(int asks_as) { return asks_as == CARD_ASKS_AS ? &ASKS : NULL; }

@@ -20,7 +20,7 @@ enum { MOST_STEPS = 40, PULL = 3 };                  /* in a round, of which som
 static const double IS_LEAST = 1e-2;                 /* a round ends as a step has so much left to win, of which each wall alone costs about 1 */
 static const double THIRD[PULL + 1] = { -1, 3, -3, 1 };
 
-struct calm { int frames, numbers, rows, beside, count; const struct wall *walls; double *pull; };    /* pull: the system of the third differences, as solve.h has it */
+struct calm { int frames, numbers, rows, beside, count; const struct wall *walls; double *pull; int held[2]; };    /* pull: the system of the third differences, as solve.h has it; held: how many frames stay as they are, at the begin and at the end */
 
 static double *cell(const struct calm *c, double *a, int row, int col) { return a + (size_t)row * (c->beside + 1) + col - row + c->beside; }
 
@@ -87,6 +87,15 @@ static void slopes(const struct calm *c, const double *way, double counts, doubl
         }
     }
 }
+/* What is held has no slope and hangs on nothing, so that a step leaves it where it is. */
+static void hold_ends(const struct calm *c, double *slope, double *a)
+{
+    for (int row = 0; row < c->rows; row++) for (int col = row - c->beside < 0 ? 0 : row - c->beside; col <= row; col++) {
+        const bool is_held = col < c->held[0] * c->numbers || row >= c->rows - c->held[1] * c->numbers;
+        if (is_held) *cell(c, a, row, col) = row == col;
+    }
+    for (int row = 0; row < c->rows; row++) if (row < c->held[0] * c->numbers || row >= c->rows - c->held[1] * c->numbers) slope[row] = 0;
+}
 
 /* How much of a step stays inside of all walls; a little less than would touch the first one. */
 static double inside(const struct calm *c, const double *way, const double *step)
@@ -107,6 +116,7 @@ static bool step_down(const struct calm *c, double *way, double counts, double *
 {
     static const double LEAST_SHARE = 1e-9, WINS = 1e-4;    /* of a step, and of what its slope promises */
     slopes(c, way, counts, slope, a);
+    if (c->held[0] || c->held[1]) hold_ends(c, slope, a);
     for (int i = 0; i < c->rows; i++) step[i] = -slope[i];
     if (!solve_take_apart(a, c->rows, c->beside)) return false;
     solve_for(a, c->rows, c->beside, step);
@@ -121,10 +131,12 @@ static bool step_down(const struct calm *c, double *way, double counts, double *
     return false;
 }
 
-void calmest_way(double *way, int frames, int numbers, const struct wall *walls, int count)
+/* The way between walls. held: so many frames at either end stay as they are, which ties the way to what goes on beyond them; at least PULL, or 0. False if it does not begin inside of the walls. */
+static bool find_way(double *way, int frames, int numbers, const struct wall *walls, int count, const int held[2])
 {
-    struct calm c = { frames, numbers, frames * numbers, PULL * numbers, count, walls, NULL };
+    struct calm c = { frames, numbers, frames * numbers, PULL * numbers, count, walls, NULL, { held[0], held[1] } };
     const size_t cells = (size_t)c.rows * (c.beside + 1);
+    if (costs(&c, way, 0) == INFINITY) return false;
     double *slope = room_for(c.rows, sizeof *slope), *step = room_for(c.rows, sizeof *step), *tried = room_for(c.rows, sizeof *tried), *a = room_for(cells, sizeof *a);
     c.pull = room_for(cells, sizeof *c.pull);
     build_pull(&c);
@@ -134,4 +146,101 @@ void calmest_way(double *way, int frames, int numbers, const struct wall *walls,
     free(tried);
     free(a);
     free(c.pull);
+    return true;
+}
+
+/* ---- What is known from the last time ---- */
+
+static const double SAME_WALL = 1e-4;                /* of how far the way may go: some ten-thousandths of a degree, or thousandths of a millimeter */
+static const double NOT_FELT = 0.01;                 /* of the same: where the way comes out as near as this to where it was, nothing is felt any more of what is new */
+enum { FELT = 48, LOOKS_AT = 12 };                   /* frames around what is new that are looked for again at first; and how many of them, at either end, tell whether that was enough */
+
+static void forget_way(struct known_way *k)
+{
+    for (int i = 0; i < k->count; i++) { free(k->walls[i].middle); free(k->walls[i].narrow); }
+    free(k->way);
+    *k = (struct known_way){ 0 };
+}
+void known_ways_free(struct known_ways *k)
+{
+    for (int i = 0; i < k->count; i++) forget_way(&k->of[i]);
+    free(k->of);
+    *k = (struct known_ways){ 0 };
+}
+void known_ways_room(struct known_ways *k, int count)
+{
+    if (k->count == count) return;
+    known_ways_free(k);
+    *k = (struct known_ways){ count, room_for(count, sizeof *k->of) };
+}
+
+static void learn(struct known_way *k, const double *way, int frames, int numbers, const struct wall *walls, int count)
+{
+    const size_t all = (size_t)frames * numbers;
+    forget_way(k);
+    *k = (struct known_way){ frames, numbers, count, { { 0 } }, room_for(all, sizeof *k->way) };
+    memcpy(k->way, way, all * sizeof *way);
+    for (int i = 0; i < count; i++) {
+        k->walls[i] = (struct wall){ room_for(all, sizeof(double)), room_for(all, sizeof(double)) };
+        memcpy(k->walls[i].middle, walls[i].middle, all * sizeof(double));
+        memcpy(k->walls[i].narrow, walls[i].narrow, all * sizeof(double));
+    }
+}
+
+static bool is_other(const struct known_way *k, const struct wall *walls, int f)
+{
+    for (int i = 0; i < k->count; i++) for (int row = f * k->numbers; row < (f + 1) * k->numbers; row++) {
+        if (walls[i].narrow[row] == 0 && k->walls[i].narrow[row] == 0) continue;
+        if (fabs(walls[i].middle[row] - k->walls[i].middle[row]) > SAME_WALL || fabs(1 / walls[i].narrow[row] - 1 / k->walls[i].narrow[row]) > SAME_WALL) return true;
+    }
+    return false;
+}
+
+/* Looks for the way again from frame first to last only, and in more of them until nothing of it is felt at the ends. begins: a way inside of all walls. Puts it into what is known; false if it does not get by with less than all. */
+static bool find_again(struct known_way *k, const double *begins, int first, int last)
+{
+    const int N = k->numbers;
+    for (int around = FELT; ; around *= 2) {
+        const int from = first - around > 0 ? first - around : 0, to = last + around < k->frames - 1 ? last + around : k->frames - 1, n = to - from + 1;
+        const int held[2] = { from ? PULL : 0, to < k->frames - 1 ? PULL : 0 };
+        if (!held[0] && !held[1]) return false;
+        double *way = room_for((size_t)n * N, sizeof *way), felt = 0;
+        const double *was = k->way + (size_t)from * N;
+        struct wall walls[MOST_WALLS];
+        for (int i = 0; i < k->count; i++) walls[i] = (struct wall){ k->walls[i].middle + (size_t)from * N, k->walls[i].narrow + (size_t)from * N };
+        for (int f = 0; f < n; f++) memcpy(way + f * N, (f < held[0] || f >= n - held[1] ? was : begins + (size_t)from * N) + f * N, N * sizeof *way);
+        const bool found = find_way(way, n, N, walls, k->count, held);
+        for (int row = 0; row < n * N; row++) if ((held[0] && row < LOOKS_AT * N) || (held[1] && row >= (n - LOOKS_AT) * N)) felt = fmax(felt, fabs(way[row] - was[row]));
+        if (found && felt <= NOT_FELT) memcpy(k->way + (size_t)from * N, way, (size_t)n * N * sizeof *way);
+        free(way);
+        if (!found || felt <= NOT_FELT) return found;
+    }
+}
+
+/* Goes by what is known; false if that does not serve. */
+static bool go_by_known(struct known_way *k, const double *begins, int frames, int numbers, const struct wall *walls, int count)
+{
+    if (!k->way || k->frames != frames || k->numbers != numbers || k->count != count) return false;
+    bool *other = room_for(frames, sizeof *other), right = true;
+    for (int f = 0; f < frames; f++) {               /* where a wall is as good as the same the old one stays, or many small steps would add up to a large one that nobody sees */
+        other[f] = is_other(k, walls, f);
+        for (int i = 0; other[f] && i < count; i++) for (int row = f * numbers; row < (f + 1) * numbers; row++) { k->walls[i].middle[row] = walls[i].middle[row]; k->walls[i].narrow[row] = walls[i].narrow[row]; }
+    }
+    for (int f = 0; right && f < frames; f++) {
+        if (!other[f]) continue;
+        int last = f;
+        for (int g = f; g < frames && g <= last + 2 * FELT; g++) if (other[g]) last = g;
+        right = find_again(k, begins, f, last);
+        f = last;
+    }
+    free(other);
+    return right;
+}
+
+void calmest_way(double *way, int frames, int numbers, const struct wall *walls, int count, struct known_way *known)
+{
+    static const int NOT_HELD[2] = { 0, 0 };
+    if (known && go_by_known(known, way, frames, numbers, walls, count)) { memcpy(way, known->way, (size_t)frames * numbers * sizeof *way); return; }
+    find_way(way, frames, numbers, walls, count, NOT_HELD);
+    if (known) learn(known, way, frames, numbers, walls, count);
 }

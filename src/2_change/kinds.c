@@ -46,6 +46,7 @@ bool change_about(const struct change *c, int otherwise, int *frame, char *why)
 void change_pose_at(const struct change *c, int frame, struct posed *p)
 {
     int at = frame - c->when.all.first, of_all = frame - c->all_first;
+    if (c->looked && of_all >= 0 && of_all < c->all->frames) c->looked[of_all] = true;
     if (at >= 0 && at < c->count) posed_take(p, c->was, at);
     else if (of_all >= 0 && of_all < c->all->frames) posed_take(p, c->all, of_all);
     else {                                           /* nothing is changed there */

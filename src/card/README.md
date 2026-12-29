@@ -19,6 +19,7 @@ Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the che
 | `weighing.cu` | gives dancers their weight: one stage of that work after another, all frames at once |
 | `painting.cu` | goes over all pixels of a picture: which triangles lie on them, what is smoothed, what may be a fault, whether something has moved |
 | `chest.cu` | has a soft chest give way to arms: one stage of that work for some two thousand frames in one launch |
+| `drawing.cu` | draws dancers in up to some hundred frames, each from several places: where their points are, what is nearest at every spot, and its color, one launch each |
 | `nearest.h` | which triangle of a surface is nearest to a place, for one thread: both questions go by it |
 | `groups.cu` | puts triangles into groups of such that lie side by side, so that a whole group can be passed over at once |
 | `kept_room.h` | room on the card and beside it, which is kept from one question to the next |
@@ -47,6 +48,7 @@ The dance must not depend on whose computer it is made on, so nothing here is "n
 - **Of two that are equally near a rule says which counts**, on the card as in C, as the order in which many threads come to them is another one each time: for the arms the first triangle, for hair `is_met_first`.
 - **What goes one after another stays so.** What one point of the hair pushes counts for the next. So all threads look at the same time whether their point has something to push, the first that has pushes, and those behind it look again.
 - **Sums of many are made of the same few in the same order.** What pulls at a dancer in a frame is gathered by the thread of that frame, one thing after another; and what is summed up over all frames is summed up over each 128 of them first, and then over these sums. Only whole numbers are added to by several threads at once, as what is counted of a tile of a picture: there the order makes no difference.
+- **Pictures are only drawn on the card** (`drawing.cu`), in floats and with a simple light. They are to be looked at and decide nothing, so there is no second version in C: without a card there are none.
 - **A chest that gives way is the exception** (`chest.cu`). It is worked out in floats, on the card and in C, by the same headers, and nobody holds the two against each other. But the card always gives the same bytes for the same arms: each thread writes its own number, or raises one that many raise, and only the greatest stays.
 - **Otherwise floats only pass things over.** The card is 64 times as quick in floats as in doubles, so each place first looks roughly. But something is passed over only if it surely cannot be the answer: the comment beside each such limit says how far a float can be off there, and the limit is larger. An error in floats can only cost time.
 - **Needles**, triangles so thin that the rounding of doubles itself shows, are never passed over (`is_needle`).

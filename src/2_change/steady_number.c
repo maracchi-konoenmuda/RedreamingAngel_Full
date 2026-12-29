@@ -82,13 +82,13 @@ static bool stands_still(const double *way, int frames)
     return true;
 }
 
-void steady_number(double *way, int frames, double within, bool has_rest)
+void steady_number(double *way, int frames, double within, bool has_rest, struct known_way *known)
 {
     if (stands_still(way, frames)) return;
     struct wall wall = { room_for(frames, sizeof *wall.middle), room_for(frames, sizeof *wall.narrow) };
     for (int f = 0; f < frames; f++) wall.middle[f] = way[f] /= within;
     find_room(way, frames, within, has_rest, wall.narrow);
-    calmest_way(way, frames, 1, &wall, 1);
+    calmest_way(way, frames, 1, &wall, 1, known);
     for (int f = 0; f < frames; f++) way[f] *= within;
     free(wall.middle);
     free(wall.narrow);

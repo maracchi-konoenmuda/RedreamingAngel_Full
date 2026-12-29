@@ -12,22 +12,9 @@ enum { RUN_IN = 90 };                                        /* frames before; a
 
 /* ---- What of her it is ---- */
 
-static bool moves_torso(const char *bone) { return strstr(bone, "_Chest") || strstr(bone, "Spine") || name_ends(bone, "Neck") || strstr(bone, "_Pelvis") || name_ends(bone, "Pelvis"); }
 static bool moves_chest(const char *bone) { return strstr(bone, "_Chest_Cj_") != NULL; }
 static bool moves_left(const char *bone) { return moves_chest(bone) && strstr(bone, "_L_"); }
 static bool moves_right(const char *bone) { return moves_chest(bone) && strstr(bone, "_R_"); }
-static bool moves_upper(const char *bone) { return name_ends(bone, "UpperArm") || strstr(bone, "_UpArm"); }
-static bool moves_arm(const char *bone)
-{
-    static const char *const ON_BODY[] = { "UpperArm", "Forearm", "Hand", "Finger" }, *const HANGS_ON_IT[] = { "_UpArm", "_ForeArm", "_Forearm", "_Elbow", "_Finesse", "_Wristband" };    /* _Finesse: at the wrist; cuffs hang on it */
-    const char *name = name_on_body(bone);
-    for (int i = 0; i < _countof(ON_BODY); i++) if (name && strlen(name) > 2 && !strncmp(name + 2, ON_BODY[i], strlen(ON_BODY[i]))) return true;    /* behind L or R */
-    for (int i = 0; i < _countof(HANGS_ON_IT); i++) {
-        const char *at = strstr(bone, HANGS_ON_IT[i]);
-        if (at && at - bone >= 2 && at[-2] == '_' && (at[-1] == 'L' || at[-1] == 'R')) return true;
-    }
-    return false;
-}
 
 struct vec bone_in(const struct pose *pose, int bone) { const struct matrix *m = &pose->places[bone]; return (struct vec){ m->row[0][3], m->row[1][3], m->row[2][3] }; }
 
@@ -59,9 +46,9 @@ static bool find_ways(struct shots *s)
 
 static void choose_points(struct shots *s)
 {
-    static const double WHOLLY = 0.98, SAME = 1e-5;          /* of 1: an arm's point goes with nothing else; m: points of different parts at one place are one */
-    drawn_body_choose(s->her, moves_torso, &s->body);
-    skin_choose_carried(s->her, moves_arm, WHOLLY, &s->arms, NULL);
+    static const double SAME = 1e-5;                         /* m: points of different parts at one place are one */
+    drawn_body_choose(s->her, moves_trunk, &s->body);
+    skin_choose_carried(s->her, moves_arm, WHOLLY_OF_ARM, &s->arms, NULL);
     skin_one_of_each(s->her, SAME, &s->arms);
     int points = s->body.skin.count;
     s->of_chest = room_for(s->body.count, sizeof *s->of_chest);
@@ -79,7 +66,7 @@ static void choose_points(struct shots *s)
         if (goes) s->loose[s->loose_count++] = i;
     }
     for (int t = 0; t < s->body.count; t++) for (int n = 0; n < 3; n++) for (int side = 0; side < SIDES; side++) s->of_chest[t] += s->by_side[s->body.corners[t][n]][side] / 3;
-    for (int i = 0; i < s->arms.count; i++) s->is_upper[i] = point_carried(s->her, &s->arms, i, moves_upper) > 0.5;
+    for (int i = 0; i < s->arms.count; i++) s->is_upper[i] = point_carried(s->her, &s->arms, i, moves_upper_arm) > 0.5;
 }
 
 /* ---- One frame ---- */
