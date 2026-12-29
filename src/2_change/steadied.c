@@ -10,6 +10,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 /* So many times as far as was said each bone may be turned. What is light and far out ripples more, and moves least with it when turned: a hand turned by 4 degrees has its fingertips go by 1 cm,
  * while a chest turned so would take shoulders, head and arms along by 3 cm. */
@@ -168,7 +169,7 @@ static void let_go(void *made)
     free(all);
 }
 
-static struct steadied *steady_all(const struct change *c, double metres, double degrees)
+static struct steadied *steady_all(const struct change *c, double metres, double degrees, bool level)
 {
     struct steadied *all = room_for(1, sizeof *all);
     struct ways *w = &all->w;
@@ -176,12 +177,12 @@ static struct steadied *steady_all(const struct change *c, double metres, double
     *w = ways_of(c, metres, degrees);
 #pragma omp parallel for schedule(dynamic, 1)
     for (i = 0; i < w->in_default.her->s.count; i++)    /* no bone waits for another one */
-        if (w->turns[i] && !stands_still(w->turns[i], w->frames, A_TURN)) steady_way(w->turns[i], w->frames, A_TURN, sin(degrees * w->may[i] / DEGREES / 2), NULL, 0);    /* four numbers that differ by the sine of half an angle are at most turned apart by that angle */
+        if (w->turns[i] && !stands_still(w->turns[i], w->frames, A_TURN)) steady_way(w->turns[i], w->frames, A_TURN, sin(degrees * w->may[i] / DEGREES / 2), NULL, 0, false);    /* four numbers that differ by the sine of half an angle are at most turned apart by that angle */
     all->legs = steady_legs_feet(w, degrees);        /* her hips after her feet, as legs hang on both */
     if (w->hips && !stands_still(w->hips, w->frames, A_PLACE)) {
         struct leash leashes[SIDES];
         legs_as_leashes(w, all->legs, leashes);
-        steady_way(w->hips, w->frames, A_PLACE, metres, leashes, SIDES);
+        steady_way(w->hips, w->frames, A_PLACE, metres, leashes, SIDES, level);
         for (int side = 0; side < SIDES; side++) { free(leashes[side].at); free(leashes[side].is_long); }
     }
     if (all->legs) steady_legs_knees(all->legs, w);
@@ -194,8 +195,10 @@ static bool make_steady(struct change *c, const char *words, char *why)
     const struct skeleton *s = &c->her->s;
     double metres, degrees, most = 0, most_hips = 0;
     int end = 0;
-    if (sscanf(words, " %lf %lf %n", &metres, &degrees, &end) != 2 || !end || words[end] || !(metres >= 0 && metres <= MOST_METRES) || !(degrees >= 0 && degrees <= MOST_DEGREES)) return refuse(why, "steady needs %s", c->kind->needs);
-    if (!c->kept->made) *c->kept = (struct kept){ steady_all(c, metres, degrees), let_go };
+    const bool two = sscanf(words, " %lf %lf %n", &metres, &degrees, &end) == 2 && end;
+    const bool level = two && !strncmp(words + end, "level", 5) && !words[end + 5 + strspn(words + end + 5, " ")];
+    if (!two || (words[end] && !level) || (level && !(metres > 0 && change_asks(c, CHANGES_HIPS))) || !(metres >= 0 && metres <= MOST_METRES) || !(degrees >= 0 && degrees <= MOST_DEGREES)) return refuse(why, "steady needs %s", c->kind->needs);
+    if (!c->kept->made) *c->kept = (struct kept){ steady_all(c, metres, degrees, level), let_go };
     const struct steadied *all = c->kept->made;
     const struct ways w = all->w;
     struct steady_legs *legs = all->legs;
@@ -233,5 +236,5 @@ static bool make_steady(struct change *c, const char *words, char *why)
     steady_legs_end(legs, c);
     return true;
 }
-const struct kind KIND_STEADY = { "steady", "by how many metres at most her hips may go elsewhere, up to 0.05, and by how many degrees at most a bone may be turned elsewhere, up to 10, for any part of her, as in: hips,chest,head,arms steady 0.01 2, or: legs steady 0 3",
+const struct kind KIND_STEADY = { "steady", "by how many metres at most her hips may go elsewhere, up to 0.05, and by how many degrees at most a bone may be turned elsewhere, up to 10, and `level` behind them if her hips are to go calmly along the floor only, for any part of her, as in: hips,chest,head,arms steady 0.01 2, or: legs steady 0 3",
                                   AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_steady };

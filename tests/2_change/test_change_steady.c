@@ -248,6 +248,31 @@ static void a_bounce_stays(void)
     free_result(&r);
 }
 
+/* With `level` her hips go calmly along the floor, however far they rise and sink by less than a ripple. */
+static struct place hips_ripple_all_ways(int who, int at)
+{
+    struct place p = hips_ripple(who, at);
+    p.y += RIPPLES * wave(at + BEGINS, 16);
+    return p;
+}
+static void level_leaves_her_height(void)
+{
+    static const double AS_HIGH = 0.0005;                            /* m */
+    dance_anew(hips_ripple_all_ways, they_move, elbow_bone_goes);
+    struct result r = changed("change 275-505 Eldreda hips steady 0.01 0 level comes 20 goes 20\n", "level");
+    double most = 0;
+    for (int outfit = 0; outfit < 2; outfit++) {
+        for (int f = COMES; f <= GONE; f++) most = fmax(most, fabs(moved_by(&r, ELDREDA, outfit, f, ALL).y));
+        const double was = hips_there_and_back(&as_it_was, outfit, HOLDS_FROM, HOLDS_UNTIL), is = hips_there_and_back(&r, outfit, HOLDS_FROM, HOLDS_UNTIL);
+        if (is >= was / 10) printf("  hips: %.4f m there and back, and before %.4f\n", is, was);
+        check(is < was / 10, "steadied level, her hips stand still along the floor in a hold");
+        feet_stay(&r, outfit);
+    }
+    if (most > AS_HIGH) printf("  her hips are up to %.5f m higher or lower\n", most);
+    check(most <= AS_HIGH, "and rise and sink as they did");
+    free_result(&r);
+}
+
 /* ---- Arms and head alone, which ripple as far as they may ---- */
 
 static int ripples_add_up;                                           /* whether each bone ripples so far on the one that it hangs on, and all at once; else each so far in the room */
@@ -721,6 +746,7 @@ int main(void)
     ends_are_not_free();
     lines_before_count();
     a_bounce_stays();
+    level_leaves_her_height();
     light_bones_may_go_further();
     each_line_counts();
     nothing_adds_up();

@@ -18,6 +18,8 @@ static const double IS_MEANT = 2.5;                  /* from so much on a swing 
 static const double HARDLY = 0.2;                    /* how far a swing that stays may end elsewhere: a tenth or less of it, which nobody sees; with 0 a ripple on its top would come through */
 static const double MOST_ASIDE = 0.8;                /* so far at most from where it was the way is held or begins to be looked for: some room has to be left in all directions */
 
+static const double STAYS_LEVEL = 0.01;              /* how far up or down a way may go that is steadied level: half a millimeter of the 5 cm that hips may go at most */
+
 enum { THE_BALL, THE_SWINGS, FIRST_LEASH, WALLS = FIRST_LEASH + MOST_LEASHES };
 
 int find_turns(const double *way, int frames, int numbers, double least, int *turns)
@@ -72,21 +74,27 @@ static void hold_swings(const double *way, int frames, int numbers, double *from
     }
 }
 
-/* Has the way begin so low that no leash is too short there. One that would still be is made longer. */
-static void come_onto(const struct leash *leash, double within, const double *way, int frames, double *from, struct wall *wall)
+/* Holds the way as high as it is. from: where it may be; hold_swings may have put it higher or lower. */
+static void stay_level(const double *way, int frames, double *from, double *narrow)
+{
+    for (int f = 0; f < frames; f++) { const int up = f * A_PLACE + 1; from[up] = way[up]; narrow[up] = 1 / STAYS_LEVEL; }
+}
+
+/* Has the way begin so low that no leash is too short there, unless it is to stay level. One that would still be is made longer. */
+static void come_onto(const struct leash *leash, double within, const double *way, int frames, bool level, double *from, struct wall *wall)
 {
     static const double SOME_ROOM = 1e-4;            /* of a leash: less than a tenth of a millimeter of a leg */
     for (int f = 0; f < frames; f++) {
         const double at[] = { leash->at[f].x / within, leash->at[f].y / within, leash->at[f].z / within }, *was = way + f * A_PLACE;
         double *is = from + f * A_PLACE, reach = leash->is_long[f] / within * (1 - SOME_ROOM);
         const double aside2 = (is[0] - at[0]) * (is[0] - at[0]) + (is[2] - at[2]) * (is[2] - at[2]), highest = at[1] + sqrt(fmax(reach * reach - aside2, 0));
-        if (is[1] > highest) is[1] = fmax(highest, fmin(is[1], was[1] - MOST_ASIDE));
+        if (!level && is[1] > highest) is[1] = fmax(highest, fmin(is[1], was[1] - MOST_ASIDE));
         reach = fmax(reach, sqrt(aside2 + (is[1] - at[1]) * (is[1] - at[1])));
         for (int n = 0; n < A_PLACE; n++) { wall->middle[f * A_PLACE + n] = at[n]; wall->narrow[f * A_PLACE + n] = (1 - SOME_ROOM) / reach; }
     }
 }
 
-void steady_way(double *way, int frames, int numbers, double within, const struct leash *leashes, int leash_count)
+void steady_way(double *way, int frames, int numbers, double within, const struct leash *leashes, int leash_count, bool level)
 {
     const size_t rows = (size_t)frames * numbers;
     struct wall walls[WALLS];
@@ -97,7 +105,8 @@ void steady_way(double *way, int frames, int numbers, double within, const struc
     memcpy(from, way, rows * sizeof *from);
     memcpy(walls[THE_BALL].middle, way, rows * sizeof *way);
     hold_swings(way, frames, numbers, from, walls[THE_SWINGS].narrow);
-    for (int k = 0; k < leash_count; k++) come_onto(&leashes[k], within, way, frames, from, &walls[FIRST_LEASH + k]);
+    if (level) stay_level(way, frames, from, walls[THE_BALL].narrow);
+    for (int k = 0; k < leash_count; k++) come_onto(&leashes[k], within, way, frames, level, from, &walls[FIRST_LEASH + k]);
     memcpy(walls[THE_SWINGS].middle, from, rows * sizeof *from);
     calmest_way(from, frames, numbers, walls, count);
     for (size_t i = 0; i < rows; i++) way[i] = from[i] * within;
