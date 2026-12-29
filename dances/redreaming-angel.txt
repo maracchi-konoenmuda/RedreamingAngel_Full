@@ -470,6 +470,10 @@ change     1140-1192  Eldreda   hands      bend back 80 in 92 thumb 0 comes 20 g
 change     1150-1284  Eldreda   hands      fingers fingers 4 8 spread 3 comes 10 goes 10
 # As one arm reaches up to her left and the other hangs before the hips, the upper hand lies level with its thumb up and its palm to the audience, and the lower one shows its back.
 change     1278-1348  Eldreda   left-hand  palm front fingers right+right+right+up comes 22 goes 16
+# The lower arm hangs in front of her side, its elbow soft, and not behind her ribs, where it lay in her chest.
+change     1236-1284 Eldreda   right-arm  turn 4 own-front comes 12 goes 14
+change     1266-1360 Eldreda   right-arm  turn 14 own-front comes 34 goes 20
+change     1266-1360 Eldreda   right-arm  place own-front 0.08 own-left 0.02 up 0.07 comes 34 goes 20
 change     1278-1348  Eldreda   right-hand palm back+back+down fingers right+down comes 22 goes 16
 # Her half of the big heart: the hand lies flat over the head, its palm up.
 change     1350-1462  Eldreda   right-hand bend back 62 in 90 thumb 0 comes 22 goes 18
@@ -722,6 +726,42 @@ change     1890-2024  Dracaene   head       look audience left 42 up 8 comes 16 
 change     2096-2150  Dracaene   head       look audience up 13
 change     2196-2262  Dracaene   head       look audience up 13 comes 24
 
+# ---- Alive ----
+# A dancer is no statue. Her hands go in bows and not along a ruler, by about as much as the arms of the game animators' own dance do.
+change     372-2060   Dracaene   arms       curve 0.2 comes 8 goes 16
+change     372-2060   Eldreda    left-arm   curve 0.2 comes 8 goes 16
+change     372-512    Eldreda    right-arm  curve 0.2 comes 8 goes 16
+change     584-2060   Eldreda    right-arm  curve 0.2 comes 16 goes 16
+change     372-516    Lindverne  left-arm   curve 0.2 comes 8 goes 16
+change     588-2060   Lindverne  left-arm   curve 0.2 comes 16 goes 16
+change     372-2060   Lindverne  right-arm  curve 0.2 comes 8 goes 16
+# The rise to the raised hands is an S: at arm's length first, then the elbow goes up ahead and the fist is drawn in close to the face before it swings over the head. So the lines above leave it out.
+# Eldreda's hand goes a little higher there, over her chest: clearing would push it ahead otherwise, and her arm, almost straight, would snap.
+change     504-568    Eldreda    right-arm  place up 0.07 comes 26 goes 26
+change     534-596    Eldreda    right-arm  curve 0.13 own-back comes 14 goes 12
+change     530-596    Lindverne  left-arm   curve 0.14 own-back comes 14 goes 12
+# Up to the raised hands she winds up and swings back: the chest turns away from where the arm goes, then goes with it, and sinks a little with the hips before they rise.
+change     360-486    Eldreda    chest      turn -7 comes 26 goes 56
+change     360-486    Lindverne  chest      turn 7 comes 26 goes 56
+change     352-480    Dracaene   chest      turn -6 comes 26 goes 56
+change     520-660    Eldreda    chest      turn 7 comes 40 goes 56
+change     520-660    Lindverne  chest      turn -7 comes 40 goes 56
+change     500-650    Dracaene   chest      turn 7 comes 40 goes 56
+change     668-704    all        hips       place down 0.014 comes 16 goes 12
+change     476-660    Eldreda    chest      later 3 at 540
+change     480-664    Lindverne  chest      later 3 at 544
+# What hangs at the end of an arm comes last. In the rise the elbow leads, and the fist hangs from the wrist until it is up.
+change     364-700    Eldreda    hands      drag 8 comes 8 goes 14
+change     504-612    Eldreda    right-hand drag 24 comes 14 goes 14
+change     508-590    Eldreda    right-hand bend palm 38 by 0.75 comes 30 goes 26
+change     508-592    Lindverne  left-hand  bend palm 38 by 0.75 comes 30 goes 26
+change     506-616    Lindverne  left-hand  drag 24 comes 14 goes 14
+change     486-600    Dracaene   right-hand drag 16 comes 14 goes 14
+change     364-700    Lindverne  hands      drag 10 comes 8 goes 14
+change     356-700    Dracaene   hands      drag 8 comes 8 goes 14
+change     726-1190   Dracaene   hands      drag 8 comes 14 goes 10
+change     1120-1164  Eldreda    hands      drag 9 comes 14 goes 6
+
 # ---- Hold it tight ----
 # Seasoned dancers: from one pose to the next each goes one smooth way, and once she is there and has settled nothing moves any more. The reading of the video left ripples of 1 to 2 cm on nearly every way.
 # These lines take them out, and so come after all that moves her.
@@ -730,6 +770,23 @@ change     376-2068   Lindverne  hips,chest,head,arms  steady 0.015 3 comes 20 g
 change     376-2068   Dracaene   hips,chest,head,arms  steady 0.015 3 comes 20 goes 20
 # Here they hold hands, and each is steadied by herself: so by less, or their hands would come apart.
 change     2048-2262  all        hips,chest,head,arms  steady 0.005 1 comes 20
+# Tight, but not frozen, and so below the lines that steady: breath through the calm clip of the game, weight that goes slowly from one foot to the other while the middle one dances alone,
+# and heads that turn, one after the other: first to her in the middle, then to each other.
+change     376-1160   Eldreda    hips,chest,head,arms  life MC_Idle_Loop 0 elbows 2 comes 40 goes 30
+change     376-1255   Lindverne  hips,chest,head,arms  life MC_Idle_Loop 80 elbows 2 comes 40 goes 30
+change     376-770    Dracaene   hips,chest,head,arms  life MC_Idle_Loop 160 elbows 2 by 0.8 comes 40 goes 30
+change     740-850    Eldreda    hips       place own-left 0.014 comes 46 goes 46
+change     815-945    Eldreda    hips       place own-right 0.012 comes 46 goes 46
+change     910-1040   Eldreda    hips       place own-left 0.014 comes 46 goes 46
+change     1005-1130  Eldreda    hips       place own-right 0.012 comes 46 goes 46
+change     770-890    Lindverne  hips       place own-right 0.016 comes 46 goes 46
+change     855-985    Lindverne  hips       place own-left 0.013 comes 46 goes 46
+change     950-1080   Lindverne  hips       place own-right 0.016 comes 46 goes 46
+change     1045-1190  Lindverne  hips       place own-left 0.013 comes 46 goes 46
+change     778-884    Eldreda    head       look Dracaene by 0.85 comes 28 goes 30
+change     826-930    Lindverne  head       look Dracaene by 0.85 comes 28 goes 30
+change     1010-1106  Eldreda    head       look Lindverne comes 28 goes 30
+change     1002-1110  Lindverne  head       look Eldreda comes 28 goes 30
 # And below them only what touches, as that has to be exact.
 # The fingertips of the left hand rest lightly on the front of her left shoulder: the elbow at her side, the wrist high.
 change     1278-1346  Dracaene  left-arm   turn -5 own-front comes 16 goes 14

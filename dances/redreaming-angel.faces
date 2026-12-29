@@ -37,13 +37,26 @@ smile-by     Facial_Happy_EyesShut_Start Facial_Happy_EyesShut Facial_Happy_Eyes
 # This clip is one of combat, and only her file of the earlier project has it.
 clip         Eldreda Idle_AFK 5_characters/Eldreda.character
 
-# Faces that are put together: a whole one, and mouth, brows or eyes of another. never-angry takes all that frowns out of the brows.
+# Faces that are put together: a whole one, and mouth, brows or eyes of another. never-angry takes all that frowns out of the brows. shape sets one single shape
+# of her face, as the game calls it, to so much of it, from 0 to 1; it comes last, whatever the clips say.
 made  laugh   Facial_Happy  mouth StreetChasePose
 made  bright  Facial_Happy  eyes Facial_Surprise  brows StreetChasePose  never-angry
 made  wide    Facial_Happy  eyes Facial_Surprise  never-angry
 made  wink    Facial_Happy  mouth StreetChasePose  brows StreetChasePose
 made  bashful Facial_Shy    mouth Facial_Happy
 made  beams   Facial_Happy  mouth Dancing01_Loop
+# With more in them, for when they are to be read from afar. Lindverne's laugh has a shape of its own, so what laughs stands here twice.
+made  glad     Facial_Happy  never-angry  shape Fac_Mth_Laugh 0.35  shape Fac_Ebr_L_Up 0.35  shape Fac_Ebr_R_Up 0.35
+made  laughs   Facial_Happy  never-angry  shape Fac_Mth_Laugh 0.75  shape Fac_Ebr_L_Up 0.5  shape Fac_Ebr_R_Up 0.5
+made  glee     Facial_Happy  never-angry  shape Fac_Mth_Laugh 0.9  shape Fac_Ebr_L_Up 0.6  shape Fac_Ebr_R_Up 0.6  shape Fac_Eye_LowlidUp 0.8  shape Fac_Eye_HalfClose 0.35
+made  glad-l     Facial_Happy  never-angry  shape Fac_Mth_Laugh2 0.35  shape Fac_Ebr_L_Up 0.35  shape Fac_Ebr_R_Up 0.35
+made  laughs-l   Facial_Happy  never-angry  shape Fac_Mth_Laugh2 0.75  shape Fac_Ebr_L_Up 0.5  shape Fac_Ebr_R_Up 0.5
+made  glee-l     Facial_Happy  never-angry  shape Fac_Mth_Laugh2 0.9  shape Fac_Ebr_L_Up 0.6  shape Fac_Ebr_R_Up 0.6  shape Fac_Eye_LowlidUp 0.8  shape Fac_Eye_HalfClose 0.35
+made  aah      Facial_Happy  never-angry  shape Fac_Mth_AaTalk 0.45  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Eye_L_Open 0.4  shape Fac_Eye_R_Open 0.4
+made  oh       Facial_Happy  never-angry  shape Fac_Mth_UuOo 0.55  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_L_Open 0.5  shape Fac_Eye_R_Open 0.5
+made  smirk    Facial_Happy  never-angry  shape Fac_Mth_L_Up 0.95  shape Fac_Mth_L_Out 0.6  shape Fac_Mth_R_Up 0.15  shape Fac_Mth_R_Out 0  shape Fac_Ebr_R_Up 0.75  shape Fac_Eye_HalfClose 0.12
+made  tender   Facial_Shy  never-angry  shape Fac_Mth_L_Up 0.7  shape Fac_Mth_R_Up 0.7  shape Fac_Eye_HalfClose 0.3  shape Fac_Ebr_L_Relax 0.7  shape Fac_Ebr_R_Relax 0.7
+made  pout     Facial_Shy  shape Fac_Mth_Uu 0.6  shape Fac_Ebr_L_Angry 0.35  shape Fac_Ebr_R_Angry 0.35  shape Fac_Mth_L_Up 0  shape Fac_Mth_R_Up 0
 
 # ---- All along: plain faces, so that nobody is without one. Everything below is laid over them ----
 # A part has its first and last frame. Its other words:
@@ -95,27 +108,33 @@ lids         0.35
 dancer       Eldreda
   face     0      Facial_Think
   face     262    bashful
-  face     366    Facial_Happy
+  face     328    tender
+  face     366    glad
+  face     436    tender
   face     486    bashful
-  face     586    Facial_Happy
+  face     560    tender
+  comes    20
+  face     586    smirk
   comes    16
-  face     606    beams
-  face     636    Gal_Happy_Loop
-  face     664    Moonlit_Ani_MC_AFK
-  face     692    Facial_Happy
+  face     608    beams
+  face     634    glad
+  face     658    laughs
+  face     684    smirk
   shut-calm 0-270 12 12 14
   blink    390 560
   shut     700-743 10 10 9
 dancer       Lindverne
   face     0      Facial_Think
   face     264    Facial_Shy
-  face     360    Facial_Happy
+  face     326    glad-l
+  face     384    Facial_Happy
+  face     430    tender
   face     480    Facial_Shy
-  face     580    Facial_Happy
+  face     562    glad-l
   comes    16
   face     602    beams
-  face     632    laugh
-  face     662    Special_Start
+  face     630    laughs-l
+  face     660    glee-l
   face     690    Facial_Happy
   shut-calm 0-272 12 12 14
   blink    428 590
@@ -123,14 +142,15 @@ dancer       Lindverne
 dancer       Dracaene
   face     0      Facial_Think
   face     260    Facial_Shy
-  face     354    Facial_Happy
+  face     354    glad
+  face     420    tender
   face     474    Facial_Shy
-  face     574    Facial_Happy
+  face     566    glad
   comes    16
   face     598    beams
-  face     628    Gal_Happy_Loop
-  face     658    MC_Stand_Photo
-  face     688    Facial_Happy
+  face     626    laughs
+  face     656    oh
+  face     684    glee
   shut-calm 0-268 12 12 14
   blink    352 505
   shut     700-741 10 10 9
@@ -145,52 +165,88 @@ lives        MC_Idle_Loop 0
 lids         0.12
 from-before  27
 dancer       Eldreda
-  face     748    Facial_Happy
-  face     905    Gal_Shy_Loop
-  face     1035   Moonlit_Ani_MC_AFK
-  face     1140   Facial_Happy
-  face     1290   Moonlit_Ani_MC_AFK
-  face     1372   Gal_Shy_Loop
-  face     1462   Facial_Happy
-  face     1656   Moonlit_Ani_MC_AFK
-  face     1802   Gal_Shy_Loop
-  face     1884   Facial_Happy
-  face     1942   Moonlit_Ani_MC_AFK
-  face     2062   Facial_Happy
+  comes    22
+  face     748    glad
+  face     786    tender
+  face     856    smirk
+  face     930    glad
+  face     1012   tender
+  face     1048   laughs
+  face     1112   smirk
+  face     1146   glad
+  face     1232   laughs
+  face     1290   smirk
+  face     1372   tender
+  face     1462   glad
+  face     1540   laughs
+  face     1606   smirk
+  face     1674   oh
+  face     1714   glad
+  face     1802   tender
+  face     1884   laughs
+  face     1942   smirk
+  face     2004   glad
+  face     2062   laughs
+  face     2136   tender
   shut     700-743 10 10 9
   blink    968 1146 1384 1582 1768 1937 2101
   shut     2160-2190 8 10 14
 dancer       Lindverne
+  comes    20
   face     746    Facial_Happy
-  face     750    laugh
-  face     830    Facial_Happy
-  face     1010   wide
-  face     1120   Facial_Happy
-  face     1232   wide
-  face     1330   Facial_Happy
-  face     1380   laugh
-  face     1468   wide
-  face     1652   laugh
-  face     1868   wide
-  face     1948   Facial_Happy
-  face     2060   laugh
-  face     2160   Facial_Happy
+  face     750    laughs-l
+  face     800    glad-l
+  face     834    oh
+  face     866    glee-l
+  face     936    glad-l
+  face     1006   smirk
+  face     1060   laughs-l
+  face     1120   glad-l
+  face     1172   pout
+  face     1224   aah
+  face     1262   laughs-l
+  face     1330   smirk
+  face     1380   glee-l
+  face     1468   glad-l
+  face     1540   aah
+  face     1598   laughs-l
+  face     1644   oh
+  face     1688   glee-l
+  face     1790   tender
+  face     1866   laughs-l
+  face     1946   smirk
+  face     2002   glad-l
+  face     2060   glee-l
+  face     2150   glad-l
   shut     700-745 10 10 9
+  wink     1026-1050
   blink    893 1150 1341 1560 1800 1949 2107
 dancer       Dracaene
+  comes    18
   face     746    Facial_Happy
-  face     748    Gal_Happy_Loop
-  face     836    Facial_Happy
-  face     1000   Gal_Happy_Loop
-  face     1118   UI_MainPage_01
-  face     1232   Facial_Happy
-  face     1366   Gal_Happy_Loop
-  face     1460   Facial_Happy
-  face     1652   Gal_Happy_Loop
-  face     1838   Facial_Happy
-  face     1908   UI_MainPage_01
-  face     2002   Facial_Happy
-  face     2070   Gal_Happy_Loop
+  face     748    glad
+  face     800    oh
+  face     836    laughs
+  face     905    glee
+  face     978    glad
+  face     1020   aah
+  face     1058   laughs
+  face     1112   oh
+  face     1148   glee
+  face     1232   glad
+  face     1290   tender
+  face     1366   glee
+  face     1460   glad
+  face     1540   laughs
+  face     1600   aah
+  face     1650   glee
+  face     1760   smirk
+  face     1836   laughs
+  face     1908   oh
+  face     1952   glad
+  face     2004   laughs
+  face     2070   glee
+  face     2146   tender
   shut     700-741 10 10 9
   blink    905 1117 1272 1461 1618 1836 1998
   shut     2158-2190 8 10 14
