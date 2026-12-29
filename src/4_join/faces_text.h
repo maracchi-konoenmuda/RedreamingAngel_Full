@@ -5,10 +5,11 @@
 #pragma once
 #include "dance_text.h"
 
-enum { CLIP_ROOM = 64, MOST_PARTS = 16, MOST_MADE = 32, MOST_CLIPS_ELSEWHERE = 16, MOST_LAID = 16, MOST_FACES = 128, MOST_EYES = 256, FACES_IN_TURN = 8, MOST_VOWELS = 8, SMILE_CLIPS = 3 };
+enum { CLIP_ROOM = 64, MOST_PARTS = 16, MOST_MADE = 64, MOST_CLIPS_ELSEWHERE = 16, MOST_LAID = 16, MOST_FACES = 128, MOST_EYES = 256, FACES_IN_TURN = 8, MOST_VOWELS = 8, SMILE_CLIPS = 3, MOST_SINGLE = 12 };
 
-/* A face that is put together of some that she has: a whole one, and mouth, brows and eyes of others; empty: its own. */
-struct made_text { char name[CLIP_ROOM], whole[CLIP_ROOM], mouth[CLIP_ROOM], brows[CLIP_ROOM], eyes[CLIP_ROOM]; bool never_angry; };
+/* A face that is put together of some that she has: a whole one, and mouth, brows and eyes of others; empty: its own. Then single shapes of her face, and how much there is of each, from 0 to 1. */
+struct single_shape { char name[CLIP_ROOM]; double much; };
+struct made_text { char name[CLIP_ROOM], whole[CLIP_ROOM], mouth[CLIP_ROOM], brows[CLIP_ROOM], eyes[CLIP_ROOM]; bool never_angry; int shape_count; struct single_shape shapes[MOST_SINGLE]; };
 struct clip_text { int dancer; char clip[CLIP_ROOM]; wchar_t file[FILE_ROOM]; };    /* one that only her file of the earlier project has */
 
 struct face_text { double at; int comes; char name[CLIP_ROOM]; };    /* comes: in so many frames */

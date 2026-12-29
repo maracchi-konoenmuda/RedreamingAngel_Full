@@ -71,6 +71,8 @@ static void one_face_after_another(void)
     check(is(ELDREDA, 330, UP, 0.8) && is(ELDREDA, 330, CLOSED, 0.5) && is(ELDREDA, 330, LOWLID, 0) && is(ELDREDA, 330, ANGRY, 0.6), "a face can be put together of others");
     check(is(ELDREDA, 430, ANGRY, 0) && is(ELDREDA, 430, BROWS_UP, 0.1) && is(ELDREDA, 430, UP, 0.8), "and never be angry");
     check(is(LINDVERNE, 220, UP, 0.2) && is(DRACAENE, 220, UP, 0.8), "each dancer has her own");
+    code = put_faces(GLOBAL "made calls Happy never-angry shape Fac_Mth_Aa 0.4 shape Fac_Ebr_L_Up 0.9\npart 0-749\ndancer Eldreda\nface 0 calls\n" OTHERS, ALL_OF_IT, "single");
+    check(code == 0 && is(ELDREDA, 230, AA, 0.4) && is(ELDREDA, 230, BROWS_UP, 0.9) && is(ELDREDA, 230, UP, 0.8) && is(ELDREDA, 230, ANGRY, 0), "single shapes of a face go over what its clips have there");
     check(is(ELDREDA, 500, SMILES, 0), "and what no face has is gone");
     put_faces(GLOBAL "part 0-749\ndancer Eldreda\ncomes 20\nface 0 Shy\nface 200 Happy\ncomes 40\nface 300 Shy\nface 400 Happy\n" OTHERS, ALL_OF_IT, "faster");
     check(is(ELDREDA, 210, UP, 0.5) && is(ELDREDA, 220, UP, 0.8) && is(ELDREDA, 320, UP, 0.5) && is(ELDREDA, 420, UP, 0.5), "how fast a face comes holds for those below it, until it is said anew");

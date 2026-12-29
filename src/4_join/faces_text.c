@@ -103,6 +103,10 @@ static bool take_made(const char **said)
     while (name(said, word)) {
         char *to = !strcmp(word, "mouth") ? m->mouth : !strcmp(word, "brows") ? m->brows : !strcmp(word, "eyes") ? m->eyes : NULL;
         if (!strcmp(word, "never-angry")) m->never_angry = true;
+        else if (!strcmp(word, "shape")) {
+            struct single_shape *one = &m->shapes[m->shape_count];
+            if (m->shape_count++ == MOST_SINGLE || !name(said, one->name) || !number(said, &one->much) || !(one->much >= 0 && one->much <= 1)) return false;
+        }
         else if (!to || !name(said, to)) return false;
     }
     return true;

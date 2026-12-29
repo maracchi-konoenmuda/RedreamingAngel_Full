@@ -145,6 +145,11 @@ const double *face_book_face(struct face_book *b, const char *name, char why[REA
         return NULL;
     }
     for (int i = 0; made && made->never_angry && i < b->shapes; i++) if (b->brows[i]) face.shapes[i] = b->angry[i] ? 0 : max(face.shapes[i], 0);
+    for (int i = 0; made && i < made->shape_count; i++) {
+        const int shape = face_shape(b, made->shapes[i].name);
+        if (shape < 0) { refuse(why, "%s has no shape of the face that is called \"%s\", as the face \"%s\" asks for.", b->her->name, made->shapes[i].name, name); free(face.shapes); return NULL; }
+        face.shapes[shape] = made->shapes[i].much;
+    }
     b->faces = more_room(b->faces, b->face_count, sizeof *b->faces);
     b->faces[b->face_count] = face;
     return b->faces[b->face_count++].shapes;

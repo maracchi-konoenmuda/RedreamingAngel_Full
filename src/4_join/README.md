@@ -32,7 +32,7 @@ All of it stands in the text of faces, such as [`dances/redreaming-angel.faces`]
 
     .\build\join.exe --only faces "Chorus 1"
 
-- **A face** is one of the clips that the game made for that very character, where the corners of the mouth are highest and widest; or one that the text puts together of the mouth, brows and eyes of several.
+- **A face** is one of the clips that the game made for that very character, where the corners of the mouth are highest and widest; or one that the text puts together of the mouth, brows and eyes of several, and of single shapes with how much there is of each.
 - **A frame's face hangs on the text alone**, not on the frames before it. So a section can be made by itself, and twice gives the same.
 - **A face that stays is no mask**: by a line `lives` mouth and brows go on as they do in a clip of hers, beside its middle face. A part that begins with the dance is there from its first frame on.
 - **The words** come from the movement that the text names. A smile gives way to them as far as it says.
