@@ -20,16 +20,15 @@ static const double MOST_ASIDE = 0.8;                /* so far at most from wher
 
 enum { THE_BALL, THE_SWINGS, FIRST_LEASH, WALLS = FIRST_LEASH + MOST_LEASHES };
 
-/* Where a way turns that goes on by at least a ripple before it turns again; also where it begins to go and where it ends. Gives back how many. */
-static int find_turns(const double *way, int frames, int numbers, int *turns)
+int find_turns(const double *way, int frames, int numbers, double least, int *turns)
 {
     int low = 0, high = 0, count = 0, goes = 0;      /* goes: 1 up, -1 down, 0 not known yet */
     for (int f = 1; f < frames; f++) {
         const double is = way[f * numbers];
         if (is > way[high * numbers]) { high = f; if (goes > 0) low = f; }
         if (is < way[low * numbers]) { low = f; if (goes < 0) high = f; }
-        if (goes <= 0 && is - way[low * numbers] > RIPPLE) { turns[count++] = low; goes = 1; high = low = f; }
-        else if (goes >= 0 && way[high * numbers] - is > RIPPLE) { turns[count++] = high; goes = -1; high = low = f; }
+        if (goes <= 0 && is - way[low * numbers] > least) { turns[count++] = low; goes = 1; high = low = f; }
+        else if (goes >= 0 && way[high * numbers] - is > least) { turns[count++] = high; goes = -1; high = low = f; }
     }
     turns[count++] = goes < 0 ? low : high;
     return count;
@@ -55,7 +54,7 @@ static void hold_swings(const double *way, int frames, int numbers, double *from
     int *turns = room_for(frames, sizeof *turns);
     for (int n = 0; n < numbers; n++) {
         const double *is = way + n;
-        const int count = find_turns(is, frames, numbers, turns);
+        const int count = find_turns(is, frames, numbers, RIPPLE, turns);
         for (int k = 1; k + 1 < count; k++) {
             const double here = is[turns[k] * numbers], before = here - is[turns[k - 1] * numbers], after = here - is[turns[k + 1] * numbers], up = before > 0 ? 1 : -1;
             const double stays = fmin((fmin(fabs(before), fabs(after)) - RIPPLE) / (IS_MEANT - RIPPLE), 1);

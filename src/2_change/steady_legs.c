@@ -5,6 +5,7 @@
 #include "steadied.h"
 #include "memory.h"
 #include "soles.h"
+#include "steady_number.h"
 #include "steady_way.h"
 #include "said_words.h"
 #include <windows.h>
@@ -16,13 +17,14 @@
 static const double KNEE_MAY = 1.5;
 static const double BENT = 20;                       /* degrees; a leg that is less bent than this gets no straighter than it was, as 1 mm bends its knee by half a degree there and by more the straighter it is */
 static const double SURE = 0.001;                    /* m; so much does the hinge of a knee say where the knee points, or a leg that is all but straight would point anywhere */
-enum { AHEAD = 12 };                                 /* frames in which a foot that is held back gets there, and leaves again; a fifth of a second */
+enum { AHEAD = 12, SHORTLY = 4 };                    /* frames in which a foot that is held back gets there, and leaves again, a fifth of a second; and one that is taken nearer to its hip */
 
 struct steady_legs {
     bool asked[SIDES];
     int frames;
     double *foot[SIDES], *toes[SIDES], *swing[SIDES];    /* of each frame of the ways: how foot and toes are turned in the room, and by how many radians the knee is swung round */
     struct vec *ankle[SIDES];                            /* where the ankle comes, in the default outfit */
+    double *nearer[SIDES];                               /* and how far it is taken nearer to the hip for that, m */
     struct sole in_default[SIDES], of_her[SIDES];
     double degrees, most_foot, most_knee, short_of;      /* degrees as the line says; the most that a foot was turned and a knee swung, radians; and m that a foot could not be reached by */
 };
@@ -39,9 +41,45 @@ static bool stands_still(const double *way, int frames, int numbers)
     for (int i = numbers; i < frames * numbers; i++) if (way[i] != way[i % numbers]) return false;
     return true;
 }
-static void steady_unless_still(double *way, int frames, int numbers, double degrees, double within)
+
+/* How a foot is turned against how it is built, as three numbers, radians: which way it points, how far it is tilted and how far it lies on its side. The four numbers of a turn share one lift of a heel among them,
+ * each too small a part to be told from a ripple; here all of it is in one. */
+enum { FACES_TO, TILTED, LEANS, WAYS_OF_A_FOOT };
+static void three_of(struct quat round, struct quat built, double three[WAYS_OF_A_FOOT])
 {
-    if (degrees > 0 && !stands_still(way, frames, numbers)) steady_way(way, frames, numbers, within, NULL, 0);
+    const struct quat against = both(round, back(built));
+    const struct vec ahead = turn_vec(against, (struct vec){ 0, 0, 1 });
+    three[FACES_TO] = atan2(ahead.x, ahead.z);
+    three[TILTED] = atan2(-ahead.y, sqrt(ahead.x * ahead.x + ahead.z * ahead.z));
+    const struct quat rest = both(turn_of((struct vec){ -three[TILTED], 0, 0 }), both(turn_up(-three[FACES_TO]), against));
+    three[LEANS] = same_round(2 * atan2(rest.z, rest.w));
+}
+static struct quat turn_of_three(const double three[WAYS_OF_A_FOOT], struct quat built)
+{
+    return unit_quat(both(both(turn_up(three[FACES_TO]), both(turn_of((struct vec){ three[TILTED], 0, 0 }), turn_of((struct vec){ 0, 0, three[LEANS] }))), built));
+}
+
+/* Steadies how a foot or its toes are turned, each of the three by itself. Where they hang all but straight down it is left as it was: which way they point and how they lie are the same there, and both jump. */
+static void steady_turn(double *way, int frames, struct quat built, double degrees)
+{
+    static const double STEEP = 50, UPRIGHT = 70;    /* degrees of tilt: from the first on less is taken, from the second on nothing */
+    if (stands_still(way, frames, A_TURN)) return;
+    double *of[WAYS_OF_A_FOOT], *tilts = room_for(frames, sizeof *tilts);
+    for (int k = 0; k < WAYS_OF_A_FOOT; k++) of[k] = room_for(frames, sizeof **of);
+    for (int f = 0; f < frames; f++) {
+        double three[WAYS_OF_A_FOOT];
+        three_of(turn_at(way, f), built, three);
+        for (int k = 0; k < WAYS_OF_A_FOOT; k++) of[k][f] = f ? of[k][f - 1] + same_round(three[k] - of[k][f - 1]) : three[k];    /* written down so that it does not jump by a whole round */
+        tilts[f] = fabs(three[TILTED]) * DEGREES;
+    }
+    for (int k = 0; k < WAYS_OF_A_FOOT; k++) steady_number(of[k], frames, degrees / DEGREES, k != FACES_TO);
+    for (int f = 0; f < frames; f++) {
+        const double three[WAYS_OF_A_FOOT] = { of[FACES_TO][f], of[TILTED][f], of[LEANS][f] };
+        const struct quat was = turn_at(way, f);
+        put_turn(way, f, turn_by_share(was, near_to(turn_of_three(three, built), was), fades(tilts[f], STEEP, UPRIGHT)));
+    }
+    for (int k = 0; k < WAYS_OF_A_FOOT; k++) free(of[k]);
+    free(tilts);
 }
 
 /* Where the ankle comes under a foot that is so turned: on the floor so that the ball stays over its spot, in the air where it was, and in between a share of both. In the air a ball has no spot,
@@ -52,6 +90,15 @@ static struct vec ankle_under(const struct sole *sole, const struct posed *was, 
     const int ankle = was->s->is[on_side(FOOT, side)], toe = was->s->is[on_side(TOE, side)];
     const double up = sole_lowest(sole, was->at[ankle], was->round[ankle], was->at[toe], was->round[toe]);
     return mix_vecs(sole_over_ball(sole, was, side, foot, toes), was->at[ankle], eased((up - ON_FLOOR) / (IN_AIR_FROM - ON_FLOOR)));
+}
+
+/* So far an ankle may be taken nearer to its hip, m, so that a leg that is all but straight gets no straighter: a shoe that is 3 mm off the floor is not seen, a knee that snaps is. */
+static const double SLACK = 0.003;
+static struct vec nearer(struct vec ankle, struct vec hip, double by) { return plus(ankle, times(unit_vec(minus(hip, ankle)), by)); }
+
+static double may_reach(const struct posed *was, int side)    /* m from hip to ankle: no straighter than it was, or than a leg that is well bent */
+{
+    return fmax(long_is(minus(was->at[was->s->is[on_side(THIGH, side)]], was->at[was->s->is[on_side(FOOT, side)]])), leg_bent_by(was->s, side, BENT));
 }
 
 /* Bends her leg so that its ankle comes there, swings the knee round the line from hip to ankle by so much, and turns foot and toes so in the room. */
@@ -76,45 +123,43 @@ static void hold_back(struct steady_legs *l, const struct ways *w, int side, con
 {
     enum { HALVINGS = 16 };
     const struct skeleton *s = &w->in_default.her->s;
-    const int hip = s->is[on_side(THIGH, side)], foot = s->is[on_side(FOOT, side)];
-    double *may = room_for(l->frames, sizeof *may), *least = room_for(l->frames, sizeof *least);
+    const int hip = s->is[on_side(THIGH, side)];
+    double *takes = room_for(l->frames, sizeof *takes), *reaches_by = room_for(l->frames, sizeof *reaches_by);
+    struct vec *hips = room_for(l->frames, sizeof *hips);
     struct quat *round = room_for(s->count, sizeof *round);
     struct posed was, p;
     posed_begin(&was, s);
     posed_begin(&p, s);
     for (int f = 0; f < l->frames; f++) {
         ways_pose(w, f, &was, &p, round);
-        const double reach = fmax(long_is(minus(was.at[hip], was.at[foot])), leg_bent_by(s, side, BENT));
+        reaches_by[f] = may_reach(&was, side);
         double fits = 0, too_far = 1;
         for (int k = 0; k <= HALVINGS; k++) {
             const double share = k ? (fits + too_far) / 2 : 1;
             const struct quat turned = turn_by_share(turn_at(as_it_was, f), turn_at(l->foot[side], f), share), of_toes = turn_by_share(turn_at(toes_as_were, f), turn_at(l->toes[side], f), share);
-            const bool reaches = long_is(minus(p.at[hip], ankle_under(&l->in_default[side], &was, side, turned, of_toes))) <= reach;
+            const bool reaches = long_is(minus(p.at[hip], ankle_under(&l->in_default[side], &was, side, turned, of_toes))) <= reaches_by[f] + SLACK;
             if (reaches) fits = share; else too_far = share;
             if (!k && reaches) break;
         }
-        may[f] = fits;
+        takes[f] = 1 - fits;
     }
-    for (int f = 0; f < l->frames; f++) {
-        least[f] = 1;
-        for (int k = max(f - AHEAD, 0); k <= min(f + AHEAD, l->frames - 1); k++) least[f] = fmin(least[f], may[k]);
-    }
-    for (int f = 0; f < l->frames; f++) {
-        double sum = 0, all = 0;
-        for (int k = -AHEAD; k <= AHEAD; k++) { const double counts = 1 + cos(HALF_ROUND * k / (AHEAD + 1)); all += counts; sum += counts * least[max(0, min(f + k, l->frames - 1))]; }
-        may[f] = sum / all;
-    }
+    widen_softly(takes, l->frames, AHEAD);
     for (int f = 0; f < l->frames; f++) {
         ways_pose(w, f, &was, &p, round);
-        put_turn(l->foot[side], f, turn_by_share(turn_at(as_it_was, f), turn_at(l->foot[side], f), may[f]));
-        put_turn(l->toes[side], f, turn_by_share(turn_at(toes_as_were, f), turn_at(l->toes[side], f), may[f]));
+        put_turn(l->foot[side], f, turn_by_share(turn_at(as_it_was, f), turn_at(l->foot[side], f), 1 - takes[f]));
+        put_turn(l->toes[side], f, turn_by_share(turn_at(toes_as_were, f), turn_at(l->toes[side], f), 1 - takes[f]));
         l->ankle[side][f] = ankle_under(&l->in_default[side], &was, side, turn_at(l->foot[side], f), turn_at(l->toes[side], f));
+        hips[f] = p.at[hip];
+        l->nearer[side][f] = limit(long_is(minus(hips[f], l->ankle[side][f])) - reaches_by[f], 0, SLACK);
     }
+    widen_softly(l->nearer[side], l->frames, SHORTLY);
+    for (int f = 0; f < l->frames; f++) l->ankle[side][f] = nearer(l->ankle[side][f], hips[f], l->nearer[side][f]);
     posed_end(&was);
     posed_end(&p);
     free(round);
-    free(may);
-    free(least);
+    free(takes);
+    free(reaches_by);
+    free(hips);
 }
 
 struct steady_legs *steady_legs_feet(const struct ways *w, const struct body *hers, double degrees)
@@ -140,6 +185,7 @@ struct steady_legs *steady_legs_feet(const struct ways *w, const struct body *he
         l->toes[side] = room_for((size_t)l->frames * A_TURN, sizeof **l->toes);
         l->swing[side] = room_for(l->frames, sizeof **l->swing);
         l->ankle[side] = room_for(l->frames, sizeof **l->ankle);
+        l->nearer[side] = room_for(l->frames, sizeof **l->nearer);
         for (int f = 0; f < l->frames; f++) {
             ways_pose(w, f, &was, &p, round);
             put_turn(as_it_was, f, was.round[foot]);
@@ -147,9 +193,8 @@ struct steady_legs *steady_legs_feet(const struct ways *w, const struct body *he
         }
         memcpy(l->foot[side], as_it_was, (size_t)l->frames * A_TURN * sizeof *as_it_was);
         memcpy(l->toes[side], toes_as_were, (size_t)l->frames * A_TURN * sizeof *toes_as_were);
-        const double within = sin(degrees / DEGREES / 2);    /* four numbers that differ by the sine of half an angle are at most turned apart by that angle */
-        steady_unless_still(l->foot[side], l->frames, A_TURN, degrees, within);
-        steady_unless_still(l->toes[side], l->frames, A_TURN, degrees, within);    /* by itself, so that toes that lie flat stay flat while the heel is steadied */
+        steady_turn(l->foot[side], l->frames, s->round[foot], degrees);
+        steady_turn(l->toes[side], l->frames, s->round[toe], degrees);    /* by itself, so that toes that lie flat stay flat while the heel is steadied */
         hold_back(l, w, side, as_it_was, toes_as_were);
         free(as_it_was);
         free(toes_as_were);
@@ -207,7 +252,7 @@ void steady_legs_knees(struct steady_legs *l, const struct ways *w)
         double *way = l->swing[side], *as_it_was = room_for(l->frames, sizeof *as_it_was);
         swings_of(l, w, side, way);
         memcpy(as_it_was, way, l->frames * sizeof *way);
-        steady_unless_still(way, l->frames, 1, l->degrees, l->degrees * KNEE_MAY / DEGREES);
+        steady_number(way, l->frames, l->degrees * KNEE_MAY / DEGREES, false);
         for (int f = 0; f < l->frames; f++) way[f] -= as_it_was[f];
         free(as_it_was);
     }
@@ -239,7 +284,7 @@ void steady_legs_lay(struct steady_legs *l, const struct ways *w, struct change 
         const struct quat goes = turn_by_share(was.round[foot], near_to(to, was.round[foot]), share), toes = turn_by_share(was.round[toe], near_to(of_toes, was.round[toe]), share);
         const struct limb leg = limb_of(s, THIGH, side);
         memcpy(turns, now.turn, s->count * sizeof *turns);
-        const struct vec ankle = ankle_under(&l->of_her[side], &was, side, goes, toes);
+        const struct vec ankle = nearer(ankle_under(&l->of_her[side], &was, side, goes, toes), now.at[leg.upper], share * l->nearer[side][at]);
         l->short_of = fmax(l->short_of, put_leg(&now, side, ankle, goes, toes, share * l->swing[side][at]));
         l->most_knee = fmax(l->most_knee, fabs(share * l->swing[side][at]));
         l->most_foot = fmax(l->most_foot, long_is(line_of(both(goes, back(was.round[foot])))));
@@ -260,7 +305,7 @@ void steady_legs_end(struct steady_legs *l, struct change *c)
     if (!l) return;
     if (l->most_foot > 0 || l->most_knee > 0) change_tell(c, "her feet are turned up to %.1f degrees elsewhere, and her knees swung up to %.1f; ", l->most_foot * DEGREES, l->most_knee * DEGREES);
     if (l->short_of > SHORT) change_tell(c, "A FOOT of hers " SAYS_TOO_SHORT " by up to %.1f cm; ", l->short_of * 100);
-    for (int side = 0; side < SIDES; side++) { free(l->foot[side]); free(l->toes[side]); free(l->swing[side]); free(l->ankle[side]); }
+    for (int side = 0; side < SIDES; side++) { free(l->foot[side]); free(l->toes[side]); free(l->swing[side]); free(l->ankle[side]); free(l->nearer[side]); }
     soles_free(l->in_default);
     soles_free(l->of_her);
     free(l);

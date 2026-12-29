@@ -1,5 +1,5 @@
 /* test_change_steady.c: has a dancer be steadied whose ways are full of small ripples that the test knows, and looks from outside whether these are gone, and nothing else is.
- * In:     build/change.exe, and made-up dancers who go to one side with a hop on the way back, and whose arms go up and down again, all of it with ripples; in between they hold their pose. Others whose arms alone ripple, who bounce, who stand on legs that are all but straight, and whose knees and feet ripple while they step and swing a knee
+ * In:     build/change.exe, and made-up dancers who go to one side with a hop on the way back, and whose arms go up and down again, all of it with ripples; in between they hold their pose. Others whose arms alone ripple, who bounce, who stand on legs that are all but straight, and whose knees and feet ripple while they step, swing a knee and lift a heel
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_steady"
 #include "made_up_moves.h"
@@ -367,6 +367,17 @@ static struct place hips_bent(int who, int at) { (void)who; (void)at; return (st
 static double steps(int f) { return from_to(f, STEPS_FROM, STEPS_UNTIL); }
 static double knee_swings(int f) { return f > SWINGS_FROM && f < SWINGS_UNTIL ? KNEE_SWINGS * (1 - cos(2 * PI * (f - SWINGS_FROM) / (SWINGS_UNTIL - SWINGS_FROM))) / 2 : 0; }
 
+/* Or she lifts the heel of her left foot twice, as in small steps, with its toes pointed aside and the shoe a little on its edge, and has it still on the floor in between. */
+enum { LIFTS_AT = 342, LIFTS_AGAIN_AT = 372, LIFTS_FOR = 9 };        /* frames; and to either side */
+static const double HEEL_LIFTS = 8, TOES_ASIDE = 45, ON_ITS_EDGE = 10;    /* degrees */
+static bool heel_lifts;
+static double lifts(int f)
+{
+    const int off = min(abs(f - LIFTS_AT), abs(f - LIFTS_AGAIN_AT));
+    const double k = off < LIFTS_FOR ? cos(PI / 2 * off / LIFTS_FOR) : 0;
+    return HEEL_LIFTS * k * k;
+}
+
 /* Her feet turn to and fro over their balls, and their heels go up and down over toes that lie flat; her knees swing in and out about the line from hip to ankle. */
 static int legs_ripple(int who, int moonlit, int b, int at, struct turn *own)
 {
@@ -374,7 +385,9 @@ static int legs_ripple(int who, int moonlit, int b, int at, struct turn *own)
     if (b >= SKIRT || of < THIGH || of > TOE) return they_move(who, moonlit, b, at, own);    /* all else as ever */
     const struct place y = { 0, 1, 0 }, x = { 1, 0, 0 }, side = { right ? 0.1 : -0.1, 0, 0 };
     const double gone = right ? steps(f) : 0, high = sin(PI * gone);
-    const struct turn yaw = round_about(y, FOOT_RIPPLES * wave(f, 14)), foot = then(yaw, then(round_about(x, FOOT_RIPPLES * (1 + wave(f, 13))), built[FOOT].round)), toes = then(yaw, built[TOE].round);
+    const bool small_steps = heel_lifts && !right;
+    const struct place z = { 0, 0, 1 };
+    const struct turn edge = round_about(z, small_steps ? ON_ITS_EDGE : 0), yaw = round_about(y, small_steps ? TOES_ASIDE : FOOT_RIPPLES * wave(f, 14)), foot = then(yaw, then(round_about(x, small_steps ? lifts(f) : FOOT_RIPPLES * (1 + wave(f, 13))), then(edge, built[FOOT].round))), toes = then(yaw, built[TOE].round);
     const struct place ball = sum(side, (struct place){ STEP_ASIDE * gone, built[TOE].at.y + STEP_UP * high * high, built[TOE].at.z });
     const struct place ankle = off(ball, turned_by(foot, built[TOE].place)), hip = sum(hips_bent(who, at), sum(side, (struct place){ 0, -0.05, 0 })), line = one_long(off(ankle, hip));
     const double length = length_of(off(ankle, hip)), aside = sqrt(0.16 - length * length / 4);    /* both halves of a leg are 0.4 m long */
@@ -482,22 +495,56 @@ static void legs_are_steadied(void)
     free_result(&r);
 }
 
+/* The four numbers by which a turn is written down share such a lift among them, more so with toes that point aside: so none of them shows it whole. */
+static double tilted(const struct result *r, int outfit, int f, struct turn flat) { const struct posed p = at_frame(r, ELDREDA, outfit, f); return apart(p.round[FOOT], flat); }
+static void a_lifted_heel_stays(void)
+{
+    static const double LOSES = 0.05, HOVERS = 0.3;                  /* a share of the lift, and degrees: less than half a millimeter under a heel */
+    heel_lifts = true;
+    dance_anew(hips_bent, legs_ripple, elbow_bone_goes);
+    struct result r = changed("change 275-505 Eldreda legs steady 0 3 comes 20 goes 20\n", "heel");
+    for (int outfit = 0; outfit < 2; outfit++) {
+        const struct posed between = at_frame(&as_it_was, ELDREDA, outfit, (LIFTS_AT + LIFTS_AGAIN_AT) / 2);
+        const struct turn flat = between.round[FOOT];
+        const int AT[] = { LIFTS_AT, LIFTS_AGAIN_AT };
+        double lowest = HEEL_LIFTS, hovers = 0;
+        int late = 0;
+        for (int k = 0; k < 2; k++) {
+            double top = 0;
+            int at = 0;
+            for (int f = AT[k] - LIFTS_FOR; f <= AT[k] + LIFTS_FOR; f++) { const double up = tilted(&r, outfit, f, flat); if (up > top) { top = up; at = f; } }
+            lowest = fmin(lowest, top);
+            late = max(late, abs(at - AT[k]));
+        }
+        for (int f = WHOLE; f <= GOES; f++) if (lifts(f) == 0) hovers = fmax(hovers, tilted(&r, outfit, f, flat));
+        if (lowest < HEEL_LIFTS * (1 - LOSES) || late > 1 || hovers > HOVERS) printf("  a heel is lifted by %.2f degrees instead of %.2f, %d frames early or late, and hovers by %.2f\n", lowest, HEEL_LIFTS, late, hovers);
+        check(lowest >= HEEL_LIFTS * (1 - LOSES) && late <= 1, "a heel that is lifted in a small step comes as high, and at its moment");
+        check(hovers <= HOVERS, "and before and after it the shoe is on the floor as it was");
+    }
+    free_result(&r);
+    heel_lifts = false;
+}
+
 /* Where a leg is all but straight, a heel that is set a little lower would stretch it, and a knee gets straighter by degrees for a millimeter. */
 static void a_straight_leg_holds_its_foot_back(void)
 {
     static const double IS_BENT = 19, SOME = 0.3, NO_SNAP = 1;       /* degrees, as above */
+    static const double OFF_THE_FLOOR = 0.004;                       /* m; nobody sees that under a shoe */
     hips_at = 0.946;                                                 /* m; her legs are bent by some 10 degrees */
     dance_anew(hips_bent, legs_ripple, elbow_bone_goes);
     struct result r = changed("change 275-505 Eldreda legs steady 0 3 comes 20 goes 20\n", "straight");
-    double straighter = 0, jolts = 0, jolted = 0;
+    double straighter = 0, jolts = 0, jolted = 0, off_floor = 0;
     for (int right = 0; right < 2; right++) for (int f = LOOKED_FROM; f <= LOOKED_UNTIL; f++) {
         const struct posed is = at_frame(&r, ELDREDA, 0, f), was = at_frame(&as_it_was, ELDREDA, 0, f);
+        off_floor = fmax(off_floor, fabs(lowest_of_sole(&is, right) - lowest_of_sole(&was, right)));
         straighter = fmax(straighter, fmin(knee_bends(&was, right), IS_BENT) - knee_bends(&is, right));
         jolts = fmax(jolts, knee_jolts(&r, f, right));
         jolted = fmax(jolted, knee_jolts(&as_it_was, f, right));
     }
     if (straighter > SOME || jolts > jolted + NO_SNAP) printf("  a knee is straighter by %.2f degrees, and jolts by %.2f, and before by %.2f\n", straighter, jolts, jolted);
     check(straighter <= SOME && jolts <= jolted + NO_SNAP, "where the feet are steadied too, a leg that is all but straight gets no straighter and its knee does not snap");
+    if (off_floor > OFF_THE_FLOOR) printf("  its shoe is %.4f m higher or lower\n", off_floor);
+    check(off_floor <= OFF_THE_FLOOR, "and its shoe stays on the floor for all anybody sees");
     free_result(&r);
     hips_at = 0.86;
 }
@@ -548,6 +595,7 @@ int main(void)
     nothing_adds_up();
     no_knee_snaps();
     legs_are_steadied();
+    a_lifted_heel_stays();
     a_straight_leg_holds_its_foot_back();
     free_result(&as_it_was);
     printf("%d right, %d wrong\n", passed, failed);
