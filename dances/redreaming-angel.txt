@@ -433,8 +433,8 @@ change     1293-1372  Lindverne arms       hand MC_TurnAround_L 54 left comes 9 
 change     1353-1396  Lindverne arms       hand Dancing01_Loop 95 right comes 9 goes 8
 change     1377-1486  Lindverne arms       hand MC_TurnAround_L 54 left comes 9 goes 8
 change     1467-1656 Lindverne arms       hand Dancing01_Loop 405 left comes 14 goes 8
-change     1867-1973 Lindverne arms       hand Dancing01_Loop 405 left comes 9 goes 8
-change     1945-2082  Lindverne arms       hand Dancing01_Loop 95 right comes 20 goes 8
+change     1867-1952 Lindverne arms       hand Dancing01_Loop 405 left comes 9 goes 12
+change     1938-2082 Lindverne arms       hand Dancing01_Loop 95 right comes 12 goes 8
 change     2063-2220  Lindverne right-arm  hand MC_AFK 207 right comes 9 goes 8
 change     2201-2262  Lindverne arms       hand MC_TurnAround_L 54 left comes 9 goes 10
 # The clasp of the two at the sides. Later their fists get the thumb laid over the fingers too, which that clip has beside them.
@@ -453,9 +453,10 @@ change     1887-1942  Eldreda   hands      fingers fingers 80 95 thumb 15 40 40 
 change     1467-1656 Lindverne hands      fingers fingers 80 95 thumb 15 40 40 65 comes 14 goes 8
 # Lindverne's fists burst open into two stars, one on each side of the face; no clip has such a spread hand. Later the left hand is offered open, and it closes in the dip and stays a loose fist until the bow is over.
 change     1643-1886 Lindverne hands      fingers fingers -6 4 spread 13 thumb 52 6 0 0 comes 8 goes 8
-change     1867-1973 Lindverne left-hand  fingers fingers 80 95 thumb 15 40 40 65 comes 9 goes 8
-change     1867-1966 Lindverne right-hand fingers fingers 80 95 thumb 15 40 40 65 comes 9 goes 20
-change     1945-2094 Lindverne left-hand  fingers fingers 2 12 spread 9 thumb 45 10 10 10 comes 20 goes 12
+change     1867-1951 Lindverne left-hand  fingers fingers 80 95 thumb 15 40 40 65 comes 9 goes 10
+change     1867-1951 Lindverne right-hand fingers fingers 80 95 thumb 15 40 40 65 comes 9 goes 10
+change     1938-2094 Lindverne left-hand  fingers fingers 2 12 spread 9 thumb 45 10 10 10 comes 12 goes 12
+change     1938-2060 Lindverne right-hand fingers fingers 2 12 spread 9 thumb 45 10 10 10 comes 12 goes 14
 change     2080-2210 Lindverne left-hand  fingers fingers 68 80 thumb 15 40 35 50 comes 10 goes 10
 change     2202-2234 Lindverne hands      fingers fingers 14 24 spread 5 thumb 38 14 10 12 comes 10 goes 12
 change     0-310    Eldreda   body       life MC_Idle_Loop 0 elbows 3 goes 40
@@ -468,24 +469,33 @@ change     371-470   Eldreda   right-hand fingers fingers 6 8 spread 3 comes 9 g
 change     1164-1280  Eldreda   hands      bend back 55 in 80 comes 12 goes 12
 change     1140-1192  Eldreda   hands      bend back 80 in 92 thumb 0 comes 20 goes 20
 change     1150-1284  Eldreda   hands      fingers fingers 4 8 spread 3 comes 10 goes 10
-# As one arm reaches up to her left and the other crosses before her waist, the upper hand lies level with its thumb up and its palm to the audience, and the lower one goes on as its forearm does, its thumb up and its back to the audience.
-change     1278-1348  Eldreda   left-hand  palm front fingers right+right+right+up comes 22 goes 16
+# As the arms sink the two hands stay flat, as if they pressed down on something: palms to the floor, fingers out to the sides.
+change     1206-1282 Eldreda   right-hand palm down+down+down+left fingers left+left+left+down comes 16 goes 14
+change     1206-1280 Eldreda   left-hand  palm down+down+down+right fingers right+right+right+down comes 16 goes 14
+# With both arms she and Lindverne present Dracaene, who leads the dance: all four palms are turned up, open and offering, as one shows somebody to an audience. The arms turn about their length for it, as the wrists alone cannot, and the hands stay where they were.
+change     1276-1350 Eldreda   left-arm   turn -42 left comes 24 goes 16
+change     1284-1340 Eldreda   left-arm   place front 0.09 comes 20 goes 16
+change     1278-1348 Eldreda   left-hand  palm up+up+up+front fingers right+right+right+up comes 22 goes 16
 # The lower arm reaches across to her left hip, its elbow bent and well ahead of her ribs, as the dancer's does; read, it hung at her side, behind her chest.
 change     1236-1284 Eldreda   right-arm  turn 7 own-front comes 14 goes 14
 change     1266-1352 Eldreda   right-arm  turn 50 own-front comes 34 goes 20
 change     1266-1352 Eldreda   right-arm  place own-front 0.12 own-left 0.24 up 0.16 comes 34 goes 20
 # On its way there the hand passes close before her waist and the elbow swings out wide, so that the upper arm goes round her chest and not through it.
 change     1284-1308 Eldreda   right-arm  place own-right 0.12 own-front 0.04 comes 12 goes 12
-change     1278-1348  Eldreda   right-hand palm back+back+up fingers right+right+right+down+front comes 22 goes 16
-# Her half of the big heart: the hand lies flat over the head, its palm up.
-change     1350-1462  Eldreda   right-hand bend back 62 in 90 thumb 0 comes 22 goes 18
+change     1276-1350 Eldreda   right-arm  turn 35 left comes 24 goes 16
+change     1276-1350 Eldreda   right-arm  place front 0.165 up 0.12 comes 24 goes 16
+change     1278-1348 Eldreda   right-hand palm up+up+right fingers right+right+down comes 22 goes 16
+# Her half of the big heart: the upper hand lies flat over the head like a roof, its palm down, and the lower one is open, its palm up and to the audience.
+change     1354-1458 Eldreda   right-hand palm down+down+down+front fingers right+right+right+right+down comes 20 goes 16
+change     1354-1458 Eldreda   right-hand fingers fingers 6 8 spread 2 thumb 14 26 8 8 comes 18 goes 14
+change     1362-1462 Eldreda   left-hand  palm up+front fingers right+right+right+down+down comes 22 goes 18
 # From above the head the right hand comes down past the face, its wrist first and clear of the eyes; the fingers fold there. The fists beside the cheeks are soft paws: folded fingers and inner wrists to the audience.
-change     1442-1474  Eldreda   right-hand palm own-front+down fingers own-left+own-left+up comes 16 goes 14
+change     1446-1474 Eldreda   right-hand palm own-front+down fingers own-left+own-left+up comes 14 goes 14
 change     1446-1466  Eldreda   right-arm  place own-front 0.05 up 0.03 comes 9 goes 9
 change     1462-1652  Eldreda   hands      bend palm 28 in 60 comes 12 goes 8
-# In the lunge both hands are flung open: the right one shows its palm, the left one, before the thigh, its back, bent back at the wrist, until it sinks and hangs long.
-change     1933-1990  Eldreda   right-hand palm front+front+right+down fingers left+down comes 9 goes 30
-change     1933-1996  Eldreda   left-hand  bend back 45 comes 9 goes 24
+# In the lunge both hands are flung open towards Dracaene: the palms are hers to see, and a little the audience's, the fingers hang and are spread.
+change     1933-2062 Eldreda   right-hand palm front+front+left+up fingers left+down comes 9 goes 18
+change     1933-2050 Eldreda   left-hand  palm left+left+left+front+front fingers down+down+front comes 9 goes 14
 change     1931-2040  Eldreda   hands      fingers fingers 2 10 spread 15 comes 20 goes 16
 # Her arms wave in Verse 1 and the wrists lead: on each second beat the back of the hand is on top and the fingers hang, on the beat between the heel of the hand goes ahead and the palm looks out.
 # As read both hands went on flat in the line of the forearm. At the end of the wave they hang on until she leaps. Before it she pushes two open palms out to her right.
@@ -502,6 +512,9 @@ change     1808-1837  Eldreda   hands      bend back 45 in 75 comes 13 goes 12
 change     1710-1741  Eldreda   left-hand  palm front fingers up+up+left comes 15 goes 15
 change     1724-1755  Eldreda   left-hand  palm down fingers right+right+right+down comes 15 goes 15
 change     1662-1896  Eldreda   right-hand turn 14 palm comes 10 goes 14
+# At the end of the waves the right hand hangs from its wrist, its back up, while the left one is raised.
+change     1834-1890 Eldreda   right-hand palm down+down+right fingers left+down comes 9 goes 12
+change     1834-1890 Eldreda   right-hand fingers fingers 6 10 spread 11 thumb 45 10 6 6 comes 9 goes 9
 # Whoever waits breathes on, as the two at the sides do while they hold the hand high. Whoever dances does not: a dancer's arms and shoulders go where they are to be, and there they are held.
 change     270-745  Eldreda   arms       life MC_Idle_Loop 0 elbows 3 comes 40 goes 40
 change     705-1190 Eldreda   arms       life MC_Idle_Loop comes 40 goes 30
@@ -542,19 +555,29 @@ change     1597-1633 Lindverne left-arm  place own-left 0.065 up 0.015 comes 11 
 change     1484-1650 Lindverne hands      turn 30 in comes 16 goes 10
 change     1484-1650 Lindverne hands      turn 36 palm comes 16 goes 10
 
-# Her hands, as the video shows them: opened across above the brow, as Dracaene's does, but with the left hand and so to her right; over the head with the palms up and outward and the fingers to the middle, then, as the arms open, with the palms to the audience; flat over the crown for the heart, its palm up.
+# Her hands, as the video shows them: opened across above the brow, as Dracaene's does, but with the left hand and so to her right; over the head with the palms up and outward and the fingers to the middle, then, as the arms open, with the palms to the audience; with both palms up to present Dracaene; flat over the crown for the heart, its palm down, and the lower hand open. In the lunge both are offered to Dracaene.
 change     686-1240 Lindverne left-hand  palm own-front+own-front+own-left fingers own-right+own-right+own-right+own-front+up comes 15 goes 20
 change     1230-1286 Lindverne hands      bend back 80 in 92 thumb 0 comes 22 goes 18
 change     1258-1306 Lindverne right-hand palm own-front+own-front+up fingers up+up+own-left comes 18 goes 18
 change     1258-1300 Lindverne left-hand palm own-front+own-front+up fingers up+up+own-right comes 18 goes 18
-change     1294-1348 Lindverne right-hand bend palm 35 comes 10 goes 12
-change     1294-1346 Lindverne left-hand bend palm 25 comes 10 goes 12
-change     1354-1478 Lindverne left-hand bend back 52 in 90 thumb 0 comes 20 goes 24
-# Beside the face both palms look at the audience; read, they looked at each other. In the lunge the left hand is offered, its palm to the front, where it was read turned away; the right one turns up too.
-change     1640-1878 Lindverne right-hand palm front+front+front+up fingers up+up+up+left by 0.88 comes 12 goes 12
-change     1640-1878 Lindverne left-hand palm front+front+front+up fingers up+up+up+right by 0.88 comes 12 goes 12
-change     1945-2062 Lindverne left-hand bend back 32 out 85 by 0.9 comes 11 goes 16
-change     1980-2036 Lindverne right-hand turn 35 out comes 16 goes 16
+change     1288-1350 Lindverne right-arm  turn -50 left comes 15 goes 14
+change     1290-1350 Lindverne right-hand palm up+up+up+front fingers left+left+left+left+down comes 14 goes 14
+change     1288-1350 Lindverne left-arm   turn 35 left comes 16 goes 14
+change     1288-1350 Lindverne left-arm   place front 0.17 up 0.015 comes 16 goes 14
+change     1290-1348 Lindverne left-hand  palm up+up+left fingers left+left+down comes 14 goes 14
+change     1354-1470 Lindverne left-hand  palm down+down+down+front fingers left+left+left+left+down comes 20 goes 20
+change     1354-1470 Lindverne left-hand  fingers fingers 6 8 spread 2 thumb 14 26 8 8 comes 18 goes 16
+change     1352-1466 Lindverne right-hand palm front+front+up fingers left+down+down comes 16 goes 16
+change     1352-1466 Lindverne right-hand fingers fingers 8 10 spread 4 thumb 55 6 4 4 comes 14 goes 14
+# Beside the face she shows the backs of two spread hands, the palms to herself. The arms turn in for it, as the wrists alone cannot, and the hands stay beside the face.
+change     1636-1882 Lindverne right-arm  turn -60 up comes 14 goes 14
+change     1636-1882 Lindverne left-arm   turn 60 up comes 14 goes 14
+change     1636-1882 Lindverne right-arm  place left 0.22 comes 14 goes 14
+change     1636-1882 Lindverne left-arm   place right 0.17 comes 14 goes 14
+change     1640-1878 Lindverne right-hand palm back+back+back+up fingers up+up+up+up+left by 0.88 comes 12 goes 12
+change     1640-1878 Lindverne left-hand  palm back+back+back+up fingers up+up+up+up+right by 0.88 comes 12 goes 12
+change     1941-2058 Lindverne left-hand  palm left+front fingers down+down+front comes 10 goes 16
+change     1941-2058 Lindverne right-hand palm front+front+left+up fingers left+down+down comes 10 goes 16
 
 # Where a hanging arm swings past the skirt it goes a little further out, as it went through the skirt and what hangs on it.
 change     1346-1382 Lindverne right-arm place own-right 0.09 comes 14 goes 16
