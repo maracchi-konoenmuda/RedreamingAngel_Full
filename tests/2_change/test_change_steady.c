@@ -1,0 +1,399 @@
+/* test_change_steady.c: has a dancer be steadied whose ways are full of small ripples that the test knows, and looks from outside whether these are gone, and nothing else is.
+ * In:     build/change.exe, and made-up dancers who go to one side with a hop on the way back, and whose arms go up and down again, all of it with ripples; in between they hold their pose. Others whose arms alone ripple, who bounce, and who stand on legs that are all but straight
+ * Out:    ends with 1 if anything is wrong */
+#define OWN_FOLDER "change_steady"
+#include "made_up_moves.h"
+
+/* ---- How they dance here ---- */
+
+enum { COMES = 275, WHOLE = 295, GOES = 485, GONE = 505 };           /* the change */
+enum { SETS_OFF = 300, ARRIVES = 370, HOLDS_FROM = 380, HOLDS_UNTIL = 410, TURNS_BACK = 420, IS_BACK = 490 };    /* she goes over, holds it, and goes back */
+enum { HOPS_AT = 440, HOPS_FOR = 14 };                               /* frames to either side */
+static const double GOES_OVER = 0.2, HOP = 0.04, HIPS_AT = 0.85, RIPPLES = 0.006, DRIFTS = 0.003;    /* m; a ripple goes so far to either side, and slowly she drifts so far besides */
+static double wave(int f, int frames) { return sin(2 * PI * f / frames); }
+static double over(int f) { return from_to(f, SETS_OFF, ARRIVES) - from_to(f, TURNS_BACK, IS_BACK); }
+static double hop(int f) { const double k = abs(f - HOPS_AT) < HOPS_FOR ? cos(PI / 2 * (f - HOPS_AT) / HOPS_FOR) : 0; return HOP * k * k; }
+static struct place hips_ripple(int who, int at)
+{
+    const int f = at + BEGINS;
+    (void)who;
+    return (struct place){ GOES_OVER * over(f) + RIPPLES * wave(f, 14) + DRIFTS * wave(f, 90), HIPS_AT + hop(f), 0.5 * RIPPLES * wave(f, 17) };
+}
+static double elbow_here(int f) { return 50 + 20 * over(f) + wave(f, 12); }    /* degrees */
+static double elbow_bone_here(int who, int moonlit, int at, int right) { (void)who; (void)moonlit; (void)right; return ELBOW_GOES * elbow_here(at + BEGINS) * PI / 180; }
+
+static struct turn back_is(int f) { return round_about((struct place){ 0.3, 1, 0 }, 8 * over(f) + 0.7 * wave(f, 14)); }
+
+/* In Moonlit her left upper arm has a movement of its own, turned further out in the room as if it kept clear of a skirt, and her forearm goes on borrowing its own. All ripples up to a bone, on top of each other, are less than what that bone may be turned elsewhere. */
+static int they_ripple(int who, int moonlit, int b, int at, struct turn *own)
+{
+    const int right = b >= OF_LEFT && b < SKIRT, of = right ? b - RIGHT : b, f = at + BEGINS;
+    const struct place y = { 0, 1, 0 }, z = { 0, 0, 1 };
+    if (b >= SKIRT) return 0;
+    if (of == SPINE1) *own = back_is(f);
+    else if (of == HEAD) *own = round_about((struct place){ 0.2, 1, 0 }, 10 * over(f) + 0.8 * wave(f, 13));
+    else if (of == UPPER_ARM) *own = then(built[b].turn, then(round_about(y, (right ? -1 : 1) * (25 * over(f) + 0.8 * wave(f, 13))), round_about(z, right ? 15 : 5)));
+    else if (of == FOREARM) *own = then(built[b].turn, round_about(z, elbow_here(f)));
+    else if (of == HAND) *own = then(built[b].turn, round_about((struct place){ 1, 0, 0 }, 10 * over(f) + wave(f, 11)));
+    else if (of == FINGER) *own = then(built[b].turn, round_about(z, 10 + 15 * over(f) + wave(f, 10)));
+    else return they_move(who, moonlit, b, at, own);
+    const struct turn hangs_on = then(back_is(f), built[CLAVICLE].round);
+    if (moonlit && b == UPPER_ARM) *own = then(undone(hangs_on), then(round_about(z, 10 + 15 * over(f)), then(hangs_on, *own)));
+    return MOVES;
+}
+
+/* ---- What is looked at ---- */
+
+static const double METRES = 0.01, DEGREES = 2, A_BIT = 1e-4;        /* what is asked for; and of a metre and of a degree what numbers in a file leave open */
+static const struct { int bone; double may; } STEADIED[] = {
+    { ALL, 1 }, { SPINE, 1 }, { SPINE1, 1 }, { SPINE2, 1 }, { NECK, 1 }, { HEAD, 1.25 }, { CLAVICLE, 1 }, { UPPER_ARM, 1.25 }, { FOREARM, 1.5 }, { HAND, 2 },
+    { CLAVICLE + RIGHT, 1 }, { UPPER_ARM + RIGHT, 1.25 }, { FOREARM + RIGHT, 1.5 }, { HAND + RIGHT, 2 },
+};
+static double apart(struct turn a, struct turn b) { const struct turn t = then(a, undone(b)); return 2 * atan2(sqrt(t.x * t.x + t.y * t.y + t.z * t.z), fabs(t.w)) * 180 / PI; }    /* degrees */
+static struct place is_at(const struct result *r, int outfit, int f, int bone) { const struct posed p = at_frame(r, ELDREDA, outfit, f); return p.at[bone]; }
+static struct turn round_of(const struct result *r, int outfit, int f, int bone) { const struct posed p = at_frame(r, ELDREDA, outfit, f); return p.round[bone]; }
+static struct turn own_of(const struct result *r, int outfit, int f, int bone) { const struct posed p = at_frame(r, ELDREDA, outfit, f); return p.own[bone]; }
+static double hips_x(const struct result *r, int outfit, int f) { return is_at(r, outfit, f, ALL).x; }
+
+/* How long the way of a bone is there and back: of its turn in the room, or, for a finger, on its hand; degrees. */
+static double turned_there_and_back(const struct result *r, int outfit, int bone, int from, int until)
+{
+    double all = 0;
+    for (int f = from + 1; f <= until; f++) {
+        const struct posed a = at_frame(r, ELDREDA, outfit, f - 1), b = at_frame(r, ELDREDA, outfit, f);
+        all += is_finger(bone) ? apart(b.own[bone], a.own[bone]) : apart(b.round[bone], a.round[bone]);
+    }
+    return all;
+}
+static double hips_there_and_back(const struct result *r, int outfit, int from, int until)    /* m */
+{
+    double all = 0;
+    for (int f = from + 1; f <= until; f++) all += fabs(hips_x(r, outfit, f) - hips_x(r, outfit, f - 1));
+    return all;
+}
+
+static void a_hold_is_still(const struct result *r, int outfit)
+{
+    static const int LOOKED_AT[] = { SPINE1, SPINE2, HEAD, UPPER_ARM, FOREARM, HAND, FINGER, UPPER_ARM + RIGHT, FOREARM + RIGHT, HAND + RIGHT, FINGER + RIGHT };
+    static const double MAY_DRIFT = 0.0025;                          /* m in half a second; by smoothness alone it would be 0.0044 */
+    double was = hips_there_and_back(&as_it_was, outfit, HOLDS_FROM, HOLDS_UNTIL), is = hips_there_and_back(r, outfit, HOLDS_FROM, HOLDS_UNTIL);
+    if (is >= was / 10) printf("  hips: %.4f m there and back, and before %.4f\n", is, was);
+    check(is < was / 10, "her hips stand still in a hold in which they went to and fro");
+    const double drifts = fabs(hips_x(r, outfit, HOLDS_UNTIL) - hips_x(r, outfit, HOLDS_FROM));
+    if (drifts > MAY_DRIFT) printf("  the hips drift by %.5f m\n", drifts);
+    check(drifts <= MAY_DRIFT, "and drift on by less than the ripples and the drift before had them");
+    int still = 1;
+    for (int i = 0; i < _countof(LOOKED_AT); i++) {
+        was = turned_there_and_back(&as_it_was, outfit, LOOKED_AT[i], HOLDS_FROM, HOLDS_UNTIL);
+        is = turned_there_and_back(r, outfit, LOOKED_AT[i], HOLDS_FROM, HOLDS_UNTIL);
+        if (is >= was / 10) { printf("  %s: %.3f degrees there and back, and before %.3f\n", built[LOOKED_AT[i]].name, is, was); still = 0; }
+    }
+    check(still, "and so do back, head, arms, hands and fingers");
+}
+
+static int half_way(const struct result *r, int outfit) { int f = SETS_OFF; while (f < ARRIVES && hips_x(r, outfit, f) < GOES_OVER / 2) f++; return f; }
+static void a_way_goes_straight_there(const struct result *r, int outfit)
+{
+    static const double TURNS_BACK_BY = 0.0002;                      /* m; less than anybody sees */
+    const double long_was = hips_there_and_back(&as_it_was, outfit, SETS_OFF, HOLDS_FROM), far_was = hips_x(&as_it_was, outfit, HOLDS_FROM) - hips_x(&as_it_was, outfit, SETS_OFF);
+    const double is_long = hips_there_and_back(r, outfit, SETS_OFF, HOLDS_FROM), is_far = hips_x(r, outfit, HOLDS_FROM) - hips_x(r, outfit, SETS_OFF), ends = hips_x(r, outfit, ARRIVES + 2);
+    if (is_long - is_far > TURNS_BACK_BY || fabs(ends - GOES_OVER) > METRES || abs(half_way(r, outfit) - (SETS_OFF + ARRIVES) / 2) > 1) printf("  %.4f m back on the way, and before %.4f; at its end at %.4f m, half way in frame %d\n", (is_long - is_far) / 2, (long_was - far_was) / 2, ends, half_way(r, outfit));
+    check(long_was - far_was > 20 * TURNS_BACK_BY, "before, she went back again and again on the way over");
+    check(is_long - is_far <= TURNS_BACK_BY, "now she goes there without once turning back");
+    check(fabs(ends - GOES_OVER) <= METRES && abs(half_way(r, outfit) - (SETS_OFF + ARRIVES) / 2) <= 1, "and gets there when she did");
+}
+
+/* No further than so many metres and degrees, but close to that somewhere, as there are ripples enough. */
+static void it_stays_near(const struct result *r, int outfit)
+{
+    double hips = 0, least_used = 1, fingers = 0;
+    int right = 1;
+    for (int f = COMES; f <= GONE; f++) hips = fmax(hips, length_of(moved_by(r, ELDREDA, outfit, f, ALL)));
+    for (int i = 0; i < _countof(STEADIED); i++) {
+        double most = 0;
+        for (int f = COMES; f <= GONE; f++) most = fmax(most, apart(round_of(r, outfit, f, STEADIED[i].bone), round_of(&as_it_was, outfit, f, STEADIED[i].bone)));
+        if (most > STEADIED[i].may * DEGREES + 0.01) { printf("  %s is turned %.3f degrees elsewhere\n", built[STEADIED[i].bone].name, most); right = 0; }
+        if (STEADIED[i].bone != ALL && STEADIED[i].bone != SPINE) least_used = fmin(least_used, most / (STEADIED[i].may * DEGREES));    /* these two have no ripples */
+    }
+    for (int side = 0; side < 2; side++) for (int k = FINGER; k <= KNUCKLE; k++) for (int f = COMES; f <= GONE; f++)
+        fingers = fmax(fingers, apart(own_of(r, outfit, f, k + side * RIGHT), own_of(&as_it_was, outfit, f, k + side * RIGHT)));
+    if (hips > METRES + A_BIT || hips < METRES / 2 || least_used < 0.2 || fingers > DEGREES + 0.01) printf("  hips %.5f m elsewhere, fingers %.3f degrees, and the bone that uses its room least %.2f of it\n", hips, fingers, least_used);
+    check(hips <= METRES + A_BIT && right, "she is nowhere further from where she was than was said, neither by metres nor by degrees");
+    check(fingers <= DEGREES + 0.01, "nor are her fingers on her hands");
+    check(hips > METRES / 2 && least_used >= 0.2, "and all that rippled is somewhere else than before");
+}
+
+/* m; a fifth of what is asked for, by which a swing may end elsewhere, and a bit */
+static const double STAYS_AS_HIGH = 0.0022;
+/* Where she is highest or, up: -1, lowest between these frames, and in the middle of which ones. */
+static double ends_at(const struct result *r, int outfit, int from, int until, double up, double *middle)
+{
+    static const double AS_HIGH = 0.0003;                            /* m; the highest frames lie so close to each other */
+    double top = -1;
+    int first = 0, last = 0;
+    for (int f = from; f <= until; f++) top = fmax(top, up * is_at(r, outfit, f, ALL).y);
+    for (int f = from; f <= until; f++) if (up * is_at(r, outfit, f, ALL).y > top - AS_HIGH) { if (!first) first = f; last = f; }
+    *middle = (first + last) / 2.0;
+    return up * top;
+}
+static void a_hop_stays(const struct result *r, int outfit)
+{
+    double at, top = ends_at(r, outfit, HOPS_AT - HOPS_FOR, HOPS_AT + HOPS_FOR, 1, &at);
+    if (fabs(top - HIPS_AT - HOP) > STAYS_AS_HIGH || fabs(at - HOPS_AT) > 1) printf("  the hop goes up to %.4f m, in frame %.1f\n", top, at);
+    check(fabs(top - HIPS_AT - HOP) <= STAYS_AS_HIGH, "a hop that is higher than the ripples stays as high");
+    check(fabs(at - HOPS_AT) <= 1, "and at its moment");
+}
+
+static void feet_stay(const struct result *r, int outfit)
+{
+    double most = 0, turned = 0;
+    for (int right = 0; right < 2; right++) for (int f = COMES; f <= GONE; f++) for (int b = FOOT; b <= TOE; b++) {
+        most = fmax(most, length_of(moved_by(r, ELDREDA, outfit, f, b + right * RIGHT)));
+        turned = fmax(turned, apart(round_of(r, outfit, f, b + right * RIGHT), round_of(&as_it_was, outfit, f, b + right * RIGHT)));
+    }
+    if (most > A_BIT || turned > 0.05) printf("  a foot is %.5f m elsewhere, and turned by %.3f degrees\n", most, turned);
+    check(most <= A_BIT && turned <= 0.05, "her feet are where they were, in each frame, and her legs bend for that");
+}
+
+static void small_bones_go_along(const struct result *r)
+{
+    double most = 0;
+    for (int right = 0; right < 2; right++) for (int f = WHOLE; f <= GOES; f++) {
+        const struct posed is = at_frame(r, ELDREDA, 0, f);
+        most = fmax(most, fabs(track_at(&r->dances[ELDREDA][0], 0, ELBOW + right * RIGHT, f - BEGINS)[1] - built[ELBOW + right * RIGHT].place.y - ELBOW_GOES * elbow_bends(&is, right) * PI / 180));
+    }
+    if (most > 0.0002) printf("  the small bone of an elbow is %.5f m off\n", most);
+    check(most <= 0.0002, "the small bones at her elbows go with them as they always do");
+}
+
+static void ripples_go(void)
+{
+    struct result r = changed("change 275-505 Eldreda hips,chest,head,arms steady 0.01 2 comes 20 goes 20\n", "steady");
+    for (int outfit = 0; outfit < 2; outfit++) {
+        a_hold_is_still(&r, outfit);
+        a_way_goes_straight_there(&r, outfit);
+        it_stays_near(&r, outfit);
+        a_hop_stays(&r, outfit);
+        feet_stay(&r, outfit);
+    }
+    small_bones_go_along(&r);
+    nothing_else_of(&r, ELDREDA, COMES, GONE, "outside of the change all is as it was, bit by bit, and in it nothing slides or jumps");
+    free_result(&r);
+}
+
+/* A line that sets in while she is on her way knows where she came from: with a free end there she would be steadied otherwise than by a line that begins before. */
+static void ends_are_not_free(void)
+{
+    enum { SETS_IN = 335, IS_THERE = 345, ENDS = 455, BEGINS_TO_GO = 445 };
+    static const double SAME_WAY = 0.002;                            /* m; a fifth of what is asked for */
+    struct result all = changed("change 275-505 Eldreda hips,chest,head,arms steady 0.01 2 comes 20 goes 20\n", "whole"), part = changed("change 335-455 Eldreda hips,chest,head,arms steady 0.01 2 comes 10 goes 10\n", "part");
+    double most = 0;
+    int at = 0;
+    for (int f = IS_THERE; f <= BEGINS_TO_GO; f++) { const double by = length_of(off(is_at(&part, 0, f, ALL), is_at(&all, 0, f, ALL))); if (by > most) { most = by; at = f; } }
+    if (most > SAME_WAY) printf("  her hips are %.4f m elsewhere in frame %d\n", most, at);
+    check(most <= SAME_WAY, "a line that begins and ends on the way steadies her as one does that goes on");
+    check(only_there(&part, ELDREDA, SETS_IN, ENDS), "and changes nothing beyond its ends");
+    free_result(&all);
+    free_result(&part);
+}
+
+/* A hand that goes elsewhere has her elbow bend otherwise in Moonlit than in the default outfit, from which the forearm is borrowed: also then what is seen may go no further. */
+static void lines_before_count(void)
+{
+    static const char GOES[] = "change 275-505 Eldreda left-arm place up 0.1 left 0.05 comes 20 goes 20\n";
+    char both_lines[256];
+    sprintf_s(both_lines, sizeof both_lines, "%schange 275-505 Eldreda arms steady 0 2 comes 20 goes 20\n", GOES);
+    struct result before = changed(GOES, "moved"), r = changed(both_lines, "moved-and-steady");
+    int right = 1;
+    for (int i = 0; i < _countof(STEADIED); i++) {
+        double most = 0;
+        for (int f = COMES; f <= GONE; f++) most = fmax(most, apart(round_of(&r, 1, f, STEADIED[i].bone), round_of(&before, 1, f, STEADIED[i].bone)));
+        if (most > STEADIED[i].may * DEGREES + 0.05) { printf("  %s is turned %.3f degrees elsewhere in Moonlit\n", built[STEADIED[i].bone].name, most); right = 0; }
+    }
+    check(right, "in Moonlit too an arm that another line has moved is steadied by no more than was said");
+    free_result(&before);
+    free_result(&r);
+}
+
+/* ---- A bounce ---- */
+
+enum { BOUNCE = 24, BOUNCES_FROM = 312, BOUNCES_UNTIL = 408 };       /* frames; four times, as to the beats of a song */
+static const double BOUNCE_UP = 0.03;                                /* m from low to top: not much more than ripples can have */
+static double bounce(int f) { return f > BOUNCES_FROM && f < BOUNCES_UNTIL ? BOUNCE_UP * (1 - cos(2 * PI * (f - BOUNCES_FROM) / BOUNCE)) / 2 : 0; }
+static struct place hips_bounce(int who, int at) { (void)who; return (struct place){ 0, HIPS_AT + bounce(at + BEGINS), 0 }; }
+static void dance_anew(struct place (*hips)(int who, int at), int (*moves)(int who, int moonlit, int b, int at, struct turn *own), double (*elbow)(int who, int moonlit, int at, int right))
+{
+    hips_go = hips;
+    danced = moves;
+    elbow_goes = elbow;
+    make_all();
+    free_result(&as_it_was);
+    as_it_was = read_result("movement", "6_characters_and_dance");
+}
+static void a_bounce_stays(void)
+{
+    int right = 1;
+    dance_anew(hips_bounce, they_move, elbow_bone_goes);
+    struct result r = changed("change 275-505 Eldreda hips steady 0.01 2 comes 20 goes 20\n", "bounce");
+    for (int k = 1; k < 2 * (BOUNCES_UNTIL - BOUNCES_FROM) / BOUNCE; k++) {    /* each top and each low between the first top and the last */
+        const int f = BOUNCES_FROM + k * BOUNCE / 2;
+        double at;
+        const double is = ends_at(&r, 0, f - BOUNCE / 4, f + BOUNCE / 4, k % 2 ? 1 : -1, &at);
+        if (fabs(is - HIPS_AT - bounce(f)) <= STAYS_AS_HIGH && fabs(at - f) <= 1) continue;
+        printf("  the bounce ends at %.4f m in frame %.1f, and before at %.4f in frame %d\n", is, at, HIPS_AT + bounce(f), f);
+        right = 0;
+    }
+    check(right, "a bounce that is but half as large again as ripples can be goes on as high and as low, when it did");
+    free_result(&r);
+}
+
+/* ---- Arms and head alone, which ripple as far as they may ---- */
+
+static int ripples_add_up;                                           /* whether each bone ripples so far on the one that it hangs on, and all at once; else each so far in the room */
+static double ripples_by(int bone)                                   /* degrees to either side: all but as far as it may be turned elsewhere */
+{
+    for (int i = 0; i < _countof(STEADIED); i++) if (STEADIED[i].bone == bone) return 0.95 * STEADIED[i].may * DEGREES;
+    return 0;
+}
+static double ripples_in_room(int of) { const int on = of == HAND ? FOREARM : of == FOREARM ? UPPER_ARM : CLAVICLE; return ripples_by(of) + (ripples_add_up && of != CLAVICLE && of != HEAD ? ripples_in_room(on) : 0); }
+static struct turn arm_in_room(int b, int at)                        /* as built, but with bent elbows, and rippling about one axis of the room */
+{
+    const struct place z = { 0, 0, 1 };
+    const int of = b >= OF_LEFT ? b - RIGHT : b;
+    if (of != HEAD && (of < CLAVICLE || of > HAND)) return built[b].round;
+    const struct turn bent = of == FOREARM ? then(built[b].round, round_about(z, 30)) : of == HAND ? then(then(built[built[b].parent].round, round_about(z, 30)), built[b].turn) : built[b].round;
+    return then(round_about(z, ripples_in_room(of) * wave(at, 14)), bent);
+}
+static int arms_ripple(int who, int moonlit, int b, int at, struct turn *own)
+{
+    const int of = b >= OF_LEFT && b < SKIRT ? b - RIGHT : b;
+    if (of < SPINE || b >= SKIRT || (of >= THIGH && of <= TOE)) return they_move(who, moonlit, b, at, own);
+    if (of != HEAD && (of < CLAVICLE || of > HAND)) return 0;
+    *own = then(undone(arm_in_room(built[b].parent, at)), arm_in_room(b, at));
+    return MOVES;
+}
+static double elbow_ripples(int who, int moonlit, int at, int right) { (void)who; (void)moonlit; (void)at; (void)right; return 0; }
+
+static struct result arms_steadied(int add_up, const char *into)
+{
+    ripples_add_up = add_up;
+    dance_anew(hips_are, arms_ripple, elbow_ripples);
+    return changed("change 275-505 Eldreda head,arms steady 0 2 comes 20 goes 20\n", into);
+}
+
+static void light_bones_may_go_further(void)
+{
+    static const double USED = 0.85;                                 /* of what it may; less than a share smaller would leave it */
+    static const int LIGHT[] = { HEAD, UPPER_ARM, FOREARM, HAND, UPPER_ARM + RIGHT, FOREARM + RIGHT, HAND + RIGHT };
+    struct result r = arms_steadied(0, "shares");
+    int right = 1;
+    for (int i = 0; i < _countof(LIGHT); i++) {
+        double most = 0;
+        const double may = ripples_by(LIGHT[i]) / 0.95;
+        for (int f = WHOLE; f <= GOES; f++) most = fmax(most, apart(round_of(&r, 0, f, LIGHT[i]), round_of(&as_it_was, 0, f, LIGHT[i])));
+        if (most < USED * may || most > may + 0.01) { printf("  %s is turned %.2f degrees elsewhere, and may be by %.2f\n", built[LIGHT[i]].name, most, may); right = 0; }
+    }
+    check(right, "head, upper arm, forearm and hand lose larger ripples than a chest may have, each by its share");
+    free_result(&r);
+}
+
+/* A hand is where the arm takes it, each bone of which is turned elsewhere by no more than it may be: were an arm steadied as it hangs on the chest, what is off there would be added once more at each joint. */
+static void nothing_adds_up(void)
+{
+    static const int CHAIN[] = { UPPER_ARM, FOREARM, HAND };
+    struct result r = arms_steadied(1, "arms");
+    double worst = 0, may = 0;
+    const struct posed any = at_frame(&as_it_was, ELDREDA, 0, WHOLE);
+    for (int k = 0; k < _countof(CHAIN); k++) {                      /* what a bone is off carries the next one along */
+        const int carries = k ? CHAIN[k - 1] : CLAVICLE;
+        may += length_of(off(any.at[CHAIN[k]], any.at[carries])) * 2 * sin(ripples_by(carries) / 0.95 * PI / 360);
+    }
+    for (int outfit = 0; outfit < 2; outfit++) for (int right = 0; right < 2; right++) for (int f = COMES; f <= GONE; f++) worst = fmax(worst, length_of(moved_by(&r, ELDREDA, outfit, f, HAND + right * RIGHT)));
+    if (worst > may) printf("  a hand is %.4f m elsewhere, and may be by %.4f\n", worst, may);
+    check(worst <= may && worst > may / 3, "a hand is no further from where it was than its bones, each by itself, allow");
+    free_result(&r);
+}
+
+/* ---- Legs that are all but straight ---- */
+
+enum { STRAIGHT_FROM = 378, STRAIGHT_UNTIL = 412 };                  /* between her steps she sways to both sides over legs that stay as long: so her hips go down a little to each side, by less than a ripple */
+static double sinks(int f) { return from_to(f, 280, 300) - from_to(f, 365, STRAIGHT_FROM) + from_to(f, STRAIGHT_UNTIL, 425) - from_to(f, 485, 503); }    /* while she steps, as her legs are too short for that */
+static struct place hips_high(int who, int at)
+{
+    static const double SWAYS = 0.12, LEGS = 0.797, HIP_DOWN = 0.05, SINKS = 0.07;    /* m; a leg is 0.8 long, and so bent by 10 degrees */
+    const int f = at + BEGINS;
+    const double aside = f > STRAIGHT_FROM && f < STRAIGHT_UNTIL ? SWAYS * wave(f - STRAIGHT_FROM, STRAIGHT_UNTIL - STRAIGHT_FROM) : 0;
+    return (struct place){ hips_are(who, at).x + aside, 0.1 + HIP_DOWN + sqrt(LEGS * LEGS - aside * aside) - SINKS * sinks(f), 0 };
+}
+static double knee_jolts(const struct result *r, int f, int right)    /* degrees: by how much the knee's way from one frame to the next differs from the way before that */
+{
+    const struct posed a = at_frame(r, ELDREDA, 0, f - 1), b = at_frame(r, ELDREDA, 0, f), c = at_frame(r, ELDREDA, 0, f + 1);
+    return fabs(knee_bends(&c, right) - 2 * knee_bends(&b, right) + knee_bends(&a, right));
+}
+static void no_knee_snaps(void)
+{
+    static const double IS_BENT = 19, SOME = 0.3, NO_SNAP = 1;       /* degrees: from where on a knee may get straighter than it was; what may be left open; and what nobody sees */
+    dance_anew(hips_high, they_move, elbow_bone_goes);
+    struct result r = changed("change 275-505 Eldreda hips steady 0.01 2 comes 20 goes 20\n", "knees");
+    double jolts = 0, jolted = 0, straighter = 0;
+    for (int right = 0; right < 2; right++) for (int f = STRAIGHT_FROM; f <= STRAIGHT_UNTIL; f++) {
+        const struct posed is = at_frame(&r, ELDREDA, 0, f), was = at_frame(&as_it_was, ELDREDA, 0, f);
+        jolts = fmax(jolts, knee_jolts(&r, f, right));
+        jolted = fmax(jolted, knee_jolts(&as_it_was, f, right));
+        straighter = fmax(straighter, fmin(knee_bends(&was, right), IS_BENT) - knee_bends(&is, right));
+    }
+    if (jolts > jolted + NO_SNAP || straighter > SOME) printf("  a knee jolts by %.2f degrees, and before by %.2f; it is straighter by %.2f\n", jolts, jolted, straighter);
+    check(straighter <= SOME, "a leg that is all but straight gets no straighter");
+    check(jolts <= jolted + NO_SNAP, "and its knee does not snap");
+    free_result(&r);
+}
+
+/* ---- Only some parts, and what cannot be ---- */
+
+static void only_what_is_asked_for(void)
+{
+    struct result r = changed("change 275-505 Eldreda chest steady 0.01 2 comes 20 goes 20\n", "chest");
+    double hips = 0, arms = 0, hands = 0;
+    for (int f = COMES; f <= GONE; f++) {
+        const struct posed is = at_frame(&r, ELDREDA, 0, f), was = at_frame(&as_it_was, ELDREDA, 0, f);
+        hips = fmax(hips, length_of(off(is.at[ALL], was.at[ALL])));
+        for (int b = CLAVICLE; b <= HAND; b++) arms = fmax(arms, apart(is.own[b], was.own[b]));
+        hands = fmax(hands, length_of(off(is.at[HAND], was.at[HAND])));
+    }
+    check(hips == 0 && arms == 0 && hands > 0.002, "a chest that is steadied alone takes the arms along, and leaves the hips");
+    free_result(&r);
+    r = changed("change 275-505 Eldreda hips,chest,head,arms steady 0 0\n", "nothing");
+    check(same_dances(&r, &as_it_was), "by 0 metres and 0 degrees nothing changes, not a bit");
+    free_result(&r);
+}
+
+static void what_cannot_be(void)
+{
+    check(refused("change 290-480 Eldreda hips steady\n", "steady needs") && refused("change 290-480 Eldreda hips steady 0.01\n", "steady needs") && refused("change 290-480 Eldreda hips steady 0.01 2 3\n", "steady needs") && refused("change 290-480 Eldreda hips steady much 2\n", "steady needs"), "steady wants two numbers, and no more");
+    check(refused("change 290-480 Eldreda hips steady 0.06 2\n", "steady needs") && refused("change 290-480 Eldreda hips steady -0.01 2\n", "steady needs"), "her hips go no further than 5 cm for it");
+    check(refused("change 290-480 Eldreda hips steady 0.01 11\n", "steady needs") && refused("change 290-480 Eldreda hips steady 0.01 -1\n", "steady needs"), "and no bone is turned by more than 10 degrees");
+    check(refused("change 290-480 Eldreda body steady 0.01 2\n", "not for legs and feet") && refused("change 290-480 Eldreda hips,left-leg steady 0.01 2\n", "not for legs and feet") && refused("change 290-480 Eldreda feet steady 0.01 2\n", "takes a foot with its leg"), "legs and feet are not steadied, and it says why");
+}
+
+int main(void)
+{
+    setvbuf(stdout, NULL, _IONBF, 0);
+    hips_turn = 0;
+    hips_go = hips_ripple;
+    danced = they_ripple;
+    elbow_goes = elbow_bone_here;
+    make_all();
+    as_it_was = read_result("movement", "6_characters_and_dance");
+    ripples_go();
+    only_what_is_asked_for();
+    what_cannot_be();
+    ends_are_not_free();
+    lines_before_count();
+    a_bounce_stays();
+    light_bones_may_go_further();
+    nothing_adds_up();
+    no_knee_snaps();
+    free_result(&as_it_was);
+    printf("%d right, %d wrong\n", passed, failed);
+    return failed != 0;
+}

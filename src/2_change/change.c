@@ -84,7 +84,7 @@ static bool carry_out(struct worked *w, int dancer, int outfit, const struct ask
     int first = a->when.all.first - hull.first;
     struct moves was, to;
     struct change c = { .text = all.text, .line = a->line, .kind = a->kind, .when = *when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .was = &was, .to = &to,
-                        .waits = room_for(w->body.s.count, sizeof *c.waits), .sources = sources, .dancer = dancer, .outfit = outfit, .all = &w->goes, .all_first = hull.first, .told = told, .told_room = TOLD };
+                        .waits = room_for(w->body.s.count, sizeof *c.waits), .sources = sources, .dancer = dancer, .outfit = outfit, .all = &w->goes, .all_first = hull.first, .all_in_default = &works[dancer][0].goes, .told = told, .told_room = TOLD };
     moves_copy(&w->goes, first, c.count, &was);
     moves_copy(&was, 0, c.count, &to);
     moves_copy(&was, 0, c.count, goes);
@@ -170,7 +170,7 @@ static bool nothing_too_fast(char *why)
     return refuse(why, "line %d: %s. The least that is none: comes %d goes %d", a->line->line, jumps, least[WHERE_IT_COMES], least[WHERE_IT_GOES]);
 }
 
-static void work_on(int dancer, int outfit)
+static void begin_work(int dancer, int outfit)
 {
     struct worked *w = &works[dancer][outfit];
     w->right = true;
@@ -179,7 +179,18 @@ static void work_on(int dancer, int outfit)
     w->small_ones = small_learn(&w->body);
     body_take(&w->body, hull.first - all.begins, hull.last - hull.first + 1, &w->was);
     moves_copy(&w->was, 0, w->was.frames, &w->goes);
-    for (int k = 0; k < asked_count && w->right; k++) if ((asked[k].line->who >> dancer & 1) && asked[k].line->by != 0) w->right = make_one(w, dancer, outfit, k);
+}
+
+/* Line by line, and for each the default outfit last: while another is worked on it is still as the line found it. */
+static void work_on(int dancer)
+{
+    struct worked *w = works[dancer];
+    const int outfits = all.dancers[dancer].outfits;
+    for (int o = 0; o < outfits; o++) begin_work(dancer, o);
+    for (int k = 0; k < asked_count && w->used; k++) {
+        if (!(asked[k].line->who >> dancer & 1) || asked[k].line->by == 0) continue;
+        for (int o = outfits - 1; o >= 0; o--) if (w[o].right) w[o].right = make_one(&w[o], dancer, o, k);
+    }
 }
 
 /* What is as before to the last bit is not written at all; so a bone that stood still goes on doing so. */
@@ -219,7 +230,7 @@ static bool work_all(char *why)
     }
     /* The dances themselves stay as they are until all is worked out: so whoever takes a move from another takes it as it was before any change. */
 #pragma omp parallel for schedule(dynamic, 1)
-    for (one = 0; one < dancers * OUTFITS; one++) if (one % OUTFITS < all.dancers[one / OUTFITS].outfits) work_on(one / OUTFITS, one % OUTFITS);
+    for (one = 0; one < dancers; one++) work_on(one);
     for (int i = 0; i < dancers; i++) for (int o = 0; o < all.dancers[i].outfits; o++) if (!works[i][o].right && !works[i][o].is_too_fast) return refuse(why, "%s", works[i][o].why);
     if (!nothing_too_fast(why)) return false;
     for (int i = 0; i < dancers; i++) for (int o = 0; o < all.dancers[i].outfits; o++) if (!store(&works[i][o], o > 0, why)) return false;

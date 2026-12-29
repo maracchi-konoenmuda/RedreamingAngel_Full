@@ -26,7 +26,8 @@ static struct place foot_is(int right, int f)                       /* her ankle
     double there = from_to(f, STEPS[right][0].from, STEPS[right][0].until), home = from_to(f, STEPS[right][1].from, STEPS[right][1].until), high = sin(PI * there) + sin(PI * home);
     return (struct place){ (right ? 0.1 : -0.1) + STEP * (there - home), 0.1 + FOOT_UP * high * high, 0 };
 }
-static double yaw(int f) { return 15 * sin(0.03 * f); }              /* degrees, of her hips */
+static double hips_turn = 15;                                        /* degrees to either side; a test may set it */
+static double yaw(int f) { return hips_turn * sin(0.03 * f); }       /* degrees, of her hips */
 static struct turn faces(double degrees) { return round_about((struct place){ 0, 1, 0 }, degrees); }
 static struct place hips_are(int who, int f)
 {
@@ -50,7 +51,7 @@ static int they_move(int who, int moonlit, int b, int at, struct turn *own)
     else if (of == HAND) *own = then(built[b].turn, round_about((struct place){ 1, 0, 0 }, 10 * sin(0.05 * f)));
     else if (of >= THIGH && of <= FOOT) {
         struct turn hips = faces(yaw(f));
-        struct place ankle = foot_is(right, f), hip = sum(hips_are(who, at), turned_by(hips, (struct place){ right ? 0.1 : -0.1, -0.05, 0 })), way = off(ankle, hip), ahead = turned_by(hips, (struct place){ 0, 0, 1 });
+        struct place ankle = foot_is(right, f), hip = sum(hips_go(who, at), turned_by(hips, (struct place){ right ? 0.1 : -0.1, -0.05, 0 })), way = off(ankle, hip), ahead = turned_by(hips, (struct place){ 0, 0, 1 });
         double length = length_of(way), aside = sqrt(0.16 - length * length / 4);    /* both halves of a leg are 0.4 m long */
         way = one_long(way);
         ahead = one_long(off(ahead, by(way, times_each(ahead, way))));
