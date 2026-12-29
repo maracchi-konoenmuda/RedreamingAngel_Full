@@ -5,27 +5,33 @@
 import sys,os; HERE=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.dirname(HERE); S=REPO+"/build/film"; sys.path.insert(0,HERE); os.makedirs(S,exist_ok=True)
 import subprocess,sys,os,time,threading
 import numpy as np
-MAIN,OUT=sys.argv[1:3]; N=5915; P=3; W,H=1920,1080; LOW=0x4000; CAM=np.load(S+"/cam.npy")
+MAIN,OUT=sys.argv[1:3]; N=5915; P=3; W,H=1920,1080; LOW=0x4000; from shots import build,stage_at,fr; CAM,NOTES=build(np.load(S+"/joints.npz")); print([x for x in NOTES if "BLOCK" in x or "widened" in x or "jump" in x])
 bad=[];fail=[]
+F1,F2=fr("33.1"),fr("57.1")
+def white(i,px):
+    w=max(1-i/30,(i-(N-40))/38,*[.65*(1-(i-f)/14)**2 if 0<=i-f<14 else 0 for f in(F1,F2)])
+    if w<=0: return px
+    v=np.frombuffer(px,np.uint8).astype(np.float32); return (v+(255-v)*min(w,1)).astype(np.uint8).tobytes()
 def part(k):
   try:
     a,b=N*k//P,N*(k+1)//P; d=f"{S}/cut/{k}"; os.makedirs(d,exist_ok=True)
     L=["0 size 1920 1080","0 key F5","0 key H","0 key V","1 key F6"]
     for i in range(a,b):
+        if i==a or stage_at(i)!=stage_at(i-1): L.append("%.9f stage %f %f %f"%((1+i/60,)+stage_at(i)))
         L.append("%.9f lens %s"%(1+i/60," ".join("%.5f"%v for v in CAM[i])))
         L.append("%.9f picture p%05d"%(1+i/60,i))
         if i in(a,b-1): L.append("%.9f write"%(1+i/60))
     open(f"{d}.txt","w").write("\n".join(L)+"\n")
     v=subprocess.Popen([REPO+"/build/RedreamingAngel.exe","--hidden",f"{d}.txt","--out",d,"--data",MAIN+"/data"],cwd=MAIN,creationflags=LOW)
     e=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgr24","-s",f"{W}x{H}","-r","60","-i","-",
-      "-vf","vflip,"+(("fade=t=in:s=0:n=24," if k==0 else "")+("fade=t=out:s=%d:n=24,"%(b-a-24) if k==P-1 else ""))+"scale=out_color_matrix=bt709:out_range=tv,format=yuv420p","-c:v","libx264","-preset","medium","-crf","15","-threads","5",
+      "-filter_complex","vflip,format=gbrp,split[a][b];[b]gblur=sigma=16[c];[a][c]blend=all_mode=lighten:all_opacity=0.28,eq=saturation=1.05,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p","-c:v","libx264","-preset","medium","-crf","15","-threads","5",
       "-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-color_range","tv",f"{d}.mp4"],stdin=subprocess.PIPE,creationflags=LOW)
     first=None
     for i in range(a,b):
         f,n=f"{d}/p{i:05d}.bmp",f"{d}/p{i+1:05d}.bmp"
         while not (os.path.exists(n) or v.poll() is not None): time.sleep(.005)
         data=open(f,"rb").read(); assert len(data)==54+W*H*3,(f,len(data))
-        os.remove(f); e.stdin.write(memoryview(data)[54:])
+        os.remove(f); e.stdin.write(white(i,memoryview(data)[54:]))
         if False:
             q=np.frombuffer(data,np.uint8,offset=54).reshape(H,W,3)
             s=np.concatenate([q[:12].reshape(-1),q[-12:].reshape(-1),q[:,:12].reshape(-1),q[:,-12:].reshape(-1)]).astype(np.int16)
