@@ -106,7 +106,7 @@ static double wrist_bent(const struct shots *s, const struct shot *shot, int sid
     return acos(limit(inner(was, is), -1, 1));
 }
 
-/* m, in each frame: how deep a forearm or a hand is in her as they lie now. */
+/* m, in each frame: how deep a forearm or a hand is in her as they lie now, besides what her chest gives there. */
 static void deep_now(struct shots *s, double (*deep)[SIDES])
 {
     shots_find_within(s, NULL);

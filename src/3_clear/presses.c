@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* m, how deep an arm may be in her: skin on skin; an upper arm where hardly any of what it is in is her chest, near where it hangs on her; and one in her chest itself, as in her own clips. */
+/* m, how deep an arm may be in her, a forearm or a hand besides what her chest gives there: skin on skin; an upper arm where hardly any of what it is in is her chest, near where it hangs on her; and one in her chest itself, as in her own clips. */
 static const double MAY_TOUCH = 0.001, MAY_TOUCH_SIDE = 0.017, MAY_BE_IN = 0.03, HARDLY_ANY = 0.3;
 static const double MAY_PRESS = 0.01;                        /* m; and so an upper arm in a side that can still turn */
 static const double FROM_THE_SIDE = 0.5;                     /* of 1: to what comes more from the side a forearm's side does not give way, or the two would be pushed into one another */

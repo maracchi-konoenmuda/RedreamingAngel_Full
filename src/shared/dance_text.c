@@ -22,7 +22,7 @@ static const float FARTHEST_MARK = 100;               /* m; far beyond the floor
 enum { MOST_BEATS = 32, MOST_BARS = 1000 };           /* in a bar, and in a song of an hour */
 enum { MOST_OUTLINES = 64 };                          /* in a picture of a video; far more than dancers */
 static const double LARGEST = 10;                     /* times that a studio may be laid out on the stage */
-static const double HIGHEST_FOOT = 2, MOST_SHOULDERS = 45, FARTHEST_ELSEWHERE = 1;    /* m, degrees, m; nobody lifts a foot or a shoulder so far, and who goes further off dances another dance */
+static const double HIGHEST_FOOT = 2, MOST_SHOULDERS = 45, FARTHEST_ELSEWHERE = 1, MOST_CHEST_GIVES = 0.06;    /* m, degrees, m, m; nobody lifts a foot or a shoulder so far, who goes further off dances another dance, and deeper than half of what is soft of a chest an arm would lie on her ribs */
 
 const char *const OUTFIT_NAMES[OUTFITS] = { "default outfit", "Moonlit" };
 
@@ -264,6 +264,13 @@ static void take_shoulders(const char *said)
     text.dancers[text.dancer_count - 1].shoulders = (float)one_number(said, -MOST_SHOULDERS, MOST_SHOULDERS, "shoulders needs by how many degrees they are to go higher, up to 45.");
 }
 
+static void take_chest_gives(const char *said)
+{
+    static const char NEEDED[] = "chest-gives needs how many metres deep an arm of hers may press into her chest, up to 0.06.";
+    if (text.dancers[text.dancer_count - 1].chest_gives > 0) wrong("this dancer has a line \"chest-gives\" already.");
+    text.dancers[text.dancer_count - 1].chest_gives = (float)one_number(said, 0, MOST_CHEST_GIVES, NEEDED);
+}
+
 static bool find_whose(void)
 {
     for (int i = 0; i < text.reach_count; i++) {
@@ -277,7 +284,7 @@ static bool find_whose(void)
 
 static const struct { const char *word; void (*take)(const char *said); } OF_DANCER[] = {
     { "lost", take_lost }, { "foot", take_foot }, { "reach", take_reach }, { "shoulders", take_shoulders },
-    { "elsewhere", take_elsewhere },
+    { "elsewhere", take_elsewhere }, { "chest-gives", take_chest_gives },
 };
 static int looked_up(const char *word)    /* which of these it is, or as many as there are */
 {

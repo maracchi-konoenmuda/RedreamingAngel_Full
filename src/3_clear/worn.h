@@ -17,6 +17,7 @@ struct worn {
     struct spot mark;
     int first, count;                        /* of the dance: the frames that are looked at */
     int pelvis;
+    double chest_gives;                      /* m; so deep a forearm or a hand may press into her chest: the review room shows it pressed in there */
     struct arm_bones arms[SIDES];
     struct skin arm_skin, clothes_skin;
     bool *of_hand;                           /* of each point of arm_skin */

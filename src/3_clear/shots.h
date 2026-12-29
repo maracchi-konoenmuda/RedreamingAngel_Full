@@ -21,9 +21,8 @@ struct shot {                                                /* one frame */
     struct giving wished[SIDES], set[SIDES];                 /* with which giving her chest lies in the pose and the body now: as it was asked for, and as far as that may go */
     bool is_set, is_asked;                                   /* whether it lies so at all; whether found is that of this, as long as it does */
     int found_count, found_room;
-    struct within *found;                                    /* all points of her arms that are in her */
+    struct within *found;                                    /* all points of her arms that are in her; how far, is besides what her chest gives there */
 };
-static const double NEAR_ENOUGH = 0.07;                      /* m; further from her surface nothing is taken for in her */
 struct shots {
     struct worn *w;
     const struct character *her;
@@ -51,6 +50,11 @@ bool shots_begin(struct shots *shots, struct worn *worn, const struct own_clips 
 void shots_end(struct shots *shots);
 struct at_work work_begin(const struct shots *shots);
 void work_end(struct at_work *work);
+
+/* m; so far from her surface it is asked what is in her. */
+double looks_within(const struct shots *shots);
+/* m; how deep an arm is in her there, far from her surface by that triangle, besides what her chest gives way to a forearm or a hand when she is drawn. 0 if it is so far that it is on another side of her. */
+double still_in(const struct shots *shots, double far, int triangle, bool is_upper);
 
 struct vec bone_in(const struct pose *pose, int bone);       /* where it is in the room */
 void shot_place_again(const struct shots *shots, struct shot *shot, struct at_work *work, int first);    /* the bones that are marked and what hangs on them; first: of these */

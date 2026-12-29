@@ -128,6 +128,14 @@ struct ahead_of shot_seen(const struct shots *s, const struct pose *pose)
     return (struct ahead_of){ bone_in(pose, s->spine), turn_vec(spine, s->aside), turn_vec(spine, s->up), turn_vec(spine, s->ahead) };
 }
 
+static const double NEAR_ENOUGH = 0.07;                      /* m; what is further in her than that, besides what her chest gives there, is on another side of her, or belongs there */
+double looks_within(const struct shots *s) { return NEAR_ENOUGH + s->w->chest_gives; }
+double still_in(const struct shots *s, double far, int triangle, bool is_upper)
+{
+    const double left = far - (is_upper ? 0 : s->w->chest_gives * s->of_chest[triangle]);
+    return left > NEAR_ENOUGH ? 0 : left;
+}
+
 static void take_answers(const struct shots *s, struct shot *shot, const int *triangles)
 {
     static const double ON_IT = 1e-5;                        /* m; there it has no way out */
@@ -139,6 +147,7 @@ static void take_answers(const struct shots *s, struct shot *shot, const int *tr
         if (triangles[i] == NOT_IN_HER) continue;
         struct within p = { point_is_of(&s->arms.points[i], LEFT) ? LEFT : RIGHT, i, exactly(shot->arms[i]) };
         p.near_by = in_body_nearest(&s->body, shot->body, p.place, triangles[i]);
+        p.near_by.far = still_in(s, p.near_by.far, triangles[i], s->is_upper[i]);
         if (p.near_by.far >= ON_IT) shot->found[shot->found_count++] = p;
     }
     shot->is_asked = true;
@@ -153,7 +162,7 @@ void shots_find_within(struct shots *s, const bool *wanted)
         s->poses[count] = (struct in_pose){ shot->body, shot->arms, shot_seen(s, &shot->pose) };
         s->asked[count++] = f;
     }
-    in_body_ask(&s->body, arms, NEAR_ENOUGH, s->poses, count, s->triangles);
+    in_body_ask(&s->body, arms, looks_within(s), s->poses, count, s->triangles);
 #pragma omp parallel for schedule(dynamic, 4)
     for (i = 0; i < count; i++) take_answers(s, &s->of[s->asked[i]], &s->triangles[(size_t)i * arms]);
 }

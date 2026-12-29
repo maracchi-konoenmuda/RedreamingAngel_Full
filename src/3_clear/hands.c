@@ -125,13 +125,13 @@ static void try_ways(struct shots *s, struct coming *c)
             free(all);
             work_end(&k);
         }
-        in_body_ask(&s->body, each, NEAR_ENOUGH, poses, now, triangles);
+        in_body_ask(&s->body, each, looks_within(s), poses, now, triangles);
 #pragma omp parallel for schedule(dynamic, 1)
         for (f = 0; f < now; f++) for (int i = 0; i < each; i++) {
             size_t at = (size_t)f * each + i;
             if (triangles[at] == NOT_IN_HER) continue;
             float *in = &c->in[(size_t)(from + f) * SIDES + (point_is_of(&s->arms.points[points[i % count]], LEFT) ? LEFT : RIGHT)][i / count];
-            *in = fmaxf(*in, (float)in_body_nearest(&s->body, poses[f].body, exactly(places[at]), triangles[at]).far);
+            *in = fmaxf(*in, (float)still_in(s, in_body_nearest(&s->body, poses[f].body, exactly(places[at]), triangles[at]).far, triangles[at], false));
         }
     }
     free(points);

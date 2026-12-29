@@ -30,6 +30,7 @@ static bool wear_all(int dancer, struct frames of, char *why)
         struct dance *borrows = o + 1 < d->outfits ? &d->dances[o + 1] : NULL;
         if (!worn_begin(&worns[dancer][o], &d->characters[o], &d->dances[o], borrows, (struct spot){ d->text->mark_x, d->text->mark_z, 0 }, of, because)) return refuse(why, "%s, %s: %s", d->text->name, OUTFIT_NAMES[o], because);
     }
+    for (int o = 0; o < d->outfits; o++) worns[dancer][o].chest_gives = d->text->chest_gives;
     return true;
 }
 
@@ -157,7 +158,9 @@ static void tell_in(const struct dancer *d, int outfit, const struct went_along 
         any_end |= at_end[f];
         if (!at_end[f]) most = fmax(most, deepest(w, f));
     }
-    printf("  %s, %s: a forearm or hand was up to %.1f mm deep in her as she is drawn, and is %.1f now%s\n", who, OUTFIT_NAMES[outfit], w->was_in * 1000, most * 1000, any_end ? ", but for where the section begins or ends" : "");
+    printf("  %s, %s: a forearm or hand was up to %.1f mm deep in her as she is drawn, and is %.1f now%s", who, OUTFIT_NAMES[outfit], w->was_in * 1000, most * 1000, any_end ? ", but for where the section begins or ends" : "");
+    if (d->text->chest_gives > 0) printf("; besides the %.0f mm that her chest gives", d->text->chest_gives * 1000);
+    printf("\n");
     while (next_run(there, count, &run)) {
         double deep = 0;
         bool all_at_end = true, any_held = false;

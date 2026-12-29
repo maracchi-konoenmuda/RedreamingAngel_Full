@@ -358,6 +358,35 @@ static void a_hand_comes_ahead(void)
     free_result(&r); free_result(&arms);
 }
 
+/* A chest that gives way when she is drawn: the arm comes out only as far as it is deeper than that. */
+static double comes_out_by(const struct result *r, double *is)    /* m; the hand, where it does so least */
+{
+    double least = 1;
+    for (int f = 340; f < 380; f++) { struct posed a = pose(&as_it_was, ELDREDA, 0, f), b = pose(r, ELDREDA, 0, f); least = min(least, length_of(off(b.at[HAND], a.at[HAND]))); }
+    *is = most_in(r, 0, in_chest, SLEEVES);
+    return least;
+}
+static void a_chest_gives(void)
+{
+    double is, is_by_20;
+    they_dance_so(ELDREDA, 0, DEEP_IN_HER, 300, 420, HER_CLIPS_ARE);
+    check(run_on("dance.txt", "", "--chest Two", "gives-0") == 0 && !strstr(said, "that her chest gives"), "a forearm is deep in a chest that does not give way");
+    struct result r = carried("gives-0");
+    const double by = comes_out_by(&r, &is);
+    free_result(&r);
+    they_dance_so(ELDREDA, 0, DEEP_IN_HER, 300, 420, "chest-gives 0.02\n" HER_CLIPS_ARE);
+    check(run_on("dance.txt", "", "--chest Two", "gives-20") == 0 && strstr(said, "besides the 20 mm that her chest gives"), "in one that gives way by 2 cm, and it says so");
+    r = carried("gives-20");
+    const double by_20 = comes_out_by(&r, &is_by_20);
+    free_result(&r);
+    printf("  the hand comes out by %.4f m, and by %.4f if her chest gives; the forearm stays %.4f m deep, and %.4f\n", by, by_20, is, is_by_20);
+    check(by_20 < by - 0.005 && is_by_20 > is + 0.005 && is_by_20 < 0.02 + 0.0045, "the hand comes out by so much less, and the arm stays no deeper than her chest gives and may be pressed besides");
+    write_all(ELDREDA, "chest-gives 0.07\n" HER_CLIPS_ARE);
+    check(run_on("dance.txt", "", "--chest Two", "refused") && strstr(said, "up to 0.06"), "no chest gives way by 7 cm");
+    write_all(ELDREDA, "chest-gives 0.02\nchest-gives 0.03\n" HER_CLIPS_ARE);
+    check(run_on("dance.txt", "", "--chest Two", "refused") && strstr(said, "already"), "and it is said only once");
+}
+
 /* The dance beyond the section has the arm in her, so the section's last frames have to go over into that. */
 static void it_says_where_one_is_still_in_her(void)
 {
@@ -457,6 +486,7 @@ int main(void)
     it_gives_way();
     an_elbow_goes_out();
     a_hand_comes_ahead();
+    a_chest_gives();
     it_says_where_one_is_still_in_her();
     a_hand_that_is_held_stays();
     a_cuff_too();
