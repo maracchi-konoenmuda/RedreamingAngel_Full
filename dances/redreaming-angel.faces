@@ -271,34 +271,64 @@ dancer       Dracaene
   blink    905 1117 1272 1461 1618 1836 1998
   shut     2158-2190 8 10 14
 
-# ---- Pre-chorus 1 and Build 1, in beats; beat 0 is the first of bar 29 ----
+# ---- Pre-chorus 1, in frames of the timeline ----
 #   from-before   in so many frames it comes out of the face before the part
 #   into-after    and goes into the one after it. Of two parts side by side only one can go over into the other's face
-part         2221-2885
+# Up out of the bow, apart, and Lindverne to the front; the arms fly out twice, two of them spin round, and all three point at their cheeks.
+part         2221-2591
+counts       frames
+under        MC_Idle_Loop 2221
+from-before  27
+lids         0.12
+dancer       Eldreda
+  comes    18
+  face     2221   soft
+  face     2286   calm
+  face     2322   proud
+  face     2384   soft
+  face     2416   proud
+  face     2476   keen
+  face     2516   calm
+  face     2550   warm
+  blink    2242 2302 2388 2484 2544
+dancer       Lindverne
+  comes    18
+  face     2221   glad-l
+  face     2278   bright
+  face     2298   laughs-l
+  face     2330   tender
+  face     2382   smirk
+  face     2412   glad-l
+  face     2480   bright
+  face     2546   laughs-l
+  blink    2248 2296 2376 2470 2540
+dancer       Dracaene
+  comes    18
+  face     2221   tender
+  face     2262   sweet
+  face     2310   knowing
+  face     2384   innocent
+  face     2420   sweet
+  face     2476   innocent
+  face     2546   sweeter
+  blink    2238 2292 2380 2492 2548
+
+# ---- Build 1, in beats; beat 0 is the first of bar 29 ----
+part         2592-2885
 counts       beats 2591
 under        MC_Idle_Loop 2221
 from-before  27
 into-after   22
 lids         0.12
 dancer       Eldreda
-  face     -15.2  Facial_Happy
-  face     -9     Moonlit_Ani_MC_AFK
-  face     -7.4   Facial_Happy
-  face     -3     Moonlit_Ani_MC_AFK
-  face     -1.4   Facial_Happy
+  face     0      warm
   face     3      Gal_Shy_Loop
   face     5.5    Facial_Happy
   face     7.4    Moonlit_Ani_MC_AFK
   face     11.2   Facial_Happy
-  blink    -14.6 -12.1 -9.2 -4.9 -2 0.8 4.9 8 11.4
+  blink    0.8 4.9 8 11.4
 dancer       Lindverne
-  face     -15.2  Facial_Happy
-  face     -10.6  wide
-  face     -7.9   laugh
-  face     -5.2   Facial_Happy
-  face     -3     Facial_Happy
-  face     -1.5   wide
-  face     -0.3   laugh
+  face     0      laughs-l
   face     1.8    Facial_Happy
   face     3.2    wide
   face     5.6    laugh
@@ -308,22 +338,18 @@ dancer       Lindverne
   shut     1-1.5  0.25 9 12
 # One eye, with the second shake of the shoulders.
   shut-left 6.5-7  0.2 8 10
-  blink    -15 -11.6 -8.3 -5 -2.1 2.9 5 7.9 11.5
+  blink    2.9 5 7.9 11.5
 # While she leans, her hair hides more of one eye; so both look a little to her right, and the iris stands in the middle of what is free:
 # from-until, in how many beats it comes and goes, how many degrees, about which line as her head sees it, and the bones of the eyes.
   eyes-aside 4.35-7 0.35 0.3 5  -0.999970707 0.007654096 -0.000001323  Skn_Wis_L_Eye Skn_Wis_R_Eye
 dancer       Dracaene
-  face     -15.2  Facial_Happy
-  face     -8.4   Gal_Happy_Loop
-  face     -6     Facial_Happy
-  face     -3     Gal_Happy_Loop
-  face     -1.3   Facial_Happy
+  face     0      sweeter
   face     4      UI_MainPage_01
   face     5.5    Gal_Happy_Loop
   face     9.2    Facial_Happy
 # A smile with the eyes shut, in the wide stance.
   shut     2.9-3.3  0.25 9 12
-  blink    -15.1 -12.4 -8.1 -4.8 -2.2 0.6 5.2 7.3 11.1
+  blink    0.6 5.2 7.3 11.1
 
 # ---- Chorus 1 and Post-chorus 1, in seconds from its first frame on ----
 #   words    they sing
