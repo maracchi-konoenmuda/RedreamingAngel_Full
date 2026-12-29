@@ -468,13 +468,13 @@ change     371-470   Eldreda   right-hand fingers fingers 6 8 spread 3 comes 9 g
 change     1164-1280  Eldreda   hands      bend back 55 in 80 comes 12 goes 12
 change     1140-1192  Eldreda   hands      bend back 80 in 92 thumb 0 comes 20 goes 20
 change     1150-1284  Eldreda   hands      fingers fingers 4 8 spread 3 comes 10 goes 10
-# As one arm reaches up to her left and the other hangs before the hips, the upper hand lies level with its thumb up and its palm to the audience, and the lower one shows its back.
+# As one arm reaches up to her left and the other crosses before her waist, the upper hand lies level with its thumb up and its palm to the audience, and the lower one goes on as its forearm does, its thumb up and its back to the audience.
 change     1278-1348  Eldreda   left-hand  palm front fingers right+right+right+up comes 22 goes 16
-# The lower arm hangs in front of her side, its elbow soft, and not behind her ribs, where it lay in her chest.
-change     1236-1284 Eldreda   right-arm  turn 4 own-front comes 12 goes 14
-change     1266-1360 Eldreda   right-arm  turn 14 own-front comes 34 goes 20
-change     1266-1360 Eldreda   right-arm  place own-front 0.08 own-left 0.02 up 0.07 comes 34 goes 20
-change     1278-1348  Eldreda   right-hand palm back+back+down fingers right+down comes 22 goes 16
+# The lower arm reaches across to her left hip, its elbow bent and well ahead of her ribs, as the dancer's does; read, it hung at her side, behind her chest.
+change     1236-1284 Eldreda   right-arm  turn 7 own-front comes 14 goes 14
+change     1266-1352 Eldreda   right-arm  turn 36 own-front comes 34 goes 20
+change     1266-1352 Eldreda   right-arm  place own-front 0.08 own-left 0.20 up 0.24 comes 34 goes 20
+change     1278-1348  Eldreda   right-hand palm back+back+up fingers right+right+right+down+front comes 22 goes 16
 # Her half of the big heart: the hand lies flat over the head, its palm up.
 change     1350-1462  Eldreda   right-hand bend back 62 in 90 thumb 0 comes 22 goes 18
 # From above the head the right hand comes down past the face, its wrist first and clear of the eyes; the fingers fold there. The fists beside the cheeks are soft paws: folded fingers and inner wrists to the audience.
