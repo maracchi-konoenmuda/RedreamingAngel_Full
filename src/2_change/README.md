@@ -139,6 +139,7 @@ A file here with one `struct kind` in it, and its name in the list at the top of
 | `change.c` | takes the command, finds the lines, works on each dancer in each outfit, says what was done |
 | `kinds.c` | the list of kinds, and what they share |
 | `time.c`, `elsewhere.c`, `turn.c`, `size.c`, `mirror.c`, `take.c`, `hand.c`, `life.c`, `counter.c`, `drag.c`, `steadied.c`, `stand.c`, `step.c`, `wrist.c`, `held.c`, `look.c`, `fingers.c`, `meet.c`, `roll.c`, `curve.c` | the kinds: `later`, `earlier`, `moving-hold` and `time`; `place`; `turn`; `size`, `steps` and `arc`; `mirror`; `take`; `hand`; `life`; `counter`; `drag`; `steady`; `stand`; `step` and `planted`; `bend` and `palm`; `held`; `look`; `fingers`; `meet`; `roll`; `curve` |
+| `soles.c` | the soles of her shoes under a foot that is turned, for `roll` |
 | `steady_way.c`, `calmest_way.c` | for `steady`: how far a way may go elsewhere in each frame, less where a big swing turns; and the calmest way in that room |
 | `when.c` | in which frames a change is there, and how much of it |
 | `sudden.c` | whether it comes or goes so fast that it is a jump |
