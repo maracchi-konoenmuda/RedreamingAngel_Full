@@ -989,10 +989,12 @@ outfit-dance  12_without_the_cape/Eldreda.Moonlit.dance
 # Black clothes from a mod of the game, made by build\dress.exe from eldreda-black.clothes.
 further-outfit 13_black_clothes/Eldreda.Black.outfit
 foot          1172-1284 left drags
-elsewhere     1640-1880 right 0.05
+elsewhere     1640-1890 right 0.09 back 0.09
+elsewhere     1918-1934 right 0.145 back 0.16
+# She jumps on the spot, as the dancer does; only the step back and the drag after it bring her out there.
 # In the lunge the left foot is drawn in along the floor. From there to the bow the studio is too narrow for bodies of this size, so Eldreda and Lindverne stand further out than the dancers.
 foot          1948-1972 left drags
-elsewhere     1921-2045 right 0.28 back 0.24
+elsewhere     1974-2045 right 0.28 back 0.24
 elsewhere     2060-2200 right 0.34 back 0.24
 reach         2078-2192 left hand right Dracaene
 # Her chest gives way by up to 5 cm where her arms press on it, so these may stay close to her.
