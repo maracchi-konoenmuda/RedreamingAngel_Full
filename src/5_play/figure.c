@@ -230,7 +230,7 @@ void figure_free(struct figure *f)
     free(f);
 }
 
-/* A part that has shapes goes to the graphics card anew for each picture, and so does one that gives way while an arm presses into it.
+/* A part that has shapes goes to the graphics card anew for each picture, and so does one that gives way while an arm presses into it. Up to nine steps of a picture draw each of them.
  * The first are few and small: faces; of the others each dancer has a few, with her chest and the clothes on it. dent: NULL if nothing of her gives way. */
 static D3D12_GPU_VIRTUAL_ADDRESS place_vertices(const struct figure *f, uint32_t number, const struct pose *pose, const struct dent *dent)
 {
@@ -242,7 +242,7 @@ static D3D12_GPU_VIRTUAL_ADDRESS place_vertices(const struct figure *f, uint32_t
     D3D12_GPU_VIRTUAL_ADDRESS place;
     size_t size = part->head->vertices * sizeof(struct vertex);
     if (!f->parts[number].has_shapes) {           /* large, but nothing of it is read again */
-        struct vertex *there = gpu_for_this_picture(size, &place);
+        struct vertex *there = gpu_read_often(size, &place);
         memcpy(there, part->vertices, size);
         dent_lay(dent, number, pose->places, there);
         return place;
@@ -259,7 +259,7 @@ static D3D12_GPU_VIRTUAL_ADDRESS place_vertices(const struct figure *f, uint32_t
             *p = (struct vector){ p->x + by.x * shapes[i], p->y + by.y * shapes[i], p->z + by.z * shapes[i] };
         }
     }
-    memcpy(gpu_for_this_picture(size, &place), shifted, size);
+    memcpy(gpu_read_often(size, &place), shifted, size);
     free(shifted);
     return place;
 }
@@ -365,6 +365,7 @@ static struct vector light_seen_along(const float *forward)
 void figures_place(int count, struct figure *const *figures, const struct pose *const *poses, const struct dent *const *dents)
 {
     for (int i = 0; i < count; i++) if (figures[i]) place_parts(figures[i], i, poses[i], dents[i]);
+    gpu_all_is_placed();
 }
 
 void figures_draw(ID3D12GraphicsCommandList *list, enum figure_layer layer, int count, struct figure *const *figures,
