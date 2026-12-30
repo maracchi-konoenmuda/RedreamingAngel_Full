@@ -31,6 +31,7 @@ words-from   4_movement/faces-of-kei 2886
 vowels       Fac_Mth_AaTalk Fac_Mth_Ii Fac_Mth_Uu Fac_Mth_Ee Fac_Mth_UuOo
 # So much of a smile's corners is left while a word has the mouth wide open.
 corners-left 0.6
+# In a part, "words" has all three sing, and "words 0.5" with their mouths half as wide, so that more of a smile stays. Below a dancer it goes for her alone.
 # The clips by which eyes blink, and by which they shut in a smile, are shut, and open again.
 blink-by     Facial_Blink_Happy
 smile-by     Facial_Happy_EyesShut_Start Facial_Happy_EyesShut Facial_Happy_EyesShut_End

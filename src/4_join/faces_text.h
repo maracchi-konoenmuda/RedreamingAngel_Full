@@ -25,6 +25,7 @@ struct of_dancer {
     char turns[FACES_IN_TURN][CLIP_ROOM];
     struct eyes_text eyes[MOST_EYES];
     bool eyes_as_before;
+    double words;                            /* so much of the words her mouth forms: 0 none, 1 as they are sung */
     struct aside_text aside;
 };
 struct part_text {
@@ -36,7 +37,7 @@ struct part_text {
     int from_before, into_after;             /* frames in which it comes out of the face before it, and goes into the one after it; 0: it does not */
     int around;                              /* frames before and after a blink in which the eyes go over; 0: within it */
     double lids;                             /* no eye is shut further by a face; 1: any may be */
-    bool words, whole_frames;                /* they sing; faces and eyes change on whole frames */
+    bool whole_frames;                       /* faces and eyes change on whole frames */
     double game_from, game_takes;            /* frames: from when on the face before is taken, and in how many; takes 0: never */
     struct of_dancer of[MOST_DANCERS];
 };
