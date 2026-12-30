@@ -65,14 +65,14 @@ float3 light_from(float3 eye, float3 way)
     float3 share = 1, seen = 0;
     float metres = 0;
     for (uint bounce = 0; bounce < MOST_BOUNCES; bounce++) {
-        float eyes;
-        met m = nearest_and_eyes(eye, way, 0, LONGEST_RAY, SEES_SET | SEES_DARK | SEES_DANCERS | SEES_OUTLINES, eyes);
-        if (eyes > 0 && !is_dancer(m)) {    /* a lash that sticks out of her face, before the hall: as much haze lies before it as reaches to it */
+        float pieces;
+        met m = nearest_and_pieces(eye, way, 0, LONGEST_RAY, SEES_SET | SEES_DARK | SEES_DANCERS | SEES_OUTLINES, pieces);
+        if (pieces > 0 && !is_dancer(m)) {    /* a lash that sticks out of her face, or what is laid over her, before the hall: as much haze lies before it as reaches to it */
             float behind;
-            float3 lash = with_eyes(0, eye, way, 0, m.metres, metres, behind);
+            float3 lash = with_pieces(EYES | LAID, 0, eye, way, 0, m.metres, metres, behind);
             if (bounce == 0 && behind < 1) {
                 float left;
-                float3 haze = haze_before(eye, way, eyes, left);
+                float3 haze = haze_before(eye, way, pieces, left);
                 lash = lash * left + (1 - behind) * haze;
             }
             seen += share * lash;
@@ -85,7 +85,7 @@ float3 light_from(float3 eye, float3 way)
         }
         if (!m.any) return seen + share * now.sky;
         if (is_dancer(m)) {    /* she is drawn, and lit by nothing of the hall */
-            float3 hers = share * dancer_seen(m, eye, way, metres, bounce == 0, eyes);
+            float3 hers = share * dancer_seen(m, eye, way, metres, bounce == 0, pieces);
             return seen + (bounce == 0 ? hers : min(hers, MOST_AT_A_BOUNCE));
         }
         metres += m.metres;

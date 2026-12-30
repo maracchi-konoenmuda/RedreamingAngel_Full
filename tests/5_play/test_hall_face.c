@@ -1,4 +1,4 @@
-/* test_hall_face.c: puts the character of flat faces on the ray-traced stage and compares her with the plain floor: faces, eyes, the hair's shade, what is seen through bangs, and outlines.
+/* test_hall_face.c: puts the character of flat faces on the ray-traced stage and compares her with the plain floor: faces, eyes, the hair's shade, what is seen through bangs, what is laid over her, and outlines.
  * In:     build/RedreamingAngel.exe
  * Out:    what was wrong; ends with 1 if anything was. Where no card traces rays, a line says that the pictures were left out */
 #include "made_up_faces.h"
@@ -103,6 +103,23 @@ static void through_bangs(void)
     check(!is_green((struct where){ TURNED_AWAY, 0.2, 0.27 }) && LIKE_FLOOR(ELSE_IS, { TURNED_AWAY, 0.2, 0.27 }), "nor through the bangs of another dancer");
 }
 
+/* ---- What is laid over her ---- */
+
+/* A veil is blue; the haze alone lays less of it over all. */
+static int is_blue(struct where w) { return hall_at(w).blue > 75; }
+static int veiled(struct where w, double times) { return is_blue(w) && LIKE_FLOOR(times, w); }
+
+static void laid_over_them(void)
+{
+    check(veiled((struct where){ EYED, 0.125, 0.25 }, SKIN_IS), "what is laid over a face lets as much of it through as on the plain floor");
+    check(veiled((struct where){ EYED, 0.5875, 0.85 }, ELSE_IS), "it lies over eyes too");
+    check(veiled((struct where){ UNDER_BANGS, 0.7, 0.7 }, ELSE_IS), "and over bangs");
+    check(veiled((struct where){ OF_OTHER_STUFF, 0.2, 0.6 }, ELSE_IS), "and over other hair");
+    check(LIKE_FLOOR(SKIN_IS, { UNDER_BANGS, 0.2625, 0.575 }), "but where hair lies before it, it is hidden, even by bangs that let a brow through");
+    check(LIKE_FLOOR(SKIN_IS, { EYED, 0.125, 0.125 }), "one of one side is not seen from behind");
+    check(veiled((struct where){ EYED, 1.075, 0.375 }, ELSE_IS), "and beside her it is seen before the hall");
+}
+
 /* ---- Outlines ---- */
 
 /* How wide the piece with its outline is, in pixels, and parts of one: where its red goes over into the face behind it, on both sides. */
@@ -169,6 +186,7 @@ int main(void)
     eyes_are_there();
     hair_shades_them();
     through_bangs();
+    laid_over_them();
     outlines(L"build\\tests\\hall-face-data");
     return finish();
 }

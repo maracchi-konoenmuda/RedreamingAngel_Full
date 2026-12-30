@@ -42,7 +42,7 @@ static bool is_in(const struct character *her, const struct part *part, const st
     if (!figure_shows(her, part, patch)) return false;
     const struct file_material *m = &her->materials[patch->material];
     if (side == HERS_EYES || m->look == LOOK_EYES) return side == HERS_EYES && m->look == LOOK_EYES;
-    if (m->laid_over) return false;
+    if (side == HERS_LAID_OVER || m->laid_over) return side == HERS_LAID_OVER && m->laid_over && m->look != LOOK_FACE;    /* no face is */
     if (side == HERS_OUTLINE) return m->line_width > 0 && (m->look == LOOK_DRAWN || m->look == LOOK_FACE);
     return side == (m->fades && m->look == LOOK_DRAWN ? HERS_BANGS : HERS_ONE_SIDE) + (m->both_sides ? 1 : 0);
 }
@@ -293,7 +293,7 @@ int hall_dancers_standing(struct gpu_standing *to)
         const UINT her_own = SEES_DANCER << d;
         const struct { UINT seen_as; bool one_side; } how[HERS_ALL] = {
             [HERS_ONE_SIDE] = { her_own | SEES_BUT_BANGS, true }, [HERS_BOTH_SIDES] = { her_own | SEES_BUT_BANGS }, [HERS_BANGS] = { her_own, true }, [HERS_BANGS + 1] = { her_own },
-            [HERS_OUTLINE] = { SEES_OUTLINES, true }, [HERS_EYES] = { SEES_LAID }, [HERS_HAIR_SHADE] = { SEES_LAID } };
+            [HERS_OUTLINE] = { SEES_OUTLINES, true }, [HERS_EYES] = { SEES_LAID }, [HERS_HAIR_SHADE] = { SEES_LAID }, [HERS_LAID_OVER] = { SEES_LAID } };
         for (int side = 0; triangles && side < HERS_ALL; side++) if (triangles[side].count)
             to[count++] = (struct gpu_standing){ hers[d].shapes[side].shape, WHERE_THEY_ARE, (UINT)(HALL_DANCERS + d * HERS_ALL + side), how[side].seen_as, how[side].one_side };
     }
