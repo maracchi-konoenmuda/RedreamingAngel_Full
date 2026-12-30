@@ -40,6 +40,7 @@ const struct check CHECKS[] = {
     { &HIPS_ELSEWHERE, look_for_height_of_hips },
     { &BODY_OFF_FEET, look_for_body_over_feet },
     { &LEGS_APART, look_for_legs_apart },
+    { &BOUNCE_KEPT, look_for_little_bounce },
     { &FACE_TURNED, look_for_faces_turned },
     { &EYES_ASIDE, look_for_eyes_aside },
 };

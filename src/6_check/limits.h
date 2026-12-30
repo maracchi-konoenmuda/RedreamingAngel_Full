@@ -123,3 +123,10 @@ static const struct limit FACE_TURNED = { "Faces turned another way than the dan
 /* src/2_change/look.c lets them go to 7 and no further, so whose eyes stay there would have to turn her head. The owner asked why one of them "keeps looking" at the audience: her face had turned away,
  * and her eyes had stayed behind for a second. In Drop 1 the game's animators keep them at 6.1 for 0.7 s. */
 static const struct limit EYES_ASIDE = { "Eyes that stay aside in the head for longer than a glance", 6.5, "degrees", 1, .joins = NEVER };
+
+/* ---- What the owner saw in Build 1 to Post-chorus 1 of 30 December 2026 and no check had told. Each was chosen on that dance, on the same one mended, on the accepted
+ * sections before it. The owner has not been asked about any of these numbers. ---- */
+
+/* Where the owner missed the bounce hers kept 22 to 54 %, and once it was mended 63 and more. In the accepted sections one stretch is below, with 36. */
+static const struct limit BOUNCE_KEPT = { "Hips that go up and down less on the beat than the dancer's", 0.6, "% of theirs", 100, .at_least = true, .joins = NEVER };
+static const double BOUNCES_FROM = 0.02;      /* m; so far the dancer's hips are from their slow way in the mean, or it is no bounce that is seen: some 6 cm from the lowest to the highest. They have 2.5 to 4 in Chorus 1 */

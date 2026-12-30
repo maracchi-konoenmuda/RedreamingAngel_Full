@@ -96,7 +96,7 @@ set "WISHES="
 for %%f in (src\2_change\*.c src\2_weigh\*.c) do if not "%%~nxf"=="change.c" if not "%%~nxf"=="weigh.c" call set "WISHES=%%WISHES%% %%f"
 rem It also asks the check about the joints that it has worked out itself, so of the check it takes all but what opens and measures dances.
 set "ASKED="
-for %%f in (all_held by_bearing by_herself by_steadiness compared face found held_against laid moved_by reading scene_ask stands stretches) do call set "ASKED=%%ASKED%% src\6_check\%%f.c"
+for %%f in (all_held by_bearing by_bounce by_herself by_steadiness compared face found held_against laid moved_by reading scene_ask stands stretches) do call set "ASKED=%%ASKED%% src\6_check\%%f.c"
 cl %FLAGS% /openmp /Isrc\shared /Isrc\2_change /Isrc\2_weigh /Fobuild\obj\ /Fdbuild\obj\wish.pdb /Febuild\wish.exe src\2_wish\*.c %WISHES% %ASKED% src\shared\*.c ^
    /link /INCREMENTAL:NO || exit /b 1
 
