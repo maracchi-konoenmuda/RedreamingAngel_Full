@@ -1176,7 +1176,7 @@ change     3054-3074  Dracaene   left-foot  roll heel 7 comes 10 goes 10
 change     3077-3097  Dracaene   left-foot  roll heel 7 comes 10 goes 10
 change     3101-3121  Dracaene   left-foot  roll heel 7 comes 10 goes 10
 # The raised knee points ahead and up, with the foot tucked in behind the shin of the leg that stands.
-change     2961-3044  Dracaene   right-leg  place right 0.12 down 0.01 comes 16 goes 12
+change     2961-3044  Dracaene   right-leg  place right 0.13 up 0.01 comes 16 goes 12
 change     2961-3044  Eldreda    right-leg  place right 0.11 up 0.05 comes 16 goes 12
 change     2961-3044  Lindverne  right-leg  place right 0.02 comes 14 goes 12
 # The kicks go as far out as the dancers', on a leg that is all but straight.
@@ -1226,6 +1226,8 @@ change     3036-3126  Dracaene   arms       place up 0.03 right 0.03 comes 14 go
 change     3036-3126  Lindverne  arms       place up 0.05 right 0.04 comes 14 goes 12
 # To the sky: Lindverne's arm goes over her head as early as her dancer's.
 change     3114-3158  Lindverne  right-arm  earlier 5 at 3133
+# On its way to the sky the arm passes over the head and not across the eyes.
+change     3116-3142  Eldreda,Dracaene right-arm place up 0.09 comes 13 goes 13
 # The left palm is pushed away at the height of the waist with a long arm, not down at the skirt.
 change     3174-3204  Eldreda    left-arm   place left 0.07 up 0.05 comes 11 goes 10
 change     3174-3204  Dracaene   left-arm   place left 0.07 up 0.08 comes 11 goes 10
