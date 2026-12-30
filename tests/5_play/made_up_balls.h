@@ -28,7 +28,7 @@ static void put_texture(enum texture which)
         case GREY: c[0] = c[1] = c[2] = 170; break;
         case RED_AND_GREEN: c[right] = 200; break;
         case FLAT: c[0] = c[1] = c[2] = 128; break;
-        case BUMPED: c[0] = 210; c[1] = c[2] = 128; break;
+        case BUMPED: c[0] = c[1] = 210; c[2] = 128; break;    /* to the left and up: neither way may be turned round */
         case FIRST_STUFF: c[0] = 230; c[2] = 255; break;
         case FIRST_STUFF_METAL: c[0] = 230; c[1] = c[2] = 255; break;
         case UPPER_HALF_SHINES: c[0] = 230; c[2] = up ? 255 : 0; break;
