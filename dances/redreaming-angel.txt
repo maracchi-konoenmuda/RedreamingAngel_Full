@@ -1487,6 +1487,8 @@ change     2646-2674  Dracaene   right-hand turn 18 palm comes 12 goes 12
 change     2844-2986  Eldreda    left-hand  palm own-right+own-right+own-right+down fingers down comes 16 goes 30
 change     2844-2986  Lindverne  left-hand  palm own-right+own-right+own-right+down fingers down comes 16 goes 30
 change     2842-2986  Dracaene   left-hand  palm own-right+own-back fingers down+down+own-back comes 15 goes 30
+# Eldreda's right foot goes low over the floor in the step across.
+change     2768-2788  Eldreda    right-leg  place down 0.035 comes 8 goes 8
 # ---- end of bars 29 to 32 ----
 
 # ---- Chorus 1, bars 33 to 36, frames 2961 to 3329 ----
