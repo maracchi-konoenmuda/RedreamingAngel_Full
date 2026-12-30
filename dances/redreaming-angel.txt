@@ -2589,8 +2589,8 @@ change     3966-3992  Lindverne  right-arm  place up 0.10 back 0.07 left 0.04 co
 # Dracaene's right hand comes up before the belly, not beside the hip.
 change     3984-4008  Dracaene   right-arm  place right 0.03 up 0.03 front 0.06 comes 12 goes 10
 # The fists stand right under the chin, the mouth free.
-change     4018-4046  Eldreda    arms       place down 0.015 front 0.04 comes 12 goes 10
-change     4018-4046  Eldreda    left-arm   place left 0.02 comes 12 goes 12
+change     4018-4046  Eldreda    arms       place down 0.005 front 0.05 comes 12 goes 10
+change     4018-4046  Eldreda    left-arm   place left 0.005 comes 12 goes 12
 # The L is struck with the dancers: out of the throw the hand goes down outside the head, long, and not across the face.
 change     3682-3708  Eldreda    right-arm  place left 0.18 front 0.04 comes 12 goes 12
 change     3680-3706  Dracaene   right-arm  place up 0.10 left 0.08 front 0.10 comes 12 goes 12
