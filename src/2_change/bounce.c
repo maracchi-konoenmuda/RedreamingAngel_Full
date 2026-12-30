@@ -64,12 +64,50 @@ static struct bouncing bouncing_of(const struct change *c, double times)
     return b;
 }
 
-/* How far her feet go up: they set off shortly before her hips are at their middle, when her knees have pushed her up and are all but straight, and softly. */
-static double feet_go_up(double off, double as_a_rule)
+/* ---- Off the floor ---- */
+
+static double softly_over(double x) { static const double SOFT = 0.006; return SOFT * log1p(exp(x / SOFT)); }    /* m; 0 below, x above, and round where they meet */
+
+/* By how much her hips may still go up over feet that stand, m: until the leg that is stretched further is as straight as when somebody pushes off. */
+static double *room_to_stretch(const struct change *c)
 {
-    static const double SETS_OFF = 0.2, SOFTLY_SO = 0.12;    /* times as far as she bounces as a rule */
-    const double soft = as_a_rule * SOFTLY_SO;
-    return soft > 0 ? soft * log1p(exp((off + as_a_rule * SETS_OFF) / soft)) : 0;
+    static const double PUSHES_OFF = 0.99;           /* of its length: the knee is then bent by 16 degrees, as the dancers' is */
+    const struct skeleton *s = &c->her->s;
+    double *room = room_for(c->count, sizeof *room);
+    struct posed p;
+    posed_begin(&p, s);
+    for (int f = 0; f < c->count; f++) {
+        posed_take(&p, c->was, f);
+        room[f] = HUGE_VAL;
+        for (int side = 0; side < SIDES; side++) {
+            const struct vec hip = p.at[s->is[on_side(THIGH, side)]], ankle = p.at[s->is[on_side(FOOT, side)]];
+            const double reach = leg_long(s, side) * PUSHES_OFF, aside = hypot(hip.x - ankle.x, hip.z - ankle.z);
+            room[f] = fmin(room[f], ankle.y + sqrt(fmax(reach * reach - aside * aside, 0)) - hip.y);
+        }
+    }
+    posed_end(&p);
+    return room;
+}
+
+/* How far her hips go up besides, so that at the top of each bounce her leg is straight and her feet are as far off the floor as is asked for. Gives back how far her feet go up: by all that her leg cannot reach. */
+static double *feet_go_up(const struct change *c, const struct bouncing *b, const struct asked *a, const double *share, double *hips)
+{
+    static const double STRETCHES = 0.03;            /* m; who is bent further than that at the top is bent on purpose, and stays so */
+    const double more = 1 - 1 / a->times;            /* of how far she is to go; the rest she does already */
+    double *up = room_to_stretch(c), *top = room_for(c->count, sizeof *top);
+    for (int f = 0; f < c->count; f++) {
+        double least = HUGE_VAL;                     /* m that are left at the top, within a beat */
+        for (int k = max(f - A_BEAT, 0); k <= min(f + A_BEAT, c->count - 1); k++) least = fmin(least, up[k] - b->off[k] * more);
+        top[f] = fmin(least, STRETCHES);
+    }
+    double *left = evened(top, c->count, A_BEAT / 2);
+    for (int f = 0; f < c->count; f++) {
+        hips[f] = (b->off[f] * more + b->as_a_rule[f] * a->hop + left[f]) * share[f];
+        up[f] = softly_over(hips[f] - up[f]) * share[f];
+    }
+    free(top);
+    free(left);
+    return up;
 }
 
 /* ---- Her feet ---- */
@@ -77,7 +115,7 @@ static double feet_go_up(double off, double as_a_rule)
 /* up: m; in p she is as she was. Gives back where her ankle is to be, and turns foot and toes in p. */
 static struct vec foot_up(struct posed *p, const struct sole *sole, int side, double ball_stands, double up)
 {
-    static const double HEEL_MOST = 26, HEEL_SOON = 0.054;    /* degrees, as the animators' feet in heels have it; m: over the first centimetres it is the heel alone that goes up, about 12 cm behind the ball */
+    static const double HEEL_MOST = 14, HEEL_SOON = 0.045;    /* degrees: at 26, as in the animators' jumps, the ankle went 20 more to and fro than the dancers' do in these small hops; m: over the first centimetres it is the heel alone that goes up, about 12 cm behind the ball */
     static const double STANDS = 0.02, IN_THE_AIR = 0.07, POINTS = 0.03;    /* m of its ball over where it stands: up to there it stands, and from there on it is on its way; so far off the floor her toes point as her foot does */
     const int foot = p->s->is[on_side(FOOT, side)], toe = p->s->is[on_side(TOE, side)];
     const struct vec was = p->at[foot], ball = p->at[toe];
@@ -96,7 +134,8 @@ static struct vec foot_up(struct posed *p, const struct sole *sole, int side, do
     return at;
 }
 
-static double hop_feet(struct change *c, const struct bouncing *b, const double *share, double hop)
+/* goes_up: m, of each frame */
+static double hop_feet(struct change *c, const double *goes_up)
 {
     const struct skeleton *s = &c->her->s;
     struct sole soles[SIDES];
@@ -108,7 +147,7 @@ static double hop_feet(struct change *c, const struct bouncing *b, const double 
         struct vec *ankle = change_ankles(c, side);
         const int foot = s->is[on_side(FOOT, side)], toe = s->is[on_side(TOE, side)];
         for (int f = 0; f < c->count; f++) {
-            const double up = feet_go_up(b->off[f], b->as_a_rule[f]) * hop * share[f];
+            const double up = goes_up[f];
             if (up <= 0) continue;
             posed_take(&p, c->was, f);
             ankle[f] = foot_up(&p, &soles[side], side, s->at[toe].y, up);
@@ -126,22 +165,25 @@ static double hop_feet(struct change *c, const struct bouncing *b, const double 
 
 static bool make_bounce(struct change *c, const char *words, char *why)
 {
-    static const double DEEPER = 0.6, TALLER = 0.3;    /* of as far as she bounces as a rule: where her feet stay she goes further down rather than up, as her legs are nearly straight when she is up; who hops stretches the leg that pushes her off */
+    static const double DEEPER = 0.6;                 /* of as far as she bounces as a rule: where her feet stay she goes further down rather than up, as her legs are nearly straight when she is up */
     const int hips = c->her->s.is[HIPS];
     const bool legs = change_asks(c, CHANGES_LEFT_LEG) && change_asks(c, CHANGES_RIGHT_LEG);
     struct asked a;
     if (!read_asked(words, &a) || !change_asks(c, CHANGES_HIPS) || (a.hop > 0) != legs) return refuse(why, "bounce needs %s", c->kind->needs);
     if (!c->to->places[hips]) return refuse(why, "the dance does not move her hips.");
-    double *share = room_for(c->count, sizeof *share), least = 0, most = 0;
+    double *share = room_for(c->count, sizeof *share), *hops = room_for(c->count, sizeof *hops), least = 0, most = 0, highest = 0;
     struct bouncing b = bouncing_of(c, a.times);
     struct posed p;
     when_share(&c->when, c->line->by, 0, share);
-    const double highest = a.hop > 0 ? hop_feet(c, &b, share, a.hop) : 0;
-    if (a.hop == 0) for (int side = 0; side < SIDES; side++) change_ankles(c, side);    /* her feet are to be just where they were */
+    if (a.hop > 0) {
+        double *feet = feet_go_up(c, &b, &a, share, hops);
+        highest = hop_feet(c, feet);
+        free(feet);
+    } else for (int side = 0; side < SIDES; side++) change_ankles(c, side);    /* her feet are to be just where they were */
     posed_begin(&p, &c->her->s);
     for (int f = 0; f < c->count; f++) {
         if (share[f] == 0) continue;
-        const double up = (b.off[f] + b.as_a_rule[f] * (a.hop > 0 ? TALLER : -DEEPER)) * (1 - 1 / a.times) * share[f];
+        const double up = a.hop > 0 ? hops[f] : (b.off[f] - b.as_a_rule[f] * DEEPER) * (1 - 1 / a.times) * share[f];
         posed_take(&p, c->was, f);
         body_put_place(&p, hips, plus(p.at[hips], (struct vec){ 0, up, 0 }));
         c->to->places[hips][f] = p.place[hips];
@@ -150,6 +192,7 @@ static bool make_bounce(struct change *c, const char *words, char *why)
     }
     posed_end(&p);
     free(share);
+    free(hops);
     free(b.off);
     free(b.as_a_rule);
     change_tell(c, "her hips go up to %.1f cm further down and %.1f further up; ", -least * 100, most * 100);
