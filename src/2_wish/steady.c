@@ -31,7 +31,7 @@ struct steady *steady_open(const struct dance_text *text, const wchar_t *data, s
     scene->text = text;
     scene->data = data;
     scene->section = scene_frames(scene, of);
-    for (int i = 0; i < text->section_count; i++) {
+    for (int i = 0; i < text->section_count; i++) {          /* if any of it is the game's own clip, nothing of it is held against the video */
         const struct section *it = &text->sections[i];
         const bool touches = dance_text_first_frame(text, it->first) <= of.last && dance_text_first_frame(text, it->last + 1) > of.first;
         scene->is_clip |= touches && it->accepted == WAY_OUT_OPEN;
