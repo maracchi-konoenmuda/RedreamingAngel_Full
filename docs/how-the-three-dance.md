@@ -1,0 +1,72 @@
+# How the three dance
+
+What the owner has settled about the dance, for whoever changes a movement or judges one. Each line holds for every section unless it names frames; the frames are where it was settled, to be looked at as an example. How to get there and how to check it: the ten rules of [ADR 0011](adr/0011-held-against-the-dancer-before-the-owner-sees-it.md).
+
+A new word of the owner's goes in here in the same commit as the change it asked for: as a line of its own, or by altering the line that it corrects. What `check.exe` can measure becomes a limit there, and its line here goes.
+
+## Who is who in the video
+
+| | wears | dances as |
+|---|---|---|
+| Eldreda's dancer | cream cardigan, black trousers with a white flower, white shoes | composed, stern, proud |
+| Lindverne's dancer | white shirt, wide black trousers, black shoes with white stripes | bubbly, laughs easily |
+| Dracaene's dancer | dark blue T-shirt, brown trousers, white shoes | gentle and motherly, by turns a played innocence |
+
+- They change places, so "the middle dancer" is whoever stands there in that frame: Eldreda's at 2350, Lindverne's at 2486. Say whom you took.
+- **Dracaene leads.** The other two often present her or frame her.
+- Lindverne's shoes are black under wide black hems. Brighten and enlarge the picture and go by the grey rim of the sole; the reading's ankle lies inside the trousers.
+- A lean outwards at the side of the stage comes from the video's camera. Ours stand upright there.
+
+## The body
+
+- They are seasoned dancers with precise control: from one place to the next everything goes in one smooth curve, may recoil a little on arriving, and then holds tight.
+- Tight is alive: breath, blinks and a changing face go on in every hold, and hair flows as in the game's own idle clips.
+- **Whoever holds still in the video holds still here.** Glances, shifts of weight and turns of the head are only those the dancer makes (746 to 1130: the two at the sides look up past their raised hand and stay so).
+- Every way of an arm bows. The body leads, the hands follow.
+- Drop 1 was made by the game's animators and is the standard for life in the small things, fingers and ornaments included: [ADR 0005](adr/0005-the-animators-clips-are-the-golden-standard.md).
+- All of this counts for all three; look at each of them.
+
+## Hands and arms
+
+Say first in one sentence who does what to whom: presents, offers, aims, hides, pushes down, holds hands. Then palm, back and thumb of each hand follow from it, as the dancer has them.
+
+- To present somebody: palm up and open, towards her (1331 and 1971, both for Dracaene).
+- To open a hand at the audience: the middle of the palm faces the camera.
+- Arms over the head: palms press outwards and up (1163, 1258). In the big heart the upper hands are a roof, palm down (1354 to 1470).
+- A forearm that leads over the head goes up and back beside the ear.
+- To press down: the hand is bent back at the wrist.
+- To point: thumb up along with the index finger, as a finger gun.
+- Big arms are **wings**: fingers fanned with a gap, thumb hanging, palm down and away, wrist folded (Pre-chorus 1).
+- A thumb on the outer side of a raised hand means that we see its back.
+- Fingers that rest on a shoulder or a chest touch it.
+- **Arms lie close to the body, as a person holds them.** Where one then meets the chest, the chest of Eldreda and Lindverne gives way; Dracaene's does nowhere, so there the arm lies on the clothes.
+- Where a wrist cannot turn a palm far enough, forearm and upper arm turn along and the hand stays in its place.
+
+## Legs and feet
+
+- A step to the side is one motion: the foot turns out, slides and lands; the knees come over it, the pelvis closes in and the body with it, in one arc.
+- The free foot stays on the floor and is drawn in slowly to the heel of the other one.
+- A foot turned out is turned from the hip for the most part, so that the ankle bends as an ankle can (`check.exe` holds it to that).
+- The knee of the standing leg stays quiet while the other leg closes.
+- The line from hip over knee to ankle sags inwards as the dancer's does.
+- Knees and feet are as close together as the dancer's (lunge at 2007, Lindverne at 2459).
+
+## Eyes and faces
+
+- Eyes and head go where the dancer looks. They rest with the face, and not at the audience by habit.
+- Where two look at each other their eyes truly meet, close-ups will come: Eldreda and Lindverne at 365.
+- Faces change within a mood, one growing out of another, from the game's own faces. Blinks come about every three seconds.
+- **Lips stay closed for Eldreda and Dracaene.** More feeling comes from eyes, brows and the corners of the mouth.
+  - Eldreda: a small smile that comes and goes, a frown sooner than a grin.
+  - Dracaene: large eyes, raised brows, a tiny mouth, or a smile with her eyes shut. Her little-girl act is done with the whole head: turned away and tipped under a slow blink, the eye staying on the audience, and then held.
+- Lindverne laughs with her mouth open; "aah" and "oh" mouths are not hers.
+
+## What they wear
+
+- Eldreda dances without her coat, the "cape" of the code; her arms need not keep clear of one.
+- How soft the chest is and how wide it gives way was accepted on 29 December 2026 and stays. In a held pose it lies quiet; breath does not make it slide.
+- The figures are drawn by the game's own triangles.
+
+## When the owner gives a picture
+
+It is for the dancer it was given for. Ask before the others get the same.

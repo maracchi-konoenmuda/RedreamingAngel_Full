@@ -227,5 +227,6 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | [`docs/adr/`](docs/adr/) | decisions, and why they were made |
 | [`CODING_STANDARDS.md`](CODING_STANDARDS.md) | what a review of the code looks for |
 | [`docs/agents/`](docs/agents/) | how Claude works on a ticket here |
+| [`docs/how-the-three-dance.md`](docs/how-the-three-dance.md) | what the owner has settled about how the three dance |
 | [`docs/data-list.md`](docs/data-list.md) | what the private files are |
 | `.githooks/` | the check that keeps private files out; switch it on with `git config core.hooksPath .githooks` |
