@@ -1170,7 +1170,7 @@ change     4494-4640  all        hips       steady 0.05 0 level comes 16 goes 40
 change     4676-4830  all        hips       steady 0.05 0 level comes 16 goes 40
 # Dracaene walks behind the two others: upright, with low feet, and lands with the dancer
 change     4744-4792  Dracaene   hips,chest,head,arms take 4744-4752
-change     4746-4794  Dracaene   hips       place up 0.07 comes 14 goes 16
+change     4744-4788  Dracaene   hips       place up 0.12 right 0.10 back 0.24 comes 16 goes 16
 change     4800-4852  Dracaene   left-leg   place down 0.015 comes 8 goes 10
 # Lindverne shows the sole before her first step; her left foot stays low behind; the toes up as she gathers
 change     4696-4768  Lindverne  hips       place up 0.02 comes 18 goes 18
@@ -1233,8 +1233,8 @@ change     4590-4614  Eldreda    right-arm  place left 0.07 up 0.03 comes 10 goe
 change     4602-4664  Eldreda    arms       place front 0.08 comes 11 goes 22
 change     4602-4642  Eldreda    arms       place up 0.115 comes 11 goes 24
 change     4604-4650  Eldreda    right-arm  place up 0.025 comes 12 goes 16
-change     4654-4706  Eldreda    left-arm   place left 0.06 down 0.03 front 0.02 comes 16 goes 15
-change     4654-4706  Eldreda    right-arm  place right 0.06 down 0.03 front 0.02 comes 16 goes 15
+change     4654-4706  Eldreda    left-arm   place right 0.09 down 0.07 front 0.02 comes 16 goes 15
+change     4654-4706  Eldreda    right-arm  place left 0.07 down 0.06 front 0.02 comes 16 goes 15
 change     4688-4722  Eldreda    left-arm   place left 0.05 front 0.09 comes 14 goes 14
 change     4712-4740  Eldreda    arms       place up 0.08 front 0.05 comes 10 goes 13
 change     4700-4740  Eldreda    hands      fingers curl49 comes 14 goes 16
