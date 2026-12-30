@@ -209,6 +209,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Dressing | clothes from a mod of the game become another outfit; needed once for each | [`src/0_dress/`](src/0_dress/README.md) |
 | Camera | how the video's camera moved is measured by the room; needed once | [`src/1_camera/`](src/1_camera/README.md) |
 | Reading | the dancers' movement is read from the video, section by section | [`src/1_read/`](src/1_read/README.md) |
+| Fingers | how the dancers' fingers bend is read from the video | [`src/1_hands/`](src/1_hands/README.md) |
 | Poses | what the hands mean in each pose is written beside large pictures of them, for the owner to correct before a section is made | [`src/1_poses/`](src/1_poses/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | [`src/2_carry/`](src/2_carry/README.md) |
 | Changing | a move goes as somebody wishes: at another time, elsewhere, turned, larger, mirrored, or taken from elsewhere | [`src/2_change/`](src/2_change/README.md) |
