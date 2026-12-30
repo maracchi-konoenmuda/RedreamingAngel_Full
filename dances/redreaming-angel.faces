@@ -36,6 +36,7 @@ vowels       Fac_Mth_AaTalk Fac_Mth_Ii Fac_Mth_Uu Fac_Mth_Ee Fac_Mth_UuOo
 # So much of a smile's corners is left while a word has the mouth wide open.
 corners-left 0.6
 # In a part, "words" has all three sing, and "words 0.5" with their mouths half as wide, so that more of a smile stays. Below a dancer it goes for her alone.
+# "sings", below a dancer: from-until when she sings, and how much, though the part has no words or fewer of them: sings 4769-4860 0.3
 # The clips by which eyes blink, and by which they shut in a smile, are shut, and open again.
 blink-by     Facial_Blink_Happy
 smile-by     Facial_Happy_EyesShut_Start Facial_Happy_EyesShut Facial_Happy_EyesShut_End
@@ -77,13 +78,14 @@ made  not-me    Facial_Idle   never-angry  shape Fac_Mth_L_In 0.9  shape Fac_Mth
 
 # For Build 1 to Post-chorus 1 and the choruses after them. The owner turned down a crooked grin and a grin with one eye half shut (2706, 3074): both sides of a mouth do the
 # same, no lid hangs, and nobody sneers, plots or growls. What there was of that kind is gone from here.
-# Lindverne laughs heartily (cheers), and a little less (merry); smiles broadly with closed lips; basks,
-# her chin up, with a laugh that is seen from below as well; is fond of somebody; delighted at what she sees. Her eyes are open in all of them. Where she sings she wears an open one mostly: under a word a closed smile becomes a narrow mouth with teeth.
+# Lindverne laughs heartily (cheers), and more warmly, her brows softer (merry); smiles broadly with closed lips (smiles), and gently with her chin up (basks); is fond of
+# somebody; delighted at what she sees. A half-open mouth goes up on one side of her face and looks sly, so it is either closed or wide open; and she does not sing here (words 0),
+# as under a word a closed smile becomes a narrow mouth with teeth. When she laughs goes by her dancer's lips.
 made  cheers    Facial_Happy  never-angry  shape Fac_Mth_Laugh2 1  shape Fac_Mth_AaTalk 0.2  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_L_Open 0.8  shape Fac_Eye_R_Open 0.8
-made  merry     Facial_Happy  never-angry  shape Fac_Mth_Laugh2 0.6  shape Fac_Mth_AaTalk 0.2  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.8  shape Fac_Mth_R_Out 0.8  shape Fac_Ebr_L_Up 0.6  shape Fac_Ebr_R_Up 0.6  shape Fac_Eye_L_Open 0.7  shape Fac_Eye_R_Open 0.7
-made  smiles    Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.9  shape Fac_Mth_R_Out 0.9  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Eye_L_Open 0.6  shape Fac_Eye_R_Open 0.6  shape Fac_Eye_LowlidUp 0.4
-made  basks     Facial_Happy  never-angry  shape Fac_Mth_Laugh2 0.8  shape Fac_Mth_AaTalk 0.15  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Ebr_L_Up 0.5  shape Fac_Ebr_R_Up 0.5  shape Fac_Eye_L_Open 0.25  shape Fac_Eye_R_Open 0.25  shape Fac_Eye_LowlidUp 0.7
-made  fond      Facial_Shy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.4  shape Fac_Mth_R_Out 0.4  shape Fac_Ebr_L_Relax 0.6  shape Fac_Ebr_R_Relax 0.6  shape Fac_Ebr_L_Up 0.3  shape Fac_Ebr_R_Up 0.3  shape Fac_Eye_L_Open 0.4  shape Fac_Eye_R_Open 0.4  shape Fac_Eye_LowlidUp 0.3
+made  merry     Facial_Happy  never-angry  shape Fac_Mth_Laugh2 1  shape Fac_Mth_AaTalk 0.35  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Ebr_L_Sad 0.35  shape Fac_Ebr_R_Sad 0.35  shape Fac_Eye_L_Open 0.6  shape Fac_Eye_R_Open 0.6
+made  smiles    Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.9  shape Fac_Mth_R_Out 0.9  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Eye_L_Open 0  shape Fac_Eye_R_Open 0  shape Fac_Eye_LowlidUp 0.8
+made  basks     Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Ebr_L_Sad 0.4  shape Fac_Ebr_R_Sad 0.4  shape Fac_Eye_L_Open 0  shape Fac_Eye_R_Open 0  shape Fac_Eye_LowlidUp 0.8
+made  fond      Facial_Shy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.4  shape Fac_Mth_R_Out 0.4  shape Fac_Ebr_L_Relax 0.6  shape Fac_Ebr_R_Relax 0.6  shape Fac_Ebr_L_Up 0.3  shape Fac_Ebr_R_Up 0.3  shape Fac_Eye_L_Open 0  shape Fac_Eye_R_Open 0  shape Fac_Eye_LowlidUp 0.8
 made  amazed    Facial_Surprise  never-angry  shape Fac_Mth_Laugh2 0.6  shape Fac_Mth_AaTalk 0.2  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.8  shape Fac_Mth_R_Out 0.8  shape Fac_Ebr_L_Up 1  shape Fac_Ebr_R_Up 1  shape Fac_Eye_L_Open 1  shape Fac_Eye_R_Open 1  shape Fac_Eye_LowlidUp 0
 # Eldreda is stern; resolved, with a hint of a smile; upright and proud; glad in spite of herself (glows); moved, as in the story when a mission begins; at her music, as in the
 # square; and bashful for a moment (abashed).
@@ -367,7 +369,7 @@ lids         0.6
 around       4
 from-before  27
 dancer       Eldreda
-  words    0.3
+  words    0
   comes    16
   face     2592   warm
   face     2632   upright
@@ -384,25 +386,23 @@ dancer       Eldreda
   face     2944   resolved
   blink    2664 2804 2946
 dancer       Lindverne
-  words    0.22
+  words    0
   comes    14
-  face     2592   merry
+  face     2592   smiles
   face     2634   basks
-  face     2676   bright
-  comes    12
-  face     2692   cheers
-  comes    14
+  face     2676   fond
+  face     2716   basks
   face     2761   smiles
   face     2838   basks
   comes    12
-  face     2878   bright
-  face     2891   cheers
+  face     2880   smiles
+  face     2896   cheers
   comes    14
   face     2938   merry
   blink    2654 2846
   shut     2733-2742 7 9 10
 dancer       Dracaene
-  words    0.25
+  words    0
   comes    15
   face     2592   sweeter
   face     2636   playful
@@ -417,6 +417,7 @@ dancer       Dracaene
   face     2944   innocent
   blink    2674 2782 2828
   shut     2930-2935 5 7 9
+  shut     2744-2753 7 9 12
 
 # ---- Chorus 1, in frames of the timeline ----
 # They aim over the hand (2961, 3700), finger guns beside the cheek (3054, 3792), one arm to the sky (3146, 3884), head back with a hand behind it (3238, 3977),
@@ -434,7 +435,9 @@ lives        MC_Idle_Loop 0
 lids         0.6
 around       4
 dancer       Eldreda
-  words    0.3
+  words    0
+  sings    3374-3440 0.3
+  sings    4112-4178 0.3
   comes    16
   face     2961   resolved
   face     3004   upright
@@ -477,48 +480,47 @@ dancer       Eldreda
   shut     3414-3420 6 7 10
   shut-calm 4106-4121 6 9 8
 dancer       Lindverne
-  words    0.22
+  words    0
   comes    14
   face     2961   merry
   face     2990   smiles
-  comes    12
-  face     3024   bright
-  face     3037   cheers
-  comes    14
-  face     3098   smiles
+  face     3030   basks
+  face     3052   merry
+  face     3088   smiles
   comes    12
   face     3130   cheers
   comes    14
-  face     3178   merry
+  face     3174   smiles
   face     3222   basks
-  face     3260   merry
+  face     3262   smiles
   comes    12
   face     3294   cheers
   comes    14
-  face     3332   basks
+  face     3334   merry
   comes    12
   face     3379   cheers
   comes    14
-  face     3436   smiles
-  face     3466   merry
+  face     3412   smiles
+  face     3456   merry
+  face     3490   smiles
   face     3540   fond
-  face     3592   bright
-  face     3630   merry
+  face     3588   basks
+  face     3636   merry
   face     3674   smiles
-  face     3728   merry
+  face     3728   basks
   comes    12
   face     3779   cheers
   comes    14
-  face     3832   smiles
-  face     3870   amazed
-  face     3914   merry
+  face     3834   smiles
+  face     3874   amazed
+  face     3910   smiles
   face     3962   basks
   face     4002   merry
-  face     4048   basks
+  face     4042   fond
   comes    12
   face     4109   cheers
   comes    14
-  face     4158   merry
+  face     4160   smiles
   comes    12
   face     4190   cheers
   comes    14
@@ -528,14 +530,15 @@ dancer       Lindverne
   face     4324   merry
   comes    14
   face     4364   smiles
-  face     4398   merry
-  blink    2986 3226 3452 3554 3656 3742 3932 4286 4412
-  shut-calm 3346-3356 8 10 13
-  shut-calm 4076-4084 8 10 12
+  face     4398   basks
+  blink    2986 3226 3350 3452 3554 3656 3742 3932 4078 4286 4412
+  shut     3066-3078 7 9 10
   shut     4206-4215 5 6 9
   shut     4337-4350 8 9 12
 dancer       Dracaene
-  words    0.25
+  words    0
+  sings    3374-3440 0.25
+  sings    4112-4178 0.25
   comes    15
   face     2961   innocent
   face     2990   playful
@@ -569,11 +572,16 @@ dancer       Dracaene
   face     4284   pleads
   face     4330   motherly
   face     4386   sweeter
-  blink    3018 3130 3256 3373 3474
-  shut-calm 3520-3526 6 8 9
+  blink    3018 3130 3256 3373
   blink    3574 3628 3760 3896 4010 4218 4390
   shut     4158-4166 5 7 10
   shut     4268-4275 5 7 9
+  shut     3098-3107 6 9 12
+  shut     3297-3306 6 9 12
+  shut     3481-3491 6 9 12
+  shut     3522-3536 6 9 12
+  shut     3836-3845 6 9 12
+  shut     4035-4044 6 9 12
 
 # ---- Post-chorus 1, in frames of the timeline ----
 # Each has her moment in front: Dracaene with her face in her hands (4437 to 4510), Eldreda, who sings alone (4597 to 4688), Lindverne, who sings alone (4769 to 4860). Whoever is not in front looks on.
@@ -588,7 +596,8 @@ lids         0.6
 around       4
 into-after   22
 dancer       Eldreda
-  words    0.3
+  words    0
+  sings    4600-4686 0.7
   comes    16
   face     4438   soft
   face     4470   calm
@@ -615,27 +624,28 @@ dancer       Eldreda
   blink    4512 4594 4804 4922 4994 5054
   shut     4656-4661 6 7 10
 dancer       Lindverne
-  words    0.22
+  words    0
+  sings    4772-4858 0.35
   comes    14
-  face     4438   bright
+  face     4438   basks
   face     4476   smiles
   comes    12
   face     4513   cheers
   comes    14
-  face     4556   bright
+  face     4556   smiles
   face     4592   fond
   face     4648   smiles
   face     4694   merry
-  face     4738   bright
-  face     4788   amazed
-  face     4828   merry
+  face     4738   basks
+  face     4788   merry
+  face     4828   smiles
   comes    12
   face     4876   cheers
   comes    14
   face     4914   smiles
   face     4956   merry
   face     4994   fond
-  face     5030   merry
+  face     5030   smiles
   face     5068   basks
   comes    12
   face     5106   cheers
@@ -647,7 +657,7 @@ dancer       Lindverne
   blink    4966 5034
   shut     5119-5125 5 8 9
 dancer       Dracaene
-  words    0.25
+  words    0
   comes    15
   face     4438   photo
   face     4462   radiant

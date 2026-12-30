@@ -54,6 +54,7 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - A foot turned out is turned from the hip for the most part, so that the ankle bends as an ankle can (`check.exe` holds it to that).
 - The line from hip over knee to ankle sags inwards as the dancer's does.
 - **Where the dancers hop, ours leave the floor.** On one leg the standing foot springs on every beat, heel first, and the free leg answers it (2961 to 3140, 3699 to 3880). The video's camera stands still, so what goes up in it is a jump.
+- **Look where each foot points: to the front or to the side?** The 3D reading of the video turns a foot that is turned out back to the front, by 15 to 40 degrees, and ours went by it. So look at the shoe in the enlarged picture, toe cap against heel; the knees stay where the picture has them.
 
 ## Eyes and faces
 
@@ -65,6 +66,7 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
   - Eldreda: a small smile that comes and goes, a frown sooner than a grin.
   - Dracaene: large eyes, raised brows, a tiny mouth, or a smile with her eyes shut. Her little-girl act is done with the whole head: turned away and tipped under a slow blink, the eye staying on the audience, and then held.
 - Lindverne laughs with her mouth open, wide and alike on both sides, with round eyes or both shut in a smile. Half-shut eyes, a crooked mouth, a smirk in a laugh are not hers (2706, 3074), nor are "aah" and "oh" mouths.
+- A chin goes up no further than in the animators' own dance, some 27 degrees, however far the dancer's does: from below, lids hang, brows slant, and the kindest smile becomes a sneer (Lindverne, 2706, went up to 66).
 
 ## What they wear
 

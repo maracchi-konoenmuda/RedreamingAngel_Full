@@ -5,7 +5,7 @@
 #pragma once
 #include "dance_text.h"
 
-enum { CLIP_ROOM = 64, MOST_PARTS = 16, MOST_MADE = 64, MOST_CLIPS_ELSEWHERE = 16, MOST_LAID = 16, MOST_FACES = 128, MOST_EYES = 256, FACES_IN_TURN = 8, MOST_VOWELS = 8, SMILE_CLIPS = 3, MOST_SINGLE = 12 };
+enum { CLIP_ROOM = 64, MOST_PARTS = 16, MOST_MADE = 64, MOST_CLIPS_ELSEWHERE = 16, MOST_LAID = 16, MOST_FACES = 128, MOST_EYES = 256, FACES_IN_TURN = 8, MOST_VOWELS = 8, SMILE_CLIPS = 3, MOST_SINGLE = 12, MOST_SINGS = 16 };
 
 /* A face that is put together of some that she has: a whole one, and mouth, brows and eyes of others; empty: its own. Then single shapes of her face, and how much there is of each, from 0 to 1. */
 struct single_shape { char name[CLIP_ROOM]; double much; };
@@ -15,6 +15,7 @@ struct clip_text { int dancer; char clip[CLIP_ROOM]; wchar_t file[FILE_ROOM]; };
 struct face_text { double at; int comes; char name[CLIP_ROOM]; };    /* comes: in so many frames */
 enum eyes_do { EYES_BLINK, EYES_SMILE, EYES_WINK, EYES_SHUT, EYES_SHUT_LEFT, EYES_SHUT_CALM, EYES_WORDS };
 struct eyes_text { enum eyes_do what; double from, to, early, comes, goes; };    /* the last three in frames, only for those that are shut without a clip */
+struct sings_text { double from, to, much; };
 struct aside_text { double from, to, comes, goes, degrees, about[3]; char bones[2][CLIP_ROOM]; };    /* about: a way as the bone sees it on which hers hang; bones[0] empty: none */
 
 struct of_dancer {
@@ -26,6 +27,8 @@ struct of_dancer {
     struct eyes_text eyes[MOST_EYES];
     bool eyes_as_before;
     double sings_much;                       /* so much of the words her mouth forms: 0 none, 1 as they are sung */
+    int sings_count;
+    struct sings_text sings[MOST_SINGS];     /* where she forms more of them than that */
     struct aside_text aside;
 };
 struct part_text {
