@@ -533,7 +533,7 @@ dancer       Lindverne
   face     3409   beaming
   face     3436   sly
   face     3470   bright
-  face     3501   smirk
+  face     3490   laughs-l
   face     3534   beaming
   face     3552   adoring
   face     3590   bright
@@ -590,7 +590,7 @@ dancer       Dracaene
   face     3257   innocent
   face     3293   sweeter
   face     3317   innocent
-  face     3351   foxy
+  face     3351   sweet
   comes    9
   face     3385   stunned
   comes    15
@@ -636,9 +636,7 @@ dancer       Dracaene
   face     4363   sweeter
   face     4389   innocent
   face     4413   stunned
-  blink    3018 3130 3256
-  shut-calm 3372-3388 7 9 9
-  blink    3474
+  blink    3018 3130 3256 3373 3474
   shut-calm 3520-3531 6 8 9
   blink    3574 3628 3760 3896 4010 4186 4266 4390
   shut     4134-4154 5 8 12
