@@ -1235,7 +1235,9 @@ change     4602-4642  Eldreda    arms       place up 0.115 comes 11 goes 24
 change     4604-4650  Eldreda    right-arm  place up 0.025 comes 12 goes 16
 change     4654-4706  Eldreda    left-arm   place right 0.09 down 0.07 front 0.02 comes 16 goes 15
 change     4654-4706  Eldreda    right-arm  place left 0.07 down 0.06 front 0.02 comes 16 goes 15
-change     4688-4722  Eldreda    left-arm   place left 0.05 front 0.09 comes 14 goes 14
+change     4696-4726  Eldreda    left-arm   turn -26 front comes 12 goes 12
+change     4696-4726  Eldreda    left-arm   turn 8 left comes 12 goes 12
+change     4688-4724  Eldreda    left-arm   place left 0.05 front 0.09 down 0.03 comes 14 goes 14
 change     4712-4740  Eldreda    arms       place up 0.08 front 0.05 comes 10 goes 13
 change     4700-4740  Eldreda    hands      fingers curl49 comes 14 goes 16
 change     4640-4710  Eldreda    right-arm  turn 28 up comes 26 goes 16
