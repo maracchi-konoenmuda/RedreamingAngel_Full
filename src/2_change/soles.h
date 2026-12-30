@@ -15,3 +15,6 @@ double sole_lowest(const struct sole *sole, struct vec ankle, struct quat foot, 
 struct vec sole_set_down(const struct sole *sole, double was, struct vec at, struct quat foot, struct vec ball, struct quat toes);
 /* Where the ankle is so that the ball stays where it is in that pose, and the lowest point of the sole as high as there. */
 struct vec sole_over_ball(const struct sole *sole, const struct posed *p, int side, struct quat foot, struct quat toes);
+double ball_is_down(double over);    /* over: m, of the ball of a foot over where it stands; 1 up to 2 cm, and less and less up to 7, from where on it is on its way */
+/* up: m; in p she is as she was. Gives back where her ankle is to be so that the foot goes up so far, first the heel over the ball and then the ball too, and turns foot and toes in p. */
+struct vec foot_up(struct posed *p, const struct sole *sole, int side, double ball_stands, double up);
