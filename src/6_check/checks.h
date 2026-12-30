@@ -51,4 +51,13 @@ void look_for_body_over_feet(const struct scene *scene, struct found *found);
 void look_for_legs_apart(const struct scene *scene, struct found *found);
 void look_for_faces_turned(const struct scene *scene, struct found *found);
 
+/* by_bounce.c: how far her hips go up and down on the beat, against her dancer */
+void look_for_little_bounce(const struct scene *scene, struct found *found);
+
+/* by_hops.c: hops and leaps that only she or only her dancer makes */
+void look_for_missing_hops(const struct scene *scene, struct found *found);
+
+/* by_hands.c: how quickly a hand opens or closes */
+void look_for_quick_hands(const struct scene *scene, struct found *found);
+
 static const char NO_SHOE[] = "as nothing of her hangs on the bones of that foot";

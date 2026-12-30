@@ -84,8 +84,11 @@ It ends with 0 if everything was looked at and nothing is wrong, 1 if there are 
 | **Hips higher or lower** over the lower foot, on a body like the dancer's | 8 cm | less than 6 in 95 of 100 frames; 9 where Eldreda crouched | not yet |
 | **Hips and chest elsewhere** over the feet, on a body like the dancer's | 11 cm | 12 to 16 before the landings were mended, 11 at most since then | not yet |
 | **Legs further apart** than the dancer's, knees and feet, as the camera sees them | 4 % of a leg | the owner saw 5 | not yet |
+| **Hips that go up and down less** on the beat than the dancer's, for two beats or more | 60 % as far | 22 to 54 where the owner missed the bounce, 63 and more once it was mended | not yet |
+| **Hops** and leaps that only the dancer makes, or only she | 40 % as high as the other's | 28 at most where the owner saw a foot nailed to the floor, 43 and more once it was mended | not yet |
 | **Faces** turned another way than the dancer's | 20 degrees | less than that in 95 of 100 frames; Eldreda's was 77 off | not yet |
 | **Eyes that stay aside** in the head, for half a second or more | 6.5 degrees | 7 is as far as `look.c` lets them go; the game's animators hold 6.1 in Drop 1 | not yet |
+| **Hands that open or close quicker** than the game's animators have them, by 60 degrees or more, while the arm carries them less than 15 cm | 5.5 frames | 6.5 is the quickest in the two drops | not yet |
 
 A chest that gives way makes room for an arm as far as it can. What is still in her then no softness helps: the arm has to move. [`soft_chest.c`](../shared/README.md) works out both, so what is looked at is what the review room draws. Here the further outfit is looked at too. Of each frame only the deepest arm is known, so a stretch is told of the dancer, with the arm that is deepest in it, in which frame and by which bone; `the other too` says that in some of its frames the other arm is deeper. If nobody has a line `chest-gives`, nothing is said of it. In the two drops it is looked at as well, as arms in clothes are.
 
@@ -95,11 +98,15 @@ The first two kinds of jump go by the bones, each as the one that it hangs on se
 
 Those from places to joints are held against the video, in the studio's metres, and what lasts less than 6 frames is left out. How far away from the camera a dancer stands, the reading knows badly. The shoes in the picture say it a second time. Only what is wrong by both, and by 8 cm beyond, counts, and the fault says how sure it is. So one who is 20 cm aside is always found; to the front or back it takes about 20 to 25. A step is looked at from one stand of the dancer's foot to the next; where the picture does not show one of the two, that step is said to be not looked at. Drop 1 and Drop 2 are the game's own dance, not that of the video: they are left out, and it is said.
 
-The nine after them tell what a person sees at once and no place does: a knee that trembles is where it should be in every frame. The first three count what she does beyond the dancer, less the most that the dancer does within 4 frames: so an accent of theirs is never held against her, nor one that comes a little early. The next five have to last a fifth of a second. A knee that is bent only in depth, where the picture shows the dancer's three joints, is no fault, as nobody sees it from the front and depth is read worst. Knees and feet are measured on her own body, as the owner sees that, and only further apart is a fault. Eyes are not read from the video: only hers are looked at.
+The twelve after them tell what a person sees at once and no place does: a knee that trembles is where it should be in every frame. The first three count what she does beyond the dancer, less the most that the dancer does within 4 frames: so an accent of theirs is never held against her, nor one that comes a little early. Knee, height, balance, legs and faces have to last a fifth of a second. A knee that is bent only in depth, where the picture shows the dancer's three joints, is no fault, as nobody sees it from the front and depth is read worst. Knees and feet are measured on her own body, as the owner sees that, and only further apart is a fault. Eyes are not read from the video: only hers are looked at.
 
-Each of the nine names the lines `change` of the dance's text that move her there, those first that begin or end in these frames: `moved by line 989, 930, 1000, 1001 and 1 more`. `no line moves it` says that it came with the reading or from a program after it.
+Bounce and hops are both held against the dancer on a body as large as theirs. The bounce is what is left of the height of the hips without their slow way, as a mean over some two beats: it is looked at only where the dancer's go up and down by some 6 cm or more, and more than theirs is no fault. A hop is one if the lower foot goes up by 2.5 cm and comes down again within 0.4 s and the hips go with it by 5.5; from both feet at once it takes 7 cm, as less than that is how the reading has shoes when the dancers bounce. It may come a tenth of a second before or after the dancer's.
 
-They were chosen on Pre-chorus 1 and the lunge of Verse 1, as these were before the owner named a fault and after it was mended: each names the one and not the other. The accepted sections still have some; `--against` leaves those out.
+No reading knows fingers, so hands are held against the game's own dance, and in the drops they are looked at too. What counts is how long a hand takes for the quickest four fifths of its way, in the mean of its four fingers; a single finger is not told. This one tells right from wrong less surely than the others: at 6 frames instead of 5.5 it would name 9 more in the sections that the owner has accepted.
+
+Each of the twelve names the lines `change` of the dance's text that move her there, those first that begin or end in these frames: `moved by line 989, 930, 1000, 1001 and 1 more`. `no line moves it` says that it came with the reading or from a program after it.
+
+But for bounce, hops and hands, which were chosen on Build 1 to Post-chorus 1, they were chosen on Pre-chorus 1 and the lunge of Verse 1, as these were before the owner named a fault and after it was mended: each names the one and not the other. The accepted sections still have some; `--against` leaves those out. From the Intro to Pre-chorus 1 that is one stretch with too little bounce, five hops that she does not make, and six hands.
 
 In each of the two drops, which are the game's own dance, five soles and two steps are named for a heel that goes a little into the floor or along it. Nothing is wrong there.
 
@@ -130,7 +137,7 @@ The limits themselves stand in `limits.h`, each with its name.
 - what is not drawn, as a cape that a dancer `takes-off`: neither whether an arm is in it nor how its bones jump
 - a foot that hangs a little over the floor while the dancer's is planted
 - how the camera moved, if there is no `camera-moves.txt` beside the studio's camera: then it takes it as still, which is up to 8 pixels wrong in the Intro, and says so
-- how a hand is turned, and fingers: only where the joints are is held against the dancer
+- how a hand is turned, and which fingers are out: of these only how quickly a hand opens or closes is looked at, and never against the dancer
 - how high a face looks, as the reading has a lifted chin almost level, and what the face does
 - two dancers in different outfits: each pair is looked at with both in the default outfit, and with both in Moonlit
 
@@ -146,6 +153,9 @@ The limits themselves stand in `limits.h`, each with its name.
 | `by_place.c` | places, facing, sides, legs, stance, short steps, and joints, against the video |
 | `by_steadiness.c` | joints that bend to and fro, head and hands that go to and fro, and hips that brake, against the video |
 | `by_bearing.c` | the knee she stands on, how high her hips are, whether she is over her feet, how far apart her legs are, and which way her face looks, against the video |
+| `by_bounce.c` | how far her hips go up and down on the beat, against the video |
+| `by_hops.c` | hops and leaps that only one of both makes, she or the dancer |
+| `by_hands.c` | how quickly a hand opens or closes that no arm carries |
 | `all_held.c` | one of the three against her dancer in all frames of a stretch |
 | `moved_by.c` | which lines of the dance's text move a part of her in some frames |
 | `stretches.c` | which stretches of a section go by the video, and by which reading each of their frames does |
@@ -158,7 +168,7 @@ The limits themselves stand in `limits.h`, each with its name.
 | `scene.c` | opens and measures the dancers |
 | `scene_ask.c` | what the checks ask of these: the readings a section needs, and what was measured of whom |
 | `body.c` | opens a dancer in one outfit and finds her joints |
-| `measure.c` | goes over the whole dance on all cores: where her joints are, how high her soles, how deep her arms are in clothes |
+| `measure.c` | goes over the whole dance on all cores: where her joints are, how high her soles, how far her hands are closed, how deep her arms are in clothes |
 | `face.c` | which way a face looks, and how far its eyes are aside in it |
 | `alike.c` | in which frames two dances are alike, so that these are measured once |
 | `in_chest.c` | how deep an arm is still in a chest that has given way, in every frame |
