@@ -1217,8 +1217,6 @@ change     4724-4812  Eldreda    left-hand  palm down fingers own-left+own-left+
 change     4724-4812  Eldreda    right-hand palm down fingers own-right+own-right+own-front comes 16 goes 8
 change     4694-4740  Eldreda    hands      fingers loose49 comes 16 goes 16
 change     4718-4812  Eldreda    hands      fingers press49 comes 16 goes 8
-# Eldreda's fists stay under her chin while the chest turns into the walk
-change     4498-4598  Eldreda    arms       place left 0.05 up 0.03 comes 14 goes 30
 # Eldreda offers on open palms with her wrists crossed, and spreads it out to both sides
 change     4604-4668  Eldreda    arms       turn -17 left comes 16 goes 26
 change     4640-4710  Eldreda    right-arm  turn 28 up comes 26 goes 16
