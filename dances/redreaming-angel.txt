@@ -665,9 +665,10 @@ change     2100-2154 Lindverne right-arm  place up 0.05 comes 10 goes 12
 # That was more than an ankle can: her toes pointed 95 degrees away from where her knee does. So they are turned back in, and the shoe lies on its edge a little less.
 change     1970-2038 Lindverne left-foot  roll outer 5 in 36 comes 22 goes 16
 # In the lunge Eldreda's knees lean in to each other, closer than her feet, as her dancer's; her left foot points where it did.
-change     1954-2046 Eldreda   left-leg   turn 14 up comes 26 goes 18
-change     1954-2046 Eldreda   right-leg  turn -13 up comes 26 goes 18
-change     1958-2040 Eldreda   left-foot  roll out 13 comes 20 goes 14
+# That leg turns only once its foot has landed, at 1971: begun in the air, the knee dipped and stretched again.
+change     1971-2038 Eldreda   left-leg   turn 14 up comes 24 goes 18
+change     1956-2040 Eldreda   right-leg  turn -13 up comes 30 goes 18
+change     1971-2036 Eldreda   left-foot  roll out 13 comes 24 goes 16
 # Before the lunge all three stand tall over the leg that carries them while the other foot is drawn in; only then they sink. Read, they sat there already.
 # done: change     1950-1996 Lindverne hips       place up 0.07 comes 14 goes 14
 # done: change     1944-1994 Eldreda   hips       place up 0.04 left 0.01 comes 14 goes 14
