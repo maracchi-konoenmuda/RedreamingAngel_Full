@@ -25,6 +25,15 @@ The owner works on this computer meanwhile.
 - A whole draft: `sh tests/look_over.sh`, as the same ADR says.
 - No other call of `agy`, but by these two scripts. The hand-over says what was asked and what came back.
 
+## Changing a movement
+
+By the ten rules of [ADR 0011](../adr/0011-held-against-the-dancer-before-the-owner-sees-it.md). Before you show the owner anything, for each dancer:
+
+- Knees, hips over the feet, facing of head and chest, and spread of the feet were held against the dancer's by numbers, and what differs was mended or is told.
+- No knee or elbow bends to and fro where the dancer's does not.
+- `check.exe` finds nothing new against the version before.
+- You looked at each part of the body once, from the front and from the side.
+
 ## Building and testing
 
 - `test.cmd test_dance` builds, and runs that test alone. If tests cannot be built, the build names each of them.

@@ -16,6 +16,7 @@ Do not look into any other files or folders in `C:\Users\zhipe\Desktop\Claude` u
 ## Working here
 
 - Before you build, run, measure or merge, or brief a subagent: `docs/agents/working-on-a-ticket.md`.
+- Before you change a movement, or show one to the owner: the ten rules of `docs/adr/0011-held-against-the-dancer-before-the-owner-sees-it.md`.
 - Before you review a change: `CODING_STANDARDS.md`.
 - Whenever you judge something by eye, or two looks do not agree: ask Gemini by `sh tests/ask_gemini.sh "<question>" <picture>...`, as `docs/adr/0006-gemini-as-a-second-pair-of-eyes.md` says. The brief of a subagent says so too.
 - To compare look or swing with the earlier viewer: `docs/agents/earlier-viewer.md`.
