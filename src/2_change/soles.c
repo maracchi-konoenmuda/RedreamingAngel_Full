@@ -2,7 +2,7 @@
  * In:     a dancer as built; a pose of her, and how foot and toes are to be turned in the room
  * Out:    where the ankle has to be for that
  * Test:   tests/2_change/test_change_roll.c
- *         For a foot that is steadied, tests/2_change/test_change_steady.c. */
+ *         For a foot that is steadied, tests/2_change/test_change_steady.c; for one that goes up, tests/2_change/test_change_bounce.c. */
 #include "soles.h"
 #include "memory.h"
 #include "skin.h"
@@ -70,4 +70,30 @@ struct vec sole_over_ball(const struct sole *sole, const struct posed *p, int si
     const int ankle = p->s->is[on_side(FOOT, side)], toe = p->s->is[on_side(TOE, side)];
     const struct vec ball = p->at[toe];
     return sole_set_down(sole, sole_lowest(sole, p->at[ankle], p->round[ankle], ball, p->round[toe]), minus(ball, turn_vec(foot, p->place[toe])), foot, ball, toes);
+}
+
+double ball_is_down(double over)
+{
+    static const double STANDS = 0.02, IN_THE_AIR = 0.07;    /* m */
+    return fades(over, STANDS, IN_THE_AIR);
+}
+struct vec foot_up(struct posed *p, const struct sole *sole, int side, double ball_stands, double up)
+{
+    static const double HEEL_MOST = 14, HEEL_SOON = 0.045;    /* degrees: at 26, as in the animators' jumps, the ankle went 20 more to and fro than the dancers' do in these small hops; m: over the first centimetres it is the heel alone that goes up, about 12 cm behind the ball */
+    static const double POINTS = 0.03;               /* m; so far off the floor her toes point as her foot does */
+    const int foot = p->s->is[on_side(FOOT, side)], toe = p->s->is[on_side(TOE, side)];
+    const struct vec was = p->at[foot], ball = p->at[toe];
+    const double lifts = HEEL_MOST / DEGREES * (1 - exp(-up / HEEL_SOON)) * ball_is_down(ball.y - ball_stands);
+    struct vec ahead = minus(ball, was);
+    ahead.y = 0;
+    ahead = unit_vec(ahead);
+    const struct vec beside = { ahead.z, 0, -ahead.x };
+    const struct quat goes = unit_quat(both(turn_of(times(beside, lifts)), p->round[foot]));
+    struct vec at = sole_over_ball(sole, p, side, goes, p->round[toe]);
+    const double off_floor = fmax(up - (at.y - was.y), 0);
+    const struct quat toes = unit_quat(both(turn_of(times(beside, lifts * (1 - fades(off_floor, 0, POINTS)))), p->round[toe]));
+    at.y += off_floor;
+    p->turn[foot] = unit_quat(both(back(p->round[p->s->parent[foot]]), goes));
+    p->turn[toe] = unit_quat(both(back(goes), toes));
+    return at;
 }

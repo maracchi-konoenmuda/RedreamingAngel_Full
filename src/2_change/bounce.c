@@ -112,28 +112,6 @@ static double *feet_go_up(const struct change *c, const struct bouncing *b, cons
 
 /* ---- Her feet ---- */
 
-/* up: m; in p she is as she was. Gives back where her ankle is to be, and turns foot and toes in p. */
-static struct vec foot_up(struct posed *p, const struct sole *sole, int side, double ball_stands, double up)
-{
-    static const double HEEL_MOST = 14, HEEL_SOON = 0.045;    /* degrees: at 26, as in the animators' jumps, the ankle went 20 more to and fro than the dancers' do in these small hops; m: over the first centimetres it is the heel alone that goes up, about 12 cm behind the ball */
-    static const double STANDS = 0.02, IN_THE_AIR = 0.07, POINTS = 0.03;    /* m of its ball over where it stands: up to there it stands, and from there on it is on its way; so far off the floor her toes point as her foot does */
-    const int foot = p->s->is[on_side(FOOT, side)], toe = p->s->is[on_side(TOE, side)];
-    const struct vec was = p->at[foot], ball = p->at[toe];
-    const double lifts = HEEL_MOST / DEGREES * (1 - exp(-up / HEEL_SOON)) * fades(ball.y - ball_stands, STANDS, IN_THE_AIR);
-    struct vec ahead = minus(ball, was);
-    ahead.y = 0;
-    ahead = unit_vec(ahead);
-    const struct vec beside = { ahead.z, 0, -ahead.x };
-    const struct quat goes = unit_quat(both(turn_of(times(beside, lifts)), p->round[foot]));
-    struct vec at = sole_over_ball(sole, p, side, goes, p->round[toe]);
-    const double off_floor = fmax(up - (at.y - was.y), 0);
-    const struct quat toes = unit_quat(both(turn_of(times(beside, lifts * (1 - fades(off_floor, 0, POINTS)))), p->round[toe]));
-    at.y += off_floor;
-    p->turn[foot] = unit_quat(both(back(p->round[p->s->parent[foot]]), goes));
-    p->turn[toe] = unit_quat(both(back(goes), toes));
-    return at;
-}
-
 /* goes_up: m, of each frame */
 static double hop_feet(struct change *c, const double *goes_up)
 {
