@@ -971,6 +971,11 @@ change     2460-2510  Lindverne  left-leg   place left 0.05 comes 14 goes 16
 change     2410-2462  Lindverne  left-leg   step 2413-2459 up -0.02 back 0.06
 change     2404-2510  Lindverne  hips       place left 0.07 comes 34 goes 30
 change     2346-2440  Lindverne  hips       place back 0.15 comes 30 goes 30
+# One wave through Lindverne's whole body, as her dancer's: she gathers and sits back over her heels; the head shoots forward while the hips still wait; she drops into her knees;
+# and then hips, chest and lifted chin are pushed out and up together, over the balls of her feet. Two pushes, the first one held back, and no way back between them.
+change     2412-2500  Lindverne  hips       place back 0.09 comes 34 goes 26
+change     2488-2552  Lindverne  hips       place front 0.07 comes 30 goes 24
+change     2472-2550  Lindverne  chest,head turn -10 own-left comes 16 goes 30
 # The back leg comes up slowly, Lindverne's and Dracaene's alike, as the middle dancer's: the heel first, the toes on the floor until about 2354, and then the shin folds back
 # while the knee bends evenly.
 change     2350-2412  Lindverne  right-leg  place down 0.10 comes 34 goes 20
@@ -1024,6 +1029,8 @@ change     2462-2558  Lindverne  right-arm  place own-right 0.05 comes 18 goes 2
 # Both index fingers at the cheeks, thumbs up, backs of the hands to the front as read. The elbows go out to the side, and then
 # the hands are put so that the tips lie at the cheeks. Into Build 1, as long as each holds it.
 # Lindverne's right hand crept on to her cheek after her dancer's had stopped.
+# As she sits back over her heels the raised hand stays where her dancer's is.
+change     2432-2476  Lindverne  right-arm  place up 0.03 comes 14 goes 16
 change     2540-2600  Lindverne  right-arm  earlier 6 at 2563
 change     2541-2626  Lindverne  left-arm   turn -30 own-front comes 17 goes 12
 change     2539-2626  Lindverne  right-arm  turn 30 own-front comes 17 goes 12
@@ -1090,7 +1097,7 @@ change     2262-2488  Eldreda    head       look audience up 4 comes 20 goes 10
 change     2262-2482  Dracaene   head       look audience up 4 comes 20 goes 16
 change     2508-2592  Eldreda,Dracaene head       look audience up 4 comes 10 goes 20
 change     2300-2374  Lindverne  head       look audience left 32 up 12 comes 18 goes 18
-change     2490-2548  Lindverne  head       look audience up 18 comes 16 goes 14
+change     2490-2552  Lindverne  head       look audience up 32 comes 18 goes 20
 change     2304-2374  Eldreda    head       look audience left 14 up 4 comes 18 goes 18
 change     2392-2478  Eldreda    head       look audience left 42 up 8 comes 18 goes 10
 change     2304-2374  Dracaene   head       look audience left 24 up 8 comes 18 goes 18
