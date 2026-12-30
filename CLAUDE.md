@@ -17,6 +17,7 @@ Do not look into any other files or folders in `C:\Users\zhipe\Desktop\Claude` u
 
 - Before you build, run, measure or merge, or brief a subagent: `docs/agents/working-on-a-ticket.md`.
 - Before you change a movement, judge one, or show one to the owner: `docs/how-the-three-dance.md`, what the owner has settled about hands, feet, gaze and faces, and the ten rules of `docs/adr/0011-held-against-the-dancer-before-the-owner-sees-it.md`.
+- Compute on the graphics card, an NVIDIA RTX 5090, and not on the processor alone: whatever asks the same of many frames, points, pixels or poses goes to it in CUDA, and large matrix products to its tensor cores. The processor keeps what is small or goes step by step. This holds for trials and measurements too. How: `docs/adr/0004-cuda-for-very-many-questions.md` and `docs/adr/0010-all-frames-at-once-as-matrices.md`.
 - Before you review a change: `CODING_STANDARDS.md`.
 - Whenever you judge something by eye, or two looks do not agree: ask Gemini by `sh tests/ask_gemini.sh "<question>" <picture>...`, as `docs/adr/0006-gemini-as-a-second-pair-of-eyes.md` says. The brief of a subagent says so too.
 - To compare look or swing with the earlier viewer: `docs/agents/earlier-viewer.md`.
