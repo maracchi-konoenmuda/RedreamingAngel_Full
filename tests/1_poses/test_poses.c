@@ -209,7 +209,7 @@ static void where_they_look(void)
     check(turned_to("to her own right of", nth_of(LINDVERNE, 0), -LOOKS[LINDVERNE]), "and one to the left of the picture to its own right");
     check(!strcmp(nth_of(DRACAENE, 0)->face, "# by the reading she is seen from behind"), "of somebody seen from behind it says only that");
 }
-static void without_eyes(void)
+static void when_no_eyes_were_read(void)
 {
     read_without_eyes = 1;
     write_reading();
@@ -292,7 +292,7 @@ int main(int count, char **words)
     what_is_found();
     what_is_cut();
     where_they_look();
-    without_eyes();
+    when_no_eyes_were_read();
     what_is_laid_out();
     what_is_refused();
     printf("%d right, %d wrong\n", passed, failed);
