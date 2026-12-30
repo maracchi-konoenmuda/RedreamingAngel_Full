@@ -1566,6 +1566,8 @@ change     4226-4266  Eldreda    right-arm  place right 0.08 down 0.05 comes 14 
 change     4244-4276  Dracaene   left-arm   place left 0.05 down 0.08 comes 13 goes 14
 # Lindverne's upper arms keep clear of her as she folds the hands.
 change     4256-4292  Lindverne  arms       place front 0.06 comes 11 goes 13
+# Dracaene stands as tall in the L as bars 37 to 40 leave her.
+change     3690-3778  Dracaene   hips       place up 0.03 comes 14 goes 16
 # ---- end of bars 41 to 44 ----
 
 # ---- Chorus 1, bars 45 to 48, frames 4068 to 4436 ----
