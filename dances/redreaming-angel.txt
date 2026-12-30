@@ -1769,15 +1769,24 @@ change     3415-3433  Dracaene   hips       place up 0.007 comes 9 goes 9
 change     3440-3458  Dracaene   hips       place up 0.007 comes 9 goes 9
 # From foot to foot each hop leaves the floor.
 change     3332-3352  all        hips       place up 0.007 comes 10 goes 10
-change     3331-3352  Eldreda,Dracaene legs       place up 0.028 comes 11 goes 10
-change     3336-3352  Lindverne  legs       place up 0.02 comes 7 goes 9
-change     3355-3376  all        legs       place up 0.028 comes 11 goes 10
+change     3331-3352  Eldreda    legs       place up 0.055 comes 11 goes 10
+change     3331-3352  Lindverne  legs       place up 0.050 comes 11 goes 10
+change     3331-3352  Dracaene   legs       place up 0.045 comes 11 goes 10
+change     3355-3376  Eldreda    legs       place up 0.028 comes 11 goes 10
+change     3355-3376  Lindverne  legs       place up 0.100 comes 11 goes 10
+change     3355-3376  Dracaene   legs       place up 0.028 comes 11 goes 10
 change     3380-3400  all        hips       place up 0.007 comes 10 goes 10
-change     3379-3400  all        legs       place up 0.028 comes 11 goes 10
+change     3379-3400  Eldreda    legs       place up 0.055 comes 11 goes 10
+change     3379-3400  Lindverne  legs       place up 0.070 comes 11 goes 10
+change     3379-3400  Dracaene   legs       place up 0.050 comes 11 goes 10
 change     3403-3423  all        hips       place up 0.007 comes 10 goes 10
-change     3402-3423  all        legs       place up 0.028 comes 11 goes 10
+change     3402-3423  Eldreda    legs       place up 0.065 comes 11 goes 10
+change     3402-3423  Lindverne  legs       place up 0.080 comes 11 goes 10
+change     3402-3423  Dracaene   legs       place up 0.050 comes 11 goes 10
 change     3427-3447  all        hips       place up 0.007 comes 10 goes 10
-change     3426-3447  all        legs       place up 0.028 comes 11 goes 10
+change     3426-3447  Eldreda    legs       place up 0.090 comes 11 goes 10
+change     3426-3447  Lindverne  legs       place up 0.080 comes 11 goes 10
+change     3426-3447  Dracaene   legs       place up 0.050 comes 11 goes 10
 # The free foot is thrown up behind, as high as the dancers'.
 change     3324-3347  Eldreda    left-leg   place up 0.070 back 0.02 comes 8 goes 15
 change     3343-3367  Eldreda    right-leg  place up 0.050 back 0.02 comes 12 goes 12
@@ -1800,6 +1809,10 @@ change     3437-3462  Dracaene   right-leg  place up 0.040 back 0.02 comes 12 go
 # Lindverne: her standing knee opens from softer to straight and not from a deep bend.
 change     3324-3340  Lindverne  hips       place up 0.015 comes 7 goes 9
 # The steps to the side go over the floor and not along it.
+# The free foot as high as the dancer's; and before bar 41 they hop once more on the standing leg.
+change     3678-3702  Eldreda    legs       place up 0.045 comes 11 goes 11
+change     3671-3694  Lindverne  legs       place up 0.045 comes 10 goes 10
+change     3667-3693  Dracaene   legs       place up 0.060 comes 12 goes 12
 change     3516-3533  Lindverne  right-leg  place up 0.05 comes 8 goes 9
 change     3533-3551  Lindverne  right-leg  place up 0.05 comes 8 goes 10
 # Dracaene's right foot flies up behind as she flings her arms open, and then stands on its toes, heel up, until it leaves the floor for the L.
@@ -1831,239 +1844,550 @@ change     3540-3584  Eldreda    head       turn 8 own-left comes 12 goes 14
 # The arms, long as the dancers': each hand goes one way, one line coming as the one before goes. Down beside the thighs, forward and up as one slow scoop
 # to a wide V; flung open; offered with both hands; a bowl under the chin; clasped at the heart; flung open; the finger gun, at the ear, up over the head, and down to the L.
 # Where an arm is to be straight the hand is asked to go some way further than it can, so that the elbow does not bend between two places.
-change     3330-3358  Eldreda    right-arm  place left 0.10 down 0.053 front 0.07 comes 20 goes 8
-change     3350-3370  Eldreda    right-arm  place left 0.10 down 0.017 front 0.08 comes 8 goes 12
-change     3358-3381  Eldreda    right-arm  place left 0.15 up 0.059 front 0.04 comes 12 goes 11
-change     3370-3393  Eldreda    right-arm  place left 0.225 up 0.183 back 0.154 comes 11 goes 12
-change     3381-3434  Eldreda    right-arm  place left 0.116 up 0.193 back 0.260 comes 12 goes 41
-change     3393-3448  Eldreda    right-arm  place left 0.078 up 0.124 back 0.219 comes 41 goes 14
-change     3434-3458  Eldreda    right-arm  place left 0.145 down 0.040 back 0.099 comes 14 goes 10
-change     3448-3471  Eldreda    right-arm  place right 0.015 up 0.069 front 0.126 comes 10 goes 13
-change     3458-3484  Eldreda    right-arm  place left 0.091 up 0.058 front 0.376 comes 13 goes 13
-change     3471-3498  Eldreda    right-arm  place left 0.078 up 0.028 front 0.055 comes 13 goes 14
-change     3484-3511  Eldreda    right-arm  place left 0.092 up 0.103 front 0.067 comes 14 goes 13
-change     3498-3522  Eldreda    right-arm  place left 0.100 up 0.119 front 0.090 comes 13 goes 11
-change     3511-3532  Eldreda    right-arm  place left 0.034 down 0.005 front 0.15 comes 11 goes 10
-change     3522-3540  Eldreda    right-arm  place up 0.03 front 0.06 comes 10 goes 8
-change     3532-3552  Eldreda    right-arm  place right 0.042 up 0.06 front 0.04 comes 8 goes 12
-change     3540-3572  Eldreda    right-arm  place right 0.033 up 0.079 comes 12 goes 20
-change     3552-3587  Eldreda    right-arm  place right 0.007 up 0.156 front 0.076 comes 20 goes 15
-change     3572-3597  Eldreda    right-arm  place left 0.022 up 0.066 front 0.039 comes 15 goes 10
-change     3587-3603  Eldreda    right-arm  place left 0.130 up 0.080 front 0.122 comes 10 goes 6
-change     3597-3617  Eldreda    right-arm  place left 0.122 up 0.033 front 0.134 comes 6 goes 14
-change     3603-3627  Eldreda    right-arm  place left 0.094 up 0.025 front 0.029 comes 14 goes 10
-change     3617-3641  Eldreda    right-arm  place left 0.215 up 0.167 back 0.181 comes 10 goes 14
-change     3627-3652  Eldreda    right-arm  place left 0.160 up 0.054 front 0.081 comes 14 goes 11
-change     3641-3659  Eldreda    right-arm  place left 0.158 up 0.219 back 0.036 comes 11 goes 7
-change     3652-3674  Eldreda    right-arm  place left 0.103 down 0.013 back 0.034 comes 7 goes 15
-change     3659-3684  Eldreda    right-arm  place left 0.099 up 0.031 front 0.008 comes 15 goes 10
-change     3674-3695  Eldreda    right-arm  place left 0.181 up 0.199 back 0.085 comes 10 goes 11
-change     3684-3704  Eldreda    right-arm  place left 0.245 up 0.065 front 0.033 comes 11 goes 9
-change     3330-3358  Eldreda    left-arm   place right 0.03 down 0.02 front 0.08 comes 20 goes 8
-change     3350-3370  Eldreda    left-arm   place left 0.02 down 0.004 front 0.09 comes 8 goes 12
-change     3358-3381  Eldreda    left-arm   place right 0.04 up 0.058 front 0.04 comes 12 goes 11
-change     3370-3393  Eldreda    left-arm   place right 0.09 up 0.159 back 0.10 comes 11 goes 12
-change     3381-3434  Eldreda    left-arm   place right 0.033 up 0.175 back 0.221 comes 12 goes 41
-change     3393-3448  Eldreda    left-arm   place left 0.022 up 0.123 back 0.172 comes 41 goes 14
-change     3434-3458  Eldreda    left-arm   place right 0.086 down 0.023 back 0.084 comes 14 goes 10
-change     3448-3471  Eldreda    left-arm   place left 0.065 up 0.100 front 0.071 comes 10 goes 13
-change     3458-3484  Eldreda    left-arm   place right 0.109 down 0.017 front 0.171 comes 13 goes 13
-change     3471-3498  Eldreda    left-arm   place right 0.082 down 0.037 back 0.007 comes 13 goes 14
-change     3484-3511  Eldreda    left-arm   place left 0.006 up 0.124 front 0.104 comes 14 goes 13
-change     3498-3522  Eldreda    left-arm   place left 0.015 up 0.159 front 0.081 comes 13 goes 11
-change     3511-3532  Eldreda    left-arm   place left 0.063 up 0.08 front 0.08 comes 11 goes 10
-change     3522-3540  Eldreda    left-arm   place left 0.035 up 0.09 front 0.05 comes 10 goes 8
-change     3532-3552  Eldreda    left-arm   place left 0.005 up 0.08 front 0.06 comes 8 goes 12
-change     3540-3572  Eldreda    left-arm   place left 0.039 up 0.060 back 0.013 comes 12 goes 20
-change     3552-3587  Eldreda    left-arm   place left 0.067 up 0.084 front 0.017 comes 20 goes 15
-change     3572-3597  Eldreda    left-arm   place left 0.116 up 0.037 back 0.022 comes 15 goes 10
-change     3587-3603  Eldreda    left-arm   place right 0.048 up 0.082 front 0.075 comes 10 goes 6
-change     3597-3617  Eldreda    left-arm   place up 0.042 front 0.102 comes 6 goes 14
-change     3603-3627  Eldreda    left-arm   place right 0.023 up 0.047 back 0.020 comes 14 goes 10
-change     3330-3361  Lindverne  right-arm  place left 0.069 down 0.102 comes 20 goes 11
-change     3350-3373  Lindverne  right-arm  place left 0.080 down 0.047 front 0.038 comes 11 goes 12
-change     3361-3384  Lindverne  right-arm  place left 0.143 up 0.083 front 0.013 comes 12 goes 11
-change     3373-3396  Lindverne  right-arm  place left 0.215 up 0.198 back 0.183 comes 11 goes 12
-change     3384-3434  Lindverne  right-arm  place left 0.137 up 0.163 back 0.249 comes 12 goes 38
-change     3396-3450  Lindverne  right-arm  place left 0.077 up 0.091 back 0.178 comes 38 goes 16
-change     3434-3458  Lindverne  right-arm  place right 0.042 up 0.099 comes 16 goes 8
-change     3450-3470  Lindverne  right-arm  place left 0.035 up 0.063 front 0.211 comes 8 goes 12
-change     3458-3484  Lindverne  right-arm  place left 0.128 down 0.031 front 0.200 comes 12 goes 14
-change     3470-3498  Lindverne  right-arm  place left 0.039 down 0.035 front 0.053 comes 14 goes 14
-change     3484-3514  Lindverne  right-arm  place right 0.029 up 0.059 front 0.078 comes 14 goes 16
-change     3498-3526  Lindverne  right-arm  place right 0.079 up 0.073 front 0.028 comes 16 goes 12
-change     3514-3537  Lindverne  right-arm  place right 0.042 up 0.074 back 0.027 comes 12 goes 11
-change     3526-3552  Lindverne  right-arm  place right 0.065 up 0.082 back 0.031 comes 11 goes 15
-change     3537-3587  Lindverne  right-arm  place right 0.065 up 0.099 front 0.018 comes 15 goes 35
-change     3552-3602  Lindverne  right-arm  place right 0.027 up 0.057 front 0.009 comes 35 goes 15
-change     3587-3618  Lindverne  right-arm  place left 0.006 up 0.148 back 0.055 comes 15 goes 16
-change     3602-3629  Lindverne  right-arm  place left 0.031 up 0.080 front 0.110 comes 16 goes 11
-change     3618-3641  Lindverne  right-arm  place right 0.013 up 0.052 front 0.042 comes 11 goes 12
-change     3629-3655  Lindverne  right-arm  place right 0.073 up 0.069 front 0.052 comes 12 goes 14
-change     3641-3661  Lindverne  right-arm  place right 0.098 up 0.209 back 0.052 comes 14 goes 6
-change     3655-3667  Lindverne  right-arm  place right 0.018 down 0.010 front 0.009 comes 6 goes 6
-change     3661-3675  Lindverne  right-arm  place left 0.111 down 0.016 front 0.048 comes 6 goes 8
-change     3667-3684  Lindverne  right-arm  place left 0.084 up 0.012 front 0.015 comes 8 goes 9
-change     3675-3696  Lindverne  right-arm  place right 0.138 up 0.124 front 0.031 comes 9 goes 12
-change     3684-3704  Lindverne  right-arm  place right 0.119 up 0.141 front 0.023 comes 12 goes 8
-change     3330-3361  Lindverne  left-arm   place right 0.102 down 0.046 front 0.017 comes 20 goes 11
-change     3350-3373  Lindverne  left-arm   place right 0.107 up 0.026 front 0.053 comes 11 goes 12
-change     3361-3384  Lindverne  left-arm   place right 0.135 up 0.110 comes 12 goes 11
-change     3373-3396  Lindverne  left-arm   place right 0.131 up 0.229 back 0.168 comes 11 goes 12
-change     3384-3434  Lindverne  left-arm   place right 0.063 up 0.174 back 0.232 comes 12 goes 38
-change     3396-3450  Lindverne  left-arm   place right 0.077 up 0.122 back 0.218 comes 38 goes 16
-change     3434-3458  Lindverne  left-arm   place right 0.057 up 0.117 back 0.053 comes 16 goes 8
-change     3450-3470  Lindverne  left-arm   place right 0.059 up 0.079 front 0.101 comes 8 goes 12
-change     3458-3484  Lindverne  left-arm   place right 0.127 front 0.063 comes 12 goes 14
-change     3470-3498  Lindverne  left-arm   place right 0.173 up 0.012 back 0.049 comes 14 goes 14
-change     3484-3514  Lindverne  left-arm   place right 0.184 up 0.071 comes 14 goes 16
-change     3498-3526  Lindverne  left-arm   place right 0.050 up 0.105 back 0.060 comes 16 goes 12
-change     3514-3537  Lindverne  left-arm   place right 0.097 up 0.100 back 0.064 comes 12 goes 11
-change     3526-3552  Lindverne  left-arm   place right 0.108 up 0.099 comes 11 goes 15
-change     3537-3587  Lindverne  left-arm   place right 0.050 up 0.088 front 0.046 comes 15 goes 35
-change     3552-3602  Lindverne  left-arm   place left 0.070 up 0.041 back 0.012 comes 35 goes 15
-change     3587-3618  Lindverne  left-arm   place right 0.099 up 0.120 back 0.114 comes 15 goes 16
-change     3602-3629  Lindverne  left-arm   place right 0.058 up 0.127 front 0.101 comes 16 goes 11
-change     3618-3641  Lindverne  left-arm   place right 0.030 up 0.050 front 0.015 comes 11 goes 12
-change     3629-3654  Lindverne  left-arm   place right 0.030 up 0.050 front 0.015 comes 12 goes 13
-change     3641-3661  Lindverne  left-arm   place right 0.030 up 0.050 front 0.015 comes 13 goes 7
-change     3654-3667  Lindverne  left-arm   place right 0.030 up 0.050 front 0.015 comes 7 goes 6
-change     3661-3675  Lindverne  left-arm   place right 0.030 up 0.050 front 0.015 comes 6 goes 8
-change     3330-3359  Dracaene   right-arm  place left 0.045 up 0.031 front 0.085 comes 20 goes 9
-change     3350-3371  Dracaene   right-arm  place left 0.090 up 0.037 front 0.047 comes 9 goes 12
-change     3359-3382  Dracaene   right-arm  place left 0.155 up 0.077 comes 12 goes 11
-change     3371-3394  Dracaene   right-arm  place left 0.193 up 0.161 back 0.141 comes 11 goes 12
-change     3382-3434  Dracaene   right-arm  place left 0.099 up 0.165 back 0.222 comes 12 goes 40
-change     3394-3447  Dracaene   right-arm  place left 0.063 up 0.064 back 0.110 comes 40 goes 13
-change     3434-3454  Dracaene   right-arm  place left 0.055 back 0.020 comes 13 goes 7
-change     3447-3466  Dracaene   right-arm  place right 0.017 up 0.027 front 0.103 comes 7 goes 12
-change     3454-3480  Dracaene   right-arm  place left 0.097 up 0.127 front 0.100 comes 12 goes 14
-change     3466-3493  Dracaene   right-arm  place left 0.133 up 0.071 back 0.138 comes 14 goes 13
-change     3480-3508  Dracaene   right-arm  place left 0.085 up 0.072 front 0.043 comes 13 goes 15
-change     3493-3521  Dracaene   right-arm  place right 0.034 up 0.066 front 0.036 comes 15 goes 13
-change     3508-3533  Dracaene   right-arm  place left 0.027 up 0.058 back 0.011 comes 13 goes 12
-change     3521-3552  Dracaene   right-arm  place right 0.010 up 0.044 back 0.012 comes 12 goes 19
-change     3533-3572  Dracaene   right-arm  place right 0.119 up 0.039 back 0.026 comes 19 goes 20
-change     3552-3584  Dracaene   right-arm  place right 0.114 up 0.053 back 0.014 comes 20 goes 12
-change     3572-3595  Dracaene   right-arm  place right 0.018 up 0.074 front 0.033 comes 12 goes 11
-change     3584-3614  Dracaene   right-arm  place right 0.044 up 0.069 front 0.067 comes 11 goes 19
-change     3595-3626  Dracaene   right-arm  place left 0.046 up 0.054 front 0.039 comes 19 goes 12
-change     3614-3638  Dracaene   right-arm  place left 0.081 up 0.051 front 0.046 comes 12 goes 12
-change     3626-3652  Dracaene   right-arm  place left 0.023 down 0.046 front 0.086 comes 12 goes 14
-change     3638-3662  Dracaene   right-arm  place left 0.054 up 0.148 front 0.065 comes 14 goes 10
-change     3652-3673  Dracaene   right-arm  place left 0.123 up 0.013 back 0.007 comes 10 goes 11
-change     3662-3691  Dracaene   right-arm  place left 0.027 up 0.271 back 0.122 comes 11 goes 18
-change     3673-3704  Dracaene   right-arm  place left 0.117 up 0.191 front 0.046 comes 18 goes 13
-change     3330-3359  Dracaene   left-arm   place right 0.009 up 0.036 front 0.108 comes 20 goes 9
-change     3350-3371  Dracaene   left-arm   place right 0.032 up 0.062 front 0.072 comes 9 goes 12
-change     3359-3382  Dracaene   left-arm   place right 0.087 up 0.080 front 0.013 comes 12 goes 11
-change     3371-3394  Dracaene   left-arm   place right 0.127 up 0.173 back 0.135 comes 11 goes 12
-change     3382-3434  Dracaene   left-arm   place right 0.064 up 0.167 back 0.216 comes 12 goes 40
-change     3394-3447  Dracaene   left-arm   place right 0.076 up 0.054 back 0.084 comes 40 goes 13
-change     3434-3454  Dracaene   left-arm   place right 0.075 down 0.027 front 0.005 comes 13 goes 7
-change     3447-3466  Dracaene   left-arm   place left 0.011 up 0.018 front 0.058 comes 7 goes 12
-change     3454-3480  Dracaene   left-arm   place right 0.061 down 0.027 front 0.049 comes 12 goes 14
-change     3466-3493  Dracaene   left-arm   place right 0.113 down 0.058 back 0.103 comes 14 goes 13
-change     3480-3508  Dracaene   left-arm   place right 0.145 down 0.024 back 0.034 comes 13 goes 15
-change     3493-3521  Dracaene   left-arm   place right 0.120 up 0.045 front 0.005 comes 15 goes 13
-change     3508-3533  Dracaene   left-arm   place right 0.044 up 0.092 back 0.040 comes 13 goes 12
-change     3521-3552  Dracaene   left-arm   place right 0.015 up 0.061 front 0.004 comes 12 goes 19
-change     3533-3572  Dracaene   left-arm   place left 0.031 up 0.038 front 0.011 comes 19 goes 20
-change     3552-3584  Dracaene   left-arm   place left 0.081 up 0.035 front 0.023 comes 20 goes 12
-change     3572-3595  Dracaene   left-arm   place left 0.091 up 0.055 front 0.135 comes 12 goes 11
-change     3584-3614  Dracaene   left-arm   place right 0.094 down 0.006 front 0.228 comes 11 goes 19
-change     3595-3626  Dracaene   left-arm   place left 0.054 up 0.041 front 0.055 comes 19 goes 12
-change     3614-3638  Dracaene   left-arm   place left 0.050 up 0.015 back 0.020 comes 12 goes 12
-change     3626-3652  Dracaene   left-arm   place left 0.050 up 0.015 back 0.020 comes 12 goes 14
-change     3638-3662  Dracaene   left-arm   place left 0.050 up 0.015 back 0.020 comes 14 goes 10
-change     3652-3673  Dracaene   left-arm   place left 0.050 up 0.015 back 0.020 comes 10 goes 11
+# The arms by the dancers' own curves: each axis goes from turning point to turning point, so that it gathers, is thrown and lands where they do.
+# Over the head the arms are turned out about their length, so that the hands can lie back with the palm up.
+change     3548-3592  Eldreda    right-arm  turn 25 front comes 18 goes 14
+change     3376-3458  all        right-arm  turn -30 up comes 22 goes 18
+change     3376-3458  Eldreda    left-arm   turn 42 up comes 22 goes 18
+change     3376-3458  Lindverne,Dracaene left-arm   turn 30 up comes 22 goes 18
+change     3330-3371  Eldreda    right-arm  place left 0.041 comes 32 goes 9
+change     3362-3393  Eldreda    right-arm  place left 0.063 comes 9 goes 22
+change     3371-3420  Eldreda    right-arm  place left 0.244 comes 22 goes 27
+change     3393-3441  Eldreda    right-arm  place left 0.212 comes 27 goes 21
+change     3420-3454  Eldreda    right-arm  place left 0.215 comes 21 goes 13
+change     3441-3472  Eldreda    right-arm  place left 0.026 comes 13 goes 18
+change     3454-3488  Eldreda    right-arm  place right 0.035 comes 18 goes 16
+change     3472-3500  Eldreda    right-arm  place left 0.028 comes 16 goes 12
+change     3488-3509  Eldreda    right-arm  place left 0.007 comes 12 goes 9
+change     3500-3525  Eldreda    right-arm  place left 0.033 comes 9 goes 16
+change     3509-3538  Eldreda    right-arm  place left 0.046 comes 16 goes 13
+change     3525-3553  Eldreda    right-arm  place right 0.026 comes 13 goes 15
+change     3538-3562  Eldreda    right-arm  place right 0.012 comes 15 goes 9
+change     3553-3571  Eldreda    right-arm  place right 0.086 comes 9 goes 9
+change     3562-3588  Eldreda    right-arm  place right 0.126 comes 9 goes 17
+change     3571-3597  Eldreda    right-arm  place left 0.089 comes 17 goes 9
+change     3588-3613  Eldreda    right-arm  place left 0.055 comes 9 goes 16
+change     3597-3624  Eldreda    right-arm  place left 0.083 comes 16 goes 11
+change     3613-3643  Eldreda    right-arm  place left 0.069 comes 11 goes 19
+change     3624-3666  Eldreda    right-arm  place right 0.009 comes 19 goes 23
+change     3643-3682  Eldreda    right-arm  place left 0.006 comes 23 goes 16
+change     3666-3695  Eldreda    right-arm  place left 0.064 comes 16 goes 13
+change     3682-3704  Eldreda    right-arm  place right 0.107 comes 13 goes 9
+change     3330-3353  Eldreda    right-arm  place down 0.087 comes 9 goes 14
+change     3339-3370  Eldreda    right-arm  place up 0.027 comes 14 goes 17
+change     3353-3379  Eldreda    right-arm  place up 0.057 comes 17 goes 9
+change     3370-3394  Eldreda    right-arm  place up 0.152 comes 9 goes 15
+change     3379-3441  Eldreda    right-arm  place up 0.293 comes 15 goes 47
+change     3394-3457  Eldreda    right-arm  place up 0.197 comes 47 goes 16
+change     3441-3470  Eldreda    right-arm  place up 0.066 comes 16 goes 13
+change     3457-3479  Eldreda    right-arm  place up 0.069 comes 13 goes 9
+change     3470-3509  Eldreda    right-arm  place up 0.050 comes 9 goes 30
+change     3479-3535  Eldreda    right-arm  place up 0.086 comes 30 goes 26
+change     3509-3548  Eldreda    right-arm  place down 0.008 comes 26 goes 13
+change     3535-3571  Eldreda    right-arm  place up 0.064 comes 13 goes 23
+change     3548-3587  Eldreda    right-arm  place up 0.169 comes 23 goes 16
+change     3571-3601  Eldreda    right-arm  place up 0.093 comes 16 goes 14
+change     3587-3610  Eldreda    right-arm  place up 0.076 comes 14 goes 9
+change     3601-3619  Eldreda    right-arm  place up 0.087 comes 9 goes 9
+change     3610-3631  Eldreda    right-arm  place up 0.068 comes 9 goes 12
+change     3619-3643  Eldreda    right-arm  place up 0.097 comes 12 goes 12
+change     3631-3653  Eldreda    right-arm  place up 0.072 comes 12 goes 10
+change     3643-3667  Eldreda    right-arm  place up 0.096 comes 10 goes 14
+change     3653-3676  Eldreda    right-arm  place up 0.098 comes 14 goes 9
+change     3667-3686  Eldreda    right-arm  place up 0.077 comes 9 goes 10
+change     3676-3695  Eldreda    right-arm  place up 0.136 comes 10 goes 9
+change     3686-3704  Eldreda    right-arm  place up 0.044 comes 9 goes 9
+change     3330-3350  Eldreda    right-arm  place back 0.146 comes 10 goes 10
+change     3340-3381  Eldreda    right-arm  place back 0.021 comes 10 goes 31
+change     3350-3391  Eldreda    right-arm  place back 0.065 comes 31 goes 10
+change     3381-3445  Eldreda    right-arm  place back 0.152 comes 10 goes 54
+change     3391-3455  Eldreda    right-arm  place back 0.117 comes 54 goes 10
+change     3445-3465  Eldreda    right-arm  place front 0.084 comes 10 goes 10
+change     3455-3475  Eldreda    right-arm  place front 0.407 comes 10 goes 10
+change     3465-3485  Eldreda    right-arm  place front 0.162 comes 10 goes 10
+change     3475-3526  Eldreda    right-arm  place back 0.030 comes 10 goes 41
+change     3485-3545  Eldreda    right-arm  place back 0.046 comes 41 goes 19
+change     3526-3556  Eldreda    right-arm  place front 0.047 comes 19 goes 11
+change     3545-3572  Eldreda    right-arm  place front 0.284 comes 11 goes 16
+change     3556-3587  Eldreda    right-arm  place front 0.390 comes 16 goes 15
+change     3572-3603  Eldreda    right-arm  place front 0.326 comes 15 goes 16
+change     3587-3613  Eldreda    right-arm  place back 0.077 comes 16 goes 10
+change     3603-3627  Eldreda    right-arm  place front 0.050 comes 10 goes 14
+change     3613-3641  Eldreda    right-arm  place back 0.130 comes 14 goes 14
+change     3627-3652  Eldreda    right-arm  place back 0.042 comes 14 goes 11
+change     3641-3674  Eldreda    right-arm  place back 0.052 comes 11 goes 22
+change     3674-3694  Eldreda    right-arm  place back 0.063 comes 10 goes 10
+change     3684-3704  Eldreda    right-arm  place back 0.052 comes 10 goes 10
+change     3330-3352  Eldreda    left-arm   place right 0.075 comes 12 goes 10
+change     3342-3373  Eldreda    left-arm   place right 0.071 comes 10 goes 21
+change     3352-3390  Eldreda    left-arm   place right 0.110 comes 21 goes 17
+change     3373-3412  Eldreda    left-arm   place right 0.385 comes 17 goes 22
+change     3390-3421  Eldreda    left-arm   place right 0.295 comes 22 goes 9
+change     3412-3441  Eldreda    left-arm   place right 0.263 comes 9 goes 20
+change     3421-3454  Eldreda    left-arm   place right 0.239 comes 20 goes 13
+change     3441-3463  Eldreda    left-arm   place right 0.027 comes 13 goes 9
+change     3454-3472  Eldreda    left-arm   place right 0.040 comes 9 goes 9
+change     3463-3481  Eldreda    left-arm   place right 0.020 comes 9 goes 9
+change     3472-3491  Eldreda    left-arm   place right 0.208 comes 9 goes 10
+change     3481-3509  Eldreda    left-arm   place right 0.514 comes 10 goes 18
+change     3491-3528  Eldreda    left-arm   place right 0.131 comes 18 goes 19
+change     3509-3541  Eldreda    left-arm   place right 0.043 comes 19 goes 13
+change     3528-3556  Eldreda    left-arm   place left 0.074 comes 13 goes 15
+change     3541-3572  Eldreda    left-arm   place left 0.007 comes 15 goes 16
+change     3556-3583  Eldreda    left-arm   place left 0.042 comes 16 goes 11
+change     3572-3592  Eldreda    left-arm   place right 0.058 comes 11 goes 9
+change     3583-3601  Eldreda    left-arm   place right 0.082 comes 9 goes 9
+change     3592-3610  Eldreda    left-arm   place right 0.172 comes 9 goes 9
+change     3601-3619  Eldreda    left-arm   place right 0.067 comes 9 goes 9
+change     3610-3632  Eldreda    left-arm   place right 0.041 comes 9 goes 13
+change     3619-3646  Eldreda    left-arm   place right 0.059 comes 13 goes 14
+change     3632-3695  Eldreda    left-arm   place right 0.041 comes 14 goes 49
+change     3646-3704  Eldreda    left-arm   place right 0.060 comes 49 goes 9
+change     3330-3351  Eldreda    left-arm   place down 0.116 comes 11 goes 10
+change     3341-3365  Eldreda    left-arm   place up 0.009 comes 10 goes 14
+change     3351-3388  Eldreda    left-arm   place up 0.067 comes 14 goes 23
+change     3365-3413  Eldreda    left-arm   place up 0.339 comes 23 goes 25
+change     3388-3423  Eldreda    left-arm   place up 0.298 comes 25 goes 10
+change     3413-3441  Eldreda    left-arm   place up 0.272 comes 10 goes 18
+change     3423-3451  Eldreda    left-arm   place up 0.220 comes 18 goes 10
+change     3441-3462  Eldreda    left-arm   place up 0.096 comes 10 goes 11
+change     3451-3473  Eldreda    left-arm   place up 0.057 comes 11 goes 11
+change     3462-3489  Eldreda    left-arm   place up 0.055 comes 11 goes 16
+change     3473-3510  Eldreda    left-arm   place down 0.006 comes 16 goes 21
+change     3489-3526  Eldreda    left-arm   place up 0.092 comes 21 goes 16
+change     3510-3558  Eldreda    left-arm   place up 0.053 comes 16 goes 32
+change     3526-3572  Eldreda    left-arm   place up 0.036 comes 32 goes 14
+change     3558-3582  Eldreda    left-arm   place down 0.013 comes 14 goes 10
+change     3572-3592  Eldreda    left-arm   place up 0.016 comes 10 goes 10
+change     3582-3601  Eldreda    left-arm   place up 0.075 comes 10 goes 9
+change     3592-3610  Eldreda    left-arm   place up 0.044 comes 9 goes 9
+change     3601-3626  Eldreda    left-arm   place up 0.081 comes 9 goes 16
+change     3610-3640  Eldreda    left-arm   place up 0.081 comes 16 goes 14
+change     3626-3671  Eldreda    left-arm   place up 0.055 comes 14 goes 31
+change     3640-3684  Eldreda    left-arm   place up 0.068 comes 31 goes 13
+change     3671-3695  Eldreda    left-arm   place up 0.047 comes 13 goes 11
+change     3684-3704  Eldreda    left-arm   place up 0.054 comes 11 goes 9
+change     3330-3352  Eldreda    left-arm   place back 0.145 comes 10 goes 12
+change     3340-3370  Eldreda    left-arm   place back 0.016 comes 12 goes 18
+change     3352-3386  Eldreda    left-arm   place back 0.043 comes 18 goes 16
+change     3370-3398  Eldreda    left-arm   place back 0.188 comes 16 goes 12
+change     3386-3443  Eldreda    left-arm   place back 0.130 comes 12 goes 45
+change     3398-3453  Eldreda    left-arm   place back 0.114 comes 45 goes 10
+change     3453-3473  Eldreda    left-arm   place front 0.271 comes 10 goes 10
+change     3463-3489  Eldreda    left-arm   place front 0.017 comes 10 goes 16
+change     3473-3506  Eldreda    left-arm   place back 0.150 comes 16 goes 17
+change     3489-3519  Eldreda    left-arm   place back 0.031 comes 17 goes 13
+change     3506-3529  Eldreda    left-arm   place back 0.037 comes 13 goes 10
+change     3519-3539  Eldreda    left-arm   place back 0.112 comes 10 goes 10
+change     3529-3553  Eldreda    left-arm   place front 0.048 comes 10 goes 14
+change     3539-3590  Eldreda    left-arm   place back 0.006 comes 14 goes 37
+change     3553-3606  Eldreda    left-arm   place back 0.007 comes 37 goes 16
+change     3590-3616  Eldreda    left-arm   place back 0.114 comes 16 goes 10
+change     3606-3704  Eldreda    left-arm   place back 0.006 comes 10 goes 88
+change     3330-3366  Lindverne  right-arm  place left 0.061 comes 10 goes 26
+change     3340-3375  Lindverne  right-arm  place left 0.067 comes 26 goes 9
+change     3366-3393  Lindverne  right-arm  place left 0.118 comes 9 goes 18
+change     3375-3423  Lindverne  right-arm  place left 0.327 comes 18 goes 30
+change     3393-3442  Lindverne  right-arm  place left 0.264 comes 30 goes 19
+change     3423-3453  Lindverne  right-arm  place left 0.278 comes 19 goes 11
+change     3442-3467  Lindverne  right-arm  place left 0.051 comes 11 goes 14
+change     3453-3478  Lindverne  right-arm  place left 0.080 comes 14 goes 11
+change     3467-3491  Lindverne  right-arm  place left 0.175 comes 11 goes 13
+change     3478-3503  Lindverne  right-arm  place left 0.043 comes 13 goes 12
+change     3503-3533  Lindverne  right-arm  place left 0.170 comes 13 goes 17
+change     3516-3547  Lindverne  right-arm  place left 0.262 comes 17 goes 14
+change     3533-3556  Lindverne  right-arm  place left 0.052 comes 14 goes 9
+change     3547-3568  Lindverne  right-arm  place right 0.136 comes 9 goes 12
+change     3556-3578  Lindverne  right-arm  place right 0.229 comes 12 goes 10
+change     3568-3589  Lindverne  right-arm  place right 0.181 comes 10 goes 11
+change     3578-3600  Lindverne  right-arm  place right 0.006 comes 11 goes 11
+change     3589-3622  Lindverne  right-arm  place right 0.023 comes 11 goes 22
+change     3622-3667  Lindverne  right-arm  place right 0.016 comes 15 goes 30
+change     3637-3683  Lindverne  right-arm  place right 0.016 comes 30 goes 16
+change     3667-3695  Lindverne  right-arm  place right 0.054 comes 16 goes 12
+change     3683-3704  Lindverne  right-arm  place right 0.037 comes 12 goes 9
+change     3330-3354  Lindverne  right-arm  place down 0.231 comes 9 goes 15
+change     3339-3367  Lindverne  right-arm  place down 0.052 comes 15 goes 13
+change     3354-3376  Lindverne  right-arm  place up 0.022 comes 13 goes 9
+change     3367-3385  Lindverne  right-arm  place up 0.102 comes 9 goes 9
+change     3376-3394  Lindverne  right-arm  place up 0.145 comes 9 goes 9
+change     3385-3407  Lindverne  right-arm  place up 0.251 comes 9 goes 13
+change     3394-3443  Lindverne  right-arm  place up 0.277 comes 13 goes 36
+change     3407-3460  Lindverne  right-arm  place up 0.246 comes 36 goes 17
+change     3443-3470  Lindverne  right-arm  place up 0.052 comes 17 goes 10
+change     3460-3484  Lindverne  right-arm  place up 0.072 comes 10 goes 14
+change     3470-3493  Lindverne  right-arm  place up 0.033 comes 14 goes 9
+change     3484-3507  Lindverne  right-arm  place up 0.068 comes 9 goes 14
+change     3493-3522  Lindverne  right-arm  place up 0.091 comes 14 goes 15
+change     3522-3548  Lindverne  right-arm  place up 0.070 comes 14 goes 12
+change     3536-3557  Lindverne  right-arm  place up 0.080 comes 12 goes 9
+change     3548-3579  Lindverne  right-arm  place up 0.109 comes 9 goes 22
+change     3557-3591  Lindverne  right-arm  place up 0.130 comes 22 goes 12
+change     3579-3624  Lindverne  right-arm  place up 0.085 comes 12 goes 33
+change     3591-3636  Lindverne  right-arm  place up 0.092 comes 33 goes 12
+change     3624-3647  Lindverne  right-arm  place up 0.119 comes 12 goes 11
+change     3636-3657  Lindverne  right-arm  place up 0.107 comes 11 goes 10
+change     3647-3677  Lindverne  right-arm  place up 0.133 comes 10 goes 20
+change     3657-3694  Lindverne  right-arm  place up 0.086 comes 20 goes 17
+change     3677-3704  Lindverne  right-arm  place up 0.086 comes 17 goes 10
+change     3330-3350  Lindverne  right-arm  place back 0.144 comes 10 goes 10
+change     3340-3365  Lindverne  right-arm  place back 0.062 comes 10 goes 15
+change     3350-3390  Lindverne  right-arm  place back 0.024 comes 15 goes 25
+change     3365-3444  Lindverne  right-arm  place back 0.124 comes 25 goes 54
+change     3390-3461  Lindverne  right-arm  place back 0.103 comes 54 goes 17
+change     3444-3478  Lindverne  right-arm  place front 0.275 comes 17 goes 17
+change     3478-3517  Lindverne  right-arm  place back 0.054 comes 15 goes 24
+change     3517-3556  Lindverne  right-arm  place back 0.028 comes 18 goes 21
+change     3535-3587  Lindverne  right-arm  place front 0.017 comes 21 goes 31
+change     3556-3601  Lindverne  right-arm  place front 0.004 comes 31 goes 14
+change     3587-3619  Lindverne  right-arm  place back 0.040 comes 14 goes 18
+change     3601-3639  Lindverne  right-arm  place front 0.091 comes 18 goes 20
+change     3619-3658  Lindverne  right-arm  place back 0.036 comes 20 goes 19
+change     3639-3668  Lindverne  right-arm  place back 0.057 comes 19 goes 10
+change     3658-3690  Lindverne  right-arm  place front 0.032 comes 10 goes 22
+change     3668-3704  Lindverne  right-arm  place back 0.046 comes 22 goes 14
+change     3330-3353  Lindverne  left-arm   place right 0.045 comes 13 goes 10
+change     3343-3371  Lindverne  left-arm   place right 0.077 comes 10 goes 18
+change     3353-3392  Lindverne  left-arm   place right 0.106 comes 18 goes 21
+change     3371-3414  Lindverne  left-arm   place right 0.388 comes 21 goes 22
+change     3392-3423  Lindverne  left-arm   place right 0.290 comes 22 goes 9
+change     3414-3441  Lindverne  left-arm   place right 0.252 comes 9 goes 18
+change     3423-3450  Lindverne  left-arm   place right 0.223 comes 18 goes 9
+change     3441-3462  Lindverne  left-arm   place right 0.026 comes 9 goes 12
+change     3450-3479  Lindverne  left-arm   place right 0.007 comes 12 goes 17
+change     3462-3493  Lindverne  left-arm   place right 0.277 comes 17 goes 14
+change     3479-3502  Lindverne  left-arm   place right 0.164 comes 14 goes 9
+change     3493-3517  Lindverne  left-arm   place right 0.137 comes 9 goes 15
+change     3502-3534  Lindverne  left-arm   place right 0.446 comes 15 goes 17
+change     3517-3548  Lindverne  left-arm   place right 0.229 comes 17 goes 14
+change     3534-3562  Lindverne  left-arm   place left 0.052 comes 14 goes 14
+change     3548-3576  Lindverne  left-arm   place left 0.236 comes 14 goes 14
+change     3562-3587  Lindverne  left-arm   place left 0.181 comes 14 goes 11
+change     3576-3603  Lindverne  left-arm   place right 0.025 comes 11 goes 16
+change     3587-3612  Lindverne  left-arm   place right 0.140 comes 16 goes 9
+change     3603-3621  Lindverne  left-arm   place right 0.076 comes 9 goes 9
+change     3612-3640  Lindverne  left-arm   place right 0.054 comes 9 goes 19
+change     3621-3672  Lindverne  left-arm   place right 0.072 comes 19 goes 32
+change     3640-3681  Lindverne  left-arm   place right 0.064 comes 32 goes 9
+change     3672-3695  Lindverne  left-arm   place right 0.090 comes 9 goes 14
+change     3681-3704  Lindverne  left-arm   place right 0.097 comes 14 goes 9
+change     3330-3355  Lindverne  left-arm   place down 0.160 comes 9 goes 16
+change     3339-3384  Lindverne  left-arm   place down 0.029 comes 16 goes 29
+change     3355-3394  Lindverne  left-arm   place up 0.155 comes 29 goes 10
+change     3384-3409  Lindverne  left-arm   place up 0.299 comes 10 goes 15
+change     3394-3442  Lindverne  left-arm   place up 0.328 comes 15 goes 33
+change     3409-3452  Lindverne  left-arm   place up 0.289 comes 33 goes 10
+change     3442-3467  Lindverne  left-arm   place up 0.101 comes 10 goes 15
+change     3452-3478  Lindverne  left-arm   place up 0.062 comes 15 goes 11
+change     3467-3488  Lindverne  left-arm   place down 0.021 comes 11 goes 10
+change     3478-3497  Lindverne  left-arm   place up 0.024 comes 10 goes 9
+change     3488-3507  Lindverne  left-arm   place up 0.068 comes 9 goes 10
+change     3497-3523  Lindverne  left-arm   place up 0.080 comes 10 goes 16
+change     3507-3534  Lindverne  left-arm   place up 0.187 comes 16 goes 11
+change     3523-3558  Lindverne  left-arm   place up 0.138 comes 11 goes 24
+change     3534-3583  Lindverne  left-arm   place up 0.041 comes 24 goes 25
+change     3558-3595  Lindverne  left-arm   place up 0.041 comes 25 goes 12
+change     3583-3612  Lindverne  left-arm   place up 0.082 comes 12 goes 17
+change     3595-3667  Lindverne  left-arm   place up 0.100 comes 17 goes 55
+change     3612-3677  Lindverne  left-arm   place up 0.081 comes 55 goes 10
+change     3667-3690  Lindverne  left-arm   place up 0.094 comes 10 goes 13
+change     3677-3704  Lindverne  left-arm   place down 0.009 comes 13 goes 14
+change     3330-3350  Lindverne  left-arm   place back 0.147 comes 10 goes 10
+change     3340-3366  Lindverne  left-arm   place back 0.049 comes 10 goes 16
+change     3350-3387  Lindverne  left-arm   place back 0.032 comes 16 goes 21
+change     3366-3443  Lindverne  left-arm   place back 0.141 comes 21 goes 56
+change     3387-3461  Lindverne  left-arm   place back 0.103 comes 56 goes 18
+change     3443-3475  Lindverne  left-arm   place front 0.210 comes 18 goes 14
+change     3461-3493  Lindverne  left-arm   place back 0.093 comes 14 goes 18
+change     3475-3524  Lindverne  left-arm   place back 0.013 comes 18 goes 31
+change     3493-3553  Lindverne  left-arm   place back 0.060 comes 31 goes 29
+change     3524-3587  Lindverne  left-arm   place front 0.042 comes 29 goes 34
+change     3553-3601  Lindverne  left-arm   place back 0.019 comes 34 goes 14
+change     3587-3618  Lindverne  left-arm   place back 0.093 comes 14 goes 17
+change     3601-3632  Lindverne  left-arm   place front 0.076 comes 17 goes 14
+change     3618-3678  Lindverne  left-arm   place front 0.018 comes 14 goes 46
+change     3678-3704  Lindverne  left-arm   place front 0.096 comes 16 goes 10
+change     3330-3348  Dracaene   right-arm  place right 0.051 comes 9 goes 9
+change     3339-3368  Dracaene   right-arm  place right 0.012 comes 9 goes 20
+change     3348-3394  Dracaene   right-arm  place left 0.055 comes 20 goes 26
+change     3368-3427  Dracaene   right-arm  place left 0.251 comes 26 goes 33
+change     3394-3439  Dracaene   right-arm  place left 0.181 comes 33 goes 12
+change     3427-3452  Dracaene   right-arm  place left 0.149 comes 12 goes 13
+change     3439-3465  Dracaene   right-arm  place left 0.036 comes 13 goes 13
+change     3452-3478  Dracaene   right-arm  place left 0.005 comes 13 goes 13
+change     3465-3498  Dracaene   right-arm  place left 0.144 comes 13 goes 20
+change     3478-3512  Dracaene   right-arm  place left 0.034 comes 20 goes 14
+change     3498-3525  Dracaene   right-arm  place left 0.018 comes 14 goes 13
+change     3512-3541  Dracaene   right-arm  place left 0.039 comes 13 goes 16
+change     3525-3555  Dracaene   right-arm  place left 0.026 comes 16 goes 14
+change     3541-3569  Dracaene   right-arm  place right 0.027 comes 14 goes 14
+change     3555-3593  Dracaene   right-arm  place left 0.032 comes 14 goes 24
+change     3569-3629  Dracaene   right-arm  place right 0.039 comes 24 goes 36
+change     3593-3643  Dracaene   right-arm  place left 0.011 comes 36 goes 14
+change     3629-3667  Dracaene   right-arm  place right 0.007 comes 14 goes 24
+change     3667-3704  Dracaene   right-arm  place left 0.026 comes 15 goes 22
+change     3330-3353  Dracaene   right-arm  place down 0.167 comes 9 goes 14
+change     3339-3369  Dracaene   right-arm  place up 0.018 comes 14 goes 16
+change     3353-3380  Dracaene   right-arm  place up 0.040 comes 16 goes 11
+change     3369-3395  Dracaene   right-arm  place up 0.145 comes 11 goes 15
+change     3380-3419  Dracaene   right-arm  place up 0.249 comes 15 goes 24
+change     3395-3428  Dracaene   right-arm  place up 0.175 comes 24 goes 9
+change     3419-3439  Dracaene   right-arm  place up 0.143 comes 9 goes 11
+change     3428-3448  Dracaene   right-arm  place up 0.104 comes 11 goes 9
+change     3439-3472  Dracaene   right-arm  place up 0.059 comes 9 goes 24
+change     3448-3508  Dracaene   right-arm  place up 0.035 comes 24 goes 36
+change     3472-3533  Dracaene   right-arm  place up 0.106 comes 36 goes 25
+change     3533-3565  Dracaene   right-arm  place up 0.037 comes 18 goes 14
+change     3551-3580  Dracaene   right-arm  place up 0.093 comes 14 goes 15
+change     3565-3589  Dracaene   right-arm  place up 0.047 comes 15 goes 9
+change     3580-3599  Dracaene   right-arm  place up 0.062 comes 9 goes 10
+change     3589-3609  Dracaene   right-arm  place up 0.051 comes 10 goes 10
+change     3599-3620  Dracaene   right-arm  place up 0.072 comes 10 goes 11
+change     3609-3635  Dracaene   right-arm  place up 0.044 comes 11 goes 15
+change     3620-3644  Dracaene   right-arm  place up 0.089 comes 15 goes 9
+change     3635-3656  Dracaene   right-arm  place up 0.070 comes 9 goes 12
+change     3644-3665  Dracaene   right-arm  place up 0.083 comes 12 goes 9
+change     3656-3674  Dracaene   right-arm  place up 0.061 comes 9 goes 9
+change     3665-3686  Dracaene   right-arm  place up 0.084 comes 9 goes 12
+change     3674-3695  Dracaene   right-arm  place up 0.037 comes 12 goes 9
+change     3686-3704  Dracaene   right-arm  place down 0.060 comes 9 goes 9
+change     3330-3352  Dracaene   right-arm  place back 0.141 comes 10 goes 12
+change     3340-3380  Dracaene   right-arm  place back 0.018 comes 12 goes 28
+change     3352-3393  Dracaene   right-arm  place back 0.054 comes 28 goes 13
+change     3380-3442  Dracaene   right-arm  place back 0.114 comes 13 goes 49
+change     3393-3461  Dracaene   right-arm  place back 0.061 comes 49 goes 19
+change     3442-3471  Dracaene   right-arm  place front 0.230 comes 19 goes 10
+change     3461-3483  Dracaene   right-arm  place back 0.086 comes 10 goes 12
+change     3471-3500  Dracaene   right-arm  place back 0.027 comes 12 goes 17
+change     3483-3512  Dracaene   right-arm  place back 0.017 comes 17 goes 12
+change     3500-3526  Dracaene   right-arm  place back 0.041 comes 12 goes 14
+change     3512-3561  Dracaene   right-arm  place back 0.012 comes 14 goes 35
+change     3526-3586  Dracaene   right-arm  place back 0.021 comes 35 goes 25
+change     3561-3600  Dracaene   right-arm  place front 0.035 comes 25 goes 14
+change     3586-3610  Dracaene   right-arm  place back 0.023 comes 14 goes 10
+change     3600-3627  Dracaene   right-arm  place front 0.040 comes 10 goes 17
+change     3610-3637  Dracaene   right-arm  place front 0.048 comes 17 goes 10
+change     3627-3648  Dracaene   right-arm  place back 0.037 comes 10 goes 11
+change     3637-3658  Dracaene   right-arm  place back 0.051 comes 11 goes 10
+change     3648-3674  Dracaene   right-arm  place front 0.018 comes 10 goes 16
+change     3658-3684  Dracaene   right-arm  place back 0.099 comes 16 goes 10
+change     3674-3694  Dracaene   right-arm  place back 0.044 comes 10 goes 10
+change     3684-3704  Dracaene   right-arm  place back 0.068 comes 10 goes 10
+change     3330-3348  Dracaene   left-arm   place left 0.042 comes 9 goes 9
+change     3339-3357  Dracaene   left-arm   place right 0.007 comes 9 goes 9
+change     3348-3369  Dracaene   left-arm   place right 0.045 comes 9 goes 12
+change     3357-3382  Dracaene   left-arm   place right 0.067 comes 12 goes 13
+change     3369-3391  Dracaene   left-arm   place right 0.202 comes 13 goes 9
+change     3382-3414  Dracaene   left-arm   place right 0.308 comes 9 goes 23
+change     3391-3423  Dracaene   left-arm   place right 0.183 comes 23 goes 9
+change     3414-3438  Dracaene   left-arm   place right 0.140 comes 9 goes 15
+change     3423-3447  Dracaene   left-arm   place right 0.087 comes 15 goes 9
+change     3438-3460  Dracaene   left-arm   place right 0.020 comes 9 goes 13
+change     3447-3469  Dracaene   left-arm   place right 0.023 comes 13 goes 9
+change     3460-3480  Dracaene   left-arm   place right 0.145 comes 9 goes 11
+change     3469-3500  Dracaene   left-arm   place right 0.404 comes 11 goes 20
+change     3480-3509  Dracaene   left-arm   place right 0.128 comes 20 goes 9
+change     3500-3534  Dracaene   left-arm   place right 0.078 comes 9 goes 25
+change     3509-3555  Dracaene   left-arm   place left 0.040 comes 25 goes 21
+change     3534-3569  Dracaene   left-arm   place left 0.052 comes 21 goes 14
+change     3555-3580  Dracaene   left-arm   place right 0.036 comes 14 goes 11
+change     3580-3607  Dracaene   left-arm   place right 0.056 comes 10 goes 17
+change     3590-3620  Dracaene   left-arm   place right 0.074 comes 17 goes 13
+change     3607-3684  Dracaene   left-arm   place right 0.008 comes 13 goes 64
+change     3620-3695  Dracaene   left-arm   place right 0.035 comes 64 goes 11
+change     3684-3704  Dracaene   left-arm   place right 0.053 comes 11 goes 9
+change     3330-3351  Dracaene   left-arm   place down 0.142 comes 9 goes 12
+change     3339-3360  Dracaene   left-arm   place down 0.017 comes 12 goes 9
+change     3351-3370  Dracaene   left-arm   place up 0.022 comes 9 goes 10
+change     3360-3379  Dracaene   left-arm   place up 0.037 comes 10 goes 9
+change     3370-3393  Dracaene   left-arm   place up 0.140 comes 9 goes 14
+change     3379-3412  Dracaene   left-arm   place up 0.280 comes 14 goes 19
+change     3393-3426  Dracaene   left-arm   place up 0.221 comes 19 goes 14
+change     3412-3437  Dracaene   left-arm   place up 0.164 comes 14 goes 11
+change     3426-3459  Dracaene   left-arm   place up 0.119 comes 11 goes 22
+change     3437-3469  Dracaene   left-arm   place up 0.067 comes 22 goes 10
+change     3459-3480  Dracaene   left-arm   place up 0.016 comes 10 goes 11
+change     3469-3491  Dracaene   left-arm   place up 0.007 comes 11 goes 11
+change     3480-3500  Dracaene   left-arm   place up 0.055 comes 11 goes 9
+change     3491-3513  Dracaene   left-arm   place up 0.089 comes 9 goes 13
+change     3500-3531  Dracaene   left-arm   place up 0.096 comes 13 goes 18
+change     3513-3547  Dracaene   left-arm   place up 0.004 comes 18 goes 16
+change     3531-3564  Dracaene   left-arm   place up 0.028 comes 16 goes 17
+change     3547-3578  Dracaene   left-arm   place down 0.021 comes 17 goes 14
+change     3564-3600  Dracaene   left-arm   place up 0.015 comes 14 goes 22
+change     3578-3618  Dracaene   left-arm   place down 0.027 comes 22 goes 18
+change     3600-3668  Dracaene   left-arm   place up 0.035 comes 18 goes 50
+change     3618-3685  Dracaene   left-arm   place up 0.053 comes 50 goes 17
+change     3668-3695  Dracaene   left-arm   place up 0.019 comes 17 goes 10
+change     3685-3704  Dracaene   left-arm   place up 0.085 comes 10 goes 9
+change     3330-3350  Dracaene   left-arm   place back 0.120 comes 10 goes 10
+change     3340-3365  Dracaene   left-arm   place back 0.031 comes 10 goes 15
+change     3350-3375  Dracaene   left-arm   place back 0.012 comes 15 goes 10
+change     3365-3391  Dracaene   left-arm   place back 0.065 comes 10 goes 16
+change     3375-3442  Dracaene   left-arm   place back 0.113 comes 16 goes 51
+change     3391-3460  Dracaene   left-arm   place back 0.049 comes 51 goes 18
+change     3442-3479  Dracaene   left-arm   place front 0.120 comes 18 goes 19
+change     3460-3498  Dracaene   left-arm   place back 0.101 comes 19 goes 19
+change     3479-3520  Dracaene   left-arm   place back 0.025 comes 19 goes 22
+change     3498-3534  Dracaene   left-arm   place back 0.040 comes 22 goes 14
+change     3534-3587  Dracaene   left-arm   place front 0.025 comes 35 goes 18
+change     3569-3604  Dracaene   left-arm   place front 0.148 comes 18 goes 17
+change     3587-3614  Dracaene   left-arm   place front 0.031 comes 17 goes 10
+change     3604-3628  Dracaene   left-arm   place front 0.055 comes 10 goes 14
+change     3614-3704  Dracaene   left-arm   place back 0.016 comes 14 goes 76
 # The hands, as the dancers hold them. In the scoop the palms are open to the audience, then carry, and overhead lie under the sky, bent back at the wrist, fingers outwards.
-shape      wide37  index -2 6 middle 2 8 ring 0 8 little -6 6 spread 20 thumb 54 4 4 6
-shape      long37  index 0 4 middle 2 6 ring 2 6 little 0 6 spread 7 thumb 52 4 4 6
-shape      sky37   index -6 4 middle 2 6 ring 0 6 little -6 4 spread 14 thumb 42 6 6 8
+shape      down37  index 0 6 middle 2 8 ring 0 8 little -4 6 spread 13 thumb 54 4 4 6
+shape      blade37 index 2 4 middle 4 6 ring 5 6 little 3 6 spread 3 thumb 54 4 4 6
+shape      tray37  index 2 6 middle 4 8 ring 2 8 little -4 6 spread 14 thumb 48 4 4 6
+shape      fan37   index -2 6 middle 2 8 ring 2 8 little -4 6 spread 17 thumb 44 6 6 8
+shape      flare37 index -9 2 middle -6 3 ring -7 3 little -13 2 spread 21 thumb 52 2 2 4
+shape      slack37 index 26 24 middle 36 32 ring 42 36 little 44 36 spread 5 thumb 32 16 14 14
 shape      droop37 index 40 40 middle 52 48 ring 56 50 little 54 48 spread 4 thumb 26 24 20 20
 shape      bowl37  index 10 14 middle 12 14 ring 12 14 little 10 14 spread 1 thumb 44 6 6 6
 shape      clasp37 index 48 40 middle 54 44 ring 56 44 little 52 42 spread 3 thumb 30 32 18 14
 shape      fist37  index 72 78 middle 80 84 ring 82 84 little 80 80 thumb 20 44 34 40
 shape      gun37   index 0 3 0 middle 80 92 ring 86 92 little 88 92 thumb 66 0 2 4
-change     3330-3386  Lindverne,Dracaene hands bend back 42 thumb 0 out 80 comes 19 goes 22
-change     3330-3386  Eldreda    right-hand palm own-front+own-front+up fingers own-front+own-right+down+down comes 19 goes 22
-change     3330-3386  Eldreda    left-hand  bend back 42 thumb 0 out 80 comes 19 goes 22
-change     3362-3446  all        hands      bend back 62 thumb 0 out 12 comes 22 goes 12
-change     3330-3384  all        hands      fingers wide37 comes 19 goes 20
-change     3362-3446  all        hands      fingers sky37 comes 20 goes 12
+# The hands, one way after another: each line stays until the next one is wholly there, so that no hand falls back in between; and fingers go one after another.
+# The scoop is one offering: from the thighs up over the head the forearms stay turned up. Low the palms look at the audience, fingers down, thumbs out; on the way they are trays, fingers outwards;
+# at the top the palm looks up and back, so that the audience sees the back of the hand, the fingers fanned up and outwards, the thumb behind (Lindverne's watch shows its dial there).
+change     3330-3376  all        right-hand palm own-front+own-front+own-front+up fingers down+down+down+own-front+own-right by 0.93 comes 19 goes 13
+change     3330-3376  all        left-hand  palm own-front+own-front+own-front+up fingers down+down+down+own-front+own-left by 0.79 comes 19 goes 13
+change     3330-3386  Eldreda    hands      fingers down37 comes 17 goes 12
+change     3330-3386  Dracaene   hands      fingers down37 comes 17 goes 12
+change     3330-3386  Lindverne  hands      fingers blade37 comes 17 goes 12
+change     3354-3404  Eldreda    right-hand palm up+own-front fingers own-right+own-right+own-front by 0.93 comes 18 goes 10
+change     3354-3404  Eldreda    left-hand  palm up+up+own-front fingers own-front+own-front+own-left by 0.74 comes 18 goes 10
+change     3356-3406  Lindverne  right-hand palm up+up+own-front fingers own-front+own-front+own-right+own-right comes 18 goes 10
+change     3356-3406  Lindverne  left-hand  palm up+own-front fingers own-left+own-left+own-front comes 18 goes 10
+change     3354-3404  Dracaene   right-hand palm up+own-front fingers own-right+own-right+own-front comes 18 goes 10
+change     3354-3404  Dracaene   left-hand  palm up+own-front fingers own-left+own-left+own-front comes 18 goes 10
+change     3356-3387  Eldreda    hands      fingers index 2 6 middle 3 8 ring 1 8 little -4 6 spread 14 thumb 49 4 4 6 comes 17 goes 10
+change     3358-3410  Eldreda    hands      fingers tray37 comes 18 goes 10
+change     3356-3387  Lindverne  hands      fingers index 2 6 middle 4 7 ring 4 7 little 1 6 spread 10 thumb 49 4 4 6 comes 17 goes 10
+change     3358-3410  Lindverne  hands      fingers tray37 comes 18 goes 10
+change     3356-3387  Dracaene   hands      fingers index 2 6 middle 3 8 ring 1 8 little -4 6 spread 14 thumb 49 4 4 6 comes 17 goes 10
+change     3358-3410  Dracaene   hands      fingers tray37 comes 18 goes 10
+change     3382-3466  Eldreda    right-hand palm own-back+own-back+own-back+own-left+up fingers up+up+own-right by 0.93 comes 18 goes 12
+change     3382-3466  Eldreda    left-hand  palm own-back+own-back+own-back+own-right+up fingers up+up+own-left by 0.84 comes 18 goes 12
+change     3384-3458  Lindverne  right-hand palm own-back+own-back+own-back+own-left+up fingers up+up+own-right by 0.85 comes 18 goes 12
+change     3384-3458  Lindverne  left-hand  palm own-back+own-back+own-right+up fingers up+up+own-left+own-left by 0.86 comes 18 goes 12
+change     3382-3462  Dracaene   right-hand palm own-back+own-back+up+own-left fingers up+own-right comes 20 goes 14
+change     3382-3462  Dracaene   left-hand  palm own-back+up+up+own-right fingers up+own-left+own-left comes 20 goes 14
+change     3386-3418  Eldreda    hands      fingers index -2 6 middle 3 8 ring 2 8 little -4 6 spread 16 thumb 45 6 6 8 comes 15 goes 10
+change     3390-3450  Eldreda    hands      fingers fan37 comes 16 goes 12
+change     3386-3418  Dracaene   hands      fingers index -2 6 middle 3 8 ring 2 8 little -4 6 spread 16 thumb 45 6 6 8 comes 15 goes 10
+change     3390-3450  Dracaene   hands      fingers fan37 comes 16 goes 12
+change     3386-3418  Lindverne  right-hand fingers index -2 6 middle 3 8 ring 2 8 little -4 6 spread 16 thumb 45 6 6 8 comes 15 goes 10
+change     3390-3462  Lindverne  right-hand fingers fan37 comes 16 goes 12
+change     3386-3418  Lindverne  left-hand  fingers index 2 6 middle 4 8 ring 2 8 little -4 6 spread 14 thumb 48 4 4 6 comes 15 goes 10
+change     3390-3462  Lindverne  left-hand  fingers tray37 comes 16 goes 12
+# Before Eldreda and Dracaene let them droop into loose fists the hands open once more; the little finger closes first. Lindverne waves hers down open, the backs to the audience.
+change     3422-3446  Eldreda    hands      fingers flare37 comes 10 goes 8
+change     3418-3443  Dracaene   hands      fingers flare37 comes 10 goes 8
+change     3432-3460  Eldreda    hands      fingers index 8 14 middle 27 28 ring 42 40 little 48 44 spread 10 thumb 39 11 10 12 comes 11 goes 10
+change     3436-3470  Eldreda    hands      fingers droop37 comes 12 goes 10
+change     3436-3466  Eldreda    hands      bend palm 34 comes 12 goes 14
+change     3429-3457  Dracaene   hands      fingers index 8 14 middle 27 28 ring 42 40 little 48 44 spread 10 thumb 39 11 10 12 comes 11 goes 10
+change     3433-3466  Dracaene   hands      fingers droop37 comes 12 goes 10
+change     3433-3462  Dracaene   hands      bend palm 34 comes 12 goes 14
+change     3436-3464  Lindverne  right-hand palm own-back+own-back+own-back+own-left fingers up+up+up+own-right comes 12 goes 12
+change     3436-3464  Lindverne  left-hand  palm own-back+own-back+own-back+own-right fingers up+up+up+own-left comes 12 goes 12
+# Flung wide: the palm to the audience, thumb up, the fingers closed to a blade that points outwards and a little down.
+change     3451-3504  Eldreda    right-hand palm own-front fingers own-right+own-right+own-right+down comes 15 goes 14
+change     3451-3504  Eldreda    left-hand  palm own-front fingers own-left+own-left+down comes 15 goes 14
+change     3450-3504  Lindverne  right-hand palm own-front fingers own-right+own-right+down comes 15 goes 14
+change     3450-3504  Lindverne  left-hand  palm own-front fingers own-left+own-left+down comes 15 goes 14
+change     3449-3504  Dracaene   right-hand palm own-front fingers own-right+own-right+own-right+down comes 15 goes 14
+change     3449-3504  Dracaene   left-hand  palm own-front fingers own-left+own-left+down comes 15 goes 14
+change     3453-3482  Eldreda    hands      fingers index 6 8 middle 18 19 ring 30 28 little 39 35 spread 3 thumb 48 8 7 9 comes 12 goes 10
+change     3457-3512  Eldreda    hands      fingers blade37 comes 13 goes 14
+change     3449-3479  Lindverne  hands      fingers index 2 4 middle 4 7 ring 4 7 little -2 6 spread 7 thumb 53 4 4 6 comes 13 goes 10
+change     3453-3512  Lindverne  hands      fingers blade37 comes 14 goes 14
+change     3451-3480  Dracaene   hands      fingers index 6 8 middle 18 19 ring 30 28 little 39 35 spread 3 thumb 48 8 7 9 comes 12 goes 10
+change     3455-3512  Dracaene   hands      fingers blade37 comes 13 goes 14
+# The offer: palms up, fingers to the audience, thumbs outwards; Lindverne lays hers over each other to the side, Dracaene's left one shows its palm; then the bowl, and the hands close round each other at the heart.
+change     3487-3530  Eldreda    right-hand palm up fingers own-front+own-front+own-right by 0.93 comes 17 goes 14
+change     3487-3530  Eldreda    left-hand  palm own-front+up+up fingers own-front+own-front+down+own-left by 0.73 comes 17 goes 14
+change     3514-3562  Eldreda    right-hand palm up+up+own-back fingers own-front+own-right+up comes 16 goes 12
+change     3514-3562  Eldreda    left-hand  palm up+up+own-back fingers own-front+own-left+up by 0.93 comes 16 goes 12
+change     3494-3523  Eldreda    hands      fingers index 9 13 middle 10 12 ring 8 10 little 5 8 spread 2 thumb 46 6 6 6 comes 15 goes 10
+change     3496-3564  Eldreda    hands      fingers bowl37 comes 16 goes 12
+change     3486-3536  Lindverne  right-hand palm up fingers right+right+right+front by 0.82 comes 17 goes 14
+change     3520-3552  Lindverne  right-hand palm up+back fingers right+up+front comes 16 goes 12
+change     3486-3536  Lindverne  left-hand  palm up fingers right+right+right+front by 0.82 comes 17 goes 14
+change     3520-3552  Lindverne  left-hand  palm up+back fingers right+up+front comes 16 goes 12
+change     3488-3530  Dracaene   right-hand palm up fingers right+front+front by 0.93 comes 17 goes 14
+change     3488-3530  Dracaene   left-hand  palm own-front+up fingers own-left+down+own-front by 0.72 comes 17 goes 14
+change     3514-3552  Dracaene   right-hand palm up+up+own-back fingers own-right+own-front+up comes 16 goes 12
+change     3514-3552  Dracaene   left-hand  palm up+up+own-back fingers own-left+own-front+up comes 16 goes 12
+change     3535-3595  Lindverne  right-hand palm own-left+own-back fingers up+own-front+own-left comes 16 goes 10
+change     3535-3595  Lindverne  left-hand  palm own-right+own-back fingers up+own-front+own-right comes 16 goes 10
+change     3535-3566  Lindverne  hands      fingers index 14 13 middle 29 25 ring 43 34 little 47 38 spread 3 thumb 47 12 8 8 comes 14 goes 10
+change     3539-3595  Lindverne  hands      fingers clasp37 comes 15 goes 8
+change     3546-3594  Eldreda    right-hand palm own-left+own-back fingers up+own-front+own-left comes 16 goes 10
+change     3546-3594  Eldreda    left-hand  palm own-right+own-back fingers up+own-front+own-right comes 16 goes 10
+change     3545-3576  Eldreda    hands      fingers index 20 20 middle 33 29 ring 45 36 little 48 39 spread 2 thumb 40 14 10 8 comes 14 goes 10
+change     3549-3594  Eldreda    hands      fingers clasp37 comes 15 goes 8
+change     3535-3584  Dracaene   right-hand palm own-left+own-back fingers up+own-front+own-left comes 16 goes 10
+change     3535-3584  Dracaene   left-hand  palm own-right+own-back fingers up+own-front+own-right comes 16 goes 10
+change     3535-3566  Dracaene   hands      fingers index 14 13 middle 29 25 ring 43 34 little 47 38 spread 3 thumb 47 12 8 8 comes 14 goes 10
+change     3539-3584  Dracaene   hands      fingers clasp37 comes 15 goes 8
+# Flung open: Dracaene pushes her right palm at the audience and her left one at Lindverne, Eldreda offers, and Lindverne shows her left palm. Then all grab: the little finger first, the thumb last.
+change     3571-3610  Dracaene   right-hand palm front fingers up comes 12 goes 8
+change     3569-3597  Dracaene   hands      fingers index -3 6 middle 12 15 ring 24 24 little 32 30 spread 14 thumb 48 8 5 6 comes 11 goes 10
+change     3573-3612  Dracaene   hands      fingers flare37 comes 12 goes 10
+change     3571-3596  Dracaene   left-hand  palm front fingers up comes 12 goes 10
+change     3583-3612  Dracaene   left-hand  palm right+right+down fingers up+up+right comes 12 goes 10
+change     3581-3616  Eldreda    right-hand palm up fingers own-front+own-front+own-front+own-right comes 12 goes 10
+change     3581-3616  Eldreda    left-hand  palm up+own-front fingers own-front+own-left comes 12 goes 10
+change     3580-3608  Eldreda    hands      fingers index 7 9 middle 19 19 ring 29 26 little 35 31 spread 10 thumb 44 10 7 8 comes 11 goes 10
+change     3584-3616  Eldreda    hands      fingers tray37 comes 12 goes 10
+change     3581-3634  Lindverne  right-hand palm right+back fingers up+up+right comes 12 goes 10
+change     3581-3616  Lindverne  left-hand  palm front fingers right+right+up comes 12 goes 10
+change     3580-3608  Lindverne  hands      fingers index 7 9 middle 19 19 ring 29 26 little 35 31 spread 10 thumb 44 10 7 8 comes 11 goes 10
+change     3584-3618  Lindverne  hands      fingers tray37 comes 12 goes 10
+change     3602-3628  Eldreda    right-hand palm own-back fingers up+up+own-left comes 12 goes 10
+change     3602-3628  Eldreda    left-hand  palm own-back fingers up+up+own-right comes 12 goes 10
+change     3602-3684  Lindverne  left-hand  palm front fingers up comes 13 goes 12
+change     3602-3631  Eldreda    hands      fingers index 20 24 middle 42 46 ring 62 65 little 72 73 thumb 40 16 13 16 comes 12 goes 10
+change     3606-3642  Eldreda    hands      fingers fist37 comes 13 goes 12
+change     3601-3630  Lindverne  right-hand fingers index 20 24 middle 42 46 ring 62 65 little 72 73 thumb 40 16 13 16 comes 12 goes 10
+change     3605-3642  Lindverne  right-hand fingers fist37 comes 13 goes 12
+change     3601-3630  Lindverne  left-hand  fingers index 20 24 middle 42 46 ring 62 65 little 72 73 thumb 40 16 13 16 comes 12 goes 10
+change     3605-3684  Lindverne  left-hand  fingers fist37 comes 13 goes 12
+change     3594-3623  Dracaene   right-hand fingers index 11 21 middle 37 44 ring 60 64 little 71 72 thumb 42 15 12 15 comes 12 goes 10
+change     3598-3642  Dracaene   right-hand fingers fist37 comes 13 goes 12
+change     3594-3623  Dracaene   left-hand  fingers index 11 21 middle 37 44 ring 60 64 little 71 72 thumb 42 15 12 15 comes 12 goes 10
+change     3598-3684  Dracaene   left-hand  fingers fist37 comes 13 goes 12
+# The finger gun, thumb up. Then the hand never turns its palm outwards on the way: the palm stays towards the head, folds down beside the ear with the finger out to the side, and turns to the audience only as the L goes up.
+change     3619-3646  Eldreda    right-hand fingers index 7 10 0 middle 80 90 ring 84 88 little 82 84 thumb 57 9 8 11 comes 13 goes 10
+change     3621-3704  Eldreda    right-hand fingers gun37 comes 14 goes 8
+change     3619-3646  Lindverne  right-hand fingers index 7 10 0 middle 80 90 ring 84 88 little 82 84 thumb 57 9 8 11 comes 13 goes 10
+change     3621-3704  Lindverne  right-hand fingers gun37 comes 14 goes 8
+change     3619-3646  Dracaene   right-hand fingers index 7 10 0 middle 80 90 ring 84 88 little 82 84 thumb 57 9 8 11 comes 13 goes 10
+change     3621-3704  Dracaene   right-hand fingers gun37 comes 14 goes 8
+change     3624-3666  Eldreda,Dracaene right-hand palm right fingers front+front+front+up comes 11 goes 10
+change     3624-3666  Lindverne  right-hand palm right fingers front+front+right comes 11 goes 10
+change     3644-3666  all        right-hand palm own-left fingers up+up+own-front comes 10 goes 8
+change     3652-3690  Eldreda    right-hand palm up+own-left+own-back fingers own-right+own-right+up comes 11 goes 12
+change     3652-3688  Lindverne  right-hand palm up+own-left+own-back fingers own-right+own-right+up comes 11 goes 12
+change     3647-3680  Dracaene   right-hand palm up+own-left+own-back fingers own-right+own-right+up comes 11 goes 12
+change     3674-3704  Eldreda    right-hand palm front fingers up+up+front comes 14 goes 6
+change     3671-3704  Lindverne  right-hand palm front fingers up+up+front comes 14 goes 6
+change     3662-3704  Dracaene   right-hand palm front fingers up+up+front comes 14 goes 6
+change     3618-3682  Dracaene   left-hand  palm own-back+down+own-right fingers own-right+own-right+up comes 12 goes 12
 # Eldreda and Dracaene let them droop into loose fists; Lindverne keeps hers open. Then all flick open, thumbs up.
-change     3436-3461  Eldreda    hands      fingers droop37 comes 10 goes 10
-change     3438-3460  Eldreda    hands      bend palm 34 comes 9 goes 9
-change     3436-3465  Dracaene   hands      fingers droop37 comes 10 goes 10
-change     3438-3464  Dracaene   hands      bend palm 34 comes 9 goes 9
-change     3438-3466  Lindverne  right-hand palm own-front+up fingers up+own-right comes 10 goes 10
-change     3438-3466  Lindverne  left-hand  palm own-front+up fingers up+own-left comes 10 goes 10
-change     3438-3466  Lindverne  hands      fingers offer comes 10 goes 10
-change     3452-3500  Eldreda    right-hand palm own-front+own-front+up fingers own-right comes 11 goes 13
-change     3452-3500  Eldreda    left-hand  palm own-front+own-front+up fingers own-left+own-left+down comes 11 goes 13
-change     3452-3500  Eldreda    hands      fingers offer comes 11 goes 13
-change     3456-3500  Lindverne,Dracaene right-hand palm own-front+own-front+up fingers own-right comes 11 goes 13
-change     3456-3500  Lindverne,Dracaene left-hand  palm own-front+own-front+up fingers own-left+own-left+down comes 11 goes 13
-change     3456-3500  Lindverne,Dracaene hands      fingers offer comes 11 goes 13
 # The offer: Eldreda's open palms that come together to a dish at the mouth, Lindverne's tray, Dracaene's bowl under the chin; and the hands close round each other at the heart.
-change     3486-3553  Lindverne,Dracaene hands fingers long37 comes 14 goes 12
-change     3486-3560  Eldreda    hands      fingers bowl37 comes 14 goes 12
-change     3486-3528  Eldreda    right-hand palm up fingers own-front+own-right by 0.9 comes 14 goes 14
-change     3512-3560  Eldreda    right-hand palm up+up+own-back fingers own-front+own-right+up comes 14 goes 12
-change     3486-3560  Eldreda    left-hand  bend back 22 thumb 0 out 92 comes 14 goes 12
-change     3488-3550  Lindverne  right-hand palm up+own-front fingers right+front by 0.8 comes 16 goes 12
-change     3488-3550  Lindverne  left-hand  palm up+own-front fingers right+front by 0.8 comes 16 goes 12
-change     3488-3528  Dracaene   right-hand palm up fingers right+front+front by 0.8 comes 14 goes 14
-change     3486-3526  Dracaene   left-hand  bend back 14 thumb 0 out 80 comes 13 goes 12
-change     3514-3550  Dracaene   right-hand palm up+up+own-back fingers own-right+own-front+up comes 14 goes 12
-change     3514-3550  Dracaene   left-hand  palm up+up+own-back fingers own-left+own-front+up comes 14 goes 12
-change     3539-3590  Lindverne  right-hand palm own-left+own-back fingers up+own-front+own-left comes 13 goes 10
-change     3539-3590  Lindverne  left-hand  palm own-right+own-back fingers up+own-front+own-right comes 13 goes 10
-change     3539-3590  Lindverne  hands      fingers clasp37 comes 13 goes 10
-change     3549-3590  Eldreda    right-hand palm own-left+own-back fingers up+own-front+own-left comes 13 goes 10
-change     3549-3590  Eldreda    left-hand  palm own-right+own-back fingers up+own-front+own-right comes 13 goes 10
-change     3549-3590  Eldreda    hands      fingers clasp37 comes 13 goes 10
-change     3539-3585  Dracaene   right-hand palm own-left+own-back fingers up+own-front+own-left comes 13 goes 10
-change     3539-3585  Dracaene   left-hand  palm own-right+own-back fingers up+own-front+own-right comes 13 goes 10
-change     3539-3585  Dracaene   hands      fingers clasp37 comes 13 goes 10
 # Flung open: Dracaene pushes her right palm at the audience and her left one at Lindverne, Eldreda offers, and Lindverne bends her right hand back upright and shows her left palm. The hands grab into fists.
-change     3575-3612  Dracaene   right-hand palm front fingers up comes 8 goes 8
-change     3575-3612  Dracaene   hands      fingers wide37 comes 8 goes 8
-change     3575-3594  Dracaene   left-hand  palm front fingers up comes 8 goes 9
-change     3585-3612  Dracaene   left-hand  palm right+right+down fingers up+up+right comes 9 goes 8
-change     3583-3613  Eldreda    right-hand palm up+own-front fingers own-front+own-right comes 10 goes 12
-change     3583-3613  Eldreda    left-hand  palm up+own-front fingers own-front+own-left comes 10 goes 12
-change     3583-3613  Eldreda    hands      fingers wide37 comes 10 goes 12
-change     3585-3612  Lindverne  right-hand palm right fingers up comes 10 goes 8
-change     3585-3612  Lindverne  left-hand  palm front fingers right+right+up comes 10 goes 8
-change     3585-3612  Lindverne  hands      fingers wide37 comes 10 goes 8
-change     3600-3625  Eldreda,Lindverne right-hand palm own-back fingers up+own-left comes 11 goes 8
-change     3600-3625  Eldreda,Lindverne left-hand  palm own-back fingers up+own-right comes 11 goes 8
-change     3600-3625  Eldreda,Lindverne hands      fingers offer comes 11 goes 8
-change     3607-3636  Eldreda,Lindverne hands      fingers fist37 comes 11 goes 11
-change     3597-3636  Dracaene   hands      fingers fist37 comes 18 goes 11
 # The finger gun, thumb up; it goes up, is drawn back beside the ear, finger out to the side, and up again; and the L at the audience, palm to it.
-change     3621-3704  all        right-hand fingers gun37 comes 12 goes 8
-change     3628-3656  Eldreda,Dracaene right-hand palm right fingers front comes 8 goes 8
-change     3628-3656  Lindverne  right-hand palm right fingers front+front+right comes 8 goes 8
-change     3646-3668  all        right-hand palm front fingers up comes 8 goes 8
-change     3656-3682  all        right-hand bend back 35 thumb 0 comes 8 goes 8
-change     3670-3704  all        right-hand palm front fingers up+up+front comes 9 goes 6
 # The left fist lies loose at the collarbone, elbow down.
-change     3622-3680  Lindverne,Dracaene left-hand  palm own-back fingers up+own-right comes 10 goes 12
-change     3622-3680  Lindverne,Dracaene left-hand  fingers fist37 comes 10 goes 12
 # Eldreda's arms set off sooner.
-change     3334-3366  Eldreda    arms       place up 0.075 front 0.10 comes 14 goes 17
 # Lindverne's right arm swings across long and level, the hand in line with it.
-change     3484-3512  Lindverne  right-arm  place up 0.07 front 0.16 comes 12 goes 13
-change     3486-3514  Lindverne  right-hand bend palm 12 thumb 0 out 85 comes 8 goes 10
 # The chest answers the hips; the ways of the hands bow, and the hands hang back behind them, but where they point or are clasped.
 change     3330-3698  all        chest,head,arms counter tilt 0.35 turn 1.35 comes 16 goes 14
-change     3330-3546  all        hands      drag 15 comes 12 goes 12
-change     3578-3626  all        hands      drag 15 comes 10 goes 10
+change     3330-3546  all        hands      drag 9 comes 12 goes 12
+change     3578-3626  all        hands      drag 9 comes 10 goes 10
 # Before she points, the hand goes up to the crown.
-change     3622-3643  Dracaene   right-arm  place up 0.12 comes 10 goes 10
 # ---- end of bars 37 to 40 ----
 
 # ---- Chorus 1, bars 41 to 44, frames 3699 to 4067 ----
@@ -2361,15 +2685,24 @@ change     4130-4148  Dracaene   hips       place up 0.007 comes 9 goes 9
 change     4153-4171  Dracaene   hips       place up 0.007 comes 9 goes 9
 change     4178-4196  Dracaene   hips       place up 0.007 comes 9 goes 9
 change     4070-4090  all        hips       place up 0.007 comes 10 goes 10
-change     4069-4090  Eldreda,Dracaene legs       place up 0.028 comes 11 goes 10
-change     4074-4090  Lindverne  legs       place up 0.02 comes 7 goes 9
-change     4093-4114  all        legs       place up 0.028 comes 11 goes 10
+change     4069-4090  Eldreda    legs       place up 0.055 comes 11 goes 10
+change     4069-4090  Lindverne  legs       place up 0.060 comes 11 goes 10
+change     4069-4090  Dracaene   legs       place up 0.028 comes 11 goes 10
+change     4093-4114  Eldreda    legs       place up 0.045 comes 11 goes 10
+change     4093-4114  Lindverne  legs       place up 0.085 comes 11 goes 10
+change     4093-4114  Dracaene   legs       place up 0.028 comes 11 goes 10
 change     4118-4138  all        hips       place up 0.007 comes 10 goes 10
-change     4117-4138  all        legs       place up 0.028 comes 11 goes 10
+change     4117-4138  Eldreda    legs       place up 0.045 comes 11 goes 10
+change     4117-4138  Lindverne  legs       place up 0.075 comes 11 goes 10
+change     4117-4138  Dracaene   legs       place up 0.070 comes 11 goes 10
 change     4141-4161  all        hips       place up 0.007 comes 10 goes 10
-change     4140-4161  all        legs       place up 0.028 comes 11 goes 10
+change     4140-4161  Eldreda    legs       place up 0.075 comes 11 goes 10
+change     4140-4161  Lindverne  legs       place up 0.100 comes 11 goes 10
+change     4140-4161  Dracaene   legs       place up 0.070 comes 11 goes 10
 change     4165-4185  all        hips       place up 0.007 comes 10 goes 10
-change     4164-4185  all        legs       place up 0.028 comes 11 goes 10
+change     4164-4185  Eldreda    legs       place up 0.065 comes 11 goes 10
+change     4164-4185  Lindverne  legs       place up 0.110 comes 11 goes 10
+change     4164-4185  Dracaene   legs       place up 0.065 comes 11 goes 10
 change     4062-4085  Eldreda    left-leg   place up 0.070 back 0.02 comes 8 goes 15
 change     4081-4105  Eldreda    right-leg  place up 0.050 back 0.02 comes 12 goes 12
 change     4105-4130  Eldreda    left-leg   place up 0.040 back 0.02 comes 12 goes 13
@@ -2389,6 +2722,8 @@ change     4128-4152  Dracaene   right-leg  place up 0.055 back 0.02 comes 12 go
 change     4151-4176  Dracaene   left-leg   place up 0.050 back 0.02 comes 12 goes 13
 change     4175-4200  Dracaene   right-leg  place up 0.040 back 0.02 comes 12 goes 13
 change     4062-4078  Lindverne  hips       place up 0.015 comes 7 goes 9
+# The free foot as high as the dancer's; and before bar 41 they hop once more on the standing leg.
+change     4344-4370  Dracaene   right-leg  place up 0.050 comes 12 goes 12
 change     4254-4271  Lindverne  right-leg  place up 0.05 comes 8 goes 9
 change     4271-4289  Lindverne  right-leg  place up 0.05 comes 8 goes 10
 change     4066-4086  Dracaene   hips       place down 0.012 comes 10 goes 10
@@ -2399,145 +2734,376 @@ change     4138-4160  Lindverne  head       turn 12 own-left comes 9 goes 9
 change     4194-4216  Lindverne  head       turn 12 own-left comes 9 goes 9
 change     4275-4306  Lindverne  head       turn 18 own-left comes 9 goes 9
 change     4278-4322  Eldreda    head       turn 8 own-left comes 12 goes 14
-change     4068-4096  Eldreda    right-arm  place left 0.10 down 0.053 front 0.07 comes 20 goes 8
-change     4088-4108  Eldreda    right-arm  place left 0.10 down 0.017 front 0.08 comes 8 goes 12
-change     4096-4119  Eldreda    right-arm  place left 0.15 up 0.059 front 0.04 comes 12 goes 11
-change     4108-4131  Eldreda    right-arm  place left 0.225 up 0.183 back 0.154 comes 11 goes 12
-change     4119-4172  Eldreda    right-arm  place left 0.116 up 0.193 back 0.260 comes 12 goes 41
-change     4131-4186  Eldreda    right-arm  place left 0.078 up 0.124 back 0.219 comes 41 goes 14
-change     4172-4196  Eldreda    right-arm  place left 0.145 down 0.040 back 0.099 comes 14 goes 10
-change     4186-4209  Eldreda    right-arm  place right 0.015 up 0.069 front 0.126 comes 10 goes 13
-change     4196-4222  Eldreda    right-arm  place left 0.091 up 0.058 front 0.376 comes 13 goes 13
-change     4209-4236  Eldreda    right-arm  place left 0.078 up 0.028 front 0.055 comes 13 goes 14
-change     4222-4249  Eldreda    right-arm  place left 0.092 up 0.103 front 0.067 comes 14 goes 13
-change     4236-4260  Eldreda    right-arm  place left 0.100 up 0.119 front 0.090 comes 13 goes 11
-change     4249-4270  Eldreda    right-arm  place left 0.034 down 0.005 front 0.15 comes 11 goes 10
-change     4260-4278  Eldreda    right-arm  place up 0.03 front 0.06 comes 10 goes 8
-change     4270-4290  Eldreda    right-arm  place right 0.042 up 0.06 front 0.04 comes 8 goes 12
-change     4278-4310  Eldreda    right-arm  place right 0.033 up 0.079 comes 12 goes 20
-change     4290-4325  Eldreda    right-arm  place right 0.007 up 0.156 front 0.076 comes 20 goes 15
-change     4068-4096  Eldreda    left-arm   place right 0.03 down 0.02 front 0.08 comes 20 goes 8
-change     4088-4108  Eldreda    left-arm   place left 0.02 down 0.004 front 0.09 comes 8 goes 12
-change     4096-4119  Eldreda    left-arm   place right 0.04 up 0.058 front 0.04 comes 12 goes 11
-change     4108-4131  Eldreda    left-arm   place right 0.09 up 0.159 back 0.10 comes 11 goes 12
-change     4119-4172  Eldreda    left-arm   place right 0.033 up 0.175 back 0.221 comes 12 goes 41
-change     4131-4186  Eldreda    left-arm   place left 0.022 up 0.123 back 0.172 comes 41 goes 14
-change     4172-4196  Eldreda    left-arm   place right 0.086 down 0.023 back 0.084 comes 14 goes 10
-change     4186-4209  Eldreda    left-arm   place left 0.065 up 0.100 front 0.071 comes 10 goes 13
-change     4196-4222  Eldreda    left-arm   place right 0.109 down 0.017 front 0.171 comes 13 goes 13
-change     4209-4236  Eldreda    left-arm   place right 0.082 down 0.037 back 0.007 comes 13 goes 14
-change     4222-4249  Eldreda    left-arm   place left 0.006 up 0.124 front 0.104 comes 14 goes 13
-change     4236-4260  Eldreda    left-arm   place left 0.015 up 0.159 front 0.081 comes 13 goes 11
-change     4249-4270  Eldreda    left-arm   place left 0.063 up 0.08 front 0.08 comes 11 goes 10
-change     4260-4278  Eldreda    left-arm   place left 0.035 up 0.09 front 0.05 comes 10 goes 8
-change     4270-4290  Eldreda    left-arm   place left 0.005 up 0.08 front 0.06 comes 8 goes 12
-change     4278-4310  Eldreda    left-arm   place left 0.039 up 0.060 back 0.013 comes 12 goes 20
-change     4290-4325  Eldreda    left-arm   place left 0.067 up 0.084 front 0.017 comes 20 goes 15
-change     4068-4099  Lindverne  right-arm  place left 0.069 down 0.102 comes 20 goes 11
-change     4088-4111  Lindverne  right-arm  place left 0.080 down 0.047 front 0.038 comes 11 goes 12
-change     4099-4122  Lindverne  right-arm  place left 0.143 up 0.083 front 0.013 comes 12 goes 11
-change     4111-4134  Lindverne  right-arm  place left 0.215 up 0.198 back 0.183 comes 11 goes 12
-change     4122-4172  Lindverne  right-arm  place left 0.137 up 0.163 back 0.249 comes 12 goes 38
-change     4134-4188  Lindverne  right-arm  place left 0.077 up 0.091 back 0.178 comes 38 goes 16
-change     4172-4196  Lindverne  right-arm  place right 0.042 up 0.099 comes 16 goes 8
-change     4188-4208  Lindverne  right-arm  place left 0.035 up 0.063 front 0.211 comes 8 goes 12
-change     4196-4222  Lindverne  right-arm  place left 0.128 down 0.031 front 0.200 comes 12 goes 14
-change     4208-4236  Lindverne  right-arm  place left 0.039 down 0.035 front 0.053 comes 14 goes 14
-change     4222-4252  Lindverne  right-arm  place right 0.029 up 0.059 front 0.078 comes 14 goes 16
-change     4236-4264  Lindverne  right-arm  place right 0.079 up 0.073 front 0.028 comes 16 goes 12
-change     4252-4275  Lindverne  right-arm  place right 0.042 up 0.074 back 0.027 comes 12 goes 11
-change     4264-4290  Lindverne  right-arm  place right 0.065 up 0.082 back 0.031 comes 11 goes 15
-change     4275-4325  Lindverne  right-arm  place right 0.065 up 0.099 front 0.018 comes 15 goes 35
-change     4290-4340  Lindverne  right-arm  place right 0.027 up 0.057 front 0.009 comes 35 goes 15
-change     4068-4099  Lindverne  left-arm   place right 0.102 down 0.046 front 0.017 comes 20 goes 11
-change     4088-4111  Lindverne  left-arm   place right 0.107 up 0.026 front 0.053 comes 11 goes 12
-change     4099-4122  Lindverne  left-arm   place right 0.135 up 0.110 comes 12 goes 11
-change     4111-4134  Lindverne  left-arm   place right 0.131 up 0.229 back 0.168 comes 11 goes 12
-change     4122-4172  Lindverne  left-arm   place right 0.063 up 0.174 back 0.232 comes 12 goes 38
-change     4134-4188  Lindverne  left-arm   place right 0.077 up 0.122 back 0.218 comes 38 goes 16
-change     4172-4196  Lindverne  left-arm   place right 0.057 up 0.117 back 0.053 comes 16 goes 8
-change     4188-4208  Lindverne  left-arm   place right 0.059 up 0.079 front 0.101 comes 8 goes 12
-change     4196-4222  Lindverne  left-arm   place right 0.127 front 0.063 comes 12 goes 14
-change     4208-4236  Lindverne  left-arm   place right 0.173 up 0.012 back 0.049 comes 14 goes 14
-change     4222-4252  Lindverne  left-arm   place right 0.184 up 0.071 comes 14 goes 16
-change     4236-4264  Lindverne  left-arm   place right 0.050 up 0.105 back 0.060 comes 16 goes 12
-change     4252-4275  Lindverne  left-arm   place right 0.097 up 0.100 back 0.064 comes 12 goes 11
-change     4264-4290  Lindverne  left-arm   place right 0.108 up 0.099 comes 11 goes 15
-change     4275-4325  Lindverne  left-arm   place right 0.050 up 0.088 front 0.046 comes 15 goes 35
-change     4290-4340  Lindverne  left-arm   place left 0.070 up 0.041 back 0.012 comes 35 goes 15
-change     4068-4097  Dracaene   right-arm  place left 0.045 up 0.031 front 0.085 comes 20 goes 9
-change     4088-4109  Dracaene   right-arm  place left 0.090 up 0.037 front 0.047 comes 9 goes 12
-change     4097-4120  Dracaene   right-arm  place left 0.155 up 0.077 comes 12 goes 11
-change     4109-4132  Dracaene   right-arm  place left 0.193 up 0.161 back 0.141 comes 11 goes 12
-change     4120-4172  Dracaene   right-arm  place left 0.099 up 0.165 back 0.222 comes 12 goes 40
-change     4132-4185  Dracaene   right-arm  place left 0.063 up 0.064 back 0.110 comes 40 goes 13
-change     4172-4192  Dracaene   right-arm  place left 0.055 back 0.020 comes 13 goes 7
-change     4185-4204  Dracaene   right-arm  place right 0.017 up 0.027 front 0.103 comes 7 goes 12
-change     4192-4218  Dracaene   right-arm  place left 0.097 up 0.127 front 0.100 comes 12 goes 14
-change     4204-4231  Dracaene   right-arm  place left 0.133 up 0.071 back 0.138 comes 14 goes 13
-change     4218-4246  Dracaene   right-arm  place left 0.085 up 0.072 front 0.043 comes 13 goes 15
-change     4231-4259  Dracaene   right-arm  place right 0.034 up 0.066 front 0.036 comes 15 goes 13
-change     4246-4271  Dracaene   right-arm  place left 0.027 up 0.058 back 0.011 comes 13 goes 12
-change     4259-4290  Dracaene   right-arm  place right 0.010 up 0.044 back 0.012 comes 12 goes 19
-change     4271-4310  Dracaene   right-arm  place right 0.119 up 0.039 back 0.026 comes 19 goes 20
-change     4290-4322  Dracaene   right-arm  place right 0.114 up 0.053 back 0.014 comes 20 goes 12
-change     4068-4097  Dracaene   left-arm   place right 0.009 up 0.036 front 0.108 comes 20 goes 9
-change     4088-4109  Dracaene   left-arm   place right 0.032 up 0.062 front 0.072 comes 9 goes 12
-change     4097-4120  Dracaene   left-arm   place right 0.087 up 0.080 front 0.013 comes 12 goes 11
-change     4109-4132  Dracaene   left-arm   place right 0.127 up 0.173 back 0.135 comes 11 goes 12
-change     4120-4172  Dracaene   left-arm   place right 0.064 up 0.167 back 0.216 comes 12 goes 40
-change     4132-4185  Dracaene   left-arm   place right 0.076 up 0.054 back 0.084 comes 40 goes 13
-change     4172-4192  Dracaene   left-arm   place right 0.075 down 0.027 front 0.005 comes 13 goes 7
-change     4185-4204  Dracaene   left-arm   place left 0.011 up 0.018 front 0.058 comes 7 goes 12
-change     4192-4218  Dracaene   left-arm   place right 0.061 down 0.027 front 0.049 comes 12 goes 14
-change     4204-4231  Dracaene   left-arm   place right 0.113 down 0.058 back 0.103 comes 14 goes 13
-change     4218-4246  Dracaene   left-arm   place right 0.145 down 0.024 back 0.034 comes 13 goes 15
-change     4231-4259  Dracaene   left-arm   place right 0.120 up 0.045 front 0.005 comes 15 goes 13
-change     4246-4271  Dracaene   left-arm   place right 0.044 up 0.092 back 0.040 comes 13 goes 12
-change     4259-4290  Dracaene   left-arm   place right 0.015 up 0.061 front 0.004 comes 12 goes 19
-change     4271-4310  Dracaene   left-arm   place left 0.031 up 0.038 front 0.011 comes 19 goes 20
-change     4290-4322  Dracaene   left-arm   place left 0.081 up 0.035 front 0.023 comes 20 goes 12
-change     4068-4124  Lindverne,Dracaene hands bend back 42 thumb 0 out 80 comes 19 goes 22
-change     4068-4124  Eldreda    right-hand palm own-front+own-front+up fingers own-front+own-right+down+down comes 19 goes 22
-change     4068-4124  Eldreda    left-hand  bend back 42 thumb 0 out 80 comes 19 goes 22
-change     4100-4184  all        hands      bend back 62 thumb 0 out 12 comes 22 goes 12
-change     4068-4122  all        hands      fingers wide37 comes 19 goes 20
-change     4100-4184  all        hands      fingers sky37 comes 20 goes 12
-change     4174-4199  Eldreda    hands      fingers droop37 comes 10 goes 10
-change     4176-4198  Eldreda    hands      bend palm 34 comes 9 goes 9
-change     4174-4203  Dracaene   hands      fingers droop37 comes 10 goes 10
-change     4176-4202  Dracaene   hands      bend palm 34 comes 9 goes 9
-change     4176-4204  Lindverne  right-hand palm own-front+up fingers up+own-right comes 10 goes 10
-change     4176-4204  Lindverne  left-hand  palm own-front+up fingers up+own-left comes 10 goes 10
-change     4176-4204  Lindverne  hands      fingers offer comes 10 goes 10
-change     4190-4238  Eldreda    right-hand palm own-front+own-front+up fingers own-right comes 11 goes 13
-change     4190-4238  Eldreda    left-hand  palm own-front+own-front+up fingers own-left+own-left+down comes 11 goes 13
-change     4190-4238  Eldreda    hands      fingers offer comes 11 goes 13
-change     4194-4238  Lindverne,Dracaene right-hand palm own-front+own-front+up fingers own-right comes 11 goes 13
-change     4194-4238  Lindverne,Dracaene left-hand  palm own-front+own-front+up fingers own-left+own-left+down comes 11 goes 13
-change     4194-4238  Lindverne,Dracaene hands      fingers offer comes 11 goes 13
-change     4224-4291  Lindverne,Dracaene hands fingers long37 comes 14 goes 12
-change     4224-4298  Eldreda    hands      fingers bowl37 comes 14 goes 12
-change     4224-4266  Eldreda    right-hand palm up fingers own-front+own-right by 0.9 comes 14 goes 14
-change     4250-4298  Eldreda    right-hand palm up+up+own-back fingers own-front+own-right+up comes 14 goes 12
-change     4224-4298  Eldreda    left-hand  bend back 22 thumb 0 out 92 comes 14 goes 12
-change     4226-4288  Lindverne  right-hand palm up+own-front fingers right+front by 0.8 comes 16 goes 12
-change     4226-4288  Lindverne  left-hand  palm up+own-front fingers right+front by 0.8 comes 16 goes 12
-change     4226-4266  Dracaene   right-hand palm up fingers right+front+front by 0.8 comes 14 goes 14
-change     4224-4264  Dracaene   left-hand  bend back 14 thumb 0 out 80 comes 13 goes 12
-change     4252-4288  Dracaene   right-hand palm up+up+own-back fingers own-right+own-front+up comes 14 goes 12
-change     4252-4288  Dracaene   left-hand  palm up+up+own-back fingers own-left+own-front+up comes 14 goes 12
-change     4277-4328  Lindverne  right-hand palm own-left+own-back fingers up+own-front+own-left comes 13 goes 10
-change     4277-4328  Lindverne  left-hand  palm own-right+own-back fingers up+own-front+own-right comes 13 goes 10
-change     4277-4328  Lindverne  hands      fingers clasp37 comes 13 goes 10
-change     4287-4328  Eldreda    right-hand palm own-left+own-back fingers up+own-front+own-left comes 13 goes 10
-change     4287-4328  Eldreda    left-hand  palm own-right+own-back fingers up+own-front+own-right comes 13 goes 10
-change     4287-4328  Eldreda    hands      fingers clasp37 comes 13 goes 10
-change     4277-4323  Dracaene   right-hand palm own-left+own-back fingers up+own-front+own-left comes 13 goes 10
-change     4277-4323  Dracaene   left-hand  palm own-right+own-back fingers up+own-front+own-right comes 13 goes 10
-change     4277-4323  Dracaene   hands      fingers clasp37 comes 13 goes 10
+# The arms by the dancers' own curves: each axis goes from turning point to turning point, the second time by the second time's.
+# Over the head the arms are turned out about their length, so that the hands can lie back with the palm up.
+change     4114-4196  all        right-arm  turn -30 up comes 22 goes 18
+change     4114-4196  Eldreda    left-arm   turn 42 up comes 22 goes 18
+change     4114-4196  Lindverne,Dracaene left-arm   turn 30 up comes 22 goes 18
+change     4068-4092  Eldreda    right-arm  place left 0.173 comes 9 goes 15
+change     4077-4112  Eldreda    right-arm  place left 0.035 comes 15 goes 20
+change     4092-4128  Eldreda    right-arm  place left 0.085 comes 20 goes 16
+change     4112-4160  Eldreda    right-arm  place left 0.223 comes 16 goes 32
+change     4128-4178  Eldreda    right-arm  place left 0.186 comes 32 goes 18
+change     4160-4195  Eldreda    right-arm  place left 0.149 comes 18 goes 17
+change     4178-4204  Eldreda    right-arm  place left 0.011 comes 17 goes 9
+change     4195-4213  Eldreda    right-arm  place left 0.010 comes 9 goes 9
+change     4204-4228  Eldreda    right-arm  place left 0.036 comes 9 goes 15
+change     4213-4237  Eldreda    right-arm  place left 0.032 comes 15 goes 9
+change     4228-4248  Eldreda    right-arm  place left 0.008 comes 9 goes 11
+change     4237-4262  Eldreda    right-arm  place left 0.041 comes 11 goes 14
+change     4248-4276  Eldreda    right-arm  place left 0.039 comes 14 goes 14
+change     4262-4286  Eldreda    right-arm  place right 0.055 comes 14 goes 10
+change     4276-4340  Eldreda    right-arm  place right 0.030 comes 10 goes 54
+change     4068-4086  Eldreda    right-arm  place down 0.032 comes 9 goes 9
+change     4077-4106  Eldreda    right-arm  place up 0.020 comes 9 goes 20
+change     4086-4117  Eldreda    right-arm  place up 0.056 comes 20 goes 11
+change     4106-4126  Eldreda    right-arm  place up 0.226 comes 11 goes 9
+change     4117-4146  Eldreda    right-arm  place up 0.326 comes 9 goes 20
+change     4126-4161  Eldreda    right-arm  place up 0.246 comes 20 goes 15
+change     4146-4177  Eldreda    right-arm  place up 0.183 comes 15 goes 16
+change     4161-4187  Eldreda    right-arm  place up 0.116 comes 16 goes 10
+change     4177-4201  Eldreda    right-arm  place up 0.106 comes 10 goes 14
+change     4187-4228  Eldreda    right-arm  place up 0.055 comes 14 goes 27
+change     4201-4245  Eldreda    right-arm  place up 0.067 comes 27 goes 17
+change     4228-4260  Eldreda    right-arm  place up 0.094 comes 17 goes 15
+change     4245-4272  Eldreda    right-arm  place up 0.024 comes 15 goes 12
+change     4260-4296  Eldreda    right-arm  place up 0.017 comes 12 goes 24
+change     4272-4310  Eldreda    right-arm  place up 0.095 comes 24 goes 14
+change     4296-4323  Eldreda    right-arm  place up 0.156 comes 14 goes 13
+change     4310-4340  Eldreda    right-arm  place up 0.008 comes 13 goes 17
+change     4068-4088  Eldreda    right-arm  place back 0.114 comes 10 goes 10
+change     4078-4106  Eldreda    right-arm  place back 0.035 comes 10 goes 18
+change     4088-4125  Eldreda    right-arm  place back 0.037 comes 18 goes 19
+change     4106-4135  Eldreda    right-arm  place back 0.170 comes 19 goes 10
+change     4125-4164  Eldreda    right-arm  place back 0.122 comes 10 goes 29
+change     4135-4178  Eldreda    right-arm  place back 0.069 comes 29 goes 14
+change     4164-4188  Eldreda    right-arm  place back 0.011 comes 14 goes 10
+change     4178-4200  Eldreda    right-arm  place front 0.074 comes 10 goes 12
+change     4188-4218  Eldreda    right-arm  place front 0.337 comes 12 goes 18
+change     4200-4232  Eldreda    right-arm  place back 0.018 comes 18 goes 14
+change     4218-4242  Eldreda    right-arm  place back 0.042 comes 14 goes 10
+change     4232-4260  Eldreda    right-arm  place back 0.018 comes 10 goes 18
+change     4242-4270  Eldreda    right-arm  place back 0.052 comes 18 goes 10
+change     4260-4291  Eldreda    right-arm  place front 0.058 comes 10 goes 21
+change     4270-4310  Eldreda    right-arm  place front 0.006 comes 21 goes 19
+change     4291-4323  Eldreda    right-arm  place front 0.076 comes 19 goes 13
+change     4068-4097  Eldreda    left-arm   place right 0.129 comes 9 goes 20
+change     4077-4111  Eldreda    left-arm   place right 0.096 comes 20 goes 14
+change     4097-4128  Eldreda    left-arm   place right 0.117 comes 14 goes 17
+change     4111-4139  Eldreda    left-arm   place right 0.321 comes 17 goes 11
+change     4128-4148  Eldreda    left-arm   place right 0.276 comes 11 goes 9
+change     4139-4171  Eldreda    left-arm   place right 0.244 comes 9 goes 23
+change     4148-4180  Eldreda    left-arm   place right 0.182 comes 23 goes 9
+change     4171-4194  Eldreda    left-arm   place right 0.150 comes 9 goes 14
+change     4180-4207  Eldreda    left-arm   place right 0.023 comes 14 goes 13
+change     4194-4216  Eldreda    left-arm   place right 0.040 comes 13 goes 9
+change     4207-4225  Eldreda    left-arm   place right 0.213 comes 9 goes 9
+change     4216-4243  Eldreda    left-arm   place right 0.499 comes 9 goes 18
+change     4225-4252  Eldreda    left-arm   place right 0.165 comes 18 goes 9
+change     4243-4264  Eldreda    left-arm   place right 0.092 comes 9 goes 12
+change     4252-4275  Eldreda    left-arm   place right 0.030 comes 12 goes 11
+change     4264-4291  Eldreda    left-arm   place left 0.097 comes 11 goes 16
+change     4275-4311  Eldreda    left-arm   place left 0.043 comes 16 goes 20
+change     4291-4323  Eldreda    left-arm   place left 0.066 comes 20 goes 12
+change     4068-4095  Eldreda    left-arm   place down 0.040 comes 11 goes 16
+change     4079-4106  Eldreda    left-arm   place up 0.065 comes 16 goes 11
+change     4095-4122  Eldreda    left-arm   place up 0.102 comes 11 goes 16
+change     4106-4142  Eldreda    left-arm   place up 0.410 comes 16 goes 20
+change     4122-4151  Eldreda    left-arm   place up 0.318 comes 20 goes 9
+change     4142-4171  Eldreda    left-arm   place up 0.270 comes 9 goes 20
+change     4151-4180  Eldreda    left-arm   place up 0.167 comes 20 goes 9
+change     4171-4192  Eldreda    left-arm   place up 0.122 comes 9 goes 12
+change     4180-4201  Eldreda    left-arm   place up 0.078 comes 12 goes 9
+change     4192-4215  Eldreda    left-arm   place up 0.045 comes 9 goes 14
+change     4201-4224  Eldreda    left-arm   place up 0.024 comes 14 goes 9
+change     4215-4237  Eldreda    left-arm   place down 0.028 comes 9 goes 13
+change     4224-4249  Eldreda    left-arm   place up 0.056 comes 13 goes 12
+change     4237-4275  Eldreda    left-arm   place up 0.097 comes 12 goes 26
+change     4249-4285  Eldreda    left-arm   place up 0.019 comes 26 goes 10
+change     4275-4311  Eldreda    left-arm   place up 0.057 comes 10 goes 26
+change     4285-4323  Eldreda    left-arm   place up 0.083 comes 26 goes 12
+change     4311-4340  Eldreda    left-arm   place up 0.004 comes 12 goes 17
+change     4068-4088  Eldreda    left-arm   place back 0.127 comes 10 goes 10
+change     4078-4107  Eldreda    left-arm   place back 0.026 comes 10 goes 19
+change     4088-4119  Eldreda    left-arm   place back 0.039 comes 19 goes 12
+change     4107-4132  Eldreda    left-arm   place back 0.173 comes 12 goes 13
+change     4119-4164  Eldreda    left-arm   place back 0.120 comes 13 goes 32
+change     4132-4180  Eldreda    left-arm   place back 0.078 comes 32 goes 16
+change     4164-4190  Eldreda    left-arm   place back 0.019 comes 16 goes 10
+change     4180-4200  Eldreda    left-arm   place front 0.073 comes 10 goes 10
+change     4190-4210  Eldreda    left-arm   place front 0.250 comes 10 goes 10
+change     4200-4220  Eldreda    left-arm   place back 0.037 comes 10 goes 10
+change     4210-4239  Eldreda    left-arm   place back 0.146 comes 10 goes 19
+change     4220-4256  Eldreda    left-arm   place back 0.035 comes 19 goes 17
+change     4239-4272  Eldreda    left-arm   place back 0.041 comes 17 goes 16
+change     4256-4290  Eldreda    left-arm   place front 0.053 comes 16 goes 18
+change     4272-4309  Eldreda    left-arm   place back 0.013 comes 18 goes 19
+change     4290-4340  Eldreda    left-arm   place front 0.017 comes 19 goes 31
+change     4068-4088  Lindverne  right-arm  place left 0.095 comes 9 goes 11
+change     4077-4102  Lindverne  right-arm  place left 0.036 comes 11 goes 14
+change     4088-4116  Lindverne  right-arm  place left 0.098 comes 14 goes 14
+change     4102-4128  Lindverne  right-arm  place left 0.269 comes 14 goes 12
+change     4116-4139  Lindverne  right-arm  place left 0.327 comes 12 goes 11
+change     4128-4178  Lindverne  right-arm  place left 0.295 comes 11 goes 39
+change     4139-4190  Lindverne  right-arm  place left 0.213 comes 39 goes 12
+change     4178-4203  Lindverne  right-arm  place left 0.052 comes 12 goes 13
+change     4190-4212  Lindverne  right-arm  place left 0.055 comes 13 goes 9
+change     4203-4223  Lindverne  right-arm  place left 0.114 comes 9 goes 11
+change     4212-4232  Lindverne  right-arm  place left 0.094 comes 11 goes 9
+change     4223-4243  Lindverne  right-arm  place left 0.023 comes 9 goes 11
+change     4232-4253  Lindverne  right-arm  place left 0.006 comes 11 goes 10
+change     4243-4269  Lindverne  right-arm  place left 0.162 comes 10 goes 16
+change     4253-4291  Lindverne  right-arm  place left 0.252 comes 16 goes 22
+change     4269-4327  Lindverne  right-arm  place right 0.052 comes 22 goes 36
+change     4291-4340  Lindverne  right-arm  place right 0.026 comes 36 goes 13
+change     4068-4099  Lindverne  right-arm  place down 0.007 comes 22 goes 9
+change     4090-4116  Lindverne  right-arm  place up 0.035 comes 9 goes 17
+change     4099-4132  Lindverne  right-arm  place up 0.460 comes 17 goes 16
+change     4116-4144  Lindverne  right-arm  place up 0.388 comes 16 goes 12
+change     4132-4153  Lindverne  right-arm  place up 0.333 comes 12 goes 9
+change     4144-4179  Lindverne  right-arm  place up 0.292 comes 9 goes 26
+change     4153-4190  Lindverne  right-arm  place up 0.198 comes 26 goes 11
+change     4179-4199  Lindverne  right-arm  place up 0.075 comes 11 goes 9
+change     4190-4208  Lindverne  right-arm  place up 0.062 comes 9 goes 9
+change     4199-4222  Lindverne  right-arm  place up 0.087 comes 9 goes 14
+change     4208-4231  Lindverne  right-arm  place up 0.035 comes 14 goes 9
+change     4222-4245  Lindverne  right-arm  place up 0.069 comes 9 goes 14
+change     4231-4258  Lindverne  right-arm  place up 0.084 comes 14 goes 13
+change     4245-4268  Lindverne  right-arm  place down 0.050 comes 13 goes 10
+change     4258-4279  Lindverne  right-arm  place up 0.030 comes 10 goes 11
+change     4268-4297  Lindverne  right-arm  place up 0.086 comes 11 goes 18
+change     4279-4326  Lindverne  right-arm  place up 0.094 comes 18 goes 29
+change     4297-4340  Lindverne  right-arm  place up 0.056 comes 29 goes 14
+change     4068-4097  Lindverne  right-arm  place back 0.160 comes 10 goes 19
+change     4078-4111  Lindverne  right-arm  place back 0.016 comes 19 goes 14
+change     4097-4125  Lindverne  right-arm  place back 0.139 comes 14 goes 14
+change     4111-4135  Lindverne  right-arm  place back 0.154 comes 14 goes 10
+change     4125-4182  Lindverne  right-arm  place back 0.089 comes 10 goes 47
+change     4135-4198  Lindverne  right-arm  place back 0.091 comes 47 goes 16
+change     4182-4218  Lindverne  right-arm  place front 0.281 comes 16 goes 20
+change     4198-4235  Lindverne  right-arm  place back 0.025 comes 20 goes 17
+change     4218-4245  Lindverne  right-arm  place back 0.015 comes 17 goes 10
+change     4235-4255  Lindverne  right-arm  place back 0.055 comes 10 goes 10
+change     4245-4282  Lindverne  right-arm  place front 0.018 comes 10 goes 27
+change     4255-4292  Lindverne  right-arm  place front 0.042 comes 27 goes 10
+change     4282-4340  Lindverne  right-arm  place front 0.018 comes 10 goes 48
+change     4068-4089  Lindverne  left-arm   place right 0.209 comes 9 goes 12
+change     4077-4101  Lindverne  left-arm   place right 0.127 comes 12 goes 12
+change     4089-4110  Lindverne  left-arm   place right 0.188 comes 12 goes 9
+change     4101-4123  Lindverne  left-arm   place right 0.312 comes 9 goes 13
+change     4110-4146  Lindverne  left-arm   place right 0.347 comes 13 goes 23
+change     4123-4155  Lindverne  left-arm   place right 0.254 comes 23 goes 9
+change     4146-4177  Lindverne  left-arm   place right 0.222 comes 9 goes 22
+change     4155-4189  Lindverne  left-arm   place right 0.188 comes 22 goes 12
+change     4177-4200  Lindverne  left-arm   place right 0.024 comes 12 goes 11
+change     4189-4214  Lindverne  left-arm   place right 0.020 comes 11 goes 14
+change     4200-4232  Lindverne  left-arm   place right 0.212 comes 14 goes 18
+change     4214-4241  Lindverne  left-arm   place right 0.122 comes 18 goes 9
+change     4232-4258  Lindverne  left-arm   place right 0.134 comes 9 goes 17
+change     4241-4272  Lindverne  left-arm   place right 0.449 comes 17 goes 14
+change     4258-4282  Lindverne  left-arm   place right 0.229 comes 14 goes 10
+change     4272-4301  Lindverne  left-arm   place right 0.032 comes 10 goes 19
+change     4282-4324  Lindverne  left-arm   place right 0.020 comes 19 goes 23
+change     4301-4340  Lindverne  left-arm   place left 0.070 comes 23 goes 16
+change     4068-4090  Lindverne  left-arm   place down 0.041 comes 10 goes 12
+change     4078-4099  Lindverne  left-arm   place down 0.010 comes 12 goes 9
+change     4090-4111  Lindverne  left-arm   place up 0.044 comes 9 goes 12
+change     4099-4120  Lindverne  left-arm   place up 0.349 comes 12 goes 9
+change     4111-4132  Lindverne  left-arm   place up 0.434 comes 9 goes 12
+change     4120-4166  Lindverne  left-arm   place up 0.388 comes 12 goes 34
+change     4132-4178  Lindverne  left-arm   place up 0.290 comes 34 goes 12
+change     4166-4188  Lindverne  left-arm   place up 0.251 comes 12 goes 10
+change     4178-4204  Lindverne  left-arm   place up 0.103 comes 10 goes 16
+change     4188-4214  Lindverne  left-arm   place up 0.068 comes 16 goes 10
+change     4214-4244  Lindverne  left-arm   place up 0.072 comes 18 goes 12
+change     4232-4259  Lindverne  left-arm   place up 0.082 comes 12 goes 15
+change     4244-4269  Lindverne  left-arm   place up 0.213 comes 15 goes 10
+change     4259-4282  Lindverne  left-arm   place up 0.147 comes 10 goes 13
+change     4269-4327  Lindverne  left-arm   place up 0.083 comes 13 goes 45
+change     4282-4340  Lindverne  left-arm   place up 0.039 comes 45 goes 13
+change     4068-4088  Lindverne  left-arm   place back 0.128 comes 10 goes 10
+change     4078-4101  Lindverne  left-arm   place back 0.051 comes 10 goes 13
+change     4088-4111  Lindverne  left-arm   place back 0.034 comes 13 goes 10
+change     4101-4125  Lindverne  left-arm   place back 0.134 comes 10 goes 14
+change     4111-4135  Lindverne  left-arm   place back 0.148 comes 14 goes 10
+change     4125-4181  Lindverne  left-arm   place back 0.089 comes 10 goes 46
+change     4135-4199  Lindverne  left-arm   place back 0.099 comes 46 goes 18
+change     4181-4212  Lindverne  left-arm   place front 0.203 comes 18 goes 13
+change     4199-4231  Lindverne  left-arm   place back 0.082 comes 13 goes 19
+change     4212-4243  Lindverne  left-arm   place back 0.007 comes 19 goes 12
+change     4231-4257  Lindverne  left-arm   place back 0.007 comes 12 goes 14
+change     4243-4282  Lindverne  left-arm   place back 0.051 comes 14 goes 25
+change     4257-4317  Lindverne  left-arm   place front 0.072 comes 25 goes 35
+change     4282-4340  Lindverne  left-arm   place back 0.004 comes 35 goes 23
+change     4068-4087  Dracaene   right-arm  place left 0.065 comes 9 goes 10
+change     4087-4109  Dracaene   right-arm  place left 0.043 comes 13 goes 9
+change     4100-4129  Dracaene   right-arm  place left 0.092 comes 9 goes 20
+change     4109-4166  Dracaene   right-arm  place left 0.271 comes 20 goes 37
+change     4129-4176  Dracaene   right-arm  place left 0.178 comes 37 goes 10
+change     4166-4189  Dracaene   right-arm  place left 0.151 comes 10 goes 13
+change     4176-4205  Dracaene   right-arm  place left 0.051 comes 13 goes 16
+change     4189-4219  Dracaene   right-arm  place left 0.004 comes 16 goes 14
+change     4205-4228  Dracaene   right-arm  place left 0.201 comes 14 goes 9
+change     4219-4237  Dracaene   right-arm  place left 0.100 comes 9 goes 9
+change     4228-4275  Dracaene   right-arm  place left 0.027 comes 9 goes 38
+change     4237-4290  Dracaene   right-arm  place left 0.030 comes 38 goes 15
+change     4275-4311  Dracaene   right-arm  place right 0.112 comes 15 goes 21
+change     4290-4321  Dracaene   right-arm  place right 0.112 comes 21 goes 10
+change     4068-4086  Dracaene   right-arm  place down 0.056 comes 9 goes 9
+change     4077-4103  Dracaene   right-arm  place up 0.019 comes 9 goes 17
+change     4086-4129  Dracaene   right-arm  place up 0.043 comes 17 goes 26
+change     4103-4167  Dracaene   right-arm  place up 0.257 comes 26 goes 38
+change     4129-4178  Dracaene   right-arm  place up 0.131 comes 38 goes 11
+change     4167-4194  Dracaene   right-arm  place up 0.095 comes 11 goes 16
+change     4178-4213  Dracaene   right-arm  place up 0.045 comes 16 goes 19
+change     4194-4233  Dracaene   right-arm  place up 0.036 comes 19 goes 20
+change     4213-4245  Dracaene   right-arm  place up 0.097 comes 20 goes 12
+change     4233-4269  Dracaene   right-arm  place up 0.104 comes 12 goes 24
+change     4245-4282  Dracaene   right-arm  place up 0.005 comes 24 goes 13
+change     4269-4310  Dracaene   right-arm  place up 0.037 comes 13 goes 28
+change     4282-4321  Dracaene   right-arm  place up 0.053 comes 28 goes 11
+change     4068-4091  Dracaene   right-arm  place back 0.145 comes 10 goes 13
+change     4078-4107  Dracaene   right-arm  place back 0.021 comes 13 goes 16
+change     4091-4128  Dracaene   right-arm  place back 0.034 comes 16 goes 21
+change     4107-4165  Dracaene   right-arm  place back 0.118 comes 21 goes 37
+change     4128-4182  Dracaene   right-arm  place back 0.062 comes 37 goes 17
+change     4165-4198  Dracaene   right-arm  place front 0.007 comes 17 goes 16
+change     4182-4208  Dracaene   right-arm  place front 0.213 comes 16 goes 10
+change     4198-4230  Dracaene   right-arm  place back 0.082 comes 10 goes 22
+change     4208-4240  Dracaene   right-arm  place back 0.021 comes 22 goes 10
+change     4230-4250  Dracaene   right-arm  place back 0.020 comes 10 goes 10
+change     4240-4261  Dracaene   right-arm  place back 0.059 comes 10 goes 11
+change     4250-4340  Dracaene   right-arm  place back 0.011 comes 11 goes 79
+change     4068-4097  Dracaene   left-arm   place right 0.068 comes 10 goes 19
+change     4078-4108  Dracaene   left-arm   place right 0.078 comes 19 goes 11
+change     4097-4126  Dracaene   left-arm   place right 0.110 comes 11 goes 18
+change     4108-4148  Dracaene   left-arm   place right 0.300 comes 18 goes 22
+change     4126-4159  Dracaene   left-arm   place right 0.175 comes 22 goes 11
+change     4148-4175  Dracaene   left-arm   place right 0.129 comes 11 goes 16
+change     4159-4184  Dracaene   left-arm   place right 0.091 comes 16 goes 9
+change     4175-4196  Dracaene   left-arm   place right 0.036 comes 9 goes 12
+change     4184-4205  Dracaene   left-arm   place right 0.024 comes 12 goes 9
+change     4196-4214  Dracaene   left-arm   place right 0.289 comes 9 goes 9
+change     4205-4230  Dracaene   left-arm   place right 0.488 comes 9 goes 16
+change     4214-4244  Dracaene   left-arm   place right 0.212 comes 16 goes 14
+change     4230-4264  Dracaene   left-arm   place right 0.092 comes 14 goes 20
+change     4264-4294  Dracaene   left-arm   place left 0.029 comes 14 goes 16
+change     4278-4308  Dracaene   left-arm   place left 0.035 comes 16 goes 14
+change     4294-4321  Dracaene   left-arm   place left 0.080 comes 14 goes 13
+change     4068-4089  Dracaene   left-arm   place down 0.081 comes 9 goes 12
+change     4077-4104  Dracaene   left-arm   place up 0.018 comes 12 goes 15
+change     4089-4118  Dracaene   left-arm   place up 0.051 comes 15 goes 14
+change     4104-4127  Dracaene   left-arm   place up 0.239 comes 14 goes 9
+change     4118-4145  Dracaene   left-arm   place up 0.315 comes 9 goes 18
+change     4127-4158  Dracaene   left-arm   place up 0.257 comes 18 goes 13
+change     4145-4168  Dracaene   left-arm   place up 0.200 comes 13 goes 10
+change     4158-4187  Dracaene   left-arm   place up 0.157 comes 10 goes 19
+change     4168-4196  Dracaene   left-arm   place up 0.068 comes 19 goes 9
+change     4187-4205  Dracaene   left-arm   place up 0.059 comes 9 goes 9
+change     4196-4217  Dracaene   left-arm   place up 0.018 comes 9 goes 12
+change     4205-4233  Dracaene   left-arm   place up 0.019 comes 12 goes 16
+change     4217-4247  Dracaene   left-arm   place up 0.083 comes 16 goes 14
+change     4233-4269  Dracaene   left-arm   place up 0.096 comes 14 goes 22
+change     4247-4286  Dracaene   left-arm   place down 0.006 comes 22 goes 17
+change     4269-4340  Dracaene   left-arm   place up 0.039 comes 17 goes 54
+change     4068-4088  Dracaene   left-arm   place back 0.127 comes 10 goes 10
+change     4078-4103  Dracaene   left-arm   place back 0.025 comes 10 goes 15
+change     4088-4117  Dracaene   left-arm   place back 0.020 comes 15 goes 14
+change     4103-4127  Dracaene   left-arm   place back 0.134 comes 14 goes 10
+change     4117-4178  Dracaene   left-arm   place back 0.105 comes 10 goes 51
+change     4127-4195  Dracaene   left-arm   place back 0.031 comes 51 goes 17
+change     4178-4207  Dracaene   left-arm   place front 0.128 comes 17 goes 12
+change     4195-4235  Dracaene   left-arm   place back 0.093 comes 12 goes 28
+change     4207-4252  Dracaene   left-arm   place back 0.026 comes 28 goes 17
+change     4235-4271  Dracaene   left-arm   place back 0.050 comes 17 goes 19
+change     4271-4340  Dracaene   left-arm   place front 0.023 comes 37 goes 32
+# The hands, one way after another: each line stays until the next one is wholly there, so that no hand falls back in between; and fingers go one after another.
+# The scoop is one offering: from the thighs up over the head the forearms stay turned up. Low the palms look at the audience, fingers down, thumbs out; on the way they are trays, fingers outwards;
+# at the top the palm looks up and back, so that the audience sees the back of the hand, the fingers fanned up and outwards, the thumb behind (Lindverne's watch shows its dial there).
+change     4068-4114  all        right-hand palm own-front+own-front+own-front+up fingers down+down+down+own-front+own-right by 0.93 comes 19 goes 13
+change     4068-4114  all        left-hand  palm own-front+own-front+own-front+up fingers down+down+down+own-front+own-left by 0.82 comes 19 goes 13
+change     4068-4124  Eldreda    hands      fingers down37 comes 17 goes 12
+change     4068-4124  Dracaene   hands      fingers down37 comes 17 goes 12
+change     4068-4124  Lindverne  hands      fingers blade37 comes 17 goes 12
+change     4092-4142  Eldreda    right-hand palm up+own-front fingers own-right+own-right+own-front by 0.86 comes 18 goes 10
+change     4092-4142  Eldreda    left-hand  palm up+up+own-front fingers own-front+own-front+own-left by 0.73 comes 18 goes 10
+change     4088-4136  Lindverne  right-hand palm up+up+own-front fingers own-front+own-front+own-right+own-right comes 18 goes 10
+change     4088-4136  Lindverne  left-hand  palm up+own-front fingers own-left+own-left+own-front comes 18 goes 10
+change     4092-4142  Dracaene   right-hand palm up+own-front fingers own-right+own-right+own-front comes 18 goes 10
+change     4092-4142  Dracaene   left-hand  palm up+own-front fingers own-left+own-left+own-front comes 18 goes 10
+change     4094-4125  Eldreda    hands      fingers index 2 6 middle 3 8 ring 1 8 little -4 6 spread 14 thumb 49 4 4 6 comes 17 goes 10
+change     4096-4148  Eldreda    hands      fingers tray37 comes 18 goes 10
+change     4094-4125  Lindverne  hands      fingers index 2 6 middle 4 7 ring 4 7 little 1 6 spread 10 thumb 49 4 4 6 comes 17 goes 10
+change     4096-4148  Lindverne  hands      fingers tray37 comes 18 goes 10
+change     4094-4125  Dracaene   hands      fingers index 2 6 middle 3 8 ring 1 8 little -4 6 spread 14 thumb 49 4 4 6 comes 17 goes 10
+change     4096-4148  Dracaene   hands      fingers tray37 comes 18 goes 10
+change     4120-4204  Eldreda    right-hand palm own-back+own-back+own-back+own-left+up fingers up+up+own-right comes 18 goes 12
+change     4120-4204  Eldreda    left-hand  palm own-back+own-back+own-back+own-right+up fingers up+up+own-left by 0.86 comes 18 goes 12
+change     4113-4196  Lindverne  right-hand palm own-back+own-back+own-back+own-left+up fingers up+up+own-right by 0.64 comes 18 goes 12
+change     4113-4196  Lindverne  left-hand  palm own-back+own-back+own-right+up fingers up+up+own-left+own-left by 0.62 comes 18 goes 12
+change     4120-4200  Dracaene   right-hand palm own-back+own-back+up+own-left fingers up+own-right comes 20 goes 14
+change     4120-4200  Dracaene   left-hand  palm own-back+up+up+own-right fingers up+own-left+own-left comes 20 goes 14
+change     4124-4156  Eldreda    hands      fingers index -2 6 middle 3 8 ring 2 8 little -4 6 spread 16 thumb 45 6 6 8 comes 15 goes 10
+change     4128-4188  Eldreda    hands      fingers fan37 comes 16 goes 12
+change     4124-4156  Dracaene   hands      fingers index -2 6 middle 3 8 ring 2 8 little -4 6 spread 16 thumb 45 6 6 8 comes 15 goes 10
+change     4128-4188  Dracaene   hands      fingers fan37 comes 16 goes 12
+change     4116-4148  Lindverne  right-hand fingers index -2 6 middle 3 8 ring 2 8 little -4 6 spread 16 thumb 45 6 6 8 comes 15 goes 10
+change     4120-4200  Lindverne  right-hand fingers fan37 comes 16 goes 12
+change     4116-4148  Lindverne  left-hand  fingers index 2 6 middle 4 8 ring 2 8 little -4 6 spread 14 thumb 48 4 4 6 comes 15 goes 10
+change     4120-4200  Lindverne  left-hand  fingers tray37 comes 16 goes 12
+# Before Eldreda and Dracaene let them droop into loose fists the hands open once more; the little finger closes first. Lindverne waves hers down open, the backs to the audience.
+change     4156-4180  Eldreda    hands      fingers flare37 comes 10 goes 8
+change     4156-4181  Dracaene   hands      fingers flare37 comes 10 goes 8
+change     4166-4194  Eldreda    hands      fingers index 8 14 middle 27 28 ring 42 40 little 48 44 spread 10 thumb 39 11 10 12 comes 11 goes 10
+change     4170-4208  Eldreda    hands      fingers droop37 comes 12 goes 10
+change     4170-4204  Eldreda    hands      bend palm 34 comes 12 goes 14
+change     4167-4195  Dracaene   hands      fingers index 8 14 middle 27 28 ring 42 40 little 48 44 spread 10 thumb 39 11 10 12 comes 11 goes 10
+change     4171-4204  Dracaene   hands      fingers droop37 comes 12 goes 10
+change     4171-4200  Dracaene   hands      bend palm 34 comes 12 goes 14
+change     4174-4202  Lindverne  right-hand palm own-back+own-back+own-back+own-left fingers up+up+up+own-right comes 12 goes 12
+change     4174-4202  Lindverne  left-hand  palm own-back+own-back+own-back+own-right fingers up+up+up+own-left comes 12 goes 12
+# Flung wide: the palm to the audience, thumb up, the fingers closed to a blade that points outwards and a little down.
+change     4189-4242  Eldreda    right-hand palm own-front fingers own-right+own-right+own-right+down comes 15 goes 14
+change     4189-4242  Eldreda    left-hand  palm own-front fingers own-left+own-left+down comes 15 goes 14
+change     4188-4242  Lindverne  right-hand palm own-front fingers own-right+own-right+down comes 15 goes 14
+change     4188-4242  Lindverne  left-hand  palm own-front fingers own-left+own-left+down comes 15 goes 14
+change     4187-4242  Dracaene   right-hand palm own-front fingers own-right+own-right+own-right+down comes 15 goes 14
+change     4187-4242  Dracaene   left-hand  palm own-front fingers own-left+own-left+down comes 15 goes 14
+change     4191-4220  Eldreda    hands      fingers index 6 8 middle 18 19 ring 30 28 little 39 35 spread 3 thumb 48 8 7 9 comes 12 goes 10
+change     4195-4250  Eldreda    hands      fingers blade37 comes 13 goes 14
+change     4187-4217  Lindverne  hands      fingers index 2 4 middle 4 7 ring 4 7 little -2 6 spread 7 thumb 53 4 4 6 comes 13 goes 10
+change     4191-4250  Lindverne  hands      fingers blade37 comes 14 goes 14
+change     4189-4218  Dracaene   hands      fingers index 6 8 middle 18 19 ring 30 28 little 39 35 spread 3 thumb 48 8 7 9 comes 12 goes 10
+change     4193-4250  Dracaene   hands      fingers blade37 comes 13 goes 14
+# The offer: palms up, fingers to the audience, thumbs outwards; Lindverne lays hers over each other to the side, Dracaene's left one shows its palm; then the bowl, and the hands close round each other at the heart.
+change     4225-4268  Eldreda    right-hand palm up fingers own-front+own-front+own-right comes 17 goes 14
+change     4225-4268  Eldreda    left-hand  palm own-front+up+up fingers own-front+own-front+down+own-left by 0.75 comes 17 goes 14
+change     4252-4300  Eldreda    right-hand palm up+up+own-back fingers own-front+own-right+up comes 16 goes 12
+change     4252-4300  Eldreda    left-hand  palm up+up+own-back fingers own-front+own-left+up by 0.86 comes 16 goes 12
+change     4232-4261  Eldreda    hands      fingers index 9 13 middle 10 12 ring 8 10 little 5 8 spread 2 thumb 46 6 6 6 comes 15 goes 10
+change     4234-4302  Eldreda    hands      fingers bowl37 comes 16 goes 12
+change     4224-4274  Lindverne  right-hand palm up fingers right+right+right+front by 0.84 comes 17 goes 14
+change     4258-4290  Lindverne  right-hand palm up+back fingers right+up+front comes 16 goes 12
+change     4224-4274  Lindverne  left-hand  palm up fingers right+right+right+front by 0.93 comes 17 goes 14
+change     4258-4290  Lindverne  left-hand  palm up+back fingers right+up+front comes 16 goes 12
+change     4226-4268  Dracaene   right-hand palm up fingers right+front+front by 0.93 comes 17 goes 14
+change     4226-4268  Dracaene   left-hand  palm own-front+up fingers own-left+down+own-front by 0.81 comes 17 goes 14
+change     4252-4290  Dracaene   right-hand palm up+up+own-back fingers own-right+own-front+up comes 16 goes 12
+change     4252-4290  Dracaene   left-hand  palm up+up+own-back fingers own-left+own-front+up comes 16 goes 12
+change     4273-4331  Lindverne  right-hand palm own-left+own-back fingers up+own-front+own-left comes 16 goes 10
+change     4273-4331  Lindverne  left-hand  palm own-right+own-back fingers up+own-front+own-right comes 16 goes 10
+change     4273-4304  Lindverne  hands      fingers index 14 13 middle 29 25 ring 43 34 little 47 38 spread 3 thumb 47 12 8 8 comes 14 goes 10
+change     4277-4331  Lindverne  hands      fingers clasp37 comes 15 goes 8
+change     4284-4330  Eldreda    right-hand palm own-left+own-back fingers up+own-front+own-left comes 16 goes 10
+change     4284-4330  Eldreda    left-hand  palm own-right+own-back fingers up+own-front+own-right comes 16 goes 10
+change     4283-4314  Eldreda    hands      fingers index 20 20 middle 33 29 ring 45 36 little 48 39 spread 2 thumb 40 14 10 8 comes 14 goes 10
+change     4287-4330  Eldreda    hands      fingers clasp37 comes 15 goes 8
+change     4273-4322  Dracaene   right-hand palm own-left+own-back fingers up+own-front+own-left comes 16 goes 10
+change     4273-4322  Dracaene   left-hand  palm own-right+own-back fingers up+own-front+own-right comes 16 goes 10
+change     4273-4304  Dracaene   hands      fingers index 14 13 middle 29 25 ring 43 34 little 47 38 spread 3 thumb 47 12 8 8 comes 14 goes 10
+change     4277-4322  Dracaene   hands      fingers clasp37 comes 15 goes 8
 change     4068-4319  all        chest,head,arms counter tilt 0.35 turn 1.35 comes 16 goes 20
-change     4068-4284  all        hands      drag 15 comes 12 goes 12
+change     4068-4284  all        hands      drag 9 comes 12 goes 12
 # ---- end of bars 41 to 44 ----
 
 # ---- Chorus 1, bars 45 to 48, frames 4068 to 4436 ----
@@ -2634,6 +3200,9 @@ change     4386-4419 Dracaene   right-hand palm down+down+own-back fingers own-l
 change     4386-4419 Dracaene   left-hand  palm down+down+own-back fingers own-right comes 13 goes 9
 change     4406-4427 Dracaene   right-hand palm own-left+own-left+own-back fingers down+down+own-left comes 9 goes 9
 change     4406-4427 Dracaene   left-hand  palm own-right+own-right+own-back fingers down+down+own-right comes 9 goes 9
+# As the arms come up the hands still hang from the wrists, their backs to the audience; only over the head they flick up.
+change     4419-4440 Dracaene   right-hand palm own-back+down fingers down+own-front+own-right by 0.8 comes 9 goes 5
+change     4419-4440 Dracaene   left-hand palm own-back+down fingers down+own-front+own-left by 0.8 comes 9 goes 5
 change     4417-4450 Dracaene   hands      bend back 14 out 50 thumb 0 comes 9 goes 10
 change     4386-4418 Dracaene   hands      fingers flat48 comes 12 goes 8
 change     4406-4448 Dracaene   hands      fingers give48 comes 12 goes 8
@@ -3107,22 +3676,19 @@ change     2592-5174  Dracaene   hips,chest,head,arms life MC_Idle_Loop 160 elbo
 # Bars 37 to 40:
 # Below the breath, so that they stay together: the wrists in the bowl, and the hands at the heart.
 change     3522-3548  Dracaene   arms       meet wrist wrist own-right 0.05 comes 10 goes 10
-change     3524-3560  Eldreda    arms       meet wrist wrist own-right 0.06 comes 9 goes 10
+change     3524-3566  Eldreda    arms       meet wrist wrist own-right 0.06 comes 9 goes 16
 change     3504-3548  Lindverne  arms       meet palm back own-down 0.02 comes 10 goes 10
-change     3551-3592  Eldreda    arms       meet palm palm own-right 0.035 comes 10 goes 8
-change     3541-3592  Lindverne  arms       meet palm palm own-right 0.035 comes 10 goes 8
-change     3541-3579  Dracaene   arms       meet palm palm own-right 0.035 comes 10 goes 8
+change     3551-3595  Eldreda    arms       meet palm palm own-right 0.035 comes 15 goes 15
+change     3541-3595  Lindverne  arms       meet palm palm own-right 0.035 comes 14 goes 15
+change     3541-3582  Dracaene   arms       meet palm palm own-right 0.035 comes 14 goes 14
 # Bars 41 to 44:
 # Below the breath, so that they stay together: the wrists in the bowl, and the hands at the heart.
 change     4260-4286  Dracaene   arms       meet wrist wrist own-right 0.05 comes 10 goes 10
-change     4262-4298  Eldreda    arms       meet wrist wrist own-right 0.06 comes 9 goes 10
+change     4262-4304  Eldreda    arms       meet wrist wrist own-right 0.06 comes 9 goes 16
 change     4242-4286  Lindverne  arms       meet palm back own-down 0.02 comes 10 goes 10
-change     4289-4330  Eldreda    arms       meet palm palm own-right 0.035 comes 10 goes 8
-change     4279-4330  Lindverne  arms       meet palm palm own-right 0.035 comes 10 goes 8
-change     4279-4317  Dracaene   arms       meet palm palm own-right 0.035 comes 10 goes 8
-# The second time the arms of Eldreda and Dracaene come down out of the V a little later than the lines of the first time make them.
-change     4173-4197  Dracaene   arms       place up 0.07 comes 10 goes 12
-change     4175-4197  Eldreda    arms       place up 0.06 comes 9 goes 11
+change     4289-4333  Eldreda    arms       meet palm palm own-right 0.035 comes 15 goes 15
+change     4279-4333  Lindverne  arms       meet palm palm own-right 0.035 comes 14 goes 15
+change     4279-4320  Dracaene   arms       meet palm palm own-right 0.035 comes 14 goes 14
 # Eldreda's arms before her stand level with the chest and clear of it, and so do her hands at the mouth.
 change     3908-3934  Eldreda    left-arm   place front 0.05 up 0.03 comes 10 goes 12
 # Before the arms rise they hang nearer to the hips than the first time.
@@ -3133,18 +3699,12 @@ change     4046-4090  Lindverne  left-arm   place left 0.10 down 0.08 comes 14 g
 change     4050-4088  Dracaene   right-arm  place right 0.09 down 0.05 comes 14 goes 14
 change     4050-4088  Dracaene   left-arm   place left 0.05 down 0.03 comes 14 goes 14
 # Lindverne's left hand goes over less far.
-change     4184-4214  Lindverne  left-arm   place left 0.07 down 0.02 comes 14 goes 14
-change     4252-4282  Lindverne  left-arm   place left 0.10 down 0.04 comes 11 goes 12
 # Heads that turn as far as the dancers'.
 change     3690-3732  Lindverne  head       turn -14 up comes 12 goes 14
 change     3970-4002  Dracaene   head       turn 14 up comes 11 goes 12
 # Dracaene's last kick comes back closer to the other foot.
 # Down out of the V the elbows stay a little open, as the hands pass in front of the shoulders.
-change     4177-4204  Dracaene   arms       place front 0.08 comes 11 goes 12
-change     4181-4206  Lindverne  right-arm  place front 0.06 comes 11 goes 12
-change     4244-4276  Dracaene   left-arm   place left 0.05 down 0.08 comes 13 goes 14
 # Lindverne's upper arms keep clear of her as she folds the hands.
-change     4256-4292  Lindverne  arms       place front 0.06 comes 11 goes 13
 # Dracaene stands as tall in the L as bars 37 to 40 leave her.
 change     3690-3778  Dracaene   hips       place up 0.05 comes 14 goes 16
 # On the wide stance Eldreda gives way half as deep at each beat, as the dancer does.
@@ -3168,10 +3728,6 @@ change     3801-3820  Dracaene   hips       place up 0.022 comes 8 goes 8
 change     3823-3840  Dracaene   hips       place up 0.02 comes 8 goes 8
 change     3847-3869  Dracaene   hips       place up 0.025 comes 9 goes 11
 # Down from the V Eldreda's elbows come forwards and her hands fall beside the head; Lindverne's palms face each other.
-change     4172-4200  Eldreda    right-arm  place front 0.13 right 0.09 comes 10 goes 11
-change     4172-4200  Eldreda    left-arm   place front 0.11 left 0.05 comes 10 goes 11
-change     4174-4199  Lindverne  right-hand palm own-left fingers up comes 9 goes 8
-change     4174-4199  Lindverne  left-hand  palm own-right fingers up comes 9 goes 8
 # Eldreda's curled hands stand right under the chin.
 change     4022-4054  Eldreda    right-arm  place up 0.05 comes 11 goes 12
 change     4022-4054  Eldreda    left-arm   place up 0.03 comes 11 goes 12
@@ -3179,7 +3735,6 @@ change     3795-3815  Lindverne  left-arm   place left 0.08 comes 8 goes 8
 change     3817-3838  Lindverne  left-arm   place left 0.08 comes 8 goes 8
 change     3839-3860  Lindverne  left-arm   place left 0.08 comes 8 goes 8
 # The L holds over the border at 3698, where the lines of bars 37 to 40 go out, until the dancers let it go.
-change     3672-3704  Lindverne  right-arm  place left 0.09 comes 14 goes 8
 change     3696-3768  Lindverne  right-arm  place right 0.02 up 0.11 comes 8 goes 13
 change     3694-3768  Dracaene   right-arm  place left 0.05 up 0.01 comes 10 goes 13
 change     3695-3764  Eldreda    right-arm  place left 0.08 up 0.03 comes 9 goes 15
@@ -3188,12 +3743,8 @@ change     3795-3815  Lindverne  right-arm  place right 0.06 comes 8 goes 8
 change     3817-3838  Lindverne  right-arm  place right 0.06 comes 8 goes 8
 change     3839-3860  Lindverne  right-arm  place right 0.06 comes 8 goes 8
 # Lindverne's left hand tips outwards as the right one does, all the time the arms are up.
-change     4112-4184  Lindverne  left-hand  palm up fingers right+right+up comes 12 goes 11
 # Eldreda's arms set off sooner.
-change     4072-4104  Eldreda    arms       place up 0.085 front 0.10 comes 14 goes 17
 # Lindverne's right arm swings across long and level, the hand in line with it.
-change     4222-4250  Lindverne  right-arm  place up 0.07 front 0.16 comes 12 goes 13
-change     4224-4252  Lindverne  right-hand bend palm 12 thumb 0 out 85 comes 8 goes 10
 # Bars 45 to 48:
 # Below the breath, so that the palms stay together.
 change     4276-4530 Lindverne  arms       meet palm palm own-right 0.03 comes 16 goes 14
