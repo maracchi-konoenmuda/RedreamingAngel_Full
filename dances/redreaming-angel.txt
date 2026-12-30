@@ -1029,6 +1029,7 @@ change     2380-2405  Lindverne  arms       place up 0.06 comes 11 goes 8
 # With the hands pressed down beside the hips the arms stand out a little: as read Eldreda's upper arms lay 13 mm deep in her chest.
 change     2452-2558  Eldreda    left-arm   turn -10 own-front comes 18 goes 22
 change     2452-2558  Eldreda    right-arm  turn 10 own-front comes 18 goes 22
+change     2488-2520  Eldreda    right-arm  place down 0.04 comes 12 goes 14
 change     2462-2558  Lindverne  left-arm   place own-left 0.05 comes 18 goes 22
 change     2462-2558  Lindverne  right-arm  place own-right 0.05 comes 18 goes 22
 # Both index fingers at the cheeks, thumbs up, backs of the hands to the front as read. The elbows go out to the side, and then
