@@ -1187,7 +1187,7 @@ reading    10894-11443  180.5  2_readings/ending                    outlines-sam
 # Frames whose movement is better than their reading: after they were read, many tries by hand went into them, and two who came into
 # each other were led apart. The first 249, up to 2840, were changed along with Pre-chorus 1, whose lines reach into Build 1. There build\make.exe leaves the bodies as they are, and makes only the rest anew; --by-reading has it
 # carry the reading over all the same.
-# Bars 33 to 36, read again in December 2026, are carried over from the reading: with it the step at 3118 is there, and the stance and the kicks are the dancers'.
+# Bars 33 to 36, read again in December 2026, are carried over from the reading: stance and places are nearer to the dancers' with it.
 better-than-read 2592-2960
 better-than-read 3330-5158
 
