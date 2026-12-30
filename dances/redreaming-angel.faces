@@ -152,10 +152,10 @@ dancer       Dracaene
 
 # Where the parts below lie over that, and in how many frames they come and go.
 over         0-5724      20
-over         8637-9514   20
+over         8499-9514   20
 over         10344-10893 20
 # What is danced again has the same faces again: these frames have those from another one on.
-again        8637-9514   3468
+again        8499-9514   3330
 again        10344-10893 5175
 
 # ---- Intro ----
@@ -547,7 +547,7 @@ dancer       Lindverne
   comes    14
   face     3824   beaming
   comes    9
-  face     3873   gasps
+  face     3873   crooked
   comes    14
   face     3898   beaming
   face     3926   smirk

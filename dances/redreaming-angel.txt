@@ -2848,10 +2848,10 @@ change     4276-4530 Lindverne  arms       meet palm palm own-right 0.03 comes 1
 change     4274-4396 Dracaene   arms       meet palm palm own-right 0.03 comes 14 goes 14
 # ---- end of what goes over all bars 29 to 56 ----
 
-# Chorus 2 goes like chorus 1: the choreography is the same, and chorus 1 was read more surely. `take` copies what stands at chorus 1 in the
-# dance that make.exe is given. So make chorus 1 first, and chorus 2 in a second run on top of it: then every wish of chorus 1 is in it, and none is
-# said here again. Its faces are said to be the same in the file beside this one that ends in .faces.
-change     8637-9514 all body take 3468-4345
+# Chorus 2, bars 93 to 103, goes like bars 37 to 47: the choreography is the same, and chorus 1 was read more surely. Only its last bar goes another way.
+# `take` copies what stands at chorus 1 in the dance that make.exe is given. So make chorus 1 first, and chorus 2 in a second run on top of it: then what
+# is wished for chorus 1 is in it, and is not said here again. Its faces are said to be the same in the file beside this one that ends in .faces.
+change     8499-9514 all body take 3330-4345 comes 40
 
 # What the rest of this file up to the dancers says is only for carrying over, src/2_carry, for clearing arms, src/3_clear, and for the check of faults,
 # src/6_check.
