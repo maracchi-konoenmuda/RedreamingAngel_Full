@@ -986,7 +986,7 @@ change     2286-2412  Eldreda    right-leg  place front 0.20 comes 22 goes 14
 change     2280-2316  Eldreda    right-leg  step 2282-2314 up 0.04 left 0.06
 change     2286-2412  Eldreda    hips       place front 0.10 comes 30 goes 40
 change     2320-2382  Eldreda    left-foot  roll heel 45 comes 14 goes 20
-change     2318-2378  Eldreda    left-leg   place right 0.24 back 0.10 comes 20 goes 20
+change     2300-2382  Eldreda    left-leg   place right 0.37 back 0.10 up 0.06 comes 28 goes 19
 change     2334-2392  Eldreda    left-leg   place down 0.13 comes 24 goes 20
 change     2310-2372  Eldreda    left-leg   step 2312-2368 up 0
 # Once a foot has landed the pelvis closes in over it, in one arc, and rises over it; as read it stayed 15 to 25 cm away from it.
@@ -1000,11 +1000,16 @@ change     2304-2446  Lindverne  hips       place left 0.09 comes 36 goes 44
 change     2306-2396  Lindverne  hips       place back 0.05 comes 34 goes 22
 change     2302-2372  Eldreda    hips       place right 0.13 comes 34 goes 32
 change     2356-2470  Eldreda    hips       place left 0.08 comes 26 goes 30
+# Eldreda grows tall over a leg that stretches, as her dancer's: out of the lunge over the front leg, and in the big pose over the standing one. Before the turn she sits back.
+change     2300-2396  Eldreda    hips       place up 0.11 comes 40 goes 22
+change     2438-2500  Eldreda    hips       place back 0.08 comes 28 goes 24
 # Feet that carry little lie turned out, and the free one glides: Eldreda's right one is drawn in along the floor from 2424 on, and Dracaene's left one goes out just above it
 # from 2441 to 2466; as read it hopped there by 18 cm.
 change     2298-2398  Lindverne  right-foot roll out 14 comes 26 goes 16
 change     2402-2470  Eldreda    left-foot  roll out 20 comes 12 goes 12
 change     2404-2474  Eldreda    right-foot roll inner 10 out 4 comes 20 goes 20
+change     2388-2424  Eldreda    right-leg  step 2390-2420 up 0
+change     2400-2466  Eldreda    right-leg  place right 0.05 comes 24 goes 30
 change     2420-2472  Eldreda    right-leg  step 2424-2468 up -0.04
 change     2386-2484  Dracaene   right-leg  place right 0.09 comes 14 goes 14
 change     2460-2484  Dracaene   right-leg  step 2463-2481 up 0.10
@@ -1098,8 +1103,8 @@ change     2262-2482  Dracaene   head       look audience up 4 comes 20 goes 16
 change     2508-2592  Eldreda,Dracaene head       look audience up 4 comes 10 goes 20
 change     2300-2374  Lindverne  head       look audience left 32 up 12 comes 18 goes 18
 change     2490-2552  Lindverne  head       look audience up 32 comes 18 goes 20
-change     2304-2374  Eldreda    head       look audience left 14 up 4 comes 18 goes 18
-change     2392-2478  Eldreda    head       look audience left 42 up 8 comes 18 goes 10
+change     2288-2378  Eldreda    head       look audience right 28 up 3 comes 20 goes 18
+change     2392-2482  Eldreda    head       look audience right 38 up 8 comes 18 goes 14
 change     2304-2374  Dracaene   head       look audience left 24 up 8 comes 18 goes 18
 # Where the dancers glide the hips glide too, and do not push off anew at each step; how they rise and sink stays, as the knees give at each landing.
 # Not where a dancer sets off and stops, or sways: that is danced.
@@ -1114,6 +1119,8 @@ change     2306-2386  Lindverne  hips       steady 0.03 0 comes 14 goes 12
 change     2262-2592  all        hips,chest,head,arms steady 0.01 2 comes 16 goes 16
 change     2262-2592  all        legs       steady 0 3 comes 16 goes 16
 change     2262-2592  Eldreda    hips,chest,head,arms life MC_Idle_Loop 0 elbows 2 by 0.8 comes 40 goes 30
+# Her standing leg stays long through the big pose, as her dancer's; behind the lines that steady her hips, which would take them down again.
+change     2390-2480  Eldreda    hips       place up 0.09 comes 34 goes 36
 change     2262-2592  Lindverne  hips,chest,head,arms life MC_Idle_Loop 80 elbows 2 by 0.8 comes 40 goes 30
 change     2262-2592  Dracaene   hips,chest,head,arms life MC_Idle_Loop 160 elbows 2 by 0.8 comes 40 goes 30
 # Below the breath, so that the palms stay together.
