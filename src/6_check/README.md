@@ -49,6 +49,7 @@ It ends with 0 if everything was looked at and nothing is wrong, 1 if there are 
 | **Steps missing**: a foot goes along the floor from one spot to the next | 70 % of the way | in the game's own dance the front of a foot does for 69 % | not yet |
 | **Skating**: a planted foot slides while the dancer's is planted too | 10 cm further than theirs | 24 cm where the owner saw one slide; what was good stayed below 5 | yes |
 | **Heads that sway** while both feet stand | 1.5 cm more than the dancer's within a second | tells the one try in which heads swayed from all others | yes |
+| **Feet bent** on the shin, all ways together, from how she was built | 60 degrees | the game's animators go to 41 in the two drops, once to 55; 110 in Pre-chorus 1 was what the owner saw as impossible for bones | not yet |
 | **Shoulders that stay down** under a raised arm | 16 degrees lower than the game's animators have them | 17 to 21 where the owner missed them | yes |
 | **Room between two of them**, from hips to hips | 70 cm | below it an elbow had to give way | yes |
 | **Arms in another dancer**: trunk, legs and arms, for 3 frames | 0 cm | there is none in the rough cut; where they hold hands it does not look | not yet |
@@ -109,7 +110,7 @@ The limits themselves stand in `limits.h`, each with its name.
 | `check.c` | takes the section, runs all checks and says how it ended |
 | `checks.c` | the list of all checks |
 | `limits.h` | every limit, and why it is that much |
-| `by_herself.c` | arms in clothes and in a chest that gives way, soles, shoulders, and jumps of bones and feet |
+| `by_herself.c` | arms in clothes and in a chest that gives way, soles, bent feet, shoulders, and jumps of bones and feet |
 | `by_two.c` | room between two, and arms in another dancer |
 | `by_video.c` | steps, skating, heads that sway |
 | `by_place.c` | places, facing, sides, legs, stance, short steps, and joints, against the video |

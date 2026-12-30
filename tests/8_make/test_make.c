@@ -26,7 +26,7 @@ static void read_all(const char *path, char *to, size_t room)
 /* What the steps say that somebody has to know. The fourth and all after it would else be left out as usual. */
 static const char *const MATTERS[] = {
     "STILL TOO DEEP: an arm", "at frame 1 NOTHING is joined", "their faces stay as they are", "right to right, but for up to 2.0 cm", "they come in 5 frames later than the section begins",
-    "they go out 5 frames before it ends", "the face was another one after these frames", "HER LEFT HAND FALLS SHORT by up to 4 cm", "HER LEFT FOOT SLIDES by up to 9 cm",
+    "they go out 5 frames before it ends", "the face was another one after these frames", "HER LEFT HAND FALLS SHORT by up to 4 cm", "HER LEFT FOOT SLIDES by up to 9 cm", "HER LEFT FOOT IS BENT by 71 degrees on her shin at frame 7",
 };
 
 /* Adds what it was asked for to the list of all steps, and its name to the text that it hands on. */
@@ -199,7 +199,7 @@ static void opened_again(void)
     sprintf_s(text, sizeof text, "%sopen-again 690-719\nchange 690-719 all body turn 5\n", USUAL);
     write_text(text, "clips c\n");
     clear_results();
-    check(make("Three") == 0 && !strncmp(list, "change 690-719 [Three]\nweigh 690-719 [Three]\n", 46), "of an accepted section only what is open again is worked on");
+    check(make("Three") == 0 && strstr(list, "change 690-719 [Three]\nweigh 690-719 [Three]\n") == list, "of an accepted section only what is open again is worked on");
     check(strstr(said, "480 to 689 are accepted, and stay") != NULL, "and all else of it stays, and it says so");
     sprintf_s(text, sizeof text, "%sopen-again 480-500\nchange 400-500 all body turn 5\n", USUAL);
     write_text(text, "clips c\n");

@@ -13,6 +13,7 @@
 #define SAYS_WAS_ANOTHER "was another one"                       /* a face at the edge of what was made anew */
 #define SAYS_TOO_SHORT "FALLS SHORT"                             /* a hand or foot, of where a change asks it to be */
 #define SAYS_SLIDES "SLIDES"                                     /* a foot that a change takes along the floor */
+#define SAYS_BENT "IS BENT"                                      /* a foot, further on its shin than feet go */
 
 #define SAYS_WITHOUT_CARD "It goes on without the graphics card, in C"    /* the same comes out, but later */
 

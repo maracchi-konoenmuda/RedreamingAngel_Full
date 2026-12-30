@@ -7,6 +7,7 @@
  * the line was carried out, it would make the same, and what it made is put in again. For that it is enough to keep of each line how the bones were that it changed. */
 #include "lines.h"
 #include "agreed.h"
+#include "exact.h"
 #include "lay.h"
 #include "memory.h"
 #include "reader.h"
@@ -362,6 +363,13 @@ const char *lines_told(const struct lines *l, int asked, int dancer, int outfit)
     if (!is_for(&l->asked[asked], dancer)) return NULL;
     for (int k = 0; k < asked; k++) nth += is_for(&l->asked[k], dancer);
     return nth < l->made_count[dancer] ? l->made[dancer][nth].told[outfit] : NULL;
+}
+
+double lines_bend(const struct lines *l, int dancer, int outfit, int side, int frame)
+{
+    const struct worked *w = &l->works[dancer][outfit];
+    const int foot = w->goes.turns ? w->body.s.is[on_side(FOOT, side)] : -1;
+    return foot >= 0 && w->goes.turns[foot] ? degrees_apart(w->goes.turns[foot][frame - l->hull.first], w->body.s.turn[foot]) : 0;
 }
 
 bool lines_store(const struct lines *l, int dancer, int outfit, struct tracks *tracks, char *why)

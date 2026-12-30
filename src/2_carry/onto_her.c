@@ -60,7 +60,7 @@ static void find_same(struct onto *o, const struct clip *present, const struct m
     for (int i = 0; i < to->count; i++) {
         int j = skeleton_find(from, to->names[i]), parent = to->parent[i];
         if (o->same[i] >= 0 || j < 0 || movement->bones[j] < 0 || of_body(to, i) || parent < 0 || o->same[parent] != from->parent[j]) continue;
-        double apart = 2 * acos(limit(fabs(alike(from->turn[j], to->turn[i])), 0, 1)) * DEGREES;
+        double apart = degrees_apart(from->turn[j], to->turn[i]);
         if (long_is(minus(from->place[j], to->place[i])) < LIKE_PLACE && apart < LIKE_TURN && (goes_in(present, i, TRACK_POSITION) || goes_in(present, i, TRACK_TURN))) o->same[i] = j;
     }
     for (int side = 0; side < SIDES; side++) for (int k = 0; k < PARTS_OF_WRIST; k++) {

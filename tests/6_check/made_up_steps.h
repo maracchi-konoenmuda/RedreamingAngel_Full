@@ -23,7 +23,7 @@ static const struct { const char *name; double at[3]; } HERS[MOONLIT_BONES] = { 
     { " R UpperArm", { 0.18, 1.35, 0 } }, { " R Forearm", { 0.35, 1.1, 0 } }, { " R Hand", { 0.45, 0.9, 0 } }, { " R Finger2", { 0.47, 0.8, 0 } },
     { "Ctr_Skirt_01", { 0, 0.95, 0 } }, { "Ctr_Hair_01", { 0, 1.6, 0 } }, { "Ctr_Ribbon_01", { 0, 1.0, -0.3 } },
 };
-enum { SKIRT_TURNS, HAIR_TURNS, RIBBON_TURNS, TURNS };                             /* what turns: skirt, hair and ribbon */
+enum { SKIRT_TURNS, HAIR_TURNS, L_FOOT_TURNS, R_FOOT_TURNS, RIBBON_TURNS, TURNS };  /* what turns: skirt, hair, feet and ribbon */
 static float way[THREE][BONES][FRAMES][3];          /* m; where each bone is, as seen from ALL_OF_HER */
 static float turned[THREE][TURNS][FRAMES][4];
 static float own_hair[FRAMES][4];                   /* how the hair turns in Moonlit, if that has a track of its own for it */
@@ -185,10 +185,12 @@ static void write_dances(void)
 {
     for (int who = 0; who < THREE; who++) {
         int frames = ends_after[who];
-        begin_dance(made_for[who][0], frames, BONES - 1 + 2, 0);
+        begin_dance(made_for[who][0], frames, BONES - 1 + 4, 0);
         for (uint32_t b = 1; b < BONES; b++) { put_track(0, b, frames); put(way[who][b], frames * sizeof way[who][b][0]); }
         put_track(1, SKIRT, frames); put(turned[who][SKIRT_TURNS], frames * sizeof turned[who][0][0]);
         put_track(1, HAIR, frames); put(turned[who][HAIR_TURNS], frames * sizeof turned[who][0][0]);
+        put_track(1, L_FOOT, frames); put(turned[who][L_FOOT_TURNS], frames * sizeof turned[who][0][0]);
+        put_track(1, R_FOOT, frames); put(turned[who][R_FOOT_TURNS], frames * sizeof turned[who][0][0]);
         close_file(DANCE_MARK, MADE_UP_VERSION);
         write_file(HERE, MADE_UP[who].dance, file_bytes, file_size);
         begin_dance(made_for[who][1], frames, 1 + has_own_hair, 0);

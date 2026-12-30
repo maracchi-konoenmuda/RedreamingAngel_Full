@@ -1,9 +1,10 @@
 /* measure.c: goes over a dance once and measures all that the checks ask of one dancer, frame by frame, on all cores.
  * In:     a dancer in one outfit with her dance, and her mark
- * Out:    where her joints and soles are in each frame, and how deep her arms are in her clothes
+ * Out:    where her joints and soles are in each frame, how far her feet are bent, and how deep her arms are in her clothes
  * Test:   tests/6_check/test_check.c */
 #include "measure.h"
 #include "clothes.h"
+#include "exact.h"
 #include "memory.h"
 #include "pose.h"
 #include "skin.h"
@@ -50,6 +51,8 @@ static void measure_frame(const struct body *b, struct spot mark, const struct s
     struct vector hips = m->joints[PELVIS][f];
     clothes_take(&w->clothes, w->at[CLOTHES], skins[CLOTHES].count, hips);
     for (int side = 0; side < SIDES; side++) {
+        const uint32_t foot = b->joints[joint_of(FOOT, side)];
+        m->bends[side][f] = (float)degrees_apart(turn_exactly(w->pose.placed[foot].turn), turn_exactly(b->character.bones[foot].built.turn));
         if (m->soles[side]) m->soles[side][f] = lowest_of(&skins[SHOES], w->at[SHOES], side);
         if (m->arms[side]) m->arms[side][f] = (float)clothes_arm_depth(&w->clothes, &skins[ARMS], w->at[ARMS], hips, side, w->deep);
     }
@@ -77,6 +80,7 @@ void measure(const struct body *b, struct spot mark, struct measured *m)
     }
     work_end(&w);
     for (int side = 0; side < SIDES; side++) {
+        m->bends[side] = room_for(m->frames, sizeof *m->bends[side]);
         if (has_side(&skins[SHOES], side)) m->soles[side] = room_for(m->frames, sizeof *m->soles[side]);
         if (has_side(&skins[ARMS], side) && skins[CLOTHES].count) m->arms[side] = room_for(m->frames, sizeof *m->arms[side]);
     }
@@ -97,6 +101,6 @@ void measure(const struct body *b, struct spot mark, struct measured *m)
 void measured_free(struct measured *m)
 {
     for (int joint = 0; joint < JOINTS; joint++) free(m->joints[joint]);
-    for (int side = 0; side < SIDES; side++) { free(m->soles[side]); free(m->arms[side]); }
+    for (int side = 0; side < SIDES; side++) { free(m->bends[side]); free(m->soles[side]); free(m->arms[side]); }
     *m = (struct measured){ 0 };
 }

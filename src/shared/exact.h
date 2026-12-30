@@ -27,6 +27,7 @@ static inline struct quat turn_exactly(struct turn t) { return unit_quat((struct
 static inline double alike(struct quat a, struct quat b) { return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w; }
 static inline struct quat other_way(struct quat q) { return (struct quat){ -q.x, -q.y, -q.z, -q.w }; }    /* the same turn, written down the other way */
 static inline struct quat near_to(struct quat q, struct quat to) { return alike(q, to) < 0 ? other_way(q) : q; }
+static inline double degrees_apart(struct quat a, struct quat b) { return 2 * acos(limit(fabs(alike(a, b)), 0, 1)) * DEGREES; }    /* of the one turn that takes either into the other */
 static inline struct quat back(struct quat q) { return (struct quat){ -q.x, -q.y, -q.z, q.w }; }
 static inline struct quat both(struct quat a, struct quat b)    /* first b, then a */
 {

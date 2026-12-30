@@ -47,6 +47,8 @@ bool lines_find(struct lines *l, const bool *is_free, char why[REASON_ROOM]);
 bool lines_work(struct lines *l, char why[REASON_ROOM]);
 /* What was said of a line of the text for a dancer in an outfit; NULL if it is not for her. */
 const char *lines_told(const struct lines *l, int asked, int dancer, int outfit);
+/* How far a foot is bent on its shin in a frame of hull after all lines: in degrees, all ways together. 0 for whoever no line is for. */
+double lines_bend(const struct lines *l, int dancer, int outfit, int side, int frame);
 /* Puts how she goes in frames of hull into the keys of her dance. What is as before to the last bit is not written at all; so a bone that stood still goes on doing so. */
 bool lines_store(const struct lines *l, int dancer, int outfit, struct tracks *tracks, char why[REASON_ROOM]);
 

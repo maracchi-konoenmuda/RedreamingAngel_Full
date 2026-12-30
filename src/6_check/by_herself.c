@@ -1,4 +1,4 @@
-/* by_herself.c: the checks for which one dancer alone is enough: arms in her clothes and in a chest that gives way, soles in the floor, low shoulders, and jumps.
+/* by_herself.c: the checks for which one dancer alone is enough: arms in her clothes and in a chest that gives way, soles in the floor, bent feet, low shoulders, and jumps.
  * In:     the scene
  * Out:    what each found, and what it could not look at
  * Test:   tests/6_check/test_check.c */
@@ -66,6 +66,20 @@ void look_for_soles_in_floor(const struct scene *s, struct found *found)
             for (int f = 0; f < m->frames; f++) deep[f] = fmaxf(-m->soles[side][f], 0);
             found_along(found, deep, m->frames, 1, outfit, who);
             free(deep);
+        }
+    }
+}
+
+/* ---- Feet on their shins ---- */
+
+void look_for_bent_feet(const struct scene *s, struct found *found)
+{
+    for (int i = 0; i < s->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) {
+        const struct measured *m = scene_look(s, i, outfit, found);
+        for (int side = 0; m && side < SIDES; side++) {
+            char who[WHO_ROOM];
+            scene_whose(s, i, side, "foot", who);
+            found_along(found, m->bends[side], m->frames, 1, outfit, who);
         }
     }
 }

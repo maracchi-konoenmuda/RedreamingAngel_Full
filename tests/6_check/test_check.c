@@ -102,6 +102,17 @@ static void shoulders(void)
     check(look("1") == FAULTS && names("20.0 degrees", "Lindverne's left shoulder, both outfits", 100, 149, 2), "one that sinks while the arm stays up is named for that while");
 }
 
+static void bent_feet(void)
+{
+    nothing_wrong();
+    for (int f = 0; f < FRAMES; f++) turn_only(LINDVERNE, L_FOOT_TURNS, f, f < 100 ? f * 0.7 : f < 200 ? 70 : fmax(70 - (f - 200) * 0.7, 0));    /* 60 degrees at 86 and 214 */
+    turn_from(DRACAENE, R_FOOT_TURNS, 0, -58);
+    turn_from(ELDREDA, R_FOOT_TURNS, 0, -65);
+    check(look("1") == FAULTS && names("70.0 degrees", "Lindverne's left foot, both outfits", 86, 214, 1), "a foot that is bent on its shin further than feet go is named");
+    check(names("65.0 degrees", "Eldreda's right foot, both outfits", 0, FRAMES - 1, 0), "whichever way it is bent, and either foot");
+    check(!says("Dracaene's right foot", "degrees", "frames") && !says("Dracaene's left foot", "degrees", "frames"), "one that is bent as far as feet go is not, nor one that is not bent");
+}
+
 static void steps(void)
 {
     nothing_wrong();
@@ -385,6 +396,7 @@ int main(void)
     arms_in_clothes();
     jumps();
     shoulders();
+    bent_feet();
     steps();
     two_of_them();
     hands_held();

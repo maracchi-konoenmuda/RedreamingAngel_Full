@@ -191,7 +191,7 @@ void turns_calm(struct quat *turns, int count, double seconds)
     bell(ends, 2 * SHARE_AROUND + 1);
     turns_same_way_round(turns, count);
     even_by(&turns->x, count, 4, weights, reach, true, &smooth->x);
-    for (int f = 1; f < count; f++) speed[f] = 2 * acos(limit(fabs(alike(turns[f], turns[f - 1])), 0, 1)) * DEGREES * FRAMES_A_SECOND;
+    for (int f = 1; f < count; f++) speed[f] = degrees_apart(turns[f], turns[f - 1]) * FRAMES_A_SECOND;
     even_by(speed, count, 1, mean, SPEED_AROUND, true, share);
     for (int f = 0; f < count; f++) speed[f] = 1 - limit((share[f] - RESTS) / FASTER, 0, 1);
     even_by(speed, count, 1, ends, SHARE_AROUND, true, share);

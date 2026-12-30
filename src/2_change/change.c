@@ -3,6 +3,7 @@
  * Out:    in a folder of its own: the dance of each in each outfit, the movement as it is stored, and a dance's text that names them and says which changes are in it
  * Test:   tests/2_change/test_change.c
  *         The lines themselves are tested by tests/2_change/test_change_lines.c. */
+#include "agreed.h"
 #include "anew.h"
 #include "before.h"
 #include "free_frames.h"
@@ -11,6 +12,7 @@
 #include "said_words.h"
 #include <windows.h>
 #include <locale.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,6 +37,37 @@ static void tell_touched(int dancer, const struct frames *f)    /* what a line r
     for (int i = 0; i < t->hold_count; i++) if (t->holds[i].first < f->last && t->holds[i].last > f->first) printf("    look at her hands: they hold hands from %d to %d\n", t->holds[i].first, t->holds[i].last);
 }
 
+/* Which lines move a leg or a foot in a frame. */
+static void name_lines(int dancer, int side, int frame)
+{
+    int count = 0;
+    for (int k = 0; k < lines.asked_count; k++) {
+        const struct asked *a = &lines.asked[k];
+        const bool moves_it = (a->line.parts >> (CHANGES_LEFT_LEG + side) | a->line.parts >> (CHANGES_LEFT_FOOT + side)) & 1;
+        if (moves_it && a->line.by != 0 && (a->line.who >> dancer & 1) && a->when.all.first < frame && frame < a->when.all.last) printf("%s %d", count++ ? "," : "; moved there by line", a->line.line);
+    }
+    printf(count ? "\n" : "; no line moves it there, it was read so\n");
+}
+
+static double most_bent(int dancer, int side, int frame)    /* in whichever outfit */
+{
+    double most = 0;
+    for (int o = 0; o < all.dancers[dancer].outfits; o++) most = fmax(most, lines_bend(&lines, dancer, o, side, frame));
+    return most;
+}
+
+/* Of how she goes after all lines, as one may take back what another did. Each place by itself, so that an old one does not hide a new one. */
+static void tell_bent(int dancer)
+{
+    for (int side = 0; side < SIDES; side++) for (int f = lines.hull.first; f <= lines.hull.last; f++) {
+        int worst = f;
+        for (; f <= lines.hull.last && most_bent(dancer, side, f) > FOOT_MAY_BEND; f++) if (most_bent(dancer, side, f) > most_bent(dancer, side, worst)) worst = f;
+        if (f == worst) continue;                    /* nothing is wrong here */
+        printf("    %s: HER %s FOOT " SAYS_BENT " by %.0f degrees on her shin at frame %d, further than feet go (%d)", all.text->dancers[dancer].name, side ? "RIGHT" : "LEFT", most_bent(dancer, side, worst), worst, FOOT_MAY_BEND);
+        name_lines(dancer, side, worst);
+    }
+}
+
 static void tell(void)
 {
     for (int k = 0; k < lines.asked_count; k++) {
@@ -55,6 +88,7 @@ static void tell(void)
             tell_touched(i, &a->when.all);
         }
     }
+    for (int i = 0; i < all.text->dancer_count; i++) tell_bent(i);
 }
 
 /* So that who reads the text knows what is in it, whatever is asked for by then. In frames, as a written move may be changed too. */

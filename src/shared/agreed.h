@@ -5,6 +5,7 @@
 #pragma once
 
 enum { SOLE_MAY_BE_IN = 10 };       /* mm, in the floor */
+enum { FOOT_MAY_BEND = 60 };        /* degrees by which a foot is turned on its shin from how she was built, all ways together */
 enum { TURN_MAY_JUMP = 50 };        /* degrees by which a bone turns further from one frame to the next than from the one before to it */
 enum { PLACE_MAY_JUMP = 50 };       /* mm; the same of where it is */
 

@@ -101,6 +101,30 @@ static void toes_up(void)
     free_result(&r);
 }
 
+/* It is said while the line is written, and not only by the check at the end of a make. */
+static void further_than_feet_go(void)
+{
+    struct result r = changed("change 340-450 Eldreda right-foot roll inner 50 out 60\n", "bent");
+    int degrees = 0, frame = 0;
+    const char *at = strstr(said, "HER RIGHT FOOT IS BENT by ");
+    check(at && sscanf(at, "HER RIGHT FOOT IS BENT by %d degrees on her shin at frame %d", &degrees, &frame) == 2 && !strstr(said, "LEFT FOOT IS BENT"), "a foot that is bent on its shin further than feet go is told, and which");
+    double most = 0;
+    for (int f = COMES; f <= GONE; f++) {
+        const struct posed is = at_frame(&r, ELDREDA, 0, f);
+        const struct turn now = is.own[FOOT + RIGHT], then_built = built[FOOT + RIGHT].turn;    /* both as her shin sees them */
+        most = fmax(most, 2 * acos(fmin(fabs(now.x * then_built.x + now.y * then_built.y + now.z * then_built.z + now.w * then_built.w), 1)) * 180 / PI);
+    }
+    printf("  told %d degrees at frame %d; it is %.1f\n", degrees, frame, most);
+    check(fabs(degrees - most) <= 0.6 && frame >= WHOLE && frame <= GOES, "by how much, and when it is most");
+    free_result(&r);
+    r = changed("change 340-450 Eldreda right-foot roll inner 20 out 30\n", "bent-less");
+    check(!strstr(said, "IS BENT"), "of one within that nothing is said");
+    free_result(&r);
+    r = changed("change 340-450 Eldreda right-foot roll inner 50 out 60\nchange 340-450 Eldreda right-foot roll outer 40 in 50\n", "bent-back");
+    check(!strstr(said, "IS BENT"), "nor of one that a later line bends back");
+    free_result(&r);
+}
+
 static void what_cannot_be(void)
 {
     check(refused("change 340-450 Eldreda right-leg roll inner 30\n", "roll needs") && refused("change 340-450 Eldreda right-foot roll inner 90\n", "roll needs") && refused("change 340-450 Eldreda right-foot roll heel 20 toes 10\n", "roll needs") && refused("change 340-450 Eldreda right-foot roll inner 20 outer 10\n", "roll needs"), "a foot rolls one way, as far as an ankle goes");
@@ -115,6 +139,7 @@ int main(void)
     on_to_an_edge();
     heel_up();
     toes_up();
+    further_than_feet_go();
     what_cannot_be();
     printf("%d right, %d wrong\n", passed, failed);
     return failed != 0;

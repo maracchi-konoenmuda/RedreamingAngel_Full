@@ -14,6 +14,7 @@ extern const int CHECK_COUNT;
 void look_for_arms_in_clothes(const struct scene *scene, struct found *found);
 void look_for_arms_in_chest(const struct scene *scene, struct found *found);
 void look_for_soles_in_floor(const struct scene *scene, struct found *found);
+void look_for_bent_feet(const struct scene *scene, struct found *found);
 void look_for_low_shoulders(const struct scene *scene, struct found *found);
 void look_for_jumps_of_turn(const struct scene *scene, struct found *found);
 void look_for_jumps_of_place(const struct scene *scene, struct found *found);

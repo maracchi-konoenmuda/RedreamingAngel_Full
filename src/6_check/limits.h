@@ -33,6 +33,10 @@ static const struct limit FOOT_SLIDES = { "Skating: planted feet that slide furt
 /* This tells the ninth try, in which the heads swayed, from all others. */
 static const struct limit HEAD_SWAYS = { "Heads that sway while both feet stand, more than the dancer's, within a second", 0.015, "cm", 100, .joins = 0 };
 
+/* All ways together: up, down, to an edge and out. The game's animators go to 41 in the two drops, and once to 55. The owner found one bent as far as no bones go at 110, and good
+ * where it is 54. */
+static const struct limit FOOT_BENT = { "Feet bent further on the shin than feet go", FOOT_MAY_BEND, "degrees", 1, .joins = NEVER };
+
 /* In the tenth try, where the owner missed the shoulders, they stayed 17 to 21 degrees lower than the game's animators have them. */
 static const struct limit SHOULDER_LOW = { "Shoulders that stay down under a raised arm", 16, "degrees", 1, .joins = NEVER };
 

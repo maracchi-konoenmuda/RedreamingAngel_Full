@@ -19,6 +19,7 @@ const struct check CHECKS[] = {
     { &STEP_ALONG_FLOOR, look_for_missing_steps },
     { &FOOT_SLIDES, look_for_sliding_feet },
     { &HEAD_SWAYS, look_for_swaying_heads },
+    { &FOOT_BENT, look_for_bent_feet },
     { &SHOULDER_LOW, look_for_low_shoulders },
     { &ROOM_BETWEEN, look_for_room },
     { &ARM_IN_ANOTHER, look_for_arms_in_another },
