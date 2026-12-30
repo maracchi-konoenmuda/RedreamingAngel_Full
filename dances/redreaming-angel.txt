@@ -1430,25 +1430,6 @@ change     2644-2666  Eldreda    right-arm  place own-right 0.07 comes 10 goes 1
 # Legs. The triangle of the three is carried and not bent: at the end Eldreda and Lindverne stand equally far back.
 change     3200-3329  Eldreda    body       place front 0.05 comes 60 goes 30
 change     3214-3329  Lindverne  body       place back 0.045 comes 60 goes 30
-# On one leg they bounce from heel and ankle, as the dancers do, and not from the knee: the hips stay higher over it, on the beat the most, and between two beats the heel comes up.
-change     2961-3136  Eldreda    hips       place up 0.01 comes 10 goes 12
-change     2953-2975  Eldreda    hips       place up 0.022 comes 11 goes 11
-change     2953-2975  Lindverne  hips       place up 0.03 comes 11 goes 11
-change     2953-2975  Dracaene   hips       place up 0.022 comes 11 goes 11
-change     2975-2997  all        hips       place up 0.025 comes 11 goes 11
-change     2997-3019  all        hips       place up 0.025 comes 11 goes 11
-change     3019-3041  all        hips       place up 0.025 comes 11 goes 11
-change     3040-3064  all        hips       place up 0.038 comes 12 goes 12
-change     3064-3088  all        hips       place up 0.038 comes 12 goes 12
-change     3088-3112  all        hips       place up 0.038 comes 12 goes 12
-change     3110-3134  all        hips       place up 0.038 comes 12 goes 12
-change     2963-2983  Dracaene   left-foot  roll heel 7 comes 10 goes 10
-change     2987-3007  Dracaene   left-foot  roll heel 7 comes 10 goes 10
-change     3009-3029  Dracaene   left-foot  roll heel 7 comes 10 goes 10
-change     3031-3051  Dracaene   left-foot  roll heel 7 comes 10 goes 10
-change     3054-3074  all        left-foot  roll heel 15 comes 10 goes 10
-change     3078-3098  all        left-foot  roll heel 15 comes 10 goes 10
-change     3102-3122  all        left-foot  roll heel 15 comes 10 goes 10
 # The free leg through the hops, half beat by half beat, as high, as far and as straight as each dancer's: gathered before the shin, shot out, drawn back.
 change     2944-2978  Eldreda    right-leg  place right 0.076 up 0.036 front 0.104 comes 17 goes 17
 change     2956-2990  Eldreda    right-leg  place right 0.109 up 0.018 front 0.158 comes 17 goes 17
@@ -1505,12 +1486,6 @@ change     3116-3144  Dracaene   right-leg  place front 0.05 left 0.03 comes 13 
 change     3104-3126  Dracaene   hips       place down 0.02 comes 11 goes 11
 change     3126-3148  Dracaene   hips       place down 0.015 comes 11 goes 11
 # Dracaene stands on a nearly straight leg, and the first kick swings from it.
-change     3039-3068  Dracaene   hips       place up 0.045 comes 12 goes 14
-change     3039-3065  Lindverne  hips       place up 0.060 comes 11 goes 11
-change     3088-3111  Lindverne  hips       place up 0.048 comes 11 goes 11
-change     3040-3064  Eldreda    hips       place up 0.040 comes 11 goes 11
-change     3065-3089  Eldreda    hips       place up 0.040 comes 11 goes 11
-change     3089-3113  Eldreda    hips       place up 0.024 comes 11 goes 11
 # The wide stances: Dracaene's feet as far apart as her dancer's, and nobody sits deeper in her knees than the dancers.
 change     3134-3246  Dracaene   right-leg  place left 0.03 comes 8 goes 14
 change     3152-3182  all        hips       place up 0.022 comes 12 goes 12
@@ -2393,25 +2368,6 @@ change     3578-3626  all        hands      drag 9 comes 10 goes 10
 # ---- Chorus 1, bars 41 to 44, frames 3699 to 4067 ----
 # ---- Bars 41 to 47 beat 3 are bars 33 to 39 beat 3 once more, 738 frames later, alike to a few centimetres. Where they stand and step is not copied from there: it stays as the dance had it for these bars (see better-than-read), and the lines of the first time come again on top of it, below.
 # Whoever alters a line of bars 33 to 39 alters the same one here, 738 frames later.
-# On one leg they bounce from heel and ankle, as the dancers do, and not from the knee: the hips stay higher over it, on the beat the most, and between two beats the heel comes up.
-change     3699-3874  Eldreda    hips       place up 0.01 comes 10 goes 12
-change     3691-3713  Eldreda    hips       place up 0.022 comes 11 goes 11
-change     3691-3713  Lindverne  hips       place up 0.03 comes 11 goes 11
-change     3691-3713  Dracaene   hips       place up 0.022 comes 11 goes 11
-change     3713-3735  all        hips       place up 0.025 comes 11 goes 11
-change     3735-3757  all        hips       place up 0.025 comes 11 goes 11
-change     3757-3779  all        hips       place up 0.025 comes 11 goes 11
-change     3778-3802  all        hips       place up 0.038 comes 12 goes 12
-change     3802-3826  all        hips       place up 0.038 comes 12 goes 12
-change     3826-3850  all        hips       place up 0.038 comes 12 goes 12
-change     3848-3872  all        hips       place up 0.038 comes 12 goes 12
-change     3701-3721  Dracaene   left-foot  roll heel 7 comes 10 goes 10
-change     3725-3745  Dracaene   left-foot  roll heel 7 comes 10 goes 10
-change     3747-3767  Dracaene   left-foot  roll heel 7 comes 10 goes 10
-change     3769-3789  Dracaene   left-foot  roll heel 7 comes 10 goes 10
-change     3792-3812  all        left-foot  roll heel 15 comes 10 goes 10
-change     3816-3836  all        left-foot  roll heel 15 comes 10 goes 10
-change     3840-3860  all        left-foot  roll heel 15 comes 10 goes 10
 # The free leg through the hops, half beat by half beat, as high, as far and as straight as each dancer's: gathered before the shin, shot out, drawn back.
 change     3682-3716  Eldreda    right-leg  place left 0.069 up 0.04 back 0.044 comes 17 goes 17
 change     3694-3728  Eldreda    right-leg  place left 0.049 down 0.024 back 0.037 comes 17 goes 17
@@ -2464,12 +2420,6 @@ change     3855-3889  Dracaene   right-leg  place right 0.011 front 0.055 comes 
 # On the last hop her hips come a little less far up than read: nothing would push her there so fast.
 change     3842-3866  Eldreda    hips       place down 0.02 comes 12 goes 12
 # Dracaene stands on a nearly straight leg, and the first kick swings from it.
-change     3777-3806  Dracaene   hips       place up 0.045 comes 12 goes 14
-change     3777-3803  Lindverne  hips       place up 0.060 comes 11 goes 11
-change     3826-3849  Lindverne  hips       place up 0.048 comes 11 goes 11
-change     3778-3802  Eldreda    hips       place up 0.040 comes 11 goes 11
-change     3803-3827  Eldreda    hips       place up 0.040 comes 11 goes 11
-change     3827-3851  Eldreda    hips       place up 0.024 comes 11 goes 11
 # The wide stances: Dracaene's feet as far apart as her dancer's, and nobody sits deeper in her knees than the dancers.
 change     3872-3984  Dracaene   right-leg  place left 0.03 comes 8 goes 14
 change     3890-3920  all        hips       place up 0.022 comes 12 goes 12
@@ -3460,9 +3410,6 @@ change     5128-5175  all        chest,head,arms take 5110-5143 comes 14 goes 14
 change     5150-5175  all        right-leg  time 5163-5173 to 5166-5174
 # The heel comes up first and the knee goes with it, so that the kick does not snap.
 change     5158-5172  Eldreda,Dracaene right-foot roll heel 19 comes 8 goes 6
-# The hips come up a little later than the foot leaves, so that no knee locks.
-change     5157-5174  Eldreda    hips       place down 0.045 comes 8 goes 7
-change     5157-5174  Dracaene   hips       place down 0.035 comes 8 goes 7
 # Lindverne's kicking foot is not stretched beyond what an ankle can do.
 change     5165-5175  Lindverne  right-foot roll heel 26 comes 5 goes 4
 # On one leg from here: her left foot stays down.
@@ -3659,6 +3606,21 @@ change     5088-5120  Eldreda    arms       earlier 2 at 5104
 change     5088-5120  Eldreda    hands      earlier 2 at 5104
 change     5088-5120  Dracaene   arms       earlier 2 at 5104
 change     5088-5120  Dracaene   hands      earlier 2 at 5104
+# Into Drop 1. Up on the toes in the twist; down into the knees, the chest closing over the hands; and up out of it with a small hop, the arms flung open, into the kick of the game's clip.
+change     5120-5152  Eldreda    hips       place up 0.045 comes 14 goes 15
+change     5120-5152  Lindverne  hips       place up 0.035 comes 14 goes 15
+change     5112-5152  Dracaene   hips       place up 0.03 comes 14 goes 15
+change     5143-5169  all        hips       place down 0.05 comes 13 goes 11
+change     5144-5170  all        chest,head,arms turn 9 own-left comes 13 goes 11
+change     5147-5171  all        head       turn 7 own-left comes 13 goes 10
+change     5162-5175  all        right-leg  step 5164-5174 up 0.01
+change     5162-5174  all        left-leg   step 5163-5173 up 0.04
+change     5160-5175  all        left-foot  roll heel 14 comes 8 goes 6
+change     5159-5175  all        hips       place up 0.03 comes 9 goes 7
+change     5160-5175  all        chest,head,arms turn -8 own-left comes 9 goes 6
+# The hands sink a little with the knees before they are flung up and out.
+change     5144-5167  all        arms       place down 0.055 comes 14 goes 9
+change     5159-5175  all        arms       place up 0.10 comes 9 goes 7
 # ---- end of bars 53 to 56 ----
 
 # ---- Over all bars 29 to 56, frames 2592 to 5175 ----
@@ -3669,6 +3631,35 @@ change     4417-4459  Dracaene   head       turn 1 up by 0
 change     2592-5175  all        hips,chest,head,arms steady 0.01 2 comes 16 goes 14
 change     2592-3340  all        legs       steady 0 3 comes 16 goes 14
 change     4300-5175  all        legs       steady 0 3 comes 20 goes 14
+# Their bounce as far as the dancers', of which reading and evening had left about half. Where the dancers hop on the standing leg on each beat (bars 33 to 36 and 41 to 44) the feet go up with the hips, heel first;
+# the foot leaves the floor once the leg is stretched.
+change     2592-2954  Eldreda,Lindverne hips  bounce 1.3 comes 20 goes 12
+change     2592-2954  Dracaene   hips       bounce 1.6 comes 20 goes 12
+change     2954-3144  Eldreda    hips,legs  bounce 1.3 hop 0.9 comes 14 goes 16
+change     3144-3328  Eldreda    hips       bounce 1.6 comes 14 goes 12
+change     2954-3144  Lindverne  hips,legs  bounce 1.5 hop 0.9 comes 14 goes 16
+change     3144-3328  Lindverne  hips       bounce 1.5 comes 14 goes 12
+change     2954-3144  Dracaene   hips,legs  bounce 1.8 hop 0.9 comes 14 goes 16
+change     3144-3328  Dracaene   hips       bounce 2.4 comes 14 goes 12
+change     3328-3456  Eldreda    hips       bounce 1.3 comes 10 goes 10
+change     3328-3456  Lindverne,Dracaene hips bounce 1.7 comes 10 goes 10
+change     3456-3692  Eldreda,Lindverne hips  bounce 2.3 comes 10 goes 10
+change     3456-3692  Dracaene   hips,legs  bounce 3.2 hop 0.7 comes 14 goes 10
+change     3692-3882  Eldreda    hips,legs  bounce 1.3 hop 0.9 comes 14 goes 16
+change     3882-4066  Eldreda    hips       bounce 1.6 comes 14 goes 12
+change     3692-3882  Lindverne  hips,legs  bounce 1.5 hop 0.9 comes 14 goes 16
+change     3882-4066  Lindverne  hips       bounce 1.5 comes 14 goes 12
+change     3692-3882  Dracaene   hips,legs  bounce 1.8 hop 0.9 comes 14 goes 16
+change     3882-4066  Dracaene   hips       bounce 2.4 comes 14 goes 12
+change     4066-4194  Eldreda    hips       bounce 1.3 comes 10 goes 10
+change     4066-4194  Lindverne,Dracaene hips bounce 1.8 comes 10 goes 10
+change     4194-4440  Eldreda,Lindverne hips  bounce 2.3 comes 10 goes 14
+change     4194-4440  Dracaene   hips,legs  bounce 3.2 hop 0.7 comes 14 goes 14
+change     4440-4766  Lindverne  hips       bounce 1.3 comes 14 goes 14
+change     4940-5110  Lindverne  hips       bounce 1.3 comes 14 goes 20
+change     4440-4660  Dracaene   hips       bounce 1.5 comes 14 goes 14
+change     4684-4808  Dracaene   hips       bounce 1.4 comes 14 goes 14
+change     4900-5110  Dracaene   hips       bounce 1.5 comes 14 goes 20
 # Breath in what is held; each her own.
 change     2592-5174  Eldreda    hips,chest,head,arms life MC_Idle_Loop 0 elbows 2 by 0.8 comes 40 goes 20
 change     2592-5174  Lindverne  hips,chest,head,arms life MC_Idle_Loop 80 elbows 2 by 0.8 comes 40 goes 20
@@ -3706,7 +3697,6 @@ change     3970-4002  Dracaene   head       turn 14 up comes 11 goes 12
 # Down out of the V the elbows stay a little open, as the hands pass in front of the shoulders.
 # Lindverne's upper arms keep clear of her as she folds the hands.
 # Dracaene stands as tall in the L as bars 37 to 40 leave her.
-change     3690-3778  Dracaene   hips       place up 0.05 comes 14 goes 16
 # On the wide stance Eldreda gives way half as deep at each beat, as the dancer does.
 change     3900-3922  Eldreda    hips       place up 0.018 comes 10 goes 11
 change     3919-3944  Eldreda    hips       place up 0.035 comes 11 goes 12
@@ -3724,9 +3714,6 @@ change     4118-4146  all        hips       place down 0.018 comes 12 goes 13
 change     3777-3800  Dracaene   hips       place up 0.02 left 0.015 comes 11 goes 11
 change     3800-3825  Dracaene   hips       place up 0.02 left 0.015 comes 11 goes 11
 change     3824-3849  Dracaene   hips       place up 0.02 left 0.015 comes 11 goes 11
-change     3801-3820  Dracaene   hips       place up 0.022 comes 8 goes 8
-change     3823-3840  Dracaene   hips       place up 0.02 comes 8 goes 8
-change     3847-3869  Dracaene   hips       place up 0.025 comes 9 goes 11
 # Down from the V Eldreda's elbows come forwards and her hands fall beside the head; Lindverne's palms face each other.
 # Eldreda's curled hands stand right under the chin.
 change     4022-4054  Eldreda    right-arm  place up 0.05 comes 11 goes 12
