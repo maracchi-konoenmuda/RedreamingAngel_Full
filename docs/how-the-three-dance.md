@@ -26,7 +26,8 @@ A new word of the owner's goes in here in the same commit as the change it asked
 - Every way of an arm bows. The body leads, the hands follow.
 - Drop 1 was made by the game's animators and is the standard for life in the small things, fingers and ornaments included: [ADR 0005](adr/0005-the-animators-clips-are-the-golden-standard.md).
 - The way from one section into the next is designed like a move of its own. Into Drop 1: up on the toes, down into the knees with the hands closing in, and up with a hop, arms flung open, into the kick (5120 to 5176).
-- The rehearsal video says what is danced, Drop 1 how smoothly. Kei's motion of the choruses is looked at only for where the three stand and how they change places; it is not smooth enough to be followed.
+- The rehearsal video says what is danced, Drop 1 how smoothly. Kei's motion of the choruses is studied and never copied: how the three stand and change places, how far hips and shoulders go, how the energy rises. It is not smooth enough to be followed.
+- **In the choruses Eldreda and Lindverne are as lively as Dracaene.** Hold the three against each other, not each against her dancer alone: beside Dracaene the two looked quiet. Hips that bounce and shoulders that turn against them do most of it (2961 to 4437).
 - All of this counts for all three; look at each of them.
 
 ## Hands and arms
@@ -71,6 +72,8 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 ## What they wear
 
 - Eldreda dances without her coat, the "cape" of the code; her arms need not keep clear of one.
+- **Hair, horns, crowns and head ornaments count as much as the body when things pass through each other:** no arm or hand goes through them, and no lock through an arm. `check.exe` is blind to that, so look at every frame.
+- Hair is alive: it swings on, gives way softly to an arm or a shoulder, and neighbouring locks go together. A lock neither stands off like a stick nor hangs like a board.
 - How soft the chest is and how wide it gives way was accepted on 29 December 2026 and stays. In a held pose it lies quiet; breath does not make it slide.
 - The figures are drawn by the game's own triangles.
 
