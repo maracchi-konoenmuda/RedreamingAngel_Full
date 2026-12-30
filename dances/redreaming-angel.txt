@@ -1099,11 +1099,13 @@ change     2402-2480  Lindverne  hands      drag 11 comes 8 goes 10
 change     2284-2480  Dracaene   hands      drag 6 comes 12 goes 10
 # They look at the audience, and where the dancers' faces point beside it; Eldreda and Dracaene look away while they spin round, 2482 to 2512.
 # Eldreda's eyes go with her face, off to the side as her dancer's, until she has turned round; only then does she look at the audience.
+# Lindverne's go with her face too, up along her arm in the big pose; the reading misses that her dancer lifts the chin there.
 change     2262-2592  Lindverne  head       look audience up 4 comes 20 goes 20
 change     2262-2488  Eldreda    head       look read comes 20 goes 10
 change     2262-2482  Dracaene   head       look audience up 4 comes 20 goes 16
 change     2508-2592  Eldreda,Dracaene head       look audience up 4 comes 10 goes 20
-change     2300-2374  Lindverne  head       look audience left 32 up 12 comes 18 goes 18
+change     2278-2394  Lindverne  head       look read comes 24 goes 14
+change     2298-2378  Lindverne  head       turn 16 own-left comes 16 goes 16
 change     2490-2552  Lindverne  head       look audience up 32 comes 18 goes 20
 change     2304-2374  Dracaene   head       look audience left 24 up 8 comes 18 goes 18
 # Where the dancers glide the hips glide too, and do not push off anew at each step; how they rise and sink stays, as the knees give at each landing.
