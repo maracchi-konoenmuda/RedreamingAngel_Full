@@ -9,7 +9,7 @@
 static double picture_of_frame_0(void) { return (atof(BEGINS) - atof(READING_BEGINS)) * 60; }
 enum { HIPS_SEEN, NECK_SEEN, HEAD_SEEN, L_HIP_SEEN, R_HIP_SEEN, L_KNEE_SEEN, R_KNEE_SEEN, L_SHOULDER_SEEN, R_SHOULDER_SEEN, L_ELBOW_SEEN, R_ELBOW_SEEN, L_WRIST_SEEN, R_WRIST_SEEN,
        L_FOOT_SEEN, R_FOOT_SEEN, L_BALL_SEEN, L_TIP_SEEN, R_BALL_SEEN, R_TIP_SEEN, SEEN };
-static const struct { const char *name; enum bone bone; int other_side; } SEES[SEEN] = {
+static struct { const char *name; enum bone bone; int other_side; } SEES[SEEN] = {
     { "Hips", PELVIS, HIPS_SEEN }, { "Neck1", NECK, NECK_SEEN }, { "Head", HEAD, HEAD_SEEN }, { "LeftLeg", L_THIGH, R_HIP_SEEN }, { "RightLeg", R_THIGH, L_HIP_SEEN },
     { "LeftShin", L_CALF, R_KNEE_SEEN }, { "RightShin", R_CALF, L_KNEE_SEEN }, { "LeftArm", L_UPPER_ARM, R_SHOULDER_SEEN }, { "RightArm", R_UPPER_ARM, L_SHOULDER_SEEN },
     { "LeftForeArm", L_FOREARM, R_ELBOW_SEEN }, { "RightForeArm", R_FOREARM, L_ELBOW_SEEN }, { "LeftHand", L_HAND, R_WRIST_SEEN }, { "RightHand", R_HAND, L_WRIST_SEEN },

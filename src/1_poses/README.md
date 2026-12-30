@@ -27,12 +27,13 @@ The pictures show the rehearsal video, so they stay in `build\` and never go int
 ## The text `poses.txt`
 
     pose 3 Dracaene held 2592-2670 shown 2632    # 0:43.87, bar 29, beat 2
+    # by the reading her face is turned 18 degrees to her own left of the camera
     left hand: the finger points at her cheek, the thumb up
     right hand: hidden behind her back
     gaze: to the audience
     means: "look how sweet I am"
 
-Each of the four has one line of at most 399 letters. A line that begins with `hidden` has no picture on the page. A pose can be taken out or put in, and `shown` can name another of its frames: the second call cuts all pictures anew.
+Each of the four has one line of at most 399 letters. A line that begins with `hidden` has no picture on the page. Above them the program writes as a remark which way her face is turned by the reading, in degrees to her own left or right of the camera, or that she is seen from behind; hold the gaze against it. The side is right even at a few degrees, but with the chin up the face can be turned further than the number says. Without eyes in the reading there is no such line. A pose can be taken out or put in, and `shown` can name another of its frames: the second call cuts all pictures anew.
 
 ## The files
 

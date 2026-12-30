@@ -60,6 +60,19 @@ static void goes_round(int who, int first, int last, double turns_from)
 {
     for (int f = first; f <= last; f++) aside(who, L_HAND, f - BEGINS_IN, f - BEGINS_IN, ROUND * (cos((f - turns_from) * A_FRAME) - 1), ROUND * sin((f - turns_from) * A_FRAME), 0);
 }
+/* The tips of the toes, for which poses.exe does not ask, become eyes. Each looks elsewhere: degrees from the camera to their own left, and one is seen from behind. */
+static const double FROM_THE_NOSE = 0.03;                      /* m */
+static const double LOOKS[THREE] = { [ELDREDA] = 30, [LINDVERNE] = -50, [DRACAENE] = 170 };
+static void give_them_eyes(void)
+{
+    SEES[L_TIP_SEEN].name = "LeftEye";
+    SEES[R_TIP_SEEN].name = "RightEye";
+    for (int who = 0; who < THREE; who++) for (int f = 0; f < FRAMES; f++) for (int side = 0; side < 2; side++) {
+        const double turned_by = LOOKS[who] * 3.14159265358979 / 180, out = (side ? 1 : -1) * FROM_THE_NOSE;
+        const double eye[3] = { out * cos(turned_by), 1.6, out * sin(turned_by) };
+        for (int k = 0; k < 3; k++) theirs[who][side ? R_TIP_SEEN : L_TIP_SEEN][f][k] = (float)eye[k];
+    }
+}
 static void film_them(void)                                   /* where write_joints has the hands */
 {
     memset(spots, 0, sizeof spots);
@@ -86,6 +99,7 @@ static void make_the_dance(void)
     }
     for (int side = 0; side < 2; side++) aside(DRACAENE, side ? R_HAND : L_HAND, 0, FRAMES - 1, 0, ABOVE_THEIRS, 0);
     they_dance_the_same();
+    give_them_eyes();
     unsure[LINDVERNE][L_WRIST_SEEN] = unsure[LINDVERNE][R_WRIST_SEEN] = unsure[DRACAENE][R_WRIST_SEEN] = 0.7f;
     write_reading();
     write_outlines(0);
@@ -108,7 +122,7 @@ static int poses(const char *options)                         /* what it ends wi
     return code;
 }
 
-struct block { int number, first, last, shown; char who[32], how[16], told[4][500]; };
+struct block { int number, first, last, shown; char who[32], how[16], face[128], told[4][500]; };
 static struct block blocks[64];
 static int block_count;
 static void read_blocks(void)
@@ -117,10 +131,12 @@ static void read_blocks(void)
     char line[1024];
     FILE *file = fopen(WORDS, "rb");
     block_count = 0;
+    memset(blocks, 0, sizeof blocks);
     while (file && fgets(line, sizeof line, file)) {
         struct block *b = &blocks[block_count];
         line[strcspn(line, "\r\n")] = 0;
         if (sscanf_s(line, "pose %d %31s %15s %d-%d shown %d", &b->number, b->who, (unsigned)sizeof b->who, b->how, (unsigned)sizeof b->how, &b->first, &b->last, &b->shown) == 6) block_count++;
+        else if (block_count && !strncmp(line, "# by the reading", 16)) strcpy_s(b[-1].face, sizeof b[-1].face, line);
         else for (int i = 0; i < 4; i++) if (block_count && !strncmp(line, TOLD[i], strlen(TOLD[i]))) strcpy_s(b[-1].told[i], sizeof b[-1].told[i], line + strlen(TOLD[i]));
     }
     if (file) fclose(file);
@@ -183,6 +199,29 @@ static void what_is_cut(void)
     }
 }
 
+static int turned_to(const char *side, const struct block *b, double degrees)    /* within two degrees */
+{
+    int is = 0;
+    const char *at = strstr(b->face, "turned ");
+    return at && sscanf_s(at, "turned %d", &is) == 1 && fabs(is - degrees) <= 2 && strstr(at, side) != NULL;
+}
+static void where_they_look(void)
+{
+    check(turned_to("to her own left of", nth_of(ELDREDA, 0), LOOKS[ELDREDA]), "a face turned to the right of the picture is turned to its own left");
+    check(turned_to("to her own right of", nth_of(LINDVERNE, 0), -LOOKS[LINDVERNE]), "and one to the left of the picture to its own right");
+    check(!strcmp(nth_of(DRACAENE, 0)->face, "# by the reading she is seen from behind"), "of somebody seen from behind it says only that");
+}
+static void without_eyes(void)
+{
+    SEES[L_TIP_SEEN].name = "LeftToeEnd";
+    SEES[R_TIP_SEEN].name = "RightToeEnd";
+    write_reading();
+    DeleteFileA(WORDS);
+    check(poses("") == 0, "a reading without eyes will do");
+    read_blocks();
+    for (int k = 0; k < block_count; k++) check(!blocks[k].face[0], "and then nothing is said of the face");
+}
+
 static void write_words(const char *words) { write_file(HERE, L"out\\poses.txt", words, strlen(words)); }
 #define FIRST_POSE "pose 1 Eldreda held 90-130 shown 100\nleft hand: palm up\nright hand: hidden behind the back\ngaze: down\nmeans:\n"
 
@@ -203,6 +242,7 @@ static void what_is_laid_out(void)
         check(letters > 500, "whose left and right it is stands above");
     }
     free(is);
+    is = NULL;
     write_words("pose 1 Eldreda held 90-130 shown 100\nleft hand: palm up, and the fingers as she has them in one line of the page, and need another below\nright hand: hidden\ngaze: down\nmeans:\n");
     check(poses("--words " WORDS) == 0 && (is = read_png(L"" INTO "\\poses 1.png", &wide_2, &high_2)) != NULL && high_2 > high, "long words go on in the next line");
     int beyond = 0;
@@ -254,6 +294,8 @@ int main(int count, char **words)
     make_the_dance();
     what_is_found();
     what_is_cut();
+    where_they_look();
+    without_eyes();
     what_is_laid_out();
     what_is_refused();
     printf("%d right, %d wrong\n", passed, failed);

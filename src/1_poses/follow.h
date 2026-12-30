@@ -12,6 +12,8 @@ struct sighted {                             /* one frame */
     double hands[SIDES][2], sure[SIDES];     /* pixels of the video, the knuckles; 0 to 1, how surely they were seen. Left and right are her own */
     double around[2][2];                     /* pixels; from and to, of all her joints */
     double a_metre;                          /* pixels of the video, as far away as she is */
+    bool has_face;                           /* false if the reading has no eyes */
+    double faces;                            /* degrees, as view_faces of view.h: 0 to the camera, 90 to the right of the picture, -90 to its left */
 };
 struct followed { struct frames of; struct sighted *at; };    /* of: of the timeline, the same for all dancers */
 

@@ -9,12 +9,14 @@
 #include "memory.h"
 #include "result.h"
 #include "seen.h"
+#include "view.h"
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 enum { SHAKES = 5 };                         /* pictures; what is wrong in one or two of them alone goes */
+static const double EYES_EVENED = 2;         /* pictures; the same for the eyes, which lie so close together that the line between them shakes more than a joint does */
 static const double EVENED = 2;              /* pictures; the sigma of a bell curve that takes the shaking of a wrist, and leaves a stop of a fifth of a second */
 
 /* The wrists go against her neck: whoever walks while her arms stay as they are holds her pose. */
@@ -67,6 +69,15 @@ static void take_frame(const struct seen *s, int p, const int hands[SIDES], stru
     }
 }
 
+static struct vec *take_eye(const struct seen *s, const struct studio *studio, int joint)
+{
+    struct vec *raw = room_for(s->pictures, sizeof *raw), *even = room_for(s->pictures, sizeof *even);
+    for (int p = 0; p < s->pictures; p++) raw[p] = view_from_camera(studio, s->one.places[(size_t)p * s->joints + joint]);
+    even_columns(&raw->x, s->pictures, 3, EYES_EVENED, false, &even->x);
+    free(raw);
+    return even;
+}
+
 /* The frames of one line "reading" that belong to the section. */
 static bool take_reading(const struct seen *s, const struct reading_text *r, const struct studio *studio, struct followed *to, char *why)
 {
@@ -77,11 +88,23 @@ static bool take_reading(const struct seen *s, const struct reading_text *r, con
     double *a_metre = room_for(s->pictures, sizeof *a_metre), *faster = room_for(s->pictures, sizeof *faster);
     for (int p = 0; p < s->pictures; p++) a_metre[p] = studio->focal / s->ways[0].places[(size_t)p * s->joints + needed[HIPS_THERE]][2];
     for (int side = 0; side < SIDES; side++) take_speed(s, needed[WRIST_LEFT + side], needed[NECK_THERE], a_metre, faster);
-    for (int f = max(max(r->frames.first, to->of.first), begins); f <= min(min(r->frames.last, to->of.last), begins + s->pictures - 1); f++) {
+    const int first = max(max(r->frames.first, to->of.first), begins), last = min(min(r->frames.last, to->of.last), begins + s->pictures - 1);
+    for (int f = first; f <= last; f++) {
         struct sighted *at = &to->at[f - to->of.first];
         take_frame(s, f - begins, hands, at);
         at->a_metre = a_metre[f - begins];
         at->faster = faster[f - begins];
+    }
+    const int eyes[SIDES] = { seen_joint(s, "LeftEye"), seen_joint(s, "RightEye") };
+    if (eyes[LEFT] >= 0 && eyes[RIGHT] >= 0) {
+        struct vec *left = take_eye(s, studio, eyes[LEFT]), *right = take_eye(s, studio, eyes[RIGHT]);
+        for (int f = first; f <= last; f++) {
+            struct sighted *at = &to->at[f - to->of.first];
+            at->has_face = true;
+            at->faces = view_faces(left[f - begins], right[f - begins]);
+        }
+        free(left);
+        free(right);
     }
     free(a_metre);
     free(faster);

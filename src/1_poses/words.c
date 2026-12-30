@@ -18,6 +18,18 @@ void words_when(const struct dance_text *text, int frame, char *to, size_t room)
     if (c.bar) sprintf_s(to + length, room - length, ", bar %d, beat %d", c.bar, c.beat);
 }
 
+/* Whoever looks at a small face takes its own left for its own right all too easily, and the reading does not. */
+static const double TO_THE_CAMERA = 0.5, FROM_BEHIND = 90;    /* degrees to either side: less would be written as 0, and even a few tell the side; more than that, and there is no face to be seen */
+static void write_face(FILE *file, const struct followed *f, const struct pose *p)
+{
+    const struct sighted *at = &f->at[p->shown - f->of.first];
+    const double aside = fabs(at->faces);
+    if (!at->is_read || !at->has_face) return;
+    if (aside > FROM_BEHIND) fprintf(file, "# by the reading she is seen from behind\n");
+    else if (aside < TO_THE_CAMERA) fprintf(file, "# by the reading her face is turned to the camera\n");
+    else fprintf(file, "# by the reading her face is turned %.0f degrees to her own %s of the camera\n", aside, at->faces > 0 ? "left" : "right");
+}
+
 bool words_write(const wchar_t *path, const struct dance_text *text, const char *section, const struct followed *followed, const struct pose *poses, int count, char *why)
 {
     FILE *file = _wfopen(path, L"wb");
@@ -34,6 +46,7 @@ bool words_write(const wchar_t *path, const struct dance_text *text, const char 
         char when[64];
         words_when(text, p->shown, when, sizeof when);
         fprintf(file, "\npose %d %s %s %d-%d shown %d    # %s\n", p->number, text->dancers[p->dancer].name, p->held ? HELD : MOVES, p->frames.first, p->frames.last, p->shown, when);
+        write_face(file, f, p);
         for (int i = 0; i < TOLD; i++) {
             const bool hidden = i == TELLS_LEFT || i == TELLS_RIGHT ? is_hand_hidden(f, p->shown, i == TELLS_LEFT ? LEFT : RIGHT) : is_out_of_sight(f, p->shown);
             fprintf(file, "%s:%s\n", TOLD_WORDS[i], hidden ? " " HIDDEN_WORD : "");
