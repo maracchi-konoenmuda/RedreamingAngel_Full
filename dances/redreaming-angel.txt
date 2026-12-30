@@ -1339,7 +1339,7 @@ change     5080-5137  Eldreda    hips       place right 0.05 front 0.05 comes 16
 change     5128-5175  all        chest,head,arms take 5110-5143 comes 14 goes 14
 change     5150-5175  all        right-leg  time 5163-5173 to 5166-5174
 # The heel comes up first and the knee goes with it, so that the kick does not snap.
-change     5158-5172  Eldreda,Dracaene right-foot roll heel 24 comes 8 goes 6
+change     5158-5172  Eldreda,Dracaene right-foot roll heel 19 comes 8 goes 6
 # The hips come up a little later than the foot leaves, so that no knee locks.
 change     5157-5174  Eldreda    hips       place down 0.045 comes 8 goes 7
 change     5157-5174  Dracaene   hips       place down 0.035 comes 8 goes 7
