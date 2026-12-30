@@ -1134,6 +1134,27 @@ change     2390-2480  Eldreda    hips       place up 0.09 comes 34 goes 36
 # Below the breath, so that the palms stay together.
 change     2384-2400  Lindverne  arms       meet palm palm own-right 0.04 comes 7 goes 6
 
+# ---- Build 1, bars 29 to 32, frames 2592 to 2960 ----
+# ---- end of bars 29 to 32 ----
+
+# ---- Chorus 1, bars 33 to 36, frames 2961 to 3329 ----
+# ---- end of bars 33 to 36 ----
+
+# ---- Chorus 1, bars 37 to 40, frames 3330 to 3698 ----
+# ---- end of bars 37 to 40 ----
+
+# ---- Chorus 1, bars 41 to 44, frames 3699 to 4067 ----
+# ---- end of bars 41 to 44 ----
+
+# ---- Chorus 1, bars 45 to 48, frames 4068 to 4436 ----
+# ---- end of bars 45 to 48 ----
+
+# ---- Post-chorus 1, bars 49 to 52, frames 4437 to 4805 ----
+# ---- end of bars 49 to 52 ----
+
+# ---- Post-chorus 1, bars 53 to 56, frames 4806 to 5175 ----
+# ---- end of bars 53 to 56 ----
+
 # Chorus 2 goes like chorus 1: the choreography is the same, and chorus 1 was read more surely. What is wished for chorus 1 does not
 # come along by itself; say it here once more. Its faces are said to be the same in the file beside this one that ends in .faces.
 change     8637-9514 all body take 3468-4345
