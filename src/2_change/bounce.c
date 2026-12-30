@@ -20,7 +20,7 @@ enum { A_WHILE = 30 };                               /* frames; how high she bou
 static const double MOST_TIMES = 4, MOST_HOP = 1.2;
 static const double MOST_UP = 0.10;                  /* m off the middle; a bounce is held back more and more until there. A jump is no bounce, and is written by itself */
 
-struct asked { double times, hop; };                 /* so many times as far up and down; which share of the way up of her hips her feet go along, 0 if they stay on the floor */
+struct asked { double times, hop; };                 /* so many times as far up and down; how high off the floor her feet are at the top, in shares of how far she bounces as a rule, 0 if they stay on it */
 
 static bool read_asked(const char *words, struct asked *a)
 {
@@ -199,5 +199,5 @@ static bool make_bounce(struct change *c, const char *words, char *why)
     if (highest > 0) change_tell(c, "her feet go up by up to %.1f cm with them; ", highest * 100);
     return true;
 }
-const struct kind KIND_BOUNCE = { "bounce", "hips, or hips,legs with hop, and how many times as far they go up and down on the beat, from 1 to 4; and with hop which share of their way up her feet go along, up to 1.2, as in: hips bounce 1.6 or hips,legs bounce 2 hop 0.8",
+const struct kind KIND_BOUNCE = { "bounce", "hips, or hips,legs with hop, and how many times as far they go up and down on the beat, from 1 to 4; and with hop how high off the floor her feet are at the top, in shares of her bounce, up to 1.2, as in: hips bounce 1.6 or hips,legs bounce 2 hop 0.8",
                                   AT_KEY_POSE, FRAME_BY_FRAME, FEET_IN_TIME, make_bounce };
