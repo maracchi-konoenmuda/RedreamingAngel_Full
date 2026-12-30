@@ -1226,6 +1226,7 @@ change     3859-3880  Eldreda    right-arm  place up 0.10 comes 10 goes 11
 change     3856-3876  Lindverne  right-arm  place down 0.09 front 0.05 comes 10 goes 10
 # And again over the head from the crossed hands, on time.
 change     3942-3988  all        right-arm  earlier 3 at 3961
+change     3946-3988  Lindverne  left-arm   earlier 4 at 3966
 change     3948-3976  Eldreda    right-arm  place up 0.08 comes 12 goes 15
 change     3948-3976  Lindverne,Dracaene right-arm place up 0.035 comes 12 goes 15
 # The left palm is pushed away at the height of the waist with a long arm, not down at the skirt.
@@ -1241,12 +1242,20 @@ change     3932-3960  Dracaene   arms       place front 0.08 up 0.03 comes 11 go
 # "Stop, no further": the crossed hands push away before the ribs and not before the belly, one hand upright; Dracaene's under her chin.
 change     3922-3960  Eldreda    right-arm  place up 0.14 front 0.03 comes 14 goes 14
 change     3922-3960  Eldreda    left-arm   place up 0.09 front 0.07 left 0.07 comes 14 goes 14
-change     3922-3960  Lindverne  arms       place down 0.055 front 0.10 comes 14 goes 14
+# Lindverne's upper hand stays at the shoulder, clear of the lower one, and goes down into the crossing only from 3936 on.
+change     3922-3960  Lindverne  left-arm   place down 0.055 front 0.10 comes 14 goes 14
+change     3916-3944  Lindverne  right-arm  place up 0.05 comes 9 goes 8
+change     3934-3960  Lindverne  right-arm  place down 0.055 front 0.10 comes 9 goes 14
 change     3922-3960  Dracaene   right-arm  place up 0.055 back 0.04 comes 14 goes 12
 change     3922-3960  Dracaene   left-arm   place up 0.05 left 0.03 comes 14 goes 14
+# As the first time: the upper arm rolls off the chest, the hands stay.
+change     3910-3946  Eldreda    chest      turn 5 up comes 12 goes 12
+change     3910-3946  Eldreda    left-arm   turn -15 left comes 12 goes 12
+change     3910-3946  Eldreda    left-arm   place down 0.08 back 0.03 right 0.03 comes 12 goes 12
+change     3910-3946  Eldreda    right-arm  place right 0.02 front 0.01 comes 12 goes 12
 # One long line: the arm that is opened lies as high as the shoulder.
 change     3960-3994  Eldreda    left-arm   place up 0.06 right 0.02 comes 11 goes 14
-change     3960-3994  Lindverne  left-arm   place up 0.07 comes 11 goes 14
+change     3952-3994  Lindverne  left-arm   place up 0.10 comes 11 goes 16
 change     3960-3992  Dracaene   left-arm   place up 0.05 comes 11 goes 14
 # Arms open to the audience: Eldreda's low and wide, Dracaene's at the shoulder, Lindverne's higher.
 change     3998-4030  Eldreda    right-arm  place left 0.03 up 0.08 comes 12 goes 13
