@@ -454,7 +454,8 @@ dancer       Dracaene
 # Lindverne: smiles broadly through the kicks, her eyes shut in it for a moment (3066 to 3080), is cool and sure as her arm goes up (3137), laughs where her dancer laughs (3311 to 3421, 3773, 4082 to 4222, 4339), satisfied in between, is delighted at the sky
 # (3884), and shuts her eyes happily where her head lies back (3236, 3544, 3968, 4066), never for long, as with a flat mouth below them they look asleep.
 # Dracaene: the mother among them, who plays the little girl: she begs and pouts, and is pleased with it (3066 to 3480, 3862 to 4156), marvels at the raised arms (3394), pleads with her hands held out (3543, 4299), knows better at the finger guns
-# (3057, 3791), and cradles her folded hands at the end (4331).
+# (3057, 3791), and cradles her folded hands at the end (4331). There her fringe swings off the
+# eye that it always covers: she winks with that one (4334 to 4353), or it looks like another face for a moment.
 part         2961-4436
 counts       frames
 lives        MC_Idle_Loop 0
@@ -634,6 +635,7 @@ dancer       Dracaene
   blink    3574 3628 3760 3896 4010 4096 4218 4390
   shut     4158-4166 5 7 10
   shut     4268-4275 5 7 9
+  shut-left 4334-4353 4 7 8
   shut     3098-3107 6 9 12
   shut     3297-3306 6 9 12
   shut     3481-3491 6 9 12
