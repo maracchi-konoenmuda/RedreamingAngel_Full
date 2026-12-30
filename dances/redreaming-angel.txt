@@ -1677,6 +1677,7 @@ change     4276-4606 Eldreda    left-arm   place own-left 0.03 comes 16 goes 14
 change     4276-4606 Eldreda    right-arm  place own-right 0.03 comes 16 goes 14
 change     4276-4606 Eldreda    arms       place up 0.115 comes 16 goes 14
 change     4326-4606 Eldreda    arms       place left 0.03 own-back 0.02 up 0.005 comes 16 goes 14
+change     4326-4484 Eldreda    arms       place down 0.05 own-back 0.02 comes 14 goes 36
 change     4296-4606 Eldreda    right-hand palm own-back+own-back+down fingers up+own-left comes 16 goes 14
 change     4296-4606 Eldreda    left-hand  palm own-back+own-back+down fingers up+own-right comes 16 goes 14
 change     4296-4606 Eldreda    hands      fingers chin47 comes 16 goes 14
