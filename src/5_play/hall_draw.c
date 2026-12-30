@@ -148,9 +148,8 @@ static void make_pictures(UINT width, UINT height)
     made.shown = gpu_rays_picture(SHOWN_NUMBER, DXGI_FORMAT_R8G8B8A8_UNORM, width, height);
 }
 
-static struct hall_frame seen_now(const struct camera *camera, struct picture_size picture, struct hall_beat beat)
+static struct hall_frame seen_now(struct camera_values v, struct picture_size picture, struct hall_beat beat)
 {
-    const struct camera_values v = camera_values(camera, picture);
     return (struct hall_frame){
         .eye = v.eye, .right = v.right, .up = v.up, .forward = v.forward, .half_height = 1 / v.upwards, .shape = v.upwards / v.across,
         .haze_density = HAZE_DENSITY, .haze_forward = HAZE_FORWARD, .haze_from = HAZE_FROM, .haze_to = HAZE_TO, .sky = SKY,
@@ -173,7 +172,7 @@ static D3D12_GPU_VIRTUAL_ADDRESS put_up(ID3D12GraphicsCommandList *list, struct 
 
 static UINT groups(UINT pixels) { return (pixels + GROUP - 1) / GROUP; }
 
-static void trace(ID3D12GraphicsCommandList *list, struct hall_frame frame, struct hall_beat beat)
+static void trace(ID3D12GraphicsCommandList *list, struct hall_frame frame, const struct camera_values *values, struct hall_beat beat)
 {
     frame.numbers_from = numbers;
     frame.first_sample = samples;
@@ -190,7 +189,7 @@ static void trace(ID3D12GraphicsCommandList *list, struct hall_frame frame, stru
     for (int i = 0; i < _countof(reads); i++) ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, reads[i].root, ID3D12Resource_GetGPUVirtualAddress(reads[i].buffer));
     for (int i = 0; i < _countof(WRITES); i++) ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView(list, WRITES[i].root, hall_grain_buffer(WRITES[i].which));
     ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, ROOT_PLACED_BEFORE, hall_dancers_before());
-    hall_dancers_hand_over(list, ROOT_DANCERS, &frame.forward.x);
+    hall_dancers_hand_over(list, ROOT_DANCERS, values);
     gpu_rays_run(programs.trace, groups(made.width), groups(made.height));
     samples += frame.samples;
 }
@@ -234,8 +233,9 @@ static struct hall_frame with_before(struct hall_frame frame)
 
 void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, const struct hall_who *who, struct picture_size picture, struct area where, struct hall_beat beat)
 {
-    const struct hall_frame frame = seen_now(camera, picture, beat);
-    const enum hall_dancers_since since = hall_dancers_since_last(who);
+    const struct camera_values values = camera_values(camera, picture);
+    const struct hall_frame frame = seen_now(values, picture, beat);
+    const enum hall_dancers_since since = hall_dancers_since_last(who, &values);
     const enum light_film film = film_of(&frame, since);
     if (film != LIGHT_RESTS) {
         numbers = film == LIGHT_BEGINS ? 0 : (numbers + samples) % NUMBERS;
@@ -244,9 +244,9 @@ void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, con
     make_pictures(frame.width, frame.height);
     if (samples < MOST_SAMPLES) {
         gpu_rays_begin();
-        if (since != DANCERS_THE_SAME) hall_dancers_place(list, ROOT_DANCERS, who);
+        if (since != DANCERS_THE_SAME) hall_dancers_place(list, ROOT_DANCERS, who, &values);
         gpu_part_ends("dancers");
-        trace(list, with_before(frame), beat);
+        trace(list, with_before(frame), &values, beat);
         gpu_part_ends("rays");
         hall_grain_take_out(film, samples);
         gpu_part_ends("grain");

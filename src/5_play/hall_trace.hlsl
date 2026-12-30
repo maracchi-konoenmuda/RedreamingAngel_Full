@@ -4,13 +4,14 @@
  * Test:   tests/5_play/test_hall.c */
 #include "hall_haze.hlsli"
 #include "hall_motion.hlsli"
+#include "hall_face.hlsli"
 
 /* What lies in each: light_asks.h. */
 RWStructuredBuffer<float4> clear_light : register(u0);
-RWStructuredBuffer<float4> grainy_light : register(u2);
-RWStructuredBuffer<float4> colors_seen : register(u3);
-RWStructuredBuffer<float4> ways_seen : register(u4);
-RWStructuredBuffer<float4> came_from : register(u5);
+RWStructuredBuffer<float4> grainy_light : register(u3);
+RWStructuredBuffer<float4> colors_seen : register(u4);
+RWStructuredBuffer<float4> ways_seen : register(u5);
+RWStructuredBuffer<float4> came_from : register(u6);
 
 static const uint MOST_BOUNCES = 4;            /* ways that light goes on from surface to surface; more is hardly seen in a hall so dark */
 static const float LONGEST_RAY = 500;          /* m */
@@ -58,6 +59,13 @@ bool goes_on_from(surface s, float3 u, inout float3 way, inout float3 share)
     return dot(way, s.flat_normal) > 0 && bright(share) >= LEAST_SHARE;
 }
 
+/* The light of the haze between the eye and what lies that far off. left: how much of the light from there comes through it. */
+float3 haze_before(float3 eye, float3 way, float metres, out float left)
+{
+    float3 haze = haze_by_lamps(eye, way, metres, left);
+    return min(haze, MOST_BY_HAZE) + haze_by_glow(eye, way, metres);
+}
+
 /* All the light that comes from there along one way; and what the eye itself meets there. */
 struct sample_seen {
     float3 clear, grainy;        /* clear: what shines or is drawn, seen by the eye itself. grainy: all that chance has a part in */
@@ -71,29 +79,43 @@ sample_seen light_from(float3 eye, float3 way)
     float3 share = 1;
     float metres = 0;
     for (uint bounce = 0; bounce < MOST_BOUNCES; bounce++) {
-        met m = nearest(eye, way, LONGEST_RAY, SEES_SET | SEES_DARK | SEES_DANCERS);
+        float eyes;
+        met m = nearest_and_eyes(eye, way, 0, LONGEST_RAY, SEES_SET | SEES_DARK | SEES_DANCERS | SEES_OUTLINES, eyes);
+        if (eyes > 0 && !is_dancer(m)) {    /* a lash that sticks out of her face, before the hall: as much haze lies before it as reaches to it */
+            float behind;
+            met piece;
+            float3 lash = share * with_eyes(0, eye, way, 0, m.metres, metres, behind, piece);
+            if (bounce > 0) seen.grainy += lash;
+            else if (behind < 1) {
+                float left;
+                seen.grainy += (1 - behind) * haze_before(eye, way, eyes, left);
+                seen.clear = lash * left;
+                seen.color.w = 1 - behind;
+                seen.first = piece;
+            }
+            share *= behind;
+        }
         if (bounce == 0) {
             float left;
-            float3 haze = haze_by_lamps(eye, way, m.metres, left);
-            seen.grainy += min(haze, MOST_BY_HAZE) + haze_by_glow(eye, way, m.metres);
+            seen.grainy += share * haze_before(eye, way, m.metres, left);
             share *= left;
-            seen.first = m;
-            seen.at = eye + way * m.metres;
+            if (!seen.first.any) seen.first = m;
+            seen.at = eye + way * seen.first.metres;
             seen.way.w = m.metres;
         }
         if (!m.any) {
-            if (bounce == 0) seen.clear = share * now.sky; else seen.grainy += share * now.sky;
+            if (bounce == 0) seen.clear += share * now.sky; else seen.grainy += share * now.sky;
             return seen;
         }
         if (is_dancer(m)) {    /* she is drawn, and lit by nothing of the hall */
-            float3 hers = share * dancer_seen(m, eye, way, metres, bounce == 0);
+            float3 hers = share * dancer_seen(m, eye, way, metres, bounce == 0, eyes);
             if (bounce == 0) { seen.clear = hers; seen.color.w = 1; } else seen.grainy += min(hers, MOST_AT_A_BOUNCE);
             return seen;
         }
         metres += m.metres;
         surface s = surface_of(m, eye, way, metres);
         if (bounce == 0) {
-            seen.clear = share * s.glow;
+            seen.clear += share * s.glow;
             seen.color.rgb = lerp(s.color, min(s.glow, 1), GLOW_TELLS);
             seen.way.xyz = s.normal;
         } else seen.grainy += min(share * s.glow, MOST_AT_A_BOUNCE);

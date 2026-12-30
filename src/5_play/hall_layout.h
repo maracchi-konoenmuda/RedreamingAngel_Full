@@ -23,6 +23,9 @@
 #define SEES_DARK 2          /* it throws no shadow */
 #define SEES_DANCER 4        /* the first of them; the next two bits are those of the others */
 #define SEES_DANCERS (SEES_DANCER * ((1 << HALL_MOST_DANCERS) - 1))
+#define SEES_BUT_BANGS 32    /* all of a dancer but her bangs, which have only her own bit */
+#define SEES_OUTLINES 64     /* they throw no shadow, and no edge ends before them */
+#define SEES_LAID 128        /* what lets a ray through: the shapes from HERS_EYES on */
 #define STOPS_LIGHT (SEES_SET | SEES_DANCERS)
 
 struct hall_frame {          /* one picture */
@@ -61,7 +64,7 @@ struct hall_lamp {
 
 /* What the shaders ask for as t0 and so on, u0, b0 and b1. */
 #define HALL_ROOTS "RootFlags(CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED), CBV(b0), RootConstants(num32BitConstants=6, b1), " \
-                   "SRV(t0), SRV(t1), SRV(t2), SRV(t3), SRV(t4), SRV(t5), SRV(t6), SRV(t7), SRV(t8), UAV(u0), UAV(u2), UAV(u3), UAV(u4), UAV(u5), " HALL_DANCERS_ROOTS \
+                   "SRV(t0), SRV(t1), SRV(t2), SRV(t3), SRV(t4), SRV(t5), SRV(t6), SRV(t7), SRV(t8), UAV(u0), UAV(u3), UAV(u4), UAV(u5), UAV(u6), " HALL_DANCERS_ROOTS \
                    "StaticSampler(s0, filter=FILTER_MIN_MAG_MIP_LINEAR), " \
                    "StaticSampler(s1, filter=FILTER_MIN_MAG_MIP_LINEAR, addressU=TEXTURE_ADDRESS_CLAMP, addressV=TEXTURE_ADDRESS_CLAMP)"
 struct hall_finish { uint width, height, from, to, glows, unused; };    /* from, to: numbers of pictures in the heap; glows: how many sizes of glow there are */

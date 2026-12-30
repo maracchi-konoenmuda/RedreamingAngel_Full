@@ -166,3 +166,13 @@ static void write_dance_with_cover(const wchar_t *data)
     sprintf_s(text, sizeof text, "%s%s", LINE, DANCE_TEXT);
     write_file(data, L"dance.txt", text, strlen(text));
 }
+
+/* ---- Looking at a dancer on both stages; made_up_look.h comes before ---- */
+
+#ifdef MADE_UP_LOOK
+static double light_of(double seen) { seen /= 255; return seen <= 0.04045 ? seen / 12.92 : pow((seen + 0.055) / 1.055, 2.4); }
+
+/* As much light, but for a little that the hall's haze lays over it. */
+static int as_bright(double floor, double hall) { const double more = light_of(hall) - light_of(floor); return more > -0.02 && more < 0.08; }
+static int same_light(struct color_seen floor, struct color_seen hall) { return as_bright(floor.red, hall.red) && as_bright(floor.green, hall.green) && as_bright(floor.blue, hall.blue); }
+#endif

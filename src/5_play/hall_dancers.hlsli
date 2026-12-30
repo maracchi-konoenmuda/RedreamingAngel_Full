@@ -11,8 +11,10 @@
 ConstantBuffer<hall_dancing> dancing : register(b2);
 StructuredBuffer<hall_placed> placed : register(t20);         /* of all dancers, one after another */
 StructuredBuffer<uint> her_corners : register(t21);           /* three for each triangle, counted from her first vertex */
-StructuredBuffer<uint> her_materials_of : register(t22);      /* one for each triangle */
+StructuredBuffer<hall_belongs> her_materials_of : register(t22);    /* one for each triangle */
 StructuredBuffer<hall_painted> all_painted : register(t23);
+StructuredBuffer<hall_pushed> pushed : register(t26);         /* the same vertices as placed */
+StructuredBuffer<head_values> heads : register(t27);
 
 static const float3 to_light = dancing.to_light;
 #include "drawn.hlsli"
@@ -32,6 +34,7 @@ static const float SHARPER = 0.5;                             /* of a texture's 
 static const float LEAST_FACING = 0.2;                        /* seen even more from the side, a texture gets no less sharp */
 
 bool is_dancer(met m) { return m.kind >= HALL_DANCERS; }
+uint which_of_her(met m) { return (m.kind - HALL_DANCERS) % HERS_ALL; }    /* HERS_ONE_SIDE and so on */
 
 struct place_on_her {
     float3 at, normal, tangent, across, to_eye;
@@ -125,16 +128,4 @@ float3 body_seen(place_on_her p, hall_painted k, bool first)
     return result * GAIN * (is_skin ? SKIN_GAIN : 1);
 }
 
-/* metres: how far the light has come from the picture to where this ray begins. */
-float3 dancer_seen(met m, float3 from, float3 way, float metres, bool first)
-{
-    uint t = dancing.hers[m.kind - HALL_DANCERS].first_triangle + m.triangle_;
-    hall_painted k = all_painted[her_materials_of[t]];
-    place_on_her p = place_met(m, k, t, from, way, metres);
-    if (k.look == PAINTED_DRAWN) return body_seen(p, k, first);
-    float3 color = painted_at(p, colors_of(k), p.front || !k.paint.has_back ? p.uv : p.back_uv).rgb * k.paint.color.rgb;
-    /* Faces do not have their maps, lines and eyes here yet: skin in full light. */
-    if (k.look == PAINTED_FACE) return color * (0.96 * LIGHT + LIGHT_EVERYWHERE) * GAIN * SKIN_GAIN;
-    return color * GAIN;
-}
 #endif

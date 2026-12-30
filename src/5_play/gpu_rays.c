@@ -152,7 +152,8 @@ static void build(ID3D12GraphicsCommandList4 *in, const D3D12_BUILD_RAYTRACING_A
 static D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS shape_of(const struct gpu_mesh *m, D3D12_RAYTRACING_GEOMETRY_DESC *triangles, D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO *takes)
 {
     *triangles = (D3D12_RAYTRACING_GEOMETRY_DESC){
-        .Type = D3D12_RAYTRACING_GEOMETRY_TYPE_TRIANGLES, .Flags = D3D12_RAYTRACING_GEOMETRY_FLAG_OPAQUE,
+        .Type = D3D12_RAYTRACING_GEOMETRY_TYPE_TRIANGLES,
+        .Flags = m->lets_through ? D3D12_RAYTRACING_GEOMETRY_FLAG_NO_DUPLICATE_ANYHIT_INVOCATION : D3D12_RAYTRACING_GEOMETRY_FLAG_OPAQUE,
         .Triangles = { .IndexFormat = DXGI_FORMAT_R32_UINT, .VertexFormat = DXGI_FORMAT_R32G32B32_FLOAT, .IndexCount = m->corner_count, .VertexCount = m->vertex_count,
                        .IndexBuffer = ID3D12Resource_GetGPUVirtualAddress(m->corners) + (UINT64)m->first_corner * 4,
                        .VertexBuffer = { ID3D12Resource_GetGPUVirtualAddress(m->vertices) + (UINT64)m->first_vertex * m->vertex_size, m->vertex_size } } };
