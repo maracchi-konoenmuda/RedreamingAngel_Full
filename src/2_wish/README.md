@@ -42,7 +42,6 @@ If other lines than `change` and `shape` were changed since the dance was carrie
 | `wish.c` | the command: the one that stays open, and the one that is called |
 | `pictures.c` | the sheet: which frames and who, the cameras, and what is put where |
 | `drawn.c` | makes a dancer ready for the graphics card, which draws her |
-| `filmed.c` | has ffmpeg fetch the frames of the video beside the other work, and keeps them |
 | `numbers.c` | finds the numbers of lines that bring her nearest to the dancer in the video |
 | `beside.c` | how far each joint of hers is off the dancer's, by the yardstick of [`src/6_check/`](../6_check/README.md) |
 | `arms_in.c` | how deep her arms are in her as she is drawn, in very many poses at once |
