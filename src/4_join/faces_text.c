@@ -122,7 +122,7 @@ static bool take_words(const char **said)
 {
     double much = 1;
     if (**said && (!number(said, &much) || !(much >= 0 && much <= 1))) return false;
-    for (int i = 0; i < MOST_DANCERS; i++) if (!who || who == &part->of[i]) part->of[i].words = much;
+    for (int i = 0; i < MOST_DANCERS; i++) if (!who || who == &part->of[i]) part->of[i].sings_much = much;
     return true;
 }
 static bool take_eyes(const char **said, enum eyes_do what)

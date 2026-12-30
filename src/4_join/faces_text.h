@@ -25,7 +25,7 @@ struct of_dancer {
     char turns[FACES_IN_TURN][CLIP_ROOM];
     struct eyes_text eyes[MOST_EYES];
     bool eyes_as_before;
-    double words;                            /* so much of the words her mouth forms: 0 none, 1 as they are sung */
+    double sings_much;                       /* so much of the words her mouth forms: 0 none, 1 as they are sung */
     struct aside_text aside;
 };
 struct part_text {

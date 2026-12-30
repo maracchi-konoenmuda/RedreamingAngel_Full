@@ -88,7 +88,7 @@ static bool open_words(struct face_of *d, const struct anew *a, const struct fac
 {
     wchar_t path[PATH_ROOM];
     bool wanted = false;
-    for (int p = 0; p < t->part_count; p++) wanted = wanted || t->parts[p].of[dancer].words > 0;
+    for (int p = 0; p < t->part_count; p++) wanted = wanted || t->parts[p].of[dancer].sings_much > 0;
     for (int k = 0; k < t->vowel_count; k++) d->vowels[k] = face_shape(&d->book, t->vowels[k]);
     for (int k = 0; k < _countof(CORNERS); k++) d->corners[k] = face_shape(&d->book, CORNERS[k]);
     if (!wanted) return true;
@@ -235,12 +235,12 @@ static void face_of_part(const struct asked *a, int part, int frame, double *now
         go_to(b, now, found->faces[i], begun || i ? eased((frame - at) / of->faces[i].comes) : 1, p->lids);
     }
     if (p->lives[0]) live(b, &found->lives, frame - p->lives_from, now);
-    if (of->words > 0) sing(a, frame, of->words, now);
+    if (of->sings_much > 0) sing(a, frame, of->sings_much, now);
     for (int i = 0; of->eyes_as_before && i < b->shapes; i++) if (b->eyes[i]) now[i] = before(a, i, frame);
     for (int i = 0; i < of->eyes_count; i++) move_eyes(a, p, &of->eyes[i], frame, now);
     double games = p->game_takes > 0 ? eased((frame - p->game_from) / p->game_takes) : 0;
     for (int i = 0; games > 0 && i < b->shapes; i++) now[i] = now[i] * (1 - games) + before(a, i, frame) * games;
-    for (int i = 0; of->words > 0 && i < b->shapes; i++) now[i] = limit(now[i], -1, 1);    /* a word on top of a face may be more than there is */
+    for (int i = 0; of->sings_much > 0 && i < b->shapes; i++) now[i] = limit(now[i], -1, 1);    /* a word on top of a face may be more than there is */
     if (p->into_after && frame > p->frames.last - p->into_after) {
         double share = eased((double)(frame - (p->frames.last + 1 - p->into_after)) / p->into_after);
         finished(a, p->frames.last + 1, other);

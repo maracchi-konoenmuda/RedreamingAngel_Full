@@ -96,17 +96,17 @@ struct tied plan_tied(const struct dance_text *t, int section, int *line)
     return s;
 }
 
-/* Which of the frames of are carried over, by the readings that the text names or by a new one: every stretch of them that is long enough. Says what stays, and why. */
+/* Which of the frames of are carried over, by the readings that the text names or by a new one: every stretch of them that is long enough. carried: empty before. Says what stays, and why. */
 static void what_is_carried(const struct dance_text *t, struct frames of, bool read_again, struct stretches *carried, char *says)
 {
     const struct frames named = read_longest(t, of);
     struct frames piece;
-    int before = carried->count, stays = of.first;           /* the first frame that nothing is known of yet */
+    int stays = of.first;                                    /* the first frame that nothing is known of yet */
     for (int from = of.first; read_next(t, from, of, &piece); from = piece.last + 1) if (piece.last - piece.first + 1 >= LEAST_FRAMES) put_in(carried, piece);
-    if (carried->count == before && read_again && of.last - of.first + 1 >= LEAST_FRAMES) put_in(carried, of);
-    if (carried->count == before && is_none(named)) say(says, "  the bodies stay as they are: the dance's text names no reading of these frames\n");
-    else if (carried->count == before) say(says, "  the bodies stay as they are: only %d to %d were read, and to carry something over takes %d frames\n", named.first, named.last, LEAST_FRAMES);
-    else for (int i = before; i <= carried->count; i++) {
+    if (!carried->count && read_again && of.last - of.first + 1 >= LEAST_FRAMES) put_in(carried, of);
+    if (!carried->count && is_none(named)) say(says, "  the bodies stay as they are: the dance's text names no reading of these frames\n");
+    else if (!carried->count) say(says, "  the bodies stay as they are: only %d to %d were read, and to carry something over takes %d frames\n", named.first, named.last, LEAST_FRAMES);
+    else for (int i = 0; i <= carried->count; i++) {
         const int until = i < carried->count ? carried->of[i].first : of.last + 1;
         if (until > stays) say(says, "  the bodies stay as they are from %d to %d: no reading is of these, or too short a one\n", stays, until - 1);
         if (i < carried->count) stays = carried->of[i].last + 1;
