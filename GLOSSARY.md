@@ -63,6 +63,18 @@ The colors of a piece of clothing without the stairs and bands that packing left
 A named stretch of the song, such as Verse 1 or Drop 2, that begins and ends on a bar.
 _Avoid_: Part, which is what one of the three dances; phase, segment, bridge
 
+**Plain floor**:
+The dark floor with dots, lines and numbers on which the dance is judged: its faults are seen best there.
+_Avoid_: Normal stage, test stage
+
+**Ray-traced stage**:
+The concert hall with its set, screens and lamps, whose light is worked out ray by ray. F8 changes between it and the plain floor.
+_Avoid_: Hall for what is shown to others, new stage, MMD stage, render
+
+**Haze**:
+Thin, even mist in the air of the ray-traced stage, by which a beam of light is seen from the side.
+_Avoid_: Fog, smoke
+
 **Driving**:
 Moving a character over the stage by keys; they do it by their own clips.
 
