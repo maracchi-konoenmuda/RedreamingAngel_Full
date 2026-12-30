@@ -3926,9 +3926,9 @@ change     4980-5024  all        head       look audience left 52 up 18 comes 12
 change     5012-5174  all        head       look audience up 5 comes 14 goes 14
 change     5074-5112  Lindverne  head       look audience up 20 comes 14 goes 14
 # The chins go up on the heels, and come down with the knees.
-change     5122-5154  Eldreda    head       look audience up 27 comes 14 goes 14
-change     5122-5158  Lindverne  head       look audience up 27 comes 14 goes 14
-change     5118-5153  Dracaene   head       look audience up 11 comes 12 goes 14
+change     5122-5150  Eldreda    head       look audience up 25 comes 14 goes 14
+change     5122-5152  Lindverne  head       look audience up 25 comes 14 goes 14
+change     5118-5146  Dracaene   head       look audience up 11 comes 12 goes 14
 change     5026-5066  Dracaene   head       look audience right 20 up 5 comes 14 goes 14
 # The chest answers the hips, the ways of the hands bow, and the hands hang back on them.
 change     4862-5072  all        chest,head,arms counter tilt 0.4 turn 1.4 comes 20 goes 16
@@ -3942,13 +3942,24 @@ change     5088-5120  Eldreda    arms       earlier 2 at 5104
 change     5088-5120  Eldreda    hands      earlier 2 at 5104
 change     5088-5120  Dracaene   arms       earlier 2 at 5104
 change     5088-5120  Dracaene   hands      earlier 2 at 5104
+# Their fingers bend as the dancers' do, as WiLoR read them from the video; the lines above have the thumbs, and all of the hand where it is not seen.
+# Not with a finger at the cheek, nor in the bowl, where one hand hides the other: there the reading curls fingers that are straight. Nor where it has a hand open or curl for a moment
+# that did not: Eldreda's left one about 3845 and 3945, Lindverne's at 5158.
+change     2656-5160  Lindverne          hands       read-fingers by 0.85 comes 16 goes 12
+change     2656-3516  Eldreda,Dracaene   hands       read-fingers by 0.85 comes 16 goes 14
+change     3544-4254  Eldreda            right-hand  read-fingers by 0.85 comes 14 goes 14
+change     3544-3838  Eldreda            left-hand   read-fingers by 0.85 comes 14 goes 12
+change     3850-3936  Eldreda            left-hand   read-fingers by 0.85 comes 12 goes 12
+change     3962-4254  Eldreda            left-hand   read-fingers by 0.85 comes 14 goes 14
+change     3544-4254  Dracaene           hands       read-fingers by 0.85 comes 14 goes 14
+change     4284-5175  Eldreda,Dracaene   hands       read-fingers by 0.85 comes 14 goes 10
 # Into Drop 1. Up on the toes in the twist; down into the knees, the chest closing over the hands; and up out of it with a small hop, the arms flung open, into the kick of the game's clip.
 change     5120-5152  Eldreda    hips       place up 0.045 comes 14 goes 15
 change     5120-5152  Lindverne  hips       place up 0.035 comes 14 goes 15
 change     5112-5152  Dracaene   hips       place up 0.03 comes 14 goes 15
 change     5143-5169  all        hips       place down 0.05 comes 13 goes 11
 change     5144-5170  all        chest,head,arms turn 9 own-left comes 13 goes 11
-change     5147-5171  all        head       turn 7 own-left comes 13 goes 10
+change     5147-5171  all        head       turn -10 own-left comes 13 goes 10
 change     5162-5175  all        right-leg  step 5164-5174 up 0.01
 change     5162-5174  all        left-leg   step 5163-5173 up 0.04
 change     5160-5175  all        left-foot  roll heel 14 comes 8 goes 6
@@ -4274,6 +4285,7 @@ change     8499-9514 all body take 3330-4345 comes 40
 # src/6_check.
 #
 # The rehearsal video's camera, as it was measured.
+hands-read 7_read_again/hands-2560-5210.hands
 studio     3_measures/camera.json
 
 # The stretches of the dance that were made from a reading of the video. Of each: its first and last frame, as the
