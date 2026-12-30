@@ -59,13 +59,8 @@ float level_of(int number, float spread, float metres)
 }
 
 struct met { bool any, front; float metres; uint kind, triangle_; float2 inside; float3x3 turns; };    /* front: seen from its front; inside: where in the triangle; turns: a way of its own shape into one of the hall */
-/* What is seen from one side alone is not met from the other. */
-met nearest(float3 from, float3 way, float far, uint looks_for)
+template<typename ray_query> met met_by(ray_query q, float far)
 {
-    RayDesc ray = { from, 0, way, far };
-    RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_CULL_BACK_FACING_TRIANGLES> q;
-    q.TraceRayInline(around, RAY_FLAG_NONE, looks_for, ray);
-    q.Proceed();
     met m;
     m.any = q.CommittedStatus() == COMMITTED_TRIANGLE_HIT;
     m.front = q.CommittedTriangleFrontFace();
@@ -75,6 +70,15 @@ met nearest(float3 from, float3 way, float far, uint looks_for)
     m.inside = q.CommittedTriangleBarycentrics();
     m.turns = (float3x3)q.CommittedObjectToWorld3x4();
     return m;
+}
+/* What is seen from one side alone is not met from the other. */
+met nearest(float3 from, float3 way, float far, uint looks_for)
+{
+    RayDesc ray = { from, 0, way, far };
+    RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_CULL_BACK_FACING_TRIANGLES> q;
+    q.TraceRayInline(around, RAY_FLAG_NONE, looks_for, ray);
+    q.Proceed();
+    return met_by(q, far);
 }
 bool blocked(float3 from, float3 way, float far, uint looks_for)
 {

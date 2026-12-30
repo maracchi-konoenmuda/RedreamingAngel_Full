@@ -84,13 +84,10 @@ float4 drawn_look(corner c, bool front, uint number_of_sample)
 
 float4 look_ps(corner c, bool front : SV_IsFrontFace, uint i : SV_SampleIndex) : SV_Target { return drawn_look(c, front, i); }
 
-/* Bangs, where a brow or an eye lies behind them: it is seen through them, the less the more one looks at her head from its side.
- * The finish says how much; from a little on it is at least a third. */
+/* Bangs, where a brow or an eye lies behind them. */
 float4 bangs_ps(corner c, bool front : SV_IsFrontFace, uint i : SV_SampleIndex) : SV_Target
 {
-    float through = 1 - saturate(textures[TEXTURE_FINISH].Sample(smooth, front ? c.uv : c.back_uv).r);
-    through = min(3.5 * through, max(through, 0.33));
-    through *= saturate((dot(head.faces, unit(eye - c.place)) - 0.3) / 0.7);
+    float through = through_bangs(textures[TEXTURE_FINISH].Sample(smooth, front ? c.uv : c.back_uv).r, dot(head.faces, unit(eye - c.place)));
     return float4(drawn_look(c, front, i).rgb, 1 - through);
 }
 
@@ -100,19 +97,9 @@ line_corner line_vs(uint id : SV_VertexID)
 {
     vertex v = vertices[id];
     posed p = pose(v);
-    float2 marks = marks_of(v).rg / 255.0, aside = v.line_normal;
-    float3 normal = unit(aside.x * p.tangent + aside.y * p.across + sqrt(1 - min(1, dot(aside, aside))) * p.normal);
-
-    /* Thin from close by, or it would be a bar; further off it grows, but less than what is seen shrinks. */
-    float height = dot(p.place - eye, forward) * (camera.view_share / camera.upwards);    /* m; half of what the camera's view takes in there */
-    float width = lerp(0.00105 * saturate(10 * height), 0.005, saturate(height - 0.1));
-    width = lerp(width, 0.0035, saturate(0.5 * height - 1.05)) * marks.r * material.line_width;
-
-    float2 way = float2(dot(normal, right), dot(normal, up));
-    way /= sqrt(dot(way, way) + 1e-10);
-    float3 back = unit(p.place - eye) * (marks.g - 0.502) * material.line_back;
+    float3 normal = line_normal_of(v, p);
     line_corner c;
-    c.position = in_picture(p.place + (way.x * right + way.y * up) * width + back);
+    c.position = in_picture(in_line(p.place, normal, marks_of(v), material.line_width, material.line_back, eye, right, up, forward, camera.view_share / camera.upwards));
     c.uv = in_texture(v.uv);
     c.normal = normal;
     c.marks = marks_of(v);

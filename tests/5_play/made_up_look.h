@@ -2,6 +2,7 @@
  * In:     what a test makes up: textures, materials and the places of corners
  * Out:    Eldreda's file, and a dance in which she stands still; the colors at places in a picture */
 #pragma once
+#define MADE_UP_LOOK
 #include "hidden_viewer.h"
 
 /* Where a material's values lie in the file, written out again here on purpose. */

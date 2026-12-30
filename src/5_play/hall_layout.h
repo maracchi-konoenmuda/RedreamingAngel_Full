@@ -23,6 +23,9 @@
 #define SEES_DARK 2          /* it throws no shadow */
 #define SEES_DANCER 4        /* the first of them; the next two bits are those of the others */
 #define SEES_DANCERS (SEES_DANCER * ((1 << HALL_MOST_DANCERS) - 1))
+#define SEES_BUT_BANGS 32    /* all of a dancer but her bangs, which have only her own bit */
+#define SEES_OUTLINES 64     /* they throw no shadow, and no edge ends before them */
+#define SEES_LAID 128        /* what lets a ray through: the shapes from HERS_EYES on */
 #define STOPS_LIGHT (SEES_SET | SEES_DANCERS)
 
 struct hall_frame {          /* one picture */

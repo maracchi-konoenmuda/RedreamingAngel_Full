@@ -3,7 +3,7 @@
  * Out:    for each pixel the mean of all samples that were gathered since the picture began
  * Test:   tests/5_play/test_hall.c */
 #include "hall_haze.hlsli"
-#include "hall_dancers.hlsli"
+#include "hall_face.hlsli"
 
 RWStructuredBuffer<float4> gathered : register(u0);
 
@@ -52,22 +52,40 @@ bool goes_on_from(surface s, inout float3 way, inout float3 share)
     return dot(way, s.flat_normal) > 0 && bright(share) >= LEAST_SHARE;
 }
 
+/* The light of the haze between the eye and what lies that far off. left: how much of the light from there comes through it. */
+float3 haze_before(float3 eye, float3 way, float metres, out float left)
+{
+    float3 haze = haze_by_lamps(eye, way, metres, left);
+    return min(haze, MOST_BY_HAZE) + haze_by_glow(eye, way, metres);
+}
+
 /* All the light that comes from there along one way. */
 float3 light_from(float3 eye, float3 way)
 {
     float3 share = 1, seen = 0;
     float metres = 0;
     for (uint bounce = 0; bounce < MOST_BOUNCES; bounce++) {
-        met m = nearest(eye, way, LONGEST_RAY, SEES_SET | SEES_DARK | SEES_DANCERS);
+        float eyes;
+        met m = nearest_and_eyes(eye, way, 0, LONGEST_RAY, SEES_SET | SEES_DARK | SEES_DANCERS | SEES_OUTLINES, eyes);
+        if (eyes > 0 && !is_dancer(m)) {    /* a lash that sticks out of her face, before the hall: as much haze lies before it as reaches to it */
+            float behind;
+            float3 lash = with_eyes(0, eye, way, 0, m.metres, metres, behind);
+            if (bounce == 0 && behind < 1) {
+                float left;
+                float3 haze = haze_before(eye, way, eyes, left);
+                lash = lash * left + (1 - behind) * haze;
+            }
+            seen += share * lash;
+            share *= behind;
+        }
         if (bounce == 0) {
             float left;
-            float3 haze = haze_by_lamps(eye, way, m.metres, left);
-            seen += min(haze, MOST_BY_HAZE) + haze_by_glow(eye, way, m.metres);
+            seen += share * haze_before(eye, way, m.metres, left);
             share *= left;
         }
         if (!m.any) return seen + share * now.sky;
         if (is_dancer(m)) {    /* she is drawn, and lit by nothing of the hall */
-            float3 hers = share * dancer_seen(m, eye, way, metres, bounce == 0);
+            float3 hers = share * dancer_seen(m, eye, way, metres, bounce == 0, eyes);
             return seen + (bounce == 0 ? hers : min(hers, MOST_AT_A_BOUNCE));
         }
         metres += m.metres;

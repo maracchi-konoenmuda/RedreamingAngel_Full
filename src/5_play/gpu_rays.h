@@ -19,7 +19,7 @@ ID3D12Resource *gpu_rays_picture(int number, DXGI_FORMAT format, UINT width, UIN
 void gpu_rays_texture(int number, int texture);                          /* one of gpu_texture's gets that number */
 
 /* Triangles: three corners each, 4 bytes long, that name vertices whose first 12 bytes say where they are. */
-struct gpu_mesh { ID3D12Resource *vertices, *corners; UINT vertex_count, vertex_size, first_corner, corner_count, first_vertex; };    /* first_vertex: which the number 0 names */
+struct gpu_mesh { ID3D12Resource *vertices, *corners; UINT vertex_count, vertex_size, first_corner, corner_count, first_vertex; bool lets_through; };    /* first_vertex: which the number 0 names; lets_through: a ray only takes note of it, and goes on */
 ID3D12Resource *gpu_rays_shape(const struct gpu_mesh *mesh);
 /* One that is sorted anew in a picture's list, as its vertices have moved. All 0 at first. It needs room for the largest mesh that it will ever have: that is made beside the pictures, and none may be using it. */
 struct gpu_shape { ID3D12Resource *shape, *aside; UINT64 room, aside_room; };

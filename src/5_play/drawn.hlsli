@@ -95,12 +95,29 @@ float3 line_on(float3 color, float lit)
     return color * (0.8 - 0.2 * (1 + high - richness)) * (0.5 + 0.5 * lit);
 }
 
+/* color: of what it goes round, without the material's own tint; of_stuff: the stuff's line_color. */
+float3 line_color_at(float3 normal, float3 forward, float3 color, float3 of_stuff, float3 tint)
+{
+    /* The line is her far side: turned to the camera, it is lit as what it goes round. */
+    float3 turned = unit(normal - 2 * dot(normal, forward) * forward);
+    float lit = saturate(10 * (dot(turned, to_light) - 0.28));
+    return LINE_TINT * of_stuff * tint * line_on(color, lit) * (min(LIGHT, 1) + LIGHT_EVERYWHERE);
+}
+
 /* ---- Hair ---- */
 
 float3 enriched_hair(float3 color)
 {
     float brightness = dot(color, BRIGHTNESS);
     return pow(max(color, 1e-5), 1 + 0.4 * brightness) * (1.05 - 0.05 * brightness);
+}
+
+/* How much of a brow or an eye is seen through the bangs before it: the less the more one looks at her head from its side.
+ * covers: the red of their finish; from a little less than all on they let through at least a third. squarely: the cosine between the way her head looks and the way to the eye. */
+float through_bangs(float covers, float squarely)
+{
+    float through = 1 - saturate(covers);
+    return min(3.5 * through, max(through, 0.33)) * saturate((squarely - 0.3) / 0.7);
 }
 
 /* ---- What shines ---- */
