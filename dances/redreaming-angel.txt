@@ -1349,7 +1349,7 @@ reading    1466-2262  23.71667 7_read_again/Verse 1, second half dancers.outline
 reading    2263-2591    36.5   2_readings/pre-chorus-1-and-build-1  outlines-sam2.npz
 reading    2592-2960  42.18333 7_read_again/Build 1             dancers.outlines
 reading    2961-4437  48.33333 7_read_again/Chorus 1            dancers.outlines
-reading    4438-5158    73.5   2_readings/chorus-1-three            outlines-sam2.npz
+reading    4438-5175  72.95    7_read_again/Post-chorus 1       dancers.outlines
 reading    5725-5789    94.5   2_readings/into-verse-2              outlines-sam2.npz
 reading    5790-6569    96.5   2_readings/verse-2-first             outlines-sam2.npz
 reading    6570-7349    109.5  2_readings/verse-2-second            outlines-sam2.npz
@@ -1361,9 +1361,9 @@ reading    10894-11443  180.5  2_readings/ending                    outlines-sam
 # Frames whose movement is better than their reading: after they were read, many tries by hand went into them, and two who came into
 # each other were led apart. The first 249, up to 2840, were changed along with Pre-chorus 1, whose lines reach into Build 1. There build\make.exe leaves the bodies as they are, and makes only the rest anew; --by-reading has it
 # carry the reading over all the same.
-# Bars 33 to 36, read again in December 2026, are carried over from the reading: stance and places are nearer to the dancers' with it.
+# Bars 33 to 36 and Post-chorus 1, read again in December 2026, are carried over from the reading: stance and places are nearer to the dancers' with it.
 better-than-read 2592-2960
-better-than-read 3330-5158
+better-than-read 3330-4437
 
 # The frames in which they hold hands, so that arms touch because they are to.
 hold-hands 2060-2200
