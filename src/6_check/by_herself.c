@@ -1,4 +1,4 @@
-/* by_herself.c: the checks for which one dancer alone is enough: arms in her clothes and in a chest that gives way, soles in the floor, bent feet, eyes that stay aside, low shoulders, and jumps.
+/* by_herself.c: the checks for which one dancer alone is enough: arms in her clothes and in a chest that gives way, soles in the floor, bent feet, eyes that stay aside, chins that are too high, low shoulders, and jumps.
  * In:     the scene
  * Out:    what each found, and what it could not look at
  * Test:   tests/6_check/test_check.c */
@@ -109,6 +109,27 @@ void look_for_eyes_aside(const struct scene *s, struct found *found)
         found_looked(found, 0, m->frames - 1);
         found_where(found, &(struct along){ .much = far, .count = m->frames, .says = say_aside, .of = &(struct asides){ s, i, m->eyes_aside }, .short_is_nothing = true }, A_GLANCE, outfit, name);
         free(far);
+    }
+}
+
+/* ---- Chins ---- */
+
+enum { CHIN_IS_UP = FRAMES_A_SECOND / 10 };        /* frames; a jerk of the head is over in less */
+
+struct chin { const struct scene *scene; int dancer; };
+static void say_tipped(const void *of, int at, char what[WHO_ROOM])
+{
+    const struct chin *c = of;
+    strcpy_s(what, WHO_ROOM, "tipped back");
+    moved_by_lines(c->scene, c->dancer, LIMB_HEAD, LEFT, (struct frames){ at, at }, what);
+}
+void look_for_high_chins(const struct scene *s, struct found *found)
+{
+    for (int i = 0; i < s->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) {
+        const struct measured *m = scene_look(s, i, outfit, found);
+        if (!m) continue;
+        found_looked(found, 0, m->frames - 1);
+        found_where(found, &(struct along){ .much = m->face_up, .count = m->frames, .says = say_tipped, .of = &(struct chin){ s, i }, .short_is_nothing = true }, CHIN_IS_UP, outfit, s->text->dancers[i].name);
     }
 }
 

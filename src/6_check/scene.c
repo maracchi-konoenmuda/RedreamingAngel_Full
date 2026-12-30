@@ -21,6 +21,7 @@ void scene_open(struct scene *s, const struct dance_text *text, const wchar_t *d
 {
     s->text = text;
     s->data = data;
+    foot_table_open(text, data, &s->foot_table);
     for (int i = 0; i < text->dancer_count; i++) {
         const struct dancer_text *who = &text->dancers[i];
         struct body *bodies = s->bodies[i];
@@ -48,6 +49,7 @@ void scene_close(struct scene *s)
             body_close(&s->bodies[i][outfit]);
         }
     for (int i = 0; i < MOST_READINGS; i++) if (s->is_read[i]) readings_close(s->readings[i], s->text->dancer_count);
+    foot_table_free(&s->foot_table);
 }
 
 static int longest_dance(const struct scene *s)
