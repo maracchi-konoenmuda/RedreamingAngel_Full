@@ -1177,6 +1177,9 @@ studio-floor 1.262 -0.12 3.53
 # The clothes' colors as build\clean.exe mended them, by the lines in redreaming-angel.look: a folder in data\. The key C shows the game's own beside them.
 clean-colors  11_clean_colors
 
+# The picture on the big screen of the ray-traced stage, which F8 shows: a .png in data\, whatever its shape. Without this line the screen has the stage's own pattern.
+big-screen    16_stage/Activity_LivehouseRhythm_Cover_9.png
+
 # Each dancer, and below her name: her mark, in metres from the middle of the stage to the audience's left
 # and towards the audience; the file with her, and the one with her dance; and both once more for her Moonlit
 # outfit. They come out of src/0_separate. A new try at a section changes only her dance. The dances of all of them have to

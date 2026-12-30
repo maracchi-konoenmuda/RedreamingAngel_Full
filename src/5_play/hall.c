@@ -1,0 +1,101 @@
+/* hall.c: the ray-traced stage beside the plain floor: which of the two is seen, and why there is no ray-traced one.
+ * In:     the dance's text, the stage's files, and that F8 is pressed
+ * Out:    whether it is shown; words for the window if it cannot be
+ * Test:   tests/5_play/test_hall.c
+ *
+ * Its files are read when it is asked for the first time, beside the dance, which goes on: who never presses F8 waits for nothing and loses no memory. */
+#include "hall.h"
+#include "gpu_rays.h"
+#include "hall_draw.h"
+#include "notice.h"
+#include "report.h"
+#include <process.h>
+
+enum state { NOT_READ, BEING_READ, BEING_TAKEN, READY };    /* read by the thread, and then taken over by the card */
+
+static const struct dance_text *text;
+static const wchar_t *data;
+static enum state state;
+static bool wanted;                        /* it is shown as soon as it is ready */
+static char why_not[REASON_ROOM];          /* empty, or why it could not be shown when it was asked for last */
+static bool to_say;                        /* the window does not know that yet */
+static struct hall_set set;
+static HANDLE thread;
+static bool was_read;                      /* by the thread, before it ended; if not, why_not says what is wrong */
+
+void hall_start(const struct dance_text *of, const wchar_t *from) { text = of; data = from; }
+
+static unsigned __stdcall read_set(void *nothing)
+{
+    (void)nothing;
+    was_read = hall_set_read(&set, data, text->big_screen[0] ? text->big_screen : NULL, why_not);
+    return 0;
+}
+
+static void cannot(void)
+{
+    state = NOT_READ;                      /* once what is missing is there, F8 finds it */
+    wanted = false;
+    to_say = true;
+}
+
+static void begin(void)
+{
+    why_not[0] = 0;
+    if (!gpu_rays_start(why_not)) { cannot(); return; }
+    thread = (HANDLE)_beginthreadex(NULL, 0, read_set, NULL, 0, NULL);
+    if (!thread) { refuse(why_not, "Windows could not begin a thread that reads it."); cannot(); return; }
+    state = BEING_READ;
+}
+
+void hall_show_or_not(void)
+{
+    wanted = !wanted;
+    notice_end();
+    if (!wanted) return;
+    if (state == NOT_READ) begin();
+    else if (state == READY) hall_draw_anew();
+}
+
+static void go_on(bool waits)
+{
+    if (state == BEING_READ) {
+        if (WaitForSingleObject(thread, waits ? INFINITE : 0) != WAIT_OBJECT_0) return;
+        CloseHandle(thread);
+        thread = NULL;
+        if (!was_read) { cannot(); return; }
+        state = BEING_TAKEN;
+    }
+    while (state == BEING_TAKEN) {
+        if (hall_draw_take(&set)) { state = READY; notice_end(); }
+        if (!waits) return;
+    }
+}
+
+void hall_pass(struct window_size window, bool waits)
+{
+    go_on(waits);
+    if (to_say) {
+        wchar_t says[REASON_ROOM + 64];
+        swprintf_s(says, _countof(says), L"The ray-traced stage cannot be shown.\n%hs", why_not);
+        notice_say(says, window);
+        to_say = false;
+    } else if (wanted && state != READY && !notice_words()) notice_say(L"The ray-traced stage is being read.", window);
+}
+
+bool hall_shown(void) { return wanted && state == READY; }
+
+void hall_write_down(void)
+{
+    if (hall_shown()) report_line("view ray-traced stage, %u samples", hall_draw_samples());
+    else report_line("view plain floor");
+    if (state == NOT_READ && why_not[0]) report_line("no ray-traced stage: %s", why_not);
+}
+
+void hall_stop(void)
+{
+    if (thread) { WaitForSingleObject(thread, INFINITE); CloseHandle(thread); }
+    hall_draw_free();
+    hall_set_free(&set);
+    gpu_rays_stop();
+}

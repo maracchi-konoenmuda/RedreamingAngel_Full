@@ -6,7 +6,9 @@
 #include "areas.h"
 #include "cleaned.h"
 #include "dance.h"
+#include "hall.h"
 #include "keys.h"
+#include "notice.h"
 #include "report.h"
 #include "script.h"
 #include "shutter.h"
@@ -110,7 +112,7 @@ static void choose_third(void) { choose(2); }
 
 static void show_or_hide_markings(void)
 {
-    shutter_end_notice();
+    notice_end();
     key_chooses();    /* the timeline goes away under the mouse */
     bare = !bare;
 }
@@ -118,7 +120,7 @@ static void show_or_hide_markings(void)
 /* While the markings are hidden, F1 brings them back with the list: who does not remember H finds it there. */
 static void show_or_hide_list(void)
 {
-    shutter_end_notice();
+    notice_end();
     if (!bare || !keys_shown()) keys_show_or_not();
     bare = false;
 }
@@ -167,6 +169,7 @@ static const struct key KEYS[] = {
     { L"", L"", '3', choose_third },
     { L"W, A, S, D", L"drive her away from the camera, left, towards it and right: she runs. With Ctrl she walks, with Shift she sprints" },
     { L"F5", L"hides the rehearsal video, so that the dance fills the window; and brings it back", VK_F5, video_show_or_not },
+    { L"F8", L"shows the ray-traced stage, a concert hall; and brings the plain floor back", VK_F8, hall_show_or_not },
     { L"H", L"hides all lines, numbers and writing, and brings them back", 'H', show_or_hide_markings },
     { L"F12", L"saves a screenshot, with time, section, bar and camera in its corner", VK_F12, shutter_press },
     { L"Click or drag on the timeline", L"goes to that moment; the song is silent while you drag" },

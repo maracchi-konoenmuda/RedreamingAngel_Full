@@ -5,6 +5,7 @@
 #include "picture.h"
 #include "floor.h"
 #include "glow.h"
+#include "hall_draw.h"
 #include "video.h"
 
 typedef ID3D12GraphicsCommandList List;
@@ -39,15 +40,16 @@ static void draw_floor(List *list, const struct picture *p) { floor_draw(list, p
 static void draw_floor_behind(List *list, const struct picture *p) { if (!from_below(p)) draw_floor(list, p); }
 static void draw_floor_before(List *list, const struct picture *p) { if (from_below(p)) draw_floor(list, p); }
 static void draw_marks(List *list, const struct picture *p) { if (p->with_marks) marks_draw(list, p->camera, p->window, p->areas); }
+static void draw_hall(List *list, const struct picture *p) { hall_draw(list, p->camera, areas_picture(p->areas), p->areas.dance); }
 static void draw_video(List *list, const struct picture *p) { video_draw(list, p->areas.video); }
 static void draw_writing(List *list, const struct picture *p) { p->write(list, p->with); }
 
 /* The sizes of what glows, from half the stage's on. */
 enum { GLOW_1 = GPU_GLOW, GLOW_2 = GPU_GLOW << 1, GLOW_3 = GPU_GLOW << 2, GLOW_4 = GPU_GLOW << 3, GLOW_5 = GPU_GLOW << 4, GLOW_6 = GPU_GLOW << 5, GLOW_7 = GPU_GLOW << 6 };
 
-/* In this order. Each reads what those before it have written; gpu_pictures.c makes ready what it reads and writes.
+/* On the plain floor, in this order. Each reads what those before it have written; gpu_pictures.c makes ready what it reads and writes.
  * What a step only compares its own depth with, it reads too. */
-static const struct step STEPS[] = {
+static const struct step ON_PLAIN_FLOOR[] = {
     { "how far from the light the dancers are", 0, GPU_SHADOW, DANCERS, .layer = SHADOW_THROWN },
     { "the floor, seen from above, with the shadows on it", GPU_SHADOW, GPU_STAGE, DRAWN, .draw = draw_floor_behind },
     { "lines and numbers, which hide no dancer", 0, GPU_STAGE, DRAWN, .draw = draw_marks },
@@ -80,6 +82,12 @@ static const struct step STEPS[] = {
     { "the rehearsal video beside it", 0, GPU_WINDOW, DRAWN, IN_VIDEO_AREA, .draw = draw_video },
     { "timeline and writing, as sharp as they are drawn", 0, GPU_WINDOW, DRAWN, .draw = draw_writing },
 };
+/* And on the ray-traced stage, whose own steps are in hall_draw.c. */
+static const struct step IN_HALL[] = {
+    { "the hall, by rays, with its glow", 0, GPU_WINDOW, DRAWN, IN_DANCE_AREA, .draw = draw_hall },
+    { "the rehearsal video beside it", 0, GPU_WINDOW, DRAWN, IN_VIDEO_AREA, .draw = draw_video },
+    { "timeline and writing, as sharp as they are drawn", 0, GPU_WINDOW, DRAWN, .draw = draw_writing },
+};
 
 static struct area area_of(enum where where, const struct picture *p)
 {
@@ -90,9 +98,11 @@ void picture_draw(const struct picture *p)
 {
     struct picture_size stage = areas_picture(p->areas);
     ID3D12GraphicsCommandList *list = gpu_begin((struct gpu_size){ p->window.width, p->window.height }, (struct gpu_size){ stage.width, stage.height });
-    figures_place(p->dancers, p->figures, p->poses, p->dents);
-    for (int i = 0; i < _countof(STEPS); i++) {
-        const struct step *s = &STEPS[i];
+    const struct step *steps = p->in_hall ? IN_HALL : ON_PLAIN_FLOOR;
+    const int count = p->in_hall ? _countof(IN_HALL) : _countof(ON_PLAIN_FLOOR);
+    if (!p->in_hall) figures_place(p->dancers, p->figures, p->poses, p->dents);
+    for (int i = 0; i < count; i++) {
+        const struct step *s = &steps[i];
         if (p->only_dancers && (s->kind == DRAWN || s->kind == GLOW)) continue;
         struct area area = area_of(s->where, p);
         if (!area.width) continue;    /* no video is shown */

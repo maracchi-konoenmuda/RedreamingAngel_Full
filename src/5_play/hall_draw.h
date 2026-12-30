@@ -1,0 +1,15 @@
+/* hall_draw.h: has the graphics card draw the hall by rays. While nothing changes, each picture adds samples to those before it, and so it becomes clean.
+ * In:     the hall as hall_set.c read it, and the camera
+ * Out:    its picture in the window
+ * Test:   tests/5_play/test_hall.c */
+#pragma once
+#include "areas.h"
+#include "hall_set.h"
+
+/* gpu_rays_start came before. Takes the next piece over to the card, so that the dance can go on between them; true once it has everything. What it has taken is freed. */
+bool hall_draw_take(struct hall_set *set);
+void hall_draw_free(void);                 /* also of a part of it; no picture may still be using it */
+
+void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct picture_size picture, struct area where);
+void hall_draw_anew(void);                 /* the next picture begins with no samples */
+unsigned hall_draw_samples(void);          /* that each pixel of the last picture has */

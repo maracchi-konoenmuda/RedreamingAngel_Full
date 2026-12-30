@@ -91,15 +91,21 @@ void gpu_memory_begin(void)
     rooms[gpu.current].goes_over = false;
     ID3D12GraphicsCommandList_SetDescriptorHeaps(gpu.list, 1, &view_heap);
 }
+void gpu_views_again(void)
+{
+    ID3D12GraphicsCommandList_SetDescriptorHeaps(gpu.list, 1, &view_heap);
+    gpu_use_views(gpu.list, GPU_ROOT_DRAWN, GPU_DEPTH_VIEW);
+}
 
-static void begin_to_copy(void)
+ID3D12GraphicsCommandList *gpu_copying_begin(void)
 {
     gpu_must(ID3D12CommandAllocator_Reset(copying_from), "begin to copy");
     gpu_must(ID3D12GraphicsCommandList_Reset(copying, copying_from, NULL), "begin to copy");
+    return copying;
 }
 
 /* Waits until it is copied, so that what it was copied from can be released. */
-static void copy_now(void)
+void gpu_copying_end(void)
 {
     gpu_must(ID3D12GraphicsCommandList_Close(copying), "copy");
     ID3D12CommandList *lists[] = { (ID3D12CommandList *)copying };
@@ -117,9 +123,9 @@ ID3D12Resource *gpu_buffer(const void *data, size_t size)
     gpu_must(ID3D12Resource_Map(copy, 0, (&(D3D12_RANGE){ 0, 0 }), &place), "write to memory");
     memcpy(place, data, size);
     ID3D12Resource_Unmap(copy, 0, NULL);
-    begin_to_copy();
+    gpu_copying_begin();
     ID3D12GraphicsCommandList_CopyBufferRegion(copying, buffer, 0, copy, 0, size);
-    copy_now();
+    gpu_copying_end();
     ID3D12Resource_Release(copy);
     return buffer;
 }
@@ -137,7 +143,7 @@ int gpu_texture(const void *data, DXGI_FORMAT format, UINT wide, UINT high, UINT
     unsigned char *place;
     gpu_must(ID3D12Resource_Map(copy, 0, (&(D3D12_RANGE){ 0, 0 }), (void **)&place), "write to memory");
 
-    begin_to_copy();
+    gpu_copying_begin();
     const unsigned char *from = data;
     for (UINT mip = 0; mip < mips; mip++) {
         UINT across = max(wide >> mip, 1), rows = max(high >> mip, 1);
@@ -149,8 +155,8 @@ int gpu_texture(const void *data, DXGI_FORMAT format, UINT wide, UINT high, UINT
         ID3D12GraphicsCommandList_CopyTextureRegion(copying, &target, 0, 0, 0, &source, NULL);
     }
     ID3D12Resource_Unmap(copy, 0, NULL);
-    gpu_change(copying, texture, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-    copy_now();
+    gpu_change(copying, texture, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE | D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
+    gpu_copying_end();
     ID3D12Resource_Release(copy);
 
     textures[texture_count] = texture;
@@ -173,11 +179,13 @@ void gpu_use_views(ID3D12GraphicsCommandList *to, enum gpu_root as, int first)
     ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(to, as, place);
 }
 
+void gpu_view_texture(int texture, D3D12_CPU_DESCRIPTOR_HANDLE at) { ID3D12Device_CreateShaderResourceView(gpu.device, textures[texture], NULL, at); }
+
 int gpu_texture_set(const int together[GPU_TEXTURES])
 {
     if (set_count == MOST_SETS) report_stop("There are more than %d materials.", MOST_SETS);
     for (int i = 0; i < GPU_TEXTURES; i++)
-        ID3D12Device_CreateShaderResourceView(gpu.device, textures[together[i]], NULL, gpu_view_place(set_count * GPU_TEXTURES + i));
+        gpu_view_texture(together[i], gpu_view_place(set_count * GPU_TEXTURES + i));
     return set_count++;
 }
 

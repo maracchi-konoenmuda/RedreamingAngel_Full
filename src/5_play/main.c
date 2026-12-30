@@ -11,9 +11,11 @@
 #include "floor.h"
 #include "glow.h"
 #include "gpu.h"
+#include "hall.h"
 #include "keys.h"
 #include "marks.h"
 #include "memory.h"
+#include "notice.h"
 #include "picture.h"
 #include "place.h"
 #include "private_files.h"
@@ -91,12 +93,12 @@ static HWND open_window(void)
 /* What lies over the stage and the dancers. corner: in a screenshot, in place of the list and of all that is said to the one at the window. */
 static void draw_writing(ID3D12GraphicsCommandList *list, struct window_size window, const struct words *corner)
 {
-    axes_draw(list, controls_camera(), window);
-    if (!corner && keys_shown() && !shutter_notice()) keys_draw(list, window, timeline_top(window));
+    if (!hall_shown()) axes_draw(list, controls_camera(), window);
+    if (!corner && keys_shown() && !notice_words()) keys_draw(list, window, timeline_top(window));
     timeline_draw(list, window, (struct timeline_now){ song_at(), dance_speed()->name, dance_repeats(), controls_mouse() });
     /* All of these begin in the same corner; one at a time can be read. */
     if (corner) words_draw(corner, list, window.width, window.height);
-    else if (!keys_shown() && !shutter_notice()) words_draw(&faults, list, window.width, window.height);
+    else if (!keys_shown() && !notice_words()) words_draw(&faults, list, window.width, window.height);
 }
 
 struct writing { struct window_size window; const struct words *corner; };
@@ -105,7 +107,7 @@ static void write_over(ID3D12GraphicsCommandList *list, const void *with)
 {
     const struct writing *w = with;
     if (!controls_bare()) draw_writing(list, w->window, w->corner);
-    if (!w->corner && shutter_notice()) words_draw(shutter_notice(), list, w->window.width, w->window.height);
+    if (!w->corner && notice_words()) words_draw(notice_words(), list, w->window.width, w->window.height);
 }
 
 /* So that each hidden run gives the same pictures. Who looks at the window does not wait: there the chests begin to give way while the dance goes on, and so they do where a run keeps real time. */
@@ -115,6 +117,13 @@ static void wait_for_chests(void)
     const double since = times_now();
     dance_wait_for_chests();
     times_waited(since);
+}
+
+/* The same for the ray-traced stage: only who looks at the window goes on without it until it is read. */
+static void go_on_with_hall(HWND window)
+{
+    const struct window_size size = window_size_of(window);
+    if (size.width > 0 && size.height > 0) hall_pass(size, report_hidden() && !script_in_real_time());
 }
 
 static void draw_all(struct window_size window, const struct words *corner)
@@ -137,7 +146,7 @@ static void draw_all(struct window_size window, const struct words *corner)
     struct writing writing = { window, corner };
     picture_draw(&(struct picture){
         .window = window, .areas = areas_of(window), .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses, .dents = dents,
-        .with_marks = !controls_bare(), .write = write_over, .with = &writing,
+        .in_hall = hall_shown(), .with_marks = !controls_bare(), .write = write_over, .with = &writing,
     });
 }
 
@@ -173,6 +182,7 @@ static void write_down(HWND window, double moment)
     report_line("title %s", in_utf8);
     dance_write_down();
     cleaned_write_down();
+    hall_write_down();
     timeline_write_down(window_size_of(window), song_at(), controls_mouse());
     video_write_down();
     report_line("keys %s", keys_shown() && !controls_bare() ? "shown" : "hidden");
@@ -244,6 +254,7 @@ static void run_hidden(HWND window, const wchar_t *folder)
         char name[SCRIPT_NAME];
         wchar_t path[MAX_PATH];
         enum script_step step = script_play(moment, window, name);
+        go_on_with_hall(window);
         wait_for_frame(window, NULL);
         take_screenshot(window);
         switch (step) {
@@ -256,7 +267,7 @@ static void run_hidden(HWND window, const wchar_t *folder)
             dance_write_chests();
             break;
         case SCRIPT_KEYS: keys_write_down(); break;
-        case SCRIPT_NUMBERS: marks_write_down(controls_camera(), window_size_of(window)); break;
+        case SCRIPT_NUMBERS: if (!hall_shown()) marks_write_down(controls_camera(), window_size_of(window)); break;
         case SCRIPT_SECTIONS: timeline_write_sections(window_size_of(window)); break;
         case SCRIPT_TIMES: times_write_down(); break;
         case SCRIPT_SHEET:
@@ -275,7 +286,7 @@ static void run_hidden(HWND window, const wchar_t *folder)
             if (draw(window_size_of(window), NULL)) times_picture();
             if (rate != script_rate()) { rate = script_rate(); rate_began = moment; at_rate = 0; }
             controls_pass(1 / rate);
-            shutter_pass(1 / rate);
+            notice_pass(1 / rate);
             moment = rate_began + ++at_rate / rate;    /* not added up picture by picture, so that it stays exact */
             double since = times_now();
             while (script_in_real_time() && times_now() - began < moment) Sleep(1);
@@ -290,11 +301,12 @@ static bool next_picture(HWND window)
 {
     static double last;
     if (!last) last = times_now();
+    go_on_with_hall(window);
     wait_for_frame(window, &last);
     take_screenshot(window);
     double now = times_now(), seconds = now - last;
     last = now;
-    shutter_pass(seconds);
+    notice_pass(seconds);
     controls_pass(min(seconds, LONGEST_STEP));
     dance_pass(seconds);
     wait_for_frame(window, &last);
@@ -358,6 +370,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     figure_start();
     dance_start(text, data);
     cleaned_start(text, data);
+    hall_start(text, data);
     timeline_start(text, dance_length());
     for (int i = 0; i < text->dancer_count; i++)
         for (int k = 0; k < OUTFITS_WORN; k++)
@@ -371,6 +384,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     else run_shown(window);
 
     gpu_finish();
+    hall_stop();
     for (int i = 0; i < text->dancer_count; i++)
         for (int k = 0; k < OUTFITS_WORN; k++) figure_free(figures[i][k]);
     video_stop();
@@ -379,7 +393,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     timeline_stop();
     keys_stop();
     words_free(&faults);
-    shutter_stop();
+    notice_stop();
     words_stop();
     axes_stop();
     marks_stop();

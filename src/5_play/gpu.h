@@ -45,7 +45,7 @@ void gpu_stop(void);                          /* also reports what the debug lay
 ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const void *pixel, size_t pixel_size, unsigned ways);
 ID3D12Resource *gpu_buffer(const void *data, size_t size);    /* for what stays the same for many pictures */
 
-/* Before the first picture. Gives back a number to use it by; textures stay until gpu_stop. packed: 16 bytes for every 4 by 4 pixels. */
+/* Waits until the card has it. Gives back a number to use it by; textures stay until gpu_stop. packed: 16 bytes for every 4 by 4 pixels. */
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT width, UINT height, UINT mips, bool packed);
 int gpu_texture_set(const int textures[GPU_TEXTURES]);    /* those that are used together; gives back a number to use them by */
 void gpu_use_texture_set(ID3D12GraphicsCommandList *list, int set);
@@ -71,6 +71,7 @@ enum gpu_picture {
 enum { GPU_MOST_ASIDE = 8 };                             /* squares */
 void gpu_step(unsigned reads, unsigned writes);          /* what is drawn from now on reads and writes these; at most one of them with colors is written */
 void gpu_smooth(enum gpu_picture from, enum gpu_picture to, int left, int top);    /* each pixel gets the mean of its samples. left, top: where it comes to lie, in a larger picture */
+void gpu_copy_into_window(ID3D12Resource *from, int left, int top);    /* a picture that gpu_rays_picture made, as it is */
 void gpu_draw_into(int left, int top, int width, int height);    /* from now on into this part, in pixels, and as if it were the whole */
 void gpu_draw_aside(int which);                          /* from now on into this square, counted from 0 */
 void *gpu_for_this_picture(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place);    /* memory to write to, which shaders see at that place */

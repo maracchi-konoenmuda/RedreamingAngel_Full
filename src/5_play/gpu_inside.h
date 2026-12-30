@@ -44,6 +44,10 @@ ID3D12Resource *gpu_make_picture(DXGI_FORMAT format, UINT wide, UINT high, UINT 
                                  const D3D12_CLEAR_VALUE *empty, D3D12_RESOURCE_STATES state);    /* empty: NULL, or it is drawn onto, and begins so */
 D3D12_CPU_DESCRIPTOR_HANDLE gpu_view_place(int view);
 void gpu_use_views(ID3D12GraphicsCommandList *list, enum gpu_root as, int first);
+void gpu_views_again(void);                         /* in the picture's list, after others were used there */
+void gpu_view_texture(int texture, D3D12_CPU_DESCRIPTOR_HANDLE at);    /* one of gpu_texture's is to be seen from there */
+ID3D12GraphicsCommandList *gpu_copying_begin(void); /* for work beside the pictures */
+void gpu_copying_end(void);                         /* waits until the card has done it */
 
 /* gpu_pipeline.c */
 void gpu_pipeline_start(void);

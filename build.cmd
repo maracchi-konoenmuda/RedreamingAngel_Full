@@ -56,6 +56,12 @@ for %%s in (
 ) do for /f "tokens=1-3" %%f in (%%s) do (
     fxc /nologo /WX /O3 /I src\shared /T %%g_5_1 /E %%h_%%g /Vn %%h_%%g /Fh build\obj\%%h_%%g.h src\5_play\%%f.hlsl >nul || exit /b 1
 )
+rem The ray-traced stage alone needs the second compiler of the Windows SDK, as fxc knows no rays (docs\adr\0012). Each: its file, and its name without _cs.
+for %%s in (
+    "hall_trace trace" "hall_finish take" "hall_finish smaller" "hall_finish larger" "hall_finish lay"
+) do for /f "tokens=1-2" %%f in (%%s) do (
+    dxc -nologo -WX -O3 -HV 2021 -I src\shared -T cs_6_6 -E %%g_cs -Vn %%g_cs -Fh build\obj\%%g_cs.h src\5_play\%%f.hlsl >nul || exit /b 1
+)
 
 set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
 rem After a jump the review room works on several cores too: what swings is then worked out anew.

@@ -1,0 +1,55 @@
+/* hall_layout.h: what C hands to the shaders of the ray-traced stage, and where each value lies in it. It is written once, here, and both include it.
+ * In:     the names that vertex.h gives to the shaders' own types
+ * Out:    the set, its materials and lamps, and what is asked of one picture, as C fills them in and as the shaders read them
+ * Test:   tests/5_play/test_hall.c
+ *
+ * All of it is in the dance's axes: x to the audience's left, y up, z towards the audience; metres.
+ * In the constants (hall_frame) no value may cross from one row of 16 bytes into the next. What lies in buffers has no such rows. */
+#ifndef HALL_LAYOUT_H
+#define HALL_LAYOUT_H
+#include "vertex.h"
+
+/* What a ray may meet, by the InstanceID that it finds. Whatever joins the set later, as crowd and dancers, gets its own number here, after these. */
+#define HALL_SET 0
+#define HALL_DARK 1          /* the dark all round, so that no ray goes on for ever */
+#define HALL_KINDS 2
+
+/* And which of them it looks for: a bit for each, of the 8 that an instance has. */
+#define SEES_SET 1
+#define SEES_DARK 2          /* it throws no shadow */
+
+struct hall_frame {          /* one picture */
+    float3 eye;       float half_height;     /* of what is seen, 1 m before the eye, in m */
+    float3 right;     float shape;           /* width by height */
+    float3 up;        float haze_density;    /* so much of the light is scattered in a metre */
+    float3 forward;   float haze_forward;    /* how much of that goes on nearly the way it came, from 0 to 1 */
+    float3 haze_from; uint lamps;            /* the haze fills a box */
+    float3 haze_to;   uint seed;             /* another one gives other noise */
+    float3 sky;       uint first_sample;     /* sky: what a ray sees that meets nothing. first_sample: so many were gathered before */
+    uint samples;                            /* that this piece of work adds, for each pixel */
+    uint width, height;
+    uint unused;
+};
+
+struct hall_vertex { float3 at, normal; float2 uv; };
+#define NO_TEXTURE -1
+struct hall_material {
+    int colors, made_of, normals, screen;    /* textures, or NO_TEXTURE. made_of: red says metal, green smooth, blue what shines by itself. screen: a picture that shines */
+    float3 color; float rough;               /* where there is no texture; rough below 0: made_of says it */
+    float3 glow;  float power;
+};
+struct hall_lamp {
+    float3 at;       float radius;
+    float3 way;      float cos_half;         /* of the angle that it opens by; below -1 it shines to all sides */
+    float3 strength; float edge;             /* strength: W/sr of each color. edge: 1 by the width of the soft edge of its cone */
+    float mirrored;                          /* 0: it is not seen in the floor, or it would be a white blob there */
+    float3 unused;
+};
+
+/* What the shaders ask for as t0 and so on, u0, b0 and b1. */
+#define HALL_ROOTS "RootFlags(CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED), CBV(b0), RootConstants(num32BitConstants=6, b1), " \
+                   "SRV(t0), SRV(t1), SRV(t2), SRV(t3), SRV(t4), SRV(t5), SRV(t6), UAV(u0), " \
+                   "StaticSampler(s0, filter=FILTER_MIN_MAG_MIP_LINEAR), " \
+                   "StaticSampler(s1, filter=FILTER_MIN_MAG_MIP_LINEAR, addressU=TEXTURE_ADDRESS_CLAMP, addressV=TEXTURE_ADDRESS_CLAMP)"
+struct hall_finish { uint width, height, from, to, glows, unused; };    /* from, to: numbers of pictures in the heap; glows: how many sizes of glow there are */
+#endif

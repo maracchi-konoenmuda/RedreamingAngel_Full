@@ -1,6 +1,6 @@
 # 5_play: the review room
 
-- **In:** the dance's text file from `dances/`, the files of the three, of their Moonlit outfits and of their dance in both, of a further outfit that has none, the song and the rehearsal video from `data/` (of the other private files only whether they are there), keys and mouse
+- **In:** the dance's text file from `dances/`, the files of the three, of their Moonlit outfits and of their dance in both, of a further outfit that has none, the song, the rehearsal video and the files of the ray-traced stage from `data/` (of the other private files only whether they are there), keys and mouse
 - **Out:** the window and the song; in a hidden run, text and pictures
 
 The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and once more if the picture had to wait for the rehearsal video after a jump. In the dance the pose of each of the three follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Only who is [driven](#driving) goes on from step to step, and so does what swings live. Without sound, a timer goes on from that moment; in slow motion too, as the song is silent then.
@@ -34,6 +34,16 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `dent.c` | lays the points of a chest and of the clothes on it as that says, and which way they face |
 | `shadow.hlsl`, `shadow.hlsli` | how far everything is from the light, and so where the light does not reach |
 | `disc.hlsli` | places spread evenly over a disc, for the soft edges of shadows and of the hair's shade on a face |
+| `hall.c` | the ray-traced stage beside the plain floor: which of the two is seen, reading it at the first F8, and why there is none; [more on it below](#the-ray-traced-stage) |
+| `hall_set.c`, `hall_list.h` | puts the hall together: which part stands where, what it is made of, which picture lies on which screen |
+| `hall_part.c`, `hall_text.c` | reads one part of the set, an `.obj`, and turns it into the dance's axes |
+| `hall_rig.c` | reads where the game has the lamps and speakers of its stage, and turns them too |
+| `hall_lamps.c` | puts up all lamps: the game's, and ours |
+| `hall_pictures.c` | reads the hall's textures, and makes their smaller sizes |
+| `hall_draw.c` | has the graphics card draw the hall, and gathers samples while nothing changes |
+| `hall_trace.hlsl` | the ways of the light, for each pixel; with `hall.hlsli`, which holds chance and rays, `hall_surface.hlsli`, what surfaces do with light, and `hall_haze.hlsli`, how the beams are seen |
+| `hall_finish.hlsl` | from light to a picture: its glow, and the colors of the screen |
+| `hall_layout.h` | what C hands to the shaders of the hall. Both read it |
 | `glow.c`, `glow.hlsl` | spreads the light of what glows over the air around it |
 | `look.hlsl` | the drawn look of bodies, hair and clothes, and the outlines |
 | `face.hlsl` | the drawn look of faces and eyes: a map says where the light goes as the head turns; the shadow of the hair, the line and the bright spot of the nose |
@@ -44,7 +54,8 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `marks.c`, `marks.hlsl` | tells where everything is: the numbers, the center line, the front edge and the back wall. They are drawn before the dancers, and so never hide one |
 | `axes.c`, `axes.hlsl` | the ball in the upper right corner with the axes x, y and z |
 | `words.c`, `words.hlsl` | words over the picture: what is wrong with the private files, the list of keys, and what a screenshot says of itself |
-| `shutter.c` | takes a screenshot when F12 is pressed, and says for a moment where it is |
+| `shutter.c` | takes a screenshot when F12 is pressed, and says where it is |
+| `notice.c` | a few words in the corner that go away by themselves |
 | `screenshot.c` | saves what is seen as a `.png` under a name of its own, and says what stands in its corner |
 | `panel.hlsli` | what the shaders of the words and of the timeline share |
 | `timeline.c`, `timeline.hlsl` | the timeline along the bottom, and which moment lies under the mouse |
@@ -57,6 +68,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `gpu_pipeline.c` | what a shader is given, and how what it draws comes into the picture: what hides what |
 | `gpu_pictures.c` | the pictures that are drawn onto, and changing their size |
 | `gpu_video.c` | the video's frame in the graphics card's memory |
+| `gpu_rays.c` | what drawing by rays needs of Direct3D: shapes that a ray can meet, programs that send rays, and what these write |
 | `gpu_file.c` | a picture as a file |
 | `script.c` | plays the script of a hidden run |
 | `report.c` | writes down what is shown, or why the program stops |
@@ -68,7 +80,7 @@ All keys and mouse moves stand in one table, `KEYS` in `controls.c`. A new key n
 
 ## The steps of a picture
 
-`STEPS` in `picture.c` lists them. The pictures that a step names are made ready for it by `gpu_pictures.c`: nothing else changes their state. A new step needs one line in the list. A new picture to draw onto needs:
+`ON_PLAIN_FLOOR` in `picture.c` lists them, and `IN_HALL` the few of the ray-traced stage. The pictures that a step names are made ready for it by `gpu_pictures.c`: nothing else changes their state. A new step needs one line in the list. A new picture to draw onto needs:
 
 - its bit in `enum gpu_picture` of `gpu.h`, before `GPU_GLOW`, whose sizes take the last bits;
 - its name in the list at the top of `gpu_pictures.c`, in the same place (the build stops if the two differ), and its line in `KINDS` there; if it holds no colors, `has_no_colors` names it too;
@@ -80,6 +92,19 @@ All keys and mouse moves stand in one table, `KEYS` in `controls.c`. A new key n
 - **Edges** are drawn with four samples for each pixel. Timeline and writing come after they are put together, and stay as sharp as they are. A graphics card that cannot do this is told of at the start.
 
 - **The dance** is drawn at the size of its part of the window. What goes into the window goes to one place there, which the list names for each step: the dance and its glow to the dance's half, the video to its own, timeline and writing all over it.
+
+## The ray-traced stage
+
+A concert hall, whose light is traced by rays ([ADR 0012](../../docs/adr/0012-a-second-stage-by-rays.md)). Nothing of it is read before the first F8, so who never presses it waits for nothing.
+
+- **Reading.** Its files lie in `16_stage/` in the folder of the private files. A thread reads them while the dance goes on; then the graphics card takes over one piece for each picture. Hidden runs wait until all is there; with `card real` they go on, as the window does.
+- **Axes.** Everything is turned into the dance's axes once, while it is read: `hall_part.c` does so for places and normals, `hall_rig.c` for lamps and speakers. After that nobody has to think of other axes. The floor of the game's files lies at 3.31 m, `GAME_FLOOR`; ours is at 0.
+- **The set** is in one list of vertices and triangles, with a material for each triangle. A ray finds the kind of what it met, `HALL_SET` or `HALL_DARK`, and by it the first triangle of that kind. What is to stand in the hall besides gets its own kind in `hall_layout.h`, its own files, and its line in `put_up` of `hall_draw.c`.
+- **Samples.** Each picture adds 4 to each pixel until there are 4096; from then on the card rests. `hall_draw` holds what is seen against the picture before: camera and size. If anything of it changes, it begins anew. So whatever comes to move in the hall has to be in `struct hall_frame`.
+- **The big screen** shows the picture that the word `big-screen` of the dance's text names, in whatever shape it has; without that word, the stage's own pattern.
+- **Trouble** takes nothing with it: `hall.c` says why in the window, and the plain floor goes on. The next F8 tries again.
+
+The hall's shaders are compiled by `dxc`, all others by `fxc`; `build.cmd` has a list for each.
 
 ## The rehearsal video
 
@@ -157,7 +182,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `size 800 600` | gives the window another size |
 | `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
 | `card none`, `card real` | there is no sound card; the computer's own plays |
-| `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, the rehearsal video, whether the list of keys is shown, whether the markings are, and whether the clothes' colors are the cleaned ones |
+| `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, the rehearsal video, whether the list of keys is shown, whether the markings are, whether the clothes' colors are the cleaned ones, and which stage is seen |
 | `feet` | writes down of each who is driven what she does, where the balls of her feet are, whether each is `planted` or `lifted`, which way she `faces`: 0 degrees is towards the audience, 90 towards its left; and where her `hips` are |
 | `swing` | writes down of each dancer, for each bone that has settings for swinging, how much of her clips leaves it to swing, from 0 to 1, and from where to where on the stage it lies, in metres |
 | `chests` | writes down of each dancer whose chest gives way by how much it does, from 0 to 1, and the how manieth it was to be worked out in what she wears, 0 if it is not there yet: `chest Eldreda gives 1.000 done as number 1` |
@@ -172,7 +197,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 
 Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `Shift`, `Ctrl`, `Space`, `,`, `.`, `-`, `=`, every capital letter and digit, and `F1` to `F24`.
 
-`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `clock` (only with `card real`: the computer's, in seconds), `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, or, when she is driven, `walks`, `runs`, `sprints`, `stops` or `turns`; where her hips are, in metres, and whether she `wears` `default` or `Moonlit`, or a further outfit by its own name), `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there), `video` (`shown` with the `frame` of the moment, counted from 0 at the video's own rate; `hidden`; or `none`, if there is none that can be used), `keys` and `markings` (each `shown` or `hidden`); for each `feet` a line for each who is driven; for each `swing` a line for each bone that has settings for swinging; for each `chests` a line for each dancer whose chest gives way in what she wears; `no memory for how a chest gives way` with her name in the game and her outfit's, if there is none; for each `keys` a line for each key; for each `numbers` a line for each number that is seen, with its middle, its width and the height of its letters, in pixels; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each F12 `screenshot says` with the words in its corner, if it has any, and `notice` with what the window says of it; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
+`shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `clock` (only with `card real`: the computer's, in seconds), `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, or, when she is driven, `walks`, `runs`, `sprints`, `stops` or `turns`; where her hips are, in metres, and whether she `wears` `default` or `Moonlit`, or a further outfit by its own name), `view` (`plain floor`, or `ray-traced stage` with how many samples each pixel of the last picture had), `no ray-traced stage` with the reason, if F8 found none, `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there), `video` (`shown` with the `frame` of the moment, counted from 0 at the video's own rate; `hidden`; or `none`, if there is none that can be used), `keys` and `markings` (each `shown` or `hidden`); for each `feet` a line for each who is driven; for each `swing` a line for each bone that has settings for swinging; for each `chests` a line for each dancer whose chest gives way in what she wears; `no memory for how a chest gives way` with her name in the game and her outfit's, if there is none; for each `keys` a line for each key; for each `numbers` a line for each number that is seen, with its middle, its width and the height of its letters, in pixels; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each F12 `screenshot says` with the words in its corner, if it has any; `notice` with what the window says for a moment, of a screenshot or of the ray-traced stage; for each `times` the four lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
 
 ## Measuring
 
