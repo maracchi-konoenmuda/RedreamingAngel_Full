@@ -6,7 +6,13 @@
 #include "result.h"
 
 enum tool { READ, CARRY, CHANGE, WEIGH, CLEAR, SWING, JOIN, TOOLS };
-enum { MOST_OF_A_SECTION = 10, MOST_STEPS = MOST_SECTIONS * (MOST_OF_A_SECTION + 1), MOST_SAID = 1024 };
+enum {
+    MOST_STRETCHES = 2 * MOST_READINGS + MOST_SECTIONS,    /* that are carried over in a whole dance: a new one begins only with a line "reading", after a line "better-than-read" or with a section */
+    MOST_OF_A_SECTION = 10,                                /* steps, with one stretch */
+    MOST_OF_A_STRETCH = 3,                                 /* carry, weigh, clear: once more for each further stretch */
+    MOST_STEPS = MOST_SECTIONS * (MOST_OF_A_SECTION + 1) + MOST_OF_A_STRETCH * MOST_STRETCHES,
+    MOST_SAID = 4096                                       /* letters: some 25 lines on what stays; more are cut off */
+};
 
 /* Sections that are made together, from the first of them to the last; mostly it is one. */
 struct tied { int first, last; };
@@ -16,10 +22,11 @@ struct step {
     int section;                             /* the first of those that are made together */
     int last_section;
     struct frames frames;                    /* of the timeline; its last before its first: those of the section */
-    bool where_carried;                      /* instead of these: where the section was carried over at last */
+    int stretch;                             /* of carry: which of the stretches it carries over, from 0 on */
+    bool where_carried;                      /* instead of the frames: where that stretch was carried over at last */
     bool chest, earlier, inside;             /* options of clear, carry and join */
     bool across;                             /* over more than one section */
-    bool goes_on;                            /* carries over the section after one that was carried over just before, and made together with it */
+    bool goes_on;                            /* carries on the stretch of the carry before it, with the next section, made together with it */
     bool kept;                               /* what comes out is needed later on, as the next step changes it */
 };
 struct plan { int count; bool begins_kept; struct step steps[MOST_STEPS]; char says[MOST_SECTIONS][MOST_SAID]; };    /* says: of each section what stays, and why; "" if nothing does. begins_kept: the first step already changes what the run begins with */

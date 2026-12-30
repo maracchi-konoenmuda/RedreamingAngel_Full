@@ -103,6 +103,11 @@ static void words_and_lids(void)
     check(is(ELDREDA, 335, AA, 0.5) && is(ELDREDA, 325, AA, 0), "the mouth forms the words of the movement, in their frames");
     check(is(ELDREDA, 335, UP, 0.64) && is(ELDREDA, 325, UP, 0.8), "and of the smile's corners so much is left as is said, by how wide it is open");
     check(is(ELDREDA, 200, CLOSED, 0.12), "no face shuts the eyes further than is said");
+    int code = put_faces(GLOBAL "part 0-749\nwords 0.5\ndancer Eldreda\nface 0 Happy\ndancer Lindverne\nwords 0.25\nface 0 Happy\ndancer Dracaene\nwords 1\nface 0 Happy\n", ALL_OF_IT, "softly");
+    check(code == 0 && is(ELDREDA, 335, AA, 0.25) && is(ELDREDA, 335, UP, 0.72), "all of a part can sing with smaller mouths, and more is left of their smiles");
+    check(is(LINDVERNE, 335, AA, 0.125) && is(LINDVERNE, 335, UP, 0.76) && is(DRACAENE, 335, AA, 0.5) && is(DRACAENE, 335, UP, 0.64), "and each dancer as much as is said below her");
+    put_faces(GLOBAL "part 0-749\ndancer Eldreda\nwords\nface 0 Happy\n" OTHERS, ALL_OF_IT, "sings_alone");
+    check(is(ELDREDA, 335, AA, 0.5) && is(LINDVERNE, 335, AA, 0), "one can sing alone");
 }
 
 static void how_moments_are_counted(void)
@@ -218,6 +223,7 @@ static void what_is_refused(void)
         { "part 0-749\ndancer Eldreda\nfaces 3 Happy\n", "\"faces\"", "and so is a word that is not known" },
         { "part 0-749\ndancer Nobody\n", "line 2", "a dancer that is not there" },
         { "part 0-749\ndancer Eldreda\nface 200 Happy\nface 100 Shy\n", "line 4", "faces that do not stand in the order of time" },
+        { "part 0-749\nwords 1.5\n", "line 2", "words that are larger than they are sung" },
         { "part 0-749\ndancer Eldreda\nface 0 Furious\n" OTHERS, "\"Furious\"", "a face that she does not have" },
         { "part 0-749\ndancer Eldreda\nface 0 Happy\n", "Lindverne", "and a dancer without any" },
         { "part 0-749\ndancer Eldreda\nface 0 Shy\n" OTHERS "part 100-199\ninto-after 10\ndancer Eldreda\nface 0 Happy\n" OTHERS "part 200-299\nfrom-before 10\ndancer Eldreda\nface 0 Happy\n" OTHERS,

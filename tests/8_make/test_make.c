@@ -47,7 +47,10 @@ static int play(const char *name, int count, char **word)
             reading ? " by " : "", reading && strrchr(reading, '\\') ? strrchr(reading, '\\') + 1 : "", word[count - 1], getenv("DANCE_IS_PASSED_ON") ? "" : " kept");
     fclose(list);
     read_all(HERE "\\fails.txt", fails, sizeof fails);
-    printf("%s: frames %s\n  what %s did\n  and more\n  and more\n  and more\n", word[count - 1], !strcmp(name, "carry") ? "110 to 230" : "0 to 0", name);
+    int first = 100, last = 240;
+    if (frames) sscanf(frames, "%d-%d", &first, &last);
+    if (!strcmp(name, "carry")) { first += 10; last -= 10; } else first = last = 0;    /* the real one may come in later, too, and go out earlier */
+    printf("%s: frames %d to %d\n  what %s did\n  and more\n  and more\n  and more\n", word[count - 1], first, last, name);
     for (int i = 0; i < _countof(MATTERS); i++) printf("  %s\n", MATTERS[i]);
     if (!strcmp(name, "check")) { note_against(option_of(count, word, "--against")); printf("nothing new   Soles: 4 known\n2 NEW FAULTS  Jumps\n    at frame 7\nThere are new faults: look at these places. 4 known from the other dance\n"); return !strcmp(fails, name) ? 3 : 1; }
     if (!into) return 0;
@@ -204,6 +207,55 @@ static void better_than_read(void)
     write_text(USUAL, "clips c\n");
 }
 
+/* Between frames that are better than their reading several stretches may be left that are long enough. */
+static void several_stretches(void)
+{
+    char text[1 << 14];
+    sprintf_s(text, sizeof text, "%sbetter-than-read 340-379\n", USUAL);
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("Two") == 0 && !strcmp(list, "carry 240-339 earlier [Two]\ncarry 380-479 earlier [Two]\nweigh 250-329 [Two]\nweigh 390-469 [Two]\nclear 250-329 chest [Two]\nclear 390-469 chest [Two]\n"
+                                            "clear [Two]\nswing [Two]\nclear [Two]\njoin inside [Two] kept\ncheck [Two] kept\n"),
+          "every stretch that is not better than its reading is carried over, one after the other, and weight and chest go only over these");
+    check(strstr(said, "from 340 to 379: the dance's text calls") && !strstr(said, "from 240") && !strstr(said, "from 380"), "only what lies between them stays, and it says so");
+    sprintf_s(text, sizeof text, "%sbetter-than-read 150-300\nbetter-than-read 330-379\nchange 200-300 all body turn 5\n", USUAL);
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("Two") == 0 && !strcmp(list, "carry 0-149 earlier [One]\ncarry 380-479 earlier [One] kept\nchange 0-479 [One]\nweigh 0-479 [One]\nclear 10-139 chest [One]\nclear 390-469 chest [One]\n"
+                                            "clear 0-479 [One]\nswing 0-479 [One]\nclear 0-479 [One]\njoin 0-479 inside [One] kept\ncheck [One] kept\ncheck [Two] kept\n"),
+          "in sections that a line ties together too, and the dance that is kept for the changes is what the last one left");
+    check(strstr(said, "from 301 to 329: to carry something over takes 100 frames") != NULL, "what is too short between them stays, and it says so");
+    sprintf_s(text, sizeof text, "%sbetter-than-read 0-239\nbetter-than-read 350-379\nchange 200-300 all body turn 5\nchange 460-490 all body turn 5\n", "section 1-2 open One\nsection 3-4 open Two\nsection 5-6 open Three\nreading 0-719 0 r o\n");
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("One") == 0 && strstr(list, "carry 240-349 earlier [One]\ncarry 380-719 earlier [One] kept\n") == list, "one that goes on into the next section is asked for by its frames");
+    sprintf_s(text, sizeof text, "%sbetter-than-read 150-239\nchange 200-300 all body turn 5\n", USUAL);
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("Two") == 0 && strstr(list, "carry 0-149 earlier [One]\ncarry earlier [Two] kept\nchange 0-479 [One]\nweigh 0-479 [One]\nclear 10-139 chest [One]\nclear 110-230 chest [One]\n") == list,
+          "one that is all of a section is asked for by its name, as if it were made alone: so it may come in later, and go out earlier");
+    write_text(USUAL, "clips c\n");
+}
+
+/* Frames in the middle of a section that no reading is of, or too short a one. */
+static void gap_between_readings(void)
+{
+    static const char SECTIONS[] = "section 1-2 open One\nsection 3-4 open Two\nreading 0-345 0 r o\nreading 350-370 0 r o\nreading 376-400 0 r o\nreading 401-479 0 r o\n";
+    static const char AFTER[] = "weigh 250-335 [Two]\nweigh 386-469 [Two]\nclear 250-335 chest [Two]\nclear 386-469 chest [Two]\nclear [Two]\nswing [Two]\nclear [Two]\njoin inside [Two] kept\ncheck [Two] kept\n";
+    char steps[1 << 12];
+    write_text(SECTIONS, "clips c\n");
+    clear_results();
+    sprintf_s(steps, sizeof steps, "carry 240-345 earlier [Two]\ncarry 376-479 earlier [Two]\n%s", AFTER);
+    check(make("Two") == 0 && !strcmp(list, steps), "what was read before a gap and what was read after it are both carried over");
+    check(strstr(said, "from 346 to 375: no reading is of these, or too short a one") != NULL, "the gap stays, and it says so");
+    clear_results();
+    check(make("--by-reading Two") == 0 && !strcmp(list, steps), "by the reading alone too");
+    clear_results();
+    sprintf_s(steps, sizeof steps, "read [Two] kept\ncarry 240-345 by Two, made anew, read again [Two]\ncarry 376-479 by Two, made anew, read again [Two]\n%s", AFTER);
+    check(make("--read Two") == 0 && !strcmp(list, steps), "and if the video is read anew, which is done once for both");
+    write_text(USUAL, "clips c\n");
+}
+
 /* Some frames of an accepted section that the owner has opened again. Three is accepted, from 480 to 719. */
 static void opened_again(void)
 {
@@ -230,7 +282,7 @@ static void opened_again(void)
 /* A line that reaches over a border can be carried out only if both sections are made anew together. */
 static void tied_together(void)
 {
-    static const char TIED[] = "carry 0-479 earlier [One] kept\nchange 0-479 [One]\nweigh 0-479 [One]\nclear 110-230 chest [One]\nswing 0-479 [One]\nclear 0-479 [One]\njoin 0-479 inside [One] kept\ncheck [One] kept\ncheck [Two] kept\n";
+    static const char TIED[] = "carry 0-479 earlier [One] kept\nchange 0-479 [One]\nweigh 0-479 [One]\nclear 10-469 chest [One]\nswing 0-479 [One]\nclear 0-479 [One]\njoin 0-479 inside [One] kept\ncheck [One] kept\ncheck [Two] kept\n";
     char text[1 << 14];
     sprintf_s(text, sizeof text, "%schange 200-300 all body turn 5\n", USUAL);
     write_text(text, "clips c\n");
@@ -316,6 +368,8 @@ int main(int count, char **word)
     all_of_them();
     reading_anew();
     better_than_read();
+    several_stretches();
+    gap_between_readings();
     opened_again();
     tied_together();
     what_others_left();
