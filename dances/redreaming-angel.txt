@@ -2771,7 +2771,7 @@ change     4862-5072  all        chest,head,arms counter tilt 0.4 turn 1.4 comes
 change     4960-5108  all        arms       curve 0.17 comes 12 goes 12
 change     4966-5076  all        hands      drag 9 comes 10 goes 10
 # On the way up both arms swing past her side, as the dancer's; and the fists reach the cheeks with the dancers'.
-change     5068-5096  Eldreda    arms       place left 0.12 comes 12 goes 14
+change     5075-5098  Eldreda    arms       place left 0.12 front 0.02 comes 9 goes 14
 change     5088-5120  Eldreda    arms       earlier 2 at 5104
 change     5088-5120  Eldreda    hands      earlier 2 at 5104
 change     5088-5120  Dracaene   arms       earlier 2 at 5104
