@@ -933,7 +933,7 @@ change     2440-2840  Eldreda    body       place front 0.15 comes 60 goes 50
 # Lindverne's feet by the dancer's shoes, not by the hems of her wide black trousers: the left one slides in, lands across the right one, her weight over it;
 # the back toes stay down, heel up, until 2380; then the left one slides in along the floor again.
 change     2262-2470  Lindverne  hips       place left 0.12 comes 44 goes 60
-change     2380-2510  Lindverne  right-leg  place left 0.19 back 0.09 comes 18 goes 14
+change     2362-2510  Lindverne  right-leg  place left 0.10 back 0.09 comes 20 goes 14
 # While all glide to the right the free foot stays on the floor and is drawn in slowly, up to the heel of the other one, and then crosses in the same one arc.
 # No foot is bent on its shin further than feet go: Lindverne's by 47 degrees at most, as at 2236, and Dracaene's as at 2238. A foot that lies turned out gets that from the hip too.
 # Lindverne's left foot is turned out before the glide begins, as her dancer's is from 2206 on, and stays so; it comes to right behind the right heel at 2284, and only then the heel lifts.
@@ -967,9 +967,11 @@ change     2264-2314  Eldreda    right-leg  place down 0.10 comes 16 goes 26
 change     2254-2288  Eldreda    right-leg  step 2256-2284 up 0
 # Lindverne's next step ends as far from her other foot as her dancer's.
 change     2412-2488  Lindverne  left-leg   place left 0.09 back 0.07 comes 25 goes 22
-change     2460-2510  Lindverne  left-leg   place left 0.05 comes 14 goes 16
+change     2460-2510  Lindverne  left-leg   place left 0.07 comes 14 goes 16
 change     2410-2462  Lindverne  left-leg   step 2413-2459 up -0.02 back 0.06
-change     2404-2510  Lindverne  hips       place left 0.07 comes 34 goes 30
+change     2404-2510  Lindverne  hips       place left 0.03 comes 34 goes 30
+# Her feet stand closer than her hips are wide, and her left knee leans in to the right one, as her dancer's.
+change     2424-2502  Lindverne  left-leg   turn 10 up comes 24 goes 18
 change     2346-2440  Lindverne  hips       place back 0.15 comes 30 goes 30
 # One wave through Lindverne's whole body, as her dancer's: she gathers and sits back over her heels; the head shoots forward while the hips still wait; she drops into her knees;
 # and then hips, chest and lifted chin are pushed out and up together, over the balls of her feet. Two pushes, the first one held back, and no way back between them.
