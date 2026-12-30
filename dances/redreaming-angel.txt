@@ -1910,6 +1910,11 @@ change     3670-3704  all        right-hand palm front fingers up+up+front comes
 # The left fist lies loose at the collarbone, elbow down.
 change     3622-3680  Lindverne,Dracaene left-hand  palm own-back fingers up+own-right comes 10 goes 12
 change     3622-3680  Lindverne,Dracaene left-hand  fingers fist37 comes 10 goes 12
+# Eldreda's arms set off sooner.
+change     3334-3366  Eldreda    arms       place up 0.075 front 0.10 comes 14 goes 17
+# Lindverne's right arm swings across long and level, the hand in line with it.
+change     3484-3512  Lindverne  right-arm  place up 0.07 front 0.16 comes 12 goes 13
+change     3486-3514  Lindverne  right-hand bend palm 12 thumb 0 out 85 comes 8 goes 10
 # The chest answers the hips; the ways of the hands bow, and the hands hang back behind them, but where they point or are clasped.
 change     3330-3698  all        chest,head,arms counter tilt 0.35 turn 1.35 comes 16 goes 14
 change     3330-3546  all        hands      drag 15 comes 12 goes 12
