@@ -1307,7 +1307,7 @@ change     2722-2750  Dracaene   right-arm  place down 0.07 back 0.05 left 0.03 
 change     2918-2966  all        right-arm  later 5 at 2938
 # She aims past her face: Lindverne's and Dracaene's hands stand before it from the landing on, as bars 33 to 36 have them from 3009 on; Eldreda's arm goes further out, clear of her horn.
 change     2948-3038  Lindverne          right-arm   place right 0.16 up 0.115 comes 12 goes 12
-change     2948-3044  Dracaene           right-arm   place left 0.03 up 0.08 comes 12 goes 14
+change     2948-3044  Dracaene           right-arm   place left 0.025 up 0.075 comes 12 goes 14
 change     2948-3034  Eldreda    right-arm  place left 0.09 up 0.05 comes 14 goes 34
 # Dracaene aims from before her cheek and chin.
 # The sign on the crown: the thumb stands on the hair, the index finger straight up, before or beside the horns.
@@ -1528,12 +1528,15 @@ change     2944-3142  Lindverne  right-leg  place back 0.04 right 0.01 down 0.03
 change     3039-3061  Lindverne  right-leg  place up 0.10 front 0.10 right 0.02 comes 11 goes 11
 change     3063-3085  Lindverne  right-leg  place up 0.08 front 0.05 comes 11 goes 11
 change     3087-3109  Lindverne  right-leg  place up 0.09 front 0.06 comes 11 goes 11
-change     2944-3142  Dracaene   right-leg  place right 0.08 front 0.05 comes 20 goes 18
+change     2944-3116  Dracaene           right-leg   place right 0.08 front 0.05 comes 20 goes 18
 change     3116-3232  Lindverne  right-leg  place left 0.06 comes 14 goes 16
 # The wide stances: nobody sits deeper in her knees than the dancers, and Dracaene's feet are as far apart as her dancer's.
 change     3134-3246  Dracaene   right-leg  place left 0.05 comes 10 goes 14
 change     3142-3320  all        hips       place up 0.03 comes 14 goes 14
 change     3142-3188  Dracaene           hips        place up 0.07 left 0.035 back 0.03 comes 12 goes 14
+# Lindverne sinks into a wide lunge: her left foot lands further out and the hips stay between the feet.
+change     3128-3246  Lindverne          left-leg    place right 0.06 comes 12 goes 10
+change     3130-3248  Lindverne          hips        place right 0.03 comes 14 goes 18
 # Eldreda's back kick: the knees stay close, the shin folds up behind her.
 change     3225-3264  Eldreda    left-leg   place left 0.12 up 0.02 back 0.05 comes 12 goes 20
 change     3250-3286  Eldreda    left-leg   place left 0.08 comes 14 goes 14
@@ -1562,8 +1565,6 @@ change     3288-3318  Eldreda    right-foot roll heel 12 comes 13 goes 13
 # Arms. The L is aimed at the audience with a long arm, at the height of the eyes. It stands beside the face, so that she peeps past it; Eldreda's further out, beside her head.
 change     2946-3040  Eldreda    right-arm  turn -7 left comes 14 goes 16
 change     2946-3040  Eldreda    right-arm  turn 19 up comes 14 goes 16
-change     2946-3040  Dracaene   right-arm  turn -13 left comes 14 goes 16
-change     2946-3040  Dracaene   right-arm  turn 13 up comes 14 goes 16
 change     2946-3040  Lindverne  right-arm  turn -5 left comes 14 goes 16
 change     2946-3040  Lindverne  right-arm  turn 14 up comes 14 goes 16
 change     3006-3046  Eldreda    right-arm  place right 0.07 up 0.04 front 0.12 comes 22 goes 16
@@ -1589,7 +1590,9 @@ change     3172-3224  Eldreda            arms        place up 0.055 front 0.12 c
 change     3180-3208  Eldreda            right-arm   place up 0.09 comes 12 goes 12
 change     3186-3224  Eldreda            right-arm   turn 14 own-front comes 15 goes 12
 change     3174-3224  Lindverne  arms       place up 0.08 front 0.10 left 0.05 comes 16 goes 14
-change     3172-3224  Dracaene   arms       place up 0.07 front 0.06 left 0.04 comes 16 goes 14
+# The push to her own right: the left arm goes out long and low, away from the skirt, before the hands cross.
+change     3170-3208  Dracaene           left-arm    place left 0.17 down 0.06 back 0.08 comes 20 goes 16
+change     3192-3224  Dracaene           arms        place up 0.07 front 0.06 left 0.04 comes 14 goes 14
 # From the crossing over the head: above the brow and not across the eyes.
 change     3208-3256  Eldreda    right-arm  place up 0.13 back 0.03 comes 11 goes 22
 change     3208-3258  Lindverne  right-arm  place up 0.09 back 0.03 comes 12 goes 26
@@ -1600,7 +1603,8 @@ change     3208-3250  Dracaene           right-arm   place up 0.09 comes 10 goes
 change     3209-3256  Lindverne          left-arm    place up 0.10 front 0.03 comes 11 goes 16
 # Open arms and fists: a little higher, Eldreda's fists apart under the chin, the mouth free; Dracaene's right hand comes up before the belly.
 change     3248-3306  Lindverne,Dracaene  arms       place up 0.06 comes 16 goes 14
-change     3248-3316  Eldreda    arms       place up 0.035 comes 16 goes 14
+change     3248-3316  Eldreda            arms        place up 0.055 comes 24 goes 14
+change     3252-3316  Eldreda            right-arm   place left 0.115 comes 14 goes 14
 change     3282-3314  Eldreda            left-arm    place right 0.07 front 0.07 comes 11 goes 12
 change     3248-3276  Dracaene   right-arm  place right 0.06 up 0.03 front 0.06 comes 13 goes 12
 # The bow of Eldreda, from hips and chest with her face up, and all arms out to the audience, palms open; bars 37 to 40 take over from 3330 to 3350.
@@ -1615,9 +1619,9 @@ change     2942-3040  all        right-hand fingers ell comes 10 goes 12
 change     2944-3038  Lindverne  right-hand palm front fingers up+up+up+left comes 12 goes 14
 # The L leans outwards with the arm, as the dancers'.
 change     2944-3038  Eldreda,Dracaene right-hand palm front fingers up+up+left comes 12 goes 14
-change     3028-3132  all        hands      fingers point comes 14 goes 14
 # The right gun shows its back to the audience, the left one its palm. Each swings from the wrist: up at the chin, level as it is thrown out.
-change     3040-3126  all        right-hand palm back+right fingers up+up+right by 0.6 comes 14 goes 12
+change     3040-3126  Lindverne,Dracaene right-hand  palm back+right fingers up+up+right by 0.6 comes 14 goes 12
+change     3040-3126  Eldreda            right-hand  palm back+right fingers up by 0.85 comes 14 goes 12
 change     3040-3126  Lindverne,Dracaene left-hand palm front fingers up+up+right by 0.6 comes 14 goes 12
 change     3040-3126  Eldreda    left-hand  palm front fingers up by 0.6 comes 14 goes 12
 change     3036-3056  Lindverne,Dracaene right-hand palm back fingers right+right+up comes 9 goes 9
@@ -1628,7 +1632,7 @@ change     3044-3064  Lindverne,Dracaene left-hand palm front fingers right+righ
 change     3064-3084  Lindverne,Dracaene left-hand palm front fingers right+right+up comes 9 goes 9
 change     3084-3105  Lindverne,Dracaene left-hand palm front fingers right+right+up comes 9 goes 9
 change     3064-3086  Eldreda    right-hand palm back fingers right+up comes 9 goes 9
-change     3086-3109  Eldreda    right-hand palm back fingers right+right+up comes 9 goes 9
+change     3082-3103  Eldreda            right-hand  palm back fingers right+right+up comes 9 goes 9
 change     3108-3130  Eldreda    right-hand palm back fingers right+right+up comes 9 goes 9
 change     3070-3092  Eldreda    left-hand  palm front fingers up+right comes 9 goes 9
 change     3094-3116  Eldreda    left-hand  palm front fingers up+right comes 9 goes 9
@@ -1637,8 +1641,6 @@ change     3116-3178  Eldreda,Dracaene left-hand fingers loose comes 18 goes 14
 change     3116-3178  Lindverne  left-hand  fingers slack comes 18 goes 14
 change     3122-3172  Lindverne  left-hand  palm left+back fingers down+down+left by 0.7 comes 12 goes 12
 # Up into the sky; Eldreda and Lindverne point until about 3168, Dracaene closes the hand over her head before.
-change     3122-3182  Eldreda,Lindverne right-hand fingers ell comes 14 goes 14
-change     3122-3170  Dracaene   right-hand fingers ell comes 14 goes 14
 change     3130-3174  Eldreda,Lindverne right-hand palm front fingers up+up+left by 0.8 comes 10 goes 12
 change     3130-3164  Dracaene   right-hand palm front fingers left+up by 0.9 comes 10 goes 14
 # The fingers curl one after another, the little one first, and open again the same way.
@@ -1650,7 +1652,7 @@ change     3180-3226  Dracaene   right-hand fingers flat comes 14 goes 20
 change     3160-3254  Eldreda,Dracaene left-hand fingers flat comes 16 goes 14
 change     3160-3246  Lindverne  left-hand  fingers flat comes 16 goes 14
 change     3162-3224  Eldreda    left-hand  palm down+front+left fingers left+left+up comes 13 goes 8
-change     3166-3202  Dracaene   left-hand  palm left+front fingers left+up+up comes 13 goes 11
+change     3166-3202  Dracaene           left-hand   palm left+left+down fingers left+up+up comes 13 goes 11
 change     3192-3224  Dracaene   left-hand  palm front+front+down+left fingers up+up+left comes 13 goes 8
 change     3172-3219  Lindverne  left-hand  palm down+front fingers left+left+up comes 13 goes 9
 # The right hand stands upright, palm to the audience, as it comes down over the left.
@@ -3128,6 +3130,10 @@ change     3276-3316  Lindverne          left-hand   fingers fist37 comes 14 goe
 change     3276-3314  Dracaene           hands       fingers fist37 comes 14 goes 16
 change     3184-3224  Eldreda            right-hand  fingers flat comes 13 goes 14
 change     3206-3264  Eldreda,Dracaene   right-hand  fingers slack comes 13 goes 14
+# While they point the index finger is straight and the others stay folded, from the aim on: below the reading.
+change     3028-3178  Eldreda,Lindverne  right-hand  fingers ell comes 14 goes 14
+change     3028-3170  Dracaene           right-hand  fingers ell comes 14 goes 14
+change     3028-3127  all                left-hand   fingers ell comes 14 goes 12
 # Into Drop 1: down into the knees with the fists under the chin, and up out of it in one go, the arms flung open, into the kick of the game's clip.
 change     5143-5169  all        hips       place down 0.05 comes 13 goes 11
 # ---- end of bars 53 to 56 ----
@@ -3331,7 +3337,9 @@ change     3172-3328  Dracaene   hips       bounce 1.8 comes 14 goes 12
 change     3041-3063  Dracaene           right-leg   place up 0.04 right 0.07 front 0.06 comes 11 goes 11
 change     3063-3085  Dracaene           right-leg   place up 0.02 right 0.03 front 0.05 comes 11 goes 11
 change     3086-3108  Dracaene           right-leg   place up 0.04 right 0.05 front 0.05 comes 11 goes 11
-change     3110-3134  Dracaene           right-leg   place up 0.05 front 0.09 comes 11 goes 11
+# In the last kick all of it stands below the bounce: above it a leg that is stretched far out counts as one she stands on, and lifts the other foot where she lands.
+change     3098-3142  Dracaene           right-leg   place right 0.06 front 0.05 comes 18 goes 18
+change     3110-3134  Dracaene           right-leg   place up 0.03 front 0.06 comes 11 goes 11
 change     3041-3061  Lindverne          right-leg   place right 0.04 up 0.02 front 0.01 comes 10 goes 10
 change     3328-3456  Eldreda hips,legs bounce 1.2 hop 0.6 comes 26 goes 14
 change     3328-3456  Lindverne hips,legs bounce 1.6 hop 1 comes 26 goes 14
