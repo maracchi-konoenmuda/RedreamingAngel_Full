@@ -2712,7 +2712,6 @@ change     5098-5166  Dracaene   arms       place back 0.06 up 0.03 comes 14 goe
 change     5094-5114  Eldreda    left-arm   place own-left 0.05 comes 9 goes 9
 change     5094-5114  Eldreda    right-arm  place own-right 0.05 comes 9 goes 9
 # The crossed hands sink to the throat, open there at 5160, and go out and up beside the cheeks, not over the face.
-change     5144-5170  Eldreda,Lindverne arms   place down 0.03 comes 14 goes 8
 change     5158-5175  all        right-arm  place own-right 0.14 up 0.08 comes 9 goes 8
 change     5158-5175  all        left-arm   place own-left 0.12 up 0.08 comes 9 goes 8
 # Dracaene's hands lie under the jaw, her face free: wrists and elbows lower.
@@ -2745,7 +2744,7 @@ shape      low53 fingers 8 8 spread 7 thumb 30 10 8 8
 shape      half53 index 17 22 middle 27 31 ring 33 37 little 34 38 spread 3 thumb 25 21 15 15
 shape      soft53 index 8 10 middle 14 16 ring 18 20 little 18 20 spread 4 thumb 28 14 10 10
 shape      fold53 index 55 45 middle 58 48 ring 56 46 little 48 40 spread 4 thumb 20 25 20 20
-shape      chin53 index 30 40 middle 42 50 ring 50 56 little 54 60 spread 6 thumb 25 20 25 25
+shape      chin53 index 44 50 middle 52 56 ring 56 60 little 58 62 spread 4 thumb 22 25 25 25
 shape      roof53 index 6 10 middle 8 10 ring 9 12 little 8 12 spread 3 thumb 25 15 10 10
 change     4806-4890  Eldreda    hands      fingers half53 comes 14 goes 20
 change     4870-4990  Eldreda    right-hand fingers soft53 comes 20 goes 16
@@ -2834,8 +2833,11 @@ change     5074-5098  Lindverne  right-hand palm own-back+down fingers down+own-
 change     5089-5112  Lindverne  right-hand palm own-left+own-front+up fingers up+up+own-right comes 9 goes 11
 change     5100-5167  all        hands      fingers chin53 comes 14 goes 9
 change     5158-5175  all        hands      fingers low53 comes 8 goes 8
-change     5100-5168  all        right-hand palm up+up+own-left fingers own-right+own-right+up comes 14 goes 11
-change     5100-5168  all        left-hand  palm up+up+own-right fingers own-left+own-left+up comes 14 goes 11
+change     5100-5168  Eldreda    right-hand palm up+own-back fingers own-right+own-right+up comes 14 goes 11
+change     5100-5166  Lindverne  right-hand palm up+own-back fingers own-right+own-right+up by 0.75 comes 14 goes 11
+change     5100-5164  Dracaene   hands      bend back 55 in 30 comes 14 goes 10
+change     5100-5168  Eldreda    left-hand  palm up+own-back fingers own-left+own-left+up comes 14 goes 11
+change     5100-5166  Lindverne  left-hand  palm up+own-back fingers own-left+own-left+up by 0.75 comes 14 goes 11
 change     5159-5175  all        right-hand palm own-front fingers up comes 8 goes 8
 change     5159-5175  all        left-hand  palm own-front fingers up comes 8 goes 8
 # The hands close one finger after another, the little one first, and open the other way round.
