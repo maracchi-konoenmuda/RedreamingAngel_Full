@@ -3045,7 +3045,8 @@ change     5100-5167  all        hands      fingers chin53 comes 14 goes 9
 change     5158-5175  all        hands      fingers low53 comes 8 goes 8
 change     5100-5168  Eldreda    right-hand palm up+own-back fingers own-right+own-right+up comes 14 goes 11
 change     5100-5166  Lindverne  right-hand palm up+own-back fingers own-right+own-right+up by 0.75 comes 14 goes 11
-change     5100-5164  Dracaene   hands      bend back 55 in 30 comes 14 goes 10
+change     5100-5162  Dracaene   right-hand palm up+up+own-back fingers own-right+up by 0.6 comes 14 goes 9
+change     5100-5162  Dracaene   left-hand  palm up+up+own-back fingers own-left+up by 0.6 comes 14 goes 9
 change     5100-5168  Eldreda    left-hand  palm up+own-back fingers own-left+own-left+up comes 14 goes 11
 change     5100-5166  Lindverne  left-hand  palm up+own-back fingers own-left+own-left+up by 0.75 comes 14 goes 11
 change     5159-5175  all        right-hand palm own-front fingers up comes 8 goes 8
