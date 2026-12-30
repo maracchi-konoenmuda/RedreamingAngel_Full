@@ -1154,7 +1154,7 @@ change     2628-2672  Dracaene   hips       place up 0.03 comes 18 goes 14
 change     2680-2768  Dracaene   hips       place up 0.02 comes 14 goes 14
 change     2758-2780  Dracaene   hips       place up 0.02 comes 10 goes 10
 # Crossing, Dracaene keeps a hand more room from Lindverne, and Eldreda passes a hand further in front.
-change     2778-2812  Dracaene   hips       place right 0.05 comes 14 goes 12
+change     2756-2810  Dracaene   body       place right 0.17 comes 18 goes 20
 change     2784-2828  Eldreda    hips       place front 0.075 comes 14 goes 14
 change     2780-2812  Dracaene   hips       place up 0.07 comes 16 goes 14
 change     2866-2932  Dracaene   hips       place up 0.03 comes 16 goes 14
@@ -1270,8 +1270,8 @@ change     2722-2750  Dracaene   right-arm  place down 0.07 back 0.05 left 0.03 
 # With her last dip the arm stays folded, and shoots up out of it together with the hop.
 change     2918-2966  all        right-arm  later 5 at 2938
 # She aims past her face: Lindverne's and Dracaene's hands stand before it from the landing on, as bars 33 to 36 have them from 3009 on; Eldreda's arm goes further out, clear of her horn.
-change     2948-3009  Lindverne  right-arm  place right 0.10 down 0.02 comes 12 goes 24
-change     2948-3009  Dracaene   right-arm  place right 0.07 up 0.06 comes 12 goes 24
+change     2948-3009  Lindverne  right-arm  place right 0.15 up 0.11 comes 12 goes 24
+change     2948-3009  Dracaene   right-arm  place left 0.02 up 0.10 comes 12 goes 24
 change     2948-3034  Eldreda    right-arm  place left 0.09 up 0.05 comes 14 goes 34
 # The sign on the crown: the thumb stands on the hair, the index finger straight up, before or beside the horns.
 change     2896-2949  Eldreda    right-arm  place right 0.02 up -0.05 comes 15 goes 10
@@ -1445,8 +1445,8 @@ change     2946-3040  Dracaene   right-arm  turn -13 left comes 14 goes 16
 change     2946-3040  Dracaene   right-arm  turn 13 up comes 14 goes 16
 change     2946-3040  Lindverne  right-arm  turn -5 left comes 14 goes 16
 change     2946-3040  Lindverne  right-arm  turn 14 up comes 14 goes 16
-change     2985-3038  Lindverne  right-arm  place right 0.10 down 0.02 comes 24 goes 12
-change     2985-3038  Dracaene   right-arm  place right 0.07 up 0.06 comes 24 goes 12
+change     2985-3038  Lindverne  right-arm  place right 0.17 up 0.115 comes 24 goes 12
+change     2985-3038  Dracaene   right-arm  place left 0.02 up 0.10 comes 24 goes 12
 change     3006-3046  Eldreda    right-arm  place right 0.07 down 0.06 front 0.16 comes 22 goes 16
 # The left hand rests at the back of the waist while she aims; the video hides it behind her, and the reading had it wave about there.
 change     2946-3038  Dracaene   left-arm   take 2946-3038 from Eldreda comes 16 goes 20
@@ -1481,7 +1481,7 @@ change     3194-3222  Dracaene   arms       place front 0.08 up 0.03 comes 11 go
 # "Stop, no further": the crossed hands push away before the ribs and not before the belly, one hand upright; Dracaene's under her chin.
 change     3184-3222  Eldreda    right-arm  place up 0.14 front 0.03 comes 14 goes 14
 change     3184-3222  Eldreda    left-arm   place up 0.09 front 0.07 left 0.07 comes 14 goes 14
-change     3184-3222  Lindverne  arms       place up 0.085 front 0.08 comes 14 goes 14
+change     3184-3222  Lindverne  arms       place down 0.055 front 0.10 comes 14 goes 14
 change     3184-3222  Dracaene   right-arm  place up 0.055 back 0.04 comes 14 goes 12
 change     3184-3222  Dracaene   left-arm   place up 0.05 left 0.03 comes 14 goes 14
 # One long line: the arm that is opened lies as high as the shoulder.
