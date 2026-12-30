@@ -59,12 +59,16 @@ static void feet_hop_along(void)
 {
     struct result r = bouncing("change 300-492 Eldreda hips,legs bounce 3.5 hop 1.2 comes 22 goes 22", "hop");
     enum { STAND = 372, STOOD = 418 };                               /* while both feet stood */
-    double down = 0, up = 1, aside = 0, heel_first = 0;
+    const double WHOLE_LEG = 0.8;                                    /* m, thigh and calf together */
+    double down = 0, up = 1, aside = 0, heel_first = 0, stretched = 1;
     for (int outfit = 0; outfit < 2; outfit++) for (int right = 0; right < 2; right++) {
         for (int k = 3; k <= 4; k++) {
             const int low = FIRST_LOW + k * BEAT;
             down = fmax(down, fabs(floor_under(&r, outfit, right, low)));
-            up = fmin(up, floor_under(&r, outfit, right, k == 3 ? low + BEAT / 2 : low - BEAT / 2));
+            const int top = k == 3 ? low + BEAT / 2 : low - BEAT / 2;
+            const struct posed p = at_frame(&r, ELDREDA, outfit, top);
+            up = fmin(up, floor_under(&r, outfit, right, top));
+            stretched = fmin(stretched, length_of(off(p.at[THIGH + right * RIGHT], p.at[FOOT + right * RIGHT])) / WHOLE_LEG);
         }
         for (int f = STAND; f <= STOOD; f++) {
             const struct place ball = went(&r, outfit, f, TOE + right * RIGHT), ankle = went(&r, outfit, f, FOOT + right * RIGHT);
@@ -75,6 +79,8 @@ static void feet_hop_along(void)
     if (down > 0.003 || up < 0.005 || aside > 0.0005 || heel_first < 0.005) printf("  low: %.4f m off the floor; high: %.4f; aside by %.4f; the heel goes up %.4f before the ball\n", down, up, aside, heel_first);
     check(down <= 0.003, "when her hips are low her shoes are on the floor");
     check(up >= 0.005, "and when they are high both are off it");
+    if (stretched < 0.975) printf("  her leg is %.3f of its length at the top\n", stretched);
+    check(stretched >= 0.975, "on legs that have pushed her off and are stretched");
     check(aside <= 0.0005, "over the spot where they stood");
     check(heel_first >= 0.005, "and the heel leaves it first");
     check(only_there(&r, ELDREDA, FIRST_LOW - BEAT / 2, GONE) && same_file(&r, &as_it_was, DRACAENE), "nobody else hops, and she only there");
