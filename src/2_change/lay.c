@@ -235,7 +235,7 @@ static bool lay_legs(struct change *c, const double *share, const struct vec *le
     static const double TOLD = 0.03;                 /* m; what is nearer than that to where it was asked for is there */
     const struct skeleton *s = &c->her->s;
     bool hips = change_asks(c, CHANGES_HIPS), legs[SIDES] = { change_asks(c, CHANGES_LEFT_FOOT), change_asks(c, CHANGES_RIGHT_FOOT) }, in_time = c->kind->feet == FEET_IN_TIME, *taken = room_for(c->count, sizeof *taken);
-    if ((!hips && !legs[LEFT] && !legs[RIGHT]) || (in_time && hips && legs[LEFT] && legs[RIGHT])) { free(taken); return true; }    /* nothing of them, or all of it at once, moves against the floor */
+    if ((!hips && !legs[LEFT] && !legs[RIGHT]) || (in_time && hips && legs[LEFT] && legs[RIGHT] && !c->ankles[LEFT] && !c->ankles[RIGHT])) { free(taken); return true; }    /* nothing of them, or all of it at once, moves against the floor, and the kind does not say where her feet are to be */
     struct foot_way was[SIDES], would[SIDES], to[SIDES];
     for (int side = 0; side < SIDES; side++) { foot_way_begin(&was[side], c->count); foot_way_begin(&would[side], c->count); foot_way_begin(&to[side], c->count); }
     see_feet(c, c->was, NULL, was);
