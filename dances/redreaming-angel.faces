@@ -485,9 +485,9 @@ dancer       Lindverne
   comes    14
   face     2961   merry
   face     2990   smiles
-  face     3030   basks
+  face     3030   content
   face     3052   merry
-  face     3088   smiles
+  face     3088   content
   comes    12
   face     3130   cheers
   comes    14
@@ -510,7 +510,7 @@ dancer       Lindverne
   face     3674   smiles
   face     3728   basks
   comes    12
-  face     3779   cheers
+  face     3762   cheers
   comes    14
   face     3834   smiles
   face     3874   amazed
@@ -519,9 +519,9 @@ dancer       Lindverne
   face     4002   merry
   face     4042   fond
   comes    12
-  face     4109   cheers
+  face     4096   cheers
   comes    14
-  face     4160   smiles
+  face     4152   merry
   comes    12
   face     4190   cheers
   comes    14
@@ -641,7 +641,7 @@ dancer       Lindverne
   face     4788   merry
   face     4828   smiles
   comes    12
-  face     4876   cheers
+  face     4876   content
   comes    14
   face     4914   smiles
   face     4956   merry
@@ -654,7 +654,6 @@ dancer       Lindverne
   face     5140   merry
   shut     4530-4548 7 9 12
   blink    4632 4756
-  shut-left 4888-4902 3 7 10
   blink    4966 5034
   shut     5119-5125 5 8 9
 dancer       Dracaene
