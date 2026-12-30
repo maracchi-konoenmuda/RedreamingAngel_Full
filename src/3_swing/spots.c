@@ -13,6 +13,7 @@ static const double ACROSS[] = { 0.25, 0.5, 0.75 };          /* of the way from 
 static const double DOWN[] = { 0.5, 1 };                     /* of a strip of a tight skirt: so far down there are spots */
 static const double OVER_FLOOR = 0.01;                       /* m; so much more than half its thickness */
 static const double ANY = 1e-4;                              /* of 1; a smaller share is none */
+static const double HARDLY = 3e-4;                           /* m; so little too near is not worth another push */
 static const double NO_WAY = 1e-6;                           /* m; so near to the middle of a body there is no way out */
 
 /* ---- Which there are ---- */
@@ -118,11 +119,13 @@ static double too_near(const struct piece *p, const struct body *b, const struct
     return b->from_thick + (b->to_thick - b->from_thick) * along + p->thick + p->how->off - *far;
 }
 
-void spots_push(struct hanging *h, const struct line *lines, const struct vec *at, const struct quat *round)
+static bool push(struct hanging *h, const struct line *lines, const struct vec *at, const struct quat *round, bool only_kept, double nearer)
 {
+    bool any = false;
     for (int k = 0; k < h->spot_count; k++) {
         const struct spot_on *s = &h->spots[k];
         const struct piece *of = &h->pieces[s->of];
+        if (only_kept && !of->kept) continue;
         if (s->down > 0) { tight_lift(h, s, lines + of->bodies.first, at, round); continue; }
         struct vec fixed = fixed_part(h, s, at, round);
         double square = 0, high = spot_at(h, s, fixed).y;
@@ -131,12 +134,16 @@ void spots_push(struct hanging *h, const struct line *lines, const struct vec *a
         for (int i = 0; i < s->count && high < s->lowest; i++) h->pieces[s->ends[i].piece].at.y += (s->lowest - high) * s->ends[i].share / square;
         for (int i = 0; i < of->bodies.count; i++) {
             struct vec out;
-            double far, missing = too_near(of, &h->body[of->bodies.first + i], &lines[of->bodies.first + i], spot_at(h, s, fixed), &out, &far) - s->deep[i];
+            double far, missing = too_near(of, &h->body[of->bodies.first + i], &lines[of->bodies.first + i], spot_at(h, s, fixed), &out, &far) - s->deep[i] - nearer;
             if (missing <= 0 || far < NO_WAY) continue;
+            any = any || missing > HARDLY;
             for (int e = 0; e < s->count; e++) { struct vec *end = &h->pieces[s->ends[e].piece].at; *end = plus_times(*end, out, missing / far * s->ends[e].share / square); }
         }
     }
+    return any;
 }
+void spots_push(struct hanging *h, const struct line *lines, const struct vec *at, const struct quat *round) { push(h, lines, at, round, false, 0); }
+bool spots_push_kept(struct hanging *h, const struct line *lines, const struct vec *at, const struct quat *round, double nearer) { return push(h, lines, at, round, true, nearer); }
 
 /* As she stands some of it lies in a body, and lower than it is thick over the floor. So deep it may always be: pushed out all the way, the back of a skirt stands off her in a bump. */
 static void note_as_she_stands(struct hanging *h, const struct standing *stands)
@@ -163,7 +170,7 @@ void spots_find(struct hanging *h, const struct standing *stands)
         bool goes_on = p->goes_on;
         if (p->how->lies == LIES_TIGHT || p->how->lies == LIES_ON_HER) continue;
         add_spot(h, i, 1, &(struct end){ i, 1 }, 0);
-        for (int k = 0; k < _countof(ALONG) && p->how->lies != LIES_STRAND; k++) add_spot(h, i, goes_on ? 2 : 1, (struct end[]){ { i, ALONG[k] }, { above, 1 - ALONG[k] } }, 0);
+        for (int k = 0; k < _countof(ALONG) && (p->how->lies != LIES_STRAND || p->kept); k++) add_spot(h, i, goes_on ? 2 : 1, (struct end[]){ { i, ALONG[k] }, { above, 1 - ALONG[k] } }, 0);
     }
     for (int i = 0; i < h->count; i++) {                     /* once for each skirt */
         const struct hangs_text *how = h->pieces[i].how;

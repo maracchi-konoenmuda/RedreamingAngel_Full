@@ -1,26 +1,31 @@
-/* moved_off.c: evened out, long hair gets a little too near to her again: moves off what is still in her once more, coming and going over a few frames.
- * In:     the hair, what it lies on, and how each piece is turned in each frame
+/* moved_off.c: evened out, hair gets a little too near to her again: moves off what is still in her once more, coming and going over a few frames.
+ * In:     the hair, what it lies on or the round bodies that it is kept out of, and how each piece is turned in each frame
  * Out:    the turns, so that all points of the locks are off her
  * Test:   tests/3_swing/test_hair.c
+ *         Off round bodies: tests/3_swing/test_kept_off.c
  *
  * The frames wait for one another only from round to round. So the graphics card pushes all of them at once (by_card.h), or, if there is none, each core pushes one after another. */
 #include "moved_off.h"
 #include "by_card.h"
 #include "memory.h"
+#include "spots.h"
 #include <stdlib.h>
 #include <string.h>
 
 static const double OFF_AT_LAST = 0.008;             /* m */
+static const double NEARER_AT_LAST = 0.003;          /* m; so much nearer to a round body than while it swings, or all that lies on one would be moved in each frame */
 static const double LESS = 0.9;                      /* of the least push so far in that frame: a push that is no smaller than this did not help, and does not count */
 static const double NO_PUSH = 1e-9;                  /* m; less is only what straightening rounds */
 static const double AHEAD = 0.08;                    /* m; so far may what was pushed in all run ahead of what is moved: hair on a cape that is thrown up in a tenth of a second needs as much, and more throws a lock to and fro */
+static const double OF_LENGTH = 0.5;                 /* off round bodies a piece is moved by no more than so much of its length against the one above: further, a short lock between hand and head would flip over */
 enum { WIDE = 6 };                                   /* frames on either side over which what is moved comes and goes */
 enum { TRIES = 32, PUSHES = 4 };                     /* so often all is looked at once more, and so often it is pushed in each */
 
 /* What is worked out: of each frame all pieces, one frame after another. */
 struct work {
     const struct hanging *hair;
-    const struct on_her *o;
+    const struct on_her *o;                          /* NULL: it is kept out of round bodies, and only what a line "kept-off" names is moved */
+    const struct stage *stage;
     const struct sways *sways;
     int first, count, pieces;                        /* first: of the frames of the stage */
     const struct quat *turns;                        /* how they were turned */
@@ -36,7 +41,7 @@ static size_t in_frame(const struct work *w, int f) { return (size_t)f * w->piec
 static void begin_hung(struct hung *h, const struct work *w)
 {
     const struct hanging *hair = w->hair;
-    *h = (struct hung){ .hair = *hair, .m = { room_for(w->o->stage->bones, sizeof *h->m.at), room_for(w->o->stage->bones, sizeof *h->m.round) } };
+    *h = (struct hung){ .hair = *hair, .m = { room_for(w->stage->bones, sizeof *h->m.at), room_for(w->stage->bones, sizeof *h->m.round) } };
     h->hair.pieces = room_for(hair->count, sizeof *hair->pieces);
     memcpy(h->hair.pieces, hair->pieces, hair->count * sizeof *hair->pieces);
 }
@@ -78,14 +83,26 @@ static void come_and_go(const struct work *w, int f, struct vec *sums, bool firs
     memcpy(was, sums, w->pieces * sizeof *sums);
 }
 
+/* From which bone what is moved of a piece is seen: from her head, where hair hangs on it. */
+static int seen_from(const struct work *w, const struct hanging *h, int i) { return h->pieces[w->o ? 0 : h->pieces[i].root].parent; }
+
+/* How far the end of a piece is moved in a frame. */
+static struct vec moved_by(const struct work *w, const struct hanging *h, const struct vec *moved, int i, struct vec *held)    /* held: of each piece before it, the same */
+{
+    const struct piece *p = &h->pieces[i];
+    if (w->o) return moved[i];
+    struct vec above = p->above >= 0 ? held[p->above] : (struct vec){ 0 }, by = minus(moved[i], above);
+    double far = long_is(by), most = OF_LENGTH * p->length;
+    return held[i] = far > most ? plus_times(above, by, most / far) : moved[i];
+}
+
 /* Has the hair hang in a frame as it was turned there, with its ends moved by so much more. ends: where they are then. */
-static void hang(const struct work *w, int f, struct hung *is, struct vec *ends)
+static void hang(const struct work *w, int f, struct hung *is, struct vec *ends)    /* ends: room to work in too */
 {
     struct hanging *h = &is->hair;
-    const struct stage *s = w->o->stage;
+    const struct stage *s = w->stage;
     const struct quat *turns = w->turns + in_frame(w, f);
     const struct vec *moved = w->moved + in_frame(w, f);
-    int hung = h->pieces[0].parent;                  /* her head: what is moved is seen from there */
     is->frame = w->first + f;
     sways_take(w->sways, h, is->frame, 0);           /* it is set straight by how it is drawn to hang in this frame */
     memcpy(is->m.at, stage_at(s, is->frame), s->bones * sizeof *is->m.at);
@@ -94,7 +111,7 @@ static void hang(const struct work *w, int f, struct hung *is, struct vec *ends)
         struct piece *p = &h->pieces[i];
         struct vec begins = piece_begins(p, is->m.at, is->m.round);
         p->round = unit_quat(both(is->m.round[p->parent], turns[i]));
-        p->at = plus(plus(begins, turn_vec(p->round, p->tip)), turn_vec(is->m.round[hung], moved[i]));
+        p->at = plus(plus(begins, turn_vec(p->round, p->tip)), turn_vec(is->m.round[seen_from(w, h, i)], moved_by(w, h, moved, i, ends)));
         is->m.at[p->bone] = begins;
         is->m.round[p->bone] = p->round;
     }
@@ -109,8 +126,8 @@ static void note_pushed(const struct work *w, int f, const struct hung *is, cons
     struct vec *raw = w->raw + in_frame(w, f);
     double *least = w->least + in_frame(w, f);
     for (int i = 0; i < h->count; i++) {
-        struct vec push = turn_vec(back(is->m.round[h->pieces[0].parent]), minus(h->pieces[i].at, ends[i]));
-        double much = long_is(push);
+        struct vec push = turn_vec(back(is->m.round[seen_from(w, h, i)]), minus(h->pieces[i].at, ends[i]));
+        double much = w->o || h->pieces[i].kept ? long_is(push) : 0;
         if (much < NO_PUSH || much > LESS * least[i]) continue;
         raw[i] = plus(raw[i], push);
         least[i] = much;
@@ -119,17 +136,28 @@ static void note_pushed(const struct work *w, int f, const struct hung *is, cons
 
 /* ---- All frames, on all cores ---- */
 
+static bool push_off(const struct work *w, struct keeper *keeps, struct line *lines, struct hung *is)
+{
+    if (keeps) {
+        keeper_meet(keeps, is->frame, is->frame, 0, is->m.at, is->m.round);
+        return keeper_push(keeps, &is->hair);
+    }
+    spots_bodies(w->hair, is->m.at, is->m.round, lines);
+    return spots_push_kept(&is->hair, lines, is->m.at, is->m.round, NEARER_AT_LAST);
+}
+
 static void work_on_cores(const struct work *w)
 {
     int f, count = w->count;
-    size_t hint_count = (size_t)w->o->count * w->o->surface_count;
-    int *hints = room_for(count * hint_count, sizeof *hints);    /* of each frame, so that they do not hang by which core had it */
+    size_t hint_count = w->o ? (size_t)w->o->count * w->o->surface_count : 0;
+    int *hints = room_for(count * hint_count + 1, sizeof *hints);    /* of each frame, so that they do not hang by which core had it */
     memset(hints, -1, count * hint_count * sizeof *hints);
 #pragma omp parallel
     {
         struct hung is;
         struct vec *ends = room_for(w->pieces, sizeof *ends), *sums = room_for(w->pieces, sizeof *sums);
-        struct keeper *keeps = keeper_begin(w->o, true, 1, OFF_AT_LAST);
+        struct keeper *keeps = w->o ? keeper_begin(w->o, true, 1, OFF_AT_LAST) : NULL;
+        struct line *lines = room_for(w->hair->body_count + 1, sizeof *lines);
         begin_hung(&is, w);
         for (int time = 0; time <= TRIES; time++) {
 #pragma omp for schedule(static)
@@ -141,10 +169,9 @@ static void work_on_cores(const struct work *w)
                 if (w->off[f]) continue;
                 bool any = false;
                 hang(w, f, &is, ends);
-                keeper_hints(keeps, hints + f * hint_count);
+                if (keeps) keeper_hints(keeps, hints + f * hint_count);
                 for (int again = 0; again < PUSHES && time < TRIES; again++) {
-                    keeper_meet(keeps, is.frame, is.frame, 0, is.m.at, is.m.round);
-                    if (!keeper_push(keeps, &is.hair)) break;
+                    if (!push_off(w, keeps, lines, &is)) break;
                     follow_straighten(&is.hair, &is.m);
                     any = true;
                 }
@@ -152,7 +179,8 @@ static void work_on_cores(const struct work *w)
                 w->off[f] = !any;
             }
         }
-        keeper_end(keeps);
+        if (keeps) keeper_end(keeps);
+        free(lines);
         end_hung(&is);
         free(ends);
         free(sums);
@@ -205,9 +233,9 @@ static bool work_by_card(const struct work *w)
     return right;
 }
 
-double moved_off(const struct hanging *hair, const struct on_her *o, const struct sways *sways, int first, int last, struct quat *turns)
+static double work_out(const struct hanging *hair, const struct on_her *o, const struct stage *stage, const struct sways *sways, int first, int last, struct quat *turns)
 {
-    struct work w = { .hair = hair, .o = o, .sways = sways, .first = first, .count = last - first + 1, .pieces = hair->count, .turns = turns + (size_t)first * hair->count };
+    struct work w = { .hair = hair, .o = o, .stage = stage, .sways = sways, .first = first, .count = last - first + 1, .pieces = hair->count, .turns = turns + (size_t)first * hair->count };
     size_t all = in_frame(&w, w.count);
     double most = 0;
     w.raw = room_for(all, sizeof *w.raw);
@@ -216,16 +244,25 @@ double moved_off(const struct hanging *hair, const struct on_her *o, const struc
     w.found = room_for(all, sizeof *w.found);
     w.off = room_for(w.count, sizeof *w.off);
     begin_anew(&w);
-    if (!work_by_card(&w)) {
+    if (!o || !work_by_card(&w)) {
         begin_anew(&w);                              /* if the card stopped on the way */
         work_on_cores(&w);
     }
     for (size_t i = 0; i < all; i++) most = fmax(most, long_is(w.moved[i]));
-    memcpy(turns + (size_t)first * hair->count, w.found, all * sizeof *w.found);
+    for (size_t i = 0; i < all; i++) if (o) turns[(size_t)first * hair->count + i] = w.found[i];
+    if (!o) follow_even_kept(hair, w.found, w.count, turns + (size_t)first * hair->count);
     free(w.raw);
     free(w.moved);
     free(w.least);
     free(w.found);
     free(w.off);
     return most;
+}
+
+double moved_off(const struct hanging *hair, const struct on_her *o, const struct sways *sways, int first, int last, struct quat *turns) { return work_out(hair, o, o->stage, sways, first, last, turns); }
+
+double kept_off_at_last(const struct hanging *hangs, const struct stage *stage, const struct sways *sways, int first, int last, struct quat *turns)
+{
+    for (int i = 0; i < hangs->count; i++) if (hangs->pieces[i].kept) return work_out(hangs, NULL, stage, sways, first, last, turns);
+    return 0;
 }

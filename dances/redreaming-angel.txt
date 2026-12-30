@@ -3539,6 +3539,10 @@ clean-colors  11_clean_colors
 #              the dance begins, from when until when, by which share of what they do there (up to 1), and in how many frames of these it comes and
 #              goes, 0 for at once: sways MC_Idle_Loop 80 570-1255 by 0.7 comes 40 goes 30. All of these words are needed. They hang by the lines above
 #              as ever, and are only drawn to where the clip has them. Lines that overlap follow one another
+#   kept-off   a round body that what hangs by these settings is kept out of too, such as an arm: the settings, one bone of hers, from where to where
+#              as that bone sees it, and how thick at each, all in metres: kept-off Her_Hair Bip*L?Forearm 0 0 0 -0.2 0 0 0.045 0.03
+#   goes-together  what hangs by these settings goes along with what hangs beside it: how fast it takes on the speed of that (1/s)
+#   turns-at-most  how many degrees a bone may turn from how it is drawn to hang; of the lines that name a bone the first counts
 # What no line names is small; it swings while the dance is shown.
 # At the end of Build 1 all three hop, and their left feet land just before the section ends. Without the two lines "foot"
 # that say so each would count as standing there all the time, where it lands.

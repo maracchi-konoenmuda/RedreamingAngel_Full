@@ -6,6 +6,7 @@
 #include "memory.h"
 #include "spots.h"
 #include "tight.h"
+#include "together.h"
 #include <omp.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,6 +15,8 @@ enum { STEPS = 4, STEPS_ON_HER = 6, TIMES = 8 };     /* so many steps to a frame
 enum { LOOKED_AGAIN = 4 };                           /* of those times, for hair, only each so-manieth looks anew where it is too near to her */
 enum { SHARED_BY = 4 };                              /* hair goes by so small steps that more than each so-manieth core would only wait; and the other outfit wants some too */
 static const double SHARES_SPEED = 8;                /* 1/s; so fast a lock takes on the speed of those beside it, or each would swing to its own rhythm */
+static const double SHARES_LESS = 0.5;                /* times that, if a line "goes-together" has each lock share with those beside it: all of it alike swings as one stiff bag, and without any of it the tips curl up */
+static const double PUSHED_BY = 2.5;                 /* m/s; faster nothing that a line "kept-off" names is pushed: hair gives way to a quick hand softly, and lets it through sooner than it flips over */
 static const double NO_PUSH = 1e-6;                  /* m/s */
 static const double NEAR_NOTHING = 1e-6;             /* m; an end so near to where it begins shows no way */
 static const struct vec DOWNWARDS = { 0, -1, 0 };
@@ -110,6 +113,21 @@ static struct vec checked(struct vec speed, struct vec pushed)
     struct vec way = times(pushed, 1 / far);
     return plus_times(speed, way, fmax(fmin(far, -inner(speed, way)), 0));
 }
+/* What a line "kept-off" names is pushed no further in a step than that. */
+static void push_softly(struct hanging *h, const struct vec *freely, double step, struct moment *m)
+{
+    bool any = false;
+    for (int i = 0; i < h->count; i++) {
+        struct piece *p = &h->pieces[i];
+        struct vec pushed = minus(p->at, freely[i]);
+        double far = long_is(pushed);
+        if (!p->kept || far <= PUSHED_BY * step) continue;
+        p->at = plus_times(freely[i], pushed, PUSHED_BY * step / far);
+        any = true;
+    }
+    if (any) follow_straighten(h, m);
+}
+
 /* Locks that lie side by side drag one another along: each piece takes on some of the mean speed of all that are as far down as it. */
 static void share_speed(struct hanging *h, double step)
 {
@@ -179,13 +197,16 @@ void follow(struct hanging *h, const struct stage *s, const struct led *led, con
                 spots_bodies(h, m.at, m.round, lines);
                 spots_push(h, lines, m.at, m.round);
                 tight_tie(h);
+                together_space(h);
                 follow_straighten(h, &m);
             }
+            push_softly(h, freely, step, &m);
             for (int i = 0; i < h->count; i++) {
                 struct piece *p = &h->pieces[i];
-                p->speed = keeps ? checked(times(minus(freely[i], was[i]), 1 / step), times(minus(p->at, freely[i]), 1 / step)) : times(minus(p->at, was[i]), 1 / step);
+                p->speed = keeps || p->kept ? checked(times(minus(freely[i], was[i]), 1 / step), times(minus(p->at, freely[i]), 1 / step)) : times(minus(p->at, was[i]), 1 / step);
             }
-            if (keeps) share_speed(h, step);
+            if (keeps) share_speed(h, h->pair_count ? SHARES_LESS * step : step);
+            together_share(h, step);
         }
     }
     free(m.at);
@@ -196,20 +217,28 @@ void follow(struct hanging *h, const struct stage *s, const struct led *led, con
     if (keeps) keeper_end(keeps);
 }
 
+static void even_one(const struct hanging *h, int i, double wide, const struct quat *turns, int count, struct quat *evened)
+{
+    int most = (int)(SLIPS_AS_FAR * wide);
+    for (int f = 0; f < count; f++) {
+        struct quat of = turns[(size_t)f * h->count + i], sum = { 0 };
+        for (int k = -most; k <= most; k++) {
+            struct quat q = near_to(turns[(size_t)min(max(f + k, 0), count - 1) * h->count + i], of);
+            double counts = exp(-k * k / (2 * wide * wide));
+            sum = (struct quat){ sum.x + q.x * counts, sum.y + q.y * counts, sum.z + q.z * counts, sum.w + q.w * counts };
+        }
+        evened[(size_t)f * h->count + i] = unit_quat(sum);
+    }
+}
+
 void follow_even(const struct hanging *h, const struct quat *turns, int count, struct quat *evened)
 {
     static const double SLIPS[LIES_WORDS] = { [LIES_STRAND] = 1.5, [LIES_RING] = 1.5, [LIES_TIGHT] = 1.5, [LIES_LONG] = SLIPS_LONG, [LIES_ON_HER] = SLIPS_LONG };    /* frames */
-    for (int i = 0; i < h->count; i++) {
-        double wide = SLIPS[h->pieces[i].how->lies];
-        int most = (int)(SLIPS_AS_FAR * wide);
-        for (int f = 0; f < count; f++) {
-            struct quat of = turns[(size_t)f * h->count + i], sum = { 0 };
-            for (int k = -most; k <= most; k++) {
-                struct quat q = near_to(turns[(size_t)min(max(f + k, 0), count - 1) * h->count + i], of);
-                double counts = exp(-k * k / (2 * wide * wide));
-                sum = (struct quat){ sum.x + q.x * counts, sum.y + q.y * counts, sum.z + q.z * counts, sum.w + q.w * counts };
-            }
-            evened[(size_t)f * h->count + i] = unit_quat(sum);
-        }
-    }
+    for (int i = 0; i < h->count; i++) even_one(h, i, SLIPS[h->pieces[i].how->lies], turns, count, evened);
+}
+
+void follow_even_kept(const struct hanging *h, const struct quat *turns, int count, struct quat *evened)
+{
+    static const double WIDE = 2;                            /* frames */
+    for (int i = 0; i < h->count; i++) if (h->pieces[i].kept) even_one(h, i, WIDE, turns, count, evened);
 }
