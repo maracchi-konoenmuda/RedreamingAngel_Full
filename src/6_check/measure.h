@@ -15,5 +15,7 @@ struct measured {
     float *arms[SIDES];              /* m; how deep each forearm with its hand is in her clothes or body. NULL if there is no such arm, or nothing it could be in */
 };
 
-void measure(const struct body *body, struct spot mark, struct measured *measured);
+/* Another dance of the same dancer in the same outfit and on the same mark, measured already: where both are alike frame by frame, what was measured is taken over. */
+struct like { const struct body *body; const struct measured *measured; };
+void measure(const struct body *body, struct spot mark, const struct like *like, struct measured *measured);    /* like: NULL if there is none */
 void measured_free(struct measured *measured);

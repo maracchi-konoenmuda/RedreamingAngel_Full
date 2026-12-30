@@ -21,7 +21,8 @@ struct scene {
     struct reading readings[MOST_READINGS][MOST_DANCERS];
 };
 
-void scene_open(struct scene *scene, const struct dance_text *text, const wchar_t *data);
+/* beside: NULL, or the same dancers in another dance, which is open already: what both have in common is measured only once. */
+void scene_open(struct scene *scene, const struct dance_text *text, const wchar_t *data, const struct scene *beside);
 void scene_close(struct scene *scene);
 struct frames scene_frames(const struct scene *scene, struct frames timeline);    /* the same, counted from the dance's first frame, which is 0 */
 /* Has the first section take in what is before it, and the last end with the dance. Opens the readings that go into it. */

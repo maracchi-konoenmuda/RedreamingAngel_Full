@@ -34,7 +34,7 @@ void said_tell(const char *said, bool only_faults)
         bool indented = line[0] == ' ', matters = false;
         if (only_faults) {
             if (!indented) of_a_fault = isdigit((unsigned char)line[0]) && holds(line, length, SAYS_FAULT);
-            matters = of_a_fault || (!indented && (holds(line, length, SAYS_FAULTS_AT_LAST) || holds(line, length, SAYS_WELL_AT_LAST)));
+            matters = of_a_fault || (!indented && (holds(line, length, SAYS_NEW_AT_LAST) || holds(line, length, SAYS_NOTHING_NEW)));
         } else for (int i = 0; i < _countof(MATTERS); i++) matters = matters || holds(line, length, MATTERS[i]);
         if (matters && !was_said(said, line, length)) printf("  %.*s\n", (int)length, line);
         else if (indented && !matters && !only_faults) {

@@ -41,10 +41,10 @@ static const struct limit FOOT_BENT = { "Feet bent further on the shin than feet
 static const struct limit SHOULDER_LOW = { "Shoulders that stay down under a raised arm", 16, "degrees", 1, .joins = NEVER };
 
 /* From hips to hips. This tells the eleventh try, in which an elbow had to give way, from the twelfth. */
-static const struct limit ROOM_BETWEEN = { "Room between two of them", 0.7, "cm", 100, .at_least = true, .joins = NEVER };
+static const struct limit ROOM_BETWEEN = { "Room between two of them", 0.7, "cm", 100, .at_least = true, .joins = NEVER, .worse = 0.01 };    /* a tenth of it, 7 cm, would be seen */
 
 /* Nothing of an arm may be in another dancer. In the rough cut none is; where they hold hands it is not looked at. */
-static const struct limit ARM_IN_ANOTHER = { "Arms in another dancer", 0, "cm", 100, .joins = NEVER };
+static const struct limit ARM_IN_ANOTHER = { "Arms in another dancer", 0, "cm", 100, .joins = NEVER, .worse = 0.01 };    /* how thick a limb is, is known no nearer */
 /* m; so thick are these round the line from joint to joint, about the least that they measure on the three */
 static const double TRUNK_THICK = 0.17, LEG_THICK = 0.12, ARM_THICK = 0.06;
 
