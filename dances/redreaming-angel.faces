@@ -547,7 +547,7 @@ dancer       Lindverne
   comes    14
   face     3824   beaming
   comes    9
-  face     3873   crooked
+  face     3873   cunning
   comes    14
   face     3898   beaming
   face     3926   smirk
@@ -637,14 +637,14 @@ dancer       Dracaene
   face     4389   innocent
   face     4413   stunned
   blink    3018 3130 3256 3373 3474
-  shut-calm 3520-3531 6 8 9
+  shut-calm 3528-3535 6 8 9
   blink    3574 3628 3760 3896 4010 4218 4266 4390
   shut     4158-4166 5 7 10
 
 # ---- Post-chorus 1, in frames of the timeline ----
 # Each has her moment in front: Dracaene with her face in her hands (4437 to 4510; her eyes shut only while the head tips over), Eldreda, who sings alone (4597 to
 # 4688) and opens her arms, her smile breaking through until her eyes laugh shut for a moment (4659), Lindverne, who sings alone (4769 to 4860), looks up past her hands to the sky, then
-# growls (4866) and winks (4888). Whoever is not in front looks on. Dracaene smiles up at Eldreda (4640), and plots how to get the middle back (4838).
+# growls (4876) and winks (4888). Whoever is not in front looks on. Dracaene smiles up at Eldreda (4640), and plots how to get the middle back (4838).
 # At the end, fists under the chin: Eldreda melts (5114), Lindverne laughs, Dracaene coos.
 part         4437-5175
 counts       frames
@@ -708,8 +708,8 @@ dancer       Lindverne
   comes    14
   face     4824   beams
   comes    9
-  face     4857   growls
-  face     4878   howls
+  face     4867   growls
+  face     4886   howls
   comes    14
   face     4906   beaming
   face     4955   bright
