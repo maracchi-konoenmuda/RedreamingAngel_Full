@@ -103,7 +103,7 @@ tells        the same pose, kept alive
 moving-hold  5700
 
 # The wishes for the Intro, Verse 1 and Pre-chorus 1 are kept to be read: they are accepted, so nobody carries them out again. Those that touch frame 2592 or a later one, where Build 1
-# begins, stand behind "# done:", and so do those that touched the first of Pre-chorus 1 while only Verse 1 was accepted. The dance in 15_pre_chorus_1 has them all in it, up to the last
+# begins, stand behind "# done:", and so do those that touched the first of Pre-chorus 1 while only Verse 1 was accepted. The dance in 16_lunge_in_verse_1 has them all in it, up to the last
 # frame that they touch; as lines they would be refused, as they touch accepted frames too, or be laid on twice.
 # Wishes: what is to go otherwise than it does. src/2_change carries them out, from top to bottom, each on what those above it
 # made; its README lists all kinds, and how far each goes. A line says
@@ -659,6 +659,13 @@ change     2100-2154 Lindverne right-arm  place up 0.05 comes 10 goes 12
 # done: change     2154-2206 Lindverne right-arm  place down 0.05 comes 12 goes 14
 # In the deep lunge to the side Lindverne's stretched leg lies on the inner edge of the shoe, the toes turned out; read, the ankle folded over the flat shoe.
 change     1970-2038 Lindverne left-foot  roll inner 35 out 50 heel 10 comes 22 goes 16
+# That was more than an ankle can: her toes pointed 95 degrees away from where her knee does. So they are turned back in, and the shoe lies on its edge a little less.
+change     1970-2038 Lindverne left-foot  roll outer 5 in 36 comes 22 goes 16
+# In the lunge Eldreda's knees lean in to each other, closer than her feet, as her dancer's; her left foot points where it did.
+# That leg turns only once its foot has landed, at 1971: begun in the air, the knee dipped and stretched again.
+change     1971-2038 Eldreda   left-leg   turn 14 up comes 24 goes 18
+change     1956-2040 Eldreda   right-leg  turn -13 up comes 30 goes 18
+change     1971-2036 Eldreda   left-foot  roll out 13 comes 24 goes 16
 # Before the lunge all three stand tall over the leg that carries them while the other foot is drawn in; only then they sink. Read, they sat there already.
 change     1950-1996 Lindverne hips       place up 0.07 comes 14 goes 14
 change     1944-1994 Eldreda   hips       place up 0.04 left 0.01 comes 14 goes 14
@@ -1167,7 +1174,7 @@ hold-hands 2060-2200
 # Where a section is carried over to: the figure on whose skeleton the movement is stored; the folder with the movement
 # as it is now, one .motion for each dancer; and the stretches in which it goes from there onto each one's own bones.
 stored-on    5_characters/skeleton-of-the-movement/Sunna.character
-movement     15_pre_chorus_1
+movement     16_lunge_in_verse_1
 stretches    4_movement/stretches.txt
 
 # How the studio's floor lies on our stage: so many times as large, as the three are taller than their dancers; and
@@ -1229,11 +1236,11 @@ dancer        Eldreda
 mark          1 -0.85
 outline       3
 file          6_characters_and_dance/Eldreda.character
-dance         15_pre_chorus_1/Eldreda.dance
+dance         16_lunge_in_verse_1/Eldreda.dance
 # Her cape: it does not fit when she dances with it, says the owner.
 takes-off     Sunbringer_Body_2
 outfit        6_characters_and_dance/Eldreda.Moonlit.outfit
-outfit-dance  15_pre_chorus_1/Eldreda.Moonlit.dance
+outfit-dance  16_lunge_in_verse_1/Eldreda.Moonlit.dance
 # Black clothes from a mod of the game, made by build\dress.exe from eldreda-black.clothes.
 further-outfit 13_black_clothes/Eldreda.Black.outfit
 foot          1172-1284 left drags
@@ -1285,9 +1292,9 @@ dancer        Lindverne
 mark          -1 -0.85
 outline       2
 file          6_characters_and_dance/Lindverne.character
-dance         15_pre_chorus_1/Lindverne.dance
+dance         16_lunge_in_verse_1/Lindverne.dance
 outfit        6_characters_and_dance/Lindverne.Moonlit.outfit
-outfit-dance  15_pre_chorus_1/Lindverne.Moonlit.dance
+outfit-dance  16_lunge_in_verse_1/Lindverne.Moonlit.dance
 foot          1957-1986 left drags
 foot          1987-2054 left stands
 elsewhere     1950-2205 left 0.25
@@ -1333,9 +1340,9 @@ dancer        Dracaene
 mark          0 0
 outline       1
 file          6_characters_and_dance/Dracaene.character
-dance         15_pre_chorus_1/Dracaene.dance
+dance         16_lunge_in_verse_1/Dracaene.dance
 outfit        6_characters_and_dance/Dracaene.Moonlit.outfit
-outfit-dance  15_pre_chorus_1/Dracaene.Moonlit.dance
+outfit-dance  16_lunge_in_verse_1/Dracaene.Moonlit.dance
 lost          6942-7020
 foot          262-269 left stands
 foot          270-285 left air
