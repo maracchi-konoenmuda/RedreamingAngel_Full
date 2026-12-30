@@ -27,12 +27,13 @@ The owner works on this computer meanwhile.
 
 ## Changing a movement
 
-By the ten rules of [ADR 0011](../adr/0011-held-against-the-dancer-before-the-owner-sees-it.md). Before you show the owner anything, for each dancer:
+By the ten rules of [ADR 0011](../adr/0011-held-against-the-dancer-before-the-owner-sees-it.md), towards what [`how-the-three-dance.md`](../how-the-three-dance.md) says. Before you show the owner anything, for each dancer:
 
 - Knees, hips over the feet, facing of head and chest, and spread of the feet were held against the dancer's by numbers, and what differs was mended or is told.
 - No knee or elbow bends to and fro where the dancer's does not.
 - `check.exe` finds nothing new against the version before.
 - You looked at each part of the body once, from the front and from the side.
+- You went down `how-the-three-dance.md` line by line, and each holds in the frames you changed or is told.
 
 ## Building and testing
 
