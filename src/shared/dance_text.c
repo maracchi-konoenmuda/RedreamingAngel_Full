@@ -162,6 +162,15 @@ static void take_hold(const char *said)
         wrong("hold-hands needs its first and its last frame, as in: hold-hands 1200-1290");
 }
 
+static void take_jumps(const char *said)
+{
+    if (text.jump_count == MOST_JUMPS) wrong("the crowd jumps too often; 64 times are the most.");
+    struct bars *b = &text.jumps[text.jump_count++];
+    int end = 0;
+    if (sscanf(said, "%d-%d %n", &b->first, &b->last, &end) != 2 || !end || said[end] || b->first < 1 || b->last < b->first)
+        wrong("crowd-jumps needs its first and its last bar, as in: crowd-jumps 29-64");
+}
+
 /* A line that says nothing but some frames. */
 static void take_these(const char *said, struct frames *these, int *count, const char *needed)
 {
@@ -360,6 +369,7 @@ static void take_of_dancer(const char *word, const char *said)
 /* The words that may stand in it again and again. */
 static const struct { const char *word; void (*take)(const char *said); } OFTEN[] = {
     { "section", take_section }, { "dancer", take_dancer }, { "reading", take_reading }, { "hold-hands", take_hold }, { "better-than-read", take_better }, { "open-again", take_open_again },
+    { "crowd-jumps", take_jumps },
 };
 
 static void take_line(char *line, bool said_once[ONCE])

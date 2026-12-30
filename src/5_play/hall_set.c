@@ -7,6 +7,7 @@
 #include "hall_set.h"
 #include "hall_lamps.h"
 #include "hall_part.h"
+#include "hall_people.h"
 #include "hall_pictures.h"
 #include "hall_rig.h"
 #include "private_files.h"
@@ -24,7 +25,7 @@ static const struct { const char *file; int materials; } FILES[PARTS] = {
 
 /* ---- What it is made of ---- */
 
-enum made { FLOOR, DECK, STRIP, STRIP_CYAN, RING, GROUND, TRUSS, SHELL, SEAT, LIGHT, SOUND, PATTERN_MIDDLE, PICTURE, PATTERN_WINGS, DARK, MADE };    /* the numbers of the materials */
+enum made { FLOOR, DECK, STRIP, STRIP_CYAN, RING, GROUND, TRUSS, SHELL, SEAT, LIGHT, SOUND, PATTERN_MIDDLE, PICTURE, PATTERN_WINGS, DARK, PEOPLE, STICKS, MADE = STICKS + HALL_STICKS };    /* the numbers of the materials */
 static const float3 NO_LIGHT = { 0, 0, 0 }, GREY = { 0.8f, 0.8f, 0.8f };    /* grey: where a texture says the color */
 static const float BY_TEXTURE = -1;
 
@@ -87,6 +88,8 @@ static void make_materials(struct hall_set *s, const wchar_t *big_screen)
     add_material(s, PICTURE, screen(big_screen ? texture(s, big_screen, true) : texture_of(s, middle, "", true), (float3){ 1, 1, 1 }, 1.25f));
     add_material(s, PATTERN_WINGS, screen(texture_of(s, wings, "", true), (float3){ 1, 0.7f, 1 }, 0.8f));
     add_material(s, DARK, plain((float3){ 0.01f, 0.01f, 0.02f }, 0.9f, NO_LIGHT, 0));
+    add_material(s, PEOPLE, plain((float3){ 0.02f, 0.02f, 0.03f }, 0.8f, NO_LIGHT, 0));
+    for (int i = 0; i < HALL_STICKS; i++) add_material(s, STICKS + i, plain(GREY, 0.5f, HALL_STICK_COLORS[i], 14));
 }
 
 /* ---- Pictures on screens ---- */
@@ -218,6 +221,22 @@ static void put_dark(struct hall_set *s)
     }
 }
 
+static void put_people(struct hall_set *s, const struct hall_rig *rig)
+{
+    begin(s, HALL_BODY);
+    hall_people_body(s, PEOPLE);
+    end(s, HALL_BODY);
+    begin(s, HALL_ARM);
+    hall_people_arm(s, PEOPLE);
+    end(s, HALL_ARM);
+    for (int i = 0; i < HALL_STICKS; i++) {
+        begin(s, HALL_STICK + i);
+        hall_people_stick(s, STICKS + (uint)i);
+        end(s, HALL_STICK + i);
+    }
+    hall_people_stand(&s->people, rig);
+}
+
 /* ---- All together ---- */
 
 static bool find_all(const struct hall_set *s, const wchar_t *data, char why[REASON_ROOM])
@@ -252,9 +271,11 @@ static bool read_and_put(struct hall_set *s, const wchar_t *folder, char why[REA
         begin(s, HALL_DARK);
         put_dark(s);
         end(s, HALL_DARK);
+        put_people(s, rig);
         hall_lamps_put(&s->lamps, rig);
     }
     for (int i = 0; i < PARTS; i++) hall_part_free(&parts[i]);
+    hall_rig_free(rig);
     free(rig);
     return right;
 }
@@ -280,4 +301,5 @@ void hall_set_free(struct hall_set *s)
     hall_list_free(&s->materials_of);
     hall_list_free(&s->materials);
     hall_list_free(&s->lamps);
+    hall_list_free(&s->people);
 }

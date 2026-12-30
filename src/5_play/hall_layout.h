@@ -9,13 +9,17 @@
 #define HALL_LAYOUT_H
 #include "hall_dancers_layout.h"
 
-/* What a ray may meet, by the InstanceID that it finds. Whatever joins the set later, as crowd and dancers, gets its own number here, after these; the dancers begin at HALL_DANCERS. */
+/* What a ray may meet, by the InstanceID that it finds. Whatever joins the set later gets its own number here, after these and below HALL_DANCERS, where the dancers' begin. */
 #define HALL_SET 0
 #define HALL_DARK 1          /* the dark all round, so that no ray goes on for ever */
-#define HALL_KINDS 2
+#define HALL_BODY 2          /* one of the crowd, whose arm and light stick are kinds of their own, as they move by themselves */
+#define HALL_ARM 3
+#define HALL_STICK 4         /* the first of HALL_STICKS, one for each color */
+#define HALL_STICKS 4
+#define HALL_KINDS (HALL_STICK + HALL_STICKS)
 
 /* And which of them it looks for: a bit for each, of the 8 that an instance has. */
-#define SEES_SET 1
+#define SEES_SET 1           /* the crowd too: it throws shadows, and its light sticks shine into the haze */
 #define SEES_DARK 2          /* it throws no shadow */
 #define SEES_DANCER 4        /* the first of them; the next two bits are those of the others */
 #define SEES_DANCERS (SEES_DANCER * ((1 << HALL_MOST_DANCERS) - 1))
@@ -31,7 +35,7 @@ struct hall_frame {          /* one picture */
     float3 sky;       uint first_sample;     /* sky: what a ray sees that meets nothing. first_sample: so many were gathered before */
     uint samples;                            /* that this piece of work adds, for each pixel */
     uint width, height;
-    uint unused;
+    float beats;                             /* of the song, since bar 1 began. No shader reads it: with it another moment, at which the crowd stands otherwise, begins the picture anew */
 };
 
 struct hall_vertex { float3 at, normal; float2 uv; };

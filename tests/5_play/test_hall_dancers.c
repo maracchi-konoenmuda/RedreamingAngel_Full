@@ -28,6 +28,8 @@ static enum color well_inside(const struct picture *p, int x, int y)
     for (int dy = -2; dy <= 2; dy++) for (int dx = -2; dx <= 2; dx++) if (color_of(pixel(p, x + dx, y + dy), SURELY) != c) return NONE;
     return c;
 }
+/* A picture that moves is grainy there: a light stick makes single specks in the haze before them. One pixel in so many may be such a speck. */
+enum { A_SPECK_IN = 1000 };
 /* says: what it is called if it is told how they differ; NULL: it is not. */
 static int compared(const struct picture *on_floor, const struct picture *in_hall, const char *says, int at_least)
 {
@@ -39,7 +41,7 @@ static int compared(const struct picture *on_floor, const struct picture *in_hal
         off += one != NONE && color_of(pixel(&b, x, y), ROUGHLY) != one;
         too_many += other != NONE && color_of(pixel(&a, x, y), ROUGHLY) != other;
     }
-    const int same = count >= at_least && !off && !too_many;
+    const int same = count >= at_least && off <= count / A_SPECK_IN && too_many <= count / A_SPECK_IN;
     if (says && !same) printf("%s: %d pixels of them, %d not so on the ray-traced stage, and %d only there\n", says, count, off, too_many);
     return same;
 }

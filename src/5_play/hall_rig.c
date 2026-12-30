@@ -1,6 +1,6 @@
-/* hall_rig.c: reads where the game has the lamps and speakers of its stage. It looks only for what is asked of the file, and does not read the rest of it.
+/* hall_rig.c: reads where the game has the lamps, speakers and audience of its stage. It looks only for what is asked of the file, and does not read the rest of it.
  * In:     rig.json
- * Out:    both in the dance's axes, from the dance floor up, or in plain words what is wrong in the file
+ * Out:    all in the dance's axes, from the dance floor up, or in plain words what is wrong in the file
  * Test:   tests/5_play/test_hall_files.c
  *
  * In the file x goes to the audience's right, y up, and z to the back: x and z change their signs. */
@@ -91,14 +91,32 @@ static bool read_speakers(const char *text, const char *all, struct hall_rig *ri
     return true;
 }
 
+/* The game draws a flat card for each of them, whose middle stands there. Which way it faces and how large it is does not matter to us. */
+static bool read_audience(const char *text, const char *all, struct hall_rig *rig)
+{
+    static const float CARD_MIDDLE = 1.2f;    /* m over the feet */
+    const char *p = after(after(text, all, "\"audience\""), all, "["), *end = p ? list_ends(p) : NULL;
+    if (!p) return false;
+    while (p + strcspn(p, "0123456789") < end) {
+        float m[16];
+        if ((p = numbers(p, end, m, _countof(m))) == NULL) return false;
+        const float3 feet = { -m[3], m[7] - GAME_FLOOR - CARD_MIDDLE, -m[11] };
+        hall_add(&rig->audience, &feet, 1, sizeof feet);
+    }
+    return true;
+}
+
 bool hall_rig_read(const wchar_t *folder, const char *name, struct hall_rig *rig, char why[REASON_ROOM])
 {
     memset(rig, 0, sizeof *rig);
     char *text = hall_text(folder, name, why);
     if (!text) return false;
     const char *all = text + strlen(text);
-    bool lamps = read_lamps(text, all, rig), speakers = read_speakers(text, all, rig);
+    bool lamps = read_lamps(text, all, rig), speakers = read_speakers(text, all, rig), audience = read_audience(text, all, rig);
     free(text);
     if (!lamps) return refuse(why, "%s: its lamps cannot be understood.", name);
-    return speakers || refuse(why, "%s: its speakers cannot be understood.", name);
+    if (!speakers) return refuse(why, "%s: its speakers cannot be understood.", name);
+    return audience || refuse(why, "%s: its audience cannot be understood.", name);
 }
+
+void hall_rig_free(struct hall_rig *rig) { hall_list_free(&rig->audience); }

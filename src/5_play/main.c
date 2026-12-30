@@ -146,7 +146,7 @@ static void draw_all(struct window_size window, const struct words *corner)
     struct writing writing = { window, corner };
     picture_draw(&(struct picture){
         .window = window, .areas = areas_of(window), .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses, .dents = dents,
-        .in_hall = hall_shown(), .with_marks = !controls_bare(), .write = write_over, .with = &writing,
+        .in_hall = hall_shown(), .beat = hall_beat_at(text, song_at()), .with_marks = !controls_bare(), .write = write_over, .with = &writing,
     });
 }
 

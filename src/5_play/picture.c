@@ -42,7 +42,7 @@ static void draw_floor_before(List *list, const struct picture *p) { if (from_be
 static void draw_marks(List *list, const struct picture *p) { if (p->with_marks) marks_draw(list, p->camera, p->window, p->areas); }
 static void draw_hall(List *list, const struct picture *p)
 {
-    hall_draw(list, p->camera, &(struct hall_who){ p->dancers, p->figures, p->poses, p->dents }, areas_picture(p->areas), p->areas.dance);
+    hall_draw(list, p->camera, &(struct hall_who){ p->dancers, p->figures, p->poses, p->dents }, areas_picture(p->areas), p->areas.dance, p->beat);
 }
 static void draw_video(List *list, const struct picture *p) { video_draw(list, p->areas.video); }
 static void draw_writing(List *list, const struct picture *p) { p->write(list, p->with); }

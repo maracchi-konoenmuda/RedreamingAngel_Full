@@ -346,6 +346,8 @@ static void damaged(void)
     refused_with("section 3-3", "section 3-2", "line 13: this section ends before it begins.");
     refused_with("accepted More", "fine More", "line 13: what is accepted has to be open, okayish, accepted or way-out-open.");
     refused_with("open Begin", "open", "line 11: section needs its bars, what is accepted, and its name");
+    refused_with("begins 0.75", "crowd-jumps 4", "line 10: crowd-jumps needs its first and its last bar, as in: crowd-jumps 29-64");
+    refused_with("begins 0.75", "crowd-jumps 4-3", "line 10: crowd-jumps needs its first and its last bar, as in: crowd-jumps 29-64");
     refused_with("mark -2 1", "mark -2", "line 20: mark needs two numbers of metres, none beyond 100.");
     refused_with("mark -2 1\n", "", "Bea of the North has no line \"mark\".");
     refused_with("dancer Ada\n", "", "line 15: a line \"dancer\" with a name has to come before this one.");

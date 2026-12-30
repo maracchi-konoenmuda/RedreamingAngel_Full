@@ -31,13 +31,13 @@ surface surface_of(met m, float3 from, float3 way, float metres)
     uint t = first_triangles[m.kind] + m.triangle_;
     hall_material k = materials[materials_of[t]];
     hall_vertex a = vertices[corners[3 * t]], b = vertices[corners[3 * t + 1]], c = vertices[corners[3 * t + 2]];
-    float3 w = float3(1 - m.inside.x - m.inside.y, m.inside), e = b.at - a.at, f = c.at - a.at, faces = cross(e, f);
+    float3 w = float3(1 - m.inside.x - m.inside.y, m.inside), e = mul(m.turns, b.at - a.at), f = mul(m.turns, c.at - a.at), faces = cross(e, f);
     float2 uv = a.uv * w.x + b.uv * w.y + c.uv * w.z, g = b.uv - a.uv, h = c.uv - a.uv;
     float spread = abs(g.x * h.y - g.y * h.x) / max(length(faces), THIN);
 
     surface s;
     s.at = from + way * m.metres;
-    s.normal = unit(a.normal * w.x + b.normal * w.y + c.normal * w.z);
+    s.normal = unit(mul(m.turns, a.normal * w.x + b.normal * w.y + c.normal * w.z));    /* nothing is larger one way than another, so normals turn as ways do */
     s.color = k.color;
     s.rough = k.rough;
     s.metal = 0;
