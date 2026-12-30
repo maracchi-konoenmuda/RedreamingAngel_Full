@@ -232,8 +232,8 @@ static void several_stretches(void)
     sprintf_s(text, sizeof text, "%sbetter-than-read 150-239\nchange 200-300 all body turn 5\n", USUAL);
     write_text(text, "clips c\n");
     clear_results();
-    check(make("Two") == 0 && strstr(list, "carry 0-149 earlier [One]\ncarry earlier [Two] kept\nchange 0-479 [One]\nweigh 0-479 [One]\nclear 10-139 chest [One]\nclear 110-230 chest [One]\n") == list,
-          "one that is all of a section is asked for by its name, as if it were made alone: so it may come in later, and go out earlier");
+    check(make("Two") == 0 && strstr(list, "carry 0-149 earlier [One]\ncarry 240-479 earlier [One] kept\nchange 0-479 [One]\nweigh 0-479 [One]\nclear 10-139 chest [One]\nclear 250-469 chest [One]\n") == list,
+          "one that is all of a section keeps to its frames too, as a single one does in sections that are made together");
     write_text(USUAL, "clips c\n");
 }
 

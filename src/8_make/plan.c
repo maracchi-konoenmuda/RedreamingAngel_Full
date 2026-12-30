@@ -72,13 +72,6 @@ static struct frames frames_of(const struct dance_text *t, struct tied s)
     return (struct frames){ first.first, last.last };
 }
 
-/* Which of these sections has exactly these frames; -1: none. */
-static int section_with(const struct dance_text *t, struct tied sections, struct frames f)
-{
-    for (int i = sections.first; i <= sections.last; i++) if (same(frames_of(t, (struct tied){ i, i }), f)) return i;
-    return -1;
-}
-
 /* A line can change nothing in an accepted section, but for frames that are open again. */
 static bool may_reach_into(const struct dance_text *t, int section, struct frames line)
 {
@@ -169,8 +162,7 @@ bool plan_sections(struct plan *p, const struct dance_text *t, struct tied secti
     const bool carries = carried.count, goes_along = carries && some_have_clips;
     const bool all_that_was_read = section == last && read.count == 1 && carries && same(carried.of[0], read.of[0]);    /* carry finds it by itself */
     for (int i = 0; i < carried.count && !read_again; i++) {
-        const int alone = carried.count > 1 ? section_with(t, sections, carried.of[i]) : -1;    /* asked for by its name it may give way at its ends, as if it were made alone */
-        add(p, (struct step){ .tool = CARRY, .section = alone < 0 ? section : alone, .last_section = alone < 0 ? last : alone, .frames = all_that_was_read || alone >= 0 ? OF_THE_SECTION : carried.of[i], .stretch = i, .earlier = true });
+        add(p, (struct step){ .tool = CARRY, .section = section, .last_section = last, .frames = all_that_was_read ? OF_THE_SECTION : carried.of[i], .stretch = i, .earlier = true });
     }
     if (changes && p->count) p->steps[p->count - 1].kept = true;    /* the changes are worked out from what the step before them leaves */
     else if (changes) p->begins_kept = true;
