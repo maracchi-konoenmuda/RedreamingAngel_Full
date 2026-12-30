@@ -1646,6 +1646,13 @@ change     3784-3864  Lindverne  left-arm   place up 0.07 comes 12 goes 12
 change     3795-3815  Lindverne  right-arm  place right 0.06 comes 8 goes 8
 change     3817-3838  Lindverne  right-arm  place right 0.06 comes 8 goes 8
 change     3839-3860  Lindverne  right-arm  place right 0.06 comes 8 goes 8
+# Lindverne's left hand tips outwards as the right one does, all the time the arms are up.
+change     4112-4184  Lindverne  left-hand  palm up fingers right+right+up comes 12 goes 11
+# Eldreda's arms set off sooner.
+change     4072-4104  Eldreda    arms       place up 0.085 front 0.10 comes 14 goes 17
+# Lindverne's right arm swings across long and level, the hand in line with it.
+change     4222-4250  Lindverne  right-arm  place up 0.07 front 0.16 comes 12 goes 13
+change     4224-4252  Lindverne  right-hand bend palm 12 thumb 0 out 85 comes 8 goes 10
 # ---- end of bars 41 to 44 ----
 
 # ---- Chorus 1, bars 45 to 48, frames 4068 to 4436 ----
