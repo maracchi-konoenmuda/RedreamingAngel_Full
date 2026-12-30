@@ -9,7 +9,6 @@
 #include "hall_part.h"
 #include "hall_people.h"
 #include "hall_pictures.h"
-#include "hall_reach.h"
 #include "hall_rig.h"
 #include "private_files.h"
 #include <stdio.h>
@@ -274,7 +273,6 @@ static bool read_and_put(struct hall_set *s, const wchar_t *folder, char why[REA
         end(s, HALL_DARK);
         put_people(s, rig);
         hall_lamps_put(&s->lamps, rig);
-        hall_reach_find(&s->reach, &s->lamps);
     }
     for (int i = 0; i < PARTS; i++) hall_part_free(&parts[i]);
     hall_rig_free(rig);
@@ -303,6 +301,5 @@ void hall_set_free(struct hall_set *s)
     hall_list_free(&s->materials_of);
     hall_list_free(&s->materials);
     hall_list_free(&s->lamps);
-    hall_list_free(&s->reach);
     hall_list_free(&s->people);
 }

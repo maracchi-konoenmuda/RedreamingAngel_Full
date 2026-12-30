@@ -37,7 +37,9 @@ struct hall_frame {          /* one picture */
     float3 haze_to;   uint numbers_from;     /* the first sample has this number, and each number gives another way of the light: so each picture takes others than the one before */
     float3 sky;       uint first_sample;     /* sky: what a ray sees that meets nothing. first_sample: so many were gathered before */
     uint samples;                            /* that this piece of work adds, for each pixel */
-    uint width, height;
+    uint width, height, unused_0;
+    /* Of the samples so many, the first ones, are followed on into the haze and to what lights the place; the others only see what is there. Counted by themselves, as samples, first_sample and numbers_from are. */
+    uint followed, first_followed, followed_from;
     float beats;                             /* of the song, since bar 1 began. No shader reads it: with it another moment, at which the crowd stands otherwise, is another picture */
     /* The same of the picture before, so that what was seen there can be found again. */
     float3 eye_before;     float half_height_before;
@@ -62,14 +64,15 @@ struct hall_lamp {
     float3 unused;
 };
 
-/* The hall in cells, each a cube, and for each of them which lamps can reach it: a bit for each lamp, in so many numbers. All that a ray can meet lies in them; hall_set.c puts a dark drum of 95 m round it, from -7 to 83 m. */
+/* The hall in cells, each a cube, and for each of them the shares that the lamps have in its light: two of 16 bits in a number, each the sum of its own and all before it. All that a ray can meet
+ * lies in them; hall_set.c puts a dark drum of 95 m round it, from -7 to 83 m. */
 #define HALL_CELL 2                  /* m */
 #define HALL_CELLS_FROM -96          /* m, across: of x and of z */
 #define HALL_CELLS_LOW -8            /* m, up */
 #define HALL_CELLS_ACROSS 96
 #define HALL_CELLS_UP 46
-#define HALL_LAMP_WORDS(lamps) (((lamps) + 31) / 32)
-#define HALL_MOST_LAMP_WORDS 5       /* hall_rig.h lets the game have 128 lamps, and ours are 24 */
+#define HALL_REACH_WORDS(lamps) (((lamps) + 1) / 2)
+#define HALL_MOST_LAMPS 160          /* hall_rig.h lets the game have 128, and ours are 24 */
 
 /* What the shaders ask for as t0 and so on, u0, b0 and b1. */
 #define HALL_ROOTS "RootFlags(CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED), CBV(b0), RootConstants(num32BitConstants=6, b1), " \

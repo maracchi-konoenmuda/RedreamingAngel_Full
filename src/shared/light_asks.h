@@ -24,5 +24,5 @@ enum light_film {         /* what the pictures before give to this one */
     LIGHT_RESTS           /* it is the same picture as before, with more samples in it */
 };
 
-/* The card waits until Direct3D's fence has come to `after`, and brings it to `then` when it is done: the processor waits for neither. samples: in each pixel of this picture. */
-struct light_asked { enum light_film film; int samples; uint64_t after, then; };
+/* The card waits until Direct3D's fence has come to `after`, and brings it to `then` when it is done: the processor waits for neither. samples: in each pixel of this picture; followed: so many of them brought grainy light. */
+struct light_asked { enum light_film film; int samples, followed; uint64_t after, then; };

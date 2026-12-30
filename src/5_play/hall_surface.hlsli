@@ -87,32 +87,80 @@ float opening(hall_lamp p, float3 to_point)    /* how much of its light goes tha
     return smoothstep(0, 1, saturate((dot(p.way, to_point) - p.cos_half) * p.edge));
 }
 
-/* What the lamps make of a surface: of one of them, at one place on it, picked by u, from 0 to 1, and by how much each would give if nothing stood between. */
-float3 by_lamps(surface s, float3 v, float u)
+/* The shares of the lamps in the light of a cell, by hall_reach.hlsl. */
+struct shares {
+    uint first, all;                           /* where they begin; and their sum */
+    uint up_to(uint lamp) { return reach[first + lamp / 2] >> 16 * (lamp & 1) & 0xFFFF; }    /* this one's and those of all before it */
+};
+shares shares_at(float3 at)
 {
-    /* The same place on each lamp: only one of them is picked, so none has to be another chance. */
-    const float3 in_ball = unit(float3(any(), any(), any()) * 2 - 1) * sqrt(any());
-    const uint words = HALL_LAMP_WORDS(now.lamps);
-    const int3 cell = clamp(int3(floor((s.at - float3(HALL_CELLS_FROM, HALL_CELLS_LOW, HALL_CELLS_FROM)) / HALL_CELL)), 0, int3(HALL_CELLS_ACROSS, HALL_CELLS_UP, HALL_CELLS_ACROSS) - 1);
-    const uint first = ((cell.z * HALL_CELLS_UP + cell.y) * HALL_CELLS_ACROSS + cell.x) * words;
-    float all = 0, given = 1;
+    const int3 cell = clamp(int3(floor((at - float3(HALL_CELLS_FROM, HALL_CELLS_LOW, HALL_CELLS_FROM)) / HALL_CELL)), 0, int3(HALL_CELLS_ACROSS, HALL_CELLS_UP, HALL_CELLS_ACROSS) - 1);
+    shares c;
+    c.first = ((cell.z * HALL_CELLS_UP + cell.y) * HALL_CELLS_ACROSS + cell.x) * HALL_REACH_WORDS(now.lamps);
+    c.all = now.lamps ? c.up_to(now.lamps - 1) : 0;
+    return c;
+}
+
+/* What one lamp gives if nothing stands between, from one place on it: `towards` that. */
+float3 given_by(hall_lamp p, float3 in_ball, surface s, float3 v, out float3 towards)
+{
+    towards = p.at + in_ball * p.radius - s.at;
+    float d2 = max(dot(towards, towards), 1e-4);
+    float3 to = towards / sqrt(d2);
+    if (dot(to, s.flat_normal) <= 0) return 0;
+    float o = opening(p, -to);
+    return o <= 0 ? 0 : p.strength * o / d2 * returned(s, v, to, p.mirrored);
+}
+bool stopped(surface s, float3 towards)
+{
+    float far = length(towards);
+    return blocked(s.at + s.flat_normal * OFF_THE_SURFACE, towards / far, far - 0.01, STOPS_LIGHT);
+}
+/* A place in a ball as large as 1, but more of them near its middle, by three numbers from 0 to 1: so a lamp's light is softest at its edge. */
+float3 in_ball(float3 u)
+{
+    float z = u.x * 2 - 1, turn = 2 * PI * u.y;
+    return float3(sqrt(1 - z * z) * float2(cos(turn), sin(turn)), z) * sqrt(u.z);
+}
+
+/* Which lamp's share in the cell's light holds this part of it: from 0 to 1. often: how often that comes about. */
+uint lamp_at(shares c, float part, out float often)
+{
+    const uint at = min(uint(part * c.all), c.all - 1);
+    uint i = 0;
+    for (uint last = now.lamps - 1; i < last; ) { uint middle = (i + last) / 2; if (c.up_to(middle) > at) last = middle; else i = middle + 1; }    /* the first whose sum is above it */
+    often = (c.up_to(i) - (i ? c.up_to(i - 1) : 0)) / float(c.all);
+    return i;
+}
+
+/* What the lamps make of a surface that the eye itself sees: of one of them, at one place on it, picked by how much each would give if nothing stood between.
+ * All that reach the cell are asked, and all at the same place on them, as only one is picked. To try some of them alone, by their shares, takes less time but misses the small bright mirror images in the floor. */
+float3 by_lamps(surface s, float3 v)
+{
+    const shares c = shares_at(s.at);
+    const float3 place = in_ball(float3(evenly(ROW_LAMP_UP), evenly(ROW_LAMP_TURN), evenly(ROW_LAMP_FAR)));
+    float all = 0, given = 1, u = evenly(ROW_LAMP);
     float3 its = 0, towards = 0;
-    for (uint w = 0; w < words; w++) for (uint left = reach[first + w]; left; left &= left - 1) {
-        hall_lamp p = lamps[32 * w + firstbitlow(left)];
-        float3 to = p.at + in_ball * p.radius - s.at;
-        float d2 = max(dot(to, to), 1e-4), d = sqrt(d2);
-        to /= d;
-        if (dot(to, s.flat_normal) <= 0) continue;
-        float o = opening(p, -to);
-        if (o <= 0) continue;
-        float3 gives = p.strength * o / d2 * returned(s, v, to, p.mirrored);
+    for (uint i = 0, before = 0, sum; i < now.lamps && before < c.all; i++, before = sum) {
+        sum = c.up_to(i);
+        if (sum == before) continue;
+        float3 to, gives = given_by(lamps[i], place, s, v, to);
         float weight = bright(gives);
         if (weight <= 0) continue;
         all += weight;
-        if (picks(u, weight, all)) { its = gives; given = weight; towards = to * d; }
+        if (picks(u, weight, all)) { its = gives; given = weight; towards = to; }
     }
-    if (all <= 0) return 0;
-    float reach = length(towards);
-    return blocked(s.at + s.flat_normal * OFF_THE_SURFACE, towards / reach, reach - 0.01, STOPS_LIGHT) ? 0 : its * all / given;
+    return all <= 0 || stopped(s, towards) ? 0 : its * all / given;
+}
+
+/* The same for surfaces that only light others: one lamp alone is tried, which is a fraction of the work, with a little more grain. */
+float3 by_a_lamp(surface s, float3 v)
+{
+    const shares c = shares_at(s.at);
+    if (c.all == 0) return 0;
+    float often;
+    const uint lamp = lamp_at(c, any(), often);
+    float3 towards, gives = given_by(lamps[lamp], in_ball(float3(any(), any(), any())), s, v, towards) / often;
+    return bright(gives) <= 0 || stopped(s, towards) ? 0 : gives;
 }
 #endif

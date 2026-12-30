@@ -17,7 +17,7 @@ struct hall_texture {
     UINT wide, high, sizes;
 };
 struct hall_set {
-    struct hall_list textures, vertices, corners, materials_of, materials, lamps, reach, people;    /* of struct hall_texture, hall_vertex, uint, uint, hall_material, hall_lamp, uint (hall_reach.h) and hall_person */
+    struct hall_list textures, vertices, corners, materials_of, materials, lamps, people;    /* of struct hall_texture, hall_vertex, uint, uint, hall_material, hall_lamp and hall_person */
     uint first_triangles[HALL_KINDS], triangles[HALL_KINDS];
 };
 

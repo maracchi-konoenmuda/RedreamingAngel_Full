@@ -31,7 +31,7 @@ void gpu_rays_shape_free(struct gpu_shape *shape);
 
 /* What stands in the picture that is being drawn. id: what a ray that meets it finds; seen_as: bits, of which a ray looks for some; one_side: only triangles whose corners go clockwise are met by a ray that asks for that. */
 struct gpu_standing { ID3D12Resource *shape; struct matrix at; UINT id, seen_as; bool one_side; };
-D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, UINT count);
+D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, UINT count, UINT most);    /* most: the largest count in this picture, if it is asked for more than once; what was given before is then gone, once the card has come here */
 
 /* Between the two only programs run in the picture's list. */
 void gpu_rays_begin(void);

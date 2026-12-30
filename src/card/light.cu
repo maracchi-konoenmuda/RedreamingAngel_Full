@@ -11,6 +11,7 @@
  * none of which has grain; and the more its light differs than its own grain explains. */
 #include "light.h"
 #include "kept_room.h"
+#include <cuda_fp16.h>
 #include <string.h>
 
 /* How many pictures are averaged. Few for what moves by itself, or it turns soft; more for what only the camera moves; most for what stands still, and for all grainy light. */
@@ -26,7 +27,7 @@
 #define FILM_GONE_AFTER 256.0f         /* samples of a picture at rest: then nothing of the pictures before is left in it */
 #define LEFT_ALONE_AFTER 1024.0f       /* and then nothing is evened out any more: it is the mean of its samples */
 #define KNOWS_ITS_GRAIN 8.0f           /* samples: with fewer a pixel cannot tell how grainy it is, and goes by those around it */
-#define ROUNDS 5
+#define ROUNDS 4
 
 __device__ __forceinline__ float4 operator+(float4 a, float4 b) { return make_float4(a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w); }
 __device__ __forceinline__ float4 operator-(float4 a, float4 b) { return make_float4(a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w); }
@@ -125,16 +126,15 @@ __device__ __forceinline__ bool look_there(const struct film &was, extent s, flo
 }
 
 /* From 0 to 1: how much of the grainy light of before still holds. As much as the grain of now or that of before explains is chance: where light is rare, the few samples of now may well have missed it. */
-__device__ __forceinline__ float still_holds(const struct around &a, float samples)
+__device__ __forceinline__ float still_holds(const struct around &a, float spread_before)
 {
     const float4 off = a.mean - a.mean_before;
-    const float spread_before = sqrtf(fmaxf(a.mean_before.w - bright(a.mean_before) * bright(a.mean_before), 0) / samples);
     const float by_chance = (fmaxf(bright(a.spread), spread_before) + 1e-4f) / sqrtf(a.count);
     return 1 - share_of((fmaxf(fabsf(off.x), fmaxf(fabsf(off.y), fabsf(off.z))) / by_chance - OFF_BY_CHANCE) / (OFF_BY_CHANGE - OFF_BY_CHANCE));
 }
 
 /* One pixel's light from the pictures before, brought within what is seen around it now. False: they did not see it. */
-__device__ __forceinline__ bool from_before(const struct light &now, const struct film &was, extent s, int x, int y, float4 m, float samples, struct seen *there)
+__device__ __forceinline__ bool from_before(const struct light &now, const struct film &was, extent s, int x, int y, float4 m, float samples, float followed, struct seen *there)
 {
     const int bx = (int)floorf(m.x + 0.5f), by = (int)floorf(m.y + 0.5f);
     const bool moves = m.w < 0, still = !moves && fabsf(m.x - x) < 0.01f && fabsf(m.y - y) < 0.01f;
@@ -147,36 +147,40 @@ __device__ __forceinline__ bool from_before(const struct light &now, const struc
         if (!same_distance || !look_there(was, s, m.x, m.y, there)) return false;
         there->clear = lower(higher(there->clear, a.low), a.high);
     }
-    there->grainy = lower(higher(there->grainy, a.mean - a.spread * SPREAD_KEPT), a.mean + a.spread * SPREAD_KEPT);
+    /* How much the few samples of one picture were apart before; they may by chance have missed now what is there but rare, as a beam in the haze, so that much more may be kept. */
+    const float spread_before = sqrtf(fmaxf(a.mean_before.w - bright(a.mean_before) * bright(a.mean_before), 0) / followed), by_chance = OFF_BY_CHANCE * spread_before / sqrtf(a.count), squares = there->grainy.w;
+    const float4 kept = a.spread * SPREAD_KEPT + make_float4(by_chance, by_chance, by_chance, 0);
+    there->grainy = lower(higher(there->grainy, a.mean - kept), a.mean + kept);
+    there->grainy.w = squares;
     there->samples.x = fminf(there->samples.x, samples * ((still ? MOST_PICTURES : moves ? MOST_WHEN_IT_MOVES : MOST_WHEN_SEEN_FROM_ELSEWHERE) - 1));
-    there->samples.y = fminf(there->samples.y * still_holds(a, samples), samples * (MOST_PICTURES - 1));
+    there->samples.y = fminf(there->samples.y * still_holds(a, spread_before), followed * (MOST_PICTURES - 1));
     return true;
 }
 
-__global__ void remember(extent s, float samples, bool begins, struct light now, struct film was, struct film to)
+__global__ void remember(extent s, float samples, float followed, bool begins, struct light now, struct film was, struct film to)
 {
     const int x = blockIdx.x * blockDim.x + threadIdx.x, y = blockIdx.y * blockDim.y + threadIdx.y;
     if (x >= s.wide || y >= s.high) return;
     const int at = y * s.wide + x;
     const float4 m = came_from(now, s, x, y);
     struct seen there;
-    if (begins || !from_before(now, was, s, x, y, m, samples, &there)) there = {};
-    const float2 all = make_float2(there.samples.x + samples, there.samples.y + samples);
+    if (begins || !from_before(now, was, s, x, y, m, samples, followed, &there)) there = {};
+    const float2 all = make_float2(there.samples.x + samples, there.samples.y + followed);
     float4 clear = there.clear * (there.samples.x / all.x) + now.clear[at] * (samples / all.x);
     clear.w = copysignf(now.came_from[at].w, m.w);
     to.clear[at] = clear;
-    to.grainy[at] = there.grainy * (there.samples.y / all.y) + now.grainy[at] * (samples / all.y);
+    to.grainy[at] = there.grainy * (there.samples.y / all.y) + now.grainy[at] * (followed / all.y);
     to.samples[at] = all;
 }
 
 /* At rest the film so far gives way, little by little, to the samples of this one picture. */
-__global__ void rest(int count, float samples, struct light now, struct film was, struct film to)
+__global__ void rest(int count, float samples, float followed, struct light now, struct film was, struct film to)
 {
     const int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= count) return;
     const float left = fmaxf(0, 1 - samples / FILM_GONE_AFTER);
-    const float2 all = make_float2(samples + was.samples[i].x * left, samples + was.samples[i].y * left);
-    const float part_clear = samples / all.x, part = samples / all.y;
+    const float2 all = make_float2(samples + was.samples[i].x * left, followed + was.samples[i].y * left);
+    const float part_clear = samples / all.x, part = followed / all.y;
     float4 clear = was.clear[i] * (1 - part_clear) + now.clear[i] * part_clear;
     clear.w = was.clear[i].w;
     to.clear[i] = clear;
@@ -186,30 +190,25 @@ __global__ void rest(int count, float samples, struct light now, struct film was
 
 /* ---- What the pixels around say ---- */
 
-/* What tells neighbors apart, packed: color in bytes; which way it faces in three numbers of 10 bits; how far away, m. */
-struct alignas(16) guide { unsigned color, way; float far_away, unused; };
+/* What goes from round to round, in half floats: that is as much as anybody sees, and most of the time of a round goes into fetching it. w: how far the mean of a pixel's samples may be off. */
+struct alignas(8) halves { half2 xy, zw; };
+__device__ __forceinline__ halves in_half(float4 a) { return { __float22half2_rn(make_float2(a.x, a.y)), __float22half2_rn(make_float2(a.z, a.w)) }; }
+__device__ __forceinline__ float4 in_full(halves a) { const float2 b = __half22float2(a.xy), c = __half22float2(a.zw); return make_float4(b.x, b.y, c.x, c.y); }
+__device__ __forceinline__ float square_apart(half2 a, half2 b) { const float2 one = __half22float2(a), other = __half22float2(b); return (one.x - other.x) * (one.x - other.x) + (one.y - other.y) * (one.y - other.y); }
 
-__device__ __forceinline__ unsigned in_byte(float a) { return (unsigned)(share_of(a) * 255 + 0.5f); }
-__device__ __forceinline__ unsigned in_ten(float a) { return (unsigned)(int)(fminf(fmaxf(a, -1), 1) * 511 + 512.5f); }
-__device__ __forceinline__ float square_apart(unsigned a, unsigned b, int bits, int count, float one)    /* of so many numbers of so many bits, whose step is so large */
-{
-    int sum = 0;
-    for (int k = 0; k < count; k++) {
-        const int d = (int)(a >> k * bits & ((1u << bits) - 1)) - (int)(b >> k * bits & ((1u << bits) - 1));
-        sum += d * d;
-    }
-    return sum * (one * one);
-}
+/* What tells neighbors apart, each number as large as it counts: color and whether it is a dancer; which way it faces, and how far away, m. */
+struct alignas(16) guide { half2 red_green, blue_hers, way_xy, way_z_far; };
+#define COLORS_COUNT 20.0f             /* the square root of 400: neighbors that are 0.05 of a color apart count e times less */
+#define WAYS_COUNT 5.477f              /* of 30: so do those that face 10 degrees apart */
 
-/* w of what goes into the rounds: how far the mean of a pixel's samples may be off, squared. */
-__global__ void begin_evening(extent s, struct light now, struct film film, float4 *to, struct guide *guides)
+__global__ void begin_evening(extent s, struct light now, struct film film, halves *to, struct guide *guides)
 {
     const int x = blockIdx.x * blockDim.x + threadIdx.x, y = blockIdx.y * blockDim.y + threadIdx.y;
     if (x >= s.wide || y >= s.high) return;
     const int at = y * s.wide + x;
     const float4 a = now.colors[at], n = now.ways[at];
-    const struct guide g = { in_byte(a.x) | in_byte(a.y) << 8 | in_byte(a.z) << 16 | in_byte(a.w) << 24, in_ten(n.x) | in_ten(n.y) << 10 | in_ten(n.z) << 20, n.w, 0 };
-    guides[at] = g;
+    const halves color = in_half(make_float4(share_of(a.x), share_of(a.y), share_of(a.z), share_of(a.w)) * COLORS_COUNT), way = in_half(make_float4(n.x * WAYS_COUNT, n.y * WAYS_COUNT, n.z * WAYS_COUNT, n.w));
+    guides[at] = { color.xy, color.zw, way.xy, way.zw };
 
     float own_sum = 0, lights = 0, squares = 0;
     int around = 0;
@@ -222,49 +221,51 @@ __global__ void begin_evening(extent s, struct light now, struct film film, floa
     float4 c = film.grainy[at];
     const float each = fmaxf(film.samples[at].y, 1);
     const float by_samples = own_sum / around, by_neighbors = fmaxf(0, squares / around - lights / around * (lights / around));
-    c.w = (by_neighbors + (by_samples - by_neighbors) * share_of(each / KNOWS_ITS_GRAIN)) / each;
-    to[at] = c;
+    c.w = sqrtf(fmaxf((by_neighbors + (by_samples - by_neighbors) * share_of(each / KNOWS_ITS_GRAIN)) / each, 0));
+    to[at] = in_half(c);
 }
 
-__global__ void even_out(extent s, int step, const float4 *from, const struct guide *guides, float4 *to)
+__global__ void even_out(extent s, int step, const halves *from, const struct guide *guides, halves *to)
 {
     const int x = blockIdx.x * blockDim.x + threadIdx.x, y = blockIdx.y * blockDim.y + threadIdx.y;
     if (x >= s.wide || y >= s.high) return;
     static const float KERNEL[3] = { 0.375f, 0.25f, 0.0625f };
     const int at = y * s.wide + x;
-    const float4 c = from[at];
+    const float4 c = in_full(from[at]);
     const struct guide g = guides[at];
-    const float l = bright(c), by_grain = 1 / (4 * sqrtf(fmaxf(c.w, 0)) + 1e-4f), by_distance = 1 / (0.02f * fmaxf(g.far_away, 0.1f) * step + 1e-3f);
+    const float2 g_last = __half22float2(g.way_z_far);
+    const float l = bright(c), by_grain = 1 / (4 * c.w + 1e-4f), by_distance = 1 / (0.02f * fmaxf(g_last.y, 0.1f) * step + 1e-3f);
     float4 sum = make_float4(0, 0, 0, 0);
     float all = 0;
     for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
         const int px = x + i * step, py = y + j * step;
         if (!s.holds(px, py)) continue;
         const int p = py * s.wide + px;
-        const float4 q = from[p];
+        const float4 q = in_full(from[p]);
         const struct guide b = guides[p];
-        const float apart = square_apart(g.color, b.color, 8, 4, 1 / 255.0f) * 400 + square_apart(g.way, b.way, 10, 3, 1 / 511.0f) * 30
-                          + fminf(fabsf(g.far_away - b.far_away) * by_distance, 8) * 0.5f + fabsf(l - bright(q)) * by_grain;
-        const float k = KERNEL[abs(i)] * KERNEL[abs(j)] * expf(-apart);
-        sum.x += q.x * k; sum.y += q.y * k; sum.z += q.z * k; sum.w += q.w * k * k;
+        const float2 b_last = __half22float2(b.way_z_far);
+        const float apart = square_apart(g.red_green, b.red_green) + square_apart(g.blue_hers, b.blue_hers) + square_apart(g.way_xy, b.way_xy) + (g_last.x - b_last.x) * (g_last.x - b_last.x)
+                          + fminf(fabsf(g_last.y - b_last.y) * by_distance, 8) * 0.5f + fabsf(l - bright(q)) * by_grain;
+        const float k = KERNEL[abs(i)] * KERNEL[abs(j)] * exp2f(-1.442695f * apart);    /* e to the -apart, by the card's own power of 2 */
+        sum.x += q.x * k; sum.y += q.y * k; sum.z += q.z * k; sum.w += q.w * q.w * k * k;
         all += k;
     }
-    to[at] = make_float4(sum.x / all, sum.y / all, sum.z / all, sum.w / (all * all));
+    to[at] = in_half(make_float4(sum.x / all, sum.y / all, sum.z / all, sqrtf(sum.w) / all));
 }
 
 /* At an edge a pixel is like none around it, and nothing evens it out. But it never is darker or brighter than all of them, once these are clean. */
-__device__ __forceinline__ float4 as_around(extent s, int x, int y, const float4 *light)
+__device__ __forceinline__ float4 as_around(extent s, int x, int y, const halves *light)
 {
     float4 low = make_float4(1e9f, 1e9f, 1e9f, 0), high = make_float4(0, 0, 0, 0);
     for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if ((i || j) && s.holds(x + i, y + j)) {
-        const float4 q = light[(y + j) * s.wide + x + i];
+        const float4 q = in_full(light[(y + j) * s.wide + x + i]);
         low = lower(low, q); high = higher(high, q);
     }
-    return lower(higher(light[y * s.wide + x], low), high);
+    return lower(higher(in_full(light[y * s.wide + x]), low), high);
 }
 
 /* evened: how much of the evened light there is; the rest is as it was gathered. */
-__global__ void put_together(extent s, float evened, const float4 *light, struct film film, float4 *to)
+__global__ void put_together(extent s, float evened, const halves *light, struct film film, float4 *to)
 {
     const int x = blockIdx.x * blockDim.x + threadIdx.x, y = blockIdx.y * blockDim.y + threadIdx.y;
     if (x >= s.wide || y >= s.high) return;
@@ -281,7 +282,8 @@ static cudaStream_t stream;            /* our own: whatever else is asked of the
 static cudaExternalSemaphore_t fence;
 static struct { cudaExternalMemory_t memory; void *at; } shared[LIGHT_BUFFERS];
 static struct extent size;
-static kept_room<float4, ON_CARD> clears[2], grainies[2], passes[2];
+static kept_room<float4, ON_CARD> clears[2], grainies[2];
+static kept_room<halves, ON_CARD> passes[2];
 static kept_room<float2, ON_CARD> counts[2];
 static kept_room<struct guide, ON_CARD> guides;
 static int latest;                     /* which of the two films is that of the picture before */
@@ -340,15 +342,15 @@ static void clean(const struct light_asked *asked)
 {
     const dim3 block(16, 16), blocks((size.wide + 15) / 16, (size.high + 15) / 16);
     const int pixels = size.wide * size.high;
-    const float samples = (float)asked->samples;
+    const float samples = (float)asked->samples, followed = (float)asked->followed;
     const struct light now = { (float4 *)shared[LIGHT_CLEAR].at, (float4 *)shared[LIGHT_GRAINY].at, (float4 *)shared[LIGHT_COLORS].at, (float4 *)shared[LIGHT_WAYS].at, (float4 *)shared[LIGHT_CAME_FROM].at };
     if (asked->film != LIGHT_RESTS && rested) { latest = !latest; rested = false; }
     const int to = !latest;
     if (asked->film == LIGHT_RESTS) {
-        rest<<<teams_for(pixels), THREADS, 0, stream>>>(pixels, samples, now, film_of(latest), film_of(to));
+        rest<<<teams_for(pixels), THREADS, 0, stream>>>(pixels, samples, followed, now, film_of(latest), film_of(to));
         rested = true;
     } else {
-        remember<<<blocks, block, 0, stream>>>(size, samples, asked->film == LIGHT_BEGINS, now, film_of(latest), film_of(to));
+        remember<<<blocks, block, 0, stream>>>(size, samples, followed, asked->film == LIGHT_BEGINS, now, film_of(latest), film_of(to));
         latest = to;
     }
     const struct film film = film_of(to);

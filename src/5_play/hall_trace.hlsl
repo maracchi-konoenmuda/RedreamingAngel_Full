@@ -15,6 +15,7 @@ RWStructuredBuffer<float4> came_from : register(u6);
 
 static const uint MOST_BOUNCES = 4;            /* ways that light goes on from surface to surface; more is hardly seen in a hall so dark */
 static const float LONGEST_RAY = 500;          /* m */
+static const float ALL_GO_ON = 1;             /* after its second surface a ray goes on by chance: as often as so many times its share of the light says, and then counts for those that did not */
 static const float LEAST_SHARE = 0.002;        /* of the light; what brings less is not followed on */
 /* Single samples that are much brighter than all around would be white specks for a long time: they are cut off. */
 static const float MOST_BY_HAZE = 20, MOST_LIT = 50, MOST_AT_A_BOUNCE = 5;
@@ -59,21 +60,20 @@ bool goes_on_from(surface s, float3 u, inout float3 way, inout float3 share)
     return dot(way, s.flat_normal) > 0 && bright(share) >= LEAST_SHARE;
 }
 
-/* The light of the haze between the eye and what lies that far off. left: how much of the light from there comes through it. */
-float3 haze_before(float3 eye, float3 way, float metres, out float left)
+/* The light of the haze between the eye and what lies that far off. */
+float3 haze_before(float3 eye, float3 way, float metres)
 {
-    float3 haze = haze_by_lamps(eye, way, metres, left);
-    return min(haze, MOST_BY_HAZE) + haze_by_glow(eye, way, metres);
+    return haze_by_lamps(eye, way, metres, MOST_BY_HAZE) + haze_by_glow(eye, way, metres);
 }
 
-/* All the light that comes from there along one way; and what the eye itself meets there. */
+/* All the light that comes from there along one way; and what the eye itself meets there. followed: with all that chance has a part in. */
 struct sample_seen {
     float3 clear, grainy;        /* clear: what shines or is drawn, seen by the eye itself. grainy: all that chance has a part in */
     float4 color, way;           /* as in LIGHT_COLORS and LIGHT_WAYS */
     met first;
     float3 at;
 };
-sample_seen light_from(float3 eye, float3 way)
+sample_seen light_from(float3 eye, float3 way, bool followed)
 {
     sample_seen seen = (sample_seen)0;
     float3 share = 1;
@@ -87,8 +87,8 @@ sample_seen light_from(float3 eye, float3 way)
             float3 lash = share * with_pieces(EYES | LAID, 0, eye, way, 0, m.metres, metres, behind, piece);
             if (bounce > 0) seen.grainy += lash;
             else if (behind < 1) {
-                float left;
-                seen.grainy += (1 - behind) * haze_before(eye, way, pieces, left);
+                float left = left_by_haze(eye, way, pieces);
+                if (followed) seen.grainy += (1 - behind) * haze_before(eye, way, pieces);
                 seen.clear = lash * left;
                 seen.color.w = 1 - behind;
                 seen.first = piece;
@@ -96,9 +96,8 @@ sample_seen light_from(float3 eye, float3 way)
             share *= behind;
         }
         if (bounce == 0) {
-            float left;
-            seen.grainy += share * haze_before(eye, way, m.metres, left);
-            share *= left;
+            if (followed) seen.grainy += share * haze_before(eye, way, m.metres);
+            share *= left_by_haze(eye, way, m.metres);
             if (!seen.first.any) seen.first = m;
             seen.at = eye + way * seen.first.metres;
             seen.way.w = m.metres;
@@ -118,9 +117,16 @@ sample_seen light_from(float3 eye, float3 way)
             seen.clear += share * s.glow;
             seen.color.rgb = lerp(s.color, min(s.glow, 1), GLOW_TELLS);
             seen.way.xyz = s.normal;
+            if (!followed) break;
         } else seen.grainy += min(share * s.glow, MOST_AT_A_BOUNCE);
-        seen.grainy += min(share * by_lamps(s, -way, bounce == 0 ? evenly(ROW_LAMP) : any()), bounce == 0 ? MOST_LIT : MOST_AT_A_BOUNCE);
+        if (bounce == 0) seen.grainy += min(share * by_lamps(s, -way), MOST_LIT);
+        else seen.grainy += min(share * by_a_lamp(s, -way), MOST_AT_A_BOUNCE);
         if (!goes_on_from(s, bounce == 0 ? float3(evenly(ROW_ON_X), evenly(ROW_ON_Y), evenly(ROW_MIRROR)) : float3(any(), any(), any()), way, share)) break;
+        if (bounce > 0) {
+            float often = min(bright(share) * ALL_GO_ON, 1);
+            if (any() >= often) break;
+            share /= often;
+        }
         eye = s.at + s.flat_normal * OFF_THE_SURFACE;
     }
     return seen;
@@ -136,7 +142,7 @@ float3 way_through(float2 place)
 [RootSignature(HALL_ROOTS)] [numthreads(8, 8, 1)]
 void trace_cs(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint thread : SV_GroupIndex)
 {
-    if (thread < HALL_MOST_LAMP_WORDS) seen_beams[thread] = 0;
+    if (thread < BEAM_WORDS) seen_beams[thread] = 0;
     GroupMemoryBarrierWithGroupSync();
     find_beams(thread, way_through(group.xy * 8 + 4.0), length(float2(4 + BESIDE, 4 + BESIDE)) * pixel_angle());
     GroupMemoryBarrierWithGroupSync();
@@ -148,10 +154,10 @@ void trace_cs(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint thr
     nearest_met.metres = 2 * LONGEST_RAY;
     for (uint k = 0; k < now.samples; k++) {
         uint number = now.numbers_from + now.first_sample + k;
-        this_pixel = pixel;
-        this_sample = number;
-        chance = mixed_up(pixel ^ mixed_up(number * 9781));
-        sample_seen seen = light_from(now.eye, normalize(way_through(id.xy + in_pixel(pixel, number))));
+        this_pixel = along(id.xy);
+        this_sample = now.followed_from + now.first_followed + k;
+        chance = mixed_up(pixel ^ mixed_up(this_sample * 9781));
+        sample_seen seen = light_from(now.eye, normalize(way_through(id.xy + in_pixel(pixel, number))), k < now.followed);
         color += seen.color;
         facing += seen.way;
         if (seen.first.metres < nearest_met.metres) { nearest_met = seen.first; at_nearest = seen.at; }
@@ -159,13 +165,12 @@ void trace_cs(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint thr
         clear += seen.clear;
         grainy += float4(seen.grainy, square(bright(seen.grainy)));
     }
-    float part = now.samples / float(now.first_sample + now.samples);
-    /* first_sample 0: what lies there is of another picture, and may be anything. */
-#define TAKE_IN(buffer, sum) buffer[pixel] = now.first_sample == 0 ? (sum) / now.samples : lerp(buffer[pixel], (sum) / now.samples, part)
-    TAKE_IN(clear_light, float4(clear, 0));
-    TAKE_IN(grainy_light, grainy);
-    TAKE_IN(colors_seen, color);
-    TAKE_IN(ways_seen, facing);
+    /* first 0: what lies there is of another picture, and may be anything. */
+#define TAKE_IN(buffer, sum, count, first) buffer[pixel] = first == 0 ? (sum) / count : lerp(buffer[pixel], (sum) / count, count / float(first + count))
+    TAKE_IN(clear_light, float4(clear, 0), now.samples, now.first_sample);
+    TAKE_IN(grainy_light, grainy, now.followed, now.first_followed);
+    TAKE_IN(colors_seen, color, now.samples, now.first_sample);
+    TAKE_IN(ways_seen, facing, now.samples, now.first_sample);
 
     /* The nearest thing in the pixel says where it came from. */
     float3 before = was_at(nearest_met, at_nearest);

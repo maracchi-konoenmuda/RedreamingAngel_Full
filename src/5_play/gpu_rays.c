@@ -222,11 +222,11 @@ void gpu_rays_shape_free(struct gpu_shape *s)
     *s = (struct gpu_shape){ 0 };
 }
 
-D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, UINT count)
+D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, UINT count, UINT most)
 {
     D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS of = {
         .Type = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL, .Flags = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BUILD_FLAG_PREFER_FAST_TRACE,
-        .NumDescs = count, .DescsLayout = D3D12_ELEMENTS_LAYOUT_ARRAY };
+        .NumDescs = most, .DescsLayout = D3D12_ELEMENTS_LAYOUT_ARRAY };
     D3D12_RAYTRACING_INSTANCE_DESC *to = gpu_for_this_picture(count * sizeof *to, &of.InstanceDescs);
     for (UINT i = 0; i < count; i++) {
         D3D12_RAYTRACING_INSTANCE_DESC one = { .InstanceID = standing[i].id, .InstanceMask = standing[i].seen_as,
@@ -236,6 +236,7 @@ D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, U
     }
     D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO takes;
     ID3D12Device5_GetRaytracingAccelerationStructurePrebuildInfo(device, &of, &takes);
+    of.NumDescs = count;
     have_room(&around[gpu.current].all, &around[gpu.current].room, takes.ResultDataMaxSizeInBytes, D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE);
     have_room(&around[gpu.current].aside, &around[gpu.current].aside_room, takes.ScratchDataSizeInBytes, D3D12_RESOURCE_STATE_COMMON);
     sorted(list);                          /* the shapes that stand here, all at once: the card sorts them side by side */

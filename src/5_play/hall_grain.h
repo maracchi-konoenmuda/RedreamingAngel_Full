@@ -12,5 +12,5 @@ void hall_grain_stop(void);                      /* nothing may be under way */
 void hall_grain_size(UINT width, UINT height);   /* its buffers are made anew; nothing may be under way */
 D3D12_GPU_VIRTUAL_ADDRESS hall_grain_buffer(enum light_buffer which);
 
-/* Between gpu_rays_begin and gpu_rays_end. What the picture's list asked for so far goes to the card, then CUDA has its turn there, then the list goes on: whatever was set in it has to be set again. samples: in each pixel of this picture. */
-void hall_grain_take_out(enum light_film film, UINT samples);
+/* Between gpu_rays_begin and gpu_rays_end. What the picture's list asked for so far goes to the card, then CUDA has its turn there, then the list goes on: whatever was set in it has to be set again. samples: in each pixel of this picture; followed: so many of them brought grainy light. */
+void hall_grain_take_out(enum light_film film, UINT samples, UINT followed);

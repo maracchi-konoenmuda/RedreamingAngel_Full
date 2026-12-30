@@ -7,6 +7,7 @@
 #include "hall_grain.h"
 #include "report.h"
 #include "trace_cs.h"
+#include "reach_cs.h"
 #include "take_cs.h"
 #include "smaller_cs.h"
 #include "larger_cs.h"
@@ -21,6 +22,7 @@ static const float HAZE_FORWARD = 0.35f;
 static const float3 HAZE_FROM = { -50, -4, -49 }, HAZE_TO = { 50, 32, 41 };    /* m */
 
 enum { SAMPLES_A_PICTURE = 4 };            /* as many as the accepted design has while it plays */
+enum { FOLLOWED_A_PICTURE = 2 };           /* of these; one alone tells too little of what has changed, so that shadows trail behind */
 enum { NUMBERS = 1 << 16 };                /* then they begin again; much larger ones would no longer be spread evenly in a float */
 /* What is further from the picture before than this shows something else, and takes nothing from it: another moment of the song, or another place of the camera. */
 static const float JUMP_IN_SONG = 0.5f;    /* beats; at 156 a minute a fifth of a second */
@@ -35,9 +37,10 @@ enum { GLOW_NUMBER, SHOWN_NUMBER = GLOW_NUMBER + GLOW_PICTURES, TEXTURE_NUMBER }
 /* The order of HALL_ROOTS in hall_layout.h. */
 enum { ROOT_FRAME, ROOT_FINISH, ROOT_AROUND, ROOT_FIRST_TRIANGLES, ROOT_CORNERS, ROOT_MATERIALS_OF, ROOT_VERTICES, ROOT_MATERIALS, ROOT_LAMPS, ROOT_STOOD, ROOT_PLACED_BEFORE, ROOT_REACH, ROOT_CLEAR, ROOT_GRAINY, ROOT_COLORS, ROOT_WAYS, ROOT_CAME_FROM, ROOT_DANCERS };
 
-static struct { ID3D12PipelineState *trace, *take, *smaller, *larger, *lay; } programs;
+static struct { ID3D12PipelineState *reach, *trace, *take, *smaller, *larger, *lay; } programs;
 static struct { ID3D12Resource *first_triangles, *corners, *materials_of, *vertices, *materials, *lamps, *reach, *shapes[HALL_KINDS]; } hall;
 static UINT lamp_count;
+static bool reach_found;                   /* hall.reach is filled */
 static struct hall_list people;            /* of struct hall_person */
 static struct gpu_standing *standing;      /* all that stands in the hall: first what stays where it is, then the crowd, and then the dancers */
 enum { STAY = 2 };
@@ -46,13 +49,14 @@ static size_t textures_taken;
 static struct { ID3D12Resource *glow[GLOW_PICTURES], *shown; UINT width, height; } made;    /* as large as the picture */
 static struct hall_frame last;             /* what was seen in the picture before */
 static struct hall_stood *stood;           /* and where all but the dancers stood */
-static UINT samples, numbers;              /* numbers: of the samples that the pictures before had, since the last one that began with nothing: so that one is always the same */
+static struct counted { UINT samples, numbers; } seen_by_eye, followed;    /* for each pixel; numbers: of the samples that the pictures before had, since the last one that began with nothing: so that one is always the same */
 static bool anew = true;                   /* the next picture takes nothing from the one before */
 
 /* ---- Taking the hall over ---- */
 
 static void take_programs(void)
 {
+    programs.reach = gpu_rays_program(reach_cs, sizeof reach_cs);
     programs.trace = gpu_rays_program(trace_cs, sizeof trace_cs);
     programs.take = gpu_rays_program(take_cs, sizeof take_cs);
     programs.smaller = gpu_rays_program(smaller_cs, sizeof smaller_cs);
@@ -87,8 +91,10 @@ static void take_shapes(struct hall_set *s)
     hall.vertices = gpu_buffer(s->vertices.at, s->vertices.count * sizeof(struct hall_vertex));
     hall.materials = gpu_buffer(s->materials.at, s->materials.count * sizeof(struct hall_material));
     hall.lamps = gpu_buffer(s->lamps.at, s->lamps.count * sizeof(struct hall_lamp));
-    hall.reach = gpu_buffer(s->reach.at, s->reach.count * sizeof(uint));
     lamp_count = (UINT)s->lamps.count;
+    if (lamp_count > HALL_MOST_LAMPS) report_stop("The ray-traced stage has more than %d lamps.", HALL_MOST_LAMPS);
+    hall.reach = gpu_rays_buffer(((size_t)HALL_CELLS_ACROSS * HALL_CELLS_UP * HALL_CELLS_ACROSS * HALL_REACH_WORDS(lamp_count) + 1) * sizeof(uint));
+    reach_found = false;
     for (int i = 0; i < HALL_KINDS; i++)
         hall.shapes[i] = gpu_rays_shape(&(struct gpu_mesh){ hall.vertices, hall.corners, (UINT)s->vertices.count, sizeof(struct hall_vertex), 3 * s->first_triangles[i], 3 * s->triangles[i] });
     people = s->people;                    /* taken over, and not to be freed with the rest */
@@ -132,7 +138,7 @@ void hall_draw_free(void)
     hall_grain_stop();
     for (int i = 0; i < HALL_KINDS; i++) release(hall.shapes[i]);
     release(hall.first_triangles); release(hall.corners); release(hall.materials_of); release(hall.vertices); release(hall.materials); release(hall.lamps); release(hall.reach);
-    release(programs.trace); release(programs.take); release(programs.smaller); release(programs.larger); release(programs.lay);
+    release(programs.reach); release(programs.trace); release(programs.take); release(programs.smaller); release(programs.larger); release(programs.lay);
 }
 
 /* ---- One picture ---- */
@@ -168,19 +174,35 @@ static D3D12_GPU_VIRTUAL_ADDRESS put_up(ID3D12GraphicsCommandList *list, struct 
     hall_crowd_put(&people, beat, hall.shapes, standing + STAY);
     _Static_assert(sizeof *stood == sizeof standing->at, "a matrix is three rows of four");
     for (size_t i = 0; i < crowd_ends; i++) memcpy(&stood[i], &standing[i].at, sizeof *stood);
-    return gpu_rays_around(standing, (UINT)crowd_ends + (UINT)hall_dancers_standing(standing + crowd_ends));
+    const UINT count = (UINT)crowd_ends + (UINT)hall_dancers_standing(standing + crowd_ends);
+    return gpu_rays_around(standing, count, count);
+}
+
+/* Once, in the first picture: some 400 million rays, a tenth of a second. The crowd and the dancers are not there, as they move. */
+static void find_reach(ID3D12GraphicsCommandList *list)
+{
+    ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, ROOT_AROUND, gpu_rays_around(standing, STAY, STAY + STAND_FOR_EACH * (UINT)people.count + HALL_MOST_DANCERS * HERS_ALL));
+    ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, ROOT_LAMPS, ID3D12Resource_GetGPUVirtualAddress(hall.lamps));
+    ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView(list, ROOT_CLEAR, ID3D12Resource_GetGPUVirtualAddress(hall.reach));
+    gpu_rays_run(programs.reach, HALL_CELLS_ACROSS * HALL_CELLS_UP, HALL_CELLS_ACROSS);
+    gpu_rays_written(hall.reach);
+    reach_found = true;
 }
 
 static UINT groups(UINT pixels) { return (pixels + GROUP - 1) / GROUP; }
 
-static void trace(ID3D12GraphicsCommandList *list, struct hall_frame frame, const struct camera_values *values, struct hall_beat beat)
+static void trace(ID3D12GraphicsCommandList *list, enum light_film film, struct hall_frame frame, const struct camera_values *values, struct hall_beat beat)
 {
-    frame.numbers_from = numbers;
-    frame.first_sample = samples;
-    frame.samples = min(SAMPLES_A_PICTURE, MOST_SAMPLES - samples);
+    frame.numbers_from = seen_by_eye.numbers;
+    frame.first_sample = seen_by_eye.samples;
+    frame.samples = min(SAMPLES_A_PICTURE, MOST_SAMPLES - seen_by_eye.samples);
+    frame.followed_from = followed.numbers;
+    frame.first_followed = followed.samples;
+    frame.followed = min(frame.samples, film == LIGHT_RESTS ? (UINT)SAMPLES_A_PICTURE : (UINT)FOLLOWED_A_PICTURE);
     D3D12_GPU_VIRTUAL_ADDRESS place;
     memcpy(gpu_for_this_picture(sizeof frame, &place), &frame, sizeof frame);
     ID3D12GraphicsCommandList_SetComputeRootConstantBufferView(list, ROOT_FRAME, place);
+    if (!reach_found) find_reach(list);
     ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, ROOT_AROUND, put_up(list, beat));
     const struct { int root; ID3D12Resource *buffer; } reads[] = {
         { ROOT_FIRST_TRIANGLES, hall.first_triangles }, { ROOT_CORNERS, hall.corners }, { ROOT_MATERIALS_OF, hall.materials_of },
@@ -192,7 +214,8 @@ static void trace(ID3D12GraphicsCommandList *list, struct hall_frame frame, cons
     ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, ROOT_PLACED_BEFORE, hall_dancers_before());
     hall_dancers_hand_over(list, ROOT_DANCERS, values);
     gpu_rays_run(programs.trace, groups(made.width), groups(made.height));
-    samples += frame.samples;
+    seen_by_eye.samples += frame.samples;
+    followed.samples += frame.followed;
 }
 
 static void finish_step(ID3D12GraphicsCommandList *list, ID3D12PipelineState *program, int from, int to)
@@ -232,6 +255,8 @@ static struct hall_frame with_before(struct hall_frame frame)
     return frame;
 }
 
+static void go_on(struct counted *c, enum light_film film) { *c = (struct counted){ .numbers = film == LIGHT_BEGINS ? 0 : (c->numbers + c->samples) % NUMBERS }; }
+
 void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, const struct hall_who *who, struct picture_size picture, struct area where, struct hall_beat beat)
 {
     const struct camera_values values = camera_values(camera, picture);
@@ -239,17 +264,17 @@ void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, con
     const enum hall_dancers_since since = hall_dancers_since_last(who, &values);
     const enum light_film film = film_of(&frame, since);
     if (film != LIGHT_RESTS) {
-        numbers = film == LIGHT_BEGINS ? 0 : (numbers + samples) % NUMBERS;
-        samples = 0;
+        go_on(&seen_by_eye, film);
+        go_on(&followed, film);
     }
     make_pictures(frame.width, frame.height);
-    if (samples < MOST_SAMPLES) {
+    if (seen_by_eye.samples < MOST_SAMPLES) {
         gpu_rays_begin();
         if (since != DANCERS_THE_SAME) hall_dancers_place(list, ROOT_DANCERS, who, &values, film == LIGHT_BEGINS);
         gpu_part_ends("dancers");
-        trace(list, with_before(frame), &values, beat);
+        trace(list, film, with_before(frame), &values, beat);
         gpu_part_ends("rays");
-        hall_grain_take_out(film, samples);
+        hall_grain_take_out(film, seen_by_eye.samples, followed.samples);
         gpu_part_ends("grain");
         ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView(list, ROOT_CLEAR, hall_grain_buffer(LIGHT_CLEANED));
         finish(list);
@@ -262,4 +287,4 @@ void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, con
 }
 
 void hall_draw_anew(void) { anew = true; }
-unsigned hall_draw_samples(void) { return samples; }
+unsigned hall_draw_samples(void) { return seen_by_eye.samples; }

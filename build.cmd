@@ -58,7 +58,7 @@ for %%s in (
 )
 rem The ray-traced stage alone needs the second compiler of the Windows SDK, as fxc knows no rays (docs\adr\0012). Each: its file, and its name without _cs.
 for %%s in (
-    "hall_trace trace" "hall_place place" "hall_finish take" "hall_finish smaller" "hall_finish larger" "hall_finish lay"
+    "hall_reach reach" "hall_trace trace" "hall_place place" "hall_finish take" "hall_finish smaller" "hall_finish larger" "hall_finish lay"
 ) do for /f "tokens=1-2" %%f in (%%s) do (
     dxc -nologo -WX -O3 -HV 2021 -I src\shared -T cs_6_6 -E %%g_cs -Vn %%g_cs -Fh build\obj\%%g_cs.h src\5_play\%%f.hlsl >nul || exit /b 1
 )

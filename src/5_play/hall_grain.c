@@ -54,9 +54,9 @@ void hall_grain_size(UINT width, UINT height)
 
 D3D12_GPU_VIRTUAL_ADDRESS hall_grain_buffer(enum light_buffer which) { return ID3D12Resource_GetGPUVirtualAddress(buffers[which]); }
 
-void hall_grain_take_out(enum light_film film, UINT samples)
+void hall_grain_take_out(enum light_film film, UINT samples, UINT followed)
 {
     const struct gpu_turn turn = gpu_rays_give_turn();
-    must(asks->light_clean(&(struct light_asked){ film, (int)samples, turn.after, turn.then }));
+    must(asks->light_clean(&(struct light_asked){ film, (int)samples, (int)followed, turn.after, turn.then }));
     gpu_rays_take_turn(turn);
 }

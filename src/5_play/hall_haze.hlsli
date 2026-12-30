@@ -39,7 +39,8 @@ bool in_cone(hall_lamp p, float3 eye, float3 way, inout float2 stretch)
 }
 
 /* Which lamps' cones the eye can look through anywhere in the pixels that a group of 8 by 8 works on: a bit for each. The threads of the group share the lamps among them before any of them looks at its pixel. */
-groupshared uint seen_beams[HALL_MOST_LAMP_WORDS];
+static const uint BEAM_WORDS = (HALL_MOST_LAMPS + 31) / 32;
+groupshared uint seen_beams[BEAM_WORDS];
 static const float BESIDE = 1;                /* pixels: a little more than a sample may lie outside of its pixel */
 
 /* thread: which of the 64 of its group. middle: the way through the middle of the group's pixels, 1 m ahead. wide: how far from there its corners are, in m. */
@@ -54,17 +55,21 @@ void find_beams(uint thread, float3 middle, float wide)
     }
 }
 
-/* One lamp, at one place along the ray, picked by how much each would give there. left: of what lies behind the haze. */
-float3 haze_by_lamps(float3 eye, float3 way, float far, out float left)
+static const uint HAZE_LOOKS = 2;             /* a beam is thin, and where it ends all is dark: one look a sample leaves it in grains. To go through the lamps takes longer than to look twice */
+
+/* So many times one lamp, at one place along the ray, picked by how much each would give there. most: that one look may bring. */
+float3 haze_by_lamps(float3 eye, float3 way, float far, float most)
 {
     float2 whole = in_haze(eye, way, far);
-    float g = now.haze_forward, all = 0, t_at = 0, t_chance = 1, given = 1;
-    float u = evenly(ROW_HAZE_LAMP), place = evenly(ROW_HAZE_PLACE);
-    uint picked = 0;
-    left = 1;
+    float g = now.haze_forward, all = 0, u[HAZE_LOOKS], place[HAZE_LOOKS], t_at[HAZE_LOOKS], t_chance[HAZE_LOOKS], given[HAZE_LOOKS];
+    uint picked[HAZE_LOOKS], k;
+    [unroll] for (k = 0; k < HAZE_LOOKS; k++) {
+        u[k] = evenly(ROW_HAZE_LAMP, k, HAZE_LOOKS);
+        place[k] = evenly(ROW_HAZE_PLACE, k, HAZE_LOOKS);
+        t_at[k] = 0; t_chance[k] = given[k] = 1; picked[k] = 0;
+    }
     if (whole.y <= whole.x) return 0;
-    left = exp(-now.haze_density * (whole.y - whole.x));
-    for (uint w = 0; w < HALL_LAMP_WORDS(now.lamps); w++) for (uint seen = seen_beams[w]; seen; seen &= seen - 1) {
+    for (uint w = 0; 32 * w < now.lamps; w++) for (uint seen = seen_beams[w]; seen; seen &= seen - 1) {
         const uint i = 32 * w + firstbitlow(seen);
         hall_lamp p = lamps[i];
         float2 stretch = whole;
@@ -74,22 +79,26 @@ float3 haze_by_lamps(float3 eye, float3 way, float far, out float left)
         float u0 = atan((stretch.x - middle) / beside), u1 = atan((stretch.y - middle) / beside), weight = bright(p.strength) * (u1 - u0) / beside;
         if (weight <= 0) continue;
         all += weight;
-        if (picks(u, weight, all)) {
-            picked = i;
-            given = weight;
-            t_at = middle + beside * tan(lerp(u0, u1, place));
-            t_chance = beside / ((u1 - u0) * (beside * beside + square(t_at - middle)));
+        [unroll] for (k = 0; k < HAZE_LOOKS; k++) if (picks(u[k], weight, all)) {
+            picked[k] = i;
+            given[k] = weight;
+            t_at[k] = middle + beside * tan(lerp(u0, u1, place[k]));
+            t_chance[k] = beside / ((u1 - u0) * (beside * beside + square(t_at[k] - middle)));
         }
     }
     if (all <= 0) return 0;
-    hall_lamp p = lamps[picked];
-    float3 at = eye + way * t_at, to = p.at - at;
-    float d2 = max(dot(to, to), 1e-3), d = sqrt(d2);
-    to /= d;
-    float o = opening(p, -to);
-    if (o <= 0 || blocked(at, to, d - 0.02, STOPS_LIGHT)) return 0;
-    float phase = (1 - g * g) / (4 * PI * pow(max(1 + g * g - 2 * g * dot(to, way), 1e-4), 1.5));    /* Henyey and Greenstein's */
-    return p.strength * o / d2 * phase * now.haze_density * exp(-now.haze_density * (t_at - whole.x)) * all / (given * t_chance);
+    float3 sum = 0;
+    for (k = 0; k < HAZE_LOOKS; k++) {
+        hall_lamp p = lamps[picked[k]];
+        float3 at = eye + way * t_at[k], to = p.at - at;
+        float d2 = max(dot(to, to), 1e-3), d = sqrt(d2);
+        to /= d;
+        float o = opening(p, -to);
+        if (o <= 0 || blocked(at, to, d - 0.02, STOPS_LIGHT)) continue;
+        float phase = (1 - g * g) / (4 * PI * pow(max(1 + g * g - 2 * g * dot(to, way), 1e-4), 1.5));    /* Henyey and Greenstein's */
+        sum += min(p.strength * o / d2 * phase * now.haze_density * exp(-now.haze_density * (t_at[k] - whole.x)) * all / (given[k] * t_chance[k]), most);
+    }
+    return sum / HAZE_LOOKS;
 }
 
 /* What screens and strips add to it: one place in it, and one way to look from there. */
@@ -103,5 +112,12 @@ float3 haze_by_glow(float3 eye, float3 way, float far)
     if (!m.any) return 0;
     float phase = (1 - g * g) / pow(1 + g * g + 2 * g * dot(l, way), 1.5);    /* times the 4 pi of all ways */
     return min(surface_of(m, from, l, t + m.metres).glow * phase * now.haze_density * (whole.y - whole.x) * exp(-now.haze_density * (t - whole.x)), MOST_BY_GLOW);
+}
+
+/* How much of what lies behind the haze is left. */
+float left_by_haze(float3 eye, float3 way, float far)
+{
+    float2 whole = in_haze(eye, way, far);
+    return exp(-now.haze_density * max(whole.y - whole.x, 0));
 }
 #endif
