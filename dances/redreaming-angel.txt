@@ -1300,28 +1300,32 @@ change     5055-5078  Dracaene   right-leg  step 5057-5076 up 0.08 back 0.04
 # The heel lands first.
 change     4880-4898  Dracaene   left-foot  roll toes 9 comes 7 goes 7
 # The twist: both heels lift and go out over the balls of the feet.
-change     5125-5137  Eldreda  left-leg step 5126-5136 up 0.012
-change     5141-5153  Eldreda  left-leg step 5142-5152 up 0.02
-change     5127-5150  Eldreda  left-leg place own-left 0.09 comes 8 goes 8
-change     5125-5137  Eldreda  right-leg step 5126-5136 up 0.012
-change     5141-5153  Eldreda  right-leg step 5142-5152 up 0.02
-change     5127-5150  Eldreda  right-leg place own-right 0.09 comes 8 goes 8
+change     5125-5137  Eldreda  left-leg step 5126-5136 up 0.015
+change     5139-5151  Eldreda  left-leg step 5140-5150 up 0.02
+change     5125-5150  Eldreda  left-leg place own-left 0.10 comes 10 goes 10
+change     5125-5137  Eldreda  right-leg step 5126-5136 up 0.015
+change     5142-5154  Eldreda  right-leg step 5143-5153 up 0.02
+change     5125-5153  Eldreda  right-leg place own-right 0.10 comes 10 goes 10
 change     5125-5151  Eldreda  feet roll heel 30 in 34 comes 9 goes 11
-change     5125-5137  Lindverne  left-leg step 5126-5136 up 0.012
-change     5141-5153  Lindverne  left-leg step 5142-5152 up 0.02
-change     5127-5150  Lindverne  left-leg place own-left 0.09 comes 8 goes 8
-change     5125-5137  Lindverne  right-leg step 5126-5136 up 0.012
-change     5141-5153  Lindverne  right-leg step 5142-5152 up 0.02
-change     5127-5150  Lindverne  right-leg place own-right 0.09 comes 8 goes 8
+change     5125-5137  Lindverne  left-leg step 5126-5136 up 0.015
+change     5139-5151  Lindverne  left-leg step 5140-5150 up 0.02
+change     5125-5150  Lindverne  left-leg place own-left 0.09 comes 10 goes 10
+change     5125-5137  Lindverne  right-leg step 5126-5136 up 0.015
+change     5142-5154  Lindverne  right-leg step 5143-5153 up 0.02
+change     5125-5153  Lindverne  right-leg place own-right 0.09 comes 10 goes 10
 change     5125-5151  Lindverne  feet roll heel 30 in 34 comes 9 goes 11
 change     5117-5129  Dracaene  left-leg step 5118-5128 up 0.012
-change     5140-5152  Dracaene  left-leg step 5141-5151 up 0.018
-change     5117-5152  Dracaene  left-leg place own-left 0.075 comes 10 goes 10
+change     5138-5150  Dracaene  left-leg step 5139-5149 up 0.012
+change     5117-5149  Dracaene  left-leg place own-left 0.075 comes 10 goes 10
 change     5117-5129  Dracaene  right-leg step 5118-5128 up 0.012
-change     5140-5152  Dracaene  right-leg step 5141-5151 up 0.018
+change     5141-5153  Dracaene  right-leg step 5142-5152 up 0.012
 change     5117-5152  Dracaene  right-leg place own-right 0.075 comes 10 goes 10
 change     5117-5152  Dracaene  feet roll heel 30 in 34 comes 9 goes 11
 change     5123-5146  Dracaene  hips place down 0.018 comes 5 goes 10
+# The balls of the feet slide close to the floor, they are not lifted off it.
+change     5126-5136  Eldreda,Lindverne legs place down 0.03 comes 5 goes 5
+change     5140-5150  Eldreda,Lindverne left-leg place down 0.032 comes 5 goes 5
+change     5143-5153  Eldreda,Lindverne right-leg place down 0.032 comes 5 goes 5
 # The weight comes off the feet as the heels go out, so that the knees do not fold.
 change     5119-5127  Dracaene  hips place up 0.007 comes 4 goes 4
 change     5126-5133  Eldreda,Lindverne  hips place up 0.018 comes 3 goes 4
@@ -1332,10 +1336,17 @@ change     5082-5114  Eldreda    left-leg   place own-right 0.10 own-back 0.08 c
 change     5098-5135  Eldreda    left-leg   place own-left 0.07 own-front 0.07 comes 12 goes 8
 change     5080-5137  Eldreda    hips       place right 0.05 front 0.05 comes 16 goes 14
 # Into Drop 1. The game's clip lets the hands sink to the hips and swing up again; the dancers keep them under the chin through the twist and the dip.
-change     5128-5175  all        chest,head,arms take 5110-5143 comes 14 goes 16
-change     5150-5175  all        right-leg  time 5163-5171 to 5166-5173
+change     5128-5175  all        chest,head,arms take 5110-5143 comes 14 goes 14
+change     5150-5175  all        right-leg  time 5163-5173 to 5166-5174
+# The heel comes up first and the knee goes with it, so that the kick does not snap.
+change     5158-5172  Eldreda,Dracaene right-foot roll heel 24 comes 8 goes 6
+# The hips come up a little later than the foot leaves, so that no knee locks.
+change     5157-5174  Eldreda    hips       place down 0.045 comes 8 goes 7
+change     5157-5174  Dracaene   hips       place down 0.035 comes 8 goes 7
+# Lindverne's kicking foot is not stretched beyond what an ankle can do.
+change     5165-5175  Lindverne  right-foot roll heel 26 comes 5 goes 4
 # On one leg from here: her left foot stays down.
-change     5162-5174  Eldreda    left-leg   place down 0.045 comes 6 goes 6
+change     5162-5174  Eldreda    left-leg   place down 0.066 comes 6 goes 6
 # The blossom opens high over the head, the face free between the arms.
 change     5072-5108  Eldreda    arms       turn -24 left comes 12 goes 15
 change     5074-5108  Eldreda    left-arm   place own-left 0.04 comes 12 goes 15
@@ -1359,9 +1370,12 @@ change     5104-5166  Lindverne  arms       place back 0.04 up 0.02 comes 14 goe
 change     5098-5166  Dracaene   arms       place back 0.06 up 0.03 comes 14 goes 12
 change     5094-5114  Eldreda    left-arm   place own-left 0.05 comes 9 goes 9
 change     5094-5114  Eldreda    right-arm  place own-right 0.05 comes 9 goes 9
-# From the chin the hands go up past the face and then out into the pose, on one arc.
-change     5155-5175  all        right-arm  place up 0.24 own-right 0.09 comes 12 goes 7
-change     5156-5175  all        left-arm   place up 0.17 own-left 0.05 comes 11 goes 8
+# The crossed hands sink to the throat, open there at 5160, and go out and up beside the cheeks, not over the face.
+change     5144-5170  Eldreda,Lindverne arms   place down 0.03 comes 14 goes 8
+change     5158-5175  all        right-arm  place own-right 0.14 up 0.08 comes 9 goes 8
+change     5158-5175  all        left-arm   place own-left 0.12 up 0.08 comes 9 goes 8
+# Dracaene's hands lie under the jaw, her face free: wrists and elbows lower.
+change     5100-5168  Dracaene   arms       place down 0.055 front 0.01 comes 9 goes 9
 # The wings, on the beat of the dancers; Dracaene's arm goes highest and straight.
 change     4970-5020  Eldreda    right-arm  earlier 4 at 4988
 change     4970-5020  Dracaene   right-arm  earlier 4 at 4988
@@ -1422,11 +1436,11 @@ change     5070-5114  Lindverne  hands      fingers fan comes 12 goes 14
 change     5072-5108  Eldreda,Dracaene hands bend back 12 little 6 in 60 comes 12 goes 12
 change     5072-5112  Lindverne  hands      bend back 26 little 10 in 80 comes 12 goes 12
 change     5100-5167  all        hands      fingers chin53 comes 14 goes 9
-change     5156-5175  all        hands      fingers low53 comes 9 goes 8
+change     5158-5175  all        hands      fingers low53 comes 8 goes 8
 change     5100-5168  all        right-hand palm up+up+own-left fingers own-right+own-right+up comes 14 goes 11
 change     5100-5168  all        left-hand  palm up+up+own-right fingers own-left+own-left+up comes 14 goes 11
-change     5157-5175  all        right-hand palm own-front fingers up comes 9 goes 8
-change     5157-5175  all        left-hand  palm own-front fingers up comes 9 goes 8
+change     5159-5175  all        right-hand palm own-front fingers up comes 8 goes 8
+change     5159-5175  all        left-hand  palm own-front fingers up comes 8 goes 8
 change     4834-4884  Lindverne  hands      fingers chin53 comes 20 goes 14
 change     4834-4880  Lindverne  right-hand palm up+up+own-left fingers own-right+own-right+up comes 20 goes 14
 change     4834-4880  Lindverne  left-hand  palm up+up+own-right fingers own-left+own-left+up comes 20 goes 14
@@ -1446,7 +1460,7 @@ change     4980-5024  all        head       look audience left 52 up 18 comes 12
 change     5012-5174  all        head       look audience up 5 comes 14 goes 14
 change     5074-5112  Lindverne  head       look audience up 26 comes 14 goes 14
 # The chins go up on the heels, and come down with the knees.
-change     5122-5158  Eldreda,Lindverne head look audience up 18 comes 14 goes 14
+change     5122-5158  Eldreda,Lindverne head look audience up 27 comes 14 goes 14
 change     5118-5156  Dracaene   head       look audience up 11 comes 12 goes 14
 change     5026-5066  Dracaene   head       look audience right 20 up 5 comes 14 goes 14
 # The chest answers the hips, the ways of the hands bow, and the hands hang back on them.
