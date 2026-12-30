@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\dress.exe`, `build\camera.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\weigh.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\clean.exe`, `build\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\dress.exe`, `build\camera.exe`, `build\read.exe`, `build\poses.exe`, `build\carry.exe`, `build\change.exe`, `build\weigh.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\clean.exe`, `build\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -89,6 +89,12 @@ The row below the sections shows what is accepted:
 | full, with an empty end | the game's clip is accepted, its way out into the next section is still open |
 
 All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dances/redreaming-angel.txt): song, video, tempo, sections and what is accepted of them, dancers, marks and files. Change it there; the program reads it when it starts, and names the line if something is wrong in it. The program plays the only text in `dances\`; `--dance <file>` plays another one, and is needed once there are several.
+
+## Reading the hands before a section is made
+
+    .\build\poses.exe "Build 1" --into "build\pictures\Build 1"
+
+finds in the rehearsal video where each of the three dancers holds a pose, and cuts out all of her and both her hands, large. Beside the pictures it writes `poses.txt`, in which somebody fills in what each hand does, where she looks and what the gesture means. The same command with `--words "build\pictures\Build 1\poses.txt"` lays out numbered pages with pictures and words side by side, so that the owner can correct them all in one answer. More in [`src/1_poses/`](src/1_poses/README.md).
 
 ## Making a section anew
 
@@ -203,6 +209,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Dressing | clothes from a mod of the game become another outfit; needed once for each | [`src/0_dress/`](src/0_dress/README.md) |
 | Camera | how the video's camera moved is measured by the room; needed once | [`src/1_camera/`](src/1_camera/README.md) |
 | Reading | the dancers' movement is read from the video, section by section | [`src/1_read/`](src/1_read/README.md) |
+| Poses | what the hands mean in each pose is written beside large pictures of them, for the owner to correct before a section is made | [`src/1_poses/`](src/1_poses/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | [`src/2_carry/`](src/2_carry/README.md) |
 | Changing | a move goes as somebody wishes: at another time, elsewhere, turned, larger, mirrored, or taken from elsewhere | [`src/2_change/`](src/2_change/README.md) |
 | Weight | bodies jump, stand and step as bodies do | [`src/2_weigh/`](src/2_weigh/README.md) |

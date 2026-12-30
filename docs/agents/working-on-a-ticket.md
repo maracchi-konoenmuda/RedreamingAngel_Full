@@ -25,6 +25,17 @@ The owner works on this computer meanwhile.
 - A whole draft: `sh tests/look_over.sh`, as the same ADR says.
 - No other call of `agy`, but by these two scripts. The hand-over says what was asked and what came back.
 
+## Before the first line of a section
+
+The owner reads the hands once, before a section is made, and not after it:
+
+1. `build\poses.exe "<section>" --into "build\pictures\issue-<number>\<section>"` finds the poses that the dancers hold, and cuts out their hands.
+2. Look at every cut, and fill in `poses.txt` beside them from the pictures alone. Where it cannot be told, write that.
+3. The same command with `--words "build\pictures\issue-<number>\<section>\poses.txt"` lays out the pages `poses 1.png` and so on. Show them to the owner.
+4. Put the answer into `poses.txt`. Only then write the first line of the section, and hold each hand against that text.
+
+The pages show the rehearsal video and stay on this computer. More: `src/1_poses/README.md`.
+
 ## Changing a movement
 
 By the ten rules of [ADR 0011](../adr/0011-held-against-the-dancer-before-the-owner-sees-it.md), towards what [`how-the-three-dance.md`](../how-the-three-dance.md) says. Before you show the owner anything, for each dancer:

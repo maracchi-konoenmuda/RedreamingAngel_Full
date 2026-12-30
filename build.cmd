@@ -1,7 +1,7 @@
 @echo off
 rem build.cmd: builds the viewer, the tools of the steps before it, the check, and the tests into build\.
 rem In:     src, tests; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card
-rem Out:    build\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\separate.exe, build\dress.exe, build\camera.exe, build\read.exe, build\carry.exe, build\change.exe, build\weigh.exe, build\wish.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe, build\clean.exe, build\sheet.exe, build\tests\*.exe
+rem Out:    build\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\separate.exe, build\dress.exe, build\camera.exe, build\read.exe, build\poses.exe, build\carry.exe, build\change.exe, build\weigh.exe, build\wish.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe, build\clean.exe, build\sheet.exe, build\tests\*.exe
 setlocal
 cd /d "%~dp0" || exit /b 1
 
@@ -76,6 +76,10 @@ cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\camera.pdb /Febuild\c
 cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\read.pdb /Febuild\read.exe src\1_read\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO || exit /b 1
 
+rem Enlarging the pictures of the poses goes over many pixels.
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\poses.pdb /Febuild\poses.exe src\1_poses\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO shell32.lib || exit /b 1
+
 rem Carrying over, changing, giving weight, clearing, swinging, joining, the check and the measuring of the moves work on all cores, by OpenMP.
 cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\carry.pdb /Febuild\carry.exe src\2_carry\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO || exit /b 1
@@ -125,7 +129,7 @@ rem The tests are compiled side by side. What the compiler says of one lies in b
 rem that test is built: those that are left failed. findstr ends when the last compiler has let go of the pipe.
 rem Two tests of one name would be built into one file, and one of them would never run.
 del /q build\obj\*.said 2>nul
-set "SOURCES=tests\0_separate\test_*.c tests\0_dress\test_*.c tests\1_camera\test_*.c tests\1_read\test_*.c tests\2_carry\test_*.c tests\2_change\test_*.c tests\2_weigh\test_*.c tests\2_wish\test_*.c tests\3_clear\test_*.c tests\3_swing\test_*.c tests\4_join\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\7_flow\test_*.c tests\8_make\test_*.c tests\shared\test_*.c tests\run_all.c tests\9_clean\test_*.c tests\9_sheet\test_*.c"
+set "SOURCES=tests\0_separate\test_*.c tests\0_dress\test_*.c tests\1_camera\test_*.c tests\1_read\test_*.c tests\1_poses\test_*.c tests\2_carry\test_*.c tests\2_change\test_*.c tests\2_weigh\test_*.c tests\2_wish\test_*.c tests\3_clear\test_*.c tests\3_swing\test_*.c tests\4_join\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\7_flow\test_*.c tests\8_make\test_*.c tests\shared\test_*.c tests\run_all.c tests\9_clean\test_*.c tests\9_sheet\test_*.c"
 for %%t in (%SOURCES%) do if exist build\obj\%%~nt.said (echo Two tests are called %%~nt, and only one of them would be run.& exit /b 1) else echo %%t was not compiled>build\obj\%%~nt.said
 (for %%t in (%SOURCES%) do @start "" /b cmd /c "cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO >build\obj\%%~nt.said 2>&1 && del build\obj\%%~nt.said") | findstr "^"
 if exist build\obj\*.said (
@@ -133,5 +137,5 @@ if exist build\obj\*.said (
     echo The tests named here could not be built.
     exit /b 1
 )
-echo Built build\RedreamingAngel.exe, build\separate.exe, build\dress.exe, build\camera.exe, build\read.exe, build\carry.exe, build\change.exe, build\weigh.exe, build\wish.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe, build\clean.exe and build\sheet.exe
+echo Built build\RedreamingAngel.exe, build\separate.exe, build\dress.exe, build\camera.exe, build\read.exe, build\poses.exe, build\carry.exe, build\change.exe, build\weigh.exe, build\wish.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe, build\clean.exe and build\sheet.exe
 exit /b 0

@@ -69,6 +69,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
 | `png.c` | has Windows write a picture as a `.png`, with or without what one can see through it, and read one |
 | `canvas.c` | lines, rings and words in a picture |
+| `filmed.c` | has ffmpeg fetch frames of the rehearsal video beside the other work, and keeps them; gives out their colors, enlarged ones smoothly |
 | `sheet_asks.h` | what the graphics card is given to draw dancers in many frames and from several places at once |
 | `painted.h` | the pixels of a painted picture: how much of one a figure covers, where something is drawn, and what a change makes of it, in the smaller sizes too; for C and for the graphics card |
 | `on_texture.h` | which triangles of somebody lie on a pixel of her texture; for both |
