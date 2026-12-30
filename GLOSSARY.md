@@ -75,6 +75,10 @@ _Avoid_: Hall for what is shown to others, new stage, MMD stage, render
 Thin, even mist in the air of the ray-traced stage, by which a beam of light is seen from the side.
 _Avoid_: Fog, smoke
 
+**Crowd**:
+The people with light sticks who fill the ray-traced stage and move to the song's beat. They are calm, or they jump in the bars that the dance's text names.
+_Avoid_: Audience, which is where one looks from and what the game's file calls its places; fans
+
 **Driving**:
 Moving a character over the stage by keys; they do it by their own clips.
 

@@ -58,7 +58,7 @@ float level_of(int number, float spread, float metres)
     return max(0, 0.5 * log2(max(spread * w * h, 1e-12)) + log2(metres * pixel_angle()));
 }
 
-struct met { bool any; float metres; uint kind, triangle_; float2 inside; };    /* inside: where in the triangle */
+struct met { bool any; float metres; uint kind, triangle_; float2 inside; float3x3 turns; };    /* inside: where in the triangle; turns: a way of its own shape into one of the hall */
 met nearest(float3 from, float3 way, float far, uint looks_for)
 {
     RayDesc ray = { from, 0, way, far };
@@ -71,6 +71,7 @@ met nearest(float3 from, float3 way, float far, uint looks_for)
     m.kind = q.CommittedInstanceID();
     m.triangle_ = q.CommittedPrimitiveIndex();
     m.inside = q.CommittedTriangleBarycentrics();
+    m.turns = (float3x3)q.CommittedObjectToWorld3x4();
     return m;
 }
 bool blocked(float3 from, float3 way, float far, uint looks_for)

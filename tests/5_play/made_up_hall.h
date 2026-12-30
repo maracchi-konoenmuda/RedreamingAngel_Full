@@ -3,7 +3,8 @@
  * Out:    16_stage/ in it, with each file that the review room asks for
  *
  * Every part has as many materials as the game's, and most are a tiny square below the floor, where nobody sees them. What can be seen:
- * a floor of 40 by 40 m; one square metre of a bright strip over it, to the audience's left and in front; a big screen; and one spotlight straight down.
+ * a floor of 40 by 40 m; one square metre of a bright strip over it, to the audience's left and in front; a big screen; one spotlight straight down; and four of the audience,
+ * to the audience's right and behind. The others stand far off, and before the stage stand those whom the review room adds.
  * The game's files have their floor 3.31 m up, x as the dance has it, and z the other way round; in rig.json x is turned round too. */
 #pragma once
 #include "made_up_bytes.h"
@@ -14,6 +15,10 @@ static const double HALL_FLOOR = 3.31;    /* m; the game's */
 static const double STRIP_AT[3] = { 4, 0.5, 3 };                 /* m, in the dance's axes: the middle of the strip, which stands upright and faces the audience */
 static const double SCREEN_HALF = 15, SCREEN_HIGH = 20, SCREEN_BACK = 46;    /* m: half as wide, from the floor up, and so far behind the middle */
 static const double SPOT_AT[3] = { 14, 12, 0 };                  /* m, in the dance's axes */
+
+/* Whom test_crowd.c looks at: their number in the file, by which each gets a color, and where their feet are. */
+static const struct { int number; double at[3]; } HALL_WATCHED[] = { { 5, { -13, 0, -5.75 } }, { 6, { -13, 0, -7.25 } }, { 9, { -13, 0, -8.75 } }, { 17, { -13, 0, -10.25 } } };
+enum { HALL_AUDIENCE = 18 };
 
 struct hall_file { char text[1 << 14]; size_t used; int places; };
 static void hall_say(struct hall_file *f, const char *format, ...)
@@ -113,7 +118,13 @@ static void write_rig(const wchar_t *data)
         "{ \"name\": \"Spot\", \"type\": 0, \"color\": [1, 1, 1, 1], \"intensity\": 6, \"spot\": 20, \"m\": [[1, 0, 0, %f], [0, 0, -1, %f], [0, 1, 0, %f], [0, 0, 0, 1]] },\n"
         "{ \"name\": \"Point_BG\", \"type\": 2, \"color\": [1, 0, 0, 1], \"intensity\": 0.1, \"spot\": 30, \"m\": [[1, 0, 0, 0], [0, 1, 0, 30], [0, 0, 1, 60], [0, 0, 0, 1]] } ] },\n",
         -SPOT_AT[0], SPOT_AT[1] + HALL_FLOOR, -SPOT_AT[2]);
-    hall_say(&f, "\"speakers\": [ [[1, 0, 0, 30], [0, 1, 0, 0], [0, 0, 1, 30], [0, 0, 0, 1]] ] }\n");
+    hall_say(&f, "\"speakers\": [ [[1, 0, 0, 30], [0, 1, 0, 0], [0, 0, 1, 30], [0, 0, 0, 1]] ],\n\"audience\": [");
+    for (int i = 0; i < HALL_AUDIENCE; i++) {
+        double at[3] = { 50, 0, i };
+        for (int k = 0; k < _countof(HALL_WATCHED); k++) if (HALL_WATCHED[k].number == i) memcpy(at, HALL_WATCHED[k].at, sizeof at);
+        hall_say(&f, "%s[[0.2, 0, 0, %f], [0, 0.2, 0, %f], [0, 0, 0.2, %f], [0, 0, 0, 1]]", i ? ", " : "", -at[0], at[1] + HALL_FLOOR + 1.2, -at[2]);    /* the game says where the middle of a flat card is, 1.2 m up */
+    }
+    hall_say(&f, "] }\n");
     hall_write(data, L"rig.json", &f);
 }
 

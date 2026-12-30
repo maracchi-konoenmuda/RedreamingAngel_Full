@@ -1,4 +1,4 @@
-/* hall_set.h: the empty hall as numbers: the set, what it is made of, and its lamps.
+/* hall_set.h: the hall as numbers: the set, what it is made of, its lamps, and who stands in it.
  * In:     the stage's files, and the picture on the big screen
  * Out:    lists that hall_draw.c hands to the graphics card, or in plain words why the stage cannot be shown
  * Test:   tests/5_play/test_hall_files.c */
@@ -17,7 +17,7 @@ struct hall_texture {
     UINT wide, high, sizes;
 };
 struct hall_set {
-    struct hall_list textures, vertices, corners, materials_of, materials, lamps;    /* of struct hall_texture, hall_vertex, uint, uint, hall_material and hall_lamp */
+    struct hall_list textures, vertices, corners, materials_of, materials, lamps, people;    /* of struct hall_texture, hall_vertex, uint, uint, hall_material, hall_lamp and hall_person */
     uint first_triangles[HALL_KINDS], triangles[HALL_KINDS];
 };
 

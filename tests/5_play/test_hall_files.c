@@ -78,6 +78,8 @@ static void damaged(void)
     look("a lamp without its place", "rig.json: its lamps cannot be understood");
     replaced(L"rig.json", "{ \"purple\": { \"lights\": [] } }");
     look("a rig without speakers", "rig.json: its speakers cannot be understood");
+    replaced(L"rig.json", "{ \"purple\": { \"lights\": [] }, \"speakers\": [], \"audience\": [ [[1, 0, 0, 2]] ] }");
+    look("someone of the audience without a whole place", "rig.json: its audience cannot be understood");
     write_rig(data);
     replaced(L"Seq_VirtualStage_puple2.png", "no picture");
     look("a texture that is no picture", "Seq_VirtualStage_puple2.png: it cannot be read as a picture");

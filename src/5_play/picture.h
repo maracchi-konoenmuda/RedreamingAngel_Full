@@ -4,6 +4,7 @@
  * Test:   tests/5_play/test_smooth.c */
 #pragma once
 #include "figure.h"
+#include "hall_crowd.h"
 #include "marks.h"
 
 struct picture {
@@ -15,6 +16,7 @@ struct picture {
     const struct pose *const *poses;
     const struct dent *const *dents;    /* how the chest of each gives way to her arms; NULL where it does not */
     bool in_hall;                          /* on the ray-traced stage, and not on the plain floor; hall.h says whether that is there */
+    struct hall_beat beat;                 /* what the crowd there moves to */
     bool with_marks;                       /* on the plain floor alone */
     bool only_dancers;                     /* nothing else, and no glow round them; write is not asked then */
     void (*write)(ID3D12GraphicsCommandList *list, const void *with);    /* what lies over the stage */

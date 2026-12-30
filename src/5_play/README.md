@@ -36,8 +36,10 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `disc.hlsli` | places spread evenly over a disc, for the soft edges of shadows and of the hair's shade on a face |
 | `hall.c` | the ray-traced stage beside the plain floor: which of the two is seen, reading it at the first F8, and why there is none; [more on it below](#the-ray-traced-stage) |
 | `hall_set.c`, `hall_list.h` | puts the hall together: which part stands where, what it is made of, which picture lies on which screen |
+| `hall_people.c`, `hall_chance.c`, `hall_shapes.c` | who stands in the hall, where, and with which color of light stick; by the same chance as in the accepted design; and the simple shapes that they are made of |
+| `hall_crowd.c` | moves the crowd to the beat, by the moment of the song alone |
 | `hall_part.c`, `hall_text.c` | reads one part of the set, an `.obj`, and turns it into the dance's axes |
-| `hall_rig.c` | reads where the game has the lamps and speakers of its stage, and turns them too |
+| `hall_rig.c` | reads where the game has the lamps, speakers and audience of its stage, and turns them too |
 | `hall_lamps.c` | puts up all lamps: the game's, and ours |
 | `hall_pictures.c` | reads the hall's textures, and makes their smaller sizes |
 | `hall_draw.c` | has the graphics card draw the hall, and gathers samples while nothing changes |
@@ -98,9 +100,10 @@ All keys and mouse moves stand in one table, `KEYS` in `controls.c`. A new key n
 A concert hall, whose light is traced by rays ([ADR 0012](../../docs/adr/0012-a-second-stage-by-rays.md)). Nothing of it is read before the first F8, so who never presses it waits for nothing.
 
 - **Reading.** Its files lie in `16_stage/` in the folder of the private files. A thread reads them while the dance goes on; then the graphics card takes over one piece for each picture. Hidden runs wait until all is there; with `card real` they go on, as the window does.
-- **Axes.** Everything is turned into the dance's axes once, while it is read: `hall_part.c` does so for places and normals, `hall_rig.c` for lamps and speakers. After that nobody has to think of other axes. The floor of the game's files lies at 3.31 m, `GAME_FLOOR`; ours is at 0.
-- **The set** is in one list of vertices and triangles, with a material for each triangle. A ray finds the kind of what it met, `HALL_SET` or `HALL_DARK`, and by it the first triangle of that kind. What is to stand in the hall besides gets its own kind in `hall_layout.h`, its own files, and its line in `put_up` of `hall_draw.c`.
-- **Samples.** Each picture adds 4 to each pixel until there are 4096; from then on the card rests. `hall_draw` holds what is seen against the picture before: camera and size. If anything of it changes, it begins anew. So whatever comes to move in the hall has to be in `struct hall_frame`.
+- **Axes.** Everything is turned into the dance's axes once, while it is read: `hall_part.c` does so for places and normals, `hall_rig.c` for lamps, speakers and audience. After that nobody has to think of other axes. The floor of the game's files lies at 3.31 m, `GAME_FLOOR`; ours is at 0.
+- **The set** is in one list of vertices and triangles, with a material for each triangle. A ray finds the kind of what it met, `HALL_SET`, `HALL_DARK` or one of the crowd's, and by it the first triangle of that kind. What is to stand in the hall besides gets its own kind in `hall_layout.h`, its own files, and its line in `put_up` of `hall_draw.c`.
+- **The crowd** is one body, one arm and a light stick in four colors, which stand there some 2000 times: 1226 where the game has its audience, the others in rows before the stage. `hall_crowd.c` says where each of them is, from the beats since bar 1 began and nothing else, so a jump, slow motion or a repeated section leaves no trace. Tempo and first bar are those of the dance's text; the word `crowd-jumps` names the bars in which they jump, and they come into it and out of it within half a bar.
+- **Samples.** Each picture adds 4 to each pixel until there are 4096; from then on the card rests. `hall_draw` holds what is seen against the picture before: camera, size, and how many beats the song has come. If anything of it changes, it begins anew. So whatever comes to move in the hall has to be in `struct hall_frame`. While the song goes on the crowd moves, so each picture is made of its own 4 samples and is grainy; as soon as it stands still, the picture becomes clean.
 - **The big screen** shows the picture that the word `big-screen` of the dance's text names, in whatever shape it has; without that word, the stage's own pattern.
 - **Trouble** takes nothing with it: `hall.c` says why in the window, and the plain floor goes on. The next F8 tries again.
 
