@@ -1,5 +1,5 @@
 /* hall_layout.h: what C hands to the shaders of the ray-traced stage, and where each value lies in it. It is written once, here, and both include it.
- * In:     the names that vertex.h gives to the shaders' own types
+ * In:     the names that vertex.h gives to the shaders' own types; hall_dancers_layout.h, which says the same of the dancers
  * Out:    the set, its materials and lamps, and what is asked of one picture, as C fills them in and as the shaders read them
  * Test:   tests/5_play/test_hall.c
  *
@@ -7,9 +7,9 @@
  * In the constants (hall_frame) no value may cross from one row of 16 bytes into the next. What lies in buffers has no such rows. */
 #ifndef HALL_LAYOUT_H
 #define HALL_LAYOUT_H
-#include "vertex.h"
+#include "hall_dancers_layout.h"
 
-/* What a ray may meet, by the InstanceID that it finds. Whatever joins the set later, as crowd and dancers, gets its own number here, after these. */
+/* What a ray may meet, by the InstanceID that it finds. Whatever joins the set later, as crowd and dancers, gets its own number here, after these; the dancers begin at HALL_DANCERS. */
 #define HALL_SET 0
 #define HALL_DARK 1          /* the dark all round, so that no ray goes on for ever */
 #define HALL_KINDS 2
@@ -17,6 +17,9 @@
 /* And which of them it looks for: a bit for each, of the 8 that an instance has. */
 #define SEES_SET 1
 #define SEES_DARK 2          /* it throws no shadow */
+#define SEES_DANCER 4        /* the first of them; the next two bits are those of the others */
+#define SEES_DANCERS (SEES_DANCER * ((1 << HALL_MOST_DANCERS) - 1))
+#define STOPS_LIGHT (SEES_SET | SEES_DANCERS)
 
 struct hall_frame {          /* one picture */
     float3 eye;       float half_height;     /* of what is seen, 1 m before the eye, in m */
@@ -48,7 +51,7 @@ struct hall_lamp {
 
 /* What the shaders ask for as t0 and so on, u0, b0 and b1. */
 #define HALL_ROOTS "RootFlags(CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED), CBV(b0), RootConstants(num32BitConstants=6, b1), " \
-                   "SRV(t0), SRV(t1), SRV(t2), SRV(t3), SRV(t4), SRV(t5), SRV(t6), UAV(u0), " \
+                   "SRV(t0), SRV(t1), SRV(t2), SRV(t3), SRV(t4), SRV(t5), SRV(t6), UAV(u0), " HALL_DANCERS_ROOTS \
                    "StaticSampler(s0, filter=FILTER_MIN_MAG_MIP_LINEAR), " \
                    "StaticSampler(s1, filter=FILTER_MIN_MAG_MIP_LINEAR, addressU=TEXTURE_ADDRESS_CLAMP, addressV=TEXTURE_ADDRESS_CLAMP)"
 struct hall_finish { uint width, height, from, to, glows, unused; };    /* from, to: numbers of pictures in the heap; glows: how many sizes of glow there are */

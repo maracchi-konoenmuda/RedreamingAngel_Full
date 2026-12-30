@@ -1,8 +1,9 @@
-/* hall_trace.hlsl: the light of the hall, by rays: the set under its lamps, haze that shows their beams, and what floor and screens send on.
+/* hall_trace.hlsl: the light of the hall, by rays: the set under its lamps, haze that shows their beams, what floor and screens send on, and the dancers in their drawn look.
  * In:     the camera, and what lies in hall.hlsli
  * Out:    for each pixel the mean of all samples that were gathered since the picture began
  * Test:   tests/5_play/test_hall.c */
 #include "hall_haze.hlsli"
+#include "hall_dancers.hlsli"
 
 RWStructuredBuffer<float4> gathered : register(u0);
 
@@ -57,7 +58,7 @@ float3 light_from(float3 eye, float3 way)
     float3 share = 1, seen = 0;
     float metres = 0;
     for (uint bounce = 0; bounce < MOST_BOUNCES; bounce++) {
-        met m = nearest(eye, way, LONGEST_RAY, SEES_SET | SEES_DARK);
+        met m = nearest(eye, way, LONGEST_RAY, SEES_SET | SEES_DARK | SEES_DANCERS);
         if (bounce == 0) {
             float left;
             float3 haze = haze_by_lamps(eye, way, m.metres, left);
@@ -65,6 +66,10 @@ float3 light_from(float3 eye, float3 way)
             share *= left;
         }
         if (!m.any) return seen + share * now.sky;
+        if (is_dancer(m)) {    /* she is drawn, and lit by nothing of the hall */
+            float3 hers = share * dancer_seen(m, eye, way, metres, bounce == 0);
+            return seen + (bounce == 0 ? hers : min(hers, MOST_AT_A_BOUNCE));
+        }
         metres += m.metres;
         surface s = surface_of(m, eye, way, metres);
         seen += bounce == 0 ? share * s.glow : min(share * s.glow, MOST_AT_A_BOUNCE);

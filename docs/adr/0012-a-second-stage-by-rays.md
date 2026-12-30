@@ -10,6 +10,8 @@ The review room has a second stage since 29 December 2026: a concert hall, drawn
 
 **Rays asked for in a compute shader** (`RayQuery`), and not a pipeline for ray tracing with its tables of shaders: everything in the hall is solid and all of it follows one rule, so there is nothing to choose between for each thing that a ray meets.
 
+**The dancers are those of the plain floor.** Joints, vertices, materials and the formulas of the drawn look are the same code for both stages, so whatever comes to be changed in a dance or an outfit is there on both. They are lit by the drawn light and not by the hall, as the owner accepted it: a drawn look has no answer to sixty lamps. An instance has 8 bits by which a ray looks for it, and a shadow that a dancer throws on herself alone takes one for each; so the stage holds three.
+
 **NVIDIA only, and no second version in C.** Here this departs from [ADR 0004](0004-cuda-for-very-many-questions.md), by which each question to the card is answered in C too. That is for making a dance, which has to work on any computer and come out the same. The hall is only for looking. In C a picture would take minutes, and nobody would look at that. The owner has an NVIDIA RTX card. So without such a card, or with the card left out by `WITHOUT_CARD`, F8 says why there is no ray-traced stage, and the plain floor goes on. The tests of its pictures are left out there, and say so.
 
 **What it costs.** A grainy picture that becomes clean while nothing changes: 4 samples a picture, up to 4096. A second compiler in the build. Some 0.7 GB more of the graphics card's memory from the first F8 on, nearly all of it textures, which are not packed.

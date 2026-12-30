@@ -7,7 +7,7 @@
 #include "reason.h"
 #include "space.h"
 
-enum { RAYS_VIEWS = 256 };                 /* pictures and textures that a program finds by their number, below this */
+enum { RAYS_VIEWS = 512 };                 /* pictures and textures that a program finds by their number, below this */
 
 /* Before all others here. False: this card cannot, or is to be left out; then none of the others may be called but the next, which then does nothing. */
 bool gpu_rays_start(char why[REASON_ROOM]);
@@ -19,14 +19,20 @@ ID3D12Resource *gpu_rays_picture(int number, DXGI_FORMAT format, UINT width, UIN
 void gpu_rays_texture(int number, int texture);                          /* one of gpu_texture's gets that number */
 
 /* Triangles: three corners each, 4 bytes long, that name vertices whose first 12 bytes say where they are. */
-struct gpu_mesh { ID3D12Resource *vertices, *corners; UINT vertex_count, vertex_size, first_corner, corner_count; };
+struct gpu_mesh { ID3D12Resource *vertices, *corners; UINT vertex_count, vertex_size, first_corner, corner_count, first_vertex; };    /* first_vertex: which the number 0 names */
 ID3D12Resource *gpu_rays_shape(const struct gpu_mesh *mesh);
+/* One that is sorted anew in a picture's list, as its vertices have moved. All 0 at first. It needs room for the largest mesh that it will ever have: that is made beside the pictures, and none may be using it. */
+struct gpu_shape { ID3D12Resource *shape, *aside; UINT64 room, aside_room; };
+void gpu_rays_shape_room(struct gpu_shape *shape, const struct gpu_mesh *mesh);
+void gpu_rays_shape_anew(struct gpu_shape *shape, const struct gpu_mesh *mesh);
+void gpu_rays_shape_free(struct gpu_shape *shape);
 
-/* What stands in the picture that is being drawn. id: what a ray that meets it finds; seen_as: bits, of which a ray looks for some. */
-struct gpu_standing { ID3D12Resource *shape; struct matrix at; UINT id, seen_as; };
+/* What stands in the picture that is being drawn. id: what a ray that meets it finds; seen_as: bits, of which a ray looks for some; one_side: only triangles whose corners go clockwise are met by a ray that asks for that. */
+struct gpu_standing { ID3D12Resource *shape; struct matrix at; UINT id, seen_as; bool one_side; };
 D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, UINT count);
 
 /* Between the two only programs run in the picture's list. */
 void gpu_rays_begin(void);
 void gpu_rays_run(ID3D12PipelineState *program, UINT groups_across, UINT groups_down);    /* and what comes after it finds what it wrote */
+void gpu_rays_written(ID3D12Resource *buffer);    /* one of gpu_rays_buffer's, by programs of this picture; from now on it is read */
 void gpu_rays_end(void);

@@ -68,7 +68,7 @@ The dark floor with dots, lines and numbers on which the dance is judged: its fa
 _Avoid_: Normal stage, test stage
 
 **Ray-traced stage**:
-The concert hall with its set, screens and lamps, whose light is worked out ray by ray. F8 changes between it and the plain floor.
+The concert hall with its set, screens and lamps, whose light is worked out ray by ray, and the dancers in it. F8 changes between it and the plain floor.
 _Avoid_: Hall for what is shown to others, new stage, MMD stage, render
 
 **Haze**:

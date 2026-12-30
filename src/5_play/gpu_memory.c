@@ -6,7 +6,6 @@
 #include "report.h"
 #include <string.h>
 
-enum { MOST_TEXTURES = 256 };             /* the three have some 10 each in every outfit */
 enum { MOST_SETS = 128 };                 /* of textures; one for each material, and one more where its colors were cleaned; the three have some 8 materials in every outfit */
 enum { PICTURE_ROOM = 16 << 20 };         /* bytes; a character's face and joints take half a million of them. Of who presses an arm into herself all parts that give way come too, up to 4.4 millions if that were all of her */
 _Static_assert(GPU_DEPTH_VIEW == MOST_SETS * GPU_TEXTURES, "what is drawn is read from behind the sets");
@@ -14,7 +13,7 @@ _Static_assert(GPU_DEPTH_VIEW == MOST_SETS * GPU_TEXTURES, "what is drawn is rea
 static ID3D12GraphicsCommandList *copying;    /* its own, as something may be copied while a picture is put together */
 static ID3D12CommandAllocator *copying_from;
 static ID3D12DescriptorHeap *view_heap;       /* what the shaders may read */
-static ID3D12Resource *textures[MOST_TEXTURES];
+static ID3D12Resource *textures[GPU_MOST_TEXTURES];
 static int texture_count, set_count;
 static UINT view_step;
 static struct {
@@ -132,7 +131,7 @@ ID3D12Resource *gpu_buffer(const void *data, size_t size)
 
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT wide, UINT high, UINT mips, bool packed)
 {
-    if (texture_count == MOST_TEXTURES) report_stop("There are more than %d textures.", MOST_TEXTURES);
+    if (texture_count == GPU_MOST_TEXTURES) report_stop("There are more than %d textures.", GPU_MOST_TEXTURES);
     ID3D12Resource *texture = gpu_make_picture(format, wide, high, mips, 1, NULL, D3D12_RESOURCE_STATE_COPY_DEST);
     D3D12_RESOURCE_DESC about;
     ID3D12Resource_GetDesc(texture, &about);
@@ -179,6 +178,7 @@ void gpu_use_views(ID3D12GraphicsCommandList *to, enum gpu_root as, int first)
     ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(to, as, place);
 }
 
+bool gpu_texture_is_there(int texture) { return texture < texture_count; }
 void gpu_view_texture(int texture, D3D12_CPU_DESCRIPTOR_HANDLE at) { ID3D12Device_CreateShaderResourceView(gpu.device, textures[texture], NULL, at); }
 
 int gpu_texture_set(const int together[GPU_TEXTURES])

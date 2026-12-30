@@ -30,6 +30,9 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `areas.c` | where in the window the video and the dance lie |
 | `picture.c` | the list of all steps that make a picture, in order, each with what it reads and what it writes |
 | `figure.c`, `figure.hlsl`, `figure.hlsli` | draws the characters, one layer for each step that asks for it: their shadows, how far away they are, faces, eyes, bangs, the other colors, outlines, and what lies over them |
+| `figure_paint.c`, `figure_inside.h` | what the characters are painted with on the graphics card: their materials and textures, with the game's own colors and with the cleaned ones; and what a character is there, for all files that draw her |
+| `pose.hlsli`, `unit.hlsli` | puts a vertex where her joints have it, by one sum for both stages |
+| `drawn.hlsli` | the drawn look as formulas, by which both stages go: light in steps, matcaps, metal, shine and the light along the edges |
 | `chests.c` | works out beside the picture how the dancers' chests give way to their arms, in every outfit; [more on it below](#chests-that-give-way) |
 | `dent.c` | lays the points of a chest and of the clothes on it as that says, and which way they face |
 | `shadow.hlsl`, `shadow.hlsli` | how far everything is from the light, and so where the light does not reach |
@@ -41,13 +44,16 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `hall_lamps.c` | puts up all lamps: the game's, and ours |
 | `hall_pictures.c` | reads the hall's textures, and makes their smaller sizes |
 | `hall_draw.c` | has the graphics card draw the hall, and gathers samples while nothing changes |
+| `hall_dancers.c`, `hall_place.hlsl` | puts the dancers on the ray-traced stage: finishes the vertices of all of them for a picture, and has the card sort them for rays |
+| `hall_dancers.hlsli` | what a ray sees of a dancer: the drawn look, and what is different there from the plain floor |
+| `hall_dancers_layout.h` | what C hands to the shaders of the dancers. Both read it |
 | `hall_trace.hlsl` | the ways of the light, for each pixel; with `hall.hlsli`, which holds chance and rays, `hall_surface.hlsli`, what surfaces do with light, and `hall_haze.hlsli`, how the beams are seen |
 | `hall_finish.hlsl` | from light to a picture: its glow, and the colors of the screen |
 | `hall_layout.h` | what C hands to the shaders of the hall. Both read it |
 | `glow.c`, `glow.hlsl` | spreads the light of what glows over the air around it |
 | `look.hlsl` | the drawn look of bodies, hair and clothes, and the outlines |
 | `face.hlsl` | the drawn look of faces and eyes: a map says where the light goes as the head turns; the shadow of the hair, the line and the bright spot of the nose |
-| `look.hlsli` | the light in steps and the color of outlines, which `look.hlsl` and `face.hlsl` share |
+| `look.hlsli` | the color of outlines, which `look.hlsl` and `face.hlsl` share, beside `drawn.hlsli` |
 | `head.c` | which way a head looks |
 | `layout.h` | how bones, materials, the camera, panels and marks lie in memory. C and HLSL both read it, and `vertex.h` of `src/shared/`, which it includes |
 | `floor.c`, `floor.hlsl` | the floor and its dots; from below only the dots |
@@ -100,7 +106,9 @@ A concert hall, whose light is traced by rays ([ADR 0012](../../docs/adr/0012-a-
 - **Reading.** Its files lie in `16_stage/` in the folder of the private files. A thread reads them while the dance goes on; then the graphics card takes over one piece for each picture. Hidden runs wait until all is there; with `card real` they go on, as the window does.
 - **Axes.** Everything is turned into the dance's axes once, while it is read: `hall_part.c` does so for places and normals, `hall_rig.c` for lamps and speakers. After that nobody has to think of other axes. The floor of the game's files lies at 3.31 m, `GAME_FLOOR`; ours is at 0.
 - **The set** is in one list of vertices and triangles, with a material for each triangle. A ray finds the kind of what it met, `HALL_SET` or `HALL_DARK`, and by it the first triangle of that kind. What is to stand in the hall besides gets its own kind in `hall_layout.h`, its own files, and its line in `put_up` of `hall_draw.c`.
-- **Samples.** Each picture adds 4 to each pixel until there are 4096; from then on the card rests. `hall_draw` holds what is seen against the picture before: camera and size. If anything of it changes, it begins anew. So whatever comes to move in the hall has to be in `struct hall_frame`.
+- **The dancers** are the figures of the plain floor. `figures_place` brings their joints and vertices for a picture, face shapes and chests that give way in them; `hall_place.hlsl` poses them by the same `pose.hlsli`, into one buffer for all, and the card sorts each dancer anew for the rays. That is done only when somebody moved, changed clothes or colors: `hall_dancers_changed` goes by a sum over bones, face shapes and what else shows. What no pose changes, the triangles and materials of every outfit, goes to the card once, with the hall. Each dancer has a bit of her own among the 8 by which a ray looks for things, so that she can throw a shadow on herself alone; that leaves room for three, and with more F8 says so.
+- **Their look** is that of the plain floor, by the formulas of `drawn.hlsli`: they are lit by its drawn light, which goes round with the camera, and by nothing of the hall. Different, as the owner accepted it: all but skin is a fifth brighter; pink runs along their left edges and cyan along their right ones; and only she herself throws a shadow on her. They do stop the hall's lamps, throw shadows on its floor, and are seen in it. Faces have plain full light there so far; eyes, outlines, the hair's shade on a face, and what is laid over a dancer are not there yet.
+- **Samples.** Each picture adds 4 to each pixel until there are 4096; from then on the card rests. `hall_draw` holds what is seen against the picture before: camera, size and dancers. If anything of it changes, it begins anew. So whatever else comes to move in the hall has to be in `struct hall_frame`.
 - **The big screen** shows the picture that the word `big-screen` of the dance's text names, in whatever shape it has; without that word, the stage's own pattern.
 - **Trouble** takes nothing with it: `hall.c` says why in the window, and the plain floor goes on. The next F8 tries again.
 

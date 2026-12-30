@@ -40,6 +40,7 @@ struct dent {
     struct ways *to_cells;                                   /* of each node, from a way in m to shares of the way from its one side to the other */
     float (*goes)[3];                                        /* of each node, now */
     struct node_now *nodes;
+    struct dent_moment moment;
     uint8_t *stirs;                                          /* of each node, whether nodes has anything but 0 */
 };
 
@@ -132,6 +133,7 @@ static bool is_still(const float goes[3]) { return goes[0] == 0 && goes[1] == 0 
 bool dent_take(struct dent *d, double seconds, float share, const struct matrix *places)
 {
     const struct cage_size s = d->size;
+    d->moment = (struct dent_moment){ seconds, share };
     if (!soft_chest_at(d->gives, seconds, share, places, d->goes)) return false;
     for (int z = 0; z < s.deep; z++) for (int y = 0; y < s.high; y++) for (int x = 0; x < s.wide; x++) {
         const int n = cage_node(s, x, y, z);
@@ -147,6 +149,7 @@ bool dent_take(struct dent *d, double seconds, float share, const struct matrix 
     return true;
 }
 
+struct dent_moment dent_moment(const struct dent *d) { return d->moment; }
 bool dent_moves(const struct dent *d, uint32_t part) { return d->first[part + 1] > d->first[part]; }
 
 /* What the 8 nodes round a point do, blended. False if none of them does anything. */

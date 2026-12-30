@@ -5,6 +5,7 @@
 #ifndef HALL_HLSLI
 #define HALL_HLSLI
 #include "hall_layout.h"
+#include "unit.hlsli"
 
 ConstantBuffer<hall_frame> now : register(b0);
 RaytracingAccelerationStructure around : register(t0);
@@ -23,7 +24,6 @@ static const float THIN = 1e-12;               /* triangles smaller than this ha
 
 float bright(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
 float square(float x) { return x * x; }
-float3 unit(float3 v) { return v / max(length(v), 1e-9); }
 
 /* Numbers that look like chance, from 0 to 1: PCG. */
 static uint chance;
@@ -58,15 +58,17 @@ float level_of(int number, float spread, float metres)
     return max(0, 0.5 * log2(max(spread * w * h, 1e-12)) + log2(metres * pixel_angle()));
 }
 
-struct met { bool any; float metres; uint kind, triangle_; float2 inside; };    /* inside: where in the triangle */
+struct met { bool any, front; float metres; uint kind, triangle_; float2 inside; };    /* front: seen from its front; inside: where in the triangle */
+/* What is seen from one side alone is not met from the other. */
 met nearest(float3 from, float3 way, float far, uint looks_for)
 {
     RayDesc ray = { from, 0, way, far };
-    RayQuery<RAY_FLAG_FORCE_OPAQUE> q;
+    RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_CULL_BACK_FACING_TRIANGLES> q;
     q.TraceRayInline(around, RAY_FLAG_NONE, looks_for, ray);
     q.Proceed();
     met m;
     m.any = q.CommittedStatus() == COMMITTED_TRIANGLE_HIT;
+    m.front = q.CommittedTriangleFrontFace();
     m.metres = m.any ? q.CommittedRayT() : far;
     m.kind = q.CommittedInstanceID();
     m.triangle_ = q.CommittedPrimitiveIndex();

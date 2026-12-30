@@ -8,22 +8,10 @@
 #include "shadow.hlsli"
 
 /* Set by eye in the earlier viewer. */
-static const float IN_SHADOW = 0;                  /* where light does not reach her, she is lit as if turned so far away from it: the first shadow */
-static const float EDGE_LIGHT = 1.6;               /* how strong it is */
-static const float EDGE_LIGHT_WIDTH = 0.004;       /* m */
-static const float EDGE_LIGHT_OWN_HUE = 0.35;      /* how far it leans from the light's hue to the stuff's own */
 static const float GAP_BEHIND_EDGE = 0.03;         /* m; with less than that behind it, a silhouette is none */
 static const float EDGE_LIGHT_LEAST = 1, EDGE_LIGHT_MOST = 24;    /* pixels: from far away it is still seen, and close up it does not reach for gaps far off */
 static const uint WAYS_TO_A_GAP = 8;               /* all round, so that an edge is found whichever way it runs */
 static const float WAY_TO_WAY = 0.785398;          /* rad; an eighth of a turn */
-
-/* ---- Hair ---- */
-
-float3 enriched_hair(float3 color)
-{
-    float brightness = dot(color, BRIGHTNESS);
-    return pow(max(color, 1e-5), 1 + 0.4 * brightness) * (1.05 - 0.05 * brightness);
-}
 
 /* ---- What shines ---- */
 
@@ -32,32 +20,6 @@ float4 matcap_of(uint number, float3 normal)
 {
     float2 at = float2(dot(normal, right), dot(normal, up)) * 0.5 + 0.5;
     return textures[NonUniformResourceIndex(TEXTURE_MATCAPS + number)].SampleGrad(bounded, at, ddx(at), ddy(at));
-}
-
-float3 with_matcap(float3 color, float4 matcap, float painted, stuff s)
-{
-    float3 tinted = matcap.rgb * s.matcap_tint;
-    float share = saturate(s.matcap_opacity * matcap.a * painted);
-    float3 over = lerp(0.5, saturate((tinted - 0.5) * s.matcap_strength + tinted), share);
-    float3 result = color >= 0.5 ? 1 - 2 * (1 - color) * (1 - over) : 2 * color * over;
-    if (s.matcap_blend == MATCAP_MIXED) result = lerp(color, tinted * s.matcap_strength, share);
-    if (s.matcap_blend == MATCAP_ADDED) result = color + tinted * share * s.matcap_strength;
-    return result;
-}
-
-float shine_at(float3 normal, float3 to_eye, float light, float painted, float gloss, stuff s)
-{
-    float3 halfway = unit(to_light + to_eye);
-    float facing = saturate(0.25 + 0.75 * s.reach * dot(normal, to_light));
-    float across = max(0.1, pow(saturate(0.25 + 0.75 * s.reach * dot(to_light, halfway)), 2));
-    float bright = saturate(dot(normal, halfway) * 0.5 + 0.5) * saturate(light * 1.5 + 0.5);
-    float there = saturate((painted - 1 + bright) / max(s.streak_softness, 1e-5));
-    float streak = 100 * there * min(1, 0.16666 / across) * facing;
-    float rough = (1 - gloss) * (1 - gloss);
-    float tight = pow(saturate(0.25 + 0.75 * s.reach * dot(normal, halfway)), 2) * (rough * rough - 1) + 1.00001;
-    float spot = saturate(rough * rough / (tight * tight * across * (4 * rough + 2)) - gloss);
-    float round_spot = 100 * painted * saturate(10 * s.spot * spot * facing / max(rough, 1e-5));
-    return s.streaks ? streak : round_spot;
 }
 
 /* How surely this is where she ends, before something further away or before nothing. width: pixels. */
@@ -75,75 +37,43 @@ float before_a_gap(int2 pixel, uint sample_of_it, float metres, float width)
     return smoothstep(GAP_BEHIND_EDGE, 3 * GAP_BEHIND_EDGE, furthest - metres);
 }
 
-/* Strongest where the light comes from behind. */
-float3 light_along_edges(float3 normal, float3 to_eye, float metres, float3 matt, float3 color, float metal, stuff s, bool is_skin)
-{
-    float behind = saturate(0.5 - 0.5 * dot(to_eye, to_light));
-    behind *= behind;
-    float above = saturate(normal.y * 0.5 + 0.5);
-    above = smoothstep(0, 1, is_skin ? above : above * above);
-    above *= is_skin ? lerp(1, 0.5, pow(above, 5)) : lerp(0.7, 1, pow(above, 5));
-    float lit = 0.05 + 0.95 * saturate(dot(normal, to_light));
-    float from = (is_skin ? 0.75 : 0.65) - 0.45 * min(1, metres / 12);
-    float aside = smoothstep(from, from + (is_skin ? 0.2 : 0.3), 1 - dot(to_eye, normal));
-    float3 hue = normalize(pow(max(saturate(matt), 1e-4), 0.2));
-    float3 reflected = lerp(0.1 * hue, lerp(0.04, color, metal), metal);
-
-    /* The stuff's own hue for it: much stronger than it is written down, and as bright as before. */
-    float3 sun = is_skin ? s.sun : dot(s.sun, float3(0.3, 0.6, 0.1)).xxx;
-    float3 strong = pow(max(sun, 0), 8);
-    float3 own = dot(sun, 0.33) / max(dot(strong, 0.7), 0.01) * strong;
-    own = lerp(own, LIGHT, pow(behind, 20));
-    float3 light = lerp(LIGHT, own, EDGE_LIGHT_OWN_HUE);
-
-    float far = 1 - 0.7 * saturate(0.2 * metres - 1);
-    return EDGE_LIGHT * 48 * s.rim * light * reflected * (behind * 0.5 + 0.5) * above * lit * aside * far;
-}
-
 /* ---- Body, clothes and hair ---- */
-
-/* What is painted stands for the first stuff at 1, and for the last at 0. */
-uint stuff_number(float painted) { return uint(max(0, STUFFS - 1 - floor(STUFFS * saturate(painted)))); }
 
 /* The fourth says how much of it does not glow. */
 float4 drawn_look(corner c, bool front, uint number_of_sample)
 {
     float2 uv = front ? c.uv : c.back_uv;
-    float3 color = textures[TEXTURE_COLORS].Sample(smooth, uv).rgb * material.color.rgb;
-    float3 bump = textures[TEXTURE_NORMALS].Sample(smooth, uv).rgb;
-    float3 of = saturate(textures[TEXTURE_MADE_OF].Sample(smooth, uv).rgb);
-    float3 finish = saturate(textures[TEXTURE_FINISH].Sample(smooth, uv).rgb);
-    uint number = stuff_number(of.r);
+    painted p;
+    p.color = textures[TEXTURE_COLORS].Sample(smooth, uv).rgb * material.color.rgb;
+    p.bump = textures[TEXTURE_NORMALS].Sample(smooth, uv).rgb;
+    p.made_of = saturate(textures[TEXTURE_MADE_OF].Sample(smooth, uv).rgb);
+    p.finish = saturate(textures[TEXTURE_FINISH].Sample(smooth, uv).rgb);
+    uint number = stuff_number(p.made_of.r);
     stuff s = material.stuffs[number];
     bool is_skin = number == material.skin;
     bool is_hair = (c.marks.b & MARK_HAIR) != 0;
 
-    float2 aside = material.bumps * (bump.xy * 2 - 1.004);    /* half, as 8 bits have it, is no bump */
-    float3 smooth_normal = unit(c.normal);
-    float3 normal = unit(aside.x * c.tangent + aside.y * c.across + sqrt(1 - min(1, dot(aside, aside))) * (front ? 1 : -1) * c.normal);
+    float2 aside = aside_by_bump(p.bump, material.bumps);
+    float3 smooth_normal = unit(c.normal), normal = turned_by_bump(aside, c.normal, c.tangent, c.across, front);
     float metres = length(eye - c.place);
     float3 to_eye = (eye - c.place) / metres;
 
     float facing = dot(normal, to_light);
-    float light = lerp(facing, further_round(facing, normal), c.goes_round) + bump.b * 2 - 1;
+    float light = light_there(facing, normal, c.goes_round, p.bump.b);
     float reached = reached_on_her(c.place, front ? smooth_normal : -smooth_normal);
-    light = lerp(min(light, IN_SHADOW), light, reached);
+    light = light_reaching(light, reached);
     float3 lit = light_by(steps_of(light, s.softness), s, is_skin, is_hair, metres);
 
-    /* Where something shines by itself, the finish has that above a fifth, and the matcap below. */
-    float shown = !material.glows ? finish.b : finish.b <= 0.2 ? min(1, 5.1 * finish.b) : 0;
-    color = with_matcap(color, matcap_of(number, normal), material.matcaps_painted ? shown : 1, s);
-    if (!is_skin) color = is_hair ? enriched_hair(color) : enriched(color, facing, dot(smooth_normal, to_light));
-
-    float metal = material.metallic * of.g;
-    float3 matt = color * 0.96 * (1 - metal);
-    float3 shine = material.highlights * s.highlight * lerp(0.04, color, metal) * lit *
-                   shine_at(normal, to_eye, light, of.b, material.glossiness * finish.g, s) * reached;
-    float3 result = matt * lit + shine + max(0, shine - 1) + LIGHT_EVERYWHERE * color;
-    float3 glow = material.glows ? s.glow * max(0, 1.25 * (finish.b - 0.2)) : 0;
+    float share = matcap_there(p.finish.b, material.glows);
+    float3 color = color_there(p, matcap_of(number, normal), material.matcaps_painted, share, s, is_skin, is_hair, facing, smooth_normal);
+    float metal = material.metallic * p.made_of.g;
+    float3 matt = matt_part(color, metal);
+    float3 shine = shine_color(color, metal, material.highlights, s, lit) * shine_at(normal, to_eye, light, p.made_of.b, material.glossiness * p.finish.g, s) * reached;
+    float3 result = with_shine(color, matt, lit, shine);
+    float3 glow = glow_there(p.finish.b, material.glows, s);
     result += glow * color;
 
-    float3 edge = light_along_edges(normal, to_eye, metres, matt, color, metal, s, is_skin) * (is_hair ? 0.2 : 1);
+    float3 edge = light_along_edges(normal, to_eye, metres, matt, color, metal, s, is_skin) * (is_hair ? EDGE_LIGHT_ON_HAIR : 1);
     uint across, down, samples;
     depths.GetDimensions(across, down, samples);
     float away = dot(c.place - eye, forward);

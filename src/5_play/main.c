@@ -370,7 +370,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     figure_start();
     dance_start(text, data);
     cleaned_start(text, data);
-    hall_start(text, data);
+    hall_start(text, data, figures);
     timeline_start(text, dance_length());
     for (int i = 0; i < text->dancer_count; i++)
         for (int k = 0; k < OUTFITS_WORN; k++)

@@ -69,7 +69,7 @@ float3 haze_by_lamps(float3 eye, float3 way, float far, out float left)
     float d2 = max(dot(to, to), 1e-3), d = sqrt(d2);
     to /= d;
     float o = opening(p, -to);
-    if (o <= 0 || blocked(at, to, d - 0.02, SEES_SET)) return 0;
+    if (o <= 0 || blocked(at, to, d - 0.02, STOPS_LIGHT)) return 0;
     float phase = (1 - g * g) / (4 * PI * pow(max(1 + g * g - 2 * g * dot(to, way), 1e-4), 1.5));    /* Henyey and Greenstein's */
     return p.strength * o / d2 * phase * now.haze_density * exp(-now.haze_density * (t_at - whole.x)) * all / (given * t_chance);
 }

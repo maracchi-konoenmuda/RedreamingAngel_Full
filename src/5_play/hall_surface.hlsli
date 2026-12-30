@@ -108,6 +108,6 @@ float3 by_lamps(surface s, float3 v)
     }
     if (all <= 0) return 0;
     float reach = length(towards);
-    return blocked(s.at + s.flat_normal * OFF_THE_SURFACE, towards / reach, reach - 0.01, SEES_SET) ? 0 : its * all / given;
+    return blocked(s.at + s.flat_normal * OFF_THE_SURFACE, towards / reach, reach - 0.01, STOPS_LIGHT) ? 0 : its * all / given;
 }
 #endif

@@ -33,4 +33,5 @@ enum figure_layer {
 void figures_place(int count, struct figure *const *figures, const struct pose *const *poses, const struct dent *const *dents);
 void figures_draw(ID3D12GraphicsCommandList *list, enum figure_layer layer, int count, struct figure *const *figures,
                   const struct camera *camera, struct picture_size picture);
+struct vector figures_light(const float *forward);                   /* the way to the light that they are drawn in, for a camera that looks along forward */
 void figure_free(struct figure *figure);                            /* NULL: nothing to do */

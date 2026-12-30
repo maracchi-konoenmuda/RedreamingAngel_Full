@@ -1,5 +1,5 @@
 /* hall_draw.c: has the graphics card draw the hall by rays. While nothing changes, each picture adds samples to those before it, and so it becomes clean.
- * In:     the hall as hall_set.c read it, and the camera
+ * In:     the hall as hall_set.c read it, the dancers, and the camera
  * Out:    its picture in the window
  * Test:   tests/5_play/test_hall.c */
 #include "hall_draw.h"
@@ -26,7 +26,7 @@ enum { GROUP = 8 };                        /* pixels, each way, that a program w
 /* The numbers under which the programs find them. */
 enum { GLOW_NUMBER, SHOWN_NUMBER = GLOW_NUMBER + GLOW_PICTURES, TEXTURE_NUMBER };
 /* The order of HALL_ROOTS in hall_layout.h. */
-enum { ROOT_FRAME, ROOT_FINISH, ROOT_AROUND, ROOT_FIRST_TRIANGLES, ROOT_CORNERS, ROOT_MATERIALS_OF, ROOT_VERTICES, ROOT_MATERIALS, ROOT_LAMPS, ROOT_GATHERED };
+enum { ROOT_FRAME, ROOT_FINISH, ROOT_AROUND, ROOT_FIRST_TRIANGLES, ROOT_CORNERS, ROOT_MATERIALS_OF, ROOT_VERTICES, ROOT_MATERIALS, ROOT_LAMPS, ROOT_GATHERED, ROOT_DANCERS };
 
 static struct { ID3D12PipelineState *trace, *take, *smaller, *larger, *lay; } programs;
 static struct { ID3D12Resource *first_triangles, *corners, *materials_of, *vertices, *materials, *lamps, *shapes[HALL_KINDS]; } hall;
@@ -51,7 +51,7 @@ static void take_programs(void)
 static void take_texture(struct hall_texture *t)
 {
     const int number = TEXTURE_NUMBER + (int)textures_taken;
-    if (number >= RAYS_VIEWS) report_stop("The ray-traced stage has more than %d textures.", RAYS_VIEWS - TEXTURE_NUMBER);
+    if (number >= HALL_DANCERS_TEXTURES) report_stop("The ray-traced stage has more than %d textures.", HALL_DANCERS_TEXTURES - TEXTURE_NUMBER);
     gpu_rays_texture(number, gpu_texture(t->pixels, t->colors ? DXGI_FORMAT_R8G8B8A8_UNORM_SRGB : DXGI_FORMAT_R8G8B8A8_UNORM, t->wide, t->high, t->sizes, false));
     free(t->pixels);
     t->pixels = NULL;
@@ -80,11 +80,12 @@ static void take_shapes(struct hall_set *s)
         hall.shapes[i] = gpu_rays_shape(&(struct gpu_mesh){ hall.vertices, hall.corners, (UINT)s->vertices.count, sizeof(struct hall_vertex), 3 * s->first_triangles[i], 3 * s->triangles[i] });
 }
 
-bool hall_draw_take(struct hall_set *s)
+bool hall_draw_take(struct hall_set *s, struct figure *const (*figures)[OUTFITS_WORN], int dancers)
 {
     if (!programs.trace) { take_programs(); return false; }
     if (textures_taken < s->textures.count) { take_texture((struct hall_texture *)s->textures.at + textures_taken); return false; }
     take_shapes(s);
+    hall_dancers_take(figures, dancers);
     hall_set_free(s);
     return true;
 }
@@ -105,6 +106,7 @@ static void release_pictures(void)
 void hall_draw_free(void)
 {
     release_pictures();
+    hall_dancers_free();
     for (int i = 0; i < HALL_KINDS; i++) release(hall.shapes[i]);
     release(hall.first_triangles); release(hall.corners); release(hall.materials_of); release(hall.vertices); release(hall.materials); release(hall.lamps);
     release(programs.trace); release(programs.take); release(programs.smaller); release(programs.larger); release(programs.lay);
@@ -138,8 +140,8 @@ static struct hall_frame seen_now(const struct camera *camera, struct picture_si
 static D3D12_GPU_VIRTUAL_ADDRESS put_up(void)
 {
     static const struct matrix WHERE_IT_IS = { { { 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 } } };
-    const struct gpu_standing all[] = { { hall.shapes[HALL_SET], WHERE_IT_IS, HALL_SET, SEES_SET }, { hall.shapes[HALL_DARK], WHERE_IT_IS, HALL_DARK, SEES_DARK } };
-    return gpu_rays_around(all, _countof(all));
+    struct gpu_standing all[HALL_KINDS + HALL_MOST_DANCERS * HERS_ALL] = { { hall.shapes[HALL_SET], WHERE_IT_IS, HALL_SET, SEES_SET }, { hall.shapes[HALL_DARK], WHERE_IT_IS, HALL_DARK, SEES_DARK } };
+    return gpu_rays_around(all, (UINT)(HALL_KINDS + hall_dancers_standing(all + HALL_KINDS)));
 }
 
 static UINT groups(UINT pixels) { return (pixels + GROUP - 1) / GROUP; }
@@ -157,6 +159,7 @@ static void trace(ID3D12GraphicsCommandList *list, struct hall_frame frame)
         { ROOT_FIRST_TRIANGLES, hall.first_triangles }, { ROOT_CORNERS, hall.corners }, { ROOT_MATERIALS_OF, hall.materials_of },
         { ROOT_VERTICES, hall.vertices }, { ROOT_MATERIALS, hall.materials }, { ROOT_LAMPS, hall.lamps } };
     for (int i = 0; i < _countof(reads); i++) ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, reads[i].root, ID3D12Resource_GetGPUVirtualAddress(reads[i].buffer));
+    hall_dancers_hand_over(list, ROOT_DANCERS, &frame.forward.x);
     gpu_rays_run(programs.trace, groups(made.width), groups(made.height));
     samples += frame.samples;
 }
@@ -177,10 +180,11 @@ static void finish(ID3D12GraphicsCommandList *list)
     finish_step(list, programs.lay, GLOW_NUMBER, SHOWN_NUMBER);
 }
 
-void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, struct picture_size picture, struct area where)
+void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, const struct hall_who *who, struct picture_size picture, struct area where)
 {
     const struct hall_frame frame = seen_now(camera, picture);
-    if (!samples || memcmp(&frame, &last, sizeof frame)) {
+    const bool moved = hall_dancers_changed(who);
+    if (!samples || moved || memcmp(&frame, &last, sizeof frame)) {
         last = frame;
         samples = 0;
         seed++;                            /* or a camera that moves would drag the same specks along */
@@ -188,6 +192,7 @@ void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, str
     make_pictures(frame.width, frame.height);
     if (samples < MOST_SAMPLES) {
         gpu_rays_begin();
+        if (moved) hall_dancers_place(list, ROOT_DANCERS, who);
         ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView(list, ROOT_GATHERED, ID3D12Resource_GetGPUVirtualAddress(made.gathered));
         trace(list, frame);
         finish(list);

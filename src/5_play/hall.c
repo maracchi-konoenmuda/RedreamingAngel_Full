@@ -7,6 +7,7 @@
 #include "hall.h"
 #include "gpu_rays.h"
 #include "hall_draw.h"
+#include "hall_layout.h"
 #include "notice.h"
 #include "report.h"
 #include <process.h>
@@ -15,6 +16,7 @@ enum state { NOT_READ, BEING_READ, BEING_TAKEN, READY };    /* read by the threa
 
 static const struct dance_text *text;
 static const wchar_t *data;
+static struct figure *const (*figures)[OUTFITS_WORN];
 static enum state state;
 static bool wanted;                        /* it is shown as soon as it is ready */
 static char why_not[REASON_ROOM];          /* empty, or why it could not be shown when it was asked for last */
@@ -23,7 +25,7 @@ static struct hall_set set;
 static HANDLE thread;
 static bool was_read;                      /* by the thread, before it ended; if not, why_not says what is wrong */
 
-void hall_start(const struct dance_text *of, const wchar_t *from) { text = of; data = from; }
+void hall_start(const struct dance_text *of, const wchar_t *from, struct figure *const (*worn)[OUTFITS_WORN]) { text = of; data = from; figures = worn; }
 
 static unsigned __stdcall read_set(void *nothing)
 {
@@ -42,6 +44,7 @@ static void cannot(void)
 static void begin(void)
 {
     why_not[0] = 0;
+    if (text->dancer_count > HALL_MOST_DANCERS) { refuse(why_not, "It holds %d dancers, and this dance has %d.", HALL_MOST_DANCERS, text->dancer_count); cannot(); return; }
     if (!gpu_rays_start(why_not)) { cannot(); return; }
     thread = (HANDLE)_beginthreadex(NULL, 0, read_set, NULL, 0, NULL);
     if (!thread) { refuse(why_not, "Windows could not begin a thread that reads it."); cannot(); return; }
@@ -67,7 +70,7 @@ static void go_on(bool waits)
         state = BEING_TAKEN;
     }
     while (state == BEING_TAKEN) {
-        if (hall_draw_take(&set)) { state = READY; notice_end(); }
+        if (hall_draw_take(&set, figures, text->dancer_count)) { state = READY; notice_end(); }
         if (!waits) return;
     }
 }

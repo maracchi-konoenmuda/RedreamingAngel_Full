@@ -11,6 +11,7 @@
 
 enum { GPU_CONSTANTS = 20 };              /* 32-bit values that each draw may hand to its shaders as b0 */
 enum { GPU_TEXTURES = 10 };               /* that each draw may use */
+enum { GPU_MOST_TEXTURES = 256 };         /* of gpu_texture; the three have some 10 each in every outfit */
 enum { GPU_PLACED_AT = 256 };             /* bytes; every kind of buffer may begin at a multiple of this */
 
 /* What every shader may see: b0; the buffers t0 and t1; the textures from t2 on; how far away everything is, t12; GPU_HAIR_SHADE, t13; GPU_SHADOW, t14; GPU_STAGE, t15; the sizes of GPU_GLOW, from t16 on; the video's brightness, t23, and its color, t24; and more constants, b1 and b2.
@@ -47,6 +48,7 @@ ID3D12Resource *gpu_buffer(const void *data, size_t size);    /* for what stays 
 
 /* Waits until the card has it. Gives back a number to use it by; textures stay until gpu_stop. packed: 16 bytes for every 4 by 4 pixels. */
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT width, UINT height, UINT mips, bool packed);
+bool gpu_texture_is_there(int texture);                   /* whether so many were made */
 int gpu_texture_set(const int textures[GPU_TEXTURES]);    /* those that are used together; gives back a number to use them by */
 void gpu_use_texture_set(ID3D12GraphicsCommandList *list, int set);
 

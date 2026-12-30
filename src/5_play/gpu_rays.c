@@ -131,18 +131,26 @@ static void build(ID3D12GraphicsCommandList4 *in, const D3D12_BUILD_RAYTRACING_A
     ID3D12GraphicsCommandList4_ResourceBarrier(in, 1, &done);
 }
 
-ID3D12Resource *gpu_rays_shape(const struct gpu_mesh *m)
+/* What Direct3D is asked for, which leads to triangles; and the memory that it takes. */
+static D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS shape_of(const struct gpu_mesh *m, D3D12_RAYTRACING_GEOMETRY_DESC *triangles, D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO *takes)
 {
-    D3D12_RAYTRACING_GEOMETRY_DESC triangles = {
+    *triangles = (D3D12_RAYTRACING_GEOMETRY_DESC){
         .Type = D3D12_RAYTRACING_GEOMETRY_TYPE_TRIANGLES, .Flags = D3D12_RAYTRACING_GEOMETRY_FLAG_OPAQUE,
         .Triangles = { .IndexFormat = DXGI_FORMAT_R32_UINT, .VertexFormat = DXGI_FORMAT_R32G32B32_FLOAT, .IndexCount = m->corner_count, .VertexCount = m->vertex_count,
                        .IndexBuffer = ID3D12Resource_GetGPUVirtualAddress(m->corners) + (UINT64)m->first_corner * 4,
-                       .VertexBuffer = { ID3D12Resource_GetGPUVirtualAddress(m->vertices), m->vertex_size } } };
+                       .VertexBuffer = { ID3D12Resource_GetGPUVirtualAddress(m->vertices) + (UINT64)m->first_vertex * m->vertex_size, m->vertex_size } } };
     D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS of = {
         .Type = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL, .Flags = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BUILD_FLAG_PREFER_FAST_TRACE,
-        .NumDescs = 1, .DescsLayout = D3D12_ELEMENTS_LAYOUT_ARRAY, .pGeometryDescs = &triangles };
+        .NumDescs = 1, .DescsLayout = D3D12_ELEMENTS_LAYOUT_ARRAY, .pGeometryDescs = triangles };
+    ID3D12Device5_GetRaytracingAccelerationStructurePrebuildInfo(device, &of, takes);
+    return of;
+}
+
+ID3D12Resource *gpu_rays_shape(const struct gpu_mesh *m)
+{
+    D3D12_RAYTRACING_GEOMETRY_DESC triangles;
     D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO takes;
-    ID3D12Device5_GetRaytracingAccelerationStructurePrebuildInfo(device, &of, &takes);
+    const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS of = shape_of(m, &triangles, &takes);
     ID3D12Resource *shape = make_buffer(takes.ResultDataMaxSizeInBytes, D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE), *aside = gpu_rays_buffer((size_t)takes.ScratchDataSizeInBytes);
     ID3D12GraphicsCommandList *copying = gpu_copying_begin();
     ID3D12GraphicsCommandList4 *in;
@@ -163,6 +171,30 @@ static void have_room(ID3D12Resource **buffer, UINT64 *room, UINT64 needed, D3D1
     *room = needed;
 }
 
+void gpu_rays_shape_room(struct gpu_shape *s, const struct gpu_mesh *m)
+{
+    D3D12_RAYTRACING_GEOMETRY_DESC triangles;
+    D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO takes;
+    shape_of(m, &triangles, &takes);
+    have_room(&s->shape, &s->room, takes.ResultDataMaxSizeInBytes, D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE);
+    have_room(&s->aside, &s->aside_room, takes.ScratchDataSizeInBytes, D3D12_RESOURCE_STATE_COMMON);
+}
+
+void gpu_rays_shape_anew(struct gpu_shape *s, const struct gpu_mesh *m)
+{
+    D3D12_RAYTRACING_GEOMETRY_DESC triangles;
+    D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO takes;
+    const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS of = shape_of(m, &triangles, &takes);
+    build(list, &of, s->shape, s->aside);
+}
+
+void gpu_rays_shape_free(struct gpu_shape *s)
+{
+    if (s->shape) ID3D12Resource_Release(s->shape);
+    if (s->aside) ID3D12Resource_Release(s->aside);
+    *s = (struct gpu_shape){ 0 };
+}
+
 D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, UINT count)
 {
     D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS of = {
@@ -170,7 +202,8 @@ D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, U
         .NumDescs = count, .DescsLayout = D3D12_ELEMENTS_LAYOUT_ARRAY };
     D3D12_RAYTRACING_INSTANCE_DESC *to = gpu_for_this_picture(count * sizeof *to, &of.InstanceDescs);
     for (UINT i = 0; i < count; i++) {
-        D3D12_RAYTRACING_INSTANCE_DESC one = { .InstanceID = standing[i].id, .InstanceMask = standing[i].seen_as, .AccelerationStructure = ID3D12Resource_GetGPUVirtualAddress(standing[i].shape) };
+        D3D12_RAYTRACING_INSTANCE_DESC one = { .InstanceID = standing[i].id, .InstanceMask = standing[i].seen_as,
+            .Flags = standing[i].one_side ? 0 : D3D12_RAYTRACING_INSTANCE_FLAG_TRIANGLE_CULL_DISABLE, .AccelerationStructure = ID3D12Resource_GetGPUVirtualAddress(standing[i].shape) };
         memcpy(one.Transform, standing[i].at.row, sizeof one.Transform);
         to[i] = one;
     }
@@ -197,5 +230,7 @@ void gpu_rays_run(ID3D12PipelineState *program, UINT across, UINT down)
     ID3D12GraphicsCommandList4_Dispatch(list, across, down, 1);
     ID3D12GraphicsCommandList4_ResourceBarrier(list, 1, &written);
 }
+
+void gpu_rays_written(ID3D12Resource *buffer) { gpu_change(gpu.list, buffer, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE); }
 
 void gpu_rays_end(void) { gpu_views_again(); }
