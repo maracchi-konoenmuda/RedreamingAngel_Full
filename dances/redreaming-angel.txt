@@ -1403,9 +1403,9 @@ change     4278-4322  Eldreda    head       turn 8 own-left comes 12 goes 14
 # The arms, long as the dancers': each hand goes one way, one line coming as the one before goes. Down beside the thighs, forward and up as one slow scoop
 # to a wide V; flung open; offered with both hands; a bowl under the chin; clasped at the heart; flung open; the finger gun, at the ear, up over the head, and down to the L.
 # Where an arm is to be straight the hand is asked to go some way further than it can, so that the elbow does not bend between two places.
-change     4068-4096  Eldreda    right-arm  place left 0.142 down 0.053 front 0.032 comes 20 goes 8
-change     4088-4108  Eldreda    right-arm  place left 0.154 down 0.017 front 0.044 comes 8 goes 12
-change     4096-4119  Eldreda    right-arm  place left 0.200 up 0.059 front 0.011 comes 12 goes 11
+change     4068-4096  Eldreda    right-arm  place left 0.10 down 0.053 front 0.07 comes 20 goes 8
+change     4088-4108  Eldreda    right-arm  place left 0.10 down 0.017 front 0.08 comes 8 goes 12
+change     4096-4119  Eldreda    right-arm  place left 0.15 up 0.059 front 0.04 comes 12 goes 11
 change     4108-4131  Eldreda    right-arm  place left 0.225 up 0.183 back 0.154 comes 11 goes 12
 change     4119-4172  Eldreda    right-arm  place left 0.116 up 0.193 back 0.260 comes 12 goes 41
 change     4131-4186  Eldreda    right-arm  place left 0.078 up 0.124 back 0.219 comes 41 goes 14
@@ -1415,15 +1415,15 @@ change     4196-4222  Eldreda    right-arm  place left 0.091 up 0.058 front 0.37
 change     4209-4236  Eldreda    right-arm  place left 0.078 up 0.028 front 0.055 comes 13 goes 14
 change     4222-4249  Eldreda    right-arm  place left 0.092 up 0.103 front 0.067 comes 14 goes 13
 change     4236-4260  Eldreda    right-arm  place left 0.100 up 0.119 front 0.090 comes 13 goes 11
-change     4249-4270  Eldreda    right-arm  place left 0.034 down 0.021 front 0.099 comes 11 goes 10
-change     4260-4278  Eldreda    right-arm  place up 0.010 front 0.007 comes 10 goes 8
-change     4270-4290  Eldreda    right-arm  place right 0.042 up 0.041 front 0.006 comes 8 goes 12
+change     4249-4270  Eldreda    right-arm  place left 0.034 down 0.005 front 0.15 comes 11 goes 10
+change     4260-4278  Eldreda    right-arm  place up 0.03 front 0.06 comes 10 goes 8
+change     4270-4290  Eldreda    right-arm  place right 0.042 up 0.06 front 0.04 comes 8 goes 12
 change     4278-4310  Eldreda    right-arm  place right 0.033 up 0.079 comes 12 goes 20
 change     4290-4325  Eldreda    right-arm  place right 0.007 up 0.156 front 0.076 comes 20 goes 15
-change     4068-4096  Eldreda    left-arm   place right 0.110 down 0.020 front 0.045 comes 20 goes 8
-change     4088-4108  Eldreda    left-arm   place right 0.103 down 0.004 front 0.043 comes 8 goes 12
-change     4096-4119  Eldreda    left-arm   place right 0.161 up 0.058 comes 12 goes 11
-change     4108-4131  Eldreda    left-arm   place right 0.150 up 0.159 back 0.126 comes 11 goes 12
+change     4068-4096  Eldreda    left-arm   place right 0.03 down 0.02 front 0.08 comes 20 goes 8
+change     4088-4108  Eldreda    left-arm   place left 0.02 down 0.004 front 0.09 comes 8 goes 12
+change     4096-4119  Eldreda    left-arm   place right 0.04 up 0.058 front 0.04 comes 12 goes 11
+change     4108-4131  Eldreda    left-arm   place right 0.09 up 0.159 back 0.10 comes 11 goes 12
 change     4119-4172  Eldreda    left-arm   place right 0.033 up 0.175 back 0.221 comes 12 goes 41
 change     4131-4186  Eldreda    left-arm   place left 0.022 up 0.123 back 0.172 comes 41 goes 14
 change     4172-4196  Eldreda    left-arm   place right 0.086 down 0.023 back 0.084 comes 14 goes 10
@@ -1432,9 +1432,9 @@ change     4196-4222  Eldreda    left-arm   place right 0.109 down 0.017 front 0
 change     4209-4236  Eldreda    left-arm   place right 0.082 down 0.037 back 0.007 comes 13 goes 14
 change     4222-4249  Eldreda    left-arm   place left 0.006 up 0.124 front 0.104 comes 14 goes 13
 change     4236-4260  Eldreda    left-arm   place left 0.015 up 0.159 front 0.081 comes 13 goes 11
-change     4249-4270  Eldreda    left-arm   place left 0.063 up 0.075 front 0.085 comes 11 goes 10
-change     4260-4278  Eldreda    left-arm   place left 0.035 up 0.070 comes 10 goes 8
-change     4270-4290  Eldreda    left-arm   place left 0.005 up 0.066 front 0.038 comes 8 goes 12
+change     4249-4270  Eldreda    left-arm   place left 0.063 up 0.08 front 0.08 comes 11 goes 10
+change     4260-4278  Eldreda    left-arm   place left 0.035 up 0.09 front 0.05 comes 10 goes 8
+change     4270-4290  Eldreda    left-arm   place left 0.005 up 0.08 front 0.06 comes 8 goes 12
 change     4278-4310  Eldreda    left-arm   place left 0.039 up 0.060 back 0.013 comes 12 goes 20
 change     4290-4325  Eldreda    left-arm   place left 0.067 up 0.084 front 0.017 comes 20 goes 15
 change     4068-4099  Lindverne  right-arm  place left 0.069 down 0.102 comes 20 goes 11
@@ -1502,7 +1502,9 @@ change     4259-4290  Dracaene   left-arm   place right 0.015 up 0.061 front 0.0
 change     4271-4310  Dracaene   left-arm   place left 0.031 up 0.038 front 0.011 comes 19 goes 20
 change     4290-4322  Dracaene   left-arm   place left 0.081 up 0.035 front 0.023 comes 20 goes 12
 # The hands, as the dancers hold them. In the scoop the palms are open to the audience, then carry, and overhead lie under the sky, bent back at the wrist, fingers outwards.
-change     4068-4124  all        hands      bend back 42 thumb 0 out 80 comes 19 goes 22
+change     4068-4124  Lindverne,Dracaene hands bend back 42 thumb 0 out 80 comes 19 goes 22
+change     4068-4124  Eldreda    right-hand palm own-front+own-front+up fingers own-front+own-right+down+down comes 19 goes 22
+change     4068-4124  Eldreda    left-hand  bend back 42 thumb 0 out 80 comes 19 goes 22
 change     4100-4184  all        hands      bend back 62 thumb 0 out 12 comes 22 goes 12
 change     4068-4122  all        hands      fingers wide37 comes 19 goes 20
 change     4100-4184  all        hands      fingers sky37 comes 20 goes 12
@@ -1521,19 +1523,23 @@ change     4194-4238  Lindverne,Dracaene right-hand palm own-front+own-front+up 
 change     4194-4238  Lindverne,Dracaene left-hand  palm own-front+own-front+up fingers own-left+own-left+down comes 11 goes 13
 change     4194-4238  Lindverne,Dracaene hands      fingers offer37 comes 11 goes 13
 # The offer: Eldreda's open palms that come together to a dish at the mouth, Lindverne's tray, Dracaene's bowl under the chin; and the hands close round each other at the heart.
-change     4224-4291  all        hands      fingers long37 comes 14 goes 12
+change     4224-4291  Lindverne,Dracaene hands fingers long37 comes 14 goes 12
+change     4224-4298  Eldreda    hands      fingers bowl37 comes 14 goes 12
 change     4224-4266  Eldreda    right-hand palm up fingers own-front+own-right by 0.9 comes 14 goes 14
-change     4250-4288  Eldreda    right-hand palm up fingers own-front+own-front+own-right comes 14 goes 12
-change     4224-4288  Eldreda    left-hand  bend back 20 thumb 0 out 85 comes 14 goes 12
+change     4250-4298  Eldreda    right-hand palm up+up+own-back fingers own-front+own-right+up comes 14 goes 12
+change     4224-4298  Eldreda    left-hand  bend back 22 thumb 0 out 92 comes 14 goes 12
 change     4226-4288  Lindverne  right-hand palm up+own-front fingers right+front by 0.8 comes 16 goes 12
 change     4226-4288  Lindverne  left-hand  palm up+own-front fingers right+front by 0.8 comes 16 goes 12
 change     4226-4266  Dracaene   right-hand palm up fingers right+front+front by 0.8 comes 14 goes 14
 change     4224-4264  Dracaene   left-hand  bend back 14 thumb 0 out 80 comes 13 goes 12
 change     4252-4288  Dracaene   right-hand palm up+up+own-back fingers own-right+own-front+up comes 14 goes 12
 change     4252-4288  Dracaene   left-hand  palm up+up+own-back fingers own-left+own-front+up comes 14 goes 12
-change     4277-4328  Eldreda,Lindverne right-hand palm own-left+own-back fingers up+own-front+own-left comes 13 goes 10
-change     4277-4328  Eldreda,Lindverne left-hand  palm own-right+own-back fingers up+own-front+own-right comes 13 goes 10
-change     4277-4328  Eldreda,Lindverne hands      fingers clasp37 comes 13 goes 10
+change     4277-4328  Lindverne  right-hand palm own-left+own-back fingers up+own-front+own-left comes 13 goes 10
+change     4277-4328  Lindverne  left-hand  palm own-right+own-back fingers up+own-front+own-right comes 13 goes 10
+change     4277-4328  Lindverne  hands      fingers clasp37 comes 13 goes 10
+change     4287-4328  Eldreda    right-hand palm own-left+own-back fingers up+own-front+own-left comes 13 goes 10
+change     4287-4328  Eldreda    left-hand  palm own-right+own-back fingers up+own-front+own-right comes 13 goes 10
+change     4287-4328  Eldreda    hands      fingers clasp37 comes 13 goes 10
 change     4277-4323  Dracaene   right-hand palm own-left+own-back fingers up+own-front+own-left comes 13 goes 10
 change     4277-4323  Dracaene   left-hand  palm own-right+own-back fingers up+own-front+own-right comes 13 goes 10
 change     4277-4323  Dracaene   hands      fingers clasp37 comes 13 goes 10
@@ -1547,9 +1553,9 @@ change     4068-4319  Lindverne  hips,chest,head,arms life MC_Idle_Loop 80 elbow
 change     4068-4319  Dracaene   hips,chest,head,arms life MC_Idle_Loop 160 elbows 2 by 0.8 comes 20 goes 20
 # Below the breath, so that they stay together: the wrists in the bowl, and the hands at the heart.
 change     4260-4286  Dracaene   arms       meet wrist wrist own-right 0.05 comes 10 goes 10
-change     4262-4288  Eldreda    arms       meet wrist wrist own-right 0.05 comes 9 goes 10
+change     4262-4298  Eldreda    arms       meet wrist wrist own-right 0.06 comes 9 goes 10
 change     4242-4286  Lindverne  arms       meet palm back own-down 0.02 comes 10 goes 10
-change     4279-4330  Eldreda    arms       meet palm palm own-right 0.035 comes 10 goes 8
+change     4289-4330  Eldreda    arms       meet palm palm own-right 0.035 comes 10 goes 8
 change     4279-4330  Lindverne  arms       meet palm palm own-right 0.035 comes 10 goes 8
 change     4279-4317  Dracaene   arms       meet palm palm own-right 0.035 comes 10 goes 8
 # The second time the arms of Eldreda and Dracaene come down out of the V a little later than the lines of the first time make them.
@@ -1561,7 +1567,6 @@ change     3776-3872  Dracaene   right-leg  place left 0.06 comes 12 goes 12
 change     3776-3872  Eldreda    right-leg  place left 0.06 comes 12 goes 12
 # Eldreda's arms before her stand level with the chest and clear of it, and so do her hands at the mouth.
 change     3908-3934  Eldreda    left-arm   place front 0.05 up 0.03 comes 10 goes 12
-change     4252-4292  Eldreda    arms       place front 0.05 comes 12 goes 16
 # Before the arms rise they hang nearer to the hips than the first time.
 change     4046-4092  Eldreda    right-arm  place right 0.13 down 0.04 comes 16 goes 16
 change     4046-4092  Eldreda    left-arm   place left 0.05 down 0.03 comes 16 goes 16
@@ -1678,7 +1683,7 @@ change     4276-4606 Eldreda    left-arm   place own-left 0.03 comes 16 goes 14
 change     4276-4606 Eldreda    right-arm  place own-right 0.03 comes 16 goes 14
 change     4276-4606 Eldreda    arms       place up 0.115 comes 16 goes 14
 change     4326-4606 Eldreda    arms       place left 0.03 own-back 0.02 up 0.005 comes 16 goes 14
-change     4326-4484 Eldreda    arms       place down 0.05 own-back 0.02 comes 14 goes 36
+change     4326-4484 Eldreda    arms       place down 0.042 own-front 0.015 comes 14 goes 36
 change     4296-4606 Eldreda    right-hand palm own-back+own-back+down fingers up+own-left comes 16 goes 14
 change     4296-4606 Eldreda    left-hand  palm own-back+own-back+down fingers up+own-right comes 16 goes 14
 change     4296-4606 Eldreda    hands      fingers chin47 comes 16 goes 14
