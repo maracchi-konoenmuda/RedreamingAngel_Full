@@ -54,6 +54,18 @@ static void what_the_dancer_does(void)
     close_it();
 }
 
+static void what_the_video_hides(void)
+{
+    hidden_until = PICTURES / 2;                             /* and is seen for long enough behind that */
+    dance_in_video(HER_WAY);
+    hidden_until = 0;
+    put_text(HER_WAY, "work.txt");
+    check(open_it(""), "it opens where the video hides a hand now and then");
+    read_said(SAID_AT_OPENING);
+    check(says_of("not looked at, as the picture does not show it surely", "Eldreda's left wrist, ", " of the frames "), "and says in how many frames");
+    close_it();
+}
+
 static void face_and_eyes(void)
 {
     has_eyes = true;
@@ -74,6 +86,7 @@ int main(void)
     what_is_new();
     what_is_gone();
     what_the_dancer_does();
+    what_the_video_hides();
     face_and_eyes();
     printf("%d right, %d wrong\n", passed, failed);
     return failed > 0;

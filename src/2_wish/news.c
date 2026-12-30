@@ -101,7 +101,10 @@ static void say_unseen(const struct found *checks, int nth, int begins, char *sa
             const struct unseen *other = &checks[k].unseen[m];
             is_said |= other->frames.first == it->frames.first && other->frames.last == it->frames.last && !strcmp(other->who, it->who) && !strcmp(other->why, it->why);
         }
-        if (!is_said) say(says, room, "  not looked at, %s: %s, frames %d to %d\n", it->why, it->who, it->frames.first + begins, it->frames.last + begins);
+        if (is_said) continue;
+        say(says, room, "  not looked at, %s: %s, ", it->why, it->who);
+        if (it->only) say(says, room, "%d of the ", it->only);
+        say(says, room, "frames %d to %d\n", it->frames.first + begins, it->frames.last + begins);
     }
 }
 

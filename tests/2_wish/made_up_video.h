@@ -5,6 +5,7 @@
 #pragma once
 
 static bool has_eyes;                                        /* the reading names eyes; it does so in place of the shoulders, which nobody asks for */
+static int hidden_until;                                     /* pictures; in every tenth up to there the video does not show her left hand surely */
 static double wanders;                                       /* m to one side in each second; so she goes on in the video, and ours stands */
 
 /* Eldreda in the video goes as she does in that dance, as large as the studio's floor has her. */
@@ -29,6 +30,7 @@ static void film(const char *dance)
             double seen[3];
             seen_by_camera((double[]){ (MADE_UP[ELDREDA].mark[0] + at.x) / larger + wanders * p / 60, at.y / larger, (MADE_UP[ELDREDA].mark[1] + at.z) / larger }, seen);
             for (int k = 0; k < 3; k++) places[p][j][k] = (float)seen[k];
+            points[p][j][2] = j == J_HAND && p < hidden_until && p % 10 == 0 ? 0.0f : 1.0f;
             for (int k = 0; k < 2; k++) points[p][j][k] = (float)(seen[k] / seen[2] * FOCAL + MIDDLE[k]);
         }
     }
