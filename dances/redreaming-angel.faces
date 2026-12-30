@@ -432,9 +432,9 @@ dancer       Dracaene
 # arms from low to high (3330 to 3440, 4069 to 4170), hands crossed on the chest (3561, 4300), hands folded under the chin (4346 on).
 # Each face goes by the dancer's own in that frame, and by who wears it. All lips stay closed but Lindverne's, and hers open only to laugh.
 # Eldreda: takes the song as a duty, resolved as she aims (2961) and stern where the arms cross (3190); proud where one goes up (3144, 3884); it moves her against her will, so that she is glad
-# under the raised arms (3408, 4134), warm at the finger guns (3100, 3790), and a little bashful with her hands at the chin (4392).
-# Lindverne: smiles broadly through the kicks, her eyes shut in it (3062 to 3096), laughs where her dancer laughs (3137, 3311 to 3426, 3645, 3773, 3993, 4094 to 4222, 4339), is delighted at the sky
-# (3884), and shuts her eyes happily where her head lies back (3240, 3546, 3972, 4070, 4288).
+# under the raised arms (3408, 4134), warm at the finger guns (3100, 3790), and a little bashful with her hands at the chin (4378), then glad (4414).
+# Lindverne: smiles broadly through the kicks, her eyes shut in it for a moment (3066 to 3080), laughs where her dancer laughs (3137, 3311 to 3426, 3773, 4082 to 4222, 4339), is delighted at the sky
+# (3884), and shuts her eyes happily where her head lies back (3236, 3544, 3968, 4066), never for long, as with a flat mouth below them they look asleep.
 # Dracaene: the mother among them, who plays the little girl: she marvels at the raised arms (3394, 4126), pleads with her hands held out (3543, 4299), knows better at the finger guns
 # (3057, 3791), and cradles her folded hands at the end (4331).
 part         2961-4436
@@ -475,9 +475,10 @@ dancer       Eldreda
   face     4170   noble
   face     4206   songful
   face     4276   soft
-  face     4322   noble
-  face     4376   abashed
-  face     4414   noble
+  face     4318   resolved
+  face     4362   abashed
+  face     4398   glows
+  face     4430   noble
   blink    3046 3210 3324 3500 3594 3680 3780 3950 4056 4244 4318
   shut     3414-3420 6 7 10
   shut-calm 4106-4121 6 9 8
@@ -502,10 +503,7 @@ dancer       Lindverne
   face     3496   warms
   face     3528   gleams
   face     3588   warms
-  comes    11
-  face     3634   merry
-  face     3668   gleams
-  comes    16
+  face     3640   gleams
   face     3722   warms
   comes    11
   face     3762   cheers
@@ -515,30 +513,26 @@ dancer       Lindverne
   comes    16
   face     3908   gleams
   face     3942   warms
+  face     3976   gleams
   comes    11
-  face     3982   merry
-  face     4006   gleams
-  face     4083   cheers
+  face     4070   cheers
   face     4150   merry
   face     4190   cheers
   face     4222   gleams
   comes    16
-  face     4278   warms
-  face     4308   gleams
   comes    11
   face     4328   merry
   face     4358   gleams
   comes    16
   face     4410   warms
-  blink    2986 3202 3462 3582 3686 3742 3852 3926 4032 4256 4400
-  shut     3062-3096 8 11 12
-  shut     3236-3247 6 9 11
+  blink    2986 3202 3462 3582 3686 3742 3852 3926 4032 4256 4292 4400
+  shut     3066-3080 8 10 12
+  shut     3234-3239 6 8 9
   shut     3400-3407 5 7 9
-  shut     3536-3556 6 9 11
-  shut     3966-3978 6 9 11
-  shut     4060-4080 8 10 11
+  shut     3540-3548 6 8 10
+  shut     3965-3970 6 8 9
+  shut     4061-4071 8 9 11
   shut     4206-4215 5 6 9
-  shut     4282-4293 6 9 11
   shut     4337-4350 8 9 12
 dancer       Dracaene
   words    0
@@ -588,7 +582,7 @@ dancer       Dracaene
 
 # ---- Post-chorus 1, in frames of the timeline ----
 # Each has her moment in front: Dracaene with her face in her hands (4437 to 4510), Eldreda, who sings alone (4597 to 4688), Lindverne, who sings alone (4769 to 4860). Whoever is not in front looks on.
-# Eldreda: steps forward proudly, is carried by her own song (4638 to 4694), warm and proud by eyes and brows, her lips closed; then watches her sisters warmly (4800), is earnest as she walks
+# Eldreda: steps forward proudly, bows her head with her eyes shut (4608) and comes up into her own song (4636 to 4694), warm and proud by eyes and brows, her lips closed; then watches her sisters warmly (4800), is earnest as she walks
 # (4906, 5044), and softens over the fists under her chin (5112).
 # Lindverne: smiles behind the others, fond of Eldreda as she sings (4572), laughs as she opens to the sky (4801), once more as she turns back (5033), and last on the way into Drop 1 (5138).
 # Dracaene: blooms in her flower (4477), then lets the others shine and looks up at them (4629, 4933), marvels as she comes to the middle herself (4971), and is touched at the end (5121).
@@ -602,12 +596,13 @@ dancer       Eldreda
   words    0
   comes    16
   face     4438   noble
-  face     4478   resolved
-  face     4514   soft
-  face     4552   noble
-  face     4598   warm
-  face     4622   soars
-  face     4694   warm
+  face     4474   resolved
+  face     4506   glows
+  face     4548   noble
+  comes    12
+  face     4620   soars
+  comes    16
+  face     4698   warm
   face     4732   noble
   face     4784   warm
   face     4872   keen
@@ -619,7 +614,9 @@ dancer       Eldreda
   face     5096   soft
   face     5128   noble
   face     5148   warm
-  blink    4512 4594 4704 4804 4922 4970 5054 5122
+  blink    4512 4568 4804 4922 4970 5054 5122
+  shut-calm 4608-4615 8 10 12
+  shut     4697-4705 7 9 11
 dancer       Lindverne
   words    0
   comes    14
@@ -649,10 +646,9 @@ dancer       Lindverne
   face     5102   warms
   comes    11
   face     5127   merry
-  blink    4474 4632 4756 4858 4936 4972 5068
-  shut     4520-4544 7 9 12
-  shut     5085-5099 6 9 10
-  shut     5119-5125 5 8 9
+  blink    4474 4632 4756 4858 4936 4972 5068 5120
+  shut     4520-4530 7 9 12
+  shut     5086-5094 6 8 9
 dancer       Dracaene
   words    0
   comes    15
