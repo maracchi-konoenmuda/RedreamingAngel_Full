@@ -82,7 +82,7 @@ static void tell_both(const void *of, int at, char what[WHO_ROOM])
 {
     const struct told *t = of;
     sprintf_s(what, WHO_ROOM, t->form, t->pair->hers[at] * t->units, t->pair->theirs[at] * t->units);
-    moved_by(t->scene, t->dancer, t->limb, t->side, (struct frames){ t->first + at - AROUND, t->first + at + AROUND }, what);
+    moved_by_lines(t->scene, t->dancer, t->limb, t->side, (struct frames){ t->first + at - AROUND, t->first + at + AROUND }, what);
 }
 static void tell_more(const struct stretch *t, const struct told *told, int count, struct found *found, int outfit, const char *who)
 {

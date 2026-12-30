@@ -21,7 +21,7 @@ static unsigned parts_of(enum limb limb, int side)
 }
 static bool lies_in(int frame, struct frames f) { return frame >= f.first && frame <= f.last; }
 
-void moved_by(const struct scene *s, int dancer, enum limb limb, int side, struct frames frames, char what[WHO_ROOM])
+void moved_by_lines(const struct scene *s, int dancer, enum limb limb, int side, struct frames frames, char what[WHO_ROOM])
 {
     const struct dance_text *t = s->text;
     const int begins = dance_text_frame(t->begins);

@@ -3,7 +3,7 @@
  * Out:    the readings, opened; what was measured of a dancer in an outfit, or why she cannot be looked at
  * Test:   tests/6_check/test_check.c
  *
- * It stands apart from scene.c so that src/2_wish/steady.c can ask the checks about joints that it has worked out itself, without files of dances and their skin. */
+ * It stands apart from scene.c so that src/2_wish/news.c can ask the checks about joints that it has worked out itself, without files of dances and their skin. */
 #include "scene.h"
 #include <stdio.h>
 #include <string.h>

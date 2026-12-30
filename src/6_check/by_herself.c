@@ -95,7 +95,7 @@ static void say_aside(const void *of, int at, char what[WHO_ROOM])
 {
     const struct asides *a = of;
     strcpy_s(what, WHO_ROOM, a->aside[at] > 0 ? "to her own left" : "to her own right");
-    moved_by(a->scene, a->dancer, LIMB_HEAD, LEFT, (struct frames){ at, at }, what);
+    moved_by_lines(a->scene, a->dancer, LIMB_HEAD, LEFT, (struct frames){ at, at }, what);
 }
 void look_for_eyes_aside(const struct scene *s, struct found *found)
 {

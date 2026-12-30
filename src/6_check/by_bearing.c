@@ -28,7 +28,7 @@ static void say_bearing(const void *of, int at, char what[WHO_ROOM])
     const struct bearing *b = of;
     const int frame = b->stretch->first + at;
     b->says(b, at, what);
-    moved_by(b->scene, b->dancer, b->limb, b->side, (struct frames){ frame, frame }, what);
+    moved_by_lines(b->scene, b->dancer, b->limb, b->side, (struct frames){ frame, frame }, what);
 }
 static void tell_bearing(const struct bearing *b, const float *much, const bool *there, struct found *found, int outfit, const char *who)
 {

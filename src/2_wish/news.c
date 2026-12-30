@@ -1,11 +1,11 @@
-/* steady.c: says at each wish what the check would find of how the three move and hold themselves, and that it did not find when the dance was opened.
+/* news.c: says at each wish what the check would find of how the three move and hold themselves, and that it did not find when the dance was opened.
  * In:     the readings of the video; where the joints of all three are on the stage, and which way their faces look
  * Out:    in plain words what is new against then, and what is gone
- * Test:   tests/2_wish/test_steady.c
+ * Test:   tests/2_wish/test_news.c
  *
  * It asks the very checks of check.exe, so whoever tries a line sees at once what these would say many minutes later. They need no more than joints and faces; what needs skin and clothes is left
  * to check.exe. As in beside.c nothing else of the check is seen outside of this file. */
-#include "steady.h"
+#include "news.h"
 #include "../6_check/checks.h"
 #include "../6_check/compared.h"
 #include "../6_check/limits.h"
@@ -22,11 +22,11 @@ static const struct check ASKED[] = {
 };
 enum { ASKED_COUNT = _countof(ASKED) };
 
-struct steady { struct scene scene; bool has_before; struct found before[ASKED_COUNT]; };
+struct news { struct scene scene; bool has_before; struct found before[ASKED_COUNT]; };
 
-struct steady *steady_open(const struct dance_text *text, const wchar_t *data, struct frames of, const struct vec (*built)[ALL_JOINTS])
+struct news *news_open(const struct dance_text *text, const wchar_t *data, struct frames of, const struct vec (*built)[ALL_JOINTS])
 {
-    struct steady *s = room_for(1, sizeof *s);
+    struct news *s = room_for(1, sizeof *s);
     struct scene *scene = &s->scene;
     scene->text = text;
     scene->data = data;
@@ -47,7 +47,7 @@ struct steady *steady_open(const struct dance_text *text, const wchar_t *data, s
 static struct vector shortly(struct vec v) { return (struct vector){ (float)v.x, (float)v.y, (float)v.z }; }
 
 /* The check asks for whole readings. Beyond the frames that are known she stays as she is in the last of them; nothing is told of these. */
-void steady_take(struct steady *s, int dancer, const struct on_view *as)
+void news_take(struct news *s, int dancer, const struct on_view *as)
 {
     struct measured *m = &s->scene.measured[dancer][OUTFIT_DEFAULT];
     const int all = as->first + as->count;
@@ -101,7 +101,7 @@ static void say_unseen(const struct found *checks, int nth, int begins, char *sa
     }
 }
 
-void steady_tell(struct steady *s, const struct dance_text *text, char *says, size_t room)
+void news_tell(struct news *s, const struct dance_text *text, char *says, size_t room)
 {
     const int begins = dance_text_frame(text->begins);
     const bool is_first = !s->has_before;

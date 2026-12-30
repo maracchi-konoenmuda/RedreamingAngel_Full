@@ -1,7 +1,7 @@
-/* test_steady.c: at each wish wish.exe says what is new of how she moves and holds herself, against the dancer in the video, and against how it was when it was opened.
+/* test_news.c: at each wish wish.exe says what is new of how she moves and holds herself, against the dancer in the video, and against how it was when it was opened.
  * In:     build/wish.exe; three made-up dancers, and a reading of the video of one of them
  * Out:    ends with 0 if all is as it has to be */
-#define OWN_FOLDER "steady"
+#define OWN_FOLDER "news"
 #define PROGRAM "change"
 #include "../2_change/made_up_moves.h"
 #include "open_wish.h"
@@ -9,7 +9,8 @@
 
 /* So quick to and fro that no dancer does it. */
 #define FLICK "change 372-384 Eldreda left-arm place up 0.16 comes 6 goes 6"
-#define LOOKS_AWAY "change 330-420 Eldreda head turn 40 left comes 16 goes 14"
+#define LOOKS_AWAY "change 330-420 Eldreda head turn 40 comes 16 goes 14"    /* to the audience's left */
+#define NODS "change 330-420 Eldreda head turn 40 left comes 16 goes 14"    /* about that axis */
 #define HER_WAY "change 330-400 Eldreda hips place right 0.03 comes 20 goes 20\n"
 
 static bool says_of(const char *word, const char *whom, const char *more)    /* in one line of what was said */
@@ -56,10 +57,11 @@ static void what_the_dancer_does(void)
 static void face_and_eyes(void)
 {
     has_eyes = true;
-    dance_in_video(HER_WAY "change 330-420 Eldreda head turn 15 right comes 16 goes 14\n");    /* a neck goes only so far: so they look apart */
+    dance_in_video(HER_WAY);
     put_text(HER_WAY, "work.txt");
     check(open_it(""), "it opens with a reading that has eyes");
     check(wish("--line \"" LOOKS_AWAY "\"") == 0 && says_of("NEW: ", "Eldreda, the dancer to", "she to"), "a face that is turned away is told");
+    check(wish("--line \"" NODS "\"") == 0 && !strstr(said, "the dancer to"), "but not one that only nods");
     check(wish("--line \"change 300-440 Eldreda head look audience left 20\"") == 0 && says_of("NEW: ", "Eldreda, to her own", "6."), "and so are eyes that stay aside, as the face points beside what she looks at");
     close_it();
     has_eyes = false;
