@@ -1368,6 +1368,11 @@ change     2620-2850  Lindverne  hands      drag 10 comes 12 goes 12
 change     2650-2850  Eldreda    hands      drag 9 comes 12 goes 12
 change     2664-2850  Dracaene   hands      drag 8 comes 12 goes 12
 change     2850-2912  all        right-hand drag 14 comes 12 goes 10
+# Dracaene leads: her hands leave the cheeks, and her arm shoots up, as soon as the dancer's. Eldreda's leave them outwards.
+change     2652-2682  Dracaene   arms       earlier 3 at 2667
+change     2862-2898  Dracaene   right-arm  earlier 4 at 2880
+change     2644-2666  Eldreda    left-arm   place own-left 0.07 comes 10 goes 12
+change     2644-2666  Eldreda    right-arm  place own-right 0.07 comes 10 goes 12
 # ---- end of bars 29 to 32 ----
 
 # ---- Chorus 1, bars 33 to 36, frames 2961 to 3329 ----
@@ -1580,6 +1585,13 @@ change     3252-3329  Dracaene   head       look audience up 3 comes 12 goes 12
 change     3256-3296  Lindverne  head       look audience right 20 up 32 comes 12 goes 13
 change     3286-3312  Lindverne  head       look audience up 2 comes 11 goes 11
 change     3302-3349  Lindverne  head       look audience up 38 comes 9 goes 19
+# The small kicks come with the dancer's, and the third goes as far out.
+change     3058-3080  Dracaene   right-leg  earlier 2 at 3071
+change     3081-3104  Dracaene   right-leg  earlier 3 at 3094
+change     3105-3129  Dracaene   right-leg  earlier 3 at 3118
+change     3106-3130  Dracaene   right-leg  place right 0.06 up 0.01 comes 11 goes 12
+# Eldreda's aim lasts as long as the dancer's.
+change     3012-3046  Eldreda    right-arm  later 3 at 3027
 # ---- end of bars 33 to 36 ----
 
 # ---- Chorus 1, bars 37 to 40, frames 3330 to 3698 ----
@@ -1919,6 +1931,8 @@ change     3486-3514  Lindverne  right-hand bend palm 12 thumb 0 out 85 comes 8 
 change     3330-3698  all        chest,head,arms counter tilt 0.35 turn 1.35 comes 16 goes 14
 change     3330-3546  all        hands      drag 15 comes 12 goes 12
 change     3578-3626  all        hands      drag 15 comes 10 goes 10
+# Before she points, the hand goes up to the crown.
+change     3622-3643  Dracaene   right-arm  place up 0.12 comes 10 goes 10
 # ---- end of bars 37 to 40 ----
 
 # ---- Chorus 1, bars 41 to 44, frames 3699 to 4067 ----
@@ -2756,6 +2770,12 @@ change     5026-5066  Dracaene   head       look audience right 20 up 5 comes 14
 change     4862-5072  all        chest,head,arms counter tilt 0.4 turn 1.4 comes 20 goes 16
 change     4960-5108  all        arms       curve 0.17 comes 12 goes 12
 change     4966-5076  all        hands      drag 9 comes 10 goes 10
+# On the way up both arms swing past her side, as the dancer's; and the fists reach the cheeks with the dancers'.
+change     5068-5096  Eldreda    arms       place left 0.12 comes 12 goes 14
+change     5088-5120  Eldreda    arms       earlier 2 at 5104
+change     5088-5120  Eldreda    hands      earlier 2 at 5104
+change     5088-5120  Dracaene   arms       earlier 2 at 5104
+change     5088-5120  Dracaene   hands      earlier 2 at 5104
 # ---- end of bars 53 to 56 ----
 
 # ---- Over all bars 29 to 56, frames 2592 to 5175 ----
@@ -2876,6 +2896,11 @@ change     4224-4252  Lindverne  right-hand bend palm 12 thumb 0 out 85 comes 8 
 # Below the breath, so that the palms stay together.
 change     4276-4530 Lindverne  arms       meet palm palm own-right 0.03 comes 16 goes 14
 change     4274-4396 Dracaene   arms       meet palm palm own-right 0.03 comes 14 goes 14
+# The small kicks come with the dancer's this time too.
+change     3796-3818  Dracaene   right-leg  earlier 2 at 3809
+change     3819-3842  Dracaene   right-leg  earlier 2 at 3832
+change     3843-3867  Dracaene   right-leg  earlier 3 at 3856
+change     3844-3868  Dracaene   right-leg  place right 0.04 up 0.01 comes 11 goes 12
 # ---- end of what goes over all bars 29 to 56 ----
 
 # Chorus 2, bars 93 to 103, goes like bars 37 to 47: the choreography is the same, and chorus 1 was read more surely. Only its last bar goes another way.
