@@ -124,6 +124,7 @@ static void show_or_hide_list(void)
 }
 
 static void camera_home(void) { camera = CAMERA_START; }
+void controls_lens(const float eye[3], const float target[3], float degrees, float roll) { camera_set(&camera, eye, target, degrees, roll); }
 
 /* What F2 to F4 say in the list. Empty for one who is not in this dance or has no other outfit: no line then. And one line for the keys that choose. */
 static wchar_t changes[3][3 * TEXT_ROOM], choosing_keys[16], chooses[4 * TEXT_ROOM];

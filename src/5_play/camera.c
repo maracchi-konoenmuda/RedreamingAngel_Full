@@ -31,11 +31,28 @@ struct camera_view camera_look(const struct camera *c)
         .right = { -cosine, 0, sine },
         .up = { -sine * rise, level, -cosine * rise },
     };
+    if (c->roll != 0) {
+        float along = cosf(c->roll), across = sinf(c->roll);
+        for (int i = 0; i < 3; i++) {
+            float right = v.right[i], up = v.up[i];
+            v.right[i] = right * along + up * across;
+            v.up[i] = up * along - right * across;
+        }
+    }
     for (int i = 0; i < 3; i++) v.eye[i] = c->target[i] - v.forward[i] * c->distance;
     return v;
 }
 
-float camera_degrees(struct picture_size p) { return 2 * atanf(camera_half_height() * (float)p.height / (float)p.view_height) * 90 / QUARTER; }
+void camera_set(struct camera *c, const float eye[3], const float target[3], float degrees, float roll)
+{
+    float x = eye[0] - target[0], y = eye[1] - target[1], z = eye[2] - target[2];
+    *c = (struct camera){ .target = { target[0], target[1], target[2] }, .turn = atan2f(x, z), .tilt = atan2f(y, sqrtf(x * x + z * z)),
+                          .distance = sqrtf(x * x + y * y + z * z), .roll = roll * QUARTER / 90, .narrower = camera_half_height() / tanf(degrees * QUARTER / 180) };
+}
+
+static float half_height_of(const struct camera *c) { return camera_half_height() / (c->narrower > 0 ? c->narrower : 1); }    /* of the view, 1 m before the eye */
+
+float camera_degrees(const struct camera *c, struct picture_size p) { return 2 * atanf(half_height_of(c) * (float)p.height / (float)p.view_height) * 90 / QUARTER; }
 
 struct camera_values camera_values(const struct camera *camera, struct picture_size picture)
 {
@@ -58,7 +75,7 @@ bool camera_sees(const struct camera *camera, const float place[3], struct pictu
         away += seen * v.forward[k]; right += seen * v.right[k]; up += seen * v.up[k];
     }
     if (away < TOO_NEAR) return false;
-    float metre = picture.view_height / (2 * camera_half_height() * away);
+    float metre = picture.view_height / (2 * half_height_of(camera) * away);
     *spot = (struct camera_spot){ picture.width / 2.0f + right * metre, picture.height / 2.0f - up * metre, metre };
     return spot->x >= 0 && spot->y >= 0 && spot->x <= picture.width && spot->y <= picture.height;
 }
@@ -72,7 +89,7 @@ void camera_turn(struct camera *c, float pixels_right, float pixels_down)
 void camera_slide(struct camera *c, float pixels_right, float pixels_down, int view_height)
 {
     struct camera_view v = camera_look(c);
-    float metres = 2 * camera_half_height() * c->distance / (float)view_height;    /* of one pixel, at the target */
+    float metres = 2 * half_height_of(c) * c->distance / (float)view_height;    /* of one pixel, at the target */
     for (int i = 0; i < 3; i++) c->target[i] += (v.up[i] * pixels_down - v.right[i] * pixels_right) * metres;
 }
 

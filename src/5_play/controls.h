@@ -12,5 +12,6 @@ bool controls_message(HWND window, UINT message, WPARAM w, LPARAM l);    /* fals
 void controls_pass(double seconds);          /* moves the camera, and drives who is chosen, by the keys that are held */
 
 const struct camera *controls_camera(void);
+void controls_lens(const float eye[3], const float target[3], float degrees, float roll);    /* puts it there: metres, the height of its view, and how far it is rolled */
 bool controls_bare(void);                    /* only the stage and the dancers are to be shown, without any marking or writing */
 const POINT *controls_mouse(void);           /* NULL while nothing under it is to be told of */

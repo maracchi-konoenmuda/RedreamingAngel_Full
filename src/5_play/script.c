@@ -3,6 +3,7 @@
  * Out:    the same window messages that a hand would cause
  * Test:   tests/5_play/test_start.c */
 #include "script.h"
+#include "controls.h"
 #include "report.h"
 #include "speaker.h"
 #include <stdio.h>
@@ -111,6 +112,14 @@ static void resize(HWND window)
     SetWindowPos(window, NULL, 0, 0, width, height, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
+static void set_lens(void)
+{
+    float eye[3], target[3], degrees, roll;
+    if (sscanf(rest, "%f %f %f %f %f %f %f %f", &eye[0], &eye[1], &eye[2], &target[0], &target[1], &target[2], &degrees, &roll) != 8 || !(degrees > 0 && degrees < 180))
+        report_stop("Script, line %d: lens needs where the camera is, where it looks, how high its view is, between 0 and 180 degrees, and how far it is rolled.", number);
+    controls_lens(eye, target, degrees, roll);
+}
+
 static void choose_card(void)
 {
     double runs = 1;
@@ -150,6 +159,7 @@ enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
                 report_stop("Script, line %d: wheel needs a number of notches.", number);
             SendMessageW(window, WM_MOUSEWHEEL, MAKEWPARAM(0, notches * WHEEL_DELTA), 0);
         } else if (!strcmp(word, "size")) resize(window);
+        else if (!strcmp(word, "lens")) set_lens();
         else if (!strcmp(word, "card")) choose_card();
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
         else if (!strcmp(word, "feet")) return SCRIPT_FEET;

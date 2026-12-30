@@ -153,6 +153,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `mouse to 640 680` | moves the mouse to a place in the window, in pixels from its upper left |
 | `mouse down 640 680`, `mouse up 640 680` | moves it there, and presses or lets go the left button |
 | `wheel 3` | turns the wheel; above 0 comes closer |
+| `lens 0 1 6 0 0.9 0 27 0` | puts the camera where it says: where it is, where it looks, how high its view is and how far it is rolled, in metres and degrees. `key Home` gives the free camera back |
 | `size 800 600` | gives the window another size |
 | `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
 | `card none`, `card real` | there is no sound card; the computer's own plays |
