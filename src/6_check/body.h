@@ -13,6 +13,8 @@ enum joint { PELVIS, SPINE1, SPINE2, NECK, HEAD, THIGH, CALF, FOOT, TOE, UPPER_A
 static inline int joint_of(int joint, int side) { return joint + side * (OF_ONE_SIDE - THIGH); }
 static inline int sides_of(int joint) { return joint < THIGH ? 1 : SIDES; }    /* how many of it there are */
 
+enum { FINGERS = 4, FINGER_JOINTS = 3 };    /* of a hand without its thumb, which goes its own ways */
+
 struct body {
     bool is_there;                   /* if not, why says what is wrong */
     char why[REASON_ROOM];
@@ -21,6 +23,8 @@ struct body {
     uint32_t joints[JOINTS];         /* which bone each is */
     bool has_eyes;                   /* that turn */
     uint32_t eyes[SIDES];
+    bool has_fingers[SIDES];
+    uint32_t fingers[SIDES][FINGERS][FINGER_JOINTS];    /* from the root on */
 };
 
 /* takes_off: which parts of her default outfit she dances without, or empty. defaults: NULL, or she in her default outfit, if this is another one. She has to stay open as long.

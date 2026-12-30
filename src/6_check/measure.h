@@ -1,6 +1,6 @@
 /* measure.h: goes over a dance once and measures all that the checks ask of one dancer, frame by frame.
  * In:     a dancer in one outfit with her dance, and her mark
- * Out:    where her joints and soles are in each frame, how far her feet are bent, where face and eyes look, and how deep her arms are in her clothes
+ * Out:    where her joints and soles are in each frame, how far her feet are bent, where face and eyes look, how far her hands are closed, and how deep her arms are in her clothes
  * Test:   tests/6_check/test_check.c */
 #pragma once
 #include "body.h"
@@ -14,6 +14,7 @@ struct measured {
     float *bends[SIDES];             /* degrees; how far each foot is turned on its shin from how she was built */
     struct vector *face_left;        /* the way to her own left through her head, 1 long, on the stage: her face looks square to it */
     float *eyes_aside;               /* degrees; how far her eyes are turned in her head from how she was built, to her left. NULL if she has none */
+    float *closed[SIDES];            /* degrees; how far the four fingers of each hand are bent at root and middle together, in the mean: 0 is flat, a fist some 170. NULL if they have not all joints */
     float *arms[SIDES];              /* m; how deep each forearm with its hand is in her clothes or body. NULL if there is no such arm, or nothing it could be in */
 };
 

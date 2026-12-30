@@ -44,5 +44,6 @@ const struct check CHECKS[] = {
     { &HOP_MISSING, look_for_missing_hops },
     { &FACE_TURNED, look_for_faces_turned },
     { &EYES_ASIDE, look_for_eyes_aside },
+    { &HAND_QUICK, look_for_quick_hands },
 };
 const int CHECK_COUNT = _countof(CHECKS);

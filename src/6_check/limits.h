@@ -124,8 +124,8 @@ static const struct limit FACE_TURNED = { "Faces turned another way than the dan
  * and her eyes had stayed behind for a second. In Drop 1 the game's animators keep them at 6.1 for 0.7 s. */
 static const struct limit EYES_ASIDE = { "Eyes that stay aside in the head for longer than a glance", 6.5, "degrees", 1, .joins = NEVER };
 
-/* ---- What the owner saw in Build 1 to Post-chorus 1 of 30 December 2026 and no check had told. Each was chosen on that dance, on the same one mended, on the accepted
- * sections before it. The owner has not been asked about any of these numbers. ---- */
+/* ---- What the owner saw in Build 1 to Post-chorus 1 of 30 December 2026 and no check had told. Each was chosen on that dance, on the same one mended, on the accepted sections before it, and the
+ * hands on the drops. The owner has not been asked about any of these numbers. ---- */
 
 /* Where the owner missed the bounce hers kept 22 to 54 %, and once it was mended 63 and more. In the accepted sections one stretch is below, with 36. */
 static const struct limit BOUNCE_KEPT = { "Hips that go up and down less on the beat than the dancer's", 0.6, "% of theirs", 100, .at_least = true, .joins = NEVER };
@@ -137,3 +137,8 @@ static const double HOP_FROM = 0.025;         /* m; the balls of the dancers go 
 static const double HIPS_HOP_FROM = 0.055;    /* m; and their hips by 6 to 12. A foot that is read a little too high takes no hips along */
 static const double OTHER_FOOT_UP = 0.10;     /* m above the one she stands on: then she is on one leg */
 static const double LEAP_FROM = 0.07;         /* m; the same from both feet. As they bounce on both in Verse 1, second half, the reading has their shoes up by 3 to 6 on each beat; ours stand there, and the owner has accepted that */
+
+/* The animators' quickest take 6.6 frames for 159 degrees with the arm and 6.5 for 148 without it. A sixth less is 5.5; at 6 there would be 9 more in the accepted sections beside their 6. */
+static const struct limit HAND_QUICK = { "Hands that open or close quicker than the game's animators have them, and no arm carries them", 5.5, "frames", 1, .at_least = true, .joins = NEVER };
+static const double HAND_CLOSES_FROM = 60;    /* degrees, a third of the way from a flat hand to a fist; with less nobody sees it close */
+static const double ARM_CARRIES = 0.15;       /* m; so far a hand goes meanwhile that the arm carries. In the drops it is 20 to 46 cm or no more than 3 */

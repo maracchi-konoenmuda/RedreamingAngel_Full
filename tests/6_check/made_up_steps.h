@@ -13,7 +13,14 @@ enum { FRAMES = 481 };                              /* 8 s */
 enum { BEGINS_IN = 30 };                            /* which frame of the timeline that is */
 
 enum bone { ROOT, ALL_OF_HER, PELVIS, SPINE, SPINE1, SPINE2, NECK, HEAD, L_THIGH, L_CALF, L_FOOT, L_TOE, L_UPPER_ARM, L_FOREARM, L_HAND, L_FINGER,
-            R_THIGH, R_CALF, R_FOOT, R_TOE, R_UPPER_ARM, R_FOREARM, R_HAND, R_FINGER, SKIRT, HAIR, L_EYE, R_EYE, BONES, RIBBON = BONES, MOONLIT_BONES };
+            R_THIGH, R_CALF, R_FOOT, R_TOE, R_UPPER_ARM, R_FOREARM, R_HAND, R_FINGER, SKIRT, HAIR, L_EYE, R_EYE,
+            L_FINGER1, L_FINGER11, L_FINGER12, L_FINGER21,
+            L_FINGER22, L_FINGER3, L_FINGER31, L_FINGER32,
+            L_FINGER4, L_FINGER41, L_FINGER42, R_FINGER1,
+            R_FINGER11, R_FINGER12, R_FINGER21, R_FINGER22,
+            R_FINGER3, R_FINGER31, R_FINGER32, R_FINGER4,
+            R_FINGER41, R_FINGER42,    /* the root of each second finger is above */
+            BONES, RIBBON = BONES, MOONLIT_BONES };
 static const struct { const char *name; double at[3]; } HERS[MOONLIT_BONES] = {    /* a name of the body follows on Bip001 and so on */
     { "Bone_Root", { 0, 0, 0 } }, { "", { 0, 0, 0 } }, { " Pelvis", { 0, 0.95, 0 } }, { " Spine", { 0, 1.05, 0 } }, { " Spine1", { 0, 1.15, 0 } }, { " Spine2", { 0, 1.25, 0 } },
     { " Neck", { 0, 1.4, 0 } }, { " Head", { 0, 1.5, 0 } },
@@ -22,7 +29,14 @@ static const struct { const char *name; double at[3]; } HERS[MOONLIT_BONES] = { 
     { " R Thigh", { 0.1, 0.9, 0 } }, { " R Calf", { 0.1, 0.5, 0 } }, { " R Foot", { 0.1, 0.08, 0 } }, { " R Toe0", { 0.1, 0.03, 0.12 } },
     { " R UpperArm", { 0.18, 1.35, 0 } }, { " R Forearm", { 0.35, 1.1, 0 } }, { " R Hand", { 0.45, 0.9, 0 } }, { " R Finger2", { 0.47, 0.8, 0 } },
     { "Ctr_Skirt_01", { 0, 0.95, 0 } }, { "Ctr_Hair_01", { 0, 1.6, 0 } },
-    { "Skn_L_Eye", { -0.03, 1.55, 0.08 } }, { "Skn_R_Eye", { 0.03, 1.55, 0.08 } }, { "Ctr_Ribbon_01", { 0, 1.0, -0.3 } },
+    { "Skn_L_Eye", { -0.03, 1.55, 0.08 } }, { "Skn_R_Eye", { 0.03, 1.55, 0.08 } },
+    { " L Finger1", { -0.47, 0.8, 0.02 } }, { " L Finger11", { -0.47, 0.76, 0.02 } }, { " L Finger12", { -0.47, 0.73, 0.02 } }, { " L Finger21", { -0.47, 0.76, 0 } },
+    { " L Finger22", { -0.47, 0.73, 0 } }, { " L Finger3", { -0.47, 0.8, -0.02 } }, { " L Finger31", { -0.47, 0.76, -0.02 } }, { " L Finger32", { -0.47, 0.73, -0.02 } },
+    { " L Finger4", { -0.47, 0.8, -0.04 } }, { " L Finger41", { -0.47, 0.76, -0.04 } }, { " L Finger42", { -0.47, 0.73, -0.04 } }, { " R Finger1", { 0.47, 0.8, 0.02 } },
+    { " R Finger11", { 0.47, 0.76, 0.02 } }, { " R Finger12", { 0.47, 0.73, 0.02 } }, { " R Finger21", { 0.47, 0.76, 0 } }, { " R Finger22", { 0.47, 0.73, 0 } },
+    { " R Finger3", { 0.47, 0.8, -0.02 } }, { " R Finger31", { 0.47, 0.76, -0.02 } }, { " R Finger32", { 0.47, 0.73, -0.02 } }, { " R Finger4", { 0.47, 0.8, -0.04 } },
+    { " R Finger41", { 0.47, 0.76, -0.04 } }, { " R Finger42", { 0.47, 0.73, -0.04 } },
+    { "Ctr_Ribbon_01", { 0, 1.0, -0.3 } },
 };
 enum { SKIRT_TURNS, HAIR_TURNS, L_FOOT_TURNS, R_FOOT_TURNS, HEAD_TURNS, EYES_TURN, RIBBON_TURNS, TURNS };    /* what turns; both eyes alike */
 static float way[THREE][BONES][FRAMES][3];          /* m; where each bone is, as seen from ALL_OF_HER */
@@ -126,7 +140,7 @@ static void put_steps_body(int who, int moonlit)
 {
     for (int b = 0; b < (moonlit ? MOONLIT_BONES : BONES); b++) {
         char name[64];
-        sprintf_s(name, sizeof name, "%s%s", b >= ALL_OF_HER && b <= R_FINGER ? MADE_UP[who].hips : without_eyes && (b == L_EYE || b == R_EYE) ? "Ctr_" : "", HERS[b].name);
+        sprintf_s(name, sizeof name, "%s%s", (b >= ALL_OF_HER && b <= R_FINGER) || (b >= L_FINGER1 && b < BONES) ? MADE_UP[who].hips : without_eyes && (b == L_EYE || b == R_EYE) ? "Ctr_" : "", HERS[b].name);
         put_words(name, 64);
         put_number(b == ROOT ? UINT32_MAX : b == ALL_OF_HER ? ROOT : ALL_OF_HER);
         put_floats(3, HERS[b].at);
