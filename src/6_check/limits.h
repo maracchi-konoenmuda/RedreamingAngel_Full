@@ -130,3 +130,10 @@ static const struct limit EYES_ASIDE = { "Eyes that stay aside in the head for l
 /* Where the owner missed the bounce hers kept 22 to 54 %, and once it was mended 63 and more. In the accepted sections one stretch is below, with 36. */
 static const struct limit BOUNCE_KEPT = { "Hips that go up and down less on the beat than the dancer's", 0.6, "% of theirs", 100, .at_least = true, .joins = NEVER };
 static const double BOUNCES_FROM = 0.02;      /* m; so far the dancer's hips are from their slow way in the mean, or it is no bounce that is seen: some 6 cm from the lowest to the highest. They have 2.5 to 4 in Chorus 1 */
+
+/* The feet of the owner's dance went up by 28 % of the dancer's hop at most where they stood nailed to the floor, and since then by 43 and more, but for three hops that still are missing. */
+static const struct limit HOP_MISSING = { "Hops that only one of both makes, she or the dancer", 0.4, "% of the higher one", 100, .at_least = true, .joins = NEVER };
+static const double HOP_FROM = 0.025;         /* m; the balls of the dancers go up by 2.8 to 6 in Chorus 1 as they hop on one leg */
+static const double HIPS_HOP_FROM = 0.055;    /* m; and their hips by 6 to 12. A foot that is read a little too high takes no hips along */
+static const double OTHER_FOOT_UP = 0.10;     /* m above the one she stands on: then she is on one leg */
+static const double LEAP_FROM = 0.07;         /* m; the same from both feet. As they bounce on both in Verse 1, second half, the reading has their shoes up by 3 to 6 on each beat; ours stand there, and the owner has accepted that */

@@ -35,7 +35,7 @@ It is quick because it works out only what a new wording touches:
 - Hair, cloth, and arms in clothes are as they were in the dance that was carried over: they are only right in what `make.exe` makes. The outfit is the default one.
 - They need the graphics card and ffmpeg.
 
-**What is new of how they move** it says at each call, by ten of the checks of [`src/6_check/`](../6_check/README.md): joints that tremble, hands and heads that go to and fro, hips that brake, knees on which she stands, how high her hips are, her body over her feet, legs apart, how far her hips go up and down, and where face and eyes go.
+**What is new of how they move** it says at each call, by eleven of the checks of [`src/6_check/`](../6_check/README.md): joints that tremble, hands and heads that go to and fro, hips that brake, knees on which she stands, how high her hips are, her body over her feet, legs apart, how far her hips go up and down, hops, and where face and eyes go.
 
 - It compares with how it was when it was opened. `NEW` is what was not there then, or is clearly worse; `gone` is what was; the rest is only counted. So whatever a line does wrong is said with that line, before anybody looks.
 - Where the dancer in the video is hidden nothing can be said. These frames are told when it is opened.
