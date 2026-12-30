@@ -1568,6 +1568,10 @@ change     4244-4276  Dracaene   left-arm   place left 0.05 down 0.08 comes 13 g
 change     4256-4292  Lindverne  arms       place front 0.06 comes 11 goes 13
 # Dracaene stands as tall in the L as bars 37 to 40 leave her.
 change     3690-3778  Dracaene   hips       place up 0.03 comes 14 goes 16
+# On the wide stance Eldreda gives way half as deep at each beat, as the dancer does.
+change     3900-3922  Eldreda    hips       place up 0.018 comes 10 goes 11
+change     3919-3944  Eldreda    hips       place up 0.035 comes 11 goes 12
+change     3942-3963  Eldreda    hips       place up 0.018 comes 11 goes 9
 # ---- end of bars 41 to 44 ----
 
 # ---- Chorus 1, bars 45 to 48, frames 4068 to 4436 ----
