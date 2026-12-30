@@ -1284,7 +1284,8 @@ change     4862-4990  Eldreda,Dracaene hips   steady 0.05 0 level comes 16 goes 
 # Lindverne's long step to the side ends nearer, or her hips would sink between the feet.
 change     4930-5076  Lindverne  right-leg  place left 0.06 comes 18 goes 18
 # The free foot is drawn in on its toe, and lifts only behind the other calf; the hips go over the left foot.
-change     4903-4948  Lindverne  right-leg  place right 0.24 comes 13 goes 22
+change     4896-4950  Lindverne  right-leg  earlier 4 at 4916
+change     4900-4948  Lindverne  right-leg  place right 0.24 comes 14 goes 22
 change     4902-4934  Lindverne  right-leg  place down 0.13 comes 14 goes 14
 change     4904-4946  Lindverne  hips       place right 0.08 comes 16 goes 20
 change     4870-4924  Lindverne  hips       place up 0.09 comes 20 goes 26
