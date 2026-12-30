@@ -59,17 +59,17 @@ static void wrong_lines(void)
     for (int i = 0; i < _countof(WRONG); i++) check(refused(WRONG[i].line, WRONG[i].says) && strstr(said, "line 23"), WRONG[i].line);
 }
 
-/* A dance of three dancers has many: the first three sections of ReDreaming Angel alone asked for more than 256. */
+/* A dance of three dancers has many: the first six sections of ReDreaming Angel asked for more than 1024. */
 static void many_lines(void)
 {
-    enum { MOST = 1024, LETTERS = 64 };
-    static const char ONE[] = "change 300-480 Eldreda head turn 0.01\n";
+    enum { MOST = 4096, LETTERS = 64 };
+    static const char ONE[] = "change 300-480 Eldreda head turn 0.0025\n";
     static char lines[(MOST + 1) * LETTERS];
     size_t end = 0;
     for (int i = 0; i < MOST; i++) end += (size_t)sprintf_s(lines + end, sizeof lines - end, "%s", ONE);
-    check(come_to_the_same(lines, "change 300-480 Eldreda head turn 10.24\n"), "a dance may have 1024 changes, and every one of them counts");
+    check(come_to_the_same(lines, "change 300-480 Eldreda head turn 10.24\n"), "a dance may have 4096 changes, and every one of them counts");
     sprintf_s(lines + end, sizeof lines - end, "%s", ONE);
-    check(refused(lines, "1024 are the most"), "and one more is said to be too many");
+    check(refused(lines, "4096 are the most"), "and one more is said to be too many");
 }
 
 /* ---- What the other steps do with them ---- */
