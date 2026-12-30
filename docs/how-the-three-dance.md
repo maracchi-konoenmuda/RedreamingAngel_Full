@@ -24,6 +24,7 @@ A new word of the owner's goes in here in the same commit as the change it asked
 - **Whoever holds still in the video holds still here.** Glances, shifts of weight and turns of the head are only those the dancer makes (746 to 1130: the two at the sides look up past their raised hand and stay so).
 - Every way of an arm bows. The body leads, the hands follow.
 - Drop 1 was made by the game's animators and is the standard for life in the small things, fingers and ornaments included: [ADR 0005](adr/0005-the-animators-clips-are-the-golden-standard.md).
+- The rehearsal video says what is danced, Drop 1 how smoothly. Kei's motion of the choruses is looked at only for where the three stand and how they change places; it is not smooth enough to be followed.
 - All of this counts for all three; look at each of them.
 
 ## Hands and arms
@@ -54,6 +55,7 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - Eyes go where the dancer looks, and not to the audience by habit. The check knows only which way her face is turned, so look at the picture for the eyes, and for up and down.
 - Where two look at each other their eyes truly meet, close-ups will come: Eldreda and Lindverne at 365.
 - Faces change within a mood, one growing out of another, from the game's own faces. Blinks come about every three seconds.
+- Faces that the game shows only at special moments, such as photo mode, the story or an evade that came off, are welcome: they are fun (Chorus 1).
 - **Lips stay closed for Eldreda and Dracaene.** More feeling comes from eyes, brows and the corners of the mouth.
   - Eldreda: a small smile that comes and goes, a frown sooner than a grin.
   - Dracaene: large eyes, raised brows, a tiny mouth, or a smile with her eyes shut. Her little-girl act is done with the whole head: turned away and tipped under a slow blink, the eye staying on the audience, and then held.
