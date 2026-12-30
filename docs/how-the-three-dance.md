@@ -21,9 +21,11 @@ A new word of the owner's goes in here in the same commit as the change it asked
 
 - They are seasoned dancers with precise control: from one place to the next everything goes in one smooth curve, may recoil a little on arriving, and then holds tight.
 - Tight is alive: breath, blinks and a changing face go on in every hold, and hair flows as in the game's own idle clips.
+- **Never at one pace.** Each move gathers, goes fast in the middle, lands and settles; hips and knees give with every beat as far as the dancer's. Where all of it glides alike it is "too linear" (2592 to 5175, first version).
 - **Whoever holds still in the video holds still here.** Glances, shifts of weight and turns of the head are only those the dancer makes (746 to 1130: the two at the sides look up past their raised hand and stay so).
 - Every way of an arm bows. The body leads, the hands follow.
 - Drop 1 was made by the game's animators and is the standard for life in the small things, fingers and ornaments included: [ADR 0005](adr/0005-the-animators-clips-are-the-golden-standard.md).
+- The way from one section into the next is designed like a move of its own. Into Drop 1: up on the toes, down into the knees with the hands closing in, and up with a hop, arms flung open, into the kick (5120 to 5176).
 - The rehearsal video says what is danced, Drop 1 how smoothly. Kei's motion of the choruses is looked at only for where the three stand and how they change places; it is not smooth enough to be followed.
 - All of this counts for all three; look at each of them.
 
@@ -36,8 +38,10 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - Arms over the head: palms press outwards and up (1163, 1258). In the big heart the upper hands are a roof, palm down (1354 to 1470).
 - A forearm that leads over the head goes up and back beside the ear.
 - To press down: the hand is bent back at the wrist.
+- Walking with low arms, hands pressed down, both arms are the mirror of each other (Dracaene, 2799).
 - To point: thumb up along with the index finger, as a finger gun.
 - Big arms are **wings**: fingers fanned with a gap, thumb hanging, palm down and away, wrist folded (Pre-chorus 1).
+- A hand does not snap shut or open. It opens a little first, closes finger after finger while the arm travels, and lands with it.
 - A thumb on the outer side of a raised hand means that we see its back.
 - Fingers that rest on a shoulder or a chest touch it.
 - **Arms lie close to the body, as a person holds them.** Where one then meets the chest, the chest of Eldreda and Lindverne gives way; Dracaene's does nowhere, so there the arm lies on the clothes.
@@ -49,6 +53,7 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - The free foot stays on the floor and is drawn in slowly to the heel of the other one.
 - A foot turned out is turned from the hip for the most part, so that the ankle bends as an ankle can (`check.exe` holds it to that).
 - The line from hip over knee to ankle sags inwards as the dancer's does.
+- **Where the dancers hop, ours leave the floor.** On one leg the standing foot springs on every beat, heel first, and the free leg answers it (2961 to 3140, 3699 to 3880). The video's camera stands still, so what goes up in it is a jump.
 
 ## Eyes and faces
 
@@ -59,7 +64,7 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - **Lips stay closed for Eldreda and Dracaene.** More feeling comes from eyes, brows and the corners of the mouth.
   - Eldreda: a small smile that comes and goes, a frown sooner than a grin.
   - Dracaene: large eyes, raised brows, a tiny mouth, or a smile with her eyes shut. Her little-girl act is done with the whole head: turned away and tipped under a slow blink, the eye staying on the audience, and then held.
-- Lindverne laughs with her mouth open; "aah" and "oh" mouths are not hers.
+- Lindverne laughs with her mouth open, wide and alike on both sides, with round eyes or both shut in a smile. Half-shut eyes, a crooked mouth, a smirk in a laugh are not hers (2706, 3074), nor are "aah" and "oh" mouths.
 
 ## What they wear
 
