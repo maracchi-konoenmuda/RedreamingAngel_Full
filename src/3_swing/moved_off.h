@@ -8,3 +8,5 @@
 
 /* Only the frames from first to last. sways: what of it goes as in a clip of hers. turns: of each frame all pieces. Gives back how far a piece was moved at most, in m. */
 double moved_off(const struct hanging *hair, const struct on_her *o, const struct sways *sways, int first, int last, struct quat *turns);
+/* The same for all that a line "kept-off" names, off its round bodies; all else stays as it is. */
+double kept_off_at_last(const struct hanging *hangs, const struct stage *stage, const struct sways *sways, int first, int last, struct quat *turns);

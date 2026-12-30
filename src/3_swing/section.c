@@ -100,6 +100,7 @@ bool section_work_out(struct swinging *s, struct swung *swung, char why[REASON_R
         follow(h, &s->stage, &s->led, &s->sways, hair ? &on_her : NULL, s->still, s->dance->dance->clip.rate, turns);
         follow_even(h, turns, s->stage.count, s->turns);
         if (hair) swung->moved = moved_off(h, &on_her, &s->sways, max(s->first - MOVED_OVER, 0), s->stage.count - 1, s->turns);
+        else kept_off_at_last(h, &s->stage, &s->sways, max(s->first - MOVED_OVER, 0), s->stage.count - 1, s->turns);
         free(turns);
     }
     on_her_end(&on_her);
