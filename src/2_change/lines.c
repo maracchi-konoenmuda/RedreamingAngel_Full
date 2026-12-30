@@ -22,16 +22,16 @@ static const char *const ACCEPTED_AS[ACCEPTED_STATES] = { "open", "okayish", "ac
 
 /* ---- Which lines ---- */
 
-/* What else of the text a line may go by: the names of moves are settled in its frames, but not what a shape of a hand is, nor when a bar begins. */
+/* What else of the text a line may go by: the names of moves are settled in its frames, but not what a shape of a hand is, nor when a bar begins, nor which reading of hands there is. */
 static uint32_t goes_by(const struct dance_text *t)
 {
     const double times[] = { t->tempo, t->first_bar, t->begins, t->beats };
-    return file_checksum((const uint8_t *)t->shapes, sizeof t->shapes) ^ file_checksum((const uint8_t *)times, sizeof times) * 3;
+    return file_checksum((const uint8_t *)t->shapes, sizeof t->shapes) ^ file_checksum((const uint8_t *)times, sizeof times) * 3 ^ file_checksum((const uint8_t *)t->hands_read, sizeof t->hands_read) * 5;
 }
 
-void lines_begin(struct lines *l, const struct dance_text *text, const struct dancer *dancers, int begins, struct frames of, bool keeps)
+void lines_begin(struct lines *l, const struct dance_text *text, const wchar_t *data, const struct dancer *dancers, int begins, struct frames of, bool keeps)
 {
-    *l = (struct lines){ .text = text, .dancers = dancers, .begins = begins, .keeps = keeps, .of = of, .hull = of, .asked = room_for(MOST_CHANGES, sizeof *l->asked), .goes_by = goes_by(text) };
+    *l = (struct lines){ .text = text, .data = data, .dancers = dancers, .begins = begins, .keeps = keeps, .of = of, .hull = of, .asked = room_for(MOST_CHANGES, sizeof *l->asked), .goes_by = goes_by(text) };
 }
 
 /* At its first and its last frame a change does nothing yet; but one that begins with the dance is there from its first frame on. */
@@ -90,7 +90,7 @@ static bool carry_out(const struct lines *l, int dancer, int outfit, const struc
     struct moves was, to;
     struct change c = { .text = l->text, .line = &a->line, .kind = a->kind, .when = *when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .was = &was, .to = &to,
                         .waits = room_for(w->body.s.count, sizeof *c.waits), .sources = l->sources, .dancer = dancer, .outfit = outfit, .all = on->all, .all_first = on->first, .all_in_default = on->in_default,
-                        .looked = on->looked, .kept = on->kept, .known = on->known, .told = told, .told_room = LINE_TOLD };
+                        .hands = l->hands.file ? &l->hands : NULL, .hands_why = l->hands_why, .looked = on->looked, .kept = on->kept, .known = on->known, .told = told, .told_room = LINE_TOLD };
     moves_copy(on->all, a->when.all.first - on->first, c.count, &was);
     moves_copy(&was, 0, c.count, &to);
     moves_copy(&was, 0, c.count, goes);
@@ -338,12 +338,26 @@ static bool open_bodies(struct lines *l, char *why)
     return true;
 }
 
+/* The reading of the dancers' hands, which only few kinds need: so without it a line fails that asks for it, and no other. */
+static void open_hands(struct lines *l)
+{
+    wchar_t path[MOST_PATH];
+    char because[REASON_ROOM];
+    if (l->hands.file && !wcscmp(l->hands_name, l->text->hands_read)) return;
+    hands_close(&l->hands);
+    wcscpy_s(l->hands_name, FILE_ROOM, l->text->hands_read);
+    if (!l->hands_name[0]) refuse(l->hands_why, "the dance's text has no line \"hands-read\" that names a reading of the dancers' hands.");
+    else if (_snwprintf_s(path, MOST_PATH, _TRUNCATE, L"%s\\%s", l->data, l->hands_name) < 0) refuse(l->hands_why, "the path of %ls is too long.", l->hands_name);
+    else if (!hands_open(path, &l->hands, because)) refuse(l->hands_why, "%ls: %s", path, because);
+}
+
 bool lines_work(struct lines *l, char *why)
 {
     const int dancers = l->text->dancer_count, n = l->hull.last - l->hull.first + 1;
     const uint32_t by = goes_by(l->text);
     int one;
     if (!l->sources[0].bodies[0] && !open_bodies(l, why)) return false;
+    open_hands(l);
     for (int i = 0; i < dancers; i++) {
         if (!l->others[i]) l->others[i] = room_for(n, sizeof *l->others[i]);
         memset(l->others[i], 0, n * sizeof *l->others[i]);
