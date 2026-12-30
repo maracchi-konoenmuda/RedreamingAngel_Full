@@ -3384,8 +3384,6 @@ change     4900-5110  Dracaene   hips       bounce 1.5 comes 14 goes 20
 change     2592-5174  Eldreda    hips,chest,head,arms life MC_Idle_Loop 0 elbows 2 by 0.8 comes 40 goes 20
 change     2592-5174  Lindverne  hips,chest,head,arms life MC_Idle_Loop 80 elbows 2 by 0.8 comes 40 goes 20
 change     2592-5174  Dracaene   hips,chest,head,arms life MC_Idle_Loop 160 elbows 2 by 0.8 comes 40 goes 20
-# No knee starts or stops bending within a frame: in the hops and running steps they did by up to 16 degrees, the animators' in Drop 1 by less than 4.
-change     2592-5175  all        legs       soft-knees 4.5 comes 10 goes 10
 change     3540-3594  Eldreda,Lindverne arms meet palm palm own-right 0.04 comes 16 goes 11
 change     3540-3586  Dracaene   arms       meet palm palm own-right 0.04 comes 16 goes 9
 # Bars 37 to 40:
@@ -3465,6 +3463,8 @@ change     5122-5148  Dracaene   right-foot  roll out 7 comes 7 goes 8
 # `take` copies what stands at chorus 1 in the dance that make.exe is given. So make chorus 1 first, and chorus 2 in a second run on top of it: then what
 # is wished for chorus 1 is in it, and is not said here again. Its faces are said to be the same in the file beside this one that ends in .faces.
 change     8499-9514 all body take 3330-4345 comes 40
+# No knee starts or stops bending within a frame: in the hops and running steps they did by up to 16 degrees, the animators' in Drop 1 by less than 4. It comes last, so that no lift of the hips undoes it.
+change     2592-5175  all        legs       soft-knees 4.5 comes 10 goes 10
 
 # What the rest of this file up to the dancers says is only for carrying over, src/2_carry, for clearing arms, src/3_clear, and for the check of faults,
 # src/6_check.
@@ -3613,6 +3613,43 @@ turns-with    Skn_F_Mot_Skirt_A_01  Skn_F_Mot_Skirt_01
 hangs         Sunbringer*_HairB     on-her  12.3 0.38  0.4  10  0.012
 # The lock down the middle has shorter pieces, which the same push throws further.
 hangs         Sunbringer*_HairB2    on-her  20.910002 0.8 0.4 10 0.012
+# Her hair gives way softly to arms, shoulders and back, neighbouring locks move together, and the fringe stays on the forehead in the hops.
+kept-off      Sunbringer_HairSide* Bip*?L?UpperArm    0.000 -0.000 -0.000  -0.250 0.000 0.000  0.041 0.039
+kept-off      Sunbringer_HairSide* Bip*?L?Forearm     0.000 -0.000 -0.000  -0.231 -0.000 -0.000  0.044 0.033
+kept-off      Sunbringer_HairSide* Bip*?L?Hand        0.000 0.000 -0.000  -0.075 -0.007 -0.003  0.036 0.040
+kept-off      Sunbringer_HairSide* Bip*?L?Finger2     0.000 0.000 -0.000  -0.030 -0.000 -0.000  0.031 0.031
+kept-off      Sunbringer_HairSide* Bip*?L?Finger21    0.000 0.000 -0.000  -0.051 -0.000 -0.000  0.031 0.027
+kept-off      Sunbringer_HairSide* Bip*?R?UpperArm    0.000 -0.000 -0.000  -0.250 -0.000 0.000  0.041 0.039
+kept-off      Sunbringer_HairSide* Bip*?R?Forearm     0.000 -0.000 -0.000  -0.231 -0.000 -0.000  0.044 0.033
+kept-off      Sunbringer_HairSide* Bip*?R?Hand        0.000 -0.000 0.000  -0.075 -0.007 0.003  0.036 0.040
+kept-off      Sunbringer_HairSide* Bip*?R?Finger2     0.000 -0.000 0.000  -0.030 0.000 0.000  0.031 0.031
+kept-off      Sunbringer_HairSide* Bip*?R?Finger21    0.000 -0.000 0.000  -0.051 -0.000 0.000  0.031 0.027
+kept-off      Sunbringer_HairSide* Bip*?L?Clavicle    0.000 -0.000 0.000  -0.083 0.000 0.000  0.051 0.048
+kept-off      Sunbringer_HairSide* Bip*?R?Clavicle    -0.000 -0.000 -0.000  -0.083 0.000 0.000  0.051 0.048
+kept-off      Sunbringer_HairSide* Bip*?Pelvis        -0.020 -0.026 0.035  -0.020 -0.026 -0.035  0.100 0.100
+kept-off      Sunbringer_HairSide* Bip*?Spine         -0.055 -0.014 0.029  -0.055 -0.014 -0.029  0.084 0.084
+kept-off      Sunbringer_HairSide* Bip*?Spine1        -0.055 -0.010 0.005  -0.055 -0.010 -0.005  0.072 0.072
+kept-off      Sunbringer_HairSide* Bip*?Spine2        -0.053 0.014 0.005  -0.053 0.014 -0.005  0.114 0.114
+kept-off      Sunbringer_HairSide* Bip*?Spine2        -0.152 -0.010 0.015  -0.152 -0.010 -0.015  0.092 0.092
+kept-off      Sunbringer_HairSide* Bip*?Neck          -0.000 0.000 -0.000  -0.067 0.003 0.000  0.035 0.030
+kept-off      Sunbringer_HairF     Bip*?L?UpperArm    0.000 -0.000 -0.000  -0.250 0.000 0.000  0.041 0.039
+kept-off      Sunbringer_HairF     Bip*?L?Forearm     0.000 -0.000 -0.000  -0.231 -0.000 -0.000  0.044 0.033
+kept-off      Sunbringer_HairF     Bip*?L?Hand        0.000 0.000 -0.000  -0.075 -0.007 -0.003  0.036 0.040
+kept-off      Sunbringer_HairF     Bip*?L?Finger2     0.000 0.000 -0.000  -0.030 -0.000 -0.000  0.031 0.031
+kept-off      Sunbringer_HairF     Bip*?L?Finger21    0.000 0.000 -0.000  -0.051 -0.000 -0.000  0.031 0.027
+kept-off      Sunbringer_HairF     Bip*?R?UpperArm    0.000 -0.000 -0.000  -0.250 -0.000 0.000  0.041 0.039
+kept-off      Sunbringer_HairF     Bip*?R?Forearm     0.000 -0.000 -0.000  -0.231 -0.000 -0.000  0.044 0.033
+kept-off      Sunbringer_HairF     Bip*?R?Hand        0.000 -0.000 0.000  -0.075 -0.007 0.003  0.036 0.040
+kept-off      Sunbringer_HairF     Bip*?R?Finger2     0.000 -0.000 0.000  -0.030 0.000 0.000  0.031 0.031
+kept-off      Sunbringer_HairF     Bip*?R?Finger21    0.000 -0.000 0.000  -0.051 -0.000 0.000  0.031 0.027
+goes-together Sunbringer*_HairB*   8
+goes-together Sunbringer_HairSide* 4
+turns-at-most Ctr_F_Hair_A_01      8
+turns-at-most Ctr_F_Hair_A_0?      9
+turns-at-most Ctr_F_Hair_?_01      10
+turns-at-most *_Hair_C_0?          45
+turns-at-most *_?_Hair_A_*         22
+turns-at-most *_?_Hair_B_*         22
 # While she stands still in the Intro and in Verse 1 her hair and ornaments flow as in the idle clip that the game has for her, and hang by the lines above again as she dances.
 sways         MC_Idle_Loop 0 0-330 by 0.75 comes 0 goes 60
 sways         MC_Idle_Loop 0 570-1165 by 0.7 comes 40 goes 40
@@ -3664,6 +3701,28 @@ hangs-too     *_Wis_U?_Hair_01      Lindverne_HairF
 hangs-too     *_Wis_?_Skirt_A_04    Lindverne_FootBow
 hangs-too     *_Wis_B_String_*      Lindverne_Ribbon   Lindverne_Skirt
 hangs-too     *_Wis_?_String_C_*    Lindverne_Ribbon   Lindverne_Skirt
+# Her hair gives way softly to arms, shoulders and back, and neighbouring locks move together.
+kept-off      Lindverne_Hair*      Bip*?L?UpperArm    0.000 -0.000 -0.000  -0.230 -0.000 -0.000  0.038 0.047
+kept-off      Lindverne_Hair*      Bip*?L?Forearm     0.000 -0.000 -0.000  -0.202 -0.000 -0.000  0.044 0.042
+kept-off      Lindverne_Hair*      Bip*?L?Hand        0.000 0.000 -0.000  -0.069 -0.007 -0.003  0.041 0.041
+kept-off      Lindverne_Hair*      Bip*?L?Finger2     0.000 0.000 -0.000  -0.032 0.000 -0.000  0.032 0.032
+kept-off      Lindverne_Hair*      Bip*?L?Finger21    0.000 -0.000 -0.000  -0.047 -0.000 -0.000  0.032 0.028
+kept-off      Lindverne_Hair*      Bip*?R?UpperArm    0.000 -0.000 -0.000  -0.230 -0.000 0.000  0.039 0.047
+kept-off      Lindverne_Hair*      Bip*?R?Forearm     0.000 -0.000 -0.000  -0.202 0.000 -0.000  0.044 0.042
+kept-off      Lindverne_Hair*      Bip*?R?Hand        0.000 -0.000 0.000  -0.069 -0.007 0.003  0.041 0.041
+kept-off      Lindverne_Hair*      Bip*?R?Finger2     0.000 -0.000 0.000  -0.032 -0.000 0.000  0.032 0.032
+kept-off      Lindverne_Hair*      Bip*?R?Finger21    -0.000 -0.000 0.000  -0.047 -0.000 -0.000  0.032 0.028
+kept-off      Lindverne_Hair*      Bip*?L?Clavicle    0.000 -0.000 0.000  -0.078 -0.000 0.000  0.063 0.041
+kept-off      Lindverne_Hair*      Bip*?R?Clavicle    -0.000 -0.000 -0.000  -0.078 0.000 0.000  0.063 0.041
+kept-off      Lindverne_Hair*      Bip*?Pelvis        -0.020 -0.014 0.038  -0.020 -0.014 -0.038  0.088 0.088
+kept-off      Lindverne_Hair*      Bip*?Spine         -0.049 -0.006 0.017  -0.049 -0.006 -0.017  0.074 0.074
+kept-off      Lindverne_Hair*      Bip*?Spine1        -0.052 0.001 0.015  -0.052 0.001 -0.015  0.064 0.064
+kept-off      Lindverne_Hair*      Bip*?Spine2        -0.048 0.018 0.007  -0.048 0.018 -0.007  0.083 0.083
+kept-off      Lindverne_Hair*      Bip*?Spine2        -0.139 -0.018 0.005  -0.139 -0.018 -0.005  0.058 0.058
+kept-off      Lindverne_Hair*      Bip*?Neck          -0.000 0.000 -0.000  -0.062 -0.000 -0.000  0.048 0.037
+goes-together Lindverne_Hair* 4
+turns-at-most *_Wis_L_Hair*        24
+turns-at-most *_Wis_R_Hair*        24
 # While she stands still in the Intro and in Verse 1 her hair and ornaments flow as in the idle clip that the game has for her, and hang by the lines above again as she dances.
 sways         MC_Idle_Loop 80 0-330 by 1 comes 0 goes 60
 sways         MC_Idle_Loop 80 570-1255 by 0.7 comes 40 goes 40
@@ -3706,6 +3765,39 @@ hangs         CampusLead_HairL      strand  32  0.95  1.4  21  0
 hangs         CampusLead_HairR*     strand  32  0.95  1.4  21  0
 hangs         CampusLead_HairT      strand  32  0.95  1.4  21  0
 hangs-too     *_Cpl_F_Hair*         CampusLead_HairF*
+# Her hair gives way softly to arms, shoulders and back; the lines on the turn hold it at the head, the first that fits counts.
+kept-off      CampusLead_Hair*     Bip*?L?UpperArm    0.000 -0.000 -0.000  -0.196 -0.000 -0.000  0.039 0.036
+kept-off      CampusLead_Hair*     Bip*?L?Forearm     0.000 -0.000 -0.000  -0.165 -0.000 -0.000  0.047 0.042
+kept-off      CampusLead_Hair*     Bip*?L?Hand        0.000 0.000 -0.000  -0.046 -0.009 -0.005  0.032 0.034
+kept-off      CampusLead_Hair*     Bip*?L?Finger2     0.000 0.000 -0.000  -0.031 -0.000 -0.000  0.025 0.025
+kept-off      CampusLead_Hair*     Bip*?L?Finger21    0.000 0.000 -0.000  -0.040 0.000 0.000  0.025 0.022
+kept-off      CampusLead_Hair*     Bip*?R?UpperArm    0.000 -0.000 -0.000  -0.196 0.000 -0.000  0.039 0.036
+kept-off      CampusLead_Hair*     Bip*?R?Forearm     0.000 -0.000 -0.000  -0.165 -0.000 -0.000  0.047 0.044
+kept-off      CampusLead_Hair*     Bip*?R?Hand        0.000 -0.000 0.000  -0.046 -0.009 0.005  0.032 0.034
+kept-off      CampusLead_Hair*     Bip*?R?Finger2     0.000 -0.000 0.000  -0.031 -0.000 0.000  0.025 0.025
+kept-off      CampusLead_Hair*     Bip*?R?Finger21    0.000 -0.000 0.000  -0.040 0.000 0.000  0.025 0.022
+kept-off      CampusLead_Hair*     Bip*?L?Clavicle    0.000 -0.000 0.000  -0.074 0.000 -0.000  0.031 0.043
+kept-off      CampusLead_Hair*     Bip*?R?Clavicle    -0.000 -0.000 -0.000  -0.074 0.000 -0.000  0.031 0.042
+kept-off      CampusLead_Hair*     Bip*?Pelvis        -0.020 -0.011 0.029  -0.020 -0.011 -0.029  0.082 0.082
+kept-off      CampusLead_Hair*     Bip*?Spine         -0.041 0.003 0.017  -0.041 0.003 -0.017  0.068 0.068
+kept-off      CampusLead_Hair*     Bip*?Spine1        -0.042 -0.001 0.029  -0.042 -0.001 -0.029  0.055 0.055
+kept-off      CampusLead_Hair*     Bip*?Spine2        -0.032 0.007 0.005  -0.032 0.007 -0.005  0.074 0.074
+kept-off      CampusLead_Hair*     Bip*?Spine2        -0.107 -0.001 0.005  -0.107 -0.001 -0.005  0.060 0.060
+kept-off      CampusLead_Hair*     Bip*?Neck          -0.000 0.000 -0.000  -0.063 0.000 0.000  0.030 0.032
+goes-together CampusLead_Hair* 4
+turns-at-most *_HairE_04           40
+turns-at-most *_Cpl_?_HairF_*      40
+turns-at-most *_Cpl_?_HairG_*      40
+turns-at-most *_Cpl_?_HairH_*      40
+turns-at-most *_Cpl_R_HairD_03     36
+turns-at-most *_Cpl_F_Hair*        30
+turns-at-most *_Cpl_?_HairA_02     32
+turns-at-most *_Cpl_?_HairA_03     32
+turns-at-most *_Cpl_?_HairB_*      32
+turns-at-most *_Cpl_?_HairC_*      32
+turns-at-most *_Cpl_R_HairD_02     28
+turns-at-most *_Cpl_T_*            30
+turns-at-most *_Cpl_?_Hair*        18
 # While she stands still in the Intro and in Verse 1 her hair and ornaments flow as in the idle clip that the game has for her, and hang by the lines above again as she dances.
 sways         MC_Idle_Loop 160 0-330 by 1 comes 0 goes 60
 sways         MC_Idle_Loop 160 570-745 by 0.7 comes 40 goes 40
