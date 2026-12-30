@@ -1208,8 +1208,6 @@ change     3684-3778  Dracaene   right-arm  turn -13 left comes 14 goes 16
 change     3684-3778  Dracaene   right-arm  turn 13 up comes 14 goes 16
 change     3684-3778  Lindverne  right-arm  turn -5 left comes 14 goes 16
 change     3684-3778  Lindverne  right-arm  turn 14 up comes 14 goes 16
-change     3723-3776  Lindverne  right-arm  place right 0.10 down 0.02 comes 24 goes 12
-change     3723-3776  Dracaene   right-arm  place right 0.07 up 0.06 comes 24 goes 12
 change     3744-3784  Eldreda    right-arm  place right 0.07 down 0.06 front 0.16 comes 22 goes 16
 # The left hand rests at the back of the waist while she aims; the video hides it behind her, and the reading had it wave about there.
 change     3684-3776  Dracaene   left-arm   take 3684-3776 from Eldreda comes 16 goes 20
@@ -1243,7 +1241,7 @@ change     3932-3960  Dracaene   arms       place front 0.08 up 0.03 comes 11 go
 # "Stop, no further": the crossed hands push away before the ribs and not before the belly, one hand upright; Dracaene's under her chin.
 change     3922-3960  Eldreda    right-arm  place up 0.14 front 0.03 comes 14 goes 14
 change     3922-3960  Eldreda    left-arm   place up 0.09 front 0.07 left 0.07 comes 14 goes 14
-change     3922-3960  Lindverne  arms       place up 0.085 front 0.08 comes 14 goes 14
+change     3922-3960  Lindverne  arms       place down 0.055 front 0.10 comes 14 goes 14
 change     3922-3960  Dracaene   right-arm  place up 0.055 back 0.04 comes 14 goes 12
 change     3922-3960  Dracaene   left-arm   place up 0.05 left 0.03 comes 14 goes 14
 # One long line: the arm that is opened lies as high as the shoulder.
@@ -1592,6 +1590,8 @@ change     3900-3922  Eldreda    hips       place up 0.018 comes 10 goes 11
 change     3919-3944  Eldreda    hips       place up 0.035 comes 11 goes 12
 change     3942-3963  Eldreda    hips       place up 0.018 comes 11 goes 9
 # In the L the hand stands beside the face, as before 3009 the first time; from 3723 on the lines of the first time do it.
+change     3723-3776  Lindverne  right-arm  place right 0.10 down 0.02 comes 24 goes 12
+change     3723-3776  Dracaene   right-arm  place right 0.07 up 0.06 comes 24 goes 12
 change     3686-3747  Lindverne  right-arm  place right 0.10 down 0.02 comes 12 goes 24
 change     3686-3747  Dracaene   right-arm  place right 0.07 up 0.06 comes 12 goes 24
 # Dracaene's left arm swings through long, and does not fold on the way.
@@ -1624,7 +1624,8 @@ change     3795-3815  Lindverne  left-arm   place left 0.08 comes 8 goes 8
 change     3817-3838  Lindverne  left-arm   place left 0.08 comes 8 goes 8
 change     3839-3860  Lindverne  left-arm   place left 0.08 comes 8 goes 8
 # The L holds over the border at 3698, where the lines of bars 37 to 40 go out, until the dancers let it go.
-change     3696-3768  Lindverne  right-arm  place right 0.11 up 0.11 comes 8 goes 13
+change     3672-3704  Lindverne  right-arm  place left 0.09 comes 14 goes 8
+change     3696-3768  Lindverne  right-arm  place right 0.02 up 0.11 comes 8 goes 13
 change     3694-3768  Dracaene   right-arm  place left 0.05 up 0.01 comes 10 goes 13
 change     3695-3764  Eldreda    right-arm  place left 0.08 up 0.03 comes 9 goes 15
 change     3784-3864  Lindverne  left-arm   place up 0.07 comes 12 goes 12
