@@ -369,7 +369,7 @@ lids         0.6
 around       4
 from-before  27
 dancer       Eldreda
-  words    0.3
+  words    0
   comes    16
   face     2592   warm
   face     2632   upright
@@ -402,7 +402,7 @@ dancer       Lindverne
   blink    2654 2846
   shut     2733-2742 7 9 10
 dancer       Dracaene
-  words    0.25
+  words    0
   comes    15
   face     2592   sweeter
   face     2636   playful
@@ -417,6 +417,7 @@ dancer       Dracaene
   face     2944   innocent
   blink    2674 2782 2828
   shut     2930-2935 5 7 9
+  shut     2744-2753 7 9 12
 
 # ---- Chorus 1, in frames of the timeline ----
 # They aim over the hand (2961, 3700), finger guns beside the cheek (3054, 3792), one arm to the sky (3146, 3884), head back with a hand behind it (3238, 3977),
@@ -434,7 +435,9 @@ lives        MC_Idle_Loop 0
 lids         0.6
 around       4
 dancer       Eldreda
-  words    0.3
+  words    0
+  sings    3374-3440 0.3
+  sings    4112-4178 0.3
   comes    16
   face     2961   resolved
   face     3004   upright
@@ -533,7 +536,9 @@ dancer       Lindverne
   shut     4206-4215 5 6 9
   shut     4337-4350 8 9 12
 dancer       Dracaene
-  words    0.25
+  words    0
+  sings    3374-3440 0.25
+  sings    4112-4178 0.25
   comes    15
   face     2961   innocent
   face     2990   playful
@@ -567,11 +572,16 @@ dancer       Dracaene
   face     4284   pleads
   face     4330   motherly
   face     4386   sweeter
-  blink    3018 3130 3256 3373 3474
-  shut-calm 3520-3526 6 8 9
+  blink    3018 3130 3256 3373
   blink    3574 3628 3760 3896 4010 4218 4390
   shut     4158-4166 5 7 10
   shut     4268-4275 5 7 9
+  shut     3098-3107 6 9 12
+  shut     3297-3306 6 9 12
+  shut     3481-3491 6 9 12
+  shut     3522-3536 6 9 12
+  shut     3836-3845 6 9 12
+  shut     4035-4044 6 9 12
 
 # ---- Post-chorus 1, in frames of the timeline ----
 # Each has her moment in front: Dracaene with her face in her hands (4437 to 4510), Eldreda, who sings alone (4597 to 4688), Lindverne, who sings alone (4769 to 4860). Whoever is not in front looks on.
@@ -586,7 +596,8 @@ lids         0.6
 around       4
 into-after   22
 dancer       Eldreda
-  words    0.3
+  words    0
+  sings    4600-4686 0.7
   comes    16
   face     4438   soft
   face     4470   calm
@@ -614,6 +625,7 @@ dancer       Eldreda
   shut     4656-4661 6 7 10
 dancer       Lindverne
   words    0
+  sings    4772-4858 0.35
   comes    14
   face     4438   basks
   face     4476   smiles
@@ -645,7 +657,7 @@ dancer       Lindverne
   blink    4966 5034
   shut     5119-5125 5 8 9
 dancer       Dracaene
-  words    0.25
+  words    0
   comes    15
   face     4438   photo
   face     4462   radiant
