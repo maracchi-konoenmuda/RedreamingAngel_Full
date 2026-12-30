@@ -22,7 +22,7 @@ struct step {
     int section;                             /* the first of those that are made together */
     int last_section;
     struct frames frames;                    /* of the timeline; its last before its first: those of the section */
-    int stretch;                             /* of carry: which of the stretches it carries over, from 0 on */
+    int stretch;                             /* which of the stretches carry, weigh or clear works on, from 0 on */
     bool where_carried;                      /* instead of the frames: where that stretch was carried over at last */
     bool chest, earlier, inside;             /* options of clear, carry and join */
     bool across;                             /* over more than one section */
