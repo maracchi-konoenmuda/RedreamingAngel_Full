@@ -9,8 +9,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { BESIDE = 3 };                                 /* frames to either side that have a say in the median: single frames flip by 50 degrees, and up to three of seven may be wrong so */
-enum { BACKED = 3 };                                 /* so many of these seven have to be known, or the median says nothing */
+enum { BESIDE = 4 };                                 /* frames to either side that have a say in the median: single frames flip by 50 degrees, and up to four of nine may be wrong so */
+enum { BACKED = 4 };                                 /* so many of these nine have to be known, or the median says nothing */
 static const double EVENED = 2.2;                    /* frames, of a bell over what the median left; forwards and backwards alike, so that nothing comes late, and a hand that closes in 10 frames takes 12 */
 static const double PALMS_AGREE = 35;                /* degrees; where the palms of the three sizes lie further apart, the model does not see which way the hand is turned, and its fingers are worth nothing */
 enum { BRIDGED = 8, LEAST_SURE = 8, FADES = 12 };    /* frames: a gap so short is gone over, a sure stretch as short is not trusted, and beside a longer gap it fades out in so many */

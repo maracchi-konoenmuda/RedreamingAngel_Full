@@ -11,7 +11,7 @@ WiLoR reads the hands of the dancers from the rehearsal video, beside SAM 3.1 an
 
 **What it is not trusted with**
 
-- **Single frames.** They flip, by 50 degrees and more. So a median over 7 frames comes first, then a bell of 2.2 frames, forwards and backwards alike, so that nothing comes late.
+- **Single frames.** They flip, by 50 degrees and more. So a median over 9 frames comes first, then a bell of 2.2 frames, forwards and backwards alike, so that nothing comes late. What is misread for longer than that comes through: hands that seemed to open or curl for a moment and did not. `build\check.exe` names them, as hands that go quicker than the animators have them.
 - **Hands that it does not see.** It answers all the same. Each hand is therefore cut out in three sizes in every fourth frame. Where the palms of these answers lie more than 35 degrees apart, or the hand was not read, its share fades out within 12 frames, and what the lines above say holds.
 - **Fingers that point at the camera, or lie behind another hand.** They come out curled though they are straight, and all three sizes agree on it, so no program notices: a finger at the cheek, two hands that make a bowl. No line `read-fingers` goes there. Whoever writes one looks at the pictures.
 - **How far away a hand is**, or where: that is told by the bodies.
