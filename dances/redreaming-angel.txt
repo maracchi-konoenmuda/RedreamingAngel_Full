@@ -4148,7 +4148,6 @@ change     3532-3588  Dracaene   arms       meet palm back own-back 0.01 own-up 
 change     3517-3595  Eldreda    arms       meet palm back own-back 0.01 own-up 0.01 comes 16 goes 12
 change     3504-3548  Lindverne  arms       meet palm back own-down 0.02 comes 10 goes 10
 change     3530-3595  Lindverne  arms       meet palm back own-back 0.01 own-up 0.01 comes 16 goes 12
-change     3541-3582  Dracaene   arms       meet palm palm own-right 0.035 comes 14 goes 14
 # Bars 41 to 44:
 # Below the breath, so that they stay together: the wrists in the bowl, and the hands at the heart.
 change     4253-4286  Dracaene   arms       meet wrist wrist own-right 0.05 comes 16 goes 10
