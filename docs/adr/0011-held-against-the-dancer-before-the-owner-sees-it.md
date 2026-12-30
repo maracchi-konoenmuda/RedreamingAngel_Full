@@ -16,7 +16,7 @@ Eldreda was the proof. Compared by number, five faults came out in one go: she s
 6. **Hips do not come down for a foot that is too far.** Bring the foot nearer or lift its heel. The knee that is left over is no answer.
 7. **A foot stands, glides or is in the air,** as the dancer's does. A glide stays on the floor and goes one way.
 8. **Steady is what the dancer does, not what is smooth.** No filter over the finished movement: it blunts accents and leaves the knee as it was. A still hold is still, a sharp stop is sharp.
-9. **A fault found by the owner's eye becomes a measure,** seen to find that very place, so that nobody has to see it twice.
+9. **A fault found by the owner's eye becomes a measure,** seen to find that very place, so that nobody has to see it twice. What no program can measure becomes a line of [`docs/how-the-three-dance.md`](../how-the-three-dance.md), in the same commit as the mend.
 10. **Then look,** once for each part of the body and dancer, from the front and from the side, and only then show it. Say what is still off.
 
 ## What it is built with

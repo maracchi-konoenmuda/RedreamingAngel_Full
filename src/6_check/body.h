@@ -19,6 +19,8 @@ struct body {
     struct character character;
     struct dance dance;
     uint32_t joints[JOINTS];         /* which bone each is */
+    bool has_eyes;                   /* that turn */
+    uint32_t eyes[SIDES];
 };
 
 /* takes_off: which parts of her default outfit she dances without, or empty. defaults: NULL, or she in her default outfit, if this is another one. She has to stay open as long.

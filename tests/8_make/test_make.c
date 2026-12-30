@@ -29,6 +29,13 @@ static const char *const MATTERS[] = {
     "they go out 5 frames before it ends", "the face was another one after these frames", "HER LEFT HAND FALLS SHORT by up to 4 cm", "HER LEFT FOOT SLIDES by up to 9 cm", "HER LEFT FOOT IS BENT by 71 degrees on her shin at frame 7",
 };
 
+static void note_against(const char *dance)
+{
+    FILE *file = fopen(HERE "\\against.txt", "ab");
+    fprintf(file, "%s\n", dance ? dance : "nothing");
+    fclose(file);
+}
+
 /* Adds what it was asked for to the list of all steps, and its name to the text that it hands on. */
 static int play(const char *name, int count, char **word)
 {
@@ -42,7 +49,7 @@ static int play(const char *name, int count, char **word)
     read_all(HERE "\\fails.txt", fails, sizeof fails);
     printf("%s: frames %s\n  what %s did\n  and more\n  and more\n  and more\n", word[count - 1], !strcmp(name, "carry") ? "110 to 230" : "0 to 0", name);
     for (int i = 0; i < _countof(MATTERS); i++) printf("  %s\n", MATTERS[i]);
-    if (!strcmp(name, "check")) { printf("ok            Soles\n    the most is 0\n2 FAULTS      Jumps\n    at frame 7\nThere are faults: look at these places.\n"); return !strcmp(fails, name) ? 3 : 1; }
+    if (!strcmp(name, "check")) { note_against(option_of(count, word, "--against")); printf("nothing new   Soles: 4 known\n2 NEW FAULTS  Jumps\n    at frame 7\nThere are new faults: look at these places. 4 known from the other dance\n"); return !strcmp(fails, name) ? 3 : 1; }
     if (!into) return 0;
     const char *nth = strrchr(into, '\\') + 1;
     sprintf_s(path, sizeof path, "%.*s%d", (int)(nth - into), into, atoi(nth) - 2);    /* what the one before the last made */
@@ -105,6 +112,7 @@ static void one_section(void)
     char text[1 << 13];
     write_text(USUAL, "clips c\n");
     clear_results();
+    DeleteFileA(HERE "\\against.txt");
     check(make("Two") == 0, "a section is made anew by one command");
     check(!strcmp(list, "carry earlier [Two]\nweigh 110-230 [Two]\nclear 110-230 chest [Two]\nswing [Two]\nclear [Two]\njoin inside [Two] kept\ncheck [Two] kept\n"),
           "step after step, by the readings that the text names; the chest once, and only where it was carried over; all but the result only passed on");
@@ -115,7 +123,11 @@ static void one_section(void)
     for (int i = 0; i < _countof(MATTERS); i++) check(strstr(said, MATTERS[i]) != NULL, MATTERS[i]);    /* in the words of the steps themselves, from src/shared/said_words.h */
     const char *took = strstr(said, "How long each step took:");
     check(took && strstr(took, "has hair and clothes swing") && strstr(took, "the check") && strstr(took, " s, in 2 times"), "and at last how long all of a kind took together");
-    check(strstr(said, "2 FAULTS") && strstr(said, "at frame 7") && !strstr(said, "Soles"), "and of the check what is beyond a limit");
+    check(strstr(said, "2 NEW FAULTS") && strstr(said, "at frame 7") && !strstr(said, "Soles"), "and of the check what is new");
+    char against[MAX_PATH + 2], own[MAX_PATH];
+    read_all(HERE "\\against.txt", against, sizeof against);
+    GetFullPathNameA(DANCE_TEXT, sizeof own, own, NULL);
+    check(!strcmp(strtok(against, "\r\n") ? against : "", own) && strstr(said, "The check against the dance before ...") && strstr(said, "There are new faults: look at these places. 4 known"), "against the dance that it was given, and it says so, and how much was there before");
     check(strstr(said, "Two, made anew\\dance.txt\"") != NULL, "and how to see it");
     check(make("Two") != 0 && strstr(said, "nothing is written over") && !list[0], "nothing is written over");
 }

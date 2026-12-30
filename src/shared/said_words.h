@@ -17,9 +17,9 @@
 
 #define SAYS_WITHOUT_CARD "It goes on without the graphics card, in C"    /* the same comes out, but later */
 
-/* Of the check: what it finds beyond a limit, and what it says at last. */
+/* Of the check: what it finds beyond a limit, and what it says at last if the dance is held against another one. */
 #define SAYS_FAULT "FAULT"
-#define SAYS_FAULTS_AT_LAST "There are faults"
-#define SAYS_WELL_AT_LAST "Nothing is beyond"
+#define SAYS_NEW_AT_LAST "There are new faults"
+#define SAYS_NOTHING_NEW "Nothing is new"
 
 #define SAYS_WHICH_FRAMES "%s: frames %d to %d"                  /* a section and its frames: what each step says first */

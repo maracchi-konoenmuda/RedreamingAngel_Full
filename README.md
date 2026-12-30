@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\dress.exe`, `build\camera.exe`, `build\read.exe`, `build\carry.exe`, `build\change.exe`, `build\weigh.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\clean.exe`, `build\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\dress.exe`, `build\camera.exe`, `build\read.exe`, `build\poses.exe`, `build\carry.exe`, `build\change.exe`, `build\weigh.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\clean.exe`, `build\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -99,6 +99,12 @@ The row below the sections shows what is accepted:
 
 All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dances/redreaming-angel.txt): song, video, tempo, sections and what is accepted of them, dancers, marks and files. Change it there; the program reads it when it starts, and names the line if something is wrong in it. The program plays the only text in `dances\`; `--dance <file>` plays another one, and is needed once there are several.
 
+## Reading the hands before a section is made
+
+    .\build\poses.exe "Build 1" --into "build\pictures\Build 1"
+
+finds in the rehearsal video where each of the three dancers holds a pose, and cuts out all of her and both her hands, large. Beside the pictures it writes `poses.txt`, in which somebody fills in what each hand does, where she looks and what the gesture means. The same command with `--words "build\pictures\Build 1\poses.txt"` lays out numbered pages with pictures and words side by side, so that the owner can correct them all in one answer. More in [`src/1_poses/`](src/1_poses/README.md).
+
 ## Making a section anew
 
     .\build\make.exe "Build 1"
@@ -129,7 +135,7 @@ puts right what no body can do, in all frames at once: a jump that is pulled bac
 
     .\build\wish.exe --open --text my.txt --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 
-stays open while somebody writes lines `change` in that text, and `.\build\wish.exe --text my.txt` says about a second later which frames go otherwise by now, or why a line cannot be. With `--solve` it finds the numbers of a line by the dancer in the video, and with `--pictures` it shows both on one sheet. More in [`src/2_wish/`](src/2_wish/README.md).
+stays open while somebody writes lines `change` in that text, and `.\build\wish.exe --text my.txt` says about a second later which frames go otherwise by now and what is worse than before, or why a line cannot be. With `--solve` it finds the numbers of a line by the dancer in the video, and with `--pictures` it shows both on one sheet. More in [`src/2_wish/`](src/2_wish/README.md).
 
 ## Getting arms out of the clothes
 
@@ -171,7 +177,11 @@ makes another outfit out of clothes that somebody made for her as a mod of the g
 
     .\build\check.exe "Verse 1"
 
-looks over that section and lists its faults with moment and dancer: arms in clothes, arms deeper in a chest than it can give way, soles in the floor, missing steps, sliding feet, swaying heads, feet that are bent too far, low shoulders, too little room between two, arms in another dancer, jumps, and, held against the video, wrong places, facing, sides, legs, stances, steps that are too short and joints that are far off. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
+looks over that section and lists its faults with moment and dancer: arms in clothes, arms deeper in a chest than it can give way, soles in the floor, missing steps, sliding feet, swaying heads, feet that are bent too far, low shoulders, too little room between two, arms in another dancer, jumps, eyes that stay aside, and, held against the video, wrong places, facing, sides, legs, stances, steps that are too short, joints that are far off or tremble, hips that brake, and knees, height, balance and faces that are not the dancer's. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
+
+    .\build\check.exe "Verse 1" --dance <a new dance's text> --against dances\redreaming-angel.txt
+
+tells only what is new against another dance, such as the accepted one.
 
     .\build\check.exe Intro --at 120,300,0:06.5 --pictures build\intro
 
@@ -208,6 +218,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Dressing | clothes from a mod of the game become another outfit; needed once for each | [`src/0_dress/`](src/0_dress/README.md) |
 | Camera | how the video's camera moved is measured by the room; needed once | [`src/1_camera/`](src/1_camera/README.md) |
 | Reading | the dancers' movement is read from the video, section by section | [`src/1_read/`](src/1_read/README.md) |
+| Poses | what the hands mean in each pose is written beside large pictures of them, for the owner to correct before a section is made | [`src/1_poses/`](src/1_poses/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | [`src/2_carry/`](src/2_carry/README.md) |
 | Changing | a move goes as somebody wishes: at another time, elsewhere, turned, larger, mirrored, or taken from elsewhere | [`src/2_change/`](src/2_change/README.md) |
 | Weight | bodies jump, stand and step as bodies do | [`src/2_weigh/`](src/2_weigh/README.md) |
@@ -232,5 +243,6 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | [`docs/adr/`](docs/adr/) | decisions, and why they were made |
 | [`CODING_STANDARDS.md`](CODING_STANDARDS.md) | what a review of the code looks for |
 | [`docs/agents/`](docs/agents/) | how Claude works on a ticket here |
+| [`docs/how-the-three-dance.md`](docs/how-the-three-dance.md) | what the owner has settled about how the three dance |
 | [`docs/data-list.md`](docs/data-list.md) | what the private files are |
 | `.githooks/` | the check that keeps private files out; switch it on with `git config core.hooksPath .githooks` |

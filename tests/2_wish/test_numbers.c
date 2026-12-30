@@ -9,47 +9,7 @@ static int BOX_CORNERS[12][3] = { { 0, 2, 1 }, { 1, 2, 3 }, { 4, 5, 6 }, { 5, 7,
 #define MORE_PARTS { "Ball", HAND, 6, { { 0 } }, 8, BALL_CORNERS }, { "Trunk", SPINE1, 8, { { 0 } }, 12, BOX_CORNERS },
 #include "../2_change/made_up_moves.h"
 #include "open_wish.h"
-
-/* ---- Who is in the video ---- */
-
-static double wanders;                                       /* m to one side in each second; so she goes on in the video, and ours stands */
-
-/* Eldreda in the video goes as she does in that dance, as large as the studio's floor has her. */
-static void film(const char *dance)
-{
-    static const struct { int joint, bone; } IS[] = { { J_HIPS, PELVIS }, { J_SPINE1, SPINE1 }, { J_SPINE2, SPINE2 }, { J_CHEST, SPINE2 }, { J_NECK1, NECK }, { J_NECK2, NECK }, { J_HEAD, HEAD } },
-        OF_SIDE[] = { { J_SHOULDER, UPPER_ARM }, { J_ARM, UPPER_ARM }, { J_FOREARM, FOREARM }, { J_HAND, HAND }, { J_LEG, THIGH }, { J_SHIN, CALF }, { J_FOOT, FOOT }, { J_BALL, TOE }, { J_TIPS, TOE } };
-    const struct result r = carried(dance);
-    int bones[JOINTS];
-    for (int i = 0; i < _countof(IS); i++) bones[IS[i].joint] = IS[i].bone;
-    for (int i = 0; i < _countof(OF_SIDE); i++) { bones[OF_SIDE[i].joint] = OF_SIDE[i].bone; bones[OF_SIDE[i].joint + J_RIGHT] = OF_SIDE[i].bone + RIGHT; }
-    read_her(ELDREDA);
-    for (int p = 0; p < PICTURES; p++) {
-        const double f = min(max((atof(READING_BEGINS) + p / 60.0 - atof(SONG_BEGINS)) * 60, 0), FRAMES - 1), share = f - (int)f;
-        const struct posed a = pose(&r, ELDREDA, 0, (int)f), b = pose(&r, ELDREDA, 0, min((int)f + 1, FRAMES - 1));
-        for (int j = 0; j < JOINTS; j++) {
-            struct place at = sum(by(a.at[bones[j]], 1 - share), by(b.at[bones[j]], share));
-            if (j == J_TIPS || j == J_TIPS + J_RIGHT) at.z += 0.05;
-            const double larger = atof(STUDIO_LARGER);
-            double seen[3];
-            seen_by_camera((double[]){ (MADE_UP[ELDREDA].mark[0] + at.x) / larger + wanders * p / 60, at.y / larger, (MADE_UP[ELDREDA].mark[1] + at.z) / larger }, seen);
-            for (int k = 0; k < 3; k++) places[p][j][k] = (float)seen[k];
-            for (int k = 0; k < 2; k++) points[p][j][k] = (float)(seen[k] / seen[2] * FOCAL + MIDDLE[k]);
-        }
-    }
-    write_earlier_reading(ELDREDA);
-}
-
-static void dance_in_video(const char *lines)                /* before wish.exe opens: it reads the video once for all */
-{
-    put_text(lines, "work.txt");
-    forget("video");
-    check(run("build\\change.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\work.txt --into " HERE_NARROW "\\out\\one Two") == 0 &&
-          run("build\\weigh.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\out\\one\\work.txt --into " HERE_NARROW "\\out\\video Two") == 0, "the dancer in the video goes so");
-    forget("one");
-    film("video");
-    put_text("", "work.txt");
-}
+#include "made_up_video.h"
 
 /* ---- What is found ---- */
 

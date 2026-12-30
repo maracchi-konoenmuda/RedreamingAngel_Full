@@ -15,6 +15,7 @@
 #include "drawn.h"
 #include "figure.h"
 #include "memory.h"
+#include "on_stage.h"
 #include "weighed_pose.h"
 #include "weighed_pulls.h"
 #include <windows.h>
@@ -104,24 +105,6 @@ static bool ask_all(const struct search *s, const double *x, struct asked asked[
 
 /* ---- One try ---- */
 
-static const int PART_OF_JOINT[MIDDLE_JOINTS + SIDE_JOINTS] = { PELVIS, SPINE1, SPINE2, NECK, HEAD, THIGH, CALF, FOOT, TOE, UPPER_ARM, FOREARM, HAND, FINGER };
-static int bone_nth(const struct skeleton *s, int joint) { return s->is[joint < MIDDLE_JOINTS + SIDE_JOINTS ? PART_OF_JOINT[joint] : on_side(PART_OF_JOINT[joint - SIDE_JOINTS], RIGHT)]; }
-
-static struct vec mark_of(const struct at_work *w, int her) { return (struct vec){ w->all.text->dancers[her].mark_x, 0, w->all.text->dancers[her].mark_z }; }
-
-/* All joints in some frames of a dance, on the stage. */
-static void joints_take(const struct at_work *w, int her, const struct moves *m, int first, int count, struct vec *joints)
-{
-    const struct skeleton *s = &w->lines.works[her][0].body.s;
-    struct posed p;
-    posed_begin(&p, s);
-    for (int f = 0; f < count; f++) {
-        posed_take(&p, m, first + f);
-        for (int j = 0; j < ALL_JOINTS; j++) joints[(size_t)j * count + f] = plus(p.at[bone_nth(s, j)], mark_of(w, her));
-    }
-    posed_end(&p);
-}
-
 /* How deep she is in herself or in another in one frame, all places together, m. */
 static double deep_in(const struct weighed *all, int her, int f)
 {
@@ -138,7 +121,7 @@ static void take_frame(const struct at_work *w, const struct weighed *all, int h
 {
     const int i = her * all->frames + f;
     struct w_given *g = (struct w_given *)&all->given[i];
-    figure_seen(&w->lines.works[her][0].body, &w->figures[her], p, mark_of(w, her), g->place, g->turn);
+    figure_seen(&w->lines.works[her][0].body, &w->figures[her], p, on_stage_mark(w, her), g->place, g->turn);
     w_take_pose(all, i);
 }
 
@@ -168,7 +151,7 @@ static struct tried try_it(const struct search *s, const double *x)
     t.all = 0;
     for (int f = 0; f < n; f++) {
         posed_take(&p, &goes, from + f);
-        for (int j = 0; j < ALL_JOINTS; j++) joints[(size_t)j * n + f] = plus(plus(p.at[bone_nth(sk, j)], mark_of(s->w, s->dancer)), s->weight[(size_t)j * n + f]);
+        for (int j = 0; j < ALL_JOINTS; j++) joints[(size_t)j * n + f] = plus(plus(p.at[on_stage_bone(sk, j)], on_stage_mark(s->w, s->dancer)), s->weight[(size_t)j * n + f]);
         take_frame(s->w, &all, s->dancer, &p, f);
         t.lefts[at++] = IN_COUNTS * deep_in(&all, s->dancer, f);
     }
@@ -407,21 +390,20 @@ static bool open_search(struct search *s, char *why)
     const struct frames hull = w->lines.hull;
     if (s->of.first < hull.first || s->of.last > hull.last) return refuse(why, "only frames %d to %d are open.", hull.first, hull.last);
     s->window = (struct frames){ max(s->of.first - AROUND_IT, hull.first), min(s->of.last + AROUND_IT, hull.last) };
-    const struct skeleton *sk = &w->lines.works[s->dancer][0].body.s;
     struct vec built[ALL_JOINTS];
-    for (int j = 0; j < ALL_JOINTS; j++) built[j] = sk->at[bone_nth(sk, j)];
+    on_stage_built(w, s->dancer, built);
     enum { AROUND = 60 };                                    /* frames; so long on both sides it is looked at how she stands usually */
     const struct frames around = { max(s->of.first - AROUND, hull.first), min(s->of.last + AROUND, hull.last) };
     if (!(s->beside = beside_open(w->all.text, w->all.data, s->dancer, s->of, around, built, why))) return false;
     const int n = frames_of(s), begins = w->all.begins + w->first, first = s->of.first - begins, all_around = around.last - around.first + 1;
     struct vec *all = room_for((size_t)ALL_JOINTS * w->frames, sizeof *all), *before = room_for((size_t)ALL_JOINTS * n, sizeof *before);
-    joints_take(w, s->dancer, &w->goes[s->dancer], 0, w->frames, all);
+    on_stage_joints(w, s->dancer, &w->goes[s->dancer], 0, w->frames, all);
     beside_stands(s->beside, all, w->frames);
-    joints_take(w, s->dancer, &w->goes[s->dancer], around.first - begins, all_around, all);
+    on_stage_joints(w, s->dancer, &w->goes[s->dancer], around.first - begins, all_around, all);
     beside_place(s->beside, all);                            /* with her weight, and without the lines in question */
     s->weight = room_for((size_t)ALL_JOINTS * n, sizeof *s->weight);
-    joints_take(w, s->dancer, &w->goes[s->dancer], first, n, s->weight);
-    joints_take(w, s->dancer, &w->before[s->dancer], first, n, before);
+    on_stage_joints(w, s->dancer, &w->goes[s->dancer], first, n, s->weight);
+    on_stage_joints(w, s->dancer, &w->before[s->dancer], first, n, before);
     for (int i = 0; i < ALL_JOINTS * n; i++) s->weight[i] = minus(s->weight[i], before[i]);
     free(all);
     free(before);

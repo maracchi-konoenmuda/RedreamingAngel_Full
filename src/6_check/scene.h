@@ -21,11 +21,13 @@ struct scene {
     struct reading readings[MOST_READINGS][MOST_DANCERS];
 };
 
-void scene_open(struct scene *scene, const struct dance_text *text, const wchar_t *data);
+/* beside: NULL, or the same dancers in another dance, which is open already: what both have in common is measured only once. */
+void scene_open(struct scene *scene, const struct dance_text *text, const wchar_t *data, const struct scene *beside);
 void scene_close(struct scene *scene);
 struct frames scene_frames(const struct scene *scene, struct frames timeline);    /* the same, counted from the dance's first frame, which is 0 */
 /* Has the first section take in what is before it, and the last end with the dance. Opens the readings that go into it. */
 void scene_choose(struct scene *scene, int section);
+void scene_read(struct scene *scene);    /* opens the readings that go into its section, and are not open yet */
 /* Whether the chosen section needs it: it goes into the section or comes near to it. Others may be open too, if all sections are looked over. */
 bool scene_needs(const struct scene *scene, int reading);
 

@@ -16,8 +16,6 @@ static const char *const CALLED[OF_ONE_SIDE] = { [NECK] = "Neck1", [HEAD] = "Hea
 static const char *const SIDE_CALLED[SIDES] = { "Left", "Right" };
 static const char *const TIPS[SIDES] = { "LeftToeEnd", "RightToeEnd" };
 
-static const double JOINTS_EVENED = 1.6;    /* pictures; as src/2_carry/taken.c evens out her joints against her hips */
-
 /* Tried on the Intro, by joints that are plain to see and others that are behind somebody: */
 static const double SURE = 0.35;           /* of how sure the AI model is of a point, about 0 to 1; what is hidden stays below */
 static const double SAME_PLACE = 35;       /* pixels; if the point in the picture and the reading in space are further from each other, one of them is a guess */
@@ -39,6 +37,18 @@ static struct vec *take_joint(const struct seen *s, const struct studio *studio,
     even_columns(&raw->x, s->pictures, 3, JOINTS_EVENED, false, &even->x);
     free(raw);
     return even;
+}
+
+/* Eyes lie close together, so the line between them shakes more than a joint does. */
+static double *take_faces(const struct seen *s, const struct studio *studio)
+{
+    const int eyes[SIDES] = { seen_joint(s, "LeftEye"), seen_joint(s, "RightEye") };
+    if (eyes[LEFT] < 0 || eyes[RIGHT] < 0) return NULL;
+    struct vec *at[SIDES] = { take_joint(s, studio, eyes[LEFT]), take_joint(s, studio, eyes[RIGHT]) };
+    double *faces = room_for(s->pictures, sizeof *faces);
+    for (int p = 0; p < s->pictures; p++) faces[p] = view_faces(at[LEFT][p], at[RIGHT][p]);
+    for (int side = 0; side < SIDES; side++) free(at[side]);
+    return faces;
 }
 
 /* All her joints are moved, and the tips of her toes too, which are not kept. */
@@ -130,6 +140,7 @@ void laid_take(const struct seen *s, const struct studio *studio, const struct c
     }
     l->views = room_for(s->pictures, sizeof *l->views);
     for (int p = 0; p < s->pictures; p++) l->views[p] = camera_view(moves, studio, s->begins * FRAMES_A_SECOND + p);
+    l->faces = take_faces(s, studio);
     struct vec *tips[SIDES];
     for (int side = 0; side < SIDES; side++) tips[side] = take_joint(s, studio, seen_joint(s, TIPS[side]));
     for (int j = 0; j < JOINTS; j++) {
@@ -151,5 +162,6 @@ void laid_free(struct laid *l)
     for (int j = 0; j < JOINTS; j++) { free(l->joints[j]); free(l->points[j]); free(l->shown[j]); }
     for (int side = 0; side < SIDES; side++) { free(l->shoe_x[side]); free(l->shoe_z[side]); free(l->further[side]); }
     free(l->views);
+    free(l->faces);
     *l = (struct laid){ 0 };
 }
