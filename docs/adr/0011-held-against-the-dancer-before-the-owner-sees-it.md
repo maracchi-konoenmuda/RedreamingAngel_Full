@@ -8,7 +8,7 @@ Eldreda was the proof. Compared by number, five faults came out in one go: she s
 
 ## The rule
 
-1. **Compare first.** For each dancer and section: bend of knees and elbows, height of the hips over the standing foot, hips and chest before or behind the feet, where head and chest face, how far the feet are apart. Ours beside the dancer's, every few frames. Do it before the first line is written and again after the last.
+1. **Compare first.** For each dancer and section: bend of knees and elbows, height of the hips over the standing foot, hips and chest before or behind the feet, where head, eyes and chest face, how far the feet are apart. Ours beside the dancer's, every few frames. Do it before the first line is written and again after the last.
 2. **Know who is who, and which way is which.** Who stands in the middle changes. Left and right in a line are the audience's unless it says `own`. Try a line small and measure which way it goes; two of ours went the wrong way unseen.
 3. **From the floor up.** Hips and the leg she stands on, then the free foot, then the hips again in one arc, then the gaze, and arms last. A place that is wrong at the knee is mended at the hips or the foot.
 4. **Take away before you add.** Look at all lines that move the limb there. Alter or join them; a further short line on top is how the fights begin. One way of a limb is one line.
