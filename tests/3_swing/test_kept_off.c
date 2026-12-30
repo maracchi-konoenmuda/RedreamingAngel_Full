@@ -6,7 +6,8 @@
 #define EVEN_MORE_BUILT { "Ctr_Small_Tail_01", HEAD, { 0.03, 1.5, -0.12 }, AS_A_LEG },
 #include "made_up_hanging.h"
 
-enum { SWEEPS = 300, SWEPT = 340, SHAKES = 300, SHAKEN = 420 };      /* frames of the dance */
+enum { SWEEPS = 300, SHAKES = 300, SHAKEN = 420 };      /* frames of the dance */
+static int swept = 340;                                      /* the frame in which the arm is there */
 static const double SWEEPS_BY = 170, SHAKES_BY = 40;                 /* degrees */
 static const double STICK_LONG = 0.35, STICK_DOWN = 0.2, STICK_THICK = 0.04;    /* m; what the line puts on her left upper arm: level, out to her side */
 static const double SMALL_LONG = 0.25;
@@ -26,7 +27,7 @@ static int an_arm_sweeps(int who, int moonlit, int b, int f, struct turn *own)  
 {
     (void)who; (void)moonlit;
     if (b != UPPER_ARM) return 0;
-    *own = then(round_about((struct place){ 0, 1, 0 }, -SWEEPS_BY * from_to(f, SWEEPS, SWEPT)), built[b].turn);
+    *own = then(round_about((struct place){ 0, 1, 0 }, -SWEEPS_BY * from_to(f, SWEEPS, swept)), built[b].turn);
     return MOVES;
 }
 static int a_head_shakes(int who, int moonlit, int b, int f, struct turn *own)
@@ -85,6 +86,16 @@ static double apart(const struct result *r)                          /* m, on th
     return all / (SHAKEN - SHAKES + 1);
 }
 
+static double furthest_apart(const struct result *r)                /* m; the ends of the two tails */
+{
+    double most = 0;
+    for (int f = SHAKES; f <= SHAKEN; f++) {
+        struct posed p = pose(r, ELDREDA, 0, f);
+        most = max(most, length_of(off(ends_at(&p, TAIL, (struct place){ -TAIL_LONG, 0, 0 }), ends_at(&p, SMALL_TAIL, (struct place){ -SMALL_LONG, 0, 0 }))));
+    }
+    return most;
+}
+
 /* ---- The tests ---- */
 
 #define HANGS_HERE HANGS_FRINGE "hangs Her_Tail long 13 0.7 0.7 21 0\nhangs Her_Small_Tail strand 25 0.8 1 21 0\n"
@@ -124,6 +135,16 @@ static void an_arm_through_it(void)
     free_result(&without); free_result(&with); free_result(&alone); free_result(&held);
 }
 
+static void a_quick_arm(void)
+{
+    swept = SWEEPS + 8;
+    they_dance_so(an_arm_sweeps);
+    struct result with = worked_out(kept_off_line(), "quick-arm");
+    double jolt = max(worst_jolt(&with, TAIL), worst_jolt(&with, TAIL_TIP));
+    check(jolt <= 0.8, "an arm that goes by very quickly pushes it only softly");
+    free_result(&with);
+}
+
 static void side_by_side(void)
 {
     they_dance_so(a_head_shakes);
@@ -132,7 +153,11 @@ static void side_by_side(void)
     if (is > 0.75 * was) printf("  %.4f m apart, %.4f before\n", is, was);
     check(is <= 0.75 * was, "locks side by side that hang otherwise stay nearer to each other with a line \"goes-together\"");
     check(all_the_same(&with, &without, HAIR), "and what it does not name stays bit by bit");
-    free_result(&without); free_result(&with);
+    struct result spaced = worked_out("goes-together Her_*Tail 0.001\n", "spaced");    /* so slowly that only the distance is held */
+    double far_was = furthest_apart(&without), far_is = furthest_apart(&spaced);
+    check(far_was > 0.05, "the test itself: without the line they drift apart");
+    check(far_is <= 1.5 * 0.03 + 0.001, "and even where they hardly share their speed they do not drift apart");
+    free_result(&without); free_result(&with); free_result(&spaced);
 }
 
 static int refused(const char *line, const char *fault)
@@ -149,6 +174,7 @@ int main(void)
     more_settings = small_tail;
     make_all();
     an_arm_through_it();
+    a_quick_arm();
     side_by_side();
     check(refused("kept-off Her_Tail *L?UpperArm 0 0 0 -0.2 0 0 0.04\n", "kept-off needs"), "a line that lacks a number is refused");
     check(refused("kept-off Her_Tail *L?UpperArm 0 0 0 -0.2 0 0 0.04 0\n", "kept-off needs"), "so is a body that is not thick at all");

@@ -33,29 +33,28 @@ static struct quat turns_from(const struct piece *p, struct quat rest, const str
 
 static void lay(const struct piece *p, struct vec begins, struct moment *m) { m->at[p->bone] = begins; m->round[p->bone] = p->round; }
 
-void follow_straighten(struct hanging *h, struct moment *m)
+static void straighten(struct hanging *h, struct piece *p, struct moment *m)
 {
-    for (int i = 0; i < h->count; i++) {
-        struct piece *p = &h->pieces[i];
-        struct vec begins = piece_begins(p, m->at, m->round), now = minus(p->at, begins);
-        struct quat rest = drawn(h, p, m->round);
-        if (p->with >= 0) {                          /* it lies on that one, and goes as far from how it is drawn to be */
-            const struct piece *with = &h->pieces[p->with];
-            p->round = unit_quat(both(both(with->round, back(with->held)), rest));
-            p->at = plus(begins, turn_vec(p->round, p->tip));
-            lay(p, begins, m);
-            continue;
-        }
-        if (long_is(now) < NEAR_NOTHING) now = turn_vec(rest, p->tip);
-        rest = turns_from(p, rest, m->round);
-        struct vec wanted = turn_vec(rest, p->tip);
-        double off = acos(limit(inner(unit_vec(wanted), unit_vec(now)), -1, 1));
-        struct quat by = off > p->furthest ? turn_of(times(unit_vec(across(wanted, now)), p->furthest)) : shortest(wanted, now);
-        p->round = unit_quat(both(by, rest));
+    struct vec begins = piece_begins(p, m->at, m->round), now = minus(p->at, begins);
+    struct quat rest = drawn(h, p, m->round);
+    if (p->with >= 0) {                          /* it lies on that one, and goes as far from how it is drawn to be */
+        const struct piece *with = &h->pieces[p->with];
+        p->round = unit_quat(both(both(with->round, back(with->held)), rest));
         p->at = plus(begins, turn_vec(p->round, p->tip));
         lay(p, begins, m);
+        return;
     }
+    if (long_is(now) < NEAR_NOTHING) now = turn_vec(rest, p->tip);
+    rest = turns_from(p, rest, m->round);
+    struct vec wanted = turn_vec(rest, p->tip);
+    double off = acos(limit(inner(unit_vec(wanted), unit_vec(now)), -1, 1));
+    struct quat by = off > p->furthest ? turn_of(times(unit_vec(across(wanted, now)), p->furthest)) : shortest(wanted, now);
+    p->round = unit_quat(both(by, rest));
+    p->at = plus(begins, turn_vec(p->round, p->tip));
+    lay(p, begins, m);
 }
+
+void follow_straighten(struct hanging *h, struct moment *m) { for (int i = 0; i < h->count; i++) straighten(h, &h->pieces[i], m); }
 
 static struct vec goal_of(struct hanging *h, struct piece *p, struct vec begins, const struct quat *round) { return plus(begins, turn_vec(drawn(h, p, round), p->tip)); }
 
@@ -113,7 +112,12 @@ static struct vec checked(struct vec speed, struct vec pushed)
     struct vec way = times(pushed, 1 / far);
     return plus_times(speed, way, fmax(fmin(far, -inner(speed, way)), 0));
 }
-/* What a line "kept-off" names is pushed no further in a step than that. */
+static bool on_kept(const struct hanging *h, int i)
+{
+    while (i >= 0 && !h->pieces[i].kept) i = h->pieces[i].above;
+    return i >= 0;
+}
+/* What a line "kept-off" names is pushed no further in a step than that. All else stays bit by bit, but for what hangs on it. */
 static void push_softly(struct hanging *h, const struct vec *freely, double step, struct moment *m)
 {
     bool any = false;
@@ -125,7 +129,7 @@ static void push_softly(struct hanging *h, const struct vec *freely, double step
         p->at = plus_times(freely[i], pushed, PUSHED_BY * step / far);
         any = true;
     }
-    if (any) follow_straighten(h, m);
+    for (int i = 0; any && i < h->count; i++) if (on_kept(h, i)) straighten(h, &h->pieces[i], m);
 }
 
 /* Locks that lie side by side drag one another along: each piece takes on some of the mean speed of all that are as far down as it. */
@@ -217,6 +221,8 @@ void follow(struct hanging *h, const struct stage *s, const struct led *led, con
     if (keeps) keeper_end(keeps);
 }
 
+static const double SLIPS_KEPT = 2;                   /* frames; at least so much for what a line "kept-off" names, as an arm brushes against that too */
+
 static void even_one(const struct hanging *h, int i, double wide, const struct quat *turns, int count, struct quat *evened)
 {
     int most = (int)(SLIPS_AS_FAR * wide);
@@ -234,11 +240,10 @@ static void even_one(const struct hanging *h, int i, double wide, const struct q
 void follow_even(const struct hanging *h, const struct quat *turns, int count, struct quat *evened)
 {
     static const double SLIPS[LIES_WORDS] = { [LIES_STRAND] = 1.5, [LIES_RING] = 1.5, [LIES_TIGHT] = 1.5, [LIES_LONG] = SLIPS_LONG, [LIES_ON_HER] = SLIPS_LONG };    /* frames */
-    for (int i = 0; i < h->count; i++) even_one(h, i, SLIPS[h->pieces[i].how->lies], turns, count, evened);
+    for (int i = 0; i < h->count; i++) even_one(h, i, h->pieces[i].kept ? fmax(SLIPS[h->pieces[i].how->lies], SLIPS_KEPT) : SLIPS[h->pieces[i].how->lies], turns, count, evened);
 }
 
 void follow_even_kept(const struct hanging *h, const struct quat *turns, int count, struct quat *evened)
 {
-    static const double WIDE = 2;                            /* frames */
-    for (int i = 0; i < h->count; i++) if (h->pieces[i].kept) even_one(h, i, WIDE, turns, count, evened);
+    for (int i = 0; i < h->count; i++) if (h->pieces[i].kept) even_one(h, i, SLIPS_KEPT, turns, count, evened);
 }

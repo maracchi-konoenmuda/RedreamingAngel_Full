@@ -18,6 +18,7 @@ static const double LESS = 0.9;                      /* of the least push so far
 static const double NO_PUSH = 1e-9;                  /* m; less is only what straightening rounds */
 static const double AHEAD = 0.08;                    /* m; so far may what was pushed in all run ahead of what is moved: hair on a cape that is thrown up in a tenth of a second needs as much, and more throws a lock to and fro */
 static const double OF_LENGTH = 0.5;                 /* off round bodies a piece is moved by no more than so much of its length against the one above: further, a short lock between hand and head would flip over */
+static const double MUCH = 0.05;                     /* rad; a piece that was turned so far by being moved off is evened out once more in full */
 enum { WIDE = 6 };                                   /* frames on either side over which what is moved comes and goes */
 enum { TRIES = 32, PUSHES = 4 };                     /* so often all is looked at once more, and so often it is pushed in each */
 
@@ -233,6 +234,35 @@ static bool work_by_card(const struct work *w)
     return right;
 }
 
+/* A short lock turns far for a small push, so all is evened out once more round where it was pushed; but only there, or it would swing less elsewhere. turns: as they were, and then as they are at last. */
+static void even_where_moved(const struct work *w, struct quat *turns)
+{
+    int pieces = w->pieces, count = w->count;
+    struct quat *evened = room_for(in_frame(w, count), sizeof *evened);
+    double *pushed = room_for(count, sizeof *pushed), *near_push = room_for(count, sizeof *near_push);
+    follow_even_kept(w->hair, w->found, count, evened);
+    for (int i = 0; i < pieces; i++) {
+        if (!w->hair->pieces[i].kept) continue;
+        for (int f = 0; f < count; f++) {
+            size_t at = in_frame(w, f) + i;
+            pushed[f] = fmin(long_is(line_of(both(w->found[at], back(turns[at])))) / MUCH, 1);
+        }
+        for (int f = 0; f < count; f++) {
+            near_push[f] = 0;
+            for (int k = -WIDE; k <= WIDE; k++) near_push[f] = fmax(near_push[f], pushed[min(max(f + k, 0), count - 1)]);
+        }
+        for (int f = 0; f < count; f++) {
+            double share = 0;
+            for (int k = -WIDE; k <= WIDE; k++) share += near_push[min(max(f + k, 0), count - 1)] * (1 + cos(k * HALF_ROUND / (WIDE + 1))) / (2 * WIDE + 2);
+            struct quat *q = &turns[in_frame(w, f) + i];
+            *q = unit_quat(turn_by_share(*q, evened[in_frame(w, f) + i], share));
+        }
+    }
+    free(evened);
+    free(pushed);
+    free(near_push);
+}
+
 static double work_out(const struct hanging *hair, const struct on_her *o, const struct stage *stage, const struct sways *sways, int first, int last, struct quat *turns)
 {
     struct work w = { .hair = hair, .o = o, .stage = stage, .sways = sways, .first = first, .count = last - first + 1, .pieces = hair->count, .turns = turns + (size_t)first * hair->count };
@@ -250,7 +280,7 @@ static double work_out(const struct hanging *hair, const struct on_her *o, const
     }
     for (size_t i = 0; i < all; i++) most = fmax(most, long_is(w.moved[i]));
     for (size_t i = 0; i < all; i++) if (o) turns[(size_t)first * hair->count + i] = w.found[i];
-    if (!o) follow_even_kept(hair, w.found, w.count, turns + (size_t)first * hair->count);
+    if (!o) even_where_moved(&w, turns + (size_t)first * hair->count);
     free(w.raw);
     free(w.moved);
     free(w.least);

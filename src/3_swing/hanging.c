@@ -20,7 +20,7 @@ static const double SOFTER_ENDS = 0.8;                       /* of 1; how much o
 static const double FURTHEST_ON_HER = 1.1;                   /* rad, against the piece above */
 static const double FURTHEST_KEPT = 0.9;                     /* rad; the same for what a line "kept-off" names, unless the settings let it go less far: some name no limit, and a hand turned such a lock right round */
 static const double SINKS = 14;                              /* m/s2; so a lock comes down that an arm or a turn has lifted */
-static const double SINKS_KEPT = 30;                          /* m/s2; more, as these locks are drawn back twice as firmly, and one over a shoulder is to lie on it */
+static const double SINKS_KEPT = 20;                          /* m/s2; more, as these locks are drawn back twice as firmly, and one over a shoulder is to lie on it */
 static const double AT_ITS_END = 1e-4;                       /* m; what begins so near to where another ends goes on from it */
 
 struct node { int bone, parent; bool is_end; struct vec end; double thick, furthest, to_pose; };    /* parent: a node, or -1 */
