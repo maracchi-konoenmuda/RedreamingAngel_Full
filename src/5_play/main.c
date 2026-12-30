@@ -250,6 +250,7 @@ static void run_hidden(HWND window, const wchar_t *folder)
     times_begin();
     double moment = 0, rate = script_rate(), rate_began = 0;    /* the last: the moment from which on there are so many pictures a second */
     int at_rate = 0;    /* pictures since then */
+    bool drawn = false;    /* this moment, for a picture that is kept: drawn once more, it would build on itself, and be cleaner than when nobody keeps one */
     while (take_messages()) {
         char name[SCRIPT_NAME];
         wchar_t path[MAX_PATH];
@@ -280,10 +281,12 @@ static void run_hidden(HWND window, const wchar_t *folder)
         case SCRIPT_PICTURE:
             in_folder(folder, name, L"bmp", path);
             if (!draw(window_size_of(window), path)) report_stop("Picture %s: the window has no size.", name);
+            drawn = true;
             report_line("picture %s", name);
             break;
         case SCRIPT_GO_ON:
-            if (draw(window_size_of(window), NULL)) times_picture();
+            if (drawn || draw(window_size_of(window), NULL)) times_picture();
+            drawn = false;
             if (rate != script_rate()) { rate = script_rate(); rate_began = moment; at_rate = 0; }
             controls_pass(1 / rate);
             notice_pass(1 / rate);
