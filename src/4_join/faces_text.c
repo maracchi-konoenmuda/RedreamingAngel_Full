@@ -125,6 +125,11 @@ static bool take_words(const char **said)
     for (int i = 0; i < MOST_DANCERS; i++) if (!who || who == &part->of[i]) part->of[i].sings_much = much;
     return true;
 }
+static bool take_sings(const char **said)
+{
+    struct sings_text *s = &who->sings[who->sings_count];
+    return who->sings_count++ < MOST_SINGS && from_to(said, &s->from, &s->to) && number(said, &s->much) && s->much > 0 && s->much <= 1;
+}
 static bool take_eyes(const char **said, enum eyes_do what)
 {
     do {                                                     /* as many blinks as there is room for in a line */
@@ -162,6 +167,7 @@ static bool of_dancer(const char *word, const char **said, bool *known)
     struct face_text *f = &who->faces[min(who->face_count, MOST_FACES - 1)];
     for (int k = 0; k < EYES_WORDS; k++) if (!strcmp(word, EYES[k])) return take_eyes(said, (enum eyes_do)k);
     if (!strcmp(word, "face")) return who->face_count++ < MOST_FACES && (f->comes = who->comes) > 0 && moment(said, &f->at) && name(said, f->name) && (who->face_count < 2 || f->at >= f[-1].at);
+    if (!strcmp(word, "sings")) return take_sings(said);
     if (!strcmp(word, "comes")) return whole(said, &who->comes) && who->comes > 0;
     if (!strcmp(word, "in-turn")) return take_turns(said);
     if (!strcmp(word, "eyes-as-before")) return who->eyes_as_before = true;

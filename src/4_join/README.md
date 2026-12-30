@@ -35,7 +35,7 @@ All of it stands in the text of faces, such as [`dances/redreaming-angel.faces`]
 - **A face** is one of the clips that the game made for that very character, where the corners of the mouth are highest and widest; or one that the text puts together of the mouth, brows and eyes of several, and of single shapes with how much there is of each.
 - **A frame's face hangs on the text alone**, not on the frames before it. So a section can be made by itself, and twice gives the same.
 - **A face that stays is no mask**: by a line `lives` mouth and brows go on as they do in a clip of hers, beside its middle face. A part that begins with the dance is there from its first frame on.
-- **The words** come from the movement that the text names. A smile gives way to them as far as it says. By a number behind `words`, from 0 to 1, a part or one dancer in it sings with a smaller mouth, and more of the smile stays.
+- **The words** come from the movement that the text names. A smile gives way to them as far as it says. By a number behind `words`, from 0 to 1, a part or one dancer in it sings with a smaller mouth, and more of the smile stays. `sings 4769-4860 0.3` below a dancer has her sing for a while only: whose lips are to stay closed otherwise has `words 0`.
 - **If the face around the section is another one**, as the text was changed and only this section made anew, it goes over within 20 frames, and says so.
 - **Eyes that look aside**, by a line `eyes-aside`, are turned from how they were in the dance before it had faces, so never twice. If a step turned them since, they stay, and that is said.
 - **Accepted frames** keep their faces too.
