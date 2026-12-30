@@ -6,6 +6,7 @@
 #pragma once
 #include "anew.h"
 #include "calmest_way.h"
+#include "hands_file.h"
 #include "kinds.h"
 #include "sudden.h"
 #include "tracks.h"
@@ -25,6 +26,10 @@ struct worked {                                      /* one dancer in one outfit
 struct lines {
     const struct dance_text *text;
     const struct dancer *dancers;
+    const wchar_t *data;                             /* the folder in which what the text names lies */
+    wchar_t hands_name[FILE_ROOM];                   /* of the reading of hands that is open, as the text has it */
+    struct hands hands;
+    char hands_why[REASON_ROOM];                     /* why there is none, for the line that needs it */
     int begins;                                      /* which frame of the timeline is the dance's first */
     bool keeps;                                      /* the program stays open */
     struct frames of, hull;                          /* frames of the timeline: that are asked for, and in which anything changes; the same if it keeps */
@@ -40,7 +45,7 @@ struct lines {
 };
 
 /* of: which frames of the timeline are worked on. Nothing is opened yet, so that a line that cannot be is refused at once. */
-void lines_begin(struct lines *l, const struct dance_text *text, const struct dancer *dancers, int begins, struct frames of, bool keeps);
+void lines_begin(struct lines *l, const struct dance_text *text, const wchar_t *data, const struct dancer *dancers, int begins, struct frames of, bool keeps);
 /* Which lines of the text as it now is lie in these frames. is_free: of each frame of the dance, whether it may be touched; NULL for all. */
 bool lines_find(struct lines *l, const bool *is_free, char why[REASON_ROOM]);
 /* Carries them out. If it keeps, a line that cannot be is left out, all others are carried out, and it gives back false all the same. */

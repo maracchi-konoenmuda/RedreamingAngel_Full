@@ -32,8 +32,8 @@ static char *reason;                                  /* what is wrong, once som
 static jmp_buf given_up;                              /* where reading ends then, from whatever depth */
 
 /* What a dance has to say once, in the order in which it is asked for if it is missing. From studio on it can be left out. */
-enum { NAME, SONG, VIDEO, TEMPO, BEATS, FIRST_BAR, BEGINS, NEEDED, STUDIO = NEEDED, STORED_ON, MOVEMENT, STRETCHES, STUDIO_FLOOR, CLEAN_COLORS, ONCE };
-static const char *const ONCE_WORDS[ONCE] = { "name", "song", "video", "tempo", "beats", "first-bar", "begins", "studio", "stored-on", "movement", "stretches", "studio-floor", "clean-colors" };
+enum { NAME, SONG, VIDEO, TEMPO, BEATS, FIRST_BAR, BEGINS, NEEDED, STUDIO = NEEDED, STORED_ON, MOVEMENT, STRETCHES, STUDIO_FLOOR, CLEAN_COLORS, HANDS_READ, ONCE };
+static const char *const ONCE_WORDS[ONCE] = { "name", "song", "video", "tempo", "beats", "first-bar", "begins", "studio", "stored-on", "movement", "stretches", "studio-floor", "clean-colors", "hands-read" };
 
 static const char *const ACCEPTED_WORDS[ACCEPTED_STATES] = { "open", "okayish", "accepted", "way-out-open" };
 
@@ -108,6 +108,7 @@ static void take_once(int which, const char *said)
     case STRETCHES: take_name_of_file(text.stretches, said); break;
     case STUDIO_FLOOR: take_studio_floor(said); break;
     case CLEAN_COLORS: take_name_of_file(text.clean_colors, said); break;
+    case HANDS_READ: take_name_of_file(text.hands_read, said); break;
     }
 }
 
