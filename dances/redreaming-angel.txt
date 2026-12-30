@@ -1316,9 +1316,9 @@ change     2676-2744  Eldreda    head       look audience up 12 left 15 comes 12
 change     2726-2774  Eldreda    head       look audience up 10 left 31 comes 14 goes 14
 change     2830-2958  Eldreda    head       look audience up 8 comes 12 goes 10
 change     2592-2644  Lindverne  head       look audience up 6 comes 16 goes 14
-change     2620-2736  Lindverne  head       look audience up 38 left 9 comes 14 goes 16
-change     2716-2758  Lindverne  head       look audience up 36 left 27 comes 14 goes 18
-change     2844-2914  Lindverne  head       look audience up 42 right 4 comes 16 goes 14
+change     2620-2736  Lindverne  head       look audience up 22 left 9 comes 14 goes 16
+change     2716-2758  Lindverne  head       look audience up 22 left 27 comes 14 goes 18
+change     2844-2914  Lindverne  head       look audience up 22 right 4 comes 16 goes 14
 change     2898-2958  Lindverne  head       look audience up 5 comes 16 goes 10
 change     2592-2690  Dracaene   head       look audience up 4 right 11 comes 16 goes 14
 change     2676-2762  Dracaene   head       look audience up 12 left 17 comes 14 goes 22
@@ -1682,19 +1682,19 @@ change     2961-3136  Dracaene   head       look audience right 26 up 3 comes 14
 change     2961-3046  Lindverne  head       look audience right 16 up 3 comes 14 goes 16
 change     2985-3046  Lindverne  head       look audience right 22 up 3 comes 14 goes 16
 change     2985-3046  Dracaene   head       look audience right 32 up 3 comes 14 goes 16
-change     3034-3128  Lindverne  head       look audience right 22 up 26 comes 14 goes 14
+change     3034-3128  Lindverne  head       look audience right 22 up 20 comes 14 goes 14
 change     3126-3176  Eldreda    head       look audience left 26 up 8 comes 12 goes 12
 change     3126-3182  Dracaene   head       look audience up 6 comes 12 goes 12
 change     3120-3180  Lindverne  head       look audience up 5 comes 12 goes 12
 change     3170-3206  Eldreda,Dracaene head look audience left 14 up 4 comes 12 goes 12
 change     3172-3208  Lindverne  head       look audience up 16 comes 12 goes 12
 change     3194-3260  Eldreda,Dracaene head look audience up 6 comes 12 goes 12
-change     3218-3252  Lindverne  head       look audience up 30 comes 12 goes 12
+change     3218-3252  Lindverne  head       look audience up 20 comes 12 goes 12
 change     3252-3322  Eldreda    head       look audience up 6 comes 12 goes 12
 change     3252-3329  Dracaene   head       look audience up 3 comes 12 goes 12
-change     3256-3296  Lindverne  head       look audience right 20 up 32 comes 12 goes 13
+change     3256-3296  Lindverne  head       look audience right 20 up 22 comes 12 goes 13
 change     3286-3312  Lindverne  head       look audience up 2 comes 11 goes 11
-change     3302-3349  Lindverne  head       look audience up 38 comes 9 goes 19
+change     3302-3349  Lindverne  head       look audience up 17 comes 9 goes 19
 # The small kicks come with the dancer's, and the third goes as far out.
 # Eldreda's aim lasts as long as the dancer's.
 change     3012-3046  Eldreda    right-arm  later 3 at 3027
@@ -1806,15 +1806,11 @@ change     3534-3620  Dracaene   right-leg  place left 0.02 comes 18 goes 18
 # Eldreda's right foot leaves the floor for the L as early as the dancer's.
 change     3648-3676  Eldreda    right-leg  place up 0.03 comes 11 goes 17
 # Lindverne looks up to the ceiling as the arms go up; her way there begins in bars 33 to 36.
-change     3330-3374  Lindverne  head       turn 30 own-left comes 19 goes 14
 change     3330-3372  Lindverne  chest      turn 8 own-left comes 19 goes 16
-change     3400-3422  Lindverne  head       turn 12 own-left comes 9 goes 9
-change     3456-3478  Lindverne  head       turn 12 own-left comes 9 goes 9
-change     3537-3568  Lindverne  head       turn 18 own-left comes 9 goes 9
-change     3588-3614  Lindverne  head       turn 14 own-left comes 9 goes 9
+change     3537-3568  Lindverne  head       turn 4 own-left comes 9 goes 9
 # At the ear she tips her head back and turns it to the audience.
 change     3653-3685  Lindverne  head       turn 13 up comes 13 goes 14
-change     3655-3683  Lindverne  head       turn 20 own-left comes 12 goes 13
+change     3655-3683  Lindverne  head       turn 6 own-left comes 12 goes 13
 change     3540-3584  Eldreda    head       turn 8 own-left comes 12 goes 14
 # The arms, long as the dancers': each hand goes one way, one line coming as the one before goes. Down beside the thighs, forward and up as one slow scoop
 # to a wide V; flung open; offered with both hands; a bowl under the chin; clasped at the heart; flung open; the finger gun, at the ear, up over the head, and down to the L.
@@ -2606,19 +2602,19 @@ change     3684-3874  Dracaene   head       look audience right 26 up 3 comes 15
 change     3684-3784  Lindverne  head       look audience right 16 up 3 comes 15 goes 16
 change     3723-3784  Lindverne  head       look audience right 22 up 3 comes 14 goes 16
 change     3723-3784  Dracaene   head       look audience right 32 up 3 comes 14 goes 16
-change     3772-3866  Lindverne  head       look audience right 22 up 26 comes 14 goes 14
+change     3772-3866  Lindverne  head       look audience right 22 up 20 comes 14 goes 14
 change     3864-3914  Eldreda    head       look audience left 26 up 8 comes 12 goes 12
 change     3864-3920  Dracaene   head       look audience up 6 comes 12 goes 12
 change     3858-3918  Lindverne  head       look audience up 5 comes 12 goes 12
 change     3908-3944  Eldreda,Dracaene head look audience left 14 up 4 comes 12 goes 12
 change     3910-3946  Lindverne  head       look audience up 16 comes 12 goes 12
 change     3932-3998  Eldreda,Dracaene head look audience up 6 comes 12 goes 12
-change     3956-3990  Lindverne  head       look audience up 30 comes 12 goes 12
+change     3956-3990  Lindverne  head       look audience up 20 comes 12 goes 12
 change     3990-4060  Eldreda    head       look audience up 6 comes 12 goes 12
 change     3990-4067  Dracaene   head       look audience up 3 comes 12 goes 12
-change     3994-4034  Lindverne  head       look audience right 20 up 32 comes 12 goes 13
+change     3994-4034  Lindverne  head       look audience right 20 up 22 comes 12 goes 13
 change     4024-4050  Lindverne  head       look audience up 2 comes 11 goes 11
-change     4040-4087  Lindverne  head       look audience up 38 comes 9 goes 19
+change     4040-4087  Lindverne  head       look audience up 17 comes 9 goes 19
 change     4083-4101  Eldreda    hips       place up 0.011 comes 9 goes 9
 change     4107-4125  Eldreda    hips       place up 0.011 comes 9 goes 9
 change     4130-4148  Eldreda    hips       place up 0.006 comes 9 goes 9
@@ -2678,11 +2674,8 @@ change     4254-4271  Lindverne  right-leg  place up 0.05 comes 8 goes 9
 change     4271-4289  Lindverne  right-leg  place up 0.05 comes 8 goes 10
 change     4066-4086  Dracaene   hips       place down 0.012 comes 10 goes 10
 change     4284-4312  Dracaene   hips       place down 0.014 comes 14 goes 14
-change     4068-4112  Lindverne  head       turn 30 own-left comes 19 goes 14
 change     4068-4110  Lindverne  chest      turn 8 own-left comes 19 goes 16
-change     4138-4160  Lindverne  head       turn 12 own-left comes 9 goes 9
-change     4194-4216  Lindverne  head       turn 12 own-left comes 9 goes 9
-change     4275-4306  Lindverne  head       turn 18 own-left comes 9 goes 9
+change     4275-4306  Lindverne  head       turn 4 own-left comes 9 goes 9
 change     4278-4322  Eldreda    head       turn 8 own-left comes 12 goes 14
 # The arms by the dancers' own curves: each axis goes from turning point to turning point, the second time by the second time's.
 # Over the head the arms are turned out about their length, so that the hands can lie back with the palm up.
@@ -3088,7 +3081,7 @@ change     4320-4352 Dracaene   left-leg   place right 0.06 comes 12 goes 13
 change     4342-4368 Eldreda    right-foot roll heel 14 comes 10 goes 10
 change     4354-4392 Lindverne  right-leg  place up 0.06 left 0.05 back 0.02 comes 14 goes 14
 # Lindverne dreams, her chin up; Dracaene looks back over her shoulder, chin up, her head tipped.
-change     4318-4364 Lindverne  head       turn 18 own-left comes 16 goes 16
+change     4318-4364 Lindverne  head       turn 4 own-left comes 16 goes 16
 change     4280-4338 Eldreda    chest      turn 6 front comes 26 goes 14
 # Dracaene turns her chest away, nearly to profile, and looks back over the shoulder with her chin up and her head tipped back.
 change     4320-4374 Dracaene   chest      turn -24 up comes 15 goes 18
@@ -3323,7 +3316,7 @@ change     4494-4712  Eldreda    head       look audience comes 16 goes 16
 change     4712-4812  Eldreda    head       look audience up 3 comes 16 goes 8
 change     4596-4700  Lindverne  head       look audience up 4 comes 16 goes 14
 change     4716-4796  Lindverne  head       look audience comes 14 goes 12
-change     4788-4836  Lindverne  head       look audience up 32 comes 14 goes 16
+change     4788-4836  Lindverne  head       look audience up 22 comes 14 goes 16
 # The fists open into the offering, and her low arm comes to rest, without a jerk
 change     4584-4654  Eldreda    arms       steady 0.05 9 comes 10 goes 18
 change     4604-4642  Dracaene   arms       steady 0.05 9 comes 10 goes 12
@@ -3589,7 +3582,7 @@ change     4866-4936  Lindverne  head       look audience right 28 up 14 comes 1
 change     4918-4994  Lindverne  head       look audience up 12 comes 20 goes 10
 change     4980-5024  all        head       look audience left 52 up 18 comes 12 goes 14
 change     5012-5174  all        head       look audience up 5 comes 14 goes 14
-change     5074-5112  Lindverne  head       look audience up 26 comes 14 goes 14
+change     5074-5112  Lindverne  head       look audience up 20 comes 14 goes 14
 # The chins go up on the heels, and come down with the knees.
 change     5122-5158  Eldreda,Lindverne head look audience up 27 comes 14 goes 14
 change     5118-5156  Dracaene   head       look audience up 11 comes 12 goes 14
@@ -3631,6 +3624,182 @@ change     4417-4459  Dracaene   head       turn 1 up by 0
 change     2592-5175  all        hips,chest,head,arms steady 0.01 2 comes 16 goes 14
 change     2592-3340  all        legs       steady 0 3 comes 16 goes 14
 change     4300-5175  all        legs       steady 0 3 comes 20 goes 14
+# ---- where their feet point ----
+# The reading of the video turns a foot that is turned out back to the front, by 15 to 40 degrees. So each stand was measured in the picture itself, from heel to toe on the floor, and where ours was more
+# than some 10 degrees off it is turned here as the dancer's: mostly at the ankle over the ball, by 30 degrees at most, as the knees were read rightly; what goes beyond comes from the hip.
+change     2592-2633  Eldreda    left-foot  roll out 16 comes 10 goes 11
+change     2592-2633  Eldreda    left-leg   turn -4 up comes 10 goes 11
+change     2628-2662  Eldreda    left-foot  roll out 24 comes 7 goes 8
+change     2628-2662  Eldreda    left-leg   turn -6 up comes 7 goes 8
+change     2650-2677  Eldreda    right-foot roll out 16 comes 7 goes 8
+change     2650-2677  Eldreda    right-leg  turn 4 up comes 7 goes 8
+change     2697-2776  Eldreda    right-foot roll out 10 comes 10 goes 12
+change     2697-2776  Eldreda    right-leg  turn 2 up comes 10 goes 12
+change     2711-2769  Eldreda    left-foot  roll in 10 comes 10 goes 12
+change     2711-2769  Eldreda    left-leg   turn 3 up comes 10 goes 12
+change     2793-2817  Eldreda    left-foot  roll out 19 comes 7 goes 8
+change     2793-2817  Eldreda    left-leg   turn -5 up comes 7 goes 8
+change     2806-2833  Eldreda    right-foot roll in 10 comes 7 goes 8
+change     2806-2833  Eldreda    right-leg  turn -3 up comes 7 goes 8
+change     2820-2851  Eldreda    left-foot  roll out 10 comes 7 goes 8
+change     2820-2851  Eldreda    left-leg   turn -2 up comes 7 goes 8
+change     2844-2872  Eldreda    right-foot roll out 18 comes 7 goes 8
+change     2844-2872  Eldreda    right-leg  turn 5 up comes 7 goes 8
+change     2859-2952  Eldreda    right-foot roll out 20 comes 10 goes 12
+change     2859-2952  Eldreda    right-leg  turn 5 up comes 10 goes 12
+change     2864-2953  Eldreda    left-foot  roll out 18 comes 10 goes 12
+change     2864-2953  Eldreda    left-leg   turn -4 up comes 10 goes 12
+change     2963-2987  Eldreda    left-foot  roll out 12 comes 7 goes 8
+change     2963-2987  Eldreda    left-leg   turn -3 up comes 7 goes 8
+change     2974-3099  Eldreda    left-foot  roll out 12 comes 10 goes 12
+change     2974-3099  Eldreda    left-leg   turn -3 up comes 10 goes 12
+change     3090-3117  Eldreda    left-foot  roll out 14 comes 7 goes 8
+change     3090-3117  Eldreda    left-leg   turn -4 up comes 7 goes 8
+change     3107-3125  Eldreda    left-foot  roll in 12 comes 7 goes 8
+change     3107-3125  Eldreda    left-leg   turn 3 up comes 7 goes 8
+change     3153-3182  Eldreda    right-foot roll out 13 comes 7 goes 8
+change     3153-3182  Eldreda    right-leg  turn 3 up comes 7 goes 8
+change     3180-3208  Eldreda    right-foot roll out 22 comes 7 goes 8
+change     3180-3208  Eldreda    right-leg  turn 6 up comes 7 goes 8
+change     3181-3206  Eldreda    left-foot  roll out 12 comes 7 goes 8
+change     3181-3206  Eldreda    left-leg   turn -3 up comes 7 goes 8
+change     3198-3231  Eldreda    right-foot roll out 18 comes 7 goes 8
+change     3198-3231  Eldreda    right-leg  turn 4 up comes 7 goes 8
+change     3225-3281  Eldreda    right-foot roll out 10 comes 10 goes 12
+change     3225-3281  Eldreda    right-leg  turn 3 up comes 10 goes 12
+change     3312-3346  Eldreda    right-foot roll out 12 comes 7 goes 8
+change     3312-3346  Eldreda    right-leg  turn 3 up comes 7 goes 8
+change     3548-3609  Eldreda    right-foot roll out 10 comes 10 goes 12
+change     3548-3609  Eldreda    right-leg  turn 2 up comes 10 goes 12
+change     3891-3956  Eldreda    right-foot roll out 14 comes 10 goes 12
+change     3891-3956  Eldreda    right-leg  turn 4 up comes 10 goes 12
+change     3917-3939  Eldreda    left-foot  roll out 16 comes 7 goes 8
+change     3917-3939  Eldreda    left-leg   turn -4 up comes 7 goes 8
+change     3929-3947  Eldreda    left-foot  roll out 12 comes 7 goes 8
+change     3929-3947  Eldreda    left-leg   turn -3 up comes 7 goes 8
+change     3942-3967  Eldreda    right-foot roll out 16 comes 7 goes 8
+change     3942-3967  Eldreda    right-leg  turn 4 up comes 7 goes 8
+change     3954-4012  Eldreda    right-foot roll out 13 comes 10 goes 12
+change     3954-4012  Eldreda    right-leg  turn 3 up comes 10 goes 12
+change     4027-4049  Eldreda    right-foot roll out 10 comes 7 goes 8
+change     4027-4049  Eldreda    right-leg  turn 3 up comes 7 goes 8
+change     4052-4083  Eldreda    right-foot roll out 12 comes 7 goes 8
+change     4052-4083  Eldreda    right-leg  turn 3 up comes 7 goes 8
+change     4242-4284  Eldreda    left-foot  roll out 10 comes 9 goes 9
+change     4242-4284  Eldreda    left-leg   turn -2 up comes 9 goes 9
+change     4682-4730  Eldreda    right-foot roll out 10 comes 10 goes 10
+change     4682-4730  Eldreda    right-leg  turn 2 up comes 10 goes 10
+change     4704-4770  Eldreda    left-foot  roll out 19 comes 10 goes 12
+change     4704-4770  Eldreda    left-leg   turn -5 up comes 10 goes 12
+change     4751-4875  Eldreda    right-foot roll out 11 comes 10 goes 12
+change     4751-4875  Eldreda    right-leg  turn 3 up comes 10 goes 12
+change     4896-4951  Eldreda    right-foot roll out 10 comes 10 goes 12
+change     4896-4951  Eldreda    right-leg  turn 3 up comes 10 goes 12
+change     5066-5140  Eldreda    right-foot roll out 12 comes 10 goes 12
+change     5066-5140  Eldreda    right-leg  turn 3 up comes 10 goes 12
+change     2592-2644  Lindverne  left-foot  roll out 24 comes 10 goes 12
+change     2592-2644  Lindverne  left-leg   turn -6 up comes 10 goes 12
+change     2604-2627  Lindverne  right-foot roll in 11 comes 7 goes 8
+change     2604-2627  Lindverne  right-leg  turn -3 up comes 7 goes 8
+change     2637-2717  Lindverne  left-foot  roll in 8 comes 10 goes 12
+change     2637-2717  Lindverne  left-leg   turn 2 up comes 10 goes 12
+change     2758-2789  Lindverne  right-foot roll in 10 comes 7 goes 8
+change     2758-2789  Lindverne  right-leg  turn -2 up comes 7 goes 8
+change     2791-2821  Lindverne  right-foot roll out 25 comes 7 goes 8
+change     2791-2821  Lindverne  right-leg  turn 6 up comes 7 goes 8
+change     2830-2856  Lindverne  right-foot roll in 20 comes 7 goes 8
+change     2830-2856  Lindverne  right-leg  turn -5 up comes 7 goes 8
+change     2846-2863  Lindverne  right-foot roll in 10 comes 7 goes 8
+change     2846-2863  Lindverne  right-leg  turn -2 up comes 7 goes 8
+change     2850-2952  Lindverne  right-foot roll out 16 comes 10 goes 12
+change     2850-2952  Lindverne  right-leg  turn 4 up comes 10 goes 12
+change     2855-2953  Lindverne  left-foot  roll out 30 comes 10 goes 12
+change     2855-2953  Lindverne  left-leg   turn -10 up comes 10 goes 12
+change     2939-2960  Lindverne  left-foot  roll out 13 comes 7 goes 8
+change     2939-2960  Lindverne  left-leg   turn -3 up comes 7 goes 8
+change     2947-3143  Lindverne  left-foot  roll out 23 comes 10 goes 12
+change     2947-3143  Lindverne  left-leg   turn -6 up comes 10 goes 12
+change     3145-3193  Lindverne  left-foot  roll out 15 comes 10 goes 10
+change     3145-3193  Lindverne  left-leg   turn -4 up comes 10 goes 10
+change     3181-3206  Lindverne  left-foot  roll out 22 comes 7 goes 8
+change     3181-3206  Lindverne  left-leg   turn -5 up comes 7 goes 8
+change     3193-3247  Lindverne  left-foot  roll out 18 comes 10 goes 12
+change     3193-3247  Lindverne  left-leg   turn -4 up comes 10 goes 12
+change     3265-3325  Lindverne  left-foot  roll out 26 comes 10 goes 12
+change     3265-3325  Lindverne  left-leg   turn -7 up comes 10 goes 12
+change     3293-3312  Lindverne  right-foot roll in 11 comes 7 goes 8
+change     3293-3312  Lindverne  right-leg  turn -3 up comes 7 goes 8
+change     3336-3368  Lindverne  left-foot  roll out 10 comes 7 goes 8
+change     3336-3368  Lindverne  left-leg   turn -2 up comes 7 goes 8
+change     3522-3540  Lindverne  right-foot roll out 18 comes 7 goes 8
+change     3522-3540  Lindverne  right-leg  turn 5 up comes 7 goes 8
+change     3535-3567  Lindverne  left-foot  roll out 11 comes 7 goes 8
+change     3535-3567  Lindverne  left-leg   turn -3 up comes 7 goes 8
+change     3587-3669  Lindverne  left-foot  roll out 11 comes 10 goes 12
+change     3587-3669  Lindverne  left-leg   turn -3 up comes 10 goes 12
+change     3593-3610  Lindverne  right-foot roll out 16 comes 7 goes 8
+change     3593-3610  Lindverne  right-leg  turn 4 up comes 7 goes 8
+change     3612-3664  Lindverne  right-foot roll out 9 comes 10 goes 11
+change     3612-3664  Lindverne  right-leg  turn 2 up comes 10 goes 11
+change     3677-3715  Lindverne  left-foot  roll out 11 comes 8 goes 8
+change     3677-3715  Lindverne  left-leg   turn -3 up comes 8 goes 8
+change     3702-3779  Lindverne  left-foot  roll out 14 comes 10 goes 12
+change     3702-3779  Lindverne  left-leg   turn -4 up comes 10 goes 12
+change     3762-3858  Lindverne  left-foot  roll out 17 comes 10 goes 12
+change     3762-3858  Lindverne  left-leg   turn -4 up comes 10 goes 12
+change     3867-3984  Lindverne  left-foot  roll out 14 comes 10 goes 12
+change     3867-3984  Lindverne  left-leg   turn -3 up comes 10 goes 12
+change     3873-3905  Lindverne  right-foot roll out 11 comes 7 goes 8
+change     3873-3905  Lindverne  right-leg  turn 3 up comes 7 goes 8
+change     3966-4022  Lindverne  right-foot roll out 12 comes 10 goes 12
+change     3966-4022  Lindverne  right-leg  turn 3 up comes 10 goes 12
+change     4002-4059  Lindverne  left-foot  roll out 14 comes 10 goes 12
+change     4002-4059  Lindverne  left-leg   turn -4 up comes 10 goes 12
+change     4350-4543  Lindverne  left-foot  roll out 10 comes 10 goes 12
+change     4350-4543  Lindverne  left-leg   turn -3 up comes 10 goes 12
+change     4526-4592  Lindverne  right-foot roll out 16 comes 10 goes 12
+change     4526-4592  Lindverne  right-leg  turn 4 up comes 10 goes 12
+change     4793-4907  Lindverne  right-foot roll out 8 comes 10 goes 12
+change     4793-4907  Lindverne  right-leg  turn 2 up comes 10 goes 12
+change     4955-4974  Lindverne  left-foot  roll out 14 comes 7 goes 8
+change     4955-4974  Lindverne  left-leg   turn -3 up comes 7 goes 8
+change     2592-2644  Dracaene   left-foot  roll out 12 comes 10 goes 12
+change     2592-2644  Dracaene   left-leg   turn -3 up comes 10 goes 12
+change     2627-2683  Dracaene   left-foot  roll out 14 comes 10 goes 12
+change     2627-2683  Dracaene   left-leg   turn -4 up comes 10 goes 12
+change     2701-2769  Dracaene   right-foot roll out 18 comes 10 goes 12
+change     2701-2769  Dracaene   right-leg  turn 4 up comes 10 goes 12
+change     2716-2743  Dracaene   left-foot  roll in 12 comes 7 goes 8
+change     2716-2743  Dracaene   left-leg   turn 3 up comes 7 goes 8
+change     2798-2822  Dracaene   right-foot roll in 26 comes 7 goes 8
+change     2798-2822  Dracaene   right-leg  turn -6 up comes 7 goes 8
+change     2950-2973  Dracaene   left-foot  roll out 12 comes 7 goes 8
+change     2950-2973  Dracaene   left-leg   turn -3 up comes 7 goes 8
+change     3180-3205  Dracaene   right-foot roll out 14 comes 7 goes 8
+change     3180-3205  Dracaene   right-leg  turn 4 up comes 7 goes 8
+change     3221-3280  Dracaene   right-foot roll out 8 comes 10 goes 12
+change     3221-3280  Dracaene   right-leg  turn 2 up comes 10 goes 12
+change     3570-3588  Dracaene   left-foot  roll out 12 comes 7 goes 8
+change     3570-3588  Dracaene   left-leg   turn -3 up comes 7 goes 8
+change     3609-3657  Dracaene   right-foot roll out 15 comes 10 goes 10
+change     3609-3657  Dracaene   right-leg  turn 4 up comes 10 goes 10
+change     3841-3874  Dracaene   left-foot  roll in 12 comes 7 goes 8
+change     3841-3874  Dracaene   left-leg   turn 3 up comes 7 goes 8
+change     3983-4000  Dracaene   left-foot  roll out 22 comes 7 goes 8
+change     3983-4000  Dracaene   left-leg   turn -5 up comes 7 goes 8
+change     4325-4368  Dracaene   left-foot  roll in 16 comes 9 goes 9
+change     4325-4368  Dracaene   left-leg   turn 4 up comes 9 goes 9
+change     4596-4673  Dracaene   right-foot roll out 10 comes 10 goes 12
+change     4596-4673  Dracaene   right-leg  turn 3 up comes 10 goes 12
+change     4659-4689  Dracaene   left-foot  roll in 22 comes 7 goes 8
+change     4659-4689  Dracaene   left-leg   turn 6 up comes 7 goes 8
+change     4659-4684  Dracaene   right-foot roll out 24 comes 7 goes 8
+change     4659-4684  Dracaene   right-leg  turn 6 up comes 7 goes 8
+change     4793-4866  Dracaene   left-foot  roll out 10 comes 10 goes 12
+change     4793-4866  Dracaene   left-leg   turn -3 up comes 10 goes 12
+change     4918-4949  Dracaene   left-foot  roll in 11 comes 7 goes 8
+change     4918-4949  Dracaene   left-leg   turn 3 up comes 7 goes 8
+
 # Their bounce as far as the dancers', of which reading and evening had left about half. Where the dancers hop on the standing leg on each beat (bars 33 to 36 and 41 to 44) the feet go up with the hips, heel first;
 # the foot leaves the floor once the leg is stretched.
 change     2592-2954  Eldreda,Lindverne hips  bounce 1.3 comes 20 goes 12
