@@ -1153,6 +1153,100 @@ change     2384-2400  Lindverne  arms       meet palm palm own-right 0.04 comes 
 # ---- end of bars 49 to 52 ----
 
 # ---- Post-chorus 1, bars 53 to 56, frames 4806 to 5175 ----
+# Then both stand further to the front, up to the step into the row before Drop 1.
+change     4900-5098  Eldreda    body       place right 0.04 front 0.16 comes 60 goes 40
+change     4896-5102  Lindverne  body       place left 0.12 front 0.14 comes 60 goes 44
+# One ease over the whole change of place.
+change     4862-4990  Eldreda,Dracaene hips   steady 0.05 0 level comes 16 goes 16
+# Lindverne's long step to the side ends nearer, or her hips would sink between the feet.
+change     4872-4988  Lindverne  left-leg   place left 0.05 front 0.05 comes 22 goes 26
+change     4902-4950  Lindverne  right-leg  step 4905-4947 up 0.10 back 0.05
+change     4870-4924  Lindverne  hips       place up 0.09 comes 20 goes 26
+change     4932-4982  Lindverne  hips       place up 0.04 comes 18 goes 18
+# Eldreda's free foot comes up behind her, and does not swing aside.
+change     5082-5118  Eldreda    left-leg   place own-right 0.12 own-back 0.08 comes 14 goes 10
+# The twist: both heels lift and go out over the balls of the feet.
+change     5122-5150  Eldreda,Lindverne feet roll heel 25 in 40 comes 10 goes 10
+change     5117-5150  Dracaene   feet       roll heel 25 in 40 comes 10 goes 10
+# Into Drop 1. The game's clip lets the hands sink to the hips and swing up again; the dancers keep them under the chin through the twist and the dip.
+change     5128-5175  all        chest,head,arms take 5110-5143 comes 14 goes 16
+change     5150-5175  all        right-leg  time 5163-5171 to 5166-5173
+# The blossom opens high over the head, the face free between the arms.
+change     5072-5108  Eldreda    arms       turn -24 left comes 12 goes 15
+change     5074-5108  Eldreda    left-arm   place own-left 0.09 comes 12 goes 15
+change     5074-5108  Eldreda    right-arm  place own-right 0.11 comes 12 goes 15
+change     5074-5110  Dracaene   arms       turn -26 left comes 14 goes 16
+change     5074-5108  Dracaene   left-arm   place own-left 0.08 comes 14 goes 14
+change     5074-5108  Dracaene   right-arm  place own-right 0.07 comes 14 goes 14
+change     5078-5116  Lindverne  arms       turn -28 left comes 16 goes 16
+change     5080-5114  Lindverne  left-arm   place own-left 0.10 comes 14 goes 14
+change     5080-5114  Lindverne  right-arm  place own-right 0.10 comes 14 goes 14
+# Under the chin: wrist beside wrist, a fist on each side of the jaw.
+change     5096-5175  Eldreda    left-arm   place own-left 0.01 up 0.03 comes 14 goes 16
+change     5096-5175  Eldreda    right-arm  place own-right 0.05 up 0.03 comes 14 goes 16
+change     5096-5175  Dracaene   left-arm   place own-left 0.03 down 0.01 comes 12 goes 16
+change     5096-5175  Dracaene   right-arm  place own-right 0.03 down 0.02 comes 12 goes 16
+change     5102-5175  Lindverne  left-arm   place own-left 0.07 down 0.01 comes 12 goes 16
+change     5102-5175  Lindverne  right-arm  place own-right 0.06 down 0.02 comes 12 goes 16
+# From the chin the hands go up past the face and then out into the pose, on one arc.
+change     5157-5175  all        right-arm  place up 0.19 own-right 0.03 comes 10 goes 8
+change     5157-5175  all        left-arm   place up 0.15 comes 10 goes 8
+# The wings, on the beat of the dancers; Dracaene's arm goes highest and straight.
+change     4960-5020  Eldreda,Dracaene right-arm earlier 4 at 4986
+change     5004-5062  all        left-arm   earlier 4 at 5032
+# Dracaene's low hand presses beside her, away from the skirt.
+change     4806-4892  Dracaene   left-arm   place up 0.05 right 0.06 comes 14 goes 20
+# Hands. Low ones press the palm to the floor, fingers flat and out; Eldreda's are half closed while she stands behind.
+shape      low53 fingers 8 8 spread 7 thumb 30 10 8 8
+shape      half53 index 25 35 middle 40 50 ring 45 55 little 45 55 thumb 25 25 20 20
+shape      chin53 index 50 60 middle 62 70 ring 68 75 little 72 78 thumb 20 35 30 30
+change     4806-4890  Eldreda    hands      fingers half53 comes 14 goes 20
+change     4870-4984  Eldreda    hands      fingers low53 comes 20 goes 12
+change     4806-4980  Dracaene   hands      fingers low53 comes 14 goes 12
+change     4884-4980  Lindverne  hands      fingers low53 comes 14 goes 12
+change     4806-4978  Eldreda,Dracaene right-hand bend back 60 in 10 thumb 0 comes 14 goes 10
+change     4886-4980  Lindverne  right-hand bend back 60 in 10 thumb 0 comes 14 goes 10
+change     4806-5024  Eldreda,Dracaene left-hand bend back 60 in 10 thumb 0 comes 14 goes 10
+change     4886-5018  Lindverne  left-hand  bend back 60 in 10 thumb 0 comes 14 goes 10
+# The two wings: folded to the palm as the arm goes over the head, bent back as it presses out and down.
+change     4972-5074  all        hands      fingers wing comes 12 goes 10
+change     4972-5004  Eldreda,Dracaene right-hand bend palm 48 comes 12 goes 10
+change     4976-5010  Lindverne  right-hand bend palm 48 comes 12 goes 10
+change     4994-5076  Eldreda,Dracaene right-hand bend back 62 in 8 thumb 0 comes 12 goes 10
+change     5000-5082  Lindverne  right-hand bend back 62 in 8 thumb 0 comes 12 goes 10
+change     5018-5044  Eldreda,Dracaene left-hand bend palm 48 comes 10 goes 10
+change     5010-5038  Lindverne  left-hand  bend palm 48 comes 10 goes 10
+change     5034-5076  Eldreda,Dracaene left-hand bend back 62 in 8 thumb 0 comes 10 goes 10
+change     5028-5082  Lindverne  left-hand  bend back 62 in 8 thumb 0 comes 10 goes 10
+# The blossom: palms up and out; then the fingers close and the fists lie on the wrists, bent outwards.
+change     5070-5112  all        hands      fingers fan comes 12 goes 14
+change     5072-5112  all        hands      bend back 40 little 22 in 80 comes 12 goes 12
+change     5098-5175  all        hands      fingers chin53 comes 14 goes 15
+change     5098-5175  all        hands      bend back 74 in 0 thumb 0 comes 14 goes 16
+change     4820-4884  Lindverne  hands      fingers chin53 comes 16 goes 14
+change     4820-4886  Lindverne  hands      bend back 74 in 0 thumb 0 comes 16 goes 16
+# Faces: chins up. The camera of the video stood low, and they look over it to the audience.
+change     4806-4890  Eldreda    head       look audience up 6 comes 14 goes 20
+change     4880-4964  Eldreda    head       turn -26 own-left comes 20 goes 18
+change     4950-4992  Eldreda    head       look audience comes 14 goes 10
+change     4806-4926  Dracaene   head       look audience left 24 up 14 comes 14 goes 34
+change     4890-4990  Dracaene   head       look audience up 4 comes 30 goes 10
+change     4830-4884  Lindverne  head       look audience up 4 comes 14 goes 16
+change     4868-4934  Lindverne  head       turn -26 own-left comes 14 goes 16
+change     4868-4934  Lindverne  head       turn -16 up comes 14 goes 16
+change     4918-4994  Lindverne  head       look audience up 12 comes 20 goes 10
+change     4980-5024  all        head       look right-hand up 8 comes 10 goes 14
+change     5012-5174  all        head       look audience up 5 comes 14 goes 14
+# The chest answers the hips, the ways of the hands bow, and the hands hang back on them.
+change     4862-5072  all        chest,head,arms counter tilt 0.4 turn 1.4 comes 20 goes 16
+change     4960-5108  all        arms       curve 0.17 comes 12 goes 12
+change     4966-5076  all        hands      drag 9 comes 10 goes 10
+# No small ripples, and breath in the holds. # joins
+change     4806-5175  all        hips,chest,head,arms steady 0.01 2 comes 16 goes 16
+change     4806-5175  all        legs       steady 0 3 comes 16 goes 16
+change     4806-5174  Eldreda    hips,chest,head,arms life MC_Idle_Loop 0 elbows 2 by 0.8 comes 20 goes 20
+change     4806-5174  Lindverne  hips,chest,head,arms life MC_Idle_Loop 80 elbows 2 by 0.8 comes 20 goes 20
+change     4806-5174  Dracaene   hips,chest,head,arms life MC_Idle_Loop 160 elbows 2 by 0.8 comes 20 goes 20
 # ---- end of bars 53 to 56 ----
 
 # Chorus 2 goes like chorus 1: the choreography is the same, and chorus 1 was read more surely. What is wished for chorus 1 does not
