@@ -3,7 +3,7 @@
  * Out:    these, and ours beside them
  * Test:   tests/5_play/test_hall_files.c
  *
- * Every number here is part of the design that the owner accepted on 29 December 2026. */
+ * Every number here is part of the design that the owner accepted on 29 December 2026; that the two lamps from behind are not mirrored was decided on the same day. */
 #include "hall_lamps.h"
 
 static const float PI = 3.14159265f;
@@ -31,8 +31,8 @@ static void put_on_the_dancers(struct hall_list *lamps)
     const float3 middle = { 0, 1, 0 }, higher = { 0, 1.2f, 0 };
     put(lamps, (float3){ 9, 13, 17 }, &(struct cone){ middle, 32, 0.6f }, WHITE, 26000, 0.8f, false);    /* the key light; mirrored it would be a white blob on the floor */
     put(lamps, (float3){ -11, 9, 16 }, &(struct cone){ middle, 36, 0.8f }, COLD, 9000, 1.2f, false);
-    put(lamps, (float3){ 9, 11, -13 }, &(struct cone){ higher, 26, 0.4f }, PINK, 40000, 0.4f, true);    /* these two from behind */
-    put(lamps, (float3){ -9, 11, -13 }, &(struct cone){ higher, 26, 0.4f }, CYAN, 32000, 0.4f, true);
+    put(lamps, (float3){ 9, 11, -13 }, &(struct cone){ higher, 26, 0.4f }, PINK, 40000, 0.4f, false);    /* these two from behind. Mirrored they would be two white blobs in front, seen from where the camera starts */
+    put(lamps, (float3){ -9, 11, -13 }, &(struct cone){ higher, 26, 0.4f }, CYAN, 32000, 0.4f, false);
 }
 
 static void put_the_games(struct hall_list *lamps, const struct hall_rig *rig)

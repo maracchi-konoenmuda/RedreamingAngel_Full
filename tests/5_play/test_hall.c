@@ -102,6 +102,20 @@ static void where_things_are(const wchar_t *data)
     check(c[1] > other[1] + 40, "the game's spotlight lights the floor below it, and not the other side");
 }
 
+/* The two strong lamps from behind stand at 9 m to each side, 11 m up and 13 m back. A smooth floor would show them where a mirror does. */
+static void no_white_blobs(const wchar_t *data)
+{
+    show("hall-mirrored", data, SMALL "0 key H\n0 key F8\n0 lens 0 1.7 8 0 0 5 70 0\n2 picture smooth\n2 write\n");
+    struct picture p = open_picture("smooth");
+    const struct seen_camera c = camera_written(0);
+    for (int side = -1; side <= 1; side += 2) {
+        const double lamp[3] = { side * 9.0, 11, -13 }, way = lamp[1] / (lamp[1] + c.eye[1]);
+        double color[3];
+        color_at(&p, (double[]){ lamp[0] + way * (c.eye[0] - lamp[0]), 0, lamp[2] + way * (c.eye[2] - lamp[2]) }, 0, color);
+        check(color[0] < 200 || color[1] < 200 || color[2] < 200, "the lamps from behind are not seen as white blobs in the floor");
+    }
+}
+
 static void becomes_clean(const wchar_t *data)
 {
     char script[1024];
@@ -179,6 +193,7 @@ int main(void)
     }
     there_and_back(data);
     where_things_are(data);
+    no_white_blobs(data);
     becomes_clean(data);
     what_lies_over_it(data);
     own_pattern(data);
