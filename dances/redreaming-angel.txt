@@ -1212,8 +1212,8 @@ change     2706-2754  Dracaene   right-arm  place down 0.22 front 0.10 comes 16 
 change     2704-2756  Dracaene   right-arm  steady 0.05 4 comes 12 goes 10
 # Dracaene's left elbow does not fly up as she passes behind: the hand trails low behind her.
 change     2782-2806  Dracaene   left-arm   place down 0.07 back 0.15 comes 12 goes 12
-# As she walks across her left arm keeps clear of her side.
-change     2792-2844  Eldreda    left-arm   place down 0.02 right 0.035 front 0.03 comes 16 goes 16
+# From the last strut on, and as she walks across, her left arm keeps clear of her side.
+change     2738-2844  Eldreda    left-arm   place down 0.02 right 0.035 front 0.03 comes 13 goes 16
 change     2736-2760  Dracaene   left-arm   place down 0.09 comes 10 goes 12
 # The arm that points swings up at full length, past the cheek and not across the face; the shoulder goes up with it.
 change     2866-2908  Eldreda    right-arm  place up 0.09 own-right 0.07 comes 18 goes 14
