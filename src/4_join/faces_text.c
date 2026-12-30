@@ -117,6 +117,14 @@ static bool take_clip(const char **said)
     char of[CLIP_ROOM];
     return all.clip_count++ < MOST_CLIPS_ELSEWHERE && name(said, of) && (c->dancer = dance_changes_dancer(dance, of)) >= 0 && name(said, c->clip) && file_name(said, c->file);
 }
+/* How much of the words is sung, 1 if no number stands there: by the dancer below whom it is said, or by all if none is named yet. */
+static bool take_words(const char **said)
+{
+    double much = 1;
+    if (**said && (!number(said, &much) || !(much >= 0 && much <= 1))) return false;
+    for (int i = 0; i < MOST_DANCERS; i++) if (!who || who == &part->of[i]) part->of[i].words = much;
+    return true;
+}
 static bool take_eyes(const char **said, enum eyes_do what)
 {
     do {                                                     /* as many blinks as there is room for in a line */
@@ -171,7 +179,7 @@ static bool of_part(const char *word, const char **said, bool *known)
     if (!strcmp(word, "into-after")) return whole(said, &part->into_after) && part->into_after > 0;
     if (!strcmp(word, "around")) return whole(said, &part->around) && part->around >= 0;
     if (!strcmp(word, "lids")) return number(said, &part->lids);
-    if (!strcmp(word, "words")) return part->words = true;
+    if (!strcmp(word, "words")) return take_words(said);
     if (!strcmp(word, "game")) return moment(said, &part->game_from) && number(said, &part->game_takes) && part->game_takes > 0;
     return who ? of_dancer(word, said, known) : (*known = false);
 }
