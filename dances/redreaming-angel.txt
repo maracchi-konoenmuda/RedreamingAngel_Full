@@ -1211,7 +1211,6 @@ change     3744-3784  Eldreda    right-arm  place right 0.07 down 0.06 front 0.1
 # The left hand rests at the back of the waist while she aims; the video hides it behind her, and the reading had it wave about there.
 change     3684-3776  Dracaene   left-arm   take 3684-3776 from Eldreda comes 16 goes 20
 # The finger guns roll before the left shoulder, up at the chin and an open arm's length before her.
-change     3748-3786  Lindverne  left-arm   take 3748-3786 from Eldreda comes 8 goes 10
 change     3778-3864  Eldreda    right-arm  turn 8 own-front comes 10 goes 12
 change     3774-3864  Eldreda    arms       place up 0.075 right 0.04 front 0.03 comes 14 goes 12
 change     3774-3864  Lindverne  right-arm  place up 0.075 right 0.03 comes 14 goes 12
@@ -1566,7 +1565,7 @@ change     4181-4206  Lindverne  right-arm  place front 0.06 comes 11 goes 12
 change     4226-4266  Eldreda    right-arm  place right 0.08 down 0.05 comes 14 goes 17
 change     4244-4276  Dracaene   left-arm   place left 0.05 down 0.08 comes 13 goes 14
 # Lindverne's upper arms keep clear of her as she folds the hands.
-change     4256-4292  Lindverne  arms       place front 0.05 comes 11 goes 13
+change     4256-4292  Lindverne  arms       place front 0.06 comes 11 goes 13
 # ---- end of bars 41 to 44 ----
 
 # ---- Chorus 1, bars 45 to 48, frames 4068 to 4436 ----
