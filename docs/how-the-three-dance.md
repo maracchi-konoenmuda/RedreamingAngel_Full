@@ -2,7 +2,7 @@
 
 What the owner has settled about the dance, for whoever changes a movement or judges one. Each line holds for every section unless it names frames; the frames are where it was settled, to be looked at as an example. How to get there and how to check it: the ten rules of [ADR 0011](adr/0011-held-against-the-dancer-before-the-owner-sees-it.md).
 
-A new word of the owner's goes in here in the same commit as the change it asked for: as a line of its own, or by altering the line that it corrects. What `check.exe` can measure becomes a limit there, and its line here goes.
+A new word of the owner's goes in here in the same commit as the change it asked for: as a line of its own, or by altering the line that it corrects. What `check.exe` can measure becomes a limit there, and its line here goes: quiet knees, legs as close together, hips as high and faces turned as the dancer's stand in [`src/6_check/`](../src/6_check/README.md).
 
 ## Who is who in the video
 
@@ -47,13 +47,11 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - A step to the side is one motion: the foot turns out, slides and lands; the knees come over it, the pelvis closes in and the body with it, in one arc.
 - The free foot stays on the floor and is drawn in slowly to the heel of the other one.
 - A foot turned out is turned from the hip for the most part, so that the ankle bends as an ankle can (`check.exe` holds it to that).
-- The knee of the standing leg stays quiet while the other leg closes.
 - The line from hip over knee to ankle sags inwards as the dancer's does.
-- Knees and feet are as close together as the dancer's (lunge at 2007, Lindverne at 2459).
 
 ## Eyes and faces
 
-- Eyes and head go where the dancer looks. They rest with the face, and not at the audience by habit.
+- Eyes go where the dancer looks, and not to the audience by habit. The check knows only which way her face is turned, so look at the picture for the eyes, and for up and down.
 - Where two look at each other their eyes truly meet, close-ups will come: Eldreda and Lindverne at 365.
 - Faces change within a mood, one growing out of another, from the game's own faces. Blinks come about every three seconds.
 - **Lips stay closed for Eldreda and Dracaene.** More feeling comes from eyes, brows and the corners of the mouth.
