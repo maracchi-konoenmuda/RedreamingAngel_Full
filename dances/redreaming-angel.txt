@@ -1283,11 +1283,12 @@ change     4896-5102  Lindverne  body       place left 0.10 front 0.08 comes 60 
 change     4862-4990  Eldreda,Dracaene hips   steady 0.05 0 level comes 16 goes 16
 # Lindverne's long step to the side ends nearer, or her hips would sink between the feet.
 # The free foot is drawn in on its toe, and lifts only behind the other calf; the hips go over the left foot.
-change     4896-4950  Lindverne  right-leg  earlier 4 at 4916
-change     4900-4938  Lindverne  right-leg  place right 0.24 comes 14 goes 20
+change     4902-4942  Lindverne  right-leg  place right 0.20 back 0.12 comes 21 goes 18
 change     4902-4934  Lindverne  right-leg  place down 0.13 comes 14 goes 14
 change     4904-4938  Lindverne  hips       place right 0.05 comes 16 goes 18
-change     4870-4924  Lindverne  hips       place up 0.09 comes 20 goes 26
+change     4870-4924  Lindverne  hips       place up 0.12 comes 20 goes 26
+# Her chest stays in half profile while the leg glides in.
+change     4896-4936  Lindverne  chest      turn 16 up comes 12 goes 16
 change     4932-4982  Lindverne  hips       place up 0.04 comes 18 goes 18
 # Dracaene's left foot rests on its toes, close behind the right one.
 change     4807-4824  Dracaene   left-leg   step 4808-4823 up 0.012
@@ -1308,12 +1309,12 @@ change     5142-5154  Eldreda  right-leg step 5143-5153 up 0.02
 change     5125-5153  Eldreda  right-leg place own-right 0.10 comes 10 goes 10
 change     5125-5151  Eldreda  feet roll heel 30 in 34 comes 9 goes 11
 change     5125-5137  Lindverne  left-leg step 5126-5136 up 0.015
-change     5139-5151  Lindverne  left-leg step 5140-5150 up 0.02
-change     5125-5150  Lindverne  left-leg place own-left 0.09 comes 10 goes 10
+change     5136-5147  Lindverne  left-leg step 5137-5146 up 0.02
+change     5125-5146  Lindverne  left-leg place own-left 0.09 comes 10 goes 9
 change     5125-5137  Lindverne  right-leg step 5126-5136 up 0.015
-change     5142-5154  Lindverne  right-leg step 5143-5153 up 0.02
-change     5125-5153  Lindverne  right-leg place own-right 0.09 comes 10 goes 10
-change     5125-5151  Lindverne  feet roll heel 30 in 34 comes 9 goes 11
+change     5137-5148  Lindverne  right-leg step 5138-5147 up 0.02
+change     5125-5147  Lindverne  right-leg place own-right 0.09 comes 10 goes 9
+change     5125-5147  Lindverne  feet roll heel 30 in 34 comes 9 goes 10
 change     5117-5129  Dracaene  left-leg step 5118-5128 up 0.012
 change     5138-5150  Dracaene  left-leg step 5139-5149 up 0.012
 change     5117-5149  Dracaene  left-leg place own-left 0.075 comes 10 goes 10
@@ -1323,18 +1324,21 @@ change     5117-5152  Dracaene  right-leg place own-right 0.075 comes 10 goes 10
 change     5117-5152  Dracaene  feet roll heel 30 in 34 comes 9 goes 11
 change     5123-5146  Dracaene  hips place down 0.018 comes 5 goes 10
 # The balls of the feet slide close to the floor, they are not lifted off it.
-change     5126-5136  Eldreda,Lindverne legs place down 0.03 comes 5 goes 5
-change     5140-5150  Eldreda,Lindverne left-leg place down 0.032 comes 5 goes 5
-change     5143-5153  Eldreda,Lindverne right-leg place down 0.032 comes 5 goes 5
+change     5125-5137  Eldreda    legs place down 0.075 comes 6 goes 6
+change     5126-5136  Lindverne  legs place down 0.03 comes 5 goes 5
+change     5140-5150  Eldreda    left-leg place down 0.032 comes 5 goes 5
+change     5143-5153  Eldreda    right-leg place down 0.032 comes 5 goes 5
+change     5137-5146  Lindverne  left-leg place down 0.032 comes 4 goes 4
+change     5138-5147  Lindverne  right-leg place down 0.032 comes 4 goes 4
 # The weight comes off the feet as the heels go out, so that the knees do not fold.
 change     5119-5127  Dracaene  hips place up 0.007 comes 4 goes 4
-change     5126-5133  Eldreda,Lindverne  hips place up 0.018 comes 3 goes 4
+change     5126-5133  Lindverne  hips place up 0.018 comes 3 goes 4
 # Eldreda steps to the front and not aside.
-change     5058-5135  Eldreda    right-leg  place own-left 0.13 own-front 0.15 comes 12 goes 8
+change     5058-5135  Eldreda    right-leg  place own-left 0.10 own-front 0.15 comes 12 goes 8
 # Her free foot comes up behind her, and does not swing aside.
 change     5082-5114  Eldreda    left-leg   place own-right 0.10 own-back 0.08 comes 14 goes 12
-change     5098-5135  Eldreda    left-leg   place own-left 0.07 own-front 0.07 comes 12 goes 8
-change     5080-5137  Eldreda    hips       place right 0.05 front 0.05 comes 16 goes 14
+change     5098-5135  Eldreda    left-leg   place own-left 0.01 own-front 0.07 comes 12 goes 8
+change     5080-5137  Eldreda    hips       place right 0.07 front 0.05 comes 16 goes 14
 # Into Drop 1. The game's clip lets the hands sink to the hips and swing up again; the dancers keep them under the chin through the twist and the dip.
 change     5128-5175  all        chest,head,arms take 5110-5143 comes 14 goes 14
 change     5150-5175  all        right-leg  time 5163-5173 to 5166-5174
@@ -1352,8 +1356,8 @@ change     5072-5108  Eldreda    arms       turn -24 left comes 12 goes 15
 change     5074-5108  Eldreda    left-arm   place own-left 0.04 comes 12 goes 15
 change     5074-5108  Eldreda    right-arm  place own-right 0.05 comes 12 goes 15
 change     5074-5110  Dracaene   arms       turn -26 left comes 14 goes 16
-change     5074-5108  Dracaene   left-arm   place own-left 0.04 comes 14 goes 14
-change     5074-5108  Dracaene   right-arm  place own-right 0.03 comes 14 goes 14
+change     5074-5114  Dracaene   left-arm   place own-left 0.085 comes 14 goes 12
+change     5074-5114  Dracaene   right-arm  place own-right 0.08 comes 14 goes 12
 change     5074-5108  Lindverne  left-arm   place own-left 0.16 front 0.10 comes 12 goes 16
 change     5082-5110  Lindverne  left-arm   place own-left 0.06 up 0.12 comes 10 goes 14
 change     5074-5108  Lindverne  right-arm  place own-right 0.03 front 0.12 comes 12 goes 16
