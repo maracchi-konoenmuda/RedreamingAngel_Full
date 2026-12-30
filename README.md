@@ -120,7 +120,7 @@ puts right what no body can do, in all frames at once: a jump that is pulled bac
 
     .\build\wish.exe --open --text my.txt --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 
-stays open while somebody writes lines `change` in that text, and `.\build\wish.exe --text my.txt` says about a second later which frames go otherwise by now, or why a line cannot be. With `--solve` it finds the numbers of a line by the dancer in the video, and with `--pictures` it shows both on one sheet. More in [`src/2_wish/`](src/2_wish/README.md).
+stays open while somebody writes lines `change` in that text, and `.\build\wish.exe --text my.txt` says about a second later which frames go otherwise by now and what is worse than before, or why a line cannot be. With `--solve` it finds the numbers of a line by the dancer in the video, and with `--pictures` it shows both on one sheet. More in [`src/2_wish/`](src/2_wish/README.md).
 
 ## Getting arms out of the clothes
 
@@ -162,7 +162,7 @@ makes another outfit out of clothes that somebody made for her as a mod of the g
 
     .\build\check.exe "Verse 1"
 
-looks over that section and lists its faults with moment and dancer: arms in clothes, arms deeper in a chest than it can give way, soles in the floor, missing steps, sliding feet, swaying heads, feet that are bent too far, low shoulders, too little room between two, arms in another dancer, jumps, and, held against the video, wrong places, facing, sides, legs, stances, steps that are too short and joints that are far off. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
+looks over that section and lists its faults with moment and dancer: arms in clothes, arms deeper in a chest than it can give way, soles in the floor, missing steps, sliding feet, swaying heads, feet that are bent too far, low shoulders, too little room between two, arms in another dancer, jumps, eyes that stay aside, and, held against the video, wrong places, facing, sides, legs, stances, steps that are too short, joints that are far off or tremble, hips that brake, and knees, height, balance and faces that are not the dancer's. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
 
     .\build\check.exe "Verse 1" --dance <a new dance's text> --against dances\redreaming-angel.txt
 

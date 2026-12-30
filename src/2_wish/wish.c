@@ -6,8 +6,11 @@
  * The one that stays open and the one that is called talk by a named pipe, which nobody on another computer can open. A call is its words, one to a line; the answer is what it prints. */
 #include "at_work.h"
 #include "even.h"
+#include "memory.h"
 #include "numbers.h"
+#include "on_stage.h"
 #include "pictures.h"
+#include "steady.h"
 #include <windows.h>
 #include <locale.h>
 #include <omp.h>
@@ -20,6 +23,7 @@ enum { CALL_ROOM = 1 << 15, SAID_ROOM = 1 << 17 };           /* letters; bytes *
 static const DWORD WAITS = 60000;                            /* ms; so long a call waits for one before it */
 
 static struct at_work work;
+static struct steady *steady;
 static char said[SAID_ROOM];
 static size_t said_long;
 
@@ -89,6 +93,32 @@ static void say_others(void)
     say(any ? "\n" : "nothing goes otherwise\n");
 }
 
+/* How they go now, held against the dancers in the video by the check's own yardsticks. */
+static void open_steady(void)
+{
+    static struct vec built[MOST_DANCERS][ALL_JOINTS];
+    for (int i = 0; i < work.all.text->dancer_count; i++) on_stage_built(&work, i, built[i]);
+    steady = steady_open(work.all.text, work.all.data, (struct frames){ work.all.of.first + work.all.begins, work.all.of.last + work.all.begins }, built);
+}
+static void say_steady(void)
+{
+    static char says[SAID_ROOM / 2];
+    const double began = omp_get_wtime();
+    const size_t n = work.frames;
+    for (int i = 0; i < work.all.text->dancer_count; i++) {
+        struct vec *joints = room_for(n * ALL_JOINTS, sizeof *joints), *left = room_for(n, sizeof *left);
+        double *aside = room_for(n, sizeof *aside);
+        on_stage_joints(&work, i, &work.goes[i], 0, work.frames, joints);
+        on_stage_face(&work, i, &work.goes[i], 0, work.frames, left, aside);
+        steady_take(steady, i, &(struct on_view){ work.first, work.frames, joints, left, aside });
+        free(joints);
+        free(left);
+        free(aside);
+    }
+    steady_tell(steady, work.all.text, says, sizeof says);
+    say("%sthis look took %.0f ms\n", says, (omp_get_wtime() - began) * 1000);
+}
+
 /* Finds the numbers of the lines in question and puts these behind the others that are tried, so that all that follows shows them. */
 static bool solve(struct call *c, char *why)
 {
@@ -123,6 +153,7 @@ static bool answer(wchar_t *words, bool *closes)
     if (!right) say("%s\n", why);
     say_others();
     say("the lines took %.0f ms, the weight %.0f ms\n", work.took_lines * 1000, work.took_weight * 1000);
+    say_steady();
     if (c.pictures.path) {
         char says[REASON_ROOM] = "";
         const double began = omp_get_wtime();
@@ -228,6 +259,9 @@ int wmain(int count, wchar_t **word)
     if (!opens) return call(name, left, rest);
     if (!at_work_open(&work, &words, text, why)) { printf("%s\n", why); if (!work.is) return 1; }
     printf("open; the lines took %.1f s, the weight %.1f s\n", work.took_lines, work.took_weight);
+    open_steady();
+    say_steady();
+    printf("%s", said);
     fflush(stdout);
     return stay_open(name);                                  /* what is open goes with the program */
 }

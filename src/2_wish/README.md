@@ -35,6 +35,12 @@ It is quick because it works out only what a new wording touches:
 - Hair, cloth, and arms in clothes are as they were in the dance that was carried over: they are only right in what `make.exe` makes. The outfit is the default one.
 - They need the graphics card and ffmpeg.
 
+**What is new of how they move** it says at each call, by nine of the checks of [`src/6_check/`](../6_check/README.md): joints that tremble, hands and heads that go to and fro, hips that brake, knees on which she stands, how high her hips are, her body over her feet, legs apart, and where face and eyes go.
+
+- It compares with how it was when it was opened. `NEW` is what was not there then, or is clearly worse; `gone` is what was; the rest is only counted. So whatever a line does wrong is said with that line, before anybody looks.
+- Where the dancer in the video is hidden nothing can be said. These frames are told when it is opened.
+- All else that `check.exe` finds needs skin and clothes, and comes with `make.exe`.
+
 If other lines than `change` and `shape` were changed since the dance was carried over, it says so and does not open; changed while it is open, the call is refused. What the text says is accepted stays as it is, and if that is changed meanwhile, it has to be opened again.
 
 | File | What it does |
@@ -45,6 +51,7 @@ If other lines than `change` and `shape` were changed since the dance was carrie
 | `filmed.c` | has ffmpeg fetch the frames of the video beside the other work, and keeps them |
 | `numbers.c` | finds the numbers of lines that bring her nearest to the dancer in the video |
 | `beside.c` | how far each joint of hers is off the dancer's, by the yardstick of [`src/6_check/`](../6_check/README.md) |
+| `steady.c` | what is new of how they move and hold themselves, by the checks of [`src/6_check/`](../6_check/README.md) |
 | `on_stage.c` | where the joints of one of the three are on the stage, and which way her face looks |
 | `arms_in.c` | how deep her arms are in her as she is drawn, in very many poses at once |
 | `at_work.c` | the stretch of the dance that is worked on, and what of it goes otherwise after the text was changed |

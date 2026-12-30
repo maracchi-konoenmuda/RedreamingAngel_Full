@@ -15,7 +15,7 @@ static const double SECTION_BEGINS = 4.5;
 
 enum joint { J_HIPS, J_SPINE1, J_SPINE2, J_CHEST, J_NECK1, J_NECK2, J_HEAD, J_SHOULDER, J_ARM, J_FOREARM, J_HAND, J_LEG, J_SHIN, J_FOOT, J_BALL, J_TIPS, J_LEFT_END,
              J_RIGHT = J_LEFT_END - J_SHOULDER, JOINTS = J_LEFT_END + J_RIGHT };
-static const char *const JOINT_NAMES[J_LEFT_END] = { "Hips", "Spine1", "Spine2", "Chest", "Neck1", "Neck2", "Head", "Shoulder", "Arm", "ForeArm", "Hand", "Leg", "Shin", "Foot", "ToeBase", "ToeEnd" };
+static const char *JOINT_NAMES[J_LEFT_END] = { "Hips", "Spine1", "Spine2", "Chest", "Neck1", "Neck2", "Head", "Shoulder", "Arm", "ForeArm", "Hand", "Leg", "Shin", "Foot", "ToeBase", "ToeEnd" };
 struct dancing { struct place at[JOINTS]; struct turn turned[JOINTS]; };    /* turned: from a figure that stands with its arms held out */
 
 static struct changes {                                      /* all 0: nothing is */

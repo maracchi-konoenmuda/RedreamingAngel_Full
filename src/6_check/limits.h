@@ -97,7 +97,7 @@ enum { HELD_JOINT_COUNT = sizeof HELD_JOINTS / sizeof *HELD_JOINTS };
 
 /* Beyond the way from where it was 0.4 s before to where it is then, and less the dancer's. Dracaene's left knee as she closes the leg, of which the owner sent a recording, had 13 to 20 more; the
  * raised leg of Lindverne at 0:39, which was to rise "not glitching", 30 to 43. */
-static const struct limit TREMBLES = { "Knees, elbows and ankles that bend to and fro where the dancer's do not, within 0.4 s", 12, "degrees", 1, .joins = NEVER };
+static const struct limit TREMBLES = { "Knees, elbows and ankles that bend to and fro where the dancer's do not, within 0.4 s", 12, "degrees", 1, .joins = NEVER, .worse = 3 };    /* the weight, worked out anew beside a change, moved one from 15.1 to 16.5 */
 
 /* The hand of Lindverne that crept on to the cheek after the dancer's had stopped had 7 more. In the accepted Pre-chorus 1 none has 5. */
 static const struct limit TWITCHES = { "Head and hands that go to and fro where the dancer's do not, within 0.4 s", 0.05, "cm", 100, .joins = NEVER };

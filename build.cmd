@@ -90,7 +90,10 @@ cl %FLAGS% /openmp /Isrc\shared /Isrc\2_change /Fobuild\obj\ /Fdbuild\obj\weigh.
 rem Whoever stays open for wishes carries out the changes and gives weight by the same code; two files are the commands of these and stay out.
 set "WISHES="
 for %%f in (src\2_change\*.c src\2_weigh\*.c) do if not "%%~nxf"=="change.c" if not "%%~nxf"=="weigh.c" call set "WISHES=%%WISHES%% %%f"
-cl %FLAGS% /openmp /Isrc\shared /Isrc\2_change /Isrc\2_weigh /Fobuild\obj\ /Fdbuild\obj\wish.pdb /Febuild\wish.exe src\2_wish\*.c %WISHES% src\6_check\held_against.c src\6_check\laid.c src\6_check\reading.c src\6_check\stands.c src\6_check\face.c src\shared\*.c ^
+rem It also asks the check about the joints that it has worked out itself, so of the check it takes all but what opens and measures dances.
+set "ASKED="
+for %%f in (all_held by_bearing by_herself by_steadiness compared face found held_against laid moved_by reading scene_ask stands stretches) do call set "ASKED=%%ASKED%% src\6_check\%%f.c"
+cl %FLAGS% /openmp /Isrc\shared /Isrc\2_change /Isrc\2_weigh /Fobuild\obj\ /Fdbuild\obj\wish.pdb /Febuild\wish.exe src\2_wish\*.c %WISHES% %ASKED% src\shared\*.c ^
    /link /INCREMENTAL:NO || exit /b 1
 
 cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\clear.pdb /Febuild\clear.exe src\3_clear\*.c src\shared\*.c ^
