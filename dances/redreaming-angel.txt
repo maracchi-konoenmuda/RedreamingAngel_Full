@@ -1710,7 +1710,9 @@ change     3299-3318  Eldreda    left-hand  palm back+down fingers left comes 10
 change     3299-3317  Dracaene   right-hand palm back+down fingers right+right+up comes 9 goes 9
 change     3299-3317  Dracaene   left-hand  palm back+down fingers left comes 9 goes 9
 # The chest answers the hips, the hands go in bows and hang behind; where a hand points or touches it does not drag.
-change     2966-3326  all        chest,head,arms counter turn 1.4 comes 20 goes 20
+change     2966-3326  Eldreda        chest,head,arms counter turn 1.5 comes 20 goes 20
+change     2966-3326  Lindverne        chest,head,arms counter turn 1.7 comes 20 goes 20
+change     2966-3326  Dracaene        chest,head,arms counter turn 1.4 comes 20 goes 20
 change     2966-3118  all                chest,head  size 1.6 about 3060 comes 20 goes 20
 change     3030-3326  all        arms       curve 0.17 comes 12 goes 12
 change     3034-3136  all        hands      drag 7 comes 12 goes 10
@@ -2064,7 +2066,9 @@ change     3618-3682  Dracaene   left-hand  palm own-back+down+own-right fingers
 # Eldreda's arms set off sooner.
 # Lindverne's right arm swings across long and level, the hand in line with it.
 # The chest answers the hips; the ways of the hands bow, and the hands hang back behind them, but where they point or are clasped.
-change 3330-3698 all chest,head,arms counter tilt -0.9 turn 1.35 comes 16 goes 14
+change 3330-3698 Eldreda chest,head,arms counter tilt -0.9 turn 1.7 comes 16 goes 14
+change 3330-3698 Lindverne chest,head,arms counter tilt -0.9 turn 1.7 comes 16 goes 14
+change 3330-3698 Dracaene chest,head,arms counter tilt -0.9 turn 1.35 comes 16 goes 14
 change     3330-3546  all        hands      drag 9 comes 12 goes 12
 change     3578-3626  all        hands      drag 9 comes 10 goes 10
 # Before she points, the hand goes up to the crown.
@@ -2333,7 +2337,9 @@ change     3753-3785  Lindverne  right-hand fingers index 56 66 comes 12 goes 12
 change     3978-4006  Dracaene   left-hand  palm back+left fingers down+down+left comes 11 goes 10
 change     3996-4012  Dracaene   right-hand palm back fingers right+up comes 8 goes 8
 # The chest answers the hips, the hands go in bows and hang behind; where a hand points or touches it does not drag.
-change     3704-4064  all        chest,head,arms counter turn 1.4 comes 20 goes 20
+change     3704-4064  Eldreda        chest,head,arms counter turn 1.5 comes 20 goes 20
+change     3704-4064  Lindverne        chest,head,arms counter turn 1.7 comes 20 goes 20
+change     3704-4064  Dracaene        chest,head,arms counter turn 1.4 comes 20 goes 20
 change     3768-4064  all        arms       curve 0.17 comes 12 goes 12
 change     3772-3874  all        hands      drag 7 comes 12 goes 10
 change     3904-4064  all        hands      drag 10 comes 12 goes 10
@@ -2564,7 +2570,9 @@ change     4226-4256  Dracaene   left-hand  palm own-front+up fingers own-left+d
 change     4238-4272  Dracaene   left-hand  palm up fingers own-front by 0.72 comes 14 goes 14
 change     4254-4290  Dracaene   right-hand palm up+own-back fingers own-front+up by 0.9 comes 16 goes 12
 change     4254-4290  Dracaene   left-hand  palm up+own-back fingers own-front+up by 0.9 comes 16 goes 12
-change     4068-4319 all        chest,head,arms counter turn 1.35 comes 16 goes 20
+change     4068-4319 Eldreda        chest,head,arms counter turn 1.7 comes 16 goes 20
+change     4068-4319 Lindverne        chest,head,arms counter turn 1.7 comes 16 goes 20
+change     4068-4319 Dracaene        chest,head,arms counter turn 1.35 comes 16 goes 20
 change     4068-4284  all        hands      drag 9 comes 12 goes 12
 # ---- end of bars 41 to 44 ----
 
@@ -2672,8 +2680,8 @@ change     4431-4450 Dracaene   hands      bend back 14 out 50 thumb 0 comes 9 g
 change     4386-4418 Dracaene   hands      fingers flat48 comes 12 goes 8
 change     4406-4448 Dracaene   hands      fingers give48 comes 12 goes 8
 # Chest against hips, hands that hang back.
-change     4300-4470 Eldreda    chest,head,arms counter tilt 0.3 turn 1.2 comes 20 goes 20
-change     4300-4470 Lindverne  chest,head,arms counter tilt 0.3 turn 1.2 comes 20 goes 20
+change     4300-4470 Eldreda    chest,head,arms counter tilt 0.3 turn 1.7 comes 20 goes 20
+change     4300-4470 Lindverne  chest,head,arms counter tilt 0.3 turn 1.35 comes 20 goes 20
 change     4300-4436 Dracaene   chest,head,arms counter tilt 0.3 turn 1.2 comes 20 goes 14
 change     4390-4446 Dracaene   hands      drag 9 comes 10 goes 9
 # Eyes: the audience, but for Lindverne while she dreams.
@@ -3141,7 +3149,11 @@ change     2940-2982  Dracaene   head       turn 1 up by 0
 change     4417-4459  Dracaene   head       turn 1 up by 0
 # No small ripples; the hops of bars 37 to 40 and 45 to 47 keep their quick legs. In the hops of bars 33 to 36 only the finest shake goes, or the heads would stand still.
 change     2592-2968  all        hips,chest,head,arms steady 0.01 2 comes 16 goes 14
-change     3128-5175  all        hips,chest,head,arms steady 0.01 2 comes 14 goes 14
+change     3128-4470  Eldreda,Lindverne hips,chest,head steady 0.01 0.4 comes 14 goes 14
+change     3128-3862  Dracaene   hips,chest,head steady 0.01 0.4 comes 14 goes 14
+change     3848-4470  Dracaene   hips,chest,head steady 0.01 2 comes 14 goes 14
+change     3128-4470  all        arms       steady 0.01 2 comes 14 goes 14
+change     4456-5175  all        hips,chest,head,arms steady 0.01 2 comes 14 goes 14
 change     2954-3142  all        hips,chest,head,arms steady 0.01 0.4 comes 14 goes 14
 change     2592-3340  all        legs       steady 0 3 comes 16 goes 14
 change     4300-5175  all        legs       steady 0 3 comes 20 goes 14
@@ -3326,9 +3338,9 @@ change     4918-4949  Dracaene   left-leg   turn 3 up comes 7 goes 8
 change     2592-2954  Eldreda,Lindverne hips  bounce 1.3 comes 20 goes 12
 change     2592-2954  Dracaene   hips       bounce 1.6 comes 20 goes 12
 change     2954-3144  Eldreda    hips,legs  bounce 1.65 hop 1.2 comes 14 goes 16
-change     3172-3328  Eldreda    hips       bounce 1.4 comes 14 goes 12
+change     3172-3328  Eldreda    hips       bounce 1.89 comes 14 goes 12
 change     2954-3144  Lindverne  hips,legs  bounce 1.8 hop 1.2 comes 14 goes 16
-change     3172-3328  Lindverne  hips       bounce 1.4 comes 14 goes 12
+change     3172-3328  Lindverne  hips       bounce 2.03 comes 14 goes 12
 change     2954-3144  Dracaene   hips,legs  bounce 1.85 hop 1.2 comes 14 goes 16
 change     3172-3328  Dracaene   hips       bounce 1.8 comes 14 goes 12
 change     3041-3063  Dracaene           right-leg   place up 0.04 right 0.07 front 0.06 comes 11 goes 11
@@ -3338,24 +3350,26 @@ change     3086-3108  Dracaene           right-leg   place up 0.04 right 0.05 fr
 change     3098-3142  Dracaene           right-leg   place right 0.06 front 0.05 comes 18 goes 18
 change     3110-3134  Dracaene           right-leg   place up 0.03 front 0.06 comes 11 goes 11
 change     3041-3061  Lindverne          right-leg   place right 0.04 up 0.02 front 0.01 comes 10 goes 10
-change     3328-3456  Eldreda hips,legs bounce 1.2 hop 0.6 comes 26 goes 14
-change     3328-3456  Lindverne hips,legs bounce 1.6 hop 1 comes 26 goes 14
+change     3328-3456  Eldreda hips,legs bounce 1.45 hop 0.6 comes 26 goes 14
+change     3328-3456  Lindverne hips,legs bounce 1.8 hop 1 comes 26 goes 14
 change     3328-3456  Dracaene hips,legs bounce 1.35 hop 0.6 comes 26 goes 14
-change     3456-3692  Eldreda,Lindverne hips  bounce 2.3 comes 10 goes 10
+change     3456-3692  Eldreda hips  bounce 3.10 comes 18 goes 10
+change     3456-3692  Lindverne hips  bounce 3.33 comes 10 goes 10
 change     3456-3692  Dracaene   hips,legs  bounce 3.2 hop 0.7 comes 14 goes 10
 change     3692-3789  Eldreda    hips,legs  bounce 2.4 hop 1.0 comes 14 goes 18
 change     3789-3882  Eldreda    hips,legs  bounce 1.3 hop 0.9 comes 8 goes 16
-change     3882-4066  Eldreda    hips       bounce 1.6 comes 14 goes 12
+change     3882-4066  Eldreda    hips       bounce 2.16 comes 14 goes 12
 change     3692-3785  Lindverne  hips,legs  bounce 2.15 hop 1.0 comes 14 goes 14
 change     3785-3882  Lindverne  hips,legs  bounce 1.5 hop 0.9 comes 8 goes 16
-change     3882-4066  Lindverne  hips       bounce 1.5 comes 14 goes 12
+change     3882-4066  Lindverne  hips       bounce 2.17 comes 14 goes 12
 change     3692-3778  Dracaene   hips,legs  bounce 2.4 hop 0.95 comes 14 goes 14
 change     3764-3882  Dracaene   hips,legs  bounce 1.25 hop 0.9 comes 14 goes 16
 change     3882-4066  Dracaene   hips       bounce 2.4 comes 14 goes 12
 change     4066-4194  Eldreda    hips,legs  bounce 1.45 hop 0.9 comes 14 goes 10
-change     4066-4194  Lindverne  hips,legs  bounce 1.75 hop 0.9 comes 14 goes 10
-change     4066-4194  Dracaene   hips,legs  bounce 1.9 hop 0.85 comes 14 goes 10
-change     4194-4440 Eldreda,Lindverne hips       bounce 2.3 comes 10 goes 14
+change     4066-4194  Lindverne  hips,legs  bounce 1.8 hop 0.9 comes 14 goes 10
+change     4066-4194  Dracaene   hips,legs  bounce 1.9 hop 0.85 comes 14 goes 16
+change     4194-4440 Eldreda hips       bounce 3.10 comes 18 goes 14
+change     4194-4440 Lindverne hips       bounce 3.33 comes 10 goes 14
 change     4095-4116  Eldreda    left-leg   place up 0.05 comes 10 goes 11
 change     4120-4143  Eldreda    left-leg   place up 0.04 comes 9 goes 14
 change     4194-4440  Dracaene   hips,legs  bounce 3.2 hop 0.7 comes 14 goes 14
@@ -3370,6 +3384,8 @@ change     4900-5110  Dracaene   hips       bounce 1.5 comes 14 goes 20
 change     2592-5174  Eldreda    hips,chest,head,arms life MC_Idle_Loop 0 elbows 2 by 0.8 comes 40 goes 20
 change     2592-5174  Lindverne  hips,chest,head,arms life MC_Idle_Loop 80 elbows 2 by 0.8 comes 40 goes 20
 change     2592-5174  Dracaene   hips,chest,head,arms life MC_Idle_Loop 160 elbows 2 by 0.8 comes 40 goes 20
+# No knee starts or stops bending within a frame: in the hops and running steps they did by up to 16 degrees, the animators' in Drop 1 by less than 4.
+change     2592-5175  all        legs       soft-knees 4.5 comes 10 goes 10
 change     3540-3594  Eldreda,Lindverne arms meet palm palm own-right 0.04 comes 16 goes 11
 change     3540-3586  Dracaene   arms       meet palm palm own-right 0.04 comes 16 goes 9
 # Bars 37 to 40:
@@ -3629,7 +3645,7 @@ foot          2955-2960 left stands
 reach         2560-2614 left cheek
 reach         2560-2614 right cheek
 reach         2862-2960 left hip
-hangs         Lindverne_Skirt       ring    16  0.85  0.8  22  0.012
+hangs         Lindverne_Skirt       ring    16  0.85  0.8  22  0.032
 hangs         Lindverne_HairD       long    15  0.6   0.6  24  0
 hangs         Lindverne_HairU       long    13  0.75  1.5  14  0
 hangs         Lindverne_HairF       strand  30  0.95  1.5  21  0
