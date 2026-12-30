@@ -31,7 +31,7 @@ By the ten rules of [ADR 0011](../adr/0011-held-against-the-dancer-before-the-ow
 
 - Knees, hips over the feet, facing of head and chest, and spread of the feet were held against the dancer's by numbers, and what differs was mended or is told.
 - No knee or elbow bends to and fro where the dancer's does not.
-- `check.exe` finds nothing new against the version before.
+- `build\check.exe <section> --against <text of the accepted dance> --dance <text of yours>` ends with 0: nothing is new. What is new was mended, or is told to the owner with the result. `make.exe` asks for it by itself, against the dance that it was given; if that was not the accepted one, ask again.
 - You looked at each part of the body once, from the front and from the side.
 
 ## Building and testing

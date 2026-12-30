@@ -164,6 +164,10 @@ makes another outfit out of clothes that somebody made for her as a mod of the g
 
 looks over that section and lists its faults with moment and dancer: arms in clothes, arms deeper in a chest than it can give way, soles in the floor, missing steps, sliding feet, swaying heads, feet that are bent too far, low shoulders, too little room between two, arms in another dancer, jumps, and, held against the video, wrong places, facing, sides, legs, stances, steps that are too short and joints that are far off. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
 
+    .\build\check.exe "Verse 1" --dance <a new dance's text> --against dances\redreaming-angel.txt
+
+tells only what is new against another dance, such as the accepted one.
+
     .\build\check.exe Intro --at 120,300,0:06.5 --pictures build\intro
 
 also holds these moments against the video: a table, and for each the floor from above and our joints over the video's picture.
