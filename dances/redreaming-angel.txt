@@ -3722,6 +3722,9 @@ kept-off      Lindverne_Hair*      Bip*?Neck          -0.000 0.000 -0.000  -0.06
 goes-together Lindverne_Hair* 4
 turns-at-most *_Wis_L_Hair*        24
 turns-at-most *_Wis_R_Hair*        24
+# One lock of the back rolled up over her left shoulder like a hook as she turned (3672-3688).
+turns-at-most *_Wis_BL_Hair_10       20
+turns-at-most *_Wis_BL_Hair_11       20
 # While she stands still in the Intro and in Verse 1 her hair and ornaments flow as in the idle clip that the game has for her, and hang by the lines above again as she dances.
 sways         MC_Idle_Loop 80 0-330 by 1 comes 0 goes 60
 sways         MC_Idle_Loop 80 570-1255 by 0.7 comes 40 goes 40
