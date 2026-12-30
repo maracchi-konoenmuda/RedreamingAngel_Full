@@ -244,7 +244,7 @@ void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, con
     make_pictures(frame.width, frame.height);
     if (samples < MOST_SAMPLES) {
         gpu_rays_begin();
-        if (since != DANCERS_THE_SAME) hall_dancers_place(list, ROOT_DANCERS, who, &values);
+        if (since != DANCERS_THE_SAME) hall_dancers_place(list, ROOT_DANCERS, who, &values, film == LIGHT_BEGINS);
         gpu_part_ends("dancers");
         trace(list, with_before(frame), &values, beat);
         gpu_part_ends("rays");

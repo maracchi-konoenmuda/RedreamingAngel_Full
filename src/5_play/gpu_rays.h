@@ -20,12 +20,13 @@ ID3D12Resource *gpu_rays_shared_buffer(size_t size, HANDLE *handle);     /* that
 void gpu_rays_texture(int number, int texture);                          /* one of gpu_texture's gets that number */
 
 /* Triangles: three corners each, 4 bytes long, that name vertices whose first 12 bytes say where they are. */
-struct gpu_mesh { ID3D12Resource *vertices, *corners; UINT vertex_count, vertex_size, first_corner, corner_count, first_vertex; bool lets_through; };    /* first_vertex: which the number 0 names; lets_through: a ray only takes note of it, and goes on */
+struct gpu_mesh { ID3D12Resource *vertices, *corners; UINT vertex_count, vertex_size, first_corner, corner_count, first_vertex; bool lets_through, moves; };    /* first_vertex: which the number 0 names; lets_through: a ray only takes note of it, and goes on; moves: it is a gpu_shape's */
 ID3D12Resource *gpu_rays_shape(const struct gpu_mesh *mesh);
 /* One that is sorted anew in a picture's list, as its vertices have moved. All 0 at first. It needs room for the largest mesh that it will ever have: that is made beside the pictures, and none may be using it. */
 struct gpu_shape { ID3D12Resource *shape, *aside; UINT64 room, aside_room; };
 void gpu_rays_shape_room(struct gpu_shape *shape, const struct gpu_mesh *mesh);
-void gpu_rays_shape_anew(struct gpu_shape *shape, const struct gpu_mesh *mesh);
+/* only_moved: it was sorted before, of the same triangles, and no vertex has gone far. Then the order stays and only the boxes round them are measured anew, which takes a fraction of the time; but the further they go, the longer rays take. */
+void gpu_rays_shape_anew(struct gpu_shape *shape, const struct gpu_mesh *mesh, bool only_moved);
 void gpu_rays_shape_free(struct gpu_shape *shape);
 
 /* What stands in the picture that is being drawn. id: what a ray that meets it finds; seen_as: bits, of which a ray looks for some; one_side: only triangles whose corners go clockwise are met by a ray that asks for that. */
@@ -35,6 +36,7 @@ D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, U
 /* Between the two only programs run in the picture's list. */
 void gpu_rays_begin(void);
 void gpu_rays_run(ID3D12PipelineState *program, UINT groups_across, UINT groups_down);    /* and what comes after it finds what it wrote */
+void gpu_rays_run_beside(ID3D12PipelineState *program, UINT groups_across, UINT groups_down);    /* the same, but what comes after it may run at the same time, and must not need what it writes */
 void gpu_rays_written(ID3D12Resource *buffer);    /* one of gpu_rays_buffer's, by programs of this picture; from now on it is read */
 void gpu_rays_end(void);
 

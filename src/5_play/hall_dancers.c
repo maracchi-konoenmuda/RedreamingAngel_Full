@@ -3,7 +3,7 @@
  * Out:    what stands there, and what the shaders read of them
  * Test:   tests/5_play/test_hall_dancers.c
  *
- * One program finishes the vertices of all parts that are shown, for one picture, and the card sorts them anew. Until somebody moves they stay as they are. */
+ * One program finishes the vertices of all parts that are shown, for one picture, and the card sorts them for rays: in each picture one shape afresh, and the others only as far as they moved. Until somebody moves they stay as they are. */
 #include "hall_dancers.h"
 #include "cleaned.h"
 #include "figure_inside.h"
@@ -27,6 +27,7 @@ static struct { UINT first_vertex, most_vertices, first_head, most_heads; struct
 static const struct figure *placed_now[HALL_MOST_DANCERS];    /* NULL: she is not there */
 static struct { ID3D12Resource *placed[2], *pushed, *corners, *materials_of, *painted, *pushed_as; } made;
 static int latest;                         /* which of the two was placed last: the other one is how they stood before */
+static int turn;                           /* which shape of all of them is sorted afresh in the next picture; the others only move along, so all are done anew in less than half a second */
 static bool just_placed;                   /* in this picture; if not, nobody moved since the one before */
 static struct head_values *heads;          /* of all dancers, one for each part, as they were placed last */
 static UINT head_count;
@@ -122,7 +123,7 @@ static struct gpu_mesh mesh_of(int d, int side, struct run triangles)
 {
     const bool is_pushed = side == HERS_OUTLINE || side == HERS_HAIR_SHADE;
     return (struct gpu_mesh){ is_pushed ? made.pushed : made.placed[latest], made.corners, hers[d].most_vertices, is_pushed ? sizeof(struct hall_pushed) : sizeof(struct hall_placed),
-                              3 * triangles.first, 3 * triangles.count, hers[d].first_vertex, side >= HERS_EYES };
+                              3 * triangles.first, 3 * triangles.count, hers[d].first_vertex, .lets_through = side >= HERS_EYES, .moves = true };
 }
 
 void hall_dancers_take(struct figure *const (*figures)[OUTFITS_WORN], int count)
@@ -258,10 +259,10 @@ static void place_part(ID3D12GraphicsCommandList *list, int first_root, int d, u
     ID3D12GraphicsCommandList_SetComputeRoot32BitConstants(list, ROOT_PLACING, sizeof asked / 4, &asked, 0);
     ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, first_root + ROOT_VERTICES, f->parts[part].vertices);
     ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, first_root + ROOT_JOINTS, f->parts[part].joints);
-    gpu_rays_run(place, (asked.count + PLACED_AT_ONCE - 1) / PLACED_AT_ONCE, 1);
+    gpu_rays_run_beside(place, (asked.count + PLACED_AT_ONCE - 1) / PLACED_AT_ONCE, 1);
 }
 
-void hall_dancers_place(ID3D12GraphicsCommandList *list, int first_root, const struct hall_who *who, const struct camera_values *camera)
+void hall_dancers_place(ID3D12GraphicsCommandList *list, int first_root, const struct hall_who *who, const struct camera_values *camera, bool from_elsewhere)
 {
     latest = !latest;
     just_placed = true;
@@ -286,9 +287,10 @@ void hall_dancers_place(ID3D12GraphicsCommandList *list, int first_root, const s
         const struct run *triangles = triangles_of(d);
         for (int side = 0; triangles && side < HERS_ALL; side++) {
             const struct gpu_mesh mesh = mesh_of(d, side, triangles[side]);
-            if (mesh.corner_count) gpu_rays_shape_anew(&hers[d].shapes[side], &mesh);
+            if (mesh.corner_count) gpu_rays_shape_anew(&hers[d].shapes[side], &mesh, !from_elsewhere && turn != d * HERS_ALL + side);
         }
     }
+    turn = (turn + 1) % (HALL_MOST_DANCERS * HERS_ALL);
 }
 
 int hall_dancers_standing(struct gpu_standing *to)

@@ -24,7 +24,7 @@ enum hall_dancers_since { DANCERS_THE_SAME, DANCERS_MOVED, DANCERS_CHANGED };
 enum hall_dancers_since hall_dancers_since_last(const struct hall_who *who, const struct camera_values *camera);
 
 /* Between gpu_rays_begin and gpu_rays_end. first_root: where HALL_DANCERS_ROOTS begin among HALL_ROOTS. */
-void hall_dancers_place(ID3D12GraphicsCommandList *list, int first_root, const struct hall_who *who, const struct camera_values *camera);    /* only if they changed: until then they stay as they are */
+void hall_dancers_place(ID3D12GraphicsCommandList *list, int first_root, const struct hall_who *who, const struct camera_values *camera, bool from_elsewhere);    /* only if they changed: until then they stay as they are. from_elsewhere: no picture showed them near where they are now */
 int hall_dancers_standing(struct gpu_standing *to);        /* those placed last; room for HALL_MOST_DANCERS * HERS_ALL. Gives back how many it wrote */
 D3D12_GPU_VIRTUAL_ADDRESS hall_dancers_before(void);       /* their finished vertices in the picture before: after hall_dancers_place, if it was called for this picture. Once for each picture */
 void hall_dancers_hand_over(ID3D12GraphicsCommandList *list, int first_root, const struct camera_values *camera);      /* to what sends the rays */
