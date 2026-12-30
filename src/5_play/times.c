@@ -5,11 +5,15 @@
 #include "times.h"
 #include "report.h"
 #include <windows.h>
+#include <stdio.h>
+#include <string.h>
 
 static const double TOO_LONG = 1.0 / 60;    /* s; at 60 pictures a second, none may take longer */
 
 struct spent { int count; double all, worst, at; };    /* s; at: when the worst was, counted from began */
 static struct spent apart, computer, card;
+enum { MOST_PARTS = 8 };
+static struct { const char *what; struct spent spent; } parts[MOST_PARTS];    /* of what the card did; in the order in which they were first told */
 static double began, last, waited;
 static int too_long;
 
@@ -24,6 +28,7 @@ double times_now(void)
 void times_begin(void)
 {
     apart = computer = card = (struct spent){ 0 };
+    memset(parts, 0, sizeof parts);
     began = last = times_now();
     waited = 0;
     too_long = 0;
@@ -41,6 +46,15 @@ static void add(struct spent *to, double seconds)
 void times_waited(double since) { waited += times_now() - since; }
 
 void times_card(double seconds) { add(&card, seconds); }
+
+void times_part(const char *what, double seconds)
+{
+    int i = 0;
+    while (i < MOST_PARTS && parts[i].what && strcmp(parts[i].what, what)) i++;
+    if (i == MOST_PARTS) return;
+    parts[i].what = what;
+    add(&parts[i].spent, seconds);
+}
 
 void times_picture(void)
 {
@@ -63,5 +77,10 @@ void times_write_down(void)
     write_down("apart", &apart);
     write_down("computer", &computer);
     write_down("card", &card);
+    for (int i = 0; i < MOST_PARTS && parts[i].what; i++) {
+        char what[64];
+        sprintf_s(what, sizeof what, "part %s", parts[i].what);
+        write_down(what, &parts[i].spent);
+    }
     times_begin();
 }

@@ -87,8 +87,8 @@ float opening(hall_lamp p, float3 to_point)    /* how much of its light goes tha
     return smoothstep(0, 1, saturate((dot(p.way, to_point) - p.cos_half) * p.edge));
 }
 
-/* What the lamps make of a surface: of one of them, at one place on it, picked by how much each would give if nothing stood between. */
-float3 by_lamps(surface s, float3 v)
+/* What the lamps make of a surface: of one of them, at one place on it, picked by u, from 0 to 1, and by how much each would give if nothing stood between. */
+float3 by_lamps(surface s, float3 v, float u)
 {
     float all = 0, given = 1;
     float3 its = 0, towards = 0;
@@ -104,7 +104,7 @@ float3 by_lamps(surface s, float3 v)
         float weight = bright(gives);
         if (weight <= 0) continue;
         all += weight;
-        if (any() * all < weight) { its = gives; given = weight; towards = to * d; }
+        if (picks(u, weight, all)) { its = gives; given = weight; towards = to * d; }
     }
     if (all <= 0) return 0;
     float reach = length(towards);

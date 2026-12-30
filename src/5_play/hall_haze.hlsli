@@ -43,6 +43,7 @@ float3 haze_by_lamps(float3 eye, float3 way, float far, out float left)
 {
     float2 whole = in_haze(eye, way, far);
     float g = now.haze_forward, all = 0, t_at = 0, t_chance = 1, given = 1;
+    float u = evenly(ROW_HAZE_LAMP), place = evenly(ROW_HAZE_PLACE);
     uint picked = 0;
     left = 1;
     if (whole.y <= whole.x) return 0;
@@ -56,10 +57,10 @@ float3 haze_by_lamps(float3 eye, float3 way, float far, out float left)
         float u0 = atan((stretch.x - middle) / beside), u1 = atan((stretch.y - middle) / beside), weight = bright(p.strength) * (u1 - u0) / beside;
         if (weight <= 0) continue;
         all += weight;
-        if (any() * all < weight) {
+        if (picks(u, weight, all)) {
             picked = i;
             given = weight;
-            t_at = middle + beside * tan(lerp(u0, u1, any()));
+            t_at = middle + beside * tan(lerp(u0, u1, place));
             t_chance = beside / ((u1 - u0) * (beside * beside + square(t_at - middle)));
         }
     }
@@ -79,7 +80,7 @@ float3 haze_by_glow(float3 eye, float3 way, float far)
 {
     float2 whole = in_haze(eye, way, far);
     if (whole.y <= whole.x) return 0;
-    float t = lerp(whole.x, whole.y, any()), z = any() * 2 - 1, turn = any() * 2 * PI, g = now.haze_forward;
+    float t = lerp(whole.x, whole.y, evenly(ROW_GLOW_PLACE)), z = evenly(ROW_GLOW_UP) * 2 - 1, turn = evenly(ROW_GLOW_TURN) * 2 * PI, g = now.haze_forward;
     float3 from = eye + way * t, l = float3(sqrt(1 - z * z) * float2(cos(turn), sin(turn)), z);
     met m = nearest(from, l, FAR, SEES_SET);
     if (!m.any) return 0;

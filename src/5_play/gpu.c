@@ -13,7 +13,10 @@ static ID3D12InfoQueue *messages;    /* only when watched */
 static HANDLE fence_reached;
 static UINT64 fence_last;
 static struct { ID3D12CommandAllocator *allocator; UINT64 done; } frames[GPU_FRAMES];
-static ID3D12QueryHeap *moments;       /* when the card began and ended each picture */
+static ID3D12QueryHeap *moments;       /* when the card began each picture, came to the end of each part that was named, and ended it */
+enum { MOST_PARTS = 8, MOMENTS = MOST_PARTS + 2 };
+static struct parts { const char *names[MOST_PARTS]; int count; } parts[GPU_FRAMES];
+#define FIRST_MOMENT (MOMENTS * gpu.current)
 static ID3D12Resource *moments_read;
 static UINT64 moments_a_second;
 static bool screen_paced;             /* a hidden run does not wait for the screen */
@@ -57,17 +60,20 @@ UINT64 gpu_mark(void)
 
 static void make_moments(void)
 {
-    D3D12_QUERY_HEAP_DESC about = { .Type = D3D12_QUERY_HEAP_TYPE_TIMESTAMP, .Count = 2 * GPU_FRAMES };
+    D3D12_QUERY_HEAP_DESC about = { .Type = D3D12_QUERY_HEAP_TYPE_TIMESTAMP, .Count = MOMENTS * GPU_FRAMES };
     gpu_must(ID3D12Device_CreateQueryHeap(gpu.device, &about, &IID_ID3D12QueryHeap, (void **)&moments), "time its pictures");
     gpu_must(ID3D12CommandQueue_GetTimestampFrequency(gpu.queue, &moments_a_second), "time its pictures");
-    moments_read = gpu_make_buffer(2 * GPU_FRAMES * sizeof(UINT64), D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST);
+    moments_read = gpu_make_buffer(MOMENTS * GPU_FRAMES * sizeof(UINT64), D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST);
 }
 
 static void read_moments(void)    /* of the last picture in this frame, which is done */
 {
     const UINT64 *read;
     gpu_must(ID3D12Resource_Map(moments_read, 0, NULL, (void **)&read), "read the times back");
-    times_card((double)(read[2 * gpu.current + 1] - read[2 * gpu.current]) / (double)moments_a_second);
+    const UINT64 *of = read + FIRST_MOMENT;
+    const struct parts *p = &parts[gpu.current];
+    times_card((double)(of[p->count + 1] - of[0]) / (double)moments_a_second);
+    for (int i = 0; i < p->count; i++) times_part(p->names[i], (double)(of[i + 1] - of[i]) / (double)moments_a_second);
     ID3D12Resource_Unmap(moments_read, 0, (&(D3D12_RANGE){ 0, 0 }));
 }
 
@@ -153,18 +159,48 @@ void gpu_stop(void)
 
 bool gpu_same_size(struct gpu_size a, struct gpu_size b) { return a.width == b.width && a.height == b.height; }
 
+static void execute(void)
+{
+    gpu_must(ID3D12GraphicsCommandList_Close(gpu.list), "finish a picture");
+    ID3D12CommandList *lists[] = { (ID3D12CommandList *)gpu.list };
+    ID3D12CommandQueue_ExecuteCommandLists(gpu.queue, 1, lists);
+}
+
+static void begin_list(void)    /* in the memory of this frame, behind what it holds already */
+{
+    gpu_must(ID3D12GraphicsCommandList_Reset(gpu.list, frames[gpu.current].allocator, NULL), "begin a picture");
+    ID3D12GraphicsCommandList_IASetPrimitiveTopology(gpu.list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+    gpu_pipeline_begin();
+}
+
+void gpu_hand_over(void)
+{
+    execute();
+    begin_list();
+    gpu_views_again();
+}
+
+/* ---- How long the parts of a picture take on the card ---- */
+
+void gpu_part_ends(const char *what)
+{
+    struct parts *p = &parts[gpu.current];
+    if (p->count == MOST_PARTS) return;
+    p->names[p->count++] = what;
+    ID3D12GraphicsCommandList_EndQuery(gpu.list, moments, D3D12_QUERY_TYPE_TIMESTAMP, FIRST_MOMENT + p->count);
+}
+
 ID3D12GraphicsCommandList *gpu_begin(struct gpu_size window, struct gpu_size stage)
 {
     if (!gpu_same_size(window, gpu.window) || !gpu_same_size(stage, gpu.stage)) gpu_pictures_resize(window, stage);
     gpu_wait_for(frames[gpu.current].done);
     if (frames[gpu.current].done) read_moments();
     gpu_must(ID3D12CommandAllocator_Reset(frames[gpu.current].allocator), "begin a picture");
-    gpu_must(ID3D12GraphicsCommandList_Reset(gpu.list, frames[gpu.current].allocator, NULL), "begin a picture");
-    ID3D12GraphicsCommandList_EndQuery(gpu.list, moments, D3D12_QUERY_TYPE_TIMESTAMP, 2 * gpu.current);
+    begin_list();
+    parts[gpu.current].count = 0;
+    ID3D12GraphicsCommandList_EndQuery(gpu.list, moments, D3D12_QUERY_TYPE_TIMESTAMP, FIRST_MOMENT);
     gpu_memory_begin();
-    gpu_pipeline_begin();
     gpu_pictures_begin();
-    ID3D12GraphicsCommandList_IASetPrimitiveTopology(gpu.list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
     return gpu.list;
 }
 
@@ -184,11 +220,10 @@ static void end(bool shown, void (*take)(const unsigned char *pixels, int width,
         copy = gpu_make_buffer((size_t)layout.Footprint.RowPitch * gpu.window.height, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST);
     }
     gpu_pictures_end(copy, &layout);
-    ID3D12GraphicsCommandList_EndQuery(gpu.list, moments, D3D12_QUERY_TYPE_TIMESTAMP, 2 * gpu.current + 1);
-    ID3D12GraphicsCommandList_ResolveQueryData(gpu.list, moments, D3D12_QUERY_TYPE_TIMESTAMP, 2 * gpu.current, 2, moments_read, 2 * gpu.current * sizeof(UINT64));
-    gpu_must(ID3D12GraphicsCommandList_Close(gpu.list), "finish a picture");
-    ID3D12CommandList *lists[] = { (ID3D12CommandList *)gpu.list };
-    ID3D12CommandQueue_ExecuteCommandLists(gpu.queue, 1, lists);
+    const UINT count = (UINT)parts[gpu.current].count;
+    ID3D12GraphicsCommandList_EndQuery(gpu.list, moments, D3D12_QUERY_TYPE_TIMESTAMP, FIRST_MOMENT + count + 1);
+    ID3D12GraphicsCommandList_ResolveQueryData(gpu.list, moments, D3D12_QUERY_TYPE_TIMESTAMP, FIRST_MOMENT, count + 2, moments_read, FIRST_MOMENT * sizeof(UINT64));
+    execute();
     if (shown) {
         double since = times_now();
         gpu_must(IDXGISwapChain3_Present(gpu.chain, screen_paced, 0), "show a picture");

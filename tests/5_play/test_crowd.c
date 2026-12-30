@@ -95,7 +95,7 @@ static void the_moment_alone(const wchar_t *data)
     check(time_is(0, "time 0:01.25") && time_is(1, "time 0:01.25"), "it is the same moment again");
     check(furthest(straight, later) > 0.05, "the crowd moves as the song goes on");
     check(furthest(straight, back) < SAME, "and after a step back it is as it was");
-    check(samples_written(0) == samples_written(1) && samples_written(2) > 10 * samples_written(1), "while the song goes on each picture begins anew, and while it stands still the picture becomes clean");
+    check(samples_written(0) == samples_written(1) && samples_written(2) > 10 * samples_written(1), "while the song goes on each picture has only samples of its own, and while it stands still the picture becomes clean");
 
     show("crowd-slow", data, BEGINS "0 key F6\n1 key -\n1.5 picture slow\n1.5 write\n");
     find_sticks("slow", other);

@@ -18,9 +18,12 @@ struct hall_who {                          /* one picture's, as in picture.h */
 void hall_dancers_take(struct figure *const (*figures)[OUTFITS_WORN], int count);
 void hall_dancers_free(void);              /* no picture may still be using it */
 
-bool hall_dancers_changed(const struct hall_who *who);    /* since it was asked last: another pose, face, outfit or dent, or the other colors */
+/* Since it was asked last. DANCERS_MOVED: another pose, face or dent: each of their triangles can be found in the picture before. DANCERS_CHANGED: another outfit, the other colors, or somebody came or went. */
+enum hall_dancers_since { DANCERS_THE_SAME, DANCERS_MOVED, DANCERS_CHANGED };
+enum hall_dancers_since hall_dancers_since_last(const struct hall_who *who);
 
 /* Between gpu_rays_begin and gpu_rays_end. first_root: where HALL_DANCERS_ROOTS begin among HALL_ROOTS. */
 void hall_dancers_place(ID3D12GraphicsCommandList *list, int first_root, const struct hall_who *who);    /* only if they changed: until then they stay as they are */
 int hall_dancers_standing(struct gpu_standing *to);        /* those placed last; room for HALL_MOST_DANCERS * HERS_ALL. Gives back how many it wrote */
+D3D12_GPU_VIRTUAL_ADDRESS hall_dancers_before(void);       /* their finished vertices in the picture before: after hall_dancers_place, if it was called for this picture. Once for each picture */
 void hall_dancers_hand_over(ID3D12GraphicsCommandList *list, int first_root, const float *forward);      /* to what sends the rays. forward: the way that the camera looks */

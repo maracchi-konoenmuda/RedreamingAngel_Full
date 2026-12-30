@@ -79,6 +79,7 @@ void gpu_draw_aside(int which);                          /* from now on into thi
 void *gpu_for_this_picture(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place);    /* memory to write to, which shaders see at that place */
 void *gpu_read_often(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place);          /* the same for what several steps of the picture read, in vertex shaders: it goes over into the card's own memory once, or the card would fetch it anew in each step. All of it before gpu_all_is_placed */
 void gpu_all_is_placed(void);                            /* once for each picture, before anything is drawn from it */
+void gpu_part_ends(const char *what);                    /* times.h counts how long the card takes from the one before to here, under this name. It has to stay; a few for each picture */
 /* Ends the picture without showing it in the window, and hands it to take: red, green, blue and one more byte; the top row first. */
 void gpu_end_unseen(void (*take)(const unsigned char *pixels, int width, int height, UINT row_bytes));
 void gpu_end(const wchar_t *picture);         /* the path to save it at, or NULL */

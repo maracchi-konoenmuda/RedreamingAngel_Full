@@ -39,6 +39,23 @@ float any()
     uint word = ((chance >> ((chance >> 28) + 4)) ^ chance) * 277803737u;
     return ((word >> 22) ^ word) * (1.0 / 4294967296.0);
 }
+/* From 0 to 1 too, but spread evenly over the samples of a pixel, also from one picture to the next, so that a few of them tell more. What is chosen by chance for the eye's own ray
+ * has a row of its own each, or two choices would go together. Each row goes on by the part of a prime's root behind the point: 2, 3, 5 and so on; and in each pixel it begins somewhere else. */
+enum { ROW_HAZE_LAMP, ROW_HAZE_PLACE, ROW_GLOW_PLACE, ROW_GLOW_UP, ROW_GLOW_TURN, ROW_LAMP, ROW_MIRROR, ROW_ON_X, ROW_ON_Y, ROWS };
+static uint this_pixel, this_sample;
+float evenly(uint row)
+{
+    static const uint STEPS[ROWS] = { 1779033703u, 3144134277u, 1013904242u, 2773480762u, 1359893119u, 2600822924u, 528734635u, 1541459225u, 3418070365u };
+    return (mixed_up(this_pixel * ROWS + row) + this_sample * STEPS[row]) * (1.0 / 4294967296.0);
+}
+/* Picks one of several that are offered one after the other, each as often as its weight says. u: from 0 to 1; what is left of it goes on to the next. all: of the weights up to this one. */
+bool picks(inout float u, float weight, float all)
+{
+    float part = weight / all;
+    bool takes = u < part;
+    u = takes ? u / part : (u - part) / max(1 - part, 1e-6);
+    return takes;
+}
 float2 on_disc(float2 u) { float r = sqrt(u.x), a = 2 * PI * u.y; return r * float2(cos(a), sin(a)); }
 
 float pixel_angle() { return 2 * now.half_height / now.height; }    /* how wide a pixel is, 1 m away */
@@ -58,7 +75,7 @@ float level_of(int number, float spread, float metres)
     return max(0, 0.5 * log2(max(spread * w * h, 1e-12)) + log2(metres * pixel_angle()));
 }
 
-struct met { bool any, front; float metres; uint kind, triangle_; float2 inside; float3x3 turns; };    /* front: seen from its front; inside: where in the triangle; turns: a way of its own shape into one of the hall */
+struct met { bool any, front; float metres; uint kind, instance, triangle_; float2 inside; float3x3 turns; };    /* front: seen from its front; instance: its number in the list of all that stands there; inside: where in the triangle; turns: a way of its own shape into one of the hall */
 /* What is seen from one side alone is not met from the other. */
 met nearest(float3 from, float3 way, float far, uint looks_for)
 {
@@ -71,6 +88,7 @@ met nearest(float3 from, float3 way, float far, uint looks_for)
     m.front = q.CommittedTriangleFrontFace();
     m.metres = m.any ? q.CommittedRayT() : far;
     m.kind = q.CommittedInstanceID();
+    m.instance = q.CommittedInstanceIndex();
     m.triangle_ = q.CommittedPrimitiveIndex();
     m.inside = q.CommittedTriangleBarycentrics();
     m.turns = (float3x3)q.CommittedObjectToWorld3x4();

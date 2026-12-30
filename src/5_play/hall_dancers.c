@@ -24,9 +24,11 @@ struct run { UINT first, count; };         /* triangles */
 static struct { const struct figure *figure; struct run triangles[HERS_ALL]; } outfits[HALL_MOST_DANCERS][OUTFITS_WORN];
 static struct { UINT first_vertex, most_vertices; struct gpu_shape shapes[HERS_ALL]; } hers[HALL_MOST_DANCERS];
 static const struct figure *placed_now[HALL_MOST_DANCERS];    /* NULL: she is not there */
-static struct { ID3D12Resource *placed, *corners, *materials_of, *painted; } made;
+static struct { ID3D12Resource *placed[2], *corners, *materials_of, *painted; } made;
+static int latest;                         /* which of the two was placed last: the other one is how they stood before */
+static bool just_placed;                   /* in this picture; if not, nobody moved since the one before */
 static ID3D12PipelineState *place;
-static uint64_t seen_last;                 /* a sum of all that says how they looked */
+static uint64_t seen_last, worn_last;      /* sums of all that says how they looked, and of what they wore */
 
 /* ---- What no pose changes ---- */
 
@@ -87,7 +89,7 @@ static struct gathered room_for(struct figure *const (*figures)[OUTFITS_WORN], i
 
 static struct gpu_mesh mesh_of(int d, struct run triangles)
 {
-    return (struct gpu_mesh){ made.placed, made.corners, hers[d].most_vertices, sizeof(struct hall_placed), 3 * triangles.first, 3 * triangles.count, hers[d].first_vertex };
+    return (struct gpu_mesh){ made.placed[latest], made.corners, hers[d].most_vertices, sizeof(struct hall_placed), 3 * triangles.first, 3 * triangles.count, hers[d].first_vertex };
 }
 
 void hall_dancers_take(struct figure *const (*figures)[OUTFITS_WORN], int count)
@@ -110,13 +112,13 @@ void hall_dancers_take(struct figure *const (*figures)[OUTFITS_WORN], int count)
     made.corners = gpu_buffer(g.corners, (3 * (size_t)g.triangles + 1) * sizeof(uint));
     made.materials_of = gpu_buffer(g.materials_of, ((size_t)g.triangles + 1) * sizeof(uint));
     made.painted = gpu_buffer(g.painted, ((size_t)g.materials + 1) * sizeof(struct hall_painted));
-    made.placed = gpu_rays_buffer(((size_t)vertices + 1) * sizeof(struct hall_placed));
+    for (int i = 0; i < 2; i++) made.placed[i] = gpu_rays_buffer(((size_t)vertices + 1) * sizeof(struct hall_placed));
     for (int d = 0; d < count; d++) for (int o = 0; o < OUTFITS_WORN; o++) for (int side = 0; side < HERS_ALL; side++) {
         const struct gpu_mesh mesh = mesh_of(d, outfits[d][o].triangles[side]);
         if (mesh.corner_count) gpu_rays_shape_room(&hers[d].shapes[side], &mesh);
     }
     place = gpu_rays_program(place_cs, sizeof place_cs);
-    seen_last = 0;
+    seen_last = worn_last = 0;
     free(g.corners);
     free(g.materials_of);
     free(g.painted);
@@ -124,7 +126,7 @@ void hall_dancers_take(struct figure *const (*figures)[OUTFITS_WORN], int count)
 
 void hall_dancers_free(void)
 {
-    ID3D12Resource *const buffers[] = { made.placed, made.corners, made.materials_of, made.painted };
+    ID3D12Resource *const buffers[] = { made.placed[0], made.placed[1], made.corners, made.materials_of, made.painted };
     for (int i = 0; i < _countof(buffers); i++) if (buffers[i]) ID3D12Resource_Release(buffers[i]);
     if (place) ID3D12PipelineState_Release(place);
     for (int d = 0; d < HALL_MOST_DANCERS; d++) for (int side = 0; side < HERS_ALL; side++) gpu_rays_shape_free(&hers[d].shapes[side]);
@@ -151,7 +153,7 @@ static uint64_t summed(uint64_t sum, const void *of, size_t size)
     return sum;
 }
 
-bool hall_dancers_changed(const struct hall_who *who)
+enum hall_dancers_since hall_dancers_since_last(const struct hall_who *who)
 {
     static const uint64_t BEGINS = 0xcbf29ce484222325;
     const bool cleaned = cleaned_shown();
@@ -167,9 +169,12 @@ bool hall_dancers_changed(const struct hall_who *who)
         sum = summed(sum, &moment.seconds, sizeof moment.seconds);
         sum = summed(sum, &moment.share, sizeof moment.share);
     }
-    const bool changed = sum != seen_last;
+    uint64_t worn = summed(BEGINS, &cleaned, sizeof cleaned);
+    worn = summed(worn, who->figures, who->count * sizeof *who->figures);
+    const enum hall_dancers_since since = worn != worn_last ? DANCERS_CHANGED : sum != seen_last ? DANCERS_MOVED : DANCERS_THE_SAME;
     seen_last = sum;
-    return changed;
+    worn_last = worn;
+    return since;
 }
 
 static const struct run *triangles_of(int d)
@@ -189,15 +194,17 @@ static void place_part(ID3D12GraphicsCommandList *list, int first_root, const st
 
 void hall_dancers_place(ID3D12GraphicsCommandList *list, int first_root, const struct hall_who *who)
 {
+    latest = !latest;
+    just_placed = true;
     figures_place(who->count, who->figures, who->poses, who->dents);
-    ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView(list, first_root + ROOT_TO_PLACE, ID3D12Resource_GetGPUVirtualAddress(made.placed));
+    ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView(list, first_root + ROOT_TO_PLACE, ID3D12Resource_GetGPUVirtualAddress(made.placed[latest]));
     bool any = false;
     for (int d = 0; d < who->count; d++) {
         const struct figure *f = placed_now[d] = who->figures[d];
         for (uint32_t i = 0; f && i < f->her->part_count; i++) if (f->parts[i].is_there) { place_part(list, first_root, f, i, hers[d].first_vertex); any = true; }
     }
     if (!any) return;
-    gpu_rays_written(made.placed);
+    gpu_rays_written(made.placed[latest]);
     for (int d = 0; d < who->count; d++) {
         const struct run *triangles = triangles_of(d);
         for (int side = 0; triangles && side < HERS_ALL; side++) {
@@ -219,6 +226,13 @@ int hall_dancers_standing(struct gpu_standing *to)
     return count;
 }
 
+D3D12_GPU_VIRTUAL_ADDRESS hall_dancers_before(void)
+{
+    ID3D12Resource *before = made.placed[just_placed ? !latest : latest];
+    just_placed = false;
+    return ID3D12Resource_GetGPUVirtualAddress(before);
+}
+
 void hall_dancers_hand_over(ID3D12GraphicsCommandList *list, int first_root, const float *forward)
 {
     struct hall_dancing now = { .to_light = figures_light(forward), .cleaned = cleaned_shown() };
@@ -229,6 +243,6 @@ void hall_dancers_hand_over(ID3D12GraphicsCommandList *list, int first_root, con
     D3D12_GPU_VIRTUAL_ADDRESS at;
     memcpy(gpu_for_this_picture(sizeof now, &at), &now, sizeof now);
     ID3D12GraphicsCommandList_SetComputeRootConstantBufferView(list, first_root + ROOT_DANCING, at);
-    const struct { int root; ID3D12Resource *buffer; } reads[] = { { ROOT_PLACED, made.placed }, { ROOT_CORNERS, made.corners }, { ROOT_MATERIALS_OF, made.materials_of }, { ROOT_PAINTED, made.painted } };
+    const struct { int root; ID3D12Resource *buffer; } reads[] = { { ROOT_PLACED, made.placed[latest] }, { ROOT_CORNERS, made.corners }, { ROOT_MATERIALS_OF, made.materials_of }, { ROOT_PAINTED, made.painted } };
     for (int i = 0; i < _countof(reads); i++) ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, first_root + reads[i].root, ID3D12Resource_GetGPUVirtualAddress(reads[i].buffer));
 }

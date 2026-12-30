@@ -5,7 +5,9 @@
  *
  * Its files are read when it is asked for the first time, beside the dance, which goes on: who never presses F8 waits for nothing and loses no memory. */
 #include "hall.h"
+#include "card.h"
 #include "gpu_rays.h"
+#include "hall_grain.h"
 #include "hall_draw.h"
 #include "hall_layout.h"
 #include "notice.h"
@@ -30,6 +32,7 @@ void hall_start(const struct dance_text *of, const wchar_t *from, struct figure 
 static unsigned __stdcall read_set(void *nothing)
 {
     (void)nothing;
+    card();                                /* it takes a moment to open */
     was_read = hall_set_read(&set, data, text->big_screen[0] ? text->big_screen : NULL, why_not);
     return 0;
 }
@@ -67,6 +70,7 @@ static void go_on(bool waits)
         CloseHandle(thread);
         thread = NULL;
         if (!was_read) { cannot(); return; }
+        if (!hall_grain_start(why_not)) { hall_set_free(&set); cannot(); return; }
         state = BEING_TAKEN;
     }
     while (state == BEING_TAKEN) {

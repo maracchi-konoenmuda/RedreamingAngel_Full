@@ -10,6 +10,8 @@ static ID3D12Device5 *device;              /* the same as gpu.device, as it take
 static ID3D12GraphicsCommandList4 *list;   /* the same as gpu.list */
 static ID3D12DescriptorHeap *views;
 static UINT view_step;
+static ID3D12Fence *turns;                 /* shared with CUDA */
+static UINT64 last_turn;
 static ID3D12RootSignature *roots;
 static struct { ID3D12Resource *all, *aside; UINT64 room, aside_room; } around[GPU_FRAMES];    /* what stands in each picture; aside: what the card needs while it sorts that */
 
@@ -64,6 +66,8 @@ void gpu_rays_stop(void)
         if (around[i].aside) ID3D12Resource_Release(around[i].aside);
     }
     if (roots) ID3D12RootSignature_Release(roots);
+    if (turns) ID3D12Fence_Release(turns);
+    turns = NULL;
     ID3D12DescriptorHeap_Release(views);
     ID3D12GraphicsCommandList4_Release(list);
     ID3D12Device5_Release(device);
@@ -81,20 +85,33 @@ ID3D12PipelineState *gpu_rays_program(const void *code, size_t size)
 
 /* ---- Pictures and buffers ---- */
 
-static ID3D12Resource *make(const D3D12_RESOURCE_DESC *about, D3D12_RESOURCE_STATES state)
+static ID3D12Resource *make(const D3D12_RESOURCE_DESC *about, D3D12_HEAP_FLAGS flags, D3D12_RESOURCE_STATES state)
 {
     D3D12_HEAP_PROPERTIES heap = { .Type = D3D12_HEAP_TYPE_DEFAULT };
     ID3D12Resource *made;
-    gpu_must(ID3D12Device5_CreateCommittedResource(device, &heap, D3D12_HEAP_FLAG_NONE, about, state, NULL, &IID_ID3D12Resource, (void **)&made), "get memory for rays");
+    gpu_must(ID3D12Device5_CreateCommittedResource(device, &heap, flags, about, state, NULL, &IID_ID3D12Resource, (void **)&made), "get memory for rays");
     return made;
 }
-static ID3D12Resource *make_buffer(UINT64 size, D3D12_RESOURCE_STATES state)
+static ID3D12Resource *make_buffer_so(UINT64 size, D3D12_HEAP_FLAGS flags, D3D12_RESOURCE_STATES state)
 {
     const D3D12_RESOURCE_DESC about = {
         .Dimension = D3D12_RESOURCE_DIMENSION_BUFFER, .Width = size, .Height = 1, .DepthOrArraySize = 1, .MipLevels = 1, .SampleDesc = { 1, 0 },
         .Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR, .Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
     };
-    return make(&about, state);
+    return make(&about, flags, state);
+}
+static ID3D12Resource *make_buffer(UINT64 size, D3D12_RESOURCE_STATES state) { return make_buffer_so(size, D3D12_HEAP_FLAG_NONE, state); }
+static HANDLE handle_of(void *thing)
+{
+    HANDLE handle;
+    gpu_must(ID3D12Device5_CreateSharedHandle(device, thing, NULL, GENERIC_ALL, NULL, &handle), "share something with CUDA");
+    return handle;
+}
+ID3D12Resource *gpu_rays_shared_buffer(size_t size, HANDLE *handle)
+{
+    ID3D12Resource *buffer = make_buffer_so(size, D3D12_HEAP_FLAG_SHARED, D3D12_RESOURCE_STATE_COMMON);
+    *handle = handle_of(buffer);
+    return buffer;
 }
 /* Direct3D itself takes it from D3D12_RESOURCE_STATE_COMMON to being written, and back after each list of commands. */
 ID3D12Resource *gpu_rays_buffer(size_t size) { return make_buffer(size, D3D12_RESOURCE_STATE_COMMON); }
@@ -113,7 +130,7 @@ ID3D12Resource *gpu_rays_picture(int number, DXGI_FORMAT format, UINT width, UIN
         .Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D, .Width = width, .Height = height, .DepthOrArraySize = 1, .MipLevels = 1, .Format = format,
         .SampleDesc = { 1, 0 }, .Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
     };
-    ID3D12Resource *picture = make(&about, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    ID3D12Resource *picture = make(&about, D3D12_HEAP_FLAG_NONE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
     ID3D12Device5_CreateUnorderedAccessView(device, picture, NULL, NULL, view_place(number));
     return picture;
 }
@@ -234,3 +251,37 @@ void gpu_rays_run(ID3D12PipelineState *program, UINT across, UINT down)
 void gpu_rays_written(ID3D12Resource *buffer) { gpu_change(gpu.list, buffer, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE); }
 
 void gpu_rays_end(void) { gpu_views_again(); }
+
+/* ---- Turns with CUDA ---- */
+
+LUID gpu_rays_card(void)
+{
+    LUID which;
+    ID3D12Device5_GetAdapterLuid(device, &which);
+    return which;
+}
+
+HANDLE gpu_rays_fence(void)
+{
+    if (!turns) {
+        gpu_must(ID3D12Device5_CreateFence(device, 0, D3D12_FENCE_FLAG_SHARED, &IID_ID3D12Fence, (void **)&turns), "make a fence for CUDA");
+        last_turn = 0;
+    }
+    return handle_of(turns);
+}
+
+/* CUDA's guide asks that a wait is given only once the signal that it waits for was: so Direct3D's signal comes first, then CUDA's wait and signal, and then Direct3D's wait. */
+struct gpu_turn gpu_rays_give_turn(void)
+{
+    const struct gpu_turn turn = { last_turn + 1, last_turn + 2 };
+    last_turn = turn.then;
+    gpu_hand_over();
+    gpu_must(ID3D12CommandQueue_Signal(gpu.queue, turns, turn.after), "give CUDA its turn");
+    return turn;
+}
+
+void gpu_rays_take_turn(struct gpu_turn turn)
+{
+    gpu_must(ID3D12CommandQueue_Wait(gpu.queue, turns, turn.then), "wait for CUDA on the card");
+    gpu_rays_begin();
+}

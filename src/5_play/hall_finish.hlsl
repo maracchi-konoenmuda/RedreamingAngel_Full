@@ -1,5 +1,5 @@
 /* hall_finish.hlsl: from light to a picture: what is very bright glows a little, and the numbers become what a screen takes.
- * In:     the gathered light; a stack of ever smaller pictures for the glow
+ * In:     the light without grain; a stack of ever smaller pictures for the glow
  * Out:    the picture
  * Test:   tests/5_play/test_hall.c */
 #include "hall_layout.h"

@@ -16,6 +16,7 @@ void gpu_rays_stop(void);                  /* no picture may still be using anyt
 ID3D12PipelineState *gpu_rays_program(const void *code, size_t size);    /* all have to have the same roots */
 ID3D12Resource *gpu_rays_buffer(size_t size);                            /* that programs write */
 ID3D12Resource *gpu_rays_picture(int number, DXGI_FORMAT format, UINT width, UINT height);    /* the same; from now on it has that number */
+ID3D12Resource *gpu_rays_shared_buffer(size_t size, HANDLE *handle);     /* that CUDA works in too, by this handle, which is to be closed */
 void gpu_rays_texture(int number, int texture);                          /* one of gpu_texture's gets that number */
 
 /* Triangles: three corners each, 4 bytes long, that name vertices whose first 12 bytes say where they are. */
@@ -36,3 +37,10 @@ void gpu_rays_begin(void);
 void gpu_rays_run(ID3D12PipelineState *program, UINT groups_across, UINT groups_down);    /* and what comes after it finds what it wrote */
 void gpu_rays_written(ID3D12Resource *buffer);    /* one of gpu_rays_buffer's, by programs of this picture; from now on it is read */
 void gpu_rays_end(void);
+
+/* CUDA and Direct3D take turns on the card, by a fence that both know; the processor waits for neither. */
+LUID gpu_rays_card(void);                  /* by which CUDA finds the same card */
+HANDLE gpu_rays_fence(void);               /* made at the first call; to be closed */
+struct gpu_turn { UINT64 after, then; };   /* what the fence comes to when Direct3D has done its part, and what CUDA is to bring it to */
+struct gpu_turn gpu_rays_give_turn(void);  /* between gpu_rays_begin and gpu_rays_end: what the list asked for so far goes to the card. After it CUDA is asked for its part */
+void gpu_rays_take_turn(struct gpu_turn turn);    /* after that: what is asked from now on comes after CUDA's part. Whatever was set in the list has to be set again */
