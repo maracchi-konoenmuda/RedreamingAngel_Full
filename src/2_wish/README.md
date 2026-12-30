@@ -45,6 +45,7 @@ If other lines than `change` and `shape` were changed since the dance was carrie
 | `filmed.c` | has ffmpeg fetch the frames of the video beside the other work, and keeps them |
 | `numbers.c` | finds the numbers of lines that bring her nearest to the dancer in the video |
 | `beside.c` | how far each joint of hers is off the dancer's, by the yardstick of [`src/6_check/`](../6_check/README.md) |
+| `on_stage.c` | where the joints of one of the three are on the stage, and which way her face looks |
 | `arms_in.c` | how deep her arms are in her as she is drawn, in very many poses at once |
 | `at_work.c` | the stretch of the dance that is worked on, and what of it goes otherwise after the text was changed |
 

@@ -3,6 +3,7 @@
  * Out:    where her joints and soles are in each frame, how far her feet are bent, where face and eyes look, and how deep her arms are in her clothes
  * Test:   tests/6_check/test_check.c */
 #include "measure.h"
+#include "face.h"
 #include "clothes.h"
 #include "exact.h"
 #include "memory.h"
@@ -55,13 +56,11 @@ static struct built_face face_as_built(const struct body *b, const struct pose *
 
 static void measure_face(const struct body *b, struct spot mark, const struct built_face *as, const struct pose *p, int f, struct measured *m)
 {
-    const struct quat head = both(turned_on_stage(b, mark, p, b->joints[HEAD]), back(as->turned[0]));
-    const struct vec left = turn_vec(head, as->left), ahead = across(UPWARDS, as->left);
-    struct vec eyes = { 0 };    /* which way both look on the whole, as the head has it */
-    m->face_left[f] = (struct vector){ (float)left.x, (float)left.y, (float)left.z };
-    if (!m->eyes_aside) return;
-    for (int side = 0; side < SIDES; side++) eyes = plus(eyes, turn_vec(both(back(head), both(turned_on_stage(b, mark, p, b->eyes[side]), back(as->turned[1 + side]))), ahead));
-    m->eyes_aside[f] = (float)(atan2(inner(eyes, as->left), inner(eyes, ahead)) * DEGREES);
+    struct quat eyes[SIDES];
+    for (int side = 0; side < SIDES && b->has_eyes; side++) eyes[side] = both(turned_on_stage(b, mark, p, b->eyes[side]), back(as->turned[1 + side]));
+    const struct face face = face_of(as->left, both(turned_on_stage(b, mark, p, b->joints[HEAD]), back(as->turned[0])), b->has_eyes ? eyes : NULL);
+    m->face_left[f] = (struct vector){ (float)face.left.x, (float)face.left.y, (float)face.left.z };
+    if (m->eyes_aside) m->eyes_aside[f] = (float)face.eyes_aside;
 }
 
 static void measure_frame(const struct body *b, struct spot mark, const struct built_face *as, const struct skin skins[KINDS], int f, struct at_work *w, struct measured *m)

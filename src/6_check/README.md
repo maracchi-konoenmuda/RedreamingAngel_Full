@@ -143,6 +143,7 @@ The limits themselves stand in `limits.h`, each with its name.
 | `scene.c` | opens and measures the dancers, and opens the readings a section needs |
 | `body.c` | opens a dancer in one outfit and finds her joints |
 | `measure.c` | goes over the whole dance on all cores: where her joints are, how high her soles, how deep her arms are in clothes |
+| `face.c` | which way a face looks, and how far its eyes are aside in it |
 | `in_chest.c` | how deep an arm is still in a chest that has given way, in every frame |
 | `reading.c` | makes the readings of a dancer ready: her head, her feet, and where she is hidden |
 
