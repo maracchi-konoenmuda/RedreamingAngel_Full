@@ -41,10 +41,10 @@ static const struct limit FOOT_BENT = { "Feet bent further on the shin than feet
 static const struct limit SHOULDER_LOW = { "Shoulders that stay down under a raised arm", 16, "degrees", 1, .joins = NEVER };
 
 /* From hips to hips. This tells the eleventh try, in which an elbow had to give way, from the twelfth. */
-static const struct limit ROOM_BETWEEN = { "Room between two of them", 0.7, "cm", 100, .at_least = true, .joins = NEVER };
+static const struct limit ROOM_BETWEEN = { "Room between two of them", 0.7, "cm", 100, .at_least = true, .joins = NEVER, .worse = 0.01 };    /* a tenth of it, 7 cm, would be seen */
 
 /* Nothing of an arm may be in another dancer. In the rough cut none is; where they hold hands it is not looked at. */
-static const struct limit ARM_IN_ANOTHER = { "Arms in another dancer", 0, "cm", 100, .joins = NEVER };
+static const struct limit ARM_IN_ANOTHER = { "Arms in another dancer", 0, "cm", 100, .joins = NEVER, .worse = 0.01 };    /* how thick a limb is, is known no nearer */
 /* m; so thick are these round the line from joint to joint, about the least that they measure on the three */
 static const double TRUNK_THICK = 0.17, LEG_THICK = 0.12, ARM_THICK = 0.06;
 
@@ -91,3 +91,35 @@ static const struct { int joint; const char *name; } HELD_JOINTS[] = {
     { HEAD, "head" }, { HAND, "wrist" }, { THIGH, "hip" }, { CALF, "knee" }, { FOOT, "ankle" },
 };
 enum { HELD_JOINT_COUNT = sizeof HELD_JOINTS / sizeof *HELD_JOINTS };
+
+/* ---- How she gets there and how she holds herself, by_steadiness.c and by_bearing.c, and her eyes. Each was chosen on Pre-chorus 1 and the lunge of Verse 1 as they were before the owner named a
+ * fault, and after it was mended: it names the one and not the other. What it still names in the accepted sections stands in the README. The owner has not been asked about any of them. ---- */
+
+/* Beyond the way from where it was 0.4 s before to where it is then, and less the dancer's. The knee of a leg that closes, of which the owner sent a recording, had 13 to 20 more; a
+ * raised leg at 0:39, which was to rise "not glitching", 36 to 43. */
+static const struct limit TREMBLES = { "Knees, elbows and ankles that bend to and fro where the dancer's do not, within 0.4 s", 12, "degrees", 1, .joins = NEVER, .worse = 3 };    /* the weight, worked out anew beside a change, moved one from 15.1 to 16.5 */
+
+/* A hand that crept on to the cheek after the dancer's had stopped had 7 more. In the accepted Pre-chorus 1 none has 5. */
+static const struct limit TWITCHES = { "Head and hands that go to and fro where the dancer's do not, within 0.4 s", 0.05, "cm", 100, .joins = NEVER };
+
+/* Hips on their way into the pose of frame 2270, "not smooth", braked by 35 to 51 cm/s more than the dancer's. Since then 14.7 is the most in that section. */
+static const struct limit HIPS_BRAKE = { "Hips that brake and set off again where the dancer's go on, aside, within 0.4 s", 0.15, "cm/s", 100, .joins = NEVER };
+
+/* On their heels theirs are bent by 7 degrees more on the whole, and in 95 of 100 frames of the accepted sections by less than 21. One was 33 off where the owner saw her crouch. */
+static const struct limit STANDS_BENT = { "The knee she stands on, bent otherwise than the dancer's", 20, "degrees", 1, .joins = NEVER };
+
+/* One crouched by 9 where the dancer stands tall. In 95 of 100 frames of the accepted sections it is less than 6. */
+static const struct limit HIPS_ELSEWHERE = { "Hips higher or lower over the feet than the dancer's, on a body like theirs", 0.08, "cm", 100, .joins = NEVER };
+
+/* After a landing the hips of two of them were 12 to 16 off where the dancer has them over the foot. Since then they come to 11 at most. */
+static const struct limit BODY_OFF_FEET = { "Hips and chest elsewhere over the feet than the dancer's, on a body like theirs", 0.11, "cm", 100, .joins = NEVER };
+
+/* By so little did the owner see it: knees and feet at frame 2459 were 5 further apart, knees in a lunge 5 to 7. */
+static const struct limit LEGS_APART = { "Legs further apart than the dancer's, as the camera sees them", 0.04, "% of a leg", 100, .joins = NEVER };
+
+/* A face looked 77 to the wrong side. In 95 of 100 frames of the accepted sections it is less than 20. */
+static const struct limit FACE_TURNED = { "Faces turned another way than the dancer's; 0 is to the camera, 90 to the right of the picture", 20, "degrees", 1, .joins = NEVER };
+
+/* src/2_change/look.c lets them go to 7 and no further, so whose eyes stay there would have to turn her head. The owner asked why one of them "keeps looking" at the audience: her face had turned away,
+ * and her eyes had stayed behind for a second. In Drop 1 the game's animators keep them at 6.1 for 0.7 s. */
+static const struct limit EYES_ASIDE = { "Eyes that stay aside in the head for longer than a glance", 6.5, "degrees", 1, .joins = NEVER };

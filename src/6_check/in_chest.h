@@ -13,4 +13,5 @@ struct in_chest {
 };
 
 void in_chest_measure(const struct body *body, struct in_chest *in);    /* her files have to stay open as long as in. It takes a second or two */
+void in_chest_take_over(const struct in_chest *from, struct in_chest *in);    /* of the same dance, which has to stay open as long as in */
 void in_chest_free(struct in_chest *in);

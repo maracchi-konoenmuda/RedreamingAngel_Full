@@ -25,14 +25,26 @@ The owner works on this computer meanwhile.
 - A whole draft: `sh tests/look_over.sh`, as the same ADR says.
 - No other call of `agy`, but by these two scripts. The hand-over says what was asked and what came back.
 
+## Before the first line of a section
+
+The owner reads the hands once, before a section is made, and not after it:
+
+1. `build\poses.exe "<section>" --into "build\pictures\issue-<number>\<section>"` finds the poses that the dancers hold, and cuts out their hands.
+2. Look at every cut, and fill in `poses.txt` beside them from the pictures alone. Where it cannot be told, write that.
+3. The same command with `--words "build\pictures\issue-<number>\<section>\poses.txt"` lays out the pages `poses 1.png` and so on. Show them to the owner.
+4. Put the answer into `poses.txt`. Only then write the first line of the section, and hold each hand against that text.
+
+The pages show the rehearsal video and stay on this computer. More: `src/1_poses/README.md`.
+
 ## Changing a movement
 
-By the ten rules of [ADR 0011](../adr/0011-held-against-the-dancer-before-the-owner-sees-it.md). Before you show the owner anything, for each dancer:
+By the ten rules of [ADR 0011](../adr/0011-held-against-the-dancer-before-the-owner-sees-it.md), towards what [`how-the-three-dance.md`](../how-the-three-dance.md) says. Before you show the owner anything, for each dancer:
 
 - Knees, hips over the feet, facing of head and chest, and spread of the feet were held against the dancer's by numbers, and what differs was mended or is told.
 - No knee or elbow bends to and fro where the dancer's does not.
-- `check.exe` finds nothing new against the version before.
+- `build\check.exe <section> --against <text of the accepted dance> --dance <text of yours>` ends with 0: nothing is new. What is new was mended, or is told to the owner with the result. `make.exe` asks for it by itself, against the dance that it was given; if that was not the accepted one, ask again.
 - You looked at each part of the body once, from the front and from the side.
+- You went down `how-the-three-dance.md` line by line, and each holds in the frames you changed or is told.
 
 ## Building and testing
 

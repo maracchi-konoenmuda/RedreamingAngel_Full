@@ -1,18 +1,23 @@
 /* open_wish.h: a wish.exe that stays open while a test calls it.
  * In:     the made-up dance of made_up_moves.h; lines "change" for its text
- * Out:    what a call ended with; what it said is in said */
+ * Out:    what a call ended with; what it said is in said. What was said at opening lies in SAID_AT_OPENING */
 #pragma once
 
+#define SAID_AT_OPENING HERE_NARROW "\\opened.txt"
 static HANDLE open_one;
 
+static void read_said(const char *name)
+{
+    FILE *file = fopen(name, "rb");
+    said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;
+    if (file) fclose(file);
+}
 static int run(const char *command)                          /* what it ended with; what it said is in said */
 {
     char whole[2048];
     sprintf_s(whole, sizeof whole, "\"%s >" HERE_NARROW "\\said.txt 2>&1\"", command);
     const int code = system(whole);
-    FILE *file = fopen(HERE_NARROW "\\said.txt", "rb");
-    said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;
-    if (file) fclose(file);
+    read_said(HERE_NARROW "\\said.txt");
     return code;
 }
 static void forget(const char *into)
@@ -36,10 +41,14 @@ static void put_text(const char *lines, const char *name)
 static bool open_it(const char *options)
 {
     char command[1024];
-    STARTUPINFOA how = { .cb = sizeof how };
+    SECURITY_ATTRIBUTES goes_on = { .nLength = sizeof goes_on, .bInheritHandle = TRUE };    /* the program may write into it */
+    HANDLE into = CreateFileA(SAID_AT_OPENING, GENERIC_WRITE, FILE_SHARE_READ, &goes_on, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    STARTUPINFOA how = { .cb = sizeof how, .dwFlags = STARTF_USESTDHANDLES, .hStdOutput = into, .hStdError = into };
     PROCESS_INFORMATION is;
     sprintf_s(command, sizeof command, "build\\wish.exe --open --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --text " HERE_NARROW "\\work.txt %s Two", options);
-    if (!CreateProcessA(NULL, command, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &how, &is)) return false;
+    const bool runs = CreateProcessA(NULL, command, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &how, &is);
+    CloseHandle(into);
+    if (!runs) return false;
     CloseHandle(is.hThread);
     open_one = is.hProcess;
     for (int i = 0; i < 600; i++) {                          /* until it answers, or ends by itself */

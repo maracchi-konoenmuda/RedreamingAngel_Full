@@ -8,6 +8,7 @@
 #include "memory.h"
 #include "soft_chest.h"
 #include <stdlib.h>
+#include <string.h>
 
 /* Which arm a bone of hers is of, or hangs on. The name is one out of her file. */
 static int side_of(const struct body *b, const char *name)
@@ -37,6 +38,18 @@ void in_chest_measure(const struct body *b, struct in_chest *in)
     }
     soft_goes_end(goes);
     soft_chest_end(chest);
+}
+
+void in_chest_take_over(const struct in_chest *from, struct in_chest *in)
+{
+    *in = (struct in_chest){ .frames = from->frames };
+    if (!in->frames) return;
+    in->deep = room_for(in->frames, sizeof *in->deep);
+    in->bone = room_for(in->frames, sizeof *in->bone);
+    in->side = room_for(in->frames, sizeof *in->side);
+    memcpy(in->deep, from->deep, in->frames * sizeof *in->deep);
+    memcpy(in->bone, from->bone, in->frames * sizeof *in->bone);
+    memcpy(in->side, from->side, in->frames * sizeof *in->side);
 }
 
 void in_chest_free(struct in_chest *in)

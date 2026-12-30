@@ -1,4 +1,4 @@
-/* by_herself.c: the checks for which one dancer alone is enough: arms in her clothes and in a chest that gives way, soles in the floor, bent feet, low shoulders, and jumps.
+/* by_herself.c: the checks for which one dancer alone is enough: arms in her clothes and in a chest that gives way, soles in the floor, bent feet, eyes that stay aside, low shoulders, and jumps.
  * In:     the scene
  * Out:    what each found, and what it could not look at
  * Test:   tests/6_check/test_check.c */
@@ -6,10 +6,12 @@
 #include "even.h"
 #include "limits.h"
 #include "memory.h"
+#include "moved_by.h"
 #include "shoulder.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 void look_for_arms_in_clothes(const struct scene *s, struct found *found)
 {
@@ -48,7 +50,7 @@ void look_for_arms_in_chest(const struct scene *s, struct found *found)
         if (in->frames <= s->section.last) found_not(found, in->frames, s->section.last, outfit, name, "as her dance is over before");
         found_looked(found, 0, in->frames - 1);
         const struct in_stretch says = { in, dance_text_frame(s->text->begins) };
-        found_where(found, &(struct along){ .much = in->deep, .count = in->frames, .says = say_which_arm, .of = &says }, SHORTEST_IN, outfit, name);
+        found_where(found, &(struct along){ .much = in->deep, .count = in->frames, .says = say_which_arm, .of = &says, .side = in->side }, SHORTEST_IN, outfit, name);
     }
 }
 
@@ -81,6 +83,32 @@ void look_for_bent_feet(const struct scene *s, struct found *found)
             scene_whose(s, i, side, "foot", who);
             found_along(found, m->bends[side], m->frames, 1, outfit, who);
         }
+    }
+}
+
+/* ---- Eyes ---- */
+
+enum { A_GLANCE = FRAMES_A_SECOND / 2 };           /* frames; the eyes are there first and the head comes after them, or she glances aside: neither lasts longer */
+
+struct asides { const struct scene *scene; int dancer; const float *aside; };
+static void say_aside(const void *of, int at, char what[WHO_ROOM])
+{
+    const struct asides *a = of;
+    strcpy_s(what, WHO_ROOM, a->aside[at] > 0 ? "to her own left" : "to her own right");
+    moved_by_lines(a->scene, a->dancer, LIMB_HEAD, LEFT, (struct frames){ at, at }, what);
+}
+void look_for_eyes_aside(const struct scene *s, struct found *found)
+{
+    for (int i = 0; i < s->text->dancer_count; i++) for (int outfit = 0; outfit < OUTFITS; outfit++) {
+        const struct measured *m = scene_look(s, i, outfit, found);
+        const char *name = s->text->dancers[i].name;
+        if (!m) continue;
+        if (!m->eyes_aside) { scene_not(s, found, outfit, name, "as she has no eyes that turn"); continue; }
+        float *far = room_for(m->frames, sizeof *far);
+        for (int f = 0; f < m->frames; f++) far[f] = fabsf(m->eyes_aside[f]);
+        found_looked(found, 0, m->frames - 1);
+        found_where(found, &(struct along){ .much = far, .count = m->frames, .says = say_aside, .of = &(struct asides){ s, i, m->eyes_aside }, .short_is_nothing = true }, A_GLANCE, outfit, name);
+        free(far);
     }
 }
 

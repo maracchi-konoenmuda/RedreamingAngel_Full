@@ -7,6 +7,7 @@
 #define MORE_WORN { "Body", SPINE2, 0 }, { "Left chest", CHEST1, 0 }, { "Right chest", CHEST1 + RIGHT, 0 },
 #include "../3_clear/lay_arm.h"
 #include "../3_clear/made_up_egg.h"
+#include "dance_before.h"
 
 enum { HER_BODY = SLEEVES + 4, HER_CHEST };                  /* of PARTS */
 enum { BEFORE_THE_TIMELINE = 30 };                           /* frames; the dance's first is the 30th of the timeline */
@@ -26,11 +27,12 @@ static const struct { int right; struct lies lies; int first, last; } LIES[] = {
     { 0, TOO_DEEP, ONE_COMES, ONE_LEAVES }, { 0, TOO_DEEP, TWO_FRAMES, TWO_FRAMES + 1 }, { 0, TOO_DEEP, THREE_FRAMES, THREE_FRAMES + 2 }, { 0, INTO_HER, GOOD_COMES, GOOD_LEAVES },
     { 1, TOO_DEEP, RIGHT_COMES, RIGHT_LEAVES }, { 1, TOO_DEEP, BOTH_COME, CHANGE - 1 }, { 0, TOO_DEEP, CHANGE, BOTH_LEAVE },
 };
+static int leaves_out = -1;                                  /* which of them she does not do */
 static int put_arms(int who, int moonlit, int b, int f, struct turn *own)
 {
     if (who != ELDREDA) return 0;
     laid.who = who, laid.right = b >= OF_LEFT, laid.until = 0, laid.lies = AWAY;
-    for (int i = 0; i < _countof(LIES); i++) if (LIES[i].right == laid.right && f >= LIES[i].first && f <= LIES[i].last) laid.lies = LIES[i].lies;
+    for (int i = 0; i < _countof(LIES); i++) if (i != leaves_out && LIES[i].right == laid.right && f >= LIES[i].first && f <= LIES[i].last) laid.lies = LIES[i].lies;
     return lay_arm(who, moonlit, b, f, own) ? MOVES : 0;
 }
 
@@ -53,13 +55,19 @@ static void write_her(const char *text)                      /* the further outf
 
 /* ---- What the check says of it ---- */
 
-static void look(const char *text)                           /* all over; text: more lines on her */
+static void look_by(const char *options)                     /* all over */
 {
-    write_her(text);
-    system("\"build\\check.exe all --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt >" HERE_NARROW "\\said.txt 2>&1\"");
+    char command[1024];
+    sprintf_s(command, sizeof command, "\"build\\check.exe all --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt%s >" HERE_NARROW "\\said.txt 2>&1\"", options);
+    system(command);
     FILE *file = fopen(HERE_NARROW "\\said.txt", "r");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;
     if (file) fclose(file);
+}
+static void look(const char *text)                           /* text: more lines on her */
+{
+    write_her(text);
+    look_by("");
 }
 
 /* The nth line of what stands below this check in a section, 0 being its own; NULL if there are not so many. */
@@ -118,6 +126,37 @@ static void deeper_than_it_can(void)
     const double left = named("Three", "left", HER_OUTFITS[2], BOTH_COME, BOTH_LEAVE), other = named("Three", "right", HER_OUTFITS[2], BOTH_COME, BOTH_LEAVE);
     check(fmax(left, other) > 3 && says("Three", "the other too", HER_OUTFITS[2]) && !says("Three", "the other too", "frames 530 to 549"), "if one arm is in her right after the other it is one fault, and says that it is both");
 }
+/* Only her dance, for her files as they are: they come out as another version each time that they are written. */
+static void write_her_dance(void)
+{
+    uint32_t made_for[2];
+    for (int moonlit = 0; moonlit < 2; moonlit++) {
+        wchar_t path[MAX_PATH];
+        swprintf_s(path, MAX_PATH, L"%ls\\%ls", HERE, moonlit ? MADE_UP[ELDREDA].moonlit_dance : MADE_UP[ELDREDA].dance);
+        FILE *file = _wfopen(path, L"rb");
+        if (!file || fseek(file, 20, SEEK_SET) || fread(&made_for[moonlit], 4, 1, file) != 1) { printf("cannot read %ls\n", path); exit(1); }
+        fclose(file);
+    }
+    build_body(MADE_UP[ELDREDA].hips);
+    write_dance_of(ELDREDA, made_for);
+}
+
+/* In a stretch in which first one arm is in her and then the other, one of them may be new. */
+static void against_the_one_before(void)
+{
+    static char text[1 << 14];
+    leaves_out = 5;                                          /* the right arm, just before the left one */
+    write_her(GIVES);
+    FILE *file = fopen(HERE_NARROW "\\dance.txt", "rb");
+    text[file ? fread(text, 1, sizeof text - 1, file) : 0] = 0;
+    if (file) fclose(file);
+    keep_as_before(text);
+    leaves_out = -1;
+    write_her_dance();
+    look_by(" --against " HERE_NARROW "\\before.txt");
+    check(counts("One", "nothing new") && strstr(line_of("One", 0), "6 known, 0 gone") && !line_of("One", 1), "against the dance before, an arm that was as deep in her there is known, and what was too short to count is not told again");
+    check(counts("Three", "3 NEW FAULTS") && says("Three", "right", "frames 590 to 614") && !says("Three", "", "frames 530 to 549"), "but the other arm is new, though it is told as one with the arm that was in her before");
+}
 static void not_looked_at(void)
 {
     look("");
@@ -135,6 +174,7 @@ int main(void)
     shape_her();
     make_all();
     deeper_than_it_can();
+    against_the_one_before();
     not_looked_at();
     printf("%d passed, %d failed\n", passed, failed);
     return failed != 0;

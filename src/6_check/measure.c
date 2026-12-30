@@ -1,8 +1,10 @@
 /* measure.c: goes over a dance once and measures all that the checks ask of one dancer, frame by frame, on all cores.
  * In:     a dancer in one outfit with her dance, and her mark
- * Out:    where her joints and soles are in each frame, how far her feet are bent, and how deep her arms are in her clothes
+ * Out:    where her joints and soles are in each frame, how far her feet are bent, where face and eyes look, and how deep her arms are in her clothes
  * Test:   tests/6_check/test_check.c */
 #include "measure.h"
+#include "alike.h"
+#include "face.h"
 #include "clothes.h"
 #include "exact.h"
 #include "memory.h"
@@ -42,11 +44,32 @@ static float lowest_of(const struct skin *shoes, const struct vector *at, int si
     return lowest;
 }
 
-static void measure_frame(const struct body *b, struct spot mark, const struct skin skins[KINDS], int f, struct at_work *w, struct measured *m)
+/* As she was built: which way is her left, and how head and eyes are turned. The first of these is the head, the eyes follow. */
+struct built_face { struct vec left; struct quat turned[1 + SIDES]; };
+static struct quat turned_on_stage(const struct body *b, struct spot mark, const struct pose *p, uint32_t bone) { return turn_exactly(pose_turned_on_stage(&b->character, mark, p, (int32_t)bone)); }
+static struct built_face face_as_built(const struct body *b, const struct pose *p, const struct vector built[JOINTS])
+{
+    const struct vec to_left = minus(exactly(built[joint_of(THIGH, LEFT)]), exactly(built[joint_of(THIGH, RIGHT)]));
+    struct built_face as = { .left = unit_vec((struct vec){ to_left.x, 0, to_left.z }), .turned = { turned_on_stage(b, (struct spot){ 0 }, p, b->joints[HEAD]) } };
+    for (int side = 0; side < SIDES && b->has_eyes; side++) as.turned[1 + side] = turned_on_stage(b, (struct spot){ 0 }, p, b->eyes[side]);
+    return as;
+}
+
+static void measure_face(const struct body *b, struct spot mark, const struct built_face *as, const struct pose *p, int f, struct measured *m)
+{
+    struct quat eyes[SIDES];
+    for (int side = 0; side < SIDES && b->has_eyes; side++) eyes[side] = both(turned_on_stage(b, mark, p, b->eyes[side]), back(as->turned[1 + side]));
+    const struct face face = face_of(as->left, both(turned_on_stage(b, mark, p, b->joints[HEAD]), back(as->turned[0])), b->has_eyes ? eyes : NULL);
+    m->face_left[f] = (struct vector){ (float)face.left.x, (float)face.left.y, (float)face.left.z };
+    if (m->eyes_aside) m->eyes_aside[f] = (float)face.eyes_aside;
+}
+
+static void measure_frame(const struct body *b, struct spot mark, const struct built_face *as, const struct skin skins[KINDS], int f, struct at_work *w, struct measured *m)
 {
     pose_take(&b->character, &b->dance.clip, f / (double)b->dance.clip.rate, &w->pose);
     pose_place(&b->character, mark, &w->pose);
     for (int joint = 0; joint < JOINTS; joint++) m->joints[joint][f] = bone_place(&w->pose.places[b->joints[joint]]);
+    measure_face(b, mark, as, &w->pose, f, m);
     for (int kind = 0; kind < KINDS; kind++) skin_place(&skins[kind], w->pose.places, w->moved[kind], w->at[kind]);
     struct vector hips = m->joints[PELVIS][f];
     clothes_take(&w->clothes, w->at[CLOTHES], skins[CLOTHES].count, hips);
@@ -58,13 +81,25 @@ static void measure_frame(const struct body *b, struct spot mark, const struct s
     }
 }
 
+static void take_over(const struct measured *from, int f, struct measured *m)
+{
+    for (int joint = 0; joint < JOINTS; joint++) m->joints[joint][f] = from->joints[joint][f];
+    m->face_left[f] = from->face_left[f];
+    if (m->eyes_aside) m->eyes_aside[f] = from->eyes_aside[f];
+    for (int side = 0; side < SIDES; side++) {
+        m->bends[side][f] = from->bends[side][f];
+        if (m->soles[side]) m->soles[side][f] = from->soles[side][f];
+        if (m->arms[side]) m->arms[side][f] = from->arms[side][f];
+    }
+}
+
 static bool has_side(const struct skin *s, int side)
 {
     for (int i = 0; i < s->count; i++) if (point_is_of(&s->points[i], side)) return true;
     return false;
 }
 
-void measure(const struct body *b, struct spot mark, struct measured *m)
+void measure(const struct body *b, struct spot mark, const struct like *like, struct measured *m)
 {
     struct skin skins[KINDS];
     struct at_work w;
@@ -78,22 +113,27 @@ void measure(const struct body *b, struct spot mark, struct measured *m)
         m->built[joint] = bone_place(&w.pose.places[b->joints[joint]]);
         m->joints[joint] = room_for(m->frames, sizeof *m->joints[joint]);
     }
+    const struct built_face as = face_as_built(b, &w.pose, m->built);
     work_end(&w);
+    m->face_left = room_for(m->frames, sizeof *m->face_left);
+    if (b->has_eyes) m->eyes_aside = room_for(m->frames, sizeof *m->eyes_aside);
     for (int side = 0; side < SIDES; side++) {
         m->bends[side] = room_for(m->frames, sizeof *m->bends[side]);
         if (has_side(&skins[SHOES], side)) m->soles[side] = room_for(m->frames, sizeof *m->soles[side]);
         if (has_side(&skins[ARMS], side) && skins[CLOTHES].count) m->arms[side] = room_for(m->frames, sizeof *m->arms[side]);
     }
 
+    bool *alike = like ? alike_frames(&b->dance.clip, &like->body->dance.clip) : NULL;
     int f;    /* OpenMP gives each core one of its own */
 #pragma omp parallel
     {
         struct at_work mine;
         work_begin(&b->character, skins, &mine);
 #pragma omp for schedule(dynamic, AT_ONCE)
-        for (f = 0; f < m->frames; f++) measure_frame(b, mark, skins, f, &mine, m);
+        for (f = 0; f < m->frames; f++) if (alike && alike[f]) take_over(like->measured, f, m); else measure_frame(b, mark, &as, skins, f, &mine, m);
         work_end(&mine);
     }
+    free(alike);
     for (int side = 0; side < SIDES; side++) stands_take(m, side);
     for (int kind = 0; kind < KINDS; kind++) skin_free(&skins[kind]);
 }
@@ -102,5 +142,7 @@ void measured_free(struct measured *m)
 {
     for (int joint = 0; joint < JOINTS; joint++) free(m->joints[joint]);
     for (int side = 0; side < SIDES; side++) { free(m->bends[side]); free(m->soles[side]); free(m->arms[side]); }
+    free(m->face_left);
+    free(m->eyes_aside);
     *m = (struct measured){ 0 };
 }
