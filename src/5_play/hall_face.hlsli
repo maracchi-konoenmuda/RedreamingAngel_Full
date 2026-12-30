@@ -1,10 +1,10 @@
-/* hall_face.hlsli: what a ray sees of a dancer besides her body: her face with the hair's shade on it, her eyes, both of them through her bangs, and her outline; and which of all that it is.
+/* hall_face.hlsli: what a ray sees of a dancer besides her body: her face with the hair's shade on it, her eyes, both of them through her bangs, what is laid over her, and her outline; and which of all that it is.
  * In:     what a ray has met of her
  * Out:    the light that comes from there
  * Test:   tests/5_play/test_hall_face.c
  *
  * As on the plain floor, eyes lie over a face or over what is behind her, and never over her hair and clothes; and what is seen through bangs is what would be seen without them,
- * if it is one of her brows or the like, with the eyes over it. */
+ * if it is one of her brows or the like, with the eyes over it. What is laid over her comes last, over all of that. */
 #ifndef HALL_FACE_HLSLI
 #define HALL_FACE_HLSLI
 #include "hall_dancers.hlsli"
@@ -15,7 +15,9 @@ static head_values head;                       /* that of what is looked at just
 static const float HAIR_REACHES = 0.5;         /* m before and behind a point of the face: all that shades it lies within */
 static const float FACE_BEHIND_BANGS = 0.4;    /* m; it is no further behind them */
 static const float EYES_BEFORE_BANGS = 0.05;   /* m; so far a lash may stick out of them */
-static const uint MOST_EYES = 8;               /* pieces of an eye that lie one over another; what is more is left out */
+static const uint MOST_PIECES = 8;             /* of eyes and of what is laid over her, one over another; what is more is left out */
+/* Which of them are looked for. */
+static const uint EYES = 1, LAID = 2;
 
 /* What lies over something is mixed with it in the colors of the screen, as on the plain floor; but here they may be brighter than white. */
 float3 on_screen(float3 light) { light = max(light, 0); return select(light <= 0.0031308, 12.92 * light, 1.055 * pow(light, 1 / 2.4) - 0.055); }
@@ -37,17 +39,24 @@ her_place looked_at(met m, float3 from, float3 way, float metres)
     return h;
 }
 
-/* As nearest, but also tells whether anything lies before that which lets a ray through: some piece of an eye. */
-met nearest_and_eyes(float3 from, float3 way, float near, float far, uint looks_for, out float eyes)
+/* EYES or LAID; 0 for what is only there for the shadow that it throws. */
+uint kind_of_piece(uint kind)
+{
+    uint shape = (kind - HALL_DANCERS) % HERS_ALL;
+    return shape == HERS_EYES ? EYES : shape == HERS_LAID_OVER ? LAID : 0;
+}
+
+/* As nearest, but also tells how far off the first thing is that lies before that and lets a ray through: a piece of an eye, or of what is laid over her. 0: there is none. */
+met nearest_and_pieces(float3 from, float3 way, float near, float far, uint looks_for, out float pieces)
 {
     RayDesc ray = { from, near, way, far };
     RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES> q;
     q.TraceRayInline(around, RAY_FLAG_NONE, looks_for | SEES_LAID, ray);
-    eyes = 0;
+    pieces = 0;
     while (q.Proceed()) {
-        if ((q.CandidateInstanceID() - HALL_DANCERS) % HERS_ALL != HERS_EYES) continue;
+        if (!kind_of_piece(q.CandidateInstanceID())) continue;
         float metres = q.CandidateTriangleRayT();
-        eyes = eyes > 0 ? min(eyes, metres) : metres;
+        pieces = pieces > 0 ? min(pieces, metres) : metres;
     }
     return met_by(q, far);
 }
@@ -88,7 +97,7 @@ float3 face_seen(her_place h, met m)
     return face_color(point_of(h), h.k.paint.stuffs[stuff_of(h.p.marks)], h.k.paint.color.rgb, h.k.paint.nose_line, shaded) * GAIN * (is_skin ? SKIN_GAIN : 1);
 }
 
-/* ---- The eyes ---- */
+/* ---- The eyes, and what is laid over her ---- */
 
 float4 eye_seen(her_place h)
 {
@@ -99,17 +108,31 @@ float4 eye_seen(her_place h)
     return float4(seen.rgb * GAIN, saturate(seen.a));
 }
 
-/* below: what lies behind them. left: how much of that is still seen. first: the nearest piece that is seen, if there is any. */
-float3 with_eyes(float3 below, float3 from, float3 way, float near, float far, float metres, out float left, out met first)
+/* In the colors of its texture, on both stages. */
+float4 as_painted(her_place h)
 {
-    met pieces[MOST_EYES];
+    float4 seen = painted_at(h.p, colors_of(h.k), h.p.front || !h.k.paint.has_back ? h.p.uv : h.p.back_uv) * h.k.paint.color;
+    return float4(seen.rgb * GAIN, saturate(seen.a));
+}
+
+bool drawn_before(met a, met b)
+{
+    uint one = kind_of_piece(a.kind), other = kind_of_piece(b.kind);
+    if (one != other) return one < other;
+    return a.kind != b.kind ? a.kind < b.kind : a.triangle_ < b.triangle_;
+}
+
+/* which: EYES, LAID or both. below: what lies behind them. left: how much of that is still seen. first: the nearest piece that is seen, if there is any. */
+float3 with_pieces(uint which, float3 below, float3 from, float3 way, float near, float far, float metres, out float left, out met first)
+{
+    met pieces[MOST_PIECES];
     uint count = 0;
     first = (met)0;
     RayDesc ray = { from, near, way, far };
     RayQuery<RAY_FLAG_CULL_OPAQUE> q;
     q.TraceRayInline(around, RAY_FLAG_NONE, SEES_LAID, ray);
     while (q.Proceed()) {
-        if (count == MOST_EYES || (q.CandidateInstanceID() - HALL_DANCERS) % HERS_ALL != HERS_EYES) continue;
+        if (count == MOST_PIECES || !(kind_of_piece(q.CandidateInstanceID()) & which)) continue;
         met m;
         m.any = true;
         m.front = q.CandidateTriangleFrontFace();
@@ -121,20 +144,19 @@ float3 with_eyes(float3 below, float3 from, float3 way, float near, float far, f
         m.turns = (float3x3)q.CandidateObjectToWorld3x4();
         pieces[count++] = m;
     }
-    /* One over another in the order in which they are drawn, not by how near they are. */
+    /* One over another in the order in which the plain floor draws them, not by how near they are: first all eyes, then what is laid over. */
     left = 1;
     for (uint drawn = 0; drawn < count; drawn++) {
         uint next = drawn;
-        for (uint i = drawn + 1; i < count; i++)
-            if (pieces[i].kind < pieces[next].kind || (pieces[i].kind == pieces[next].kind && pieces[i].triangle_ < pieces[next].triangle_)) next = i;
+        for (uint i = drawn + 1; i < count; i++) if (drawn_before(pieces[i], pieces[next])) next = i;
         met m = pieces[next];
         pieces[next] = pieces[drawn];
         her_place h = looked_at(m, from, way, metres);
         if (!m.front && !h.k.both_sides) continue;
-        float4 eye = eye_seen(h);
-        below = laid_over(below, eye.rgb, eye.a);
-        left *= 1 - eye.a;
-        if (eye.a > 0 && (!first.any || m.metres < first.metres)) first = m;
+        float4 piece = kind_of_piece(m.kind) == EYES ? eye_seen(h) : as_painted(h);
+        below = laid_over(below, piece.rgb, piece.a);
+        left *= 1 - piece.a;
+        if (piece.a > 0 && (!first.any || m.metres < first.metres)) first = m;
     }
     return below;
 }
@@ -146,16 +168,16 @@ float3 through_her_bangs(her_place h, met m, float3 bangs, float3 from, float3 w
 {
     float through = through_bangs(painted_at(h.p, h.k.textures[TEXTURE_FINISH], h.p.front ? h.p.uv : h.p.back_uv).r, dot(head.faces, h.p.to_eye));
     if (through <= 0) return bangs;
-    float eyes;
+    float pieces;
     float near = max(0, m.metres - EYES_BEFORE_BANGS);
-    met b = nearest_and_eyes(from, way, near, m.metres + FACE_BEHIND_BANGS, SEES_SET | SEES_BUT_BANGS, eyes);
+    met b = nearest_and_pieces(from, way, near, m.metres + FACE_BEHIND_BANGS, SEES_SET | SEES_BUT_BANGS, pieces);
     if (!b.any || !is_dancer(b) || (b.kind - HALL_DANCERS) / HERS_ALL != (m.kind - HALL_DANCERS) / HERS_ALL) return bangs;
     her_place behind = looked_at(b, from, way, metres);
     if (behind.k.look != PAINTED_FACE || !behind.k.shows_through) return bangs;
     float3 seen = face_seen(behind, b);
     float left;
     met piece;
-    if (eyes > 0) seen = with_eyes(seen, from, way, near, b.metres, metres, left, piece);
+    if (pieces > 0) seen = with_pieces(EYES, seen, from, way, near, b.metres, metres, left, piece);
     return laid_over(seen, bangs, 1 - through);
 }
 
@@ -178,20 +200,25 @@ float3 line_seen(her_place h, met m)
 
 /* ---- All of her ---- */
 
-/* first: the eye sees her itself, and not in a mirror. eyes: as nearest_and_eyes says it. */
-float3 dancer_seen(met m, float3 from, float3 way, float metres, bool first, float eyes)
+/* The nearest of her that hides what is behind it, with all that is seen through it. */
+float3 solid_seen(her_place h, met m, float3 from, float3 way, float metres, bool first)
 {
-    her_place h = looked_at(m, from, way, metres);
     if (which_of_her(m) == HERS_OUTLINE) return line_seen(h, m);
-    if (h.k.look == PAINTED_FACE) {
-        float3 face = face_seen(h, m);
-        float left;
-        met piece;
-        if (eyes > 0) face = with_eyes(face, from, way, 0, m.metres, metres, left, piece);
-        return face;
-    }
-    if (h.k.look != PAINTED_DRAWN) return painted_at(h.p, colors_of(h.k), h.p.front || !h.k.paint.has_back ? h.p.uv : h.p.back_uv).rgb * h.k.paint.color.rgb * GAIN;
+    if (h.k.look == PAINTED_FACE) return face_seen(h, m);
+    if (h.k.look != PAINTED_DRAWN) return as_painted(h).rgb;
     float3 body = body_seen(h.p, h.k, first);
     return first && which_of_her(m) != HERS_ONE_SIDE && which_of_her(m) != HERS_BOTH_SIDES ? through_her_bangs(h, m, body, from, way, metres) : body;
+}
+
+/* first: the eye sees her itself, and not in a mirror. pieces: as nearest_and_pieces says it. */
+float3 dancer_seen(met m, float3 from, float3 way, float metres, bool first, float pieces)
+{
+    her_place h = looked_at(m, from, way, metres);
+    float3 seen = solid_seen(h, m, from, way, metres, first);
+    if (pieces <= 0) return seen;
+    bool is_face = h.k.look == PAINTED_FACE && which_of_her(m) != HERS_OUTLINE;
+    float left;
+    met piece;
+    return with_pieces(is_face ? EYES | LAID : LAID, seen, from, way, 0, m.metres, metres, left, piece);
 }
 #endif

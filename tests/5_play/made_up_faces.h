@@ -29,7 +29,7 @@ static void put_texture(enum texture which)
     }
 }
 
-enum material { FACE, LINED_FACE, EYE, BROW, BANGS, CAP, MATERIALS, SHADES_FACE = -2 };    /* the last is none, but marks what throws the hair's shadow */
+enum material { FACE, LINED_FACE, EYE, BROW, BANGS, CAP, VEIL, SOLID_VEIL, MATERIALS, SHADES_FACE = -2 };    /* the last is none, but marks what throws the hair's shadow */
 static void put_material(enum material which, int without_map)
 {
     plain_material(GREY);
@@ -47,6 +47,9 @@ static void put_material(enum material which, int without_map)
     if (which == BANGS || which == CAP) {
         set_number(LOOK, 1); set_number(FADES, which == BANGS); set_three(COLOR, 1, 0, 0); set_float(METALLIC, 0);
         set_number(NORMALS, LEVEL); set_number(MADE_OF, LEVEL); set_number(FINISH, HIDES_BELOW);
+    }
+    if (which == VEIL || which == SOLID_VEIL) {    /* blue, and laid over what is behind it: the first lets half of that through */
+        set_number(LOOK, 0); set_number(LAID_OVER, 1); set_three(COLOR, 0, 0, 1); set_float(COLOR + 12, which == VEIL ? 0.5 : 1);
     }
     put(material, sizeof material);
 }
@@ -133,7 +136,8 @@ static const struct square ON_THEM[] = {
     { "Eyebrows", ASIDE_UNDER_BANGS, BROW, -0.05, 0, 0.01, 0.06, 0 },
     { "Hair", ASIDE_UNDER_BANGS, BANGS, 0, 0, 0.05, 0.13, 0 },
 };
-/* What only a second look at them needs: an eye behind bangs, one that is drawn over another although it lies behind it, one before hair, and one beside the face; a brow behind hair that is no bangs, one behind the bangs of another dancer; and a piece whose outline stands out round it. */
+/* What only a second look at them needs: an eye behind bangs, one that is drawn over another although it lies behind it, one before hair, and one beside the face; a brow behind hair that is no bangs, one behind the bangs of another dancer; and a piece whose outline stands out round it.
+ * Veils: over a face, over an eye, over bangs, and over hair that is none; one between a brow and the bangs before it, one that is seen from behind and is not there, and one beside the face. */
 static const struct square MORE_ON_THEM[] = {
     { "Eye", UNDER_BANGS, EYE, -0.02, 0.04, 0.02, 0.015, BLUE_EYE },
     { "Eye", EYED, EYE, 0, 0.1, 0.005, 0.015, BLUE_EYE },
@@ -143,6 +147,13 @@ static const struct square MORE_ON_THEM[] = {
     { "Cap", OF_OTHER_STUFF, CAP, -0.08, 0.08, 0.05, 0.08, 0 },
     { "Eyebrows", TURNED_AWAY, BROW, -0.12, -0.1, 0.01, 0.02, 0 },
     { "Lined", TURNED_PAST, FACE, 0.04, -0.08, 0.02, 0.03, 255, 1, 1 },
+    { "Veil", EYED, VEIL, -0.15, -0.1, 0.02, 0.012, 0 },
+    { "Veil", EYED, VEIL, 0.035, 0.14, 0.02, 0.012, 0 },
+    { "Veil", UNDER_BANGS, VEIL, 0.08, 0.08, 0.07, 0.025, 0 },
+    { "Veil", OF_OTHER_STUFF, VEIL, -0.12, 0.03, 0.07, 0.02, 0 },
+    { "Veil", UNDER_BANGS, SOLID_VEIL, -0.095, 0.03, 0.03, 0.01, 0 },
+    { "Veil", EYED, SOLID_VEIL, -0.15, -0.15, 0.02, 0.012, 0, 1 },
+    { "Veil", EYED, SOLID_VEIL, 0.23, -0.05, 0.01, 0.015, 0 },
 };
 static const struct square OF_ANOTHER = { "Hair", TURNED_AWAY, BANGS, -0.12, -0.1, 0.05, 0.05, 0 };
 /* Hair before the middle of a face. The shadow it throws lies a mark of 128 lower and further from the light: 0.077 m each way. */

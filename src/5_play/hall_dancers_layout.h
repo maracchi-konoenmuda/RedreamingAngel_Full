@@ -15,7 +15,8 @@
 #define HERS_OUTLINE 4
 #define HERS_EYES 5                  /* it lets a ray through, which only takes note of it: it lies over the face, as much as its alpha says */
 #define HERS_HAIR_SHADE 6            /* so does this. It is never seen: its shadow falls on the face */
-#define HERS_ALL 7
+#define HERS_LAID_OVER 7             /* as HERS_EYES, but it lies over whatever of her is behind it, and last of all: over hair, clothes, bangs and eyes */
+#define HERS_ALL 8
 /* The InstanceID that a ray finds: this, HERS_ALL more for each dancer, and which of these it is. The set and the crowd have the numbers below. */
 #define HALL_DANCERS 64
 

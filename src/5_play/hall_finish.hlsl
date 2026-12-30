@@ -1,7 +1,7 @@
 /* hall_finish.hlsl: from light to a picture: what is very bright glows a little, and the numbers become what a screen takes.
  * In:     the light without grain; a stack of ever smaller pictures for the glow
  * Out:    the picture
- * Test:   tests/5_play/test_hall.c */
+ * Test:   tests/5_play/test_hall_glow.c */
 #include "hall_layout.h"
 
 ConstantBuffer<hall_finish> asked : register(b1);
