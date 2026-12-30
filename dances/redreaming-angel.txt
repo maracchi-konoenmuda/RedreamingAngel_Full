@@ -1172,10 +1172,10 @@ studio     3_measures/camera.json
 reading    0-745        0      7_read_again/Intro                   dancers.outlines
 reading    746-1465   11.41667 7_read_again/Verse 1             dancers.outlines
 reading    1466-2262  23.71667 7_read_again/Verse 1, second half dancers.outlines
-reading    2263-2915    36.5   2_readings/pre-chorus-1-and-build-1  outlines-sam2.npz
-reading    2916-3663    47.5   2_readings/chorus-1-one              outlines-sam2.npz
-reading    3664-4413    60.5   2_readings/chorus-1-two              outlines-sam2.npz
-reading    4414-5158    73.5   2_readings/chorus-1-three            outlines-sam2.npz
+reading    2263-2591    36.5   2_readings/pre-chorus-1-and-build-1  outlines-sam2.npz
+reading    2592-2960  42.18333 7_read_again/Build 1             dancers.outlines
+reading    2961-4437  48.33333 7_read_again/Chorus 1            dancers.outlines
+reading    4438-5158    73.5   2_readings/chorus-1-three            outlines-sam2.npz
 reading    5725-5789    94.5   2_readings/into-verse-2              outlines-sam2.npz
 reading    5790-6569    96.5   2_readings/verse-2-first             outlines-sam2.npz
 reading    6570-7349    109.5  2_readings/verse-2-second            outlines-sam2.npz
@@ -1187,7 +1187,9 @@ reading    10894-11443  180.5  2_readings/ending                    outlines-sam
 # Frames whose movement is better than their reading: after they were read, many tries by hand went into them, and two who came into
 # each other were led apart. The first 249, up to 2840, were changed along with Pre-chorus 1, whose lines reach into Build 1. There build\make.exe leaves the bodies as they are, and makes only the rest anew; --by-reading has it
 # carry the reading over all the same.
-better-than-read 2592-5158
+# Bars 33 to 36, read again in December 2026, are carried over from the reading: with it the step at 3118 is there, and the stance and the kicks are the dancers'.
+better-than-read 2592-2960
+better-than-read 3330-5158
 
 # The frames in which they hold hands, so that arms touch because they are to.
 hold-hands 2060-2200
