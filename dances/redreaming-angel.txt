@@ -4192,6 +4192,19 @@ change     3839-3860  Lindverne  right-arm  place right 0.06 comes 8 goes 8
 change     4276-4530 Lindverne  arms       meet palm palm own-right 0.03 comes 16 goes 14
 change     4274-4396 Dracaene   arms       meet palm palm own-right 0.045 comes 14 goes 14
 # The small kicks come with the dancer's this time too.
+# The V of the feet in the last steps before Drop 1 opens with the dancers' and no wider.
+change     5125-5149  Lindverne  left-leg    turn -18 up comes 7 goes 8
+change     5125-5149  Lindverne  left-foot   roll out 12 comes 7 goes 8
+change     5125-5149  Lindverne  right-leg   turn 17 up comes 7 goes 8
+change     5125-5149  Lindverne  right-foot  roll out 11 comes 7 goes 8
+change     5117-5134  Dracaene   left-leg    turn -19 up comes 7 goes 8
+change     5117-5134  Dracaene   left-foot   roll out 12 comes 7 goes 8
+change     5124-5148  Dracaene   left-leg    turn -11 up comes 7 goes 8
+change     5124-5148  Dracaene   left-foot   roll out 7 comes 7 goes 8
+change     5117-5132  Dracaene   right-leg   turn 17 up comes 7 goes 8
+change     5117-5132  Dracaene   right-foot  roll out 11 comes 7 goes 8
+change     5122-5148  Dracaene   right-leg   turn 10 up comes 7 goes 8
+change     5122-5148  Dracaene   right-foot  roll out 7 comes 7 goes 8
 # ---- end of what goes over all bars 29 to 56 ----
 
 # Chorus 2, bars 93 to 103, goes like bars 37 to 47: the choreography is the same, and chorus 1 was read more surely. Only its last bar goes another way.

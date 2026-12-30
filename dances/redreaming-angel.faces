@@ -86,6 +86,7 @@ made  merry     Facial_Happy  never-angry  shape Fac_Mth_Laugh2 1  shape Fac_Mth
 made  smiles    Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.9  shape Fac_Mth_R_Out 0.9  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Eye_L_Open 0  shape Fac_Eye_R_Open 0  shape Fac_Eye_LowlidUp 0.8
 made  basks     Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Ebr_L_Sad 0.4  shape Fac_Ebr_R_Sad 0.4  shape Fac_Eye_L_Open 0  shape Fac_Eye_R_Open 0  shape Fac_Eye_LowlidUp 0.8
 made  fond      Facial_Shy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.4  shape Fac_Mth_R_Out 0.4  shape Fac_Ebr_L_Relax 0.6  shape Fac_Ebr_R_Relax 0.6  shape Fac_Ebr_L_Up 0.3  shape Fac_Ebr_R_Up 0.3  shape Fac_Eye_L_Open 0  shape Fac_Eye_R_Open 0  shape Fac_Eye_LowlidUp 0.8
+made  content   Facial_Happy  never-angry  shape Fac_Mth_Laugh2 0.6  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.6  shape Fac_Mth_R_Out 0.6  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Ebr_L_Relax 0.5  shape Fac_Ebr_R_Relax 0.5  shape Fac_Eye_LowlidUp 1
 made  amazed    Facial_Surprise  never-angry  shape Fac_Mth_Laugh2 0.6  shape Fac_Mth_AaTalk 0.2  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.8  shape Fac_Mth_R_Out 0.8  shape Fac_Ebr_L_Up 1  shape Fac_Ebr_R_Up 1  shape Fac_Eye_L_Open 1  shape Fac_Eye_R_Open 1  shape Fac_Eye_LowlidUp 0
 # Eldreda is stern; resolved, with a hint of a smile; upright and proud; glad in spite of herself (glows); moved, as in the story when a mission begins; at her music, as in the
 # square; and bashful for a moment (abashed).
@@ -390,12 +391,12 @@ dancer       Lindverne
   comes    14
   face     2592   smiles
   face     2634   basks
-  face     2676   fond
+  face     2664   content
   face     2716   basks
   face     2761   smiles
   face     2838   basks
   comes    12
-  face     2880   smiles
+  face     2866   content
   face     2896   cheers
   comes    14
   face     2938   merry
