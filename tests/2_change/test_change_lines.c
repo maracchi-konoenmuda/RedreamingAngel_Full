@@ -63,11 +63,11 @@ static void wrong_lines(void)
 static void many_lines(void)
 {
     enum { MOST = 4096, LETTERS = 64 };
-    static const char ONE[] = "change 300-480 Eldreda head turn 0.0025\n";
+    static const char ONE[] = "change 300-480 Eldreda head turn 0.01\n";
     static char lines[(MOST + 1) * LETTERS];
     size_t end = 0;
     for (int i = 0; i < MOST; i++) end += (size_t)sprintf_s(lines + end, sizeof lines - end, "%s", ONE);
-    check(come_to_the_same(lines, "change 300-480 Eldreda head turn 10.24\n"), "a dance may have 4096 changes, and every one of them counts");
+    check(come_to_the_same(lines, "change 300-480 Eldreda head turn 40.96\n"), "a dance may have 4096 changes, and every one of them counts");
     sprintf_s(lines + end, sizeof lines - end, "%s", ONE);
     check(refused(lines, "4096 are the most"), "and one more is said to be too many");
 }
