@@ -1,13 +1,27 @@
 # 6_check: the faults of a section
 
-- **In:** a section, by its number or its name; the dance's text file from `dances/`; from `data/` the files of the three and of their dance, in both outfits and, for whoever has a chest that gives way, in the further one, what was read of the rehearsal video, and its camera
-- **Out:** a list of faults with moment and dancer, and of what could not be looked at; if asked for, single moments held against the video, in a table and in two pictures of each
+- **In:** a section, by its number or its name; the dance's text file from `dances/`, and that of another dance if it is held against one; from `data/` the files of the three and of their dance, in both outfits and, for whoever has a chest that gives way, in the further one, what was read of the rehearsal video, and its camera
+- **Out:** a list of faults with moment and dancer, and of what could not be looked at, or only what of it is new against the other dance; if asked for, single moments held against the video, in a table and in two pictures of each
 
-    build\check.exe <section>|all [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]
+    build\check.exe <section>|all [--against <dance text>] [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]
 
 Without a section it lists them all. A name with a blank in it goes in quotes: `build\check.exe "Verse 1"`. It takes about 5 s for one section and 30 s for all 17 of them, and up to twice as long while a game is running. Where chests give way, working that out adds some 4 s, however many sections are asked for. It measures the whole dance each time.
 
 It only names places to look at. Whether something is wrong there, the owner sees in the review room: frames and times are those of its timeline.
+
+## Only what is new
+
+    build\check.exe "Verse 1, second half" --against dances\redreaming-angel.txt --dance <the dance as it is now>
+
+looks the same section over in both dances, and tells in full only what is new. `make.exe` calls it so by itself. A dance that was accepted has faults too, 56 in this section, and what is new is overlooked among them.
+
+- **Known** is a fault if the other dance has one of the same check, the same joint or limb, and the same outfit in frames that touch or lie side by side, and it is no more than a tenth of the limit worse than there. What is made anew comes out a little otherwise, also beside what was changed, and no limit is known to be right to within less. For the room between two, and for arms in another dancer, it is 1 cm: a tenth would be 7 cm in the one and nothing in the other. For how long a fault lasts, there is no margin: one that only lasts longer is known.
+- **New** is all else. What got worse says how much it was in the other dance. Jumps are held against each other bone by bone, and the chest arm by arm: so a new one does not hide behind a known one that it is told with. What is new in one outfit alone is told of that one.
+- **Gone** is a fault that only the other dance has. Each check says in one line how many are known and how many are gone, and names the first three of these.
+- What could not be looked at is told only for the frames in which the other dance could be. If faults of the other dance lie there, they are not said to be gone, but `not to be looked at any more`.
+- Both texts have to have the section, and in the same frames.
+
+It ends with 0 if nothing is new, also if known faults are left, 1 if something is, 2 if nothing is but less could be looked at than in the other dance, and 3 as without the word. It takes less than twice as long: frames in which both dances are alike are measured once.
 
 ## Single moments against the video
 
@@ -123,6 +137,7 @@ The limits themselves stand in `limits.h`, each with its name.
 | File | What it does |
 |---|---|
 | `check.c` | takes the section, runs all checks and says how it ended |
+| `compared.c` | holds what a check found against what it found in the other dance, and says what is new |
 | `checks.c` | the list of all checks |
 | `limits.h` | every limit, and why it is that much |
 | `by_herself.c` | arms in clothes and in a chest that gives way, soles, bent feet, eyes that stay aside, shoulders, and jumps of bones and feet |
@@ -140,10 +155,12 @@ The limits themselves stand in `limits.h`, each with its name.
 | `moments.c` | chooses single moments, and says their table |
 | `shown.c` | the two pictures of a moment |
 | `found.c` | gathers what a check found and what it could not look at, and says it |
-| `scene.c` | opens and measures the dancers, and opens the readings a section needs |
+| `scene.c` | opens and measures the dancers |
+| `scene_ask.c` | what the checks ask of these: the readings a section needs, and what was measured of whom |
 | `body.c` | opens a dancer in one outfit and finds her joints |
 | `measure.c` | goes over the whole dance on all cores: where her joints are, how high her soles, how deep her arms are in clothes |
 | `face.c` | which way a face looks, and how far its eyes are aside in it |
+| `alike.c` | in which frames two dances are alike, so that these are measured once |
 | `in_chest.c` | how deep an arm is still in a chest that has given way, in every frame |
 | `reading.c` | makes the readings of a dancer ready: her head, her feet, and where she is hidden |
 

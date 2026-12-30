@@ -50,7 +50,7 @@ void look_for_arms_in_chest(const struct scene *s, struct found *found)
         if (in->frames <= s->section.last) found_not(found, in->frames, s->section.last, outfit, name, "as her dance is over before");
         found_looked(found, 0, in->frames - 1);
         const struct in_stretch says = { in, dance_text_frame(s->text->begins) };
-        found_where(found, &(struct along){ .much = in->deep, .count = in->frames, .says = say_which_arm, .of = &says }, SHORTEST_IN, outfit, name);
+        found_where(found, &(struct along){ .much = in->deep, .count = in->frames, .says = say_which_arm, .of = &says, .side = in->side }, SHORTEST_IN, outfit, name);
     }
 }
 

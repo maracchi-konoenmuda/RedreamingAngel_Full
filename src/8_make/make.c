@@ -158,12 +158,14 @@ static bool run(const struct words *w, char *why)
     }
     if (!right) return false;
     bool looked = true;
+    wchar_t against[PATH_ROOM + 16];
+    swprintf_s(against, _countof(against), L" --against \"%s\"", dance);
     if (all) sections.first = sections.last;                /* it is asked for all of them at once */
     for (int i = sections.first; i <= sections.last && looked; i++) {
-        if (sections.first < sections.last) printf("The check of %s ...", t->sections[i].name);
-        else printf("The check ...");
+        if (sections.first < sections.last) printf("The check of %s against the dance before ...", t->sections[i].name);
+        else printf("The check against the dance before ...");
         fflush(stdout);
-        looked = work_do(&work, L"check", L"", all ? "all" : t->sections[i].name, NOTHING_COMES_OUT, why) || (work.ran && work.code < CHECK_CANNOT);
+        looked = work_do(&work, L"check", against, all ? "all" : t->sections[i].name, NOTHING_COMES_OUT, why) || (work.ran && work.code < CHECK_CANNOT);
         if (work.ran) { count_in(THE_CHECK); say_seconds(work.seconds, work.card_seconds); printf("\n"); }
         else printf(" it has not looked\n");
         if (looked) said_tell(work.said, true);

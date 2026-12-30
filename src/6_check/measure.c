@@ -3,6 +3,7 @@
  * Out:    where her joints and soles are in each frame, how far her feet are bent, where face and eyes look, and how deep her arms are in her clothes
  * Test:   tests/6_check/test_check.c */
 #include "measure.h"
+#include "alike.h"
 #include "face.h"
 #include "clothes.h"
 #include "exact.h"
@@ -80,13 +81,25 @@ static void measure_frame(const struct body *b, struct spot mark, const struct b
     }
 }
 
+static void take_over(const struct measured *from, int f, struct measured *m)
+{
+    for (int joint = 0; joint < JOINTS; joint++) m->joints[joint][f] = from->joints[joint][f];
+    m->face_left[f] = from->face_left[f];
+    if (m->eyes_aside) m->eyes_aside[f] = from->eyes_aside[f];
+    for (int side = 0; side < SIDES; side++) {
+        m->bends[side][f] = from->bends[side][f];
+        if (m->soles[side]) m->soles[side][f] = from->soles[side][f];
+        if (m->arms[side]) m->arms[side][f] = from->arms[side][f];
+    }
+}
+
 static bool has_side(const struct skin *s, int side)
 {
     for (int i = 0; i < s->count; i++) if (point_is_of(&s->points[i], side)) return true;
     return false;
 }
 
-void measure(const struct body *b, struct spot mark, struct measured *m)
+void measure(const struct body *b, struct spot mark, const struct like *like, struct measured *m)
 {
     struct skin skins[KINDS];
     struct at_work w;
@@ -110,15 +123,17 @@ void measure(const struct body *b, struct spot mark, struct measured *m)
         if (has_side(&skins[ARMS], side) && skins[CLOTHES].count) m->arms[side] = room_for(m->frames, sizeof *m->arms[side]);
     }
 
+    bool *alike = like ? alike_frames(&b->dance.clip, &like->body->dance.clip) : NULL;
     int f;    /* OpenMP gives each core one of its own */
 #pragma omp parallel
     {
         struct at_work mine;
         work_begin(&b->character, skins, &mine);
 #pragma omp for schedule(dynamic, AT_ONCE)
-        for (f = 0; f < m->frames; f++) measure_frame(b, mark, &as, skins, f, &mine, m);
+        for (f = 0; f < m->frames; f++) if (alike && alike[f]) take_over(like->measured, f, m); else measure_frame(b, mark, &as, skins, f, &mine, m);
         work_end(&mine);
     }
+    free(alike);
     for (int side = 0; side < SIDES; side++) stands_take(m, side);
     for (int kind = 0; kind < KINDS; kind++) skin_free(&skins[kind]);
 }
