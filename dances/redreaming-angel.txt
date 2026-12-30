@@ -24,7 +24,7 @@ begins     0.011
 section    1-8      accepted      Intro
 section    9-16     accepted      Verse 1
 section    17-24    accepted      Verse 1, second half
-section    25-28    open          Pre-chorus 1
+section    25-28    accepted      Pre-chorus 1
 section    29-32    okayish       Build 1
 section    33-48    open          Chorus 1
 section    49-56    open          Post-chorus 1
@@ -38,10 +38,6 @@ section    93-104   open          Chorus 2
 section    105-112  open          Post-chorus 2
 section    113-120  way-out-open  Drop 2
 section    121-124  open          Ending
-
-# Frames of an accepted section that the owner has opened again: as Pre-chorus 1 was looked at, on 29 December 2026, Lindverne's left foot was to be turned out
-# before the glide begins, from about 2206 on as her dancer's is, and the right feet to glide in from 2220 on. Only feet and legs change there.
-open-again 2196-2221
 
 # The moves of the dance, as they are meant; they hold for all three. A move goes from one key pose to the next. Here stands only
 # what a person has to say; how it goes in the dance itself, src/7_flow measures, and it says where the two differ. They stand
@@ -106,8 +102,9 @@ move         5659-5684 hands The hands change sides over the same base
 tells        the same pose, kept alive
 moving-hold  5700
 
-# The wishes for the Intro and Verse 1 are kept to be read: both are accepted, so nobody carries them out again. Those that touch frame 2196 or a later one, where Pre-chorus 1
-# begins to work on their feet, stand behind "# done:". The dance in 14_intro_and_verse_1 has them in it; as lines they would be refused, as most of them touch accepted frames too, or be laid on twice.
+# The wishes for the Intro, Verse 1 and Pre-chorus 1 are kept to be read: they are accepted, so nobody carries them out again. Those that touch frame 2592 or a later one, where Build 1
+# begins, stand behind "# done:", and so do those that touched the first of Pre-chorus 1 while only Verse 1 was accepted. The dance in 15_pre_chorus_1 has them all in it, up to the last
+# frame that they touch; as lines they would be refused, as they touch accepted frames too, or be laid on twice.
 # Wishes: what is to go otherwise than it does. src/2_change carries them out, from top to bottom, each on what those above it
 # made; its README lists all kinds, and how far each goes. A line says
 #   when     frames of the timeline, bars and beats as in 29.3-31.1, or a move that is written above, in quotes. The first and
@@ -920,16 +917,16 @@ change     1366-1451 Dracaene  arms       meet middle middle own-right 0.008 com
 # Up out of the bow and apart, and Lindverne comes to the front. Each stands where her dancer does: as read they stood too far to one side, and up to half a metre too far
 # back; only Eldreda first goes a little further back, behind the other two. The lines go on into Build 1,
 # up to where all three cross, or Lindverne would walk backwards at the border. Her right foot stands from 2224 to 2343 on a spot in accepted frames, and so stays there.
-change     2262-2830  Lindverne  body       place right 0.16 front 0.20 comes 50 goes 60
-change     2340-2830  Lindverne  body       place front 0.26 comes 60 goes 60
+# done: change     2262-2830  Lindverne  body       place right 0.16 front 0.20 comes 50 goes 60
+# done: change     2340-2830  Lindverne  body       place front 0.26 comes 60 goes 60
 # They come and go slowly, inside of ways that the dancers go anyway: quick ones had the hips surge where the dancers glide.
 change     2284-2468  Dracaene   body       place right 0.20 comes 24 goes 24
-change     2280-2820  Dracaene   body       place front 0.18 comes 50 goes 50
-change     2446-2820  Dracaene   body       place front 0.12 comes 60 goes 50
+# done: change     2280-2820  Dracaene   body       place front 0.18 comes 50 goes 50
+# done: change     2446-2820  Dracaene   body       place front 0.12 comes 60 goes 50
 change     2444-2502  Dracaene   body       place right 0.14 comes 20 goes 24
 change     2262-2350  Eldreda    body       place left 0.11 back 0.10 comes 30 goes 50
 change     2350-2510  Eldreda    body       place right 0.12 comes 60 goes 50
-change     2440-2840  Eldreda    body       place front 0.15 comes 60 goes 50
+# done: change     2440-2840  Eldreda    body       place front 0.15 comes 60 goes 50
 # Lindverne's feet by the dancer's shoes, not by the hems of her wide black trousers: the left one slides in, lands across the right one, her weight over it;
 # the back toes stay down, heel up, until 2380; then the left one slides in along the floor again.
 change     2262-2470  Lindverne  hips       place left 0.12 comes 44 goes 60
@@ -1039,19 +1036,19 @@ change     2462-2558  Lindverne  right-arm  place own-right 0.05 comes 18 goes 2
 # Lindverne's right hand crept on to her cheek after her dancer's had stopped.
 # As she sits back over her heels the raised hand stays where her dancer's is.
 change     2432-2476  Lindverne  right-arm  place up 0.03 comes 14 goes 16
-change     2540-2600  Lindverne  right-arm  earlier 6 at 2563
-change     2541-2626  Lindverne  left-arm   turn -30 own-front comes 17 goes 12
-change     2539-2626  Lindverne  right-arm  turn 30 own-front comes 17 goes 12
-change     2541-2626  Lindverne  left-arm   place own-left 0.03 up 0.06 own-front 0.01 comes 17 goes 12
-change     2539-2626  Lindverne  right-arm  place own-right 0.04 down 0.03 own-back 0.01 comes 17 goes 12
-change     2541-2650  Eldreda    left-arm   turn -30 own-front comes 17 goes 12
-change     2541-2650  Eldreda    right-arm  turn 30 own-front comes 17 goes 12
-change     2541-2650  Eldreda    left-arm   place up 0.08 own-back 0.01 comes 17 goes 12
-change     2541-2650  Eldreda    right-arm  place own-left 0.03 down 0.06 own-front 0.01 comes 17 goes 12
-change     2541-2664  Dracaene   left-arm   turn -30 own-front comes 17 goes 12
-change     2541-2664  Dracaene   right-arm  turn 30 own-front comes 17 goes 12
-change     2541-2664  Dracaene   left-arm   place own-left 0.05 up 0.04 own-back 0.01 comes 17 goes 12
-change     2541-2664  Dracaene   right-arm  place own-right 0.05 down 0.04 comes 17 goes 12
+# done: change     2540-2600  Lindverne  right-arm  earlier 6 at 2563
+# done: change     2541-2626  Lindverne  left-arm   turn -30 own-front comes 17 goes 12
+# done: change     2539-2626  Lindverne  right-arm  turn 30 own-front comes 17 goes 12
+# done: change     2541-2626  Lindverne  left-arm   place own-left 0.03 up 0.06 own-front 0.01 comes 17 goes 12
+# done: change     2539-2626  Lindverne  right-arm  place own-right 0.04 down 0.03 own-back 0.01 comes 17 goes 12
+# done: change     2541-2650  Eldreda    left-arm   turn -30 own-front comes 17 goes 12
+# done: change     2541-2650  Eldreda    right-arm  turn 30 own-front comes 17 goes 12
+# done: change     2541-2650  Eldreda    left-arm   place up 0.08 own-back 0.01 comes 17 goes 12
+# done: change     2541-2650  Eldreda    right-arm  place own-left 0.03 down 0.06 own-front 0.01 comes 17 goes 12
+# done: change     2541-2664  Dracaene   left-arm   turn -30 own-front comes 17 goes 12
+# done: change     2541-2664  Dracaene   right-arm  turn 30 own-front comes 17 goes 12
+# done: change     2541-2664  Dracaene   left-arm   place own-left 0.05 up 0.04 own-back 0.01 comes 17 goes 12
+# done: change     2541-2664  Dracaene   right-arm  place own-right 0.05 down 0.04 comes 17 goes 12
 # Hands: open and soft in the big arms; the index finger points, thumb up, for the cheeks.
 shape      open  fingers 6 10 spread 8 thumb 40 20 8 8
 shape      point index 0 2 0 middle 84 96 ring 88 96 little 90 96 thumb 64 0 2 2
@@ -1089,9 +1086,9 @@ change     2404-2460  Eldreda    left-hand  fingers fan comes 12 goes 12
 change     2384-2402  Lindverne  right-hand palm own-left fingers up+up+own-front comes 7 goes 7
 change     2384-2402  Lindverne  left-hand  palm own-right fingers up+up+own-front comes 7 goes 7
 # The hands at the cheeks.
-change     2546-2650  Eldreda    hands      fingers point comes 12 goes 12
-change     2546-2664  Dracaene   hands      fingers point comes 12 goes 12
-change     2546-2626  Lindverne  hands      fingers point comes 12 goes 12
+# done: change     2546-2650  Eldreda    hands      fingers point comes 12 goes 12
+# done: change     2546-2664  Dracaene   hands      fingers point comes 12 goes 12
+# done: change     2546-2626  Lindverne  hands      fingers point comes 12 goes 12
 # The chest answers the hips and the hands drag behind. The ways of the hands are round by themselves, but for Eldreda's right one.
 change     2270-2480  all        chest,head,arms counter turn 1.4 comes 20 goes 20
 change     2262-2480  Eldreda    right-arm  curve 0.17 comes 12 goes 12
@@ -1102,10 +1099,10 @@ change     2284-2480  Dracaene   hands      drag 6 comes 12 goes 10
 # They look at the audience, and where the dancers' faces point beside it; Eldreda and Dracaene look away while they spin round, 2482 to 2512.
 # Eldreda's eyes go with her face, off to the side as her dancer's, until she has turned round; only then does she look at the audience.
 # Lindverne's go with her face too, up along her arm in the big pose; the reading misses that her dancer lifts the chin there.
-change     2262-2592  Lindverne  head       look audience up 4 comes 20 goes 20
+# done: change     2262-2592  Lindverne  head       look audience up 4 comes 20 goes 20
 change     2262-2488  Eldreda    head       look read comes 20 goes 10
 change     2262-2482  Dracaene   head       look audience up 4 comes 20 goes 16
-change     2508-2592  Eldreda,Dracaene head       look audience up 4 comes 10 goes 20
+# done: change     2508-2592  Eldreda,Dracaene head       look audience up 4 comes 10 goes 20
 change     2278-2394  Lindverne  head       look read comes 24 goes 14
 change     2298-2378  Lindverne  head       turn 16 own-left comes 16 goes 16
 change     2490-2552  Lindverne  head       look audience up 32 comes 18 goes 20
@@ -1114,19 +1111,19 @@ change     2304-2374  Dracaene   head       look audience left 24 up 8 comes 18 
 # Not where a dancer sets off and stops, or sways: that is danced.
 change     2223-2440  Dracaene   hips       steady 0.05 0 level comes 22 goes 20
 change     2300-2452  Eldreda    hips       steady 0.04 0 level comes 20 goes 20
-change     2520-2640  all        hips       steady 0.03 0 level comes 20 goes 20
+# done: change     2520-2640  all        hips       steady 0.03 0 level comes 20 goes 20
 change     2223-2300  Lindverne  hips       steady 0.04 0 level comes 14 goes 20
 change     2223-2300  Eldreda    hips       steady 0.03 0 level comes 14 goes 20
 change     2230-2292  Dracaene   hips       steady 0.02 0 comes 12 goes 12
 change     2306-2386  Lindverne  hips       steady 0.03 0 comes 14 goes 12
 # No small ripples; and below that, or it would be steadied away, breath in the moving holds.
-change     2262-2592  all        hips,chest,head,arms steady 0.01 2 comes 16 goes 16
-change     2262-2592  all        legs       steady 0 3 comes 16 goes 16
-change     2262-2592  Eldreda    hips,chest,head,arms life MC_Idle_Loop 0 elbows 2 by 0.8 comes 40 goes 30
+# done: change     2262-2592  all        hips,chest,head,arms steady 0.01 2 comes 16 goes 16
+# done: change     2262-2592  all        legs       steady 0 3 comes 16 goes 16
+# done: change     2262-2592  Eldreda    hips,chest,head,arms life MC_Idle_Loop 0 elbows 2 by 0.8 comes 40 goes 30
 # Her standing leg stays long through the big pose, as her dancer's; behind the lines that steady her hips, which would take them down again.
 change     2390-2480  Eldreda    hips       place up 0.09 comes 34 goes 36
-change     2262-2592  Lindverne  hips,chest,head,arms life MC_Idle_Loop 80 elbows 2 by 0.8 comes 40 goes 30
-change     2262-2592  Dracaene   hips,chest,head,arms life MC_Idle_Loop 160 elbows 2 by 0.8 comes 40 goes 30
+# done: change     2262-2592  Lindverne  hips,chest,head,arms life MC_Idle_Loop 80 elbows 2 by 0.8 comes 40 goes 30
+# done: change     2262-2592  Dracaene   hips,chest,head,arms life MC_Idle_Loop 160 elbows 2 by 0.8 comes 40 goes 30
 # Below the breath, so that the palms stay together.
 change     2384-2400  Lindverne  arms       meet palm palm own-right 0.04 comes 7 goes 6
 
@@ -1160,9 +1157,9 @@ reading    9515-10343   157.5  2_readings/post-chorus-2             outlines-sam
 reading    10894-11443  180.5  2_readings/ending                    outlines-sam2.npz
 
 # Frames whose movement is better than their reading: after they were read, many tries by hand went into them, and two who came into
-# each other were led apart. The first 41, up to 2262, were made with Verse 1, and the owner has seen and liked them with it. There build\make.exe leaves the bodies as they are, and makes only the rest anew; --by-reading has it
+# each other were led apart. The first 249, up to 2840, were changed along with Pre-chorus 1, whose lines reach into Build 1. There build\make.exe leaves the bodies as they are, and makes only the rest anew; --by-reading has it
 # carry the reading over all the same.
-better-than-read 2196-5158
+better-than-read 2592-5158
 
 # The frames in which they hold hands, so that arms touch because they are to.
 hold-hands 2060-2200
@@ -1170,7 +1167,7 @@ hold-hands 2060-2200
 # Where a section is carried over to: the figure on whose skeleton the movement is stored; the folder with the movement
 # as it is now, one .motion for each dancer; and the stretches in which it goes from there onto each one's own bones.
 stored-on    5_characters/skeleton-of-the-movement/Sunna.character
-movement     14_intro_and_verse_1
+movement     15_pre_chorus_1
 stretches    4_movement/stretches.txt
 
 # How the studio's floor lies on our stage: so many times as large, as the three are taller than their dancers; and
@@ -1229,11 +1226,11 @@ dancer        Eldreda
 mark          1 -0.85
 outline       3
 file          6_characters_and_dance/Eldreda.character
-dance         14_intro_and_verse_1/Eldreda.dance
+dance         15_pre_chorus_1/Eldreda.dance
 # Her cape: it does not fit when she dances with it, says the owner.
 takes-off     Sunbringer_Body_2
 outfit        6_characters_and_dance/Eldreda.Moonlit.outfit
-outfit-dance  14_intro_and_verse_1/Eldreda.Moonlit.dance
+outfit-dance  15_pre_chorus_1/Eldreda.Moonlit.dance
 # Black clothes from a mod of the game, made by build\dress.exe from eldreda-black.clothes.
 further-outfit 13_black_clothes/Eldreda.Black.outfit
 foot          1172-1284 left drags
@@ -1285,9 +1282,9 @@ dancer        Lindverne
 mark          -1 -0.85
 outline       2
 file          6_characters_and_dance/Lindverne.character
-dance         14_intro_and_verse_1/Lindverne.dance
+dance         15_pre_chorus_1/Lindverne.dance
 outfit        6_characters_and_dance/Lindverne.Moonlit.outfit
-outfit-dance  14_intro_and_verse_1/Lindverne.Moonlit.dance
+outfit-dance  15_pre_chorus_1/Lindverne.Moonlit.dance
 foot          1957-1986 left drags
 foot          1987-2054 left stands
 elsewhere     1950-2205 left 0.25
@@ -1333,9 +1330,9 @@ dancer        Dracaene
 mark          0 0
 outline       1
 file          6_characters_and_dance/Dracaene.character
-dance         14_intro_and_verse_1/Dracaene.dance
+dance         15_pre_chorus_1/Dracaene.dance
 outfit        6_characters_and_dance/Dracaene.Moonlit.outfit
-outfit-dance  14_intro_and_verse_1/Dracaene.Moonlit.dance
+outfit-dance  15_pre_chorus_1/Dracaene.Moonlit.dance
 lost          6942-7020
 foot          262-269 left stands
 foot          270-285 left air
