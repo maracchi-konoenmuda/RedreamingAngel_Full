@@ -15,7 +15,7 @@ void words_stop(void);
 /* Columns side by side, each of several lines. All sizes are in pixels. */
 struct words { ID3D12Resource *letters; int width, height, edge; };
 struct words words_create(const wchar_t *const columns[], int count, int letter_height, int edge);
-/* The same with letters as large as they may be, but smaller if else they would not fit; never smaller than smallest. They have to fit,
+/* The same with letters as large as they may be, but smaller if else they would not fit; never smaller than smallest: then with half the edge. They have to fit,
  * with the edge, into the window's width and into height. letters, smallest and edge are in units. */
 struct words words_that_fit(const wchar_t *const columns[], int count, int letters, int smallest, int edge, struct window_size window, int height);
 void words_draw(const struct words *words, ID3D12GraphicsCommandList *list, int width, int height);    /* of the picture */
