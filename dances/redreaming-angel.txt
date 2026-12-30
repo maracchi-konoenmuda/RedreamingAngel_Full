@@ -1446,7 +1446,7 @@ change     2946-3040  Lindverne  right-arm  turn -5 left comes 14 goes 16
 change     2946-3040  Lindverne  right-arm  turn 14 up comes 14 goes 16
 change     2985-3038  Lindverne  right-arm  place right 0.17 up 0.115 comes 24 goes 12
 change     2985-3038  Dracaene   right-arm  place left 0.02 up 0.10 comes 24 goes 12
-change     3006-3046  Eldreda    right-arm  place right 0.07 down 0.06 front 0.16 comes 22 goes 16
+change     3006-3046  Eldreda    right-arm  place right 0.07 up 0.04 front 0.12 comes 22 goes 16
 # The left hand rests at the back of the waist while she aims; the video hides it behind her, and the reading had it wave about there.
 change     2946-3038  Dracaene   left-arm   take 2946-3038 from Eldreda comes 16 goes 20
 # The finger guns roll before the left shoulder, up at the chin and an open arm's length before her.
@@ -1522,6 +1522,8 @@ shape      flat  fingers 2 4 spread 3 thumb 30 10 4 4
 shape      loose index 52 66 middle 58 70 ring 62 72 little 64 72 spread 2 thumb 20 34 26 30
 change     2942-3040  all        right-hand fingers ell comes 10 goes 12
 change     2944-3038  all        right-hand palm front fingers up comes 12 goes 14
+# Eldreda's finger leans outwards with her arm, as an aim.
+change     2990-3036  Eldreda    right-hand palm front fingers up+up+left comes 14 goes 12
 change     3028-3132  all        hands      fingers point comes 14 goes 14
 # The right gun shows its back to the audience, the left one its palm.
 change     3040-3126  all        right-hand palm back+right fingers up+up+right by 0.6 comes 14 goes 12
@@ -2677,7 +2679,7 @@ change     5144-5170  Eldreda,Lindverne arms   place down 0.03 comes 14 goes 8
 change     5158-5175  all        right-arm  place own-right 0.14 up 0.08 comes 9 goes 8
 change     5158-5175  all        left-arm   place own-left 0.12 up 0.08 comes 9 goes 8
 # Dracaene's hands lie under the jaw, her face free: wrists and elbows lower.
-change     5100-5168  Dracaene   arms       place down 0.055 front 0.01 comes 9 goes 9
+change     5100-5168  Dracaene   arms       place down 0.04 front 0.015 comes 9 goes 9
 # The wings, on the beat of the dancers; Dracaene's arm goes highest and straight.
 change     4970-5020  Eldreda    right-arm  earlier 4 at 4988
 change     4970-5020  Dracaene   right-arm  earlier 4 at 4988
