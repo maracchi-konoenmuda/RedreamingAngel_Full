@@ -97,7 +97,7 @@ static void keep_unseen(struct found *fresh, const struct found *other, const st
     free(news);
 }
 
-/* Whether a name is in both: "Eldreda's left arm" and "the arms of Eldreda and Lindverne". Of all that is told of whom, only names have capitals. */
+/* Whether a name is in both: "Anna's left arm" and "the arms of Anna and Berta". Of all that is told of whom, only names have capitals. */
 static bool share_a_name(const char *a, const char *b)
 {
     for (const char *at = a; *at; at++) {
