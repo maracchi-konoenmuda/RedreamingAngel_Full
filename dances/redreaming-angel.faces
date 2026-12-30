@@ -643,8 +643,8 @@ dancer       Dracaene
 
 # ---- Post-chorus 1, in frames of the timeline ----
 # Each has her moment in front: Dracaene with her face in her hands (4437 to 4510; her eyes shut only while the head tips over), Eldreda, who sings alone (4597 to
-# 4688) and opens her arms, her smile breaking through until her eyes laugh shut (4646), Lindverne, who sings alone (4769 to 4860), looks up past her hands to the sky, then
-# growls (4866) and winks (4888). Whoever is not in front looks on. Dracaene pouts as she has to give up the middle (4640), and plots how to get it back (4838).
+# 4688) and opens her arms, her smile breaking through until her eyes laugh shut for a moment (4659), Lindverne, who sings alone (4769 to 4860), looks up past her hands to the sky, then
+# growls (4866) and winks (4888). Whoever is not in front looks on. Dracaene smiles up at Eldreda (4640), and plots how to get the middle back (4838).
 # At the end, fists under the chin: Eldreda melts (5114), Lindverne laughs, Dracaene coos.
 part         4437-5175
 counts       frames
@@ -658,7 +658,7 @@ dancer       Eldreda
   comes    16
   face     4438   soft
   face     4468   calm
-  face     4514   scorn
+  face     4514   proud
   face     4561   earnest
   face     4594   songful
   comes    9
@@ -673,10 +673,10 @@ dancer       Eldreda
   comes    9
   face     4831   melts
   comes    16
-  face     4868   stern
+  face     4868   proud
   face     4916   keen
   face     4962   haughty
-  face     4996   stern
+  face     4996   soft
   face     5024   warm
   face     5072   fierce
   comes    9
@@ -684,8 +684,8 @@ dancer       Eldreda
   comes    16
   face     5134   warm
   blink    4512 4594 4804 4922 4994 5054
-  shut     4656-4678 7 9 14
-  shut-left 4716-4728 3 7 10
+  shut     4656-4661 6 7 10
+  shut-left 4708-4715 3 6 8
 dancer       Lindverne
   words    0.45
   comes    14
@@ -702,7 +702,7 @@ dancer       Lindverne
   comes    9
   face     4703   crooked
   comes    14
-  face     4742   bright
+  face     4726   bright
   comes    9
   face     4792   longing
   comes    14
@@ -716,7 +716,7 @@ dancer       Lindverne
   face     4986   tender
   face     5024   wide
   comes    9
-  face     5073   gasps
+  face     5073   longing
   face     5109   howls
   comes    14
   face     5138   beams
@@ -735,9 +735,9 @@ dancer       Dracaene
   face     4547   knowing
   face     4581   innocent
   comes    9
-  face     4631   pout
+  face     4631   doe
   comes    15
-  face     4675   busy
+  face     4675   playful
   face     4761   innocent
   face     4791   sweet
   comes    9
@@ -749,7 +749,7 @@ dancer       Dracaene
   face     4955   stunned
   comes    15
   face     4979   playful
-  face     5025   foxy
+  face     5025   sweet
   face     5049   innocent
   comes    9
   face     5083   stunned
@@ -758,7 +758,7 @@ dancer       Dracaene
   face     5137   sweeter
   shut     4465-4488 9 11 8
   blink    4572 4704 4780 4870 4942 5012 5078
-  shut     5148-5158 5 8 10
+  shut     5129-5134 5 7 9
 
 # ---- Drop 1: what was there before, only cut off at its beginning. Its faces are the same as before in every frame ----
 part         5176-5724
