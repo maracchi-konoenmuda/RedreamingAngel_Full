@@ -102,6 +102,28 @@ static void where_things_are(const wchar_t *data)
     check(c[1] > other[1] + 40, "the game's spotlight lights the floor below it, and not the other side");
 }
 
+/* The game's spotlight opens by 20 degrees, and so lights a round pool on the floor. Lamps are only asked where they can reach, by cells of 2 m: a cell that forgot one would cut a corner out of the pool. */
+static void round_pool(const wchar_t *data)
+{
+    char script[512];
+    sprintf_s(script, sizeof script, SMALL "0 key H\n0 key F8\n0 lens %g 9 0.01 %g 0 0 40 0\n0 key F6\n4 picture pool\n4 write\n", SPOT_AT[0], SPOT_AT[0]);
+    show("hall-pool", data, script);
+    struct picture p = open_picture("pool");
+    const double edge = SPOT_AT[1] * tan(10 * 3.14159265 / 180);    /* m */
+    enum { ROUND = 24 };
+    for (int far_out = 0; far_out < 2; far_out++) {
+        double least = 255, most = 0;
+        for (int i = 0; i < ROUND; i++) {
+            const double a = 2 * 3.14159265 * i / ROUND, r = edge * (far_out ? 0.85 : 0.5);
+            double c[3];
+            color_at(&p, (double[]){ SPOT_AT[0] + r * cos(a), 0, SPOT_AT[2] + r * sin(a) }, 0, c);
+            least = fmin(least, c[1]); most = fmax(most, c[1]);
+        }
+        if (most - least > 25 || most < 30) printf("the pool of light: from %.0f to %.0f, %s\n", least, most, far_out ? "near its edge" : "half-way out");
+        check(most >= 30 && most - least <= 25, "a spotlight's pool on the floor is round, and as bright on all sides");
+    }
+}
+
 /* The two strong lamps from behind stand at 9 m to each side, 11 m up and 13 m back. A smooth floor would show them where a mirror does. */
 static void no_white_blobs(const wchar_t *data)
 {
@@ -194,6 +216,7 @@ int main(void)
     }
     there_and_back(data);
     where_things_are(data);
+    round_pool(data);
     no_white_blobs(data);
     becomes_clean(data);
     what_lies_over_it(data);

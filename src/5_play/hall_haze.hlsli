@@ -38,6 +38,22 @@ bool in_cone(hall_lamp p, float3 eye, float3 way, inout float2 stretch)
     return stretch.x < stretch.y;
 }
 
+/* Which lamps' cones the eye can look through anywhere in the pixels that a group of 8 by 8 works on: a bit for each. The threads of the group share the lamps among them before any of them looks at its pixel. */
+groupshared uint seen_beams[HALL_MOST_LAMP_WORDS];
+static const float BESIDE = 1;                /* pixels: a little more than a sample may lie outside of its pixel */
+
+/* thread: which of the 64 of its group. middle: the way through the middle of the group's pixels, 1 m ahead. wide: how far from there its corners are, in m. */
+void find_beams(uint thread, float3 middle, float wide)
+{
+    for (uint i = thread; i < now.lamps; i += 64) {
+        hall_lamp p = lamps[i];
+        float2 stretch = float2(0, length(max(abs(now.haze_from - now.eye), abs(now.haze_to - now.eye))));    /* there all haze ends */
+        /* All that lies as near to the cone as the group's outermost pixel to its middle, there where it is widest: that is the same cone, begun further back. */
+        if (p.cos_half > 0) p.at -= p.way * (stretch.y * wide / sqrt(1 - p.cos_half * p.cos_half));
+        if (in_cone(p, now.eye, normalize(middle), stretch)) InterlockedOr(seen_beams[i / 32], 1u << i % 32);
+    }
+}
+
 /* One lamp, at one place along the ray, picked by how much each would give there. left: of what lies behind the haze. */
 float3 haze_by_lamps(float3 eye, float3 way, float far, out float left)
 {
@@ -48,7 +64,8 @@ float3 haze_by_lamps(float3 eye, float3 way, float far, out float left)
     left = 1;
     if (whole.y <= whole.x) return 0;
     left = exp(-now.haze_density * (whole.y - whole.x));
-    for (uint i = 0; i < now.lamps; i++) {
+    for (uint w = 0; w < HALL_LAMP_WORDS(now.lamps); w++) for (uint seen = seen_beams[w]; seen; seen &= seen - 1) {
+        const uint i = 32 * w + firstbitlow(seen);
         hall_lamp p = lamps[i];
         float2 stretch = whole;
         if (!in_cone(p, eye, way, stretch)) continue;

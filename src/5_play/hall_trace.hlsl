@@ -126,9 +126,20 @@ sample_seen light_from(float3 eye, float3 way)
     return seen;
 }
 
-[RootSignature(HALL_ROOTS)] [numthreads(8, 8, 1)]
-void trace_cs(uint3 id : SV_DispatchThreadID)
+/* From the eye through a place in the picture, in pixels; 1 m ahead. */
+float3 way_through(float2 place)
 {
+    float2 at = (place / float2(now.width, now.height) * 2 - 1) * float2(now.shape, -1) * now.half_height;
+    return now.forward + now.right * at.x + now.up * at.y;
+}
+
+[RootSignature(HALL_ROOTS)] [numthreads(8, 8, 1)]
+void trace_cs(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint thread : SV_GroupIndex)
+{
+    if (thread < HALL_MOST_LAMP_WORDS) seen_beams[thread] = 0;
+    GroupMemoryBarrierWithGroupSync();
+    find_beams(thread, way_through(group.xy * 8 + 4.0), length(float2(4 + BESIDE, 4 + BESIDE)) * pixel_angle());
+    GroupMemoryBarrierWithGroupSync();
     if (id.x >= now.width || id.y >= now.height) return;
     uint pixel = id.y * now.width + id.x;
     float3 clear = 0, at_nearest = 0;
@@ -140,8 +151,7 @@ void trace_cs(uint3 id : SV_DispatchThreadID)
         this_pixel = pixel;
         this_sample = number;
         chance = mixed_up(pixel ^ mixed_up(number * 9781));
-        float2 at = ((id.xy + in_pixel(pixel, number)) / float2(now.width, now.height) * 2 - 1) * float2(now.shape, -1) * now.half_height;
-        sample_seen seen = light_from(now.eye, normalize(now.forward + now.right * at.x + now.up * at.y));
+        sample_seen seen = light_from(now.eye, normalize(way_through(id.xy + in_pixel(pixel, number))));
         color += seen.color;
         facing += seen.way;
         if (seen.first.metres < nearest_met.metres) { nearest_met = seen.first; at_nearest = seen.at; }

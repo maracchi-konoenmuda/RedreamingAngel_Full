@@ -33,10 +33,10 @@ enum { GROUP = 8 };                        /* pixels, each way, that a program w
 /* The numbers under which the programs find them. */
 enum { GLOW_NUMBER, SHOWN_NUMBER = GLOW_NUMBER + GLOW_PICTURES, TEXTURE_NUMBER };
 /* The order of HALL_ROOTS in hall_layout.h. */
-enum { ROOT_FRAME, ROOT_FINISH, ROOT_AROUND, ROOT_FIRST_TRIANGLES, ROOT_CORNERS, ROOT_MATERIALS_OF, ROOT_VERTICES, ROOT_MATERIALS, ROOT_LAMPS, ROOT_STOOD, ROOT_PLACED_BEFORE, ROOT_CLEAR, ROOT_GRAINY, ROOT_COLORS, ROOT_WAYS, ROOT_CAME_FROM, ROOT_DANCERS };
+enum { ROOT_FRAME, ROOT_FINISH, ROOT_AROUND, ROOT_FIRST_TRIANGLES, ROOT_CORNERS, ROOT_MATERIALS_OF, ROOT_VERTICES, ROOT_MATERIALS, ROOT_LAMPS, ROOT_STOOD, ROOT_PLACED_BEFORE, ROOT_REACH, ROOT_CLEAR, ROOT_GRAINY, ROOT_COLORS, ROOT_WAYS, ROOT_CAME_FROM, ROOT_DANCERS };
 
 static struct { ID3D12PipelineState *trace, *take, *smaller, *larger, *lay; } programs;
-static struct { ID3D12Resource *first_triangles, *corners, *materials_of, *vertices, *materials, *lamps, *shapes[HALL_KINDS]; } hall;
+static struct { ID3D12Resource *first_triangles, *corners, *materials_of, *vertices, *materials, *lamps, *reach, *shapes[HALL_KINDS]; } hall;
 static UINT lamp_count;
 static struct hall_list people;            /* of struct hall_person */
 static struct gpu_standing *standing;      /* all that stands in the hall: first what stays where it is, then the crowd, and then the dancers */
@@ -87,6 +87,7 @@ static void take_shapes(struct hall_set *s)
     hall.vertices = gpu_buffer(s->vertices.at, s->vertices.count * sizeof(struct hall_vertex));
     hall.materials = gpu_buffer(s->materials.at, s->materials.count * sizeof(struct hall_material));
     hall.lamps = gpu_buffer(s->lamps.at, s->lamps.count * sizeof(struct hall_lamp));
+    hall.reach = gpu_buffer(s->reach.at, s->reach.count * sizeof(uint));
     lamp_count = (UINT)s->lamps.count;
     for (int i = 0; i < HALL_KINDS; i++)
         hall.shapes[i] = gpu_rays_shape(&(struct gpu_mesh){ hall.vertices, hall.corners, (UINT)s->vertices.count, sizeof(struct hall_vertex), 3 * s->first_triangles[i], 3 * s->triangles[i] });
@@ -130,7 +131,7 @@ void hall_draw_free(void)
     free(stood);
     hall_grain_stop();
     for (int i = 0; i < HALL_KINDS; i++) release(hall.shapes[i]);
-    release(hall.first_triangles); release(hall.corners); release(hall.materials_of); release(hall.vertices); release(hall.materials); release(hall.lamps);
+    release(hall.first_triangles); release(hall.corners); release(hall.materials_of); release(hall.vertices); release(hall.materials); release(hall.lamps); release(hall.reach);
     release(programs.trace); release(programs.take); release(programs.smaller); release(programs.larger); release(programs.lay);
 }
 
@@ -183,7 +184,7 @@ static void trace(ID3D12GraphicsCommandList *list, struct hall_frame frame, cons
     ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, ROOT_AROUND, put_up(list, beat));
     const struct { int root; ID3D12Resource *buffer; } reads[] = {
         { ROOT_FIRST_TRIANGLES, hall.first_triangles }, { ROOT_CORNERS, hall.corners }, { ROOT_MATERIALS_OF, hall.materials_of },
-        { ROOT_VERTICES, hall.vertices }, { ROOT_MATERIALS, hall.materials }, { ROOT_LAMPS, hall.lamps } };
+        { ROOT_VERTICES, hall.vertices }, { ROOT_MATERIALS, hall.materials }, { ROOT_LAMPS, hall.lamps }, { ROOT_REACH, hall.reach } };
     static const struct { int root; enum light_buffer which; } WRITES[] = {
         { ROOT_CLEAR, LIGHT_CLEAR }, { ROOT_GRAINY, LIGHT_GRAINY }, { ROOT_COLORS, LIGHT_COLORS }, { ROOT_WAYS, LIGHT_WAYS }, { ROOT_CAME_FROM, LIGHT_CAME_FROM } };
     for (int i = 0; i < _countof(reads); i++) ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, reads[i].root, ID3D12Resource_GetGPUVirtualAddress(reads[i].buffer));

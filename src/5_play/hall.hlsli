@@ -15,6 +15,7 @@ StructuredBuffer<uint> materials_of : register(t3);          /* one for each tri
 StructuredBuffer<hall_vertex> vertices : register(t4);
 StructuredBuffer<hall_material> materials : register(t5);
 StructuredBuffer<hall_lamp> lamps : register(t6);
+StructuredBuffer<uint> reach : register(t9);                 /* which lamps can light each cell of the hall */
 SamplerState goes_on : register(s0);
 SamplerState stops : register(s1);
 

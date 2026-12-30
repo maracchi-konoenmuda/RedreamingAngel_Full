@@ -90,11 +90,16 @@ float opening(hall_lamp p, float3 to_point)    /* how much of its light goes tha
 /* What the lamps make of a surface: of one of them, at one place on it, picked by u, from 0 to 1, and by how much each would give if nothing stood between. */
 float3 by_lamps(surface s, float3 v, float u)
 {
+    /* The same place on each lamp: only one of them is picked, so none has to be another chance. */
+    const float3 in_ball = unit(float3(any(), any(), any()) * 2 - 1) * sqrt(any());
+    const uint words = HALL_LAMP_WORDS(now.lamps);
+    const int3 cell = clamp(int3(floor((s.at - float3(HALL_CELLS_FROM, HALL_CELLS_LOW, HALL_CELLS_FROM)) / HALL_CELL)), 0, int3(HALL_CELLS_ACROSS, HALL_CELLS_UP, HALL_CELLS_ACROSS) - 1);
+    const uint first = ((cell.z * HALL_CELLS_UP + cell.y) * HALL_CELLS_ACROSS + cell.x) * words;
     float all = 0, given = 1;
     float3 its = 0, towards = 0;
-    for (uint i = 0; i < now.lamps; i++) {
-        hall_lamp p = lamps[i];
-        float3 in_ball = unit(float3(any(), any(), any()) * 2 - 1) * sqrt(any()), to = p.at + in_ball * p.radius - s.at;
+    for (uint w = 0; w < words; w++) for (uint left = reach[first + w]; left; left &= left - 1) {
+        hall_lamp p = lamps[32 * w + firstbitlow(left)];
+        float3 to = p.at + in_ball * p.radius - s.at;
         float d2 = max(dot(to, to), 1e-4), d = sqrt(d2);
         to /= d;
         if (dot(to, s.flat_normal) <= 0) continue;

@@ -46,6 +46,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `hall_part.c`, `hall_text.c` | reads one part of the set, an `.obj`, and turns it into the dance's axes |
 | `hall_rig.c` | reads where the game has the lamps, speakers and audience of its stage, and turns them too |
 | `hall_lamps.c` | puts up all lamps: the game's, and ours |
+| `hall_reach.c` | finds out which lamps can light which part of the hall |
 | `hall_pictures.c` | reads the hall's textures, and makes their smaller sizes |
 | `hall_draw.c` | has the graphics card draw the hall, says what a picture takes from those before it, and gathers samples while nothing changes |
 | `hall_dancers.c`, `hall_place.hlsl` | puts the dancers on the ray-traced stage: finishes the vertices of all of them for a picture, and has the card sort them for rays |
@@ -123,6 +124,7 @@ A concert hall, whose light is traced by rays ([ADR 0012](../../docs/adr/0012-a-
 - **What moves is followed** by the data that it is put up with (`hall_motion.hlsli`): a dancer by her finished vertices of this picture and of the one before, all else by its matrix in both. Whoever puts something new into the hall gives it a kind, and it is followed. Only `HALL_SET` and `HALL_DARK` stand still.
 - **Nothing of before** is taken after F8, in another size, after a change of outfit or colors, after half a beat or more, and after a camera that is suddenly elsewhere: `film_of` in `hall_draw.c`.
 - **Direct3D and CUDA take turns** on the card by a fence that both know (`gpu_rays_give_turn`, `gpu_rays_take_turn`); the processor hands out the work and waits for neither. For that the picture's list is handed over in the middle, and what was set in it has to be set again.
+- **Lamps are asked only where they reach.** `hall_reach.c` cuts the hall into cubes of 2 m once, while it is read, and says for each which lamps' cones it lies in; a surface asks only these. For the haze each group of 8 by 8 pixels first finds out which cones the eye can look through there (`find_beams` in `hall_haze.hlsli`). What is passed over would have given nothing, so the light stays the same.
 - **The big screen** shows the picture that the word `big-screen` of the dance's text names, in whatever shape it has; without that word, the stage's own pattern.
 - **Trouble** takes nothing with it: `hall.c` says why in the window, and the plain floor goes on. The next F8 tries again.
 

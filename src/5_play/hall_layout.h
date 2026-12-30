@@ -62,9 +62,18 @@ struct hall_lamp {
     float3 unused;
 };
 
+/* The hall in cells, each a cube, and for each of them which lamps can reach it: a bit for each lamp, in so many numbers. All that a ray can meet lies in them; hall_set.c puts a dark drum of 95 m round it, from -7 to 83 m. */
+#define HALL_CELL 2                  /* m */
+#define HALL_CELLS_FROM -96          /* m, across: of x and of z */
+#define HALL_CELLS_LOW -8            /* m, up */
+#define HALL_CELLS_ACROSS 96
+#define HALL_CELLS_UP 46
+#define HALL_LAMP_WORDS(lamps) (((lamps) + 31) / 32)
+#define HALL_MOST_LAMP_WORDS 5       /* hall_rig.h lets the game have 128 lamps, and ours are 24 */
+
 /* What the shaders ask for as t0 and so on, u0, b0 and b1. */
 #define HALL_ROOTS "RootFlags(CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED), CBV(b0), RootConstants(num32BitConstants=6, b1), " \
-                   "SRV(t0), SRV(t1), SRV(t2), SRV(t3), SRV(t4), SRV(t5), SRV(t6), SRV(t7), SRV(t8), UAV(u0), UAV(u3), UAV(u4), UAV(u5), UAV(u6), " HALL_DANCERS_ROOTS \
+                   "SRV(t0), SRV(t1), SRV(t2), SRV(t3), SRV(t4), SRV(t5), SRV(t6), SRV(t7), SRV(t8), SRV(t9), UAV(u0), UAV(u3), UAV(u4), UAV(u5), UAV(u6), " HALL_DANCERS_ROOTS \
                    "StaticSampler(s0, filter=FILTER_MIN_MAG_MIP_LINEAR), " \
                    "StaticSampler(s1, filter=FILTER_MIN_MAG_MIP_LINEAR, addressU=TEXTURE_ADDRESS_CLAMP, addressV=TEXTURE_ADDRESS_CLAMP)"
 struct hall_finish { uint width, height, from, to, glows, unused; };    /* from, to: numbers of pictures in the heap; glows: how many sizes of glow there are */
