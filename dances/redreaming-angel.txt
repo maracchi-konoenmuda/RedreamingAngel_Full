@@ -1181,8 +1181,8 @@ change     4296-4606 Eldreda    left-hand  palm own-back+own-back+down fingers u
 change     4296-4606 Eldreda    hands      fingers chin47 comes 16 goes 14
 # Lindverne: hands folded at her left collarbone, beside the chin.
 change     4276-4536 Lindverne  arms       size 0 about 4401 comes 16 goes 14
-change     4276-4536 Lindverne  left-arm   place up 0.03 own-left 0.05 own-back 0.02 comes 16 goes 14
-change     4276-4536 Lindverne  right-arm  place up 0.03 own-right 0.03 own-back 0.02 comes 16 goes 14
+change     4276-4536 Lindverne  left-arm   place up 0.03 own-left 0.05 own-front 0.015 comes 16 goes 14
+change     4276-4536 Lindverne  right-arm  place up 0.03 own-right 0.03 own-front 0.015 comes 16 goes 14
 change     4276-4536 Lindverne  right-hand palm own-left+own-left+own-back fingers up+up+own-left comes 16 goes 14
 change     4276-4536 Lindverne  left-hand  palm own-right+own-right+own-back fingers up+up+own-right comes 16 goes 14
 change     4276-4536 Lindverne  hands      fingers fold47 comes 16 goes 14
@@ -1207,6 +1207,7 @@ change     4422-4450 Dracaene   left-arm   place left -0.111 up -0.019 front 0.0
 change     4422-4450 Dracaene   right-arm  turn -15 up comes 12 goes 10
 change     4422-4450 Dracaene   right-arm  turn 4 front comes 12 goes 10
 change     4422-4450 Dracaene   right-arm  place left 0.075 up -0.015 front 0.027 comes 12 goes 10
+change     4413-4433 Dracaene   right-arm  place right 0.05 down 0.05 comes 9 goes 9
 change     4427-4450 Dracaene   left-arm   place left -0.07 up 0.055 front 0.02 comes 8 goes 10
 change     4427-4450 Dracaene   right-arm  place left 0.055 up 0.04 front 0.03 comes 8 goes 10
 # The hands turn over once: palms down in the bar, thumbs ahead at the bottom, then up.
