@@ -1276,6 +1276,8 @@ change     4516-4840  Lindverne  hips,chest,head,arms life MC_Idle_Loop 80 elbow
 # Then both stand further to the front, up to the step into the row before Drop 1.
 change     4862-5098  Eldreda    body       place right 0.12 front 0.12 comes 50 goes 40
 change     4862-4984  Eldreda    body       place front 0.08 comes 44 goes 40
+# Made together with the chorus she would stand 12 cm off here; so she stands where Drop 1 begins before she lifts the foot.
+change     5040-5172  Eldreda    body       place left 0.12 back 0.11 comes 50 goes 34
 change     4896-5102  Lindverne  body       place left 0.10 front 0.08 comes 60 goes 44
 # One ease over the whole change of place.
 change     4862-4990  Eldreda,Dracaene hips   steady 0.05 0 level comes 16 goes 16
@@ -1323,6 +1325,8 @@ change     5058-5131  Eldreda    right-leg  place own-left 0.08 own-front 0.06 c
 # Into Drop 1. The game's clip lets the hands sink to the hips and swing up again; the dancers keep them under the chin through the twist and the dip.
 change     5128-5175  all        chest,head,arms take 5110-5143 comes 14 goes 16
 change     5150-5175  all        right-leg  time 5163-5171 to 5166-5173
+# On one leg from here: her left foot stays down.
+change     5162-5174  Eldreda    left-leg   place down 0.045 comes 6 goes 6
 # The blossom opens high over the head, the face free between the arms.
 change     5072-5108  Eldreda    arms       turn -24 left comes 12 goes 15
 change     5074-5108  Eldreda    left-arm   place own-left 0.04 comes 12 goes 15
