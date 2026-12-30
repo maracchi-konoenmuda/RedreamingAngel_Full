@@ -260,20 +260,16 @@ static void compare_joints(const struct stretch *t, const struct measured *m, in
     if (!all_held_take(s, t, m, outfit, dancer, found, &all)) return;
     bool *shown = room_for(all.count, sizeof *shown);
     for (int k = 0; k < HELD_JOINT_COUNT; k++) for (int side = 0; side < sides_of(HELD_JOINTS[k].joint); side++) {
-        int joint = joint_of(HELD_JOINTS[k].joint, side), hidden = 0, first = all.count, last = 0;
+        const int joint = joint_of(HELD_JOINTS[k].joint, side);
         char who[WHO_ROOM];
         for (int i = 0; i < all.count; i++) {
             shown[i] = all.there[i] && all.at[i].laid->shown[joint][all.at[i].picture];
             if (shown[i]) { struct vec off = held_joint_off(&all.at[i], joint); all.much[i] = (float)hypot(off.x, off.y); }
-            if (!all.there[i] || shown[i] || !in_section(s, t, i, i + 1)) continue;
-            hidden++;
-            first = min(first, i);
-            last = i;
         }
         if (HELD_JOINTS[k].joint < THIGH) sprintf_s(who, WHO_ROOM, "%.80s's %s", s->text->dancers[dancer].name, HELD_JOINTS[k].name);
         else scene_whose(s, dancer, side, HELD_JOINTS[k].name, who);
         found_where(found, &(struct along){ .much = all.much, .there = shown, .from = t->first, .count = all.count, .says = which_off, .of = &(struct of_joint){ &all, joint }, .short_is_nothing = true }, HELD_FOR, outfit, who);
-        if (hidden) found_not_some(found, t->first + first, t->first + last, hidden, outfit, who, "as the picture does not show it surely");
+        all_held_hidden(s, t, &all, shown, found, outfit, who);
     }
     free(shown);
     all_held_free(&all);

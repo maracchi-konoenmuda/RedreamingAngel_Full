@@ -96,6 +96,19 @@ static void not_looked_at(void)
     check(look("1" AGAINST) == ALL_WELL && !says("they hold hands", "", ""), "if neither could be looked at it is not");
     more_text = "hold-hands 85-110\n";
     check(look("1" AGAINST) == NOT_ALL_MEASURED && says("not looked at", "they hold hands", "0:01.68 to 0:01.83"), "and of more frames only those are told that are new");
+
+    nothing_wrong();
+    they_dance_the_same();
+    write_reading();
+    for (int f = 100; f < 160; f++) aside(LINDVERNE, R_HAND, f, f, 0.04 * sin((f - 100) * 0.5), 0, 0);    /* to and fro in 13 frames */
+    more_text = STUDIO_LINE FLOOR_LINE READING_LINE;
+    is_before();
+    nothing_wrong();
+    unsure[DRACAENE][R_WRIST_SEEN] = 1;
+    write_reading_again();
+    unsure[DRACAENE][R_WRIST_SEEN] = 0;
+    more_text = STUDIO_LINE FLOOR_LINE "reading 30-510 " READING_BEGINS " again outlines.npz\n";
+    check(look("1" AGAINST) == NOT_ALL_MEASURED && says("Head and hands that go to and fro", "0 known, 1 gone (Lindverne's right wrist", "") && !says("Head and hands that go", "not to be looked at any more", ""), "what is gone of one of them is gone, also if another cannot be looked at any more");
     more_text = "";
 }
 

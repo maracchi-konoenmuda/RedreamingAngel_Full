@@ -24,13 +24,14 @@ enum { AT_LEAST = 3 };                       /* frames; one or two beyond the li
 
 /* ---- One thing of hers and the same of theirs ---- */
 
-/* Frame by frame; there: whether both are there in all frames around. */
-struct pair { double *hers, *theirs; bool *there; };
-static struct pair pair_for(int count) { return (struct pair){ room_for(count, sizeof(double)), room_for(count, sizeof(double)), room_for(count, sizeof(bool)) }; }
+/* Frame by frame; shown: whether it can be told of the dancer; there: whether it can in all frames around. */
+struct pair { double *hers, *theirs; bool *shown, *there; };
+static struct pair pair_for(int count) { return (struct pair){ room_for(count, sizeof(double)), room_for(count, sizeof(double)), room_for(count, sizeof(bool)), room_for(count, sizeof(bool)) }; }
 static void pair_free(struct pair *p)
 {
     free(p->hers);
     free(p->theirs);
+    free(p->shown);
     free(p->there);
 }
 
@@ -84,14 +85,16 @@ static void tell_both(const void *of, int at, char what[WHO_ROOM])
     sprintf_s(what, WHO_ROOM, t->form, t->pair->hers[at] * t->units, t->pair->theirs[at] * t->units);
     moved_by_lines(t->scene, t->dancer, t->limb, t->side, (struct frames){ t->first + at - AROUND, t->first + at + AROUND }, what);
 }
-static void tell_more(const struct stretch *t, const struct told *told, int count, struct found *found, int outfit, const char *who)
+static void tell_more(const struct stretch *t, const struct told *told, const struct all_held *all, struct found *found, int outfit, const char *who)
 {
     const struct pair *p = told->pair;
+    const int count = all->count;
     float *more = room_for(count, sizeof *more);
     bool any = false;
     for (int i = 0; i < count; i++) { more[i] = (float)fmax(p->hers[i] - p->theirs[i], 0); any |= p->there[i] && in_section(told->scene, t, i, i + 1); }
     found_where(found, &(struct along){ .much = more, .there = p->there, .from = t->first, .count = count, .says = tell_both, .of = told, .short_is_nothing = true }, AT_LEAST, outfit, who);
     if (!any) nothing_to_compare(t, found, outfit, who, "as the dancer is never seen there for long enough");
+    else all_held_hidden(told->scene, t, all, p->shown, found, outfit, who);
     free(more);
 }
 
@@ -102,19 +105,17 @@ static const struct { const char *name; int from, at, to; enum limb limb; } BEND
 };
 enum { BEND_COUNT = sizeof BENDS / sizeof *BENDS };
 
-static void take_bends(const struct all_held *all, int bend, int side, bool flat, struct pair *p)
+static void take_bends(const struct stretch *t, const struct all_held *all, int bend, int side, bool flat, struct pair *p)
 {
     const struct bent joints = { joint_of(BENDS[bend].from, side), joint_of(BENDS[bend].at, side), joint_of(BENDS[bend].to, side) };
     double *hers = room_for(all->count, sizeof *hers), *theirs = room_for(all->count, sizeof *theirs);
-    bool *shown = room_for(all->count, sizeof *shown);
-    all_held_bends(all, joints, flat, hers, theirs, shown);
-    all_around(shown, all->count, p->there);
+    all_held_bends(all, t, joints, flat, hers, theirs, p->shown);
+    all_around(p->shown, all->count, p->there);
     to_and_fro(hers, all->count, 1, p->hers);
     to_and_fro(theirs, all->count, 1, p->theirs);
     most_near_by(p->theirs, all->count);
     free(hers);
     free(theirs);
-    free(shown);
 }
 
 static void compare_bends(const struct stretch *t, const struct measured *m, int outfit, const struct scene *s, int dancer, struct found *found)
@@ -124,12 +125,12 @@ static void compare_bends(const struct stretch *t, const struct measured *m, int
     for (int bend = 0; bend < BEND_COUNT; bend++) for (int side = 0; side < SIDES; side++) {
         char who[WHO_ROOM];
         struct pair space = pair_for(all.count), flat = pair_for(all.count);
-        take_bends(&all, bend, side, false, &space);
-        take_bends(&all, bend, side, true, &flat);
+        take_bends(t, &all, bend, side, false, &space);
+        take_bends(t, &all, bend, side, true, &flat);
         for (int i = 0; i < all.count; i++)    /* the picture has a vote too, where it shows it */
             if (flat.there[i] && flat.hers[i] - flat.theirs[i] < space.hers[i] - space.theirs[i]) { space.hers[i] = flat.hers[i]; space.theirs[i] = flat.theirs[i]; }
         scene_whose(s, dancer, side, BENDS[bend].name, who);
-        tell_more(t, &(struct told){ s, &space, dancer, side, t->first, BENDS[bend].limb, "%.0f to and fro, the dancer's %.0f", 1 }, all.count, found, outfit, who);
+        tell_more(t, &(struct told){ s, &space, dancer, side, t->first, BENDS[bend].limb, "%.0f to and fro, the dancer's %.0f", 1 }, &all, found, outfit, who);
         pair_free(&space);
         pair_free(&flat);
     }
@@ -148,33 +149,33 @@ static void compare_ways(const struct stretch *t, const struct measured *m, int 
     struct all_held all;
     if (!all_held_take(s, t, m, outfit, dancer, found, &all)) return;
     double *hers = room_for(2 * (size_t)all.count, sizeof *hers), *theirs = room_for(2 * (size_t)all.count, sizeof *theirs), *even = room_for(2 * (size_t)all.count, sizeof *even);
-    bool *shown = room_for(all.count, sizeof *shown);
     for (int k = 0; k < GOES_COUNT; k++) for (int side = 0; side < sides_of(GOES[k].joint); side++) {
         const int joint = joint_of(GOES[k].joint, side);
         char who[WHO_ROOM];
         struct pair p = pair_for(all.count);
         for (int i = 0; i < all.count; i++) {
             const struct held *h = &all.at[i];
-            shown[i] = all.there[i] && h->laid->shown[joint][h->picture];
+            p.shown[i] = all.there[i] && h->laid->shown[joint][h->picture];
             hers[2 * i] = h->hers[joint].x;
             hers[2 * i + 1] = h->hers[joint].y;
             theirs[2 * i] = h->theirs[joint].x;
             theirs[2 * i + 1] = h->theirs[joint].y;
         }
-        all_around(shown, all.count, p.there);
+        all_around(p.shown, all.count, p.there);
+        all_held_whole(&all, t, 2, hers);
+        all_held_whole(&all, t, 2, theirs);
         even_columns(hers, all.count, 2, JOINTS_EVENED, false, even);
         to_and_fro(even, all.count, 2, p.hers);
         to_and_fro(theirs, all.count, 2, p.theirs);
         most_near_by(p.theirs, all.count);
         if (GOES[k].joint < THIGH) sprintf_s(who, WHO_ROOM, "%.80s's %s", s->text->dancers[dancer].name, GOES[k].name);
         else scene_whose(s, dancer, side, GOES[k].name, who);
-        tell_more(t, &(struct told){ s, &p, dancer, side, t->first, GOES[k].limb, "%.0f cm to and fro, the dancer's %.0f", 100 }, all.count, found, outfit, who);
+        tell_more(t, &(struct told){ s, &p, dancer, side, t->first, GOES[k].limb, "%.0f cm to and fro, the dancer's %.0f", 100 }, &all, found, outfit, who);
         pair_free(&p);
     }
     free(hers);
     free(theirs);
     free(even);
-    free(shown);
     all_held_free(&all);
 }
 void look_for_twitches(const struct scene *s, struct found *found) { by_the_video(s, found, compare_ways); }
@@ -192,15 +193,17 @@ static void compare_hips(const struct stretch *t, const struct measured *m, int 
     struct pair p = pair_for(all.count);
     for (int theirs = 0; theirs < 2; theirs++) {
         for (int i = 0; i < all.count; i++) x[i] = hips_x(theirs ? all.at[i].theirs : all.at[i].hers);
+        all_held_whole(&all, t, 1, x);
         even_softly(x, all.count, JOINTS_EVENED, even);
         speed_aside(even, all.count, speed);
         slows_down(speed, all.count, theirs ? p.theirs : p.hers);
     }
     most_near_by(p.theirs, all.count);
-    all_around(all.there, all.count, p.there);
+    memcpy(p.shown, all.there, all.count * sizeof *p.shown);
+    all_around(p.shown, all.count, p.there);
     char who[WHO_ROOM];
     sprintf_s(who, WHO_ROOM, "%.80s's hips", s->text->dancers[dancer].name);
-    tell_more(t, &(struct told){ s, &p, dancer, LEFT, t->first, LIMB_HIPS, "%.0f cm/s slower for a moment, the dancer's %.0f", 100 }, all.count, found, outfit, who);
+    tell_more(t, &(struct told){ s, &p, dancer, LEFT, t->first, LIMB_HIPS, "%.0f cm/s slower for a moment, the dancer's %.0f", 100 }, &all, found, outfit, who);
     pair_free(&p);
     free(x);
     free(even);

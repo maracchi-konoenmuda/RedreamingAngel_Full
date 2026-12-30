@@ -90,4 +90,7 @@ static void write_reading_again(void)
 #define FLOOR_LINE "studio-floor 1 0 5\n"                    /* the camera stands FAR_AWAY before the middle of the stage, and all are as large as their dancers */
 #define READING_LINE "reading 30-510 " READING_BEGINS " reading outlines.npz\n"
 /* The same as two readings, of which one ends with the first section and the other begins with the second. */
+/* Another reading, in the folder of write_reading_again, from frame 350 of the dance on, in the middle of the second section. */
+enum { JOINED_AT = 350 };
+#define JOINED_READING_LINES "reading 30-379 " READING_BEGINS " reading outlines.npz\nreading 380-510 " READING_BEGINS " again outlines.npz\n"
 #define TWO_READING_LINES "reading 30-269 " READING_BEGINS " reading outlines.npz\nreading 270-510 " READING_BEGINS " reading outlines.npz\n"

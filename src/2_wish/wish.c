@@ -98,7 +98,7 @@ static void open_news(void)
 {
     static struct vec built[MOST_DANCERS][ALL_JOINTS];
     for (int i = 0; i < work.all.text->dancer_count; i++) on_stage_built(&work, i, built[i]);
-    news = news_open(work.all.text, work.all.data, (struct frames){ work.all.of.first + work.all.begins, work.all.of.last + work.all.begins }, built);
+    news = news_open(work.all.text, work.all.data, work.first, (struct frames){ work.all.of.first + work.all.begins, work.all.of.last + work.all.begins }, built);
 }
 static void say_news(void)
 {
@@ -110,7 +110,7 @@ static void say_news(void)
         double *aside = room_for(n, sizeof *aside);
         on_stage_joints(&work, i, &work.goes[i], 0, work.frames, joints);
         on_stage_face(&work, i, &work.goes[i], 0, work.frames, left, aside);
-        news_take(news, i, &(struct on_view){ work.first, work.frames, joints, left, aside });
+        news_take(news, i, &(struct on_view){ work.frames, joints, left, aside });
         free(joints);
         free(left);
         free(aside);

@@ -47,7 +47,26 @@ static void even_out(double *row, int count, double *room)
     memcpy(row, room, count * sizeof *row);
 }
 
-void all_held_bends(const struct all_held *all, struct bent j, bool flat, double *hers, double *theirs, bool *shown)
+void all_held_whole(const struct all_held *all, const struct stretch *goes, int each, double *row)
+{
+    int known = 0;
+    while (known < all->count && !all->at[known].laid) known++;
+    if (known == all->count) return;
+    for (int i = 0; i < all->count; i++) if (!all->at[i].laid) memcpy(row + (size_t)i * each, row + (size_t)(i < known ? known : i - 1) * each, each * sizeof *row);
+    for (int k = 0; k < each && goes; k++) {
+        double by = 0;
+        for (int i = 1; i < all->count; i++) {
+            double *is = row + (size_t)i * each + k;
+            if (goes->filmed[i].which != goes->filmed[i - 1].which) {
+                const double before = i > 1 ? is[-each] - is[-2 * each] : 0, after = i + 1 < all->count ? is[each] - is[0] : 0;
+                by = is[-each] + (before + after) / 2 - is[0];
+            }
+            is[0] += by;
+        }
+    }
+}
+
+void all_held_bends(const struct all_held *all, const struct stretch *goes, struct bent j, bool flat, double *hers, double *theirs, bool *shown)
 {
     double *room = room_for(all->count, sizeof *room);
     for (int i = 0; i < all->count; i++) {
@@ -58,9 +77,22 @@ void all_held_bends(const struct all_held *all, struct bent j, bool flat, double
         hers[i] = flat ? held_bend(in_picture(h, h->worn[j.from]), in_picture(h, h->worn[j.at]), in_picture(h, h->worn[j.to])) : held_bend(h->hers[j.from], h->hers[j.at], h->hers[j.to]);
         theirs[i] = flat ? held_bend(in_their_picture(h, j.from), in_their_picture(h, j.at), in_their_picture(h, j.to)) : held_bend(h->theirs[j.from], h->theirs[j.at], h->theirs[j.to]);
     }
+    all_held_whole(all, goes, 1, hers);
+    all_held_whole(all, goes, 1, theirs);
     even_out(hers, all->count, room);
     if (flat) even_out(theirs, all->count, room);    /* those in space are even already */
     free(room);
+}
+
+void all_held_hidden(const struct scene *s, const struct stretch *t, const struct all_held *all, const bool *shown, struct found *found, int outfit, const char *who)
+{
+    int hidden = 0, first = 0, last = 0;
+    for (int i = 0; i < all->count; i++) {
+        if (!all->there[i] || shown[i] || !in_section(s, t, i, i + 1)) continue;
+        if (!hidden++) first = i;
+        last = i;
+    }
+    if (hidden) found_not_some(found, t->first + first, t->first + last, hidden, outfit, who, "as the picture does not show it surely");
 }
 
 void all_held_tell(const struct stretch *t, const struct all_held *all, struct found *found, int least, int outfit, const char *who, says words)

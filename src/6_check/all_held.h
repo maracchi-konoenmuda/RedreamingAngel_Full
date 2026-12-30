@@ -17,8 +17,14 @@ bool all_held_planted(const struct stretch *t, const struct all_held *all, int i
 /* The angle at the middle one of three joints, degrees, frame by frame, of both and evened alike. In space; or flat, as the picture has them: that is seen better than depth, and what nobody sees from
  * the front is no fault. shown: where it can be told, so flat only where the picture shows all three. */
 struct bent { int from, at, to; };
-void all_held_bends(const struct all_held *all, struct bent joints, bool flat, double *hers, double *theirs, bool *shown);
+void all_held_bends(const struct all_held *all, const struct stretch *goes, struct bent joints, bool flat, double *hers, double *theirs, bool *shown);    /* goes: as below */
+
+/* Makes a row whole before it is evened or the frames around are looked at. each: so many numbers for each frame. Where there is no reading it stays as it is beside that. goes: the stretch, if it is only
+ * asked how the row changes, else NULL: two readings do not agree to the centimetre, so from the one to the other it then goes on as it went. */
+void all_held_whole(const struct all_held *all, const struct stretch *goes, int each, double *row);
 
 typedef void (*says)(const void *of, int at, char what[WHO_ROOM]);
+/* Says in how many frames of the section the dancer is there and this part of theirs is not shown. */
+void all_held_hidden(const struct scene *s, const struct stretch *t, const struct all_held *all, const bool *shown, struct found *found, int outfit, const char *who);
 /* What is beyond the limit for so many frames or more; words are given all. */
 void all_held_tell(const struct stretch *t, const struct all_held *all, struct found *found, int least, int outfit, const char *who, says words);

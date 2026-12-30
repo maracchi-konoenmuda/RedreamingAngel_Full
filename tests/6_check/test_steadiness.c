@@ -80,10 +80,34 @@ static void head_and_hands(void)
     check(look_at_it() == FAULTS && !says("cm to and fro", "Lindverne's right wrist", ""), "nor where the picture does not show the dancer's hand");
     check(says("not looked at", "Lindverne's right wrist", "as the dancer is never seen there for long enough"), "and that is said");
 
+    begin();    /* nothing is wrong, or its check would say that instead */
+    unsure[LINDVERNE][R_WRIST_SEEN] = 1;
+    unsure_from = FROM;
+    unsure_until = UNTIL - 1;
+    check(look_at_it() == NOT_ALL_MEASURED && says("NOT ALL SEEN", TWITCHES, ""), "if it is shown for a part of the time only, it says that not all was seen");
+    unsure_from = 0;
+    unsure_until = FRAMES - 1;
+
     begin();
     sways(LINDVERNE, R_HAND, FROM, FROM + SLOW, SLOW, 0.05, 0, 0);
     for (int f = FROM; f < FRAMES; f++) aside(DRACAENE, L_HAND, f, f, -0.3 * min(f - FROM, 15) / 15, 0, 0);
     check(look_at_it() != CANNOT && is_well(TWITCHES), "a slow way there and back, and a quick one there, are moves");
+}
+
+/* One reading has the dancers 12 cm aside of where the other has them. Both hands go on to the other side meanwhile. */
+static void where_two_readings_meet(void)
+{
+    begin();
+    for (int f = FROM; f < FRAMES; f++) aside(LINDVERNE, R_HAND, f, f, -0.4 * min(f - FROM, UNTIL - FROM) / (UNTIL - FROM), 0, 0);
+    they_dance_the_same();
+    write_reading();
+    read_aside = 0.12;
+    write_reading_again();
+    read_aside = 0;
+    more_text = STUDIO_LINE FLOOR_LINE JOINED_READING_LINES;
+    check(look("2") != CANNOT && is_well(TWITCHES) && is_well(BRAKES) && is_well(TREMBLES), "where one reading goes over into another nothing goes to and fro for that");
+    sways(LINDVERNE, R_HAND, JOINED_AT - 6, JOINED_AT + 6, WOBBLE, 0, 0.03, 0);
+    check(look("2") == FAULTS && names("cm to and fro, the dancer's 0", "Lindverne's right wrist", JOINED_AT, JOINED_AT, WITHIN), "and it hides no hand that does");
 }
 
 /* 50 cm to one side in a second. brakes: stands still for a moment on the way and then hurries. */
@@ -142,6 +166,7 @@ int main(void)
     check(look_at_it() == ALL_WELL, "where they move as their dancers do, all is well");
     joints();
     head_and_hands();
+    where_two_readings_meet();
     hips();
     lines();
     printf("%d passed, %d failed\n", passed, failed);

@@ -52,8 +52,9 @@ static void rows_free(struct rows *r)
     free(r->much);
     free(r->there);
 }
-static void even_hers(struct rows *r)
+static void even_hers(const struct all_held *all, struct rows *r)
 {
+    all_held_whole(all, NULL, 1, r->hers);
     even_softly(r->hers, r->count, JOINTS_EVENED, r->even);
     memcpy(r->hers, r->even, r->count * sizeof *r->hers);
 }
@@ -77,8 +78,8 @@ static void compare_standing(const struct stretch *t, const struct measured *m, 
         const struct bent joints = { joint_of(THIGH, side), joint_of(CALF, side), joint_of(FOOT, side) };
         struct rows space = rows_for(all.count), flat = rows_for(all.count);
         char who[WHO_ROOM];
-        all_held_bends(&all, joints, false, space.hers, space.theirs, space.there);
-        all_held_bends(&all, joints, true, flat.hers, flat.theirs, flat.there);
+        all_held_bends(&all, NULL, joints, false, space.hers, space.theirs, space.there);
+        all_held_bends(&all, NULL, joints, true, flat.hers, flat.theirs, flat.there);
         for (int i = 0; i < all.count; i++) {
             const double more = space.hers[i] - space.theirs[i], seen = flat.hers[i] - flat.theirs[i];
             space.there[i] = space.there[i] && bears(t, &all, i, side);
@@ -109,7 +110,7 @@ static void compare_height(const struct stretch *t, const struct measured *m, in
     struct rows r = rows_for(all.count);
     char who[WHO_ROOM];
     for (int i = 0; i < all.count; i++) if (all.at[i].laid) { r.hers[i] = hips_high(all.at[i].worn); r.theirs[i] = hips_high(all.at[i].theirs); }
-    even_hers(&r);
+    even_hers(&all, &r);
     for (int i = 0; i < all.count; i++) r.much[i] = (float)fabs(r.hers[i] - r.theirs[i]);
     sprintf_s(who, WHO_ROOM, "%.80s's hips", s->text->dancers[dancer].name);
     tell_bearing(&(struct bearing){ s, t, &all, r.hers, r.theirs, dancer, LEFT, LIMB_HIPS, say_height }, r.much, all.there, found, outfit, who);
@@ -165,7 +166,7 @@ static void compare_apart(const struct stretch *t, const struct measured *m, int
             r.hers[i] = apart(h->hers, PAIRS[k].joint, leg / h->as_long);
             r.theirs[i] = apart(h->theirs, PAIRS[k].joint, leg);
         }
-        even_hers(&r);
+        even_hers(&all, &r);
         for (int i = 0; i < all.count; i++) r.much[i] = (float)fmax(r.hers[i] - r.theirs[i], 0);    /* closer together never looked wrong */
         sprintf_s(who, WHO_ROOM, "%.80s's %s", s->text->dancers[dancer].name, PAIRS[k].name);
         tell_bearing(&(struct bearing){ s, t, &all, r.hers, r.theirs, dancer, LEFT, LIMB_LEGS, say_apart }, r.much, all.there, found, outfit, who);
@@ -183,15 +184,16 @@ static void compare_faces(const struct stretch *t, const struct measured *m, int
     struct all_held all;
     if (!all_held_take(s, t, m, outfit, dancer, found, &all)) return;
     const char *name = s->text->dancers[dancer].name;
-    bool any = false;
+    bool *blind = room_for(all.count, sizeof *blind);
     for (int i = 0; i < all.count; i++) {
         const struct held *h = &all.at[i];
+        blind[i] = all.there[i] && !h->knows_faces;
         all.there[i] = all.there[i] && h->knows_faces;
         all.much[i] = (float)fabs(remainder(h->her_face - h->their_face, 360));
-        any |= h->knows_faces;
     }
-    if (any) tell_bearing(&(struct bearing){ s, t, &all, NULL, NULL, dancer, LEFT, LIMB_HEAD, say_face }, all.much, all.there, found, outfit, name);
-    else nothing_to_compare(t, found, outfit, name, "as the reading has no eyes");
+    for (struct run r = { 0 }; next_run(blind, all.count, &r);) found_not(found, t->first + r.first, t->first + r.after - 1, outfit, name, "as the reading has no eyes");
+    free(blind);
+    tell_bearing(&(struct bearing){ s, t, &all, NULL, NULL, dancer, LEFT, LIMB_HEAD, say_face }, all.much, all.there, found, outfit, name);
     all_held_free(&all);
 }
 void look_for_faces_turned(const struct scene *s, struct found *found) { by_the_video(s, found, compare_faces); }

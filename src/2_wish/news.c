@@ -22,13 +22,22 @@ static const struct check ASKED[] = {
 };
 enum { ASKED_COUNT = _countof(ASKED) };
 
-struct news { struct scene scene; bool has_before; struct found before[ASKED_COUNT]; };
+/* Only a stretch of the dance is known. For the check the dance begins with that, or it would take feet to stand as high as they are in frames that are only made up. */
+struct news { struct scene scene; struct dance_text text; double later; bool has_before; struct found before[ASKED_COUNT]; };    /* later: s, by which it so begins */
 
-struct news *news_open(const struct dance_text *text, const wchar_t *data, struct frames of, const struct vec (*built)[ALL_JOINTS])
+static void take_text(struct news *s, const struct dance_text *text)
+{
+    s->text = *text;
+    s->text.begins += s->later;
+    s->scene.text = &s->text;
+}
+
+struct news *news_open(const struct dance_text *text, const wchar_t *data, int first, struct frames of, const struct vec (*built)[ALL_JOINTS])
 {
     struct news *s = room_for(1, sizeof *s);
     struct scene *scene = &s->scene;
-    scene->text = text;
+    s->later = (double)first / FRAMES_A_SECOND;
+    take_text(s, text);
     scene->data = data;
     scene->section = scene_frames(scene, of);
     for (int i = 0; i < text->section_count; i++) {          /* if any of it is the game's own clip, nothing of it is held against the video */
@@ -46,24 +55,19 @@ struct news *news_open(const struct dance_text *text, const wchar_t *data, struc
 
 static struct vector shortly(struct vec v) { return (struct vector){ (float)v.x, (float)v.y, (float)v.z }; }
 
-/* The check asks for whole readings. Beyond the frames that are known she stays as she is in the last of them; nothing is told of these. */
 void news_take(struct news *s, int dancer, const struct on_view *as)
 {
     struct measured *m = &s->scene.measured[dancer][OUTFIT_DEFAULT];
-    const int all = as->first + as->count;
-    if (m->frames != all) {
-        for (int j = 0; j < JOINTS; j++) { free(m->joints[j]); m->joints[j] = room_for(all, sizeof *m->joints[j]); }
-        free(m->face_left);
-        free(m->eyes_aside);
-        m->face_left = room_for(all, sizeof *m->face_left);
-        m->eyes_aside = room_for(all, sizeof *m->eyes_aside);
-        m->frames = all;
+    if (!m->frames) {
+        m->frames = as->count;
+        for (int j = 0; j < JOINTS; j++) m->joints[j] = room_for(as->count, sizeof *m->joints[j]);
+        m->face_left = room_for(as->count, sizeof *m->face_left);
+        m->eyes_aside = room_for(as->count, sizeof *m->eyes_aside);
     }
-    for (int f = 0; f < all; f++) {
-        const int at = max(f - as->first, 0);
-        for (int j = 0; j < JOINTS; j++) m->joints[j][f] = shortly(as->joints[(size_t)j * as->count + at]);
-        m->face_left[f] = shortly(as->left[at]);
-        m->eyes_aside[f] = (float)as->aside[at];
+    for (int f = 0; f < as->count; f++) {
+        for (int j = 0; j < JOINTS; j++) m->joints[j][f] = shortly(as->joints[(size_t)j * as->count + f]);
+        m->face_left[f] = shortly(as->left[f]);
+        m->eyes_aside[f] = (float)as->aside[f];
     }
     for (int side = 0; side < SIDES; side++) stands_take(m, side);
 }
@@ -103,10 +107,10 @@ static void say_unseen(const struct found *checks, int nth, int begins, char *sa
 
 void news_tell(struct news *s, const struct dance_text *text, char *says, size_t room)
 {
-    const int begins = dance_text_frame(text->begins);
+    take_text(s, text);
+    const int begins = dance_text_frame(s->text.begins);
     const bool is_first = !s->has_before;
     int count[SORTS] = { 0 };
-    s->scene.text = text;
     says[0] = 0;
     for (int i = 0; i < ASKED_COUNT; i++) {
         struct found now, sorted[SORTS];

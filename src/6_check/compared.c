@@ -11,6 +11,7 @@
 #include "said_words.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
 #include <string.h>
 
 /* Of the limit: no more than so much worse than in the other dance is no news. What is made anew comes out a little otherwise, also beside what was changed: 0.1 of 3 mm
@@ -96,9 +97,20 @@ static void keep_unseen(struct found *fresh, const struct found *other, const st
     free(news);
 }
 
+/* Whether a name is in both: "Eldreda's left arm" and "the arms of Eldreda and Lindverne". Of all that is told of whom, only names have capitals. */
+static bool share_a_name(const char *a, const char *b)
+{
+    for (const char *at = a; *at; at++) {
+        if (!isupper((unsigned char)*at) || (at > a && isalpha((unsigned char)at[-1]))) continue;
+        size_t length = 1;
+        while (isalpha((unsigned char)at[length])) length++;
+        for (const char *in = b; *in; in++) if (!strncmp(in, at, length) && !isalpha((unsigned char)in[length])) return true;
+    }
+    return false;
+}
 static bool is_lost(const struct found *fresh, const struct fault *it)
 {
-    for (int i = 0; i < fresh->unseen_count; i++) if (fresh->unseen[i].outfit == it->outfit && touch(fresh->unseen[i].frames, it->frames)) return true;
+    for (int i = 0; i < fresh->unseen_count; i++) if (fresh->unseen[i].outfit == it->outfit && share_a_name(it->who, fresh->unseen[i].who) && touch(fresh->unseen[i].frames, it->frames)) return true;
     return false;
 }
 

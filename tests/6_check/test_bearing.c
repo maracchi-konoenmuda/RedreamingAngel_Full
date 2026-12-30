@@ -120,7 +120,11 @@ static void faces(void)
 
     read_without_eyes = 1;
     check(look_at_it() != CANNOT && says("NOT ", LOOKS, "") && says("not looked at", "as the reading has no eyes", ""), "without eyes in the reading nobody can tell, and it says so");
+    write_reading_again();
     read_without_eyes = 0;
+    write_reading();
+    more_text = STUDIO_LINE FLOOR_LINE JOINED_READING_LINES;
+    check(look("2") != CANNOT && says("NOT ALL SEEN", LOOKS, "") + says("FAULT", LOOKS, "") && says("as the reading has no eyes", "Eldreda, both outfits, 0:06.33", ""), "and if one of two readings has none, of the frames that go by that one");
 }
 
 static void eyes(void)
