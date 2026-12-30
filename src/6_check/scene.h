@@ -3,6 +3,7 @@
  * Out:    what was measured of each dancer in each outfit, or why she cannot be looked at
  * Test:   tests/6_check/test_check.c */
 #pragma once
+#include "foot_table.h"
 #include "found.h"
 #include "in_chest.h"
 #include "measure.h"
@@ -19,6 +20,7 @@ struct scene {
     bool is_read[MOST_READINGS];     /* only those that the chosen sections need */
     bool is_told_still;              /* whether it was said that nothing says how the video's camera moved */
     struct reading readings[MOST_READINGS][MOST_DANCERS];
+    struct foot_table foot_table;    /* where the dancers' feet point */
 };
 
 /* beside: NULL, or the same dancers in another dance, which is open already: what both have in common is measured only once. */

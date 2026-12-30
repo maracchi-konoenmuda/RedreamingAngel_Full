@@ -6,7 +6,7 @@
 #include "scene.h"
 #include <stdbool.h>
 
-struct check { const struct limit *limit; void (*look)(const struct scene *scene, struct found *found); bool (*is_for)(const struct dance_text *text); };    /* is_for: NULL for any dance; of one that it is not for, nothing is said */
+struct check { const struct limit *limit; void (*look)(const struct scene *scene, struct found *found); bool (*is_for)(const struct scene *scene); };    /* is_for: NULL for any section of any dance; of one that it is not for, nothing is said */
 extern const struct check CHECKS[];
 extern const int CHECK_COUNT;
 
@@ -16,6 +16,7 @@ void look_for_arms_in_chest(const struct scene *scene, struct found *found);
 void look_for_soles_in_floor(const struct scene *scene, struct found *found);
 void look_for_bent_feet(const struct scene *scene, struct found *found);
 void look_for_eyes_aside(const struct scene *scene, struct found *found);
+void look_for_high_chins(const struct scene *scene, struct found *found);
 void look_for_low_shoulders(const struct scene *scene, struct found *found);
 void look_for_jumps_of_turn(const struct scene *scene, struct found *found);
 void look_for_jumps_of_place(const struct scene *scene, struct found *found);
@@ -56,6 +57,12 @@ void look_for_little_bounce(const struct scene *scene, struct found *found);
 
 /* by_hops.c: hops and leaps that only she or only her dancer makes */
 void look_for_missing_hops(const struct scene *scene, struct found *found);
+
+/* by_feet.c: where a foot points while the dancer's stands; and whether the table of that has anything of the section */
+void look_for_marked_feet(const struct scene *scene, struct found *found);
+void look_for_feet_by_eye(const struct scene *scene, struct found *found);
+bool feet_are_marked(const struct scene *scene);
+bool feet_told_by_eye(const struct scene *scene);
 
 /* by_hands.c: how quickly a hand opens or closes */
 void look_for_quick_hands(const struct scene *scene, struct found *found);

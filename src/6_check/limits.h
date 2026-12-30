@@ -142,3 +142,17 @@ static const double LEAP_FROM = 0.07;         /* m; the same from both feet. As 
 static const struct limit HAND_QUICK = { "Hands that open or close quicker than the game's animators have them, and no arm carries them", 5.5, "frames", 1, .at_least = true, .joins = NEVER };
 static const double HAND_CLOSES_FROM = 60;    /* degrees, a third of the way from a flat hand to a fist; with less nobody sees it close */
 static const double ARM_CARRIES = 0.15;       /* m; so far a hand goes meanwhile that the arm carries. In the drops it is 20 to 46 cm or no more than 3 */
+
+/* ---- What the owner saw in the second version of Build 1 to Post-chorus 1, by eye, and no check had told. Chosen on that dance and on the same one with its feet turned by the table, and the chin on
+ * the accepted sections and Drop 1. The owner has not been asked about any of these numbers. ---- */
+
+/* The dancers' are known to 5 to 10 degrees where marks in the picture say it. 19 of 165 stands of the owner's dance are beyond 20, up to 40; once the feet were turned by the table 5 are, all of them in
+ * the last bar before Drop 1, where none was turned; before that 10 is the most. */
+static const struct limit FOOT_POINTS_MARKED = { "Feet that point elsewhere than the dancer's, where marks in the picture say how; 0 is to the camera, 90 to the right of the picture", 20, "degrees", 1, .joins = NEVER };
+
+/* By eye they are known to 15; and what two people measured of the same dance was up to 24 apart in 90 of 100 stands. 10 of 108 stands of the owner's dance are beyond 25, up to 36; since then 15 is the most. */
+static const struct limit FOOT_POINTS_BY_EYE = { "Feet that point elsewhere than the dancer's, where it was told by eye; 0 is to the camera, 90 to the right of the picture", 25, "degrees", 1, .joins = NEVER };
+
+/* The owner saw a smile that looked like a sneer where the head was tipped back by 38 and more. In the accepted sections before it is 31 at most, and in Drop 1 the game's animators go to 27; this is in the
+ * middle between good and wrong. */
+static const struct limit CHIN_HIGH = { "Chins too high: a head that is tipped back so far that a smile looks like a sneer", 34, "degrees", 1, .joins = NEVER };

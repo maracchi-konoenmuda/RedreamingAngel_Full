@@ -73,12 +73,12 @@ static enum verdict look_over(int section, struct tally *tally, const struct mom
     printf("\n");
     for (int i = 0; i < CHECK_COUNT; i++) {
         struct found found, there;
-        if (CHECKS[i].is_for && !CHECKS[i].is_for(scene.text)) continue;
+        if (CHECKS[i].is_for && !CHECKS[i].is_for(&scene)) continue;
         found_begin(&found, CHECKS[i].limit, scene.section);
         CHECKS[i].look(&scene, &found);
         if (tally) {
             found_begin(&there, CHECKS[i].limit, other.section);
-            if (!CHECKS[i].is_for || CHECKS[i].is_for(other.text)) CHECKS[i].look(&other, &there);
+            if (!CHECKS[i].is_for || CHECKS[i].is_for(&other)) CHECKS[i].look(&other, &there);
             verdict = worse(verdict, compared_say(&found, &there, scene.text, tally));
             found_end(&there);
         } else verdict = worse(verdict, found_say(&found, scene.text));
