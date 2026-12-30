@@ -1219,7 +1219,7 @@ change     3652-3704  Dracaene   right-leg  place up 0.045 comes 12 goes 18
 # Dracaene: her knee stays soft as she pushes off; and she stands taller on her toes.
 change     3328-3348  Dracaene   hips       place down 0.012 comes 10 goes 10
 change     3546-3574  Dracaene   hips       place down 0.014 comes 14 goes 14
-change     3604-3664  Dracaene   hips       place up 0.03 comes 18 goes 14
+change     3612-3664  Dracaene   hips       place up 0.03 comes 20 goes 14
 change     3650-3704  Dracaene   hips       place up 0.032 comes 14 goes 14
 change     3606-3660  Dracaene   right-foot roll heel 24 comes 14 goes 12
 # The right foot of Eldreda, and a little Dracaene's, lands further out, as wide as the dancers stand, and so goes a whole step back in at 3600 to 3620.
@@ -1256,8 +1256,8 @@ change     3532-3552  Eldreda    right-arm  place right 0.051 up 0.064 front 0.0
 change     3540-3587  Eldreda    right-arm  place right 0.044 up 0.065 back 0.007 comes 12 goes 35
 change     3552-3597  Eldreda    right-arm  place left 0.025 up 0.049 front 0.042 comes 35 goes 10
 change     3587-3603  Eldreda    right-arm  place left 0.130 up 0.079 front 0.124 comes 10 goes 6
-change     3597-3617  Eldreda    right-arm  place left 0.121 up 0.034 front 0.136 comes 6 goes 14
-change     3603-3627  Eldreda    right-arm  place left 0.143 up 0.021 front 0.038 comes 14 goes 10
+change     3597-3617  Eldreda    right-arm  place left 0.121 up 0.033 front 0.136 comes 6 goes 14
+change     3603-3627  Eldreda    right-arm  place left 0.144 up 0.021 front 0.038 comes 14 goes 10
 change     3617-3641  Eldreda    right-arm  place left 0.210 up 0.168 back 0.178 comes 10 goes 14
 change     3627-3652  Eldreda    right-arm  place right 0.018 up 0.063 front 0.077 comes 14 goes 11
 change     3641-3662  Eldreda    right-arm  place left 0.086 up 0.214 back 0.027 comes 11 goes 10
@@ -1278,11 +1278,11 @@ change     3471-3498  Eldreda    left-arm   place right 0.082 down 0.037 back 0.
 change     3484-3511  Eldreda    left-arm   place left 0.006 up 0.124 front 0.104 comes 14 goes 13
 change     3498-3522  Eldreda    left-arm   place left 0.015 up 0.159 front 0.081 comes 13 goes 11
 change     3511-3532  Eldreda    left-arm   place left 0.030 up 0.172 front 0.071 comes 11 goes 10
-change     3522-3540  Eldreda    left-arm   place left 0.007 up 0.142 comes 10 goes 8
-change     3532-3552  Eldreda    left-arm   place up 0.107 front 0.042 comes 8 goes 12
-change     3540-3587  Eldreda    left-arm   place left 0.035 up 0.047 back 0.015 comes 12 goes 35
-change     3552-3597  Eldreda    left-arm   place left 0.127 up 0.026 back 0.025 comes 35 goes 10
-change     3587-3603  Eldreda    left-arm   place right 0.048 up 0.081 front 0.077 comes 10 goes 6
+change     3522-3540  Eldreda    left-arm   place left 0.008 up 0.142 comes 10 goes 8
+change     3532-3552  Eldreda    left-arm   place up 0.107 front 0.043 comes 8 goes 12
+change     3540-3587  Eldreda    left-arm   place left 0.035 up 0.047 back 0.014 comes 12 goes 35
+change     3552-3597  Eldreda    left-arm   place left 0.127 up 0.026 back 0.026 comes 35 goes 10
+change     3587-3603  Eldreda    left-arm   place right 0.048 up 0.082 front 0.076 comes 10 goes 6
 change     3597-3617  Eldreda    left-arm   place up 0.043 front 0.103 comes 6 goes 14
 change     3603-3627  Eldreda    left-arm   place right 0.025 up 0.048 back 0.019 comes 14 goes 10
 change     3330-3361  Lindverne  right-arm  place left 0.081 down 0.038 front 0.039 comes 20 goes 11
@@ -1302,14 +1302,14 @@ change     3526-3552  Lindverne  right-arm  place right 0.065 up 0.082 back 0.03
 change     3537-3587  Lindverne  right-arm  place right 0.065 up 0.099 front 0.018 comes 15 goes 35
 change     3552-3602  Lindverne  right-arm  place right 0.027 up 0.057 front 0.009 comes 35 goes 15
 change     3587-3618  Lindverne  right-arm  place left 0.008 up 0.136 back 0.009 comes 15 goes 16
-change     3602-3629  Lindverne  right-arm  place left 0.031 up 0.079 front 0.110 comes 16 goes 11
+change     3602-3629  Lindverne  right-arm  place left 0.031 up 0.080 front 0.110 comes 16 goes 11
 change     3618-3641  Lindverne  right-arm  place right 0.013 up 0.052 front 0.042 comes 11 goes 12
 change     3629-3654  Lindverne  right-arm  place right 0.073 up 0.070 front 0.052 comes 12 goes 13
 change     3641-3661  Lindverne  right-arm  place right 0.092 up 0.224 back 0.062 comes 13 goes 7
 change     3654-3666  Lindverne  right-arm  place right 0.028 up 0.078 back 0.041 comes 7 goes 5
-change     3661-3675  Lindverne  right-arm  place left 0.058 up 0.029 front 0.052 comes 5 goes 9
-change     3666-3684  Lindverne  right-arm  place left 0.065 up 0.046 comes 9 goes 9
-change     3675-3694  Lindverne  right-arm  place right 0.135 up 0.183 front 0.004 comes 9 goes 10
+change     3661-3675  Lindverne  right-arm  place left 0.059 up 0.030 front 0.052 comes 5 goes 9
+change     3666-3684  Lindverne  right-arm  place left 0.067 up 0.047 comes 9 goes 9
+change     3675-3694  Lindverne  right-arm  place right 0.134 up 0.182 front 0.004 comes 9 goes 10
 change     3684-3704  Lindverne  right-arm  place right 0.101 up 0.087 front 0.044 comes 10 goes 10
 change     3330-3361  Lindverne  left-arm   place right 0.118 up 0.015 front 0.054 comes 20 goes 11
 change     3350-3373  Lindverne  left-arm   place right 0.117 up 0.104 front 0.071 comes 11 goes 12
@@ -1328,13 +1328,13 @@ change     3526-3552  Lindverne  left-arm   place right 0.108 up 0.099 comes 11 
 change     3537-3587  Lindverne  left-arm   place right 0.050 up 0.088 front 0.046 comes 15 goes 35
 change     3552-3602  Lindverne  left-arm   place left 0.070 up 0.041 back 0.012 comes 35 goes 15
 change     3587-3618  Lindverne  left-arm   place right 0.101 up 0.061 back 0.113 comes 15 goes 16
-change     3602-3629  Lindverne  left-arm   place right 0.034 up 0.129 front 0.105 comes 16 goes 11
+change     3602-3629  Lindverne  left-arm   place right 0.034 up 0.128 front 0.105 comes 16 goes 11
 change     3618-3641  Lindverne  left-arm   place right 0.030 up 0.050 front 0.015 comes 11 goes 12
 change     3629-3654  Lindverne  left-arm   place right 0.030 up 0.050 front 0.015 comes 12 goes 13
 change     3641-3661  Lindverne  left-arm   place right 0.030 up 0.050 front 0.015 comes 13 goes 7
 change     3654-3666  Lindverne  left-arm   place right 0.030 up 0.050 front 0.015 comes 7 goes 5
 change     3661-3675  Lindverne  left-arm   place right 0.030 up 0.050 front 0.015 comes 5 goes 9
-change     3330-3359  Dracaene   right-arm  place left 0.045 up 0.032 front 0.086 comes 20 goes 9
+change     3330-3359  Dracaene   right-arm  place left 0.045 up 0.032 front 0.085 comes 20 goes 9
 change     3350-3371  Dracaene   right-arm  place left 0.090 up 0.038 front 0.048 comes 9 goes 12
 change     3359-3382  Dracaene   right-arm  place left 0.155 up 0.077 comes 12 goes 11
 change     3371-3394  Dracaene   right-arm  place left 0.193 up 0.161 back 0.140 comes 11 goes 12
@@ -1353,8 +1353,8 @@ change     3552-3584  Dracaene   right-arm  place right 0.114 up 0.053 back 0.01
 change     3572-3595  Dracaene   right-arm  place right 0.020 up 0.079 front 0.048 comes 12 goes 11
 change     3584-3614  Dracaene   right-arm  place left 0.019 up 0.096 front 0.084 comes 11 goes 19
 change     3595-3626  Dracaene   right-arm  place left 0.047 up 0.053 front 0.038 comes 19 goes 12
-change     3614-3638  Dracaene   right-arm  place left 0.082 up 0.049 front 0.045 comes 12 goes 12
-change     3626-3652  Dracaene   right-arm  place left 0.054 up 0.042 front 0.085 comes 12 goes 14
+change     3614-3638  Dracaene   right-arm  place left 0.082 up 0.048 front 0.045 comes 12 goes 12
+change     3626-3652  Dracaene   right-arm  place left 0.054 up 0.042 front 0.084 comes 12 goes 14
 change     3638-3662  Dracaene   right-arm  place left 0.054 up 0.148 front 0.066 comes 14 goes 10
 change     3652-3673  Dracaene   right-arm  place left 0.125 up 0.012 back 0.006 comes 10 goes 11
 change     3662-3689  Dracaene   right-arm  place left 0.029 up 0.270 back 0.121 comes 11 goes 16
