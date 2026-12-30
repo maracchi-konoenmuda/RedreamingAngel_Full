@@ -1406,6 +1406,7 @@ change     4806-4892  Dracaene   left-arm   place up 0.02 right 0.02 comes 14 go
 # Hands. Low ones press the palm to the floor, fingers flat and out; Eldreda's are half closed while she stands behind.
 shape      low53 fingers 8 8 spread 7 thumb 30 10 8 8
 shape      half53 index 25 35 middle 40 50 ring 45 55 little 45 55 thumb 25 25 20 20
+shape      fold53 index 55 45 middle 58 48 ring 56 46 little 48 40 spread 4 thumb 20 25 20 20
 shape      chin53 index 30 40 middle 42 50 ring 50 56 little 54 60 spread 6 thumb 25 20 25 25
 shape      roof53 index 6 10 middle 8 10 ring 9 12 little 8 12 spread 3 thumb 25 15 10 10
 change     4806-4890  Eldreda    hands      fingers half53 comes 14 goes 20
@@ -1445,12 +1446,12 @@ change     5100-5168  all        right-hand palm up+up+own-left fingers own-righ
 change     5100-5168  all        left-hand  palm up+up+own-right fingers own-left+own-left+up comes 14 goes 11
 change     5159-5175  all        right-hand palm own-front fingers up comes 8 goes 8
 change     5159-5175  all        left-hand  palm own-front fingers up comes 8 goes 8
-change     4834-4884  Lindverne  hands      fingers chin53 comes 20 goes 14
-change     4834-4880  Lindverne  right-hand palm up+up+own-left fingers own-right+own-right+up comes 20 goes 14
-change     4834-4880  Lindverne  left-hand  palm up+up+own-right fingers own-left+own-left+up comes 20 goes 14
-change     4822-4876  Lindverne  left-arm   place own-left 0.06 back 0.03 comes 16 goes 14
-change     4822-4876  Lindverne  right-arm  place own-right 0.06 back 0.03 comes 16 goes 14
-change     4840-4882  Lindverne  arms       place down 0.02 comes 16 goes 14
+change     4830-4884  Lindverne  hands      fingers fold53 comes 14 goes 14
+change     4830-4882  Lindverne  right-hand palm up+up+own-front fingers own-right+own-right+up comes 14 goes 14
+change     4830-4882  Lindverne  left-hand  palm up+up+own-front fingers own-left+own-left+up comes 14 goes 14
+change     4822-4876  Lindverne  left-arm   place own-left 0.05 back 0.02 comes 16 goes 14
+change     4822-4876  Lindverne  right-arm  place own-right 0.05 back 0.02 comes 16 goes 14
+change     4830-4882  Lindverne  arms       place up 0.045 comes 16 goes 14
 # Faces: chins up. The camera of the video stood low, and they look over it to the audience.
 change     4806-4890  Eldreda    head       look audience up 6 comes 14 goes 20
 change     4878-4970  Eldreda    head       look audience left 50 up 10 comes 20 goes 24
