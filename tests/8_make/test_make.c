@@ -192,6 +192,29 @@ static void better_than_read(void)
     write_text(USUAL, "clips c\n");
 }
 
+/* Some frames of an accepted section that the owner has opened again. Three is accepted, from 480 to 719. */
+static void opened_again(void)
+{
+    char text[1 << 13];
+    sprintf_s(text, sizeof text, "%sopen-again 690-719\nchange 690-719 all body turn 5\n", USUAL);
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("Three") == 0 && !strncmp(list, "change 690-719 [Three]\nweigh 690-719 [Three]\n", 46), "of an accepted section only what is open again is worked on");
+    check(strstr(said, "480 to 689 are accepted, and stay") != NULL, "and all else of it stays, and it says so");
+    sprintf_s(text, sizeof text, "%sopen-again 480-500\nchange 400-500 all body turn 5\n", USUAL);
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("Two") == 0 && strstr(list, "change 240-500 [Two]\n") && strstr(said, "501 to 719 are accepted, and stay"), "a line that reaches into them ties the two sections together");
+    sprintf_s(text, sizeof text, "%sopen-again 600-640\nchange 400-500 all body turn 5\n", USUAL);
+    write_text(text, "clips c\n");
+    clear_results();
+    check(make("Two") == 0 && strstr(list, "change [Two]\n") && !strstr(list, "240-"), "one that does not reach into them ties nothing");
+    sprintf_s(text, sizeof text, "%sopen-again 480\n", USUAL);
+    write_text(text, "clips c\n");
+    check(make("Two") != 0 && strstr(said, "open-again needs"), "a line without its frames is refused");
+    write_text(USUAL, "clips c\n");
+}
+
 /* A line that reaches over a border can be carried out only if both sections are made anew together. */
 static void tied_together(void)
 {
@@ -281,6 +304,7 @@ int main(int count, char **word)
     all_of_them();
     reading_anew();
     better_than_read();
+    opened_again();
     tied_together();
     what_others_left();
     if_a_step_fails();

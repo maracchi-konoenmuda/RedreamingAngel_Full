@@ -161,14 +161,16 @@ static void take_hold(const char *said)
         wrong("hold-hands needs its first and its last frame, as in: hold-hands 1200-1290");
 }
 
-static void take_better(const char *said)
+/* A line that says nothing but some frames. */
+static void take_these(const char *said, struct frames *these, int *count, const char *needed)
 {
-    if (text.better_count == MOST_READINGS) wrong("there are too many such lines; 64 are the most.");
-    struct frames *f = &text.better[text.better_count++];
+    if (*count == MOST_READINGS) wrong("there are too many such lines; 64 are the most.");
+    struct frames *f = &these[(*count)++];
     int end = 0;
-    if (sscanf(said, "%d-%d %n", &f->first, &f->last, &end) != 2 || !end || said[end] || f->first < 0 || f->last < f->first)
-        wrong("better-than-read needs its first and its last frame, as in: better-than-read 1200-1290");
+    if (sscanf(said, "%d-%d %n", &f->first, &f->last, &end) != 2 || !end || said[end] || f->first < 0 || f->last < f->first) wrong(needed);
 }
+static void take_better(const char *said) { take_these(said, text.better, &text.better_count, "better-than-read needs its first and its last frame, as in: better-than-read 1200-1290"); }
+static void take_open_again(const char *said) { take_these(said, text.open_again, &text.open_again_count, "open-again needs its first and its last frame, as in: open-again 1200-1290"); }
 
 /* ---- What was looked up for a dancer, or is wanted otherwise than it was read ---- */
 
@@ -356,7 +358,7 @@ static void take_of_dancer(const char *word, const char *said)
 
 /* The words that may stand in it again and again. */
 static const struct { const char *word; void (*take)(const char *said); } OFTEN[] = {
-    { "section", take_section }, { "dancer", take_dancer }, { "reading", take_reading }, { "hold-hands", take_hold }, { "better-than-read", take_better },
+    { "section", take_section }, { "dancer", take_dancer }, { "reading", take_reading }, { "hold-hands", take_hold }, { "better-than-read", take_better }, { "open-again", take_open_again },
 };
 
 static void take_line(char *line, bool said_once[ONCE])

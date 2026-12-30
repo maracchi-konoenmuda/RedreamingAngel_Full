@@ -145,6 +145,10 @@ struct dance_text {
     int shape_count;
     struct shape_text shapes[MOST_SHAPES];
 
+    /* Which frames may be made anew, beside those of sections that are not accepted: */
+    int open_again_count;
+    struct frames open_again[MOST_READINGS]; /* the owner has accepted them once, and opened them again */
+
     /* Only for src/8_make: */
     int better_count;
     struct frames better[MOST_READINGS];     /* the movement there is better than what was read of it */

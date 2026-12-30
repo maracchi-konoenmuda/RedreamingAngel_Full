@@ -20,6 +20,8 @@ bool *free_frames(const struct dance_text *t, int count)
         for (int k = 0; s->accepted == WAY_OUT_OPEN && k < t->reading_count; k++)
             for (int f = max(first, t->readings[k].frames.first - begins); f < after && f <= t->readings[k].frames.last - begins; f++) is_free[f] = true;
     }
+    for (int k = 0; k < t->open_again_count; k++)
+        for (int f = max(t->open_again[k].first - begins, 0); f < count && f <= t->open_again[k].last - begins; f++) is_free[f] = true;
     return is_free;
 }
 

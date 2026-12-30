@@ -72,6 +72,15 @@ static struct frames frames_of(const struct dance_text *t, struct tied s)
     return (struct frames){ first.first, last.last };
 }
 
+/* A line can change nothing in an accepted section, but for frames that are open again. */
+static bool may_reach_into(const struct dance_text *t, int section, struct frames line)
+{
+    const struct frames is = frames_of(t, (struct tied){ section, section });
+    bool may = t->sections[section].accepted != ACCEPTED;
+    for (int i = 0; i < t->open_again_count; i++) may = may || (meet(t->open_again[i], line) && meet(t->open_again[i], is));
+    return may;
+}
+
 struct tied plan_tied(const struct dance_text *t, int section, int *line)
 {
     struct tied s = { section, section };
@@ -79,7 +88,7 @@ struct tied plan_tied(const struct dance_text *t, int section, int *line)
     for (int i = 0; i < t->change_count; i++) {
         const struct frames is = frames_of(t, s), c = t->changes[i].frames;
         const int next = c.first < is.first && c.last > is.first ? s.first - 1 : c.last > is.last && c.first < is.last ? s.last + 1 : -1;
-        if (next < 0 || next >= t->section_count || t->sections[next].accepted == ACCEPTED) continue;
+        if (next < 0 || next >= t->section_count || !may_reach_into(t, next, c)) continue;
         if (!*line) *line = t->changes[i].line;
         s = (struct tied){ min(s.first, next), max(s.last, next) };
         i = -1;                                             /* the next section may be tied to another one by a line that was looked at already */
