@@ -11,6 +11,8 @@
 #include "seen.h"
 #include "view.h"
 
+static const double JOINTS_EVENED = 1.6;    /* pictures; as src/2_carry/taken.c evens out her joints against her hips. Whoever compares how a joint moves evens ours by as much, or each quick accent of ours would count */
+
 struct lengths { double shin, thigh, hips, back, neck, shoulder, shoulders, upper_arm, forearm, foot; };    /* m; hips, shoulders: from the left one to the right one; shoulder: from the neck to their middle */
 
 struct laid {
@@ -24,6 +26,7 @@ struct laid {
     bool *shown[JOINTS];                 /* whether the picture shows it */
     double *shoe_x[SIDES], *shoe_z[SIDES];    /* m; where the ball of the foot is, if it stands on the floor, by the picture alone */
     double *further[SIDES];              /* m; so much further away the shoe is than the reading has it. While the foot does not stand, between before and after; 0 if it never does */
+    double *faces;                       /* degrees; which way the face looks, seen from above, by both eyes, as view_faces. NULL if the reading has no eyes */
     struct lengths lengths;
 };
 

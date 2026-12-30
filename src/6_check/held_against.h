@@ -11,6 +11,8 @@ struct held {
     struct vec theirs[JOINTS];           /* m, in the studio; only those that a reading has */
     struct vec hers[JOINTS];             /* on her own body, as large as she is beside the dancers */
     struct vec worn[JOINTS];             /* every bone points as hers does and is as long as the dancer's; else long legs and a small head would count as faults */
+    bool knows_faces;                    /* whether both have a face to be compared */
+    double her_face, their_face;         /* degrees; which way each looks, seen from above, as view_faces */
     double as_long;                      /* so many times as long as hers the dancer's legs are, both in the studio */
     double further;                      /* m; so much further away than the reading her dancer stands by the shoes in the picture: so unsure that is */
     double feet_further;                 /* m; the same of the left foot against the right one */
@@ -30,6 +32,7 @@ struct unsure { double least, most; };
 struct unsure held_unsure(const struct held *held);
 struct unsure held_feet_unsure(const struct held *held);    /* the same of the left foot against the right one */
 double held_nearest(double off, struct unsure further);     /* how far off she is to the back at least, m; less than 0: to the front. 0 if she may be right */
+double held_bend(struct vec from, struct vec at, struct vec to);    /* the angle at the middle one of three joints, degrees; 180 is straight */
 /* How far a joint of hers is from where the picture has the dancer's, m at the dancer's distance; she is moved to where the dancer stands first, as that is looked at by itself. */
 struct vec held_joint_off(const struct held *held, int joint);
 struct vec held_joint_moved(const struct held *held, int joint, struct vec by);    /* the same if she is moved over the floor by so much, m in the studio */

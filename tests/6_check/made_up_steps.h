@@ -13,7 +13,7 @@ enum { FRAMES = 481 };                              /* 8 s */
 enum { BEGINS_IN = 30 };                            /* which frame of the timeline that is */
 
 enum bone { ROOT, ALL_OF_HER, PELVIS, SPINE, SPINE1, SPINE2, NECK, HEAD, L_THIGH, L_CALF, L_FOOT, L_TOE, L_UPPER_ARM, L_FOREARM, L_HAND, L_FINGER,
-            R_THIGH, R_CALF, R_FOOT, R_TOE, R_UPPER_ARM, R_FOREARM, R_HAND, R_FINGER, SKIRT, HAIR, BONES, RIBBON = BONES, MOONLIT_BONES };
+            R_THIGH, R_CALF, R_FOOT, R_TOE, R_UPPER_ARM, R_FOREARM, R_HAND, R_FINGER, SKIRT, HAIR, L_EYE, R_EYE, BONES, RIBBON = BONES, MOONLIT_BONES };
 static const struct { const char *name; double at[3]; } HERS[MOONLIT_BONES] = {    /* a name of the body follows on Bip001 and so on */
     { "Bone_Root", { 0, 0, 0 } }, { "", { 0, 0, 0 } }, { " Pelvis", { 0, 0.95, 0 } }, { " Spine", { 0, 1.05, 0 } }, { " Spine1", { 0, 1.15, 0 } }, { " Spine2", { 0, 1.25, 0 } },
     { " Neck", { 0, 1.4, 0 } }, { " Head", { 0, 1.5, 0 } },
@@ -21,13 +21,15 @@ static const struct { const char *name; double at[3]; } HERS[MOONLIT_BONES] = { 
     { " L UpperArm", { -0.18, 1.35, 0 } }, { " L Forearm", { -0.35, 1.1, 0 } }, { " L Hand", { -0.45, 0.9, 0 } }, { " L Finger2", { -0.47, 0.8, 0 } },
     { " R Thigh", { 0.1, 0.9, 0 } }, { " R Calf", { 0.1, 0.5, 0 } }, { " R Foot", { 0.1, 0.08, 0 } }, { " R Toe0", { 0.1, 0.03, 0.12 } },
     { " R UpperArm", { 0.18, 1.35, 0 } }, { " R Forearm", { 0.35, 1.1, 0 } }, { " R Hand", { 0.45, 0.9, 0 } }, { " R Finger2", { 0.47, 0.8, 0 } },
-    { "Ctr_Skirt_01", { 0, 0.95, 0 } }, { "Ctr_Hair_01", { 0, 1.6, 0 } }, { "Ctr_Ribbon_01", { 0, 1.0, -0.3 } },
+    { "Ctr_Skirt_01", { 0, 0.95, 0 } }, { "Ctr_Hair_01", { 0, 1.6, 0 } },
+    { "Skn_L_Eye", { -0.03, 1.55, 0.08 } }, { "Skn_R_Eye", { 0.03, 1.55, 0.08 } }, { "Ctr_Ribbon_01", { 0, 1.0, -0.3 } },
 };
-enum { SKIRT_TURNS, HAIR_TURNS, L_FOOT_TURNS, R_FOOT_TURNS, RIBBON_TURNS, TURNS };  /* what turns: skirt, hair, feet and ribbon */
+enum { SKIRT_TURNS, HAIR_TURNS, L_FOOT_TURNS, R_FOOT_TURNS, HEAD_TURNS, EYES_TURN, RIBBON_TURNS, TURNS };    /* what turns; both eyes alike */
 static float way[THREE][BONES][FRAMES][3];          /* m; where each bone is, as seen from ALL_OF_HER */
 static float turned[THREE][TURNS][FRAMES][4];
 static float own_hair[FRAMES][4];                   /* how the hair turns in Moonlit, if that has a track of its own for it */
 static int has_own_hair;
+static int without_eyes;                            /* her eyes are called something else, as in a file that has none */
 #ifndef FOLDER
 #define FOLDER "build\\tests\\check"                /* each test program has one of its own */
 #endif
@@ -55,6 +57,14 @@ static void turn_only(int who, int which, int f, double degrees)    /* round z, 
 {
     turned[who][which][f][2] = (float)sin(degrees * 3.14159265358979 / 360);
     turned[who][which][f][3] = (float)cos(degrees * 3.14159265358979 / 360);
+}
+/* Round y, from her front to her own right, in these frames, the last one too. */
+static void turn_aside(int who, int which, int first, int last, double degrees)
+{
+    for (int f = first; f <= last; f++) {
+        turned[who][which][f][1] = (float)sin(degrees * 3.14159265358979 / 360);
+        turned[who][which][f][3] = (float)cos(degrees * 3.14159265358979 / 360);
+    }
 }
 static void turn_from(int who, int which, int from, double degrees)    /* from that frame on */
 {
@@ -116,7 +126,7 @@ static void put_steps_body(int who, int moonlit)
 {
     for (int b = 0; b < (moonlit ? MOONLIT_BONES : BONES); b++) {
         char name[64];
-        sprintf_s(name, sizeof name, "%s%s", b >= ALL_OF_HER && b <= R_FINGER ? MADE_UP[who].hips : "", HERS[b].name);
+        sprintf_s(name, sizeof name, "%s%s", b >= ALL_OF_HER && b <= R_FINGER ? MADE_UP[who].hips : without_eyes && (b == L_EYE || b == R_EYE) ? "Ctr_" : "", HERS[b].name);
         put_words(name, 64);
         put_number(b == ROOT ? UINT32_MAX : b == ALL_OF_HER ? ROOT : ALL_OF_HER);
         put_floats(3, HERS[b].at);
@@ -185,12 +195,15 @@ static void write_dances(void)
 {
     for (int who = 0; who < THREE; who++) {
         int frames = ends_after[who];
-        begin_dance(made_for[who][0], frames, BONES - 1 + 4, 0);
+        begin_dance(made_for[who][0], frames, BONES - 1 + 7, 0);
         for (uint32_t b = 1; b < BONES; b++) { put_track(0, b, frames); put(way[who][b], frames * sizeof way[who][b][0]); }
         put_track(1, SKIRT, frames); put(turned[who][SKIRT_TURNS], frames * sizeof turned[who][0][0]);
         put_track(1, HAIR, frames); put(turned[who][HAIR_TURNS], frames * sizeof turned[who][0][0]);
         put_track(1, L_FOOT, frames); put(turned[who][L_FOOT_TURNS], frames * sizeof turned[who][0][0]);
         put_track(1, R_FOOT, frames); put(turned[who][R_FOOT_TURNS], frames * sizeof turned[who][0][0]);
+        put_track(1, HEAD, frames); put(turned[who][HEAD_TURNS], frames * sizeof turned[who][0][0]);
+        put_track(1, L_EYE, frames); put(turned[who][EYES_TURN], frames * sizeof turned[who][0][0]);
+        put_track(1, R_EYE, frames); put(turned[who][EYES_TURN], frames * sizeof turned[who][0][0]);
         close_file(DANCE_MARK, MADE_UP_VERSION);
         write_file(HERE, MADE_UP[who].dance, file_bytes, file_size);
         begin_dance(made_for[who][1], frames, 1 + has_own_hair, 0);

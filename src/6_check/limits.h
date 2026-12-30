@@ -91,3 +91,35 @@ static const struct { int joint; const char *name; } HELD_JOINTS[] = {
     { HEAD, "head" }, { HAND, "wrist" }, { THIGH, "hip" }, { CALF, "knee" }, { FOOT, "ankle" },
 };
 enum { HELD_JOINT_COUNT = sizeof HELD_JOINTS / sizeof *HELD_JOINTS };
+
+/* ---- How she gets there and how she holds herself, by_steadiness.c and by_bearing.c, and her eyes. Each was chosen on Pre-chorus 1 and the lunge of Verse 1 as they were before the owner named a
+ * fault, and after it was mended: it names the one and not the other. What it still names in the accepted sections stands in the README. The owner has not been asked about any of them. ---- */
+
+/* Beyond the way from where it was 0.4 s before to where it is then, and less the dancer's. Dracaene's left knee as she closes the leg, of which the owner sent a recording, had 13 to 20 more; the
+ * raised leg of Lindverne at 0:39, which was to rise "not glitching", 30 to 43. */
+static const struct limit TREMBLES = { "Knees, elbows and ankles that bend to and fro where the dancer's do not, within 0.4 s", 12, "degrees", 1, .joins = NEVER };
+
+/* The hand of Lindverne that crept on to the cheek after the dancer's had stopped had 7 more. In the accepted Pre-chorus 1 none has 5. */
+static const struct limit TWITCHES = { "Head and hands that go to and fro where the dancer's do not, within 0.4 s", 0.05, "cm", 100, .joins = NEVER };
+
+/* Dracaene's hips on their way into the pose of frame 2270, "not smooth", braked by 27 to 45 cm/s more than the dancer's. Since then 14 is the most in that section. */
+static const struct limit HIPS_BRAKE = { "Hips that brake and set off again where the dancer's go on, aside, within 0.4 s", 0.15, "cm/s", 100, .joins = NEVER };
+
+/* On their heels theirs are bent by 7 degrees more on the whole, and in 95 of 100 frames of the accepted sections by less than 21. Eldreda's was 33 off where the owner saw her crouch. */
+static const struct limit STANDS_BENT = { "The knee she stands on, bent otherwise than the dancer's", 20, "degrees", 1, .joins = NEVER };
+
+/* Eldreda crouched by 9 where the dancer stands tall. In 95 of 100 frames of the accepted sections it is less than 6. */
+static const struct limit HIPS_ELSEWHERE = { "Hips higher or lower over the feet than the dancer's, on a body like theirs", 0.08, "cm", 100, .joins = NEVER };
+
+/* After a landing the hips of Dracaene and Lindverne were 12 to 16 off where the dancer has them over the foot. Since then they come to 11 at most. */
+static const struct limit BODY_OFF_FEET = { "Hips and chest elsewhere over the feet than the dancer's, on a body like theirs", 0.11, "cm", 100, .joins = NEVER };
+
+/* By so little did the owner see it: Lindverne's knees and feet at frame 2459 were 5 further apart, Eldreda's knees in the lunge 5 to 7. */
+static const struct limit LEGS_APART = { "Legs further apart than the dancer's, as the camera sees them", 0.04, "% of a leg", 100, .joins = NEVER };
+
+/* Eldreda looked 77 to the wrong side. In 95 of 100 frames of the accepted sections it is less than 20. */
+static const struct limit FACE_TURNED = { "Faces turned another way than the dancer's; 0 is to the camera, 90 to the right of the picture", 20, "degrees", 1, .joins = NEVER };
+
+/* src/2_change/look.c lets them go to 7 and no further, so whose eyes stay there would have to turn her head. The owner asked why Eldreda "keeps looking" at the audience: her face had turned away,
+ * and her eyes had stayed behind for a second. In Drop 1 the game's animators keep them at 6.1 for 0.7 s. */
+static const struct limit EYES_ASIDE = { "Eyes that stay aside in the head for longer than a glance", 6.5, "degrees", 1, .joins = NEVER };

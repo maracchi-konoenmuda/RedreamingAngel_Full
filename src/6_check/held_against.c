@@ -19,6 +19,8 @@ struct vec held_foot(const struct vec j[JOINTS], int side) { return mix_vecs(j[j
 struct vec held_feet(const struct vec j[JOINTS]) { return mix_vecs(held_foot(j, LEFT), held_foot(j, RIGHT), 0.5); }
 double held_faces(const struct vec j[JOINTS]) { return view_faces(j[joint_of(THIGH, LEFT)], j[joint_of(THIGH, RIGHT)]); }
 
+double held_bend(struct vec from, struct vec at, struct vec to) { return acos(limit(inner(unit_vec(minus(from, at)), unit_vec(minus(to, at))), -1, 1)) * DEGREES; }
+
 /* m; the AI model is right about the toes in the picture to some 5 pixels, each of which is 1 to 1.6 cm of the floor to the back. What it has wrong of both shoes alike does
  * not count for how they stand to each other, so there it is half of that. */
 static const double SHOES_UNSURE = 0.08;
@@ -92,6 +94,12 @@ bool held_take(const struct scene *s, int which, int dancer, const struct measur
     for (int j = 0; j < JOINTS; j++) {
         h->hers[j] = view_from_stage(t, mix_vectors(m->joints[j][before], m->joints[j][after], (float)(own - before)));
         if (l->joints[j]) h->theirs[j] = l->joints[j][picture];
+    }
+    if (m->face_left && l->faces) {
+        const struct vector left = mix_vectors(m->face_left[before], m->face_left[after], (float)(own - before)), right = { -left.x, -left.y, -left.z };
+        h->knows_faces = true;
+        h->her_face = view_faces(view_from_stage(t, left), view_from_stage(t, right));
+        h->their_face = l->faces[picture];
     }
     double balls[SIDES], ankles[SIDES];
     for (int side = 0; side < SIDES; side++) { balls[side] = m->ball_stands[side] / t->studio_larger; ankles[side] = m->ankle_stands[side] / t->studio_larger; }

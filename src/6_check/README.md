@@ -63,6 +63,15 @@ It ends with 0 if everything was looked at and nothing is wrong, 1 if there are 
 | **Stance**: feet that stand to each other otherwise, on legs as long as the dancer's | 15 cm | 11 of the 15 sections that go by the video stay below 11 in 95 of 100 frames, one comes to 14, and three where stances are wrong to 39 and more | not yet |
 | **Steps shorter than the dancer's**, of theirs that go 15 cm or further | 75 % of the way | those of that Intro that are seen to be too short go 48 to 62 % | not yet |
 | **Joints** far from where the picture has the dancer's: head, wrists, hips, knees, ankles | 15 cm | the wrists of that Intro are mostly 10 off | not yet |
+| **Knees, elbows and ankles that bend to and fro** where the dancer's do not, within 0.4 s | 12 degrees more | Dracaene's knee of the owner's recording had 13 to 20, Lindverne's raised leg 30 to 43 | not yet |
+| **Head and hands that go to and fro** where the dancer's do not, within 0.4 s | 5 cm more | a hand that crept on after the dancer's had stopped had 7; none in the accepted Pre-chorus 1 has 5 | not yet |
+| **Hips that brake** and set off again where the dancer's go on, aside, within 0.4 s | 15 cm/s more | 27 to 45 where the owner called a way "not smooth"; 14 at most since then | not yet |
+| **The knee she stands on**, bent otherwise than the dancer's | 20 degrees | less than 21 in 95 of 100 frames of the accepted sections; 33 where Eldreda crouched | not yet |
+| **Hips higher or lower** over the lower foot, on a body like the dancer's | 8 cm | less than 6 in 95 of 100 frames; 9 where Eldreda crouched | not yet |
+| **Hips and chest elsewhere** over the feet, on a body like the dancer's | 11 cm | 12 to 16 before the landings were mended, 11 at most since then | not yet |
+| **Legs further apart** than the dancer's, knees and feet, as the camera sees them | 4 % of a leg | the owner saw 5 | not yet |
+| **Faces** turned another way than the dancer's | 20 degrees | less than that in 95 of 100 frames; Eldreda's was 77 off | not yet |
+| **Eyes that stay aside** in the head, for half a second or more | 6.5 degrees | 7 is as far as `look.c` lets them go; the game's animators hold 6.1 in Drop 1 | not yet |
 
 A chest that gives way makes room for an arm as far as it can. What is still in her then no softness helps: the arm has to move. [`soft_chest.c`](../shared/README.md) works out both, so what is looked at is what the review room draws. Here the further outfit is looked at too. Of each frame only the deepest arm is known, so a stretch is told of the dancer, with the arm that is deepest in it, in which frame and by which bone; `the other too` says that in some of its frames the other arm is deeper. If nobody has a line `chest-gives`, nothing is said of it. In the two drops it is looked at as well, as arms in clothes are.
 
@@ -70,7 +79,13 @@ The same spot is never told twice: arms in clothes are looked for round the hips
 
 The first two kinds of jump go by the bones, each as the one that it hangs on sees it. A leg that turns by a few degrees takes its foot 10 cm along, and no bone says so: hence the third, which goes by where ankle and ball of the foot are on the stage.
 
-The last seven are held against the video, in the studio's metres, and what lasts less than 6 frames is left out. How far away from the camera a dancer stands, the reading knows badly. The shoes in the picture say it a second time. Only what is wrong by both, and by 8 cm beyond, counts, and the fault says how sure it is. So one who is 20 cm aside is always found; to the front or back it takes about 20 to 25. A step is looked at from one stand of the dancer's foot to the next; where the picture does not show one of the two, that step is said to be not looked at. Drop 1 and Drop 2 are the game's own dance, not that of the video: they are left out, and it is said.
+Those from places to joints are held against the video, in the studio's metres, and what lasts less than 6 frames is left out. How far away from the camera a dancer stands, the reading knows badly. The shoes in the picture say it a second time. Only what is wrong by both, and by 8 cm beyond, counts, and the fault says how sure it is. So one who is 20 cm aside is always found; to the front or back it takes about 20 to 25. A step is looked at from one stand of the dancer's foot to the next; where the picture does not show one of the two, that step is said to be not looked at. Drop 1 and Drop 2 are the game's own dance, not that of the video: they are left out, and it is said.
+
+The nine after them tell what a person sees at once and no place does: a knee that trembles is where it should be in every frame. The first three count what she does beyond the dancer, less the most that the dancer does within 4 frames: so an accent of theirs is never held against her, nor one that comes a little early. The next five have to last a fifth of a second. A knee that is bent only in depth, where the picture shows the dancer's three joints, is no fault, as nobody sees it from the front and depth is read worst. Knees and feet are measured on her own body, as the owner sees that, and only further apart is a fault. Eyes are not read from the video: only hers are looked at.
+
+Each of the nine names the lines `change` of the dance's text that move her there, those first that begin or end in these frames: `moved by line 989, 930, 1000, 1001 and 1 more`. `no line moves it` says that it came with the reading or from a program after it.
+
+They were chosen on Pre-chorus 1 and the lunge of Verse 1, as these were before the owner named a fault and after it was mended: each names the one and not the other. The accepted sections still have some; `--against` leaves those out.
 
 In each of the two drops, which are the game's own dance, five soles and two steps are named for a heel that goes a little into the floor or along it. Nothing is wrong there.
 
@@ -101,8 +116,8 @@ The limits themselves stand in `limits.h`, each with its name.
 - what is not drawn, as a cape that a dancer `takes-off`: neither whether an arm is in it nor how its bones jump
 - a foot that hangs a little over the floor while the dancer's is planted
 - how the camera moved, if there is no `camera-moves.txt` beside the studio's camera: then it takes it as still, which is up to 8 pixels wrong in the Intro, and says so
-- how a joint is turned, and fingers: only where the joints are is held against the dancer
-- faces
+- how a hand is turned, and fingers: only where the joints are is held against the dancer
+- how high a face looks, as the reading has a lifted chin almost level, and what the face does
 - two dancers in different outfits: each pair is looked at with both in the default outfit, and with both in Moonlit
 
 | File | What it does |
@@ -110,10 +125,14 @@ The limits themselves stand in `limits.h`, each with its name.
 | `check.c` | takes the section, runs all checks and says how it ended |
 | `checks.c` | the list of all checks |
 | `limits.h` | every limit, and why it is that much |
-| `by_herself.c` | arms in clothes and in a chest that gives way, soles, bent feet, shoulders, and jumps of bones and feet |
+| `by_herself.c` | arms in clothes and in a chest that gives way, soles, bent feet, eyes that stay aside, shoulders, and jumps of bones and feet |
 | `by_two.c` | room between two, and arms in another dancer |
 | `by_video.c` | steps, skating, heads that sway |
 | `by_place.c` | places, facing, sides, legs, stance, short steps, and joints, against the video |
+| `by_steadiness.c` | joints that bend to and fro, head and hands that go to and fro, and hips that brake, against the video |
+| `by_bearing.c` | the knee she stands on, how high her hips are, whether she is over her feet, how far apart her legs are, and which way her face looks, against the video |
+| `all_held.c` | one of the three against her dancer in all frames of a stretch |
+| `moved_by.c` | which lines of the dance's text move a part of her in some frames |
 | `stretches.c` | which stretches of a section go by the video, and by which reading each of their frames does |
 | `held_against.c` | one of the three against her dancer in one frame, both in the studio, and how sure it is |
 | `stands.c` | how high ball and ankle of a foot are while it stands |

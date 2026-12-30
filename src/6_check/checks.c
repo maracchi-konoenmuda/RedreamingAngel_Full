@@ -33,5 +33,14 @@ const struct check CHECKS[] = {
     { &STANCE_OFF, look_for_stances },
     { &STEP_SHORTER, look_for_short_steps },
     { &JOINT_OFF, look_for_joints },
+    { &TREMBLES, look_for_trembling_joints },
+    { &TWITCHES, look_for_twitches },
+    { &HIPS_BRAKE, look_for_braking_hips },
+    { &STANDS_BENT, look_for_standing_knees },
+    { &HIPS_ELSEWHERE, look_for_height_of_hips },
+    { &BODY_OFF_FEET, look_for_body_over_feet },
+    { &LEGS_APART, look_for_legs_apart },
+    { &FACE_TURNED, look_for_faces_turned },
+    { &EYES_ASIDE, look_for_eyes_aside },
 };
 const int CHECK_COUNT = _countof(CHECKS);

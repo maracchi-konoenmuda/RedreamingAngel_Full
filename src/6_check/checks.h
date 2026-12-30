@@ -15,6 +15,7 @@ void look_for_arms_in_clothes(const struct scene *scene, struct found *found);
 void look_for_arms_in_chest(const struct scene *scene, struct found *found);
 void look_for_soles_in_floor(const struct scene *scene, struct found *found);
 void look_for_bent_feet(const struct scene *scene, struct found *found);
+void look_for_eyes_aside(const struct scene *scene, struct found *found);
 void look_for_low_shoulders(const struct scene *scene, struct found *found);
 void look_for_jumps_of_turn(const struct scene *scene, struct found *found);
 void look_for_jumps_of_place(const struct scene *scene, struct found *found);
@@ -37,5 +38,17 @@ void look_for_wrong_legs(const struct scene *scene, struct found *found);
 void look_for_stances(const struct scene *scene, struct found *found);
 void look_for_short_steps(const struct scene *scene, struct found *found);
 void look_for_joints(const struct scene *scene, struct found *found);
+
+/* by_steadiness.c: how she gets from one place to the next, against her dancer */
+void look_for_trembling_joints(const struct scene *scene, struct found *found);
+void look_for_twitches(const struct scene *scene, struct found *found);
+void look_for_braking_hips(const struct scene *scene, struct found *found);
+
+/* by_bearing.c: how she holds herself, against her dancer */
+void look_for_standing_knees(const struct scene *scene, struct found *found);
+void look_for_height_of_hips(const struct scene *scene, struct found *found);
+void look_for_body_over_feet(const struct scene *scene, struct found *found);
+void look_for_legs_apart(const struct scene *scene, struct found *found);
+void look_for_faces_turned(const struct scene *scene, struct found *found);
 
 static const char NO_SHOE[] = "as nothing of her hangs on the bones of that foot";

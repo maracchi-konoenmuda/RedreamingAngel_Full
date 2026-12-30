@@ -26,6 +26,16 @@ static bool find_joints(struct body *b)
     return true;
 }
 
+/* With one they are called Skn_L_Eye, with another Skn_Abc_L_Eye. */
+static void find_eyes(struct body *b)
+{
+    static const char *const NAMES[SIDES] = { "Skn*_L_Eye", "Skn*_R_Eye" };
+    bool is[SIDES] = { false };
+    for (int side = 0; side < SIDES; side++)
+        for (uint32_t i = 0; i < b->character.bone_count && !is[side]; i++) if (name_fits(b->character.bones[i].name, NAMES[side])) { b->eyes[side] = i; is[side] = true; }
+    b->has_eyes = is[LEFT] && is[RIGHT];
+}
+
 static bool open_files(const wchar_t *data, const wchar_t *file, const wchar_t *dance, const char *takes_off, const struct body *defaults, struct body *b)
 {
     wchar_t path[2 * MAX_PATH], dance_path[2 * MAX_PATH];
@@ -37,7 +47,7 @@ static bool open_files(const wchar_t *data, const wchar_t *file, const wchar_t *
     const struct dance *in_default = defaults ? &defaults->dance : NULL;
     if (!(dance ? dance_file_open(dance_path, &b->character, in_default, &b->dance, why) : dance_file_borrow(&b->character, in_default, &b->dance, why))) refuse(b->why, "%ls: %s", dance ? dance : file, why);
     else if (b->dance.clip.rate != FRAMES_A_SECOND) refuse(b->why, "%ls: it has %g frames a second, and %d are needed.", dance ? dance : file, b->dance.clip.rate, FRAMES_A_SECOND);
-    else if (find_joints(b)) return true;
+    else if (find_joints(b)) { find_eyes(b); return true; }
     dance_file_close(&b->dance);
     character_close(&b->character);
     return false;
