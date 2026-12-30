@@ -2632,8 +2632,6 @@ change     3984-4008  Dracaene   right-arm  place right 0.03 up 0.03 front 0.06 
 change     4018-4046  Eldreda    arms       place down 0.005 front 0.05 comes 12 goes 10
 change     4018-4046  Eldreda    left-arm   place left 0.005 comes 12 goes 12
 # The L is struck with the dancers: out of the throw the hand goes down outside the head, long, and not across the face.
-change     3682-3708  Eldreda    right-arm  place left 0.18 front 0.04 comes 12 goes 12
-change     3680-3706  Dracaene   right-arm  place up 0.10 left 0.08 front 0.10 comes 12 goes 12
 # Out of the L the arm swings across high and long.
 change     3758-3784  Eldreda    right-arm  place up 0.12 right 0.06 comes 11 goes 11
 # Hands. `ell`: index finger up, thumb far out. `flat`: fingers together, pushing. `loose`: a small soft fist.
