@@ -1168,12 +1168,10 @@ change     4684-5060  Dracaene   body       place right 0.01 back 0.14 comes 114
 change     4494-4640  all        hips       steady 0.05 0 level comes 16 goes 40
 change     4676-4830  all        hips       steady 0.05 0 level comes 16 goes 40
 # Dracaene walks behind the two others: upright, with low feet, and lands with the dancer
-change     4732-4786  Dracaene   hips       place left 0.08 comes 24 goes 28
-change     4752-4780  Dracaene   hips       place up 0.15 comes 13 goes 13
-change     4757-4777  Dracaene   hips       place up 0.10 comes 9 goes 9
-change     4736-4804  Dracaene   left-leg   planted 4790 comes 16 goes 10
-change     4730-4762  Dracaene   left-leg   step 4732-4755 up 0.03
-change     4758-4794  Dracaene   right-leg  step 4761-4790 up 0.03
+change     4738-4776  Dracaene   left-leg   planted 4770 comes 14 goes 12
+change     4758-4794  Dracaene   right-leg  step 4761-4790 up 0.02
+change     4744-4794  Dracaene   hips       place front 0.10 comes 20 goes 24
+change     4750-4785  Dracaene   hips       place up 0.35 comes 16 goes 18
 change     4800-4852  Dracaene   left-leg   place down 0.015 comes 8 goes 10
 # Lindverne shows the sole before her first step; her left foot stays low behind; the toes up as she gathers
 change     4696-4768  Lindverne  hips       place up 0.02 comes 18 goes 18
@@ -1192,12 +1190,14 @@ change     4544-4622  Dracaene   hips       steady 0.05 0 level comes 12 goes 20
 # Dracaene opens her arms overhead at 4443, and lays her face into the flower of both hands
 change     4430-4458  Dracaene   arms       turn -20 left comes 12 goes 13
 change     4433-4460  Dracaene   arms       place front 0.10 down 0.02 comes 11 goes 14
-change     4446-4506  Dracaene   left-arm   place right 0.015 down 0.05 comes 12 goes 14
-change     4446-4506  Dracaene   right-arm  place left 0.055 down 0.055 comes 12 goes 14
+change     4430-4458  Dracaene   right-arm  place left 0.045 up 0.005 comes 11 goes 10
+change     4430-4456  Dracaene   left-arm   place left 0.02 down 0.01 comes 11 goes 10
+change     4446-4506  Dracaene   left-arm   place right 0.02 down 0.055 back 0.02 comes 12 goes 14
+change     4446-4506  Dracaene   right-arm  place left 0.055 down 0.03 back 0.03 comes 12 goes 14
+change     4442-4508  Dracaene   left-hand  palm up+up+own-back+own-right fingers own-left+own-left+up comes 14 goes 12
+change     4442-4508  Dracaene   right-hand palm up+up+up+own-back+own-left fingers own-right+own-right+own-right+up comes 14 goes 12
 change     4434-4458  Dracaene   left-hand  palm up+up+own-front fingers own-left+up comes 8 goes 9
 change     4434-4458  Dracaene   right-hand palm up+up+own-front fingers own-right+up comes 8 goes 10
-change     4444-4508  Dracaene   left-hand  palm up+up+own-back+own-right fingers own-left+own-left+own-left+up+own-front comes 11 goes 10
-change     4444-4508  Dracaene   right-hand palm up+up+own-back+own-left fingers own-right+own-right+own-right+up+own-front comes 11 goes 10
 change     4434-4512  Dracaene   hands      fingers flower49 comes 8 goes 12
 # Dracaene the statue: the chest back, the chin up, then she sinks into the knees with the hips ahead
 change     4596-4696  Dracaene   chest,head turn -5 front comes 24 goes 16
