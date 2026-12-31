@@ -152,8 +152,8 @@ WISHES(intro_and_verse_1)
     hand(DRACAENE, LEFT_ARM, frames(1905, 2016), clip_at("MC_Stand_Photo", 560), as_its(RIGHT_HAND), ease(9, 8));
     hand(DRACAENE, RIGHT_ARM, frames(1905, 1932), clip_at("MC_Stand_Photo", 560), as_its(RIGHT_HAND), ease(9, 8));
     hand(DRACAENE, ARMS, frames(1997, 2090), clip_at("MC_AFK", 538), as_its(LEFT_HAND), ease(9, 8));
-    /* done: change     2071-2220  Dracaene  arms       hand MC_Walk_End_L 17 left comes 9 goes 8 */
-    /* done: change     2201-2262  Dracaene  arms       hand MC_AFK 538 left comes 9 goes 10 */
+    done(hand(DRACAENE, ARMS, frames(2071, 2220), clip_at("MC_Walk_End_L", 17), as_its(LEFT_HAND), ease(9, 8)));
+    done(hand(DRACAENE, ARMS, frames(2201, 2262), clip_at("MC_AFK", 538), as_its(LEFT_HAND), ease(9, 10)));
     /* Dracaene's right hand holds the left forearm from 1950 on and goes up with it, and the left hand comes before nose and mouth, so that the eyes look over it. */
     /* As read, the right hand hung 12 cm behind the forearm and then went through the elbow, and the left one was before the eyes. */
     turn(DRACAENE, LEFT_ARM, frames(1998, 2025), about(FRONT, 36), ease(12, 9));
@@ -272,18 +272,18 @@ WISHES(intro_and_verse_1)
     /* Over her head, as she jumps from side to side, both index fingers point outward from bent wrists. */
     palm(DRACAENE, RIGHT_HAND, frames(1650, 1846), looks(FRONT), point(LEFT, LEFT, UP), by(0.85), ease(18, 20));
     palm(DRACAENE, LEFT_HAND, frames(1650, 1846), looks(FRONT), point(RIGHT, RIGHT, UP), by(0.85), ease(18, 20));
-    /* done: change     2224-2262  Dracaene  left-hand  bend palm 35 comes 14 goes 14 */
-    /* done: change     2224-2262  Dracaene  right-hand bend palm 20 comes 14 goes 8 */
+    done(bend(DRACAENE, LEFT_HAND, frames(2224, 2262), wrist(PALM, 35), ease(14, 14)));
+    done(bend(DRACAENE, RIGHT_HAND, frames(2224, 2262), wrist(PALM, 20), ease(14, 8)));
     hand(ELDREDA, ARMS, frames(1143, 1478), clip_at("MC_TurnAround_L", 67), as_its(RIGHT_HAND), ease(9, 14));
     hand(ELDREDA, ARMS, frames(1458, 1660), clip_at("Dancing01_Loop", 405), as_its(LEFT_HAND), ease(14, 8));
     hand(ELDREDA, ARMS, frames(1643, 1906), clip_at("MC_TurnAround_L", 67), as_its(RIGHT_HAND), ease(8, 8));
     hand(ELDREDA, ARMS, frames(1887, 1943), clip_at("Dancing01_Loop", 405), as_its(LEFT_HAND), ease(11, 12));
     hand(ELDREDA, ARMS, frames(1931, 2090), clip_at("Dancing01_Loop", 95), as_its(RIGHT_HAND), ease(20, 8));
-    /* done: change     2071-2220  Eldreda   left-arm   hand MC_Stand_Photo 595 right comes 9 goes 8 */
+    done(hand(ELDREDA, LEFT_ARM, frames(2071, 2220), clip_at("MC_Stand_Photo", 595), as_its(RIGHT_HAND), ease(9, 8)));
     hand(ELDREDA, RIGHT_ARM, frames(2071, 2116), clip_at("Dancing01_Loop", 95), as_its(RIGHT_HAND), ease(9, 8));
     hand(ELDREDA, RIGHT_ARM, frames(2097, 2170), clip_at("Dancing01_Loop", 405), as_its(LEFT_HAND), ease(9, 8));
-    /* done: change     2151-2220  Eldreda   right-arm  hand MC_AFK 243 right comes 9 goes 8 */
-    /* done: change     2201-2262  Eldreda   arms       hand MC_TurnAround_L 67 right comes 9 goes 10 */
+    done(hand(ELDREDA, RIGHT_ARM, frames(2151, 2220), clip_at("MC_AFK", 243), as_its(RIGHT_HAND), ease(9, 8)));
+    done(hand(ELDREDA, ARMS, frames(2201, 2262), clip_at("MC_TurnAround_L", 67), as_its(RIGHT_HAND), ease(9, 10)));
     hand(LINDVERNE, ARMS, frames(1245, 1290), clip_at("MC_TurnAround_L", 54), as_its(LEFT_HAND), ease(9, 8));
     hand(LINDVERNE, ARMS, frames(1271, 1312), clip_at("Dancing01_Loop", 95), as_its(RIGHT_HAND), ease(9, 8));
     hand(LINDVERNE, ARMS, frames(1293, 1372), clip_at("MC_TurnAround_L", 54), as_its(LEFT_HAND), ease(9, 8));
@@ -292,8 +292,8 @@ WISHES(intro_and_verse_1)
     hand(LINDVERNE, ARMS, frames(1467, 1656), clip_at("Dancing01_Loop", 405), as_its(LEFT_HAND), ease(14, 8));
     hand(LINDVERNE, ARMS, frames(1867, 1952), clip_at("Dancing01_Loop", 405), as_its(LEFT_HAND), ease(9, 12));
     hand(LINDVERNE, ARMS, frames(1938, 2082), clip_at("Dancing01_Loop", 95), as_its(RIGHT_HAND), ease(12, 8));
-    /* done: change     2063-2220  Lindverne right-arm  hand MC_AFK 207 right comes 9 goes 8 */
-    /* done: change     2201-2262  Lindverne arms       hand MC_TurnAround_L 54 left comes 9 goes 10 */
+    done(hand(LINDVERNE, RIGHT_ARM, frames(2063, 2220), clip_at("MC_AFK", 207), as_its(RIGHT_HAND), ease(9, 8)));
+    done(hand(LINDVERNE, ARMS, frames(2201, 2262), clip_at("MC_TurnAround_L", 54), as_its(LEFT_HAND), ease(9, 10)));
     /* The clasp of the two at the sides. Later their fists get the thumb laid over the fingers too, which that clip has beside them. */
     fingers(ELDREDA, LEFT_HAND, frames(0, 1165), bent(four_fingers(80, 95), thumb(15, 40, 40, 65)), goes(16));
     fingers(ELDREDA, LEFT_HAND, frames(0, 374), bent(four_fingers(85, 92), thumb(18, 36, 30, 50)), goes(14));
@@ -342,8 +342,8 @@ WISHES(intro_and_verse_1)
     fingers(LINDVERNE, RIGHT_HAND, frames(1867, 1951), bent(four_fingers(80, 95), thumb(15, 40, 40, 65)), ease(9, 10));
     fingers(LINDVERNE, LEFT_HAND, frames(1938, 2094), bent(four_fingers(2, 12), spread(9), thumb(45, 10, 10, 10)), ease(12, 12));
     fingers(LINDVERNE, RIGHT_HAND, frames(1938, 2060), bent(four_fingers(2, 12), spread(9), thumb(45, 10, 10, 10)), ease(12, 14));
-    /* done: change     2080-2210 Lindverne left-hand  fingers fingers 68 80 thumb 15 40 35 50 comes 10 goes 10 */
-    /* done: change     2202-2234 Lindverne hands      fingers fingers 14 24 spread 5 thumb 38 14 10 12 comes 10 goes 12 */
+    done(fingers(LINDVERNE, LEFT_HAND, frames(2080, 2210), bent(four_fingers(68, 80), thumb(15, 40, 35, 50)), ease(10, 10)));
+    done(fingers(LINDVERNE, HANDS, frames(2202, 2234), bent(four_fingers(14, 24), spread(5), thumb(38, 14, 10, 12)), ease(10, 12)));
     life(ELDREDA, BODY, frames(0, 310), clip_at("MC_Idle_Loop", 0), elbows(3), goes(40));
     life(LINDVERNE, BODY, frames(0, 310), clip_at("MC_Idle_Loop", 80), elbows(3), goes(40));
     life(DRACAENE, BODY, frames(0, 310), clip_at("MC_Idle_Loop", 160), elbows(2), goes(40));
@@ -484,13 +484,13 @@ WISHES(intro_and_verse_1)
     turn(LINDVERNE, HIPS, frames(2060, 2112), about(OWN_LEFT, -5), ease(16, 16));
     turn(LINDVERNE, CHEST, frames(2060, 2112), about(OWN_LEFT, -3), ease(16, 16));
     turn(LINDVERNE, LEFT_ARM, frames(2060, 2112), about(OWN_LEFT, 8), ease(16, 16));
-    /* done: change     2152-2212 Lindverne hips       place up 0.03 front 0.01 own-right 0.01 comes 22 goes 16 */
-    /* done: change     2148-2230 Lindverne hips       turn -9 own-left comes 24 goes 32 */
-    /* done: change     2150-2232 Lindverne chest      turn -4 own-left comes 24 goes 32 */
-    /* done: change     2150-2214 Lindverne left-arm   turn 12 own-left comes 24 goes 20 */
-    /* done: change     2202-2230 Lindverne left-arm   place up 0.13 comes 9 goes 9 */
-    /* done: change     2202-2230 Lindverne right-arm  place up 0.13 front 0.06 comes 9 goes 9 */
-    /* done: change     2060-2208 Lindverne right-arm  held comes 14 goes 16 */
+    done(place(LINDVERNE, HIPS, frames(2152, 2212), to(UP, 0.03, FRONT, 0.01, OWN_RIGHT, 0.01), ease(22, 16)));
+    done(turn(LINDVERNE, HIPS, frames(2148, 2230), about(OWN_LEFT, -9), ease(24, 32)));
+    done(turn(LINDVERNE, CHEST, frames(2150, 2232), about(OWN_LEFT, -4), ease(24, 32)));
+    done(turn(LINDVERNE, LEFT_ARM, frames(2150, 2214), about(OWN_LEFT, 12), ease(24, 20)));
+    done(place(LINDVERNE, LEFT_ARM, frames(2202, 2230), to(UP, 0.13), ease(9, 9)));
+    done(place(LINDVERNE, RIGHT_ARM, frames(2202, 2230), to(UP, 0.13, FRONT, 0.06), ease(9, 9)));
+    done(held(LINDVERNE, RIGHT_ARM, frames(2060, 2208), ease(14, 16)));
     /* Dracaene is small, so the joined hands meet too near to her shoulders: in the raised arms they go up a little more, in the dip and in the bow they hang lower. */
     place(ELDREDA, LEFT_ARM, frames(2070, 2102), to(DOWN, 0.07), ease(10, 8));
     place(DRACAENE, RIGHT_ARM, frames(2070, 2102), to(DOWN, 0.07), ease(10, 8));
@@ -499,10 +499,10 @@ WISHES(intro_and_verse_1)
     place(ELDREDA, LEFT_ARM, frames(2100, 2154), to(UP, 0.05), ease(10, 12));
     place(DRACAENE, ARMS, frames(2100, 2154), to(UP, 0.05), ease(10, 12));
     place(LINDVERNE, RIGHT_ARM, frames(2100, 2154), to(UP, 0.05), ease(10, 12));
-    /* done: change     2154-2206 Eldreda   left-arm   place down 0.08 comes 12 goes 14 */
-    /* done: change     2154-2206 Dracaene  right-arm  place down 0.08 comes 12 goes 14 */
-    /* done: change     2154-2206 Dracaene  left-arm   place down 0.05 comes 12 goes 14 */
-    /* done: change     2154-2206 Lindverne right-arm  place down 0.05 comes 12 goes 14 */
+    done(place(ELDREDA, LEFT_ARM, frames(2154, 2206), to(DOWN, 0.08), ease(12, 14)));
+    done(place(DRACAENE, RIGHT_ARM, frames(2154, 2206), to(DOWN, 0.08), ease(12, 14)));
+    done(place(DRACAENE, LEFT_ARM, frames(2154, 2206), to(DOWN, 0.05), ease(12, 14)));
+    done(place(LINDVERNE, RIGHT_ARM, frames(2154, 2206), to(DOWN, 0.05), ease(12, 14)));
     /* In the deep lunge to the side Lindverne's stretched leg lies on the inner edge of the shoe, the toes turned out; read, the ankle folded over the flat shoe. */
     roll(LINDVERNE, LEFT_FOOT, frames(1970, 2038), over(INNER, 35, TOES_OUT, 50, HEEL_UP, 10), ease(22, 16));
     /* That was more than an ankle can: her toes pointed 95 degrees away from where her knee does. So they are turned back in, and the shoe lies on its edge a little less. */
@@ -536,26 +536,26 @@ WISHES(intro_and_verse_1)
     roll(LINDVERNE, RIGHT_FOOT, frames(1627, 1643), over(HEEL_UP, 16), ease(6, 6));
     /* Out of the bow Eldreda steps far back and to the right, into the gap between the other two, and Lindverne to the left; the stored movement they join at 2263 stands elsewhere. */
     /* So they are taken over by steps: each shift ends as the foot lifts that stood in it. Both stretch as they arrive; read, they stayed low in the knees with the hips too far forward. */
-    /* done: change     2202-2350 Eldreda   body       place right 0.21 back 0.10 comes 32 goes 54 */
-    /* done: change     2202-2560 Eldreda   body       place right 0.15 back 0.10 comes 32 goes 120 */
-    /* done: change     2228-2294 Eldreda   right-leg  place right 0.09 back 0.16 comes 14 goes 12 */
-    /* done: change     2226-2250 Eldreda   right-leg  place down 0.06 comes 8 goes 8 */
-    /* done: change     2220-2304 Eldreda   hips       place up 0.12 right 0.05 back 0.07 comes 26 goes 34 */
-    /* done: change     2205-2356 Lindverne body       place left 0.18 comes 18 goes 60 */
-    /* done: change     2228-2300 Lindverne left-foot  roll heel 18 out 20 comes 16 goes 14 */
-    /* done: change     2222-2310 Lindverne hips       place up 0.09 right 0.08 comes 36 goes 40 */
+    done(place(ELDREDA, BODY, frames(2202, 2350), to(RIGHT, 0.21, BACK, 0.1), ease(32, 54)));
+    done(place(ELDREDA, BODY, frames(2202, 2560), to(RIGHT, 0.15, BACK, 0.1), ease(32, 120)));
+    done(place(ELDREDA, RIGHT_LEG, frames(2228, 2294), to(RIGHT, 0.09, BACK, 0.16), ease(14, 12)));
+    done(place(ELDREDA, RIGHT_LEG, frames(2226, 2250), to(DOWN, 0.06), ease(8, 8)));
+    done(place(ELDREDA, HIPS, frames(2220, 2304), to(UP, 0.12, RIGHT, 0.05, BACK, 0.07), ease(26, 34)));
+    done(place(LINDVERNE, BODY, frames(2205, 2356), to(LEFT, 0.18), ease(18, 60)));
+    done(roll(LINDVERNE, LEFT_FOOT, frames(2228, 2300), over(HEEL_UP, 18, TOES_OUT, 20), ease(16, 14)));
+    done(place(LINDVERNE, HIPS, frames(2222, 2310), to(UP, 0.09, RIGHT, 0.08), ease(36, 40)));
     /* Coming up from the bow all three sink into their knees and gather, before they open into the next pose: Dracaene both palms before the chest, the fingers up, Lindverne */
     /* the wrists crossed before the breast, the palms turned out, Eldreda one hand over the other before the belly. Read, they stood nearly upright there with hanging hands. */
-    /* done: change     2198-2218 Eldreda   hips       place down 0.02 comes 8 goes 8 */
-    /* done: change     2198-2230 Dracaene  hips       place down 0.04 comes 11 goes 14 */
-    /* done: change     2200-2224 Eldreda   arms       place up 0.06 comes 9 goes 9 */
-    /* done: change     2200-2222 Dracaene  arms       place up 0.04 comes 8 goes 8 */
+    done(place(ELDREDA, HIPS, frames(2198, 2218), to(DOWN, 0.02), ease(8, 8)));
+    done(place(DRACAENE, HIPS, frames(2198, 2230), to(DOWN, 0.04), ease(11, 14)));
+    done(place(ELDREDA, ARMS, frames(2200, 2224), to(UP, 0.06), ease(9, 9)));
+    done(place(DRACAENE, ARMS, frames(2200, 2222), to(UP, 0.04), ease(8, 8)));
     /* Dracaene's palms part one after the other: the left one sinks first, the right one waits before her chest and then sweeps out. */
-    /* done: change     2208-2230 Dracaene  right-arm  place own-left 0.12 own-front 0.05 comes 9 goes 12 */
-    /* done: change     2195-2227 Dracaene  right-hand palm own-left+own-front fingers up+up+own-left comes 15 goes 13 */
-    /* done: change     2195-2223 Dracaene  left-hand  palm own-right+own-front fingers up+up+own-right comes 15 goes 13 */
-    /* done: change     2198-2234 Lindverne right-hand palm own-front+own-front+own-left+own-left+down fingers up+up+own-left comes 19 goes 16 */
-    /* done: change     2198-2234 Lindverne left-hand  palm own-front+own-front+own-right+own-right+down fingers up+up+own-right comes 16 goes 16 */
+    done(place(DRACAENE, RIGHT_ARM, frames(2208, 2230), to(OWN_LEFT, 0.12, OWN_FRONT, 0.05), ease(9, 12)));
+    done(palm(DRACAENE, RIGHT_HAND, frames(2195, 2227), looks(OWN_LEFT, OWN_FRONT), point(UP, UP, OWN_LEFT), ease(15, 13)));
+    done(palm(DRACAENE, LEFT_HAND, frames(2195, 2223), looks(OWN_RIGHT, OWN_FRONT), point(UP, UP, OWN_RIGHT), ease(15, 13)));
+    done(palm(LINDVERNE, RIGHT_HAND, frames(2198, 2234), looks(OWN_FRONT, OWN_FRONT, OWN_LEFT, OWN_LEFT, DOWN), point(UP, UP, OWN_LEFT), ease(19, 16)));
+    done(palm(LINDVERNE, LEFT_HAND, frames(2198, 2234), looks(OWN_FRONT, OWN_FRONT, OWN_RIGHT, OWN_RIGHT, DOWN), point(UP, UP, OWN_RIGHT), ease(16, 16)));
     /* The timing of the game's animators, laid over all of the above. As the hips sway the chest answers them, and it turns further on them, as the animators have it. How far it tilts against the hips, or */
     /* below 0 along with them, as on a wide base, and how far it leans besides, is fitted phrase by phrase to the line of the dancers' shoulders, seen through the video's own camera. */
     counter(LINDVERNE, parts(CHEST, HEAD, ARMS), frames(1205, 1302), sway(TILT, -0.7, CHEST_TURNS, 1.6, LEAN, 3.5), ease(20, 16));
@@ -674,11 +674,11 @@ WISHES(intro_and_verse_1)
     look(ELDREDA, HEAD, frames(1922, 2000), AUDIENCE, face_beside(LEFT, 18, UP, 4), ease(22, 24));
     look(ELDREDA, HEAD, frames(2010, 2058), THE_FLOOR, by(0.7), ease(18, 18));
     look(ELDREDA, HEAD, frames(2090, 2146), AUDIENCE, face_beside(UP, 13), goes(12));
-    /* done: change     2206-2262  Eldreda    head       look audience right 45 up 12 comes 20 */
+    done(look(ELDREDA, HEAD, frames(2206, 2262), AUDIENCE, face_beside(RIGHT, 45, UP, 12), comes(20)));
     look(LINDVERNE, HEAD, frames(298, 366), AUDIENCE, face_beside(UP, 4), by(0.8), ease(18, 22));
     look(LINDVERNE, HEAD, frames(312, 414), ELDREDA, ease(26, 28));
     look(LINDVERNE, HEAD, frames(548, 612), ELDREDA, ease(20, 21));
-    /* done: change     1230-2262  Lindverne  head       look audience up 4 comes 32 */
+    done(look(LINDVERNE, HEAD, frames(1230, 2262), AUDIENCE, face_beside(UP, 4), comes(32)));
     /* Lindverne looks to the floor as she gathers, and up to the ceiling as the hands burst open; she throws the chin up for the jump, and lifts it as the three come together. */
     look(LINDVERNE, HEAD, frames(1626, 1664), THE_FLOOR, by(0.55), ease(13, 6));
     look(LINDVERNE, HEAD, frames(1642, 1686), AUDIENCE, face_beside(UP, 25), ease(12, 18));
@@ -705,7 +705,7 @@ WISHES(intro_and_verse_1)
     look(DRACAENE, HEAD, frames(1996, 2068), AUDIENCE, face_beside(LEFT, 20, UP, 2), ease(10, 26));
     turn(DRACAENE, HEAD, frames(1998, 2064), about(OWN_FRONT, 7), ease(12, 22));
     look(DRACAENE, HEAD, frames(2096, 2150), AUDIENCE, face_beside(UP, 13));
-    /* done: change     2196-2262  Dracaene   head       look audience up 13 comes 24 */
+    done(look(DRACAENE, HEAD, frames(2196, 2262), AUDIENCE, face_beside(UP, 13), comes(24)));
 
     /* ---- Alive ---- */
     /* A dancer is no statue. Her hands go in bows and not along a ruler, by about as much as the arms of the game animators' own dance do. */
@@ -750,14 +750,14 @@ WISHES(intro_and_verse_1)
     steady(LINDVERNE, parts(HIPS, CHEST, HEAD, ARMS), frames(376, 2068), within(0.015, 3), ease(20, 20));
     steady(DRACAENE, parts(HIPS, CHEST, HEAD, ARMS), frames(376, 2068), within(0.015, 3), ease(20, 20));
     /* Here they hold hands, and each is steadied by herself: so by less, or their hands would come apart. */
-    /* done: change     2048-2262  all        hips,chest,head,arms  steady 0.005 1 comes 20 */
+    done(steady(ALL, parts(HIPS, CHEST, HEAD, ARMS), frames(2048, 2262), within(0.005, 1), comes(20)));
     /* Tight, but not frozen, and so below the lines that steady: breath through the calm clip of the game. No more than that: while Dracaene dances alone the two at the sides hold still and look up */
     /* past the hand that is high, as the dancers do, from the Intro's end until each of them opens her arms. The owner wants no glances and no shifting of weight there. */
     life(ELDREDA, parts(HIPS, CHEST, HEAD, ARMS), frames(376, 1160), clip_at("MC_Idle_Loop", 0), elbows(2), ease(40, 30));
     life(LINDVERNE, parts(HIPS, CHEST, HEAD, ARMS), frames(376, 1255), clip_at("MC_Idle_Loop", 80), elbows(2), ease(40, 30));
     life(DRACAENE, parts(HIPS, CHEST, HEAD, ARMS), frames(376, 770), clip_at("MC_Idle_Loop", 160), elbows(2), by(0.8), ease(40, 30));
     /* Their legs are as steady, now that the hips have come to where they will be: knees do not swing in and out, feet do not turn and tilt to and fro. Lifts of a heel, steps and jumps stay as they are. */
-    /* done: change     0-2262     all        legs       steady 0 3 goes 20 */
+    done(steady(ALL, LEGS, frames(0, 2262), within(0, 3), goes(20)));
     /* And below them only what touches, as that has to be exact. */
     /* The fingertips of the left hand rest lightly on the front of her left shoulder: the elbow at her side, the wrist high. */
     turn(DRACAENE, LEFT_ARM, frames(1278, 1346), about(OWN_FRONT, -5), ease(16, 14));

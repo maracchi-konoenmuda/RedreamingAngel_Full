@@ -71,7 +71,6 @@ WISHES(chorus_1_once_more)
     /* The knees stay soft where hips or legs were moved. */
     soft_knees(ALL, LEGS, frames(2961, 3349), 4.5);
     /* The left fist rests on the side of the waist, the elbow out and back, as in the earlier viewer: in the L, and while the right arm points up. */
-    /* Here stood the shapes WAIST33: they are in names.h. */
     through(DRACAENE, LEFT_ARM, frames(2922, 3048), table("20_chorus_1/tables/waist-Dracaene-1.txt"), ease(4, 4));
     through(ELDREDA, LEFT_ARM, frames(2922, 3040), table("20_chorus_1/tables/waist-Eldreda-1.txt"), ease(4, 4));
     through(LINDVERNE, LEFT_ARM, frames(2918, 3048), table("20_chorus_1/tables/waist-Lindverne-1.txt"), ease(4, 4));

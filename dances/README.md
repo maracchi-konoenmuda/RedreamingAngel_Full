@@ -28,7 +28,7 @@ In `redreaming-angel/` order decides the dance, so the files were cut only where
 | File | What is in it |
 |---|---|
 | `1_intro_and_verse_1.c` | Intro and both halves of Verse 1, as their lines stand among each other's |
-| `2_pre_chorus_1.c`, `4_chorus_1.c`, `5_post_chorus_1.c` | nothing is carried out any more; what was, stands there as comments that begin with `done:`, to be read |
+| `2_pre_chorus_1.c`, `4_chorus_1.c`, `5_post_chorus_1.c` | nothing is carried out any more; what was, stands there in `done( )`, to be read |
 | `3_build_1.c` | bars 29 to 32, and 2 lines that lead over from Pre-chorus 1 |
 | `6_bars_29_to_56.c` | what goes over Build 1 up to Post-chorus 1, such as calm, bounce, tables of arms and where feet point; some of its lines begin in the bar before |
 | `7_chorus_1_once_more.c` | bars 33 to 44 of Chorus 1, by the depth and facing maps, with the nod before them |
@@ -58,7 +58,7 @@ In `redreaming-angel/` order decides the dance, so the files were cut only where
 - a clip or a table that is not there: the words in quotes the compiler does not know
 - a number beyond what the kind takes, such as a turn by 200 degrees; a frame that is accepted; what would be a jump
 
-**Nobody**: whether it is what was meant.
+**Nobody**: whether it is what was meant; and whatever is wrong within `done( )`, which only people read.
 
 ## Beside a made dance
 
