@@ -19,6 +19,8 @@ It is quick because it works out only what a new wording touches:
 - **Of the weight** only the frames are done that go otherwise, with 80 more on both sides. All others are held as they were when the whole stretch was weighed, and the work begins where it ended when the program was opened. By itself such a piece would come out up to 4 cm elsewhere. Whoever has no new line, and touches nobody who has, stays to the last bit: worked out again too, she ended 5 mm elsewhere, and what came out hung on what had been tried before.
 - **Between them** numbers are rounded as they are in a file. Without that a foot may count as standing here and not there.
 
+**A wish in code** ([`src/9_into_code/`](../9_into_code/README.md)) shows as quickly: if a file that a line `code` names was changed, the open one compiles it first and says how long that took. What the compiler finds wrong comes back as the answer. `--line` and `--solve` still take and give lines of the text.
+
 **The numbers** of a line can be found instead of guessed: with `--solve` a `?` stands wherever one is looked for, for `turn`, `place` and `roll`, and behind `comes`, `goes` and `by`. It answers with the finished lines, with how far off the dancer in the video she is with them and was without them, and with how deep an arm is in a body; the pictures and `--into` then show her with them. Whoever works puts the lines into the text. All lines of one call are for one dancer, and are solved together. A line without a `?` is only judged. Things to know:
 
 - Each try carries the lines out by the code that carries them out later. So no joint bends further than it can, feet stand, and what it says is what the line does. Some hundred tries are made, side by side on all cores, over all asked frames at once. The graphics card is asked how deep her arms are in her as she is drawn, for all tries together (ADR 0010). They ask that of 24 frames at most, evenly spread; what is said at the end goes by every frame, so an arm that is in her between them is told.
@@ -51,6 +53,7 @@ If other lines than `change` and `shape` were changed since the dance was carrie
 | `numbers.c` | finds the numbers of lines that bring her nearest to the dancer in the video |
 | `beside.c` | how far each joint of hers is off the dancer's, by the yardstick of [`src/6_check/`](../6_check/README.md) |
 | `news.c` | what is new of how they move and hold themselves, by the checks of [`src/6_check/`](../6_check/README.md) |
+| `compiled.c` | compiles a stretch of the dance that stands in code when somebody has changed it |
 | `on_stage.c` | where the joints of one of the three are on the stage, and which way her face looks |
 | `arms_in.c` | how deep her arms are in her as she is drawn, in very many poses at once |
 | `at_work.c` | the stretch of the dance that is worked on, and what of it goes otherwise after the text was changed |

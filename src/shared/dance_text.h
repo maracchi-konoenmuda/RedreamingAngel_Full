@@ -85,15 +85,18 @@ enum changed_part { CHANGES_HIPS, CHANGES_CHEST, CHANGES_HEAD, CHANGES_LEFT_ARM,
 enum { CHANGES_BODY = (1 << CHANGED_PARTS) - 1 };                                    /* all of them */
 enum { MOST_CHANGES = 4096, CHANGE_ROOM = 256 };                                     /* a section worked through asks for 100 to 300, and a chorus is danced three times; room: letters, with the closing 0 */
 enum { NOT_SAID = -1, ABOUT_KEY = -2, ABOUT_BEFORE = -3 };
+static const double MOST_BY = 3;                                                     /* times as much as is written; more is surely a slip of the pen */
 struct change_text {
-    int line;                        /* of the text */
+    int line;                        /* of the text, or of the file with code */
+    char file[TEXT_ROOM];            /* that file; empty if it stands in the text */
+    int call;                        /* only while the text is read: which of the calls in code it is, from 1 on; 0 for a line of the text */
     struct frames frames;            /* as they are said, or those of the move */
     int move;                        /* which of the moves it is laid on; NO_MOVE if it names frames */
     unsigned who, parts;             /* a bit for each dancer, and for each changed_part */
     char kind[16], words[128];       /* what is changed, and what more is said of that: only src/2_change knows what it means */
     double by;                       /* the share of it that is wanted */
     int comes, goes, about;          /* in how many frames; and the frame that it goes by, ABOUT_KEY or ABOUT_BEFORE. NOT_SAID if it is not said */
-    char said[CHANGE_ROOM];          /* the line as it stands */
+    char said[CHANGE_ROOM];          /* the line as it stands; for a call, as it would stand in the text */
 };
 enum { MOST_SHAPES = 64 };
 struct shape_text { char name[TEXT_ROOM], words[CHANGE_ROOM]; };                      /* of a hand, by a name of its own: what the words mean only src/2_change knows */
@@ -183,6 +186,11 @@ bool dance_changes_take(struct dance_text *text, const char *word, const char *s
 bool dance_changes_settle(struct dance_text *text, char why[REASON_ROOM]);    /* once all lines are read */
 bool dance_changes_one(const struct dance_text *text, const char *said, struct change_text *line, char why[REASON_ROOM]);    /* what stands behind the word "change", of a line that is not in the text */
 bool dance_changes_when(const struct dance_text *text, const char **said, struct frames *frames, int *move);    /* frames, bars and beats, or a move in quotes; said goes on behind it */
+const char *dance_changes_named(const struct change_text *change);                                           /* for a message: "line 640", or "line 23 of chorus.c". It stays until some more were asked for */
+const char *dance_changes_read(const struct dance_text *text, struct change_text *change);                   /* what its words in said mean goes into it. What is wrong in them, or NULL */
+bool dance_changes_who(const struct dance_text *text, char *names, unsigned *who);                           /* all, or names with a comma between them, which it takes apart */
+bool dance_changes_parts(char *names, unsigned *parts);
+bool dance_changes_beat(const struct dance_text *text, int bar, int beat, int tenth, int *frame);            /* the frame nearest to it; false if there is no such beat */
 int dance_changes_dancer(const struct dance_text *text, const char *name);                                    /* -1 if nobody is called so */
 
 int dance_text_section(const struct dance_text *text, const char *asked);    /* by its number, from 1 on, or its name; -1 if there is none */

@@ -158,6 +158,9 @@ moving-hold  5700
 #   change 2640-2800 Eldreda arms meet index index own-right 0.01
 # A foot rolls on to the inner or outer edge of its shoe, turns its toes out or in and lifts its heel, over the ball that it stands on:
 #   change 2640-2800 Eldreda left-foot roll inner 35 out 50 heel 10
+# A stretch of these lines may stand in code instead, as calls in C: a line "code" names its file, and they are carried out in the place of that line. src/9_into_code/README.md
+# says how they are written:
+#   code dances/chorus.c
 # In a text that came out of that, "changed" and "changed-by" say what is in the dance, "made" from which dance frames were
 # made, and "chest-done" where the chest goes along already; no hand writes these.
 #
@@ -3568,66 +3571,8 @@ change     2896-2912  Lindverne  head       turn -5 left comes 9 goes 7
 change     2900-2930  Lindverne  head       turn -9 front comes 8 goes 17
 change     2905-2927  Lindverne  head       turn 35 left comes 11 goes 9
 change     2914-2938  Lindverne  head       turn -14 left comes 10 goes 11
-# Dracaene looks at the audience past her L, as her dancer does, and does not turn away.
-change     2936-3046  Dracaene   head       look audience up 3 comes 14 goes 16
-change     2942-2976  Dracaene   head       turn 16 up comes 15 goes 16
-change     2940-3038  all        right-hand fingers ell comes 10 goes 12
-# Places and stance.
-change     3124-3290  Eldreda    body       place front 0.08 comes 20 goes 30
-change     3128-3226  Lindverne  right-leg  place left 0.12 comes 15 goes 14
-change     3130-3226  Lindverne  hips       place left 0.05 comes 16 goes 14
-# In the L Lindverne reaches out with a straight arm.
-change     2961-3040  Lindverne  right-arm  place front 0.25 down 0.04 comes 16 goes 16
-# From 2952 on her arm keeps its direction through the L and does not swing to her left (the owner, 31 December 2026).
-change     2952-3044  Lindverne  right-arm  place left 0.14 comes 9 goes 16
-# The L of the other two is at the height of the nose.
-change     2961-3040  Dracaene   right-arm  place down 0.06 comes 16 goes 16
-change     2961-3022  Eldreda    right-arm  turn -13 up comes 16 goes 24
-change     2961-3022  Eldreda    right-arm  turn -4 front comes 16 goes 24
-# Eldreda's arm is down by 2968 and stays there; it does not sink through the hold (the owner, 31 December 2026).
-change     2953-3003  Eldreda    right-arm  turn 14 left comes 15 goes 29
-# The palm of the L looks at the audience, and Dracaene stands tall in it.
-change     2961-3036  Dracaene   right-hand palm front fingers up+up+left by 0.8 comes 12 goes 12
-change     2961-3036  Lindverne  right-hand palm front fingers up by 0.7 comes 12 goes 12
-change     2961-3044  Dracaene   hips       place up 0.04 comes 16 goes 14
-# The finger guns of Lindverne are apart.
-change     3046-3112  Lindverne  right-arm  place right 0.05 comes 14 goes 14
-change     3046-3130  Lindverne  left-arm   place left 0.05 up 0.13 comes 16 goes 26
-# The wrists cross as in the earlier viewer: the right forearm goes high over the left one, both palms upright; Lindverne's right wrist then comes down over her left one and presses it (3208 to 3214).
-change     3178-3234  Eldreda    left-arm   through 20_chorus_1/tables/crossing-Eldreda-left.txt comes 6 goes 7
-change     3174-3234  Eldreda    right-arm  through 20_chorus_1/tables/crossing-Eldreda-right.txt comes 6 goes 7
-change     3178-3234  Dracaene   left-arm   through 20_chorus_1/tables/crossing-Dracaene-left.txt comes 6 goes 7
-change     3174-3260  Dracaene   right-arm  through 20_chorus_1/tables/crossing-Dracaene-right.txt comes 6 goes 7
-change     3178-3234  Lindverne  left-arm   through 20_chorus_1/tables/crossing-Lindverne-left.txt comes 6 goes 7
-change     3174-3250  Lindverne  right-arm  through 20_chorus_1/tables/crossing-Lindverne-right.txt comes 6 goes 7
-# One arm lies on the head and does not arch over it.
-change     3210-3262  Eldreda    right-arm  place down 0.06 front 0.08 comes 14 goes 14
-change     3212-3246  Eldreda    right-arm  place down 0.05 comes 12 goes 12
-# Meanwhile the left arm is stretched forward, as the maps have it, and not out to the side only; Lindverne's palm looks along it.
-change     3216-3248  Lindverne  left-hand  palm right+right+front fingers up+right comes 11 goes 11
-change     3226-3264  Eldreda    left-arm   place front 0.14 comes 14 goes 14
-change     3250-3294  Eldreda    left-arm   place front 0.08 comes 14 goes 14
-change     3258-3300  Dracaene   left-arm   place front 0.16 comes 14 goes 14
-# Fists that are shut.
-change     3285-3318  Eldreda,Dracaene hands fingers fist37 comes 12 goes 13
-change     3282-3316  Eldreda    right-arm  place right 0.02 down 0.04 front 0.03 comes 12 goes 12
-# Lindverne shows her low palms, and Dracaene's hop is one.
-change     3302-3349  Lindverne  right-hand palm front fingers down+down+left comes 13 goes 16
-change     3302-3349  Lindverne  right-arm  place left 0.06 front 0.08 comes 13 goes 16
-change     3304-3334  Dracaene   body       place up 0.06 comes 12 goes 12
-# The knees stay soft where hips or legs were moved.
-change     2961-3349  all        legs       soft-knees 4.5
-# The left fist rests on the side of the waist, the elbow out and back, as in the earlier viewer: in the L, and while the right arm points up.
 shape      waist33 index 41 110 60 middle 69 87 ring 85 59 little 91 60 spread 0 thumb 20 44 34 40
-change     2922-3048  Dracaene   left-arm   through 20_chorus_1/tables/waist-Dracaene-1.txt comes 4 goes 4
-change     2922-3040  Eldreda    left-arm   through 20_chorus_1/tables/waist-Eldreda-1.txt comes 4 goes 4
-change     2918-3048  Lindverne  left-arm   through 20_chorus_1/tables/waist-Lindverne-1.txt comes 4 goes 4
-change     2926-3040  all        left-hand  fingers waist33 comes 26 goes 22
-change     3112-3174  Dracaene   left-arm   through 20_chorus_1/tables/waist-Dracaene-2.txt comes 4 goes 4
-change     3116-3174  Eldreda    left-arm   through 20_chorus_1/tables/waist-Eldreda-2.txt comes 4 goes 4
-change     3108-3168  Lindverne  left-arm   through 20_chorus_1/tables/waist-Lindverne-2.txt comes 4 goes 4
-change     3108-3168  all        left-hand  fingers waist33 comes 28 goes 20
-# ---- end of bars 33 to 36 once more ----
+code       dances/chorus_1_bars_33_to_36.c
 # ---- Chorus 1, bars 37 to 40 once more (#28), frames 3330 to 3698 ----
 # Dracaene's finger gun: aimed at the audience before her chest, drawn back beside the temple with the finger out to the side, and on to the L.
 change     3614-3664  Dracaene   right-arm  place right 0.07 down 0.05 comes 16 goes 14

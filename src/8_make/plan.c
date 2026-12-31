@@ -81,15 +81,15 @@ static bool may_reach_into(const struct dance_text *t, int section, struct frame
     return may;
 }
 
-struct tied plan_tied(const struct dance_text *t, int section, int *line)
+struct tied plan_tied(const struct dance_text *t, int section, const struct change_text **line)
 {
     struct tied s = { section, section };
-    *line = 0;
+    *line = NULL;
     for (int i = 0; i < t->change_count; i++) {
         const struct frames is = frames_of(t, s), c = t->changes[i].frames;
         const int next = c.first < is.first && c.last > is.first ? s.first - 1 : c.last > is.last && c.first < is.last ? s.last + 1 : -1;
         if (next < 0 || next >= t->section_count || !may_reach_into(t, next, c)) continue;
-        if (!*line) *line = t->changes[i].line;
+        if (!*line) *line = &t->changes[i];
         s = (struct tied){ min(s.first, next), max(s.last, next) };
         i = -1;                                             /* the next section may be tied to another one by a line that was looked at already */
     }

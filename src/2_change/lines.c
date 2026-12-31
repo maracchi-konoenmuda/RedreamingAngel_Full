@@ -42,7 +42,7 @@ static bool may_change(const struct lines *l, const struct asked *c, const bool 
         if (is_free[f - l->begins]) continue;
         int section = 0;
         while (section + 1 < t->section_count && dance_text_first_frame(t, t->sections[section + 1].first) <= f) section++;
-        return refuse(why, "line %d changes frames %d to %d, and frame %d is accepted: %s is %s. It stays as it is, unless --also-accepted is said.", c->line.line, c->when.all.first, c->when.all.last, f, t->sections[section].name, ACCEPTED_AS[t->sections[section].accepted]);
+        return refuse(why, "%s changes frames %d to %d, and frame %d is accepted: %s is %s. It stays as it is, unless --also-accepted is said.", dance_changes_named(&c->line), c->when.all.first, c->when.all.last, f, t->sections[section].name, ACCEPTED_AS[t->sections[section].accepted]);
     }
     return true;
 }
@@ -52,13 +52,13 @@ bool lines_ask(const struct dance_text *t, const struct change_text *line, struc
     char because[REASON_ROOM], kinds[256];
     *c = (struct asked){ .line = *line, .kind = kind_called(line->kind) };
     kinds_name(kinds, sizeof kinds);
-    if (!c->kind) return refuse(why, "line %d: there is no change that is called \"%s\"; there are %s.", line->line, line->kind, kinds);
-    if (line->about != NOT_SAID && !c->kind->goes_by_a_pose) return refuse(why, "line %d: %s does not go by a pose, so that about says nothing here; take it out.", line->line, c->kind->word);
+    if (!c->kind) return refuse(why, "%s: there is no change that is called \"%s\"; there are %s.", dance_changes_named(line), line->kind, kinds);
+    if (line->about != NOT_SAID && !c->kind->goes_by_a_pose) return refuse(why, "%s: %s does not go by a pose, so that about says nothing here; take it out.", dance_changes_named(line), c->kind->word);
     for (int side = 0; c->kind->moves_ends && side < SIDES; side++) if ((line->parts >> (CHANGES_LEFT_HAND + side) & 1) && !(line->parts >> (CHANGES_LEFT_ARM + side) & 1))
-        return refuse(why, "line %d: a hand is where its arm has it: for %s say %s-arm.", line->line, c->kind->word, side ? "right" : "left");
+        return refuse(why, "%s: a hand is where its arm has it: for %s say %s-arm.", dance_changes_named(line), c->kind->word, side ? "right" : "left");
     for (int side = 0; !c->kind->turns_feet && side < SIDES; side++) if ((line->parts >> (CHANGES_LEFT_FOOT + side) & 1) && !(line->parts >> (CHANGES_LEFT_LEG + side) & 1))
-        return refuse(why, "line %d: %s takes a foot with its leg: say %s-leg. What a foot does alone is roll.", line->line, c->kind->word, side ? "right" : "left");
-    return when_of(t, line, c->kind, &c->when, because) || refuse(why, "line %d: %s", line->line, because);
+        return refuse(why, "%s: %s takes a foot with its leg: say %s-leg. What a foot does alone is roll.", dance_changes_named(line), c->kind->word, side ? "right" : "left");
+    return when_of(t, line, c->kind, &c->when, because) || refuse(why, "%s: %s", dance_changes_named(line), because);
 }
 
 bool lines_find(struct lines *l, const bool *is_free, char *why)
@@ -70,7 +70,7 @@ bool lines_find(struct lines *l, const bool *is_free, char *why)
         if (!lines_ask(l->text, &l->text->changes[i], c, why)) return false;
         if (c->when.all.last <= of.first || c->when.all.first >= of.last) continue;
         if (c->when.all.first < of.first || c->when.all.last > of.last)
-            return refuse(why, "line %d changes frames %d to %d, and only %d to %d are asked for: say --frames %d-%d.", c->line.line, c->when.all.first, c->when.all.last, of.first, of.last, min(c->when.all.first, of.first), max(c->when.all.last, of.last));
+            return refuse(why, "%s changes frames %d to %d, and only %d to %d are asked for: say --frames %d-%d.", dance_changes_named(&c->line), c->when.all.first, c->when.all.last, of.first, of.last, min(c->when.all.first, of.first), max(c->when.all.last, of.last));
         if (!may_change(l, c, is_free, why)) return false;
         if (!l->keeps) l->hull = l->asked_count ? (struct frames){ min(l->hull.first, c->when.all.first), max(l->hull.last, c->when.all.last) } : c->when.all;
         l->asked_count++;
@@ -196,7 +196,7 @@ static bool make_one(struct lines *l, int dancer, int outfit, const struct asked
     struct change tells = { .told = made->told[outfit], .told_room = LINE_TOLD };
     bool right = carry_out(l, dancer, outfit, &on, a, &a->when, made->told[outfit], is_checked(a->kind) ? adds : NULL, &goes, because);
     w->is_too_fast = right && (adds[WHERE_IT_COMES] > 1 || adds[WHERE_IT_GOES] > 1);
-    if (!right) refuse(w->why, "line %d, %s, %s: %s", a->line.line, l->text->dancers[dancer].name, OUTFIT_NAMES[outfit], because);
+    if (!right) refuse(w->why, "%s, %s, %s: %s", dance_changes_named(&a->line), l->text->dancers[dancer].name, OUTFIT_NAMES[outfit], because);
     if (w->is_too_fast) { right = false; find_least(l, dancer, outfit, &on, a, w->least); }
     for (int end = 0; right && end < SUDDEN_ENDS; end++) if (adds[end] > FAST_FROM) change_tell(&tells, "it %s fast: %.0f %% of what would be a jump; ", FAST[end], adds[end] * 100);
     if (right) put_in(&w->goes, a->when.all.first - l->hull.first, &goes, l->keeps ? &made->others[outfit] : NULL), falls_behind(l, w, &a->when.all);
@@ -368,9 +368,9 @@ static bool too_fast(const struct asked *a, const int least[SUDDEN_ENDS], char *
     char jumps[REASON_ROOM];
     sprintf_s(jumps, sizeof jumps, JUMPS, PLACE_MAY_JUMP / 10, TURN_MAY_JUMP);
     if (least[WHERE_IT_COMES] + least[WHERE_IT_GOES] > a->when.all.last - a->when.all.first)
-        return refuse(why, "line %d: %s. %d to %d are too few frames for so much; take more, or change less.", a->line.line, jumps, a->when.all.first, a->when.all.last);
-    if (!least[WHERE_IT_COMES]) return refuse(why, "line %d: %s. The least that is none: goes %d", a->line.line, jumps, least[WHERE_IT_GOES]);
-    return refuse(why, "line %d: %s. The least that is none: comes %d goes %d", a->line.line, jumps, least[WHERE_IT_COMES], least[WHERE_IT_GOES]);
+        return refuse(why, "%s: %s. %d to %d are too few frames for so much; take more, or change less.", dance_changes_named(&a->line), jumps, a->when.all.first, a->when.all.last);
+    if (!least[WHERE_IT_COMES]) return refuse(why, "%s: %s. The least that is none: goes %d", dance_changes_named(&a->line), jumps, least[WHERE_IT_GOES]);
+    return refuse(why, "%s: %s. The least that is none: comes %d goes %d", dance_changes_named(&a->line), jumps, least[WHERE_IT_COMES], least[WHERE_IT_GOES]);
 }
 static bool nothing_failed(const struct lines *l, char *why)
 {

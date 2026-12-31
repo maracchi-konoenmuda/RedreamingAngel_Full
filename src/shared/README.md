@@ -19,6 +19,9 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `reason.c` | says in plain words why a file cannot be used |
 | `dance_text.c` | reads a dance's text file, and says what is wrong in it |
 | `dance_changes.c` | reads which changes that text asks for, and which shapes of a hand it names; what kinds there are only [`src/2_change/`](../2_change/README.md) knows |
+| `dance_code.c` | takes the changes that stand in code into the text, where a line `code` names their file, and finds the library that was made of it |
+| `dance_words.h` | the words in which such code is written: `turn(...)`, `place(...)` and what they are told. Only the files in `dances/` include it |
+| `dance_call.h` | a call as it goes from that library to the program: both sides are compiled with it |
 | `dance_hangs.c` | the lines of a dance's text that say what hangs on a dancer, how softly, and when it sways as in a clip |
 | `dance_moves.c` | reads what that text says of the moves: from which key pose to which, by which lead, and what the key pose tells |
 | `dance_count.c` | tells section, bar, beat and frame of a moment |

@@ -71,6 +71,8 @@ A wish is a line in the dance's text, before the first dancer:
 | `through` | one arm goes as a table says: the ways of upper arm, forearm, fingers and the back of the hand, softly through all rows | `left-arm through 18_before_build_1/tables/arms-Eldreda-left.txt` |
 | `footwork` | hips and both feet are elsewhere by as many m as a table says in each frame: for a turn on one foot, a hop or a step that has to be another one | `body footwork 18_before_build_1/tables/footwork-Dracaene.txt` |
 
+**In code.** Lines `turn` and `place` may also stand as calls in C, in a file that a line `code dances/<file>.c` names: [`src/9_into_code/`](../9_into_code/README.md). They are carried out in the place of that line.
+
 **A shape with a name.** What a hand often does stands once in the text, in a line of its own, and any line `fingers` may name it:
 
     shape   fist  fingers 80 95 thumb 15 40 40 65

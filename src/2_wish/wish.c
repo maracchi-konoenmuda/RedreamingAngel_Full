@@ -5,6 +5,7 @@
  *
  * The one that stays open and the one that is called talk by a named pipe, which nobody on another computer can open. A call is its words, one to a line; the answer is what it prints. */
 #include "at_work.h"
+#include "compiled.h"
 #include "even.h"
 #include "memory.h"
 #include "numbers.h"
@@ -152,7 +153,9 @@ static bool answer(wchar_t *words, bool *closes)
     const bool right = at_work_again(&work, c.more, why);
     if (!right) say("%s\n", why);
     say_others();
-    say("the lines took %.0f ms, the weight %.0f ms\n", work.took_lines * 1000, work.took_weight * 1000);
+    const double compiled = compiled_took();                 /* the lines had to wait for it */
+    if (compiled > 0) say("compiling what stands in code took %.0f ms\n", compiled * 1000);
+    say("the lines took %.0f ms, the weight %.0f ms\n", max(work.took_lines - compiled, 0) * 1000, work.took_weight * 1000);
     say_news();
     if (c.pictures.path) {
         char says[REASON_ROOM] = "";
@@ -257,11 +260,15 @@ int wmain(int count, wchar_t **word)
     }
     if (!pipe_of(text, name, why)) { printf("%s\n", why); return 1; }
     if (!opens) return call(name, left, rest);
+    compiled_begin();
     if (!at_work_open(&work, &words, text, why)) { printf("%s\n", why); if (!work.is) return 1; }
+    compiled_took();
     printf("open; the lines took %.1f s, the weight %.1f s\n", work.took_lines, work.took_weight);
     open_news();
     say_news();
     printf("%s", said);
     fflush(stdout);
-    return stay_open(name);                                  /* what is open goes with the program */
+    const int ends = stay_open(name);                        /* what is open goes with the program */
+    compiled_end();
+    return ends;
 }
