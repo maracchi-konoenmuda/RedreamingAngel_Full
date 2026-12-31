@@ -70,6 +70,7 @@ made  proud    Facial_Idle   shape Fac_Mth_L_Up 0.9  shape Fac_Mth_L_Out 0.5  sh
 made  curious  Facial_Idle   never-angry  shape Fac_Mth_L_Up 0.4  shape Fac_Mth_R_Up 0.4  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_L_Open 0.3  shape Fac_Eye_R_Open 0.3
 # Dracaene's
 made  open-eyed Facial_Happy  eyes Facial_Shy
+made  pleased-open-eyed UI_MainPage_01  eyes Facial_Shy
 made  sweet     Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.3  shape Fac_Mth_R_Out 0.3  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_L_Open 0.5  shape Fac_Eye_R_Open 0.5
 made  sweeter   Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Mth_Down 0.3  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_LowlidUp 1
 made  knowing   Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 0.8  shape Fac_Mth_L_Out 0.5  shape Fac_Mth_R_Out 0.4  shape Fac_Ebr_L_Relax 0.8  shape Fac_Ebr_R_Relax 0.8  shape Fac_Eye_HalfClose 0.4  shape Fac_Eye_LowlidUp 0.4
@@ -440,7 +441,8 @@ dancer       Dracaene
 # All three have the faces of the earlier viewer's dance of three, at the same moments of the song, as they make the same moves there: its tools/trio_faces.py, 0 s of which is the frame
 # 2886 here (the owner, 31 December 2026: the emotion of all three follows it). Lindverne has them from 2937 to 5159, with her blinks, the smiles with her eyes shut and the winks (3768, 4794).
 # Eldreda's and Dracaene's faces come softer, in 27 and 21 frames, and their eyes are those that they had there: the blinks, the lids that sink, the smiles with the eyes shut.
-# Dracaene winks with her right eye there (3651 to 3680). It stays so: as her head tips, her fringe swings off the left one, which is seen open beside it from 3660 on.
+# But for one moment: she winks with her right eye there (3651 to 3680), and here with her left one, which her fringe always covers. On our bodies both eyes seemed shut from the audience otherwise,
+# and it looked like another face for a moment, as the owner had said before. So the part 3645-3690 below lies over this one, and only that wink is otherwise in it.
 # All three sing here, as they do there, though the lips of Eldreda and Dracaene were to stay closed before; their faces themselves still keep them closed.
 # The way back to closed lips under the same faces: `words 0` below Eldreda and below Dracaene, and their lines `sings` out.
 # The first 20 frames are the way out of Build 1: its last faces go over into the first ones here, with eyes as open as they were there in these frames, and the mouths begin to sing softly.
@@ -542,6 +544,30 @@ dancer       Dracaene
   face     4290   UI_MainPage_01
   face     4434   Gal_Happy_Loop
   eyes-as-before
+
+# Dracaene's wink, as is said above. Her eyes are open there but for it, as they are around it. It ends before her cuff covers her open eye (3672), or no open one would be seen. The other two are as in the part that this one lies over.
+part         3645-3690
+counts       frames
+lives        MC_Idle_Loop 0
+lids         0.6
+around       4
+dancer       Eldreda
+  words    1
+  comes    27
+  face     3540   Moonlit_Ani_MC_AFK
+  face     3666   Idle_AFK
+  eyes-as-before
+dancer       Lindverne
+  words    1
+  comes    12
+  face     3606   laugh
+  face     3684   Gal_Special_Loop
+  smile    3612-3636
+dancer       Dracaene
+  words    1
+  comes    21
+  face     3588   pleased-open-eyed
+  shut-left 3653-3667 4 7 8
 
 # ---- Post-chorus 1, in frames of the timeline ----
 # Each has her moment in front: Dracaene with her face in her hands (4437 to 4510), Eldreda, who sings alone (4597 to 4688), Lindverne, who sings alone (4769 to 4860). Whoever is not in front looks on.
