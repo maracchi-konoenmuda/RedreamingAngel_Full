@@ -33,7 +33,7 @@ static const float JUMP_OF_EYE = 1;        /* m */
 static const float JUMP_OF_LOOK = 0.94f;   /* the cosine of 20 degrees */
 enum { MOST_SAMPLES = 4096 };              /* then the picture is as clean as the eye can see, and the card may rest */
 /* For DLSS, which itself builds on the pictures before. */
-enum { SAMPLES_FOR_RAYS = 2, MORE_FOR_RAYS = 8 };    /* for each pixel of the little picture, all of them followed on */
+enum { SAMPLES_FOR_RAYS = 2, MORE_FOR_RAYS = 10 };   /* for each pixel of the little picture, all of them followed on; with 10 it takes about as long as our own cleaning, 4 to 5 ms at 1920 by 1080 */
 enum { GATHERED_UNSEEN = 64 };             /* so many samples are gathered at rest before they take the place of its last picture: with fewer, grain would be seen */
 enum { GLOW_PICTURES = 6 };                /* each half as large as the one before, the first half as large as the hall's picture */
 enum { GROUP = 8 };                        /* pixels, each way, that a program works on at once: numthreads in the shaders */

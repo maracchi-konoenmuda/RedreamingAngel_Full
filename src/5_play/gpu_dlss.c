@@ -3,8 +3,9 @@
  * Out:    the large picture, as light; or in plain words why there is none
  * Test:   tests/5_play/test_hall_dlss.c
  *
- * The kit is never in this repo: build.cmd says where it is looked for, and without it all here is as if there were no DLSS. The program does not ask NVIDIA's servers for anything: it never calls what brings newer
- * versions of DLSS, and has the kit write nothing down. What the driver does by itself is not in its hands. */
+ * The kit is never in this repo: build.cmd says where it is looked for, and without it all here is as if there were no DLSS. The program itself never calls what brings newer versions of DLSS, and has the kit
+ * write nothing down. But NVIDIA's driver does ask its servers: whenever a program starts DLSS, it runs nvngx_update.exe, which looks there for newer versions. The kit names no way to switch that off. So nothing of the kit is
+ * started before DLSS is first chosen. */
 #include "gpu_dlss.h"
 #include "gpu_inside.h"
 #include "hall_layout.h"

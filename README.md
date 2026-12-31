@@ -66,7 +66,7 @@ Its picture is grainy at first, and becomes clean by itself while nothing in it 
 
 It takes an NVIDIA RTX card. Without one, with a file missing or damaged, or while the variable `WITHOUT_CARD` is set, F8 says why there is no ray-traced stage, and the plain floor stays. The dance's text names the picture on its big screen, by the word `big-screen`.
 
-On trial there is a second way to clean it, NVIDIA's DLSS, which draws a smaller picture and makes a large one of it and of those before. It is not part of this repo and the viewer does without it. To have it, load NVIDIA's kit (github.com/NVIDIA/DLSS, version 310.9.16, whose license is to be read first) into a folder of its own, name that folder in the variable `DLSS_KIT`, and run `.\build.cmd`. While nothing moves, our own gathering of samples is seen whichever way is chosen.
+On trial there is a second way to clean it, NVIDIA's DLSS, which draws a smaller picture and makes a large one of it and of those before. It is not part of this repo and the viewer does without it. To have it, load NVIDIA's kit (github.com/NVIDIA/DLSS, version 310.9.16, whose license is to be read first) into a folder of its own, name that folder in the variable `DLSS_KIT`, and run `.\build.cmd`. Once DLSS is chosen, NVIDIA's driver asks their servers for newer versions of it, which the viewer cannot prevent; before that nothing of it is started. While nothing moves, our own gathering of samples is seen whichever way is chosen.
 
 ## Driving a dancer
 

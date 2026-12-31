@@ -142,7 +142,7 @@ F9 goes from our own cleaning to NVIDIA's DLSS (`enum dlss_way` in `gpu_dlss.h`)
 - **At rest** none of it is used: our own cleaning gathers its 4096 samples at full size. Until it has 64, the last picture of DLSS stays, so that no grain comes up.
 - **Glow** and the colors of the screen come after it, at full size.
 - **Trouble** leads back to our own cleaning, with a word in the window: a library that is missing, a driver that is too old, a card that cannot do it.
-- **Nothing is asked of a server** by the viewer: it never calls what brings newer versions of DLSS, and keeps no log. What NVIDIA's driver does by itself it cannot change.
+- **NVIDIA's servers are asked.** Not by the viewer: it never calls what brings newer versions of DLSS, and keeps no log. But whenever a program starts DLSS, NVIDIA's driver runs `nvngx_update.exe`, which looks on their servers for newer versions. The kit names no way to switch that off. So nothing of the kit is started before F9 first chooses DLSS.
 
 The hall's shaders are compiled by `dxc`, all others by `fxc`; `build.cmd` has a list for each.
 
