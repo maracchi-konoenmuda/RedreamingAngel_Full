@@ -117,6 +117,7 @@ bool written_put(const wchar_t *path, struct frames anew, unsigned words, const 
         else right = right && put_words(&b, line);
     }
     fclose(file);
+    if (!put) right = right && put_words(&b, lines);         /* a record names no dancer */
     right = right || refuse(why, "there is no memory for it.");
     right = right && bytes_keep_text(&b, path, why);
     bytes_free(&b);

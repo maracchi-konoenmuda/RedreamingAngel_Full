@@ -20,5 +20,6 @@ bool keep_dance(const wchar_t *path, const struct character *her, const struct d
 enum { NAME_OF_DANCE = TEXT_ROOM + 16 };             /* letters */
 void keep_name(wchar_t name[NAME_OF_DANCE], const char *dancer, enum outfit outfit);    /* of the file of a dance */
 
-/* What it says of its faces goes along, if there is something. The text as it is, but its dances are now those of a folder, as seen from the data folder. movement: so is its movement. */
+/* What lies beside a made dance and says which it is: for a dance in code its record, with the code beside it (dance_record.h); for one that is a text, that text as it is, but its dances are now those of a folder, as seen from the data folder. movement: so is its movement.
+ * path: called as dance_record_name has it. What it says of its faces goes along, if there is something. */
 bool keep_text(const wchar_t *path, const wchar_t *source, const struct dance_text *text, const wchar_t *folder, bool movement, char why[REASON_ROOM]);

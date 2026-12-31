@@ -132,9 +132,9 @@ While the song is still or paused, `controls.c` asks the chosen dancer in each p
 - **In the dance** hair and clothes go as they are stored with it, [`src/3_swing`](../3_swing/README.md). What is stored of nobody, as a hairpin or a collar, swings live. After a jump it is worked out from 10 seconds before, so a moment always looks the same; that takes some 50 ms, with a core for each dancer in each outfit, and for a step from frame to frame as well. Who is driven out of a paused dance begins to swing from how she is there.
 - **On and on.** Nothing holds her back at the edge of the stage. But the light sees no further, so she has no shadow out there; and the camera does not follow her.
 
-## The dance's text file
+## The dance's text
 
-Nothing that belongs to one dance stands in the code. The one in [`dances/`](../../dances/) explains each of its words, and is the pattern for another dance. The program plays the only `.txt` that lies there, whatever its name; if there is none, or more than one, it stops and says so. `--dance <file>` names one. The folder is found from where the program lies, however that is started.
+Nothing that belongs to one dance stands in the code. It is the pattern for another dance, and explains each of its words. The program plays the only dance that lies in [`dances/`](../../dances/README.md), a folder with `the_dance.c` or a `.txt`, whatever its name; if there is none, or more than one, it stops and says so. `--dance` names one: such a folder, the `.made` beside a dance that was made, or a text. What stands in code was compiled by `build.cmd`; what lies beside a made dance has its library with it. The folder is found from where the program lies, however that is started.
 
 Times are kept in seconds and turned into frames last. At 156 beats a minute a beat is 23.077 frames long, so rounding it would drift.
 

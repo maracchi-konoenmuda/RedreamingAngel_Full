@@ -15,7 +15,7 @@ It takes about 1.5 s. It is the last step, once hair and clothes swing:
 |---|---|
 | `--inside` | where the section ends it gives way itself, and what comes after it stays bit by bit. `make.exe` always says it |
 | `--only borders`, `--only faces` | only the one half of the work |
-| `--faces <file>` | other faces: a `faces.c` in a folder of its own, or a text. Without it those of the dance count: `<name>/faces.c` beside `<name>.txt`, or for a dance that was made before they were code, the text `<name>.faces`. If both are there it refuses |
+| `--faces <file>` | other faces: a `faces.c` in a folder of its own, or a text. Without it those of the dance count: `faces.c` in its folder, or for a dance that was made before they were code, the text `<name>.faces` beside its own. If both are there it refuses |
 | `--frames 1200-1440` | these frames of the timeline instead of the section's |
 
 ## Where two stretches meet

@@ -15,7 +15,7 @@ enum written_word { WRITES_CHANGED = 1, WRITES_CHANGED_BY = 2, WRITES_MADE = 4, 
 /* A line that one of the programs wrote: false if the word is none of theirs. fault: what is wrong in it, or NULL. */
 bool written_take(struct dance_text *text, const char *word, const char *said, const char **fault);
 
-/* Takes the lines with these words out of a text for the frames that were made anew, and puts others before its first dancer. lines: each with its end; "" for none. */
+/* Takes the lines with these words out of a text for the frames that were made anew, and puts others before its first dancer; in a record, which names none, at its end. lines: each with its end; "" for none. */
 bool written_put(const wchar_t *path, struct frames anew, unsigned words, const char *lines, char why[REASON_ROOM]);
 
 /* These add a line to others. False if there is no room for it. */

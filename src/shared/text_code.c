@@ -7,6 +7,7 @@
  * Nothing is lost on the way: a number is written so that reading it gives the same one back, to the last bit. */
 #include "text_code.h"
 #include "dance_code.h"
+#include "dance_folder.h"
 #include "place.h"
 #include "text_call.h"
 #include <stdio.h>
@@ -58,7 +59,6 @@ static void take_call(void *to, const struct text_call *call)
 /* ---- Where it lies ---- */
 
 static bool is_there(const wchar_t *path) { return GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES; }
-static bool is_folder(const wchar_t *path) { return is_there(path) && GetFileAttributesW(path) & FILE_ATTRIBUTE_DIRECTORY; }
 static wchar_t *name_in(wchar_t *path)                       /* what stands behind its last \ or / */
 {
     wchar_t *name = path + wcslen(path);
@@ -74,14 +74,13 @@ static bool whole_path(const wchar_t *of, wchar_t whole[MAX_PATH])
 
 static bool folder_of(const wchar_t *dance, wchar_t folder[PATH_ROOM], char *why)
 {
+    enum dance_named named;
     if (wcslen(dance) >= MOST_PATH) return refuse(why, "the path of %ls is too long.", dance);
-    wcscpy_s(folder, PATH_ROOM, dance);
-    if (!is_folder(folder)) {
-        wchar_t *name = name_in(folder), *ending = wcsrchr(name, L'.');
-        if (!_wcsicmp(name, L"the_dance.c")) *name = 0;
-        else if (ending) *ending = 0;
-    }
-    for (size_t last = wcslen(folder); last > 3 && wcschr(L"\\/", folder[last - 1]); last--) folder[last - 1] = 0;    /* C:\ stays */
+    if (!dance_folder_of(dance, &named, folder, why)) return false;
+    if (named != NAMED_BY_A_TEXT) return true;
+    wcscpy_s(folder, PATH_ROOM, dance);                      /* a dance that is a text has all else that is code in a folder that is called like it */
+    wchar_t *ending = wcsrchr(name_in(folder), L'.');
+    if (ending) *ending = 0;
     return true;
 }
 

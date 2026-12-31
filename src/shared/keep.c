@@ -3,6 +3,8 @@
  * Out:    files in a folder of their own. All that is not carried over is the same in them, bit by bit
  * Test:   tests/2_carry/test_carry.c */
 #include "keep.h"
+#include "dance_folder.h"
+#include "dance_record.h"
 #include "memory.h"
 #include "result.h"
 #include "text_code.h"
@@ -106,6 +108,10 @@ static bool put_line(struct bytes *b, const char *before, size_t letters, const 
 bool keep_text(const wchar_t *path, const wchar_t *source, const struct dance_text *text, const wchar_t *folder, bool movement, char why[REASON_ROOM])
 {
     static const char MOVEMENT[] = "movement ";
+    wchar_t code[MAX_PATH];
+    enum dance_named named;
+    if (!dance_folder_of(source, &named, code, why)) return false;
+    if (named != NAMED_BY_A_TEXT) return dance_record_keep(path, source, folder, movement ? folder : NULL, why) && text_goes_along(source, L"faces", path, why);    /* code came with the folder; it may still be a text */
     FILE *file = _wfopen(source, L"rb");
     struct bytes b = { 0 };
     char line[4096], word[TEXT_ROOM];

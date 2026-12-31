@@ -6,6 +6,7 @@
  * A call fills the very structure that dance_changes.c fills from a line. So all that comes after knows nothing of where a wish stood, but for its name in a message. */
 #include "dance_code.h"
 #include "dance_call.h"
+#include "dance_folder.h"
 #include "memory.h"
 #include "place.h"
 #include <math.h>
@@ -51,6 +52,12 @@ bool dance_code_built(const wchar_t *source, wchar_t library[MAX_PATH], char *wh
 {
     wchar_t beside[MAX_PATH], name[MAX_PATH];
     FILETIME source_at, library_at;
+    const wchar_t *file = wcsrchr(source, L'\\');
+    if (file && !_wcsicmp(file + 1, THE_DANCE_FILE)) {    /* all of its folder */
+        wchar_t folder[MAX_PATH];
+        wcsncpy_s(folder, MAX_PATH, source, file - source);
+        return dance_folder_built(folder, library, why);
+    }
     _wsplitpath_s(source, NULL, 0, NULL, 0, name, MAX_PATH, NULL, 0);
     if (_snwprintf_s(beside, MAX_PATH, _TRUNCATE, L"%s\\%s.dll", LIBRARIES, name) < 0) return refuse(why, "its name is too long.");
     if (!place_beside(beside, library, why)) return false;
@@ -216,3 +223,31 @@ const char *dance_code_settle(const struct dance_text *t, struct change_text *c)
     _snprintf_s(says, sizeof says, _TRUNCATE, "%s: %s", call->called, fault);
     return says;
 }
+
+/* ---- A whole dance ---- */
+
+/* For a whole dance the library knows only one to give things to, who is told all but the wishes. */
+static struct taking *whole_asks;
+static void take_call_of_whole(void *to, const struct dance_call *call) { (void)to; take_call(whole_asks, call); }
+
+bool dance_code_whole(struct dance_text *t, const wchar_t *library, takes_told *told, void *to, char why[REASON_ROOM])
+{
+    struct taking taking = { t };
+    struct dance_asks asks = { .told = told, .to = to };
+    if (library_count == MOST_CODES) return refuse(why, "too many libraries with code are open.");
+    HMODULE opened = LoadLibraryExW(library, NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (!opened) return refuse(why, "its library %ls cannot be opened (error %lu).", library, GetLastError());
+    libraries[library_count++] = opened;
+    /* All of it goes to the one who is told; the wishes come here on their way, so that both are counted in their order. */
+    whole_dance_says *say = (whole_dance_says *)(void *)GetProcAddress(opened, WHOLE_DANCE_SAYS);
+    if (!say) return refuse(why, "its library %ls does not say a whole dance: the_dance.c needs THE_WHOLE_DANCE.", library);
+    const int form = say(&(struct dance_asks){ 0 });         /* first only that: what it says can be read only if both sides have the same layout */
+    whole_asks = &taking;
+    asks.call = take_call_of_whole;
+    if (form == FORM_OF_TOLD) say(&asks);
+    if (form != FORM_OF_TOLD || asks.form_of_calls != FORM_OF_CALLS) return refuse(why, "its library %ls was compiled for another version of this program: compile it anew, by build.cmd or by build\\tools\\into_code.exe --compile <its folder>.", library);
+    if (asks.no_room) return refuse(why, "there are too many wishes in one file: part it into two.");
+    return !taking.are_too_many || refuse(why, "there are too many changes; %d are the most.", MOST_CHANGES);
+}
+
+bool dance_code_find(const wchar_t *source, wchar_t library[MAX_PATH], char why[REASON_ROOM]) { return finds(source, library, why); }
