@@ -93,6 +93,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `npz.c`, `inflate.c`, `npz_out.c` | read the files of numbers in which the earlier readings, the outlines and the common scale of the depth maps are stored; and write one |
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
 | `point_ways.c` | finds the ways that one point goes, such as a hand or a knee: from where it all but stands, turns off or turns back to where it does so next |
+| `way_bow.c` | how far such a way of a joint bows, and how far it would by the shortest turn round the joint that carries it |
 | `png.c` | has Windows write a picture as a `.png`, with or without what one can see through it, and read one, also one of 16 bits |
 | `canvas.c` | lines, rings and words in a picture |
 | `filmed.c` | has ffmpeg fetch frames of the rehearsal video beside the other work, and keeps them; gives out their colors, enlarged ones smoothly |

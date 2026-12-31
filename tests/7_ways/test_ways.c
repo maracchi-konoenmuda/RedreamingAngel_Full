@@ -30,7 +30,7 @@ static int run_ways(const char *words)    /* gives back what it ended with */
 }
 
 /* The ways of one joint of one dancer, as they were written. */
-struct one { int first, last; double length, chord, bow, pace, at; int slow, tame; double slowest; int from, until; double time, way; int settle; };
+struct one { int first, last; double length, chord, bow, pace, at; int slow, tame; double slowest; int from, until; double time, way; int settle; char over[16]; };
 static int ways_of(const char *who, const char *joint, struct one *ones, int room)    /* joint: with its side, as in "left\telbow" */
 {
     char begins[64];
@@ -39,7 +39,7 @@ static int ways_of(const char *who, const char *joint, struct one *ones, int roo
     for (const char *line = written; *line; line += strcspn(line, "\n"), line += *line == '\n') {
         struct one w;
         if (strncmp(line, begins, strlen(begins))) continue;
-        if (sscanf(line + strlen(begins), "%d %d %lf %lf %lf %lf %lf %d %d %lf %d %d %lf %lf %d", &w.first, &w.last, &w.length, &w.chord, &w.bow, &w.pace, &w.at, &w.slow, &w.tame, &w.slowest, &w.from, &w.until, &w.time, &w.way, &w.settle) != 15) return -1;
+        if (sscanf(line + strlen(begins), "%d %d %lf %lf %lf %lf %lf %d %d %lf %d %d %lf %lf %d %15s", &w.first, &w.last, &w.length, &w.chord, &w.bow, &w.pace, &w.at, &w.slow, &w.tame, &w.slowest, &w.from, &w.until, &w.time, &w.way, &w.settle, w.over) != 16) return -1;
         if (count < room) ones[count] = w;
         count++;
     }
@@ -78,6 +78,33 @@ static void straight_and_round(void)
     }
     check(ways_of("Eldreda", "left\twrist", &w, 1) == 0 && ways_of("Eldreda", "right\tknee", &w, 1) == 0, "a joint that stands has no way");
     check(strstr(said, "all        both  wrist     3   0.00   100%") != NULL && strstr(said, "all        both  knee      3   0.20     0%") != NULL, "the table counts the ways of all of them, and how many are flat");
+}
+
+/* Both elbows go a quarter round about their shoulders: the left one by the shortest turn, the right one aside from it by up to 0.3 radians, most in the middle. */
+static void round_a_shoulder(void)
+{
+    static const double ASIDE = 0.3;
+    struct one w;
+    stand_still();
+    for (int who = 0; who < THREE; who++) for (int right = 0; right < 2; right++) for (int f = 0; f < FRAMES; f++) {
+        const enum bone upper = right ? R_UPPER_ARM : L_UPPER_ARM, lower = right ? R_FOREARM : L_FOREARM;
+        const double x = HERS[lower].at[0] - HERS[upper].at[0], y = HERS[lower].at[1] - HERS[upper].at[1], is_long = hypot(x, y);
+        const double s = gone(f, FIRST, LAST), turned = s * PI / 2, aside = right ? ASIDE * 4 * s * (1 - s) : 0;    /* from hanging down to the front; aside: square to both */
+        way[who][lower][f][0] = HERS[upper].at[0] + x * cos(turned) * cos(aside) - y * sin(aside);
+        way[who][lower][f][1] = HERS[upper].at[1] + y * cos(turned) * cos(aside) + x * sin(aside);
+        way[who][lower][f][2] = HERS[upper].at[2] + is_long * sin(turned) * cos(aside);
+    }
+    write_all();
+    run_ways(SOME_FRAMES);
+    const double shortest = (1 - sqrt(0.5)) / sqrt(2), rounder = hypot(cos(ASIDE) - sqrt(0.5), sin(ASIDE)) / sqrt(2);
+    for (int who = 0; who < THREE; who++) {
+        check(only_way(MADE_UP[who].name, "left\telbow", &w) && near_to(w.bow, shortest, 0.005) && fabs(atof(w.over)) < 0.005, "an elbow that goes round its shoulder by the shortest turn bows, but by nothing above that turn");
+        check(only_way(MADE_UP[who].name, "right\telbow", &w) && near_to(w.bow, rounder, 0.005) && near_to(atof(w.over), rounder - shortest, 0.005), "one that goes aside from it bows by more, and it says by how much");
+    }
+    check(strstr(said, "Lindverne  left  elbow     1   0.20     0%  -0.002       100%") && strstr(said, "Lindverne  right elbow     1   0.27     0%   0.063         0%"), "the table has both, and how many go by the shortest turn");
+    go(ELDREDA, L_HAND, 200, 0, 0.3, 0);
+    write_all();
+    check(run_ways(SOME_FRAMES " --all") == 0 && only_way("Eldreda", "left\twrist", &w) && !strcmp(w.over, "-") && strstr(said, "0.27    0.06 "), "a wrist hangs on no one joint, and has none; and the list tells it of each way");
 }
 
 static void even_and_after_a_tame(void)
@@ -152,6 +179,7 @@ int main(void)
     CreateDirectoryW(L"build\\tests\\ways\\6_characters_and_dance", NULL);
     write_dancers();
     straight_and_round();
+    round_a_shoulder();
     even_and_after_a_tame();
     carried_along();
     which_frames();

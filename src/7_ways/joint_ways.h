@@ -10,6 +10,7 @@ struct joint_way {
     struct frames frames;            /* of the timeline */
     double length, chord;            /* legs: along the way, and straight from its first place to its last */
     double bow;                      /* how far it is off that straight line at the most, as a share of it */
+    double over;                     /* of an elbow and a knee: by how much that is more than the bow of the shortest turn round shoulder or hip */
     double pace, fastest_at;         /* its fastest speed over its mean one; after which share of its time that is */
     int slow;                        /* frames right before the tsume in which it is slow, but goes on */
     int tame;                        /* the same if they are enough for a tame; 0 if it has none */
