@@ -68,6 +68,10 @@ It takes an NVIDIA RTX card. Without one, with a file missing or damaged, or whi
 
 On trial there is a second way to clean it, NVIDIA's DLSS, which draws a smaller picture and makes a large one of it and of those before. It is not part of this repo and the viewer does without it. To have it, load NVIDIA's kit (github.com/NVIDIA/DLSS, version 310.9.16, whose license is to be read first) into a folder of its own, name that folder in the variable `DLSS_KIT`, and run `.\build.cmd`. Once DLSS is chosen, NVIDIA's driver asks their servers for newer versions of it, which the viewer cannot prevent; before that nothing of it is started. While nothing moves, our own gathering of samples is seen whichever way is chosen.
 
+## Saving a film
+
+A section can be saved as a video with its song, on the plain floor or on the ray-traced stage, in any size. A hidden run makes it, by a script of a few lines: [how](src/5_play/README.md#films). It lands in `screenshots\`, which git never takes along.
+
 ## Driving a dancer
 
 While the dance is stopped, or has not begun yet, you can choose one of the three and drive her over the stage, by the game's own in-town clips.

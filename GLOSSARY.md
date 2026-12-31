@@ -71,6 +71,10 @@ _Avoid_: Normal stage, test stage
 The concert hall with its set, screens and lamps, whose light is worked out ray by ray, and the dancers in it. F8 changes between it and the plain floor.
 _Avoid_: Hall for what is shown to others, new stage, MMD stage, render
 
+**Film**:
+A section with its song, saved as a video that is watched elsewhere.
+_Avoid_: Video alone, which is the rehearsal video; recording, render
+
 **Haze**:
 Thin, even mist in the air of the ray-traced stage, by which a beam of light is seen from the side.
 _Avoid_: Fog, smoke

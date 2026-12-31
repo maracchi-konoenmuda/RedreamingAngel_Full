@@ -23,6 +23,7 @@ static enum state state;
 static bool wanted;                        /* it is shown as soon as it is ready */
 static char why_not[REASON_ROOM];          /* empty, or why it could not be shown when it was asked for last */
 static bool to_say_cleaner;                /* F9 was pressed */
+static bool filming;                       /* F9 has to wait */
 static bool to_say;                        /* the window does not know that yet */
 static struct hall_set set;
 static HANDLE thread;
@@ -84,7 +85,7 @@ bool hall_shown(void) { return wanted && state == READY; }
 
 void hall_clean_otherwise(void)
 {
-    if (!wanted) return;
+    if (!wanted || filming) return;
     hall_draw_clean_by((hall_draw_cleaned_by() + 1) % DLSS_WAYS);
     to_say_cleaner = true;
 }
@@ -112,6 +113,16 @@ void hall_pass(struct window_size window, bool waits)
         notice_say(says, window);
         to_say = false;
     } else if (wanted && state != READY && !notice_words()) notice_say(L"The ray-traced stage is being read.", window);
+}
+
+/* A film has time for our own cleaning with many samples, which is the cleaner one: so it looks the same whatever F9 says. */
+void hall_for_film(bool is)
+{
+    static enum dlss_way chosen;           /* before the film, and again after it */
+    if (is) chosen = hall_draw_cleaned_by();
+    hall_draw_clean_by(is ? DLSS_NOT : chosen);
+    hall_draw_for_film(is);
+    filming = is;
 }
 
 void hall_write_down(void)

@@ -26,6 +26,7 @@ static const float3 HAZE_FROM = { -50, -4, -49 }, HAZE_TO = { 50, 32, 41 };    /
 
 enum { SAMPLES_A_PICTURE = 4 };            /* as many as the accepted design has while it plays */
 enum { FOLLOWED_A_PICTURE = 2 };           /* of these; one alone tells too little of what has changed, so that shadows trail behind */
+enum { FILM_TAKES = 4 };                   /* times as many of both for a film, which has time */
 enum { NUMBERS = 1 << 16 };                /* then they begin again; much larger ones would no longer be spread evenly in a float */
 /* What is further from the picture before than this shows something else, and takes nothing from it: another moment of the song, or another place of the camera. */
 static const float JUMP_IN_SONG = 0.5f;    /* beats; at 156 a minute a fifth of a second */
@@ -56,6 +57,7 @@ static struct { ID3D12Resource *glow[GLOW_PICTURES], *shown; UINT width, height;
 static struct hall_frame last;             /* what was seen in the picture before */
 static struct hall_stood *stood;           /* and where all but the dancers stood */
 static struct counted { UINT samples, numbers; } seen_by_eye, followed;    /* for each pixel; numbers: of the samples that the pictures before had, since the last one that began with nothing: so that one is always the same */
+static UINT times_as_many = 1;             /* samples in each picture: 1, or FILM_TAKES */
 static bool anew = true;                   /* the next picture takes nothing from the one before */
 
 static struct picture_size cleaned;        /* how large our own cleaning's pictures are */
@@ -219,10 +221,10 @@ static struct hall_frame counted_on(struct hall_frame frame, UINT samples, UINT 
 {
     frame.numbers_from = seen_by_eye.numbers;
     frame.first_sample = seen_by_eye.samples;
-    frame.samples = min(samples, MOST_SAMPLES - seen_by_eye.samples);
+    frame.samples = min(times_as_many * samples, MOST_SAMPLES - seen_by_eye.samples);
     frame.followed_from = followed.numbers;
     frame.first_followed = followed.samples;
-    frame.followed = min(frame.samples, followed_on);
+    frame.followed = min(frame.samples, times_as_many * followed_on);
     return frame;
 }
 
@@ -368,6 +370,7 @@ void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, con
 }
 
 void hall_draw_anew(void) { anew = true; }
+void hall_draw_for_film(bool is) { times_as_many = is ? FILM_TAKES : 1; }
 unsigned hall_draw_samples(void) { return seen_by_eye.samples; }
 
 void hall_draw_clean_by(enum dlss_way way) { asked_way = way; why_not[0] = 0; }

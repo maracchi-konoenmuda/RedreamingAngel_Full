@@ -52,8 +52,7 @@ void screenshot_about(const struct dance_text *text, double at, const struct cam
     _snwprintf_s(about, ABOUT_ROOM, _TRUNCATE, L"%s\n%s, frame %d\n%s\n%s\nCamera at %s\nLooks at %s", dance, time, dance_text_frame(at), section, bar, eye, target);
 }
 
-/* Makes an empty file under the first name that is still free. Gives back 0, or what Windows says is wrong. */
-static DWORD take_a_name(const wchar_t *folder, const struct dance_text *text, double at, wchar_t name[MAX_PATH], wchar_t path[MAX_PATH])
+DWORD screenshot_take_a_name(const wchar_t *folder, const struct dance_text *text, double at, const wchar_t *kind, wchar_t name[MAX_PATH], wchar_t path[MAX_PATH])
 {
     wchar_t dance[TEXT_ROOM], time[16], section[TEXT_ROOM], plain[MAX_PATH];
     dance_name(text, dance);
@@ -62,8 +61,8 @@ static DWORD take_a_name(const wchar_t *folder, const struct dance_text *text, d
     swprintf_s(plain, _countof(plain), L"%s %s %s", dance, time, section);
     for (wchar_t *c = plain; *c; c++) if (*c < L' ' || wcschr(L"<>:\"/\\|?*", *c)) *c = L'-';    /* Windows takes none of these in a name */
     for (int nth = 1; nth <= MOST_OF_A_NAME; nth++) {
-        if (nth == 1) swprintf_s(name, MAX_PATH, L"%s.png", plain);
-        else swprintf_s(name, MAX_PATH, L"%s (%d).png", plain, nth);
+        if (nth == 1) swprintf_s(name, MAX_PATH, L"%s.%s", plain, kind);
+        else swprintf_s(name, MAX_PATH, L"%s (%d).%s", plain, nth, kind);
         if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%s\\%s", folder, name) < 0) return ERROR_FILENAME_EXCED_RANGE;
         HANDLE file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
         if (file != INVALID_HANDLE_VALUE) { CloseHandle(file); return 0; }
@@ -82,7 +81,7 @@ bool screenshot_save(const wchar_t *folder, const struct dance_text *text, doubl
         wrong = GetLastError();
         _snwprintf_s(said, SAID_ROOM, _TRUNCATE, L"Not saved: the folder %s cannot be made", folder);
     } else {
-        wrong = take_a_name(folder, text, at, name, path);
+        wrong = screenshot_take_a_name(folder, text, at, L"png", name, path);
         if (!wrong) {
             HRESULT how = png_write(path, pixels, width, height, row_bytes);
             if (FAILED(how)) {

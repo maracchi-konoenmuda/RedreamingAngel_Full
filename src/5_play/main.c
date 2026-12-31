@@ -8,6 +8,7 @@
 #include "controls.h"
 #include "dance.h"
 #include "figure.h"
+#include "film.h"
 #include "floor.h"
 #include "glow.h"
 #include "gpu.h"
@@ -36,6 +37,7 @@
 enum { WINDOW_WIDTH = 1280, WINDOW_HEIGHT = 720 };    /* the shape of the video, and fits on any screen */
 enum { FRAME_DRAG_TIMER = 1 };
 enum { FAULT_LETTERS = 20, FAULT_EDGE = 14 };    /* pixels, on a screen of 96 dots per inch */
+enum { PICTURES_BEFORE_A_FILM = 8 };       /* twice as many as it takes until a jump is no longer seen */
 enum { MOST_WAITS = 3 };                   /* for the rehearsal video, for one picture. The second is for what the song went on by during the first, so its frame is
                                               nearly always there; a third for a computer that is busy. Then the moment waited for last is shown, or this could go on for ever */
 
@@ -239,6 +241,25 @@ static void wait_for_frame(HWND window, double *last)
     say_what_is_wrong(window);
 }
 
+/* Its first picture has no others before it to build on: so on the ray-traced stage light is gathered first, while the dance is stopped there. */
+static void begin_film(HWND window, const char *what)
+{
+    const struct window_size size = window_size_of(window);
+    film_begin(what, size.width, size.height);
+    wait_for_frame(window, NULL);
+    for (int i = 0; hall_shown() && i < PICTURES_BEFORE_A_FILM; i++) draw(size, NULL);
+    film_roll();
+}
+
+/* The next picture of a film, if one is being made. */
+static bool draw_for_film(struct window_size window)
+{
+    if (!film_runs() || !has_size(window)) return false;
+    draw_all(window, NULL);
+    gpu_end_unseen(film_take);
+    return true;
+}
+
 static void in_folder(const wchar_t *folder, const char *name, const wchar_t *kind, wchar_t path[MAX_PATH])
 {
     if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%s\\%hs.%s", folder, name, kind) < 0) report_stop("The path of %s is too long.", name);
@@ -259,7 +280,6 @@ static void run_hidden(HWND window, const wchar_t *folder)
         wait_for_frame(window, NULL);
         take_screenshot(window);
         switch (step) {
-        case SCRIPT_END: return;
         case SCRIPT_WRITE: write_down(window, moment); break;
         case SCRIPT_FEET: dance_write_feet(); break;
         case SCRIPT_SWING: dance_write_swing(); break;
@@ -274,6 +294,7 @@ static void run_hidden(HWND window, const wchar_t *folder)
         case SCRIPT_SHEET:
             if (!sheet_choose(name, text->dancer_count)) report_stop("\"sheet %s\": it needs \"off\", or how bright the ground is, who stands where and which side is seen, such as \"255 -2- behind\".", name);
             break;
+        case SCRIPT_FILM: begin_film(window, name); break;
         case SCRIPT_RECORD:
             in_folder(folder, name, L"raw", path);
             speaker_record(path);
@@ -284,8 +305,11 @@ static void run_hidden(HWND window, const wchar_t *folder)
             drawn = true;
             report_line("picture %s", name);
             break;
+        case SCRIPT_END:
+            if (!film_runs()) return;    /* a film is made to its end */
+            /* fall through */
         case SCRIPT_GO_ON:
-            if (drawn || draw(window_size_of(window), NULL)) times_picture();
+            if (draw_for_film(window_size_of(window)) || drawn || draw(window_size_of(window), NULL)) times_picture();
             drawn = false;
             if (rate != script_rate()) { rate = script_rate(); rate_began = moment; at_rate = 0; }
             controls_pass(1 / rate);
@@ -362,6 +386,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     text = dance_text_open(dance, why);
     if (!text) report_stop("The dance's text file: %s (%ls)", why, dance);    /* the path last, as it may be long */
     shutter_start(text, screenshots);
+    film_start(text, screenshots);
     controls_start(text);
     HWND window = open_window();
     gpu_start(window, report_hidden(), FLOOR_BACKGROUND);

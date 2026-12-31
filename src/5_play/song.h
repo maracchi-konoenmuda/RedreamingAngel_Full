@@ -27,5 +27,6 @@ void song_pass(double seconds);  /* so much time has passed: looks anew which mo
 double song_at(void);            /* that moment, in seconds; it stays the same until time passes again */
 enum song_state song_state(void);
 double song_length(void);        /* 0 without a song */
+const struct sound *song_sound(void);    /* all of it, until song_close; NULL without a song */
 
 void song_write_down(void);      /* what is heard right now, asked anew, and by which clock */

@@ -79,7 +79,7 @@ copy /y "%DLSS_KIT%\lib\Windows_x86_64\rel\nvngx_dlss*.dll" build\ >nul || exit 
 rem After a jump the review room works on several cores too: what swings is then worked out anew.
 cl %FLAGS% %KIT% /openmp /Ibuild\obj /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib windowscodecs.lib ^
-   mfplat.lib mfreadwrite.lib mfuuid.lib %KIT_LIBS% || exit /b 1
+   mfplat.lib mfreadwrite.lib mfuuid.lib strmiids.lib %KIT_LIBS% || exit /b 1
 
 cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\separate.pdb /Febuild\separate.exe src\0_separate\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO || exit /b 1
