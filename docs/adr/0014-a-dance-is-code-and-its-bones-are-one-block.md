@@ -4,7 +4,7 @@ What the three dance is written as code in C, and all their bones in all frames 
 
 ## The dance
 
-**What it is now.** A folder of C under `dances/`: `the_dance.c`, which says all from top to bottom, one file of wishes for each stretch, and `faces.c`, `look.c` and `sheet.c`. `build.cmd` makes one small library of them, which every program opens. A wrong name, a wrong kind of thing in a place or an option that a wish does not have is refused by the compiler. A program translated the text, with the owner's words between the lines, and held both against each other; the text is gone.
+**What it is now.** A folder of C under `dances/`: `the_dance.c`, which says all from top to bottom, one file of wishes for each stretch, and `faces.c`, `look.c` and `sheet.c`. `build.cmd` makes one small library of them, which every program opens. A wrong name, a wrong kind of thing in a place, an option that a wish does not have or that stands there twice, and a number that cannot be right are refused by the compiler; what only a program finds, [`dances/README.md`](../../dances/README.md) says. A program translated the text, with the owner's words between the lines, and held both against each other; the text is gone.
 
 **What stays text, and why.**
 
@@ -20,7 +20,16 @@ What the three dance is written as code in C, and all their bones in all frames 
 
 **One block.** All bones of a dancer in all frames lie side by side ([`danced.h`](../../src/shared/danced.h)), with where they are in the room. One launch on the card works that out for all dancers, outfits and frames before the first line. Each kind of wish takes a pose from there, and a line has room only for the bones that it changes, some ten of 200 to 300. A dense dance, 2,846 lines over the whole song, takes 8.0 s to change where it took 13.1.
 
-**What the trial got wrong.** It let products of matrices carry the places of the bones. In Chorus 1 one single number came out otherwise, by 9e-10 mm, and every test passed. On a made-up dance of 2,846 lines it grew to 2.66 mm and 0.82 degrees: each line works on what the one above it made, and `steady`, which looks for its way step by step, makes a last digit larger each time. So turns go on being combined as quaternions, the turn carries the place by the same sums as before, and the matrix is made from that. The dance is bit for bit that of before: Chorus 1, made from the code, is the same in all nine files, and so is the dense dance in all six of its dances.
+**What the trial got wrong.** It let products of matrices carry the places of the bones. In Chorus 1 one single number came out otherwise, by 9e-10 mm, and every test passed. On a made-up dance of 2,846 lines it grew to 2.66 mm and 0.82 degrees: each line works on what the one above it made, and `steady`, which looks for its way step by step, makes a last digit larger each time. Once `weigh.exe` had given that result its weight, it was 464 mm and 36.5 degrees, at Eldreda's left toes about frame 4150. So turns go on being combined as quaternions, the turn carries the place by the same sums as before, and the matrix is made from that. The dance is bit for bit that of before: Chorus 1, made from the code, is the same in all nine files, and so is the dense dance in all six of its dances.
+
+**The test at 99.5 %.** The owner asked for a "P-test with greater than 99.5 % confidence". `same.exe` makes it, twice for places and twice for turns: a t-test, and one without any distribution, which needs 528 samples, a sample being the largest difference of a dancer in 30 frames. What it says of the dance as it is worked out now, against that of before:
+
+| | Samples | t-test | Without any distribution | It says |
+|---|---|---|---|---|
+| Chorus 1 alone | 300 | passes, p below 0.005 | too few: at most 1.75 % of all pieces lie above the bound, and 1 % may | it cannot be said with that confidence |
+| The dense dance of 2,846 wishes, the whole song | 2,292 | passes, p below 0.005 | passes: at most 0.23 % | the same, all four tests pass |
+
+In both, every number is the same bit by bit: 22,435,630 in Chorus 1 and 173,834,360 in the dense dance. That says more than any test at 99.5 %, which is why bit by bit is what is asked for.
 
 What was learned: **a proof needs a dance that is dense in lines.** One section alone is too thin, however good its numbers are. If the owner accepts such a difference for sections that are not accepted yet, matrices can carry the places there. That is theirs to say.
 
