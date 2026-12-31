@@ -5,6 +5,7 @@
 #include "afresh.h"
 #include "bytes.h"
 #include "free_frames.h"
+#include "text_code.h"
 #include "written_lines.h"
 #include <windows.h>
 #include <stdio.h>
@@ -30,7 +31,7 @@ static bool write_text(const struct afresh *f, const wchar_t *folder, const stru
     if (!CreateDirectoryW(folder, NULL)) return refuse(why, "%ls cannot be made (error %lu).", folder, GetLastError());
     if (!CopyFileW(w->dance, path, TRUE)) return refuse(why, "%ls cannot be copied (error %lu).", w->dance, GetLastError());
     SetFileAttributesW(path, FILE_ATTRIBUTE_NORMAL);
-    if (!keep_faces(path, w->dance, why) || !before_lines(&f->pieces, BEFORE_MAKING, lines, LINES, why)) return false;
+    if (!text_goes_along(w->dance, L"faces", path, why) || !before_lines(&f->pieces, BEFORE_MAKING, lines, LINES, why)) return false;
     for (int i = 0; i < f->pieces.count; i++) if (!written_put(path, f->pieces.of[i].frames, WRITES_MADE | WRITES_CHANGED | WRITES_CHANGED_BY, "", why)) return false;
     return written_put(path, (struct frames){ 0, -1 }, 0, lines, why);
 }

@@ -1,5 +1,5 @@
-/* look_text.h: the text that says what is done with the colors of the clothes: what is never touched, and what is mended.
- * In:     the text beside the dance's own, called the same but for its ending .look; its remarks explain its words
+/* look_text.h: what a dance says of the colors of its clothes: what is never touched, and what is mended.
+ * In:     its look.c, by the library that was made of it; or a text, line by line, as a trial's. README.md explains the words
  * Out:    its lines, or in plain words what is wrong in it
  * Test:   tests/9_clean/test_clean.c */
 #pragma once

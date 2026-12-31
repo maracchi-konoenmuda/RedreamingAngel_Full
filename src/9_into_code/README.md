@@ -13,6 +13,15 @@ This is a trial for ticket #122: a stretch of Chorus 1 stands in code, all else 
 
 `--same` is how to know that nothing was lost: it holds each change against the one in the same place, in all that the kinds go by.
 
+## The texts beside the dance's own
+
+      build\tools\into_code.exe --faces dances\<name>.faces --into dances\<name>\faces.c [--dance <text of the dance>]
+      build\tools\into_code.exe --faces dances\<name>.faces --same dances\<name>\faces.c [--dance <text of the dance>]
+
+So do `--look`, `--sheet` and `--clothes`. The first writes the text as code: every line a call, every remark where it stood, and at the top each dancer, face, shape and texture that the text names, with a type of its own. The second opens both and holds against each other all that is read of them, byte by byte; `build.cmd` has to compile the code in between. Then the text goes: a dance that has both is refused.
+
+The code of a dance's faces lies in the dance's folder, that of an outfit in `outfits/`. All `.c` files of a folder become one library. What each word says stands with the step that reads it: [faces](../4_join/README.md), [look](../9_clean/README.md), [sheet](../9_sheet/README.md), [clothes](../0_dress/README.md).
+
 ## How a wish is written
 
     turn(ELDREDA, RIGHT_ARM, frames(2953, 3003), about(LEFT, 14), ease(15, 29));
@@ -47,3 +56,5 @@ What each means stands in [`src/2_change/`](../2_change/README.md). The words th
 |---|---|
 | `into_code.c` | the command: writes the code, the names and the text, and compares two texts |
 | `as_call.c` | one line as one call |
+| `other_texts.c` | the same for faces, look, sheet and clothes: writes the code, and says whether two say the same |
+| `line_as_call.c` | one line of these as one call, by a table for each of the four, and the names that such calls use |

@@ -22,6 +22,9 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `dance_code.c` | takes the changes that stand in code into the text, where a line `code` names their file, and finds the library that was made of it |
 | `dance_words.h` | the words in which such code is written: `turn(...)`, `place(...)` and what they are told. Only the files in `dances/` include it |
 | `dance_call.h` | a call as it goes from that library to the program: both sides are compiled with it |
+| `text_code.c` | faces, look, sheet and clothes that stand in code: where they lie, and each call handed on as the line that it stands for, so that only the reader of each knows its rules |
+| `faces_words.h`, `look_words.h`, `sheet_words.h`, `clothes_words.h`, `text_words.h` | the words in which these are written; what each says stands in the README of the step that reads it. The last is what the four have in common. Only the files in `dances/` and `outfits/` include them |
+| `text_call.h` | such a call as it goes from the library to the program: both sides are compiled with it |
 | `dance_hangs.c` | the lines of a dance's text that say what hangs on a dancer, how softly, and when it sways as in a clip |
 | `dance_moves.c` | reads what that text says of the moves: from which key pose to which, by which lead, and what the key pose tells |
 | `dance_count.c` | tells section, bar, beat and frame of a moment |
@@ -50,7 +53,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `touch.h` | where the middle of a palm is, when a hand is where a line `reach` has it, and which way is out there |
 | `skeleton.c` | anybody's bones in doubles, by names that are the same for everybody |
 | `exact.h` | places and turns in doubles |
-| `keep.c` | writes a dance with a section that goes otherwise, and a dance's text that names it; the text of its faces goes along |
+| `keep.c` | writes a dance with a section that goes otherwise, and a dance's text that names it; its faces go along |
 | `result.c` | which frames are asked for, the folder of its own that a result goes into, and the texts beside the dance's own |
 | `anew.c` | what the steps share that work out some of a dance's section anew: takes the command, opens the dancers with their dances, and writes the dance with all that goes along |
 | `free_frames.c` | which frames may be made anew, and which are accepted |

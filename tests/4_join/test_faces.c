@@ -5,6 +5,7 @@
 #define PROGRAM "join"
 #define MORE_SHAPES "Fac_Mth_L_Up", "Fac_Mth_L_Out", "Fac_Ebr_L_Angry", "Fac_Ebr_L_Up", "Fac_Eye_Close", "Fac_Eye_L_Wink", "Fac_Eye_R_Wink", "Fac_Eye_L_Lowlid", "Fac_Mth_Aa"
 #include "with_sections.h"
+#include "../shared/compiled_code.h"
 
 enum { SMILES, UP, WIDE, ANGRY, BROWS_UP, CLOSED, WINK_L, WINK_R, LOWLID, AA, SHAPE_COUNT };
 
@@ -208,6 +209,33 @@ static void only_where_it_is_asked_for(void)
     check(is(ELDREDA, 300, UP, 0.05), "as they were");
 }
 
+/* The same faces as code in the dance's folder, as into_code.exe writes them. */
+#define IN_CODE HERE_NARROW "\\dance"
+static void as_code(void)
+{
+    const char *const TEXT = GLOBAL "made proud Shy mouth Happy eyes Happy\npart 0-749\nwords 0.5\ndancer Eldreda\ncomes 20\nface 0 Shy\nface @200 Happy\nface 300.5 proud\nblink 100 400\nshut 500-520 5 10 20\n" OTHERS;
+    check(put_faces(TEXT, ALL_OF_IT, "as-text") == 0, "faces come from a text");
+    struct result by_text = now;
+    now = (struct result){ 0 };
+    CreateDirectoryW(L"" HERE_NARROW "\\dance", NULL);
+    check(system("build\\tools\\into_code.exe --faces " HERE_NARROW "\\dance.faces --into " IN_CODE "\\faces.c --dance " HERE_NARROW "\\dance.txt >nul") == 0 && compile_folder(IN_CODE) == 0, "and can be written as code");
+    check(run_on("dance.txt", "", ALL_OF_IT, "both") != 0 && strstr(said, "are both there"), "with both there nobody can say which counts");
+    DeleteFileW(L"" HERE_NARROW "\\dance.faces");
+    check(run_on("dance.txt", "", ALL_OF_IT, "as-code") == 0 && strstr(said, "dance\\faces.c"), "then they come from the code");
+    now = carried("as-code");
+    for (int who = 0; who < THREE; who++) check(same_bytes(by_text.dances[who][0], now.dances[who][0]), "and are the same, byte by byte");
+    free_result(&now);
+
+    struct bytes code = read_bytes("out\\as-code\\dance", "faces.c"), library = read_bytes("out\\as-code\\dance", "the_dance.dll");
+    check(code.at && library.at, "the code goes along with the dance, and so does its library");
+    free(code.at); free(library.at);
+    system("rmdir /s /q " IN_CODE);
+    check(run_on("out\\as-code\\dance.txt", "", ALL_OF_IT, "again-as-code") == 0 && strstr(said, "as-code\\dance\\faces.c"), "so the faces of a made dance can be made again when the code is gone or another one");
+    now = carried("again-as-code");
+    check(same_bytes(by_text.dances[ELDREDA][0], now.dances[ELDREDA][0]), "and are the same once more");
+    free_result(&by_text);
+}
+
 static void what_is_accepted_stays(void)
 {
     write_text_with("section 1-2 open One\nsection 3-4 accepted Two\nsection 5-6 open Three\n", "");
@@ -250,6 +278,7 @@ int main(void)
     one_part_and_the_next();
     eyes_aside();
     only_where_it_is_asked_for();
+    as_code();
     what_is_accepted_stays();
     what_is_refused();
     printf("%d passed, %d failed\n", passed, failed);

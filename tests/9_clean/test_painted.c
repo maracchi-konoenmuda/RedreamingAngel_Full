@@ -4,6 +4,7 @@
 #define HERE L"build\\tests\\painted_cloth"
 #define FOLDER "build\\tests\\painted_cloth"
 #include "made_up_cloth.h"
+#include "../shared/compiled_code.h"
 
 /* ---- Pictures that came back ---- */
 
@@ -210,22 +211,23 @@ static void of_asking(void)
     check(clean("texture made_up_cloth\nmend along all  x\n", "--ask") != 0 && strstr(said, "nothing to ask for"), "and nothing if no line wants it");
 }
 
-/* A program with a folder dances\ of its own beside it, and another dance's text elsewhere that knows nothing of what is closed there. */
+/* A program with a folder dances\ of its own beside it, with the code of a dance in it, and another dance's text elsewhere that knows nothing of what is closed there. */
 static void of_what_is_closed(void)
 {
-    static const char CLOSED[] = "texture worn_by_nobody\nleave all  not in this dance\ntexture made_up_cloth\nleave 60 130 10 10  closed\n", TRIAL[] = "texture made_up_cloth\npainted 40 120 60 40 trial  x\n";
-    static const wchar_t *const FOLDERS[] = { HERE L"\\program", HERE L"\\program\\build", HERE L"\\program\\build\\tools", HERE L"\\program\\dances" };
+    static const char CLOSED[] = "#include \"look_words.h\"\nstatic const struct texture NOBODYS = { \"worn_by_nobody\" }, CLOTH = { \"made_up_cloth\" };\nTHE_LOOK\n{\n    texture(NOBODYS); leave(ALL, \"not in this dance\");\n    texture(CLOTH); leave(area(60, 130, 10, 10), \"closed\");\n}\n", TRIAL[] = "texture made_up_cloth\npainted 40 120 60 40 trial  x\n";
+    static const wchar_t *const FOLDERS[] = { HERE L"\\program", HERE L"\\program\\build", HERE L"\\program\\build\\tools", HERE L"\\program\\dances", HERE L"\\program\\dances\\closed", HERE L"\\program\\dances\\without" };
     for (int i = 0; i < _countof(FOLDERS); i++) CreateDirectoryW(FOLDERS[i], NULL);
     const bool there = CopyFileW(L"build\\tools\\clean.exe", HERE L"\\program\\build\\tools\\clean.exe", FALSE);
     CopyFileW(L"build\\card.dll", HERE L"\\program\\build\\tools\\card.dll", FALSE);    /* without it C does the work */
-    write_file(HERE L"\\program\\dances", L"closed.look", CLOSED, sizeof CLOSED - 1);
+    write_file(HERE L"\\program\\dances\\closed", L"look.c", CLOSED, sizeof CLOSED - 1);
+    check(compile_folder(FOLDER "\\program\\dances\\closed") == 0, "the look of a dance compiles");
     write_file(HERE, L"dance.look", TRIAL, sizeof TRIAL - 1);
     forget(L"trial");
     check(there && system("\"" FOLDER "\\program\\build\\tools\\clean.exe --ask --dance " FOLDER "\\dance.txt --data " FOLDER " >" FOLDER "\\said.txt 2>&1\"") == 0, "another dance's text can be asked for");
     rgba *picture = open_asked(HERE L"\\trial\\cloth.png");
     bool covered = picture != NULL;
     for (int y = 0; picture && y < 40; y++) for (int x = 0; x < 60; x++) covered &= (picture[y * ASKED_SIDE + x][0] == COVERED_GREY) == is_in(&NOT_THIS, x + 40, y + 120);
-    check(covered, "what the text in dances leaves alone is covered there too, and nothing else");
+    check(covered, "what a dance in dances leaves alone is covered there too, and nothing else");
     free(picture);
 }
 

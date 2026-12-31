@@ -1,5 +1,5 @@
 /* sheet.c: makes the reference sheet of the dancers in layers: the backdrop, each figure from the front, the side and behind, and all lettering.
- * In:     the dance's text; the text .sheet beside it; the characters' files; the review room, which draws the figures
+ * In:     the dance's text and its sheet.c; the characters' files; the review room, which draws the figures
  * Out:    for each outfit a folder with sheet.svg, its layers as .png, and all of them laid over each other
  * Test:   tests/9_sheet/test_sheet.c */
 #include "bytes.h"
@@ -9,6 +9,7 @@
 #include "colors_file.h"
 #include "memory.h"
 #include "place.h"
+#include "text_code.h"
 #include "unpack.h"
 #include <windows.h>
 #include <locale.h>
@@ -144,9 +145,9 @@ int wmain(int count, wchar_t **word)
     const struct dance_text *text = right ? dance_text_open(dance, why) : NULL;
     const struct sheet_text *words = NULL;
     if (text) {
-        if (asked.sheet) wcscpy_s(sheet, _countof(sheet), asked.sheet); else result_beside(sheet, dance, L".sheet");
-        words = sheet_text_open(sheet, text, because);
-        if (!words) refuse(why, "%ls: %s", sheet, because);
+        if (asked.sheet) wcscpy_s(sheet, _countof(sheet), asked.sheet); else right = text_beside(dance, L"sheet", sheet, why);
+        words = right ? sheet_text_open(sheet, text, because) : NULL;
+        if (right && !words) refuse(why, "%ls: %s", sheet, because);
     }
     right = words && make_all(&asked, words, text, &(struct rows_from){ .dance = dance, .data = data }, why);
     if (!right) printf("%s\n", why);

@@ -5,6 +5,7 @@
 #include "as_call.h"
 #include "bytes.h"
 #include "dance_code.h"
+#include "other_texts.h"
 #include "place.h"
 #include "result.h"
 #include <windows.h>
@@ -175,7 +176,9 @@ int wmain(int count, wchar_t **word)
     wchar_t own[MAX_PATH];
     char why[REASON_ROOM];
     bool right = true;
+    int ends_with;
     setlocale(LC_CTYPE, ".UTF8");
+    if (other_texts_asked(count, word, &ends_with)) return ends_with;
     for (int i = 1; i < count && right; i++) {
         const wchar_t **option = !wcscmp(word[i], L"--dance") ? &w.dance : !wcscmp(word[i], L"--lines") ? &w.lines : !wcscmp(word[i], L"--into") ? &w.into : !wcscmp(word[i], L"--text") ? &w.text : !wcscmp(word[i], L"--same") ? &w.same : NULL;
         if (option) { if (i + 1 < count) *option = word[++i]; else right = false; }
@@ -186,6 +189,7 @@ int wmain(int count, wchar_t **word)
         printf("into_code --lines <first>-<last> --into <file.c> [--text <file>] [--dance <file>]: writes these lines of the dance's text as code, and with --text the dance's text that names it instead of them\n"
                "into_code --names --into <file.h> [--dance <file>]: writes the names of the dancers for such code\n"
                "into_code --same <file> [--dance <file>]: says whether that text asks for the same changes\n");
+        other_texts_help();
         return 1;
     }
     if (!w.dance && !place_of_dance(own, why)) { printf("%s\n", why); return 1; }

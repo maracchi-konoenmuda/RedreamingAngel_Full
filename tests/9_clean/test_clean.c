@@ -4,6 +4,7 @@
 #define HERE L"build\\tests\\clean"
 #define FOLDER "build\\tests\\clean"
 #include "made_up_cloth.h"
+#include "../shared/compiled_code.h"
 
 /* ---- What is mended, and what stays ---- */
 
@@ -89,7 +90,8 @@ static void of_the_survey(void)
     check(cloth > 0 && grey > 0 && cloth + grey == high * high && different > 0 && different < cloth / 4, "that shows cloth, and grey for all that is never touched");
     free(close_up);
     forget(L"mended");
-    check(clean("", "--look " FOLDER "\\survey\\survey.look --into " FOLDER "\\mended") == 0 && open_mended(HERE L"\\mended\\made_up_cloth.colors") && changed_on(&PANEL) > 40, "its lines can be carried out as they are");
+    check(compile_folder(FOLDER "\\survey") == 0, "what it writes for the dance's look.c compiles");
+    check(clean("", "--look " FOLDER "\\survey\\look.c --into " FOLDER "\\mended") == 0 && open_mended(HERE L"\\mended\\made_up_cloth.colors") && changed_on(&PANEL) > 40, "and its calls can be carried out as they are");
 }
 
 /* ---- Trials, and places that are used twice ---- */

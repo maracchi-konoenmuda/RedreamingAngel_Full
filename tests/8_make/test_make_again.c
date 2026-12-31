@@ -8,6 +8,7 @@
 #define PROGRAM "change"
 #include "../3_clear/clothes.h"
 #include "../2_change/made_up_moves.h"
+#include "../shared/compiled_code.h"
 
 #define MAKE "make"
 #define TURNS "change 300-400 Eldreda chest turn 8\n"
@@ -165,6 +166,16 @@ static void with_faces(void)
     check(track_at(&turned.dances[ELDREDA][0], 3, 1, 300) && !track_at(&as_it_was.dances[ELDREDA][0], 3, 1, 300), "they have a face that they had not");
     check(same_all(&is, &turned), "with faces too it is the same again");
     free_result(&is);
+    CreateDirectoryW(L"" HERE_NARROW "\\dance", NULL);
+    check(system("build\\tools\\into_code.exe --faces " HERE_NARROW "\\dance.faces --into " HERE_NARROW "\\dance\\faces.c --dance " HERE_NARROW "\\dance.txt >nul") == 0 && compile_folder(HERE_NARROW "\\dance") == 0, "the faces can stand in code");
+    DeleteFileW(L"build\\tests\\again\\dance.faces");
+    is = once("better-than-read 0-900\n" TURNS, "Two", "faces-in-code");
+    check(same_all(&is, &turned) && GetFileAttributesA(HERE_NARROW "\\out\\faces-in-code\\dance\\faces.c") != INVALID_FILE_ATTRIBUTES, "which goes through all steps, and gives the same");
+    free_result(&is);
+    is = again("faces-in-code", "Two", "faces-in-code-again");
+    check(same_all(&is, &turned), "also from the dance that was made");
+    free_result(&is);
+    system("rmdir /s /q " HERE_NARROW "\\dance");
     put_line("out\\faces", "change 300-400", NULL);
     more_text = "";
     system("copy /y " HERE_NARROW "\\out\\faces\\dance.txt " HERE_NARROW "\\out\\faces\\back.txt >nul");

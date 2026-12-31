@@ -1,6 +1,6 @@
 /* survey_page.c: writes down what the survey found, so that it can be looked at.
  * In:     the places, the worst first
- * Out:    survey.html, survey.txt, survey.look and a picture of each place in a folder: left as it is, right as the card alone would make it
+ * Out:    survey.html, survey.txt, look.c and a picture of each place in a folder: left as it is, right as the card alone would make it
  * Test:   tests/9_clean/test_clean.c */
 #include "survey.h"
 #include "bytes.h"
@@ -36,24 +36,40 @@ static const char HEAD[] =
     "<style>body{font:16px/1.5 'Segoe UI',sans-serif;max-width:1560px;margin:2em auto;padding:0 1em;color:#1c1c1c;background:#f6f6f4}"
     "figure{margin:0 0 3em}img{width:100%;image-rendering:pixelated;border:1px solid #ccc}figcaption b{font-size:1.25em}small{color:#555}</style>\n";
 
-/* The places as lines for the text of the look: whoever has said which are faults only copies these. */
+/* A texture's name as names stand in code: large letters, and _ for all that no name in C may have. */
+static void name_in_look(const char *name, char to[NAME_ROOM + 1])
+{
+    size_t n = 0;
+    if (*name >= '0' && *name <= '9') to[n++] = '_';
+    for (; *name && n < NAME_ROOM; name++) to[n++] = *name >= 'a' && *name <= 'z' ? (char)(*name - 'a' + 'A') : (*name >= 'A' && *name <= 'Z') || (*name >= '0' && *name <= '9') ? *name : '_';
+    to[n] = 0;
+}
+
+/* The places as calls for the dance's look.c: whoever has said which are faults only copies these. */
 static bool write_lines(const struct survey *s, const struct wardrobe *w, const wchar_t *folder, char *why)
 {
-    struct bytes lines = { 0 };
+    struct bytes names = { 0 }, lines = { 0 };
     wchar_t path[PATH_ROOM];
-    bytes_say(&lines, "# The places of the survey as lines for the text .look beside the dance's own: copy there those that are faults.\n");
+    char texture[NAME_ROOM + 1];
+    bytes_say(&names, "/* The places of the survey as calls for look.c in the dance's folder: copy there those that are faults, and the name of a texture that is not declared there yet. */\n#include \"look_words.h\"\n\n");
     for (int g = 0; g < w->count; g++) {
         bool named = false;
         for (int i = 0; i < s->count; i++) {
             const struct found_place *p = &s->places[i];
             if (p->garment != g) continue;
-            if (!named) bytes_say(&lines, "texture %s\n", w->garments[g].name);
+            name_in_look(w->garments[g].name, texture);
+            if (!named) bytes_say(&names, "static const struct texture %s = { \"%s\" };\n", texture, w->garments[g].name);
+            if (!named) bytes_say(&lines, "    texture(%s);\n", texture);
             named = true;
-            bytes_say(&lines, "mend %s %d %d %d %d  %s, place %d of the survey\n", p->worst == FAULT_STAIRS ? "along" : "even", p->x, p->y, WINDOW, WINDOW, FAULT_WORDS[p->worst], i + 1);
+            bytes_say(&lines, "    mend(%s, area(%d, %d, %d, %d), \"%s, place %d of the survey\");\n", p->worst == FAULT_STAIRS ? "ALONG" : "EVEN", p->x, p->y, WINDOW, WINDOW, FAULT_WORDS[p->worst], i + 1);
         }
     }
-    swprintf_s(path, _countof(path), L"%s\\survey.look", folder);
-    const bool right = bytes_keep_text(&lines, path, why);
+    bytes_say(&names, "\nTHE_LOOK\n{\n");
+    if (!bytes_put(&names, lines.all, lines.size)) stop_for_memory();
+    bytes_say(&names, "}\n");
+    swprintf_s(path, _countof(path), L"%s\\look.c", folder);
+    const bool right = bytes_keep_text(&names, path, why);
+    bytes_free(&names);
     bytes_free(&lines);
     return right;
 }
