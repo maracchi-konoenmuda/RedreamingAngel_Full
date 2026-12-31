@@ -153,7 +153,7 @@ Whoever writes a wish writes it as it comes, and `--tidy` lays all of them in co
 - Only a wish that is one line within the braces is touched. Remarks, empty lines, and whatever goes over several lines stay byte for byte.
 - Nothing but blanks changes, and none in quotes or remarks. The program holds both against each other before it writes, and refuses otherwise.
 - A file that is tidy is not written. One that is laid in columns anew is newer than its library then, and has to be compiled again.
-- `--check` writes nothing, names each file that is not tidy, and ends with 1 if there is one.
+- `--check` writes nothing, names each file that is not tidy, and ends with 1 if there is one. `tests/test_dance_is_tidy.sh` asks so of every dance in `dances/`.
 
 ## How it is compiled
 
