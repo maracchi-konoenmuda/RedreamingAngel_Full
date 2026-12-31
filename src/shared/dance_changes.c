@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const char CHANGE[] = "change", SHAPE[] = "shape", FOR_ALL[] = "all";
+static const char CHANGE[] = "change", OWNER_ASKED[] = "owner-asked", SHAPE[] = "shape", FOR_ALL[] = "all";
 static const double MOST_BY = 3;                      /* times as much as is written; more is surely a slip of the pen */
 
 static const struct { const char *word; unsigned parts; } PARTS_SAID[] = {
@@ -48,10 +48,24 @@ static const char *take_shape(struct dance_text *t, const char *said)
     return NULL;
 }
 
+/* owner-asked 5120-5175 all body the way into the next section */
+static const char *take_asked(struct dance_text *t, const char *said, int line)
+{
+    struct asked_text *a = &t->asked[t->asked_count];
+    if (t->asked_count == MOST_ASKED_FOR) return too_many("lines owner-asked", MOST_ASKED_FOR);
+    if (strlen(said) >= CHANGE_ROOM) return "this is too long; 255 letters are the most.";
+    *a = (struct asked_text){ .line = line };
+    strcpy_s(a->said, CHANGE_ROOM, said);
+    for (char *tab = a->said; (tab = strchr(tab, '\t')) != NULL;) *tab = ' ';
+    t->asked_count++;
+    return NULL;
+}
+
 bool dance_changes_take(struct dance_text *t, const char *word, const char *said, int line, const char **fault)
 {
     *fault = NULL;
     if (!strcmp(word, SHAPE)) { *fault = take_shape(t, said); return true; }
+    if (!strcmp(word, OWNER_ASKED)) { *fault = take_asked(t, said, line); return true; }
     if (strcmp(word, CHANGE)) return false;
     if (!*said) *fault = "nothing stands after this word.";
     else if (t->change_count == MOST_CHANGES) *fault = too_many("changes", MOST_CHANGES);
@@ -197,11 +211,29 @@ static const char *settle(const struct dance_text *t, struct change_text *c)
     return *(at + strspn(at, " ")) ? SAYS : NULL;
 }
 
+static const char *settle_asked(const struct dance_text *t, struct asked_text *a)
+{
+    static const char SAYS[] = "owner-asked needs when, who, which part, and in a few words what was asked, as in: owner-asked 5120-5175 all body the way into the next section; when, who and part are said as in a change";
+    const char *at = a->said;
+    char word[CHANGE_ROOM];
+    bool quoted;
+    int move;
+    if (!dance_changes_when(t, &at, &a->frames, &move) || !next_word(&at, word, sizeof word, &quoted) || !who_is_it(t, word, &a->who)
+        || !next_word(&at, word, sizeof word, &quoted) || !which_part(word, &a->parts)) return SAYS;
+    at += strspn(at, " ");
+    if (!*at) return SAYS;
+    return strncpy_s(a->what, sizeof a->what, at, _TRUNCATE) ? "this is too long; 127 letters for what was asked are the most." : NULL;
+}
+
 bool dance_changes_settle(struct dance_text *t, char why[REASON_ROOM])
 {
     for (int i = 0; i < t->change_count; i++) {
         const char *fault = settle(t, &t->changes[i]);
         if (fault) return refuse(why, "line %d: %s", t->changes[i].line, fault);
+    }
+    for (int i = 0; i < t->asked_count; i++) {
+        const char *fault = settle_asked(t, &t->asked[i]);
+        if (fault) return refuse(why, "line %d: %s", t->asked[i].line, fault);
     }
     return true;
 }

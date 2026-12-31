@@ -95,6 +95,15 @@ struct change_text {
     int comes, goes, about;          /* in how many frames; and the frame that it goes by, ABOUT_KEY or ABOUT_BEFORE. NOT_SAID if it is not said */
     char said[CHANGE_ROOM];          /* the line as it stands */
 };
+/* Where our dance is not to go by the video, as the owner asked for something else: only the check asks for it, src/6_check, so that it tells such places apart. */
+enum { MOST_ASKED_FOR = 256 };
+struct asked_text {
+    int line;
+    struct frames frames;            /* as they are said, or those of the move */
+    unsigned who, parts;             /* as in a change */
+    char what[128];                  /* in the words of the text */
+    char said[CHANGE_ROOM];
+};
 enum { MOST_SHAPES = 64 };
 struct shape_text { char name[TEXT_ROOM], words[CHANGE_ROOM]; };                      /* of a hand, by a name of its own: what the words mean only src/2_change knows */
 /* What the programs themselves say of frames that they have made, src/shared/written_lines.h. */
@@ -123,6 +132,7 @@ struct dance_text {
     wchar_t movement[FILE_ROOM];         /* the folder of the movement as it is, <dancer>.motion of each */
     wchar_t stretches[FILE_ROOM];        /* the stretches in which it goes onto each one's own bones; empty: it is one */
     wchar_t hands_read[FILE_ROOM];       /* the hands of the dancers as src/1_hands read them from the video; empty if it is not said */
+    wchar_t maps[FILE_ROOM];             /* the list that says where the depth and facing maps of the video lie, src/shared/maps_file.h; empty if it is not said */
     wchar_t clean_colors[FILE_ROOM];     /* the folder of the clothes' colors that src/9_clean cleaned; empty: all are the game's own */
     double studio_larger, studio_x, studio_z;    /* how the studio's floor lies on our stage: so many times as large, and its middle there, m. 0 if it is not said */
     int lost_count, foot_count, reach_count, elsewhere_count;
@@ -151,6 +161,9 @@ struct dance_text {
     struct change_text changes[MOST_CHANGES];
     int shape_count;
     struct shape_text shapes[MOST_SHAPES];
+
+    int asked_count;                         /* only for src/6_check */
+    struct asked_text asked[MOST_ASKED_FOR];
 
     /* Which frames may be made anew, beside those of sections that are not accepted: */
     int open_again_count;

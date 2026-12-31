@@ -27,9 +27,13 @@ struct laid {
     double *shoe_x[SIDES], *shoe_z[SIDES];    /* m; where the ball of the foot is, if it stands on the floor, by the picture alone */
     double *further[SIDES];              /* m; so much further away the shoe is than the reading has it. While the foot does not stand, between before and after; 0 if it never does */
     double *faces;                       /* degrees; which way the face looks, seen from above, by both eyes, as view_faces. NULL if the reading has no eyes */
+    struct vec *palms[SIDES];            /* the way out of each palm, 1 long. NULL if the reading has not the roots of the fingers */
     struct lengths lengths;
 };
 
 /* floor_x, floor_z: where the middle of the toes is by the picture alone; stands: whether the foot does. Each for both feet, picture by picture. */
 void laid_take(const struct seen *seen, const struct studio *studio, const struct camera_moves *moves, double *const floor_x[SIDES], double *const floor_z[SIDES], bool *const stands[SIDES], struct laid *laid);
 void laid_free(struct laid *laid);
+
+/* The way out of a palm by the wrist and the roots of index and little finger; on our axes and the studio's. On a camera's, of which one points the other way, it is the way into it. */
+struct vec palm_out(struct vec wrist, struct vec index, struct vec little, int side);

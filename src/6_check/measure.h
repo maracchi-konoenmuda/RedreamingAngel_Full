@@ -17,6 +17,7 @@ struct measured {
     float *face_up;                  /* degrees; how far her head is tipped back, 0 is level */
     float *eyes_aside;               /* degrees; how far her eyes are turned in her head from how she was built, to her left. NULL if she has none */
     float *closed[SIDES];            /* degrees; how far the four fingers of each hand are bent at root and middle together, in the mean: 0 is flat, a fist some 170. NULL if they have not all joints */
+    struct vector *palms[SIDES];     /* the way out of each palm, 1 long, on the stage, by the wrist and the roots of index and little finger. NULL if she has not all of these */
     float *arms[SIDES];              /* m; how deep each forearm with its hand is in her clothes or body. NULL if there is no such arm, or nothing it could be in */
 };
 
