@@ -32,6 +32,8 @@ enum told_word {
     TOLD_KEPT_OFF,                                                   /* said: settings; more: a bone; numbers 0 to 7: from, to, how thick at each */
     TOLD_GOES_TOGETHER, TOLD_TURNS_AT_MOST,                          /* said: settings or bones; number 0 */
     TOLD_STILL_AS_TEXT,                                              /* said: a file beside the code whose lines are no code yet */
+    TOLD_MAPS,                                                       /* said */
+    TOLD_OWNER_ASKED,                                                /* who: some of them; said: which parts; more: what was asked; first, last */
     TOLD_WORDS
 };
 

@@ -115,11 +115,28 @@ static const char *take_text(const struct reading_code *r, const char *name)
     return says;
 }
 
+static const char *name_of_file(const char *path)
+{
+    const char *name = path + strlen(path);
+    while (name > path && !strchr("/\\", name[-1])) name--;
+    return name;
+}
+
+/* Goes on as a line "owner-asked" does, so that what it may say stands once: who is meant can only be seen when all dancers are said. */
+static const char *take_asked(struct dance_text *t, const struct told *is)
+{
+    char line[CHANGE_ROOM];
+    if (!is->who || !*is->who || !is->said || !*is->said || !is->more || !*is->more) return NEEDS_A_WORD;
+    if (is->first < 0 || is->last < is->first) return "owner_asked needs the first and the last frame, as in: owner_asked(ALL, BODY, frames(5120, 5175), \"the way into the next section\")";
+    if (strlen(is->more) >= sizeof t->asked->what || _snprintf_s(line, sizeof line, _TRUNCATE, "%d-%d \"%s\" %s %s", is->first, is->last, is->who, is->said, is->more) < 0) return "this is too long; 127 letters for what was asked are the most.";
+    return dance_changes_asked(t, line, is->line, name_of_file(is->file));
+}
+
 static const char *take(const struct reading_code *r, const struct told *is)
 {
     static const struct { enum told_word word; enum once once; bool is_number; } SAID_ONCE[] = {
         { TOLD_NAME, ONCE_NAME }, { TOLD_SONG, ONCE_SONG }, { TOLD_VIDEO, ONCE_VIDEO }, { TOLD_STUDIO, ONCE_STUDIO }, { TOLD_STORED_ON, ONCE_STORED_ON }, { TOLD_MOVEMENT, ONCE_MOVEMENT }, { TOLD_STRETCHES, ONCE_STRETCHES },
-        { TOLD_CLEAN_COLORS, ONCE_CLEAN_COLORS }, { TOLD_HANDS_READ, ONCE_HANDS_READ }, { TOLD_TEMPO, ONCE_TEMPO, true }, { TOLD_BEATS, ONCE_BEATS, true }, { TOLD_FIRST_BAR, ONCE_FIRST_BAR, true }, { TOLD_BEGINS, ONCE_BEGINS, true },
+        { TOLD_CLEAN_COLORS, ONCE_CLEAN_COLORS }, { TOLD_HANDS_READ, ONCE_HANDS_READ }, { TOLD_MAPS, ONCE_MAPS }, { TOLD_TEMPO, ONCE_TEMPO, true }, { TOLD_BEATS, ONCE_BEATS, true }, { TOLD_FIRST_BAR, ONCE_FIRST_BAR, true }, { TOLD_BEGINS, ONCE_BEGINS, true },
         { TOLD_STUDIO_FLOOR, ONCE_STUDIO_FLOOR, true },
     };
     struct filling *f = r->f;
@@ -138,6 +155,7 @@ static const char *take(const struct reading_code *r, const struct told *is)
     case TOLD_SECTION: return !has_words ? NEEDS_A_WORD : fill_section(f, is->first, is->last, is->which, is->said);
     case TOLD_MOVE: return !has_words ? NEEDS_A_WORD : take_move(&f->text, is);
     case TOLD_STILL_AS_TEXT: return !has_words ? NEEDS_A_WORD : take_text(r, is->said);
+    case TOLD_OWNER_ASKED: return take_asked(&f->text, is);
     default: break;
     }
     if (!is->who || !*is->who) return NEEDS_A_WORD;
@@ -150,11 +168,10 @@ static void take_told(void *to, const struct told *is)
 {
     struct reading_code *r = to;
     if (r->is_wrong) return;                          /* the first fault is told; the rest of the code goes by unheard */
-    const char *fault = take(r, is), *name = is->file + strlen(is->file);
-    while (name > is->file && !strchr("/\\", name[-1])) name--;
+    const char *fault = take(r, is);
     if (!fault) return;
     r->is_wrong = true;
-    refuse(r->why, "line %d of %s: %s: %s", is->line, name, is->called, fault);
+    refuse(r->why, "line %d of %s: %s: %s", is->line, name_of_file(is->file), is->called, fault);
 }
 
 bool dance_read_code(struct filling *f, const wchar_t *folder, char why[REASON_ROOM])

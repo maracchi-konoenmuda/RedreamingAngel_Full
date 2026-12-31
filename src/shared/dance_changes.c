@@ -48,12 +48,13 @@ static const char *take_shape(struct dance_text *t, const char *said)
 }
 
 /* owner-asked 5120-5175 all body the way into the next section */
-static const char *take_asked(struct dance_text *t, const char *said, int line)
+const char *dance_changes_asked(struct dance_text *t, const char *said, int line, const char *file)
 {
     struct asked_text *a = &t->asked[t->asked_count];
     if (t->asked_count == MOST_ASKED_FOR) return too_many("lines owner-asked", MOST_ASKED_FOR);
     if (strlen(said) >= CHANGE_ROOM) return "this is too long; 255 letters are the most.";
     *a = (struct asked_text){ .line = line };
+    strncpy_s(a->file, sizeof a->file, file, _TRUNCATE);
     strcpy_s(a->said, CHANGE_ROOM, said);
     for (char *tab = a->said; (tab = strchr(tab, '\t')) != NULL;) *tab = ' ';
     t->asked_count++;
@@ -64,7 +65,7 @@ bool dance_changes_take(struct dance_text *t, const char *word, const char *said
 {
     *fault = NULL;
     if (!strcmp(word, SHAPE)) { *fault = take_shape(t, said); return true; }
-    if (!strcmp(word, OWNER_ASKED)) { *fault = take_asked(t, said, line); return true; }
+    if (!strcmp(word, OWNER_ASKED)) { *fault = dance_changes_asked(t, said, line, ""); return true; }
     if (strcmp(word, CHANGE)) return false;
     if (!*said) *fault = "nothing stands after this word.";
     else if (t->change_count == MOST_CHANGES) *fault = too_many("changes", MOST_CHANGES);
@@ -247,8 +248,9 @@ bool dance_changes_settle(struct dance_text *t, char why[REASON_ROOM])
         if (fault) return refuse(why, "%s: %s", dance_changes_named(c), fault);
     }
     for (int i = 0; i < t->asked_count; i++) {
+        const struct asked_text *a = &t->asked[i];
         const char *fault = settle_asked(t, &t->asked[i]);
-        if (fault) return refuse(why, "line %d: %s", t->asked[i].line, fault);
+        if (fault) return refuse(why, "line %d%s%s: %s", a->line, a->file[0] ? " of " : "", a->file, fault);
     }
     return true;
 }

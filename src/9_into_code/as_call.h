@@ -9,4 +9,5 @@ enum { CALL_ROOM = 1024 };                                   /* letters; a line 
 
 void name_in_code(const char *name, char to[CALL_ROOM]);      /* a dancer's, a move's or a shape's: large letters, and one _ for all that no name in C may have */
 bool as_call(const char *said, char to[CALL_ROOM]);          /* false if there is no such call: the line is not what its kind needs */
+bool put_parts(char *to, unsigned parts);                    /* bits of enum changed_part, behind what is in to; false if no names are just these */
 bool shape_as_constant(const struct shape_text *shape, char to[CALL_ROOM]);

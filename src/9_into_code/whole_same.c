@@ -42,6 +42,7 @@ MOVE[] = { FRAMES_OF(move_text), F(move_text, lead, WHOLE_NUMBER), F(move_text, 
 CHANGE[] = { F(change_text, line, LEFT_OUT), F(change_text, file, LEFT_OUT), F(change_text, call, LEFT_OUT), FRAMES_OF(change_text), F(change_text, move, WHOLE_NUMBER), F(change_text, who, WHOLE_NUMBER), F(change_text, parts, WHOLE_NUMBER), F(change_text, kind, LETTERS_OF), F(change_text, words, WORDED),
     F(change_text, by, NUMBER), F(change_text, comes, WHOLE_NUMBER), F(change_text, goes, WHOLE_NUMBER), F(change_text, about, WHOLE_NUMBER), F(change_text, said, LINE_ITSELF) },
 SHAPE[] = { F(shape_text, name, LETTERS_OF), F(shape_text, words, WORDED) },
+ASKED[] = { F(asked_text, line, LEFT_OUT), F(asked_text, file, LEFT_OUT), FRAMES_OF(asked_text), F(asked_text, who, WHOLE_NUMBER), F(asked_text, parts, WHOLE_NUMBER), F(asked_text, what, LETTERS_OF), F(asked_text, said, LEFT_OUT) },
 CHANGED[] = { FRAMES_OF(changed_text), F(changed_text, dance.checksum, WHOLE_NUMBER), F(changed_text, dance.folder, WIDE_LETTERS_OF) },
 MADE[] = { FRAMES_OF(made_anew_text), F(made_anew_text, dance.checksum, WHOLE_NUMBER), F(made_anew_text, dance.folder, WIDE_LETTERS_OF), F(made_anew_text, movement.checksum, WHOLE_NUMBER), F(made_anew_text, movement.folder, WIDE_LETTERS_OF) },
 FILE_NAME[] = { { "", 0, FILE_ROOM * sizeof(wchar_t), WIDE_LETTERS_OF } };
@@ -53,11 +54,11 @@ struct member { const char *name; size_t at, size, count_at, each; const struct 
 static const struct member MEMBERS[] = {
     ONE(name, LETTERS_OF), ONE(tempo, NUMBER), ONE(first_bar, NUMBER), ONE(begins, NUMBER), ONE(beats, WHOLE_NUMBER), ONE(section_count, WHOLE_NUMBER), ONE(dancer_count, WHOLE_NUMBER), ONE(file_count, WHOLE_NUMBER), ONE(reading_count, WHOLE_NUMBER), ONE(hold_count, WHOLE_NUMBER),
     ROW(sections, section_count, SECTION), ROW(dancers, dancer_count, DANCER), ONE(song, A_FILE), ONE(video, A_FILE), ROW(files, file_count, FILE_NAME), ONE(studio, WIDE_LETTERS_OF), ROW(readings, reading_count, READING), ROW(holds, hold_count, FRAMES),
-    ONE(stored_on, WIDE_LETTERS_OF), ONE(movement, WIDE_LETTERS_OF), ONE(stretches, WIDE_LETTERS_OF), ONE(hands_read, WIDE_LETTERS_OF), ONE(clean_colors, WIDE_LETTERS_OF), ONE(studio_larger, NUMBER), ONE(studio_x, NUMBER), ONE(studio_z, NUMBER),
+    ONE(stored_on, WIDE_LETTERS_OF), ONE(movement, WIDE_LETTERS_OF), ONE(stretches, WIDE_LETTERS_OF), ONE(hands_read, WIDE_LETTERS_OF), ONE(maps, WIDE_LETTERS_OF), ONE(clean_colors, WIDE_LETTERS_OF), ONE(studio_larger, NUMBER), ONE(studio_x, NUMBER), ONE(studio_z, NUMBER),
     ONE(lost_count, WHOLE_NUMBER), ONE(foot_count, WHOLE_NUMBER), ONE(reach_count, WHOLE_NUMBER), ONE(elsewhere_count, WHOLE_NUMBER), ROW(lost, lost_count, LOST), ROW(feet, foot_count, FOOT), ROW(reaches, reach_count, REACH), ROW(elsewheres, elsewhere_count, ELSEWHERE),
     ONE(hangs_count, WHOLE_NUMBER), ONE(hangs_too_count, WHOLE_NUMBER), ONE(turns_with_count, WHOLE_NUMBER), ONE(lies_on_count, WHOLE_NUMBER), ONE(sways_count, WHOLE_NUMBER), ONE(kept_off_count, WHOLE_NUMBER), ONE(goes_together_count, WHOLE_NUMBER), ONE(turns_at_most_count, WHOLE_NUMBER),
     ROW(hangs, hangs_count, HANGS), ROW(hangs_too, hangs_too_count, HANGS_TOO), ROW(turns_with, turns_with_count, TURNS_WITH), ROW(lies_on, lies_on_count, LIES_ON), ROW(sways, sways_count, SWAYS), ROW(kept_off, kept_off_count, KEPT_OFF), ROW(goes_together, goes_together_count, GOES_TOGETHER),
-    ROW(turns_at_most, turns_at_most_count, TURNS_AT_MOST), ONE(move_count, WHOLE_NUMBER), ROW(moves, move_count, MOVE), ONE(change_count, WHOLE_NUMBER), ROW(changes, change_count, CHANGE), ONE(shape_count, WHOLE_NUMBER), ROW(shapes, shape_count, SHAPE),
+    ROW(turns_at_most, turns_at_most_count, TURNS_AT_MOST), ONE(move_count, WHOLE_NUMBER), ROW(moves, move_count, MOVE), ONE(change_count, WHOLE_NUMBER), ROW(changes, change_count, CHANGE), ONE(shape_count, WHOLE_NUMBER), ROW(shapes, shape_count, SHAPE), ONE(asked_count, WHOLE_NUMBER), ROW(asked, asked_count, ASKED),
     ONE(open_again_count, WHOLE_NUMBER), ROW(open_again, open_again_count, FRAMES), ONE(better_count, WHOLE_NUMBER), ROW(better, better_count, FRAMES), ONE(changed_count, WHOLE_NUMBER), ONE(made_count, WHOLE_NUMBER), ONE(chest_done_count, WHOLE_NUMBER),
     ROW(changed, changed_count, CHANGED), ROW(made, made_count, MADE), ROW(chest_done, chest_done_count, FRAMES),
 };

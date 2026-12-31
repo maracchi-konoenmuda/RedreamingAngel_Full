@@ -97,11 +97,12 @@ struct change_text {
 /* Where our dance is not to go by the video, as the owner asked for something else: only the check asks for it, src/6_check, so that it tells such places apart. */
 enum { MOST_ASKED_FOR = 256 };
 struct asked_text {
-    int line;
+    int line;                        /* and file: as of a change */
+    char file[TEXT_ROOM];
     struct frames frames;            /* as they are said, or those of the move */
     unsigned who, parts;             /* as in a change */
     char what[128];                  /* in the words of the text */
-    char said[CHANGE_ROOM];
+    char said[CHANGE_ROOM];          /* the line as it stands; for a call, as it would stand in the text */
 };
 enum { MOST_SHAPES = 64 };
 struct shape_text { char name[TEXT_ROOM], words[CHANGE_ROOM]; };                      /* of a hand, by a name of its own: what the words mean only src/2_change knows */
@@ -194,6 +195,7 @@ bool dance_hangs_take(struct dance_text *text, const char *word, const char *sai
 /* The same for the changes. line: its number in the text. */
 bool dance_changes_take(struct dance_text *text, const char *word, const char *said, int line, const char **fault);
 bool dance_changes_settle(struct dance_text *text, char why[REASON_ROOM]);    /* once all lines are read */
+const char *dance_changes_asked(struct dance_text *text, const char *said, int line, const char *file);       /* what stands behind the word "owner-asked"; file: as of a change. What is wrong in it, or NULL */
 bool dance_changes_one(const struct dance_text *text, const char *said, struct change_text *line, char why[REASON_ROOM]);    /* what stands behind the word "change", of a line that is not in the text */
 bool dance_changes_when(const struct dance_text *text, const char **said, struct frames *frames, int *move);    /* frames, bars and beats, or a move in quotes; said goes on behind it */
 const char *dance_changes_named(const struct change_text *change);                                           /* for a message: "line 640", or "line 23 of chorus.c". It stays until some more were asked for */

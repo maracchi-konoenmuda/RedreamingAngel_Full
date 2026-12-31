@@ -23,8 +23,8 @@ static bool are_the_same(const wchar_t *dance, const wchar_t *other, char *why)
     if (!b) return refuse(why, "%ls: %s", a ? other : dance, because);
     const int differ = whole_differs(a, b);
     if (differ) return refuse(why, "%d things differ; the first of them are named above.", differ);
-    printf("The same dance, in all that it says: %d sections, %d dancers, %d moves, %d readings, %d lines on what was looked up, %d on what hangs, %d changes, %d shapes\n", a->section_count, a->dancer_count, a->move_count, a->reading_count,
-           a->lost_count + a->foot_count + a->reach_count + a->elsewhere_count, a->hangs_count + a->hangs_too_count + a->turns_with_count + a->lies_on_count + a->sways_count + a->kept_off_count + a->goes_together_count + a->turns_at_most_count, a->change_count, a->shape_count);
+    printf("The same dance, in all that it says: %d sections, %d dancers, %d moves, %d readings, %d lines on what was looked up, %d on what hangs, %d changes, %d shapes, %d places that the owner asked for\n", a->section_count, a->dancer_count, a->move_count, a->reading_count,
+           a->lost_count + a->foot_count + a->reach_count + a->elsewhere_count, a->hangs_count + a->hangs_too_count + a->turns_with_count + a->lies_on_count + a->sways_count + a->kept_off_count + a->goes_together_count + a->turns_at_most_count, a->change_count, a->shape_count, a->asked_count);
     return true;
 }
 

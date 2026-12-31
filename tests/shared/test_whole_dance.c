@@ -97,6 +97,7 @@ static const char DANCE[] =
     "reading    0-745        0      7/Verse 2, second half   dancers.outlines\n"
     "reading    746-746   11.41667 7/b outlines-sam2.npz\n"
     "better-than-read 5-6\nhold-hands 2060-2200\nhold-hands 0-0\n"
+    "owner-asked 100-200 all  arms,left-hand  straight, \"as before\"  and /* so */ on\nmaps       7/ma ps.txt\nowner-asked 5.1-6.2.5 Ada,C-9 right-foot,head x\nowner-asked \"Arms up\" C-9 left-hand up\n"
     "stored-on  5/s.character\nmovement   19_x\nstretches  4/stretches.txt\nstudio-floor 1.262 -0.12 0003.53\nclean-colors 11\n"
     "dancer     Ada\n"
     "mark       1 -0.85\noutline    03\ndance      19_x/Ada.dance\nfile       6/Ada.character\n"
@@ -149,7 +150,8 @@ static void written_as_code(void)
         "reading(frames(0, 745), from_second(0), folder(\"7/Verse 2, second half\"), outlines(\"dancers.outlines\"));", "studio_floor(1.262, -0.12, 3.53);", "dancer(BEA_B);\n    mark(BEA_B, -0.0, 0);", "foot(ADA, LEFT_FOOT, frames(1, 2), lifted(0.0125));",
         "reach(ADA, LEFT_HAND, frames(2078, 2192), hand_of(BEA_B, RIGHT_HAND));", "elsewhere(ADA, frames(1640, 1890), moved(RIGHT, 0.09, BACK, 0.1));", "hangs(ADA, settings(\"O\"), ON_HER, back(20.910002), calmed(0.8), air(0.4), down(10), off(0.012));",
         "hangs_too(ADA, bones(\"*_R_*\"), settings(\"H*\"), kept_out_of(settings(\"Her_Skirt\")));", "sways(ADA, clip(\"Idle\"), in_frame(80), frames(570, 570), by(1), ease(600, 0));", "from(0, -0.0, -0.0), to(-0.075, -0.007, 1), thick(0.036, 0.04));", "lies_on_back_of(ADA, bones(\"Skn_?_Cape_C_*\"));",
-        "/* A dance that nobody dances: \"polka\", 100 % of / * all * / words\n     *   with a second line, C:\\x\\ */", "    /* between two sections */\n    section(VERSE_2,", "    /* the end */\n}", "still_as_text(\"still_as_text_1.txt\");\n    hands_read(",
+        "/* A dance that nobody dances: \"polka\", 100 % of / * all * / words\n     *   with a second line, C:\\x\\ */", "maps(\"7/ma ps.txt\");", "owner_asked(ALL, ARMS, frames(100, 200), \"straight, \\\"as before\\\"  and /* so */ on\");", "owner_asked(dancers(ADA, C_9), parts(HEAD, RIGHT_FOOT), frames(", "owner_asked(C_9, LEFT_HAND, frames(700, 720), \"up\");",
+        "    /* between two sections */\n    section(VERSE_2,", "    /* the end */\n}", "still_as_text(\"still_as_text_1.txt\");\n    hands_read(",
     };
     for (int i = 0; i < _countof(HAS); i++) check(strstr(code, HAS[i]) != NULL, HAS[i]);
     read_file(FOLDER "\\still_as_text_1.txt", said);
@@ -160,7 +162,7 @@ static void the_same(void)
 {
     check(run(SAME) == 1 && strstr(said, "was not compiled yet"), "code that nobody compiled is refused");
     check(run(TOOL "--compile " FOLDER) == 0, "it compiles without a warning");
-    check(run(SAME) == 0 && strstr(said, "The same dance") && strstr(said, "4 sections, 3 dancers, 6 moves, 2 readings, 12 lines on what was looked up, 18 on what hangs, 2 changes, 1 shapes"), "both say the same, field by field");
+    check(run(SAME) == 0 && strstr(said, "The same dance") && strstr(said, "4 sections, 3 dancers, 6 moves, 2 readings, 12 lines on what was looked up, 18 on what hangs, 2 changes, 1 shapes, 3 places that the owner asked for"), "both say the same, field by field");
     check(run(TOOL "--same-dance " FOLDER "\\the_dance.c --dance " TEXT_FILE) == 0, "a dance may be named by the file in its folder, too");
 }
 
@@ -177,6 +179,7 @@ static void not_the_same(void)
         { "back 0.1 left 0.3", "back 0.1 left 0.4", "elsewheres[2].x: " }, { "0.3 21 0.012", "0.3 22 0.012", "hangs[0].down: " }, { "O on-her", "O long", "hangs[4].lies: " }, { "*_R_* H* Her_Skirt", "*_R_* H*", "hangs_too[0].bodies: " }, { "A_01 B_01", "A_01 B_02", "turns_with[0].with: " }, { "0.000 -0.000 -0.000", "0.000 -0.000 0.000", "kept_off[0].from[2]: " },
         { "goes-together H* 8", "goes-together H* 9", "goes_together[0].shares: " }, { "0? 45", "0? 46", "turns_at_most[0].most: " }, { "by 0.75", "by 0.76", "sways[0].by: " }, { "sways Idle 80", "sways Idle 81", "sways[1].begins: " }, { "*_Chest*  *Spine*", "*_Chest* *Spine*", "lies_on[0].bones: " }, { "lies-on-back-of", "lies-on", "lies_on[1].only_behind: " },
         { "1 1 1 1 0.1", "1 1 1 1 0.2", "hangs[5].off: " },
+        { "ma ps.txt", "maps.txt", "maps: " }, { "asked 100-200", "asked 100-201", "asked[0].frames.last: " }, { "5.1-6.2.5 Ada,C-9", "5.1-6.2.5 Ada", "asked[1].who: " }, { "right-foot,head x", "left-foot,head x", "asked[1].parts: " }, { "and /* so */ on", "and /* so */ off", "asked[0].what: " }, { "owner-asked \"Arms up\" C-9 left-hand up\n", "", "asked_count: " },
     };
     for (int i = 0; i < _countof(OTHERS); i++) {
         put_with(TEXT_FILE, DANCE, OTHERS[i].was, OTHERS[i].is);
@@ -203,7 +206,8 @@ static int line_of_call(void)    /* the line of the last } , in the place of whi
 static void the_compiler_refuses(void)
 {
 #define F "frames(1, 90)"
-    static const char *const RIGHT[] = { "foot(ADA, LEFT_FOOT, " F ", DRAGS);", "hangs(C_9, settings(\"x\"), LONG, off(0), back(1), down(2), air(3), calmed(0.5));", "for (int i = 0; i < 3; i++) lost(ADA, frames(10 * i, 10 * i + 5));" };
+    static const char *const RIGHT[] = { "foot(ADA, LEFT_FOOT, " F ", DRAGS);", "hangs(C_9, settings(\"x\"), LONG, off(0), back(1), down(2), air(3), calmed(0.5));", "for (int i = 0; i < 3; i++) lost(ADA, frames(10 * i, 10 * i + 5));",
+        "owner_asked(dancers(ADA, BEA_B), parts(LEFT_HAND, RIGHT_FOOT, FEET, CHEST), " F ", \"x\");", "maps(\"x\");" };
     static const char *const WRONG[] = {
         "foot(ADDA, LEFT_FOOT, " F ", DRAGS);", "foott(ADA, LEFT_FOOT, " F ", DRAGS);", "foot(ADA, LEFT_HAND, " F ", DRAGS);", "foot(LEFT_FOOT, ADA, " F ", DRAGS);", "foot(ADA, LEFT, " F ", DRAGS);", "foot(ALL, LEFT_FOOT, " F ", DRAGS);", "foot(ADA, LEFT_FOOT, 90, DRAGS);", "foot(ADA, LEFT_FOOT, bars(1, 90), DRAGS);", "foot(ADA, LEFT_FOOT, " F ", LONG);",
         "foot(ADA, LEFT_FOOT, " F ");", "foot(\"Ada\", LEFT_FOOT, " F ", DRAGS);", "foot(ADA, LEFT_FOOT, frames(1.5, 90), DRAGS);", "reach(ADA, LEFT_HAND, " F ", hand_of(HEAD_2, LEFT_HAND));", "reach(ADA, LEFT_HAND, " F ", hand_of(C_9, LEFT_FOOT));", "reach(ADA, LEFT_HAND, " F ", DRAGS);",
@@ -212,6 +216,7 @@ static void the_compiler_refuses(void)
         "hangs(ADA, bones(\"x\"), LONG, back(1), calmed(1), air(1), down(1), off(0));", "hangs(ADA, \"x\", LONG, back(1), calmed(1), air(1), down(1), off(0));", "hangs(ADA, settings(\"x\"), DRAGS, back(1), calmed(1), air(1), down(1), off(0));", "hangs(ADA, settings(\"x\"), LONG, 1, 1, 1, 1, 0);",
         "hangs_too(ADA, bones(\"x\"), bones(\"H*\"));", "hangs_too(ADA, bones(\"x\"), settings(\"H*\"), kept_out_of(\"H*\"));", "turns_at_most(ADA, settings(\"x\"), 5);", "goes_together(ADA, bones(\"x\"), 5);", "sways(ADA, bones(\"x\"), in_frame(0), " F ", by(1), ease(1, 1));", "sways(ADA, clip(\"x\"), 0, " F ", by(1), ease(1, 1));", "sways(ADA, clip(\"x\"), in_frame(0), " F ", by(1), ease(1.5, 1), back(1));",
         "kept_off(ADA, settings(\"x\"), bones(\"y\"), to(0, 0, 0), from(0, 0, 0), thick(0.1, 0.1));", "kept_off(ADA, settings(\"x\"), bones(\"y\"), from(0, 0), to(0, 0, 0), thick(0.1, 0.1));", "reading(" F ", 5, folder(\"x\"), outlines(\"y\"));", "reading(" F ", from_second(5), outlines(\"y\"), folder(\"x\"));",
+        "owner_asked(ADDA, BODY, " F ", \"x\");", "owner_asked(BODY, ADA, " F ", \"x\");", "owner_asked(ALL, LEFT, " F ", \"x\");", "owner_asked(ALL, parts(CHEST, LONG), " F ", \"x\");", "owner_asked(ALL, BODY, bars(1, 2), \"x\");", "owner_asked(ALL, BODY, " F ");", "owner_asked(ALL, BODY, " F ", 5);", "maps(5);",
         "tempo(\"fast\");", "name(5);", "mark(ADA, 1);", "file(ADA, 5);", "wishes(verse_9);", "dancer(HEAD_2);",
     };
     static char code[ROOM], faults[ROOM];
@@ -236,12 +241,14 @@ static void the_compiler_refuses(void)
 /* What only a program can see is said with the file, the line and the call. */
 static void refused_when_read(void)
 {
+#define LETTERS_64 "0123456789012345678901234567890123456789012345678901234567890123"
     static const struct { const char *call, *says; } WRONG[] = {
         { "foot(ADA, LEFT_FOOT, frames(90, 90), DRAGS);", "foot needs its frames" }, { "foot(ADA, LEFT_FOOT, " F ", lifted(2.5));", "foot needs its frames" }, { "tempo(156);", "stands here a second time" }, { "dancer(ADA);", "one of the dancers already" },
         { "mark(ADA, 1, 1);", "has a mark already" }, { "elsewhere(ADA, " F ", moved(LEFT, 0.1, RIGHT, 0.1));", "elsewhere needs" }, { "elsewhere(ADA, " F ", moved(LEFT, -0.1));", "elsewhere needs" }, { "section(INTRO, bars(1, 2), OPEN);", "no gap" }, { "written_move(ARMS_UP, frames(900, 910), LED_BY_HIPS);", "called so already" },
         { "written_move(NOT_YET_SAID, frames(900, 910), LED_BY_HIPS, held_until(905));", "over before the key pose" }, { "hangs(ADA, settings(\"x\"), LONG, back(1), calmed(1), air(1), down(1));", "each once" }, { "sways(ADA, clip(\"x\"), in_frame(0), " F ", by(1), comes(1));", "each once" }, { "hangs(ADA, settings(\"x\"), LONG, back(1), calmed(2), air(1), down(1), off(0));", "hangs needs" },
         { "hangs_too(ADA, bones(\"x\"), settings(\"nobody\"));", "hangs-too needs" }, { "turns_at_most(ADA, bones(\"a b\"), 5);", "turns-at-most needs" }, { "outline(ADA, 1.5);", "outline" }, { "song(\"\");", "words are missing" }, { "still_as_text(\"nobody.txt\");", "cannot be opened" }, { "chest_gives(C_9, 0.07);", "chest-gives needs" },
-        { "takes_off(C_9, \"0123456789012345678901234567890123456789012345678901234567890123\");", "too long" }, { "lies_on(ADA, bones(\"\"));", "words are missing" },
+        { "takes_off(C_9, \"" LETTERS_64 "\");", "too long" }, { "lies_on(ADA, bones(\"\"));", "words are missing" }, { "maps(\"x\");", "stands here a second time" }, { "owner_asked(ALL, BODY, " F ", \"\");", "words are missing" }, { "owner_asked(ALL, BODY, frames(90, 80), \"x\");", "owner_asked needs the first" },
+        { "owner_asked(ALL, BODY, " F ", \"" LETTERS_64 LETTERS_64 "\");", "127 letters" },
     };
     char named[256];
     for (int i = 0; i < _countof(WRONG); i++) {
@@ -252,6 +259,8 @@ static void refused_when_read(void)
     }
     put_call("reach(C_9, LEFT_HAND, " F ", hand_of(C_9, RIGHT_HAND));");
     check(compile(ONE "\\the_dance.c", ONE "\\the_dance.dll") == 0 && run(TOOL "--same-dance " ONE " --dance " TEXT_FILE) == 1 && strstr(said, "who is no other dancer"), "what can only be seen at the end is said, too");
+    put_call("owner_asked(((one_dancer){ \"Nobody\" }), BODY, " F ", \"x\");");
+    check(compile(ONE "\\the_dance.c", ONE "\\the_dance.dll") == 0 && run(TOOL "--same-dance " ONE " --dance " TEXT_FILE) == 1 && strstr(said, " of the_dance.c: owner-asked needs when"), "so is that the owner asked something for somebody who does not dance, with its file");
     Sleep(20);                                               /* a moment later than the library, as somebody's change would be */
     put_call("");
     check(run(TOOL "--same-dance " ONE " --dance " TEXT_FILE) == 1 && strstr(said, "changed after it was compiled"), "code that was changed since is not taken as it was before");

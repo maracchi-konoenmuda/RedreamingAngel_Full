@@ -121,9 +121,8 @@ static unsigned parts_of(const char *names)
     return are;
 }
 /* By as few names as say the same: both hands are HANDS, and a hand beside its arm needs no name, as the arm is meant with it. */
-static bool put_parts(char *to, const char *names)
+bool put_parts(char *to, unsigned all)
 {
-    const unsigned all = parts_of(names);
     const char *said[_countof(PARTS)] = { 0 };
     unsigned are = 0;
     int count = 0;
@@ -173,7 +172,7 @@ bool as_call(const char *line, char to[CALL_ROOM])
         options[which] = s.is[++i];                          /* the last one counts */
     }
     if (options[SAYS_ABOUT] ? !kind->goes_by : kind->needs_a_pose) return false;
-    return put(to, "%s(", kind->call) && put_who(to, s.is[WHO]) && put(to, ", ") && put_parts(to, s.is[PART]) && put(to, ", ") && put_when(to, s.is[WHEN]) && kind->put(to, &own) &&
+    return put(to, "%s(", kind->call) && put_who(to, s.is[WHO]) && put(to, ", ") && put_parts(to, parts_of(s.is[PART])) && put(to, ", ") && put_when(to, s.is[WHEN]) && kind->put(to, &own) &&
            (!options[SAYS_ABOUT] || put_pose(to, kind->goes_by, options[SAYS_ABOUT])) && put_options(to, options) && put(to, ");");
 }
 

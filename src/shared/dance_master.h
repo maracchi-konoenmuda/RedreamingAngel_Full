@@ -34,8 +34,8 @@ struct told_frames { int first, last; };
 struct told_bars { int first, last; };
 struct told_state { enum accepted is; };
 struct told_lead { enum body_part is; };
-struct told_foot { int side; };
-struct told_hand { int side; };
+struct told_foot { int side; const char *names; };                   /* names: as a wish has that part */
+struct told_hand { int side; const char *names; };
 struct told_foot_is { enum foot_is is; double high; };
 struct told_goal { enum reaches is; int side; const char *whose; };
 struct told_lies { enum lies is; };
@@ -73,10 +73,10 @@ struct told_number { int is_said; double is; };
 #undef RIGHT_FOOT
 #undef LEFT_HAND
 #undef RIGHT_HAND
-#define LEFT_FOOT ((struct told_foot){ 0 })
-#define RIGHT_FOOT ((struct told_foot){ 1 })
-#define LEFT_HAND ((struct told_hand){ 0 })
-#define RIGHT_HAND ((struct told_hand){ 1 })
+#define LEFT_FOOT ((struct told_foot){ 0, "left-foot" })
+#define RIGHT_FOOT ((struct told_foot){ 1, "right-foot" })
+#define LEFT_HAND ((struct told_hand){ 0, "left-hand" })
+#define RIGHT_HAND ((struct told_hand){ 1, "right-hand" })
 
 /* ---- How a thing is given out ---- */
 
@@ -107,6 +107,7 @@ static __inline const char *told_her(one_dancer her) { return her.names; }
 #undef stretches
 #undef clean_colors
 #undef hands_read
+#undef maps
 #define name(said_) TELL("name(" #said_ ")", .word = TOLD_NAME, .said = (said_))
 #define song(file_) TELL("song(" #file_ ")", .word = TOLD_SONG, .said = (file_))                         /* all files and folders are named as seen from the data folder */
 #define video(file_) TELL("video(" #file_ ")", .word = TOLD_VIDEO, .said = (file_))
@@ -121,6 +122,7 @@ static __inline const char *told_her(one_dancer her) { return her.names; }
 #define stretches(file_) TELL("stretches(" #file_ ")", .word = TOLD_STRETCHES, .said = (file_))
 #define clean_colors(folder_) TELL("clean_colors(" #folder_ ")", .word = TOLD_CLEAN_COLORS, .said = (folder_))
 #define hands_read(file_) TELL("hands_read(" #file_ ")", .word = TOLD_HANDS_READ, .said = (file_))
+#define maps(file_) TELL("maps(" #file_ ")", .word = TOLD_MAPS, .said = (file_))                         /* the list that says where the depth and facing maps of the video lie */
 
 /* ---- Its sections, and stretches that are not a section ---- */
 
@@ -146,6 +148,16 @@ static __inline void told_reading(const char *file, int line, const char *called
     told_tell(file, line, called, (struct told){ .word = TOLD_READING, .first = of.first, .last = of.last, .number = { begins_.is }, .said = in.name, .more = by_.name });
 }
 #define reading(frames_, from_second_, folder_, outlines_) told_reading(__FILE__, __LINE__, "reading(" #frames_ ", " #from_second_ ", " #folder_ ", " #outlines_ ")", (frames_), (from_second_), (folder_), (outlines_))
+
+/* ---- Where it is not to go by the video, as the owner asked for something else ----
+ * Who and which part are said as in a wish, and one hand or foot by the word that the calls below take, too. */
+
+#undef owner_asked
+#undef parts
+#define NAME_OF_TOLD_PART(part_) ONE_OF(part_, names, struct told_hand: 0, struct told_foot: 0, struct foot: 0, ANY_PART)
+#define parts(...) ((struct some_parts){ JOINED(',', EACH(NAME_OF_TOLD_PART, __VA_ARGS__)) })
+static __inline void told_asked(const char *file, int line, const char *called, const char *who, const char *names, struct told_frames of, const char *what) { told_tell(file, line, called, (struct told){ .word = TOLD_OWNER_ASKED, .who = who, .said = names, .more = what, .first = of.first, .last = of.last }); }
+#define owner_asked(who_, part_, frames_, what_) told_asked(__FILE__, __LINE__, "owner_asked(" #who_ ", " #part_ ", " #frames_ ", " #what_ ")", WHO(who_), NAME_OF_TOLD_PART(part_), (frames_), (what_))
 
 /* ---- Its moves ---- */
 

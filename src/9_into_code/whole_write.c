@@ -28,7 +28,7 @@ struct writing {
     struct bytes names, master, waiting, still;              /* waiting: comments and empty lines whose place the next line tells; still: wishes that are no code yet */
     char (*is)[NAME_LONG];                                    /* what each section, and behind them each move, is called in the code */
     char last_said[TEXT_ROOM];                               /* the dancer whose lines these are */
-    int still_count, section, move, stretch_count;           /* section, move: how many were written */
+    int still_count, section, move, asked, stretch_count;    /* section, move, asked: how many were written */
     char stretches[MOST_STRETCHES][FILE_ROOM];               /* the files with wishes */
     const wchar_t *into;
     char *why;
@@ -164,7 +164,7 @@ static const char *her(const struct writing *w)
 /* A word whose call takes only what is said, as words or as a number: its name in the code, with _ for each -. */
 enum takes { WORDS_ONLY, ONE_NUMBER, TWO_NUMBERS, THREE_NUMBERS, SOME_FRAMES, HER_WORDS, HER_NUMBER, HER_TWO_NUMBERS, HER_FRAMES, HER_BONES };
 static const struct { const char *word; enum takes takes; } PLAIN[] = {
-    { "name", WORDS_ONLY }, { "song", WORDS_ONLY }, { "video", WORDS_ONLY }, { "studio", WORDS_ONLY }, { "stored-on", WORDS_ONLY }, { "movement", WORDS_ONLY }, { "stretches", WORDS_ONLY }, { "clean-colors", WORDS_ONLY }, { "hands-read", WORDS_ONLY },
+    { "name", WORDS_ONLY }, { "song", WORDS_ONLY }, { "video", WORDS_ONLY }, { "studio", WORDS_ONLY }, { "stored-on", WORDS_ONLY }, { "movement", WORDS_ONLY }, { "stretches", WORDS_ONLY }, { "clean-colors", WORDS_ONLY }, { "hands-read", WORDS_ONLY }, { "maps", WORDS_ONLY },
     { "tempo", ONE_NUMBER }, { "beats", ONE_NUMBER }, { "first-bar", ONE_NUMBER }, { "begins", ONE_NUMBER }, { "studio-floor", THREE_NUMBERS }, { "hold-hands", SOME_FRAMES }, { "better-than-read", SOME_FRAMES }, { "open-again", SOME_FRAMES },
     { "file", HER_WORDS }, { "dance", HER_WORDS }, { "outfit", HER_WORDS }, { "outfit-dance", HER_WORDS }, { "further-outfit", HER_WORDS }, { "clips", HER_WORDS }, { "outfit-clips", HER_WORDS }, { "takes-off", HER_WORDS },
     { "outline", HER_NUMBER }, { "shoulders", HER_NUMBER }, { "chest-gives", HER_NUMBER }, { "mark", HER_TWO_NUMBERS }, { "lost", HER_FRAMES }, { "lies-on", HER_BONES }, { "lies-on-back-of", HER_BONES },
@@ -241,6 +241,24 @@ static void put_reading(struct writing *w, const char *said)
     while (ends > files && ends[-1] == ' ') ends--;
     *ends = 0;
     call(w, "reading(frames(%d, %d), from_second(%s), folder(%s), outlines(%s))", first, last, number(begins), quoted(files, one), quoted(outlines + 1, other));
+}
+
+/* By what was read of it: a beat or a written move stands there by its frames then. */
+static bool put_asked(struct writing *w)
+{
+    const struct asked_text *a = &w->t->asked[w->asked++];
+    const bool all = a->who == (1u << w->t->dancer_count) - 1;
+    char who[CALL_ROOM] = "", one[CALL_ROOM], names[CALL_ROOM] = "", q[IN_CODE];
+    int count = 0;
+    for (int i = 0; i < w->t->dancer_count; i++) {
+        if (!(a->who >> i & 1)) continue;
+        name_in_code(w->t->dancers[i].name, one);
+        if (count++) strcat_s(who, sizeof who, ", ");
+        strcat_s(who, sizeof who, one);
+    }
+    if (!put_parts(names, a->parts)) return refuse(w->why, "line %d names parts that no words in code are for.", a->line);
+    call(w, "owner_asked(%s%s%s, %s, frames(%d, %d), %s)", !all && count > 1 ? "dancers(" : "", all ? "ALL" : who, !all && count > 1 ? ")" : "", names, a->frames.first, a->frames.last, quoted(a->what, q));
+    return true;
 }
 
 static void put_elsewhere(struct writing *w, const char *said)
@@ -385,6 +403,7 @@ static bool put_line(struct writing *w, const char *line, char *word, const char
     if (!end_still(w)) return false;
     put_waiting(w);
     if (!strcmp(word, "code")) return put_stretch(w, said, text);
+    if (!strcmp(word, "owner-asked")) return put_asked(w);
     if (!strcmp(word, "section")) put_section(w, said);
     else if (!strcmp(word, "move")) put_move(w);
     else if (!strcmp(word, "reading")) put_reading(w, said);
