@@ -13,6 +13,13 @@ WISHES(chorus_1_once_more)
     /* ---- Chorus 1, bars 33 to 36 once more, by the depth and facing maps (#28), with the nod before them, frames 2896 to 3349 ---- */
     /* After the owner's looks, 31 December 2026: before the chorus they nod in full, on one beat: down at 2915, up past the center at 2928, settled at 2938. */
     /* Lindverne's tilt keeps her horn clear of her raised wrist, and Eldreda's chest goes along so that her horns stay below hers. */
+    /* How the arms are spaced, before any wish on an arm, so that all of those below keep the last word. The owner, 31 December 2026: "particularly knees and elbow joint's movements, felt arcs are linear and straight. */
+    /* Mostly at the initial 25% of the chorus. Use my tame and tsume terms in glossary carefully. Let the matrix work its way out." By ways.exe 17 of 100 ways of a wrist in the first quarter went at all but one speed, and in Drop 1 it is 4; */
+    /* the fastest speed was 1.46 times the mean one there and is 1.56 in Drop 1, and 8 of 100 ways of an elbow had a tame, where Drop 1 has 27. So each way that is slower at its fastest than 1.45 times its mean speed gets a tsume of */
+    /* that, on the same path and between the same two frames; and where an arm freezes before a way she creeps into it instead: only the left arms do, before 3751, as the other ways go over into one another. */
+    /* Both from 3040 on: the L until 3036, and the arms' way into it, are as the owner had them tuned. */
+    tame(ALL, ARMS, frames(3040, 4437), 0.4, 0.05);
+    tsume(ALL, ARMS, frames(3040, 4437), 1.45);
     turn(DRACAENE, HEAD, frames(2896, 2913), about(LEFT, -4), ease(6, 11));
     turn(DRACAENE, HEAD, frames(2905, 2928), about(LEFT, 32), ease(10, 10));
     turn(DRACAENE, HEAD, frames(2914, 2940), about(FRONT, -7), ease(14, 12));
@@ -128,7 +135,8 @@ WISHES(chorus_1_once_more)
     /* The knees stay soft where hips or legs were moved. */
     /* The owner, 31 December 2026: "particularly knees and elbow joint's movements, felt arcs are linear and straight". By ways.exe 39 of 100 ways of a knee went round the hip by the shortest turn that there is, */
     /* and they bowed by 0.083 of their length above it; in Drop 1 it is 28 of 100, and 0.105. So each way of a knee that is flatter swings out and back, as far as the leg goes, about a foot that stays. */
-    round_knees(ALL, LEGS, frames(2961, 4437), 0.1);
+    /* By 0.05 and not by 0.1: at 0.1 the knees bowed by 0.129 above the shortest turn, more than Drop 1's do, and at 0.05 it was 0.103 when that was tried. */
+    round_knees(ALL, LEGS, frames(2961, 4437), 0.05);
     soft_knees(ALL, LEGS, frames(2961, 4437), 4.5, goes(12));
     /* The left fist rests on the side of the waist, the elbow out and back, as in the earlier viewer: in the L, and while the right arm points up. The arm is Kei's own there; the tables lead to it from before the section. */
     /* Here stood the shapes WAIST33: they are in names.h. */
