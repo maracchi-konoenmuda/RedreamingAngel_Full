@@ -58,23 +58,23 @@ for %%s in (
 )
 rem The ray-traced stage alone needs the second compiler of the Windows SDK, as fxc knows no rays (docs\adr\0012). Each: its file, and its name without _cs.
 for %%s in (
-    "hall_reach reach" "hall_trace trace" "hall_place place" "hall_finish take" "hall_finish smaller" "hall_finish larger" "hall_finish lay" "hall_finish pour" "hall_handed hand"
+    "hall_reach reach" "hall_trace trace" "hall_place place" "hall_finish take" "hall_finish smaller" "hall_finish larger" "hall_finish lay" "hall_handed hand"
 ) do for /f "tokens=1-2" %%f in (%%s) do (
     dxc -nologo -WX -O3 -HV 2021 -I src\shared -T cs_6_6 -E %%g_cs -Vn %%g_cs -Fh build\obj\%%g_cs.h src\5_play\%%f.hlsl >nul || exit /b 1
 )
 
 set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
-rem NVIDIA's DLSS on the ray-traced stage, if the variable DLSS_KIT names the folder of its kit (github.com/NVIDIA/DLSS, 310.9.16), which is never in this repo. Without it F9 is not there, and all else is the same.
+rem NVIDIA DLSS for F9 on the ray-traced stage: the variable DLSS_KIT names the folder of its kit (github.com/NVIDIA/DLSS, 310.9.16), which lies outside this repo and is never in it. Without the variable there is no F9, and all else is the same. Whenever F9 starts DLSS, NVIDIA's driver looks online for newer versions of it.
 set "KIT="
 set "KIT_LIBS="
 if not defined DLSS_KIT goto kit_ready
-for %%f in ("include\nvsdk_ngx.h" "lib\Windows_x86_64\x64\nvsdk_ngx_s.lib" "lib\Windows_x86_64\rel\nvngx_dlss.dll" "lib\Windows_x86_64\rel\nvngx_dlssd.dll") do if not exist "%DLSS_KIT%\%%~f" (
+for %%f in ("include\nvsdk_ngx.h" "lib\Windows_x86_64\x64\nvsdk_ngx_s.lib" "lib\Windows_x86_64\rel\nvngx_dlssd.dll") do if not exist "%DLSS_KIT%\%%~f" (
     echo DLSS_KIT names a folder without %%~f.
     exit /b 1
 )
 set KIT=/DWITH_DLSS /external:I"%DLSS_KIT%\include" /external:W0
 set KIT_LIBS="%DLSS_KIT%\lib\Windows_x86_64\x64\nvsdk_ngx_s.lib" advapi32.lib
-copy /y "%DLSS_KIT%\lib\Windows_x86_64\rel\nvngx_dlss*.dll" build\ >nul || exit /b 1
+copy /y "%DLSS_KIT%\lib\Windows_x86_64\rel\nvngx_dlssd.dll" build\ >nul || exit /b 1
 :kit_ready
 rem After a jump the review room works on several cores too: what swings is then worked out anew.
 cl %FLAGS% %KIT% /openmp /Ibuild\obj /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c src\shared\*.c ^

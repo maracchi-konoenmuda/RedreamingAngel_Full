@@ -311,7 +311,7 @@ static void same_after_f9(void)
     if (!strstr(shown, "key F9: ")) { printf("left out: this viewer was built without NVIDIA's DLSS, so that F9 does nothing\n"); return; }
     read_film("Made up 0-02.50 Two (2).mp4");
     check(pictures == 30 && film.pictures == 30 && !memcmp(first, film.first, sizeof first) && !memcmp(last, film.last, sizeof last), "a film after F9 is the same as one without it");
-    const char *before = nth_shown(" samples, DLSS Ray Reconstruction, Performance\n", 0), *then = nth_shown(" samples, DLSS Ray Reconstruction, Performance\n", 1);
+    const char *before = nth_shown(" samples, NVIDIA DLSS Ray Reconstruction, Performance\n", 0), *then = nth_shown(" samples, NVIDIA DLSS Ray Reconstruction, Performance\n", 1);
     const char *meanwhile = strstr(shown, "\nview ray-traced stage, 16 samples\n");
     check(before && meanwhile > before, "and it is made without DLSS");
     check(then > meanwhile, "after it DLSS goes on as before");

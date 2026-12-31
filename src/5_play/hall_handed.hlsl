@@ -1,15 +1,8 @@
 /* hall_handed.hlsl: the light of the hall as DLSS takes it: in one picture every sample lies at the same place in its pixel, and in the next at another; and beside it what tells DLSS what is seen there.
  * In:     the camera, and the light that hall_light.hlsli finds
- * Out:    the pictures HANDED_LIGHT and so on of hall_layout.h; or, if our own cleaning comes first, what hall_trace.hlsl gives it, and of the pictures only the clear light and what tells how things move
+ * Out:    the pictures HANDED_LIGHT and so on of hall_layout.h
  * Test:   tests/5_play/test_hall_dlss.c */
 #include "hall_light.hlsli"
-
-/* What lies in each: light_asks.h. */
-RWStructuredBuffer<float4> clear_light : register(u0);
-RWStructuredBuffer<float4> grainy_light : register(u3);
-RWStructuredBuffer<float4> colors_seen : register(u4);
-RWStructuredBuffer<float4> ways_seen : register(u5);
-RWStructuredBuffer<float4> came_from : register(u6);
 
 static const float FARTHEST = 1000;            /* m; where a ray meets nothing */
 static const float NOTHING_SENDS = 0.5;        /* the color that the guide asks for there */
@@ -76,7 +69,7 @@ void hand_on(uint2 pixel, uint which, float4 what)
 [RootSignature(HALL_ROOTS)] [numthreads(8, 8, 1)]
 void hand_cs(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint thread : SV_GroupIndex)
 {
-    by_chance = !now.cleaned_first;            /* our own cleaning wants samples that are spread evenly from pixel to pixel; DLSS takes that for a pattern of the picture */
+    by_chance = true;                          /* our own cleaning wants samples that are spread evenly from pixel to pixel; DLSS takes that for a pattern of the picture */
     finer = now.finer;
     if (thread < BEAM_WORDS) seen_beams[thread] = 0;
     GroupMemoryBarrierWithGroupSync();
@@ -85,32 +78,20 @@ void hand_cs(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint thre
     if (id.x >= now.width || id.y >= now.height) return;
     const uint pixel = id.y * now.width + id.x;
     const float3 way = normalize(way_through(id.xy + 0.5 + float2(now.aside_x, now.aside_y)));
-    float4 grainy = 0;
+    float3 grainy = 0;
     sample_seen seen = (sample_seen)0;
     for (uint k = 0; k < now.followed; k++) {
         this_pixel = along(id.xy);
         this_sample = now.followed_from + now.first_followed + k;
         chance = mixed_up(pixel ^ mixed_up(this_sample * 9781));
         seen = light_from(now.eye, way, true);
-        if (all(isfinite(seen.grainy))) grainy += float4(seen.grainy, square(bright(seen.grainy)));
+        if (all(isfinite(seen.grainy))) grainy += seen.grainy;
     }
     grainy /= now.followed;
     const float3 clear = all(isfinite(seen.clear)) ? seen.clear : 0;    /* no chance has a part in it: it is the same in all of them */
     const float ahead = seen.first.any ? dot(seen.at - now.eye, now.forward) : FARTHEST;
-    const float3 before = was_at(seen.first, seen.at);
-    if (now.cleaned_first) {
-        clear_light[pixel] = 0;                /* it goes on by itself: our own cleaning would bring together what lies at other places in the pixel, and blur it */
-        hand_on(id.xy, HANDED_LIGHT, float4(clear, 1));
-        grainy_light[pixel] = grainy;
-        colors_seen[pixel] = seen.color;
-        ways_seen[pixel] = seen.way;
-        came_from[pixel] = float4(id.xy + motion_of(before, seen.at), length(before - now.eye_before), length(seen.at - now.eye) * (moves_by_itself(seen.first) ? -1 : 1));
-        hand_on(id.xy, HANDED_DEPTH, HANDED_NEAR / max(ahead, HANDED_NEAR));
-        hand_on(id.xy, HANDED_MOTION, float4(motion_of(before, seen.at), 0, 0));
-        return;
-    }
     const told t = told_of(seen, way);
-    hand_on(id.xy, HANDED_LIGHT, float4(clear + grainy.rgb, 1));
+    hand_on(id.xy, HANDED_LIGHT, float4(clear + grainy, 1));
     hand_on(id.xy, HANDED_DEPTH, ahead);
     hand_on(id.xy, HANDED_MOTION, float4(t.motion, 0, 0));
     hand_on(id.xy, HANDED_COLORS, float4(t.colors, 1));

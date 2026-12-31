@@ -46,8 +46,7 @@ struct hall_frame {          /* one picture */
     float3 right_before;   float shape_before;
     float3 up_before;      float aside_x;    /* for DLSS: how far beside the middle of its pixel every sample of this picture lies, to the right and down, in pixels */
     float3 forward_before; float aside_y;
-    /* For DLSS too: how many sizes finer textures are taken than each pixel needs, below 0; and 1 if our own cleaning comes first. */
-    float finer; uint cleaned_first; float2 unused;
+    float finer; float3 unused;              /* for DLSS too: how many sizes finer textures are taken than each pixel needs, below 0 */
 };
 struct hall_stood { float4 x, y, z; };       /* where something that stands in the hall stood in the picture before: each row times (x, y, z, 1) of its own shape */
 
@@ -79,14 +78,13 @@ struct hall_lamp {
 
 /* What DLSS is given, each a picture as large as the one that rays draw. The guide of NVIDIA's kit asks for them. */
 #define HANDED_LIGHT 0       /* before the finish, brighter than 1 too */
-#define HANDED_DEPTH 1       /* m along the way the camera looks; or, where our own cleaning comes first, HANDED_NEAR by that */
+#define HANDED_DEPTH 1       /* m along the way the camera looks */
 #define HANDED_MOTION 2      /* where it was in the picture before, less where it is, in pixels to the right and down */
 #define HANDED_COLORS 3      /* that light of all sides is sent back in */
 #define HANDED_MIRRORED 4    /* the share of the light that is mirrored to the eye */
 #define HANDED_WAYS 5        /* xyz: which way it faces; w: how rough it is */
 #define HANDED_MIRRORED_MOTION 6    /* as HANDED_MOTION, but of what is seen in it as in a mirror */
 #define HANDED_ALL 7
-#define HANDED_NEAR 0.1      /* m */
 
 /* What the shaders ask for as t0 and so on, u0, b0 and b1. */
 #define HALL_ROOTS "RootFlags(CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED), CBV(b0), RootConstants(num32BitConstants=6, b1), " \

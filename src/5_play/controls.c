@@ -171,7 +171,7 @@ static const struct key KEYS[] = {
     { L"F5", L"hides the rehearsal video, so that the dance fills the window; and brings it back", VK_F5, video_show_or_not },
     { L"F8", L"shows the ray-traced stage, a concert hall; and brings the plain floor back", VK_F8, hall_show_or_not },
 #ifdef WITH_DLSS
-    { L"F9", L"has the ray-traced stage cleaned otherwise: by NVIDIA's DLSS in four ways, one after another, and then again by our own cleaning", VK_F9, hall_clean_otherwise },
+    { L"F9", L"has NVIDIA DLSS clean the ray-traced stage: fast; again, and fine; again, and it is our own cleaning", VK_F9, hall_clean_otherwise },
 #endif
     { L"H", L"hides all lines, numbers and writing, and brings them back", 'H', show_or_hide_markings },
     { L"F12", L"saves a screenshot, with time, section, bar and camera in its corner", VK_F12, shutter_press },

@@ -83,12 +83,3 @@ void lay_cs(uint3 id : SV_DispatchThreadID)
     c += ((n >> 16) / 65536.0 - 0.5) / 255;
     to[id.xy] = float4(saturate(c), 1);
 }
-
-/* The light in the buffer is added to that in a picture. */
-[RootSignature(HALL_ROOTS)] [numthreads(8, 8, 1)]
-void pour_cs(uint3 id : SV_DispatchThreadID)
-{
-    if (id.x >= asked.width || id.y >= asked.height) return;
-    RWTexture2D<float4> to = ResourceDescriptorHeap[asked.to];
-    to[id.xy] = float4(to[id.xy].rgb + light[id.y * asked.width + id.x].rgb, 1);
-}

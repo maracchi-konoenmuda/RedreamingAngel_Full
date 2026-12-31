@@ -56,7 +56,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `hall_light.hlsli` | the ways of the light along one way from the eye; with `hall.hlsli`, which holds chance and rays, `hall_surface.hlsli`, what surfaces do with light, and `hall_haze.hlsli`, how the beams are seen |
 | `hall_trace.hlsl` | that light for each pixel, as our own cleaning takes it |
 | `hall_handed.hlsl` | the same as DLSS takes it, and beside it what tells DLSS what is seen there |
-| `gpu_dlss.c` | NVIDIA's DLSS: starts it, gives it the pictures that it asks for, and says why it cannot be used; without NVIDIA's kit there is none; [more on it below](#cleaned-by-dlss-on-trial) |
+| `gpu_dlss.c` | NVIDIA DLSS: starts it, gives it the pictures that it asks for, and says why it cannot be used; without NVIDIA's kit there is none; [more on it below](#cleaned-by-nvidia-dlss) |
 | `hall_motion.hlsli` | where that which a ray has met was in the picture before |
 | `hall_grain.c` | has CUDA take the grain out of the light, between two steps of Direct3D; how it does that is in [`src/card/light.cu`](../card/README.md) |
 | `hall_finish.hlsl` | from light to a picture: its glow, and the colors of the screen |
@@ -134,17 +134,16 @@ A concert hall, whose light is traced by rays ([ADR 0012](../../docs/adr/0012-a-
 - **The big screen** shows the picture that the word `big-screen` of the dance's text names, in whatever shape it has; without that word, the stage's own pattern.
 - **Trouble** takes nothing with it: `hall.c` says why in the window, and the plain floor goes on. The next F8 tries again.
 
-### Cleaned by DLSS, on trial
+### Cleaned by NVIDIA DLSS
 
-F9 goes from our own cleaning to NVIDIA's DLSS (`enum dlss_way` in `gpu_dlss.h`) and back. It is there only if the viewer was built with NVIDIA's kit, whose folder the variable `DLSS_KIT` names; `build.cmd` then lays its two libraries beside the viewer. No file of theirs is in this repo.
+F9 goes from our own cleaning to NVIDIA DLSS Ray Reconstruction, first Performance and then Quality, and back (`enum dlss_way` in `gpu_dlss.h`). Every start begins with our own. F9 is there only if the viewer was built with NVIDIA's kit: the variable `DLSS_KIT` names its folder, which lies outside the repo, and `build.cmd` lays its library `nvngx_dlssd.dll` beside the viewer. No file of theirs is ever in this repo.
 
-- **Ray Reconstruction** takes the grain out and enlarges in one step. `hall_handed.hlsl` draws a picture of half the width and height, with 2 samples in each pixel or with more, or of two thirds. All samples of a picture lie at one place in their pixels, `dlss_aside`, and in the next picture at another; chance there is without any order (`by_chance` in `hall.hlsli`), as an even spread looks to DLSS like something in the picture. Beside the light it is told how far away everything is, where it was in the picture before, its color, what it mirrors, which way it faces and how rough it is; and for what a floor mirrors, how that moves, as if it stood behind the mirror. A dancer is told as a surface that shines by nothing but her drawn colors.
-- **Super Resolution** only enlarges: our own cleaning works on the small picture first.
-- **Signs.** Motion is where something was, less where it is, in pixels of the small picture to the right and down. The place in the pixel is handed over with its sign turned round: to DLSS it says how far the picture was moved, and not the eye's ray. With the other sign the picture is blurred, and `test_hall_dlss.c` fails.
+- **Ray Reconstruction** takes the grain out and enlarges in one step. `hall_handed.hlsl` draws a picture of half the width and height, for Quality of two thirds, with 2 samples in each pixel. All samples of a picture lie at one place in their pixels, `dlss_aside`, and in the next picture at another; chance there is without any order (`by_chance` in `hall.hlsli`), as an even spread looks to DLSS like something in the picture. Beside the light it is told how far away everything is, where it was in the picture before, its color, what it mirrors, which way it faces and how rough it is; and for what a floor mirrors, how that moves, as if it stood behind the mirror. A dancer is told as a surface that shines by nothing but her drawn colors.
+- **Signs.** Motion is where something was, less where it is, in pixels of the small picture to the right and down. The place in the pixel is handed over with its sign turned round: to DLSS it says how far the picture was moved, and not the eye's ray. With either sign the other way round, `test_hall_dlss.c` fails: the picture is blurred, or thin lines break into pieces while the camera moves.
 - **At rest** none of it is used: our own cleaning gathers its 4096 samples at full size. Until it has 64, the last picture of DLSS stays, so that no grain comes up.
 - **Glow** and the colors of the screen come after it, at full size.
 - **Trouble** leads back to our own cleaning, with a word in the window: a library that is missing, a driver that is too old, a card that cannot do it.
-- **NVIDIA's servers are asked.** Not by the viewer: it never calls what brings newer versions of DLSS, and keeps no log. But whenever a program starts DLSS, NVIDIA's driver runs `nvngx_update.exe`, which looks on their servers for newer versions. The kit names no way to switch that off. So nothing of the kit is started before F9 first chooses DLSS.
+- **NVIDIA's servers are asked.** Not by the viewer: it never calls what brings newer versions of DLSS, and keeps no log. But whenever a program starts DLSS, NVIDIA's driver runs `nvngx_update.exe`, which looks online for newer versions. The kit names no way to switch that off. So nothing of the kit is started before F9 first chooses DLSS.
 
 The hall's shaders are compiled by `dxc`, all others by `fxc`; `build.cmd` has a list for each.
 
