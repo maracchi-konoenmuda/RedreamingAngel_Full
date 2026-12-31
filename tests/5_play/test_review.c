@@ -206,7 +206,7 @@ static RECT difference(const char *one, const char *other)
     return r.right ? r : (RECT){ 0 };
 }
 
-/* The written line lies from 626 + 7 to 626 + 28; the time ends about 275 pixels from the left. */
+/* The written line lies from 626 + 7 to 626 + 28; the time ends about 285 pixels from the left, and the lens 355. */
 static void shown_beside_the_time(const wchar_t *data)
 {
     show("review-line", data, "0 key F7\n0 picture full\n0 key -\n0 picture half\n0 key -\n0 picture quarter\n0 key =\n0 key =\n0 picture full-again\n"
@@ -214,8 +214,8 @@ static void shown_beside_the_time(const wchar_t *data)
     static const char *const OTHERS[] = { "half", "quarter", "repeat" };
     for (int i = 0; i < _countof(OTHERS); i++) {
         RECT r = difference("full", OTHERS[i]);
-        check(r.right > r.left && r.top >= 633 && r.bottom <= 654 && r.left >= 220 && r.left < 420, "speed and repeat are shown, right of the time");
-        if (!(r.right > r.left && r.top >= 633 && r.bottom <= 654 && r.left >= 220 && r.left < 420)) printf("%s: %ld,%ld to %ld,%ld\n", OTHERS[i], r.left, r.top, r.right, r.bottom);
+        check(r.right > r.left && r.top >= 633 && r.bottom <= 654 && r.left >= 220 && r.left < 500, "speed and repeat are shown, right of the time");
+        if (!(r.right > r.left && r.top >= 633 && r.bottom <= 654 && r.left >= 220 && r.left < 500)) printf("%s: %ld,%ld to %ld,%ld\n", OTHERS[i], r.left, r.top, r.right, r.bottom);
     }
     check(difference("half", "quarter").right, "half and quarter are told apart");
     check(!difference("full", "full-again").right && !difference("full", "off").right, "and shown no longer once they are over");
@@ -225,7 +225,7 @@ static void list_of_keys(const wchar_t *data)
 {
     /* Written out here anew: all that can be pressed or moved. */
     static const char *const ALL[] = { "F1", "F6", "Space", "F7", "Shift+F7", ", (comma)", ". (full stop)", "-", "=", "R", "V", "F2", "F3", "F4", "1, 2, 3", "W, A, S, D", "H", "F12", "Click or drag on the timeline", "Mouse over a section",
-                                       "Drag with the left button", "Drag with the right button", "Wheel", "Arrow keys", "Page Up, Page Down", "Home" };
+                                       "Drag with the left button", "Drag with the right button", "Wheel", "[ and ]", "Arrows, Page Up, Page Down", "Home" };
     show("review-keys", data, "0 write\n0 keys\n0 picture without\n0 press F1\n0 press F1\n0 press F1\n0 write\n0 picture with\n0 release F1\n0 key F1\n0 write\n0 picture again\n"
                               "0 size 720 450\n0 picture small-without\n0 key F1\n0 picture small-with\n0 size 1280 720\n0 picture large-again\n");
     for (int i = 0; i < _countof(ALL); i++) {
@@ -240,6 +240,7 @@ static void list_of_keys(const wchar_t *data)
     check(large.right > 400 && large.bottom > 300 && large.left >= 14 && large.top >= 14 && large.bottom <= 626, "it is shown over the stage, and not over the timeline");
     check(!difference("without", "again").right, "and is gone when it is hidden");
     /* What is too large ends exactly at the timeline, which is drawn over it. */
+    printf("      the small list reaches %ld pixels down\n", little.bottom);
     check(little.right > 200 && little.right < 720 && little.bottom > 150 && little.bottom < 450 - 94, "in a small window it gets smaller, so that all of it fits");
     check(!difference("with", "large-again").right, "and as large as before when the window is");
 }

@@ -188,12 +188,10 @@ static const struct key KEYS[] = {
     { L"Mouse over a section", L"tells its whole name, and what is accepted" },
     { L"Drag with the left button", L"turns the camera round the point it looks at" },
     { L"Drag with the right button", L"moves the camera sideways, up and down" },
-    { L"Wheel", L"brings the camera closer, or takes it away" },
+    { L"Wheel", L"brings the camera closer, or takes it away; with Ctrl it changes the lens, from 14 to 200 mm" },
     { L"[ and ]", L"a shorter lens and a longer one, by 1 mm; held down, on and on. All stays as large, only the depth changes", VK_OEM_4, lens_shorter, KEY_GOES_ON },
     { L"", L"", VK_OEM_6, lens_longer, KEY_GOES_ON },
-    { L"Ctrl+Wheel", L"the same in larger steps, from 14 to 200 mm" },
-    { L"Arrow keys", L"move the camera forwards, back, left and right, while held" },
-    { L"Page Up, Page Down", L"move the camera up and down, while held" },
+    { L"Arrows, Page Up, Page Down", L"move the camera forwards, back, left and right, and up and down, while held" },
     { L"Home", L"takes the camera back to where it began, and to its first lens", VK_HOME, camera_home },
 };
 
