@@ -3593,17 +3593,25 @@ change     2961-3044  Dracaene   hips       place up 0.04 comes 16 goes 14
 # The wrists cross as in the earlier viewer (3196 to 3213): that is Kei's own arms. Lindverne's right wrist comes down over her left one and presses it low (3208 to 3214), as the owner asked.
 change     3186-3228  Lindverne  left-arm   turn 10 left comes 16 goes 14
 change     3184-3248  Lindverne  right-arm  through 20_chorus_1/tables/crossing-Lindverne-right.txt comes 10 goes 14
-# Kei turns hips and chest together there, by up to 45 degrees; the dancers' hips stay to the front, and Eldreda's back would bend by 33 degrees between the two. So her chest turns less, to the one side and back to the other, and her face stays where it looked; her long hair swings less for it.
-change     3160-3202  Eldreda    chest      turn -20 up comes 14 goes 16
-change     3160-3202  Eldreda    head       turn 16 up comes 14 goes 16
-change     3190-3222  Eldreda    chest      turn 12 up comes 13 goes 14
-change     3190-3222  Eldreda    head       turn -10 up comes 13 goes 14
-# The arm that goes over the head passed through crown, horns and hair ornaments at 3216 to 3239, by up to 3 cm: it goes over them, a little further out. At 3154 to 3158 Dracaene's hand passes before her hair ornament.
+# Kei turns hips and chest together there, by up to 45 degrees; the dancers' hips stay to the front and stand under a chest that leans otherwise. With Kei's chest as it is, Eldreda's back bends by up to 33 degrees, her weight goes up to 9 cm behind the dancer's,
+# her head sways, and her long hair is thrown out level by it. So her chest goes some two thirds of the way to how the dancer's faces and leans over these hips: it turns less to the one side and back to the other, leans less aside, and less far back. Her face is turned back by most of that.
+change     3160-3208  Eldreda    chest      turn -30 up comes 14 goes 20
+change     3160-3208  Eldreda    head       turn 20 up comes 14 goes 20
+change     3190-3226  Eldreda    chest      turn 18 up comes 13 goes 14
+change     3190-3226  Eldreda    head       turn -14 up comes 13 goes 14
+change     3174-3216  Eldreda    chest      turn 12 front comes 12 goes 16
+change     3174-3216  Eldreda    head       turn -8 front comes 12 goes 16
+change     3210-3252  Eldreda    chest      turn -7 front comes 14 goes 16
+change     3210-3252  Eldreda    head       turn 5 front comes 14 goes 16
+change     3194-3248  Eldreda    chest      turn 9 left comes 14 goes 16
+change     3194-3248  Eldreda    head       turn -7 left comes 14 goes 16
+# The arm that goes over the head passed through crown, horns and hair ornaments at 3216 to 3239, by up to 3 cm: it goes over them, a little further out and, for Eldreda and Lindverne, a little further back. At 3154 to 3158 Dracaene's and Lindverne's hands pass before hair ornament and horn.
 change     3204-3248  Eldreda    right-arm  turn -9 front comes 14 goes 14
-change     3200-3246  Dracaene   right-arm  turn -10 front comes 14 goes 14
+change     3208-3246  Eldreda    right-arm  turn -8 left comes 14 goes 14
+change     3200-3246  Dracaene   right-arm  turn -13 front comes 14 goes 14
 change     3208-3260  Lindverne  right-arm  turn -27 front comes 16 goes 18
-change     3208-3260  Lindverne  right-arm  turn -14 left comes 16 goes 18
-change     3146-3168  Dracaene   right-arm  place front 0.04 comes 7 goes 8
+change     3208-3260  Lindverne  right-arm  turn -20 left comes 16 goes 18
+change     3146-3168  Dracaene,Lindverne right-arm  place front 0.04 comes 7 goes 8
 # Eldreda's left upper arm lay up to 49 mm deeper in her chest than it gives way (3171 to 3212), and the right one of her and of Lindverne up to 18 mm (3286 to 3296).
 change     3164-3216  Eldreda    left-arm   place front 0.06 comes 14 goes 12
 change     3278-3304  Eldreda,Lindverne right-arm  place front 0.04 comes 8 goes 9
@@ -3685,14 +3693,25 @@ change     3616-3698  Dracaene   right-hand fingers gun37 comes 17 goes 14
 # All three arms go straight at the audience in the L, and the left one is at the waist, as in bar 33 and in the earlier viewer (3721): Kei's own. Only the fist is shut.
 change     3668-3770  all        left-hand  fingers waist33 comes 24 goes 22
 # The wrists cross again: the same as at 3160 to 3296, 738 frames later. The hand goes over the crown and the horns (3953 to 3974), and before Dracaene's hair ornament (3893 to 3897).
-change     3898-3940  Eldreda    chest      turn -18 up comes 14 goes 16
-change     3898-3940  Eldreda    head       turn 14 up comes 14 goes 16
-change     3928-3960  Eldreda    chest      turn 12 up comes 13 goes 14
-change     3928-3960  Eldreda    head       turn -10 up comes 13 goes 14
+change     3898-3946  Eldreda    chest      turn -30 up comes 14 goes 20
+change     3898-3946  Eldreda    head       turn 20 up comes 14 goes 20
+change     3928-3964  Eldreda    chest      turn 18 up comes 13 goes 14
+change     3928-3964  Eldreda    head       turn -14 up comes 13 goes 14
+change     3912-3954  Eldreda    chest      turn 12 front comes 12 goes 16
+change     3912-3954  Eldreda    head       turn -8 front comes 12 goes 16
+change     3948-3990  Eldreda    chest      turn -7 front comes 14 goes 16
+change     3948-3990  Eldreda    head       turn 5 front comes 14 goes 16
+change     3932-3986  Eldreda    chest      turn 9 left comes 14 goes 16
+change     3932-3986  Eldreda    head       turn -7 left comes 14 goes 16
 change     3942-3986  Eldreda    right-arm  turn -9 front comes 14 goes 14
+change     3946-3984  Eldreda    right-arm  turn -8 left comes 14 goes 14
 change     3938-3990  Lindverne  right-arm  turn -22 front comes 16 goes 16
-change     3938-3990  Lindverne  right-arm  turn -7 left comes 16 goes 16
-change     3938-3984  Dracaene   right-arm  turn -10 front comes 14 goes 14
+change     3938-3990  Lindverne  right-arm  turn -15 left comes 16 goes 16
+change     3938-3984  Dracaene   right-arm  turn -12 front comes 14 goes 14
+# Kei's lean on top of the dancer's sway of the hips had Lindverne's head go 14 cm to and fro over feet that stand, and the dancer's goes 7 (3880 to 3974): her chest leans against it.
+change     3892-3916  Lindverne  chest      turn -5 front comes 10 goes 10
+change     3912-3950  Lindverne  chest      turn 7 front comes 12 goes 13
+change     3944-3978  Lindverne  chest      turn -6 front comes 13 goes 14
 change     3884-3906  Dracaene   right-arm  place front 0.04 comes 7 goes 8
 change     3902-3954  Eldreda    left-arm   place front 0.06 comes 14 goes 12
 change     4016-4042  Eldreda,Lindverne right-arm  place front 0.04 comes 8 goes 9
