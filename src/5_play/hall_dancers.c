@@ -103,7 +103,7 @@ static void gather_pushed(const struct figure *f, struct gathered *g)
     g->pushed += count;
 }
 
-static struct gathered room_for(struct figure *const (*figures)[OUTFITS_WORN], int count)
+static struct gathered room_to_gather(struct figure *const (*figures)[OUTFITS_WORN], int count)
 {
     size_t corners = 0, materials = 0, vertices = 0;
     for (int d = 0; d < count; d++) for (int o = 0; o < OUTFITS_WORN; o++) {
@@ -128,7 +128,7 @@ static struct gpu_mesh mesh_of(int d, int side, struct run triangles)
 void hall_dancers_take(struct figure *const (*figures)[OUTFITS_WORN], int count)
 {
     UINT vertices = 0;
-    struct gathered g = room_for(figures, count);
+    struct gathered g = room_to_gather(figures, count);
     for (int d = 0; d < count; d++) {
         hers[d].first_vertex = vertices;
         hers[d].first_head = head_count;
@@ -299,7 +299,6 @@ void hall_dancers_place(ID3D12GraphicsCommandList *list, int first_root, const s
 
 int hall_dancers_standing(struct gpu_standing *to)
 {
-    static const struct matrix WHERE_THEY_ARE = { { { 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 } } };    /* placed says it */
     int count = 0;
     for (int d = 0; d < HALL_MOST_DANCERS; d++) {
         const struct run *triangles = triangles_of(d);
@@ -308,7 +307,7 @@ int hall_dancers_standing(struct gpu_standing *to)
             [HERS_ONE_SIDE] = { her_own | SEES_BUT_BANGS, true }, [HERS_BOTH_SIDES] = { her_own | SEES_BUT_BANGS }, [HERS_BANGS] = { her_own, true }, [HERS_BANGS + 1] = { her_own },
             [HERS_OUTLINE] = { SEES_OUTLINES, true }, [HERS_EYES] = { SEES_LAID }, [HERS_HAIR_SHADE] = { SEES_LAID }, [HERS_LAID_OVER] = { SEES_LAID } };
         for (int side = 0; triangles && side < HERS_ALL; side++) if (triangles[side].count)
-            to[count++] = (struct gpu_standing){ hers[d].shapes[side].shape, WHERE_THEY_ARE, (UINT)(HALL_DANCERS + d * HERS_ALL + side), how[side].seen_as, how[side].one_side };
+            to[count++] = (struct gpu_standing){ hers[d].shapes[side].shape, WHERE_IT_IS, (UINT)(HALL_DANCERS + d * HERS_ALL + side), how[side].seen_as, how[side].one_side };
     }
     return count;
 }

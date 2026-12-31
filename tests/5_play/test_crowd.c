@@ -44,13 +44,6 @@ static int time_is(int nth, const char *time)
     const char *line = nth_shown("\nbar ", nth);
     return line && strstr(line, time) && strstr(line, time) < strstr(line + 1, "\n");
 }
-static int samples_written(int nth)
-{
-    int n = -1;
-    const char *view = nth_shown("\nview ", nth);
-    if (view) sscanf(view, "\nview ray-traced stage, %d samples", &n);
-    return n;
-}
 
 /* The made-up dance with other words. */
 static void write_words(const wchar_t *data, const char *before, const char *instead, const char *more)

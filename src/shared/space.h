@@ -8,6 +8,7 @@
 struct vector { float x, y, z; };
 struct turn { float x, y, z, w; };              /* a quaternion, 1 long */
 struct matrix { float row[3][4]; };             /* each row times (x, y, z, 1) gives one of the new x, y and z */
+static const struct matrix WHERE_IT_IS = { { { 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 } } };    /* leaves everything there */
 struct placement { struct vector position; struct turn turn; struct vector scale; };    /* as seen from the parent */
 struct spot { float x, z, turn; };              /* on the floor, and which way she faces there: 0 is towards the audience, +z, and a quarter turn on is +x */
 

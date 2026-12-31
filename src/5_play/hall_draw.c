@@ -103,7 +103,6 @@ static void take_shapes(struct hall_set *s)
         hall.shapes[i] = gpu_rays_shape(&(struct gpu_mesh){ hall.vertices, hall.corners, (UINT)s->vertices.count, sizeof(struct hall_vertex), 3 * s->first_triangles[i], 3 * s->triangles[i] });
     people = s->people;                    /* taken over, and not to be freed with the rest */
     s->people = (struct hall_list){ 0 };
-    static const struct matrix WHERE_IT_IS = { { { 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 } } };
     standing = room_for(STAY + STAND_FOR_EACH * people.count + HALL_MOST_DANCERS * HERS_ALL, sizeof *standing);
     stood = room_for(STAY + STAND_FOR_EACH * people.count, sizeof *stood);
     standing[0] = (struct gpu_standing){ hall.shapes[HALL_SET], WHERE_IT_IS, HALL_SET, SEES_SET };

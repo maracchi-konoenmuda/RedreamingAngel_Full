@@ -53,13 +53,6 @@ static int is_hall(int nth)
     const char *view = nth_shown("\nview ", nth);
     return view && !strncmp(view, "\nview ray-traced stage", 22);
 }
-static int samples_written(int nth)
-{
-    int n = -1;
-    const char *view = nth_shown("\nview ", nth);
-    if (view) sscanf(view, "\nview ray-traced stage, %d samples", &n);
-    return n;
-}
 
 static void there_and_back(const wchar_t *data)
 {

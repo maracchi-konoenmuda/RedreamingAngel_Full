@@ -115,6 +115,15 @@ static const char *nth_shown(const char *words, int nth)
     return at;
 }
 
+/* How many samples each pixel of the ray-traced stage's picture had then; -1 on the plain floor. */
+static int samples_written(int nth)
+{
+    int n = -1;
+    const char *view = nth_shown("\nview ", nth);
+    if (view) sscanf(view, "\nview ray-traced stage, %d samples", &n);
+    return n;
+}
+
 /* The camera as written the nth time, counted from 0. */
 struct seen_camera { double eye[3], target[3], view; };
 static struct seen_camera camera_written(int nth)
