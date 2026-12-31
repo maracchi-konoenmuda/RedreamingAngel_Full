@@ -26,6 +26,7 @@ A new word of the owner's goes in here in the same commit as the change it asked
 - Every way of an arm bows. The body leads, the hands follow.
 - Drop 1 was made by the game's animators and is the standard for life in the small things, fingers and ornaments included: [ADR 0005](adr/0005-the-animators-clips-are-the-golden-standard.md).
 - The way from one section into the next is designed like a move of its own. Into Drop 1: up on the toes, down into the knees with the hands closing in, and up with a hop, arms flung open, into the kick (5120 to 5176).
+- **What the owner asked for comes before the video.** Above all where bodies touch: do not take such an edit back because the dancer does it otherwise.
 - The rehearsal video says what is danced, Drop 1 how smoothly. Kei's motion of the choruses is studied and never copied: how the three stand and change places, how far hips and shoulders go, how the energy rises. It is not smooth enough to be followed.
 - **In the choruses Eldreda and Lindverne are as lively as Dracaene.** Hold the three against each other, not each against her dancer alone: beside Dracaene the two looked quiet. Hips that bounce and shoulders that turn against them do most of it (2961 to 4437).
 - All of this counts for all three; look at each of them.
@@ -41,17 +42,20 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - To press down: the hand is bent back at the wrist.
 - Walking with low arms, hands pressed down, both arms are the mirror of each other (Dracaene, 2799).
 - To point: thumb up along with the index finger, as a finger gun.
+- **A finger on the cheek is rock-steady.** Shoulder, elbow, wrist and fingertip are set together for all frames, and the hand goes with the head as one piece. Left and right are each other's mirror, thumbs up, in front of the hair, and the cheek gives way (Build 1, 2577 to 2655). The way there begins in the section before, gathers and arrives softly; it does not snap (2538 to 2576).
+- Each one's arms are read from her own dancer, and one source sets an arm. Corrections piled on each other fight, and the arm trembles.
 - Big arms are **wings**: fingers fanned with a gap, thumb hanging, palm down and away, wrist folded (Pre-chorus 1).
 - A hand does not snap shut or open. It opens a little first, closes finger after finger while the arm travels, and lands with it.
 - A thumb on the outer side of a raised hand means that we see its back.
 - Fingers that rest on a shoulder or a chest touch it.
-- **Arms lie close to the body, as a person holds them.** Where one then meets the chest, the chest of Eldreda and Lindverne gives way; Dracaene's does nowhere, so there the arm lies on the clothes.
+- **Arms lie close to the body, as a person holds them.** Where one then meets the chest, the chest of Eldreda and Lindverne gives way; Dracaene's does nowhere, so there the arm lies on the clothes. An upper arm that sinks into the soft chest is fine.
 - Where a wrist cannot turn a palm far enough, forearm and upper arm turn along and the hand stays in its place.
 
 ## Legs and feet
 
 - A step to the side is one motion: the foot turns out, slides and lands; the knees come over it, the pelvis closes in and the body with it, in one arc.
 - The free foot stays on the floor and is drawn in slowly to the heel of the other one.
+- **A foot she turns on stays where it is.** Its ball keeps the spot while the heel swivels, and the free foot lifts when the dancer's does, not earlier (Dracaene, 2754 to 2774).
 - A foot turned out is turned from the hip for the most part, so that the ankle bends as an ankle can (`check.exe` holds it to that).
 - The line from hip over knee to ankle sags inwards as the dancer's does.
 - **Where the dancers hop, ours leave the floor.** On one leg the standing foot springs on every beat, heel first, and the free leg answers it (2961 to 3140, 3699 to 3880). The video's camera stands still, so what goes up in it is a jump.
@@ -76,6 +80,10 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - Hair is alive: it swings on, gives way softly to an arm or a shoulder, and neighbouring locks go together. A lock neither stands off like a stick nor hangs like a board.
 - How soft the chest is and how wide it gives way was accepted on 29 December 2026 and stays. In a held pose it lies quiet; breath does not make it slide.
 - The figures are drawn by the game's own triangles.
+
+## How it is seen
+
+- The review room's camera has a lens of 85 mm (31 December 2026), and stands so far back that the three are as large as before.
 
 ## When the owner gives a picture
 
