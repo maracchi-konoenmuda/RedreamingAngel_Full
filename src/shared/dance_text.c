@@ -3,9 +3,9 @@
  * Out:    what it says, or in plain words what is wrong in it
  * Test:   tests/5_play/test_timeline.c
  *         What only the check needs is tested by tests/6_check/test_check.c, and what only carrying over needs by tests/2_carry/test_carry.c.
- *         The moves are read by dance_moves.c, what hangs by dance_hangs.c, the changes by dance_changes.c, and what the programs themselves
- *         write by written_lines.c. */
-#include "dance_text.h"
+ *         The moves are read by dance_moves.c, what hangs by dance_hangs.c, the changes by dance_changes.c, those that stand in code by
+ *         dance_code.c, and what the programs themselves write by written_lines.c. */
+#include "dance_code.h"
 #include "memory.h"
 #include "written_lines.h"
 #include <windows.h>
@@ -373,7 +373,7 @@ static void take_line(char *line, bool said_once[ONCE])
     while (often < _countof(OFTEN) && strcmp(word, OFTEN[often].word)) often++;
     char fault[TEXT_ROOM + 64];
     const char *amiss;
-    if (dance_moves_take(&text, word, said, &amiss) || dance_hangs_take(&text, word, said, &amiss) || dance_changes_take(&text, word, said, number, &amiss) || written_take(&text, word, said, &amiss)) {
+    if (dance_moves_take(&text, word, said, &amiss) || dance_hangs_take(&text, word, said, &amiss) || dance_changes_take(&text, word, said, number, &amiss) || dance_code_take(&text, word, said, &amiss) || written_take(&text, word, said, &amiss)) {
         if (amiss) wrong(amiss);
         return;
     }
@@ -448,7 +448,9 @@ const struct dance_text *dance_text_open(const wchar_t *path, char why[REASON_RO
     if (!in) { refuse(why, "it cannot be opened."); return NULL; }
     bool read = read_lines(in, said_once);
     fclose(in);
-    return read && says_enough(said_once) ? moved_out() : NULL;
+    read = read && says_enough(said_once);
+    dance_code_leave();
+    return read ? moved_out() : NULL;
 }
 
 int dance_text_section(const struct dance_text *t, const char *asked)

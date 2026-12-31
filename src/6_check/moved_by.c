@@ -34,7 +34,7 @@ void moved_by_lines(const struct scene *s, int dancer, enum limb limb, int side,
         if (!(c->who & 1u << dancer) || !(c->parts & parts) || !touches || comes_or_goes != (bool)turns) continue;
         if (count++ >= MOST_NAMED) continue;
         const size_t length = strlen(what);
-        if (_snprintf_s(what + length, WHO_ROOM - length, _TRUNCATE, "%s%d", named ? ", " : "; moved by line ", c->line) > 0) named++;
+        if (_snprintf_s(what + length, WHO_ROOM - length, _TRUNCATE, "%s%d%s%s", named ? ", " : "; moved by line ", c->line, c->file[0] ? " of " : "", c->file) > 0) named++;
     }
     const size_t length = strlen(what);
     if (count > named) _snprintf_s(what + length, WHO_ROOM - length, _TRUNCATE, " and %d more", count - named);

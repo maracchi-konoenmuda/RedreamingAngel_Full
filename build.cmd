@@ -1,7 +1,7 @@
 @echo off
 rem build.cmd: builds the viewer, the tools of the steps before it, the check, and the tests into build\. The viewer lies there itself, the tools in build\tools\, what only the compiler needs in build\obj\.
-rem In:     src, tests; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card
-rem Out:    build\card.dll and build\tools\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\tools\separate.exe, build\tools\dress.exe, build\tools\camera.exe, build\tools\read.exe, build\tools\hands.exe, build\tools\poses.exe, build\tools\carry.exe, build\tools\change.exe, build\tools\weigh.exe, build\tools\wish.exe, build\tools\clear.exe, build\tools\swing.exe, build\tools\join.exe, build\tools\check.exe, build\tools\flow.exe, build\tools\make.exe, build\tools\clean.exe, build\tools\sheet.exe, build\tests\*.exe
+rem In:     src, tests, the stretches of a dance that stand in code, dances\*.c; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card
+rem Out:    build\card.dll and build\tools\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\tools\separate.exe, build\tools\dress.exe, build\tools\camera.exe, build\tools\read.exe, build\tools\hands.exe, build\tools\poses.exe, build\tools\carry.exe, build\tools\change.exe, build\tools\weigh.exe, build\tools\wish.exe, build\tools\clear.exe, build\tools\swing.exe, build\tools\join.exe, build\tools\check.exe, build\tools\flow.exe, build\tools\make.exe, build\tools\clean.exe, build\tools\sheet.exe, build\tools\into_code.exe, build\dances\*.dll, build\tests\*.exe
 setlocal
 cd /d "%~dp0" || exit /b 1
 
@@ -20,6 +20,7 @@ call "%VS%\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
 if not exist build\obj mkdir build\obj
 if not exist build\tests mkdir build\tests
 if not exist build\tools mkdir build\tools
+if not exist build\dances mkdir build\dances
 rem A test whose source is gone, or that cannot be built, must not run on.
 del /q build\tests\test_*.exe build\tests\run_all.exe 2>nul
 
@@ -136,6 +137,19 @@ cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\clean.pdb /Febuild\to
 cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\sheet.pdb /Febuild\tools\sheet.exe src\9_sheet\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO /PDB:build\obj\sheet.exe.pdb || exit /b 1
 
+cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\into_code.pdb /Febuild\tools\into_code.exe src\9_into_code\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\into_code.exe.pdb || exit /b 1
+
+rem Each stretch of a dance that stands in code becomes a small library. How that is done lies in build\obj\code.txt: where the compiler is, what it is told, and what the linker is. wish.exe goes by it, as it compiles a file
+rem as soon as somebody has changed it. Neither optimising nor C's own library: the code only gives out what is wished, and so is there in a tenth of a second.
+set "CODE_COMPILES=/nologo /std:c17 /utf-8 /W4 /WX /Od /GS- /Zc:preprocessor /LD /Isrc\shared"
+set "CODE_LINKS=/link /NODEFAULTLIB /NOENTRY /INCREMENTAL:NO /NOEXP /NOIMPLIB /NOLOGO "%VCToolsInstallDir%lib\x64\chkstk.obj""
+del /q build\obj\code.txt build\dances\*.dll 2>nul
+for %%c in (cl.exe) do >build\obj\code.txt echo %%~$PATH:c
+>>build\obj\code.txt echo %CODE_COMPILES%
+>>build\obj\code.txt echo %CODE_LINKS%
+for %%c in (dances\*.c) do cl %CODE_COMPILES% /Fobuild\obj\%%~nc.code.obj /Febuild\dances\%%~nc.dll %%c %CODE_LINKS% || exit /b 1
+
 rem The tests are compiled side by side. What the compiler says of one lies in build\obj\<test>.said, which goes once
 rem that test is built: those that are left failed. findstr ends when the last compiler has let go of the pipe.
 rem Two tests of one name would be built into one file, and one of them would never run.
@@ -148,5 +162,5 @@ if exist build\obj\*.said (
     echo The tests named here could not be built.
     exit /b 1
 )
-echo Built build\RedreamingAngel.exe, build\tools\separate.exe, build\tools\dress.exe, build\tools\camera.exe, build\tools\read.exe, build\tools\hands.exe, build\tools\poses.exe, build\tools\carry.exe, build\tools\change.exe, build\tools\weigh.exe, build\tools\wish.exe, build\tools\clear.exe, build\tools\swing.exe, build\tools\join.exe, build\tools\check.exe, build\tools\flow.exe, build\tools\make.exe, build\tools\clean.exe and build\tools\sheet.exe
+echo Built build\RedreamingAngel.exe, build\tools\separate.exe, build\tools\dress.exe, build\tools\camera.exe, build\tools\read.exe, build\tools\hands.exe, build\tools\poses.exe, build\tools\carry.exe, build\tools\change.exe, build\tools\weigh.exe, build\tools\wish.exe, build\tools\clear.exe, build\tools\swing.exe, build\tools\join.exe, build\tools\check.exe, build\tools\flow.exe, build\tools\make.exe, build\tools\clean.exe, build\tools\sheet.exe and build\tools\into_code.exe
 exit /b 0
