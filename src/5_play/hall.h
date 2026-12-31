@@ -13,4 +13,5 @@ void hall_stop(void);                      /* no picture may still be using it *
 void hall_show_or_not(void);
 void hall_pass(struct window_size window, bool waits);    /* once for each picture: goes on with what is still to be read. waits: until it is there */
 bool hall_shown(void);
+void hall_for_film(bool is);               /* from the next picture on it is drawn for a film, or for the window again */
 void hall_write_down(void);

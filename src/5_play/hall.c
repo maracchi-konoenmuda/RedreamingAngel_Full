@@ -90,6 +90,7 @@ void hall_pass(struct window_size window, bool waits)
     } else if (wanted && state != READY && !notice_words()) notice_say(L"The ray-traced stage is being read.", window);
 }
 
+void hall_for_film(bool is) { hall_draw_for_film(is); }
 bool hall_shown(void) { return wanted && state == READY; }
 
 void hall_write_down(void)

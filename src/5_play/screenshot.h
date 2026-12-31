@@ -9,6 +9,9 @@
 
 enum { ABOUT_ROOM = 512, SAID_ROOM = 1024 };    /* letters, with the closing 0 */
 
+/* Makes an empty file under the first name that is still free: it tells dance, time and section. The folder has to be there. kind: what stands behind the dot. Gives back 0, or what Windows says is wrong. */
+DWORD screenshot_take_a_name(const wchar_t *folder, const struct dance_text *text, double at, const wchar_t *kind, wchar_t name[MAX_PATH], wchar_t path[MAX_PATH]);
+
 /* Six lines: the dance, time and frame, section, bar and beat, and the camera's place and what it looks at, in the numbers of the stage. */
 void screenshot_about(const struct dance_text *text, double at, const struct camera *camera, wchar_t about[ABOUT_ROOM]);
 

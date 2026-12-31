@@ -2,6 +2,8 @@
 /data/
 # The screenshots that F12 saves: they show private material.
 /screenshots/
+# Films of the dance show it too, and have the song in them: wherever they lie.
+*.mp4
 # Can be made again at any time.
 /build/
 # Claude's own worktrees and settings on this computer.

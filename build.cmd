@@ -67,7 +67,7 @@ set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE 
 rem After a jump the review room works on several cores too: what swings is then worked out anew.
 cl %FLAGS% /openmp /Ibuild\obj /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib windowscodecs.lib ^
-   mfplat.lib mfreadwrite.lib mfuuid.lib || exit /b 1
+   mfplat.lib mfreadwrite.lib mfuuid.lib strmiids.lib || exit /b 1
 
 cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\separate.pdb /Febuild\separate.exe src\0_separate\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO || exit /b 1

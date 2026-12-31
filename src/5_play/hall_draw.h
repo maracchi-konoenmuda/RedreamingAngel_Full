@@ -14,4 +14,5 @@ void hall_draw_free(void);                 /* also of a part of it; no picture m
 
 void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, const struct hall_who *who, struct picture_size picture, struct area where, struct hall_beat beat);
 void hall_draw_anew(void);                 /* the next picture begins with nothing of those before */
+void hall_draw_for_film(bool is);          /* so many samples for each picture as a film has time for, or as the window has */
 unsigned hall_draw_samples(void);          /* that each pixel of the last picture has of its own, without those of the pictures before that it builds on */

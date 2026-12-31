@@ -65,6 +65,10 @@ Its picture is grainy at first, and becomes clean by itself while nothing in it 
 
 It takes an NVIDIA RTX card. Without one, with a file missing or damaged, or while the variable `WITHOUT_CARD` is set, F8 says why there is no ray-traced stage, and the plain floor stays. The dance's text names the picture on its big screen, by the word `big-screen`.
 
+## Saving a film
+
+A section can be saved as a video with its song, on the plain floor or on the ray-traced stage, in any size. A hidden run makes it, by a script of a few lines: [how](src/5_play/README.md#films). It lands in `screenshots\`, which git never takes along.
+
 ## Driving a dancer
 
 While the dance is stopped, or has not begun yet, you can choose one of the three and drive her over the stage, by the game's own in-town clips.

@@ -170,9 +170,9 @@ enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
         else if (!strcmp(word, "numbers")) return SCRIPT_NUMBERS;
         else if (!strcmp(word, "sections")) return SCRIPT_SECTIONS;
         else if (!strcmp(word, "times")) return SCRIPT_TIMES;
-        else if (!strcmp(word, "sheet")) {
+        else if (!strcmp(word, "sheet") || !strcmp(word, "film")) {
             strncpy_s(name, SCRIPT_NAME, rest, _TRUNCATE);
-            return SCRIPT_SHEET;
+            return !strcmp(word, "sheet") ? SCRIPT_SHEET : SCRIPT_FILM;
         }
         else if (!strcmp(word, "picture") || !strcmp(word, "record")) {
             if (sscanf_s(rest, "%s", name, SCRIPT_NAME) != 1 || strpbrk(name, "\\/:")) report_stop("Script, line %d: %s needs a name.", number, word);
