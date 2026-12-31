@@ -144,12 +144,13 @@ The words in quotes are those of the text: a move is looked for there by its nam
 
 Whoever writes a wish writes it as it comes, and `--tidy` lays all of them in columns, as a table: what, who, which part, when, and then the rest.
 
-    turn      (DRACAENE,  HEAD,       frames(2896, 2913), about(LEFT, -4), ease(6, 11));
-    soft_knees(ALL,       LEGS,       frames(2961, 3349), 4.5);
-    fingers   (dancers(ELDREDA, DRACAENE), HANDS, frames(3285, 3318), FIST37, ease(12, 13));
     done(place     (ELDREDA,   BODY,       frames(3200, 3329), to(FRONT, 0.05), ease(60, 30)));
+         turn      (DRACAENE,  HEAD,       frames(2896, 2913), about(LEFT, -4), ease(6, 11));
+         soft_knees(ALL,       LEGS,       frames(2961, 3349), 4.5);
+         fingers   (dancers(ELDREDA, DRACAENE), HANDS, frames(3285, 3318), FIST37, ease(12, 13));
 
 - The columns are the same in all of a file: as wide as its longest word, name of a dancer, part and `frames(...)`. What is wider, such as `dancers(...)` or `between(...)`, pushes only its own line, which goes back into the columns behind as soon as it can.
+- A wish begins four blanks in for each brace that it stands in. If a file has wishes in `done( )`, the others begin as far right as those do behind `done(`: every word stands below every other, and `done(` in the margin. A file without any keeps no margin.
 - Only a wish that is one line within the braces is touched. Remarks, empty lines, and whatever goes over several lines stay byte for byte.
 - Nothing but blanks changes, and none in quotes or remarks. The program holds both against each other before it writes, and refuses otherwise.
 - A file that is tidy is not written. One that is laid in columns anew is newer than its library then, and has to be compiled again.

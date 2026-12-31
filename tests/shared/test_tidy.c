@@ -87,29 +87,29 @@ static const char AS_WRITTEN[] = ABOVE
     "        turn(ADA, HEAD, frames(1, 90), about(UP, many * (2 + 1)));\n"
     "    }\n"
     "}\n";
-/* The longest are moving_hold, BEATRICE, RIGHT_HAND and frames(2896, 2913). */
+/* The longest are moving_hold, BEATRICE, RIGHT_HAND and frames(2896, 2913). Two wishes are done, so the others stand as far right as those do behind done(, and a wish begins four blanks in for each brace that it stands in. */
 static const char AS_TABLE[] = ABOVE
     "WISHES(one)\n{\n"
-    "    turn       (ADA,      HEAD,       frames(2896, 2913), about(LEFT, -4), ease(6, 11));\n"
+    "         turn       (ADA,      HEAD,       frames(2896, 2913), about(LEFT, -4), ease(6, 11));\n"
     AMONG
-    "    fingers    (ALL,      RIGHT_HAND, frames(2940, 3038), ELL, ease(10, 12));   /* the  owner:  \"flat\", */\n"
-    "    fingers    (dancers(ADA, BEATRICE), HANDS, frames(3285, 3318), FIST, ease(12, 13)); // so,  too\n"
-    "    turn       (ADA,      parts(CHEST, HEAD, ARMS), frames(1, 2), about(LEFT, 14));\n"
-    "    turn       (ADA,      HEAD,       between(beat(33, 1), beat(34, 2.5)), about(LEFT, 14), by(1));\n"
-    "\tsoft_knees (ALL,      LEGS,       frames(2961, 3349), 4.5);\n"
-    "    moving_hold(BEATRICE, BODY,       12);\n"
-    "    later      (ADA,      HEAD,       7,                  3);\n"
-    "    turn       (ADA,      HEAD,       A_MOVE_WITH_A_LONG_NAME, about(UP, 5));\n"
-    "    through    (ADA,      LEFT_ARM,   frames(1, 90),      table(\"a,  b)  \\\"(;.txt\"), goes(4));\n"
+    "         fingers    (ALL,      RIGHT_HAND, frames(2940, 3038), ELL, ease(10, 12));   /* the  owner:  \"flat\", */\n"
+    "         fingers    (dancers(ADA, BEATRICE), HANDS, frames(3285, 3318), FIST, ease(12, 13)); // so,  too\n"
+    "         turn       (ADA,      parts(CHEST, HEAD, ARMS), frames(1, 2), about(LEFT, 14));\n"
+    "         turn       (ADA,      HEAD,       between(beat(33, 1), beat(34, 2.5)), about(LEFT, 14), by(1));\n"
+    "         soft_knees (ALL,      LEGS,       frames(2961, 3349), 4.5);\n"
+    "         moving_hold(BEATRICE, BODY,       12);\n"
+    "         later      (ADA,      HEAD,       7,                  3);\n"
+    "         turn       (ADA,      HEAD,       A_MOVE_WITH_A_LONG_NAME, about(UP, 5));\n"
+    "         through    (ADA,      LEFT_ARM,   frames(1, 90),      table(\"a,  b)  \\\"(;.txt\"), goes(4));\n"
     "    done(place      (ADA,      BODY,       frames(3200, 3329), to(FRONT, 0.05), ease(60, 30)));\n"
     "    done(place      (BEATRICE, BODY,       frames(3200, 3329), to(FRONT, 0.05)));  /* and this */\n"
-    "    held       (ADA,      LEFT_ARM,   frames(1, 90));\n"
+    "         held       (ADA,      LEFT_ARM,   frames(1, 90));\n"
     "    if (many) {\n"
-    "        turn       (ADA,      HEAD,       frames(1, 90),      about(UP, many * (2 + 1)));\n"
+    "             turn       (ADA,      HEAD,       frames(1, 90),      about(UP, many * (2 + 1)));\n"
     "    }\n"
     "}\n";
 static const char NO_WISHES[] = "/* WISHES(two) */\nTHE_WHOLE_DANCE\n{\n    mark(ADA,  1, -0.85);\n    foot(ADA, LEFT_FOOT,  frames(1, 2), STANDS);\n}\n";
-static const char TIDY_ALREADY[] = "THE_DANCE\n{\n    turn(ADA, HEAD, frames(1, 90), about(UP, 5));\n    held(ADA, ARMS, frames(1, 9));\n}\n";
+static const char TIDY_ALREADY[] = "THE_DANCE\n{\n    turn(ADA, HEAD, frames(1, 90), about(UP, 5));\n    held(ADA, ARMS, frames(1, 9));\n}\n";    /* none is done: no room is kept for done( */
 
 /* Without blanks, but for those in quotes and remarks, which are the same in both and stand in the same order. */
 static void no_blanks(const char *from, char *to)

@@ -4,6 +4,8 @@
  * Test:   tests/shared/test_tidy.c
  *
  * A wish is one line within braces: a word, its arguments in brackets and a semicolon, or that in done( ); behind it only a remark. Whatever is anything else stays byte for byte as it is.
+ * A wish begins four blanks in for each brace that it stands in. If a file has wishes in done( ), the others begin as far right as those do behind done(: so every word stands below every other,
+ * and done( in the margin.
  * Only blanks change, and none in quotes or remarks: before a file is written, what it was and what it is to be are held against each other without them. */
 #include "tidy.h"
 #include "bytes.h"
@@ -18,8 +20,9 @@
 
 enum { WHO, PART, WHEN, COLUMNS };                           /* the arguments that have a column each */
 enum { MOST_ARGUMENTS = 32,                                  /* far more than any wish has; a call with more is left as it is */
-       FILE_OF_CODE = 1 << 20 };                             /* bytes; far more than a stretch has */
-static const char BLANKS[] = " \t", DONE[] = "done", FRAMES[] = "frames(";
+       FILE_OF_CODE = 1 << 20,                               /* bytes; far more than a stretch has */
+       INDENT = 4 };                                         /* blanks for each brace, as in all code here */
+static const char BLANKS[] = " \t", DONE[] = "done", DONE_OPENS[] = "done(", FRAMES[] = "frames(";
 
 /* ---- What is code, and what stands in quotes or in a remark ---- */
 
@@ -77,7 +80,7 @@ static bool same_but_for_blanks(const char *was, const char *now)
 /* ---- One line, one wish ---- */
 
 struct piece { const char *at; int length; };
-struct wish { struct piece indent, word, argument[MOST_ARGUMENTS]; int count; bool is_done; const char *rest; };    /* rest: what stands behind the semicolon */
+struct wish { struct piece word, argument[MOST_ARGUMENTS]; int count; bool is_done; const char *rest; };    /* rest: what stands behind the semicolon */
 
 static const char *over_blanks(const char *at) { return at + strspn(at, BLANKS); }
 static struct piece name_at(const char *at)
@@ -128,7 +131,6 @@ static bool ends_well(const char *at)
 static bool read_wish(const char *line, struct wish *w)
 {
     const char *at = over_blanks(line);
-    w->indent = (struct piece){ line, (int)(at - line) };
     w->word = name_at(at);
     w->is_done = is_word(w->word, DONE);
     at = over_blanks(at + w->word.length);
@@ -144,11 +146,12 @@ static bool read_wish(const char *line, struct wish *w)
 
 /* ---- The table ---- */
 
-struct table { int word, column[COLUMNS]; };                 /* letters: how wide the word and each column are in this file */
+struct table { int word, column[COLUMNS]; bool has_done; };  /* letters: how wide the word and each column are in this file; has_done: a wish of it stands in done( ) */
 
 static void widen(struct table *t, const struct wish *w)
 {
     t->word = max(t->word, w->word.length);
+    t->has_done |= w->is_done;
     for (int i = 0; i < COLUMNS; i++) {
         const struct piece *a = &w->argument[i];
         const bool counts = i == WHEN ? !strncmp(a->at, FRAMES, sizeof FRAMES - 1) && a->at[a->length - 1] == ')' : !memchr(a->at, '(', a->length);
@@ -157,10 +160,11 @@ static void widen(struct table *t, const struct wish *w)
 }
 
 /* What is too wide for its column pushes only its own line: that finds back into the columns behind as soon as it can. */
-static void put_wish(struct bytes *to, const struct table *t, const struct wish *w)
+static void put_wish(struct bytes *to, const struct table *t, const struct wish *w, int braces)
 {
     int at = t->word + 1, begins = at;                       /* letters from where the word begins */
-    bytes_say(to, "%.*s%s%.*s%*s(", w->indent.length, w->indent.at, w->is_done ? "done(" : "", w->word.length, w->word.at, t->word - w->word.length, "");
+    const int margin = t->has_done && !w->is_done ? (int)sizeof DONE_OPENS - 1 : 0;    /* where done( would stand */
+    bytes_say(to, "%*s%s%.*s%*s(", INDENT * braces + margin, "", w->is_done ? DONE_OPENS : "", w->word.length, w->word.at, t->word - w->word.length, "");
     for (int i = 0; i < w->count; i++) {
         keep(to, w->argument[i].at, w->argument[i].length);
         at += w->argument[i].length;
@@ -211,7 +215,7 @@ static bool lay(const char *text, struct table *t, struct bytes *to)
         const bool begins_anew = p.is == CODE && !p.goes_on && p.braces > 0 && !p.brackets && strchr(";{}:)", p.last);    /* ) as behind for (...) */
         const bool is_wish = begins_anew && read_wish(line, &w);
         if (is_wish && !to) widen(t, &w);
-        if (is_wish && to) { put_wish(to, t, &w); keep(to, w.rest, end - w.rest); }
+        if (is_wish && to) { put_wish(to, t, &w, p.braces); keep(to, w.rest, end - w.rest); }
         if (!is_wish && to) keep(to, line, end - line);
         go_over_line(&p, line, end);
     }
