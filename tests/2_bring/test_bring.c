@@ -61,11 +61,14 @@ static void put_earlier_end(void)
 }
 
 static int own_forearm;                                      /* 1: the clip of the other outfit says once more how a forearm goes; 2: and has it otherwise */
+static int hangs_elsewhere, is_longer;                       /* 1: her hair hangs on another bone there; a forearm is a little longer */
 static void write_earlier(int who)
 {
     static const int OF_ITS_OWN[] = { UPPER_ARM, HAND, RIBBON };
     wchar_t name[64];
     build_body(MADE_UP[who].hips);
+    if (hangs_elsewhere) built[HAIR].parent = NECK;
+    if (is_longer) built[HAND].place.x *= 1.001;
     dance_there(1);
     now_who = who;
     now_moonlit = 0;
@@ -269,6 +272,14 @@ static void what_does_not_fit(void)
     check(refuses(options, "is named twice"), "nobody is brought twice");
     check(refuses(CLIP LEAVES " --comes 3 --goes 28" OF_WHOLE("Eldreda") " Two", "has to come and to go in 4 frames or more"), "a way that is none is refused");
     check(refuses(CLIP LEAVES " --comes 121 --goes 120" OF_WHOLE("Eldreda") " Two", "both ways have to fit into the 240"), "ways that do not fit are refused");
+    hangs_elsewhere = 1;
+    write_earlier(ELDREDA);
+    sprintf_s(options, sizeof options, "%s Two", HERS);
+    check(refuses(options, "Ctr_Hair_01 is not her Ctr_Hair_01, or is built otherwise"), "a bone that hangs elsewhere is refused");
+    hangs_elsewhere = 0, is_longer = 1;
+    write_earlier(ELDREDA);
+    check(refuses(options, "L Hand, or is built otherwise"), "a bone that is built otherwise is refused");
+    is_longer = 0;
     own_forearm = 2;
     write_earlier(ELDREDA);
     sprintf_s(options, sizeof options, "%s Two", HERS);
