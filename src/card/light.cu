@@ -303,7 +303,10 @@ bool light_begin(const void *luid, void *handle)
     memset(&about, 0, sizeof about);
     about.type = cudaExternalSemaphoreHandleTypeD3D12Fence;
     about.handle.win32.handle = handle;
-    return !failed(cudaSetDevice(device)) && !failed(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking)) && !failed(cudaImportExternalSemaphore(&fence, &about));
+    cudaGetLastError();                /* light_clean asks for it, and an error of an earlier try is none of this one */
+    if (!failed(cudaSetDevice(device)) && !failed(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking)) && !failed(cudaImportExternalSemaphore(&fence, &about))) return true;
+    light_end();
+    return false;
 }
 
 static void let_go(void)
@@ -378,6 +381,7 @@ bool light_clean(const struct light_asked *asked)
 /* Whoever calls this has waited for Direct3D, which waits for all that was asked here. */
 void light_end(void)
 {
+    if (stream) cudaStreamSynchronize(stream);    /* if light_clean failed half-way, nobody waits for what it had asked for till then */
     let_go();
     for (int i = 0; i < 2; i++) { clears[i].leave(); grainies[i].leave(); passes[i].leave(); counts[i].leave(); }
     guides.leave();
