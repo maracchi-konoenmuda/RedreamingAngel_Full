@@ -53,6 +53,11 @@ static const char LINES[] =
     "change 100-200 Ada right-arm turn 14 left comes 15 goes 29\n"
     "\n"
     "  # done: change 100-200 Ada body turn 1\n"
+    "# done: change\t\"Step to the side\" Ada,Bea\tleft-hand fingers 2nd-one comes 010 goes 7\n"
+    "# done: change 200-100 Ada body turn 1\n"             /* over before it begins: today's programs refuse it */
+    "# done: change 100-200 Nobody body turn 1\n"
+    "# done: change 100-200 Ada body fly 5\n"
+    "# done: a remark that only begins so\n"
     "change\t100-200   Ada,C-9\thead   turn   -7.50 own-front by 0\n"
     "change 100-200 all chest,head turn 15\n"
     "change 33.1-34.2.5 Bea body turn 0.1 up goes 7\n"
@@ -203,6 +208,7 @@ static void written_as_code(void)
     check(run("build\\tools\\into_code.exe --names --dance " THE_TEXT " --into " HERE "dance.h") == 0, "the names are written");
     sprintf_s(command, sizeof command, "build\\tools\\into_code.exe --dance " THE_TEXT " --lines %d-%d --into " SOURCE " --text " THE_TEXT_IN_CODE, first_line, last_line);
     check(run(command) == 0 && strstr(said, IN_ALL " lines are calls now, and 2 shapes of hands are named\r\n"), "every line becomes a call");
+    check(strstr(said, "2 wishes that are in the dance already stand in done( )\r\n") != NULL, "and so does what is done already, but for what nobody could carry out");
     check(run(command) == 1 && strstr(said, "nothing is written over"), "a file with code is never written over");
     read_file(HERE "dance.h", names);
     strcpy_s(said, sizeof said, names);
@@ -227,7 +233,8 @@ static void written_as_code(void)
         "meet(ADA, ARMS, frames(100, 200), left_at(IN_PALM), right_at(ON_BACK));", "life(ADA, BODY, frames(100, 200), clip(\"MC_Idle_Loop\"));", "bounce(ADA, HIPS, frames(100, 200), 1.6);", "soft_knees(ALL, LEGS, frames(100, 200), 4.5);", "counter(ALL, parts(HIPS, CHEST, HEAD, ARMS), frames(100, 200), sway(HIPS_TILT, 1.4, TILT, -0.5));",
         "drag(ALL, HANDS, frames(100, 200), 10);", "steady(ALL, parts(HIPS, CHEST, HEAD, ARMS), frames(100, 200), within(0.01, 2));", "stand(ADA, BODY, frames(100, 200), clip(\"MC_Idle_Loop\"), standing_in(frames(10, 280)));", "step(ADA, LEFT_LEG, frames(100, 200), between(beat(33, 1), beat(33, 2.5)), halfway(BESIDE, 0.03));",
         "held(ADA, RIGHT_ARM, frames(100, 200));", "look(ADA, HEAD, frames(100, 200), AS_BEFORE, by(0.4));", "poke(ADA, LEFT_ARM, frames(100, 200), spot(-0.0158, 0.0658, 0.0354), index_points(-0.33, -0.43, -0.84),", "through(ADA, LEFT_ARM, frames(100, 200), table(\"18_x/tables/arms-Ada-left.txt\"), goes(4));", "footwork(ADA, BODY, frames(100, 200), table(",
-        "/* What the owner said: \"higher\", in 100 % of / * all * / cases; C:\\x */\n    turn(ADA,", "\n\n    /* done: change 100-200 Ada body turn 1 */", "/* Here stood the shapes FIST, _2ND_ONE: they are in dance.h. */",
+        "/* What the owner said: \"higher\", in 100 % of / * all * / cases; C:\\x */\n    turn(ADA,", "\n\n    done(turn(ADA, BODY, frames(100, 200), about(UP, 1)));\n    done(fingers(dancers(ADA, BEA), LEFT_HAND, STEP_TO_THE_SIDE, _2ND_ONE, ease(10, 7)));\n",
+        "/* done: change 200-100 Ada body turn 1 */", "/* done: change 100-200 Nobody body turn 1 */", "/* done: change 100-200 Ada body fly 5 */", "/* done: a remark that only begins so */", "/* Here stood the shapes FIST, _2ND_ONE: they are in dance.h. */",
     };
     for (int i = 0; i < _countof(HAS); i++) check(strstr(code, HAS[i]) != NULL, HAS[i]);
 }
@@ -336,6 +343,7 @@ static void the_compiler_refuses(void)
         "through(ADA, LEFT_ARM, F, table(\"a/b.txt\"), ease(4, 4)); footwork(ADA, BODY, F, table(\"a/b.txt\"));",
         "for (int i = 1; i < 4; i++) turn(ADA, HEAD, frames(90 * i, 90 * i + 60), about(UP, i / 2.0), by(i * 0.1), ease(i, 2 * i), path_round(frame(i)));",    /* what the code works out the compiler lets be */
         "turn(ADA, HEAD, F, about(UP, 2000000000), by(2000000001), ease(2000000002, 2000000003)); turn(ADA, HEAD, F, about(UP, 5), by(0), ease(1, 600)); turn(ADA, HEAD, F, about(UP, 5), by(3));",    /* the first as wish.exe has them for each ? */
+        "done(turn(ADA, HEAD, F, about(LEFT, 5), ease(3, 4))); done(this is only read(by, a person));",
         "turn(ADA, LEFT_HAND, F, about(THUMB, 5)); turn(ADA, parts(HEAD, HANDS), F, about(THUMB, 5)); turn(ADA, LEFT_ARM, F, about(BACK, 5)); later(ADA, ARMS, F, 3, at(frames(5, 5)));",
     };
     static const char *const WRONG[] = {
@@ -415,6 +423,8 @@ static void refused_when_read(void)
     }
     put_call(SOURCE, "dance.h", "turn(ADA, HEAD, frames(100, 200), about(UP, 5));");
     check(compile(SOURCE, LIBRARY) == 0 && run(SAME) == 0, "and a right one is taken");
+    put_call(SOURCE, "dance.h", "done(turn(ADA, HEAD, frames(100, 200), about(UP, 7))); turn(ADA, HEAD, frames(100, 200), about(UP, 5)); done(place(ADA, HIPS, F, to(UP, 1)));");
+    check(compile(SOURCE, LIBRARY) == 0 && run(SAME) == 0, "what is done already is not carried out again");
     put_call(SOURCE, "dance.h", "SHAPE(OTHER, \"fist\", four_fingers(1, 2)); fingers(ADA, HANDS, F, FIST); fingers(ADA, HANDS, F, OTHER);");
     check(compile(SOURCE, LIBRARY) == 0 && run(SAME) == 1 && strstr(said, "the name of another one"), "two shapes of one name");
     put_call(SOURCE, "dance.h", "for (int i = 0; i < 4097; i++) turn(ADA, HEAD, frames(100, 200), about(UP, 5));");

@@ -9,12 +9,15 @@
       build\tools\into_code.exe --whole --into dances\<name of the dance> [--dance <its text>]
       build\tools\into_code.exe --same-dance <a dance> [--dance <another>]
       build\tools\into_code.exe --compile <folder with a dance's code, or one file with wishes>
+      build\tools\into_code.exe --tidy [--check] <folder with a dance's code, or one file with wishes>
 
 These first three, `--names`, `--lines` and `--text`, turn the wishes of a dance that is a text into code. ReDreaming Angel no longer needs them; whoever puts another dance or an older result into code does, before `--whole`, and by them the tests hold text and code against each other.
 
 `--lines` puts a stretch of a text into code, and leaves all else of it in the text. Nothing is written over.
 
 `--text` writes the dance's text with a line `code dances/3_build_1.c` in the place of those that were translated. Every program that reads the text takes the wishes of the code in there, in its order, and goes on as if they stood in the text, once that file is compiled by `--compile dances\3_build_1.c`. `wish.exe` hands itself the calls that are only tried by such a line, too. Lines of another kind among them stay in the text, before that one. Where shapes of hands stood a comment names them, as they are constants in the header. A line that its kind could not carry out either has no call: it says which, and writes nothing.
+
+A remark `# done: change 100-200 Ada body turn 1` in the text, a wish that was carried out once and is in the dance already, becomes `done(turn(ADA, BODY, frames(100, 200), about(UP, 1)));`. One that the programs would refuse today stays a remark, and so does each that `--whole` puts into `the_dance.c`, where no wishes stand.
 
 `--names` writes that header from a text whose shapes still stand in it. Two things that would be called the same in code are refused, and so is by the compiler what would be called like one of its words, as a move `Down` would: give it another name.
 
@@ -123,6 +126,8 @@ Each begins with who, which part and when. Then comes what its kind is told, and
 | `poke` | `poke x y z index x y z thumb x y z elbow x y z` | `spot(x, y, z), index_points(x, y, z), thumb_points(x, y, z), elbow_hangs(x, y, z)` |
 | `through`, `footwork` | `through <table>` | `table("<table>")` |
 
+**`done(<a wish>);`** around any of these calls says that the wish is in the dance already: it was carried out, and what came of it was accepted. It is kept to be read, and nobody carries it out again. The compiler does not look at what stands in the brackets, so a wrong name in there is not found.
+
 What each means stands in [`src/2_change/`](../2_change/README.md). The words themselves are in `src/shared/dance_words.h` and the three files that it brings along. As it is C, a file may count and calculate. There may be six ways with a number each in one call, and twelve without.
 
 **What has a name** stands in the header beside the files, and a new one goes in there by hand:
@@ -134,6 +139,22 @@ What each means stands in [`src/2_change/`](../2_change/README.md). The words th
 The words in quotes are those of the text: a move is looked for there by its name, and what a program says of a line calls a shape so.
 
 **What is wrong, and who finds it.** Most of it the compiler, the rest a program, with file and line: [`dances/README.md`](../../dances/README.md) says which.
+
+## In columns
+
+Whoever writes a wish writes it as it comes, and `--tidy` lays all of them in columns, as a table: what, who, which part, when, and then the rest.
+
+    done(place     (ELDREDA,   BODY,       frames(3200, 3329), to(FRONT, 0.05), ease(60, 30)));
+         turn      (DRACAENE,  HEAD,       frames(2896, 2913), about(LEFT, -4), ease(6, 11));
+         soft_knees(ALL,       LEGS,       frames(2961, 3349), 4.5);
+         fingers   (dancers(ELDREDA, DRACAENE), HANDS, frames(3285, 3318), FIST37, ease(12, 13));
+
+- The columns are the same in all of a file: as wide as its longest word, name of a dancer, part and `frames(...)`. What is wider, such as `dancers(...)` or `between(...)`, pushes only its own line, which goes back into the columns behind as soon as it can.
+- A wish begins four blanks in for each brace that it stands in. If a file has wishes in `done( )`, the others begin as far right as those do behind `done(`: every word stands below every other, and `done(` in the margin. A file without any keeps no margin.
+- Only a wish that is one line within the braces is touched. Remarks, empty lines, and whatever goes over several lines stay byte for byte.
+- Nothing but blanks changes, and none in quotes or remarks. The program holds both against each other before it writes, and refuses otherwise.
+- A file that is tidy is not written. One that is laid in columns anew is newer than its library then, and has to be compiled again.
+- `--check` writes nothing, names each file that is not tidy, and ends with 1 if there is one. `tests/test_dance_is_tidy.sh` asks so of every dance in `dances/`.
 
 ## How it is compiled
 
@@ -147,5 +168,6 @@ The words in quotes are those of the text: a move is looked for there by its nam
 | `whole.c` | the commands for a whole dance |
 | `whole_write.c` | writes a dance's folder from its text |
 | `whole_same.c` | holds two dances against each other, field by field |
+| `tidy.c` | the command `--tidy`: lays the wishes of a file in columns |
 | `other_texts.c` | the commands for faces, look, sheet and clothes: writes the code, and says whether two say the same |
 | `line_as_call.c` | one line of these as one call, by a table for each of the four, and the names that such calls use |

@@ -7,6 +7,7 @@
  *     {
  *         turn(SOMEBODY, RIGHT_ARM, frames(2953, 3003), about(LEFT, 14), ease(15, 29));
  *         place(ALL, parts(CHEST, HIPS), between(beat(33, 1), beat(34, 2.5)), to(FRONT, 0.25, DOWN, 0.04), by(0.5));
+ *         done(turn(SOMEBODY, HEAD, frames(2896, 2913), about(LEFT, -4)));
  *     }
  *
  * dance_ways.h has the ways, dance_hands.h what only hands are told, and dance_kinds.h the calls, one for each kind of wish.
@@ -187,6 +188,9 @@ struct for_all { struct call_number by; struct call_frames comes, goes; };
 #include "dance_ways.h"
 #include "dance_hands.h"
 #include "dance_kinds.h"
+
+/* A wish that is in the dance already: it was carried out once, what came of it was accepted, and it is kept to be read. Nobody carries it out again: done(turn(...)); gives out nothing, and the compiler does not look at what stands in it. */
+#define done(...)
 
 /* What stands behind it in braces is the dance, or a stretch of it. */
 #define THE_DANCE static void the_dance(void); \

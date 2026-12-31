@@ -87,8 +87,8 @@ THE_WHOLE_DANCE
     written_move(THE_HANDS_CHANGE_SIDES_OVER_THE_SAME_BASE, frames(5659, 5684), LED_BY_HANDS, tells("the same pose, kept alive"), held_until(5700));
 
     /* The wishes for the Intro, Verse 1, Pre-chorus 1 and Build 1 are kept to be read: they are accepted, so nobody carries them out again. Those that touch frame 2961 or a later one, where
-     * Chorus 1 begins, stand in remarks that begin with "done:", and so do those that touched a section after the accepted ones while an earlier one was accepted. The dance in 19_build_1_by_the_dancers has
-     * them all in it, with Chorus 1 and Post-chorus 1 as they are so far; as calls they would be refused, as they touch accepted frames too, or be laid on twice.
+     * Chorus 1 begins, stand in done( ), and so do those that touched a section after the accepted ones while an earlier one was accepted. The dance in 19_build_1_by_the_dancers has
+     * them all in it, with Chorus 1 and Post-chorus 1 as they are so far; carried out again they would be refused, as they touch accepted frames too, or be laid on twice.
      * Wishes: what is to go otherwise than it does. src/2_change carries them out, from top to bottom, each on what those above it
      * made; its README lists all kinds, and how far each goes; src/9_into_code/README.md has the words of each call. The wishes stand in the files beside this one, as calls. A call says
      *   who      a name of names.h, dancers(ELDREDA, DRACAENE), or ALL
@@ -142,21 +142,15 @@ THE_WHOLE_DANCE
      * A foot rolls on to the inner or outer edge of its shoe, turns its toes out or in and lifts its heel, over the ball that it stands on:
      *   roll(ELDREDA, LEFT_FOOT, frames(2640, 2800), over(INNER, 35, TOES_OUT, 50, HEEL_UP, 10));
      * What is in a dance that came out of that the programs write into the record beside it, <name>.made; no hand writes there.
-     * Each wishes(...) has the calls of one file carried out in its place, in this order. A remark there that begins with "done:" is a wish that is in the dance already, in the words
-     * of the text that this was: change, when, who, part and what. The tables of "How a wish is written" in src/9_into_code/README.md have both side by side. */
+     * Each wishes(...) has the calls of one file carried out in its place, in this order. A wish in done( ) there is in the dance already:
+     * it is kept to be read, and nobody carries it out again. */
     wishes(intro_and_verse_1);
-
     wishes(pre_chorus_1);
-
     wishes(build_1);
-
     wishes(chorus_1);
-
     wishes(post_chorus_1);
-
     wishes(bars_29_to_56);
     wishes(chorus_1_once_more);
-
     wishes(chorus_2);
     wishes(no_knee_snaps);
 
