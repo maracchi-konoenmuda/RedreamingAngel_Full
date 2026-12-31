@@ -1,6 +1,6 @@
 # 8_make: a section made anew, by one command
 
-- **In:** the name of a section, or `all`; the dance's text file, and the text of its faces beside it; from `data/` what they name. The programs of all steps, beside this one in `build\tools\`
+- **In:** the name of a section, or `all`; the dance's text, and its faces; from `data/` what they name. The programs of all steps, beside this one in `build\tools\`
 - **Out:** in `data/8_carried_over/<section>, made anew/` the whole dance with this section made anew, a dance's text by which the review room shows it, and `said.log` with all that the steps said. For `all` the folder is `made anew`
 
       build\tools\make.exe [--read | --by-reading] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
@@ -39,6 +39,14 @@ For Build 1, 6 s of the dance, it takes 14 s: 7 the swing, most of it Eldreda's 
 - **The dance is handed on in memory**, and written once, by the last step. A step that only passes it on puts the dances and the movement, up to 260 MB, into memory that belongs to `make.exe`, under the names that they would have as files; only the texts, some kB, lie in the folder `on the way`. The next step finds them there, and `make.exe` gives them back once nobody needs them. What is kept for the changes is written too, once for each section that has any. The steps know nothing of all that: [`src/shared/in_memory.c`](../shared/in_memory.c) does it where files are opened and written. If there is no memory for it, a file goes by the disk as before. So Build 1 costs the SSD 0.27 GB and the whole dance 0.55, half of that the dance before the changes of chorus 2; by way of the disk it was 1.05 and 17.5.
 - **The steps stay programs of their own.** So one that breaks off takes neither `make.exe` nor the dance down with it, each begins with nothing left over from the one before, and started by itself it does the same.
 - **Looked over once.** Whether a character's file is whole, 720 MB with the outfits, only the first step looks; the others know it, unless the file was written since.
+
+## What lies beside a made dance
+
+- For a dance that is code, `<name>.made`: the record of this one result. It says where its dances and its movement lie, and holds the lines `made`, `changed`, `changed-by` and `chest-done`. Where this README speaks of lines in the text that comes out, these are meant.
+- Beside it the folder `<name>` with the dance's code as it was when this was made, and its library. So the result says what made it when the code in `dances/` has gone on, `--dance <the .made>` begins with it, and the review room shows it, without a compiler. Lines `made` are taken out in the record, a wish is altered in the folder's code: then `build\tools\into_code.exe --compile <that folder>` makes its library anew.
+- For a dance that is a text, that text with these lines in it.
+
+[`src/shared/dance_record.h`](../shared/dance_record.h) has the words of a record.
 
 ## The files
 

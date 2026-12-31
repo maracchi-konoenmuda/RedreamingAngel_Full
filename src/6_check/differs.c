@@ -72,7 +72,10 @@ static void say_places(const struct told *t, const struct dance_text *text, says
         printf("      ");
         say_moment(p->frames, text, true);
         printf(", most in %d: %.0f %s  %s%s", p->at + dance_text_frame(text->begins), fabs(p->worst.off) * t->use->units, t->use->unit, p->who, what);
-        if (asked) printf("; line %d: %s", text->asked[p->asked].line, text->asked[p->asked].what);
+        if (asked) {
+            const struct asked_text *a = &text->asked[p->asked];
+            printf("; line %d%s%s: %s", a->line, a->file[0] ? " of " : "", a->file, a->what);
+        }
         printf("\n");
     }
 }

@@ -61,11 +61,11 @@ static bool make_poke(struct change *c, const char *words, char *why)
     posed_begin(&p, s);
     /* how the hand lies on the head is taken once, amid the hold: a thumb that opens as she lets go must not roll the hand with it */
     struct vec root, thumb_root;
-    posed_take(&p, c->was, (c->when.whole.first + c->when.whole.last) / 2 - c->when.all.first);
+    posed_of(&p, c->was, (c->when.whole.first + c->when.whole.last) / 2 - c->when.all.first);
     const struct vec tip_amid = finger_as_hand(&p, arm.end, tips[0], &root), thumb_tip = finger_as_hand(&p, arm.end, tips[1], &thumb_root);
     const struct quat in_head = both(of_two_ways(index, thumb), back(of_two_ways(minus(tip_amid, root), minus(thumb_tip, thumb_root))));
     for (int f = 0; f < c->count; f++) {
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         const struct vec tip = finger_as_hand(&p, arm.end, tips[0], &root);
         const struct quat hand = unit_quat(both(p.round[head], in_head));
         const struct vec to = minus(plus(p.at[head], turn_vec(p.round[head], spot)), turn_vec(hand, tip));
@@ -117,7 +117,7 @@ static bool make_through(struct change *c, const char *words, char *why)
     struct posed p;
     posed_begin(&p, s);
     for (int f = 0; f < c->count; f++) {
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         const double frame = c->when.all.first + f;
         const struct vec elbow = way_at(keys, count, 0, frame), fore = way_at(keys, count, 1, frame), fingers = way_at(keys, count, 2, frame), up = way_at(keys, count, 3, frame);
         struct vec index, little;

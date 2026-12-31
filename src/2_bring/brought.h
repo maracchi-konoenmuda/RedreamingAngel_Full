@@ -18,7 +18,7 @@ struct brought {
     int earlier;                                  /* so many frames before the dance's own the clip has the same moment: frame f of the dance is its frame f - earlier */
     const struct leaves *leaves;
     struct small_bones *small_ones;
-    struct moves was, to, goes;                   /* from the frame before these to the one behind them */
+    struct danced was, to, goes;                  /* from the frame before these to the one behind them */
     bool *is_set;                                 /* of each bone: its turn is worked out for this body, and is not the clip's own; NULL if that is so of none */
     int left;                                     /* how many of the things that move her stay */
 };

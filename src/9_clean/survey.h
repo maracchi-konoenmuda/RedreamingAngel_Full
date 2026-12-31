@@ -1,6 +1,6 @@
 /* survey.h: goes over all color textures of the clothes, and lists where one may see a fault, the worst first, with close-ups.
  * In:     the wardrobe, and the text of what is never touched
- * Out:    survey.html, survey.txt, the lines that would mend it (survey.look) and a picture of each place in a folder: as it is, and as the card alone would make it
+ * Out:    survey.html, survey.txt, the calls that would mend it (look.c) and a picture of each place in a folder: as it is, and as the card alone would make it
  * Test:   tests/9_clean/test_clean.c */
 #pragma once
 #include "look_text.h"

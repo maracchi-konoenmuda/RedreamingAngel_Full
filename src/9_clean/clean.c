@@ -1,5 +1,5 @@
 /* clean.c: finds faults in the colors of the dancers' clothes, and mends those that the text names.
- * In:     the characters' files; the text .look beside the dance's own
+ * In:     the characters' files; the dance's look.c
  * Out:    with --survey a page of the places that may be faults; with --ask what a model would be asked to paint; with --judge whether what came back may be used;
  *         without these a .colors file for each texture that is mended, in a folder of their own
  * Test:   tests/9_clean/test_clean.c */
@@ -13,6 +13,7 @@
 #include "place.h"
 #include "returned.h"
 #include "survey.h"
+#include "text_code.h"
 #include "wardrobe.h"
 #include <windows.h>
 #include <locale.h>
@@ -105,12 +106,12 @@ static bool work_into(const struct asked *asked, const struct look_text *text, c
     return right;
 }
 
-/* The text that is asked for by --look, or that beside the dance. What the latter leaves alone is left alone whichever is used: a trial must not open what the owner closed. */
+/* What is asked for by --look, or the dance's own. What the latter leaves alone is left alone whichever is used: a trial must not open what the owner closed. */
 static struct look_text *open_look(const struct asked *asked, const wchar_t *dance, char *why)
 {
     wchar_t beside[PATH_ROOM];
     char because[REASON_ROOM];
-    result_beside(beside, dance, L".look");
+    if (!text_beside(dance, L"look", beside, why)) return NULL;
     struct look_text *own = look_text_open(beside, because), *other = own && asked->look ? look_text_open(asked->look, because) : NULL;
     if (!own || (asked->look && !other)) refuse(why, "%ls: %s", own ? asked->look : beside, because);
     if (!own || !asked->look) return own;
@@ -119,16 +120,17 @@ static struct look_text *open_look(const struct asked *asked, const wchar_t *dan
     return other;
 }
 
-/* What the texts in dances\ leave alone is left alone in any other dance too, a trial's for one. A texture that nobody wears there does no harm. */
+/* What the dances in dances\ leave alone is left alone in any other dance too, a trial's for one. A texture that nobody wears there does no harm. */
 static bool leave_what_is_closed(struct look_text *says, char *why)
 {
     wchar_t all[MAX_PATH], path[PATH_ROOM];
     char because[REASON_ROOM];
     WIN32_FIND_DATAW found;
-    bool right = place_beside(L"dances\\*.look", all, why);
+    bool right = place_beside(L"dances\\*", all, why);
     HANDLE search = right ? FindFirstFileW(all, &found) : INVALID_HANDLE_VALUE;
     for (BOOL more = search != INVALID_HANDLE_VALUE; right && more; more = FindNextFileW(search, &found)) {
-        swprintf_s(path, _countof(path), L"%.*s%s", (int)(wcsrchr(all, L'\\') + 1 - all), all, found.cFileName);
+        swprintf_s(path, _countof(path), L"%.*s%s\\look.c", (int)(wcsrchr(all, L'\\') + 1 - all), all, found.cFileName);
+        if (!(found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || found.cFileName[0] == L'.' || !result_is_there(path)) continue;
         struct look_text *closed = look_text_open(path, because);
         if (!closed) { right = refuse(why, "%ls: %s", path, because); break; }
         right = look_text_leaves_too(says, closed, why);

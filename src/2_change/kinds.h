@@ -8,7 +8,9 @@
  * A new kind is a file of its own with one struct kind in it, and its name in the list in kinds.c. Nothing else has to know of it. */
 #pragma once
 #include "body.h"
+#include "otherwise.h"
 #include "small_bones.h"
+#include "soles.h"
 
 /* Where a change is wholly there, if it is laid on a written move. */
 enum when_there {
@@ -68,14 +70,15 @@ struct change {
     int count;
     const struct body *her;
     struct small_bones *small_ones;
-    const struct moves *was;         /* as the lines above have made it */
-    struct moves *to;                /* the same at first; the kind changes it into how she would go. What is not of the parts that are asked for is not taken over */
+    struct sole *soles;              /* of both her shoes; see change_soles */
+    const struct danced *was;        /* as the lines above have made it: these frames of the block, with where her bones are in the room */
+    struct otherwise *to;            /* the same at first; the kind changes it into how she would go. What is not of the parts that are asked for is not taken over */
     double *waits;                   /* of each bone: 0 at first; see when_share. For parts that begin one after another */
     struct vec *ankles[SIDES];       /* where the ankles would be: NULL at first, and as the bones have them. See change_ankles */
     bool legs_made;                  /* the kind has put the legs that are asked for where they are to be, as far as the change is there in each frame: lay.c takes them as they are */
     const struct source *sources; int dancer, outfit;    /* everybody before any change */
-    const struct moves *all; int all_first;    /* all frames that are worked on, and which of the timeline is the first */
-    const struct moves *all_in_default;    /* the same of her in the default outfit, from which others borrow what they have no movement of their own for */
+    const struct danced *all; int all_first;    /* all frames that are worked on, and which of the timeline is the first */
+    const struct danced *all_in_default;    /* the same of her in the default outfit, from which others borrow what they have no movement of their own for */
     const struct hands *hands; const char *hands_why;    /* the dancers' hands as they were read from the video; or NULL, and why */
     bool *looked;                    /* NULL, or of each of these frames, whether it was looked at besides its own: change_pose_at notes it */
     struct kept *kept;
@@ -87,15 +90,19 @@ struct source { struct body *bodies[OUTFITS]; int begins; };    /* of a dancer; 
 bool change_asks(const struct change *c, enum changed_part part);
 void change_tell(struct change *c, const char *format, ...);
 bool change_about(const struct change *c, int otherwise, int *frame, char why[REASON_ROOM]);    /* the frame of the timeline that it goes by; otherwise: if the line names none */
+bool change_frame(const struct change *c, int frame, struct danced *one);      /* she in any frame of the timeline, as the lines above have made it, followed: that frame alone. True if one is to be freed */
 void change_pose_at(const struct change *c, int frame, struct posed *p);    /* p: begun with her bones; how she is in any frame of the timeline, as the lines above have made it */
 bool change_clip(const struct change *c, const char *name, struct body *there, char why[REASON_ROOM]);    /* she in a clip of her default outfit whose name ends so; there: not to be closed */
 static inline struct quat turned_beside(struct quat q) { return (struct quat){ q.x, -q.y, -q.z, q.w }; }    /* a turn as a mirror shows it, in which left is right */
 double finger_waits(int finger);                                            /* what share of its way each finger waits before it goes, 0 the thumb to 4 the little finger */
+const struct sole *change_soles(const struct change *c);                    /* of the left shoe and of the right one: they hang on how she is built, and so are looked for once and kept */
 struct vec *change_ankles(struct change *c, int side);                      /* to be filled for each frame; at first where they were */
 double change_arm_lifted(const struct posed *p, int side);                  /* degrees; an arm that hangs along her back is at 0 */
 void change_lift_shoulder(struct posed *p, int side, double lifted);        /* a shoulder goes up with its arm, as the animators have it; lifted: how far the arm was, before it was moved in p. Its end has to be put in place anew */
 double change_reach(struct posed *p, int side, struct vec to);              /* bends an arm so that its hand comes there, turned as before, and has the shoulder go along; gives back by how much it falls short, m */
 void change_follow_arm(struct change *c, struct posed *p, int side, int frame);    /* takes over an arm that was bent or turned in p, with its shoulder and its small bones */
+void change_takes_arm(struct change *c, int side);                          /* gives all of these bones rows of their own: to be called before several cores follow an arm, a frame each */
+void change_takes_leg(struct otherwise *o, const struct small_bones *small_ones, int side);    /* the same for a leg with its foot, its toes and its small bones */
 bool change_ways(const struct change *c, const char *words, struct vec *by, char why[REASON_ROOM]);    /* ways and how many metres each, as in: left 0.1 down 0.03; also along her path or beside it */
 struct vec change_ways_in(const struct change *c, const char *words, const struct posed *p);    /* the same, once these words were found right, where own- goes by how she faces in p */
 bool change_moments(const struct change *c, const char *words, struct frames *f, int *end);            /* one moment or two, in frames or in bars and beats, as everywhere in a dance's text; but no move, as that says when the whole change is. end: how many letters it took */

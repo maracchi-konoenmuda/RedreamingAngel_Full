@@ -4,7 +4,7 @@
  * Test:   tests/2_change/test_change_lines.c
  *
  * What kinds of change there are only src/2_change knows: a new one needs nothing here. */
-#include "dance_text.h"
+#include "dance_code.h"
 #include <windows.h>
 #include <math.h>
 #include <stdio.h>
@@ -12,7 +12,6 @@
 #include <string.h>
 
 static const char CHANGE[] = "change", OWNER_ASKED[] = "owner-asked", SHAPE[] = "shape", FOR_ALL[] = "all";
-static const double MOST_BY = 3;                      /* times as much as is written; more is surely a slip of the pen */
 
 static const struct { const char *word; unsigned parts; } PARTS_SAID[] = {
     { "body", CHANGES_BODY }, { "hips", 1u << CHANGES_HIPS }, { "chest", 1u << CHANGES_CHEST }, { "head", 1u << CHANGES_HEAD },
@@ -49,12 +48,13 @@ static const char *take_shape(struct dance_text *t, const char *said)
 }
 
 /* owner-asked 5120-5175 all body the way into the next section */
-static const char *take_asked(struct dance_text *t, const char *said, int line)
+const char *dance_changes_asked(struct dance_text *t, const char *said, int line, const char *file)
 {
     struct asked_text *a = &t->asked[t->asked_count];
     if (t->asked_count == MOST_ASKED_FOR) return too_many("lines owner-asked", MOST_ASKED_FOR);
     if (strlen(said) >= CHANGE_ROOM) return "this is too long; 255 letters are the most.";
     *a = (struct asked_text){ .line = line };
+    strncpy_s(a->file, sizeof a->file, file, _TRUNCATE);
     strcpy_s(a->said, CHANGE_ROOM, said);
     for (char *tab = a->said; (tab = strchr(tab, '\t')) != NULL;) *tab = ' ';
     t->asked_count++;
@@ -65,7 +65,7 @@ bool dance_changes_take(struct dance_text *t, const char *word, const char *said
 {
     *fault = NULL;
     if (!strcmp(word, SHAPE)) { *fault = take_shape(t, said); return true; }
-    if (!strcmp(word, OWNER_ASKED)) { *fault = take_asked(t, said, line); return true; }
+    if (!strcmp(word, OWNER_ASKED)) { *fault = dance_changes_asked(t, said, line, ""); return true; }
     if (strcmp(word, CHANGE)) return false;
     if (!*said) *fault = "nothing stands after this word.";
     else if (t->change_count == MOST_CHANGES) *fault = too_many("changes", MOST_CHANGES);
@@ -98,6 +98,13 @@ static bool next_word(const char **at, char *to, size_t room, bool *quoted)
     return length && !within;
 }
 
+bool dance_changes_beat(const struct dance_text *t, int bar, int beat, int tenth, int *frame)
+{
+    if (bar < 1 || beat < 1 || beat > t->beats) return false;
+    *frame = (int)floor((dance_text_bar(t, bar) + (beat - 1 + tenth / 10.0) * 60 / t->tempo) * FRAMES_A_SECOND + 0.5);
+    return true;
+}
+
 /* A frame, or a bar and a beat of it: 57.2 is the second beat of bar 57, and 57.2.5 half a beat later. */
 static bool moment(const struct dance_text *t, const char *said, int *frame, const char **behind)
 {
@@ -105,10 +112,8 @@ static bool moment(const struct dance_text *t, const char *said, int *frame, con
     char *after;
     if (sscanf(said, "%d.%d%n", &bar, &beat, &end) == 2 && end) {
         if (said[end] == '.' && said[end + 1] >= '0' && said[end + 1] <= '9') { tenth = said[end + 1] - '0'; end += 2; }
-        if (bar < 1 || beat < 1 || beat > t->beats) return false;
-        *frame = (int)floor((dance_text_bar(t, bar) + (beat - 1 + tenth / 10.0) * 60 / t->tempo) * FRAMES_A_SECOND + 0.5);
         *behind = said + end;
-        return true;
+        return dance_changes_beat(t, bar, beat, tenth, frame);
     }
     *frame = (int)strtol(said, &after, 10);
     *behind = after;
@@ -139,7 +144,7 @@ int dance_changes_dancer(const struct dance_text *t, const char *name)
     return i < t->dancer_count ? i : -1;
 }
 
-static bool who_is_it(const struct dance_text *t, char *word, unsigned *who)    /* names with a comma between them */
+bool dance_changes_who(const struct dance_text *t, char *word, unsigned *who)
 {
     char *rest = NULL;
     *who = 0;
@@ -152,7 +157,7 @@ static bool who_is_it(const struct dance_text *t, char *word, unsigned *who)    
     return *who != 0;
 }
 
-static bool which_part(char *word, unsigned *parts)
+bool dance_changes_parts(char *word, unsigned *parts)
 {
     char *rest = NULL;
     *parts = 0;
@@ -187,7 +192,7 @@ static bool take_option(const struct dance_text *t, struct change_text *c, const
     return true;
 }
 
-static const char *settle(const struct dance_text *t, struct change_text *c)
+const char *dance_changes_read(const struct dance_text *t, struct change_text *c)
 {
     static const char SAYS[] = "change needs when, who, which part, and what is changed, as in: change 600-660 all body turn 20 up; when is frames, bars and beats as in 57.1-57.3, or a written move in quotes";
     const char *at = c->said, *fault = NULL;
@@ -199,9 +204,9 @@ static const char *settle(const struct dance_text *t, struct change_text *c)
     if (!dance_changes_when(t, &at, &c->frames, &c->move)) return *c->said == '"' ? "there is no move that is called so." : SAYS;
     if (c->move == NO_MOVE && c->frames.last <= c->frames.first) return "this change is over before it begins.";
     if (!next_word(&at, word, sizeof word, &quoted)) return SAYS;
-    if (!who_is_it(t, word, &c->who)) return "this change is for somebody who is no dancer; it needs all, or names with a comma between them.";
+    if (!dance_changes_who(t, word, &c->who)) return "this change is for somebody who is no dancer; it needs all, or names with a comma between them.";
     if (!next_word(&at, word, sizeof word, &quoted)) return SAYS;
-    if (!which_part(word, &c->parts)) return "the part has to be body, hips, chest, head, left-arm, right-arm, arms, left-hand, right-hand, hands, left-leg, right-leg, legs, left-foot, right-foot or feet, or some of these with a comma between them.";
+    if (!dance_changes_parts(word, &c->parts)) return "the part has to be body, hips, chest, head, left-arm, right-arm, arms, left-hand, right-hand, hands, left-leg, right-leg, legs, left-foot, right-foot or feet, or some of these with a comma between them.";
     if (!next_word(&at, c->kind, sizeof c->kind, &quoted)) return SAYS;
     for (const char *before = at; next_word(&at, word, sizeof word, &quoted); before = at) {
         if (!quoted && take_option(t, c, word, &at, &fault)) { if (fault) return fault; continue; }
@@ -218,22 +223,34 @@ static const char *settle_asked(const struct dance_text *t, struct asked_text *a
     char word[CHANGE_ROOM];
     bool quoted;
     int move;
-    if (!dance_changes_when(t, &at, &a->frames, &move) || !next_word(&at, word, sizeof word, &quoted) || !who_is_it(t, word, &a->who)
-        || !next_word(&at, word, sizeof word, &quoted) || !which_part(word, &a->parts)) return SAYS;
+    if (!dance_changes_when(t, &at, &a->frames, &move) || !next_word(&at, word, sizeof word, &quoted) || !dance_changes_who(t, word, &a->who)
+        || !next_word(&at, word, sizeof word, &quoted) || !dance_changes_parts(word, &a->parts)) return SAYS;
     at += strspn(at, " ");
     if (!*at) return SAYS;
     return strncpy_s(a->what, sizeof a->what, at, _TRUNCATE) ? "this is too long; 127 letters for what was asked are the most." : NULL;
 }
 
+const char *dance_changes_named(const struct change_text *c)
+{
+    enum { AT_ONCE = 4 };                                    /* that one message may name */
+    static __declspec(thread) char names[AT_ONCE][TEXT_ROOM + 32];
+    static __declspec(thread) int next;
+    char *name = names[next = (next + 1) % AT_ONCE];
+    sprintf_s(name, sizeof names[0], c->file[0] ? "line %d of %s" : "line %d", c->line, c->file);
+    return name;
+}
+
 bool dance_changes_settle(struct dance_text *t, char why[REASON_ROOM])
 {
     for (int i = 0; i < t->change_count; i++) {
-        const char *fault = settle(t, &t->changes[i]);
-        if (fault) return refuse(why, "line %d: %s", t->changes[i].line, fault);
+        struct change_text *c = &t->changes[i];
+        const char *fault = c->call ? dance_code_settle(t, c) : dance_changes_read(t, c);
+        if (fault) return refuse(why, "%s: %s", dance_changes_named(c), fault);
     }
     for (int i = 0; i < t->asked_count; i++) {
+        const struct asked_text *a = &t->asked[i];
         const char *fault = settle_asked(t, &t->asked[i]);
-        if (fault) return refuse(why, "line %d: %s", t->asked[i].line, fault);
+        if (fault) return refuse(why, "line %d%s%s: %s", a->line, a->file[0] ? " of " : "", a->file, fault);
     }
     return true;
 }
@@ -243,6 +260,6 @@ bool dance_changes_one(const struct dance_text *t, const char *said, struct chan
     *c = (struct change_text){ 0 };
     if (strlen(said) >= CHANGE_ROOM) return refuse(why, "this is too long; 255 letters are the most.");
     strcpy_s(c->said, CHANGE_ROOM, said);
-    const char *fault = settle(t, c);
+    const char *fault = dance_changes_read(t, c);
     return !fault || refuse(why, "%s", fault);
 }

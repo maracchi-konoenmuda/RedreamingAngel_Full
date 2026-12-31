@@ -1,0 +1,24 @@
+/* dances.h: two made dances, opened side by side and held against each other: every bone of every dancer in both outfits in every frame of a stretch.
+ * In:     the texts of both, and the files that they name in the data folder
+ * Out:    of each frame how far the bones are apart, and how many of the stored numbers differ
+ * Test:   tests/6_same/test_same.c */
+#pragma once
+#include "block_frame.h"
+#include "dance_file.h"
+#include "dance_text.h"
+
+enum { ONE, OTHER, BOTH };
+struct side_by_side {                        /* one dancer in one outfit */
+    int dancer, outfit;
+    struct character character;              /* the same for both dances */
+    struct dance dances[BOTH];
+    int faces;                               /* numbers of her face that differ in the stretch */
+    struct frame_apart *apart;               /* of each frame of the stretch */
+};
+struct dances {
+    const struct dance_text *texts[BOTH];
+    int count, frames;                       /* frames: of the shorter dance */
+    struct side_by_side those[MOST_DANCERS * OUTFITS];
+};
+bool dances_open(struct dances *d, const struct dance_text *one, const struct dance_text *other, const wchar_t *data, char why[REASON_ROOM]);
+void dances_hold(struct dances *d, int first, int last);    /* frames of the dance, the first is 0 */

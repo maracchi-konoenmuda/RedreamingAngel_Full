@@ -67,6 +67,17 @@ static struct leaves what_stays(char *said)          /* said: names parted by co
 
 /* ---- One dancer ---- */
 
+/* A stored movement as rows, bone beside bone. */
+static void rows_of(const struct skeleton *s, const struct moves *m, struct danced *d)
+{
+    danced_begin(d, s, m->frames);
+    for (int b = 0; b < s->count; b++) {
+        d->turned[b] = m->turns[b] != NULL;
+        d->placed[b] = m->places[b] != NULL;
+        for (int f = 0; f < m->frames; f++) { danced_at(d, f)[b].turn = turn_in(s, m, b, f); danced_at(d, f)[b].place = place_of(s, m, b, f); }
+    }
+}
+
 /* from: the movement of the clip, whose turns of the back become others for the hips that the dance has */
 static bool set_back(const wchar_t *here, const wchar_t *path, struct movement *from, int before, char *why)
 {
@@ -74,7 +85,8 @@ static bool set_back(const wchar_t *here, const wchar_t *path, struct movement *
     wchar_t figure[PATH_ROOM];
     struct stored stored;                            /* on whose skeleton both are */
     struct movement hers, clips;
-    struct moves was, clip, to;
+    struct moves was, clip;
+    struct danced goes, to;                          /* as in the clip; on the hips of the dance */
     const int first = all.of.first, count = all.of.last - first + 1;
     if (!all.text->stored_on[0]) return refuse(why, "the dance's text has no line \"stored-on\", so nobody knows how the back of a movement bends.");
     swprintf_s(figure, PATH_ROOM, L"%s/%s", all.data, all.text->stored_on);
@@ -84,17 +96,20 @@ static bool set_back(const wchar_t *here, const wchar_t *path, struct movement *
     if (!movement_open(path, s, &clips, because)) return refuse(why, "%ls: %s", path, because);
     movement_take(&hers, s, first, count, &was);
     movement_take(&clips, s, first - before, count, &clip);
-    moves_copy(&clip, 0, count, &to);
-    for (int b = s->is[SPINE]; (b = s->parent[b]) >= 0;) if (was.turns[b]) memcpy(moves_turn(&to, s, b), was.turns[b], count * sizeof **was.turns);
+    rows_of(s, &clip, &goes);
+    danced_copy(&to, &goes, 0, count);
+    for (int b = s->is[SPINE]; (b = s->parent[b]) >= 0;) for (int f = 0; was.turns[b] && f < count; f++) danced_at(&to, f)[b].turn = was.turns[b][f];
     bool *is_set = room_for(s->count, sizeof *is_set);
-    chest_in_the_room(s, &clip, &to, is_set);
-    movement_put(&clips, s, first - before, &to, is_set);
+    chest_in_the_room(&goes, &to, is_set);
+    for (int b = 0; b < s->count; b++) if (is_set[b]) for (int f = 0; f < count; f++) moves_turn(&clip, s, b)[f] = danced_at(&to, f)[b].turn;
+    movement_put(&clips, s, first - before, &clip, is_set);
     movement_close(from);
     *from = clips;
     movement_close(&hers);
     moves_free(&was);
     moves_free(&clip);
-    moves_free(&to);
+    danced_free(&goes);
+    danced_free(&to);
     free(is_set);
     stored_close(&stored);
     return true;

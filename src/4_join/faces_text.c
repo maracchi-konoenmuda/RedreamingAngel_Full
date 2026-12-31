@@ -1,8 +1,10 @@
-/* faces_text.c: a dance's own text of its faces: who has which face when, who blinks, smiles and sings. None of that stands in the code.
- * In:     a file such as the one in dances/, which also explains its words
+/* faces_text.c: what a dance says of its faces: who has which face when, who blinks, smiles and sings. None of that stands in here.
+ * In:     its faces.c, by the library that was made of it; or a text, line by line. README.md explains the words
  * Out:    what it says, with every moment as a frame of the timeline
  * Test:   tests/4_join/test_faces.c */
 #include "faces_text.h"
+#include "text_call.h"
+#include "text_code.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -240,30 +242,39 @@ static bool none_asks_for_itself(char why[REASON_ROOM])
     return last < 0 || refuse(why, "the parts %d-%d and %d-%d each go over into the face of the other; only one of the two can.", one->first, one->last, other->first, other->last);
 }
 
+static bool take_line(void *to, char *line, char why[REASON_ROOM])
+{
+    char word[CLIP_ROOM];
+    const char *said = line + strspn(line, " \t");
+    bool known = true;
+    (void)to;                                                /* there is only one text of faces at a time: all */
+    if (!*said || *said == '#' || !name(&said, word)) return true;
+    if (!of_all(word, &said, &known)) return known ? refuse(why, "what stands behind \"%s\" is not as it has to be; src/4_join/README.md says how.", word) : refuse(why, "\"%s\" is no word that is known there.", word);
+    return !*said || refuse(why, "\"%s\" is too much.", said);
+}
+
+static bool take_text(const wchar_t *path, char *why)
+{
+    char line[LINE], because[REASON_ROOM];
+    FILE *file = _wfopen(path, L"r");
+    bool right = file || refuse(why, "it cannot be opened.");
+    for (int nth = 1; right && fgets(line, sizeof line, file); nth++) {
+        if (!strchr(line, '\n') && !feof(file)) { right = refuse(why, "line %d is longer than %d letters.", nth, LINE - 2); break; }
+        line[strcspn(line, "\r\n")] = 0;
+        right = take_line(NULL, line, because) || refuse(why, "line %d: %s", nth, because);
+    }
+    if (file) fclose(file);
+    return right;
+}
+
 const struct faces_text *faces_text_open(const wchar_t *path, const struct dance_text *text, char why[REASON_ROOM])
 {
-    char line[LINE], word[CLIP_ROOM];
-    int nth = 0;
-    FILE *file = _wfopen(path, L"r");
-    if (!file) { refuse(why, "it cannot be opened."); return NULL; }
     memset(&all, 0, sizeof all);                             /* too large for a literal, which would go over the stack */
     all.sings = 1;
     dance = text;
     part = NULL;
     who = NULL;
-    bool right = true;
-    while (right && fgets(line, sizeof line, file)) {
-        const char *said = line;
-        bool known = true;
-        nth++;
-        if (!strchr(line, '\n') && !feof(file)) { right = refuse(why, "line %d is longer than %d letters.", nth, LINE - 2); break; }
-        line[strcspn(line, "\r\n")] = 0;
-        said += strspn(said, " \t");
-        if (!*said || *said == '#' || !name(&said, word)) continue;
-        if (!of_all(word, &said, &known)) right = known ? refuse(why, "line %d: what stands behind \"%s\" is not as it has to be; the text's own remarks say how.", nth, word) : refuse(why, "line %d: \"%s\" is no word that is known there.", nth, word);
-        else if (*said) right = refuse(why, "line %d: \"%s\" is too much.", nth, said);
-    }
-    fclose(file);
+    bool right = text_is_code(path) ? text_code_read(path, FACES_SAY, take_line, NULL, why) : take_text(path, why);
     if (right && !all.part_count) right = refuse(why, "it has no line \"part\".");
     right = right && none_asks_for_itself(why);
     return right ? &all : NULL;

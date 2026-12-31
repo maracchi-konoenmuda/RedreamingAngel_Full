@@ -35,13 +35,13 @@ static bool make_hand(struct change *c, int dancer, int side)
     for (int f = 0; f < c->count; f++) unsure += hand.share[f] < SEEN;
     for (int i = 0; i < s->count; i++) {
         const int finger = body_finger(s->names[i], side), joint = finger < INDEX ? -1 : finger_joint(s->names[i]);
-        if (joint < 0 || !c->to->turns[i]) continue;
+        if (joint < 0 || !c->was->turned[i]) continue;
         const double built = joint == ROOT ? finger_built_aside(s, i, side) : 0, root = root_aside(s, side);
         any = true;
         for (int f = 0; f < c->count; f++) {
             if (hand.share[f] == 0) continue;
             const struct finger_bent b = as_hers(hand.degrees[f][finger], built, root);
-            c->to->turns[i][f] = unit_quat(turn_by_share(c->was->turns[i][f], finger_turn(s, i, side, finger, joint, &b), hand.share[f]));
+            other_rows(c->to, i)[f].turn = unit_quat(turn_by_share(danced_at(c->was, f)[i].turn, finger_turn(s, i, side, finger, joint, &b), hand.share[f]));
         }
     }
     dancers_hand_free(&hand);

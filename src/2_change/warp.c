@@ -55,19 +55,19 @@ static struct vec curve(struct vec a, struct vec c, struct vec d, double x)
     return times(plus(plus(times(first, x), times(second, x * x)), times(third, x * x * x)), 0.5);
 }
 
-struct vec place_seen(const struct vec *row, int count, double at)
+struct vec place_seen(const struct danced *d, int bone, double at)
 {
     double x;
-    int f = frame_before(at, count, &x);
-    struct vec b = row[f];
-    return x == 0 ? b : plus(b, curve(minus(row[max(f - 1, 0)], b), minus(row[f + 1], b), minus(row[min(f + 2, count - 1)], b), x));
+    int f = frame_before(at, d->frames, &x);
+    struct vec b = danced_at(d, f)[bone].place;
+    return x == 0 ? b : plus(b, curve(minus(danced_at(d, max(f - 1, 0))[bone].place, b), minus(danced_at(d, f + 1)[bone].place, b), minus(danced_at(d, min(f + 2, d->frames - 1))[bone].place, b), x));
 }
 
-struct quat turn_seen(const struct quat *row, int count, double at)
+struct quat turn_seen(const struct danced *d, int bone, double at)
 {
     double x;
-    int f = frame_before(at, count, &x);
-    struct quat b = row[f], from = back(b);
+    int f = frame_before(at, d->frames, &x);
+    struct quat b = danced_at(d, f)[bone].turn, from = back(b);
     if (x == 0) return b;
-    return unit_quat(both(turn_of(curve(line_of(both(row[max(f - 1, 0)], from)), line_of(both(row[f + 1], from)), line_of(both(row[min(f + 2, count - 1)], from)), x)), b));
+    return unit_quat(both(turn_of(curve(line_of(both(danced_at(d, max(f - 1, 0))[bone].turn, from)), line_of(both(danced_at(d, f + 1)[bone].turn, from)), line_of(both(danced_at(d, min(f + 2, d->frames - 1))[bone].turn, from)), x)), b));
 }

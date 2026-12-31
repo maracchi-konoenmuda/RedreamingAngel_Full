@@ -5,5 +5,5 @@
 #pragma once
 #include "kinds.h"
 
-/* goes: begun as a copy of c->was. False if her body cannot do it; why then says by how much it falls short. */
-bool change_lay(struct change *c, struct moves *goes, char why[REASON_ROOM]);
+/* goes: begun with c->was; afterwards it is followed too. False if her body cannot do it; why then says by how much it falls short. */
+bool change_lay(struct change *c, struct otherwise *goes, char why[REASON_ROOM]);

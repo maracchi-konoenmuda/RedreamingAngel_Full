@@ -1,6 +1,6 @@
 # 6_check: the faults of a section
 
-- **In:** a section, by its number or its name; the dance's text file from `dances/`, and that of another dance if it is held against one; from `data/` the files of the three and of their dance, in both outfits and, for whoever has a chest that gives way, in the further one, what was read of the rehearsal video, its camera, and beside that, if it is there, `where-the-feet-point.csv`, a table of where the dancers' feet point; and the depth and facing maps of the video, where the text's line `maps` says that they lie
+- **In:** a section, by its number or its name; the dance's text from `dances/`, and that of another dance if it is held against one; from `data/` the files of the three and of their dance, in both outfits and, for whoever has a chest that gives way, in the further one, what was read of the rehearsal video, its camera, and beside that, if it is there, `where-the-feet-point.csv`, a table of where the dancers' feet point; and the depth and facing maps of the video, where the dance's `maps` says that they lie
 - **Out:** a list of faults with moment and dancer, and of what could not be looked at, or only what of it is new against the other dance; below them, where ours stands, reaches or faces otherwise than the maps have the dancers; if asked for, single moments held against the video, in a table and in two pictures of each
 
     build\tools\check.exe <section>|all [--against <dance text>] [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]
@@ -11,7 +11,7 @@ It only names places to look at. Whether something is wrong there, the owner see
 
 ## Only what is new
 
-    build\tools\check.exe "Verse 1, second half" --against dances\redreaming-angel.txt --dance <the dance as it is now>
+    build\tools\check.exe "Verse 1, second half" --against dances\redreaming-angel --dance <the dance as it is now>
 
 looks the same section over in both dances, and tells in full only what is new. `make.exe` calls it so by itself. A dance that was accepted has faults too, 56 in this section, and what is new is overlooked among them.
 
@@ -59,7 +59,7 @@ The owner has accepted none of these numbers. Nothing here is a fault until the 
 - Of five pictures the middle one counts, and it has to be too much in five in a row, or in three for hands, which were read less often. Of a foot a whole second of its stand counts.
 - **The body estimate** is told with each place: where it is off as well, the fault was there before; where it is near to the maps, it is ours.
 - **Not looked at** is what is hidden, blurred, behind an arm, at an edge, outside of the maps or at the end of their range, a hand that is shut or seen from its edge, and a foot in the air. It is counted with its reason, use by use, and never as good.
-- **What the owner asked for** otherwise than the video stands in the dance's text, as `owner-asked 5120-5175 all body the way into Drop 1`: when, who and which part as in a change, then what was asked. Places in it are told apart, with that line.
+- **What the owner asked for** otherwise than the video stands in `the_dance.c`, as `owner_asked(ALL, BODY, frames(5120, 5175), "the way into Drop 1")`: who, which part and when as in a wish, then what was asked. A dance that is a text has a line `owner-asked 5120-5175 all body the way into Drop 1` for it. Places in it are told apart, with that line.
 - The hips' tilt to the front is not looked at: no joint tells it. Nor does the surface of clothes tell how a body is turned: a shirt follows a quarter to two thirds of a turn.
 
 ## What it says

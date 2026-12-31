@@ -12,7 +12,6 @@
 #include "memory.h"
 #include <windows.h>
 #include <stdlib.h>
-#include <string.h>
 
 void way_begin(struct way *w, int count, int comes, int goes)
 {
@@ -22,25 +21,28 @@ void way_begin(struct way *w, int count, int comes, int goes)
 void way_end(struct way *w) { free(w->share); }
 
 /* A turn and the rest of the round the other way about come to the same, but the way there does not: so the shorter one is taken where the other movement is wholly there, and kept from frame to frame from there on. */
-static void mix_turns_of(const struct way *w, const struct quat *was, const struct quat *to, struct quat *goes)
+static void mix_turns_of(const struct way *w, int bone, const struct danced *was, const struct danced *to, struct danced *goes)
 {
     struct quat *by = room_for(w->count, sizeof *by);
     const int middle = w->count / 2;
-    for (int f = 0; f < w->count; f++) by[f] = both(to[f], back(was[f]));
+    for (int f = 0; f < w->count; f++) by[f] = both(danced_at(to, f)[bone].turn, back(danced_at(was, f)[bone].turn));
     by[middle] = near_to(by[middle], NO_TURN);
     for (int f = middle + 1; f < w->count; f++) by[f] = near_to(by[f], f >= w->count - 1 - w->goes ? by[f - 1] : NO_TURN);
     for (int f = middle - 1; f >= 0; f--) by[f] = near_to(by[f], f <= w->comes ? by[f + 1] : NO_TURN);
-    for (int f = 0; f < w->count; f++) goes[f] = w->share[f] == 1 ? to[f] : w->share[f] == 0 ? was[f] : unit_quat(both(body_share(by[f], w->share[f]), was[f]));
+    for (int f = 0; f < w->count; f++) {
+        const struct quat before = danced_at(was, f)[bone].turn, there = danced_at(to, f)[bone].turn;
+        danced_at(goes, f)[bone].turn = w->share[f] == 1 ? there : w->share[f] == 0 ? before : unit_quat(both(body_share(by[f], w->share[f]), before));
+    }
     free(by);
 }
 
-static void see_feet(const struct way *w, const struct skeleton *s, const struct moves *m, struct foot_way feet[SIDES])
+static void see_feet(const struct way *w, const struct skeleton *s, const struct danced *m, struct foot_way feet[SIDES])
 {
     struct posed p;
     posed_begin(&p, s);
     for (int side = 0; side < SIDES; side++) foot_way_begin(&feet[side], w->count);
     for (int f = 0; f < w->count; f++) {
-        posed_take(&p, m, f);
+        posed_anew(&p, m, f);
         for (int side = 0; side < SIDES; side++) {
             feet[side].ankle[f] = p.at[s->is[on_side(FOOT, side)]];
             feet[side].ball[f] = p.at[s->is[on_side(TOE, side)]];
@@ -63,16 +65,17 @@ static void in_the_air(const struct way *w, double ball_stands, const struct foo
 }
 
 /* Bends a leg for where its foot is, with the small bones round its joints. Gives back by how much it is too short, m. */
-static double put_leg(const struct skeleton *s, const struct small_bones *small_ones, int side, const struct foot_way *to, int f, struct posed *p, struct quat *turns, struct moves *goes)
+static double put_leg(const struct skeleton *s, const struct small_bones *small_ones, int side, const struct foot_way *to, int f, struct posed *p, struct danced *goes)
 {
     const struct limb leg = limb_of(s, THIGH, side);
     const int bones[] = { leg.upper, leg.lower, leg.end };
-    memcpy(turns, p->turn, s->count * sizeof *turns);
+    struct quat before[LIMB_JOINTS];
+    small_joints(small_ones, LEGS, side, p, before);
     const double lacks = limb_put(p, leg, to->ankle[f]);
     p->turn[leg.end] = unit_quat(both(back(p->round[leg.lower]), near_to(to->turn[f], p->round[leg.end])));
-    small_follow(small_ones, LEGS, side, turns, p);
-    for (int k = 0, bone; small_is_on(small_ones, LEGS, side, k, &bone); k++) body_store(p, bone, goes, f);
-    for (int k = 0; k < _countof(bones); k++) body_store(p, bones[k], goes, f);
+    small_follow(small_ones, LEGS, side, before, p);
+    for (int k = 0, bone; small_is_on(small_ones, LEGS, side, k, &bone); k++) danced_store(p, bone, goes, f);
+    for (int k = 0; k < _countof(bones); k++) danced_store(p, bones[k], goes, f);
     posed_follow(p);
     return lacks;
 }
@@ -102,7 +105,7 @@ static struct hips_down legs_ask(const struct skeleton *s, const struct posed po
 }
 
 /* The same over all frames, a little evened, as what she stands on may change within a frame or two. */
-static double *comes_down(const struct way *w, const struct skeleton *s, const struct moves *was, const struct moves *to, const struct moves *goes, const struct foot_way feet[SIDES])
+static double *comes_down(const struct way *w, const struct skeleton *s, const struct danced *was, const struct danced *to, const struct danced *goes, const struct foot_way feet[SIDES])
 {
     enum { EVENED = 3 };                             /* frames to each side */
     double *asked = room_for(w->count, sizeof *asked), *least = room_for(w->count, sizeof *least), *wide = room_for(w->count, sizeof *wide), *down = room_for(w->count, sizeof *down), weights[2 * EVENED + 1], all = 0;
@@ -112,9 +115,9 @@ static double *comes_down(const struct way *w, const struct skeleton *s, const s
     for (int f = 0; f < w->count; f++) {
         least[f] = -s->leg;
         if (w->share[f] == 1 || w->share[f] == 0) continue;
-        posed_take(&now, goes, f);
-        posed_take(&poses[0], was, f);
-        posed_take(&poses[1], to, f);
+        posed_anew(&now, goes, f);
+        posed_anew(&poses[0], was, f);
+        posed_anew(&poses[1], to, f);
         const struct hips_down is = legs_ask(s, poses, &now, feet, w->share[f], f);
         asked[f] = is.comes_down;
         least[f] = is.least;
@@ -133,16 +136,18 @@ static double *comes_down(const struct way *w, const struct skeleton *s, const s
     return down;
 }
 
-void way_lead(const struct way *w, const struct body *her, const struct small_bones *small_ones, const struct moves *was, const struct moves *to, struct moves *goes, struct way_told told[SIDES])
+void way_lead(const struct way *w, const struct body *her, const struct small_bones *small_ones, const struct danced *was, const struct danced *to, struct danced *goes, struct way_told told[SIDES])
 {
     const struct skeleton *s = &her->s;
     struct foot_way were[SIDES], would[SIDES], evenly[SIDES], feet[SIDES];
-    struct quat *turns = room_for(s->count, sizeof *turns);
     bool *taken = room_for(w->count, sizeof *taken);
     struct posed p;
     for (int i = 0; i < s->count; i++) {
-        if (goes->turns[i]) mix_turns_of(w, was->turns[i], to->turns[i], goes->turns[i]);
-        for (int f = 0; goes->places[i] && f < w->count; f++) goes->places[i][f] = w->share[f] == 1 ? to->places[i][f] : mix_vecs(was->places[i][f], to->places[i][f], w->share[f]);
+        if (goes->turned[i]) mix_turns_of(w, i, was, to, goes);
+        for (int f = 0; goes->placed[i] && f < w->count; f++) {
+            const struct vec there = danced_at(to, f)[i].place;
+            danced_at(goes, f)[i].place = w->share[f] == 1 ? there : mix_vecs(danced_at(was, f)[i].place, there, w->share[f]);
+        }
     }
     see_feet(w, s, was, were);
     see_feet(w, s, to, would);
@@ -157,15 +162,14 @@ void way_lead(const struct way *w, const struct body *her, const struct small_bo
     posed_begin(&p, s);
     for (int f = 1; f < w->count - 1; f++) {
         if (w->share[f] == 1) continue;              /* there the feet are where the other movement has them */
-        posed_take(&p, goes, f);
+        posed_anew(&p, goes, f);
         body_put_place(&p, s->is[HIPS], minus(p.at[s->is[HIPS]], (struct vec){ 0, lower[f], 0 }));
         posed_follow(&p);
-        body_store(&p, s->is[HIPS], goes, f);
-        for (int side = 0; side < SIDES; side++) told[side].short_by = fmax(told[side].short_by, put_leg(s, small_ones, side, &feet[side], f, &p, turns, goes));
+        danced_store(&p, s->is[HIPS], goes, f);
+        for (int side = 0; side < SIDES; side++) told[side].short_by = fmax(told[side].short_by, put_leg(s, small_ones, side, &feet[side], f, &p, goes));
     }
     posed_end(&p);
     for (int side = 0; side < SIDES; side++) { foot_way_end(&were[side]); foot_way_end(&would[side]); foot_way_end(&evenly[side]); foot_way_end(&feet[side]); }
     free(lower);
-    free(turns);
     free(taken);
 }

@@ -14,6 +14,6 @@ struct card_figure *drawn_begin(const struct character *her);    /* NULL if the 
  * places: where her bones are, bone_count for each pose. */
 struct drawn_poses { sheet_matrix *joints; float *shapes; struct matrix *places; };
 /* How she is in one frame of the dance as it was carried over, with these movements laid on it; not yet placed. nth: which frame of goes that is. */
-void drawn_pose(const struct at_work *w, int her, const struct moves *goes, int nth, int frame, struct pose *pose);
+void drawn_pose(const struct at_work *w, int her, const struct danced *goes, int nth, int frame, struct pose *pose);
 struct drawn_poses drawn_take(const struct at_work *w, int her, const int *frames, int count, double larger);
 void drawn_leave(struct drawn_poses *p);

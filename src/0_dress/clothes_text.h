@@ -1,5 +1,5 @@
-/* clothes_text.h: the text that says what an outfit is made of: whose it is, which files bring the new clothes, and which of hers go.
- * In:     a file such as those that end in .clothes in dances/; its remarks explain its words
+/* clothes_text.h: what an outfit is made of: whose it is, which files bring the new clothes, and which of hers go.
+ * In:     a clothes.c in outfits/, by the library that was made of it; or a text, line by line. README.md explains the words
  * Out:    what it says, or in plain words what is wrong in it
  * Test:   tests/0_dress/test_dress.c */
 #pragma once

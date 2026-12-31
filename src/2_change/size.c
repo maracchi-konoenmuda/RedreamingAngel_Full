@@ -22,13 +22,13 @@ static bool read_size(const struct change *c, const char *words, double *larger,
 
 static void grow_turns(const struct change *c, int bone, struct quat about, int begins, double larger)
 {
-    const struct quat *was = c->was->turns[bone];
-    struct quat *to = c->to->turns[bone], *by = room_for(c->count, sizeof *by);
-    for (int f = 0; f < c->count; f++) by[f] = both(was[f], back(about));
+    struct on_parent *to = other_rows(c->to, bone);  /* still as it was */
+    struct quat *by = room_for(c->count, sizeof *by);
+    for (int f = 0; f < c->count; f++) by[f] = both(to[f].turn, back(about));
     by[begins] = near_to(by[begins], NO_TURN);
     for (int f = begins + 1; f < c->count; f++) by[f] = near_to(by[f], by[f - 1]);
     for (int f = begins - 1; f >= 0; f--) by[f] = near_to(by[f], by[f + 1]);
-    for (int f = 0; f < c->count; f++) if (!same_quat(was[f], about)) to[f] = unit_quat(both(body_share(by[f], larger), about));
+    for (int f = 0; f < c->count; f++) if (!same_quat(to[f].turn, about)) to[f].turn = unit_quat(both(body_share(by[f], larger), about));
     free(by);
 }
 
@@ -37,24 +37,23 @@ static bool grows(const struct change *c, int bone)
 {
     int part = c->her->part[bone];
     if (part == CHANGES_LEFT_ARM || part == CHANGES_RIGHT_ARM || part == CHANGES_LEFT_HAND || part == CHANGES_RIGHT_HAND) return true;
-    for (int k = 0; k < c->her->s.needed_count; k++) if (c->her->s.needed[k] == bone) return part != OF_NO_PART && part < CHANGES_LEFT_LEG;
-    return false;
+    return c->her->s.nth[bone] >= 0 && part != OF_NO_PART && part < CHANGES_LEFT_LEG;
 }
 /* The small bones of an arm go by how it is bent, not so many times as far. */
 static void follow_arm(struct change *c, int side)
 {
-    struct posed p, before;
+    struct posed p;
+    struct quat before[LIMB_JOINTS];
     posed_begin(&p, &c->her->s);
-    posed_begin(&before, &c->her->s);
     for (int f = 0; f < c->count; f++) {
-        posed_take(&p, c->to, f);
-        posed_take(&before, c->was, f);
-        for (int k = 0, bone; small_is_on(c->small_ones, ARMS, side, k, &bone); k++) { p.place[bone] = before.place[bone]; p.turn[bone] = before.turn[bone]; }
-        small_follow(c->small_ones, ARMS, side, before.turn, &p);
-        for (int k = 0, bone; small_is_on(c->small_ones, ARMS, side, k, &bone); k++) body_store(&p, bone, c->to, f);
+        const struct on_parent *was = danced_at(c->was, f);
+        other_pose(&p, c->to, f);
+        for (int k = 0, bone; small_is_on(c->small_ones, ARMS, side, k, &bone); k++) { p.place[bone] = was[bone].place; p.turn[bone] = was[bone].turn; }
+        for (int j = 0; j < LIMB_JOINTS; j++) before[j] = was[small_joint(c->small_ones, ARMS, side, j)].turn;
+        small_follow(c->small_ones, ARMS, side, before, &p);
+        for (int k = 0, bone; small_is_on(c->small_ones, ARMS, side, k, &bone); k++) other_store(&p, bone, c->to, f);
     }
     posed_end(&p);
-    posed_end(&before);
 }
 
 static bool make_size(struct change *c, const char *words, char *why)
@@ -71,8 +70,10 @@ static bool make_size(struct change *c, const char *words, char *why)
     int begins = max(0, min(frame - c->when.all.first, c->count - 1));
     for (int i = 0; larger != 1 && i < s->count; i++) {
         if (!grows(c, i)) continue;
-        if (c->was->turns[i]) grow_turns(c, i, p.turn[i], begins, larger);
-        for (int f = 0; c->was->places[i] && f < c->count; f++) if (!same_vec(c->was->places[i][f], p.place[i])) c->to->places[i][f] = plus_times(p.place[i], minus(c->was->places[i][f], p.place[i]), larger);
+        if (c->was->turned[i]) grow_turns(c, i, p.turn[i], begins, larger);
+        if (!c->was->placed[i]) continue;
+        struct on_parent *to = other_rows(c->to, i);
+        for (int f = 0; f < c->count; f++) if (!same_vec(to[f].place, p.place[i])) to[f].place = plus_times(p.place[i], minus(to[f].place, p.place[i]), larger);
     }
     for (int side = 0; larger != 1 && side < SIDES; side++) {
         if (change_asks(c, CHANGES_LEFT_ARM + side)) follow_arm(c, side);
@@ -100,10 +101,10 @@ static bool make_steps(struct change *c, const char *words, char *why)
     posed_begin(&p, s);
     change_pose_at(c, frame, &p);
     struct vec from = p.at[hips];
-    for (int f = 0; larger != 1 && c->to->places[hips] && f < c->count; f++) {
-        posed_take(&p, c->was, f);
+    for (int f = 0; larger != 1 && c->was->placed[hips] && f < c->count; f++) {
+        posed_of(&p, c->was, f);
         body_put_place(&p, hips, along_floor(p.at[hips], from, larger));
-        c->to->places[hips][f] = p.place[hips];
+        other_rows(c->to, hips)[f].place = p.place[hips];
     }
     for (int side = 0; larger != 1 && side < SIDES; side++) { struct vec *ankle = change_ankles(c, side); for (int f = 0; f < c->count; f++) ankle[f] = along_floor(ankle[f], from, larger); }
     posed_end(&p);
@@ -136,10 +137,10 @@ static void widen_arm(struct change *c, struct posed *p, int side, double wider)
     struct vec *way = room_for(c->count, sizeof *way);
     int chest = s->is[SPINE2];
     double lacks = 0;
-    for (int f = 0; f < c->count; f++) { posed_take(p, c->was, f); way[f] = turn_vec(back(p->round[chest]), minus(p->at[arm.end], p->at[chest])); }
+    for (int f = 0; f < c->count; f++) way[f] = turn_vec(back(danced_round(c->was, f, chest)), minus(danced_is_at(c->was, f, arm.end), danced_is_at(c->was, f, chest)));
     widen(way, c->count, wider);
     for (int f = 0; f < c->count; f++) {
-        posed_take(p, c->was, f);
+        posed_of(p, c->was, f);
         struct vec to = plus(p->at[chest], turn_vec(p->round[chest], way[f]));
         if (long_is(minus(to, p->at[arm.end])) < 1e-9) continue;
         lacks = fmax(lacks, change_reach(p, side, to));
@@ -159,7 +160,13 @@ static bool make_arc(struct change *c, const char *words, char *why)
     if (!read_size(c, words, &wider, why)) return false;
     if (!carried && (change_asks(c, CHANGES_CHEST) || change_asks(c, CHANGES_HEAD))) return refuse(why, "a chest or a head has no arc of its own, as what is below carries it: widen that of the hips, or make the turn larger by size.");
     posed_begin(&p, s);
-    if (carried && c->to->places[hips]) widen(c->to->places[hips], c->count, wider);
+    if (carried && c->was->placed[hips]) {
+        struct vec *way = room_for(c->count, sizeof *way);
+        for (int f = 0; f < c->count; f++) way[f] = danced_at(c->was, f)[hips].place;
+        widen(way, c->count, wider);
+        for (int f = 0; f < c->count; f++) other_rows(c->to, hips)[f].place = way[f];
+        free(way);
+    }
     for (int side = 0; side < SIDES; side++) {
         if (change_asks(c, CHANGES_LEFT_LEG + side)) widen(change_ankles(c, side), c->count, wider);
         if (change_asks(c, CHANGES_LEFT_ARM + side)) widen_arm(c, &p, side, wider);

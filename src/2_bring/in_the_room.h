@@ -3,7 +3,7 @@
  * Out:    her back, bent so that her chest is turned in the room as in the clip
  * Test:   tests/2_bring/test_bring.c */
 #pragma once
-#include "skeleton.h"
+#include "danced.h"
 
 /* clip: all of her as in the clip. to: the same with the hips of the dance; the joints of its back are set anew in each frame, and is_set is true of these bones. */
-void chest_in_the_room(const struct skeleton *s, const struct moves *clip, struct moves *to, bool *is_set);
+void chest_in_the_room(const struct danced *clip, struct danced *to, bool *is_set);

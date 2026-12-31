@@ -1,6 +1,6 @@
 # 1_camera: how the camera of the rehearsal video moved
 
-- **In:** the dance's text file, which names the video and the studio's camera; beside that camera's file `room-points.json`, which says where the walls stand; `ffmpeg`
+- **In:** the dance's text, which names the video and the studio's camera; beside that camera's file `room-points.json`, which says where the walls stand; `ffmpeg`
 - **Out:** `<camera>-moves.txt` beside the camera's file: for every fifth picture where the camera was and how it was turned
 
       build\tools\camera.exe [--data <folder>] [--dance <file>] [--into <file>]

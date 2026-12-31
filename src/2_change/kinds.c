@@ -43,18 +43,24 @@ bool change_about(const struct change *c, int otherwise, int *frame, char *why)
     return *frame != NO_FRAME || refuse(why, "about key and about before need a written move, in quotes; frames have no key pose.");
 }
 
+bool change_frame(const struct change *c, int frame, struct danced *one)
+{
+    const int of_all = frame - c->all_first;
+    const bool is_there = of_all >= 0 && of_all < c->all->frames;
+    if (c->looked && is_there) c->looked[of_all] = true;
+    if (is_there) *one = danced_part(c->all, of_all, 1);
+    else {                                           /* nothing is changed there */
+        body_take(c->her, frame - c->sources[c->dancer].begins, 1, one);
+        danced_follow(one, 0, 1);
+    }
+    return !is_there;
+}
 void change_pose_at(const struct change *c, int frame, struct posed *p)
 {
-    int at = frame - c->when.all.first, of_all = frame - c->all_first;
-    if (c->looked && of_all >= 0 && of_all < c->all->frames) c->looked[of_all] = true;
-    if (at >= 0 && at < c->count) posed_take(p, c->was, at);
-    else if (of_all >= 0 && of_all < c->all->frames) posed_take(p, c->all, of_all);
-    else {                                           /* nothing is changed there */
-        struct moves one;
-        body_take(c->her, frame - c->sources[c->dancer].begins, 1, &one);
-        posed_take(p, &one, 0);
-        moves_free(&one);
-    }
+    struct danced one;
+    const bool is_own = change_frame(c, frame, &one);
+    posed_of(p, &one, 0);
+    if (is_own) danced_free(&one);
 }
 
 bool change_clip(const struct change *c, const char *name, struct body *there, char *why)
@@ -69,14 +75,18 @@ bool change_clip(const struct change *c, const char *name, struct body *there, c
     return refuse(why, "she has no clip whose name ends in \"%s\".", name);
 }
 
+const struct sole *change_soles(const struct change *c)
+{
+#pragma omp critical(soles_of_her)                   /* several cores may try lines on her at once */
+    if (!c->soles[LEFT].points) soles_take(c->her, c->soles);
+    return c->soles;
+}
+
 struct vec *change_ankles(struct change *c, int side)
 {
-    struct posed p;
     if (c->ankles[side]) return c->ankles[side];
     c->ankles[side] = room_for(c->count, sizeof(struct vec));
-    posed_begin(&p, &c->her->s);
-    for (int f = 0; f < c->count; f++) { posed_take(&p, c->was, f); c->ankles[side][f] = p.at[c->her->s.is[on_side(FOOT, side)]]; }
-    posed_end(&p);
+    for (int f = 0; f < c->count; f++) c->ankles[side][f] = danced_is_at(c->was, f, c->her->s.is[on_side(FOOT, side)]);
     return c->ankles[side];
 }
 
@@ -111,13 +121,21 @@ double change_reach(struct posed *p, int side, struct vec to)
 void change_follow_arm(struct change *c, struct posed *p, int side, int f)
 {
     const struct skeleton *s = &c->her->s;
-    struct posed was;
-    posed_begin(&was, s);
-    posed_take(&was, c->to, f);
-    small_follow(c->small_ones, ARMS, side, was.turn, p);
-    posed_end(&was);
-    for (int k = CLAVICLE; k <= HAND; k++) body_store(p, s->is[on_side(k, side)], c->to, f);
-    for (int k = 0, bone; small_is_on(c->small_ones, ARMS, side, k, &bone); k++) body_store(p, bone, c->to, f);
+    struct quat before[LIMB_JOINTS];
+    for (int j = 0; j < LIMB_JOINTS; j++) before[j] = other_at(c->to, f, small_joint(c->small_ones, ARMS, side, j))->turn;
+    small_follow(c->small_ones, ARMS, side, before, p);
+    for (int k = CLAVICLE; k <= HAND; k++) other_store(p, s->is[on_side(k, side)], c->to, f);
+    for (int k = 0, bone; small_is_on(c->small_ones, ARMS, side, k, &bone); k++) other_store(p, bone, c->to, f);
+}
+void change_takes_arm(struct change *c, int side)
+{
+    for (int k = CLAVICLE; k <= HAND; k++) other_rows(c->to, c->her->s.is[on_side(k, side)]);
+    for (int k = 0, bone; small_is_on(c->small_ones, ARMS, side, k, &bone); k++) other_rows(c->to, bone);
+}
+void change_takes_leg(struct otherwise *o, const struct small_bones *small_ones, int side)
+{
+    for (int k = THIGH; k <= TOE; k++) other_rows(o, o->was->s->is[on_side(k, side)]);
+    for (int k = 0, bone; small_is_on(small_ones, LEGS, side, k, &bone); k++) other_rows(o, bone);
 }
 
 struct vec change_way(const struct change *c, const struct posed *p, const char *word)
@@ -150,14 +168,11 @@ bool change_moments(const struct change *c, const char *words, struct frames *f,
 static const double FARTHEST = 5;                    /* m; the stage is not larger */
 
 /* The way that her hips go over the floor in these frames, or square to it, to the left of who goes there. */
-static bool path_way(const struct change *c, struct posed *p, bool beside, struct vec *way, char *why)
+static bool path_way(const struct change *c, bool beside, struct vec *way, char *why)
 {
     static const double GOES = 0.05;                 /* m; whoever goes less has no path */
     int hips = c->her->s.is[HIPS];
-    posed_take(p, c->was, 0);
-    struct vec from = p->at[hips];
-    posed_take(p, c->was, c->count - 1);
-    struct vec path = minus(p->at[hips], from);
+    struct vec path = minus(danced_is_at(c->was, c->count - 1, hips), danced_is_at(c->was, 0, hips));
     path.y = 0;
     if (long_is(path) < GOES) return refuse(why, "she goes only %.1f cm in these frames, and so there is no path; left, front or own-left would do.", long_is(path) * 100);
     *way = unit_vec(path);
@@ -177,7 +192,7 @@ static bool ways_in(const struct change *c, const char *words, const struct pose
     posed_begin(&p, &c->her->s);
     for (; right && sscanf(words, " %15s %lf%n", word, &much, &end) == 2 && end; words += end, end = 0, said++) {
         struct vec way = { 0 };
-        if (!strcmp(word, "along") || !strcmp(word, "beside")) right = path_way(c, &p, *word == 'b', &way, why);
+        if (!strcmp(word, "along") || !strcmp(word, "beside")) right = path_way(c, *word == 'b', &way, why);
         else if (here) way = change_way(c, here, word);
         else { change_pose_at(c, c->when.key != NO_FRAME ? c->when.key : c->when.whole.first, &p); way = change_way(c, &p, word); }
         if (long_is(way) == 0 || !(fabs(much) <= FARTHEST)) break;

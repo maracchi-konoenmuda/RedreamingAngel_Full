@@ -1,6 +1,6 @@
 # 2_change: a move, changed as somebody wishes
 
-- **In:** the name of a section; a dance's text file with lines `change`; from `data/` what it names: the three in both outfits, with their clips, and their dances
+- **In:** the name of a section; a dance's text with its wishes; from `data/` what it names: the three in both outfits, with their clips, and their dances
 - **Out:** in `data/8_carried_over/<section>, changed/` the whole dance with these changes in it, and a dance's text that says which they are and by which the review room shows it
 
       build\tools\change.exe [--also-accepted] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
@@ -21,7 +21,9 @@ It also works on the dance as it is.
 
 ## The lines
 
-A wish is a line in the dance's text, before the first dancer:
+In a dance that is code a wish is a call, such as `turn(ELDREDA, BODY, frames(2640, 2800), about(UP, 15));`. Its words stand beside those used here in [`src/9_into_code/`](../9_into_code/README.md#how-a-wish-is-written), and all that is said here of a line holds for it.
+
+In a dance that is a text, as the tests make them up, a wish is a line before the first dancer:
 
     change  <when>  <who>  <part>  <kind and how much>  [about ...]  [by ...]  [comes ...]  [goes ...]
 
@@ -71,12 +73,14 @@ A wish is a line in the dance's text, before the first dancer:
 | `through` | one arm goes as a table says: the ways of upper arm, forearm, fingers and the back of the hand, softly through all rows | `left-arm through 18_before_build_1/tables/arms-Eldreda-left.txt` |
 | `footwork` | hips and both feet are elsewhere by as many m as a table says in each frame: for a turn on one foot, a hop or a step that has to be another one | `body footwork 18_before_build_1/tables/footwork-Dracaene.txt` |
 
-**A shape with a name.** What a hand often does stands once in the text, in a line of its own, and any line `fingers` may name it:
+**In code.** Every kind also has a call in C, as in `turn(ELDREDA, BODY, frames(2640, 2800), about(UP, 15));`, in a file that a line `code dances/<file>.c` names, and is carried out in the place of that line. The wishes of the dance stand so by now. [`src/9_into_code/`](../9_into_code/README.md) has a table of both ways to write them; what each does and takes is the same.
+
+**A shape with a name.** What a hand often does stands once in the text, in a line of its own, and any line `fingers` may name it (in code it is a constant, `SHAPE(FIST, "fist", ...)`):
 
     shape   fist  fingers 80 95 thumb 15 40 40 65
     change  2640-2800  all  hands  fingers fist
 
-**A table** is for what goes by numbers frame after frame, too many for a line: `through`, `footwork`, and `turn tilts`, which tilts by a table's degrees about the way to the audience. It is a text in `data/`, as such numbers come from the rehearsal video: a row for each frame, or for some, with the frame of the timeline and then the numbers. `wish.exe` knows a line by its words alone, so a table with other numbers in it needs another name.
+**A table** is for what goes by numbers frame after frame, too many for a line: `through`, `footwork`, and `turn tilts`, which tilts by a table's degrees about the way to the audience. It is a text in `data/`, as such numbers come from the rehearsal video: a row for each frame, or for some, with the frame of the timeline and then the numbers. `wish.exe` knows a line by its words alone, so a table with other numbers in it needs another name, and so does a shape of a hand.
 
 **When it is there.** The first and the last frame that are named stay as they are, and nothing outside of them is touched. Only what begins with the dance's own first frame is wholly there from that one on, unless `comes` is said; her feet then stand elsewhere from the start. `mirror` and `take`, for which feet mostly have to step, come softly there too. Between them a change comes and goes softly, by default in 20 frames each; `mirror` and `take` in 42, as both feet have to step over. Each takes a third of the frames at most. On a written move it comes on the way to the key pose, is wholly there as long as she holds that, and goes on the way to the next. `arc`, and all that goes `about key`, leaves both key poses as they are.
 
@@ -141,9 +145,23 @@ Tried on Build 1, which has much walking and turning in it, for all three. Up to
 
 `check.exe` compares skating with the dancer's video, at the video's time. So it calls it skating when a changed foot steps at another time than there, or by a step of its own for `mirror` and `take`; look at these.
 
+## Where the bones are
+
+How a dancer goes in one outfit lies in one piece of memory, one frame after another and in each frame one row for each bone, laid out as the graphics card has it ([`danced.h`](../shared/danced.h)). Beside it lies where the bones of her body are in the room, as `union bone_matrix`, and how they are turned there. Before the first line is carried out that is worked out for all dancers, both outfits and all frames by one launch on the card ([`block.h`](../shared/block.h)). From then on it always tells how she goes by now, and every kind takes it from there:
+
+- **`posed_of`** gives the whole pose of a frame, **`danced_is_at`** and **`danced_round`** one bone of it. Nobody works the pose out once more.
+- **A line changes only the bones that it asks rows for** ([`otherwise.h`](otherwise.h)): some ten of her 200 to 300. All others are neither copied nor looked at. Where the bones are with the line, `other_follow` works out for all of its frames at once, and `lay.c`, the feet and `sudden.c` go by that.
+- **When a line is done its rows go into the dance**, and with them where the bones are. So the next line finds all of it up to date.
+
+**What the card does and what not.** The card has the one launch before the first line; to open the card takes a tenth of a second, and so that is done while the small bones are learned. The lines themselves stay in C. Each takes on from the one above it, bends arms and legs by `acos` and `sin`, and has some hundred frames. What was measured on 31 December 2026 with what the lines truly had: whether all lines of Chorus 1 together jump (152 on a dancer in an outfit, 445,140 bones) is answered by all cores in 1.9 ms and by the card in 2.9, of which its two launches take 1.1 and the way there and back the rest; for the 5,958 such lines of a whole song it is 98 ms against 125. So the card wins only where the rows already lie on it: where many tries of one line go side by side, and only the bones that differ are sent.
+
+Whether the dance moves a bone at all is told by two marks of the bone, `placed` and `turned`: what they do not mark is as she was built and may not be written to. A bone that no line has changed has no rows from before, and so nothing of it is written; of one that was changed `lines_store` writes only the frames in which it is another one to the last bit.
+
+The turn of each bone carries the place of the next, by the same words as in `skeleton.c`, on the card as in C. With products of matrices the places were others in the sixteenth digit, and that was too much: where many lines lie on one another they made up to 2.7 mm of it, most of all `steady`, which looks for its way step by step until there is nothing left to win.
+
 ## A new kind of change
 
-A file here with one `struct kind` in it, and its name in the list at the top of `kinds.c`. That is all; `kinds.h` says what it is given. Its function only says how she would go if the change were wholly there. Who, which part, how softly, by which share, standing feet, legs, joints, both outfits and the way back are done for it by `lay.c`. What takes long and is the same in all of her outfits goes into `kept`: made for the first one, it is taken again for the others, as `steadied.c` does.
+A file here with one `struct kind` in it, and its name in the list at the top of `kinds.c`; and for whoever writes in code its call in `src/shared/dance_kinds.h`, with a line in `src/9_into_code/kinds_as_calls.c`. That is all; `kinds.h` says what it is given. Its function takes how she goes from `was`, and writes into the rows of `to` how she would go if the change were wholly there. Who, which part, how softly, by which share, standing feet, legs, joints, both outfits and the way back are done for it by `lay.c`. What takes long and is the same in all of her outfits goes into `kept`: made for the first one, it is taken again for the others, as `steadied.c` does.
 
 | File | What it does |
 |---|---|
@@ -160,6 +178,7 @@ A file here with one `struct kind` in it, and its name in the list at the top of
 | `steady_way.c`, `calmest_way.c` | for `steady`: how far a way may go elsewhere in each frame, less where a big swing turns; and the calmest way in that room. All bones are steadied at the same time, on all cores and not on the graphics card: for 42 ways of 1,773 frames the card was slower, as each way is one long system of equations; and cut into windows, of 64 to 256 frames with 40 to 300 more on either side, it was no quicker on the cores and came out up to 0.8 to 1.8 degrees elsewhere. A program that stays open keeps each way with its walls, and looks for it again only around the frames in which a wall is another one: tied to the old way at both ends, and in more frames until nothing is felt there |
 | `when.c` | in which frames a change is there, and how much of it |
 | `sudden.c` | whether it comes or goes so fast that it is a jump |
+| `otherwise.c` | the bones that a line changes, and she with them |
 | `lay.c` | lays it on her: the parts that are asked for, hips and legs |
 | `joints.c` | how far knees, elbows and wrists bend, and the small bones that go with a wrist |
 | `feet.c` | where feet go |

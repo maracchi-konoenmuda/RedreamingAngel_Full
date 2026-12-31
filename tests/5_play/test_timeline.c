@@ -1,6 +1,6 @@
 /* test_timeline.c: compares the timeline with the spec's table, jumps along it by keys and mouse, plays another dance,
  *                  and gives the viewer damaged dance files.
- * In:     build/RedreamingAngel.exe, dances/redreaming-angel.txt
+ * In:     build/RedreamingAngel.exe, dances/redreaming-angel
  * Out:    what was wrong; ends with 1 if anything was */
 #include "hidden_viewer.h"
 

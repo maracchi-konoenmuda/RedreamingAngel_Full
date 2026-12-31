@@ -14,4 +14,4 @@ void way_end(struct way *w);
 struct way_told { int steps; double short_by; };          /* how many steps of its own a foot takes to go over; m by which a leg is too short somewhere */
 
 /* was, to: both movements, frame by frame; bones that do not go over are the same in both. goes: begun as a copy of was. */
-void way_lead(const struct way *w, const struct body *her, const struct small_bones *small_ones, const struct moves *was, const struct moves *to, struct moves *goes, struct way_told told[SIDES]);
+void way_lead(const struct way *w, const struct body *her, const struct small_bones *small_ones, const struct danced *was, const struct danced *to, struct danced *goes, struct way_told told[SIDES]);

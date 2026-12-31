@@ -51,7 +51,7 @@ static struct ways ways_of(const struct matrix *m)
     for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) w.of[i][k] = m->row[i][k];
     return w;
 }
-static struct ways both(const struct ways *outer, const struct ways *inner)
+static struct ways ways_both(const struct ways *outer, const struct ways *inner)
 {
     struct ways w;
     for (int i = 0; i < 3; i++) for (int k = 0; k < 3; k++) w.of[i][k] = outer->of[i][0] * inner->of[0][k] + outer->of[i][1] * inner->of[1][k] + outer->of[i][2] * inner->of[2][k];
@@ -90,8 +90,8 @@ static struct ways *joints_now(const struct dent *d, const struct part *part, co
     if (!undo(&trunk, &from_room)) return NULL;
     struct ways *joints = room_for(part->head->joints, sizeof *joints);
     for (uint32_t i = 0; i < part->head->joints; i++) {
-        const struct ways bone = ways_of(&places[part->joints[i].bone]), from_mesh = ways_of(&part->joints[i].from_mesh), in_room = both(&bone, &from_mesh);
-        joints[i] = both(&from_room, &in_room);
+        const struct ways bone = ways_of(&places[part->joints[i].bone]), from_mesh = ways_of(&part->joints[i].from_mesh), in_room = ways_both(&bone, &from_mesh);
+        joints[i] = ways_both(&from_room, &in_room);
     }
     return joints;
 }
@@ -140,7 +140,7 @@ bool dent_take(struct dent *d, double seconds, float share, const struct matrix 
         d->stirs[n] = !is_still(d->goes[n]);
         for (int k = 0; k < 3; k++) d->stirs[n] |= !is_still(d->goes[side[k].less]) || !is_still(d->goes[side[k].more]);
         if (!d->stirs[n]) { d->nodes[n] = (struct node_now){ 0 }; continue; }
-        const struct ways by_cell = changes((const float (*)[3])d->goes, side), by_metre = both(&by_cell, &d->to_cells[n]);
+        const struct ways by_cell = changes((const float (*)[3])d->goes, side), by_metre = ways_both(&by_cell, &d->to_cells[n]);
         memcpy(d->nodes[n].goes, d->goes[n], sizeof d->nodes[n].goes);
         memcpy(d->nodes[n].bends, by_metre.of, sizeof by_metre.of);
     }
@@ -169,13 +169,13 @@ static bool blend(const struct dent *d, const struct soft_point *point, struct n
 /* What is done to her as her bones carry her now, and which way she faces by it. bent: what is added to a way. */
 static struct ways pressed_by(const struct ways *bent, const struct ways *back)
 {
-    struct ways pressed = both(bent, back);
+    struct ways pressed = ways_both(bent, back);
     for (int k = 0; k < 3; k++) pressed.of[k][k] += 1;
     return pressed;
 }
 static float room_left(const struct ways *bends, const struct ways *built, const struct ways *back, struct ways *bent, struct ways *turns)
 {
-    *bent = both(bends, built);
+    *bent = ways_both(bends, built);
     const struct ways pressed = pressed_by(bent, back);
     *turns = facing(&pressed);
     return size_after(&pressed, turns);

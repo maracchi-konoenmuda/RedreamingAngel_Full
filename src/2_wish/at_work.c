@@ -37,30 +37,10 @@ static bool frees_the_same(const struct at_work *w, const struct dance_text *tex
     return same;
 }
 
-/* The file with some more lines before its first dancer, under a name of its own for as long as it is read. */
-static bool with_more(const wchar_t *path, const char *more, wchar_t to[MAX_PATH], char *why)
-{
-    wchar_t folder[MAX_PATH];
-    char line[4096];
-    FILE *in = _wfopen(path, L"rb"), *out = NULL;
-    if (!in) return refuse(why, "%ls: it cannot be opened.", path);
-    if (GetTempPathW(MAX_PATH, folder) && GetTempFileNameW(folder, L"wsh", 0, to)) out = _wfopen(to, L"wb");
-    for (bool put = false; out && fgets(line, sizeof line, in);) {
-        if (!put && !strncmp(line, "dancer", 6)) { fputs(more, out); put = true; }
-        fputs(line, out);
-    }
-    fclose(in);
-    if (!out) return refuse(why, "there is no room for a text with the lines that are tried.");
-    return !fclose(out) || refuse(why, "the text with the lines that are tried could not be written.");
-}
-
 static bool read_text(struct at_work *w, const char *more, char *why)
 {
-    wchar_t tried[MAX_PATH];
     char because[REASON_ROOM];
-    if (more[0] && !with_more(w->text, more, tried, why)) return false;
-    const struct dance_text *text = dance_text_open(more[0] ? tried : w->text, because);
-    if (more[0]) DeleteFileW(tried);
+    const struct dance_text *text = dance_text_open_with(w->text, more, because);
     if (!text) return refuse(why, "%ls: %s", w->text, because);
     const char *not = !carried_by_the_same(w->carried, text) ? "other lines than \"change\" and \"shape\" are not as they were when this dance was carried over: carry it over again first."
         : w->is_free && !frees_the_same(w, text) ? "other frames are accepted than when it was opened: close it and open it again." : NULL;
@@ -80,12 +60,13 @@ static struct quat quat_in_file(struct quat q) { return unit_quat((struct quat){
 static const double SEEN_M = 2e-5, SEEN_TURN = 4e-5;         /* m; of a turn's four numbers: a fiftieth of a millimetre at a hand */
 static bool goes_otherwise(const struct at_work *w, int her, int f)
 {
-    const struct moves *goes = &w->lines.works[her][0].goes, *was = &w->before[her];
+    const struct danced *goes = &w->lines.works[her][0].goes, *was = &w->before[her];
     const int at = w->lines.hull.first - w->all.begins - w->first + f;
-    for (int b = 0; b < goes->bones; b++) {
-        if (goes->places[b] && long_is(minus(goes->places[b][f], was->places[b][at])) > SEEN_M) return true;
-        if (!goes->turns[b]) continue;
-        const struct quat q = goes->turns[b][f], p = near_to(was->turns[b][at], q);
+    const struct on_parent *is = danced_at(goes, f), *before = danced_at(was, at);
+    for (int b = 0; b < goes->s->count; b++) {
+        if (goes->placed[b] && long_is(minus(is[b].place, before[b].place)) > SEEN_M) return true;
+        if (!goes->turned[b]) continue;
+        const struct quat q = is[b].turn, p = near_to(before[b].turn, q);
         if (fabs(q.x - p.x) + fabs(q.y - p.y) + fabs(q.z - p.z) + fabs(q.w - p.w) > SEEN_TURN) return true;
     }
     return false;
@@ -95,12 +76,13 @@ static bool goes_otherwise(const struct at_work *w, int her, int f)
 static void take_before(struct at_work *w, int her, const bool *of)
 {
     const struct lines *l = &w->lines;
-    const struct moves *goes = &l->works[her][0].goes;
+    const struct danced *goes = &l->works[her][0].goes;
     const int from = l->hull.first - w->all.begins - w->first;
-    for (int b = 0; b < goes->bones; b++) for (int f = 0; f < goes->frames; f++) {
-        if (of && !of[f]) continue;
-        if (goes->places[b]) w->before[her].places[b][from + f] = vec_in_file(goes->places[b][f]);
-        if (goes->turns[b]) w->before[her].turns[b][from + f] = quat_in_file(goes->turns[b][f]);
+    for (int f = 0; f < goes->frames; f++) for (int b = 0; (!of || of[f]) && b < goes->s->count; b++) {
+        const struct on_parent *is = &danced_at(goes, f)[b];
+        struct on_parent *to = &danced_at(&w->before[her], from + f)[b];
+        if (goes->placed[b]) to->place = vec_in_file(is->place);
+        if (goes->turned[b]) to->turn = quat_in_file(is->turn);
     }
 }
 
@@ -136,7 +118,7 @@ static void weigh_once(struct at_work *w, int first, int count, const bool *may,
 {
     const int dancers = w->all.text->dancer_count;
     struct dancing dancing[MOST_DANCERS];
-    struct moves moves[MOST_DANCERS], goes;
+    struct danced moves[MOST_DANCERS], goes;
     struct weighed_times times;
     struct known k;
     struct weights out;
@@ -147,7 +129,7 @@ static void weigh_once(struct at_work *w, int first, int count, const bool *may,
     times.by_cores = count < w->frames;
     for (int her = 0; her < dancers; her++) {
         const struct worked *of = w->lines.works[her];
-        moves_copy(&w->before[her], first, count, &moves[her]);
+        danced_copy(&moves[her], &w->before[her], first, count);
         dancing[her] = (struct dancing){ &of[0].body, w->all.dancers[her].outfits > 1 ? &of[1].body : NULL, &moves[her], { w->all.text->dancers[her].mark_x, 0, w->all.text->dancers[her].mark_z }, accepted, w->is ? &w->figures[her] : NULL };
         for (int f = 0; f < count; f++) {                    /* a fault beside these frames counts too: what puts it right reaches into them */
             const int at = w->first + first + f;
@@ -176,14 +158,11 @@ static void weigh_once(struct at_work *w, int first, int count, const bool *may,
         for (int t = 0; t < WEIGHED_TIMES; t++) { memcpy(w->times.is[t] + to * NUMBERS, times.is[t] + from * NUMBERS, NUMBERS * sizeof *w->is); memcpy(w->times.spots[t] + to * SIDES, times.spots[t] + from * SIDES, SIDES * sizeof(struct vec)); }
     }
     for (int her = 0; her < dancers; her++) {
-        moves_copy(&moves[her], 0, count, &goes);
+        danced_copy(&goes, &moves[her], 0, count);
         put_on_moves(&w->lines.works[her][0].body, &w->figures[her], w->lines.works[her][0].small_ones, w->is + ((size_t)her * w->frames + first) * NUMBERS, &moves[her], &goes);
-        for (int b = 0; b < goes.bones; b++) {
-            if (goes.places[b]) memcpy(w->goes[her].places[b] + first, goes.places[b], count * sizeof **goes.places);
-            if (goes.turns[b]) memcpy(w->goes[her].turns[b] + first, goes.turns[b], count * sizeof **goes.turns);
-        }
-        moves_free(&goes);
-        moves_free(&moves[her]);
+        memcpy(danced_at(&w->goes[her], first), goes.hung, (size_t)count * goes.s->count * sizeof *goes.hung);
+        danced_free(&goes);
+        danced_free(&moves[her]);
     }
     known_leave(&k);
     weighed_times_leave(&times);
@@ -246,7 +225,7 @@ bool at_work_open(struct at_work *w, const struct anew_words *words, const wchar
     lines_begin(&w->lines, w->all.text, w->all.data, w->all.dancers, w->all.begins, of, true);
     const double began = now_s();
     const bool right = lines_find(&w->lines, w->is_free, because) && lines_work(&w->lines, because);
-    if (!w->lines.works[0][0].goes.places) return refuse(why, "%s", because);
+    if (!w->lines.works[0][0].goes.hung) return refuse(why, "%s", because);
     w->took_lines = now_s() - began;
     w->first = max(w->all.of.first - WEIGHED_BESIDE, 0);
     w->frames = min(w->all.of.last + WEIGHED_BESIDE, length - 1) - w->first + 1;
@@ -254,7 +233,7 @@ bool at_work_open(struct at_work *w, const struct anew_words *words, const wchar
     w->theirs = room_for((size_t)dancers * w->frames, sizeof *w->theirs);
     w->touched = room_for((size_t)dancers * w->frames, sizeof *w->touched);
     weighed_times_begin(&w->times, dancers * w->frames);
-    for (int i = 0; i < dancers; i++) { body_take(&w->lines.works[i][0].body, w->first, w->frames, &w->before[i]); take_before(w, i, NULL); moves_copy(&w->before[i], 0, w->frames, &w->goes[i]); }
+    for (int i = 0; i < dancers; i++) { body_take(&w->lines.works[i][0].body, w->first, w->frames, &w->before[i]); take_before(w, i, NULL); danced_copy(&w->goes[i], &w->before[i], 0, w->frames); }
     bool *may = room_for(w->frames, sizeof *may);
     for (int f = 0; f < w->frames; f++) may[f] = f + w->first >= w->all.of.first && f + w->first <= w->all.of.last;
     weigh(w, 0, w->frames, may);
@@ -289,23 +268,24 @@ bool at_work_again(struct at_work *w, const char *more, char *why)
 }
 
 /* Puts how she goes into the keys of a dance; what is as in the file stays as it is there. */
-static void store(const struct body *b, const struct moves *goes, int first, struct tracks *tracks)
+static void store(const struct body *b, const struct danced *goes, int first, struct tracks *tracks)
 {
-    struct moves was;
+    struct danced was;
     body_take(b, first, goes->frames, &was);
-    for (int i = 0; i < goes->bones; i++) for (int f = 0; f < goes->frames; f++) {
-        if (goes->places[i] && !same_vec(was.places[i][f], goes->places[i][f])) {
+    for (int i = 0; i < goes->s->count; i++) for (int f = 0; f < goes->frames; f++) {
+        const struct on_parent *is = &danced_at(goes, f)[i], *before = &danced_at(&was, f)[i];
+        if (goes->placed[i] && !same_vec(before->place, is->place)) {
             float *k = tracks_keys(tracks, i, TRACK_POSITION);
-            const struct vec p = goes->places[i][f];
+            const struct vec p = is->place;
             if (k) k += (size_t)(first + f) * 3, k[0] = (float)p.x, k[1] = (float)p.y, k[2] = (float)p.z;
         }
-        if (goes->turns[i] && !same_quat(was.turns[i][f], goes->turns[i][f])) {
+        if (goes->turned[i] && !same_quat(before->turn, is->turn)) {
             float *k = tracks_keys(tracks, i, TRACK_TURN);
-            const struct quat q = goes->turns[i][f];
+            const struct quat q = is->turn;
             if (k) k += (size_t)(first + f) * 4, k[0] = (float)q.x, k[1] = (float)q.y, k[2] = (float)q.z, k[3] = (float)q.w;
         }
     }
-    moves_free(&was);
+    danced_free(&was);
 }
 
 bool at_work_keep(const struct at_work *w, const wchar_t *into, char *why)
@@ -325,15 +305,15 @@ bool at_work_keep(const struct at_work *w, const wchar_t *into, char *why)
     }
     for (int i = 0; i < a.text->dancer_count; i++) for (int o = 0; o < a.dancers[i].outfits; o++) {
         const struct worked *of = &w->lines.works[i][o];
-        struct moves goes, with;
+        struct danced goes, with;
         const int from = w->lines.hull.first - w->all.begins;
         if (!o) { store(&of->body, &w->goes[i], w->first, &tracks[i][o]); continue; }
-        moves_copy(&of->goes, 0, of->goes.frames, &goes);
-        moves_copy(&goes, 0, goes.frames, &with);
+        danced_copy(&goes, &of->goes, 0, of->goes.frames);
+        danced_copy(&with, &goes, 0, goes.frames);
         put_on_moves(&of->body, &w->figures[i], of->small_ones, w->is + ((size_t)i * w->frames + from - w->first) * NUMBERS, &goes, &with);
         store(&of->body, &with, from, &tracks[i][o]);
-        moves_free(&goes);
-        moves_free(&with);
+        danced_free(&goes);
+        danced_free(&with);
     }
     const bool right = anew_keep(&a, why);
     for (int i = 0; i < a.text->dancer_count; i++) for (int o = 0; o < a.dancers[i].outfits; o++) { tracks_end(&tracks[i][o]); free(a.dancers[i].dances[o].clip.tracks); }

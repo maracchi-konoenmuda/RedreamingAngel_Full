@@ -4,6 +4,7 @@
  * Test:   tests/2_change/test_change.c
  *         What goes by the lines "made" is tested by tests/8_make/test_make_again.c. */
 #include "before.h"
+#include "dance_folder.h"
 #include "memory.h"
 #include "written_lines.h"
 #include <windows.h>
@@ -222,15 +223,16 @@ bool before_put_back(struct anew *a, struct tracks tracks[MOST_DANCERS][OUTFITS]
         for (int n = k; right && !dance_done && n < pieces->count; n++) {    /* all that come from there at once */
             const struct piece *other = &pieces->of[n];
             const struct frames f = { other->frames.first - a->begins, other->frames.last - a->begins };
-            wchar_t text[PATH_ROOM];
-            const wchar_t *file = wcsrchr(a->dance, L'\\');
+            wchar_t text[PATH_ROOM], named[PATH_ROOM], record[MAX_PATH];
             if (other->is_there || !same_place(&other->dance, &p->dance)) continue;
             for (int i = 0; i < a->text->dancer_count; i++) for (int o = 0; right && o < a->dancers[i].outfits; o++) {
                 int kept = accepted_and_other(&a->dancers[i].dances[o].clip, &dances[i][o].clip, f, is_free);
                 if (kept < 0) put_back(&tracks[i][o], &dances[i][o].clip, f);
                 else right = refuse(why, "frames %d to %d were changed or made anew, and frame %d is accepted by now: they stay as they are, unless --also-accepted is said to change.exe.", other->frames.first, other->frames.last, kept + a->begins);
             }
-            swprintf_s(text, PATH_ROOM, L"%s\\%s\\%s", a->data, p->dance.folder, file ? file + 1 : a->dance);
+            dance_record_name(a->dance, record);
+            swprintf_s(named, PATH_ROOM, L"%s\\%s\\%s", a->data, p->dance.folder, record);
+            if (result_is_there(named)) wcscpy_s(text, PATH_ROOM, named); else result_beside(text, named, L".txt");    /* a dance that was made before they were code */
             written_chests_in(text, other->frames.first, f.last - f.first + 1, a->chest_done + f.first);
         }
         close_dances(a, dances);

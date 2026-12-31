@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\tools\separate.exe`, `build\tools\dress.exe`, `build\tools\camera.exe`, `build\tools\read.exe`, `build\tools\maps.exe`, `build\tools\poses.exe`, `build\tools\carry.exe`, `build\tools\bring.exe`, `build\tools\change.exe`, `build\tools\weigh.exe`, `build\tools\clear.exe`, `build\tools\swing.exe`, `build\tools\join.exe`, `build\tools\check.exe`, `build\tools\flow.exe`, `build\tools\make.exe`, `build\tools\clean.exe`, `build\tools\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\tools\separate.exe`, `build\tools\dress.exe`, `build\tools\camera.exe`, `build\tools\read.exe`, `build\tools\maps.exe`, `build\tools\poses.exe`, `build\tools\carry.exe`, `build\tools\bring.exe`, `build\tools\change.exe`, `build\tools\weigh.exe`, `build\tools\clear.exe`, `build\tools\swing.exe`, `build\tools\join.exe`, `build\tools\check.exe`, `build\tools\same.exe`, `build\tools\flow.exe`, `build\tools\make.exe`, `build\tools\clean.exe`, `build\tools\sheet.exe`, `build\tools\into_code.exe`, a library in `build\dances\` for each dance, a folder in `dances\`, one in `build\outfits\` for each in `outfits\`, `build\card.dll` if the CUDA toolkit is there, and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -88,7 +88,7 @@ The row below the sections shows what is accepted:
 | full | accepted |
 | full, with an empty end | the game's clip is accepted, its way out into the next section is still open |
 
-All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dances/redreaming-angel.txt): song, video, tempo, sections and what is accepted of them, dancers, marks and files. Change it there; the program reads it when it starts, and names the line if something is wrong in it. The program plays the only text in `dances\`; `--dance <file>` plays another one, and is needed once there are several.
+All that belongs to this one dance stands in a folder of its own, [`dances/redreaming-angel/`](dances/README.md), as calls in C: in [`the_dance.c`](dances/redreaming-angel/the_dance.c) song, video, tempo, sections and what is accepted of them, dancers, marks and files; in files beside it the wishes for each stretch, the faces, the look of the clothes and the words of the reference sheet. To change something, change a call there and run `.\build.cmd`: what is misspelled the compiler names, with its line, and what the dance itself cannot have the program names when it starts. The program plays the only dance in `dances\`; `--dance` plays another one, by its folder or by the file `.made` beside a dance that was made, and is needed once there are several.
 
 ## Reading the hands before a section is made
 
@@ -114,55 +114,55 @@ brings that section, as it was read from the video, onto the three. The result g
 
     .\build\tools\change.exe "Build 1"
 
-carries out the wishes that stand in the dance's text for that section, such as `change 2640-2800 Eldreda body turn 15`: a key pose earlier or later, a hold longer, a dancer or a part of her elsewhere, turned, larger or smaller, steps longer, an arc wider, all of it mirrored, or taken from elsewhere in the dance or from another dancer; a hand shaped as in one of the game's clips, or a moving hold after one; each by as much as is wished, and for one, two or all three. The result goes into a folder of its own, `data\8_carried_over\Build 1, changed\`. It is always worked out from the dance before any change, so a line can be altered or taken out again. How the lines are written, and how far each kind goes, stands in [`src/2_change/`](src/2_change/README.md).
+carries out the wishes that stand in the dance's text for that section, such as `turn(ELDREDA, BODY, frames(2640, 2800), about(UP, 15));`, in the files of its folder: a key pose earlier or later, a hold longer, a dancer or a part of her elsewhere, turned, larger or smaller, steps longer, an arc wider, all of it mirrored, or taken from elsewhere in the dance or from another dancer; a hand shaped as in one of the game's clips, or a moving hold after one; each by as much as is wished, and for one, two or all three. The result goes into a folder of its own, `data\8_carried_over\Build 1, changed\`. It is always worked out from the dance before any change, so a line can be altered or taken out again. How the lines are written, and how far each kind goes, stands in [`src/2_change/`](src/2_change/README.md).
 
 ## Giving bodies their weight
 
-    .\build\tools\weigh.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+    .\build\tools\weigh.exe --dance "data\8_carried_over\Build 1\redreaming-angel.made" "Build 1"
 
 puts right what no body can do, in all frames at once: a jump that is pulled back in the air, a foot that leaps, somebody who stands where they would fall, a forearm that goes through the other. What is sound stays bit by bit. With `--measure` it only says what is wrong. The result goes into a folder of its own, `data\8_carried_over\Build 1, weighed\`. More in [`src/2_weigh/`](src/2_weigh/README.md).
 
 ## Seeing a wish at once
 
-    .\build\tools\wish.exe --open --text my.txt --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+    .\build\tools\wish.exe --open --text dances\redreaming-angel --dance "data\8_carried_over\Build 1\redreaming-angel.made" "Build 1"
 
-stays open while somebody writes lines `change` in that text, and `.\build\tools\wish.exe --text my.txt` says about a second later which frames go otherwise by now and what is worse than before, or why a line cannot be. With `--solve` it finds the numbers of a line by the dancer in the video, and with `--pictures` it shows both on one sheet. More in [`src/2_wish/`](src/2_wish/README.md).
+stays open while somebody writes wishes in the files of that folder, and `.\build\tools\wish.exe --text dances\redreaming-angel` says about a second later which frames go otherwise by now and what is worse than before, or why a line cannot be. With `--solve` it finds the numbers of a wish by the dancer in the video, and with `--pictures` it shows both on one sheet. More in [`src/2_wish/`](src/2_wish/README.md).
 
 ## Getting arms out of the clothes
 
-    .\build\tools\clear.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+    .\build\tools\clear.exe --dance "data\8_carried_over\Build 1\redreaming-angel.made" "Build 1"
 
 has shoulder, elbow and wrist give way wherever an arm of that section is deeper in skirt or hips than the check allows, in either outfit. Without `--dance` it takes the dance as it is. The result goes into a folder of its own, `data\8_carried_over\Build 1, cleared\`; what it could not cure it says. With `--chest`, once for a section that was just carried over, the chest lags behind the body and gives way to the arms too. More in [`src/3_clear/`](src/3_clear/README.md).
 
 ## Having hair and clothes swing
 
-    .\build\tools\swing.exe --dance "data\8_carried_over\Build 1, cleared\redreaming-angel.txt" "Build 1"
+    .\build\tools\swing.exe --dance "data\8_carried_over\Build 1, cleared\redreaming-angel.made" "Build 1"
 
 has hair, capes and skirts of all three go along with the dance of that section, or of one of them with `--dancer Lindverne`. They go on from where they are when the section begins. The result goes into a folder of its own, `data\8_carried_over\Build 1, swung\`. More in [`src/3_swing/`](src/3_swing/README.md).
 
 ## Joining, and faces
 
-    .\build\tools\join.exe --dance "data\8_carried_over\Build 1, swung\redreaming-angel.txt" "Build 1"
+    .\build\tools\join.exe --dance "data\8_carried_over\Build 1, swung\redreaming-angel.made" "Build 1"
 
-has hair, clothes and small bones go on in place and speed where that section begins and ends, and gives the three their faces. Who has which face when, who blinks, smiles, winks and sings stands in [`dances/redreaming-angel.faces`](dances/redreaming-angel.faces), with remarks that explain each word: one line there changes a face, and `.\build\tools\join.exe --only faces "Chorus 1"` puts it in. The result goes into a folder of its own, `data\8_carried_over\Build 1, joined\`. More in [`src/4_join/`](src/4_join/README.md).
+has hair, clothes and small bones go on in place and speed where that section begins and ends, and gives the three their faces. Who has which face when, who blinks, smiles, winks and sings stands in `faces.c` in the dance's folder, `dances\redreaming-angel\`, as calls in C: one call there changes a face, and after `.\build\tools\into_code.exe --compile dances\redreaming-angel` `.\build\tools\join.exe --only faces "Chorus 1"` puts it in. The result goes into a folder of its own, `data\8_carried_over\Build 1, joined\`. More in [`src/4_join/`](src/4_join/README.md).
 
 ## Cleaning the clothes' colors
 
     .\build\tools\clean.exe --survey
 
-looks for stairs along slanted edges, bands and the noise of packing in the colors of all clothes, and writes a page with a close-up of each place, `build\survey\survey.html`. What of it is mended stands in [`dances/redreaming-angel.look`](dances/redreaming-angel.look), a line for each place; without `--survey` the same program carries these lines out. Skin, hair and faces are never touched, and the game's own colors stay beside the new ones: C in the review room changes between them. How it goes: [`src/9_clean/`](src/9_clean/README.md).
+looks for stairs along slanted edges, bands and the noise of packing in the colors of all clothes, and writes a page with a close-up of each place, `build\survey\survey.html`. What of it is mended stands in [`dances/redreaming-angel/look.c`](dances/redreaming-angel/look.c), a call for each place; without `--survey` the same program carries them out. Skin, hair and faces are never touched, and the game's own colors stay beside the new ones: C in the review room changes between them. How it goes: [`src/9_clean/`](src/9_clean/README.md).
 
 ## The reference sheet
 
     .\build\tools\sheet.exe
 
-draws the three side by side, from the front, the side and behind, in both outfits, into `build\reference-sheet\`: each on a layer of her own as large as the sheet, the empty backdrop, and `sheet.svg` with names, heights, marks and color samples as text that can be edited. Its words stand in [`dances/redreaming-angel.sheet`](dances/redreaming-angel.sheet). How it goes: [`src/9_sheet/`](src/9_sheet/README.md).
+draws the three side by side, from the front, the side and behind, in both outfits, into `build\reference-sheet\`: each on a layer of her own as large as the sheet, the empty backdrop, and `sheet.svg` with names, heights, marks and color samples as text that can be edited. Its words stand in [`dances/redreaming-angel/sheet.c`](dances/redreaming-angel/sheet.c). How it goes: [`src/9_sheet/`](src/9_sheet/README.md).
 
 ## Putting on other clothes
 
-    .\build\tools\dress.exe dances\eldreda-black.clothes
+    .\build\tools\dress.exe outfits\eldreda-black
 
-makes another outfit out of clothes that somebody made for her as a mod of the game. The text says which of their files and pieces are taken, and what of hers they replace; the dance's text names what comes out by `further-outfit`. How it goes: [`src/0_dress/`](src/0_dress/README.md).
+makes another outfit out of clothes that somebody made for her as a mod of the game. [`outfits/eldreda-black/clothes.c`](outfits/eldreda-black/clothes.c) says which of their files and pieces are taken, and what of hers they replace; the dance's text names what comes out by `further-outfit`. How it goes: [`src/0_dress/`](src/0_dress/README.md).
 
 ## Finding faults
 
@@ -170,7 +170,7 @@ makes another outfit out of clothes that somebody made for her as a mod of the g
 
 looks over that section and lists its faults with moment and dancer: arms in clothes, arms deeper in a chest than it can give way, soles in the floor, missing steps, sliding feet, swaying heads, feet that are bent too far, low shoulders, too little room between two, arms in another dancer, jumps, eyes that stay aside, hands that open or close too quickly, and, held against the video, wrong places, facing, sides, legs, stances, steps that are too short, joints that are far off or tremble, hips that brake or hardly bounce, hops that are missing, and knees, height, balance and faces that are not the dancer's. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
 
-    .\build\tools\check.exe "Verse 1" --dance <a new dance's text> --against dances\redreaming-angel.txt
+    .\build\tools\check.exe "Verse 1" --dance <the new dance's file .made> --against dances\redreaming-angel
 
 tells only what is new against another dance, such as the accepted one.
 
@@ -226,16 +226,19 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Joining | sections go on into each other, and the three get their faces | [`src/4_join/`](src/4_join/README.md) |
 | Playing | the review room shows the dance, and has a chest give way where a dancer's own arms press into it | [`src/5_play/`](src/5_play/README.md) |
 | Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |
+| Sameness | two made dances are held against each other, bone by bone, with a test at 99.5 % | [`src/6_same/`](src/6_same/README.md) |
 | Flow | the moves of a section are measured, and held against what they are meant to be | [`src/7_flow/`](src/7_flow/README.md) |
 | Making | one command does carrying over to checking, one after the other | [`src/8_make/`](src/8_make/README.md) |
 | Cleaning | stairs, bands and noise go out of the colors of the clothes, where the owner asks for it | [`src/9_clean/`](src/9_clean/README.md) |
 | Sheet | the three are drawn on a reference sheet in layers | [`src/9_sheet/`](src/9_sheet/README.md) |
+| Into code | a dance that is a text is written as code, all of it or some of its lines; and its faces, the look of its clothes, its sheet and the clothes of an outfit | [`src/9_into_code/`](src/9_into_code/README.md) |
 
 | Also | |
 |---|---|
-| [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a dance's text, the files of a character and of her dance, what was read of the video, and her pose |
+| [`src/shared/`](src/shared/README.md) | what more than one step needs: opening a dance, the files of a character and of her dance, what was read of the video, and her pose |
 | [`src/card/`](src/card/README.md) | what is asked of the graphics card, in CUDA |
-| [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces`, one with what is mended in its clothes, `.look`, and one with the words of the reference sheet, `.sheet`; and one for each outfit made of other clothes, `.clothes` |
+| [`dances/`](dances/README.md) | each dance, a folder with code, with its sections, what is accepted, and what its moves are meant to be; and beside that its wishes, its faces, `faces.c`, what is mended in its clothes, `look.c`, and the words of the reference sheet, `sheet.c` |
+| [`outfits/`](outfits/README.md) | a folder for each outfit that is made of other clothes, with what it is made of |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |
 | [`docs/adr/`](docs/adr/) | decisions, and why they were made |

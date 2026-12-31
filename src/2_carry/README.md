@@ -1,11 +1,11 @@
 # 2_carry: a section, carried over onto the three
 
-- **In:** the name of a section; the dance's text file from `dances/`; from `data/` what it names: the three in both outfits and their dances, the movement as it is stored and the figure on whose skeleton it is, the video's camera; and what was read of the section by [`src/1_read/`](../1_read/README.md)
+- **In:** the name of a section; the dance's text from `dances/`; from `data/` what it names: the three in both outfits and their dances, the movement as it is stored and the figure on whose skeleton it is, the video's camera; and what was read of the section by [`src/1_read/`](../1_read/README.md)
 - **Out:** in `data/8_carried_over/<section>/` the whole dance with this section in it, and a dance's text by which the review room shows it
 
       build\tools\carry.exe [--frames <first>-<last>] [--reading <folder> | --earlier] [--movement <folder>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
-It takes about 2 s for a section. At the end it says how to see the result, such as `build\RedreamingAngel.exe --dance "...\data\8_carried_over\Build 1\redreaming-angel.txt"`. `check.exe` takes the same `--dance`.
+It takes about 2 s for a section. At the end it says how to see the result, such as `build\RedreamingAngel.exe --dance "...\data\8_carried_over\Build 1\redreaming-angel.made"`. `check.exe` takes the same `--dance`.
 
 | Option | What it changes |
 |---|---|
@@ -27,7 +27,7 @@ All steps up to the check, one after another, are started by [`build\tools\make.
 |---|---|
 | `<dancer>.motion` | the movement on the skeleton that it is stored on; `movement.h` says how it is laid out |
 | `<dancer>.dance`, `<dancer>.Moonlit.dance` | the same on each one's own bones, for either outfit |
-| the dance's text | as it was, but for the lines `movement`, `dance` and `outfit-dance`, which name these |
+| the dance's record, `<name>.made`, with its code beside it; for a dance that is a text, that text | as it was, but for where the movement and the dances lie, which are these |
 
 ## The steps
 

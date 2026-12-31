@@ -128,11 +128,11 @@ static bool run(const struct words *w, char *why)
     int frames = frames_of_dance(data, t, why);
     if (!frames) return false;
     for (int i = first; i < (all ? t->section_count : first + 1); i = max(i, sections.last) + 1) {
-        int line;
+        const struct change_text *line;
         char names[2 * TEXT_ROOM + 8];
         sections = plan_tied(t, i, &line);
         names_of(t, sections, names, sizeof names);
-        if (line) printf("%s are made together: line %d of the dance's text reaches over a border between them.\n", names, line);
+        if (line) printf("%s are made together: %s%s reaches over a border between them.\n", names, dance_changes_named(line), line->file[0] ? "" : " of the dance's text");
         if (plan_sections(&plan, t, sections, frames, w->by, &made_anew[made])) made++;
         else if (!all) return refuse(why, "%s: %s.", names, plan.says[sections.first]);
         else { printf("%s: %s\n", names, plan.says[sections.first]); plan.says[sections.first][0] = 0; }

@@ -73,30 +73,25 @@ int body_finger(const char *name, int side)
 
 /* ---- How they go ---- */
 
-void body_take(const struct body *b, int first, int count, struct moves *m)
+void body_take_each(const struct body *b, int first, int each, int count, struct danced *d)
 {
-    moves_begin(m, &b->s, count);
+    danced_begin(d, &b->s, count);
     for (uint32_t i = 0; i < b->clip->track_count; i++) {
         const struct track *t = &b->clip->tracks[i];
-        struct vec *place = t->head.moves == TRACK_POSITION ? moves_place(m, &b->s, (int)t->head.target) : NULL;
-        struct quat *turn = t->head.moves == TRACK_TURN ? moves_turn(m, &b->s, (int)t->head.target) : NULL;
+        const int bone = (int)t->head.target;
+        const bool place = t->head.moves == TRACK_POSITION, turn = t->head.moves == TRACK_TURN;
+        if (place) d->placed[bone] = true;
+        if (turn) d->turned[bone] = true;
         for (int f = 0; (place || turn) && f < count; f++) {
-            int at = t->head.keys == 1 ? 0 : max(0, min(first + f, (int)b->clip->frames - 1));
+            int at = t->head.keys == 1 ? 0 : max(0, min(first + f * each, (int)b->clip->frames - 1));
             const float *k = t->keys + (size_t)at * track_numbers(t->head.moves);
-            if (place) place[f] = (struct vec){ k[0], k[1], k[2] };
-            else turn[f] = unit_quat((struct quat){ k[0], k[1], k[2], k[3] });
+            struct on_parent *to = &danced_at(d, f)[bone];
+            if (place) to->place = (struct vec){ k[0], k[1], k[2] };
+            else to->turn = unit_quat((struct quat){ k[0], k[1], k[2], k[3] });
         }
     }
 }
-
-void moves_copy(const struct moves *from, int first, int count, struct moves *to)
-{
-    *to = (struct moves){ count, from->bones, room_for(from->bones, sizeof *to->places), room_for(from->bones, sizeof *to->turns) };
-    for (int i = 0; i < from->bones; i++) {
-        if (from->places[i]) memcpy(to->places[i] = room_for(count, sizeof **to->places), from->places[i] + first, count * sizeof **to->places);
-        if (from->turns[i]) memcpy(to->turns[i] = room_for(count, sizeof **to->turns), from->turns[i] + first, count * sizeof **to->turns);
-    }
-}
+void body_take(const struct body *b, int first, int count, struct danced *d) { body_take_each(b, first, 1, count, d); }
 
 /* ---- A pose ---- */
 
@@ -112,12 +107,6 @@ void body_turn(struct posed *p, int bone, struct quat by)
     struct quat round = unit_quat(both(by, p->round[bone]));
     p->turn[bone] = on < 0 ? round : unit_quat(both(back(p->round[on]), round));
     posed_follow(p);
-}
-
-void body_store(const struct posed *p, int bone, struct moves *m, int f)
-{
-    if (m->places[bone]) m->places[bone][f] = p->place[bone];
-    if (m->turns[bone]) m->turns[bone][f] = p->turn[bone];
 }
 
 double body_faces(const struct skeleton *s, struct quat round, int bone)

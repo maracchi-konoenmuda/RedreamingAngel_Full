@@ -44,7 +44,7 @@ static void name_lines(int dancer, int side, int frame)
     for (int k = 0; k < lines.asked_count; k++) {
         const struct asked *a = &lines.asked[k];
         const bool moves_it = (a->line.parts >> (CHANGES_LEFT_LEG + side) | a->line.parts >> (CHANGES_LEFT_FOOT + side)) & 1;
-        if (moves_it && a->line.by != 0 && (a->line.who >> dancer & 1) && a->when.all.first < frame && frame < a->when.all.last) printf("%s %d", count++ ? "," : "; moved there by line", a->line.line);
+        if (moves_it && a->line.by != 0 && (a->line.who >> dancer & 1) && a->when.all.first < frame && frame < a->when.all.last) printf("%s %s", count++ ? "," : "; moved there by", dance_changes_named(&a->line));
     }
     printf(count ? "\n" : "; no line moves it there, it was read so\n");
 }
@@ -72,7 +72,7 @@ static void tell(void)
 {
     for (int k = 0; k < lines.asked_count; k++) {
         const struct asked *a = &lines.asked[k];
-        printf("  %d. line %d: %s\n", k + 1, a->line.line, a->line.said);
+        printf("  %d. %s: %s\n", k + 1, dance_changes_named(&a->line), a->line.said);
         if (a->line.by == 0) { printf("    none of it, as its share is 0\n"); continue; }
         if (a->kind->comes == BY_ITSELF) printf("    frames %d to %d, which stay themselves\n", a->when.all.first, a->when.all.last);
         else if (when_from_the_start(&a->when)) printf("    from the dance's first frame to %d it is wholly there, and until %d it goes\n", a->when.whole.last, a->when.all.last);
