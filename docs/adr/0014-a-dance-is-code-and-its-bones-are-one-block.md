@@ -16,7 +16,7 @@ What the three dance is written as code in C, and all their bones in all frames 
 
 ## The bones
 
-**One type.** `union bone_matrix` ([`bone.h`](../../src/shared/bone.h)) is 96 bytes that are at once a matrix of 3 by 4, three vectors and three registers of the processor; the card reads the same bytes. Turns and moves of bones form a group, and the type is laid out as one: two after one another are one again, each has its way back, and it carries a point along.
+**One type.** `union bone_matrix` ([`bone.h`](../../src/shared/bone.h)) is 96 bytes that are at once twelve numbers, three rows and three registers of the processor, and its header draws the matrix and lists the laws; the card reads the same bytes. Turns and moves of bones form a group, and the type is laid out as one: two after one another are one again, each has its way back, and it carries a point along.
 
 **One block.** All bones of a dancer in all frames lie side by side ([`danced.h`](../../src/shared/danced.h)), with where they are in the room. One launch on the card works that out for all dancers, outfits and frames before the first line. Each kind of wish takes a pose from there, and a line has room only for the bones that it changes, some ten of 200 to 300. A dense dance, 2,846 lines over the whole song, takes 8.0 s to change where it took 13.1.
 

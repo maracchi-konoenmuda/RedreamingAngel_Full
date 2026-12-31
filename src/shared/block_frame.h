@@ -10,7 +10,12 @@
 struct on_parent { struct vec place; struct quat turn; struct vec size; };    /* how a bone is as its parent sees it */
 
 /* One dancer in one outfit and one dance. Frame by frame, and in each bone by bone, a parent before its children. */
-struct block_part { int bones, frames, parents, frame; long long first; bool as_built; };    /* where hers begin: among the parents of all parts, the frames of all, and the bones in all frames of all; parents of a part: -1 for none; as_built: no bone of hers is made larger or smaller */
+struct block_part {
+    int bones, frames;                       /* how many she has, and in how many frames */
+    int parents, frame;                      /* where hers begin: among the parents of all parts, with -1 for a bone that hangs on none; and among the frames of all */
+    long long first;                         /* and among the bones in all frames of all */
+    bool as_built;                           /* no bone of hers is made larger or smaller */
+};
 
 /* One bone, once the one that it hangs on is worked out; on: which that is, or -1. Where nobody is made larger or smaller the turn carries the place, by the words of skeleton.c and so to their last bit: what steadies
  * a way step by step makes millimetres out of a sixteenth digit. A size goes on to all that hangs on the bone, and that only a matrix can carry. */

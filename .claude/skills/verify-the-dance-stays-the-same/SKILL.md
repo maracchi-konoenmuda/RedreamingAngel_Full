@@ -80,7 +80,7 @@ Say what you found as steps that somebody else can follow: the commit, the comma
   | File | Expression | Test |
   |---|---|---|
   | `src/shared/block_frame.h` | `s/if (as_built) bone_make/if (as_built \&\& h->size.x != 1) bone_make/` | `test_block`, and `same_as_before.sh` |
-  | `src/shared/bone.h` | `s/_mm256_add_pd(two, _mm256_mul_pd(_mm256_set1_pd(outer->row\[i\]\[2\]), inner->registers\[2\]))/_mm256_fmadd_pd(_mm256_set1_pd(outer->row[i][2]), inner->registers[2], two)/` | `test_block` |
+  | `src/shared/bone.h` | `s/_mm256_add_pd(_mm256_add_pd(x, y), z)/_mm256_add_pd(x, _mm256_add_pd(y, z))/` | `test_block` |
   | `src/shared/dance_code.c` | `s/ALWAYS = 17/ALWAYS = 16/` | `test_any_words` |
   | `src/shared/dance_words.h` | `s/? 1 : 1000/? 1 : 1/` | `test_dance_code` |
   | `src/shared/dance_words.h` | `s/__VA_OPT__(, EACH(AN_OPTION_ONCE, __VA_ARGS__))//` | `test_dance_code`, `test_whole_dance` |

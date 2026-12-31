@@ -51,7 +51,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `drawn_body.c` | the surface of her body as it is drawn, and which of its triangles are seen from outside. Which bones carry the part that is meant is for the caller to say; those of trunk and arms, and how deep an arm may be in her, stand here |
 | `in_body.c` | of many places in many poses at once: which are in her body as it is drawn, and where on her each is nearest to. Asks the graphics card, or all cores |
 | `both_ways.h` | places, turns, triangles and lines in doubles, by the same words for C and for the graphics card, so that both give the same to the last digit |
-| `bone.h` | one type for how a bone is, `union bone_matrix`: the same bytes as a matrix, as three vectors and as three registers; two of them combined, the way back, a point carried along; for both |
+| `bone.h` | one type for how a bone is, `union bone_matrix`: the same bytes as twelve numbers, as three rows and as three registers; two of them combined, the way back, a point carried along; for both |
 | `block_frame.h` | all bones of a dancer in one frame, and how far they are from those of another dance; for both |
 | `block.c` | all bones of several dancers in all frames in one piece of memory, worked out at once by the graphics card or on all cores |
 | `held_off.h` | a point of long hair and the surface it lies on: whether it is too near, and how it pushes the hair off; for C and for the graphics card |
