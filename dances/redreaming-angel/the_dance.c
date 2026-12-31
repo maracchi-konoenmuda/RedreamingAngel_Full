@@ -165,6 +165,8 @@ THE_WHOLE_DANCE
      *
      * The rehearsal video's camera, as it was measured. */
     hands_read("7_read_again/hands-2560-5210.hands");
+    /* Where the depth and facing maps of the video lie, by which src/6_check tells where ours stands, reaches and faces otherwise than the dancers. */
+    maps("7_read_again/maps.txt");
     studio("3_measures/camera.json");
 
     /* The stretches of the dance that were made from a reading of the video. Of each: its first and last frame, as the
@@ -190,6 +192,16 @@ THE_WHOLE_DANCE
      * each other were led apart. All wishes for Chorus 1 and Post-chorus 1 up to now are in them. There build\tools\make.exe leaves the bodies as they are, and makes only the rest anew; --by-reading has it
      * carry the reading over all the same. */
     better_than_read(frames(2961, 5175));
+
+    /* Where ours is not to go as the video does, as the owner asked for something else: who, which part and when, as in a wish, and what was asked, in a few words. src/6_check tells what the maps
+     * say of these places apart from the rest. */
+    owner_asked(LINDVERNE, RIGHT_ARM, frames(2952, 3044), "straight, and keeps its direction through the L");
+    owner_asked(ALL, LEFT_ARM, frames(2926, 3048), "a fist on the side of the waist, as in the earlier viewer");
+    owner_asked(ALL, ARMS, frames(3174, 3234), "wrists cross as in the earlier viewer");
+    owner_asked(DRACAENE, RIGHT_ARM, frames(3614, 3698), "finger gun beside the temple");
+    owner_asked(ALL, LEFT_ARM, frames(3664, 3770), "a fist on the side of the waist, as at 3022");
+    owner_asked(LINDVERNE, RIGHT_ARM, frames(3684, 3766), "straight at the audience");
+    owner_asked(ALL, BODY, frames(5120, 5175), "the way into Drop 1: up on the toes, down into the knees with the hands closing in, and up with a hop, arms flung open");
 
     /* The frames in which they hold hands, so that arms touch because they are to. */
     hold_hands(frames(2060, 2200));

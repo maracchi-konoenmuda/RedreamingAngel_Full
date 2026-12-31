@@ -6,6 +6,10 @@
 
 WISHES(chorus_1_once_more)
 {
+    /* ---- Chorus 1, the mix (#28): the dancers' hips, legs and feet by the maps, and above the hips Kei's motion as it is baked in the earlier viewer ---- */
+    /* Kei's part comes in before these lines, by build\tools\bring.exe with --leave for hips and legs and --chest-in-the-room (src/2_bring/README.md), in frames 2961 to 4436, over 30 frames at each end. */
+    /* So a wish stands here only if it is for hips, legs and feet; if the owner asked for a hand, an arm or a gaze; or if it mends what does not fit between the two. Wishes that took an arm, the chest or the head */
+    /* to where the video has it are gone, as Kei's is there now. Where an arm of Kei's is moved it is turned at the shoulder: pulled by the hand its elbow stands stiff and lets go within 3 frames. */
     /* ---- Chorus 1, bars 33 to 36 once more, by the depth and facing maps (#28), with the nod before them, frames 2896 to 3349 ---- */
     /* After the owner's looks, 31 December 2026: before the chorus they nod in full, on one beat: down at 2915, up past the center at 2928, settled at 2938. */
     /* Lindverne's tilt keeps her horn clear of her raised wrist, and Eldreda's chest goes along so that her horns stay below hers. */
@@ -29,75 +33,163 @@ WISHES(chorus_1_once_more)
     place(ELDREDA, BODY, frames(3124, 3290), to(FRONT, 0.08), ease(20, 30));
     place(LINDVERNE, RIGHT_LEG, frames(3128, 3226), to(LEFT, 0.12), ease(15, 14));
     place(LINDVERNE, HIPS, frames(3130, 3226), to(LEFT, 0.05), ease(16, 14));
-    /* In the L Lindverne reaches out with a straight arm. */
-    place(LINDVERNE, RIGHT_ARM, frames(2961, 3040), to(FRONT, 0.25, DOWN, 0.04), ease(16, 16));
-    /* From 2952 on her arm keeps its direction through the L and does not swing to her left (the owner, 31 December 2026). */
-    place(LINDVERNE, RIGHT_ARM, frames(2952, 3044), to(LEFT, 0.14), ease(9, 16));
-    /* The L of the other two is at the height of the nose. */
-    place(DRACAENE, RIGHT_ARM, frames(2961, 3040), to(DOWN, 0.06), ease(16, 16));
-    turn(ELDREDA, RIGHT_ARM, frames(2961, 3022), about(UP, -13), ease(16, 24));
-    turn(ELDREDA, RIGHT_ARM, frames(2961, 3022), about(FRONT, -4), ease(16, 24));
-    /* Eldreda's arm is down by 2968 and stays there; it does not sink through the hold (the owner, 31 December 2026). */
-    turn(ELDREDA, RIGHT_ARM, frames(2953, 3003), about(LEFT, 14), ease(15, 29));
-    /* The palm of the L looks at the audience, and Dracaene stands tall in it. */
-    palm(DRACAENE, RIGHT_HAND, frames(2961, 3036), looks(FRONT), point(UP, UP, LEFT), by(0.8), ease(12, 12));
+    /* From 2952 on Lindverne's arm keeps its direction through the L and does not swing to her left (the owner, 31 December 2026); it goes over into Kei's arm by 2992, which is stretched straight at the audience. */
+    place(LINDVERNE, RIGHT_ARM, frames(2952, 2992), to(LEFT, 0.14), ease(9, 30));
+    /* Eldreda's arm is down by 2968 and stays there; it does not sink through the hold (the owner, 31 December 2026). From 2998 on it is Kei's. */
+    turn(ELDREDA, RIGHT_ARM, frames(2953, 2998), about(LEFT, 14), ease(15, 30));
+    /* The palm of the L looks at the audience, and Dracaene stands tall in it. Dracaene's palm is tipped 31 to 48 degrees down by the facing maps (2964 to 3012), and by the hand model 50; it looked 10 degrees up. */
+    palm(DRACAENE, RIGHT_HAND, frames(2961, 3036), looks(FRONT, DOWN), point(FRONT, UP), by(0.9), ease(12, 12));
     palm(LINDVERNE, RIGHT_HAND, frames(2961, 3036), looks(FRONT), point(UP), by(0.7), ease(12, 12));
+    /* Kei leaves the L at 3014, the dancers at 3030, and the owner wants it held up to 3036: so both arms stay in it 15 frames longer, and have caught up with Kei at 3086. */
+    time(ALL, ARMS, frames(2970, 3086), seen_in(frames(2990, 3012)), comes_in(frames(2990, 3027)));
     place(DRACAENE, HIPS, frames(2961, 3044), to(UP, 0.04), ease(16, 14));
-    /* The finger guns of Lindverne are apart. */
-    place(LINDVERNE, RIGHT_ARM, frames(3046, 3112), to(RIGHT, 0.05), ease(14, 14));
-    place(LINDVERNE, LEFT_ARM, frames(3046, 3130), to(LEFT, 0.05, UP, 0.13), ease(16, 26));
-    /* The wrists cross as in the earlier viewer: the right forearm goes high over the left one, both palms upright; Lindverne's right wrist then comes down over her left one and presses it (3208 to 3214). */
-    through(ELDREDA, LEFT_ARM, frames(3178, 3234), table("20_chorus_1/tables/crossing-Eldreda-left.txt"), ease(6, 7));
-    through(ELDREDA, RIGHT_ARM, frames(3174, 3234), table("20_chorus_1/tables/crossing-Eldreda-right.txt"), ease(6, 7));
-    through(DRACAENE, LEFT_ARM, frames(3178, 3234), table("20_chorus_1/tables/crossing-Dracaene-left.txt"), ease(6, 7));
-    through(DRACAENE, RIGHT_ARM, frames(3174, 3260), table("20_chorus_1/tables/crossing-Dracaene-right.txt"), ease(6, 7));
-    through(LINDVERNE, LEFT_ARM, frames(3178, 3234), table("20_chorus_1/tables/crossing-Lindverne-left.txt"), ease(6, 7));
-    through(LINDVERNE, RIGHT_ARM, frames(3174, 3250), table("20_chorus_1/tables/crossing-Lindverne-right.txt"), ease(6, 7));
-    /* One arm lies on the head and does not arch over it. */
-    place(ELDREDA, RIGHT_ARM, frames(3210, 3262), to(DOWN, 0.06, FRONT, 0.08), ease(14, 14));
-    place(ELDREDA, RIGHT_ARM, frames(3212, 3246), to(DOWN, 0.05), ease(12, 12));
-    /* Meanwhile the left arm is stretched forward, as the maps have it, and not out to the side only; Lindverne's palm looks along it. */
-    palm(LINDVERNE, LEFT_HAND, frames(3216, 3248), looks(RIGHT, RIGHT, FRONT), point(UP, RIGHT), ease(11, 11));
-    place(ELDREDA, LEFT_ARM, frames(3226, 3264), to(FRONT, 0.14), ease(14, 14));
-    place(ELDREDA, LEFT_ARM, frames(3250, 3294), to(FRONT, 0.08), ease(14, 14));
-    place(DRACAENE, LEFT_ARM, frames(3258, 3300), to(FRONT, 0.16), ease(14, 14));
+    /* The wrists cross as in the earlier viewer (3196 to 3213): that is Kei's own arms. Lindverne's right wrist comes down over her left one and presses it low (3208 to 3214), as the owner asked. */
+    turn(LINDVERNE, LEFT_ARM, frames(3186, 3228), about(LEFT, 10), ease(16, 14));
+    through(LINDVERNE, RIGHT_ARM, frames(3184, 3248), table("20_chorus_1/tables/crossing-Lindverne-right.txt"), ease(10, 14));
+    /* Kei turns hips and chest together there, by up to 45 degrees; the dancers' hips stay to the front and stand under a chest that leans otherwise. With Kei's chest as it is, Eldreda's back bends by up to 33 degrees, her weight goes up to 9 cm behind the dancer's, */
+    /* her head sways, and her long hair is thrown out level by it. So her chest goes some two thirds of the way to how the dancer's faces and leans over these hips: it turns less to the one side and back to the other, leans less aside, and less far back. Her face is turned back by most of that. */
+    turn(ELDREDA, CHEST, frames(3160, 3208), about(UP, -30), ease(14, 20));
+    turn(ELDREDA, HEAD, frames(3160, 3208), about(UP, 20), ease(14, 20));
+    turn(ELDREDA, CHEST, frames(3190, 3226), about(UP, 18), ease(13, 14));
+    turn(ELDREDA, HEAD, frames(3190, 3226), about(UP, -14), ease(13, 14));
+    turn(ELDREDA, CHEST, frames(3174, 3216), about(FRONT, 12), ease(12, 16));
+    turn(ELDREDA, HEAD, frames(3174, 3216), about(FRONT, -8), ease(12, 16));
+    turn(ELDREDA, CHEST, frames(3210, 3252), about(FRONT, -7), ease(14, 16));
+    turn(ELDREDA, HEAD, frames(3210, 3252), about(FRONT, 5), ease(14, 16));
+    turn(ELDREDA, CHEST, frames(3194, 3248), about(LEFT, 9), ease(14, 16));
+    turn(ELDREDA, HEAD, frames(3194, 3248), about(LEFT, -7), ease(14, 16));
+    /* The arm that goes over the head passed through crown, horns and hair ornaments at 3216 to 3239, by up to 3 cm: it goes over them, a little further out and, for Eldreda and Lindverne, a little further back. At 3154 to 3158 Dracaene's and Lindverne's hands pass before hair ornament and horn. */
+    turn(ELDREDA, RIGHT_ARM, frames(3204, 3248), about(FRONT, -9), ease(14, 14));
+    turn(ELDREDA, RIGHT_ARM, frames(3208, 3246), about(LEFT, -8), ease(14, 14));
+    turn(DRACAENE, RIGHT_ARM, frames(3200, 3246), about(FRONT, -13), ease(14, 14));
+    turn(LINDVERNE, RIGHT_ARM, frames(3208, 3260), about(FRONT, -27), ease(16, 18));
+    turn(LINDVERNE, RIGHT_ARM, frames(3208, 3260), about(LEFT, -20), ease(16, 18));
+    place(dancers(DRACAENE, LINDVERNE), RIGHT_ARM, frames(3146, 3168), to(FRONT, 0.04), ease(7, 8));
+    /* Eldreda's left upper arm lay up to 49 mm deeper in her chest than it gives way (3171 to 3212), and the right one of her and of Lindverne up to 18 mm (3286 to 3296). */
+    place(ELDREDA, LEFT_ARM, frames(3164, 3216), to(FRONT, 0.06), ease(14, 12));
+    place(dancers(ELDREDA, LINDVERNE), RIGHT_ARM, frames(3278, 3304), to(FRONT, 0.04), ease(8, 9));
     /* Fists that are shut. */
     fingers(dancers(ELDREDA, DRACAENE), HANDS, frames(3285, 3318), FIST37, ease(12, 13));
-    place(ELDREDA, RIGHT_ARM, frames(3282, 3316), to(RIGHT, 0.02, DOWN, 0.04, FRONT, 0.03), ease(12, 12));
-    /* Lindverne shows her low palms, and Dracaene's hop is one. */
-    palm(LINDVERNE, RIGHT_HAND, frames(3302, 3349), looks(FRONT), point(DOWN, DOWN, LEFT), ease(13, 16));
-    place(LINDVERNE, RIGHT_ARM, frames(3302, 3349), to(LEFT, 0.06, FRONT, 0.08), ease(13, 16));
+    /* Dracaene's hop is one. */
     place(DRACAENE, BODY, frames(3304, 3334), to(UP, 0.06), ease(12, 12));
+    /* ---- Chorus 1 with the depth and facing maps trusted fully (#28), frames 2961 to 4437: hips, legs, feet and chest ---- */
+    /* Who wins: what the owner asked for, then the maps, then the eye, last the body estimate. Before and behind are measured from the hips: before is to the audience, behind to the back wall. */
+    /* Lindverne's ankles lie further behind her hips by the maps than ours did: 10 to 18 cm at 2984 to 3018, 3034 to 3132, 3184 to 3230 and 3282 to 3352. So her hips go to the front over feet that stay; the lifted */
+    /* right foot goes along, and her knees stay as close together as her dancer's. */
+    place(LINDVERNE, HIPS, frames(2970, 3334), to(FRONT, 0.06), ease(24, 14));
+    turn(LINDVERNE, LEFT_LEG, frames(3150, 3252), about(UP, 4), comes(24));
+    turn(LINDVERNE, RIGHT_LEG, frames(3150, 3252), about(UP, -10), comes(24));
+    place(LINDVERNE, RIGHT_LEG, frames(3030, 3136), to(FRONT, 0.05), ease(14, 14));
+    place(LINDVERNE, RIGHT_LEG, frames(3064, 3136), to(LEFT, 0.03), ease(14, 14));
+    steady(LINDVERNE, RIGHT_LEG, frames(3032, 3074), within(0, 4), ease(6, 6));
+    place(LINDVERNE, HIPS, frames(3322, 3360), to(FRONT, 0.06), ease(12, 12));
+    /* At 3418 to 3444 it is the other way: her right ankle is 6 cm before the hips by the maps, and was 10 behind. */
+    place(LINDVERNE, HIPS, frames(3394, 3454), to(BACK, 0.06), ease(14, 14));
+    /* Her hips again further to the front: by the maps her ankles are 10 to 19 cm further behind at 3496 to 3542 (the right one 14 behind, was 5 before), 3604 to 3632, 3716 to 3874 and 3890 to 3958. */
+    place(LINDVERNE, HIPS, frames(3492, 3692), to(FRONT, 0.06), ease(16, 30));
+    place(LINDVERNE, RIGHT_LEG, frames(3508, 3554), to(BACK, 0.05), ease(12, 12));
+    place(LINDVERNE, HIPS, frames(3740, 3992), to(FRONT, 0.07), ease(44, 28));
+    place(LINDVERNE, RIGHT_LEG, frames(3764, 3816), to(FRONT, 0.06, LEFT, 0.045), ease(12, 14));
+    steady(LINDVERNE, LEFT_LEG, frames(3960, 3995), within(0, 4), ease(6, 6));
+    /* The same at 4016 to 4046 (10 to 14 cm), 4256 to 4274 (12 cm) and 4348 to 4436 (13 to 18 cm). */
+    place(LINDVERNE, HIPS, frames(4004, 4064), to(FRONT, 0.08), ease(14, 14));
+    place(LINDVERNE, HIPS, frames(4238, 4290), to(FRONT, 0.035), ease(18, 16));
+    place(LINDVERNE, HIPS, frames(4336, 4437), to(FRONT, 0.07), ease(16, 12));
+    /* Lindverne's hips look 18 degrees to the left of the picture by the maps at 4106 to 4116, and looked 5 to the right. At 4146 to 4166 her ankles are 9 to 11 cm nearer to the front, at 4304 to 4312 the left one 14. */
+    turn(LINDVERNE, parts(HIPS, LEGS), frames(4086, 4132), about(UP, 13), ease(18, 14));
+    /* Her chest does not go along: it looks where Kei's does. */
+    turn(LINDVERNE, CHEST, frames(4086, 4132), about(UP, -6.5), ease(18, 14));
+    place(LINDVERNE, HIPS, frames(4108, 4188), to(BACK, 0.04), ease(16, 16));
+    place(LINDVERNE, LEFT_LEG, frames(4290, 4316), to(FRONT, 0.09), ease(10, 8));
+    /* Dracaene's hips over her feet: her ankles are 7 to 14 cm nearer to the front by the maps at 3340 to 3400. */
+    place(DRACAENE, HIPS, frames(3326, 3416), to(BACK, 0.075), ease(16, 16));
+    /* Eldreda's feet: the right ankle 9 cm before her hips at 3092 and not 25, 10 before at 3320 and not 8 behind (two thirds of the way: with all of it, and gone within the hop at 3344, her knees jerked), 0 at 3536 and not 13 behind, 10 before at 3750 and not 30, 8 before at 4168 and not 7 behind. */
+    /* At 4312 to 4328 the left one is 4 before and not 9 behind. */
+    place(ELDREDA, HIPS, frames(3046, 3142), to(FRONT, 0.07), ease(16, 16));
+    turn(ELDREDA, RIGHT_LEG, frames(3104, 3142), about(UP, 14), ease(10, 10));
+    place(ELDREDA, BODY, frames(3098, 3142), to(RIGHT, 0.04), ease(14, 14));
+    place(ELDREDA, RIGHT_LEG, frames(3290, 3360), to(FRONT, 0.08), ease(16, 18));
+    place(ELDREDA, RIGHT_LEG, frames(3514, 3554), to(FRONT, 0.1), ease(12, 12));
+    place(ELDREDA, RIGHT_LEG, frames(3718, 3780), to(BACK, 0.15), ease(20, 20));
+    place(ELDREDA, RIGHT_LEG, frames(4146, 4182), to(FRONT, 0.1), ease(12, 12));
+    place(ELDREDA, HIPS, frames(4300, 4336), to(BACK, 0.06), ease(12, 12));
+    /* Where a shoe points. Dracaene's left one at 3598 to 3662: 66 to 90 degrees to the right of the picture by the maps; ours had 42, and the marks on the floor say 44. */
+    turn(DRACAENE, LEFT_LEG, frames(3582, 3680), about(UP, -13), ease(18, 26));
+    roll(DRACAENE, LEFT_FOOT, frames(3582, 3694), over(TOES_OUT, 28), ease(18, 34));
+    /* Dracaene's left shoe at 3396 to 3406: 29 degrees to the left by the maps, 4 in ours, 11 by eye. At 4088 to 4098: 33 to the left, 12 in ours, 14 by the marks. */
+    roll(DRACAENE, LEFT_FOOT, frames(3384, 3416), over(TOES_IN, 25), ease(10, 9));
+    roll(DRACAENE, LEFT_FOOT, frames(4072, 4114), over(TOES_IN, 21), ease(11, 11));
+    /* Eldreda's right shoe at 3613 to 3657: 34 degrees to the right by the maps, 9 in ours, 25 by eye. Her left one at 4136 to 4146: 24 to the left, 2 in ours, 1 by the marks. */
+    roll(ELDREDA, RIGHT_FOOT, frames(3601, 3668), over(TOES_IN, 25), ease(12, 10));
+    turn(ELDREDA, LEFT_LEG, frames(4122, 4160), about(UP, 10), ease(13, 12));
+    roll(ELDREDA, LEFT_FOOT, frames(4122, 4160), over(TOES_IN, 12), ease(13, 12));
+    /* Dracaene's right shoe at 4366 to 4376: 39 to 33 degrees to the right by the maps, 16 in ours, 10 by the marks. */
+    roll(DRACAENE, RIGHT_FOOT, frames(4348, 4410), over(TOES_IN, 20), ease(16, 24));
     /* The knees stay soft where hips or legs were moved. */
-    soft_knees(ALL, LEGS, frames(2961, 3349), 4.5);
-    /* The left fist rests on the side of the waist, the elbow out and back, as in the earlier viewer: in the L, and while the right arm points up. */
+    soft_knees(ALL, LEGS, frames(2961, 4437), 4.5, goes(12));
+    /* The left fist rests on the side of the waist, the elbow out and back, as in the earlier viewer: in the L, and while the right arm points up. The arm is Kei's own there; the tables lead to it from before the section. */
     /* Here stood the shapes WAIST33: they are in names.h. */
-    through(DRACAENE, LEFT_ARM, frames(2922, 3048), table("20_chorus_1/tables/waist-Dracaene-1.txt"), ease(4, 4));
-    through(ELDREDA, LEFT_ARM, frames(2922, 3040), table("20_chorus_1/tables/waist-Eldreda-1.txt"), ease(4, 4));
-    through(LINDVERNE, LEFT_ARM, frames(2918, 3048), table("20_chorus_1/tables/waist-Lindverne-1.txt"), ease(4, 4));
+    through(DRACAENE, LEFT_ARM, frames(2922, 2992), table("20_chorus_1/tables/waist-Dracaene-1.txt"), ease(4, 30));
+    through(ELDREDA, LEFT_ARM, frames(2922, 2992), table("20_chorus_1/tables/waist-Eldreda-1.txt"), ease(4, 30));
+    through(LINDVERNE, LEFT_ARM, frames(2918, 2992), table("20_chorus_1/tables/waist-Lindverne-1.txt"), ease(4, 30));
     fingers(ALL, LEFT_HAND, frames(2926, 3040), WAIST33, ease(26, 22));
-    through(DRACAENE, LEFT_ARM, frames(3112, 3174), table("20_chorus_1/tables/waist-Dracaene-2.txt"), ease(4, 4));
-    through(ELDREDA, LEFT_ARM, frames(3116, 3174), table("20_chorus_1/tables/waist-Eldreda-2.txt"), ease(4, 4));
-    through(LINDVERNE, LEFT_ARM, frames(3108, 3168), table("20_chorus_1/tables/waist-Lindverne-2.txt"), ease(4, 4));
     fingers(ALL, LEFT_HAND, frames(3108, 3168), WAIST33, ease(28, 20));
     /* ---- end of bars 33 to 36 once more ---- */
     /* ---- Chorus 1, bars 37 to 40 once more (#28), frames 3330 to 3698 ---- */
-    /* Dracaene's finger gun: aimed at the audience before her chest, drawn back beside the temple with the finger out to the side, and on to the L. */
-    place(DRACAENE, RIGHT_ARM, frames(3614, 3664), to(RIGHT, 0.07, DOWN, 0.05), ease(16, 14));
-    place(DRACAENE, RIGHT_ARM, frames(3630, 3664), to(RIGHT, 0.05), ease(11, 11));
-    place(DRACAENE, RIGHT_ARM, frames(3650, 3698), to(RIGHT, 0.055, FRONT, 0.02, DOWN, 0.01), ease(14, 16));
+    /* Dracaene's finger gun: beside the temple with the finger out to the side (3661, the owner). Kei's arm goes there by itself, a little too low. */
     palm(DRACAENE, RIGHT_HAND, frames(3650, 3684), looks(UP, UP, UP, RIGHT), point(LEFT, LEFT, LEFT, UP), by(0.93), ease(11, 11));
+    turn(DRACAENE, RIGHT_ARM, frames(3636, 3692), about(LEFT, -10), ease(15, 18));
     fingers(DRACAENE, RIGHT_HAND, frames(3616, 3698), GUN37, ease(17, 14));
     /* ---- end of bars 37 to 40 once more ---- */
 
     /* ---- Chorus 1, bars 41 to 44 once more (#28), frames 3699 to 4067: the L, as in bar 33 ---- */
-    /* Her arm goes straight at the audience like those of the other two (3721). */
-    turn(LINDVERNE, RIGHT_ARM, frames(3684, 3766), about(UP, 18), ease(13, 14));
-    turn(LINDVERNE, RIGHT_ARM, frames(3684, 3766), about(LEFT, 11), ease(13, 14));
-    /* The left fist on the side of the waist, as in bar 33 and in the earlier viewer (3721). */
-    through(DRACAENE, LEFT_ARM, frames(3664, 3766), table("20_chorus_1/tables/waist-Dracaene-3.txt"), ease(4, 4));
-    through(ELDREDA, LEFT_ARM, frames(3664, 3770), table("20_chorus_1/tables/waist-Eldreda-3.txt"), ease(4, 4));
-    through(LINDVERNE, LEFT_ARM, frames(3664, 3770), table("20_chorus_1/tables/waist-Lindverne-3.txt"), ease(4, 4));
+    /* All three arms go straight at the audience in the L, and the left one is at the waist, as in bar 33 and in the earlier viewer (3721): Kei's own. Only the fist is shut. */
     fingers(ALL, LEFT_HAND, frames(3668, 3770), WAIST33, ease(24, 22));
+    /* The wrists cross again: the same as at 3160 to 3296, 738 frames later. The hand goes over the crown and the horns (3953 to 3974), and before Dracaene's hair ornament (3893 to 3897). */
+    turn(ELDREDA, CHEST, frames(3898, 3946), about(UP, -30), ease(14, 20));
+    turn(ELDREDA, HEAD, frames(3898, 3946), about(UP, 20), ease(14, 20));
+    turn(ELDREDA, CHEST, frames(3928, 3964), about(UP, 18), ease(13, 14));
+    turn(ELDREDA, HEAD, frames(3928, 3964), about(UP, -14), ease(13, 14));
+    turn(ELDREDA, CHEST, frames(3912, 3954), about(FRONT, 12), ease(12, 16));
+    turn(ELDREDA, HEAD, frames(3912, 3954), about(FRONT, -8), ease(12, 16));
+    turn(ELDREDA, CHEST, frames(3948, 3990), about(FRONT, -7), ease(14, 16));
+    turn(ELDREDA, HEAD, frames(3948, 3990), about(FRONT, 5), ease(14, 16));
+    turn(ELDREDA, CHEST, frames(3932, 3986), about(LEFT, 9), ease(14, 16));
+    turn(ELDREDA, HEAD, frames(3932, 3986), about(LEFT, -7), ease(14, 16));
+    turn(ELDREDA, RIGHT_ARM, frames(3942, 3986), about(FRONT, -9), ease(14, 14));
+    turn(ELDREDA, RIGHT_ARM, frames(3946, 3984), about(LEFT, -8), ease(14, 14));
+    turn(LINDVERNE, RIGHT_ARM, frames(3938, 3990), about(FRONT, -22), ease(16, 16));
+    turn(LINDVERNE, RIGHT_ARM, frames(3938, 3990), about(LEFT, -15), ease(16, 16));
+    turn(DRACAENE, RIGHT_ARM, frames(3938, 3984), about(FRONT, -12), ease(14, 14));
+    /* Kei's lean on top of the dancer's sway of the hips had Lindverne's head go 14 cm to and fro over feet that stand, and the dancer's goes 7 (3880 to 3974): her chest leans against it. */
+    turn(LINDVERNE, CHEST, frames(3892, 3916), about(FRONT, -5), ease(10, 10));
+    turn(LINDVERNE, CHEST, frames(3912, 3950), about(FRONT, 7), ease(12, 13));
+    turn(LINDVERNE, CHEST, frames(3944, 3978), about(FRONT, -6), ease(13, 14));
+    place(DRACAENE, RIGHT_ARM, frames(3884, 3906), to(FRONT, 0.04), ease(7, 8));
+    place(ELDREDA, LEFT_ARM, frames(3902, 3954), to(FRONT, 0.06), ease(14, 12));
+    place(dancers(ELDREDA, LINDVERNE), RIGHT_ARM, frames(4016, 4042), to(FRONT, 0.04), ease(8, 9));
+    /* The raised fists passed through the hair ornaments for a frame at 3441 and at 4179. */
+    place(LINDVERNE, LEFT_ARM, frames(3432, 3451), to(RIGHT, 0.05), ease(8, 8));
+    place(DRACAENE, RIGHT_ARM, frames(3432, 3451), to(LEFT, 0.05), ease(8, 8));
+    place(LINDVERNE, LEFT_ARM, frames(4170, 4189), to(RIGHT, 0.05), ease(8, 8));
+    place(DRACAENE, RIGHT_ARM, frames(4170, 4189), to(LEFT, 0.05), ease(8, 8));
+    /* Kei leans back where Dracaene's hips are taken back over her feet, and she would fall: her chest comes a little to the front. */
+    turn(DRACAENE, CHEST, frames(3376, 3424), about(LEFT, 6), ease(16, 16));
+    turn(DRACAENE, HEAD, frames(3376, 3424), about(LEFT, -5), ease(16, 16));
     /* ---- end of bars 41 to 44 once more ---- */
+    /* So this version is made, from the main folder of the repo, or with --data from a worktree; <try> is a short folder in build\try, and <earlier> the folder of the earlier project:
+     *   1. build\tools\bring.exe --dance dances\redreaming-angel --into <try>\c1 --clip Together_ReDreamingAngel --begins 1944 --frames 2961-4436 --chest-in-the-room
+     *          --leave "Bip00?,Bip*Pelvis,Bip*Thigh,Bip*Calf,Bip*Foot,Bip*Toe0,Skn*Thigh*,Skn*Calf*,Skn*Knee*,Skn*Foot*,Skn*RouTui,Skn_Star*,Skn*Pelvis*,*_Chest,*_Chest_*,*_Mouth"
+     *          --of Eldreda <characters>\Sunbringer.character <characters>\Sunbringer.Moonlit.outfit <trio>\R.motion
+     *          --of Lindverne <characters>\Sunbringer.Lindverne.form <characters>\Sunbringer.Lindverne.Moonlit.outfit <trio>\L.motion
+     *          --of Dracaene <characters>\Sunbringer.Campus-Lead.form <characters>\Sunbringer.Campus-Lead.Moonlit.outfit <trio>\C.motion "Chorus 1"
+     *      <characters> is <earlier>\assets\characters, and <trio> is <earlier>\.claude\worktrees\trio-dances-the-whole-song\build\hand-in-hand\trio
+     *   2. build\tools\change.exe --dance <try>\c1\redreaming-angel.made --into <try>\c2 --frames 2896-4437 "Chorus 1"
+     *   3. build\tools\weigh.exe --dance <try>\c2\redreaming-angel.made --into <try>\c3 --frames 2961-4437 "Chorus 1"
+     *   4. build\tools\clear.exe --chest --dance <try>\c3\redreaming-angel.made --into <try>\c4 --frames 2961-4437 "Chorus 1"
+     *   5. build\tools\swing.exe --dance <try>\c4\redreaming-angel.made --into <try>\c5 --frames 2896-4437 "Chorus 1"
+     *   6. build\tools\clear.exe --dance <try>\c5\redreaming-angel.made --into <try>\c6 --frames 2896-4437 "Chorus 1"
+     *   7. build\tools\join.exe --inside --dance <try>\c6\redreaming-angel.made --into <try>\c7 --frames 2896-4437 "Chorus 1"
+     * It begins with data\19_build_1_by_the_dancers, where the_dance.c has the three from. Weighed, and cleared of the chest, are only the frames that bring.exe brings, with the one behind them.
+     * Not by build\tools\make.exe: it does not know of bring.exe, and leaves clear --chest out where the bodies stay. */
 }

@@ -48,6 +48,8 @@ static const struct face WARM = { "warm" };
 static const struct face KEEN = { "keen" };
 static const struct face PROUD = { "proud" };
 static const struct face CURIOUS = { "curious" };
+static const struct face OPEN_EYED = { "open-eyed" };
+static const struct face PLEASED_OPEN_EYED = { "pleased-open-eyed" };
 static const struct face SWEET = { "sweet" };
 static const struct face SWEETER = { "sweeter" };
 static const struct face KNOWING = { "knowing" };
@@ -56,6 +58,7 @@ static const struct face WHO_ME = { "who-me" };
 static const struct face NOT_ME = { "not-me" };
 static const struct face STERN = { "stern" };
 static const struct face RESOLVED = { "resolved" };
+static const struct face RESOLVED_WARM_EYED = { "resolved-warm-eyed" };
 static const struct face UPRIGHT = { "upright" };
 static const struct face NOBLE = { "noble" };
 static const struct face GLOWS = { "glows" };
@@ -111,8 +114,8 @@ static const struct shape_of_face FAC_MTH_L_DOWN = { "Fac_Mth_L_Down" };
 static const struct shape_of_face FAC_MTH_R_DOWN = { "Fac_Mth_R_Down" };
 static const struct shape_of_face FAC_EBR_L_DOWN = { "Fac_Ebr_L_Down" };
 static const struct shape_of_face FAC_EBR_R_DOWN = { "Fac_Ebr_R_Down" };
-static const struct shape_of_face FAC_MTH_LAUGH = { "Fac_Mth_Laugh" };
 static const struct shape_of_face FAC_EYE_CLOSE = { "Fac_Eye_Close" };
+static const struct shape_of_face FAC_MTH_LAUGH = { "Fac_Mth_Laugh" };
 static const struct shape_of_face FAC_EYE_L_WINK = { "Fac_Eye_L_Wink" };
 static const struct shape_of_face FAC_EYE_R_WINK = { "Fac_Eye_R_Wink" };
 static const struct shape_of_face FAC_MTH_UP = { "Fac_Mth_Up" };
@@ -192,6 +195,8 @@ THE_FACES
     made(PROUD, FACIAL_IDLE, shape(FAC_MTH_L_UP, 0.9), shape(FAC_MTH_L_OUT, 0.5), shape(FAC_MTH_R_UP, 0.25), shape(FAC_EBR_L_ANGRY, 0.2), shape(FAC_EBR_R_UP, 0.45), shape(FAC_EYE_HALFCLOSE, 0.12));
     made(CURIOUS, FACIAL_IDLE, NEVER_ANGRY, shape(FAC_MTH_L_UP, 0.4), shape(FAC_MTH_R_UP, 0.4), shape(FAC_EBR_L_UP, 0.8), shape(FAC_EBR_R_UP, 0.8), shape(FAC_EYE_L_OPEN, 0.3), shape(FAC_EYE_R_OPEN, 0.3));
     /* Dracaene's */
+    made(OPEN_EYED, FACIAL_HAPPY, eyes(FACIAL_SHY));
+    made(PLEASED_OPEN_EYED, UI_MAINPAGE_01, eyes(FACIAL_SHY));
     made(SWEET, FACIAL_HAPPY, NEVER_ANGRY, shape(FAC_MTH_L_UP, 1), shape(FAC_MTH_R_UP, 1), shape(FAC_MTH_L_OUT, 0.3), shape(FAC_MTH_R_OUT, 0.3), shape(FAC_EBR_L_UP, 0.8), shape(FAC_EBR_R_UP, 0.8), shape(FAC_EYE_L_OPEN, 0.5), shape(FAC_EYE_R_OPEN, 0.5));
     made(SWEETER, FACIAL_HAPPY, NEVER_ANGRY, shape(FAC_MTH_L_UP, 1), shape(FAC_MTH_R_UP, 1), shape(FAC_MTH_L_OUT, 1), shape(FAC_MTH_R_OUT, 1), shape(FAC_MTH_DOWN, 0.3), shape(FAC_EBR_L_UP, 0.8), shape(FAC_EBR_R_UP, 0.8), shape(FAC_EYE_LOWLIDUP, 1));
     made(KNOWING, FACIAL_HAPPY, NEVER_ANGRY, shape(FAC_MTH_L_UP, 1), shape(FAC_MTH_R_UP, 0.8), shape(FAC_MTH_L_OUT, 0.5), shape(FAC_MTH_R_OUT, 0.4), shape(FAC_EBR_L_RELAX, 0.8), shape(FAC_EBR_R_RELAX, 0.8), shape(FAC_EYE_HALFCLOSE, 0.4), shape(FAC_EYE_LOWLIDUP, 0.4));
@@ -208,6 +213,8 @@ THE_FACES
      * square. */
     made(STERN, FACIAL_IDLE, shape(FAC_MTH_L_DOWN, 0.2), shape(FAC_MTH_R_DOWN, 0.2), shape(FAC_EBR_L_ANGRY, 0.9), shape(FAC_EBR_R_ANGRY, 0.9), shape(FAC_EBR_L_DOWN, 0.4), shape(FAC_EBR_R_DOWN, 0.4), shape(FAC_EYE_L_OPEN, 0.2), shape(FAC_EYE_R_OPEN, 0.2));
     made(RESOLVED, FACIAL_IDLE, shape(FAC_MTH_L_UP, 0.35), shape(FAC_MTH_R_UP, 0.35), shape(FAC_EBR_L_ANGRY, 0.6), shape(FAC_EBR_R_ANGRY, 0.6), shape(FAC_EBR_L_DOWN, 0.2), shape(FAC_EBR_R_DOWN, 0.2), shape(FAC_EYE_L_OPEN, 0.5), shape(FAC_EYE_R_OPEN, 0.5));
+    /* The same with the eyes of warm, as they are when Build 1 ends: */
+    made(RESOLVED_WARM_EYED, FACIAL_IDLE, shape(FAC_MTH_L_UP, 0.35), shape(FAC_MTH_R_UP, 0.35), shape(FAC_EBR_L_ANGRY, 0.6), shape(FAC_EBR_R_ANGRY, 0.6), shape(FAC_EBR_L_DOWN, 0.2), shape(FAC_EBR_R_DOWN, 0.2), shape(FAC_EYE_CLOSE, 0.1), shape(FAC_EYE_LOWLIDUP, 0.48));
     made(UPRIGHT, FACIAL_IDLE, NEVER_ANGRY, shape(FAC_MTH_L_UP, 1), shape(FAC_MTH_R_UP, 1), shape(FAC_MTH_L_OUT, 0.7), shape(FAC_MTH_R_OUT, 0.7), shape(FAC_EBR_L_UP, 0.6), shape(FAC_EBR_R_UP, 0.6), shape(FAC_EYE_L_OPEN, 0.4), shape(FAC_EYE_R_OPEN, 0.4), shape(FAC_EYE_LOWLIDUP, 0.3));
     made(NOBLE, FACIAL_IDLE, mouth(UI_MAINPAGE_01), shape(FAC_MTH_L_IN, 0), shape(FAC_MTH_R_IN, 0), shape(FAC_MTH_L_OUT, 0.3), shape(FAC_MTH_R_OUT, 0.3), shape(FAC_EBR_L_ANGRY, 0.3), shape(FAC_EBR_R_ANGRY, 0.3), shape(FAC_EBR_L_UP, 0.3), shape(FAC_EBR_R_UP, 0.3), shape(FAC_EYE_L_OPEN, 0.5), shape(FAC_EYE_R_OPEN, 0.5));
     made(GLOWS, FACIAL_HAPPY, NEVER_ANGRY, shape(FAC_MTH_L_UP, 1), shape(FAC_MTH_R_UP, 1), shape(FAC_MTH_L_OUT, 0.9), shape(FAC_MTH_R_OUT, 0.9), shape(FAC_EBR_L_UP, 0.6), shape(FAC_EBR_R_UP, 0.6), shape(FAC_EYE_L_OPEN, 0.6), shape(FAC_EYE_R_OPEN, 0.6), shape(FAC_EYE_LOWLIDUP, 0.5));
@@ -493,7 +500,7 @@ THE_FACES
 
     /* ---- Build 1, in frames of the timeline ----
      * In the three parts from here to Drop 1 a face begins so many frames ("comes") before the accent of its move, is whole on it, and grows into the next one after it.
-     * Eldreda's and Dracaene's mouths do not form the words ("words 0"), so that their smiles stay; Lindverne's does, where the chorus sets in.
+     * Eldreda's and Dracaene's mouths do not form the words (words(0)), so that their smiles stay; Lindverne's does, where the chorus sets in.
      * Eldreda: walks in composed, is glad for a moment (2738) and hides it again, gathers herself (2838) and holds her head high under the raised arm (2888).
      * Lindverne: in high spirits from the start, laughs over the shaking shoulders (2676), glad with her eyes shut for a moment (2733), and bright once her arm is out (2937).
      * Dracaene: smiles at them both, plays the astonished child in the lean (2690), and beams as the arm comes down (2905). */
@@ -557,66 +564,61 @@ THE_FACES
     /* ---- Chorus 1, in frames of the timeline ----
      * They aim over the hand (2961, 3700), finger guns beside the cheek (3054, 3792), one arm to the sky (3146, 3884), head back with a hand behind it (3238, 3977),
      * arms from low to high (3330 to 3440, 4069 to 4170), hands crossed on the chest (3561, 4300), hands folded under the chin (4346 on).
-     * Each face goes by the dancer's own in that frame, and by who wears it. Eldreda's and Dracaene's lips stay closed.
-     * Eldreda: takes the song as a duty, resolved as she aims (2961) and stern where the arms cross (3190); proud where one goes up (3144, 3884), with a small smile that comes and goes (3044, 3090, 3226, 3280); it moves her against her will, so that she is glad
-     * under the raised arms (3408, 4134), warm at the finger guns (3100, 3790), soft with her hands at the chin (4378), and slowly proud over them (4402 to 4470). As her arms open she looks down through narrow lids (4104).
-     * Lindverne: from 2937 to 5159 she has the faces of the earlier viewer's dance of three, at the same moments of the song, as she makes the same moves there: its tools/trio_faces.py, 0 s of which is
-     * the frame 2886 here. So are her blinks, the smiles with her eyes shut, the winks (3768, 4794), and that she sings all of it, each face there within 12 frames.
-     * Dracaene: the mother among them, who plays the little girl: she begs and pouts, and is pleased with it (3066 to 3480, 3862 to 4156), marvels at the raised arms (3394), pleads with her hands held out (3543, 4299), smiles with her eyes shut and then knowingly as she leads
-     * (3638 to 3674, 3722), knows better at the finger guns (3057, 3791), and cradles her folded hands at the end (4331). There her fringe swings off the
-     * eye that it always covers: she winks with that one (4334 to 4353), or it looks like another face for a moment. */
-    part(2961, 4436);
+     * All three have the faces of the earlier viewer's dance of three, at the same moments of the song, as they make the same moves there: its tools/trio_faces.py, 0 s of which is the frame
+     * 2886 here (the owner, 31 December 2026: the emotion of all three follows it). Lindverne has them from 2937 to 5159, with her blinks, the smiles with her eyes shut and the winks (3768, 4794).
+     * Eldreda's and Dracaene's faces come softer, in 27 and 21 frames, and their eyes are those that they had there: the blinks, the lids that sink, the smiles with the eyes shut.
+     * But for one moment: she winks with her right eye there (3651 to 3680), and here with her left one, which her fringe always covers. On our bodies both eyes seemed shut from the audience otherwise,
+     * and it looked like another face for a moment, as the owner had said before. So the part 3645-3690 below lies over this one, and only that wink is otherwise in it.
+     * All three sing here, as they do there, though the lips of Eldreda and Dracaene were to stay closed before; their faces themselves still keep them closed.
+     * The way back to closed lips under the same faces: words(0) below Eldreda and below Dracaene, and their calls of sings out.
+     * The first 20 frames are the way out of Build 1: its last faces go over into the first ones here, with eyes as open as they were there in these frames, and the mouths begin to sing softly. */
+    part(2961, 2980);
     counts(IN_FRAMES);
     lives(MC_IDLE_LOOP, 0);
     lids(0.6);
     around(4);
     dancer(ELDREDA);
         words(0);
-        comes(16);
-        face(2961, RESOLVED);
-        face(2998, NOBLE);
-        face(3034, PRIDES);
-        face(3062, NOBLE);
-        face(3076, YIELDS);
-        face(3110, NOBLE);
-        face(3172, STERN);
-        face(3200, RESOLVED);
-        face(3214, PRIDES);
-        face(3244, SONGFUL);
-        face(3266, YIELDS);
-        face(3296, NOBLE);
-        face(3330, RESOLVED);
-        face(3362, NOBLE);
-        face(3392, GLOWS);
-        face(3436, NOBLE);
-        face(3472, SONGFUL);
-        face(3544, MOVED);
-        face(3594, KEEN);
-        face(3652, NOBLE);
-        face(3698, UPRIGHT);
-        face(3772, WARM);
-        face(3866, NOBLE);
-        face(3912, RESOLVED);
-        face(3936, UPRIGHT);
-        face(3990, NOBLE);
-        face(4026, SOFT);
-        face(4052, RESOLVED);
-        face(4086, NOBLE);
-        face(4104, HAUGHTY);
-        face(4126, GLOWS);
-        face(4170, NOBLE);
-        face(4206, SONGFUL);
-        face(4276, SOFT);
-        face(4318, RESOLVED);
-        face(4362, SOFT);
-        comes(30);
-        face(4402, PRIDES);
-        blink(3046, 3210, 3324, 3500, 3594, 3680, 3780, 3950, 4056, 4244, 4318, 4415);
-        shut(3414, 3420, early(6), ease(7, 10));
+        sings(2970, 2980, 1);
+        comes(18);
+        face(2961, RESOLVED_WARM_EYED);
+        face(2962, GAL_SHY_LOOP);
     dancer(LINDVERNE);
         words(1);
         comes(12);
         face(2961, BRIGHT);
+    dancer(DRACAENE);
+        words(0);
+        sings(2970, 2980, 1);
+        comes(18);
+        face(2961, INNOCENT);
+        face(2962, OPEN_EYED);
+    part(2981, 4436);
+    counts(IN_FRAMES);
+    lives(MC_IDLE_LOOP, 0);
+    lids(0.6);
+    around(4);
+    into_after(22);
+    dancer(ELDREDA);
+        words(1);
+        comes(27);
+        face(2981, GAL_SHY_LOOP);
+        face(3012, MOONLIT_ANI_MC_AFK);
+        face(3162, IDLE_AFK);
+        face(3300, FACIAL_HAPPY);
+        face(3408, GAL_SHY_LOOP);
+        face(3540, MOONLIT_ANI_MC_AFK);
+        face(3666, IDLE_AFK);
+        face(3786, FACIAL_HAPPY);
+        face(3918, GAL_SHY_LOOP);
+        face(4098, UI_MAINPAGE_01);
+        face(4230, IDLE_AFK);
+        face(4422, FACIAL_HAPPY);
+        eyes_as_before();
+    dancer(LINDVERNE);
+        words(1);
+        comes(12);
+        face(2981, BRIGHT);
         face(3033, LAUGH);
         face(3108, BRIGHT);
         face(3180, GAL_SPECIAL_LOOP);
@@ -650,75 +652,48 @@ THE_FACES
         smile(3954, 3966);
         smile(4077, 4116);
     dancer(DRACAENE);
-        words(0);
-        comes(15);
-        face(2961, INNOCENT);
-        face(3000, PHOTO);
-        face(3040, PLEASED);
-        comes(13);
-        face(3066, POUTS);
-        face(3084, PLEASED);
-        face(3110, WONDERS);
-        comes(15);
-        face(3138, SWEET);
-        comes(13);
-        face(3168, POUTS);
-        face(3190, PLEASED);
-        face(3224, WONDERS);
-        face(3248, BEGS);
-        face(3276, PLEASED);
-        face(3304, BEGS);
-        face(3330, POUTS);
-        face(3356, BEGS);
-        face(3384, MARVELS);
-        face(3402, BEGS);
-        face(3424, POUTS);
-        face(3452, PLEASED);
-        comes(15);
-        face(3488, PLAYFUL);
-        face(3528, PLEADS);
-        face(3568, MOTHERLY);
-        face(3606, SWEET);
-        face(3646, PLEASED);
-        face(3674, KNOWING);
-        face(3698, PLAYFUL);
-        face(3722, PLEASED);
-        face(3776, KNOWING);
-        face(3826, SWEETER);
-        comes(13);
-        face(3854, POUTS);
-        face(3878, BEGS);
-        face(3904, PLEASED);
-        face(3928, BEGS);
-        face(3954, PLEASED);
-        face(3980, WONDERS);
-        face(4006, BEGS);
-        face(4024, PLEASED);
-        face(4042, POUTS);
-        face(4066, BEGS);
-        face(4088, PLEASED);
-        face(4108, WONDERS);
-        face(4128, POUTS);
-        face(4148, PLEASED);
-        comes(15);
-        face(4194, MOTHERLY);
-        face(4238, PLAYFUL);
-        face(4284, PLEADS);
-        face(4316, MOTHERLY);
-        face(4386, SWEETER);
-        face(4422, INNOCENT);
-        blink(3018, 3146, 3256, 3373);
-        blink(3574, 3760, 3896, 4010, 4096, 4218, 4390);
-        shut(4158, 4166, early(5), ease(7, 10));
-        shut(4268, 4275, early(5), ease(7, 9));
-        shut_left(4334, 4353, early(4), ease(7, 8));
-        shut(3098, 3107, early(6), ease(9, 12));
-        shut(3297, 3306, early(6), ease(9, 12));
-        shut(3481, 3491, early(6), ease(9, 12));
-        shut(3522, 3536, early(6), ease(9, 12));
-        shut(3638, 3645, early(6), ease(8, 10));
-        shut(3836, 3845, early(6), ease(9, 12));
-        shut(4035, 4044, early(6), ease(9, 12));
+        words(1);
+        comes(21);
+        face(2981, FACIAL_HAPPY);
+        face(2982, GAL_HAPPY_LOOP);
+        face(3084, UI_MAINPAGE_01);
+        face(3204, FACIAL_SHY);
+        face(3264, FACIAL_HAPPY);
+        face(3390, GAL_SPECIAL_LOOP);
+        face(3468, GAL_HAPPY_LOOP);
+        face(3588, UI_MAINPAGE_01);
+        face(3720, FACIAL_HAPPY);
+        face(3834, FACIAL_SHY);
+        face(3894, GAL_HAPPY_LOOP);
+        face(4038, GAL_SPECIAL_LOOP);
+        face(4164, FACIAL_HAPPY);
+        face(4290, UI_MAINPAGE_01);
+        face(4434, GAL_HAPPY_LOOP);
+        eyes_as_before();
+
+    /* Dracaene's wink, as is said above. Her eyes are open there but for it, as they are around it. It ends before her cuff covers her open eye (3672), or no open one would be seen. The other two are as in the part that this one lies over. */
+    part(3645, 3690);
+    counts(IN_FRAMES);
+    lives(MC_IDLE_LOOP, 0);
+    lids(0.6);
+    around(4);
+    dancer(ELDREDA);
+        words(1);
+        comes(27);
+        face(3540, MOONLIT_ANI_MC_AFK);
+        face(3666, IDLE_AFK);
+        eyes_as_before();
+    dancer(LINDVERNE);
+        words(1);
+        comes(12);
+        face(3606, LAUGH);
+        face(3684, GAL_SPECIAL_LOOP);
+        smile(3612, 3636);
+    dancer(DRACAENE);
+        words(1);
+        comes(21);
+        face(3588, PLEASED_OPEN_EYED);
+        shut_left(3653, 3667, early(4), ease(7, 8));
 
     /* ---- Post-chorus 1, in frames of the timeline ----
      * Each has her moment in front: Dracaene with her face in her hands (4437 to 4510), Eldreda, who sings alone (4597 to 4688), Lindverne, who sings alone (4769 to 4860). Whoever is not in front looks on.
