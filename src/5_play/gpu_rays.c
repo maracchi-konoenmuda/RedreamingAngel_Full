@@ -153,7 +153,7 @@ static void build(ID3D12GraphicsCommandList4 *in, const D3D12_BUILD_RAYTRACING_A
     ID3D12GraphicsCommandList4_BuildRaytracingAccelerationStructure(in, &asked, 0, NULL);
 }
 
-/* What was sorted so far can be used by what comes after. */
+/* What was sorted or written so far can be used by what comes after. */
 static void sorted(ID3D12GraphicsCommandList4 *in)
 {
     D3D12_RESOURCE_BARRIER done = { .Type = D3D12_RESOURCE_BARRIER_TYPE_UAV };
@@ -285,10 +285,10 @@ void gpu_rays_run_beside(ID3D12PipelineState *program, UINT across, UINT down)
 
 void gpu_rays_run(ID3D12PipelineState *program, UINT across, UINT down)
 {
-    D3D12_RESOURCE_BARRIER written = { .Type = D3D12_RESOURCE_BARRIER_TYPE_UAV };
     gpu_rays_run_beside(program, across, down);
-    ID3D12GraphicsCommandList4_ResourceBarrier(list, 1, &written);
+    gpu_rays_wrote();
 }
+void gpu_rays_wrote(void) { sorted(list); }
 
 void gpu_rays_written(ID3D12Resource *buffer) { gpu_change(gpu.list, buffer, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE); }
 

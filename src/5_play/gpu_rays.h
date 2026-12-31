@@ -40,6 +40,7 @@ D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, U
 void gpu_rays_begin(void);
 void gpu_rays_run(ID3D12PipelineState *program, UINT groups_across, UINT groups_down);    /* and what comes after it finds what it wrote */
 void gpu_rays_run_beside(ID3D12PipelineState *program, UINT groups_across, UINT groups_down);    /* the same, but what comes after it may run at the same time, and must not need what it writes */
+void gpu_rays_wrote(void);                 /* the same for whatever ran beside others until now */
 void gpu_rays_written(ID3D12Resource *buffer);    /* one of gpu_rays_buffer's, by programs of this picture; from now on it is read */
 void gpu_rays_end(void);
 

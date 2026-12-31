@@ -22,6 +22,8 @@ static struct figure *const (*figures)[OUTFITS_WORN];
 static enum state state;
 static bool wanted;                        /* it is shown as soon as it is ready */
 static char why_not[REASON_ROOM];          /* empty, or why it could not be shown when it was asked for last */
+static bool to_say_cleaner;                /* F9 was pressed */
+static bool filming;                       /* F9 has to wait */
 static bool to_say;                        /* the window does not know that yet */
 static struct hall_set set;
 static HANDLE thread;
@@ -111,9 +113,30 @@ static void go_on(bool waits)
     }
 }
 
+void hall_clean_otherwise(void)
+{
+    if (!wanted || filming) return;
+    hall_draw_clean_by((hall_draw_cleaned_by() + 1) % DLSS_WAYS);
+    to_say_cleaner = true;
+}
+
+/* Who takes the grain out, or why DLSS does not. */
+static void say_cleaner(struct window_size window)
+{
+    wchar_t says[REASON_ROOM + 128];
+    if (hall_draw_why_no_dlss()[0]) {
+        swprintf_s(says, _countof(says), L"DLSS cannot be used, and our own cleaning goes on.\n%hs", hall_draw_why_no_dlss());
+        hall_draw_clean_by(DLSS_NOT);      /* with this it has been said */
+    } else if (to_say_cleaner) swprintf_s(says, _countof(says), L"Cleaned by: %s", dlss_name(hall_draw_cleaned_by()));
+    else return;
+    to_say_cleaner = false;
+    notice_say(says, window);
+}
+
 void hall_pass(struct window_size window, bool waits)
 {
     go_on(waits);
+    say_cleaner(window);
     if (to_say) {
         wchar_t says[REASON_ROOM + 64];
         swprintf_s(says, _countof(says), L"The ray-traced stage cannot be shown.\n%hs", why_not);
@@ -122,7 +145,16 @@ void hall_pass(struct window_size window, bool waits)
     } else if (wanted && state != READY && !notice_words()) notice_say(L"The ray-traced stage is being read.", window);
 }
 
-void hall_for_film(bool is) { hall_draw_for_film(is); }
+/* A film has time for our own cleaning with many samples, which is the cleaner one: so it looks the same whatever F9 says. */
+void hall_for_film(bool is)
+{
+    static enum dlss_way chosen;           /* before the film, and again after it */
+    if (is) chosen = hall_draw_cleaned_by();
+    hall_draw_clean_by(is ? DLSS_NOT : chosen);
+    hall_draw_for_film(is);
+    filming = is;
+}
+
 bool hall_shown(void) { return wanted && state == READY && !hall_draw_went_wrong(); }
 const char *hall_why_not(void) { return state == NOT_READ && why_not[0] ? why_not : state == READY && wanted ? hall_draw_went_wrong() : NULL; }
 
@@ -139,7 +171,8 @@ bool hall_fits(struct window_size window, struct picture_size picture)
 
 void hall_write_down(void)
 {
-    if (hall_shown()) report_line("view ray-traced stage, %u samples", hall_draw_samples());
+    if (hall_shown() && hall_draw_cleaned_by() != DLSS_NOT) report_line("view ray-traced stage, %u samples, %ls", hall_draw_samples(), dlss_name(hall_draw_cleaned_by()));
+    else if (hall_shown()) report_line("view ray-traced stage, %u samples", hall_draw_samples());
     else report_line("view plain floor");
     if (hall_why_not()) report_line("no ray-traced stage: %s", hall_why_not());
 }

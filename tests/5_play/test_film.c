@@ -300,11 +300,36 @@ static void on_both_stages(void)
     refused(data, SMALL "0 key F8\n0 film Two\n1 memory 0\n", "the ray-traced stage cannot be shown", "and if the card runs out of memory on the way there is no film, and not one that goes on with the plain floor");
 }
 
+/* A film is made with our own cleaning, whatever F9 has chosen for the window, even where the dance already stands at its beginning. F9 has to wait until it is made. */
+static void same_after_f9(void)
+{
+    static BYTE first[sizeof film.first], last[sizeof film.last];
+    const wchar_t *data = made_up_data("film-f9");
+    write_a_noise(data);
+    write_hall(data);
+    clear("film-f9");
+    show("film-f9", data, SMALL "0 key H\n0 key F8\n2.5 key Space\n2.55 film 2.5 3\n");
+    if (strstr(shown, "no ray-traced stage")) return;
+    read_film("Made up 0-02.50 Two.mp4");
+    memcpy(first, film.first, sizeof first);
+    memcpy(last, film.last, sizeof last);
+    const int pictures = film.pictures;
+    show("film-f9", data, SMALL "0 keys\n0 key H\n0 key F8\n0 key F9\n0.4 write\n0.5 key H\n0.5 key H\n2.5 key Space\n2.55 film 2.5 3\n2.7 key F9\n2.9 write\n3.3 write\n");
+    if (!strstr(shown, "key F9: ")) { printf("left out: this viewer was built without NVIDIA's DLSS, so that F9 does nothing\n"); return; }
+    read_film("Made up 0-02.50 Two (2).mp4");
+    check(pictures == 30 && film.pictures == 30 && !memcmp(first, film.first, sizeof first) && !memcmp(last, film.last, sizeof last), "a film after F9 is the same as one without it");
+    const char *before = nth_shown(" samples, NVIDIA DLSS Ray Reconstruction, Performance\n", 0), *then = nth_shown(" samples, NVIDIA DLSS Ray Reconstruction, Performance\n", 1);
+    const char *meanwhile = strstr(shown, "\nview ray-traced stage, 16 samples\n");
+    check(before && meanwhile > before, "and it is made without DLSS");
+    check(then > meanwhile, "after it DLSS goes on as before");
+}
+
 int main(void)
 {
     a_section();
     what_cannot_be();
     without_song();
     on_both_stages();
+    same_after_f9();
     return finish();
 }
