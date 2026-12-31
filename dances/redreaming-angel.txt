@@ -3715,7 +3715,8 @@ change     3668-3770  all        left-hand  fingers waist33 comes 24 goes 22
 # How far the wrists are before the hips, by the maps and as ours were. Where the maps say more than an arm is long, the arm is stretched as far as it goes.
 # Arms raised at 4072 to 4188: Lindverne's left wrist 68 cm at 4090 (hers is 44 at the most), 42 at 4118 and 26 at 4140, was 37, 22 and 5; her right one 83 at 4094 (49 to 55 at the most), was 46.
 change     4072-4188  Lindverne  left-arm   place front 0.13 comes 14 goes 12
-change     4072-4132  Lindverne  right-arm  place front 0.20 down 0.10 comes 14 goes 22
+change     4072-4132  Lindverne  right-arm  place front 0.20 comes 14 goes 22
+change     4068-4102  Lindverne  right-arm  place down 0.11 comes 9 goes 12
 # Eldreda in the same pose: 20 left and 31 right at 4136 to 4140, was 5 and 19. At 4154 to 4172 her right wrist is 5 before, was 12.
 change     4120-4158  Eldreda    left-arm   place front 0.14 comes 12 goes 12
 change     4120-4154  Eldreda    right-arm  place front 0.12 comes 11 goes 11
