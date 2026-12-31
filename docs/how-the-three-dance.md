@@ -37,6 +37,10 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 
 - To present somebody: palm up and open, towards her (1331 and 1971, both for Dracaene).
 - To open a hand at the audience: the middle of the palm faces the camera.
+- The L before a chorus: thumb and index finger out, the other three closed, the arm stretched straight at the audience, the head turned to them past the hand (2963 to 3036, and 3691 to 3756). All three arms go the same way: once up there, an arm keeps its direction and does not swing to her other side (Lindverne, 2952 to 3036; 3721), and it is down by 2968 and stays, instead of sinking through the hold (Eldreda).
+- A left hand at the waist is a loose fist on its side, the elbow out and back, as in the earlier viewer (3022, 3146, 3721); it does not hang beside the skirt or lie on the belly.
+- The finger gun beside the temple: index finger straight out to the side, the others closed (3661).
+- Where the wrists cross in Chorus 1 (3196 to 3213) the right forearm goes high over the left one with both palms upright, as in the earlier viewer, and no hand goes through the other. At 3208 to 3214 Lindverne's right wrist comes down over her left one and presses that hand low, its palm to the audience; her right arm lies long across the body, the hand flat past her left side, and rises from there over the head, as her dancer's. Around 3210 Eldreda's right hand goes on straight from her forearm.
 - Arms over the head: palms press outwards and up (1163, 1258). In the big heart the upper hands are a roof, palm down (1354 to 1470).
 - A forearm that leads over the head goes up and back beside the ear.
 - To press down: the hand is bent back at the wrist.
@@ -64,13 +68,14 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 ## Eyes and faces
 
 - Eyes go where the dancer looks, and not to the audience by habit. The check knows only which way her face is turned, so look at the picture for the eyes, and for up and down.
+- Before Chorus 1 all three nod in full, on one beat: head down (2915), up past the center (2928), settled at the center (2938), as if to say that the good part is about to begin.
 - Where two look at each other their eyes truly meet, close-ups will come: Eldreda and Lindverne at 365.
 - Faces change within a mood, one growing out of another, from the game's own faces. Blinks come about every three seconds.
 - Faces that the game shows only at special moments, such as photo mode, the story or an evade that came off, are welcome: they are fun (Chorus 1).
 - **Lips stay closed for Eldreda and Dracaene.** More feeling comes from eyes, brows and the corners of the mouth.
   - Eldreda: a small smile that comes and goes, a frown sooner than a grin.
   - Dracaene: large eyes, raised brows, a tiny mouth, or a smile with her eyes shut. Her little-girl act is done with the whole head: turned away and tipped under a slow blink, the eye staying on the audience, and then held.
-- Lindverne laughs with her mouth open, wide and alike on both sides, with round eyes or both shut in a smile. Half-shut eyes, a crooked mouth, a smirk in a laugh are not hers (2706, 3074), nor are "aah" and "oh" mouths.
+- Lindverne wears only the game's own whole faces, and the laugh, the bright look, the wink and the singing of the earlier viewer; no face is made up for her. The wide grin at 2928 is not hers, nor are half-shut eyes, a crooked mouth or a smirk in a laugh (2706, 3074); the laugh of the earlier viewer is a little higher at her left, and is liked so.
 - A chin goes up no further than in the animators' own dance, some 27 degrees, however far the dancer's does: from below, lids hang, brows slant, and the kindest smile becomes a sneer (Lindverne, 2706, went up to 66).
 
 ## What they wear
