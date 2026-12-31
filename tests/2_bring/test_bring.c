@@ -14,6 +14,8 @@ static int way_long = 28;                                    /* frames in which 
 static const double ELBOW_MORE = 17, ARM_IN_MOONLIT = 6;     /* degrees */
 static double aside = 0.05, up;                              /* m, as the stored figure is built, that they stand further aside, and that their hips are higher */
 
+static double hips_more;                                     /* degrees that their hips are turned further there, and with them all that hangs on them */
+
 /* ---- The clip ---- */
 
 static struct place hips_there(int who, int f) { struct place p = hips_are(who, f); p.x += aside; p.y += up; return p; }
@@ -22,6 +24,7 @@ static int they_move_there(int who, int moonlit, int b, int at, struct turn *own
     const int of = b >= OF_LEFT && b < SKIRT ? b - RIGHT : b;
     hips_go = hips_are;                                      /* a leg goes from where the hips are to where the foot is: both are moved aside alike, and what they are higher the knees give */
     int moves = they_move(who, moonlit, b, at, own);
+    if (of == ALL && hips_more != 0) *own = then(faces(hips_more), *own);
     hips_go = hips_there;
     if (up != 0 && of >= THIGH && of <= FOOT) {
         const int right = of != b, f = at + BEGINS;
@@ -257,6 +260,73 @@ static void a_leg_is_too_short_between(void)
     write_earlier(ELDREDA);
 }
 
+/* Hips and legs of the dance, and above them the clip. */
+#define HIPS_AND_LEGS " --leave Bip00?,Bip*Pelvis,Bip*Thigh,Bip*Calf,Bip*Foot,Bip*Toe0"
+static int is_below(int b) { const int of = b >= OF_LEFT && b < SKIRT ? b - RIGHT : b; return b == ALL || b == PELVIS || (of >= THIGH && of <= TOE); }
+
+static int legs_stay(const struct result *r, int who)
+{
+    static const int NUMBERS[] = { 3, 4 };
+    for (int b = ALL; b < BONES; b++) for (int f = 0; f < FRAMES && is_below(b); f++) {
+        for (uint32_t moves = 0; moves < 2; moves++) {
+            const float *was = track_at(&as_it_was.dances[who][0], moves, (uint32_t)b, f), *is = track_at(&r->dances[who][0], moves, (uint32_t)b, f);
+            if (was && memcmp(was, is, NUMBERS[moves] * sizeof *is)) { printf("  %s is another one in frame %d\n", built[b].name, f + BEGINS); return 0; }
+        }
+        if (memcmp(movement_at(&as_it_was.movements[who], b, f), movement_at(&r->movements[who], b, f), 7 * sizeof(float))) { printf("  %s is another one in the movement in frame %d\n", built[b].name, f + BEGINS); return 0; }
+    }
+    return 1;
+}
+
+/* By how many degrees a bone is turned in the room otherwise than in the clip, at most; hips: how much of what her hips are turned further is to be left in it. */
+static double off_the_clip(const struct result *r, int who, int outfit, int bone, double hips)
+{
+    double most = 0;
+    for (int f = FROM - 1 + way_long; f <= TO + 1 - way_long; f++) {
+        struct turn there = { 0, 0, 0, 1 };
+        now_who = who;
+        now_moonlit = outfit == 1;
+        dance_there(1);
+        for (int b = bone; b >= ALL; b = built[b].parent) there = then(turn_as_it_is(b, f - BEGINS), there);
+        dance_there(0);
+        there = then(faces(-hips_more * hips), there);
+        const struct posed now = at_frame(r, who, outfit, f);
+        const struct turn is = now.round[bone];
+        const float one[] = { (float)is.x, (float)is.y, (float)is.z, (float)is.w }, other[] = { (float)there.x, (float)there.y, (float)there.z, (float)there.w };
+        most = max(most, turned_apart(one, other));
+    }
+    return most;
+}
+
+static void the_chest_faces_the_room(void)
+{
+    static const double SAME = 0.1;                          /* degrees */
+    static const int CARRIED[] = { SPINE2, HEAD, FOREARM, HAND + RIGHT };
+    hips_more = 24;
+    write_earlier(DRACAENE);
+    write_earlier_movement(DRACAENE, BONES - ALL);
+    check(bring(CLIP WAYS HIPS_AND_LEGS " --chest-in-the-room" OF_WHOLE("Dracaene") " Two", "room") == 0, "the clip is brought above the hips alone");
+    struct result r = carried("room");
+    build_body(MADE_UP[DRACAENE].hips);
+    check(legs_stay(&r, DRACAENE), "hips and legs stay bit by bit");
+    check(body_is_sound(&r, DRACAENE), "and her body goes over without a jump");
+    for (int outfit = 0; outfit <= STORED; outfit++) {
+        int right = 1;
+        build_body(outfit == STORED ? "Bip001" : MADE_UP[DRACAENE].hips);
+        for (int i = 0; i < _countof(CARRIED); i++) right &= off_the_clip(&r, DRACAENE, outfit, CARRIED[i], 0) < SAME;
+        check(right, "chest, head and arms are turned in the room as in the clip");
+        check(off_the_clip(&r, DRACAENE, outfit, SPINE, 2. / 3) < SAME && off_the_clip(&r, DRACAENE, outfit, SPINE1, 1. / 3) < SAME, "each joint of her back takes up a third of what her hips do otherwise");
+    }
+    free_result(&r);
+    check(bring(CLIP WAYS HIPS_AND_LEGS OF_WHOLE("Dracaene") " Two", "hips") == 0, "it is brought without that word too");
+    r = carried("hips");
+    build_body(MADE_UP[DRACAENE].hips);
+    check(off_the_clip(&r, DRACAENE, 0, SPINE2, 1) < SAME, "without it the chest goes along with her hips");
+    free_result(&r);
+    hips_more = 0;
+    write_earlier(DRACAENE);
+    write_earlier_movement(DRACAENE, BONES - ALL);
+}
+
 static void what_does_not_fit(void)
 {
     static const char HERS[] = CLIP WAYS LEAVES OF_WHOLE("Eldreda");
@@ -305,6 +375,7 @@ int main(void)
     for (int who = 0; who < THREE; who++) { write_earlier(who); write_earlier_movement(who, BONES - ALL); write_earlier_movement(who, BONES - ALL - 1); }
     it_is_brought();
     a_leg_is_too_short_between();
+    the_chest_faces_the_room();
     what_does_not_fit();
     printf("%d passed, %d failed\n", passed, failed);
     return failed != 0;

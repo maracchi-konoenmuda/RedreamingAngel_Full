@@ -19,10 +19,11 @@ struct brought {
     const struct leaves *leaves;
     struct small_bones *small_ones;
     struct moves was, to, goes;                   /* from the frame before these to the one behind them */
+    bool *is_set;                                 /* of each bone: its turn is worked out for this body, and is not the clip's own; NULL if that is so of none */
     int left;                                     /* how many of the things that move her stay */
 };
 
-/* like: whose names are used, so that the same bone is called the same with all. Refused if the clip is of other bones, or moves others than the dance does, or has not all of these frames. */
-bool brought_begin(struct brought *b, const struct character *her, struct dance *dance, const struct earlier *from, const struct skeleton *like, struct frames of, int earlier, const struct leaves *leaves, char why[REASON_ROOM]);
+/* like: whose names are used, so that the same bone is called the same with all. in_the_room: her chest is turned in the room as in the clip, whatever her hips do. Refused if the clip is of other bones, or moves others than the dance does, or has not all of these frames. */
+bool brought_begin(struct brought *b, const struct character *her, struct dance *dance, const struct earlier *from, const struct skeleton *like, struct frames of, int earlier, const struct leaves *leaves, bool in_the_room, char why[REASON_ROOM]);
 void brought_lead(struct brought *b, const struct way *way, struct way_told told[SIDES]);
 void brought_store(const struct brought *b, const struct way *way, struct tracks *tracks);    /* once all of her outfits are led, as one borrows from the other */

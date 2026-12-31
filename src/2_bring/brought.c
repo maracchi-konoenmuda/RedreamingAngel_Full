@@ -5,6 +5,7 @@
  *
  * Where all of the clip is there its keys are taken bit by bit. The shapes of her face are never taken: those come from the text of faces. */
 #include "brought.h"
+#include "in_the_room.h"
 #include "memory.h"
 #include <windows.h>
 #include <math.h>
@@ -69,10 +70,11 @@ static bool moves_the_same(const struct brought *b, char *why)
     return true;
 }
 
-bool brought_begin(struct brought *b, const struct character *her, struct dance *dance, const struct earlier *from, const struct skeleton *like, struct frames of, int earlier, const struct leaves *leaves, char why[REASON_ROOM])
+bool brought_begin(struct brought *b, const struct character *her, struct dance *dance, const struct earlier *from, const struct skeleton *like, struct frames of, int earlier, const struct leaves *leaves, bool in_the_room, char why[REASON_ROOM])
 {
     const struct clip *clip = &from->her.clips[from->dance];
     const int count = of.last - of.first + 3;     /* with one on either side */
+    struct moves clips_own;
     *b = (struct brought){ .dance = dance, .clip = clip, .of = of, .earlier = earlier, .leaves = leaves };
     if (!has_same_bones(her, &from->her, why)) return false;
     if (clip->rate != dance->clip.rate) return refuse(why, "clip %s has %g frames a second, and the dance %g.", from->clips[from->dance].head->name, clip->rate, dance->clip.rate);
@@ -81,10 +83,16 @@ bool brought_begin(struct brought *b, const struct character *her, struct dance 
     body_take(&b->her, of.first - 1, count, &b->was);
     body_take(&b->theirs, of.first - 1 - earlier, count, &b->to);
     moves_copy(&b->was, 0, count, &b->goes);
+    if (in_the_room) moves_copy(&b->to, 0, count, &clips_own);
     for (int i = 0; i < b->was.bones; i++) {      /* what stays goes over into itself */
         if (!leaves_it(leaves, her->bones[i].name)) continue;
         if (b->was.places[i]) memcpy(moves_place(&b->to, &b->her.s, i), b->was.places[i], count * sizeof **b->was.places);
         if (b->was.turns[i]) memcpy(moves_turn(&b->to, &b->her.s, i), b->was.turns[i], count * sizeof **b->was.turns);
+    }
+    if (in_the_room) {
+        b->is_set = room_for(b->was.bones, sizeof *b->is_set);
+        chest_in_the_room(&b->her.s, &clips_own, &b->to, b->is_set);
+        moves_free(&clips_own);
     }
     for (uint32_t i = dance->clip.borrowed; i < dance->clip.track_count; i++) if (is_of_her_pose(&dance->clip.tracks[i])) b->left += leaves_it(leaves, her->bones[dance->clip.tracks[i].head.target].name);
     return true;
@@ -102,7 +110,7 @@ static void key_now(const struct brought *b, const struct way *way, const struct
     const int nth = f - b->of.first + 1, bone = (int)was->head.target;
     const float *theirs = key_at(clip, f - b->earlier), *hers = key_at(was, f);
     memcpy(key, theirs, track_numbers(was->head.moves) * sizeof *key);
-    if (way->share[nth] == 1) return;
+    if (way->share[nth] == 1 && !(b->is_set && b->is_set[bone] && was->head.moves == TRACK_TURN)) return;
     if (was->head.moves == TRACK_TURN) {
         const struct quat q = near_to(b->goes.turns[bone][nth], (struct quat){ hers[0], hers[1], hers[2], hers[3] });
         key[0] = (float)q.x, key[1] = (float)q.y, key[2] = (float)q.z, key[3] = (float)q.w;

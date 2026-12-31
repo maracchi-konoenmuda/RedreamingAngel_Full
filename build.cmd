@@ -99,8 +99,8 @@ rem Carrying over, changing, giving weight, clearing, swinging, joining, the che
 cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\carry.pdb /Febuild\tools\carry.exe src\2_carry\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO /PDB:build\obj\carry.exe.pdb || exit /b 1
 
-rem What is brought from a clip made elsewhere: the earlier project's files are read by the code that took them apart, and bodies and feet are seen as the changes see them.
-cl %FLAGS% /openmp /Isrc\shared /Isrc\0_separate /Isrc\2_change /Fobuild\obj\ /Fdbuild\obj\bring.pdb /Febuild\tools\bring.exe src\2_bring\*.c src\0_separate\earlier.c src\2_change\body.c src\2_change\small_bones.c src\2_change\feet.c src\shared\*.c ^
+rem What is brought from a clip made elsewhere: the earlier project's files are read by the code that took them apart, the figure of the stored movement by that of 2_carry, and bodies and feet are seen as the changes see them.
+cl %FLAGS% /openmp /Isrc\shared /Isrc\0_separate /Isrc\2_change /Isrc\2_carry /Fobuild\obj\ /Fdbuild\obj\bring.pdb /Febuild\tools\bring.exe src\2_bring\*.c src\0_separate\earlier.c src\2_carry\stored.c src\2_change\body.c src\2_change\small_bones.c src\2_change\feet.c src\shared\*.c ^
    /link /INCREMENTAL:NO /PDB:build\obj\bring.exe.pdb || exit /b 1
 
 cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\change.pdb /Febuild\tools\change.exe src\2_change\*.c src\shared\*.c ^
