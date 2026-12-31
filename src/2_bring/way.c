@@ -50,6 +50,18 @@ static void see_feet(const struct way *w, const struct skeleton *s, const struct
     posed_end(&p);
 }
 
+/* A foot that is far from the floor in both all the way needs no step: it goes over evenly, as all of her does. */
+static void in_the_air(const struct way *w, double ball_stands, const struct foot_way *was, const struct foot_way *would, const struct foot_way *evenly, struct foot_way *goes)
+{
+    static const double FAR_UP = 0.1;                /* m, of the ball of the foot */
+    const struct frames ways[] = { { 1, w->comes }, { w->count - 1 - w->goes, w->count - 2 } };
+    for (int way = 0; way < _countof(ways); way++) {
+        double lowest = INFINITY;
+        for (int f = ways[way].first; f <= ways[way].last; f++) lowest = fmin(lowest, fmin(was->ball[f].y, would->ball[f].y));
+        for (int f = ways[way].first; lowest > ball_stands + FAR_UP && f <= ways[way].last; f++) { goes->ankle[f] = evenly->ankle[f]; goes->turn[f] = evenly->turn[f]; }
+    }
+}
+
 /* Bends a leg for where its foot is, with the small bones round its joints. Gives back by how much it is too short, m. */
 static double put_leg(const struct skeleton *s, const struct small_bones *small_ones, int side, const struct foot_way *to, int f, struct posed *p, struct quat *turns, struct moves *goes)
 {
@@ -124,7 +136,7 @@ static double *comes_down(const struct way *w, const struct skeleton *s, const s
 void way_lead(const struct way *w, const struct body *her, const struct small_bones *small_ones, const struct moves *was, const struct moves *to, struct moves *goes, struct way_told told[SIDES])
 {
     const struct skeleton *s = &her->s;
-    struct foot_way were[SIDES], would[SIDES], feet[SIDES];
+    struct foot_way were[SIDES], would[SIDES], evenly[SIDES], feet[SIDES];
     struct quat *turns = room_for(s->count, sizeof *turns);
     bool *taken = room_for(w->count, sizeof *taken);
     struct posed p;
@@ -134,10 +146,12 @@ void way_lead(const struct way *w, const struct body *her, const struct small_bo
     }
     see_feet(w, s, was, were);
     see_feet(w, s, to, would);
+    see_feet(w, s, goes, evenly);
     for (int side = 0; side < SIDES; side++) {
         const struct footing of = { .count = w->count, .leg = s->leg, .ball_stands = s->at[s->is[on_side(TOE, side)]].y, .share = w->share, .whole = { w->comes, w->count - 1 - w->goes }, .feet = FEET_GO_OVER };
         foot_way_begin(&feet[side], w->count);
         told[side] = (struct way_told){ .steps = foot_goes(&of, &were[side], &would[side], taken, &feet[side]).steps };
+        in_the_air(w, of.ball_stands, &were[side], &would[side], &evenly[side], &feet[side]);
     }
     double *lower = comes_down(w, s, was, to, goes, feet);
     posed_begin(&p, s);
@@ -150,7 +164,7 @@ void way_lead(const struct way *w, const struct body *her, const struct small_bo
         for (int side = 0; side < SIDES; side++) told[side].short_by = fmax(told[side].short_by, put_leg(s, small_ones, side, &feet[side], f, &p, turns, goes));
     }
     posed_end(&p);
-    for (int side = 0; side < SIDES; side++) { foot_way_end(&were[side]); foot_way_end(&would[side]); foot_way_end(&feet[side]); }
+    for (int side = 0; side < SIDES; side++) { foot_way_end(&were[side]); foot_way_end(&would[side]); foot_way_end(&evenly[side]); foot_way_end(&feet[side]); }
     free(lower);
     free(turns);
     free(taken);
