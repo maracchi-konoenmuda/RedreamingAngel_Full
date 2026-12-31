@@ -37,6 +37,7 @@ The song, the video and the characters are private and not in this repository. W
 | C | shows the clothes in the colors that the game has; again, and they are the cleaned ones. It does something only if the dance's text names a folder of cleaned colors |
 | F5 | hides the rehearsal video, so that the dance fills the window; again, and it is back |
 | F8 | shows the ray-traced stage, a concert hall; again, and the plain floor is back. Song, moment, speed, repeated section and camera go on |
+| F9 | has NVIDIA DLSS clean the ray-traced stage: fast; again, and fine; again, and it is our own cleaning. Only in a viewer that was built with [NVIDIA's kit](#the-ray-traced-stage) |
 | F12 | saves a screenshot of what is seen as a `.png` |
 | F1 | shows the list of all keys and mouse moves, and hides it |
 | click on the timeline, or drag along it | goes to that moment; the song is silent while you drag |
@@ -64,6 +65,10 @@ F8 shows a concert hall in place of the plain floor: screens, strips of light, b
 Its picture is grainy at first, and becomes clean by itself while nothing in it changes; when the camera moves it begins anew. The first F8 reads its files, which takes a second or two; the dance goes on meanwhile.
 
 It takes an NVIDIA RTX card. Without one, with a file missing or damaged, or while the variable `WITHOUT_CARD` is set, F8 says why there is no ray-traced stage, and the plain floor stays. The dance's text names the picture on its big screen, by the word `big-screen`.
+
+While the dance goes on, our own cleaning takes the grain out. F9 has NVIDIA DLSS do it instead (Ray Reconstruction): a smaller picture is drawn, and a large one made of it and of those before. That is sharper where the camera moves, and leaves the graphics card more time. At every start it is our own cleaning; and while nothing moves, too.
+
+NVIDIA DLSS is not part of this repo, and never comes into it; the viewer does without it. To have F9, load NVIDIA's kit (github.com/NVIDIA/DLSS, version 310.9.16; read its license first) into a folder outside the repo, name that folder in the variable `DLSS_KIT`, and run `.\build.cmd`. Whenever F9 starts DLSS, NVIDIA's driver looks online for newer versions of it, which the viewer cannot prevent; before the first F9 nothing of it is started.
 
 ## Saving a film
 

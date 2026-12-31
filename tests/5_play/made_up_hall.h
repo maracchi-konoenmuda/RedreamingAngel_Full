@@ -48,7 +48,7 @@ static void hall_write(const wchar_t *data, const wchar_t *name, const struct ha
     write_file(data, path, f->text, f->used);
 }
 
-/* A .png whose bytes are stored as they are. colors: of its left upper, right upper, left lower and right lower quarter. */
+/* A .png whose bytes are stored as they are. */
 enum { PNG_ROOM = 1 << 16 };
 struct png { uint8_t bytes[PNG_ROOM + 256]; size_t size; };
 static void png_number(uint8_t *to, uint32_t n) { for (int i = 0; i < 4; i++) to[i] = (uint8_t)(n >> (24 - 8 * i)); }
@@ -59,7 +59,7 @@ static void png_piece(struct png *p, const uint8_t *named, size_t size)    /* na
     png_number(p->bytes + p->size + 4 + size, made_up_checksum(named, size));
     p->size += size + 8;
 }
-static void hall_picture(const wchar_t *data, const wchar_t *name, int wide, int high, const uint8_t colors[4][4])
+static void hall_picture_of(const wchar_t *data, const wchar_t *name, int wide, int high, const uint8_t (*pixels)[4])
 {
     static struct png p;
     static uint8_t packed[PNG_ROOM + 64] = { 'I', 'D', 'A', 'T', 0x78, 1, 1 };
@@ -72,7 +72,8 @@ static void hall_picture(const wchar_t *data, const wchar_t *name, int wide, int
     *to++ = (uint8_t)size; *to++ = (uint8_t)(size >> 8); *to++ = (uint8_t)~size; *to++ = (uint8_t)(~size >> 8);
     for (int y = 0; y < high; y++) {
         *to++ = 0;
-        for (int x = 0; x < wide; x++, to += 4) memcpy(to, colors[(y >= high / 2) * 2 + (x >= wide / 2)], 4);
+        memcpy(to, pixels[y * wide], (size_t)wide * 4);
+        to += wide * 4;
     }
     for (int i = 0; i < size; i++) { a = (a + to[i - size]) % 65521; b = (b + a) % 65521; }
     png_number(to, b << 16 | a);
@@ -84,6 +85,13 @@ static void hall_picture(const wchar_t *data, const wchar_t *name, int wide, int
     wchar_t path[MAX_PATH];
     swprintf_s(path, MAX_PATH, HALL L"\\%s", name);
     write_file(data, path, p.bytes, p.size);
+}
+/* colors: of its left upper, right upper, left lower and right lower quarter. */
+static void hall_picture(const wchar_t *data, const wchar_t *name, int wide, int high, const uint8_t colors[4][4])
+{
+    static uint8_t pixels[PNG_ROOM / 4][4];
+    for (int i = 0; i < min(wide * high, PNG_ROOM / 4); i++) memcpy(pixels[i], colors[(i / wide >= high / 2) * 2 + (i % wide >= wide / 2)], 4);
+    hall_picture_of(data, name, wide, high, pixels);
 }
 static void hall_plain(const wchar_t *data, const wchar_t *name, uint8_t red, uint8_t green, uint8_t blue)
 {

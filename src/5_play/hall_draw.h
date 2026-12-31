@@ -4,6 +4,7 @@
  * Test:   tests/5_play/test_hall.c */
 #pragma once
 #include "areas.h"
+#include "gpu_dlss.h"
 #include "hall_crowd.h"
 #include "hall_dancers.h"
 #include "hall_set.h"
@@ -16,3 +17,8 @@ void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, con
 void hall_draw_anew(void);                 /* the next picture begins with nothing of those before */
 void hall_draw_for_film(bool is);          /* so many samples for each picture as a film has time for, or as the window has */
 unsigned hall_draw_samples(void);          /* that each pixel of the last picture has of its own, without those of the pictures before that it builds on */
+
+/* From the next picture on that does not rest; at rest it is always our own gathering. If that way fails, our own cleaning goes on, and hall_draw_why_no_dlss says why. */
+void hall_draw_clean_by(enum dlss_way way);
+enum dlss_way hall_draw_cleaned_by(void);
+const char *hall_draw_why_no_dlss(void);   /* empty: nothing went wrong */
