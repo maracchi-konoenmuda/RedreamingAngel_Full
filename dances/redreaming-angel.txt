@@ -3593,9 +3593,11 @@ change     2961-3044  Dracaene   hips       place up 0.04 comes 16 goes 14
 # The wrists cross as in the earlier viewer (3196 to 3213): that is Kei's own arms. Lindverne's right wrist comes down over her left one and presses it low (3208 to 3214), as the owner asked.
 change     3186-3228  Lindverne  left-arm   turn 10 left comes 16 goes 14
 change     3184-3248  Lindverne  right-arm  through 20_chorus_1/tables/crossing-Lindverne-right.txt comes 10 goes 14
-# Kei turns hips and chest together there, by up to 45 degrees; the dancers' hips stay to the front, and Eldreda's back would bend by 33 degrees between the two. So her chest turns less, and her face stays where it looked.
-change     3160-3202  Eldreda    chest      turn 15 up comes 14 goes 16
-change     3160-3202  Eldreda    head       turn -12 up comes 14 goes 16
+# Kei turns hips and chest together there, by up to 45 degrees; the dancers' hips stay to the front, and Eldreda's back would bend by 33 degrees between the two. So her chest turns less, to the one side and back to the other, and her face stays where it looked; her long hair swings less for it.
+change     3160-3202  Eldreda    chest      turn -20 up comes 14 goes 16
+change     3160-3202  Eldreda    head       turn 16 up comes 14 goes 16
+change     3190-3222  Eldreda    chest      turn 12 up comes 13 goes 14
+change     3190-3222  Eldreda    head       turn -10 up comes 13 goes 14
 # The arm that goes over the head passed through crown, horns and hair ornaments at 3216 to 3239, by up to 3 cm: it goes over them, a little further out. At 3154 to 3158 Dracaene's hand passes before her hair ornament.
 change     3204-3248  Eldreda    right-arm  turn -9 front comes 14 goes 14
 change     3200-3246  Dracaene   right-arm  turn -10 front comes 14 goes 14
@@ -3683,8 +3685,10 @@ change     3616-3698  Dracaene   right-hand fingers gun37 comes 17 goes 14
 # All three arms go straight at the audience in the L, and the left one is at the waist, as in bar 33 and in the earlier viewer (3721): Kei's own. Only the fist is shut.
 change     3668-3770  all        left-hand  fingers waist33 comes 24 goes 22
 # The wrists cross again: the same as at 3160 to 3296, 738 frames later. The hand goes over the crown and the horns (3953 to 3974), and before Dracaene's hair ornament (3893 to 3897).
-change     3898-3940  Eldreda    chest      turn 14 up comes 14 goes 16
-change     3898-3940  Eldreda    head       turn -11 up comes 14 goes 16
+change     3898-3940  Eldreda    chest      turn -18 up comes 14 goes 16
+change     3898-3940  Eldreda    head       turn 14 up comes 14 goes 16
+change     3928-3960  Eldreda    chest      turn 12 up comes 13 goes 14
+change     3928-3960  Eldreda    head       turn -10 up comes 13 goes 14
 change     3942-3986  Eldreda    right-arm  turn -9 front comes 14 goes 14
 change     3938-3990  Lindverne  right-arm  turn -22 front comes 16 goes 16
 change     3938-3990  Lindverne  right-arm  turn -7 left comes 16 goes 16
