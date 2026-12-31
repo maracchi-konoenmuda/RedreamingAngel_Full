@@ -1,4 +1,4 @@
-/* test_hall_memory_shown.c: has the graphics card run out of memory while the ray-traced stage is shown and the window grows, and looks whether the plain floor goes on.
+/* test_hall_memory_shown.c: has the graphics card run out of memory while the ray-traced stage is shown and the window grows, and looks whether the plain floor goes on; and does for every second thing that the stage asks for what test_hall_memory.c does for the others.
  * In:     build/RedreamingAngel.exe
  * Out:    what was wrong; ends with 1 if anything was. Where no card traces rays, a line says that it was left out */
 #include "hidden_viewer.h"
@@ -44,6 +44,7 @@ int main(void)
         printf("Left out: no graphics card here traces rays.\n");
         return finish();
     }
+    until_it_is_there("hall-memory-odd", data, 1);
     while_it_is_shown(data);
     return finish();
 }
