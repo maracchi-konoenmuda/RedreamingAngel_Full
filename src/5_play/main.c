@@ -93,7 +93,7 @@ static void draw_writing(ID3D12GraphicsCommandList *list, struct window_size win
 {
     axes_draw(list, controls_camera(), window);
     if (!corner && keys_shown() && !shutter_notice()) keys_draw(list, window, timeline_top(window));
-    timeline_draw(list, window, (struct timeline_now){ song_at(), dance_speed()->name, dance_repeats(), controls_mouse() });
+    timeline_draw(list, window, (struct timeline_now){ song_at(), dance_speed()->name, dance_repeats(), controls_mouse(), controls_camera()->lens });
     /* All of these begin in the same corner; one at a time can be read. */
     if (corner) words_draw(corner, list, window.width, window.height);
     else if (!keys_shown() && !shutter_notice()) words_draw(&faults, list, window.width, window.height);
@@ -165,7 +165,7 @@ static void write_down(HWND window, double moment)
     report_line("moment %.4f", moment);
     if (script_in_real_time()) report_line("clock %.4f", times_now());
     report_line("camera eye %.4f %.4f %.4f target %.4f %.4f %.4f view %.4f", v.eye[0], v.eye[1], v.eye[2],
-                target[0], target[1], target[2], camera_degrees(areas_picture_in(window_size_of(window))));
+                target[0], target[1], target[2], camera_degrees(controls_camera(), areas_picture_in(window_size_of(window))));
     wchar_t title[TEXT_ROOM];
     char in_utf8[3 * TEXT_ROOM];    /* a letter of 16 bits takes at most 3 bytes */
     GetWindowTextW(window, title, _countof(title));

@@ -70,7 +70,7 @@ void sheet_draw(struct window_size window, const struct dance_text *text, struct
         there[who] = worn[who];
         so[who] = &placed[who];
     }
-    const struct camera from = { .target = { 0, SHEET_HIGH / 2 - SHEET_FLOOR, 0 }, .distance = AWAY, .narrower = 2 * camera_half_height() * AWAY / SHEET_HIGH, .nothing_before = NOTHING_BEFORE };
+    const struct camera from = { .target = { 0, SHEET_HIGH / 2 - SHEET_FLOOR, 0 }, .distance = AWAY, .lens = camera_lens_for(SHEET_HIGH, AWAY), .nothing_before = NOTHING_BEFORE };
     picture_draw(&(struct picture){
         .window = window, .areas = { .dance = { 0, 0, window.width, window.height } }, .camera = &from, .dancers = text->dancer_count, .figures = there, .poses = so, .dents = dents, .only_dancers = true,
     });

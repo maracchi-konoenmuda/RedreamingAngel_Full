@@ -77,7 +77,7 @@ Hair, capes, skirts and what dangles swing while she is driven, and while she st
 
 ## The timeline
 
-It shows bar numbers, the sections drawn to length, and a marker at the current moment; the current section is lit. Its upper line tells bar, beat, frame, time, speed, whether the section is repeated, and the section. A name that is too long for its section is shortened; put the mouse over it to see it whole.
+It shows bar numbers, the sections drawn to length, and a marker at the current moment; the current section is lit. Its upper line tells bar, beat, frame, time, the camera's lens, speed, whether the section is repeated, and the section. A name that is too long for its section is shortened; put the mouse over it to see it whole.
 
 The row below the sections shows what is accepted:
 
@@ -191,13 +191,17 @@ shows the moves of that section as one matrix, a row for each: its frames and ke
 | drag with the left button | turns round the point it looks at |
 | drag with the right button | moves sideways, up and down |
 | wheel | comes closer or goes away |
+| `[` and `]` | gets a shorter or a longer lens, by 1 mm; held down, on and on |
+| Ctrl and wheel | the same in larger steps, from 14 to 200 mm |
 | arrow keys | goes forwards, back, left and right, level with the floor |
 | Page Up, Page Down | goes up and down |
-| Home | goes back to where it began |
+| Home | goes back to where it began, and to its lens of 45 mm |
+
+With another lens the camera goes back or closer by itself, so that what it looks at stays as large: a short lens shows much depth between front and back, a long one little. The timeline's upper line tells the lens.
 
 The front edge lies 2 m before the center, the back wall 3.5 m behind it, and both sides 3 m from it: outside of all that the three reach in the rough cut. While H hides the timeline, the mouse turns the camera there too.
 
-A screenshot goes into the folder `screenshots\`, beside `data\`, which git never takes. Its name tells dance, time and section, and none is ever written over. In its corner stand time, frame, section, bar, beat, where the camera is and what it looks at; after H there is no writing in it at all. The window says for a moment where it was saved, or why it could not be.
+A screenshot goes into the folder `screenshots\`, beside `data\`, which git never takes. Its name tells dance, time and section, and none is ever written over. In its corner stand time, frame, section, bar, beat, where the camera is, what it looks at and its lens; after H there is no writing in it at all. The window says for a moment where it was saved, or why it could not be.
 
 ## Where everything lies
 

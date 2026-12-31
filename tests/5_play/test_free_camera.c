@@ -76,5 +76,38 @@ int main(void)
     double smaller = 720 / (2 * tan(above.view * 3.14159265358979 / 360) * (above.eye[1] - above.target[1]));
     check(fabs(smaller - metre / 2) < 0.002 * metre, "beside the video the stage is half as large");
     check(near_to(slid.eye[0], above.eye[0] + 100 / smaller) && near_to(slid.eye[2], above.eye[2] - 50 / smaller), "and still follows the mouse");
+
+    /* The lens: 24 mm of picture are the view's height. What the camera looks at stays as large. */
+    with_video = 0;
+    show("camera-lens", data, "0 write\n0 picture before\n0 key ]\n1 write\n1 press Ctrl\n1 wheel 100\n1.05 write\n3 write\n3 picture long\n3 wheel -100\n5 write\n5 picture short\n"
+                              "5 release Ctrl\n5 wheel 2\n5 write\n5 key [\n6 write\n6 key Home\n6 write\n6 picture back\n");
+    enum { STARTED, ONE_LONGER, ON_ITS_WAY, LONGEST, SHORTEST, BY_WHEEL, TOO_SHORT, HOME, WRITTEN };
+    double lens[WRITTEN], high[WRITTEN];
+    struct seen_camera seen[WRITTEN];
+    for (int i = 0; i < WRITTEN; i++) {
+        seen[i] = camera_written(i);
+        const double half = tan(seen[i].view * 3.14159265358979 / 360);
+        lens[i] = 12 / half;
+        high[i] = 2 * half * apart(seen[i].eye, seen[i].target);
+    }
+    printf("      lenses of %.2f, %.2f, %.2f, %.2f and %.2f mm\n", lens[STARTED], lens[ONE_LONGER], lens[ON_ITS_WAY], lens[LONGEST], lens[SHORTEST]);
+    check(fabs(lens[STARTED] - 45) < 0.01, "it begins with a lens of 45 mm");
+    check(fabs(lens[ONE_LONGER] - 46) < 0.01, "] makes it 1 mm longer");
+    check(lens[ON_ITS_WAY] > 47 && lens[ON_ITS_WAY] < 199, "it glides to another lens and does not jump");
+    check(fabs(lens[LONGEST] - 200) < 0.05 && fabs(lens[SHORTEST] - 14) < 0.01, "Ctrl and the wheel go from 14 to 200 mm and no further");
+    int as_large = 0, same_way = 0;
+    for (int i = ONE_LONGER; i <= SHORTEST; i++) {
+        as_large += fabs(high[i] / high[STARTED] - 1) < 0.001;
+        same_way += apart(seen[i].target, seen[STARTED].target) == 0
+                    && fabs(seen[i].eye[2] / (seen[i].eye[1] - 1) / (seen[STARTED].eye[2] / (seen[STARTED].eye[1] - 1)) - 1) < 0.001;
+    }
+    check(as_large == SHORTEST, "with every lens what it looks at is as large");
+    check(same_way == SHORTEST, "and is seen from the same side");
+    check(fabs(lens[BY_WHEEL] - 14) < 0.01 && high[BY_WHEEL] < 0.9 * high[SHORTEST], "without Ctrl the wheel comes closer and leaves the lens");
+    check(fabs(lens[TOO_SHORT] - 14) < 0.01, "[ does not go below the shortest");
+    struct picture first = open_picture("before"), by_long = open_picture("long"), by_short = open_picture("short"), again = open_picture("back");
+    check(!same_picture(&first, &by_long) && !same_picture(&first, &by_short) && !same_picture(&by_long, &by_short), "the lens is seen in the picture");
+    check(apart(seen[HOME].eye, seen[STARTED].eye) == 0 && seen[HOME].view == seen[STARTED].view, "Home brings back the first lens");
+    check(same_picture(&first, &again), "and the first picture");
     return finish();
 }

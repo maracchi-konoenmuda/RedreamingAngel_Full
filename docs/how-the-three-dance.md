@@ -83,7 +83,7 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 
 ## How it is seen
 
-- The review room's camera has a lens of 45 mm (31 December 2026, after 85 was tried), and stands so far back that the three are as large as before.
+- The review room's camera has a lens of 45 mm (31 December 2026, after 85 was tried), and stands so far back that the three are as large as before. The owner changes it live, from 14 to 200 mm.
 
 ## When the owner gives a picture
 
