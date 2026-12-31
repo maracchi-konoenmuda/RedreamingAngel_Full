@@ -33,7 +33,7 @@ How to get the same moment and the same camera in both viewers, to compare look 
 
 ## The same camera
 
-Both see 35 degrees from top to bottom, ours once F5 has hidden the video: `camera` then ends with `view 35.0`. Use a square picture, and cut it afterwards.
+The earlier one sees 35 degrees from top to bottom. Ours saw as much until 31 December 2026; since then it has the owner's lens of 85 mm, 16.1 degrees, and stands farther away. A picture of the same moment can have her as large in both, but not the same perspective. To compare them point by point, build ours in a worktree of its own with `CAMERA_VIEW_DEGREES` at 35 and `STANDS_BACK` at 8 in `src/5_play/camera.c`: with F5 `camera` then ends with `view 35.0`. That build is for the comparison only. Use a square picture, and cut it afterwards.
 
 - **Ours** follows from `src/5_play/camera.c`: 0.005 rad a pixel, 0.9 a notch of the wheel. `wheel` takes whole notches only, so set ours first and bring the other to it.
 - **Earlier:** after F6 the camera glides to its place. Set it 1.8 s later or more; after that it stays there, so one run can take many moments. In a square picture it then stands 7.46 m from the point (0, 0.95, -0.5), 4 degrees above it.

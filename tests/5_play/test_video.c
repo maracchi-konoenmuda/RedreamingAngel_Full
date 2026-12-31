@@ -493,7 +493,7 @@ static void has_its_colors(const wchar_t *data)
 /* The dance has the right half; its camera sees as much sideways as in a 16:9 picture of that width. */
 static void dances_in_the_right_half(const wchar_t *data)
 {
-    static const struct { int width, height; double high; } SIZES[] = { { 1280, 720, 360 }, { 800, 1400, 225 }, { 1600, 300, 300 } };    /* high: what the 35 degrees reach over */
+    static const struct { int width, height; double high; } SIZES[] = { { 1280, 720, 360 }, { 800, 1400, 225 }, { 1600, 300, 300 } };    /* high: what the lens reaches over */
     write_character(data, ELDREDA, 1, NO_FAULT);
     for (int i = 0; i < _countof(SIZES); i++) {
         char lines[256];
@@ -501,7 +501,7 @@ static void dances_in_the_right_half(const wchar_t *data)
         show("video-dance", data, lines);
         struct picture p = open_picture("dances"), half = right_half(&p);
         struct seen_camera c = camera_written(0);
-        double view = 2 * atan(tan(35 * 3.14159265358979 / 360) * p.height / SIZES[i].high) * 180 / 3.14159265358979;
+        double view = 2 * atan(tan(16.0755 * 3.14159265358979 / 360) * p.height / SIZES[i].high) * 180 / 3.14159265358979;
         check(near_to(c.view, view, 0.051), "the view that is written reaches over the whole height");
         c.view = view;
         double x = hips_x(ELDREDA, 1.5), z = hips_z(ELDREDA, 1.5) + 0.1;
