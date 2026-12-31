@@ -17,9 +17,9 @@ Three promises are checked, each as "every bit the same", never as "close enough
 
 ## 1. Does your change touch it?
 
-What is checked was last seen to fit the code at commit `3c604f9`. From the project's folder, in Git Bash:
+What is checked was last seen to fit the code at commit `d1923f8`. From the project's folder, in Git Bash:
 
-    git diff --stat 3c604f9 -- src/shared src/card/block.cu src/card/kept_room.h src/2_change src/2_weigh src/2_wish src/6_same src/9_into_code build.cmd tests/dense
+    git diff --stat d1923f8 -- src/shared src/card/block.cu src/card/kept_room.h src/2_change src/2_weigh src/2_wish src/6_same src/9_into_code build.cmd tests/dense
 
 Nothing of the lists below in it: your change does not touch the verified code. What others changed since that commit shows up too; if they did not bring this file up to date, step 4 is still to be done for it.
 
@@ -63,8 +63,7 @@ First see whether it fails without your change: put that into a commit of its ow
 | `the card and C give the same bytes` fails | A real fault in `bone.h`, `block_frame.h`, `both_ways.h` or `CARD` in `build.cmd` |
 | `test_any_words`: `the compiler takes every call`, `every wish becomes a call` | Look at the line that is named, in `build/tests/any_words/`. If `src/2_change/README.md` lets a dance say that: a real fault. If not, a rule in `test_any_words.c` makes up what nobody may say: mend the rule |
 | `test_any_words`: text and code differ | A real fault, but for how a thing is spelled: words that are no number are compared letter by letter, so `+57.2.5` is not `57.2.5` there. The rules make up no such ones |
-| `numbers that are another by their last bit are found` fails | The comparison in `src/9_into_code` has become blind, or a rule says something twice, of which only the last counts |
-| `KNOWN FAULT ... if this is mended` | Good news: see `known_faults` in `test_any_words.c`, and the list below |
+| `numbers that are another by their last bit are found`, or `one number that is another ... is found`, fails | The comparison in `src/9_into_code` has become blind; or a rule says something twice, of which only the last counts; or the number is kept in another unit, in which two neighbours are one, as degrees in radians: that rule takes `{g:...}` |
 | `WHAT WAS ACCEPTED IS ANOTHER NOW` | A real fault, unless the owner opened these frames: then `open_again(frames(...))` has to stand in the accepted dance first |
 
 Say what you found as steps that somebody else can follow: the commit, the command, the seed, the bone and the frame. **Never widen a bound, leave a file out of the comparison or take a line away so that it passes.**
@@ -75,6 +74,7 @@ Say what you found as steps that somebody else can follow: the commit, the comma
 - **A new word in the master file or the faces:** a way in `OF_DANCES` or `OF_FACES` there.
 - **Words that are called otherwise:** `test_text_and_code.sh` compiles the first code that the dance ever was, `FIRST_CODE`. Its first lines say what to do.
 - **Another file that works bones out:** name it in step 1.
+- **A call that the compiler is to refuse:** a line in `WRONG` of `the_compiler_refuses`, in `test_dance_code.c` or, for `the_dance.c`, in `test_whole_dance.c`; and one in `RIGHT` that comes close to it. Then compile the largest file of `dances/` with the words as they were and as they are, by turns, twenty times or more: it may not take longer by more than a tenth.
 - **See each new check fail once**, by `sh tests/try_fault.sh <file> '<sed expression>' <test>`. These were seen to, and the first is the fault of 31 December 2026:
 
   | File | Expression | Test |
@@ -82,6 +82,11 @@ Say what you found as steps that somebody else can follow: the commit, the comma
   | `src/shared/block_frame.h` | `s/if (as_built) bone_make/if (as_built \&\& h->size.x != 1) bone_make/` | `test_block`, and `same_as_before.sh` |
   | `src/shared/bone.h` | `s/_mm256_add_pd(two, _mm256_mul_pd(_mm256_set1_pd(outer->row\[i\]\[2\]), inner->registers\[2\]))/_mm256_fmadd_pd(_mm256_set1_pd(outer->row[i][2]), inner->registers[2], two)/` | `test_block` |
   | `src/shared/dance_code.c` | `s/ALWAYS = 17/ALWAYS = 16/` | `test_any_words` |
+  | `src/shared/dance_words.h` | `s/? 1 : 1000/? 1 : 1/` | `test_dance_code` |
+  | `src/shared/dance_words.h` | `s/__VA_OPT__(, EACH(AN_OPTION_ONCE, __VA_ARGS__))//` | `test_dance_code`, `test_whole_dance` |
+  | `src/shared/dance_ways.h` | `s/struct hand_turned: 1)/struct hand_turned: 0)/` | `test_dance_code` |
+  | `src/9_into_code/as_call.c` | `s/"-0\.0"/"-0"/` | `test_text_code`, `test_any_words` |
+  | `src/9_into_code/whole_write.c` | `s/goes \&\& !n \&\& isdigit/goes \&\& n > 99 \&\& isdigit/` | `test_whole_dance` |
   | `src/9_into_code/into_code.c` | `s/are_numbers ? is != other_is/are_numbers ? (float)is != (float)other_is/` | `test_any_words` |
   | `src/shared/dance_ways.h` | `s/OWN_LEFT = { "own-left" }/OWN_LEFT = { "own-right" }/` | `test_text_and_code` |
   | `src/shared/faces_words.h` | `s/a_number(e.is), a_number(in.comes), a_number(in.goes)/a_number(e.is), a_number(in.goes), a_number(in.comes)/` | `test_any_words` |
@@ -89,12 +94,12 @@ Say what you found as steps that somebody else can follow: the commit, the comma
   | `src/shared/free_frames.c` | `s/f <= t->open_again\[k\].last/f < t->open_again[k].last/` | `test_same` |
 
   Promise 3 was seen to fail on the real dance: a wish that turns Eldreda's head by 0.0001 degrees in Build 1, carried out with `--also-accepted`, was named by dancer, frame and bone. The test at 99.5 % that `same.exe "Build 1"` makes saw nothing wrong in it.
-- Only once you have run all of step 2 on the new commit, and read step 1 against the code as it is there: put that commit in the place of `3c604f9`, in all three places of this file.
+- Only once you have run all of step 2 on the new commit, and read step 1 against the code as it is there: put that commit in the place of `d1923f8`, in all three places of this file.
 
 ## What it covers, and how far
 
 - **Every case in a stated scope:** all bones of the three in both outfits, hair and clothes too, in all 11,444 frames of the dense dance, 2,846 wishes of 33 kinds; all 888 wishes, moves, hangs, faces, look, sheet and clothes that ReDreaming Angel had when it became code; all frames that are accepted.
-- **By the compiler:** how a bone lies in memory, by the static assertions in `bone.h`; calls that must not compile, in `test_dance_code`, `test_whole_dance` and `test_text_code`.
+- **By the compiler:** how a bone lies in memory, by the static assertions in `bone.h`; calls that must not compile, in `test_dance_code`, `test_whole_dance` and `test_text_code`. What of a wrong call only a program finds, `dances/README.md` lists.
 - **By made-up cases, thousands and not all:** from seed 122 3,600 wishes, a whole dance and its faces, with 300, 12 and 12 single numbers altered to see that it is noticed; a million threes of bones up to 5 m away; 1,755,000 bones of any kind, by the card and by C. A pass says that none of these failed, not that no other can.
 
 **Not covered:**
@@ -107,9 +112,6 @@ Say what you found as steps that somebody else can follow: the commit, the comma
 - **Look, sheet and clothes** are held by lines written by hand and by the real ones, not by made-up ones.
 - **Memory**: reads and writes beyond an array, and numbers beyond what an `int` holds.
 
-**Known faults**, found on 31 December 2026 and not mended. Both are seen before harm is done:
-
-- `-0` in a line of the faces becomes `-0` in code, which in C is a whole number and so 0. `into_code.exe --same` then says that the two differ. The master file is right, as `whole_write.c` writes `-0.0`.
-- A section or a move in whose name the first letter or figure is a figure behind a sign, as `-5`, gets the name `5` in `names.h`, and the compiler refuses it.
+**Known faults:** none. Two that these checks found on 31 December 2026 in the translator, `-0` in the faces and a name such as `-5`, were mended that day, and the made-up lines have both.
 
 **The next step would be a verifier of C.** None is installed, and that is for the owner to decide. CBMC tries every input up to a bound on the code itself. It would be pointed first at `dance_code.c` with `dance_words.h`: the rooms `letters`, `words` and `whens`, and the buffers of 256 and 128 letters in `settle` and `put_words`, for any call at all. Then at `block_add` and `block_bone`: that no parent and no frame lies outside the block. Bit equality of floating point in long sums is too hard for it; that stays with the dense dance.
