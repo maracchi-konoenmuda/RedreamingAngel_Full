@@ -152,7 +152,7 @@ static bool write_names(const struct words *w, char *why)
         if (dance_move_called(t, t->moves[i].name) != i) continue;    /* a line "change" means the first that is called so */
         name_in_code(t->moves[i].name, name);
         right = (!strpbrk(t->moves[i].name, "\"\\") || refuse(why, "the move \"%s\" cannot be named in code, as it has a quote or a \\ in it.", t->moves[i].name)) && is_new(name, names, &count, why);
-        bytes_say(&to, "static const struct written_move %s = { \"%s\" };\n", name, t->moves[i].name);
+        bytes_say(&to, "MOVE(%s, \"%s\");\n", name, t->moves[i].name);
     }
     bytes_say(&to, "\n/* Degrees: how far each finger is bent at its root, further out, and at its tip if that is not to go along; and how the thumb lies. src/2_change/README.md, \"fingers\" */\n");
     for (int i = 0; right && i < t->shape_count; i++) {

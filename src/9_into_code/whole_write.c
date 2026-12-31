@@ -67,9 +67,10 @@ static bool is_taken(const struct writing *w, const char *name, int count)
 /* Whether the wishes have a name for it already. */
 static bool is_in_header(const struct writing *w, const char *name)
 {
-    char is[CALL_ROOM + 8];
+    char is[CALL_ROOM + 8], move[CALL_ROOM + 8];
     sprintf_s(is, sizeof is, " %s = {", name);
-    return strstr(w->header, is) != NULL;
+    sprintf_s(move, sizeof move, "\nMOVE(%s,", name);
+    return strstr(w->header, is) || strstr(w->header, move);
 }
 static void give_name(struct writing *w, int nth, const char *name)
 {
@@ -409,7 +410,7 @@ static void put_names(struct writing *w)
     bytes_say(&w->names, "\n");
     for (int i = 0; i < w->t->section_count; i++) bytes_say(&w->names, "static const struct a_section %s = { %s };\n", w->is[i], quoted(w->t->sections[i].name, q));
     bytes_say(&w->names, "\n");
-    for (int i = 0; i < w->t->move_count; i++) if (strcmp(w->t->moves[i].name, LEFT_OPEN) && !is_in_header(w, w->is[w->t->section_count + i])) bytes_say(&w->names, "static const struct written_move %s = { %s };\n", w->is[w->t->section_count + i], quoted(w->t->moves[i].name, q));
+    for (int i = 0; i < w->t->move_count; i++) if (strcmp(w->t->moves[i].name, LEFT_OPEN) && !is_in_header(w, w->is[w->t->section_count + i])) bytes_say(&w->names, "MOVE(%s, %s);\n", w->is[w->t->section_count + i], quoted(w->t->moves[i].name, q));
     if (w->stretch_count) bytes_say(&w->names, "\n");
     for (int i = 0; i < w->stretch_count; i++) bytes_say(&w->names, "void wishes_of_%s(struct dance_asks *asks);\n", w->stretches[i]);
 }

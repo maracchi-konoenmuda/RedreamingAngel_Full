@@ -5,9 +5,8 @@
 #pragma once
 
 struct call_moment { int frame, bar; double beat; };             /* bar: 0 for a frame of the timeline. beat: 2.5 is half a beat after the second */
-struct call_when { const char *move; struct call_moment first, last; int is_one; };    /* move: a written move; NULL if it goes from first to last. is_one: only first counts */
-struct call_word { const char *word; double number; const struct call_when *when; };    /* one of the three: word and when are NULL for a number */
-struct call_words { int count; const struct call_word *words; };
+struct call_when { const char *move; struct call_moment first, last; int is_one; };    /* move: a written move; NULL if it goes from first to last. is_one: a single moment, both are the same */
+struct call_word { const char *word; double number; const struct call_when *when; int ends; };    /* one of the three: word and when are NULL for a number. ends: it is none, and the list ends here */
 struct call_number { int is_said; double is; };
 struct call_frames { int is_said, is; };
 enum call_goes_by { BY_NO_POSE, BY_A_MOMENT, BY_THE_KEY_POSE, BY_THE_POSE_BEFORE };
@@ -18,14 +17,14 @@ struct dance_call {
     const char *file, *called;                                   /* where it stands, and how it is worded there */
     int line;
     const char *who, *parts;                                     /* the words of the text for them, with commas between */
-    struct call_when when;
+    const struct call_when *when;
     const char *kind;
-    struct call_words told[MOST_TOLD];                           /* what the kind itself is told, one after another */
+    const struct call_word *told[MOST_TOLD];                     /* what the kind itself is told, one list after another; NULL for none */
     struct call_number by;
     struct call_frames comes, goes;
     struct call_pose about;
     const char *shape;                                           /* of a hand, if what it is told is only the name of one; else NULL */
-    struct call_words shaped;                                    /* how the fingers lie in it */
+    const struct call_word *shaped;                              /* how the fingers lie in it */
 };
 
 typedef void takes_call(void *to, const struct dance_call *call);

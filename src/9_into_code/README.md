@@ -128,11 +128,19 @@ Each begins with who, which part and when. Then comes what its kind is told, and
 
 What each means stands in [`src/2_change/`](../2_change/README.md). The words themselves are in `src/shared/dance_words.h` and the three files that it brings along. As it is C, a file may count and calculate. There may be six ways with a number each in one call, and twelve without.
 
+**What has a name** stands in the header beside the files, and a new one goes in there by hand:
+
+    static const struct dancer ELDREDA = { "Eldreda" };
+    MOVE(STEP_TO_THE_SIDE, "Step to the side");
+    SHAPE(FIST, "fist", four_fingers(80, 95), thumb(15, 40, 40, 65));
+
+The words in quotes are those of the text: a move is looked for there by its name, and what a program says of a line calls a shape so.
+
 **What is wrong, and who finds it.** The compiler refuses a wrong name, a wrong kind of thing in a place, a number that is missing, an option that the kind does not have, and a part that it has no use for, as a foot for anything but `roll`. What takes several parts together, or the dance itself, to know, such as a chest that is to be moved without its hips, a number beyond what a kind takes, a frame that is accepted, or a beat that a bar has not, is said when a program reads it or carries it out, with file and line.
 
 ## How it is compiled
 
-`build.cmd` makes one library of each folder in `dances\` that has a file `the_dance.c`, `build\dances\<folder>.dll`, and `build\dances\<file>.dll` of every `dances\*.c`. A program refuses a library that is older than its file or a header beside it. An open `wish.exe` compiles a changed file by itself, in about a tenth of a second, and of a folder only the files that were changed. The compiler must not optimise: with `/O1` a file with all 888 lines took it 14 s instead of 0.3.
+`build.cmd` makes one library of each folder in `dances\` that has a file `the_dance.c`, `build\dances\<folder>.dll`, and `build\dances\<file>.dll` of every `dances\*.c`. A program refuses a library that is older than its file or a header beside it. An open `wish.exe` compiles a changed file by itself, in 0.1 s for one with 66 wishes and 0.3 s for the largest, with 558, if nothing else runs, and of a folder only the files that were changed; while builds and tests keep the computer busy it may wait for seconds. What a call hands on is kept small for that: pointers, and no large structures. The compiler must not optimise: with `/O1` it took 14 s for all 888 wishes of the dance.
 
 | File | What it does |
 |---|---|

@@ -10,26 +10,26 @@ static const struct dancer LINDVERNE = { "Lindverne" };
 static const struct dancer DRACAENE = { "Dracaene" };
 
 /* A wish may be laid on a move instead of on frames; there it is as long as the text says. */
-static const struct written_move RIGHT_KNEE_UP_OPEN_PALM_OUT = { "Right knee up, open palm out" };
-static const struct written_move RIGHT_FOOT_DOWN_ARMS_LOW = { "Right foot down, arms low" };
-static const struct written_move LEFT_KNEE_UP_PALM_TO_THE_OTHER_SIDE = { "Left knee up, palm to the other side" };
-static const struct written_move LEFT_FOOT_DOWN = { "Left foot down" };
-static const struct written_move RIGHT_KNEE_UP_AGAIN = { "Right knee up again" };
-static const struct written_move RIGHT_FOOT_DOWN_AGAIN = { "Right foot down again" };
-static const struct written_move WEIGHT_SHIFT_TO_ONE_SIDE_FOREARMS_BEFORE_THE_CHEST = { "Weight shift to one side, forearms before the chest" };
-static const struct written_move WEIGHT_SHIFT_BACK_HANDS_BEFORE_THE_CHEST = { "Weight shift back, hands before the chest" };
-static const struct written_move TURN_TO_PROFILE_LEANING_FORWARD_HANDS_LOW = { "Turn to profile, leaning forward, hands low" };
-static const struct written_move ARMS_OVER_THE_HEAD_AND_ROUND_TO_THE_OTHER_PROFILE = { "Arms over the head and round, to the other profile" };
-static const struct written_move ONE_ARM_HIGH_THE_OTHER_LOW = { "One arm high, the other low" };
-static const struct written_move THE_ARMS_CHANGE = { "The arms change" };
-static const struct written_move THE_ARMS_CHANGE_AGAIN = { "The arms change again" };
-static const struct written_move LEFT_FOOT_UP_BEHIND_HER = { "Left foot up behind her" };
-static const struct written_move LEFT_FOOT_DOWN_HANDS_TO_THE_CHEST = { "Left foot down, hands to the chest" };
-static const struct written_move WEIGHT_SHIFT = { "Weight shift" };
-static const struct written_move STEP_THE_HANDS_GO_ALONG = { "Step, the hands go along" };
-static const struct written_move STEP_BEGINNING_TO_TURN_TO_THE_FRONT = { "Step, beginning to turn to the front" };
-static const struct written_move TO_THE_FRONT_ON_A_WIDE_BASE_KNEES_BENT_ONE_HAND_OPEN_BESIDE_THE_HEAD = { "To the front on a wide base, knees bent, one hand open beside the head" };
-static const struct written_move THE_HANDS_CHANGE_SIDES_OVER_THE_SAME_BASE = { "The hands change sides over the same base" };
+MOVE(RIGHT_KNEE_UP_OPEN_PALM_OUT, "Right knee up, open palm out");
+MOVE(RIGHT_FOOT_DOWN_ARMS_LOW, "Right foot down, arms low");
+MOVE(LEFT_KNEE_UP_PALM_TO_THE_OTHER_SIDE, "Left knee up, palm to the other side");
+MOVE(LEFT_FOOT_DOWN, "Left foot down");
+MOVE(RIGHT_KNEE_UP_AGAIN, "Right knee up again");
+MOVE(RIGHT_FOOT_DOWN_AGAIN, "Right foot down again");
+MOVE(WEIGHT_SHIFT_TO_ONE_SIDE_FOREARMS_BEFORE_THE_CHEST, "Weight shift to one side, forearms before the chest");
+MOVE(WEIGHT_SHIFT_BACK_HANDS_BEFORE_THE_CHEST, "Weight shift back, hands before the chest");
+MOVE(TURN_TO_PROFILE_LEANING_FORWARD_HANDS_LOW, "Turn to profile, leaning forward, hands low");
+MOVE(ARMS_OVER_THE_HEAD_AND_ROUND_TO_THE_OTHER_PROFILE, "Arms over the head and round, to the other profile");
+MOVE(ONE_ARM_HIGH_THE_OTHER_LOW, "One arm high, the other low");
+MOVE(THE_ARMS_CHANGE, "The arms change");
+MOVE(THE_ARMS_CHANGE_AGAIN, "The arms change again");
+MOVE(LEFT_FOOT_UP_BEHIND_HER, "Left foot up behind her");
+MOVE(LEFT_FOOT_DOWN_HANDS_TO_THE_CHEST, "Left foot down, hands to the chest");
+MOVE(WEIGHT_SHIFT, "Weight shift");
+MOVE(STEP_THE_HANDS_GO_ALONG, "Step, the hands go along");
+MOVE(STEP_BEGINNING_TO_TURN_TO_THE_FRONT, "Step, beginning to turn to the front");
+MOVE(TO_THE_FRONT_ON_A_WIDE_BASE_KNEES_BENT_ONE_HAND_OPEN_BESIDE_THE_HEAD, "To the front on a wide base, knees bent, one hand open beside the head");
+MOVE(THE_HANDS_CHANGE_SIDES_OVER_THE_SAME_BASE, "The hands change sides over the same base");
 
 /* Degrees: how far each finger is bent at its root, further out, and at its tip if that is not to go along; and how the thumb lies. src/2_change/README.md, "fingers" */
 SHAPE(OPEN, "open", four_fingers(6, 10), spread(8), thumb(40, 20, 8, 8));

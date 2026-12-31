@@ -153,7 +153,7 @@ static __inline void told_reading(const char *file, int line, const char *called
 #undef tells
 #undef goes_like
 #undef held_until
-#define NOT_YET_SAID ((struct written_move){ "open" })             /* what she does there nobody has filled in yet */
+#define NOT_YET_SAID ((struct written_move){ &(struct call_when){ "open" } })             /* what she does there nobody has filled in yet */
 #define LED_BY_HIPS ((struct told_lead){ PART_HIPS })
 #define LED_BY_CHEST ((struct told_lead){ PART_CHEST })
 #define LED_BY_HEAD ((struct told_lead){ PART_HEAD })
@@ -162,12 +162,12 @@ static __inline void told_reading(const char *file, int line, const char *called
 #define LED_BY_FEET ((struct told_lead){ PART_FEET })
 struct told_move_options { int nothing; struct told_none none; const char *tells; struct written_move like; struct told_number held; };
 #define tells(said_) .tells = (said_)                                /* what the key pose at its end tells */
-static __inline struct written_move told_like(struct written_move it) { return it; }    /* a bare string would else be taken for the name in it */
+static __inline struct written_move told_like(struct written_move it) { return it; }    /* a bare string would else be taken for what is in it */
 #define goes_like(move_) .like = told_like(move_)                        /* it is meant to go as another one: the two are held against each other */
 #define held_until(frame_) .held = { 1, (frame_) }                   /* until which frame she keeps that pose alive */
 static __inline void told_move(const char *file, int line, const char *called, struct written_move it, struct told_frames of, struct told_lead lead, struct told_move_options o)
 {
-    told_tell(file, line, called, (struct told){ .word = TOLD_MOVE, .said = it.name, .first = of.first, .last = of.last, .which = lead.is, .more = o.tells, .third = o.like.name, .number = { o.held.is }, .given = (unsigned)o.held.is_said });
+    told_tell(file, line, called, (struct told){ .word = TOLD_MOVE, .said = it.when->move, .first = of.first, .last = of.last, .which = lead.is, .more = o.tells, .third = o.like.when ? o.like.when->move : 0, .number = { o.held.is }, .given = (unsigned)o.held.is_said });
 }
 #define written_move(move_, frames_, lead_, ...) told_move(__FILE__, __LINE__, "written_move(" #move_ ", " #frames_ ", " #lead_ ")", (move_), (frames_), (lead_), (struct told_move_options){ .nothing = 0, __VA_ARGS__ })
 
