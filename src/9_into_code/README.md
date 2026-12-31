@@ -114,6 +114,7 @@ Each begins with who, which part and when. Then comes what its kind is told, and
 | `steps` | `steps 1.2`, `steps 1.2 about 640` | `1.2`, and `stays(frame(640))` |
 | `arc` | `arc 1.4` | `1.4` |
 | `curve` | `curve 0.17 own-front up` | `0.17, toward(OWN_FRONT, UP)` |
+| `round-elbows`, `round-knees` | `round-elbows 0.09` | `round_elbows(...)`, `round_knees(...)`: `0.09` |
 | `mirror` | `mirror`, `mirror about 640` | nothing, or `path_round(frame(640))` |
 | `take` | `take 2600-2690 from Eldreda` | `done_in(frames(2600, 2690)), done_by(ELDREDA)`, or one of both |
 | `hand` | `hand Dancing01_Loop 405 left` | `clip_at("Dancing01_Loop", 405), as_its(LEFT_HAND)` |

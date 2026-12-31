@@ -66,6 +66,8 @@ static double hold_wrist(const struct skeleton *s, int side, struct quat was, st
     return by;
 }
 
+double wrist_is_held(const struct skeleton *s, int side, struct quat was, struct quat goes) { return hold_wrist(s, side, was, &goes); }
+
 /* The arm stays, so that nothing has taken its small bones along yet: those round the wrist go on as they do in her dance, and share the twist along the forearm. */
 static void follow_wrist(const struct change *c, struct otherwise *goes, int side)
 {

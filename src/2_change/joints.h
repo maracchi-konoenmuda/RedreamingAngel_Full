@@ -13,3 +13,4 @@ bool joints_hold(struct change *c, struct otherwise *goes, char why[REASON_ROOM]
 struct wrist { double back, little, in; };
 struct wrist wrist_of(const struct skeleton *s, int side, struct quat hand);       /* hand: as the forearm sees it */
 struct quat wrist_turn(const struct skeleton *s, int side, struct wrist w);
+double wrist_is_held(const struct skeleton *s, int side, struct quat was, struct quat goes);    /* by how many degrees a hand that lay so would be held if it were to lie otherwise */

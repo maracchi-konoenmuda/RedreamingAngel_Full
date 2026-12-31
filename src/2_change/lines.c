@@ -50,7 +50,7 @@ static bool may_change(const struct lines *l, const struct asked *c, const bool 
 
 bool lines_ask(const struct dance_text *t, const struct change_text *line, struct asked *c, char *why)
 {
-    char because[REASON_ROOM], kinds[256];
+    char because[REASON_ROOM], kinds[REASON_ROOM];
     *c = (struct asked){ .line = *line, .kind = kind_called(line->kind) };
     kinds_name(kinds, sizeof kinds);
     if (!c->kind) return refuse(why, "%s: there is no change that is called \"%s\"; there are %s.", dance_changes_named(line), line->kind, kinds);

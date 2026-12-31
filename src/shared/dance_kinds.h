@@ -81,6 +81,12 @@ static __inline void ask_curve(THE_CALL, double share, const struct curve_option
 #define curve(who_, part_, when_, share_, ...) \
     ask_curve(BEGINS(SAID("curve", #who_, #part_, #when_) ", " #share_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, AN_ARM, SOME), when_), (share_), OPTIONS(curve_options, __VA_ARGS__))
 
+/* over_: by how much more than the shortest turn round shoulder or hip each way bows at the least, as a share of its straight line */
+#define round_elbows(who_, part_, when_, over_, ...) \
+    ask(BEGINS(SAID("round_elbows", #who_, #part_, #when_) ", " #over_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, AN_ARM), when_), "round-elbows", FOR_ALL(__VA_ARGS__), TOLD(number_told(over_)))
+#define round_knees(who_, part_, when_, over_, ...) \
+    ask(BEGINS(SAID("round_knees", #who_, #part_, #when_) ", " #over_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, A_LEG), when_), "round-knees", FOR_ALL(__VA_ARGS__), TOLD(number_told(over_)))
+
 /* ---- When, and what is done elsewhere ---- */
 
 struct later_options { FOR_ALL_KINDS; const struct call_word *at; };
