@@ -9,6 +9,7 @@
       build\tools\into_code.exe --whole --into dances\<name of the dance> [--dance <its text>]
       build\tools\into_code.exe --same-dance <a dance> [--dance <another>]
       build\tools\into_code.exe --compile <folder with a dance's code, or one file with wishes>
+      build\tools\into_code.exe --tidy [--check] <folder with a dance's code, or one file with wishes>
 
 These first three, `--names`, `--lines` and `--text`, turn the wishes of a dance that is a text into code. ReDreaming Angel no longer needs them; whoever puts another dance or an older result into code does, before `--whole`, and by them the tests hold text and code against each other.
 
@@ -139,6 +140,21 @@ The words in quotes are those of the text: a move is looked for there by its nam
 
 **What is wrong, and who finds it.** Most of it the compiler, the rest a program, with file and line: [`dances/README.md`](../../dances/README.md) says which.
 
+## In columns
+
+Whoever writes a wish writes it as it comes, and `--tidy` lays all of them in columns, as a table: what, who, which part, when, and then the rest.
+
+    turn      (DRACAENE,  HEAD,       frames(2896, 2913), about(LEFT, -4), ease(6, 11));
+    soft_knees(ALL,       LEGS,       frames(2961, 3349), 4.5);
+    fingers   (dancers(ELDREDA, DRACAENE), HANDS, frames(3285, 3318), FIST37, ease(12, 13));
+    done(place     (ELDREDA,   BODY,       frames(3200, 3329), to(FRONT, 0.05), ease(60, 30)));
+
+- The columns are the same in all of a file: as wide as its longest word, name of a dancer, part and `frames(...)`. What is wider, such as `dancers(...)` or `between(...)`, pushes only its own line, which goes back into the columns behind as soon as it can.
+- Only a wish that is one line within the braces is touched. Remarks, empty lines, and whatever goes over several lines stay byte for byte.
+- Nothing but blanks changes, and none in quotes or remarks. The program holds both against each other before it writes, and refuses otherwise.
+- A file that is tidy is not written. One that is laid in columns anew is newer than its library then, and has to be compiled again.
+- `--check` writes nothing, names each file that is not tidy, and ends with 1 if there is one.
+
 ## How it is compiled
 
 `build.cmd` makes one library of each folder in `dances\` that has a file `the_dance.c`, `build\dances\<folder>.dll`. A program refuses a library that is older than its file or a header beside it. An open `wish.exe` compiles a changed file by itself, in 0.1 s for one with 66 wishes and 0.3 s for the largest, with 558, if nothing else runs, and of a folder only the files that were changed; while builds and tests keep the computer busy it may wait for seconds. What a call hands on is kept small for that: pointers, and no large structures. The compiler must not optimise: with `/O1` it took 14 s for all 888 wishes of the dance.
@@ -151,5 +167,6 @@ The words in quotes are those of the text: a move is looked for there by its nam
 | `whole.c` | the commands for a whole dance |
 | `whole_write.c` | writes a dance's folder from its text |
 | `whole_same.c` | holds two dances against each other, field by field |
+| `tidy.c` | the command `--tidy`: lays the wishes of a file in columns |
 | `other_texts.c` | the commands for faces, look, sheet and clothes: writes the code, and says whether two say the same |
 | `line_as_call.c` | one line of these as one call, by a table for each of the four, and the names that such calls use |

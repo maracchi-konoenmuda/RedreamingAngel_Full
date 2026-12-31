@@ -8,6 +8,7 @@
 #include "other_texts.h"
 #include "place.h"
 #include "result.h"
+#include "tidy.h"
 #include "whole.h"
 #include <windows.h>
 #include <locale.h>
@@ -248,6 +249,7 @@ int wmain(int count, wchar_t **word)
     int ends_with;
     setlocale(LC_CTYPE, ".UTF8");
     if (count > 1 && whole_is_asked(word[1])) return whole_command(count, word);
+    if (count > 1 && tidy_is_asked(word[1])) return tidy_command(count, word);
     if (other_texts_asked(count, word, &ends_with)) return ends_with;
     for (int i = 1; i < count && right; i++) {
         const wchar_t **option = !wcscmp(word[i], L"--dance") ? &w.dance : !wcscmp(word[i], L"--lines") ? &w.lines : !wcscmp(word[i], L"--into") ? &w.into : !wcscmp(word[i], L"--text") ? &w.text : !wcscmp(word[i], L"--same") ? &w.same : NULL;
@@ -259,7 +261,8 @@ int wmain(int count, wchar_t **word)
         printf("into_code --lines <first>-<last> --into <file.c> [--text <file>] [--dance <file>]: writes these lines of the dance's text as code, and with --text the dance's text that names it instead of them\n"
                "into_code --names --into <file.h> [--dance <file>]: writes the names of the dancers, the moves and the shapes of hands for such code\n"
                "into_code --same <file> [--dance <file>]: says whether that text asks for the same changes\n"
-               "into_code --whole, --same-dance and --compile are for a whole dance; each of them alone says how\n");
+               "into_code --whole, --same-dance and --compile are for a whole dance; each of them alone says how\n"
+               "into_code --tidy lays the wishes of code in columns; alone it says how\n");
         other_texts_help();
         return 1;
     }
