@@ -37,6 +37,7 @@ The song, the video and the characters are private and not in this repository. W
 | C | shows the clothes in the colors that the game has; again, and they are the cleaned ones. It does something only if the dance's text names a folder of cleaned colors |
 | F5 | hides the rehearsal video, so that the dance fills the window; again, and it is back |
 | F8 | shows the ray-traced stage, a concert hall; again, and the plain floor is back. Song, moment, speed, repeated section and camera go on |
+| F9 | only in a viewer that was built with NVIDIA's kit: has the ray-traced stage cleaned by NVIDIA's DLSS, in four ways one after another, and then by our own cleaning again |
 | F12 | saves a screenshot of what is seen as a `.png` |
 | F1 | shows the list of all keys and mouse moves, and hides it |
 | click on the timeline, or drag along it | goes to that moment; the song is silent while you drag |
@@ -64,6 +65,8 @@ F8 shows a concert hall in place of the plain floor: screens, strips of light, b
 Its picture is grainy at first, and becomes clean by itself while nothing in it changes; when the camera moves it begins anew. The first F8 reads its files, which takes a second or two; the dance goes on meanwhile.
 
 It takes an NVIDIA RTX card. Without one, with a file missing or damaged, or while the variable `WITHOUT_CARD` is set, F8 says why there is no ray-traced stage, and the plain floor stays. The dance's text names the picture on its big screen, by the word `big-screen`.
+
+On trial there is a second way to clean it, NVIDIA's DLSS, which draws a smaller picture and makes a large one of it and of those before. It is not part of this repo and the viewer does without it. To have it, load NVIDIA's kit (github.com/NVIDIA/DLSS, version 310.9.16, whose license is to be read first) into a folder of its own, name that folder in the variable `DLSS_KIT`, and run `.\build.cmd`. While nothing moves, our own gathering of samples is seen whichever way is chosen.
 
 ## Driving a dancer
 

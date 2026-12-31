@@ -3,15 +3,18 @@
  * Out:    its picture in the window
  * Test:   tests/5_play/test_hall.c */
 #include "hall_draw.h"
+#include "gpu_dlss.h"
 #include "gpu_rays.h"
 #include "hall_grain.h"
 #include "report.h"
 #include "trace_cs.h"
+#include "hand_cs.h"
 #include "reach_cs.h"
 #include "take_cs.h"
 #include "smaller_cs.h"
 #include "larger_cs.h"
 #include "lay_cs.h"
+#include "pour_cs.h"
 #include <math.h>
 #include <string.h>
 
@@ -29,15 +32,18 @@ static const float JUMP_IN_SONG = 0.5f;    /* beats; at 156 a minute a fifth of 
 static const float JUMP_OF_EYE = 1;        /* m */
 static const float JUMP_OF_LOOK = 0.94f;   /* the cosine of 20 degrees */
 enum { MOST_SAMPLES = 4096 };              /* then the picture is as clean as the eye can see, and the card may rest */
+/* For DLSS, which itself builds on the pictures before. */
+enum { SAMPLES_FOR_RAYS = 2, MORE_FOR_RAYS = 8 };    /* for each pixel of the little picture, all of them followed on */
+enum { GATHERED_UNSEEN = 64 };             /* so many samples are gathered at rest before they take the place of its last picture: with fewer, grain would be seen */
 enum { GLOW_PICTURES = 6 };                /* each half as large as the one before, the first half as large as the hall's picture */
 enum { GROUP = 8 };                        /* pixels, each way, that a program works on at once: numthreads in the shaders */
 
 /* The numbers under which the programs find them. */
-enum { GLOW_NUMBER, SHOWN_NUMBER = GLOW_NUMBER + GLOW_PICTURES, TEXTURE_NUMBER };
+enum { GLOW_NUMBER, SHOWN_NUMBER = GLOW_NUMBER + GLOW_PICTURES, HANDED_NUMBER, ENLARGED_NUMBER = HANDED_NUMBER + HANDED_ALL, TEXTURE_NUMBER };
 /* The order of HALL_ROOTS in hall_layout.h. */
 enum { ROOT_FRAME, ROOT_FINISH, ROOT_AROUND, ROOT_FIRST_TRIANGLES, ROOT_CORNERS, ROOT_MATERIALS_OF, ROOT_VERTICES, ROOT_MATERIALS, ROOT_LAMPS, ROOT_STOOD, ROOT_PLACED_BEFORE, ROOT_REACH, ROOT_CLEAR, ROOT_GRAINY, ROOT_COLORS, ROOT_WAYS, ROOT_CAME_FROM, ROOT_DANCERS };
 
-static struct { ID3D12PipelineState *reach, *trace, *take, *smaller, *larger, *lay; } programs;
+static struct { ID3D12PipelineState *reach, *trace, *take, *smaller, *larger, *lay, *hand, *pour; } programs;
 static struct { ID3D12Resource *first_triangles, *corners, *materials_of, *vertices, *materials, *lamps, *reach, *shapes[HALL_KINDS]; } hall;
 static UINT lamp_count;
 static bool reach_found;                   /* hall.reach is filled */
@@ -52,6 +58,12 @@ static struct hall_stood *stood;           /* and where all but the dancers stoo
 static struct counted { UINT samples, numbers; } seen_by_eye, followed;    /* for each pixel; numbers: of the samples that the pictures before had, since the last one that began with nothing: so that one is always the same */
 static bool anew = true;                   /* the next picture takes nothing from the one before */
 
+static struct picture_size cleaned;        /* how large our own cleaning's pictures are */
+static enum dlss_way asked_way, last_way;  /* who takes the grain out: as F9 says, and in the picture before */
+static unsigned enlarged;                  /* so many pictures DLSS has made since it began anew */
+static bool shows_enlarged;                /* its last picture is still seen, while at rest the samples are gathered */
+static char why_not[REASON_ROOM];          /* empty, or why DLSS could not be used */
+
 /* ---- Taking the hall over ---- */
 
 static void take_programs(void)
@@ -62,6 +74,8 @@ static void take_programs(void)
     programs.smaller = gpu_rays_program(smaller_cs, sizeof smaller_cs);
     programs.larger = gpu_rays_program(larger_cs, sizeof larger_cs);
     programs.lay = gpu_rays_program(lay_cs, sizeof lay_cs);
+    programs.hand = gpu_rays_program(hand_cs, sizeof hand_cs);
+    programs.pour = gpu_rays_program(pour_cs, sizeof pour_cs);
 }
 
 static void take_texture(struct hall_texture *t)
@@ -131,6 +145,7 @@ static void release_pictures(void)
 void hall_draw_free(void)
 {
     release_pictures();
+    dlss_stop();
     hall_dancers_free();
     hall_list_free(&people);
     free(standing);
@@ -138,7 +153,7 @@ void hall_draw_free(void)
     hall_grain_stop();
     for (int i = 0; i < HALL_KINDS; i++) release(hall.shapes[i]);
     release(hall.first_triangles); release(hall.corners); release(hall.materials_of); release(hall.vertices); release(hall.materials); release(hall.lamps); release(hall.reach);
-    release(programs.reach); release(programs.trace); release(programs.take); release(programs.smaller); release(programs.larger); release(programs.lay);
+    release(programs.reach); release(programs.trace); release(programs.take); release(programs.smaller); release(programs.larger); release(programs.lay); release(programs.hand); release(programs.pour);
 }
 
 /* ---- One picture ---- */
@@ -149,10 +164,18 @@ static void make_pictures(UINT width, UINT height)
     gpu_finish();                          /* the last picture may still be drawn from them */
     release_pictures();
     made.width = width; made.height = height;
-    hall_grain_size(width, height);
     for (UINT i = 0; i < GLOW_PICTURES; i++)
         made.glow[i] = gpu_rays_picture(GLOW_NUMBER + (int)i, DXGI_FORMAT_R16G16B16A16_FLOAT, max(width >> (i + 1), 1), max(height >> (i + 1), 1));
     made.shown = gpu_rays_picture(SHOWN_NUMBER, DXGI_FORMAT_R8G8B8A8_UNORM, width, height);
+}
+
+/* Our own cleaning works on so large a picture from now on. */
+static void clean_at(UINT width, UINT height)
+{
+    if ((UINT)cleaned.width == width && (UINT)cleaned.height == height) return;
+    gpu_finish();
+    hall_grain_size(width, height);
+    cleaned = (struct picture_size){ (int)width, (int)height };
 }
 
 static struct hall_frame seen_now(struct camera_values v, struct picture_size picture, struct hall_beat beat)
@@ -191,14 +214,20 @@ static void find_reach(ID3D12GraphicsCommandList *list)
 
 static UINT groups(UINT pixels) { return (pixels + GROUP - 1) / GROUP; }
 
-static void trace(ID3D12GraphicsCommandList *list, enum light_film film, struct hall_frame frame, const struct camera_values *values, struct hall_beat beat)
+/* Which samples each pixel gets. */
+static struct hall_frame counted_on(struct hall_frame frame, UINT samples, UINT followed_on)
 {
     frame.numbers_from = seen_by_eye.numbers;
     frame.first_sample = seen_by_eye.samples;
-    frame.samples = min(SAMPLES_A_PICTURE, MOST_SAMPLES - seen_by_eye.samples);
+    frame.samples = min(samples, MOST_SAMPLES - seen_by_eye.samples);
     frame.followed_from = followed.numbers;
     frame.first_followed = followed.samples;
-    frame.followed = min(frame.samples, film == LIGHT_RESTS ? (UINT)SAMPLES_A_PICTURE : (UINT)FOLLOWED_A_PICTURE);
+    frame.followed = min(frame.samples, followed_on);
+    return frame;
+}
+
+static void trace(ID3D12GraphicsCommandList *list, ID3D12PipelineState *program, struct hall_frame frame, const struct camera_values *values, struct hall_beat beat)
+{
     D3D12_GPU_VIRTUAL_ADDRESS place;
     memcpy(gpu_for_this_picture(sizeof frame, &place), &frame, sizeof frame);
     ID3D12GraphicsCommandList_SetComputeRootConstantBufferView(list, ROOT_FRAME, place);
@@ -213,25 +242,31 @@ static void trace(ID3D12GraphicsCommandList *list, enum light_film film, struct 
     for (int i = 0; i < _countof(WRITES); i++) ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView(list, WRITES[i].root, hall_grain_buffer(WRITES[i].which));
     ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, ROOT_PLACED_BEFORE, hall_dancers_before());
     hall_dancers_hand_over(list, ROOT_DANCERS, values);
-    gpu_rays_run(programs.trace, groups(made.width), groups(made.height));
+    gpu_rays_run(program, groups(frame.width), groups(frame.height));
     seen_by_eye.samples += frame.samples;
     followed.samples += frame.followed;
 }
 
-static void finish_step(ID3D12GraphicsCommandList *list, ID3D12PipelineState *program, int from, int to)
+static void run_finish(ID3D12GraphicsCommandList *list, ID3D12PipelineState *program, struct hall_finish asked, UINT width, UINT height)
 {
-    const struct hall_finish asked = { made.width, made.height, (uint)from, (uint)to, GLOW_PICTURES, 0 };
-    const int smaller = to == SHOWN_NUMBER ? 0 : to - GLOW_NUMBER + 1;    /* so many times half as large */
     ID3D12GraphicsCommandList_SetComputeRoot32BitConstants(list, ROOT_FINISH, sizeof asked / 4, &asked, 0);
-    gpu_rays_run(program, groups(max(made.width >> smaller, 1)), groups(max(made.height >> smaller, 1)));
+    gpu_rays_run(program, groups(width), groups(height));
 }
 
-static void finish(ID3D12GraphicsCommandList *list)
+static void finish_step(ID3D12GraphicsCommandList *list, ID3D12PipelineState *program, int from, int to, int light)
 {
-    finish_step(list, programs.take, GLOW_NUMBER, GLOW_NUMBER);
-    for (int i = 1; i < GLOW_PICTURES; i++) finish_step(list, programs.smaller, GLOW_NUMBER + i - 1, GLOW_NUMBER + i);
-    for (int i = GLOW_PICTURES - 1; i > 0; i--) finish_step(list, programs.larger, GLOW_NUMBER + i, GLOW_NUMBER + i - 1);
-    finish_step(list, programs.lay, GLOW_NUMBER, SHOWN_NUMBER);
+    const int smaller = to == SHOWN_NUMBER ? 0 : to - GLOW_NUMBER + 1;    /* so many times half as large */
+    run_finish(list, program, (struct hall_finish){ made.width, made.height, (uint)from, (uint)to, GLOW_PICTURES, (uint)light }, max(made.width >> smaller, 1), max(made.height >> smaller, 1));
+}
+
+/* light: the number of the picture that holds it, or 0 for what our own cleaning has made. */
+static void finish(ID3D12GraphicsCommandList *list, int light)
+{
+    ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView(list, ROOT_CLEAR, hall_grain_buffer(LIGHT_CLEANED));
+    finish_step(list, programs.take, GLOW_NUMBER, GLOW_NUMBER, light);
+    for (int i = 1; i < GLOW_PICTURES; i++) finish_step(list, programs.smaller, GLOW_NUMBER + i - 1, GLOW_NUMBER + i, light);
+    for (int i = GLOW_PICTURES - 1; i > 0; i--) finish_step(list, programs.larger, GLOW_NUMBER + i, GLOW_NUMBER + i - 1, light);
+    finish_step(list, programs.lay, GLOW_NUMBER, SHOWN_NUMBER, light);
 }
 
 static bool jumped(const struct hall_frame *now, const struct hall_frame *before)
@@ -257,29 +292,75 @@ static struct hall_frame with_before(struct hall_frame frame)
 
 static void go_on(struct counted *c, enum light_film film) { *c = (struct counted){ .numbers = film == LIGHT_BEGINS ? 0 : (c->numbers + c->samples) % NUMBERS }; }
 
+/* What a picture is made of, from whoever takes its grain out. */
+struct wanted { ID3D12GraphicsCommandList *list; struct hall_frame frame; const struct camera_values *values; struct hall_beat beat; enum light_film film; };
+
+static void clean(const struct wanted *w)
+{
+    clean_at(made.width, made.height);
+    trace(w->list, programs.trace, counted_on(w->frame, SAMPLES_A_PICTURE, w->film == LIGHT_RESTS ? SAMPLES_A_PICTURE : FOLLOWED_A_PICTURE), w->values, w->beat);
+    gpu_part_ends("rays");
+    hall_grain_take_out(w->film, seen_by_eye.samples, followed.samples);
+    gpu_part_ends("grain");
+    if (shows_enlarged && seen_by_eye.samples < GATHERED_UNSEEN) return;
+    shows_enlarged = false;
+    finish(w->list, 0);
+}
+
+/* dlss_ready came before. If it fails now, the picture before stays for this once. */
+static void enlarge(const struct wanted *w)
+{
+    const struct dlss_size size = dlss_size();
+    const bool begins = w->film == LIGHT_BEGINS, cleans = dlss_cleans(asked_way);
+    enlarged = begins ? 0 : enlarged + 1;
+    const float2 aside = dlss_aside(enlarged);
+    const UINT for_rays = asked_way == DLSS_RAYS_MORE ? MORE_FOR_RAYS : SAMPLES_FOR_RAYS;
+    struct hall_frame little = w->frame;
+    little.finer = log2f((float)size.height / (float)little.height);    /* textures as sharp as the large picture shows them */
+    little.width = size.width; little.height = size.height;
+    little.handed = HANDED_NUMBER; little.cleaned_first = !cleans;
+    little.aside_x = aside.x; little.aside_y = aside.y;
+    if (!cleans || !cleaned.width) clean_at(size.width, size.height);
+    trace(w->list, programs.hand, cleans ? counted_on(little, for_rays, for_rays) : counted_on(little, FOLLOWED_A_PICTURE, FOLLOWED_A_PICTURE), w->values, w->beat);
+    gpu_part_ends("rays");
+    if (!cleans) {
+        hall_grain_take_out(w->film, seen_by_eye.samples, followed.samples);
+        ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView(w->list, ROOT_CLEAR, hall_grain_buffer(LIGHT_CLEANED));
+        run_finish(w->list, programs.pour, (struct hall_finish){ .width = size.width, .height = size.height, .to = HANDED_NUMBER + HANDED_LIGHT }, size.width, size.height);
+        gpu_part_ends("grain");
+    }
+    shows_enlarged = true;
+    if (!dlss_enlarge(w->list, aside, begins, why_not)) { asked_way = DLSS_NOT; return; }
+    gpu_part_ends("dlss");
+    finish(w->list, ENLARGED_NUMBER);
+}
+
 void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, const struct hall_who *who, struct picture_size picture, struct area where, struct hall_beat beat)
 {
     const struct camera_values values = camera_values(camera, picture);
     const struct hall_frame frame = seen_now(values, picture, beat);
     const enum hall_dancers_since since = hall_dancers_since_last(who, &values);
-    const enum light_film film = film_of(&frame, since);
-    if (film != LIGHT_RESTS) {
-        go_on(&seen_by_eye, film);
-        go_on(&followed, film);
-    }
+    enum light_film film = film_of(&frame, since);
+    const bool rests = film == LIGHT_RESTS;
     make_pictures(frame.width, frame.height);
-    if (seen_by_eye.samples < MOST_SAMPLES) {
+    if (!rests || seen_by_eye.samples < MOST_SAMPLES) {
         gpu_rays_begin();
-        if (since != DANCERS_THE_SAME) hall_dancers_place(list, ROOT_DANCERS, who, &values, film == LIGHT_BEGINS);
+        if (!rests && asked_way != DLSS_NOT && !dlss_ready(list, asked_way, made.width, made.height, HANDED_NUMBER, why_not)) asked_way = DLSS_NOT;
+        const enum dlss_way way = rests ? DLSS_NOT : asked_way;    /* at rest our own gathering is the cleanest there is */
+        const bool from_elsewhere = film == LIGHT_BEGINS;
+        if (way != last_way) film = LIGHT_BEGINS;    /* what is remembered is another's */
+        if (film != LIGHT_RESTS) {
+            go_on(&seen_by_eye, film);
+            go_on(&followed, film);
+        }
+        if (since != DANCERS_THE_SAME) hall_dancers_place(list, ROOT_DANCERS, who, &values, from_elsewhere);
         gpu_part_ends("dancers");
-        trace(list, film, with_before(frame), &values, beat);
-        gpu_part_ends("rays");
-        hall_grain_take_out(film, seen_by_eye.samples, followed.samples);
-        gpu_part_ends("grain");
-        ID3D12GraphicsCommandList_SetComputeRootUnorderedAccessView(list, ROOT_CLEAR, hall_grain_buffer(LIGHT_CLEANED));
-        finish(list);
+        const struct wanted wanted = { list, with_before(frame), &values, beat, film };
+        if (way == DLSS_NOT) { if (!rests) shows_enlarged = false; clean(&wanted); }
+        else enlarge(&wanted);
         gpu_rays_end();
         gpu_part_ends("glow");
+        last_way = way;
     }
     last = frame;
     anew = false;
@@ -288,3 +369,7 @@ void hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, con
 
 void hall_draw_anew(void) { anew = true; }
 unsigned hall_draw_samples(void) { return seen_by_eye.samples; }
+
+void hall_draw_clean_by(enum dlss_way way) { asked_way = way; why_not[0] = 0; }
+enum dlss_way hall_draw_cleaned_by(void) { return asked_way; }
+const char *hall_draw_why_no_dlss(void) { return why_not; }

@@ -45,12 +45,14 @@ float any()
  * hall_grain.c brings together, tell evenly much of all too, and what they say together is hardly off. */
 enum { ROW_HAZE_LAMP, ROW_HAZE_PLACE, ROW_GLOW_PLACE, ROW_GLOW_UP, ROW_GLOW_TURN, ROW_LAMP, ROW_MIRROR, ROW_ON_X, ROW_ON_Y, ROW_LAMP_FAR, ROW_LAMP_X, ROW_LAMP_Y, ROW_LAMP_Z, ROWS };
 static uint this_pixel, this_sample;    /* this_pixel: in the order of along() */
+static bool by_chance = false;          /* true: no such order, but chance alone, as DLSS wants it */
 /* The number of a pixel along a line that goes through all of them and through any small square of them at a stretch: what is spread evenly along it is so in every such square. */
 uint spaced(uint a) { a = (a | a << 8) & 0x00FF00FF; a = (a | a << 4) & 0x0F0F0F0F; a = (a | a << 2) & 0x33333333; return (a | a << 1) & 0x55555555; }
 uint along(uint2 pixel) { return spaced(pixel.x) | spaced(pixel.y) << 1; }
 
 float evenly(uint row, uint which = 0, uint of = 1)    /* which: if a sample chooses so many times */
 {
+    if (by_chance) return any();
     static const uint STEPS[ROWS] = { 1779033703u, 3144134277u, 1013904242u, 2773480762u, 1359893119u, 2600822924u, 528734635u, 1541459225u, 3418070365u, 3814765974u, 474308610u, 1863934769u, 3645816497u };
     static const uint ASIDE[ROWS] = { 1654270250u, 2438529370u, 355462360u, 1731405415u, 2394180231u, 3675008525u, 1203062813u, 2925498710u, 3479995859u, 796084093u, 1830299338u, 2336478295u, 214214161u };
     return (mixed_up(row) + this_pixel * ASIDE[row] + (this_sample * of + which) * STEPS[row]) * (1.0 / 4294967296.0);
@@ -72,6 +74,7 @@ float4 taken(int number, SamplerState how, float2 uv, float level)
     Texture2D<float4> t = ResourceDescriptorHeap[NonUniformResourceIndex(number)];
     return t.SampleLevel(how, uv, level);
 }
+static float finer = 0;                 /* so many sizes sharper than a pixel is wide: below 0 where each is to become several */
 /* The level of a texture at which its points are as large as the pixel. spread: how much of the texture, from 0 to 1 squared, lies on a square metre.
  * It is sharp also where a surface is seen from the side: the many samples even that out. */
 float level_of(int number, float spread, float metres)
@@ -79,7 +82,7 @@ float level_of(int number, float spread, float metres)
     Texture2D<float4> t = ResourceDescriptorHeap[NonUniformResourceIndex(number)];
     float w, h;
     t.GetDimensions(w, h);
-    return max(0, 0.5 * log2(max(spread * w * h, 1e-12)) + log2(metres * pixel_angle()));
+    return max(0, 0.5 * log2(max(spread * w * h, 1e-12)) + log2(metres * pixel_angle()) + finer);
 }
 
 struct met { bool any, front; float metres; uint kind, instance, triangle_; float2 inside; float3x3 turns; };    /* front: seen from its front; instance: its number in the list of all that stands there; inside: where in the triangle; turns: a way of its own shape into one of the hall */

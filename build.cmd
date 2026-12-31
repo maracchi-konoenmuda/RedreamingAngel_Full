@@ -1,6 +1,6 @@
 @echo off
 rem build.cmd: builds the viewer, the tools of the steps before it, the check, and the tests into build\.
-rem In:     src, tests; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card
+rem In:     src, tests; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card; the folder of NVIDIA's DLSS kit in the variable DLSS_KIT if the viewer is to have it
 rem Out:    build\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\separate.exe, build\dress.exe, build\camera.exe, build\read.exe, build\poses.exe, build\carry.exe, build\change.exe, build\weigh.exe, build\wish.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe, build\clean.exe, build\sheet.exe, build\tests\*.exe
 setlocal
 cd /d "%~dp0" || exit /b 1
@@ -58,16 +58,28 @@ for %%s in (
 )
 rem The ray-traced stage alone needs the second compiler of the Windows SDK, as fxc knows no rays (docs\adr\0012). Each: its file, and its name without _cs.
 for %%s in (
-    "hall_reach reach" "hall_trace trace" "hall_place place" "hall_finish take" "hall_finish smaller" "hall_finish larger" "hall_finish lay"
+    "hall_reach reach" "hall_trace trace" "hall_place place" "hall_finish take" "hall_finish smaller" "hall_finish larger" "hall_finish lay" "hall_finish pour" "hall_handed hand"
 ) do for /f "tokens=1-2" %%f in (%%s) do (
     dxc -nologo -WX -O3 -HV 2021 -I src\shared -T cs_6_6 -E %%g_cs -Vn %%g_cs -Fh build\obj\%%g_cs.h src\5_play\%%f.hlsl >nul || exit /b 1
 )
 
 set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
+rem NVIDIA's DLSS on the ray-traced stage, if the variable DLSS_KIT names the folder of its kit (github.com/NVIDIA/DLSS, 310.9.16), which is never in this repo. Without it F9 is not there, and all else is the same.
+set "KIT="
+set "KIT_LIBS="
+if not defined DLSS_KIT goto kit_ready
+for %%f in ("include\nvsdk_ngx.h" "lib\Windows_x86_64\x64\nvsdk_ngx_s.lib" "lib\Windows_x86_64\rel\nvngx_dlss.dll" "lib\Windows_x86_64\rel\nvngx_dlssd.dll") do if not exist "%DLSS_KIT%\%%~f" (
+    echo DLSS_KIT names a folder without %%~f.
+    exit /b 1
+)
+set KIT=/DWITH_DLSS /external:I"%DLSS_KIT%\include" /external:W0
+set KIT_LIBS="%DLSS_KIT%\lib\Windows_x86_64\x64\nvsdk_ngx_s.lib" advapi32.lib
+copy /y "%DLSS_KIT%\lib\Windows_x86_64\rel\nvngx_dlss*.dll" build\ >nul || exit /b 1
+:kit_ready
 rem After a jump the review room works on several cores too: what swings is then worked out anew.
-cl %FLAGS% /openmp /Ibuild\obj /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c src\shared\*.c ^
+cl %FLAGS% %KIT% /openmp /Ibuild\obj /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib windowscodecs.lib ^
-   mfplat.lib mfreadwrite.lib mfuuid.lib || exit /b 1
+   mfplat.lib mfreadwrite.lib mfuuid.lib %KIT_LIBS% || exit /b 1
 
 cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\separate.pdb /Febuild\separate.exe src\0_separate\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO || exit /b 1
