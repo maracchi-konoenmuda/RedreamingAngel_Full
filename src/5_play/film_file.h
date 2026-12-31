@@ -18,4 +18,4 @@ struct film_file_about {
 bool film_file_begin(const wchar_t *path, const struct film_file_about *about, char why[REASON_ROOM]);
 bool film_file_picture(const unsigned char *pixels, UINT row_bytes, char why[REASON_ROOM]);    /* red, green, blue and one more byte; the top row first. With it goes a sixtieth of a second of the song */
 bool film_file_end(char why[REASON_ROOM]);
-void film_file_drop(void);    /* in place of an end: the file goes */
+void film_file_drop(void);    /* in place of an end: the file goes. After one, or without a film, there is nothing to do */

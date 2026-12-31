@@ -247,6 +247,10 @@ static void what_cannot_be(void)
     refused(data, SMALL "0 rate 30\n0 film Two\n", "60 pictures a second", "another rate");
     refused(data, SMALL "0 film Two\n1 key Space\n", "after 61 pictures", "and a dance that is stopped meanwhile: then no half film is left");
     refused(data, SMALL "0 card 1.05\n0 film Two\n", "cannot go on", "a sound card that runs too fast");
+    refused(data, SMALL "0 film Two\n1 kye Space\n", "there is no word \"kye\"", "a wrong line further down in the script: no half film is left of that either");
+    /* This data folder has no files of the stage, so on every computer F8 finds a reason why it cannot be shown. */
+    refused(data, SMALL "0 key F8\n0 film Two\n", "the ray-traced stage cannot be shown", "a stage that cannot be shown is not filmed as the plain floor");
+    refused(data, SMALL "0 film Two\n1 key F8\n", "the ray-traced stage cannot be shown", "nor when it is asked for in the middle of the film");
 }
 
 static void without_song(void)
@@ -279,18 +283,21 @@ static void on_both_stages(void)
     write_a_noise(data);
     write_hall(data);
     clear("film-hall");
-    show("film-hall", data, SMALL "0 key H\n0 film Two\n0 picture floor\n2.5 key F8\n2.5 film 2.5 3.5\n2.5 picture hall\n3 write\n4 write\n");
+    show("film-hall-able", data, "0 key F8\n0 write\n");
+    const int able = !strstr(shown, "no ray-traced stage");
+    show("film-hall", data, !able ? SMALL "0 key H\n0 film Two\n0 picture floor\n" : SMALL "0 key H\n0 film Two\n0 picture floor\n2.5 key F8\n2.5 film 2.5 3.5\n2.5 picture hall\n3 write\n4 write\n");
     read_film("Made up 0-02.50 Two.mp4");
     struct picture floor = open_picture("floor");
     printf("the plain floor is off by %.2f levels in the film\n", off(film.first, &floor));
     check(film.pictures == 120 && off(film.first, &floor) < 1.5, "the film shows the plain floor as it is seen");
-    if (strstr(shown, "no ray-traced stage")) { printf("left out: no ray-traced stage on this computer\n"); return; }
+    if (!able) { printf("left out: no ray-traced stage on this computer\n"); return; }
     read_film("Made up 0-02.50 Two (2).mp4");
     struct picture hall = open_picture("hall");
     printf("the ray-traced stage by %.2f, and by %.2f from the floor\n", off(film.first, &hall), off(film.first, &floor));
     check(film.pictures == 60 && off(film.first, &hall) < 2 && off(film.first, &floor) > 5, "and after F8 the ray-traced stage");
     in_time(1, 2.5);
     check(nth_shown("\nview ray-traced stage, 16 samples\n", 0) && nth_shown("\nview ray-traced stage, 4 samples\n", 0), "with more samples for each picture than in the window, and only there");
+    refused(data, SMALL "0 key F8\n0 film Two\n1 memory 0\n", "the ray-traced stage cannot be shown", "and if the card runs out of memory on the way there is no film, and not one that goes on with the plain floor");
 }
 
 int main(void)

@@ -21,7 +21,7 @@ enum { KEY_EVERY = 10 * FILM_RATE };              /* pictures. At each the still
 enum { MOST_CORES = 4 };                          /* for turning the colors: more are no quicker at 1920 by 1080 */
 
 static struct film_file_about film;
-static wchar_t file[MAX_PATH];
+static wchar_t file[MAX_PATH];                    /* empty while none is being written */
 static IMFSinkWriter *writer;
 static DWORD pictures, sounds;                    /* the two streams */
 static long long made;                            /* pictures so far */
@@ -41,7 +41,8 @@ static void leave(void)
 void film_file_drop(void)
 {
     leave();
-    DeleteFileW(file);                            /* half a film is none */
+    if (file[0]) DeleteFileW(file);               /* half a film is none */
+    file[0] = 0;
 }
 
 static bool give_up(const char *what, HRESULT how, char why[REASON_ROOM])
@@ -247,6 +248,7 @@ bool film_file_end(char why[REASON_ROOM])
 {
     const HRESULT how = IMFSinkWriter_Finalize(writer);
     if (FAILED(how)) return give_up("finish the film", how, why);
+    file[0] = 0;                                  /* it is whole, and stays */
     leave();
     return true;
 }

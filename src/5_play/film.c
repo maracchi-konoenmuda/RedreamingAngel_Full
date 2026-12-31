@@ -20,8 +20,18 @@ static const struct dance_text *text;
 static const wchar_t *folder;
 static struct { double from, to; int pictures, made, width, height; wchar_t name[MAX_PATH]; } film;    /* pictures: 0 while there is none */
 
-void film_start(const struct dance_text *of, const wchar_t *into) { text = of; folder = into; }
+void film_start(const struct dance_text *of, const wchar_t *into)
+{
+    text = of; folder = into;
+    report_at_stop(film_file_drop);        /* whatever the program stops for, half a film is none */
+}
 bool film_runs(void) { return film.pictures > 0; }
+
+/* The plain floor in place of a stage that was asked for is not what was to be filmed. */
+static void stop_without_stage(void)
+{
+    if (hall_why_not()) report_stop("The film: the ray-traced stage cannot be shown: %s", hall_why_not());
+}
 
 static void find_stretch(const char *what)
 {
@@ -44,6 +54,7 @@ void film_begin(const char *what, int width, int height)
     if (film_runs()) report_stop("\"film %s\": another film is still being made.", what);
     if (script_rate() != FILM_RATE || script_in_real_time()) report_stop("\"film %s\": a film has %d pictures a second, however long each takes: it goes neither with another rate nor with \"card real\".", what, FILM_RATE);
     if (width < 2 || height < 2 || width % 2 || height % 2) report_stop("\"film %s\": its width and height have to be even numbers of pixels, and not %d by %d.", what, width, height);
+    stop_without_stage();
     find_stretch(what);
     film.width = width; film.height = height; film.made = 0;
     film.pictures = max(1, (int)lround((film.to - film.from) * FILM_RATE));
@@ -63,13 +74,12 @@ void film_roll(void) { dance_pause_or_go_on(); }
 void film_take(const unsigned char *pixels, int width, int height, UINT row_bytes)
 {
     char why[REASON_ROOM];
+    stop_without_stage();
     const double due = film.from + (double)film.made / FILM_RATE;
     /* Song and pictures go into the file each by their own count: only so do they belong together. */
-    if (fabs(song_at() - due) > SAME_MOMENT || width != film.width || height != film.height) {
-        film_file_drop();
+    if (fabs(song_at() - due) > SAME_MOMENT || width != film.width || height != film.height)
         report_stop("The film cannot go on after %d pictures: at %.4f s of the song and %d by %d pixels it came to %.4f s and %d by %d. Nothing may stop, slow or repeat the dance meanwhile, or change the window's size.",
                     film.made, due, film.width, film.height, song_at(), width, height);
-    }
     if (!film_file_picture(pixels, row_bytes, why)) report_stop("The film: %s", why);
     if (++film.made < film.pictures) return;
     if (!film_file_end(why)) report_stop("The film: %s", why);
