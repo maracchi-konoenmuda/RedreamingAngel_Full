@@ -3,6 +3,7 @@
  * Out:    a file with code; or whether two of them say the same
  * Test:   tests/shared/test_text_code.c */
 #include "other_texts.h"
+#include "as_call.h"
 #include "bytes.h"
 #include "clothes_text.h"
 #include "faces_text.h"
@@ -67,18 +68,12 @@ static const struct kind {
 
 /* ---- The code ---- */
 
-enum { LINE_ROOM = 512 };                                    /* bytes; the longest that one of these texts may have */
-
-/* Remarks that follow each other become one, with their columns as they were. What would end or begin a comment is parted by a blank. */
+/* Remarks that follow each other become one, with their columns as they were. */
 static void put_remark(struct bytes *to, const char *said, bool goes_on)
 {
-    char words[2 * LINE_ROOM];
-    size_t n = 0;
-    said += *said == ' ';
-    for (; *said; said++) {
-        words[n++] = *said;
-        if ((said[0] == '*' && said[1] == '/') || (said[0] == '/' && said[1] == '*')) words[n++] = ' ';
-    }
+    char words[2 * LINE_LONG];
+    as_remark(said + (*said == ' '), words);
+    size_t n = strlen(words);
     while (n && strchr(" \t", words[n - 1])) n--;
     words[n] = 0;
     bytes_say(to, goes_on ? "\n     *%s%s" : "    /*%s%s", n ? " " : "", words);
@@ -86,7 +81,7 @@ static void put_remark(struct bytes *to, const char *said, bool goes_on)
 
 static bool put_lines(FILE *from, const struct kind *k, struct names *names, struct bytes *body, int *calls, char *why)
 {
-    char line[LINE_ROOM], call[LINE_AS_CALL_ROOM];
+    char line[LINE_LONG], call[LINE_AS_CALL_ROOM];
     bool in_remark = false;
     for (int nth = 1; fgets(line, sizeof line, from); nth++) {
         const char *said = line + strspn(line, " \t");

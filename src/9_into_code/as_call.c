@@ -5,7 +5,6 @@
  *
  * Numbers are read and written anew: 012 would be ten in C. What a kind is told, kinds_as_calls.c knows. */
 #include "as_call.h"
-#include "dance_code.h"
 #include "kinds_as_calls.h"
 #include <ctype.h>
 #include <stdarg.h>
@@ -44,6 +43,22 @@ void name_in_code(const char *name, char to[CALL_ROOM])
     to[n] = 0;
 }
 
+void number_in_code(double is, char to[NUMBER_ROOM])
+{
+    dance_code_number(is, to);
+    if (!strcmp(to, "-0")) strcpy_s(to, NUMBER_ROOM, "-0.0");
+}
+
+void as_remark(const char *said, char to[2 * LINE_LONG])
+{
+    size_t n = 0;
+    for (; *said && *said != '\n' && n + 2 < 2 * LINE_LONG; said++) {
+        to[n++] = *said;
+        if ((said[0] == '*' && said[1] == '/') || (said[0] == '/' && said[1] == '*')) to[n++] = ' ';
+    }
+    to[n] = 0;
+}
+
 /* Words with blanks between them; one in quotes keeps these, and its blanks. */
 static void take_apart(const char *line, struct said *s)
 {
@@ -63,8 +78,12 @@ bool put_number(char *to, const char *word)
     char *end, number[NUMBER_ROOM];
     const double is = strtod(word, &end);
     if (end == word || *end || !(is > -1e9 && is < 1e9)) return false;    /* no number, or none that anybody means */
-    dance_code_number(is, number);
+    number_in_code(is, number);
     return put(to, "%s", number);
+}
+bool put_count(char *to, const char *word)
+{
+    return word[strspn(word, "+-0123456789")] == 0 && put_number(to, strtod(word, NULL) == 0 ? "0" : word);    /* -0 too: a count is a whole number in the call */
 }
 
 /* 640 is frame(640), 57.2 is beat(57, 2) and 57.2.5 beat(57, 2.5). */

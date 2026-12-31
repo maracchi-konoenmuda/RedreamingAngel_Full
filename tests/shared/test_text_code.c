@@ -55,7 +55,7 @@ static const char FACES[] =
     "over 0-5724 20\nover 8499-9514 1\nagain 8499-9514 3330\n"
     "part 100-300\ncounts beats 100\nlives Loop 0\nunder Loop -5\nfrom-before 27\naround 0\nwords\ngame @200 30\n"
     "dancer Bea\nwords 0.5\nface -1 from\nface 1.5 all\nface @150 3rd\nsmile 0-2\nwink @120-@130\nsmile 1-@140\nshut 2-2 1 10 9.5\nshut-left @150-3.5 0 1 2\nshut-calm -0.5-1 .25 3 4\nsings 1-2 1\nsings @110-@111.5 0.05\neyes-as-before\n"
-    "dancer C-9\nwords 0\neyes-aside 1-2.5 0.5 1 -5 0 1 -0.25 Skn_L_Eye Skn_R_Eye\n"
+    "dancer C-9\nwords -0\neyes-aside 1-2.5 0.5 1 -5 -0 1 -0.25 Skn_L_Eye Skn_R_Eye\n"
     "part 400-500\ncounts seconds 2886\ninto-after 22\ngame 37.88 30.5\ndancer Ada\nface 36.6 Her_Face";    /* and no end to the last line */
 
 static const char LOOK[] =
@@ -121,7 +121,7 @@ static void written_as_code(void)
         { FACES_IN_CODE, "static const struct who C_9 = { \"C-9\" };" }, { FACES_IN_CODE, "static const struct face _3RD = { \"3rd\" };" }, { FACES_IN_CODE, "static const struct face FROM_ = { \"from\" };" },
         { FACES_IN_CODE, "made(HER_FACE__, HER_FACE, mouth(HER_FACE_), eyes(_3RD), brows(FROM_), NEVER_ANGRY);" }, { FACES_IN_CODE, "shape(E, 0.12345678901234568)" }, { FACES_IN_CODE, "\n\n    part(0, 11443);\n    counts(IN_FRAMES);" },
         { FACES_IN_CODE, "        face(timeline(20.25), FROM_);" }, { FACES_IN_CODE, "    counts(IN_BEATS, 100);" }, { FACES_IN_CODE, "words();" }, { FACES_IN_CODE, "smile(1, timeline(140));" }, { FACES_IN_CODE, "shut_calm(-0.5, 1, early(0.25), ease(3, 4));" },
-        { FACES_IN_CODE, "eyes_aside(1, 2.5, ease(0.5, 1), -5, about(0, 1, -0.25), SKN_L_EYE, SKN_R_EYE);" }, { FACES_IN_CODE, "        comes(12);" },
+        { FACES_IN_CODE, "eyes_aside(1, 2.5, ease(0.5, 1), -5, about(-0.0, 1, -0.25), SKN_L_EYE, SKN_R_EYE);" }, { FACES_IN_CODE, "words(-0.0);" }, { FACES_IN_CODE, "        comes(12);" },
         { LOOK_IN_CODE, "leave(piece(1268, 751), \"worn \\\"round\\\" the hips\");" }, { LOOK_IN_CODE, "leave(ALL, \"why\\?\\?! not\");" }, { LOOK_IN_CODE, "leave(area(1, 2, 3, 4), \"a\\ttab  and two blanks\");" }, { LOOK_IN_CODE, "texture(BODY_D_);" },
         { LOOK_IN_CODE, "painted(area(640, 896, 512, 512), \"12_painted/denim\", \"a finer weave\");" }, { LOOK_IN_CODE, "mend(EVEN, ALL, \"C:\\\\x\");" }, { SHEET_IN_CODE, "outfit(MOONLIT);" }, { SHEET_IN_CODE, "color(COLORS, 1, 1, \"upper  left\");" },
         { SHEET_IN_CODE, "point(0, 0.1, \"\\\\\");" }, { CLOTHES_IN_CODE, "piece(4294967292, 4294967295, \"what is hardly there\");" }, { CLOTHES_IN_CODE, "leaves_off(\"Cloak 2\");" },

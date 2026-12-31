@@ -20,7 +20,6 @@ enum { FORM_ROOM = 512, DEEPEST = 12 };                      /* letters of one w
 
 static unsigned long long chance_is;
 static int numbers_made, number_to_alter = -1;               /* which one is to be another; -1 for none */
-static bool no_zero_below;                                   /* whether -0 is left out */
 static double alter_by;                                      /* 0: by the last bit; else by this share of it, and as much besides */
 
 static void by_rules_begin(unsigned long long seed) { chance_is = seed; numbers_made = 0; }
@@ -57,7 +56,6 @@ static void write_number(char *to, size_t room, double from, double until, bool 
         if (!one_of_so_many(4) && !strncmp(said, "0.", 2) && said[2]) memmove(said, said + 1, strlen(said));    /* .5 */
         is = strtod(said, NULL);
     } while (!(is >= from && is <= until) || !said[0]);
-    if (is == 0 && signbit(is) && no_zero_below) memmove(said, said + 1, strlen(said));
     if (numbers_made++ == number_to_alter) sprintf_s(said, sizeof said, "%.17g", altered(is, from, until, in_four_bytes));
     strcat_s(to, room, said);
 }

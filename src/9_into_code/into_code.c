@@ -15,21 +15,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { LINE_ROOM = 512 };                                    /* bytes; as dance_text.c reads them */
 struct words { const wchar_t *dance, *lines, *into, *text, *same; bool names; };
 
 /* ---- The code ---- */
 
 static void put_comment(struct bytes *to, const char *indent, const char *said)
 {
-    char words[2 * LINE_ROOM];
-    size_t n = 0;
-    said += strspn(said, " \t");
-    for (; *said; said++) {                                  /* what would end or begin a comment is parted by a blank */
-        words[n++] = *said;
-        if ((said[0] == '*' && said[1] == '/') || (said[0] == '/' && said[1] == '*')) words[n++] = ' ';
-    }
-    words[n] = 0;
+    char words[2 * LINE_LONG];
+    as_remark(said + strspn(said, " \t"), words);
     bytes_say(to, "%s/* %s */\n", indent, words);
 }
 
@@ -60,7 +53,7 @@ static void put_shapes(struct bytes *code, char shapes[CALL_ROOM], const char *h
 
 static bool put_lines(const struct words *w, FILE *from, int first, int last, struct bytes *code, struct bytes *text, char *why)
 {
-    char line[LINE_ROOM], word[TEXT_ROOM], call[CALL_ROOM], own[FILE_ROOM], header[FILE_ROOM], shapes[CALL_ROOM] = "";
+    char line[LINE_LONG], word[TEXT_ROOM], call[CALL_ROOM], own[FILE_ROOM], header[FILE_ROOM], shapes[CALL_ROOM] = "";
     int calls = 0, shape_count = 0, stays = 0;
     name_of(w->into, true, own);
     name_of(w->dance, false, header);
@@ -72,7 +65,7 @@ static bool put_lines(const struct words *w, FILE *from, int first, int last, st
         const bool is_ours = nth >= first && nth <= last;
         char ends[4];
         const size_t length = strcspn(line, "\r\n");
-        if (length + 1 == sizeof line) return refuse(why, "line %d is too long; %d letters are the most.", nth, LINE_ROOM - 2);
+        if (length + 1 == sizeof line) return refuse(why, "line %d is too long; %d letters are the most.", nth, LINE_LONG - 2);
         strcpy_s(ends, sizeof ends, line + length);
         if (!is_ours) { bytes_say(text, "%s", line); continue; }
         line[length] = 0;

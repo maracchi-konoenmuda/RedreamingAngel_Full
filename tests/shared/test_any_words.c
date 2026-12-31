@@ -38,7 +38,7 @@ static void add(const char *line) { strcat_s(text, sizeof text, line); strcat_s(
 /* ---- Wishes ---- */
 
 /* Names of moves and of shapes, each with a number put in; a move may not have a quote or a \ in it. */
-static const char *const MOVES[] = { "Step %d to the side", "%d, and on", "Turn (%d %% of it)", "why??! %d", "K\xC3\xB6ln %d", "it's %d; /* no */ end", "up-down_%d", "a  b %d" }, *const SHAPES[] = { "fist-%d", "%dth-one", "a_%d", "x??=%d" };
+static const char *const MOVES[] = { "Step %d to the side", "%d, and on", "Turn (%d %% of it)", "why??! %d", "K\xC3\xB6ln %d", "it's %d; /* no */ end", "up-down_%d", "a  b %d", "-%d" }, *const SHAPES[] = { "fist-%d", "%dth-one", "a_%d", "x??=%d" };
 enum { MOVE_COUNT = 40, SHAPE_COUNT = 24 };
 static char moves_said[2 * MOVE_COUNT * 40], shapes_said[SHAPE_COUNT * 40];    /* as ways for the rules */
 
@@ -205,14 +205,15 @@ static void any_wish(void)
 #define SAME_DANCE TOOL "--same-dance " FOLDER " --dance " HERE "dance.txt"
 
 static const struct rule OF_DANCES[] = {
-    { "word", "Ada|the|100 %|K\xC3\xB6ln|??!|C:\\x\\|\"live\"|/* no */|it's|x-5|a,b|%s%n|(x)|//" }, { "words", "{word}|{word} {word}|{word}  {word} {words-1}" }, { "words-1", "{word}|x" }, { "section", "{first}|{first} {words}|{first}, {words}" }, { "first", "Ada|100 %|K\xC3\xB6ln|\"live\"|/* no */|x-5|3rd" },    /* see known_faults for others */
+    { "word", "Ada|the|100 %|K\xC3\xB6ln|??!|C:\\x\\|\"live\"|/* no */|it's|x-5|a,b|%s%n|(x)|//" }, { "words", "{word}|{word} {word}|{word}  {word} {words-1}" }, { "words-1", "{word}|x" }, { "section", "{first}|{first} {words}|{first}, {words}" }, { "first", "Ada|100 %|K\xC3\xB6ln|\"live\"|/* no */|x-5|3rd|-5|(2nd|- 7 up" },
     { "part-of-path", "19_x|a b|K\xC3\xB6ln|it's, 2nd half|50%d|x??=y" }, { "path", "{part-of-path}|{part-of-path}/{part-of-path}|{part-of-path}/{part-of-path}.dance" }, { "one-word-path", "a.npz|7/%s.outlines|x??!y|K\xC3\xB6.o" },
     { "accepted", "open|okayish|accepted|way-out-open" }, { "bones", "*_R_*|Bip*?L?Hand|Skn_01|*|a%sb|x??=" }, { "settings", "Her_Hair|H*|Her_Skirt|S??)" }, { "lies", "strand|long|ring|tight|on-her" }, { "side", "left|right" },
     { "a-way", "right {n:0.001:1}|left {n:0.001:1}|front {n:0.001:1}|back {n:0.001:1}|right {n:0.001:1} front {n:0.001:1}|back {n:0.001:1} left {n:0.001:1}" }, { "is", "stands|air|drags|lifted {n:0:2}" }, { "at", "cheek|hip" },
+    /* turns-at-most by {g}: it is kept in radians, which two degrees that differ by a last bit may have in common */
     { "of-the-dance", "open-again {f:0:9999}|open-again 7-7|better-than-read {f:0:9999}|hold-hands {f:0:9999}|# {words}|" },
     { "of-her", "lost {f:0:9999}|foot {f:0:9999} {side} {is}|foot {f:0:9999} {side} {is}|reach {f:0:9999} {side} {at}|elsewhere {f:0:9999} {a-way}|hangs {settings} {lies} {n:0.001:200} {n:0:1} {n:0:200} {n:0:100} {n:0:0.2}|hangs {settings} {lies} {n:0.001:200} {n:0:1} {n:0:200} {n:0:100} {n:0:0.2}"
         "|hangs-too {bones} Hair_1|hangs-too {bones} Hair_1 {settings}|turns-with {bones} {bones}|lies-on {bones}|lies-on {bones} {bones}|lies-on-back-of {bones}|sways {bones} {i:0:99} {f:0:9999} by {n:0.001:1} comes {i:0:600} goes {i:0:600}"
-        "|kept-off {settings} {bones} {n:-1:1} {n:-1:1} {n:-1:1}  {n:-1:1} {n:-1:1} {n:-1:1} {n:0.001:0.3} {n:0.001:0.3}|goes-together {settings} {n:0.001:200}|turns-at-most {bones} {n:0.001:180}|# {words}|" },
+        "|kept-off {settings} {bones} {n:-1:1} {n:-1:1} {n:-1:1}  {n:-1:1} {n:-1:1} {n:-1:1} {n:0.001:0.3} {n:0.001:0.3}|goes-together {settings} {n:0.001:200}|turns-at-most {bones} {g:0.001:180}|# {words}|" },
     { 0 },
 };
 static void say(const char *form)                            /* one more line */
@@ -319,7 +320,6 @@ static const char *any_faces(int alter)
     text[0] = 0;
     by_rules_begin(seed);
     number_to_alter = alter;
-    no_zero_below = true;                                    /* see known_faults */
     say_face("before {file}\nwords-from {file} {i:0:9999}\nvowels {shape} {shape} {shape}\ncorners-left {n:0:1}\nsmile-by {face} {face} {face}\nblink-by {face}");
     for (int i = 0; i < 12; i++) say_face("{of-all}");
     for (int p = 0; p < PARTS; p++) {
@@ -344,25 +344,7 @@ static const char *any_faces(int alter)
         }
     }
     number_to_alter = -1;
-    no_zero_below = false;
     return text;
-}
-
-/* ---- What was found and is not mended ---- */
-
-/* Two things that this test found on 31 December 2026, and that the rules above therefore leave out. Neither can change a dance unseen: the first is refused by the comparison that has to come before a text goes, the second by the
- * compiler. Once one is mended this says so: then let the rules make such words again, and take it out here and in .claude/skills/verify-the-dance-stays-the-same/SKILL.md. */
-static void known_faults(void)
-{
-    static const char FEW_FACES[] = "part 0-100\ndancer Ada\nface 0 Happy\neyes-aside 1-2 1 1 5 -0 1 0 Skn_L_Eye Skn_R_Eye\n", FEW_LINES[] = "name x\nsong a\nvideo a\ntempo 156\nbeats 4\nfirst-bar 0\nbegins 0\nsection 1-9 open -5\ndancer Ada\nmark 0 0\nfile a\ndance a\n";
-    system("if exist " FACES " rd /s /q " FACES " & if exist " FOLDER " rd /s /q " FOLDER);
-    CreateDirectoryA(FACES, NULL);
-    put_file(HERE "any.faces", FEW_FACES);
-    check(run(TOOL "--faces " HERE "any.faces --into " FACES "\\faces.c --dance " HERE "in_code_of_faces.txt") == 0 && compile_folder("build\\tests\\any_words\\faces") == 0, "faces with a -0 become code");
-    check(run(SAME_FACES) == 1, "KNOWN FAULT: -0 in a line of the faces is written as -0 in code too, which in C is a whole number and so 0; if this is mended, see known_faults");
-    put_file(HERE "dance.txt", FEW_LINES);
-    check(run(TOOL "--whole --into " FOLDER " --dance " HERE "dance.txt") == 0 && run(TOOL "--compile " FOLDER) == 1, "KNOWN FAULT: a section or a move in whose name the first letter or figure is a figure behind a sign, as -5, gets the name 5 in code; if this is mended, see known_faults");
-    printf("  2 known faults are as they were\n");
 }
 
 static void any_faces_at_all(void)
@@ -399,7 +381,6 @@ int main(int count, char **word)
     CreateDirectoryA("build\\dances", NULL);
     for (int i = 0; i < rounds && !failed; i++, seed++) { any_wish(); any_whole_dance(); any_faces_at_all(); }
     DeleteFileA("build\\dances\\" CODE ".dll");
-    known_faults();
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;
 }

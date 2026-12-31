@@ -4,13 +4,12 @@
  * Test:   tests/shared/test_text_code.c
  *
  * What a call looks like stands in the tables below: all but a letter behind % is written as it is.
- *   %n number  %m moment  %r two moments, from-to  %q a name or a file, in quotes  %w the rest of the line, in quotes
+ *   %n number  %i whole number  %R two of these, from-to  %m moment  %r two moments, from-to  %q a name or a file, in quotes  %w the rest of the line, in quotes
  *   %d dancer  %D dancer, to the end of the line  %f face  %F face that this line puts together  %s shape  %b bone  %t texture
  *   %M, %N, %S as many moments, faces or shapes as there are  %? a number, or none
  *   %p what a face that is put together has from elsewhere  %u what moments are counted in, and since when  %a a place on a texture  %h how it is mended  %o one of the two outfits */
 #include "line_as_call.h"
 #include "as_call.h"
-#include "dance_code.h"
 #include "memory.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -19,16 +18,16 @@
 
 struct form_of_call { const char *word, *is; };
 static const struct form_of_call OF_FACES[] = {
-    { "before", "before(%q)" }, { "words-from", "words_from(%q, %n)" }, { "vowels", "vowels(%S)" }, { "corners-left", "corners_left(%n)" }, { "blink-by", "blink_by(%f)" }, { "smile-by", "smile_by(%f, %f, %f)" }, { "clip", "clip(%d, %f, %q)" },
-    { "made", "made(%F, %f%p)" }, { "part", "part(%r)" }, { "again", "again(%r, %n)" }, { "over", "over(%r, %n)" }, { "dancer", "dancer(%d)" }, { "counts", "counts(%u)" }, { "lives", "lives(%f, %n)" }, { "under", "under(%f, %n)" },
-    { "from-before", "from_before(%n)" }, { "into-after", "into_after(%n)" }, { "around", "around(%n)" }, { "lids", "lids(%n)" }, { "words", "words(%?)" }, { "game", "game(%m, %n)" }, { "face", "face(%m, %f)" }, { "comes", "comes(%n)" },
+    { "before", "before(%q)" }, { "words-from", "words_from(%q, %i)" }, { "vowels", "vowels(%S)" }, { "corners-left", "corners_left(%n)" }, { "blink-by", "blink_by(%f)" }, { "smile-by", "smile_by(%f, %f, %f)" }, { "clip", "clip(%d, %f, %q)" },
+    { "made", "made(%F, %f%p)" }, { "part", "part(%R)" }, { "again", "again(%R, %i)" }, { "over", "over(%R, %i)" }, { "dancer", "dancer(%d)" }, { "counts", "counts(%u)" }, { "lives", "lives(%f, %i)" }, { "under", "under(%f, %i)" },
+    { "from-before", "from_before(%i)" }, { "into-after", "into_after(%i)" }, { "around", "around(%i)" }, { "lids", "lids(%n)" }, { "words", "words(%?)" }, { "game", "game(%m, %n)" }, { "face", "face(%m, %f)" }, { "comes", "comes(%i)" },
     { "blink", "blink(%M)" }, { "smile", "smile(%r)" }, { "wink", "wink(%r)" }, { "shut", "shut(%r, early(%n), ease(%n, %n))" }, { "shut-left", "shut_left(%r, early(%n), ease(%n, %n))" }, { "shut-calm", "shut_calm(%r, early(%n), ease(%n, %n))" },
     { "sings", "sings(%r, %n)" }, { "in-turn", "in_turn(%n, %n, %N)" }, { "eyes-as-before", "eyes_as_before()" }, { "eyes-aside", "eyes_aside(%r, ease(%n, %n), %n, about(%n, %n, %n), %b, %b)" }, { 0 },
 }, OF_LOOK[] = { { "texture", "texture(%t)" }, { "leave", "leave(%a, %w)" }, { "mend", "mend(%h, %a, %w)" }, { "painted", "painted(%a, %q, %w)" }, { 0 } }, OF_SHEET[] = {
-    { "title", "title(%w)" }, { "outfit", "outfit(%o)" }, { "about", "about(%w)" }, { "dancer", "dancer(%D)" }, { "height", "height(%w)" }, { "color", "color(%t, %n, %n, %w)" }, { "point", "point(%n, %n, %w)" }, { 0 },
+    { "title", "title(%w)" }, { "outfit", "outfit(%o)" }, { "about", "about(%w)" }, { "dancer", "dancer(%D)" }, { "height", "height(%w)" }, { "color", "color(%t, %i, %i, %w)" }, { "point", "point(%n, %n, %w)" }, { 0 },
 }, OF_CLOTHES[] = {
     { "outfit", "outfit(%w)" }, { "character", "character(%w)" }, { "folder", "folder(%w)" }, { "into", "into(%w)" }, { "instead-of", "instead_of(%w)" }, { "leaves-off", "leaves_off(%w)" }, { "places", "places(%w)" }, { "weights", "weights(%w)" },
-    { "uvs", "uvs(%w)" }, { "triangles", "triangles(%w)" }, { "colors", "colors(%w)" }, { "normals", "normals(%w)" }, { "made-of", "made_of(%w)" }, { "finish", "finish(%w)" }, { "piece", "piece(%n, %n, %w)" }, { 0 },
+    { "uvs", "uvs(%w)" }, { "triangles", "triangles(%w)" }, { "colors", "colors(%w)" }, { "normals", "normals(%w)" }, { "made-of", "made_of(%w)" }, { "finish", "finish(%w)" }, { "piece", "piece(%i, %i, %w)" }, { 0 },
 };
 static const struct form_of_call *const FORMS[] = { [TEXT_OF_FACES] = OF_FACES, [TEXT_OF_LOOK] = OF_LOOK, [TEXT_OF_SHEET] = OF_SHEET, [TEXT_OF_CLOTHES] = OF_CLOTHES };
 
@@ -58,9 +57,17 @@ static bool put_number(char *to, const char **line)
     char *end, is[NUMBER_ROOM];
     const double n = strtod(*line, &end);
     if (end == *line) return false;
-    dance_code_number(n, is);
+    number_in_code(n, is);
     *line = end + strspn(end, " \t");
     return put(to, "%s", is);
+}
+static bool put_whole(char *to, const char **line)           /* its call takes no -0.0 */
+{
+    char *end;
+    const double n = strtod(*line, &end);
+    if (n || end == *line) return put_number(to, line);
+    *line = end + strspn(end, " \t");
+    return put(to, "0");
 }
 static bool put_moment(char *to, const char **line)
 {
@@ -73,6 +80,12 @@ static bool put_from_to(char *to, const char **line)
     if (!put_moment(to, line) || **line != '-') return false;
     ++*line;
     return put(to, ", ") && put_moment(to, line);
+}
+static bool put_whole_from_to(char *to, const char **line)
+{
+    if (!put_whole(to, line) || **line != '-') return false;
+    ++*line;
+    return put(to, ", ") && put_whole(to, line);
 }
 static bool put_in_quotes(char *to, const char *words)
 {
@@ -174,7 +187,7 @@ static bool put_counted_in(char *to, const char **line)
 {
     char unit[NAME_ROOM * 2];
     if (!take_word(line, unit) || !put(to, !strcmp(unit, "frames") ? "IN_FRAMES" : !strcmp(unit, "seconds") ? "IN_SECONDS" : "IN_BEATS")) return false;
-    return !**line || (put(to, ", ") && put_number(to, line));
+    return !**line || (put(to, ", ") && put_whole(to, line));
 }
 
 static bool put_area(char *to, const char **line)
@@ -186,7 +199,7 @@ static bool put_area(char *to, const char **line)
     if (!strcmp(word, "all")) { *line = next; return put(to, "ALL"); }
     if (!strcmp(word, "piece")) { *line = next; numbers = 2; }
     if (!put(to, numbers == 2 ? "piece(" : "area(")) return false;
-    for (int i = 0; i < numbers; i++) if (!put(to, i ? ", " : "") || !put_number(to, line)) return false;
+    for (int i = 0; i < numbers; i++) if (!put(to, i ? ", " : "") || !put_whole(to, line)) return false;
     return put(to, ")");
 }
 
@@ -214,6 +227,8 @@ static bool put_as_asked(char *to, const char **line, struct names *n, char what
     char is[NAME_ROOM * 2];
     switch (what) {
     case 'n': return put_number(to, line);
+    case 'i': return put_whole(to, line);
+    case 'R': return put_whole_from_to(to, line);
     case '?': return !**line || put_number(to, line);
     case 'm': return put_moment(to, line);
     case 'r': return put_from_to(to, line);
