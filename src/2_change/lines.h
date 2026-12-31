@@ -21,6 +21,7 @@ struct made_line { struct asked asked; bool *looked; struct changed_bones others
 struct worked {                                      /* one dancer in one outfit */
     struct body body;
     struct small_bones *small_ones;
+    struct sole *soles;                              /* as soon as a line asks for them */
     struct danced goes;                              /* in all frames of hull, always followed; where her bones are in the room lies in the block */
     struct on_parent **was;                          /* of each bone that a line has changed, its rows before any line did; NULL for all others, and if what each line made is kept */
     int part;                                        /* of the block */

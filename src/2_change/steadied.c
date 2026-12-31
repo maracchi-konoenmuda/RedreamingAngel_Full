@@ -32,10 +32,29 @@ static void put_turn(double *way, int f, struct quat q)    /* written down so th
     k[0] = q.x, k[1] = q.y, k[2] = q.z, k[3] = q.w;
 }
 
-static void pose_in_default(const struct ways *w, int f, struct posed *p)
+static void take_was(struct ways *w)
 {
     const struct change *c = &w->in_default;
-    change_pose_at(c, max(c->when.all.first + f - AROUND, c->sources[c->dancer].begins), p);    /* before the dance's first frame there is only the clip without the lines above, and to go over from that would be a jump that nobody sees */
+    const int first = c->when.all.first - AROUND, begins = c->sources[c->dancer].begins;    /* before the dance's first frame there is only the clip without the lines above, and to go over from that would be a jump that nobody sees */
+    const size_t needed = c->her->s.needed_count;
+    w->owns_was = first < max(begins, c->all_first) || first + w->frames > c->all_first + c->all->frames;
+    if (w->owns_was) {
+        danced_begin(&w->was, &c->her->s, w->frames);
+        danced_follow(&w->was, 0, 1);                /* for its room */
+        memcpy(w->was.placed, c->all->placed, c->her->s.count * sizeof *w->was.placed);
+        memcpy(w->was.turned, c->all->turned, c->her->s.count * sizeof *w->was.turned);
+    }
+    else w->was = danced_part(c->all, first - c->all_first, w->frames);
+    for (int f = 0; f < w->frames; f++) {
+        struct danced one;
+        const bool is_own = change_frame(c, max(first + f, begins), &one);    /* also notes that this frame was looked at */
+        if (w->owns_was) {
+            memcpy(danced_at(&w->was, f), one.hung, c->her->s.count * sizeof *one.hung);
+            memcpy(w->was.is + f * needed, one.is, needed * sizeof *one.is);
+            memcpy(w->was.round + f * needed, one.round, needed * sizeof *one.round);
+        }
+        if (is_own) danced_free(&one);
+    }
 }
 
 static struct ways ways_of(const struct change *c, double metres, double degrees)
@@ -64,19 +83,18 @@ static struct ways ways_of(const struct change *c, double metres, double degrees
         for (int i = 0; change_asks(c, CHANGES_LEFT_HAND + side) && i < s->count; i++) if (body_finger(s->names[i], side) >= 0) add_bone(&w, i, 1, true);
     }
     if (metres > 0 && change_asks(c, CHANGES_HIPS) && c->all_in_default->placed[s->is[HIPS]]) w.hips = room_for((size_t)w.frames * A_PLACE, sizeof *w.hips);
-    struct posed p;
-    posed_begin(&p, s);
+    take_was(&w);
     for (int f = 0; f < w.frames; f++) {
-        pose_in_default(&w, f, &p);
-        for (int i = 0; i < s->count; i++) if (w.turns[i]) put_turn(w.turns[i], f, w.is_finger[i] ? p.turn[i] : p.round[i]);
-        const struct vec hips = p.at[s->is[HIPS]];
+        for (int i = 0; i < s->count; i++) if (w.turns[i]) put_turn(w.turns[i], f, w.is_finger[i] ? danced_at(&w.was, f)[i].turn : danced_round(&w.was, f, i));
+        const struct vec hips = danced_is_at(&w.was, f, s->is[HIPS]);
         if (w.hips) { double *k = w.hips + (size_t)f * A_PLACE; k[0] = hips.x, k[1] = hips.y, k[2] = hips.z; }
     }
-    posed_end(&p);
     return w;
 }
 static void ways_free(struct ways *w)
 {
+    other_end(&w->will);
+    if (w->owns_was) danced_free(&w->was);
     for (int i = 0; i < w->in_default.her->s.count; i++) free(w->turns[i]);
     free(w->turns);
     free(w->hips);
@@ -110,31 +128,23 @@ static int *bones_of(const struct skeleton *s, const struct skeleton *there)
     return bones;
 }
 
-double leg_may_reach(const struct posed *was, int side)
+double leg_may_reach(const struct danced *was, int f, int side)
 {
     static const double BENT = 20;                   /* degrees; from here on 1 mm bends a knee by less than a degree, and the straighter it is the more */
     const struct skeleton *s = was->s;
     const double upper = long_is(s->place[s->is[on_side(CALF, side)]]), lower = long_is(s->place[s->is[on_side(FOOT, side)]]);
     const double well_bent = sqrt(upper * upper + lower * lower + 2 * upper * lower * cos(BENT / DEGREES));
-    return fmax(long_is(minus(was->at[s->is[on_side(THIGH, side)]], was->at[s->is[on_side(FOOT, side)]])), well_bent);
+    return fmax(long_is(minus(danced_is_at(was, f, s->is[on_side(THIGH, side)]), danced_is_at(was, f, s->is[on_side(FOOT, side)]))), well_bent);
 }
 
-void ways_pose(const struct ways *w, int f, struct posed *was, struct posed *p, struct quat *round)
+/* She as she will be by the ways as they now are, in all frames at once. */
+static void find_will(struct ways *w)
 {
     const struct skeleton *s = &w->in_default.her->s;
-    pose_in_default(w, f, was);
-    pose_in_default(w, f, p);
-    turn_her(w, w->itself, was, p, f, round);
-    if (w->hips) body_put_place(p, s->is[HIPS], vec_of(w->hips + (size_t)f * A_PLACE));
-    posed_follow(p);
-}
-
-/* Each leg is a leash from her ankle to where her hips have to be for it. Where a leg is all but straight a millimeter bends its knee by degrees: so there it gets no straighter than it was, or the knee would snap. */
-static void legs_as_leashes(const struct ways *w, const struct steady_legs *legs, struct leash leashes[SIDES])
-{
-    const struct skeleton *s = &w->in_default.her->s;
+    const int hips = s->is[HIPS];
     int f;
-    for (int side = 0; side < SIDES; side++) leashes[side] = (struct leash){ room_for(w->frames, sizeof(struct vec)), room_for(w->frames, sizeof(double)) };
+    for (int i = 0; i < s->count; i++) if (w->turns[i]) other_rows(&w->will, i);    /* before several cores write to them */
+    if (w->hips) other_rows(&w->will, hips);
 #pragma omp parallel
     {
         struct quat *round = room_for(s->count, sizeof *round);
@@ -143,18 +153,32 @@ static void legs_as_leashes(const struct ways *w, const struct steady_legs *legs
         posed_begin(&p, s);
 #pragma omp for schedule(static)
         for (f = 0; f < w->frames; f++) {
-            ways_pose(w, f, &was, &p, round);        /* her hips are still where they were */
-            for (int side = 0; side < SIDES; side++) {
-                const int hip = s->is[on_side(THIGH, side)];
-                struct vec ankle = was.at[s->is[on_side(FOOT, side)]];
-                steady_legs_ankle(legs, side, f, &ankle);
-                leashes[side].at[f] = minus(ankle, minus(p.at[hip], p.at[s->is[HIPS]]));
-                leashes[side].is_long[f] = leg_may_reach(&was, side);
-            }
+            posed_of(&was, &w->was, f);
+            posed_of(&p, &w->was, f);
+            turn_her(w, w->itself, &was, &p, f, round);
+            if (w->hips) body_put_place(&p, hips, vec_of(w->hips + (size_t)f * A_PLACE));
+            for (int k = 0; k < w->will.count; k++) other_store(&p, w->will.bones[k], &w->will, f);
         }
         posed_end(&was);
         posed_end(&p);
         free(round);
+    }
+    other_follow(&w->will, 0, w->frames);
+}
+
+/* Each leg is a leash from her ankle to where her hips have to be for it. Where a leg is all but straight a millimeter bends its knee by degrees: so there it gets no straighter than it was, or the knee would snap. */
+static void legs_as_leashes(const struct ways *w, const struct steady_legs *legs, struct leash leashes[SIDES])
+{
+    const struct skeleton *s = &w->in_default.her->s;
+    for (int side = 0; side < SIDES; side++) {
+        const int hip = s->is[on_side(THIGH, side)], foot = s->is[on_side(FOOT, side)];
+        leashes[side] = (struct leash){ room_for(w->frames, sizeof(struct vec)), room_for(w->frames, sizeof(double)) };
+        for (int f = 0; f < w->frames; f++) {        /* her hips are still where they were */
+            struct vec ankle = danced_is_at(&w->was, f, foot);
+            steady_legs_ankle(legs, side, f, &ankle);
+            leashes[side].at[f] = minus(ankle, minus(danced_is_at(&w->will.goes, f, hip), danced_is_at(&w->will.goes, f, s->is[HIPS])));
+            leashes[side].is_long[f] = leg_may_reach(&w->was, f, side);
+        }
     }
 }
 
@@ -183,17 +207,23 @@ static struct steadied *steady_all(const struct change *c, double metres, double
     int i;
     if (c->known) { known_ways_room(c->known, bones + 1 + WAYS_OF_LEGS); known = c->known->of; }
     *w = ways_of(c, metres, degrees);
+    other_begin(&w->will, &w->was);
 #pragma omp parallel for schedule(dynamic, 1)
     for (i = 0; i < w->in_default.her->s.count; i++)    /* no bone waits for another one */
         if (w->turns[i] && !stands_still(w->turns[i], w->frames, A_TURN)) steady_way(w->turns[i], w->frames, A_TURN, sin(degrees * w->may[i] / DEGREES / 2), NULL, 0, false, known ? known + i : NULL);    /* four numbers that differ by the sine of half an angle are at most turned apart by that angle */
+    const bool legs = degrees > 0 && (change_asks(c, CHANGES_LEFT_LEG) || change_asks(c, CHANGES_RIGHT_LEG)), hips = w->hips && !stands_still(w->hips, w->frames, A_PLACE);
+    if (legs || hips) find_will(w);
     all->legs = steady_legs_feet(w, degrees, known ? known + bones + 1 : NULL);        /* her hips after her feet, as legs hang on both */
-    if (w->hips && !stands_still(w->hips, w->frames, A_PLACE)) {
+    if (hips) {
         struct leash leashes[SIDES];
         legs_as_leashes(w, all->legs, leashes);
         steady_way(w->hips, w->frames, A_PLACE, metres, leashes, SIDES, level, known ? known + bones : NULL);
         for (int side = 0; side < SIDES; side++) { free(leashes[side].at); free(leashes[side].is_long); }
     }
-    if (all->legs) steady_legs_knees(all->legs, w);
+    if (all->legs) {
+        if (hips) find_will(w);                      /* the knees go by hips that are steadied */
+        steady_legs_knees(all->legs, w);
+    }
     return all;
 }
 
@@ -237,7 +267,7 @@ static bool make_steady(struct change *c, const char *words, char *why)
 #pragma omp for schedule(static)
         for (f = 0; f < c->count; f++) {
             posed_of(&p, c->was, f);
-            pose_in_default(&w, f + AROUND, &there);
+            posed_of(&there, &w.was, f + AROUND);
             if (w.hips) {
                 const struct vec goes = minus(vec_of(w.hips + (size_t)(f + AROUND) * A_PLACE), there.at[there.s->is[HIPS]]);
                 goes_by = fmax(goes_by, long_is(goes));

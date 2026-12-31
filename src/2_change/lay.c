@@ -119,6 +119,7 @@ static void take_made(const struct change *c, struct otherwise *goes)
 }
 
 /* Has the hips come down where a leg is too short, and puts both feet where they are to be. */
+enum { MANY = 1000 };                                /* frames: 6 microseconds each. For fewer it takes longer to call the other cores than to do it, as those of all dancers are at work already */
 static bool put_legs(struct change *c, struct otherwise *goes, const struct foot_way was[SIDES], const struct foot_way to[SIDES], char *why)
 {
     static const double SAME = 1e-7, SHORT = 0.005;    /* m, and of a turn's numbers; m that a foot may fall short without a word */
@@ -128,7 +129,7 @@ static bool put_legs(struct change *c, struct otherwise *goes, const struct foot
     for (f = 0; f < c->count; f++) if (lowers[f] > down) { down = lowers[f]; worst = f; }
     for (int side = 0; side < SIDES; side++) change_takes_leg(goes, c->small_ones, side);    /* before several cores write to them */
     struct on_parent *of_hips = down > 0 && c->was->placed[hips] ? other_rows(goes, hips) : NULL;
-#pragma omp parallel
+#pragma omp parallel if (c->count >= MANY)
     {
         struct posed p;
         struct quat before[LIMB_JOINTS];

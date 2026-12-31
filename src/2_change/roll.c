@@ -4,7 +4,6 @@
  * Test:   tests/2_change/test_change_roll.c */
 #include "kinds.h"
 #include "memory.h"
-#include "soles.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -62,16 +61,13 @@ static void roll_foot(struct change *c, int side, const double by[WAYS], const d
 static bool make_roll(struct change *c, const char *words, char *why)
 {
     double by[WAYS] = { 0 }, *share;
-    struct sole soles[SIDES];
     const unsigned feet = 1u << CHANGES_LEFT_FOOT | 1u << CHANGES_RIGHT_FOOT;
     if ((c->line->parts & ~feet) || !read_roll(words, by)) return refuse(why, "roll needs %s", c->kind->needs);
     share = room_for(c->count, sizeof *share);
     when_share(&c->when, c->line->by, 0, share);
-    soles_take(c->her, soles);
     for (int side = 0; side < SIDES; side++) {
-        if (change_asks(c, CHANGES_LEFT_FOOT + side)) roll_foot(c, side, by, share, &soles[side]);
+        if (change_asks(c, CHANGES_LEFT_FOOT + side)) roll_foot(c, side, by, share, &change_soles(c)[side]);
     }
-    soles_free(soles);
     free(share);
     return true;
 }

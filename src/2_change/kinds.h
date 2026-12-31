@@ -10,6 +10,7 @@
 #include "body.h"
 #include "otherwise.h"
 #include "small_bones.h"
+#include "soles.h"
 
 /* Where a change is wholly there, if it is laid on a written move. */
 enum when_there {
@@ -69,6 +70,7 @@ struct change {
     int count;
     const struct body *her;
     struct small_bones *small_ones;
+    struct sole *soles;              /* of both her shoes; see change_soles */
     const struct danced *was;        /* as the lines above have made it: these frames of the block, with where her bones are in the room */
     struct otherwise *to;            /* the same at first; the kind changes it into how she would go. What is not of the parts that are asked for is not taken over */
     double *waits;                   /* of each bone: 0 at first; see when_share. For parts that begin one after another */
@@ -93,6 +95,7 @@ void change_pose_at(const struct change *c, int frame, struct posed *p);    /* p
 bool change_clip(const struct change *c, const char *name, struct body *there, char why[REASON_ROOM]);    /* she in a clip of her default outfit whose name ends so; there: not to be closed */
 static inline struct quat turned_beside(struct quat q) { return (struct quat){ q.x, -q.y, -q.z, q.w }; }    /* a turn as a mirror shows it, in which left is right */
 double finger_waits(int finger);                                            /* what share of its way each finger waits before it goes, 0 the thumb to 4 the little finger */
+const struct sole *change_soles(const struct change *c);                    /* of the left shoe and of the right one: they hang on how she is built, and so are looked for once and kept */
 struct vec *change_ankles(struct change *c, int side);                      /* to be filled for each frame; at first where they were */
 double change_arm_lifted(const struct posed *p, int side);                  /* degrees; an arm that hangs along her back is at 0 */
 void change_lift_shoulder(struct posed *p, int side, double lifted);        /* a shoulder goes up with its arm, as the animators have it; lifted: how far the arm was, before it was moved in p. Its end has to be put in place anew */

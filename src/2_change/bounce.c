@@ -8,7 +8,6 @@
 #include "bend.h"
 #include "memory.h"
 #include "said_words.h"
-#include "soles.h"
 #include <windows.h>
 #include <math.h>
 #include <stdio.h>
@@ -50,10 +49,12 @@ static struct bouncing bouncing_of(const struct change *c, double times)
     const int all = c->count + 2 * SEEN_AROUND, hips = c->her->s.is[HIPS];
     double *high = room_for(all, sizeof *high), *squares = room_for(c->count, sizeof *squares);
     struct bouncing b = { room_for(c->count, sizeof *b.off) };
-    struct posed p;
-    posed_begin(&p, &c->her->s);
-    for (int f = 0; f < all; f++) { change_pose_at(c, c->when.all.first + f - SEEN_AROUND, &p); high[f] = p.at[hips].y; }
-    posed_end(&p);
+    for (int f = 0; f < all; f++) {
+        struct danced one;
+        const bool is_own = change_frame(c, c->when.all.first + f - SEEN_AROUND, &one);
+        high[f] = danced_is_at(&one, 0, hips).y;
+        if (is_own) danced_free(&one);
+    }
     double *middle = evened(high, all, A_BEAT);
     for (int f = 0; f < c->count; f++) { b.off[f] = MOST_UP * tanh((high[f + SEEN_AROUND] - middle[f + SEEN_AROUND]) * times / MOST_UP); squares[f] = b.off[f] * b.off[f]; }
     b.as_a_rule = evened(squares, c->count, A_WHILE);
@@ -74,18 +75,14 @@ static double *room_to_stretch(const struct change *c)
     static const double PUSHES_OFF = 0.99;           /* of its length: the knee is then bent by 16 degrees, as the dancers' is */
     const struct skeleton *s = &c->her->s;
     double *room = room_for(c->count, sizeof *room);
-    struct posed p;
-    posed_begin(&p, s);
     for (int f = 0; f < c->count; f++) {
-        posed_of(&p, c->was, f);
         room[f] = HUGE_VAL;
         for (int side = 0; side < SIDES; side++) {
-            const struct vec hip = p.at[s->is[on_side(THIGH, side)]], ankle = p.at[s->is[on_side(FOOT, side)]];
+            const struct vec hip = danced_is_at(c->was, f, s->is[on_side(THIGH, side)]), ankle = danced_is_at(c->was, f, s->is[on_side(FOOT, side)]);
             const double reach = leg_long(s, side) * PUSHES_OFF, aside = hypot(hip.x - ankle.x, hip.z - ankle.z);
             room[f] = fmin(room[f], ankle.y + sqrt(fmax(reach * reach - aside * aside, 0)) - hip.y);
         }
     }
-    posed_end(&p);
     return room;
 }
 
@@ -116,10 +113,8 @@ static double *feet_go_up(const struct change *c, const struct bouncing *b, cons
 static double hop_feet(struct change *c, const double *goes_up)
 {
     const struct skeleton *s = &c->her->s;
-    struct sole soles[SIDES];
     struct posed p;
     double highest = 0;
-    soles_take(c->her, soles);
     posed_begin(&p, s);
     for (int side = 0; side < SIDES; side++) {
         struct vec *ankle = change_ankles(c, side);
@@ -128,14 +123,13 @@ static double hop_feet(struct change *c, const double *goes_up)
             const double up = goes_up[f];
             if (up <= 0) continue;
             posed_of(&p, c->was, f);
-            ankle[f] = foot_up(&p, &soles[side], side, s->at[toe].y, up);
+            ankle[f] = foot_up(&p, &change_soles(c)[side], side, s->at[toe].y, up);
             other_store(&p, foot, c->to, f);
             other_store(&p, toe, c->to, f);
             highest = fmax(highest, up);
         }
     }
     posed_end(&p);
-    soles_free(soles);
     return highest;
 }
 

@@ -18,13 +18,12 @@ static struct vec *pulls(const struct change *c, int side)
 {
     const int all = c->count + SEEN_BEFORE + SEEN_AROUND, *is = c->her->s.is;
     struct vec *at = room_for(all, sizeof *at), *pull = room_for(c->count, sizeof *pull);
-    struct posed p;
-    posed_begin(&p, &c->her->s);
     for (int f = 0; f < all; f++) {
-        change_pose_at(c, c->when.all.first + f - SEEN_BEFORE, &p);
-        at[f] = minus(p.at[is[on_side(HAND, side)]], p.at[is[SPINE2]]);
+        struct danced one;
+        const bool is_own = change_frame(c, c->when.all.first + f - SEEN_BEFORE, &one);
+        at[f] = minus(danced_is_at(&one, 0, is[on_side(HAND, side)]), danced_is_at(&one, 0, is[SPINE2]));
+        if (is_own) danced_free(&one);
     }
-    posed_end(&p);
     for (int f = 0; f < c->count; f++) {
         double counted = 0, spread = 0;
         for (int k = -SEEN_AROUND; k <= SEEN_AROUND; k++) { const double counts = exp(-0.5 * k * k / (double)(EVENED * EVENED)); counted += counts; spread += counts * k * k; }
@@ -56,25 +55,21 @@ static bool make_drag(struct change *c, const char *words, char *why)
     double by;
     int end = 0;
     if (sscanf(words, " %lf %n", &by, &end) != 1 || !end || words[end] || !(by > 0 && by <= MOST) || c->line->parts & ~hands) return refuse(why, "drag needs %s", c->kind->needs);
-    struct posed p;
-    posed_begin(&p, s);
     for (int side = 0; side < SIDES; side++) {
         const int hand = s->is[on_side(HAND, side)], fingers = s->is[on_side(FINGER, side)];
         if (!change_asks(c, CHANGES_LEFT_HAND + side)) continue;
-        if (!c->was->turned[hand]) { posed_end(&p); return refuse(why, "the dance does not move that hand."); }
+        if (!c->was->turned[hand]) return refuse(why, "the dance does not move that hand.");
         struct vec *pull = pulls(c, side);
         const double hard = fmax(as_a_rule_at_most(pull, c->count), LEAST_HARD);
         for (int f = 0; f < c->count; f++) {
-            posed_of(&p, c->was, f);
-            const struct vec points = unit_vec(minus(p.at[fingers], p.at[hand])), off = without(pull[f], points);
+            const struct vec points = unit_vec(minus(danced_is_at(c->was, f, fingers), danced_is_at(c->was, f, hand))), off = without(pull[f], points);
             const double bends = by * tanh(long_is(off) / hard);
             if (long_is(off) == 0) continue;
-            const struct quat round = both(turn_of(times(unit_vec(across(points, times(off, -1))), bends / DEGREES)), p.round[hand]);    /* what is pulled one way hangs over to the other */
-            other_rows(c->to, hand)[f].turn = unit_quat(both(back(p.round[s->parent[hand]]), round));
+            const struct quat round = both(turn_of(times(unit_vec(across(points, times(off, -1))), bends / DEGREES)), danced_round(c->was, f, hand));    /* what is pulled one way hangs over to the other */
+            other_rows(c->to, hand)[f].turn = unit_quat(both(back(danced_round(c->was, f, s->parent[hand])), round));
         }
         free(pull);
     }
-    posed_end(&p);
     return true;
 }
 const struct kind KIND_DRAG = { "drag", "left-hand, right-hand or hands, and by how many degrees at most, up to 40, as in: hands drag 10", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_drag };

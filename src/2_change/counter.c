@@ -25,25 +25,26 @@ struct way_of_going { double hips, chest, turn, lean; };   /* radians: how far h
 
 /* ---- How she goes ---- */
 
-static double side_is_up(const struct posed *p, int bone)
+static double side_is_up(const struct skeleton *s, struct quat round, int bone)
 {
     static const struct vec OWN_LEFT = { -1, 0, 0 };     /* of who faces the audience, as she was built */
-    return asin(limit(turn_vec(both(p->round[bone], back(p->s->round[bone])), OWN_LEFT).y, -1, 1));
+    return asin(limit(turn_vec(both(round, back(s->round[bone])), OWN_LEFT).y, -1, 1));
 }
 static double faces(const struct posed *p, int part) { return body_faces(p->s, p->round[p->s->is[part]], p->s->is[part]); }
 
 /* Of each frame of the line, how far she is off the middle of a while. */
 static struct way_of_going *off_the_middle(const struct change *c)
 {
-    const int all = c->count + 2 * SEEN_AROUND, *is = c->her->s.is;
+    const struct skeleton *s = &c->her->s;
+    const int all = c->count + 2 * SEEN_AROUND, hips = s->is[HIPS], chest = s->is[SPINE2];
     struct way_of_going *goes = room_for(all, sizeof *goes), *off = room_for(c->count, sizeof *off);
-    struct posed p;
-    posed_begin(&p, &c->her->s);
     for (int f = 0; f < all; f++) {
-        change_pose_at(c, c->when.all.first + f - SEEN_AROUND, &p);
-        goes[f] = (struct way_of_going){ side_is_up(&p, is[HIPS]), side_is_up(&p, is[SPINE2]), same_round(faces(&p, SPINE2) - faces(&p, HIPS)) };
+        struct danced one;
+        const bool is_own = change_frame(c, c->when.all.first + f - SEEN_AROUND, &one);
+        const struct quat of_hips = danced_round(&one, 0, hips), of_chest = danced_round(&one, 0, chest);
+        goes[f] = (struct way_of_going){ side_is_up(s, of_hips, hips), side_is_up(s, of_chest, chest), same_round(body_faces(s, of_chest, chest) - body_faces(s, of_hips, hips)) };
+        if (is_own) danced_free(&one);
     }
-    posed_end(&p);
     for (int f = 0; f < c->count; f++) {
         struct way_of_going middle = { 0 };
         double counted = 0;

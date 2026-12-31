@@ -7,6 +7,7 @@
  * the line was carried out, it would make the same, and what it made is put in again. For that it is enough to keep of each line how the bones were that it changed. */
 #include "lines.h"
 #include "agreed.h"
+#include "card.h"
 #include "exact.h"
 #include "lay.h"
 #include "memory.h"
@@ -88,7 +89,7 @@ static bool carry_out(const struct lines *l, int dancer, int outfit, const struc
 {
     const struct worked *w = &l->works[dancer][outfit];
     struct otherwise to;
-    struct change c = { .text = l->text, .data = l->data, .line = &a->line, .kind = a->kind, .when = *when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .was = was, .to = &to,
+    struct change c = { .text = l->text, .data = l->data, .line = &a->line, .kind = a->kind, .when = *when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .soles = w->soles, .was = was, .to = &to,
                         .waits = room_for(w->body.s.count, sizeof *c.waits), .sources = l->sources, .dancer = dancer, .outfit = outfit, .all = on->all, .all_first = on->first, .all_in_default = on->in_default,
                         .hands = l->hands.file ? &l->hands : NULL, .hands_why = l->hands_why, .looked = on->looked, .kept = on->kept, .known = on->known, .told = told, .told_room = LINE_TOLD };
     *was = danced_part(on->all, a->when.all.first - on->first, c.count);
@@ -260,6 +261,7 @@ static void begin_work(struct lines *l, int dancer, int outfit)
 {
     struct worked *w = &l->works[dancer][outfit];
     w->small_ones = small_learn(&w->body);
+    w->soles = room_for(SIDES, sizeof *w->soles);
     body_take(&w->body, l->hull.first - l->begins, l->hull.last - l->hull.first + 1, &w->goes);
     if (!l->keeps) w->was = room_for(w->body.s.count, sizeof *w->was);
 }
@@ -277,7 +279,10 @@ static void begin_all(struct lines *l)
     }
     if (!any_begins) return;
 #pragma omp parallel for schedule(dynamic, 1)
-    for (one = 0; one < dancers * OUTFITS; one++) if (begins[one / OUTFITS] && one % OUTFITS < outfits_of(l, one / OUTFITS)) begin_work(l, one / OUTFITS, one % OUTFITS);
+    for (one = -1; one < dancers * OUTFITS; one++) {
+        if (one < 0) card();                         /* to open it takes a tenth of a second, as long as all the others here: so it is done beside them */
+        else if (begins[one / OUTFITS] && one % OUTFITS < outfits_of(l, one / OUTFITS)) begin_work(l, one / OUTFITS, one % OUTFITS);
+    }
     for (one = 0; one < dancers * OUTFITS; one++) {
         struct worked *w = &l->works[one / OUTFITS][one % OUTFITS];
         if (w->goes.hung) w->part = block_add(&l->block, w->body.s.needed_count, w->body.s.on, true, frames);

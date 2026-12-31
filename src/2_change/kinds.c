@@ -75,6 +75,13 @@ bool change_clip(const struct change *c, const char *name, struct body *there, c
     return refuse(why, "she has no clip whose name ends in \"%s\".", name);
 }
 
+const struct sole *change_soles(const struct change *c)
+{
+#pragma omp critical(soles_of_her)                   /* several cores may try lines on her at once */
+    if (!c->soles[LEFT].points) soles_take(c->her, c->soles);
+    return c->soles;
+}
+
 struct vec *change_ankles(struct change *c, int side)
 {
     if (c->ankles[side]) return c->ankles[side];
