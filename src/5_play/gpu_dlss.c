@@ -43,6 +43,7 @@ bool dlss_enlarge(ID3D12GraphicsCommandList *list, float2 aside, bool anew, char
     (void)list; (void)aside; (void)anew;
     return refuse(why, "This viewer was built without NVIDIA's kit.");
 }
+void dlss_let_go(void) { }
 void dlss_stop(void) { }
 #else
 #pragma warning(push, 0)                   /* the kit's own files */
@@ -106,7 +107,7 @@ static bool is_able(char why[REASON_ROOM])
     return able || refuse(why, "This graphics card, or its driver, cannot do it. It takes an NVIDIA RTX card.");
 }
 
-static void let_go(void)
+void dlss_let_go(void)
 {
     if (feature) NVSDK_NGX_D3D12_ReleaseFeature(feature);
     feature = NULL;
@@ -115,39 +116,50 @@ static void let_go(void)
     memset(&made, 0, sizeof made);
 }
 
-static bool make(ID3D12GraphicsCommandList *list, enum dlss_way way, UINT width, UINT height, char why[REASON_ROOM])
+static NVSDK_NGX_PerfQuality_Value quality_of(enum dlss_way way) { return way == DLSS_FINE ? NVSDK_NGX_PerfQuality_Value_MaxQuality : NVSDK_NGX_PerfQuality_Value_MaxPerf; }
+
+static bool find_size(enum dlss_way way, UINT width, UINT height, char why[REASON_ROOM])
 {
-    const NVSDK_NGX_PerfQuality_Value quality = way == DLSS_FINE ? NVSDK_NGX_PerfQuality_Value_MaxQuality : NVSDK_NGX_PerfQuality_Value_MaxPerf;
     unsigned most_wide, most_high, least_wide, least_high;
     float sharpness;
     struct dlss_size from = { 0 };
-    if (!did(NGX_DLSSD_GET_OPTIMAL_SETTINGS(says, width, height, quality, &from.width, &from.height, &most_wide, &most_high, &least_wide, &least_high, &sharpness), "say how large a picture it wants", why)) return false;
+    if (!did(NGX_DLSSD_GET_OPTIMAL_SETTINGS(says, width, height, quality_of(way), &from.width, &from.height, &most_wide, &most_high, &least_wide, &least_high, &sharpness), "say how large a picture it wants", why)) return false;
     if (!from.width || !from.height) return refuse(why, "NVIDIA's DLSS makes no picture of %u by %u pixels.", width, height);
+    made.way = way; made.width = width; made.height = height; made.from = from;
+    return true;
+}
+
+static bool make_pictures(int first, char why[REASON_ROOM])
+{
+    static const DXGI_FORMAT FORMATS[HANDED_ALL] = { [HANDED_LIGHT] = DXGI_FORMAT_R16G16B16A16_FLOAT, [HANDED_DEPTH] = DXGI_FORMAT_R32_FLOAT, [HANDED_MOTION] = DXGI_FORMAT_R16G16_FLOAT,
+        [HANDED_COLORS] = DXGI_FORMAT_R16G16B16A16_FLOAT, [HANDED_MIRRORED] = DXGI_FORMAT_R16G16B16A16_FLOAT, [HANDED_WAYS] = DXGI_FORMAT_R16G16B16A16_FLOAT, [HANDED_MIRRORED_MOTION] = DXGI_FORMAT_R16G16_FLOAT };
+    for (int i = 0; i < HANDED_ALL; i++) made.handed[i] = gpu_rays_picture(first + i, FORMATS[i], made.from.width, made.from.height);
+    made.large = gpu_rays_picture(first + HANDED_ALL, DXGI_FORMAT_R16G16B16A16_FLOAT, made.width, made.height);
+    return gpu_had_all(why);
+}
+
+static bool make_feature(ID3D12GraphicsCommandList *list, char why[REASON_ROOM])
+{
+    if (!gpu_gives_turn(why)) return false;
     NVSDK_NGX_DLSSD_Create_Params asked = {
         .InDenoiseMode = NVSDK_NGX_DLSS_Denoise_Mode_DLUnified, .InRoughnessMode = NVSDK_NGX_DLSS_Roughness_Mode_Packed, .InUseHWDepth = NVSDK_NGX_DLSS_Depth_Type_Linear,
-        .InWidth = from.width, .InHeight = from.height, .InTargetWidth = width, .InTargetHeight = height, .InPerfQualityValue = quality,
+        .InWidth = made.from.width, .InHeight = made.from.height, .InTargetWidth = made.width, .InTargetHeight = made.height, .InPerfQualityValue = quality_of(made.way),
         .InFeatureCreateFlags = NVSDK_NGX_DLSS_Feature_Flags_IsHDR | NVSDK_NGX_DLSS_Feature_Flags_MVLowRes };    /* the light may be brighter than 1, and motion has a value for each pixel of the small picture */
-    if (!did(NGX_D3D12_CREATE_DLSSD_EXT(list, 1, 1, &feature, says, &asked), "be made ready", why)) return false;
-    made.from = from;
-    return true;
+    const bool goes = did(NGX_D3D12_CREATE_DLSSD_EXT(list, 1, 1, &feature, says, &asked), "be made ready", why);
+    gpu_rays_begin();                      /* the kit sets things in the list for its own programs */
+    return goes;
 }
 
 bool dlss_ready(ID3D12GraphicsCommandList *list, enum dlss_way way, UINT width, UINT height, int first, char why[REASON_ROOM])
 {
-    static const DXGI_FORMAT FORMATS[HANDED_ALL] = { [HANDED_LIGHT] = DXGI_FORMAT_R16G16B16A16_FLOAT, [HANDED_DEPTH] = DXGI_FORMAT_R32_FLOAT, [HANDED_MOTION] = DXGI_FORMAT_R16G16_FLOAT,
-        [HANDED_COLORS] = DXGI_FORMAT_R16G16B16A16_FLOAT, [HANDED_MIRRORED] = DXGI_FORMAT_R16G16B16A16_FLOAT, [HANDED_WAYS] = DXGI_FORMAT_R16G16B16A16_FLOAT, [HANDED_MIRRORED_MOTION] = DXGI_FORMAT_R16G16_FLOAT };
     if (feature && made.way == way && made.width == width && made.height == height) return true;
     wchar_t folder[MAX_PATH];
     if (!is_beside(folder, why) || !begin(folder, why) || !is_able(why)) return false;
     gpu_finish();                          /* the last picture may still be made with it */
-    let_go();
-    const bool goes = make(list, way, width, height, why);
-    gpu_rays_begin();                      /* the kit sets things in the list for its own programs */
-    if (!goes) { let_go(); return false; }
-    made.way = way; made.width = width; made.height = height;
-    for (int i = 0; i < HANDED_ALL; i++) made.handed[i] = gpu_rays_picture(first + i, FORMATS[i], made.from.width, made.from.height);
-    made.large = gpu_rays_picture(first + HANDED_ALL, DXGI_FORMAT_R16G16B16A16_FLOAT, width, height);
-    return true;
+    dlss_let_go();
+    if (find_size(way, width, height, why) && make_pictures(first, why) && make_feature(list, why)) return true;
+    dlss_let_go();                         /* nothing in the list needs it: the feature came last */
+    return false;
 }
 
 static void change_handed(ID3D12GraphicsCommandList *list, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after)
@@ -157,6 +169,7 @@ static void change_handed(ID3D12GraphicsCommandList *list, D3D12_RESOURCE_STATES
 
 bool dlss_enlarge(ID3D12GraphicsCommandList *list, float2 aside, bool anew, char why[REASON_ROOM])
 {
+    if (!gpu_gives_turn(why)) return false;
     ID3D12Resource *const *handed = made.handed;
     const NVSDK_NGX_Dimensions whole = { made.from.width, made.from.height };
     change_handed(list, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
@@ -173,7 +186,7 @@ bool dlss_enlarge(ID3D12GraphicsCommandList *list, float2 aside, bool anew, char
 
 void dlss_stop(void)
 {
-    let_go();
+    dlss_let_go();
     if (!began) return;
     NVSDK_NGX_D3D12_DestroyParameters(says);
     NVSDK_NGX_D3D12_Shutdown1(gpu.device);

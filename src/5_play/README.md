@@ -144,7 +144,7 @@ F9 goes from our own cleaning to NVIDIA DLSS Ray Reconstruction, first Performan
 - **Signs.** Motion is where something was, less where it is, in pixels of the small picture to the right and down. The place in the pixel is handed over with its sign turned round: to DLSS it says how far the picture was moved, and not the eye's ray. With either sign the other way round, `test_hall_dlss.c` fails: the picture is blurred, or thin lines break into pieces while the camera moves.
 - **At rest** none of it is used: our own cleaning gathers its 4096 samples at full size. Until it has 64, the last picture of DLSS stays, so that no grain comes up.
 - **Glow** and the colors of the screen come after it, at full size.
-- **Trouble** leads back to our own cleaning, with a word in the window: a library that is missing, a driver that is too old, a card that cannot do it.
+- **Trouble** leads back to our own cleaning, with a word in the window: a library that is missing, a driver that is too old, a card that cannot do it or whose memory is full. What DLSS needs is made before anything is drawn for it, its own part last, so that all of it can be given back at once. If it fails in a picture, our own cleaning draws that picture anew, and what DLSS had is given back before the next one, as when the window's size changes. The next F9 tries again.
 - **NVIDIA's servers are asked.** Not by the viewer: it never calls what brings newer versions of DLSS, and keeps no log. But whenever a program starts DLSS, NVIDIA's driver runs `nvngx_update.exe`, which looks online for newer versions. The kit names no way to switch that off. So nothing of the kit is started before F9 first chooses DLSS.
 
 The hall's shaders are compiled by `dxc`, all others by `fxc`; `build.cmd` has a list for each.
@@ -225,7 +225,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `size 800 600` | gives the window another size |
 | `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
 | `card none`, `card real` | there is no sound card; the computer's own plays |
-| `memory 40` | from now on the graphics card gives the ray-traced stage only so many more things, pieces of its memory or turns of CUDA, and then refuses, as if it were full. `memory all` takes that back |
+| `memory 40` | from now on the graphics card gives the ray-traced stage only so many more things, pieces of its memory or turns of CUDA and DLSS, and then refuses, as if it were full. After `memory 40 1` it refuses only one, and then gives again. `memory all` takes that back |
 | `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, the rehearsal video, whether the list of keys is shown, whether the markings are, whether the clothes' colors are the cleaned ones, and which stage is seen |
 | `feet` | writes down of each who is driven what she does, where the balls of her feet are, whether each is `planted` or `lifted`, which way she `faces`: 0 degrees is towards the audience, 90 towards its left; and where her `hips` are |
 | `swing` | writes down of each dancer, for each bone that has settings for swinging, how much of her clips leaves it to swing, from 0 to 1, and from where to where on the stage it lies, in metres |

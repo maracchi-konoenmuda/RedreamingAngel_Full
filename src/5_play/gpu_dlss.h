@@ -24,4 +24,5 @@ float2 dlss_aside(unsigned picture);      /* how far beside the middle of its pi
 
 /* After the programs have written the pictures. aside: as dlss_aside gave it for this picture; anew: takes nothing from the pictures before. The large picture is there for the programs that come after. */
 bool dlss_enlarge(ID3D12GraphicsCommandList *list, float2 aside, bool anew, char why[REASON_ROOM]);
-void dlss_stop(void);                     /* no picture may still be using it */
+void dlss_let_go(void);                   /* what dlss_ready has made; no picture may still be using it */
+void dlss_stop(void);                     /* that, and the kit too */

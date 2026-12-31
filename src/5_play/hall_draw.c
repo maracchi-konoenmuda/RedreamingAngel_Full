@@ -64,6 +64,7 @@ static enum dlss_way asked_way, last_way;  /* who takes the grain out: as F9 say
 static unsigned enlarged;                  /* so many pictures DLSS has made since it began anew */
 static bool shows_enlarged;                /* its last picture is still seen, while at rest the samples are gathered */
 static char why_not[REASON_ROOM];          /* empty, or why DLSS could not be used */
+static bool enlarging_failed;              /* in a picture, whose list may still name what DLSS had: that goes before the next */
 
 /* ---- Taking the hall over ---- */
 
@@ -175,8 +176,12 @@ void hall_draw_free(void)
 bool hall_draw_fit(struct picture_size picture, char why[REASON_ROOM])
 {
     const UINT width = (UINT)picture.width, height = (UINT)picture.height;
-    if (made.width == width && made.height == height) return true;
+    const bool fits = made.width == width && made.height == height;
+    if (fits && !enlarging_failed) return true;
     gpu_finish();                          /* the last picture may still be drawn from them */
+    dlss_let_go();                         /* its pictures go by that size too; and if it failed, the card may be full */
+    enlarging_failed = false;
+    if (fits) return true;
     release_pictures();
     made.width = width; made.height = height;
     if (!hall_grain_size(width, height, why)) return false;
@@ -311,8 +316,8 @@ static bool clean(const struct wanted *w)
     return true;
 }
 
-/* dlss_ready came before. If it fails now, the picture before stays for this once. */
-static void enlarge(const struct wanted *w)
+/* dlss_ready came before. False: it could not, and why_not says why. */
+static bool enlarge(const struct wanted *w)
 {
     const struct dlss_size size = dlss_size();
     const bool begins = w->film == LIGHT_BEGINS;
@@ -325,10 +330,11 @@ static void enlarge(const struct wanted *w)
     little.aside_x = aside.x; little.aside_y = aside.y;
     trace(w->list, programs.hand, counted_on(little, SAMPLES_FOR_DLSS, SAMPLES_FOR_DLSS), w->values, w->beat);
     gpu_part_ends("rays");
+    if (!dlss_enlarge(w->list, aside, begins, why_not)) return false;
     shows_enlarged = true;
-    if (!dlss_enlarge(w->list, aside, begins, why_not)) { asked_way = DLSS_NOT; return; }
     gpu_part_ends("dlss");
     finish(w->list, ENLARGED_NUMBER);
+    return true;
 }
 
 bool hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, const struct hall_who *who, struct picture_size picture, struct area where, struct hall_beat beat)
@@ -341,7 +347,7 @@ bool hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, con
     if (!rests || seen_by_eye.samples < MOST_SAMPLES) {
         gpu_rays_begin();
         if (!rests && asked_way != DLSS_NOT && !dlss_ready(list, asked_way, made.width, made.height, HANDED_NUMBER, why_not)) asked_way = DLSS_NOT;
-        const enum dlss_way way = rests ? DLSS_NOT : asked_way;    /* at rest our own gathering is the cleanest there is */
+        enum dlss_way way = rests ? DLSS_NOT : asked_way;    /* at rest our own gathering is the cleanest there is */
         const bool from_elsewhere = film == LIGHT_BEGINS;
         if (way != last_way) film = LIGHT_BEGINS;    /* what is remembered is another's */
         if (film != LIGHT_RESTS) {
@@ -350,12 +356,18 @@ bool hall_draw(ID3D12GraphicsCommandList *list, const struct camera *camera, con
         }
         if (since != DANCERS_THE_SAME) hall_dancers_place(list, ROOT_DANCERS, who, &values, from_elsewhere);
         gpu_part_ends("dancers");
-        const struct wanted wanted = { list, with_before(frame), &values, beat, film };
-        bool did = true;
-        if (way == DLSS_NOT) { if (!rests) shows_enlarged = false; did = clean(&wanted); }
-        else enlarge(&wanted);
-        if (!did) { gpu_rays_end(); return false; }
+        struct wanted wanted = { list, with_before(frame), &values, beat, film };
+        if (way != DLSS_NOT && !enlarge(&wanted)) {    /* then the same picture once more, by our own */
+            enlarging_failed = true;
+            asked_way = way = DLSS_NOT;
+            wanted.film = LIGHT_BEGINS;
+            go_on(&seen_by_eye, wanted.film);
+            go_on(&followed, wanted.film);
+        }
+        if (way == DLSS_NOT && !rests) shows_enlarged = false;
+        const bool did = way != DLSS_NOT || clean(&wanted);
         gpu_rays_end();
+        if (!did) return false;
         gpu_part_ends("glow");
         last_way = way;
     }

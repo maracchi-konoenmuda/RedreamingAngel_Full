@@ -138,9 +138,12 @@ static void choose_rate(void)
 
 static void choose_memory(void)
 {
-    int things = -1;
-    if (strcmp(rest, "all") && (sscanf(rest, "%d", &things) != 1 || things < 0)) report_stop("Script, line %d: memory needs all, or how many more things the graphics card gives the ray-traced stage.", number);
-    gpu_give_only(things);
+    int things = -1, refuses = -1;
+    if (strcmp(rest, "all")) {
+        const int numbers = sscanf(rest, "%d %d", &things, &refuses);
+        if (numbers < 1 || things < 0 || (numbers == 2 && refuses < 1)) report_stop("Script, line %d: memory needs all, or how many more things the graphics card gives the ray-traced stage, and then, if not all, how many it refuses.", number);
+    }
+    gpu_give_only(things, refuses);
 }
 double script_rate(void) { return rate; }
 

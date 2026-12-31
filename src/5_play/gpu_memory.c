@@ -24,20 +24,23 @@ static struct {
     bool goes_over;                       /* whether anything does in this picture */
 } rooms[GPU_FRAMES];
 
-static int still_given = -1;              /* gpu_give_only's; below 0 without end */
+static int still_given = -1, still_refused;    /* gpu_give_only's; below 0 without end */
 static HRESULT refused = S_OK;            /* the first thing that was not to be had, until gpu_had_all tells it */
 static bool (*others_let_go)(void);
 
-void gpu_give_only(int things) { still_given = things; }
+void gpu_give_only(int things, int refuses) { still_given = things; still_refused = refuses; }
 bool gpu_gives(void)
 {
     if (still_given > 0) still_given--;
-    else if (!still_given) return false;
+    else if (!still_given) {
+        if (still_refused > 0 && !--still_refused) still_given = -1;
+        return false;
+    }
     return true;
 }
 bool gpu_gives_turn(char why[REASON_ROOM])
 {
-    if (!gpu_gives()) gpu_could_not(E_OUTOFMEMORY, "ask CUDA");
+    if (!gpu_gives()) gpu_could_not(E_OUTOFMEMORY, "ask CUDA or DLSS");
     return gpu_had_all(why);
 }
 void gpu_when_full(bool (*let_go)(void)) { others_let_go = let_go; }
@@ -53,7 +56,7 @@ bool gpu_had_all(char why[REASON_ROOM])
     const HRESULT how = refused;
     refused = S_OK;
     if (SUCCEEDED(how)) return true;
-    if (how == E_OUTOFMEMORY) return refuse(why, "The graphics card has not enough memory left for it. Close other programs that use the card, or make the window smaller, and press F8 again.");
+    if (how == E_OUTOFMEMORY) return refuse(why, "The graphics card has not enough memory left for it. Close other programs that use the card, or make the window smaller, and try again.");
     return refuse(why, "Direct3D 12 could not make what it needs (0x%08lX).", (unsigned long)how);
 }
 

@@ -49,13 +49,13 @@ ID3D12Resource *gpu_buffer(const void *data, size_t size);    /* for what stays 
 
 /* Waits until the card has it. Gives back a number to use it by; textures stay until gpu_stop. packed: 16 bytes for every 4 by 4 pixels. */
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT width, UINT height, UINT mips, bool packed);
-/* A hidden run can have the card refuse, as if its memory were full: it gives so many more things that the ray-traced stage asks for, and then none; below 0 there is no such limit. */
-void gpu_give_only(int things);
+/* A hidden run can have the card refuse, as if its memory were full: it gives so many more things that the ray-traced stage asks for, and then refuses so many, or all if refuses is below 0; with things below 0 it refuses none. */
+void gpu_give_only(int things, int refuses);
 
 /* For what the viewer can do without: NULL if the card does not have it. Then so is all else that is asked for like this, until gpu_had_all: so many things can be asked for one after another, and looked at together. */
 ID3D12Resource *gpu_buffer_if_any(const void *data, size_t size);
 ID3D12Resource *gpu_texture_if_any(const void *data, DXGI_FORMAT format, UINT width, UINT height, UINT mips);    /* the caller's own, 4 bytes for each pixel */
-bool gpu_gives_turn(char why[REASON_ROOM]);               /* before each thing that CUDA is asked for: false only if gpu_give_only says so */
+bool gpu_gives_turn(char why[REASON_ROOM]);               /* before each thing that CUDA or DLSS is asked for: false only if gpu_give_only says so */
 bool gpu_had_all(char why[REASON_ROOM]);                  /* false: not all of it was to be had, and why. That is told once */
 uint64_t gpu_holds(void);                                 /* bytes of the card's memory that this program has, CUDA's too; 0 if Windows does not say */
 void gpu_when_full(bool (*let_go)(void));                 /* is asked when there is no memory for a picture of the window's size, and no picture is under way: whether it could let something go */
