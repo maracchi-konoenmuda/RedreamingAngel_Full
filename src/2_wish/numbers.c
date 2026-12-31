@@ -31,8 +31,7 @@ static const struct { const char *form; double begins, least, most, step, about;
     [METRES] = { "%.3f", 0, -0.6, 0.6, 0.01, 0.1 }, [DEGREES_OF] = { "%.1f", 0, -120, 120, 2, 30 }, [FRAMES_OF] = { "%.0f", 12, 2, 60, 2, 10 }, [SHARES] = { "%.2f", 1, 0, 3, 0.05, 0.5 },
 };
 static const double ROLLS_MOST = 40;                         /* degrees; a foot rolls only the way that is said, and not further */
-enum { MOST_WANTED = 64, LONGEST_NUMBER = 12 };              /* letters, with the closing 0 */
-struct sought { int sort; double begins, least, most; };
+struct sought { int sort, nth; double begins, least, most; };    /* nth: which of the "?" it is, from 0 on */
 
 struct search {
     const struct at_work *w;
@@ -53,6 +52,13 @@ static int poses_of(const struct search *s) { return (frames_of(s) + s->each - 1
 static int arms_at(const struct search *s) { return frames_of(s) * (3 * BESIDE_JOINTS + 1) + s->count; }    /* where among what is wrong her arms begin, the last of it */
 static int lefts_of(const struct search *s) { return arms_at(s) + SIDES * poses_of(s); }
 
+/* Which of the "?" a word is: one of a line in the text is the next, and one that comes from a call says it behind the "?", as options may stand in another order there. -1 if it is none. */
+static int which_of(const char *word, int next)
+{
+    if (*word != '?') return -1;
+    return !word[1] ? next : !word[1 + strspn(word + 1, "0123456789")] ? atoi(word + 1) : -1;
+}
+
 /* Which sort of number a "?" stands for goes by the kind of the line and by the word before it. */
 static bool take_wanted(struct search *s, const char *line, char *why)
 {
@@ -64,29 +70,40 @@ static bool take_wanted(struct search *s, const char *line, char *why)
     strcpy_s(words, sizeof words, line);
     for (char *word = strtok_s(words, " ", &rest); word; word = strtok_s(NULL, " ", &rest), nth++) {
         if (nth == 3) strcpy_s(kind, sizeof kind, strlen(word) < sizeof kind ? word : "");
-        if (!strcmp(word, "?")) {
+        const int which = which_of(word, s->count);
+        if (which >= 0) {
             const bool of_frames = !strcmp(before, "comes") || !strcmp(before, "goes"), rolls = !strcmp(kind, "roll");
             const int sort = of_frames ? FRAMES_OF : !strcmp(before, "by") ? SHARES : !strcmp(kind, "place") ? METRES : !strcmp(kind, "turn") || rolls ? DEGREES_OF : SORTS;
             if (nth < 4 || sort == SORTS) return refuse(why, "a number can be found for turn, place and roll, and behind comes, goes and by; not in \"%s\".", line);
             if (s->count == MOST_WANTED) return refuse(why, "too many numbers are looked for; %d are the most.", MOST_WANTED);
+            for (int k = 0; k < s->count; k++) if (s->wanted[k].nth == which) return refuse(why, "one \"?\" is asked for more than once, as in something that is counted through; give each a line of its own.");
+            if (which >= MOST_WANTED) return refuse(why, "a \"?\" has to stand by itself, and nothing be calculated with it.");
             const bool is_roll = rolls && sort == DEGREES_OF;
-            s->wanted[s->count++] = (struct sought){ sort, is_roll ? ROLLS_MOST / 4 : SORT[sort].begins, is_roll ? 0 : SORT[sort].least, is_roll ? ROLLS_MOST : SORT[sort].most };
+            s->wanted[s->count++] = (struct sought){ sort, which, is_roll ? ROLLS_MOST / 4 : SORT[sort].begins, is_roll ? 0 : SORT[sort].least, is_roll ? ROLLS_MOST : SORT[sort].most };
         } else if (strchr(word, '?')) return refuse(why, "a \"?\" has to stand by itself, as in: turn ? left");
         strcpy_s(before, sizeof before, strlen(word) < sizeof before ? word : "");
     }
     return true;
 }
 
-/* The nth line with these numbers in it, as it will stand in the text: rounded, so that what is tried is what is given. at: which number is next. */
+/* A number as it is given: rounded, so that what is tried is what is given. */
+static void say_number(const struct search *s, int k, double is, char to[LONGEST_NUMBER])
+{
+    char said[32];
+    sprintf_s(said, sizeof said, SORT[s->wanted[k].sort].form, is);
+    strcpy_s(to, LONGEST_NUMBER, strtod(said, NULL) == 0 ? "0" : said);
+}
+
+/* The nth line with these numbers in it. at: which number is next. */
 static void write_line(const struct search *s, int nth, const double *x, int *at, char to[CHANGE_ROOM])
 {
     size_t used = 0;
     for (const char *c = s->lines[nth]; *c && used + LONGEST_NUMBER < CHANGE_ROOM; c++) {
         if (*c != '?') { to[used++] = *c; continue; }
-        double v = x[*at];
-        char said[32];
-        sprintf_s(said, sizeof said, SORT[s->wanted[*at].sort].form, v);
-        used += sprintf_s(to + used, CHANGE_ROOM - used, "%s", strtod(said, NULL) == 0 ? "0" : said);
+        char said[LONGEST_NUMBER];
+        say_number(s, *at, x[*at], said);
+        used += sprintf_s(to + used, CHANGE_ROOM - used, "%s", said);
+        c += strspn(c + 1, "0123456789");
         ++*at;
     }
     to[used] = 0;
@@ -432,6 +449,8 @@ bool numbers_find(const struct at_work *w, char *const *lines, int count, struct
         try_all(&every, x, 1, &best);
         say_how_near(&every, &was, &best, found->says, sizeof found->says);
         for (int k = 0, at = 0; k < count; k++) { char line[CHANGE_ROOM]; write_line(&s, k, x, &at, line); sprintf_s(found->lines[k], sizeof found->lines[k], "change %s", line); }
+        found->number_count = s.count;
+        for (int k = 0; k < s.count; k++) say_number(&s, k, x[k], found->numbers[s.wanted[k].nth]);
     } else refuse(why, "%s", because);
     free(best.lefts);
     free(was.lefts);

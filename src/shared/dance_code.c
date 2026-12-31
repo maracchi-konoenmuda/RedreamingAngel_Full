@@ -15,6 +15,7 @@
 
 static const char CODE[] = "code";
 static const wchar_t LIBRARIES[] = L"build\\dances";
+static const char TOO_LONG[] = "this is too long.";
 enum { MOST_CODES = 64 };                            /* files; one for each section, and there are at most so many */
 
 static HMODULE libraries[MOST_CODES];
@@ -60,12 +61,31 @@ bool dance_code_built(const wchar_t *source, wchar_t library[MAX_PATH], char *wh
 
 /* ---- The line "code" ---- */
 
-struct taking { struct dance_text *text; bool are_too_many; };
+struct taking { struct dance_text *text; const char *fault; };
+
+/* The words that a kind is told, one after another with a blank before each, as the text would have them. False if they are too long. */
+static bool put_words(const struct dance_text *t, const struct call_words *of, bool may_look, char *to, size_t room, const char **fault);
+
+/* A shape of a hand that a call names has to be known by its name, as if a line "shape" said it. */
+static const char *take_shape(struct dance_text *t, const struct dance_call *call)
+{
+    struct shape_text shape = { 0 };
+    const char *fault = NULL;
+    if (strlen(call->shape) >= sizeof shape.name || !put_words(t, &call->shaped, false, shape.words, sizeof shape.words, &fault)) return "a shape of a hand is too long.";
+    strcpy_s(shape.name, sizeof shape.name, call->shape);
+    memmove(shape.words, shape.words + 1, strlen(shape.words));    /* the blank */
+    for (int i = 0; i < t->shape_count; i++) if (!strcmp(t->shapes[i].name, shape.name)) return strcmp(t->shapes[i].words, shape.words) ? "a shape of a hand has the name of another one." : NULL;
+    if (t->shape_count == MOST_SHAPES) return "there are too many shapes of hands; 64 are the most.";
+    t->shapes[t->shape_count++] = shape;
+    return NULL;
+}
 
 static void take_call(void *to, const struct dance_call *call)
 {
     struct taking *t = to;
-    if (t->text->change_count == MOST_CHANGES) { t->are_too_many = true; return; }
+    if (t->fault) return;
+    if (t->text->change_count == MOST_CHANGES) { t->fault = "there are too many changes; 4096 are the most."; return; }
+    if (call->shape && (t->fault = take_shape(t->text, call)) != NULL) return;
     calls = more_room(calls, call_count, sizeof *calls);
     calls[call_count++] = *call;
     struct change_text *c = &t->text->changes[t->text->change_count++];
@@ -75,11 +95,26 @@ static void take_call(void *to, const struct dance_call *call)
     strncpy_s(c->file, sizeof c->file, name, _TRUNCATE);
 }
 
+/* Opens the library of a file and has it give out its calls. NULL if it could not, or if they are not to be trusted; closed again by whoever calls. */
+static HMODULE say_calls(const wchar_t *source, takes_call *take, void *to, char *why)
+{
+    wchar_t library[MAX_PATH];
+    if (!finds(source, library, why)) return NULL;
+    HMODULE opened = LoadLibraryExW(library, NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (!opened) { refuse(why, "its library %ls cannot be opened (error %lu).", library, GetLastError()); return NULL; }
+    dance_says *say = (dance_says *)(void *)GetProcAddress(opened, DANCE_SAYS);
+    const int form = say ? say(take, to) : 0;
+    if (form == FORM_OF_CALLS) return opened;
+    FreeLibrary(opened);
+    refuse(why, form == NO_ROOM_FOR_CALLS ? "there are too many wishes in one file: part it into two." : "it was compiled for another version of this program: run build.cmd.");
+    return NULL;
+}
+
 bool dance_code_take(struct dance_text *t, const char *word, const char *said, const char **fault)
 {
     static char says[REASON_ROOM + FILE_ROOM];
     char because[REASON_ROOM];
-    wchar_t file[FILE_ROOM], source[MAX_PATH], library[MAX_PATH];
+    wchar_t file[FILE_ROOM], source[MAX_PATH];
     *fault = NULL;
     if (strcmp(word, CODE)) return false;
     *fault = says;
@@ -88,16 +123,11 @@ bool dance_code_take(struct dance_text *t, const char *word, const char *said, c
     for (wchar_t *at = file; *at; at++) if (*at == L'/') *at = L'\\';
     if (library_count == MOST_CODES) { *fault = "there are too many lines \"code\"; 64 are the most."; return true; }
     FILETIME at;
-    bool right = place_beside(file, source, because) && (written_at(source, &at) || refuse(because, "there is no such file beside build\\.")) && finds(source, library, because);
-    HMODULE opened = right ? LoadLibraryExW(library, NULL, LOAD_LIBRARY_SEARCH_SYSTEM32) : NULL;
-    dance_says *say = opened ? (dance_says *)(void *)GetProcAddress(opened, DANCE_SAYS) : NULL;
     struct taking taking = { t };
-    if (opened) libraries[library_count++] = opened;
-    if (right && !opened) right = refuse(because, "its library %ls cannot be opened (error %lu).", library, GetLastError());
-    const int form = right && say ? say(take_call, &taking) : 0;
-    if (right && form == NO_ROOM_FOR_CALLS) right = refuse(because, "there are too many wishes in one file: part it into two.");
-    if (right) right = form == FORM_OF_CALLS || refuse(because, "it was compiled for another version of this program: run build.cmd.");
-    if (right && taking.are_too_many) right = refuse(because, "there are too many changes; %d are the most.", MOST_CHANGES);
+    bool right = place_beside(file, source, because) && (written_at(source, &at) || refuse(because, "there is no such file beside build\\."));
+    if (right) right = (libraries[library_count] = say_calls(source, take_call, &taking, because)) != NULL;
+    if (right) library_count++;                      /* what its calls point to is asked for until dance_code_leave */
+    if (right && taking.fault) right = refuse(because, "%s", taking.fault);
     if (right) *fault = NULL;
     else _snprintf_s(says, sizeof says, _TRUNCATE, "%s: %s", said, because);
     return true;
@@ -122,12 +152,19 @@ void dance_code_number(double number, char to[NUMBER_ROOM])
     }
 }
 
-static bool add(char *to, size_t room, const char *what) { return !strcat_s(to, room, what); }
+static bool add(char *to, size_t room, const char *what) { return strlen(to) + strlen(what) < room && !strcat_s(to, room, what); }
+
+/* A number that is looked for goes as ? and which of them it is. Only where somebody looks for any: else it is a number like others, and too large for all. */
+static bool is_looked_for(double number, bool may_look) { return may_look && number >= LOOKED_FOR; }
+static void put_number(double number, bool may_look, char to[NUMBER_ROOM])
+{
+    if (is_looked_for(number, may_look)) sprintf_s(to, NUMBER_ROOM, "?%.0f", number - LOOKED_FOR); else dance_code_number(number, to);
+}
 
 /* A moment, and how the text says it: 640, 57.2 or 57.2.5. */
 static bool moment(const struct dance_text *t, struct call_moment m, int *frame, char said[NUMBER_ROOM])
 {
-    if (!m.bar) { *frame = m.frame; sprintf_s(said, NUMBER_ROOM, "%d", m.frame); return m.frame >= 0; }
+    if (!m.bar && !m.beat) { *frame = m.frame; sprintf_s(said, NUMBER_ROOM, "%d", m.frame); return m.frame >= 0; }
     if (!(m.beat >= 1 && m.beat < t->beats + 1)) return false;
     const int tenths = (int)floor(m.beat * 10 + 0.5), beat = tenths / 10, tenth = tenths % 10;
     if (fabs(m.beat - tenths / 10.0) > 1e-9 || !dance_changes_beat(t, m.bar, beat, tenth, frame)) return false;    /* a hair: what rounding makes of a tenth */
@@ -135,84 +172,103 @@ static bool moment(const struct dance_text *t, struct call_moment m, int *frame,
     return true;
 }
 
-static const char *settle_when(const struct dance_text *t, const struct dance_call *call, struct change_text *c)
+/* A stretch, one moment or a written move. frames, which: what it is, and which of the written moves. */
+static const char *settle_when(const struct dance_text *t, const struct call_when *when, struct frames *frames, int *which, char *said, size_t room)
 {
     char first[NUMBER_ROOM], last[NUMBER_ROOM];
-    c->move = NO_MOVE;
-    if (call->move) {
-        if ((c->move = dance_move_called(t, call->move)) == NO_MOVE) return "there is no move that is called so.";
-        c->frames = t->moves[c->move].frames;
-        _snprintf_s(c->said, CHANGE_ROOM, _TRUNCATE, "\"%s\"", call->move);
+    *which = NO_MOVE;
+    if (when->move) {
+        if ((*which = dance_move_called(t, when->move)) == NO_MOVE) return "there is no move that is called so.";
+        *frames = t->moves[*which].frames;
+        _snprintf_s(said, room, _TRUNCATE, "\"%s\"", when->move);
         return NULL;
     }
-    if (!moment(t, call->first, &c->frames.first, first) || !moment(t, call->last, &c->frames.last, last)) return "a frame is 0 or more; a bar is 1 or more, and has no such beat, or it is no whole tenth of one.";
-    sprintf_s(c->said, CHANGE_ROOM, "%s-%s", first, last);
-    return c->frames.last <= c->frames.first ? "this change is over before it begins." : NULL;
+    if (!moment(t, when->first, &frames->first, first) || !moment(t, when->last, &frames->last, last)) return "a frame is 0 or more; a bar is 1 or more, and has no such beat, or it is no whole tenth of one.";
+    if (when->is_one) strcpy_s(said, room, first); else sprintf_s(said, room, "%s-%s", first, last);
+    return NULL;
 }
 
-static const char *settle_options(const struct dance_text *t, const struct dance_call *call, struct change_text *c, char *said, size_t room)
+static bool put_words(const struct dance_text *t, const struct call_words *of, bool may_look, char *to, size_t room, const char **fault)
+{
+    char said[MOVE_ROOM + 2];
+    struct frames frames;
+    int which;
+    for (int i = 0; i < of->count; i++) {
+        const struct call_word *w = &of->words[i];
+        if (w->when) { if ((*fault = settle_when(t, w->when, &frames, &which, said, sizeof said)) != NULL) return false; }
+        else if (!w->word) put_number(w->number, may_look, said);
+        if (!add(to, room, " ") || !add(to, room, w->word ? w->word : said)) { *fault = TOO_LONG; return false; }
+    }
+    return true;
+}
+
+static const char *settle_options(const struct dance_text *t, const struct dance_call *call, bool may_look, struct change_text *c, char *said, size_t room)
 {
     char number[NUMBER_ROOM];
+    const struct call_frames *ways[] = { &call->comes, &call->goes };
     size_t has = 0;
     said[0] = 0;
     c->by = call->by.is_said ? call->by.is : 1;
     c->comes = call->comes.is_said ? call->comes.is : NOT_SAID;
     c->goes = call->goes.is_said ? call->goes.is : NOT_SAID;
     c->about = call->about.by == BY_THE_KEY_POSE ? ABOUT_KEY : call->about.by == BY_THE_POSE_BEFORE ? ABOUT_BEFORE : NOT_SAID;
-    if (!(c->by >= 0 && c->by <= MOST_BY)) return "by needs which share of the change is wanted, from 0 for none over 1 for all to 3.";
-    if ((call->comes.is_said && (c->comes < 1 || c->comes > LONGEST_WAY)) || (call->goes.is_said && (c->goes < 1 || c->goes > LONGEST_WAY))) return "comes and goes need in how many frames, from 1 to 600.";
-    if (call->about.by == BY_A_MOMENT && !moment(t, call->about.at, &c->about, number)) return "path_round needs a frame that there is, or a beat.";
+    if (!is_looked_for(c->by, may_look) && !(c->by >= 0 && c->by <= MOST_BY)) return "by needs which share of the change is wanted, from 0 for none over 1 for all to 3.";
+    for (int i = 0; i < 2; i++) if (ways[i]->is_said && !is_looked_for(ways[i]->is, may_look) && (ways[i]->is < 1 || ways[i]->is > LONGEST_WAY)) return "comes and goes need in how many frames, from 1 to 600.";
+    if (call->about.by == BY_A_MOMENT && !moment(t, call->about.at, &c->about, number)) return "path_round and stays need a frame that there is, or a beat.";
     if (c->about != NOT_SAID) has += sprintf_s(said + has, room - has, " about %s", c->about == ABOUT_KEY ? "key" : c->about == ABOUT_BEFORE ? "before" : number);
-    dance_code_number(c->by, number);
+    put_number(c->by, may_look, number);
     if (call->by.is_said) has += sprintf_s(said + has, room - has, " by %s", number);
-    if (call->comes.is_said) has += sprintf_s(said + has, room - has, " comes %d", c->comes);
-    if (call->goes.is_said) has += sprintf_s(said + has, room - has, " goes %d", c->goes);
+    for (int i = 0; i < 2; i++) if (ways[i]->is_said) { put_number(ways[i]->is, may_look, number); has += sprintf_s(said + has, room - has, " %s %s", i ? "goes" : "comes", number); }
     return NULL;
 }
 
-static const char *settle_words(const struct dance_call *call, struct change_text *c)
+/* may_look: numbers may be left open, and then c is good for nothing but its words in said. */
+static const char *settle(const struct dance_text *t, const struct dance_call *call, bool may_look, struct change_text *c)
 {
-    char number[NUMBER_ROOM];
+    char who[CHANGE_ROOM], names[CHANGE_ROOM], options[CHANGE_ROOM];
+    const char *fault = settle_when(t, &call->when, &c->frames, &c->move, c->said, CHANGE_ROOM);
+    if (!fault && c->move == NO_MOVE && c->frames.last <= c->frames.first) fault = "this change is over before it begins.";
     strcpy_s(c->kind, sizeof c->kind, call->kind);
-    for (int i = 0; i < call->word_count; i++) {
-        const char *word = call->words[i].word;
-        if (!word) dance_code_number(call->words[i].number, number);
-        if (strlen(c->words) + strlen(word ? word : number) + 2 > sizeof c->words) return "this is too long.";
-        add(c->words, sizeof c->words, " ");
-        add(c->words, sizeof c->words, word ? word : number);
-    }
-    return NULL;
-}
-
-static const char *settle(const struct dance_text *t, const struct dance_call *call, struct change_text *c)
-{
-    static const char TOO_LONG[] = "this is too long.";
-    char who[CHANGE_ROOM], parts[CHANGE_ROOM], options[CHANGE_ROOM];
-    const char *fault;
-    if (call->as_text) {
-        if (strlen(call->as_text) >= CHANGE_ROOM) return TOO_LONG;
-        strcpy_s(c->said, CHANGE_ROOM, call->as_text);
-        return dance_changes_read(t, c);
-    }
-    if ((fault = settle_when(t, call, c)) != NULL || (fault = settle_words(call, c)) != NULL || (fault = settle_options(t, call, c, options, sizeof options)) != NULL) return fault;
-    if (strlen(call->who) >= sizeof who || strlen(call->parts) >= sizeof parts) return TOO_LONG;
+    for (int i = 0; !fault && i < MOST_TOLD; i++) put_words(t, &call->told[i], may_look, c->words, sizeof c->words, &fault);
+    if (fault || (fault = settle_options(t, call, may_look, c, options, sizeof options)) != NULL) return fault;
+    if (strlen(call->who) >= sizeof who || strlen(call->parts) >= sizeof names) return TOO_LONG;
     strcpy_s(who, sizeof who, call->who);
-    strcpy_s(parts, sizeof parts, call->parts);
-    if (strlen(c->said) + strlen(who) + strlen(parts) + strlen(c->kind) + strlen(c->words) + strlen(options) + 4 > CHANGE_ROOM) return TOO_LONG;
-    for (int i = 0; i < 6; i++) add(c->said, CHANGE_ROOM, (const char *[]){ " ", who, " ", parts, " ", c->kind }[i]);    /* so the text that comes out says what is in the dance as it ever did */
-    add(c->said, CHANGE_ROOM, c->words);
-    add(c->said, CHANGE_ROOM, options);
+    strcpy_s(names, sizeof names, call->parts);
+    const char *const behind[] = { " ", who, " ", names, " ", c->kind, c->words, options };
+    for (int i = 0; i < _countof(behind); i++) if (!add(c->said, CHANGE_ROOM, behind[i])) return TOO_LONG;    /* so the text that comes out says what is in the dance as it ever did */
     if (!dance_changes_who(t, who, &c->who)) return "this change is for somebody who is no dancer of this dance.";
-    return dance_changes_parts(parts, &c->parts) ? NULL : "there is no such part.";
+    return dance_changes_parts(names, &c->parts) ? NULL : "there is no such part.";
 }
 
 const char *dance_code_settle(const struct dance_text *t, struct change_text *c)
 {
     static char says[REASON_ROOM];
     const struct dance_call *call = &calls[c->call - 1];
-    const char *fault = settle(t, call, c);
+    const char *fault = settle(t, call, false, c);
     c->call = 0;
     if (!fault) return NULL;
     _snprintf_s(says, sizeof says, _TRUNCATE, "%s: %s", call->called, fault);
     return says;
+}
+
+/* ---- For whoever looks for numbers ---- */
+
+struct asking { const struct dance_text *text; char (*lines)[CHANGE_ROOM]; int most, count; const char *fault; };
+
+static void ask_call(void *to, const struct dance_call *call)
+{
+    struct asking *a = to;
+    struct change_text c = { 0 };
+    if (a->fault) return;
+    if (a->count == a->most) a->fault = "there are too many of them.";
+    else if ((a->fault = settle(a->text, call, true, &c)) == NULL) strcpy_s(a->lines[a->count++], CHANGE_ROOM, c.said);
+}
+
+bool dance_code_lines(const struct dance_text *t, const wchar_t *source, char (*lines)[CHANGE_ROOM], int most, int *count, char *why)
+{
+    struct asking a = { .text = t, .lines = lines, .most = most };
+    HMODULE opened = say_calls(source, ask_call, &a, why);
+    if (opened) FreeLibrary(opened);
+    *count = a.count;
+    return opened && (!a.fault || refuse(why, "%s", a.fault));
 }

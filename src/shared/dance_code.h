@@ -9,6 +9,8 @@
 /* A line that names code: false if the word is another one. fault: what is wrong in it, or NULL. */
 bool dance_code_take(struct dance_text *text, const char *word, const char *said, const char **fault);
 const char *dance_code_settle(const struct dance_text *text, struct change_text *change);    /* once all that it may name is read: what the call says goes into it. What is wrong in it, or NULL */
+/* The calls of a file that is no part of the text, as the text would say them behind the word "change". A number from LOOKED_FOR on (dance_call.h) stands there as "?0", "?1" and so on. */
+bool dance_code_lines(const struct dance_text *text, const wchar_t *source, char (*lines)[CHANGE_ROOM], int most, int *count, char why[REASON_ROOM]);
 void dance_code_leave(void);                                         /* once the text is read: the libraries are closed, so that they can be made anew */
 
 enum { NUMBER_ROOM = 32 };

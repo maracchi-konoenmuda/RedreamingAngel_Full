@@ -12,6 +12,7 @@
 #include "on_stage.h"
 #include "pictures.h"
 #include "news.h"
+#include "tried.h"
 #include <windows.h>
 #include <locale.h>
 #include <omp.h>
@@ -39,7 +40,9 @@ static void say(const char *form, ...)
 
 /* ---- The one that stays open ---- */
 
-struct call { char more[(MOST_SOLVED + 16) * (CHANGE_ROOM + 8)], solves[MOST_SOLVED][CHANGE_ROOM]; int solve_count; const wchar_t *into; bool closes; struct pictures_asked pictures; };
+/* more: the lines that are tried, as the text has them; a file with code among them stands for all calls. */
+enum { MOST_TRIED = 64 };                                    /* calls in one call of this program */
+struct call { char more[(MOST_SOLVED + 16) * (CHANGE_ROOM + 8)], tried[MOST_TRIED][TRIED_ROOM], solves[MOST_SOLVED][TRIED_ROOM]; int tried_count, solve_count; const wchar_t *into; bool closes; struct pictures_asked pictures; };
 
 static bool take_who(const wchar_t *name, uint32_t *who)
 {
@@ -58,6 +61,8 @@ static bool take_pictures(const wchar_t *word, const wchar_t *next, struct pictu
     return !wcscmp(word, L"--side") && pictures_side(next, &p->side);
 }
 
+static const char MIXED[] = "say them all as calls, or all as lines \"change\": which of them comes first decides what comes out.";
+
 static bool take_call(wchar_t *words, struct call *c, char *why)
 {
     wchar_t *rest = NULL;
@@ -70,18 +75,28 @@ static bool take_call(wchar_t *words, struct call *c, char *why)
         if (!next || (!is_line && !is_into && !solves && !take_pictures(word, next, &c->pictures))) return refuse(why, "\"%ls %ls\" is not understood.", word, next ? next : L"");
         if (!is_line && !is_into && !solves) continue;
         if (is_into) { c->into = next; continue; }
-        char line[CHANGE_ROOM];
-        if (!WideCharToMultiByte(CP_UTF8, 0, next, -1, line, sizeof line, NULL, NULL) || strlen(c->more) + strlen(line) + 2 > sizeof c->more) return refuse(why, "the lines that are tried are too long.");
+        char line[TRIED_ROOM];
+        const bool fits = WideCharToMultiByte(CP_UTF8, 0, next, -1, line, sizeof line, NULL, NULL) != 0, is_code = fits && tried_is_code(line);
+        if (!fits || (!is_code && strlen(line) >= CHANGE_ROOM) || strlen(c->more) + strlen(line) + 2 > sizeof c->more) return refuse(why, "the lines that are tried are too long.");
         if (solves) {
             const char *from = strncmp(line, "change ", 7) ? line : line + 7;
             if (c->solve_count == MOST_SOLVED) return refuse(why, "too many lines are to be solved; %d are the most.", MOST_SOLVED);
-            strcpy_s(c->solves[c->solve_count++], CHANGE_ROOM, from + strspn(from, " "));
+            if (c->solve_count && tried_is_code(c->solves[0]) != is_code) return refuse(why, MIXED);
+            strcpy_s(c->solves[c->solve_count++], TRIED_ROOM, from + strspn(from, " "));
             continue;
         }
+        if (is_code ? c->more[0] != 0 : c->tried_count > 0) return refuse(why, MIXED);
+        if (is_code && c->tried_count == MOST_TRIED) return refuse(why, "too many calls are tried; %d are the most.", MOST_TRIED);
+        if (is_code) { strcpy_s(c->tried[c->tried_count++], TRIED_ROOM, line); continue; }
         strcat_s(c->more, sizeof c->more, line);
         strcat_s(c->more, sizeof c->more, "\n");
     }
-    return true;
+    int none;
+    char names[FILE_ROOM + 8];
+    if (!c->tried_count) return true;
+    if (!tried_put(work.text, c->tried, c->tried_count, false, names, &none, why)) return false;
+    strcpy_s(c->more, sizeof c->more, names);
+    return !none || refuse(why, "a ? stands only behind --solve.");
 }
 
 static void say_others(void)
@@ -120,25 +135,35 @@ static void say_news(void)
     say("%sthis look took %.0f ms\n", says, (omp_get_wtime() - began) * 1000);
 }
 
-/* Finds the numbers of the lines in question and puts these behind the others that are tried, so that all that follows shows them. */
+/* Finds the numbers of the lines or calls in question and puts these behind the others that are tried, so that all that follows shows them. */
 static bool solve(struct call *c, char *why)
 {
     static struct numbers found;
-    static char more[sizeof c->more];
-    char *lines[MOST_SOLVED];
+    static char asked[MOST_SOLVED][CHANGE_ROOM];
+    char *lines[MOST_SOLVED], names[FILE_ROOM + 8];
+    const bool is_code = tried_is_code(c->solves[0]);
+    int count = c->solve_count, looked_for = 0, next = 0;
     const double began = omp_get_wtime();
-    for (int k = 0; k < c->solve_count; k++) lines[k] = c->solves[k];
     if (!at_work_again(&work, c->more, why)) return false;    /* they come behind all others, as these now are */
-    if (!numbers_find(&work, lines, c->solve_count, &found, why)) return false;
-    strcpy_s(more, sizeof more, c->more);
+    if (is_code && (!tried_put(work.text, c->solves, count, true, names, &looked_for, why) || !tried_lines(work.all.text, true, asked, MOST_SOLVED, &count, why))) return false;
+    for (int k = 0; k < count; k++) {
+        if (!is_code) strcpy_s(asked[k], CHANGE_ROOM, c->solves[k]);
+        lines[k] = asked[k];
+    }
+    if (!numbers_find(&work, lines, count, &found, why)) return false;
+    if (is_code && found.number_count != looked_for) return refuse(why, "a ? has to stand by itself where a call takes a number, as in about(LEFT, ?).");
+    for (int k = 0; is_code && k < c->solve_count; k++) {
+        char call[TRIED_ROOM + MOST_WANTED * LONGEST_NUMBER];
+        tried_fill(c->solves[k], found.numbers, &next, call, sizeof call);
+        say("%s\n", call);
+    }
     for (int k = 0; k < found.count; k++) {
-        if (strlen(more) + strlen(found.lines[k]) + 2 > sizeof more) return refuse(why, "the lines that are tried are too long.");
-        say("%s\n", found.lines[k]);
-        strcat_s(more, sizeof more, found.lines[k]);
-        strcat_s(more, sizeof more, "\n");
+        if (strlen(c->more) + strlen(found.lines[k]) + 2 > sizeof c->more) return refuse(why, "the lines that are tried are too long.");
+        if (!is_code) say("%s\n", found.lines[k]);
+        strcat_s(c->more, sizeof c->more, found.lines[k]);
+        strcat_s(c->more, sizeof c->more, "\n");
     }
     say("%s\n%d ways were tried in %.0f ms\n", found.says, found.tried, (omp_get_wtime() - began) * 1000);
-    strcpy_s(c->more, sizeof c->more, more);
     return true;
 }
 
@@ -150,11 +175,12 @@ static bool answer(wchar_t *words, bool *closes)
     if ((*closes = c.closes)) { say("closed\n"); return true; }
     if (c.pictures.path) pictures_begin(&work, &c.pictures);
     if (c.solve_count && !solve(&c, why)) { say("%s\n", why); return false; }
+    const double compiled_before = compiled_took();          /* while numbers were looked for */
     const bool right = at_work_again(&work, c.more, why);
     if (!right) say("%s\n", why);
     say_others();
     const double compiled = compiled_took();                 /* the lines had to wait for it */
-    if (compiled > 0) say("compiling what stands in code took %.0f ms\n", compiled * 1000);
+    if (compiled_before + compiled > 0) say("compiling what stands in code took %.0f ms\n", (compiled_before + compiled) * 1000);
     say("the lines took %.0f ms, the weight %.0f ms\n", max(work.took_lines - compiled, 0) * 1000, work.took_weight * 1000);
     say_news();
     if (c.pictures.path) {
@@ -253,8 +279,8 @@ int wmain(int count, wchar_t **word)
     }
     if (!right || !text || (opens && !words.section)) {
         printf("wish --open --text <file> --dance <file> [--data <folder>] [--frames <first>-<last>] <section>\n  stays open for whoever writes lines \"change\" in that text; the dance is the one that carry.exe made\n"
-               "wish --text <file> [--line \"change ...\"]... [--into <folder>]\n  what the text makes of it now, with these lines behind all others if any are named\n"
-               "  [--solve \"change ... turn ? left ...\"]... finds the numbers for each ? that bring her nearest to the dancer in the video, and shows the lines with them\n"
+               "wish --text <file> [--line \"turn(<who>, ...)\"]... [--into <folder>]\n  what the text makes of it now, with these calls behind all others if any are named; a line \"change ...\" of the text will do too\n"
+               "  [--solve \"turn(..., about(LEFT, ?), ...)\"]... finds the numbers for each ? that bring her nearest to the dancer in the video, and shows the calls with them\n"
                "  [--pictures <file.png> [--shown <first>-<last>] [--who <name>]... [--side front|left|right|back|top] [--each <n>]]\n  and a sheet of pictures: the video, ours from its camera, and ours from a side\nwish --text <file> --close\n");
         return 1;
     }
@@ -270,5 +296,6 @@ int wmain(int count, wchar_t **word)
     fflush(stdout);
     const int ends = stay_open(name);                        /* what is open goes with the program */
     compiled_end();
+    tried_end();
     return ends;
 }

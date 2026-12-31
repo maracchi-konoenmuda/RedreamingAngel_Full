@@ -20,7 +20,10 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `dance_text.c` | reads a dance's text file, and says what is wrong in it |
 | `dance_changes.c` | reads which changes that text asks for, and which shapes of a hand it names; what kinds there are only [`src/2_change/`](../2_change/README.md) knows |
 | `dance_code.c` | takes the changes that stand in code into the text, where a line `code` names their file, and finds the library that was made of it |
-| `dance_words.h` | the words in which such code is written: `turn(...)`, `place(...)` and what they are told. Only the files in `dances/` include it |
+| `dance_words.h` | the words in which such code is written: who, which part, when, and what may stand behind every wish. Only the files in `dances/` include it, and it brings the next three along |
+| `dance_ways.h` | the words for ways: `about(LEFT, 14)`, `to(FRONT, 0.25)`, `wrist(BACK, 65)`, `looks(UP)`, `over(HEEL_UP, 10)` |
+| `dance_hands.h` | how far fingers are bent, shapes of a hand that have a name, and where two hands meet |
+| `dance_kinds.h` | the calls themselves, `turn(...)`, `place(...)` and one for every other kind, each with the options that this kind has |
 | `dance_call.h` | a call as it goes from that library to the program: both sides are compiled with it |
 | `dance_hangs.c` | the lines of a dance's text that say what hangs on a dancer, how softly, and when it sways as in a clip |
 | `dance_moves.c` | reads what that text says of the moves: from which key pose to which, by which lead, and what the key pose tells |

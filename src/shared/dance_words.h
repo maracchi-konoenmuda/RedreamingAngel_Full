@@ -1,4 +1,4 @@
-/* dance_words.h: the words in which a dance is written as code: turn(...), place(...), and what they are told. A wrong name, a wrong kind of thing, or an option that a kind does not have is refused by the compiler.
+/* dance_words.h: the words in which a dance is written as code: who, which part, when, and what may stand behind every wish. A wrong name or a wrong kind of thing is refused by the compiler.
  * In:     dances/<name>.c, which includes this by way of the header with the names of its dancers
  * Out:    a library that gives out these wishes from top to bottom (dance_call.h), for src/shared/dance_code.c
  * Test:   tests/shared/test_dance_code.c
@@ -9,6 +9,7 @@
  *         place(ALL, parts(CHEST, HIPS), between(beat(33, 1), beat(34, 2.5)), to(FRONT, 0.25, DOWN, 0.04), by(0.5));
  *     }
  *
+ * dance_ways.h has the ways, dance_hands.h what only hands are told, and dance_kinds.h the calls, one for each kind of wish.
  * What each says is told by src/2_change/README.md, "The lines"; src/9_into_code/README.md has a table of both ways to write it.
  * Nothing of C's own library is in here: so such a file is compiled and linked in a tenth of a second. */
 #pragma once
@@ -16,139 +17,157 @@
 
 int _fltused;                                                    /* the compiler asks for it wherever there are numbers with a point; C's own library, which is left out, would have it */
 
-/* ---- The kinds of things. Each is a type of its own, so that none can stand where another belongs ---- */
+/* ---- How a call checks what it is given ----
+ * Each kind of thing is a type of its own, so that none can stand where another belongs. Where some of them may stand _Generic names these: it adds 0 to what is taken, and has no answer for any other. */
 
-struct who { const char *names; };
-struct part { const char *names; };
-struct moment { struct call_moment at; };
-struct when { const char *move; struct moment first, last; };
-struct way { const char *word; };                                /* of the stage, or as she faces */
-struct path_way { const char *word; };                           /* by the way that she goes over the floor: only for how far */
-struct hand_way { const char *word; };                           /* of a hand on its forearm: only for turns */
-struct pose { enum call_goes_by by; };
-struct turned { int count; const struct call_word *words; };
-struct placed { int count; const struct call_word *words; };
+#pragma warning(disable : 4189)                                  /* what is put together where _Generic only looks at its type counts as a variable that nobody uses */
+#define ONE_OF(thing_, member_, ...) ((thing_).member_ + _Generic((thing_), __VA_ARGS__))
 
-static const struct who ALL = { "all" };
-static const struct part BODY = { "body" }, HIPS = { "hips" }, CHEST = { "chest" }, HEAD = { "head" }, LEFT_ARM = { "left-arm" }, RIGHT_ARM = { "right-arm" }, ARMS = { "arms" },
-                         LEFT_HAND = { "left-hand" }, RIGHT_HAND = { "right-hand" }, HANDS = { "hands" }, LEFT_LEG = { "left-leg" }, RIGHT_LEG = { "right-leg" }, LEGS = { "legs" };    /* a foot alone is only for roll, which has no call yet */
-static const struct way LEFT = { "left" }, RIGHT = { "right" }, FRONT = { "front" }, BACK = { "back" }, UP = { "up" }, DOWN = { "down" },
-                        OWN_LEFT = { "own-left" }, OWN_RIGHT = { "own-right" }, OWN_FRONT = { "own-front" }, OWN_BACK = { "own-back" }, OWN_UP = { "own-up" }, OWN_DOWN = { "own-down" };
-static const struct path_way ALONG = { "along" }, BESIDE = { "beside" };
-static const struct hand_way PALM = { "palm" }, THUMB = { "thumb" }, LITTLE = { "little" }, IN = { "in" }, OUT = { "out" };    /* BACK is a hand's too */
-static const struct pose KEY_POSE = { BY_THE_KEY_POSE }, POSE_BEFORE = { BY_THE_POSE_BEFORE };
-static const struct call_word AUDIENCE[] = { { "audience", 0 } };
-static const struct turned TO_AUDIENCE = { 1, AUDIENCE };
+/* The same for each of what stands in the brackets, or for each two of it, with commas between. One that lacks its second is refused. */
+#define EACH(put_, ...) EACH_1(put_, __VA_ARGS__)
+#define EACH_1(p, a, ...) p(a) __VA_OPT__(, EACH_2(p, __VA_ARGS__))
+#define EACH_2(p, a, ...) p(a) __VA_OPT__(, EACH_3(p, __VA_ARGS__))
+#define EACH_3(p, a, ...) p(a) __VA_OPT__(, EACH_4(p, __VA_ARGS__))
+#define EACH_4(p, a, ...) p(a) __VA_OPT__(, EACH_5(p, __VA_ARGS__))
+#define EACH_5(p, a, ...) p(a) __VA_OPT__(, EACH_6(p, __VA_ARGS__))
+#define EACH_6(p, a, ...) p(a) __VA_OPT__(, EACH_7(p, __VA_ARGS__))
+#define EACH_7(p, a, ...) p(a) __VA_OPT__(, EACH_8(p, __VA_ARGS__))
+#define EACH_8(p, a, ...) p(a) __VA_OPT__(, EACH_9(p, __VA_ARGS__))
+#define EACH_9(p, a, ...) p(a) __VA_OPT__(, EACH_10(p, __VA_ARGS__))
+#define EACH_10(p, a, ...) p(a) __VA_OPT__(, EACH_11(p, __VA_ARGS__))
+#define EACH_11(p, a, ...) p(a) __VA_OPT__(, EACH_12(p, __VA_ARGS__))
+#define EACH_12(p, a) p(a)
+#define EACH_TWO(put_, ...) TWO_1(put_, __VA_ARGS__)
+#define TWO_1(p, a, b, ...) p(a, b) __VA_OPT__(, TWO_2(p, __VA_ARGS__))
+#define TWO_2(p, a, b, ...) p(a, b) __VA_OPT__(, TWO_3(p, __VA_ARGS__))
+#define TWO_3(p, a, b, ...) p(a, b) __VA_OPT__(, TWO_4(p, __VA_ARGS__))
+#define TWO_4(p, a, b, ...) p(a, b) __VA_OPT__(, TWO_5(p, __VA_ARGS__))
+#define TWO_5(p, a, b, ...) p(a, b) __VA_OPT__(, TWO_6(p, __VA_ARGS__))
+#define TWO_6(p, a, b) p(a, b)
 
 /* ---- Room for what is put together ----
  * It lies here and not on the stack: unoptimised, the compiler gives each call in a file a place of its own there, and a whole dance in one file would come to a megabyte. */
 
-enum { LETTERS = 1 << 17, WORDS = 1 << 15 };                     /* 30 letters and 8 words for each of the 4096 changes that a dance may have */
+enum { LETTERS = 1 << 17, WORDS = 1 << 15, WHENS = 1 << 12 };    /* 30 letters, 8 words and a stretch for each of the 4096 changes that a dance may have */
 static char letters[LETTERS];
 static struct call_word words[WORDS];
-static int letters_used, words_used, room_ended;
+static struct call_when whens[WHENS];
+static int letters_used, words_used, whens_used, room_ended;
 
-static __inline const struct call_word *keep_words(int count, const struct call_word *those)
+static __inline struct call_words keep_words(int count, const struct call_word *those)
 {
-    if (words_used + count > WORDS) { room_ended = 1; return words; }
-    struct call_word *to = words + words_used;
-    for (int i = 0; i < count; i++) to[i] = those[i];
+    if (words_used + count > WORDS) { room_ended = 1; return (struct call_words){ 0, words }; }
+    struct call_word *kept = words + words_used;
+    for (int i = 0; i < count; i++) kept[i] = those[i];
     words_used += count;
-    return to;
+    return (struct call_words){ count, kept };
+}
+#define COUNT_OF(type_, ...) (sizeof((type_[]){ __VA_ARGS__ }) / sizeof(type_))
+#define WORDS_OF(...) keep_words(COUNT_OF(struct call_word, __VA_ARGS__), (struct call_word[]){ __VA_ARGS__ })
+#define NUMBER_OF(number_) { 0, (number_) }
+static __inline struct call_words number_told(double number) { return keep_words(1, (struct call_word[]){ NUMBER_OF(number) }); }
+static __inline struct call_words frames_told(int count) { return number_told(count); }
+
+static __inline const struct call_when *keep_when(struct call_when when)
+{
+    if (whens_used == WHENS) { room_ended = 1; return whens; }
+    whens[whens_used] = when;
+    return &whens[whens_used++];
 }
 
-/* ---- Who, which part, and when ---- */
-
-/* The names of several, with commas between. */
-static __inline const char *join_names(int count, const char *const *those)
+/* Several words as one, with a comma or a plus between them. */
+static __inline const char *join(int count, const char *const *those, char between)
 {
     const char *all = letters + letters_used;
     for (int i = 0; i < count; i++) for (const char *from = those[i]; ; from++) {
         if (letters_used == LETTERS) { room_ended = 1; return ""; }
-        letters[letters_used++] = *from ? *from : i + 1 < count ? ',' : 0;
+        letters[letters_used++] = *from ? *from : i + 1 < count ? between : 0;
         if (!*from) break;
     }
     return all;
 }
-static __inline struct who dancers_of(int count, const struct who *those) { return (struct who){ join_names(count, &those->names) }; }
-static __inline struct part parts_of(int count, const struct part *those) { return (struct part){ join_names(count, &those->names) }; }
-#define dancers(...) dancers_of(sizeof((struct who[]){ __VA_ARGS__ }) / sizeof(struct who), (struct who[]){ __VA_ARGS__ })
-#define parts(...) parts_of(sizeof((struct part[]){ __VA_ARGS__ }) / sizeof(struct part), (struct part[]){ __VA_ARGS__ })
+#define JOINED(between_, ...) join(COUNT_OF(const char *, __VA_ARGS__), (const char *[]){ __VA_ARGS__ }, between_)
 
+/* ---- Who ---- */
+
+struct dancer { const char *names; };
+struct who { const char *names; };                               /* several, or all */
+static const struct who ALL = { "all" };
+#define NAME_OF_DANCER(dancer_) ONE_OF(dancer_, names, struct dancer: 0)
+#define dancers(...) ((struct who){ JOINED(',', EACH(NAME_OF_DANCER, __VA_ARGS__)) })
+#define WHO(who_) ONE_OF(who_, names, struct dancer: 0, struct who: 0)
+
+/* ---- Which part. Each kind says in dance_kinds.h which it takes; what several together may be told is said when a program reads it ---- */
+
+struct body { const char *names; };
+struct hips { const char *names; };
+struct chest { const char *names; };
+struct head { const char *names; };
+struct one_arm { const char *names; };
+struct both_arms { const char *names; };
+struct one_hand { const char *names, *side; };
+struct both_hands { const char *names; };
+struct one_leg { const char *names; };
+struct both_legs { const char *names; };
+struct foot { const char *names; };
+struct some_parts { const char *names; };
+static const struct body BODY = { "body" };
+static const struct hips HIPS = { "hips" };
+static const struct chest CHEST = { "chest" };
+static const struct head HEAD = { "head" };
+static const struct one_arm LEFT_ARM = { "left-arm" }, RIGHT_ARM = { "right-arm" };
+static const struct both_arms ARMS = { "arms" };
+static const struct one_hand LEFT_HAND = { "left-hand", "left" }, RIGHT_HAND = { "right-hand", "right" };
+static const struct both_hands HANDS = { "hands" };
+static const struct one_leg LEFT_LEG = { "left-leg" }, RIGHT_LEG = { "right-leg" };
+static const struct both_legs LEGS = { "legs" };
+static const struct foot LEFT_FOOT = { "left-foot" }, RIGHT_FOOT = { "right-foot" }, FEET = { "feet" };    /* without its leg a foot only rolls */
+#define AN_ARM struct one_arm: 0, struct both_arms: 0
+#define A_HAND struct one_hand: 0, struct both_hands: 0
+#define A_LEG struct one_leg: 0, struct both_legs: 0
+#define SOME struct some_parts: 0
+#define ANY_PART struct body: 0, struct hips: 0, struct chest: 0, struct head: 0, AN_ARM, A_HAND, A_LEG, SOME
+#define NAME_OF_PART(part_) ONE_OF(part_, names, ANY_PART)
+#define parts(...) ((struct some_parts){ JOINED(',', EACH(NAME_OF_PART, __VA_ARGS__)) })
+
+/* ---- When ---- */
+
+struct moment { struct call_moment is; };
+struct stretch { struct call_moment first, last; };
+struct written_move { const char *name; };                       /* one is a constant, in the header with the names of the dancers */
 static __inline struct moment frame(int nth) { return (struct moment){ { nth, 0, 0 } }; }
 static __inline struct moment beat(int bar, double nth) { return (struct moment){ { 0, bar, nth } }; }
-static __inline struct when between(struct moment first, struct moment last) { return (struct when){ 0, first, last }; }
-static __inline struct when frames(int first, int last) { return between(frame(first), frame(last)); }
-static __inline struct when move(const char *name) { return (struct when){ name, { { 0, 0, 0 } }, { { 0, 0, 0 } } }; }
+static __inline struct stretch between(struct moment first, struct moment last) { return (struct stretch){ first.is, last.is }; }
+static __inline struct stretch frames(int first, int last) { return between(frame(first), frame(last)); }
+static __inline struct call_when when_moment(struct moment m) { return (struct call_when){ 0, m.is, m.is, 1 }; }
+static __inline struct call_when when_stretch(struct stretch s) { return (struct call_when){ 0, s.first, s.last, 0 }; }
+static __inline struct call_when when_move(struct written_move m) { return (struct call_when){ .move = m.name }; }
+#define WHEN(when_) _Generic((when_), struct stretch: when_stretch, struct written_move: when_move)(when_)
+#define MOMENTS(when_) _Generic((when_), struct moment: when_moment, struct stretch: when_stretch)(when_)
+#define ANY_TIME(when_) _Generic((when_), struct moment: when_moment, struct stretch: when_stretch, struct written_move: when_move)(when_)
+#define TIME_OF(when_) { 0, 0, keep_when(when_) }
 
-/* ---- How far and which way ---- */
+struct pose { enum call_goes_by by; };                           /* of a written move */
+static const struct pose KEY_POSE = { BY_THE_KEY_POSE }, POSE_BEFORE = { BY_THE_POSE_BEFORE };
+static __inline struct call_pose pose_moment(struct moment m) { return (struct call_pose){ BY_A_MOMENT, m.is }; }
+static __inline struct call_pose pose_itself(struct pose p) { return (struct call_pose){ p.by, { 0, 0, 0 } }; }
+#define POSE(where_) _Generic((where_), struct moment: pose_moment, struct pose: pose_itself)(where_)
 
-static __inline const char *word_of_way(struct way w) { return w.word; }
-static __inline const char *word_of_path(struct path_way w) { return w.word; }
-static __inline const char *word_of_hand(struct hand_way w) { return w.word; }
-
-/* So many degrees about an axis; below 0 the other way round. */
-static __inline struct turned turned_about(const char *way, double degrees) { return (struct turned){ 2, keep_words(2, (struct call_word[]){ { 0, degrees }, { way, 0 } }) }; }
-#define about(way_, degrees_) turned_about(_Generic((way_), struct way: word_of_way, struct hand_way: word_of_hand)(way_), (degrees_))
-static __inline struct turned tilts(const char *table) { return (struct turned){ 2, keep_words(2, (struct call_word[]){ { "tilts", 0 }, { table, 0 } }) }; }    /* by the degrees that a table in the data folder says for each frame */
-
-/* So many metres one way, or several: to(FRONT, 0.25, DOWN, 0.04). */
-#define ONE_WAY(way_, metres_) { _Generic((way_), struct way: word_of_way, struct path_way: word_of_path)(way_), 0 }, { 0, (metres_) }
-#define TO_2(a, b) (2, (struct call_word[]){ ONE_WAY(a, b) })
-#define TO_4(a, b, c, d) (4, (struct call_word[]){ ONE_WAY(a, b), ONE_WAY(c, d) })
-#define TO_6(a, b, c, d, e, f) (6, (struct call_word[]){ ONE_WAY(a, b), ONE_WAY(c, d), ONE_WAY(e, f) })
-#define TO_8(a, b, c, d, e, f, g, h) (8, (struct call_word[]){ ONE_WAY(a, b), ONE_WAY(c, d), ONE_WAY(e, f), ONE_WAY(g, h) })
-#define TO_10(a, b, c, d, e, f, g, h, i, j) (10, (struct call_word[]){ ONE_WAY(a, b), ONE_WAY(c, d), ONE_WAY(e, f), ONE_WAY(g, h), ONE_WAY(i, j) })
-#define TO_ODD(...) (each_way_needs_its_metres)
-#define TO_WHICH(a, b, c, d, e, f, g, h, i, j, which, ...) which
-static __inline struct placed placed(int count, const struct call_word *those) { return (struct placed){ count, keep_words(count, those) }; }
-#define to(...) placed TO_WHICH(__VA_ARGS__, TO_10, TO_ODD, TO_8, TO_ODD, TO_6, TO_ODD, TO_4, TO_ODD, TO_2, TO_ODD, TO_ODD)(__VA_ARGS__)
-
-/* ---- What may stand behind it, in any order ---- */
+/* ---- What may stand behind every wish, in any order ---- */
 
 struct nothing { const struct nothing *none; };                  /* takes what stands there without being an option, so that the compiler refuses it */
-#define FOR_ALL_KINDS int begins; struct nothing none; struct call_number by; struct call_frames comes, goes
-struct turn_options { FOR_ALL_KINDS; struct call_pose about; };
-struct place_options { FOR_ALL_KINDS; };
+struct for_all { struct call_number by; struct call_frames comes, goes; };
+#define FOR_ALL_KINDS int begins; struct nothing none; struct for_all all
+#define by(share_) .all.by = { 1, (share_) }                     /* so much of it: 0 none, 1 all, up to 3 */
+#define comes(count_) .all.comes = { 1, (count_) }               /* in how many frames */
+#define goes(count_) .all.goes = { 1, (count_) }
+#define ease(in_, out_) comes(in_), goes(out_)
 
-#define by(share) .by = { 1, (share) }                           /* so much of it: 0 none, 1 all, up to 3 */
-#define comes(count) .comes = { 1, (count) }                     /* in how many frames */
-#define goes(count) .goes = { 1, (count) }
-#define ease(in, out) comes(in), goes(out)
-static __inline struct call_pose pose_of_moment(struct moment m) { return (struct call_pose){ BY_A_MOMENT, m.at }; }
-static __inline struct call_pose pose_itself(struct pose p) { return (struct call_pose){ p.by, { 0, 0, 0 } }; }
-#define path_round(where) .about = _Generic((where), struct moment: pose_of_moment, struct pose: pose_itself)(where)    /* her path turns round where she is then: path_round(frame(640)), path_round(KEY_POSE) */
-
-/* ---- The calls ---- */
-
-static takes_call *takes;
-static void *takes_to;
-
-static __inline void ask_turn(const char *file, int line, const char *called, struct who who, struct part part, struct when when, struct turned how, struct turn_options o)
-{
-    const struct dance_call c = { .file = file, .called = called, .line = line, .who = who.names, .parts = part.names, .move = when.move, .first = when.first.at, .last = when.last.at,
-                                  .kind = "turn", .word_count = how.count, .words = how.words, .by = o.by, .comes = o.comes, .goes = o.goes, .about = o.about };
-    takes(takes_to, &c);
-}
-static __inline void ask_place(const char *file, int line, const char *called, struct who who, struct part part, struct when when, struct placed how, struct place_options o)
-{
-    const struct dance_call c = { .file = file, .called = called, .line = line, .who = who.names, .parts = part.names, .move = when.move, .first = when.first.at, .last = when.last.at,
-                                  .kind = "place", .word_count = how.count, .words = how.words, .by = o.by, .comes = o.comes, .goes = o.goes };
-    takes(takes_to, &c);
-}
-static __inline void still_text(const char *file, int line, const char *as_text)
-{
-    const struct dance_call c = { .file = file, .called = as_text, .line = line, .as_text = as_text };
-    takes(takes_to, &c);
-}
-#define SAID(kind_, who_, part_, when_, how_, ...) kind_ "(" #who_ ", " #part_ ", " #when_ ", " #how_ __VA_OPT__(", ") #__VA_ARGS__ ")"
-#define turn(who_, part_, when_, how_, ...) ask_turn(__FILE__, __LINE__, SAID("turn", who_, part_, when_, how_, __VA_ARGS__), (who_), (part_), (when_), (how_), (struct turn_options){ .begins = 0, __VA_ARGS__ })
-#define place(who_, part_, when_, how_, ...) ask_place(__FILE__, __LINE__, SAID("place", who_, part_, when_, how_, __VA_ARGS__), (who_), (part_), (when_), (how_), (struct place_options){ .begins = 0, __VA_ARGS__ })
-
-/* NOT TRANSLATED YET: a line of a kind that has no call of its own, as the text has it behind the word "change". What is wrong in it is only found when a program reads it. */
-#define not_yet_code(as_text) still_text(__FILE__, __LINE__, "" as_text)
+#include "dance_ways.h"
+#include "dance_hands.h"
+#include "dance_kinds.h"
 
 /* What stands behind it in braces is the dance, or a stretch of it. */
 #define THE_DANCE static void the_dance(void); \
-    __declspec(dllexport) int the_dance_says(takes_call *take, void *whom) { takes = take; takes_to = whom; the_dance(); return room_ended ? NO_ROOM_FOR_CALLS : FORM_OF_CALLS; } \
+    __declspec(dllexport) int the_dance_says(takes_call *take_, void *whom_) { takes = take_; takes_to = whom_; the_dance(); return room_ended ? NO_ROOM_FOR_CALLS : FORM_OF_CALLS; } \
     static void the_dance(void)

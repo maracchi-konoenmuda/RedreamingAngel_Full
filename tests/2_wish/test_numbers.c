@@ -42,6 +42,31 @@ static void the_very_numbers(void)
     close_it();
 }
 
+/* The same asked for as calls in code. */
+static void the_very_numbers_in_code(void)
+{
+    static const char *const NAMES[] = { HERE_NARROW "\\names.h", HERE_NARROW "\\stretch.c" };
+    static const char *const WORDS[] = { "#pragma once\n#include \"dance_words.h\"\nstatic const struct dancer ELDREDA = { \"Eldreda\" };\n", "#include \"names.h\"\nTHE_DANCE { }\n" };
+    for (int i = 0; i < 2; i++) { FILE *file = fopen(NAMES[i], "wb"); if (file) { fputs(WORDS[i], file); fclose(file); } }
+    dance_in_video(ARM "turn 25 up comes 16 goes 14\n" ARM "place left 0.08 up 0.06 comes 16 goes 14\nchange 430-480 Eldreda right-arm place up 0.1 comes 20 goes 12\n");
+    put_text("code build/tests/" OWN_FOLDER "/stretch.c\n", "work.txt");
+    check(open_it(""), "it opens");
+#define IN_CODE(kind) #kind "(ELDREDA, LEFT_ARM, frames(330, 400), "
+    check(wish("--solve \"" IN_CODE(turn) "about(UP, ?), ease(16, 14))\" --solve \"" IN_CODE(place) "to(LEFT, ?, UP, ?), ease(16, 14));\"") == 0, "two calls with three numbers");
+    const double aside = number_after("to(LEFT, ", 0), up = number_after(", UP, ", 0);
+    printf("  left %.3f, up %.3f\n%s", aside, up, said);
+    check(fabs(aside - 0.08) < 0.01 && fabs(up - 0.06) < 0.01 && strstr(said, IN_CODE(turn) "about(UP, ") && strstr(said, "), ease(16, 14));"), "come back finished, as calls");
+    check(strstr(said, "frames that go otherwise") != NULL, "and she goes so for this one time");
+    check(wish("--solve \"place(ELDREDA, RIGHT_ARM, frames(430, 480), to(UP, ?), goes(?), comes(?));\"") == 0, "how fast it goes and comes can be asked for too, in any order");
+    const double high = number_after("to(UP, ", 0), goes = number_after("goes(", 0), comes = number_after("comes(", 0);
+    printf("  up %.3f goes %.0f comes %.0f\n", high, goes, comes);
+    check(fabs(high - 0.1) < 0.015 && fabs(comes - 20) <= 4 && fabs(goes - 12) <= 4, "and each number stands where it was asked for");
+    check(wish("--solve \"" IN_CODE(turn) "about(UP, 2.0 * ?), ease(16, 14))\"") == 1 && strstr(said, "by itself"), "a ? that is calculated with is none");
+    check(wish("--solve \"for (int i = 0; i < 2; i++) " IN_CODE(turn) "about(UP, ?), ease(16, 14))\"") == 1 && strstr(said, "more than once"), "nor one that is counted through");
+    check(wish("--solve \"drag(ELDREDA, LEFT_HAND, frames(330, 400), ?)\"") == 1 && strstr(said, "can be found for"), "a kind without numbers that the video shows");
+    close_it();
+}
+
 /* The dancer walks slowly aside all the time, and swings the hips; ours is to swing them and not to walk. */
 static void a_swing_of_one_who_wanders(void)
 {
@@ -121,6 +146,7 @@ int main(void)
     make_them_move();
     put_text("", "dance.txt");
     the_very_numbers();
+    the_very_numbers_in_code();
     a_swing_of_one_who_wanders();
     a_heel_past_upright();
     no_arm_into_her();
