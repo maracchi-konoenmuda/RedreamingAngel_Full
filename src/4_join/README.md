@@ -30,7 +30,7 @@ Every bone that is not of the body goes on in place and speed: hair, clothes and
 
 All of it stands in the dance's `faces.c`: who has which face when, who blinks, smiles, winks and sings. **To change a face or a blink**, change or add one call there, and then
 
-    .\build.cmd
+    .\build\tools\into_code.exe --compile dances\redreaming-angel
     .\build\tools\join.exe --only faces "Chorus 1"
 
 The code goes along with a dance that is made, with the library that was compiled of it, so its faces can be made again from there.

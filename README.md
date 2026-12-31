@@ -144,7 +144,7 @@ has hair, capes and skirts of all three go along with the dance of that section,
 
     .\build\tools\join.exe --dance "data\8_carried_over\Build 1, swung\redreaming-angel.txt" "Build 1"
 
-has hair, clothes and small bones go on in place and speed where that section begins and ends, and gives the three their faces. Who has which face when, who blinks, smiles, winks and sings stands in `faces.c` in the dance's folder, `dances\redreaming-angel\`, as calls in C: one call there changes a face, and after `.\build.cmd` `.\build\tools\join.exe --only faces "Chorus 1"` puts it in. The result goes into a folder of its own, `data\8_carried_over\Build 1, joined\`. More in [`src/4_join/`](src/4_join/README.md).
+has hair, clothes and small bones go on in place and speed where that section begins and ends, and gives the three their faces. Who has which face when, who blinks, smiles, winks and sings stands in `faces.c` in the dance's folder, `dances\redreaming-angel\`, as calls in C: one call there changes a face, and after `.\build\tools\into_code.exe --compile dances\redreaming-angel` `.\build\tools\join.exe --only faces "Chorus 1"` puts it in. The result goes into a folder of its own, `data\8_carried_over\Build 1, joined\`. More in [`src/4_join/`](src/4_join/README.md).
 
 ## Cleaning the clothes' colors
 

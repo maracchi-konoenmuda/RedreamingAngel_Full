@@ -60,7 +60,7 @@ Dancers, sections and written moves are names of a type of their own, from `name
       build\tools\into_code.exe --faces dances\<name>.faces --into dances\<name>\faces.c [--dance <text of the dance>]
       build\tools\into_code.exe --faces dances\<name>.faces --same dances\<name>\faces.c [--dance <text of the dance>]
 
-So do `--look`, `--sheet` and `--clothes`. The first writes the text as code: every line a call, every remark where it stood, and at the top each dancer, face, shape and texture that the text names, with a type of its own. The second opens both and holds against each other all that is read of them, byte by byte; `build.cmd` has to compile the code in between. Then the text goes: a dance that has both is refused.
+So do `--look`, `--sheet` and `--clothes`. The first writes the text as code: every line a call, every remark where it stood, and at the top each dancer, face, shape and texture that the text names, with a type of its own. The second opens both and holds against each other all that is read of them, byte by byte; the code has to be compiled in between, by `--compile dances\<name>` or `build.cmd`. Then the text goes: a dance that has both is refused.
 
 The code of a dance's faces lies in the dance's folder, that of an outfit in `outfits/`. All `.c` files of a folder become one library. What each word says stands with the step that reads it: [faces](../4_join/README.md), [look](../9_clean/README.md), [sheet](../9_sheet/README.md), [clothes](../0_dress/README.md).
 
