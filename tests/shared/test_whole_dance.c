@@ -205,7 +205,7 @@ static void the_compiler_refuses(void)
 #define F "frames(1, 90)"
     static const char *const RIGHT[] = { "foot(ADA, LEFT_FOOT, " F ", DRAGS);", "hangs(C_9, settings(\"x\"), LONG, off(0), back(1), down(2), air(3), calmed(0.5));", "for (int i = 0; i < 3; i++) lost(ADA, frames(10 * i, 10 * i + 5));" };
     static const char *const WRONG[] = {
-        "foot(ADDA, LEFT_FOOT, " F ", DRAGS);", "foott(ADA, LEFT_FOOT, " F ", DRAGS);", "foot(ADA, LEFT_HAND, " F ", DRAGS);", "foot(LEFT_FOOT, ADA, " F ", DRAGS);", "foot(ADA, LEFT, " F ", DRAGS);", "foot(ADA, LEFT_FOOT, 90, DRAGS);", "foot(ADA, LEFT_FOOT, bars(1, 90), DRAGS);", "foot(ADA, LEFT_FOOT, " F ", LONG);",
+        "foot(ADDA, LEFT_FOOT, " F ", DRAGS);", "foott(ADA, LEFT_FOOT, " F ", DRAGS);", "foot(ADA, LEFT_HAND, " F ", DRAGS);", "foot(LEFT_FOOT, ADA, " F ", DRAGS);", "foot(ADA, LEFT, " F ", DRAGS);", "foot(ALL, LEFT_FOOT, " F ", DRAGS);", "foot(ADA, LEFT_FOOT, 90, DRAGS);", "foot(ADA, LEFT_FOOT, bars(1, 90), DRAGS);", "foot(ADA, LEFT_FOOT, " F ", LONG);",
         "foot(ADA, LEFT_FOOT, " F ");", "foot(\"Ada\", LEFT_FOOT, " F ", DRAGS);", "foot(ADA, LEFT_FOOT, frames(1.5, 90), DRAGS);", "reach(ADA, LEFT_HAND, " F ", hand_of(HEAD_2, LEFT_HAND));", "reach(ADA, LEFT_HAND, " F ", hand_of(C_9, LEFT_FOOT));", "reach(ADA, LEFT_HAND, " F ", DRAGS);",
         "elsewhere(ADA, " F ", moved(UP, 0.1));", "elsewhere(ADA, " F ", moved(LEFT, 0.1, BACK));", "elsewhere(ADA, " F ", moved(0.1, LEFT));", "section(INTROO, bars(1, 2), OPEN);", "section(INTRO, frames(1, 2), OPEN);", "section(INTRO, bars(1, 2), DRAGS);", "section(\"Intro\", bars(1, 2), OPEN);", "section(STEP, bars(1, 2), OPEN);",
         "written_move(STEPP, " F ", LED_BY_HIPS);", "written_move(STEP, " F ", HIPS);", "written_move(INTRO, " F ", LED_BY_HIPS);", "written_move(STEP, " F ", LED_BY_HIPS, goes_like(\"Arms up\"));", "written_move(STEP, " F ", LED_BY_HIPS, tells(5));", "written_move(STEP, " F ", LED_BY_HIPS, off(5));",
@@ -237,7 +237,7 @@ static void the_compiler_refuses(void)
 static void refused_when_read(void)
 {
     static const struct { const char *call, *says; } WRONG[] = {
-        { "foot(ADA, LEFT_FOOT, frames(90, 90), DRAGS);", "foot needs its frames" }, { "foot(ALL, LEFT_FOOT, " F ", DRAGS);", "one dancer is needed" }, { "foot(ADA, LEFT_FOOT, " F ", lifted(2.5));", "foot needs its frames" }, { "tempo(156);", "stands here a second time" }, { "dancer(ADA);", "one of the dancers already" },
+        { "foot(ADA, LEFT_FOOT, frames(90, 90), DRAGS);", "foot needs its frames" }, { "foot(ADA, LEFT_FOOT, " F ", lifted(2.5));", "foot needs its frames" }, { "tempo(156);", "stands here a second time" }, { "dancer(ADA);", "one of the dancers already" },
         { "mark(ADA, 1, 1);", "has a mark already" }, { "elsewhere(ADA, " F ", moved(LEFT, 0.1, RIGHT, 0.1));", "elsewhere needs" }, { "elsewhere(ADA, " F ", moved(LEFT, -0.1));", "elsewhere needs" }, { "section(INTRO, bars(1, 2), OPEN);", "no gap" }, { "written_move(ARMS_UP, frames(900, 910), LED_BY_HIPS);", "called so already" },
         { "written_move(NOT_YET_SAID, frames(900, 910), LED_BY_HIPS, held_until(905));", "over before the key pose" }, { "hangs(ADA, settings(\"x\"), LONG, back(1), calmed(1), air(1), down(1));", "each once" }, { "sways(ADA, clip(\"x\"), in_frame(0), " F ", by(1), comes(1));", "each once" }, { "hangs(ADA, settings(\"x\"), LONG, back(1), calmed(2), air(1), down(1), off(0));", "hangs needs" },
         { "hangs_too(ADA, bones(\"x\"), settings(\"nobody\"));", "hangs-too needs" }, { "turns_at_most(ADA, bones(\"a b\"), 5);", "turns-at-most needs" }, { "outline(ADA, 1.5);", "outline" }, { "song(\"\");", "words are missing" }, { "still_as_text(\"nobody.txt\");", "cannot be opened" }, { "chest_gives(C_9, 0.07);", "chest-gives needs" },
@@ -268,7 +268,7 @@ static void with_wishes(void)
     put_file(HERE "part-1.c", "/* part-1.c: a stretch.\n * In:     the names of the dancers, waltz.h */\n#include \"waltz.h\"\n\nTHE_DANCE\n{\n    turn(ADA, HEAD, frames(300, 400), about(LEFT, 5.50), by(0.5));\n    turn(ADA, HEAD, frames(300, 400), about(UP, 6));\n}\n");
     put_with(HERE "waltz.txt", DANCE, "change     \"Arms up\" all chest,head turn 15\n", "code build/tests/whole_dance/part-1.c\nchange 5-9 all body place left 0.1\ncode build/tests/whole_dance/2_part.c\n");
     put_file(HERE "2_part.c", "#include \"waltz.h\"\nTHE_DANCE\n{\n    place(ALL, BODY, frames(20, 30), to(LEFT, 0.25));\n}\n");
-    put_file(HERE "waltz.h", "#pragma once\n#include \"dance_words.h\"\nstatic const struct who ADA = { \"Ada\" };\nstatic const struct who OPEN = { \"all\" };    /* as a shape of a hand may be called */\n");
+    put_file(HERE "waltz.h", "#pragma once\n#include \"dance_words.h\"\nstatic const struct dancer ADA = { \"Ada\" };\nSHAPE(OPEN, \"open\", four_fingers(6, 10), thumb(40, 20, 8, 8));\n");
     CreateDirectoryA("build\\dances", NULL);
     static const char *const LIBRARIES[] = { "part-1", "2_part" };
     char source[MAX_PATH], library[MAX_PATH];
@@ -283,7 +283,7 @@ static void with_wishes(void)
     read_file(HERE "waltz\\part-1.c", lines);
     check(strstr(lines, "WISHES(part_1)\n{") && strstr(lines, "#include \"names.h\"") && !strstr(lines, "waltz.h"), "and each is one stretch among others there");
     read_file(HERE "waltz\\names.h", lines);
-    check(strstr(lines, "who OPEN = ") && strstr(lines, "who ADA = ") && !strstr(lines, "one_dancer ADA = ") && strstr(lines, "one_dancer BEA_B = "), "the names that they went by come along, and each is there once");
+    check(strstr(lines, "SHAPE(OPEN, ") && strstr(lines, "dancer ADA = ") && !strstr(lines, "one_dancer ADA = ") && strstr(lines, "one_dancer BEA_B = "), "the names that they went by come along, and each is there once");
     check(run(TOOL "--compile " HERE "waltz") == 0, "all of them become one library");
     read_file(HERE "waltz\\part-1.c", lines);
     check(run(TOOL "--same-dance " HERE "waltz --dance " HERE "waltz.txt") == 0 && strstr(said, "5 changes"), "both ask for the same, in the same order");

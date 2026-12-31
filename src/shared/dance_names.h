@@ -15,8 +15,7 @@
 #include "dance_asks.h"
 
 struct a_section { const char *name; };
-struct written_move { const char *name; };
-typedef struct who one_dancer;                                       /* what a dancer's name is in dance_words.h: not all, and not some, though only a program that reads it can say so */
+typedef struct dancer one_dancer;                                    /* as dance_words.h has her; and it has the type of a written move too */
 
 /* What stands behind it in braces is a stretch of the dance, by a name that no other file in the folder has. */
 #define WISHES(name_) static void wishes_here(void); \

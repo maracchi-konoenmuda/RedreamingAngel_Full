@@ -71,14 +71,14 @@ A wish is a line in the dance's text, before the first dancer:
 | `through` | one arm goes as a table says: the ways of upper arm, forearm, fingers and the back of the hand, softly through all rows | `left-arm through 18_before_build_1/tables/arms-Eldreda-left.txt` |
 | `footwork` | hips and both feet are elsewhere by as many m as a table says in each frame: for a turn on one foot, a hop or a step that has to be another one | `body footwork 18_before_build_1/tables/footwork-Dracaene.txt` |
 
-**In code.** Lines `turn` and `place` may also stand as calls in C, in a file that a line `code dances/<file>.c` names: [`src/9_into_code/`](../9_into_code/README.md). They are carried out in the place of that line.
+**In code.** Every kind also has a call in C, as in `turn(ELDREDA, BODY, frames(2640, 2800), about(UP, 15));`, in a file that a line `code dances/<file>.c` names, and is carried out in the place of that line. The wishes of the dance stand so by now. [`src/9_into_code/`](../9_into_code/README.md) has a table of both ways to write them; what each does and takes is the same.
 
-**A shape with a name.** What a hand often does stands once in the text, in a line of its own, and any line `fingers` may name it:
+**A shape with a name.** What a hand often does stands once in the text, in a line of its own, and any line `fingers` may name it (in code it is a constant, `SHAPE(FIST, "fist", ...)`):
 
     shape   fist  fingers 80 95 thumb 15 40 40 65
     change  2640-2800  all  hands  fingers fist
 
-**A table** is for what goes by numbers frame after frame, too many for a line: `through`, `footwork`, and `turn tilts`, which tilts by a table's degrees about the way to the audience. It is a text in `data/`, as such numbers come from the rehearsal video: a row for each frame, or for some, with the frame of the timeline and then the numbers. `wish.exe` knows a line by its words alone, so a table with other numbers in it needs another name.
+**A table** is for what goes by numbers frame after frame, too many for a line: `through`, `footwork`, and `turn tilts`, which tilts by a table's degrees about the way to the audience. It is a text in `data/`, as such numbers come from the rehearsal video: a row for each frame, or for some, with the frame of the timeline and then the numbers. `wish.exe` knows a line by its words alone, so a table with other numbers in it needs another name, and so does a shape of a hand.
 
 **When it is there.** The first and the last frame that are named stay as they are, and nothing outside of them is touched. Only what begins with the dance's own first frame is wholly there from that one on, unless `comes` is said; her feet then stand elsewhere from the start. `mirror` and `take`, for which feet mostly have to step, come softly there too. Between them a change comes and goes softly, by default in 20 frames each; `mirror` and `take` in 42, as both feet have to step over. Each takes a third of the frames at most. On a written move it comes on the way to the key pose, is wholly there as long as she holds that, and goes on the way to the next. `arc`, and all that goes `about key`, leaves both key poses as they are.
 
@@ -149,7 +149,7 @@ Before the first line is carried out, the bones of the body of all dancers, in b
 
 ## A new kind of change
 
-A file here with one `struct kind` in it, and its name in the list at the top of `kinds.c`. That is all; `kinds.h` says what it is given. Its function only says how she would go if the change were wholly there. Who, which part, how softly, by which share, standing feet, legs, joints, both outfits and the way back are done for it by `lay.c`. What takes long and is the same in all of her outfits goes into `kept`: made for the first one, it is taken again for the others, as `steadied.c` does.
+A file here with one `struct kind` in it, and its name in the list at the top of `kinds.c`; and for whoever writes in code its call in `src/shared/dance_kinds.h`, with a line in `src/9_into_code/kinds_as_calls.c`. That is all; `kinds.h` says what it is given. Its function only says how she would go if the change were wholly there. Who, which part, how softly, by which share, standing feet, legs, joints, both outfits and the way back are done for it by `lay.c`. What takes long and is the same in all of her outfits goes into `kept`: made for the first one, it is taken again for the others, as `steadied.c` does.
 
 | File | What it does |
 |---|---|
