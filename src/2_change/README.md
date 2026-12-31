@@ -73,7 +73,7 @@ In a dance that is a text, as the tests make them up, a wish is a line before th
 | `through` | one arm goes as a table says: the ways of upper arm, forearm, fingers and the back of the hand, softly through all rows | `left-arm through 18_before_build_1/tables/arms-Eldreda-left.txt` |
 | `footwork` | hips and both feet are elsewhere by as many m as a table says in each frame: for a turn on one foot, a hop or a step that has to be another one | `body footwork 18_before_build_1/tables/footwork-Dracaene.txt` |
 
-**In code.** Every kind also has a call in C, as in `turn(ELDREDA, BODY, frames(2640, 2800), about(UP, 15));`, in a file that a line `code dances/<file>.c` names, and is carried out in the place of that line. The wishes of the dance stand so by now. [`src/9_into_code/`](../9_into_code/README.md) has a table of both ways to write them; what each does and takes is the same.
+**In code.** Every kind also has a call in C, as in `turn(ELDREDA, BODY, frames(2640, 2800), about(UP, 15));`, in a file of the dance's folder that begins with `WISHES(<name>)`, and is carried out in the place where `the_dance.c` has `wishes(<name>);`. All wishes of the dance stand so. [`src/9_into_code/`](../9_into_code/README.md) has a table of both ways to write them; what each does and takes is the same.
 
 **A shape with a name.** What a hand often does stands once in the text, in a line of its own, and any line `fingers` may name it (in code it is a constant, `SHAPE(FIST, "fist", ...)`):
 

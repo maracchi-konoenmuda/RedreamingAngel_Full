@@ -1,6 +1,6 @@
-/* 2_pre_chorus_1.c: a stretch of the dance in code: wishes, carried out from top to bottom, each on what those above it made.
+/* 2_pre_chorus_1.c: a stretch of the dance in code of which nothing is carried out any more: its wishes stand here only as remarks that begin with "done:", to be read.
  * In:     the dancers, moves and shapes of hands by name, names.h, and the words of src/shared/dance_words.h
- * Out:    these wishes, for all programs that read the dance, in the place where the_dance.c has wishes(pre_chorus_1)
+ * Out:    nothing, until a call stands here again: it would be carried out in the place where the_dance.c has wishes(pre_chorus_1)
  * Test:   tests/shared/test_whole_dance.c */
 #include "names.h"
 

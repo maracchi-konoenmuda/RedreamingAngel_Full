@@ -118,11 +118,11 @@ A dance is code: a folder in [`dances/`](../../dances/README.md) with `the_dance
 2. `dance_told.c` takes each, and `dance_code.c` the wishes.
 3. `dance_fill.c` and those beside it put it into `struct dance_text`, or say what cannot be: with the file, the line and the call.
 
-A wrong name, a wrong kind of thing, or a number where a name belongs, the compiler refuses. What takes the dance itself to know, such as a section that leaves a gap, is said when a program reads it.
+A wrong name, a wrong kind of thing, a number that cannot be right or an option that stands there twice, the compiler refuses. What takes the dance itself to know, such as a section that leaves a gap, is said when a program reads it. The whole list is in [`dances/README.md`](../../dances/README.md).
 
 **What a made dance is, is data.** Beside it lies its record, `<name>.made`: by which code it was made, where its dances and its movement lie, and the lines `made`, `changed`, `changed-by` and `chest-done`. The programs write it and nobody else, and never as code. The code as it was goes along, with its library: so a result that was made last week still says what made it, and the review room shows it without a compiler. If the programs have gone on so far that they cannot take that library any more, they say so, and `build\tools\into_code.exe --compile <the folder beside the record>` makes it anew.
 
-**What is left of the text.** `dance_text.c`, `dance_moves.c`, `dance_hangs.c` and the lines `change`, `shape` and `code` in `dance_changes.c` and `dance_code.c` read a dance that is a text. The tests write theirs so; results from before the dance was code are such texts; and the wishes that are no code yet are read by them (`still_as_text`). The record needs of all that only `dance_read_line`, which takes a line apart, and `written_lines.c`.
+**What is left of the text.** `dance_text.c`, `dance_moves.c`, `dance_hangs.c` and the lines `change`, `shape` and `code` in `dance_changes.c` and `dance_code.c` read a dance that is a text. The tests write theirs so; results from before the dance was code are such texts; the wishes that are no code yet are read by them (`still_as_text`); and `wish.exe` hands on calls that are only tried by a line `code`. The record needs of all that only `dance_read_line`, which takes a line apart, and `written_lines.c`.
 
 ## The files
 

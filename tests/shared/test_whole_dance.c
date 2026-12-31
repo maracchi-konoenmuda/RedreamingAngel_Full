@@ -86,7 +86,7 @@ static const char DANCE[] =
     "move       700-720 head Arms up\n"
     "like       Step, to the side\n"
     "tells      up\n"
-    "move       700-721 chest 2nd turn\n"
+    "move       700-721 chest -2nd turn\n"
     "move       700-722 hands open\n"
     "shape      claw  fingers 80 90 thumb 20 40 30 40\n"
     "# the owner: higher\n"
@@ -212,6 +212,9 @@ static void the_compiler_refuses(void)
         "hangs(ADA, bones(\"x\"), LONG, back(1), calmed(1), air(1), down(1), off(0));", "hangs(ADA, \"x\", LONG, back(1), calmed(1), air(1), down(1), off(0));", "hangs(ADA, settings(\"x\"), DRAGS, back(1), calmed(1), air(1), down(1), off(0));", "hangs(ADA, settings(\"x\"), LONG, 1, 1, 1, 1, 0);",
         "hangs_too(ADA, bones(\"x\"), bones(\"H*\"));", "hangs_too(ADA, bones(\"x\"), settings(\"H*\"), kept_out_of(\"H*\"));", "turns_at_most(ADA, settings(\"x\"), 5);", "goes_together(ADA, bones(\"x\"), 5);", "sways(ADA, bones(\"x\"), in_frame(0), " F ", by(1), ease(1, 1));", "sways(ADA, clip(\"x\"), 0, " F ", by(1), ease(1, 1));", "sways(ADA, clip(\"x\"), in_frame(0), " F ", by(1), ease(1.5, 1), back(1));",
         "kept_off(ADA, settings(\"x\"), bones(\"y\"), to(0, 0, 0), from(0, 0, 0), thick(0.1, 0.1));", "kept_off(ADA, settings(\"x\"), bones(\"y\"), from(0, 0), to(0, 0, 0), thick(0.1, 0.1));", "reading(" F ", 5, folder(\"x\"), outlines(\"y\"));", "reading(" F ", from_second(5), outlines(\"y\"), folder(\"x\"));",
+        "foot(ADA, LEFT_FOOT, frames(90, 1), DRAGS);", "lost(ADA, frames(-1, 5));", "section(INTRO, bars(2, 1), OPEN);", "section(INTRO, bars(0, 1), OPEN);",
+        "hangs(ADA, settings(\"x\"), LONG, back(1), calmed(1), air(1), down(1), off(0), back(2));", "hangs(ADA, settings(\"x\"), LONG, back(1), calmed(1), air(1), down(1), off(0), 0);", "sways(ADA, clip(\"x\"), in_frame(0), " F ", by(1), ease(1, 1), goes(2));", "hangs_too(ADA, bones(\"x\"), settings(\"H*\"), 0);",
+        "written_move(STEP, " F ", LED_BY_HIPS, tells(\"a\"), tells(\"b\"));", "written_move(STEP, " F ", LED_BY_HIPS, 0);",
         "tempo(\"fast\");", "name(5);", "mark(ADA, 1);", "file(ADA, 5);", "wishes(verse_9);", "dancer(HEAD_2);",
     };
     static char code[ROOM], faults[ROOM];
@@ -219,7 +222,7 @@ static void the_compiler_refuses(void)
     for (int wrong = 0; wrong < 2; wrong++) {                /* each on a line and in a function of its own, so that one says nothing of the next */
         const int count = wrong ? _countof(WRONG) : _countof(RIGHT), first = line_of_call() + 1;
         strcpy_s(code, sizeof code, here_master);
-        for (int i = 0; i < count; i++) { end = code + strlen(code); sprintf_s(end, sizeof code - (end - code), "void one_%d(void) { %s }\n", i, wrong ? WRONG[i] : RIGHT[i]); }
+        for (int i = 0; i < count; i++) { end = code + strlen(code); sprintf_s(end, sizeof code - (end - code), "void one_%d(void) { %s } void one_%d_ends(void) { }\n", i, wrong ? WRONG[i] : RIGHT[i], i); }
         put_file(ONE "\\the_dance.c", code);
         const int ends = compile(ONE "\\the_dance.c", ONE "\\the_dance.dll");
         if (!wrong) { check(ends == 0, "right calls are taken"); continue; }

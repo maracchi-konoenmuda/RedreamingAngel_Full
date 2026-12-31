@@ -8,29 +8,17 @@
       build\tools\into_code.exe --same <a text> [--dance <another>]
       build\tools\into_code.exe --whole --into dances\<name of the dance> [--dance <its text>]
       build\tools\into_code.exe --same-dance <a dance> [--dance <another>]
-      build\tools\into_code.exe --compile <folder with a dance's code>
+      build\tools\into_code.exe --compile <folder with a dance's code, or one file with wishes>
+
+These first three, `--names`, `--lines` and `--text`, turn the wishes of a dance that is a text into code. ReDreaming Angel no longer needs them; whoever puts another dance or an older result into code does, before `--whole`, and by them the tests hold text and code against each other.
 
 `--lines` puts a stretch of a text into code, and leaves all else of it in the text. Nothing is written over.
 
-`--text` writes the dance's text with a line `code dances/3_build_1.c` in the place of those that were translated. Every program that reads the text takes the wishes of the code in there, in its order, and goes on as if they stood in the text. Lines of another kind among them stay in the text, before that one. Where shapes of hands stood a comment names them, as they are constants in the header. A line that its kind could not carry out either has no call: it says which, and writes nothing.
+`--text` writes the dance's text with a line `code dances/3_build_1.c` in the place of those that were translated. Every program that reads the text takes the wishes of the code in there, in its order, and goes on as if they stood in the text, once that file is compiled by `--compile dances\3_build_1.c`. `wish.exe` hands itself the calls that are only tried by such a line, too. Lines of another kind among them stay in the text, before that one. Where shapes of hands stood a comment names them, as they are constants in the header. A line that its kind could not carry out either has no call: it says which, and writes nothing.
 
 `--names` writes that header from a text whose shapes still stand in it. Two things that would be called the same in code are refused, and so is by the compiler what would be called like one of its words, as a move `Down` would: give it another name.
 
 `--same` is how to know that nothing was lost: it holds each change against the one in the same place, in all that the kinds go by, and a shape by how its fingers lie. A number counts by what it is worth, so 0.10 is 0.1, and a turn without an axis goes about `up`.
-
-## Which file has what
-
-Order decides the dance, so the files were cut only where no line had to be moved past another. So some hold more than their section, or less:
-
-| File | What is in it |
-|---|---|
-| `1_intro_and_verse_1.c` | Intro and both halves of Verse 1, as their lines stand among each other's |
-| `2_pre_chorus_1.c`, `4_chorus_1.c`, `5_post_chorus_1.c` | nothing is carried out any more; what was, stands there as comments that begin with `done:`, to be read |
-| `3_build_1.c` | bars 29 to 32, and 2 lines that lead over from Pre-chorus 1 |
-| `6_bars_29_to_56.c` | what goes over Build 1 up to Post-chorus 1, such as calm, bounce, tables of arms and where feet point; some of its lines begin in the bar before |
-| `7_chorus_1_once_more.c` | bars 33 to 44 of Chorus 1, by the depth and facing maps, with the nod before them |
-| `8_chorus_2.c` | Chorus 2, which is Chorus 1 once more |
-| `9_no_knee_snaps.c` | hips in Build 1, so that no knee snaps; last, so that no other line undoes it |
 
 ## A whole dance
 
@@ -38,7 +26,7 @@ Order decides the dance, so the files were cut only where no line had to be move
 
 `--same-dance` holds two dances against each other in each field of all that they say, numbers bit by bit, and names what differs. Of a wish that stands as a call it leaves out how the line was worded; numbers in it count by what they are worth.
 
-`--compile` makes the library anew: in the folder itself, as it lies beside a made dance; of a folder in `dances\` where `build.cmd` puts it.
+`--compile` makes the library anew: in the folder itself, as it lies beside a made dance; of a folder in `dances\` where `build.cmd` puts it; and of a single file with wishes, which only a line `code` of a text names, `build\dances\<file>.dll`.
 
 ### The words of `the_dance.c`
 
@@ -145,11 +133,11 @@ What each means stands in [`src/2_change/`](../2_change/README.md). The words th
 
 The words in quotes are those of the text: a move is looked for there by its name, and what a program says of a line calls a shape so.
 
-**What is wrong, and who finds it.** The compiler refuses a wrong name, a wrong kind of thing in a place, a number that is missing, an option that the kind does not have, and a part that it has no use for, as a foot for anything but `roll`. What takes several parts together, or the dance itself, to know, such as a chest that is to be moved without its hips, a number beyond what a kind takes, a frame that is accepted, or a beat that a bar has not, is said when a program reads it or carries it out, with file and line.
+**What is wrong, and who finds it.** Most of it the compiler, the rest a program, with file and line: [`dances/README.md`](../../dances/README.md) says which.
 
 ## How it is compiled
 
-`build.cmd` makes one library of each folder in `dances\` that has a file `the_dance.c`, `build\dances\<folder>.dll`, and `build\dances\<file>.dll` of every `dances\*.c`. A program refuses a library that is older than its file or a header beside it. An open `wish.exe` compiles a changed file by itself, in 0.1 s for one with 66 wishes and 0.3 s for the largest, with 558, if nothing else runs, and of a folder only the files that were changed; while builds and tests keep the computer busy it may wait for seconds. What a call hands on is kept small for that: pointers, and no large structures. The compiler must not optimise: with `/O1` it took 14 s for all 888 wishes of the dance.
+`build.cmd` makes one library of each folder in `dances\` that has a file `the_dance.c`, `build\dances\<folder>.dll`. A program refuses a library that is older than its file or a header beside it. An open `wish.exe` compiles a changed file by itself, in 0.1 s for one with 66 wishes and 0.3 s for the largest, with 558, if nothing else runs, and of a folder only the files that were changed; while builds and tests keep the computer busy it may wait for seconds. What a call hands on is kept small for that: pointers, and no large structures. The compiler must not optimise: with `/O1` it took 14 s for all 888 wishes of the dance.
 
 | File | What it does |
 |---|---|
