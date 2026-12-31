@@ -3,6 +3,7 @@
  * Out:    how she goes then. A chest turns by all three bones of the spine, a head by neck and head, and a hand at its wrist
  * Test:   tests/2_change/test_change.c */
 #include "kinds.h"
+#include "table.h"
 #include "memory.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -49,6 +50,17 @@ static bool read_turn(struct change *c, struct posed *p, const char *words, int 
         for (int f = 0; f < c->count; f++) { posed_take(p, c->was, f); lines[f] = (struct vec){ 0, -body_faces(&c->her->s, p->round[bone], bone), 0 }; }
         for (int f = middle + 1; f < c->count; f++) lines[f].y = lines[f - 1].y + same_round(lines[f].y - lines[f - 1].y);
         for (int f = middle - 1; f >= 0; f--) lines[f].y = lines[f + 1].y + same_round(lines[f].y - lines[f + 1].y);
+        return true;
+    }
+    if (!strncmp(words + strspn(words, " "), "tilts ", 6)) {     /* a table with a row for each frame: the degrees about the way to the audience */
+        int rows;
+        double *table = table_open(c, words + strspn(words, " ") + 6, 1, &rows, why);
+        if (!table) return false;
+        for (int i = 0; i < rows; i++) {
+            const int f = (int)table[2 * i] - c->when.all.first;
+            if (f >= 0 && f < c->count) lines[f] = (struct vec){ 0, 0, table[2 * i + 1] / DEGREES };
+        }
+        free(table);
         return true;
     }
     bool right = sscanf(words, " %lf %n%15s %n", &far, &end, word, &end) >= 1 && end && !words[end] && fabs(far) <= MOST;

@@ -61,6 +61,7 @@ struct hands;
 /* One change, for one dancer in one outfit. Frames are counted from 0, its first one. */
 struct change {
     const struct dance_text *text;
+    const wchar_t *data;             /* the folder in which what a line names lies */
     const struct change_text *line;
     const struct kind *kind;
     struct when when;

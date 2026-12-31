@@ -88,7 +88,7 @@ static bool carry_out(const struct lines *l, int dancer, int outfit, const struc
 {
     const struct worked *w = &l->works[dancer][outfit];
     struct moves was, to;
-    struct change c = { .text = l->text, .line = &a->line, .kind = a->kind, .when = *when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .was = &was, .to = &to,
+    struct change c = { .text = l->text, .data = l->data, .line = &a->line, .kind = a->kind, .when = *when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .was = &was, .to = &to,
                         .waits = room_for(w->body.s.count, sizeof *c.waits), .sources = l->sources, .dancer = dancer, .outfit = outfit, .all = on->all, .all_first = on->first, .all_in_default = on->in_default,
                         .hands = l->hands.file ? &l->hands : NULL, .hands_why = l->hands_why, .looked = on->looked, .kept = on->kept, .known = on->known, .told = told, .told_room = LINE_TOLD };
     moves_copy(on->all, a->when.all.first - on->first, c.count, &was);
