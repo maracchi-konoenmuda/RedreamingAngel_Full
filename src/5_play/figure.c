@@ -17,6 +17,7 @@
 #include "hair_shade_ps.h"
 #include "look_ps.h"
 #include "bangs_ps.h"
+#include "cheek.h"
 #include "shadow_vs.h"
 #include "line_vs.h"
 #include "line_ps.h"
@@ -42,6 +43,8 @@ struct figure {
         size_t first_vertex, first_index;
         bool has_shapes, is_there;            /* the second and the next are of this picture */
         D3D12_GPU_VIRTUAL_ADDRESS vertices, joints, head;
+        bool has_cheeks;
+        struct cheek cheek;
     } *parts;
     int *textures;                            /* of each of her textures, its number on the graphics card */
     int *cleaned;                             /* the same of its cleaned colors, or of its own where there are none */
@@ -212,6 +215,7 @@ struct figure *figure_create(const struct character *her, struct figure *in_defa
     if (!f->parts || !f->textures || !f->cleaned || !f->texture_sets || !f->clean_sets) report_stop("There is no memory for a character.");
     for (uint32_t i = 0; i < her->texture_count; i++) f->textures[i] = f->cleaned[i] = NOT_TAKEN;
     take_parts(f);
+    for (uint32_t i = 0; i < her->part_count; i++) f->parts[i].has_cheeks = her->parts[i].shown && cheek_find(her, i, &f->parts[i].cheek);
     take_materials(f);
     return f;
 }
@@ -259,6 +263,8 @@ static D3D12_GPU_VIRTUAL_ADDRESS place_vertices(const struct figure *f, uint32_t
             *p = (struct vector){ p->x + by.x * shapes[i], p->y + by.y * shapes[i], p->z + by.z * shapes[i] };
         }
     }
+    float deep[SIDES];
+    if (f->parts[number].has_cheeks) cheek_lay(her, number, &f->parts[number].cheek, pose->places, shifted, deep);
     memcpy(gpu_read_often(size, &place), shifted, size);
     free(shifted);
     return place;
