@@ -115,6 +115,33 @@ bool movement_is_like(const struct movement *one, const struct movement *other)
     return like;
 }
 
+const char *movement_bone(const struct movement *movement, int bone) { size_t each; return (const char *)thing_at(movement, (uint32_t)bone, &each); }
+
+bool movement_has_same_bones(const struct movement *one, const struct movement *other)
+{
+    bool same = one->bone_count == other->bone_count;
+    for (int i = 0; same && i < one->bone_count; i++) same = !strncmp(movement_bone(one, i), movement_bone(other, i), NAME_ROOM);
+    return same;
+}
+
+void movement_go_over(struct movement *to, const struct movement *other, int bone, struct frames of, int earlier, const double *share)
+{
+    size_t each;
+    const float *from = (const float *)(thing_at(other, (uint32_t)bone, &each) + NAME_ROOM);
+    float *keys = (float *)(thing_at(to, (uint32_t)bone, &each) + NAME_ROOM);
+    for (int f = of.first; f <= of.last; f++) {
+        const double by = share[f - of.first];
+        const float *there = from + (size_t)(f - earlier) * NUMBERS;
+        float *k = keys + (size_t)f * NUMBERS;
+        if (by == 1) { memcpy(k, there, each); continue; }
+        const struct vec place = mix_vecs((struct vec){ k[0], k[1], k[2] }, (struct vec){ there[0], there[1], there[2] }, by);
+        const struct quat was = unit_quat((struct quat){ k[3], k[4], k[5], k[6] }), is = near_to(unit_quat((struct quat){ there[3], there[4], there[5], there[6] }), was);
+        const struct quat turn = unit_quat(turn_by_share(was, is, by));
+        const double numbers[NUMBERS] = { place.x, place.y, place.z, turn.x, turn.y, turn.z, turn.w };
+        for (int n = 0; n < NUMBERS; n++) k[n] = (float)numbers[n];
+    }
+}
+
 void movement_copy(struct movement *to, const struct movement *from, int first, int last)
 {
     for (uint32_t i = 0; i < things_in(to); i++) {

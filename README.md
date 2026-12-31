@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\tools\separate.exe`, `build\tools\dress.exe`, `build\tools\camera.exe`, `build\tools\read.exe`, `build\tools\maps.exe`, `build\tools\poses.exe`, `build\tools\carry.exe`, `build\tools\change.exe`, `build\tools\weigh.exe`, `build\tools\clear.exe`, `build\tools\swing.exe`, `build\tools\join.exe`, `build\tools\check.exe`, `build\tools\flow.exe`, `build\tools\make.exe`, `build\tools\clean.exe`, `build\tools\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\tools\separate.exe`, `build\tools\dress.exe`, `build\tools\camera.exe`, `build\tools\read.exe`, `build\tools\maps.exe`, `build\tools\poses.exe`, `build\tools\carry.exe`, `build\tools\bring.exe`, `build\tools\change.exe`, `build\tools\weigh.exe`, `build\tools\clear.exe`, `build\tools\swing.exe`, `build\tools\join.exe`, `build\tools\check.exe`, `build\tools\flow.exe`, `build\tools\make.exe`, `build\tools\clean.exe`, `build\tools\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -217,6 +217,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Maps | how far away everything in the video is, and which way it faces, is drawn by an AI model, and all of it is put on one scale in metres | [`src/1_maps/`](src/1_maps/README.md) |
 | Poses | what the hands mean in each pose is written beside large pictures of them, for the owner to correct before a section is made | [`src/1_poses/`](src/1_poses/README.md) |
 | Carrying over | the movement is brought onto the Sunbringers | [`src/2_carry/`](src/2_carry/README.md) |
+| Bringing | frames of a clip that was made elsewhere for the same three come into the dance, in place of carrying over | [`src/2_bring/`](src/2_bring/README.md) |
 | Changing | a move goes as somebody wishes: at another time, elsewhere, turned, larger, mirrored, or taken from elsewhere | [`src/2_change/`](src/2_change/README.md) |
 | Weight | bodies jump, stand and step as bodies do | [`src/2_weigh/`](src/2_weigh/README.md) |
 | Wishes | a wished change is worked out a moment after it was written down | [`src/2_wish/`](src/2_wish/README.md) |

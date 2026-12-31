@@ -37,14 +37,14 @@ struct earlier {
 };
 
 /* Clips are told by what their names say: those stand in the file, and not in the code. */
-struct wanted {
+struct clip_names {
     const char *dance;               /* what the name of the dance's clip ends in */
     const char *keep;                /* NULL, or what stands in the names of clips that stay although they are marked as fighting */
 };
 
 bool earlier_is_outfit(const wchar_t *path);    /* false also if it cannot be read */
 /* defaults: NULL, or her default outfit if this is another. It has to stay open as long. If the file cannot be parted, gives back false and says why. */
-bool earlier_open(const wchar_t *path, const struct wanted *wanted, const struct earlier *defaults, struct earlier *e, char why[REASON_ROOM]);
+bool earlier_open(const wchar_t *path, const struct clip_names *wanted, const struct earlier *defaults, struct earlier *e, char why[REASON_ROOM]);
 void earlier_close(struct earlier *e);
 
 bool earlier_move_stays(const struct earlier *e, const struct file_move *move);    /* whether it leads from a state that stays into another */

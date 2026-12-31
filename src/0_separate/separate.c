@@ -65,7 +65,7 @@ static const wchar_t *put_made(const wchar_t *name, bool is_made, struct bytes *
 }
 
 /* defaults: NULL, or the character it belongs to if this is another outfit. */
-static bool separate(const wchar_t *path, const struct wanted *wanted, const struct outfit *defaults, struct outfit *o)
+static bool separate(const wchar_t *path, const struct clip_names *wanted, const struct outfit *defaults, struct outfit *o)
 {
     wchar_t name[NAME_OF_FILE], file[NAME_OF_FILE], dance_file[NAME_OF_FILE];
     const struct earlier *earlier_defaults = defaults ? &defaults->before : NULL;
@@ -94,7 +94,7 @@ static bool separate(const wchar_t *path, const struct wanted *wanted, const str
 }
 
 /* An outfit belongs to the character before it. */
-static bool separate_all(int count, wchar_t **paths, const struct wanted *wanted)
+static bool separate_all(int count, wchar_t **paths, const struct clip_names *wanted)
 {
     static struct outfit defaults, other;
     bool right = true, has_defaults = false;
@@ -138,7 +138,7 @@ int wmain(int count, wchar_t **words)
         else if (!wcscmp(words[next], L"--into")) into = words[next + 1];
         else break;
     }
-    const struct wanted wanted = { in_file(dance, dance_in_file), in_file(keep, keep_in_file) };
+    const struct clip_names wanted = { in_file(dance, dance_in_file), in_file(keep, keep_in_file) };
     if (!into || !wanted.dance || (keep && !wanted.keep) || next >= count || !wcsncmp(words[next], L"--", 2)) {
         printf("separate --dance <what the name of the dance's clip ends in> [--keep <what stands in the names of fighting clips that stay>] --into <folder> "
                "<character's file> [<file of her other outfit>] ...\n");

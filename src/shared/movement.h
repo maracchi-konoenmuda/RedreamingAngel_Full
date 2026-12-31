@@ -25,5 +25,9 @@ void movement_close(struct movement *movement);
 /* Of the bones that are in the movement: frames from first on, so many. Before its beginning and beyond its end it stays as it is there. */
 void movement_take(const struct movement *movement, const struct skeleton *s, int first, int count, struct moves *m);
 bool movement_is_like(const struct movement *one, const struct movement *other);    /* as long, and of the same bones and shapes */
+bool movement_has_same_bones(const struct movement *one, const struct movement *other);    /* in the same order; it may be longer or shorter, and have another face */
+const char *movement_bone(const struct movement *movement, int bone);                      /* what one of its bones is called in it */
+/* One bone goes over into how another movement has it, whose frames are earlier by so many: share, of each of these frames, how much of that is there; where it is 1 the numbers are the same bit by bit. */
+void movement_go_over(struct movement *to, const struct movement *other, int bone, struct frames of, int earlier, const double *share);
 void movement_copy(struct movement *to, const struct movement *from, int first, int last);    /* all that these frames hold, bones and shapes; both have to be alike */
 void movement_put(struct movement *movement, const struct skeleton *s, int first, const struct moves *m, const bool *moved);    /* only the bones that moved; the first frame of m is first */

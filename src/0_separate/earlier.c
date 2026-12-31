@@ -53,7 +53,7 @@ static bool pass_tracks(struct earlier_clip *clip, struct reader *r)
     return true;
 }
 
-static bool choose_fate(struct earlier *e, uint32_t number, const struct wanted *wanted, char *why)
+static bool choose_fate(struct earlier *e, uint32_t number, const struct clip_names *wanted, char *why)
 {
     struct earlier_clip *clip = &e->clips[number];
     const struct file_earlier_clip *head = clip->head;
@@ -87,7 +87,7 @@ static bool take_tracks(struct earlier *e, const struct earlier *defaults, uint3
     return outfit_join_clip(&e->her, clip, in_default, what, why);
 }
 
-static bool read_clips(struct earlier *e, const struct wanted *wanted, const struct earlier *defaults, struct reader *r)
+static bool read_clips(struct earlier *e, const struct clip_names *wanted, const struct earlier *defaults, struct reader *r)
 {
     if (!(e->clips = calloc((size_t)e->her.clip_count + 1, sizeof *e->clips))) return refuse(r->why, "there is no memory for it.");
     for (uint32_t i = 0; i < e->her.clip_count; i++) {
@@ -146,7 +146,7 @@ static bool read_rest(struct earlier *e, struct reader *r)
     return pass_combat(counts + 2, r) && rest_ends(r);
 }
 
-static bool read_earlier(struct earlier *e, const struct wanted *wanted, const struct earlier *defaults, struct reader *r)
+static bool read_earlier(struct earlier *e, const struct clip_names *wanted, const struct earlier *defaults, struct reader *r)
 {
     struct character *her = &e->her;
     const uint32_t *goes_with;
@@ -162,7 +162,7 @@ static bool read_earlier(struct earlier *e, const struct wanted *wanted, const s
     return read_clips(e, wanted, defaults, r) && read_rest(e, r) && number_states(e, r->why);
 }
 
-bool earlier_open(const wchar_t *path, const struct wanted *wanted, const struct earlier *defaults, struct earlier *e, char why[REASON_ROOM])
+bool earlier_open(const wchar_t *path, const struct clip_names *wanted, const struct earlier *defaults, struct earlier *e, char why[REASON_ROOM])
 {
     struct reader r = { .why = why };
     *e = (struct earlier){ .her.file = file_open(path, &EARLIER_FILE, &r) };

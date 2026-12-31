@@ -1,0 +1,41 @@
+# 2_bring: frames of a clip that was made elsewhere, brought into the dance
+
+- **In:** the name of a section, or frames; a dance's text file; from `data/` what it names: the three in both outfits, their dances, and the movement as it is stored. For each dancer who is meant her file of the earlier project, which holds the clip, that of her other outfit, and her `.motion` for it
+- **Out:** in `data/8_carried_over/<section>, brought/` the whole dance with these frames as the clip has them, led over at both ends, and a dance's text by which the review room shows it
+
+      build\tools\bring.exe --clip <ending> --begins <frame> --of <dancer> <her file> <that of her other outfit> <her .motion> [--of ...] [--leave <bones>] [--comes 30] [--goes 30] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Chorus 1"
+
+It takes about 5 s, nearly all of it to read the files. It stands where otherwise `carry` does: what it leaves has a new body with the chest of before, and hair and clothes that nobody has worked out for this dance. So all that follows a carrying over follows it too:
+
+    bring  ->  clear --chest  ->  swing  ->  clear  ->  join  ->  check
+
+`make.exe` does not know of it, and where the bodies stay it leaves out `clear --chest`; so say that one by itself, and give `make.exe` what comes out.
+
+| Option | What it says |
+|---|---|
+| `--clip` | what the name of the clip ends in, in each of the files |
+| `--begins` | which frame of the timeline the clip's first one is; so its frame `n` is brought into frame `begins + n` |
+| `--of` | a dancer, her file, that of her other outfit, and her movement as it was stored for that clip; `-` for one that there is not. Who is not named stays as she is |
+| `--leave` | bones that stay as they are, by their names, with commas between them and no blank; `*` is any letters, `?` is one |
+| `--comes`, `--goes` | in how many frames it comes and goes, each 4 or more. Half a second was found for Chorus 1: with less a hand or a knee went faster than in either movement |
+
+## What it takes care of
+
+- **Where all of the clip is there its keys are taken bit by bit**, bone by bone by their names: turns, places and sizes, in both outfits; and so is the stored movement. Nothing is made smoother, and nothing is fitted: the bones have to be the very same ones.
+- **The shapes of her face stay.** Faces come from the text of faces, [`src/4_join/`](../4_join/README.md).
+- **Outside of the frames all stays bit by bit**, and so do all bones that `--leave` names.
+- **What hangs is best brought too**, though it is made anew afterwards: until then arms are cleared of the skirt as it lay for these arms, and not of one that swings to other steps.
+- **At both ends the one movement becomes the other while both go on**, so nothing stops for it. The frames before the first and behind the last do not move. Hips, turns and hands go over evenly.
+- **A foot that stands does not slide.** Each foot goes over by one step of a third of a second at most, best where it is in the air anyway in both. The leg bends for where the foot is, and the small bones round the knee go along; if a leg is too short between the two poses, the hips come down for it, softly. What is missing even then is told: `FALLS SHORT`.
+- **What does not fit is refused**, with the reason: bones with other names, or that hang or are built otherwise; a clip that is not there, or that has not all of these frames; something that goes its own way in the other outfit and has no movement of its own in the dance; a movement of other bones; frames that are accepted.
+- **What was done to these frames before is gone**, so the text that comes out has no line `changed`, `made` or `chest-done` about them. Lines `change` stay: they are wishes, and `change.exe` or `make.exe` would lay them on the clip.
+
+It has no part on the graphics card: the keys are copied, and the two ways together are 60 frames of six dances, 0.1 s of work.
+
+| File | What it does |
+|---|---|
+| `bring.c` | the program |
+| `brought.c` | one dancer in one outfit: whether the clip fits, and her keys |
+| `way.c` | leads her from one movement into the other and back |
+
+The earlier project's files are read by [`src/0_separate/earlier.c`](../0_separate/README.md), and bodies, small bones and feet are seen as [`src/2_change/`](../2_change/README.md) sees them.

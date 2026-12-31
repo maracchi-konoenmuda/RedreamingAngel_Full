@@ -37,4 +37,4 @@ This was needed once, to bring over what the earlier project had made. It stays,
 | `output.c` | puts them on the disk |
 | `list.c` | writes the list |
 
-Only this folder reads the earlier form: `earlier.h` says how it differs from the new one. `src/shared/` reads for it what is laid out alike in both, and knows the earlier mark, so that the viewer can say what such a file is.
+Only this folder reads the earlier form whole, also for [`src/2_bring/`](../2_bring/README.md), which takes a clip out of it: `earlier.h` says how it differs from the new one. `src/shared/` reads for it what is laid out alike in both, and knows the earlier mark, so that the viewer can say what such a file is.
