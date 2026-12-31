@@ -5,7 +5,7 @@ description: Verifies that the dance stays the same to the last bit when the way
 
 # Verify that the dance stays the same
 
-**The harm.** The owner accepts the dance section by section, after long work. Some hundred wishes work on each other, each on what the one above it made. So a last digit that comes out otherwise grows: on 31 December 2026 a change that was off by 9e-10 mm in Chorus 1, with all tests passing, was off by 2.66 mm and 0.82 degrees where wishes lie dense. Nobody would have been told that accepted movements had become others.
+**The harm.** The owner accepts the dance section by section, after long work. Some hundred wishes work on each other, each on what the one above it made. So a last digit that comes out otherwise grows: on 31 December 2026 a change that was off by 9e-10 mm in Chorus 1, with all tests passing, was off by 2.66 mm and 0.82 degrees where wishes lie dense, and by 464 mm and 36 degrees once these dancers were given their weight. Nobody would have been told that accepted movements had become others.
 
 Three promises are checked, each as "every bit the same", never as "close enough":
 
@@ -37,7 +37,7 @@ In Git Bash, in the project's folder. `test.cmd` builds first.
     sh tests/same_as_before.sh            # what lies in src/ now, against the last commit
     sh tests/same_as_before.sh main       # against another one, as before the first commit of your ticket
 
-`same_as_before.sh` builds the programs of that commit once, into `build/before/`, has both carry out `tests/dense/dense.txt`, and gives weight to Chorus 1 of what comes out. It ends with 0 and `THE SAME as ... works it out, to the last bit.`, or with 1 and by how much, whose bone and when. With 2 nothing was checked. Let no test run meanwhile in the same folder: a program that is open cannot be built.
+`same_as_before.sh` builds the programs of that commit once, into `build/before/` (300 MB for each state of `src/`; delete it when your ticket closes), has both carry out `tests/dense/dense.txt`, and gives weight to Chorus 1 of what comes out. It ends with 0 and `THE SAME as ... works it out, to the last bit.`, or with 1 and by how much, whose bone and when. With 2 nothing was checked. Let no test run meanwhile in the same folder: a program that is open cannot be built. When it fails, both dances stay, 1 GB, and it says where: delete them.
 
 After a dance was made anew, with the record beside it:
 
@@ -84,9 +84,11 @@ Say what you found as steps that somebody else can follow: the commit, the comma
   | `src/shared/dance_code.c` | `s/ALWAYS = 17/ALWAYS = 16/` | `test_any_words` |
   | `src/9_into_code/into_code.c` | `s/are_numbers ? is != other_is/are_numbers ? (float)is != (float)other_is/` | `test_any_words` |
   | `src/shared/dance_ways.h` | `s/OWN_LEFT = { "own-left" }/OWN_LEFT = { "own-right" }/` | `test_text_and_code` |
+  | `src/shared/faces_words.h` | `s/a_number(e.is), a_number(in.comes), a_number(in.goes)/a_number(e.is), a_number(in.goes), a_number(in.comes)/` | `test_any_words` |
   | `src/6_same/accepted.c` | `s/kept &= say_hers(/say_hers(/` | `test_same` |
   | `src/shared/free_frames.c` | `s/f <= t->open_again\[k\].last/f < t->open_again[k].last/` | `test_same` |
 
+  Promise 3 was seen to fail on the real dance: a wish that turns Eldreda's head by 0.0001 degrees in Build 1, carried out with `--also-accepted`, was named by dancer, frame and bone. The test at 99.5 % that `same.exe "Build 1"` makes saw nothing wrong in it.
 - Only once you have run all of step 2 on the new commit, and read step 1 against the code as it is there: put that commit in the place of `3c604f9`, in all three places of this file.
 
 ## What it covers, and how far
