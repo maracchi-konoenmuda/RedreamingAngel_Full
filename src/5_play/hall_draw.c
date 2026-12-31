@@ -178,7 +178,7 @@ static D3D12_GPU_VIRTUAL_ADDRESS put_up(ID3D12GraphicsCommandList *list, struct 
     return gpu_rays_around(standing, count, count);
 }
 
-/* Once, in the first picture: some 400 million rays, a tenth of a second. The crowd and the dancers are not there, as they move. */
+/* Once, in the first picture: up to some 400 million rays, but only a hundredth of a second. The crowd and the dancers are not there, as they move. */
 static void find_reach(ID3D12GraphicsCommandList *list)
 {
     ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, ROOT_AROUND, gpu_rays_around(standing, STAY, STAY + STAND_FOR_EACH * (UINT)people.count + HALL_MOST_DANCERS * HERS_ALL));
