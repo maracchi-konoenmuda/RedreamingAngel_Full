@@ -7,6 +7,7 @@
  * the line was carried out, it would make the same, and what it made is put in again. For that it is enough to keep of each line how the bones were that it changed. */
 #include "lines.h"
 #include "agreed.h"
+#include "card.h"
 #include "exact.h"
 #include "lay.h"
 #include "memory.h"
@@ -81,58 +82,24 @@ bool lines_find(struct lines *l, const bool *is_free, char *why)
 /* ---- One dancer in one outfit ---- */
 
 /* Where a line is laid on: all frames that are worked on, of her in this outfit and in the default one, and which of the timeline is their first. */
-struct laid_on { struct moves *all; const struct moves *in_default; int first; struct kept *kept; bool *looked; struct known_ways *known; struct block *block; int part; bool *is_behind; };    /* block: where her bones are in all */
+struct laid_on { struct danced *all; const struct danced *in_default; int first; struct kept *kept; bool *looked; struct known_ways *known; };
 
-/* ---- The block: where the needed bones of everybody are, in all frames ---- */
-
-static void put_into_block(const struct skeleton *s, const struct moves *m, int f, struct on_parent *to)
-{
-    for (int k = 0; k < s->needed_count; k++) to[k] = (struct on_parent){ place_of(s, m, s->needed[k], f), turn_in(s, m, s->needed[k], f), { 1, 1, 1 } };
-}
-static int add_to_block(struct block *b, const struct skeleton *s, int frames)
-{
-    int *nth = room_for(s->count, sizeof *nth), *on = room_for(s->needed_count, sizeof *on);
-    for (int k = 0; k < s->needed_count; k++) { nth[s->needed[k]] = k; on[k] = s->parent[s->needed[k]] < 0 ? -1 : nth[s->parent[s->needed[k]]]; }    /* all on which they hang are needed too */
-    const int part = block_add(b, s->needed_count, on, frames);
-    free(nth);
-    free(on);
-    return part;
-}
-/* What a line has changed is some hundred frames: too few for a launch, so it is worked out here, once a line asks for these frames. */
-static void catch_up(const struct laid_on *on, const struct skeleton *s, int first, int count)
-{
-    for (int f = first; f < first + count; f++) {
-        if (!on->is_behind[f]) continue;
-        put_into_block(s, on->all, f, on->block->hung + block_at(on->block, on->part, f));
-        block_again(on->block, on->part, f, f);
-        on->is_behind[f] = false;
-    }
-}
-static void falls_behind(const struct lines *l, struct worked *w, const struct frames *f) { if (w->is_behind) memset(w->is_behind + f->first - l->hull.first, true, f->last - f->first + 1); }
-
-/* Carries a line out for her as if it came and went as when says. adds: NULL, or how much of a jump that is. goes: begun by this, and to be freed. */
-static bool carry_out(const struct lines *l, int dancer, int outfit, const struct laid_on *on, const struct asked *a, const struct when *when, char *told, double *adds, struct moves *goes, char *why)
+/* Carries a line out for her as if it came and went as when says. adds: NULL, or how much of a jump that is. was: these frames of all; goes: begun by this with it, and to be ended. */
+static bool carry_out(const struct lines *l, int dancer, int outfit, const struct laid_on *on, const struct asked *a, const struct when *when, char *told, double *adds, struct danced *was, struct otherwise *goes, char *why)
 {
     const struct worked *w = &l->works[dancer][outfit];
-    struct moves was, to;
-    struct change c = { .text = l->text, .data = l->data, .line = &a->line, .kind = a->kind, .when = *when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .was = &was, .to = &to,
+    struct otherwise to;
+    struct change c = { .text = l->text, .data = l->data, .line = &a->line, .kind = a->kind, .when = *when, .count = a->when.all.last - a->when.all.first + 1, .her = &w->body, .small_ones = w->small_ones, .soles = w->soles, .was = was, .to = &to,
                         .waits = room_for(w->body.s.count, sizeof *c.waits), .sources = l->sources, .dancer = dancer, .outfit = outfit, .all = on->all, .all_first = on->first, .all_in_default = on->in_default,
                         .hands = l->hands.file ? &l->hands : NULL, .hands_why = l->hands_why, .looked = on->looked, .kept = on->kept, .known = on->known, .told = told, .told_room = LINE_TOLD };
-    moves_copy(on->all, a->when.all.first - on->first, c.count, &was);
-    moves_copy(&was, 0, c.count, &to);
-    moves_copy(&was, 0, c.count, goes);
-    if (a->kind->takes_block) {
-        const int from = a->when.all.first - on->first;
-        catch_up(on, &w->body.s, from, c.count);
-        c.is = on->block->is + block_at(on->block, on->part, from);
-        c.round = on->block->round + block_at(on->block, on->part, from);
-    }
+    *was = danced_part(on->all, a->when.all.first - on->first, c.count);
+    other_begin(&to, was);
+    other_begin(goes, was);
     bool right = a->kind->make(&c, a->line.words, why) && change_lay(&c, goes, why);
     if (right && adds) sudden_of(&c, goes, adds);
     for (int side = 0; side < SIDES; side++) free(c.ankles[side]);
     free(c.waits);
-    moves_free(&was);
-    moves_free(&to);
+    other_end(&to);
     return right;
 }
 
@@ -140,11 +107,12 @@ static bool carry_out(const struct lines *l, int dancer, int outfit, const struc
 static void try_lengths(const struct lines *l, int dancer, int outfit, const struct laid_on *on, const struct asked *a, const int lengths[SUDDEN_ENDS], double adds[SUDDEN_ENDS])
 {
     struct when when = a->when;
-    struct moves goes;
+    struct danced was;
+    struct otherwise goes;
     char *told = room_for(LINE_TOLD, 1), because[REASON_ROOM];
     when.whole = (struct frames){ when.all.first + lengths[WHERE_IT_COMES], when.all.last - lengths[WHERE_IT_GOES] };
-    if (!carry_out(l, dancer, outfit, on, a, &when, told, adds, &goes, because)) adds[WHERE_IT_COMES] = adds[WHERE_IT_GOES] = INFINITY;    /* her body cannot do it so */
-    moves_free(&goes);
+    if (!carry_out(l, dancer, outfit, on, a, &when, told, adds, &was, &goes, because)) adds[WHERE_IT_COMES] = adds[WHERE_IT_GOES] = INFINITY;    /* her body cannot do it so */
+    other_end(&goes);
     free(told);
 }
 /* The least frames for either end that are no jump. Where there are none in these frames, both together are more than there are. */
@@ -168,20 +136,40 @@ static void find_least(const struct lines *l, int dancer, int outfit, const stru
 
 static bool is_checked(const struct kind *kind) { return kind->comes == SOFTLY || kind->comes == FRAME_BY_FRAME; }
 
-/* Puts into all what goes otherwise in some of its frames, from first on. was: NULL, or gets how these bones were; one that stays is not in it. */
-static void put_in(struct moves *all, int first, const struct moves *goes, struct moves *was)
+/* Puts into all what goes otherwise in some of its frames, from first on, and with it where her bones are in the room. was: NULL, or gets how these bones were; one that stays is not in it. */
+static void put_in(struct danced *all, int first, const struct otherwise *goes, struct changed_bones *was)
 {
-    const size_t places = goes->frames * sizeof **goes->places, turns = goes->frames * sizeof **goes->turns;
-    if (was) *was = (struct moves){ goes->frames, goes->bones, room_for(goes->bones, sizeof *was->places), room_for(goes->bones, sizeof *was->turns) };
-    for (int i = 0; i < goes->bones; i++) {
-        if (goes->places[i] && memcmp(all->places[i] + first, goes->places[i], places)) {
-            if (was) memcpy(was->places[i] = room_for(goes->frames, sizeof **was->places), all->places[i] + first, places);
-            memcpy(all->places[i] + first, goes->places[i], places);
+    const int frames = goes->was->frames, needed = all->s->needed_count;
+    if (was) *was = (struct changed_bones){ 0, room_for(goes->count, sizeof *was->of) };
+    for (int k = 0; k < goes->count; k++) {
+        const int bone = goes->bones[k];
+        const struct on_parent *to = goes->rows[bone];
+        struct changed_bone c = { .bone = bone };
+        for (int f = 0; f < frames; f++) {
+            const struct on_parent *is = &danced_at(all, first + f)[bone];
+            c.place |= memcmp(&is->place, &to[f].place, sizeof is->place) != 0;
+            c.turn |= memcmp(&is->turn, &to[f].turn, sizeof is->turn) != 0;
         }
-        if (goes->turns[i] && memcmp(all->turns[i] + first, goes->turns[i], turns)) {
-            if (was) memcpy(was->turns[i] = room_for(goes->frames, sizeof **was->turns), all->turns[i] + first, turns);
-            memcpy(all->turns[i] + first, goes->turns[i], turns);
+        if (!c.place && !c.turn) continue;
+        if (was) { c.rows = room_for(frames, sizeof *c.rows); was->of[was->count++] = c; }
+        for (int f = 0; f < frames; f++) {
+            struct on_parent *is = &danced_at(all, first + f)[bone];
+            if (c.rows) c.rows[f] = *is;
+            *is = to[f];
         }
+    }
+    if (goes->goes.is == goes->was->is) return;      /* none of these was changed */
+    memcpy(all->is + (size_t)first * needed, goes->goes.is, (size_t)frames * needed * sizeof *all->is);
+    memcpy(all->round + (size_t)first * needed, goes->goes.round, (size_t)frames * needed * sizeof *all->round);
+}
+/* Of each bone that is changed for the first time, how she went before any line. */
+static void keep_was(struct worked *w, const struct otherwise *goes)
+{
+    for (int k = 0; k < goes->count; k++) {
+        const int bone = goes->bones[k];
+        if (w->was[bone]) continue;
+        w->was[bone] = room_for(w->goes.frames, sizeof **w->was);
+        for (int f = 0; f < w->goes.frames; f++) w->was[bone][f] = danced_at(&w->goes, f)[bone];
     }
 }
 
@@ -189,18 +177,20 @@ static bool make_one(struct lines *l, int dancer, int outfit, const struct asked
 {
     static const char *const FAST[SUDDEN_ENDS] = { "comes", "goes" };
     struct worked *w = &l->works[dancer][outfit];
-    const struct laid_on on = { &w->goes, &l->works[dancer][0].goes, l->hull.first, kept, made->looked, l->keeps ? &made->known : NULL, &l->block, w->part, w->is_behind };
+    const struct laid_on on = { &w->goes, &l->works[dancer][0].goes, l->hull.first, kept, made->looked, l->keeps ? &made->known : NULL };
     char because[REASON_ROOM];
     double adds[SUDDEN_ENDS] = { 0 };
-    struct moves goes;
+    struct danced was;
+    struct otherwise goes;
     struct change tells = { .told = made->told[outfit], .told_room = LINE_TOLD };
-    bool right = carry_out(l, dancer, outfit, &on, a, &a->when, made->told[outfit], is_checked(a->kind) ? adds : NULL, &goes, because);
+    bool right = carry_out(l, dancer, outfit, &on, a, &a->when, made->told[outfit], is_checked(a->kind) ? adds : NULL, &was, &goes, because);
     w->is_too_fast = right && (adds[WHERE_IT_COMES] > 1 || adds[WHERE_IT_GOES] > 1);
     if (!right) refuse(w->why, "%s, %s, %s: %s", dance_changes_named(&a->line), l->text->dancers[dancer].name, OUTFIT_NAMES[outfit], because);
     if (w->is_too_fast) { right = false; find_least(l, dancer, outfit, &on, a, w->least); }
     for (int end = 0; right && end < SUDDEN_ENDS; end++) if (adds[end] > FAST_FROM) change_tell(&tells, "it %s fast: %.0f %% of what would be a jump; ", FAST[end], adds[end] * 100);
-    if (right) put_in(&w->goes, a->when.all.first - l->hull.first, &goes, l->keeps ? &made->others[outfit] : NULL), falls_behind(l, w, &a->when.all);
-    moves_free(&goes);
+    if (right && w->was) keep_was(w, &goes);
+    if (right) put_in(&w->goes, a->when.all.first - l->hull.first, &goes, l->keeps ? &made->others[outfit] : NULL);
+    other_end(&goes);
     return right;
 }
 
@@ -216,7 +206,10 @@ static bool same_line(const struct asked *a, const struct asked *b)
 
 static void forget(const struct lines *l, struct made_line *m)
 {
-    for (int o = 0; l->keeps && o < OUTFITS; o++) if (m->others[o].places) moves_free(&m->others[o]);
+    for (int o = 0; l->keeps && o < OUTFITS; o++) {
+        for (int k = 0; k < m->others[o].count; k++) free(m->others[o].of[k].rows);
+        free(m->others[o].of);
+    }
     free(m->looked);
     free(m->told);
     known_ways_free(&m->known);
@@ -225,14 +218,17 @@ static void forget(const struct lines *l, struct made_line *m)
 /* What it made is taken out of how she goes, and kept; or, if it is out, put in again. */
 static void change_over(struct lines *l, int dancer, struct made_line *m)
 {
-    const int first = m->asked.when.all.first - l->hull.first;
+    const int first = m->asked.when.all.first - l->hull.first, frames = m->asked.when.all.last - m->asked.when.all.first + 1;
     for (int o = 0; o < outfits_of(l, dancer); o++) {
-        struct moves *all = &l->works[dancer][o].goes, *others = &m->others[o];
-        for (int i = 0; i < others->bones; i++) for (int f = 0; f < others->frames; f++) {
-            if (others->places[i]) { const struct vec p = all->places[i][first + f]; all->places[i][first + f] = others->places[i][f]; others->places[i][f] = p; }
-            if (others->turns[i]) { const struct quat q = all->turns[i][first + f]; all->turns[i][first + f] = others->turns[i][f]; others->turns[i][f] = q; }
+        struct danced *all = &l->works[dancer][o].goes;
+        const struct changed_bones *others = &m->others[o];
+        for (int k = 0; k < others->count; k++) for (int f = 0; f < frames; f++) {
+            const struct changed_bone *c = &others->of[k];
+            struct on_parent *is = &danced_at(all, first + f)[c->bone], *kept = &c->rows[f];
+            if (c->place) { const struct vec p = is->place; is->place = kept->place; kept->place = p; }
+            if (c->turn) { const struct quat q = is->turn; is->turn = kept->turn; kept->turn = q; }
         }
-        falls_behind(l, &l->works[dancer][o], &m->asked.when.all);
+        danced_follow(all, first, frames);
     }
 }
 
@@ -244,11 +240,11 @@ static bool other_quat(struct quat a, struct quat b) { return fabs(a.x - b.x) + 
 /* Marks the frames in which what she does now is not what is kept in this line. */
 static void mark_others(const struct lines *l, int dancer, const struct made_line *m, bool *others)
 {
-    const int first = m->asked.when.all.first - l->hull.first;
-    for (int o = 0; o < outfits_of(l, dancer); o++) {
-        const struct moves *all = &l->works[dancer][o].goes, *is = &m->others[o];
-        for (int i = 0; i < is->bones; i++) for (int f = 0; f < is->frames; f++)
-            others[first + f] |= (is->places[i] && other_vec(all->places[i][first + f], is->places[i][f])) || (is->turns[i] && other_quat(all->turns[i][first + f], is->turns[i][f]));
+    const int first = m->asked.when.all.first - l->hull.first, frames = m->asked.when.all.last - m->asked.when.all.first + 1;
+    for (int o = 0; o < outfits_of(l, dancer); o++) for (int k = 0; k < m->others[o].count; k++) for (int f = 0; f < frames; f++) {
+        const struct changed_bone *c = &m->others[o].of[k];
+        const struct on_parent *goes = &danced_at(&l->works[dancer][o].goes, first + f)[c->bone], *is = &c->rows[f];
+        others[first + f] |= (c->place && other_vec(goes->place, is->place)) || (c->turn && other_quat(goes->turn, is->turn));
     }
 }
 
@@ -264,13 +260,13 @@ static bool went_by(const struct lines *l, const struct made_line *m, const bool
 static void begin_work(struct lines *l, int dancer, int outfit)
 {
     struct worked *w = &l->works[dancer][outfit];
-    struct moves *m = l->keeps ? &w->goes : &w->was;
     w->small_ones = small_learn(&w->body);
-    body_take(&w->body, l->hull.first - l->begins, l->hull.last - l->hull.first + 1, m);
-    if (!l->keeps) moves_copy(m, 0, m->frames, &w->goes);
+    w->soles = room_for(SIDES, sizeof *w->soles);
+    body_take(&w->body, l->hull.first - l->begins, l->hull.last - l->hull.first + 1, &w->goes);
+    if (!l->keeps) w->was = room_for(w->body.s.count, sizeof *w->was);
 }
 
-/* Whoever is worked on for the first time, and all their bones by one launch before the first line. In a program that stays open the block stays too, and only catches up. */
+/* Whoever is worked on for the first time, and where all their bones are by one launch before the first line. From then on each line that is carried out puts the frames that it changed there itself. */
 static void begin_all(struct lines *l)
 {
     const int dancers = l->text->dancer_count, frames = l->hull.last - l->hull.first + 1;
@@ -279,25 +275,36 @@ static void begin_all(struct lines *l)
     for (int i = 0; i < dancers; i++) {
         bool any = l->keeps || l->made_count[i] > 0;
         for (int k = 0; k < l->asked_count; k++) any |= is_for(&l->asked[k], i);
-        any_begins |= begins[i] = any && !l->works[i][0].goes.places;
+        any_begins |= begins[i] = any && !l->works[i][0].goes.hung;
     }
     if (!any_begins) return;
 #pragma omp parallel for schedule(dynamic, 1)
-    for (one = 0; one < dancers * OUTFITS; one++) if (begins[one / OUTFITS] && one % OUTFITS < outfits_of(l, one / OUTFITS)) begin_work(l, one / OUTFITS, one % OUTFITS);
+    for (one = -1; one < dancers * OUTFITS; one++) {
+        if (one < 0) card();                         /* to open it takes a tenth of a second, as long as all the others here: so it is done beside them */
+        else if (begins[one / OUTFITS] && one % OUTFITS < outfits_of(l, one / OUTFITS)) begin_work(l, one / OUTFITS, one % OUTFITS);
+    }
     for (one = 0; one < dancers * OUTFITS; one++) {
         struct worked *w = &l->works[one / OUTFITS][one % OUTFITS];
-        if (!w->goes.places) continue;
-        w->part = add_to_block(&l->block, &w->body.s, frames);
-        w->is_behind = room_for(frames, sizeof *w->is_behind);
+        if (w->goes.hung) w->part = block_add(&l->block, w->body.s.needed_count, w->body.s.on, true, frames);
     }
     block_room(&l->block, true);
     for (int i = 0; i < dancers; i++) for (int o = 0; o < OUTFITS; o++) {
         const struct worked *w = &l->works[i][o];
+        const struct skeleton *s = &w->body.s;
         int f;
 #pragma omp parallel for schedule(static)
-        for (f = 0; f < (w->is_behind ? frames : 0); f++) put_into_block(&w->body.s, &w->goes, f, l->block.hung + block_at(&l->block, w->part, f));
+        for (f = 0; f < (w->goes.hung ? frames : 0); f++) {    /* only what the body hangs on goes to the card, a tenth of all her bones */
+            struct on_parent *to = l->block.hung + block_at(&l->block, w->part, f);
+            for (int k = 0; k < s->needed_count; k++) to[k] = danced_at(&w->goes, f)[s->needed[k]];
+        }
     }
     block_work(&l->block);
+    for (one = 0; one < dancers * OUTFITS; one++) {
+        struct worked *w = &l->works[one / OUTFITS][one % OUTFITS];
+        if (!w->goes.hung) continue;
+        w->goes.is = l->block.is + block_at(&l->block, w->part, 0);
+        w->goes.round = l->block.round + block_at(&l->block, w->part, 0);
+    }
 }
 
 /* For each line the default outfit comes last: while another is worked on it is still as the line found it. known: what it found the last time, which goes over to what is made now; or nothing. */
@@ -315,7 +322,6 @@ static bool make_line(struct lines *l, int dancer, const struct asked *a, struct
 
 static void work_on(struct lines *l, int dancer)
 {
-    const int outfits = outfits_of(l, dancer);
     struct made_line *was = l->made[dancer], *now = room_for(max(l->asked_count, 1), sizeof *now);
     int had = l->made_count[dancer], count = 0, k = 0, same = 0, next;
     bool *others = l->others[dancer];
@@ -346,7 +352,7 @@ static void work_on(struct lines *l, int dancer)
         if (is_known) was[at].known = (struct known_ways){ 0 };
         if (!right) {
             if (l->failed_at[dancer] < 0) l->failed_at[dancer] = k;
-            if (l->keeps) for (int o = 0; o < outfits; o++) if (made.others[o].places) put_in(&l->works[dancer][o].goes, a->when.all.first - l->hull.first, &made.others[o], NULL), falls_behind(l, &l->works[dancer][o], &a->when.all);
+            if (l->keeps) change_over(l, dancer, &made);
         }
         if (is_known) { mark_others(l, dancer, &was[at], others); forget(l, &was[at]); }
         if (right) { if (l->keeps && !is_known) mark_others(l, dancer, &made, others); now[count++] = made; }    /* a new one: all that it does */
@@ -445,25 +451,26 @@ const char *lines_told(const struct lines *l, int asked, int dancer, int outfit)
 double lines_bend(const struct lines *l, int dancer, int outfit, int side, int frame)
 {
     const struct worked *w = &l->works[dancer][outfit];
-    const int foot = w->goes.turns ? w->body.s.is[on_side(FOOT, side)] : -1;
-    return foot >= 0 && w->goes.turns[foot] ? degrees_apart(w->goes.turns[foot][frame - l->hull.first], w->body.s.turn[foot]) : 0;
+    const int foot = w->goes.hung ? w->body.s.is[on_side(FOOT, side)] : -1;
+    return foot >= 0 && w->goes.turned[foot] ? degrees_apart(danced_at(&w->goes, frame - l->hull.first)[foot].turn, w->body.s.turn[foot]) : 0;
 }
 
 bool lines_store(const struct lines *l, int dancer, int outfit, struct tracks *tracks, char *why)
 {
     const struct worked *w = &l->works[dancer][outfit];
     const int first = l->hull.first - l->begins;
-    for (int i = 0; w->was.places && i < w->goes.bones; i++) for (int places = 0; places < 2; places++) {
+    for (int i = 0; w->was && i < w->body.s.count; i++) for (int places = 0; w->was[i] && places < 2; places++) {
         float *keys = NULL;
-        for (int f = 0; (places ? w->goes.places[i] != NULL : w->goes.turns[i] != NULL) && f < w->goes.frames; f++) {
-            if (places ? same_vec(w->was.places[i][f], w->goes.places[i][f]) : same_quat(w->was.turns[i][f], w->goes.turns[i][f])) continue;
+        for (int f = 0; (places ? w->goes.placed[i] : w->goes.turned[i]) && f < w->goes.frames; f++) {
+            const struct on_parent *is = &danced_at(&w->goes, f)[i], *was = &w->was[i][f];
+            if (places ? same_vec(was->place, is->place) : same_quat(was->turn, is->turn)) continue;
             if (!keys && !(keys = tracks_keys(tracks, i, places ? TRACK_POSITION : TRACK_TURN))) {
                 if (outfit > 0) break;               /* it comes from the dance of the default outfit, in which it is changed */
                 return refuse(why, "the dance has nothing to move %s by.", w->body.s.names[i]);
             }
             float *k = keys + (size_t)(first + f) * (places ? 3 : 4);
-            struct vec p = places ? w->goes.places[i][f] : (struct vec){ 0 };
-            struct quat t = places ? NO_TURN : near_to(w->goes.turns[i][f], (struct quat){ k[0], k[1], k[2], k[3] });
+            struct vec p = places ? is->place : (struct vec){ 0 };
+            struct quat t = places ? NO_TURN : near_to(is->turn, (struct quat){ k[0], k[1], k[2], k[3] });
             if (places) k[0] = (float)p.x, k[1] = (float)p.y, k[2] = (float)p.z;
             else k[0] = (float)t.x, k[1] = (float)t.y, k[2] = (float)t.z, k[3] = (float)t.w;
         }
@@ -471,32 +478,27 @@ bool lines_store(const struct lines *l, int dancer, int outfit, struct tracks *t
     return true;
 }
 
-bool lines_try(const struct lines *l, int dancer, const struct asked *those, int count, struct frames window, struct moves *goes, char *why)
+bool lines_try(const struct lines *l, int dancer, const struct asked *those, int count, struct frames window, struct danced *goes, char *why)
 {
     bool right = true;
     char *told = room_for(LINE_TOLD, 1);
     const int frames = window.last - window.first + 1;
-    struct block block = { 0 };                      /* several cores try at once, a few frames each: no launch */
-    bool *is_behind = room_for(frames, sizeof *is_behind);
-    add_to_block(&block, &l->works[dancer][0].body.s, frames);
-    block_room(&block, false);
-    memset(is_behind, true, frames);
-    moves_copy(&l->works[dancer][0].goes, window.first - l->hull.first, frames, goes);
+    danced_copy(goes, &l->works[dancer][0].goes, window.first - l->hull.first, frames);    /* several cores try at once, a few frames each: no launch */
+    danced_follow(goes, 0, frames);
     for (int k = 0; right && k < count; k++) {
         struct kept kept = { NULL, NULL };
-        const struct laid_on on = { goes, goes, window.first, &kept, NULL, NULL, &block, 0, is_behind };
+        const struct laid_on on = { goes, goes, window.first, &kept, NULL, NULL };
         double adds[SUDDEN_ENDS] = { 0 };
-        struct moves one;
+        struct danced was;
+        struct otherwise one;
         const struct asked *a = &those[k];
         if (a->when.all.first < window.first || a->when.all.last > window.last) { right = refuse(why, "frames %d to %d lie outside of %d to %d.", a->when.all.first, a->when.all.last, window.first, window.last); break; }
-        right = carry_out(l, dancer, 0, &on, a, &a->when, told, is_checked(a->kind) ? adds : NULL, &one, why);
+        right = carry_out(l, dancer, 0, &on, a, &a->when, told, is_checked(a->kind) ? adds : NULL, &was, &one, why);
         if (right && (adds[WHERE_IT_COMES] > 1 || adds[WHERE_IT_GOES] > 1)) right = refuse(why, "it comes or goes too fast: a joint would jump.");
-        if (right) put_in(goes, a->when.all.first - window.first, &one, NULL), memset(is_behind + a->when.all.first - window.first, true, a->when.all.last - a->when.all.first + 1);
-        moves_free(&one);
+        if (right) put_in(goes, a->when.all.first - window.first, &one, NULL);
+        other_end(&one);
         if (kept.made) kept.let_go(kept.made);
     }
     free(told);
-    free(is_behind);
-    block_end(&block);
     return right;
 }

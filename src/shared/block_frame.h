@@ -10,20 +10,28 @@
 struct on_parent { struct vec place; struct quat turn; struct vec size; };    /* how a bone is as its parent sees it */
 
 /* One dancer in one outfit and one dance. Frame by frame, and in each bone by bone, a parent before its children. */
-struct block_part { int bones, frames, parents, frame; long long first; };    /* where hers begin: among the parents of all parts, the frames of all, and the bones in all frames of all; parents of a part: -1 for none */
+struct block_part { int bones, frames, parents, frame; long long first; bool as_built; };    /* where hers begin: among the parents of all parts, the frames of all, and the bones in all frames of all; parents of a part: -1 for none; as_built: no bone of hers is made larger or smaller */
+
+/* One bone, once the one that it hangs on is worked out; on: which that is, or -1. Where nobody is made larger or smaller the turn carries the place, by the words of skeleton.c and so to their last bit: what steadies
+ * a way step by step makes millimetres out of a sixteenth digit. A size goes on to all that hangs on the bone, and that only a matrix can carry. */
+BOTH_WAYS void block_bone(const struct on_parent *h, int on, bool as_built, const union bone_matrix *is, const struct quat *round, union bone_matrix *to, struct quat *turned)
+{
+    if (on < 0) { bone_make(to, h->place, unit_quat(h->turn), h->size); *turned = h->turn; return; }
+    const struct quat goes = unit_quat(both(round[on], h->turn));
+    if (as_built) bone_make(to, plus(bone_is_at(&is[on]), turn_vec(round[on], h->place)), goes, h->size);
+    else {
+        union bone_matrix own;
+        bone_make(&own, h->place, unit_quat(h->turn), h->size);
+        bone_both(to, &is[on], &own);
+    }
+    *turned = goes;
+}
 
 BOTH_WAYS void block_follow(const struct block_part *p, const int *parents, const struct on_parent *hung, int f, union bone_matrix *is, struct quat *round)
 {
     const long long from = p->first + (long long)f * p->bones;
     const int *on = parents + p->parents;
-    for (int b = 0; b < p->bones; b++) {
-        const struct on_parent *h = &hung[from + b];
-        if (on[b] < 0) { bone_make(&is[from + b], h->place, unit_quat(h->turn), h->size); round[from + b] = h->turn; continue; }    /* as skeleton.c has it, to the last bit */
-        union bone_matrix own;
-        bone_make(&own, h->place, unit_quat(h->turn), h->size);
-        bone_both(&is[from + b], &is[from + on[b]], &own);
-        round[from + b] = unit_quat(both(round[from + on[b]], h->turn));
-    }
+    for (int b = 0; b < p->bones; b++) block_bone(&hung[from + b], on[b], p->as_built, is + from, round + from, &is[from + b], &round[from + b]);
 }
 
 /* ---- Two dances ---- */

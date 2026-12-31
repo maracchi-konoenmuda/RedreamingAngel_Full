@@ -47,7 +47,7 @@ static bool read_turn(struct change *c, struct posed *p, const char *words, int 
     int end = 0;
     if (!strcmp(words + strspn(words, " "), "audience")) {
         int bone = bone_of(&c->her->s, part, TURNS[part].count - 1), middle = (c->when.whole.first + c->when.whole.last) / 2 - c->when.all.first;
-        for (int f = 0; f < c->count; f++) { change_was_at(c, f, p); lines[f] = (struct vec){ 0, -body_faces(&c->her->s, p->round[bone], bone), 0 }; }
+        for (int f = 0; f < c->count; f++) { posed_of(p, c->was, f); lines[f] = (struct vec){ 0, -body_faces(&c->her->s, p->round[bone], bone), 0 }; }
         for (int f = middle + 1; f < c->count; f++) lines[f].y = lines[f - 1].y + same_round(lines[f].y - lines[f - 1].y);
         for (int f = middle - 1; f >= 0; f--) lines[f].y = lines[f + 1].y + same_round(lines[f].y - lines[f + 1].y);
         return true;
@@ -68,9 +68,9 @@ static bool read_turn(struct change *c, struct posed *p, const char *words, int 
     struct vec about = { 0 };
     for (int f = 0; right && f < c->count; f++) {
         about = (struct vec){ 0 };
-        if (part >= CHANGES_LEFT_HAND) { change_was_at(c, f, p); about = wrist_way(&c->her->s, p, part, word); }
+        if (part >= CHANGES_LEFT_HAND) { posed_of(p, c->was, f); about = wrist_way(&c->her->s, p, part, word); }
         if (long_is(about) > 0) { lines[f] = times(about, far / DEGREES); continue; }
-        if (by_a_pose) { if (!f || part >= CHANGES_LEFT_HAND) change_pose_at(c, c->when.key, p); } else change_was_at(c, f, p);
+        if (by_a_pose) { if (!f || part >= CHANGES_LEFT_HAND) change_pose_at(c, c->when.key, p); } else posed_of(p, c->was, f);
         about = change_way(c, p, word);
         lines[f] = times(about, far / DEGREES);
     }
@@ -95,11 +95,11 @@ static bool make_turn(struct change *c, const char *words, char *why)
         right = read_turn(c, &p, words, part, lines, why);
         for (int f = 0; right && f < c->count; f++) {
             struct quat by = turn_of(times(lines[f], 1.0 / TURNS[part].count));
-            if (is_as_it_was) change_was_at(c, f, &p); else posed_take(&p, c->to, f);
+            if (is_as_it_was) posed_of(&p, c->was, f); else other_pose(&p, c->to, f);
             if (goes_round) { body_put_place(&p, hips, plus(pivot, turn_vec(by, minus(p.at[hips], pivot)))); posed_follow(&p); }
             bool arm = part == CHANGES_LEFT_ARM || part == CHANGES_RIGHT_ARM;
             double lifted = arm ? change_arm_lifted(&p, part - CHANGES_LEFT_ARM) : 0;
-            for (int k = 0; k < TURNS[part].count; k++) { int bone = bone_of(s, part, k); body_turn(&p, bone, by); body_store(&p, bone, c->to, f); }
+            for (int k = 0; k < TURNS[part].count; k++) { int bone = bone_of(s, part, k); body_turn(&p, bone, by); other_store(&p, bone, c->to, f); }
             if (arm) { change_lift_shoulder(&p, part - CHANGES_LEFT_ARM, lifted); change_follow_arm(c, &p, part - CHANGES_LEFT_ARM, f); }
         }
         is_as_it_was = false;                        /* the next part goes on from this one */
@@ -109,4 +109,4 @@ static bool make_turn(struct change *c, const char *words, char *why)
     return right;
 }
 const struct kind KIND_TURN = { "turn", "how many degrees, up to 170, and about which axis: up, left or front of the stage, or own-up, own-left or own-front, up if it is not said; for a hand alone also back, palm, thumb, little, in or out; or: turn audience",
-                           AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_turn, .goes_by_a_pose = true, .takes_block = true };
+                           AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_turn, .goes_by_a_pose = true };

@@ -12,7 +12,7 @@ static void move_arm(struct change *c, struct posed *p, int side, struct vec by)
     static const double TOLD = 0.01;                 /* m */
     double lacks = 0;
     for (int f = 0; f < c->count; f++) {
-        change_was_at(c, f, p);
+        posed_of(p, c->was, f);
         struct vec to = plus(p->at[arm.end], by);
         const double lack = change_reach(p, side, to);
         if (f + c->when.all.first >= c->when.whole.first && f + c->when.all.first <= c->when.whole.last) lacks = fmax(lacks, lack);
@@ -30,10 +30,10 @@ static bool make_place(struct change *c, const char *words, char *why)
     posed_begin(&p, s);
     bool right = change_ways(c, words, &by, why), carried = change_asks(c, CHANGES_HIPS);
     if (right && !carried && (change_asks(c, CHANGES_CHEST) || change_asks(c, CHANGES_HEAD))) right = refuse(why, "a chest or a head cannot be moved by itself, as bones keep their length; turn it, or move the hips.");
-    for (int f = 0; right && carried && f < c->count && c->to->places[hips]; f++) {
-        change_was_at(c, f, &p);
+    for (int f = 0; right && carried && f < c->count && c->was->placed[hips]; f++) {
+        posed_of(&p, c->was, f);
         body_put_place(&p, hips, plus(p.at[hips], by));
-        c->to->places[hips][f] = p.place[hips];
+        other_rows(c->to, hips)[f].place = p.place[hips];
     }
     for (int side = 0; right && side < SIDES; side++) {
         if (change_asks(c, CHANGES_LEFT_LEG + side)) { struct vec *ankle = change_ankles(c, side); for (int f = 0; f < c->count; f++) ankle[f] = plus(ankle[f], by); }
@@ -43,4 +43,4 @@ static bool make_place(struct change *c, const char *words, char *why)
     return right;
 }
 const struct kind KIND_PLACE = { "place", "ways, and how many metres each: left, right, front, back, up or down on the stage as the audience sees it; own-left, own-right, own-front or own-back as she faces; "
-                                     "along her path or beside it; as in: place left 0.1 down 0.05", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_place, .moves_ends = true, .takes_block = true };
+                                     "along her path or beside it; as in: place left 0.1 down 0.05", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_place, .moves_ends = true };

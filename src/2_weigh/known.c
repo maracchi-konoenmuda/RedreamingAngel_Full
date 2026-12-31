@@ -361,7 +361,7 @@ void known_take(const struct dancing *dancers, int dancer_count, int frames, con
         for (i = 0; i < dancer_count * frames; i++) {
             const int her = i / frames;
             if (her != of) { if (of >= 0) posed_end(&p); posed_begin(&p, &dancers[her].body->s); of = her; }
-            posed_take(&p, dancers[her].moves, i % frames);
+            posed_anew(&p, dancers[her].moves, i % frames);
             figure_seen(dancers[her].body, &k->figures[her], &p, dancers[her].mark, k->given[i].place, k->given[i].turn);
         }
         if (of >= 0) posed_end(&p);

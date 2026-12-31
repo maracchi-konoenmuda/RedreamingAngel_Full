@@ -17,19 +17,19 @@ void on_stage_built(const struct at_work *w, int her, struct vec built[ALL_JOINT
     for (int j = 0; j < ALL_JOINTS; j++) built[j] = s->at[on_stage_bone(s, j)];
 }
 
-void on_stage_joints(const struct at_work *w, int her, const struct moves *m, int first, int count, struct vec *joints)
+void on_stage_joints(const struct at_work *w, int her, const struct danced *m, int first, int count, struct vec *joints)
 {
     const struct skeleton *s = &w->lines.works[her][0].body.s;
     struct posed p;
     posed_begin(&p, s);
     for (int f = 0; f < count; f++) {
-        posed_take(&p, m, first + f);
+        posed_anew(&p, m, first + f);
         for (int j = 0; j < ALL_JOINTS; j++) joints[(size_t)j * count + f] = plus(p.at[on_stage_bone(s, j)], on_stage_mark(w, her));
     }
     posed_end(&p);
 }
 
-void on_stage_face(const struct at_work *w, int her, const struct moves *m, int first, int count, struct vec *left, double *aside)
+void on_stage_face(const struct at_work *w, int her, const struct danced *m, int first, int count, struct vec *left, double *aside)
 {
     const struct skeleton *s = &w->lines.works[her][0].body.s;
     const int head = s->is[HEAD], eyes[SIDES] = { s->is[EYE], s->is[on_side(EYE, RIGHT)] };
@@ -38,7 +38,7 @@ void on_stage_face(const struct at_work *w, int her, const struct moves *m, int 
     posed_begin(&p, s);
     for (int f = 0; f < count; f++) {
         struct quat turned[SIDES];
-        posed_take(&p, m, first + f);
+        posed_anew(&p, m, first + f);
         for (int side = 0; side < SIDES; side++) turned[side] = both(p.round[eyes[side]], back(s->round[eyes[side]]));
         const struct face face = face_of(built_left, both(p.round[head], back(s->round[head])), turned);
         left[f] = face.left;

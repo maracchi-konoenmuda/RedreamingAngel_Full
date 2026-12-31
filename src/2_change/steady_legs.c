@@ -114,11 +114,11 @@ static double put_leg(struct posed *p, int side, struct vec ankle, struct quat f
 }
 
 /* What a frame of a foot's way needs of her, for one core at a time. */
-struct seen { struct posed was, p; struct quat *round; };
+struct seen { struct posed was, p; };
 static struct seen seen_begin(const struct ways *w)
 {
     const struct skeleton *s = &w->in_default.her->s;
-    struct seen see = { .round = room_for(s->count, sizeof *see.round) };
+    struct seen see;
     posed_begin(&see.was, s);
     posed_begin(&see.p, s);
     return see;
@@ -127,8 +127,8 @@ static void seen_end(struct seen *see)
 {
     posed_end(&see->was);
     posed_end(&see->p);
-    free(see->round);
 }
+static void see_frame(struct seen *see, const struct ways *w, int f) { posed_of(&see->was, &w->was, f); other_pose_followed(&see->p, &w->will, f); }
 
 /* How much of the turn of a foot has to go in this frame so that the leg gets no straighter than so long; see holds its pose. */
 static double too_much(const struct steady_legs *l, const struct seen *see, int side, int f, const double *as_it_was, const double *toes_as_were, double reaches_by)
@@ -158,9 +158,9 @@ static void hold_back(struct steady_legs *l, const struct ways *w, int side, con
         struct seen see = seen_begin(w);
 #pragma omp for schedule(static)
         for (f = 0; f < l->frames; f++) {
-            ways_pose(w, f, &see.was, &see.p, see.round);
+            see_frame(&see, w, f);
             hips[f] = see.p.at[hip];
-            reaches_by[f] = leg_may_reach(&see.was, side);
+            reaches_by[f] = leg_may_reach(&w->was, f, side);
             takes[f] = too_much(l, &see, side, f, as_it_was, toes_as_were, reaches_by[f]);
         }
         seen_end(&see);
@@ -175,7 +175,7 @@ static void hold_back(struct steady_legs *l, const struct ways *w, int side, con
         struct seen see = seen_begin(w);
 #pragma omp for schedule(static)
         for (f = 0; f < l->frames; f++) {
-            ways_pose(w, f, &see.was, &see.p, see.round);
+            see_frame(&see, w, f);
             l->ankle[side][f] = ankle_under(&l->in_default[side], &see.was, side, turn_at(l->foot[side], f), turn_at(l->toes[side], f));
             l->nearer[side][f] = limit(long_is(minus(hips[f], l->ankle[side][f])) - reaches_by[f], 0, SLACK);
         }
@@ -196,28 +196,17 @@ static void steady_foot(struct steady_legs *l, const struct ways *w, int side)
     const int foot = s->is[on_side(FOOT, side)], toe = s->is[on_side(TOE, side)];
     const size_t numbers = (size_t)l->frames * A_TURN;
     double *as_it_was = room_for(numbers, sizeof *as_it_was), *toes_as_were = room_for(numbers, sizeof *toes_as_were);
-    struct quat *turned = room_for(l->frames, sizeof *turned), *toes = room_for(l->frames, sizeof *toes);
-    int f;
     l->foot[side] = room_for(numbers, sizeof **l->foot);
     l->toes[side] = room_for(numbers, sizeof **l->toes);
     l->swing[side] = room_for(l->frames, sizeof **l->swing);
     l->ankle[side] = room_for(l->frames, sizeof **l->ankle);
     l->nearer[side] = room_for(l->frames, sizeof **l->nearer);
-#pragma omp parallel
-    {
-        struct seen see = seen_begin(w);
-#pragma omp for schedule(static)
-        for (f = 0; f < l->frames; f++) { ways_pose(w, f, &see.was, &see.p, see.round); turned[f] = see.was.round[foot]; toes[f] = see.was.round[toe]; }
-        seen_end(&see);
-    }
-    for (f = 0; f < l->frames; f++) { put_turn(as_it_was, f, turned[f]); put_turn(toes_as_were, f, toes[f]); }
+    for (int f = 0; f < l->frames; f++) { put_turn(as_it_was, f, danced_round(&w->was, f, foot)); put_turn(toes_as_were, f, danced_round(&w->was, f, toe)); }
     memcpy(l->foot[side], as_it_was, numbers * sizeof *as_it_was);
     memcpy(l->toes[side], toes_as_were, numbers * sizeof *toes_as_were);
     steady_turn(l->foot[side], l->frames, s->round[foot], l->degrees, known_of(l, side, 0));
     steady_turn(l->toes[side], l->frames, s->round[toe], l->degrees, known_of(l, side, WAYS_OF_A_FOOT));    /* by itself, so that toes that lie flat stay flat while the heel is steadied */
     hold_back(l, w, side, as_it_was, toes_as_were);
-    free(turned);
-    free(toes);
     free(as_it_was);
     free(toes_as_were);
 }
@@ -266,7 +255,7 @@ static void swings_of(const struct steady_legs *l, const struct ways *w, int sid
         struct seen see = seen_begin(w);
 #pragma omp for schedule(static)
         for (f = 0; f < l->frames; f++) {
-            ways_pose(w, f, &see.was, &see.p, see.round);
+            see_frame(&see, w, f);
             put_leg(&see.p, side, l->ankle[side][f], turn_at(l->foot[side], f), turn_at(l->toes[side], f), 0);
             points[f] = knee_side(&see.p, side, &lines[f]);
         }
@@ -318,13 +307,13 @@ void steady_legs_lay(struct steady_legs *l, const struct ways *w, struct change 
     double most_foot = 0, most_knee = 0, short_of = 0;
     if (share == 0) return;
     struct posed was, there, now;
-    struct quat *turns = room_for(s->count, sizeof *turns);
+    struct quat before[LIMB_JOINTS];
     posed_begin(&was, s);
     posed_begin(&there, &w->in_default.her->s);
     posed_begin(&now, s);
-    posed_take(&was, c->was, f);
-    change_pose_at(&w->in_default, c->when.all.first + f, &there);
-    posed_take(&now, c->was, f);
+    posed_of(&was, c->was, f);
+    posed_of(&there, &w->was, at);
+    posed_of(&now, c->was, f);
     for (int i = 0; i < s->count; i++) {             /* hips and trunk as far as they will have gone, as lay.c has it */
         if (!same_quat(p->turn[i], was.turn[i])) now.turn[i] = turn_by_share(was.turn[i], p->turn[i], share);
         if (!same_vec(p->place[i], was.place[i])) now.place[i] = mix_vecs(was.place[i], p->place[i], share);
@@ -337,20 +326,19 @@ void steady_legs_lay(struct steady_legs *l, const struct ways *w, struct change 
         const struct quat to = unit_quat(both(both(was.round[foot], back(there.round[there_foot])), turn_at(l->foot[side], at))), of_toes = unit_quat(both(both(was.round[toe], back(there.round[there_toe])), turn_at(l->toes[side], at)));
         const struct quat goes = turn_by_share(was.round[foot], near_to(to, was.round[foot]), share), toes = turn_by_share(was.round[toe], near_to(of_toes, was.round[toe]), share);
         const struct limb leg = limb_of(s, THIGH, side);
-        memcpy(turns, now.turn, s->count * sizeof *turns);
+        small_joints(c->small_ones, LEGS, side, &now, before);
         const struct vec ankle = nearer(ankle_under(&l->of_her[side], &was, side, goes, toes), now.at[leg.upper], share * l->nearer[side][at]);
         short_of = fmax(short_of, put_leg(&now, side, ankle, goes, toes, share * l->swing[side][at]));
         most_knee = fmax(most_knee, fabs(share * l->swing[side][at]));
         most_foot = fmax(most_foot, long_is(line_of(both(goes, back(was.round[foot])))));
-        small_follow(c->small_ones, LEGS, side, turns, &now);
-        for (int k = 0, bone; small_is_on(c->small_ones, LEGS, side, k, &bone); k++) body_store(&now, bone, c->to, f);
+        small_follow(c->small_ones, LEGS, side, before, &now);
+        for (int k = 0, bone; small_is_on(c->small_ones, LEGS, side, k, &bone); k++) other_store(&now, bone, c->to, f);
         const int bones[] = { leg.upper, leg.lower, leg.end, toe };
-        for (int k = 0; k < _countof(bones); k++) body_store(&now, bones[k], c->to, f);
+        for (int k = 0; k < _countof(bones); k++) other_store(&now, bones[k], c->to, f);
     }
     posed_end(&was);
     posed_end(&there);
     posed_end(&now);
-    free(turns);
 #pragma omp critical(legs_laid)                      /* several frames are laid at once */
     { l->most_foot = fmax(l->most_foot, most_foot); l->most_knee = fmax(l->most_knee, most_knee); l->short_of = fmax(l->short_of, short_of); }
 }

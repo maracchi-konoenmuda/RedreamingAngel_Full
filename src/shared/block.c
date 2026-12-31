@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-int block_add(struct block *b, int bones, const int *parents, int frames)
+int block_add(struct block *b, int bones, const int *parents, bool as_built, int frames)
 {
     const int nth = b->part_count;
     struct block_part *parts = room_for((size_t)nth + 1, sizeof *parts);
@@ -19,7 +19,7 @@ int block_add(struct block *b, int bones, const int *parents, int frames)
     if (nth) memcpy(parts, b->parts, nth * sizeof *parts);
     if (b->parent_count) memcpy(all, b->parents, b->parent_count * sizeof *all);
     memcpy(all + b->parent_count, parents, bones * sizeof *all);
-    parts[nth] = (struct block_part){ bones, frames, b->parent_count, b->frames, b->bones };
+    parts[nth] = (struct block_part){ bones, frames, b->parent_count, b->frames, b->bones, as_built };
     free(b->parts);
     free(b->parents);
     b->parts = parts;
@@ -97,11 +97,6 @@ static void work(struct block *b, struct frame_apart *apart)
 }
 void block_work(struct block *b) { work(b, NULL); }
 void block_apart(struct block *b, struct frame_apart *apart) { work(b, apart); }
-
-void block_again(struct block *b, int part, int first, int last)
-{
-    for (int f = first; f <= last; f++) block_follow(&b->parts[part], b->parents, b->hung, f, b->is, b->round);
-}
 
 void block_end(struct block *b)
 {

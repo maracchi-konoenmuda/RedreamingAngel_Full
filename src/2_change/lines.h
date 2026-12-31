@@ -5,6 +5,7 @@
  * Test:   tests/2_change/test_change.c */
 #pragma once
 #include "anew.h"
+#include "block.h"
 #include "calmest_way.h"
 #include "hands_file.h"
 #include "kinds.h"
@@ -14,13 +15,16 @@
 enum { LINE_TOLD = 1024 };                           /* letters that may be said of a change of one dancer */
 
 struct asked { struct change_text line; const struct kind *kind; struct when when; };    /* line: a copy, as the text may be read anew */
-struct made_line { struct asked asked; bool *looked; struct moves others[OUTFITS]; char (*told)[LINE_TOLD]; struct known_ways known; };    /* looked: of each frame that is worked on, whether it went by it; others: of the bones and frames that it changed, how they were before; while it is taken out: how they are with it */
+struct changed_bone { int bone; bool place, turn; struct on_parent *rows; };    /* place, turn: which of both goes otherwise */
+struct changed_bones { int count; struct changed_bone *of; };
+struct made_line { struct asked asked; bool *looked; struct changed_bones others[OUTFITS]; char (*told)[LINE_TOLD]; struct known_ways known; };    /* looked: of each frame that is worked on, whether it went by it; others: the bones that it changed, how they were before in its frames; while it is taken out: how they are with it */
 struct worked {                                      /* one dancer in one outfit */
     struct body body;
     struct small_bones *small_ones;
-    struct moves was, goes;                          /* was: only if nothing is kept */
+    struct sole *soles;                              /* as soon as a line asks for them */
+    struct danced goes;                              /* in all frames of hull, always followed; where her bones are in the room lies in the block */
+    struct on_parent **was;                          /* of each bone that a line has changed, its rows before any line did; NULL for all others, and if what each line made is kept */
     int part;                                        /* of the block */
-    bool *is_behind;                                 /* of each frame of goes, whether the block has it as it was before a line; NULL if she is not in the block */
     bool right, is_too_fast;
     int least[SUDDEN_ENDS];
     char why[REASON_ROOM];
@@ -61,6 +65,6 @@ double lines_bend(const struct lines *l, int dancer, int outfit, int side, int f
 bool lines_store(const struct lines *l, int dancer, int outfit, struct tracks *tracks, char why[REASON_ROOM]);
 
 /* How she would go in her default outfit if these came after all lines that were carried out; nothing of it is kept, and several cores may try at once.
- * window: which frames of the timeline goes is of: the lines have to lie in it, with some frames around them. goes: to be freed in any case. */
-bool lines_try(const struct lines *l, int dancer, const struct asked *those, int count, struct frames window, struct moves *goes, char why[REASON_ROOM]);
+ * window: which frames of the timeline goes is of: the lines have to lie in it, with some frames around them. goes: followed, and to be freed in any case. */
+bool lines_try(const struct lines *l, int dancer, const struct asked *those, int count, struct frames window, struct danced *goes, char why[REASON_ROOM]);
 bool lines_ask(const struct dance_text *text, const struct change_text *line, struct asked *a, char why[REASON_ROOM]);    /* what a line means; false if it means nothing */

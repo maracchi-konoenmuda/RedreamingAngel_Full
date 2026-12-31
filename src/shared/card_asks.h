@@ -16,7 +16,7 @@
 #include "sheet_asks.h"
 #include "soft_at.h"
 
-enum { CARD_ASKS_AS = 13 };
+enum { CARD_ASKS_AS = 14 };
 
 /* Of places in somebody's poses: whether they are in her, and which triangle of her surface is nearest (in_body.h). One pose after another; a body and its places
  * have as many points in each. The room is the library's own, from where the card fetches things fastest. */

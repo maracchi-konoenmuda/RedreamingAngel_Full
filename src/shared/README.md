@@ -62,6 +62,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `card.c`, `card_asks.h` | opens the library that asks the graphics card ([`src/card/`](../card/README.md)), or says why it goes on without; what can be asked |
 | `touch.h` | where the middle of a palm is, when a hand is where a line `reach` has it, and which way is out there |
 | `skeleton.c` | anybody's bones in doubles, by names that are the same for everybody |
+| `danced.c` | how somebody dances: all her bones in all frames in one piece, as a block has them, and where they are in the room |
 | `exact.h` | places and turns in doubles |
 | `keep.c` | writes a dance with a section that goes otherwise, and what lies beside it and names it: its record, or for a text that text; its faces go along |
 | `result.c` | which frames are asked for, the folder of its own that a result goes into, and the files beside the dance's own |
