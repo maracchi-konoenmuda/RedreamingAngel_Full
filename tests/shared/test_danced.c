@@ -53,6 +53,11 @@ int main(void)
     danced_store(&alone, TURNED - 1, &d, 0);
     check(!memcmp(&danced_at(&d, 0)[TURNED].place, &s.place[TURNED], sizeof(struct vec)) && !memcmp(&danced_at(&d, 0)[TURNED].turn, &alone.turn[TURNED], sizeof(struct quat)) &&
           !memcmp(&danced_at(&d, 0)[TURNED - 1].place, &alone.place[TURNED - 1], sizeof(struct vec)), "a pose is taken over only as far as the dance moves a bone");
+    struct danced like;
+    danced_begin_like(&like, &d, 2);
+    check(!memcmp(like.placed, d.placed, BONES * sizeof *d.placed) && !memcmp(like.turned, d.turned, BONES * sizeof *d.turned) && !memcmp(copy.placed, d.placed, BONES * sizeof *d.placed) && !memcmp(copy.turned, d.turned, BONES * sizeof *d.turned),
+          "a copy and a dance that is begun like another know which bones that one moves, or what is stored in them would be lost");
+    danced_free(&like);
     danced_free(&copy);
     danced_free(&d);
     printf("%d passed, %d failed\n", passed, failed);

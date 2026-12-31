@@ -27,12 +27,21 @@ void danced_begin(struct danced *d, const struct skeleton *s, int frames)
     for (int f = 1; f < frames; f++) memcpy(danced_at(d, f), d->hung, s->count * sizeof *d->hung);
 }
 
+static void mark_like(struct danced *d, const struct danced *other)
+{
+    memcpy(d->placed, other->placed, other->s->count * sizeof *d->placed);
+    memcpy(d->turned, other->turned, other->s->count * sizeof *d->turned);
+}
+void danced_begin_like(struct danced *d, const struct danced *other, int frames)
+{
+    danced_begin(d, other->s, frames);
+    mark_like(d, other);
+}
 void danced_copy(struct danced *to, const struct danced *from, int first, int frames)
 {
     *to = empty(from->s, frames);
+    mark_like(to, from);
     memcpy(to->hung, danced_at(from, first), (size_t)frames * from->s->count * sizeof *to->hung);
-    memcpy(to->placed, from->placed, from->s->count * sizeof *to->placed);
-    memcpy(to->turned, from->turned, from->s->count * sizeof *to->turned);
 }
 
 void danced_free(struct danced *d)

@@ -40,10 +40,8 @@ static void take_round(const struct body *there, int round, struct danced *all)
 {
     struct danced once;
     body_take(there, 0, round, &once);
-    danced_begin(all, &there->s, round + AROUND_IT);
+    danced_begin_like(all, &once, round + AROUND_IT);
     for (int f = 0; f < round + AROUND_IT; f++) memcpy(danced_at(all, f), danced_at(&once, (f - BEFORE_IT + round) % round), there->s.count * sizeof *once.hung);
-    memcpy(all->placed, once.placed, there->s.count * sizeof *once.placed);
-    memcpy(all->turned, once.turned, there->s.count * sizeof *once.turned);
     danced_free(&once);
 }
 

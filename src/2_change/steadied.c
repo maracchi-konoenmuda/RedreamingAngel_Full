@@ -39,10 +39,8 @@ static void take_was(struct ways *w)
     const size_t needed = c->her->s.needed_count;
     w->owns_was = first < max(begins, c->all_first) || first + w->frames > c->all_first + c->all->frames;
     if (w->owns_was) {
-        danced_begin(&w->was, &c->her->s, w->frames);
+        danced_begin_like(&w->was, c->all, w->frames);
         danced_follow(&w->was, 0, 1);                /* for its room */
-        memcpy(w->was.placed, c->all->placed, c->her->s.count * sizeof *w->was.placed);
-        memcpy(w->was.turned, c->all->turned, c->her->s.count * sizeof *w->was.turned);
     }
     else w->was = danced_part(c->all, first - c->all_first, w->frames);
     for (int f = 0; f < w->frames; f++) {

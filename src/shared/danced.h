@@ -18,6 +18,7 @@ struct danced {
 };
 
 void danced_begin(struct danced *d, const struct skeleton *s, int frames);    /* as she was built; nothing is given yet */
+void danced_begin_like(struct danced *d, const struct danced *other, int frames);    /* the same, but with the bones marked that the other dance gives a place or a turn; its rows are to be put in */
 void danced_copy(struct danced *to, const struct danced *from, int first, int frames);    /* some of its frames; without where they are in the room */
 void danced_free(struct danced *d);
 struct danced danced_part(const struct danced *d, int first, int frames);    /* the same memory, for some of its frames: it is not to be freed */
