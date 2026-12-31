@@ -86,6 +86,14 @@ Each begins with who, which part and when. Then comes what its kind is told, and
 
 What each means stands in [`src/2_change/`](../2_change/README.md). The words themselves are in `src/shared/dance_words.h` and the three files that it brings along. As it is C, a file may count and calculate. There may be six ways with a number each in one call, and twelve without.
 
+**What has a name** stands in the header beside the files, and a new one goes in there by hand:
+
+    static const struct dancer ELDREDA = { "Eldreda" };
+    MOVE(STEP_TO_THE_SIDE, "Step to the side");
+    SHAPE(FIST, "fist", four_fingers(80, 95), thumb(15, 40, 40, 65));
+
+The words in quotes are those of the text: a move is looked for there by its name, and what a program says of a line calls a shape so.
+
 **What is wrong, and who finds it.** The compiler refuses a wrong name, a wrong kind of thing in a place, a number that is missing, an option that the kind does not have, and a part that it has no use for, as a foot for anything but `roll`. What takes several parts together, or the dance itself, to know, such as a chest that is to be moved without its hips, a number beyond what a kind takes, a frame that is accepted, or a beat that a bar has not, is said when a program reads it or carries it out, with file and line.
 
 ## How it is compiled

@@ -207,7 +207,7 @@ static void written_as_code(void)
     read_file(HERE "dance.h", names);
     strcpy_s(said, sizeof said, names);
     static const char *const NAMES[] = {
-        "static const struct dancer C_9 = { \"C-9\" };", "static const struct written_move STEP_TO_THE_SIDE = { \"Step to the side\" };", "written_move UP_AND_ON_2 = { \"Up, and on 2\" };",
+        "static const struct dancer C_9 = { \"C-9\" };", "MOVE(STEP_TO_THE_SIDE, \"Step to the side\");", "MOVE(UP_AND_ON_2, \"Up, and on 2\");",
         "SHAPE(FIST, \"fist\", four_fingers(80, 95), thumb(15, 40, 40, 65));", "SHAPE(_2ND_ONE, \"2nd-one\", index_finger(-4, 0, 0.5), little_finger(20, 7.5), spread(3), thumb(1, 2, 3, 4));",
     };
     for (int i = 0; i < _countof(NAMES); i++) check(strstr(names, NAMES[i]) != NULL, NAMES[i]);
@@ -222,6 +222,11 @@ static void written_as_code(void)
         "fingers(ALL, LEFT_HAND, frames(100, 200), _2ND_ONE);", "bent(four_fingers(2, 10), index_finger(80, 95, 0), spread(-3), thumb(15, 40, 40, 65))", "left_at(WRIST), right_at(KNUCKLES), apart(OWN_RIGHT, 0.01, UP, 0.02), goes(3)", "clip(\"MC_Idle_Loop\"), elbows(3)", "clip_at(\"MC_Idle_Loop\", 80), elbows(2.5)",
         "2, hop(0.9), comes(14)", "sway(TILT, 0.3, CHEST_TURNS, 1.6, LEAN, -3)", "within(0.05, 0), level(), by(1)", "standing_in(STEP_TO_THE_SIDE), sideways(), goes(30)", "frames(120, 141), halfway(UP, 0.03, LEFT, 0.02)", "planted(ADA, LEFT_LEG, frames(100, 200), frame(162), comes(4));", "over(INNER, 35, TOES_OUT, 50, HEEL_UP, 10)",
         "roll(ADA, FEET,", "look(ADA, parts(CHEST, HEAD), frames(100, 200), C_9, face_beside(LEFT, 20, UP, 5), comes(12));", "done_in(DOWN_AGAIN), done_by(BEA), comes(40)", "take(ADA, BODY, frames(100, 200), done_by(C_9));", "elbow_hangs(-0.9, -0.42, 0.13), comes(7)", "table(\"18_x/tables/footwork-Ada.txt\")",
+        "place(ALL, LEGS, frames(100, 200), to(LEFT, 0.1));", "time(ALL, BODY, frames(100, 200), seen_in(frame(620)), comes_in(frame(626)));", "bend(ALL, HANDS, frames(100, 200), wrist(BACK, 65));", "palm(ADA, RIGHT_HAND, frames(100, 200), looks(UP), point(OWN_BACK));",
+        "steps(ALL, BODY, frames(100, 200), 1.1);", "arc(ALL, ARMS, frames(100, 200), 1.3);", "curve(ALL, ARMS, frames(100, 200), 0.2);", "hand(ALL, ARMS, frames(100, 200), clip_at(\"MC_Idle\", 0));", "read_fingers(ALL, HANDS, frames(100, 200), by(0.8));",
+        "meet(ADA, ARMS, frames(100, 200), left_at(IN_PALM), right_at(ON_BACK));", "life(ADA, BODY, frames(100, 200), clip(\"MC_Idle_Loop\"));", "bounce(ADA, HIPS, frames(100, 200), 1.6);", "soft_knees(ALL, LEGS, frames(100, 200), 4.5);", "counter(ALL, parts(HIPS, CHEST, HEAD, ARMS), frames(100, 200), sway(HIPS_TILT, 1.4, TILT, -0.5));",
+        "drag(ALL, HANDS, frames(100, 200), 10);", "steady(ALL, parts(HIPS, CHEST, HEAD, ARMS), frames(100, 200), within(0.01, 2));", "stand(ADA, BODY, frames(100, 200), clip(\"MC_Idle_Loop\"), standing_in(frames(10, 280)));", "step(ADA, LEFT_LEG, frames(100, 200), between(beat(33, 1), beat(33, 2.5)), halfway(BESIDE, 0.03));",
+        "held(ADA, RIGHT_ARM, frames(100, 200));", "look(ADA, HEAD, frames(100, 200), AS_BEFORE, by(0.4));", "poke(ADA, LEFT_ARM, frames(100, 200), spot(-0.0158, 0.0658, 0.0354), index_points(-0.33, -0.43, -0.84),", "through(ADA, LEFT_ARM, frames(100, 200), table(\"18_x/tables/arms-Ada-left.txt\"), goes(4));", "footwork(ADA, BODY, frames(100, 200), table(",
         "/* What the owner said: \"higher\", in 100 % of / * all * / cases; C:\\x */\n    turn(ADA,", "\n\n    /* done: change 100-200 Ada body turn 1 */", "/* Here stood the shapes FIST, _2ND_ONE: they are in dance.h. */",
     };
     for (int i = 0; i < _countof(HAS); i++) check(strstr(code, HAS[i]) != NULL, HAS[i]);
@@ -366,6 +371,9 @@ static void the_compiler_refuses(void)
         "through(ADA, LEFT_ARM, F, \"a\");", "footwork(ADA, HIPS, F, table(\"a\"));", "place(ADA, HEAD, F, to(LEFT, 1));", "place(ADA, HANDS, F, to(LEFT, 1));",
         "place(ADA, BODY, F, halfway(LEFT, 1));", "place(ADA, BODY, F, to(LEFT, 1), by(1), stays(KEY_POSE));", "turn(ADA, FEET, F, about(LEFT, 1));", "turn(ADA, HEAD, F, tilts(5));",
         "turn(ALL, HEAD, F, about(LEFT, 1), sideways());", "drag(ALL, ARMS, F, 10);",
+        /* a part that the kind has no use for: once for each kind that has none above */
+        "earlier(ADA, FEET, F, 3, at(frame(5)));", "moving_hold(ADA, FEET, STEP_TO_THE_SIDE, 12);", "time(ALL, FEET, F, seen_in(frame(5)), comes_in(frame(7)));", "palm(ALL, HEAD, F, looks(UP), point(LEFT));", "size(ALL, FEET, F, 0, stays(KEY_POSE));", "mirror(ALL, FEET, F);", "hand(ALL, HEAD, F, clip_at(\"X\", 5));",
+        "read_fingers(ALL, LEGS, F);", "life(ALL, FEET, F, clip(\"X\"));", "steady(ALL, FEET, F, within(0.05, 0));", "take(ADA, FEET, F, done_by(BEA));", "planted(ADA, LEGS, F, frame(3));",
     };
     compile_each(RIGHT, _countof(RIGHT), HERE "right");
     for (int i = 0; i < _countof(RIGHT); i++) check(!is_told("right", i, 5) && !is_told("right", i, 6), RIGHT[i]);
@@ -379,9 +387,9 @@ static void refused_when_read(void)
 {
     static const struct { const char *call, *says; } WRONG[] = {
         { "turn(ADA, HEAD, between(beat(3, 5), beat(9, 1)), about(LEFT, 5));", "has no such beat" }, { "turn(ADA, HEAD, between(beat(3, 1.25), beat(9, 1)), about(LEFT, 5));", "no whole tenth" }, { "turn(ADA, HEAD, frames(90, 90), about(LEFT, 5));", "over before it begins" },
-        { "turn(ADA, HEAD, ((struct written_move){ \"Fly away\" }), about(LEFT, 5));", "no move that is called so" }, { "turn(ADA, HEAD, F, about(LEFT, 5), by(7));", "by needs" }, { "turn(ADA, HEAD, F, about(LEFT, 5), ease(0, 5));", "comes and goes need" },
+        { "MOVE(AWAY, \"Fly away\"); turn(ADA, HEAD, AWAY, about(LEFT, 5));", "no move that is called so" }, { "turn(ADA, HEAD, F, about(LEFT, 5), by(7));", "by needs" }, { "turn(ADA, HEAD, F, about(LEFT, 5), ease(0, 5));", "comes and goes need" },
         { "turn(ADA, HEAD, F, about(LEFT, 5), path_round(frame(-4)));", "path_round and stays need" }, { "turn(((struct who){ \"Nobody\" }), HEAD, F, about(LEFT, 5));", "no dancer of this dance" }, { "turn(ADA, HEAD, frames(1, 90), about(LEFT, 5), by(2000000000));", "by needs" },
-        { "later(ADA, HEAD, F, 3, at(beat(3, 9)));", "has no such beat" }, { "take(ADA, BODY, F, done_in(((struct written_move){ \"Fly away\" })));", "no move that is called so" }, { "size(ADA, HEAD, F, 1.3, stays(beat(0, 1)));", "path_round and stays need" },
+        { "later(ADA, HEAD, F, 3, at(beat(3, 9)));", "has no such beat" }, { "MOVE(AWAY, \"Fly away\"); take(ADA, BODY, F, done_in(AWAY));", "no move that is called so" }, { "size(ADA, HEAD, F, 1.3, stays(beat(0, 1)));", "path_round and stays need" },
     };
     put_text(THE_TEXT, "change 100-200 Ada head turn 5\n");
     put_text(THE_TEXT_IN_CODE, "code build/tests/dance_code/" CODE ".c\n");
@@ -389,7 +397,7 @@ static void refused_when_read(void)
         char named[512];
         put_call(SOURCE, "dance.h", WRONG[i].call);
         check(compile(SOURCE, LIBRARY) == 0, WRONG[i].call);
-        sprintf_s(named, sizeof named, "line 5 of " CODE ".c: %s", WRONG[i].call);
+        sprintf_s(named, sizeof named, "line 5 of " CODE ".c: %s", strncmp(WRONG[i].call, "MOVE", 4) ? WRONG[i].call : strchr(WRONG[i].call, ';') + 2);
         named[strlen(named) - 1] = 0;                        /* the call itself, as it stands there, but for its ; */
         check(run(SAME) == 1 && strstr(said, named) && strstr(said, WRONG[i].says), WRONG[i].says);
     }

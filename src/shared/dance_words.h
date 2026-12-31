@@ -48,45 +48,47 @@ int _fltused;                                                    /* the compiler
 /* ---- Room for what is put together ----
  * It lies here and not on the stack: unoptimised, the compiler gives each call in a file a place of its own there, and a whole dance in one file would come to a megabyte. */
 
-enum { LETTERS = 1 << 17, WORDS = 1 << 15, WHENS = 1 << 12 };    /* 30 letters, 8 words and a stretch for each of the 4096 changes that a dance may have */
+enum { LETTERS = 1 << 17, WORDS = 1 << 16, WHENS = 1 << 14 };    /* 30 letters, 16 words and 4 moments or stretches for each of the 4096 changes that a dance may have */
 static char letters[LETTERS];
 static struct call_word words[WORDS];
 static struct call_when whens[WHENS];
 static int letters_used, words_used, whens_used, room_ended;
 
-static __inline struct call_words keep_words(int count, const struct call_word *those)
+/* Whatever is handed on is a pointer into this room: that keeps what the compiler has to make of a call small, and so a changed file is compiled soon. A list ends with one that says so. */
+static __inline const struct call_word *keep_words(const struct call_word *those)
 {
-    if (words_used + count > WORDS) { room_ended = 1; return (struct call_words){ 0, words }; }
-    struct call_word *kept = words + words_used;
-    for (int i = 0; i < count; i++) kept[i] = those[i];
-    words_used += count;
-    return (struct call_words){ count, kept };
+    const struct call_word *kept = words + words_used;
+    do {
+        if (words_used == WORDS) { room_ended = 1; words_used = 0; return 0; }
+        words[words_used++] = *those;
+    } while (!those++->ends);
+    return kept;
 }
-#define COUNT_OF(type_, ...) (sizeof((type_[]){ __VA_ARGS__ }) / sizeof(type_))
-#define WORDS_OF(...) keep_words(COUNT_OF(struct call_word, __VA_ARGS__), (struct call_word[]){ __VA_ARGS__ })
+#define NO_MORE { .ends = 1 }
+#define WORDS_OF(...) keep_words((struct call_word[]){ __VA_ARGS__, NO_MORE })
 #define NUMBER_OF(number_) { 0, (number_) }
-static __inline struct call_words number_told(double number) { return keep_words(1, (struct call_word[]){ NUMBER_OF(number) }); }
-static __inline struct call_words frames_told(int count) { return number_told(count); }
+static __inline const struct call_word *number_told(double number) { return WORDS_OF(NUMBER_OF(number)); }
+static __inline const struct call_word *frames_told(int count) { return number_told(count); }
 
-static __inline const struct call_when *keep_when(struct call_when when)
+static __inline const struct call_when *keep_when(struct call_moment first, struct call_moment last, int is_one)
 {
-    if (whens_used == WHENS) { room_ended = 1; return whens; }
-    whens[whens_used] = when;
+    if (whens_used == WHENS) { room_ended = 1; whens_used = 0; }
+    whens[whens_used] = (struct call_when){ 0, first, last, is_one };
     return &whens[whens_used++];
 }
 
 /* Several words as one, with a comma or a plus between them. */
-static __inline const char *join(int count, const char *const *those, char between)
+static __inline const char *join(const char *const *those, char between)
 {
     const char *all = letters + letters_used;
-    for (int i = 0; i < count; i++) for (const char *from = those[i]; ; from++) {
-        if (letters_used == LETTERS) { room_ended = 1; return ""; }
-        letters[letters_used++] = *from ? *from : i + 1 < count ? between : 0;
+    for (; *those; those++) for (const char *from = *those; ; from++) {
+        if (letters_used == LETTERS) { room_ended = 1; letters_used = 0; return ""; }
+        letters[letters_used++] = *from ? *from : those[1] ? between : 0;
         if (!*from) break;
     }
     return all;
 }
-#define JOINED(between_, ...) join(COUNT_OF(const char *, __VA_ARGS__), (const char *[]){ __VA_ARGS__ }, between_)
+#define JOINED(between_, ...) join((const char *[]){ __VA_ARGS__, 0 }, between_)
 
 /* ---- Who ---- */
 
@@ -132,24 +134,23 @@ static const struct foot LEFT_FOOT = { "left-foot" }, RIGHT_FOOT = { "right-foot
 
 /* ---- When ---- */
 
-struct moment { struct call_moment is; };
-struct stretch { struct call_moment first, last; };
-struct written_move { const char *name; };                       /* one is a constant, in the header with the names of the dancers */
-static __inline struct moment frame(int nth) { return (struct moment){ { nth, 0, 0 } }; }
-static __inline struct moment beat(int bar, double nth) { return (struct moment){ { 0, bar, nth } }; }
-static __inline struct stretch between(struct moment first, struct moment last) { return (struct stretch){ first.is, last.is }; }
-static __inline struct stretch frames(int first, int last) { return between(frame(first), frame(last)); }
-static __inline struct call_when when_moment(struct moment m) { return (struct call_when){ 0, m.is, m.is, 1 }; }
-static __inline struct call_when when_stretch(struct stretch s) { return (struct call_when){ 0, s.first, s.last, 0 }; }
-static __inline struct call_when when_move(struct written_move m) { return (struct call_when){ .move = m.name }; }
-#define WHEN(when_) _Generic((when_), struct stretch: when_stretch, struct written_move: when_move)(when_)
-#define MOMENTS(when_) _Generic((when_), struct moment: when_moment, struct stretch: when_stretch)(when_)
-#define ANY_TIME(when_) _Generic((when_), struct moment: when_moment, struct stretch: when_stretch, struct written_move: when_move)(when_)
-#define TIME_OF(when_) { 0, 0, keep_when(when_) }
+struct moment { const struct call_when *when; };
+struct stretch { const struct call_when *when; };
+struct written_move { const struct call_when *when; };
+static __inline struct moment frame(int nth) { const struct call_moment is = { nth }; return (struct moment){ keep_when(is, is, 1) }; }
+static __inline struct moment beat(int bar, double nth) { const struct call_moment is = { 0, bar, nth }; return (struct moment){ keep_when(is, is, 1) }; }
+static __inline struct stretch between(struct moment first, struct moment last) { return (struct stretch){ keep_when(first.when->first, last.when->first, 0) }; }
+static __inline struct stretch frames(int first, int last) { return (struct stretch){ keep_when((struct call_moment){ first }, (struct call_moment){ last }, 0) }; }
+/* A move that is written in the dance's text: MOVE(STEP_TO_THE_SIDE, "Step to the side"); */
+#define MOVE(constant_, name_) static const struct call_when constant_##_WHEN = { name_ }; static const struct written_move constant_ = { &constant_##_WHEN }
+#define WHEN(when_) ONE_OF(when_, when, struct stretch: 0, struct written_move: 0)
+#define MOMENTS(when_) ONE_OF(when_, when, struct moment: 0, struct stretch: 0)
+#define ANY_TIME(when_) ONE_OF(when_, when, struct moment: 0, struct stretch: 0, struct written_move: 0)
+#define TIME_OF(when_) { 0, 0, when_ }
 
 struct pose { enum call_goes_by by; };                           /* of a written move */
 static const struct pose KEY_POSE = { BY_THE_KEY_POSE }, POSE_BEFORE = { BY_THE_POSE_BEFORE };
-static __inline struct call_pose pose_moment(struct moment m) { return (struct call_pose){ BY_A_MOMENT, m.is }; }
+static __inline struct call_pose pose_moment(struct moment m) { return (struct call_pose){ BY_A_MOMENT, m.when->first }; }
 static __inline struct call_pose pose_itself(struct pose p) { return (struct call_pose){ p.by, { 0, 0, 0 } }; }
 #define POSE(where_) _Generic((where_), struct moment: pose_moment, struct pose: pose_itself)(where_)
 

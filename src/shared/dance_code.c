@@ -64,14 +64,14 @@ bool dance_code_built(const wchar_t *source, wchar_t library[MAX_PATH], char *wh
 struct taking { struct dance_text *text; const char *fault; };
 
 /* The words that a kind is told, one after another with a blank before each, as the text would have them. False if they are too long. */
-static bool put_words(const struct dance_text *t, const struct call_words *of, bool may_look, char *to, size_t room, const char **fault);
+static bool put_words(const struct dance_text *t, const struct call_word *of, bool may_look, char *to, size_t room, const char **fault);
 
 /* A shape of a hand that a call names has to be known by its name, as if a line "shape" said it. */
 static const char *take_shape(struct dance_text *t, const struct dance_call *call)
 {
     struct shape_text shape = { 0 };
     const char *fault = NULL;
-    if (strlen(call->shape) >= sizeof shape.name || !put_words(t, &call->shaped, false, shape.words, sizeof shape.words, &fault)) return "a shape of a hand is too long.";
+    if (strlen(call->shape) >= sizeof shape.name || !put_words(t, call->shaped, false, shape.words, sizeof shape.words, &fault)) return "a shape of a hand is too long.";
     strcpy_s(shape.name, sizeof shape.name, call->shape);
     memmove(shape.words, shape.words + 1, strlen(shape.words));    /* the blank */
     for (int i = 0; i < t->shape_count; i++) if (!strcmp(t->shapes[i].name, shape.name)) return strcmp(t->shapes[i].words, shape.words) ? "a shape of a hand has the name of another one." : NULL;
@@ -188,13 +188,13 @@ static const char *settle_when(const struct dance_text *t, const struct call_whe
     return NULL;
 }
 
-static bool put_words(const struct dance_text *t, const struct call_words *of, bool may_look, char *to, size_t room, const char **fault)
+static bool put_words(const struct dance_text *t, const struct call_word *of, bool may_look, char *to, size_t room, const char **fault)
 {
     char said[MOVE_ROOM + 2];
     struct frames frames;
     int which;
-    for (int i = 0; i < of->count; i++) {
-        const struct call_word *w = &of->words[i];
+    for (const struct call_word *w = of; w && !w->ends; w++) {
+        said[0] = 0;
         if (w->when) { if ((*fault = settle_when(t, w->when, &frames, &which, said, sizeof said)) != NULL) return false; }
         else if (!w->word) put_number(w->number, may_look, said);
         if (!add(to, room, " ") || !add(to, room, w->word ? w->word : said)) { *fault = TOO_LONG; return false; }
@@ -226,10 +226,10 @@ static const char *settle_options(const struct dance_text *t, const struct dance
 static const char *settle(const struct dance_text *t, const struct dance_call *call, bool may_look, struct change_text *c)
 {
     char who[CHANGE_ROOM], names[CHANGE_ROOM], options[CHANGE_ROOM];
-    const char *fault = settle_when(t, &call->when, &c->frames, &c->move, c->said, CHANGE_ROOM);
+    const char *fault = settle_when(t, call->when, &c->frames, &c->move, c->said, CHANGE_ROOM);
     if (!fault && c->move == NO_MOVE && c->frames.last <= c->frames.first) fault = "this change is over before it begins.";
     strcpy_s(c->kind, sizeof c->kind, call->kind);
-    for (int i = 0; !fault && i < MOST_TOLD; i++) put_words(t, &call->told[i], may_look, c->words, sizeof c->words, &fault);
+    for (int i = 0; !fault && i < MOST_TOLD; i++) put_words(t, call->told[i], may_look, c->words, sizeof c->words, &fault);
     if (fault || (fault = settle_options(t, call, may_look, c, options, sizeof options)) != NULL) return fault;
     if (strlen(call->who) >= sizeof who || strlen(call->parts) >= sizeof names) return TOO_LONG;
     strcpy_s(who, sizeof who, call->who);

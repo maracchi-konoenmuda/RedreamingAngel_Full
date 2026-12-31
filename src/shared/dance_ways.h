@@ -22,22 +22,22 @@ static const struct hand_way PALM = { "palm" }, THUMB = { "thumb" }, LITTLE = { 
 #define WAY_OF_STAGE(way_) ONE_OF(way_, word, STAGE_WAYS)
 
 /* So many degrees about an axis; below 0 the other way round. */
-struct turned { struct call_words turned; };
+struct turned { const struct call_word *turned; };
 #define about(way_, degrees_) ((struct turned){ WORDS_OF(NUMBER_OF(degrees_), { ONE_OF(way_, word, STAGE_WAYS, struct hand_way: 0) }) })
-static const struct call_word AUDIENCE_ITSELF[] = { { "audience" } };
-static const struct turned TO_AUDIENCE = { { 1, AUDIENCE_ITSELF } };
+static const struct call_word AUDIENCE_ITSELF[] = { { "audience" }, NO_MORE };
+static const struct turned TO_AUDIENCE = { AUDIENCE_ITSELF };
 #define tilts(table_) ((struct turned){ WORDS_OF({ "tilts" }, { "" table_ }) })    /* by the degrees that a table in the data folder says for each frame */
 
 /* So many metres one way, or several: to(FRONT, 0.25, DOWN, 0.04). */
-struct placed { struct call_words placed; };
+struct placed { const struct call_word *placed; };
 #define ONE_PLACED(way_, metres_) { ONE_OF(way_, word, STAGE_WAYS, struct path_way: 0) }, NUMBER_OF(metres_)
 #define WAYS_AND_METRES(...) WORDS_OF(EACH_TWO(ONE_PLACED, __VA_ARGS__))
 #define to(...) ((struct placed){ WAYS_AND_METRES(__VA_ARGS__) })
-struct off_the_way { struct call_words off_the_way; };
+struct off_the_way { const struct call_word *off_the_way; };
 #define halfway(...) ((struct off_the_way){ WAYS_AND_METRES(__VA_ARGS__) })    /* so far off the straight way a step is halfway */
 
 /* A hand on its forearm, in degrees: wrist(PALM, 20, THUMB, 10, IN, 30). */
-struct at_the_wrist { struct call_words at_the_wrist; };
+struct at_the_wrist { const struct call_word *at_the_wrist; };
 #define ONE_BENT(way_, degrees_) { ONE_OF(way_, word, struct back_way: 0, struct hand_way: 0) }, NUMBER_OF(degrees_)
 #define wrist(...) ((struct at_the_wrist){ WORDS_OF(EACH_TWO(ONE_BENT, __VA_ARGS__)) })
 
@@ -50,14 +50,14 @@ struct fingers_do { const char *fingers_do; };
 /* A foot over the ball that it stands on, in degrees: over(INNER, 35, TOES_OUT, 50, HEEL_UP, 10). */
 struct foot_way { const char *word; };
 static const struct foot_way INNER = { "inner" }, OUTER = { "outer" }, TOES_OUT = { "out" }, TOES_IN = { "in" }, HEEL_UP = { "heel" }, TOES_UP = { "toes" };
-struct rolled { struct call_words rolled; };
+struct rolled { const struct call_word *rolled; };
 #define ONE_ROLLED(way_, degrees_) { ONE_OF(way_, word, struct foot_way: 0) }, NUMBER_OF(degrees_)
 #define over(...) ((struct rolled){ WORDS_OF(EACH_TWO(ONE_ROLLED, __VA_ARGS__)) })
 
 /* How the chest answers the hips: sway(TILT, 0.3, CHEST_TURNS, 1.6, LEAN, -3). */
 struct sway_way { const char *word; };
 static const struct sway_way TILT = { "tilt" }, CHEST_TURNS = { "turn" }, LEAN = { "lean" }, HIPS_TILT = { "hips" };
-struct swayed { struct call_words swayed; };
+struct swayed { const struct call_word *swayed; };
 #define ONE_SWAYED(way_, much_) { ONE_OF(way_, word, struct sway_way: 0) }, NUMBER_OF(much_)
 #define sway(...) ((struct swayed){ WORDS_OF(EACH_TWO(ONE_SWAYED, __VA_ARGS__)) })
 
@@ -67,10 +67,10 @@ static const struct looked_at AUDIENCE = { "audience" }, HER_LEFT_HAND = { "left
 #define ONE_BESIDE(way_, degrees_) { ONE_OF(way_, word, struct way: 0) }, NUMBER_OF(degrees_)
 
 /* Three numbers, x y z: a spot in m, or a way. */
-struct a_spot { struct call_words a_spot; };
-struct index_way { struct call_words index_way; };
-struct thumb_way { struct call_words thumb_way; };
-struct elbow_way { struct call_words elbow_way; };
+struct a_spot { const struct call_word *a_spot; };
+struct index_way { const struct call_word *index_way; };
+struct thumb_way { const struct call_word *thumb_way; };
+struct elbow_way { const struct call_word *elbow_way; };
 #define spot(x_, y_, z_) ((struct a_spot){ WORDS_OF(NUMBER_OF(x_), NUMBER_OF(y_), NUMBER_OF(z_)) })
 #define index_points(x_, y_, z_) ((struct index_way){ WORDS_OF({ "index" }, NUMBER_OF(x_), NUMBER_OF(y_), NUMBER_OF(z_)) })
 #define thumb_points(x_, y_, z_) ((struct thumb_way){ WORDS_OF({ "thumb" }, NUMBER_OF(x_), NUMBER_OF(y_), NUMBER_OF(z_)) })
