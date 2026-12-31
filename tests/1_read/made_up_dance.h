@@ -1,5 +1,5 @@
-/* made_up_dance.h: a made-up dance in a folder of its own, build/read.exe called on it, and what it says.
- * In:     build/read.exe
+/* made_up_dance.h: a made-up dance in a folder of its own, build/tools/read.exe called on it, and what it says.
+ * In:     build/tools/read.exe
  * Out:    said: what it said; notes: which programs it called */
 #pragma once
 #include "made_up_models.h"
@@ -60,7 +60,7 @@ static int run_with(const char *fault, const char *options)
     char command[2048];
     SetEnvironmentVariableA("MADE_UP_FAULT", fault);
     DeleteFileW(at(L"notes.txt"));
-    sprintf_s(command, sizeof command, "\"build\\read.exe --data %ls\\data --dance %ls\\dance.txt %s >%ls\\said.txt 2>&1\"", HERE, HERE, options, HERE);
+    sprintf_s(command, sizeof command, "\"build\\tools\\read.exe --data %ls\\data --dance %ls\\dance.txt %s >%ls\\said.txt 2>&1\"", HERE, HERE, options, HERE);
     int code = system(command);
     said[read_file(L"said.txt", said, sizeof said - 1)] = 0;
     notes[read_file(L"notes.txt", notes, sizeof notes - 1)] = 0;

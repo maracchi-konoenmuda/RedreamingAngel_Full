@@ -1,5 +1,5 @@
 /* run_carry.h: carries the made-up section over, and reads what came out.
- * In:     build/carry.exe, options, and lines that a test adds to the dance's text
+ * In:     build/tools/carry.exe, options, and lines that a test adds to the dance's text
  * Out:    what it said; the files that came out; where every bone of a dancer is in any frame, in either outfit or in the movement as it is stored */
 #pragma once
 #include "made_up_dancing.h"
@@ -27,7 +27,7 @@ static const char *left_out = "";                            /* a word whose lin
 
 static void write_text(void)
 {
-    static char text[72 << 10];                              /* letters: a test may ask for as many changes as a text can hold */
+    static char text[288 << 10];                             /* letters: a test may ask for as many changes as a text can hold */
     static const char *const MARKS[THREE] = { "1 -0.85", "-1 -0.85", "0 0" };
     int at = sprintf_s(text, sizeof text,
                        "# What is said here stays as it is.\nname Made up\nsong 1_source/song.wav\nvideo 1_source/rehearsal.mp4\ntempo %s\nbeats 4\nfirst-bar 0.5\nbegins %s\n"
@@ -51,7 +51,7 @@ static int run_on(const char *dance, const char *before, const char *options, co
     char command[1024];
     sprintf_s(command, sizeof command, "\"for %%d in (%s %s.part) do @if exist " HERE_NARROW "\\out\\%%d rd /s /q " HERE_NARROW "\\out\\%%d\"", into, into);
     system(command);
-    sprintf_s(command, sizeof command, "\"%sbuild\\" PROGRAM ".exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", before, dance, into, options);
+    sprintf_s(command, sizeof command, "\"%sbuild\\tools\\" PROGRAM ".exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", before, dance, into, options);
     int code = system(command);
     FILE *file = fopen(HERE_NARROW "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;

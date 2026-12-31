@@ -6,8 +6,9 @@
 #include "limits.h"
 #include <stdlib.h>
 
-static bool gives_way(const struct dance_text *text)
+static bool gives_way(const struct scene *s)
 {
+    const struct dance_text *text = s->text;
     for (int i = 0; i < text->dancer_count; i++) if (text->dancers[i].chest_gives > 0) return true;
     return false;
 }
@@ -40,7 +41,13 @@ const struct check CHECKS[] = {
     { &HIPS_ELSEWHERE, look_for_height_of_hips },
     { &BODY_OFF_FEET, look_for_body_over_feet },
     { &LEGS_APART, look_for_legs_apart },
+    { &BOUNCE_KEPT, look_for_little_bounce },
+    { &HOP_MISSING, look_for_missing_hops },
+    { &FOOT_POINTS_MARKED, look_for_marked_feet, feet_are_marked },
+    { &FOOT_POINTS_BY_EYE, look_for_feet_by_eye, feet_told_by_eye },
     { &FACE_TURNED, look_for_faces_turned },
     { &EYES_ASIDE, look_for_eyes_aside },
+    { &CHIN_HIGH, look_for_high_chins },
+    { &HAND_QUICK, look_for_quick_hands },
 };
 const int CHECK_COUNT = _countof(CHECKS);

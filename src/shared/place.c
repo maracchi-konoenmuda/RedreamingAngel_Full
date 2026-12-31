@@ -1,5 +1,5 @@
 /* place.c: where the project's folders and the dance's text file lie, wherever a program is started from.
- * In:     where the program itself lies, which is build/
+ * In:     where the program itself lies, which is build/ or build/tools/
  * Out:    paths, or in plain words why there is none
  * Test:   tests/5_play/test_start.c */
 #include "place.h"
@@ -11,7 +11,9 @@ bool place_beside(const wchar_t *what, wchar_t path[MAX_PATH], char why[REASON_R
     DWORD length = GetModuleFileNameW(NULL, program, MAX_PATH);
     if (!length || length == MAX_PATH) return refuse(why, "The program's own path is too long.");
     *wcsrchr(program, L'\\') = 0;
-    _snwprintf_s(beside, _countof(beside), _TRUNCATE, L"%s\\..\\%s", program, what);
+    const wchar_t *folder = wcsrchr(program, L'\\');
+    const bool is_tool = folder && !_wcsicmp(folder + 1, L"tools");    /* the tools lie one folder deeper than the viewer */
+    _snwprintf_s(beside, _countof(beside), _TRUNCATE, L"%s\\..\\%s%s", program, is_tool ? L"..\\" : L"", what);
     length = GetFullPathNameW(beside, MAX_PATH, path, NULL);
     return (length && length < MAX_PATH) || refuse(why, "The path of %ls is too long.", what);
 }

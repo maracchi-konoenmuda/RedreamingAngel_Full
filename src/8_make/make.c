@@ -73,11 +73,11 @@ static void names_of(const struct dance_text *t, struct tied s, char *names, siz
     else sprintf_s(names, room, "%s to %s", t->sections[s.first].name, t->sections[s.last].name);
 }
 
-/* One step, with the options that its README lists. carried: where carry worked at last, which it says itself. */
+/* One step, with the options that its README lists. carried: where carry worked at last in each stretch, which it says itself. */
 static bool do_step(const struct dance_text *t, const struct step *s, struct frames *carried, bool is_last, char *why)
 {
     wchar_t options[2 * PATH_ROOM] = L"";
-    struct frames f = s->where_carried ? *carried : s->frames;
+    struct frames f = s->where_carried ? carried[s->stretch] : s->frames;
     if (s->earlier) wcscat_s(options, _countof(options), L" --earlier");
     else if (s->tool == CARRY) swprintf_s(options, _countof(options), L" --reading \"%s\"", work.reading);
     if (s->chest) wcscat_s(options, _countof(options), L" --chest");
@@ -95,7 +95,7 @@ static bool do_step(const struct dance_text *t, const struct step *s, struct fra
     if (s->tool != CARRY) return true;
     const struct frames over = said_frames(work.said);
     if (over.first > over.last) return refuse(why, "carry does not say which frames it carried over.");
-    *carried = s->goes_on ? (struct frames){ carried->first, over.last } : over;
+    carried[s->stretch] = s->goes_on ? (struct frames){ carried[s->stretch].first, over.last } : over;
     return true;
 }
 
@@ -120,7 +120,7 @@ static bool run(const struct words *w, char *why)
     static struct afresh afresh;
     wchar_t data[MAX_PATH], dance[MAX_PATH], into[PATH_ROOM];
     const struct dance_text *t;
-    struct frames made_anew[MOST_SECTIONS], carried = { 0, -1 };
+    struct frames made_anew[MOST_SECTIONS], carried[MOST_STRETCHES] = { 0 };
     struct tied sections = { 0 };
     bool all, right = true;
     int first, made = 0, kept = 0, readings = 0;
@@ -153,8 +153,11 @@ static bool run(const struct words *w, char *why)
     ULONGLONG began = GetTickCount64();
     for (int i = 0; i < plan.count && right; i++) {
         const struct step *s = &plan.steps[i];
-        if ((!i || s[-1].last_section < s->section) && plan.says[s->section][0]) printf("%s: this stays as it is:\n%s", t->sections[s->section].name, plan.says[s->section]);
-        right = do_step(t, s, &carried, i == plan.count - 1, why);
+        for (int k = 0; k <= s->last_section; k++) {        /* a step may be for a later one alone of those that are made together */
+            if (plan.says[k][0]) printf("%s: this stays as it is:\n%s", t->sections[k].name, plan.says[k]);
+            plan.says[k][0] = 0;
+        }
+        right = do_step(t, s, carried, i == plan.count - 1, why);
     }
     if (!right) return false;
     bool looked = true;

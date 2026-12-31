@@ -118,7 +118,7 @@ int main(void)
     check(runs(&p, x, y, -1, 0, RED), "from the front, x is a red line to the left");
     check(same_corner(&p, &moved), "they stay as they are while the camera moves or comes closer");
     check(!same_corner(&p, &turned), "they turn with the camera");
-    show("axes-tilted", data, "0 drag left -500 40\n0 picture tilted\n");
+    show("axes-tilted", data, "0 drag left -500 34\n0 picture tilted\n");
     struct picture tilted = open_picture("tilted");
     check(!specks(&tilted), "the ball's edge is clean, without light specks");
     check(same_corner(&turned, &little), "in a small window they are in the corner too, as large as before");

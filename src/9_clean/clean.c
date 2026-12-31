@@ -33,7 +33,7 @@ static bool take_words(int count, wchar_t **word, struct asked *asked)
         if (!wcscmp(word[i], L"--survey")) asked->survey = true;
         else if (!wcscmp(word[i], L"--ask")) asked->to_be_painted = true;
         else if (k < _countof(OPTIONS) && i + 1 < count) *OPTIONS[k].to = word[++i];
-        else { printf("It does not know what to do with \"%ls\".\nbuild\\clean.exe [--survey | --ask | --judge <folder>] [--into <folder>] [--look <file>] [--dance <file>] [--data <folder>]\n", word[i]); return false; }
+        else { printf("It does not know what to do with \"%ls\".\nbuild\\tools\\clean.exe [--survey | --ask | --judge <folder>] [--into <folder>] [--look <file>] [--dance <file>] [--data <folder>]\n", word[i]); return false; }
     }
     return true;
 }

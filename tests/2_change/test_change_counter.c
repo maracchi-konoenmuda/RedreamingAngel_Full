@@ -1,5 +1,5 @@
 /* test_change_counter.c: has a chest work against hips that sway, and hands drag behind their arms, and looks from outside whether they do, and nothing else.
- * In:     build/change.exe, and made-up dancers whose hips are made to sway first
+ * In:     build/tools/change.exe, and made-up dancers whose hips are made to sway first
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_counter"
 #include "made_up_moves.h"

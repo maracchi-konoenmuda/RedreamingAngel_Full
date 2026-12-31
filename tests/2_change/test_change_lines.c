@@ -1,5 +1,5 @@
 /* test_change_lines.c: the lines "change" of a dance's text: how they name frames, dancers and parts, what is said of a wrong one, and what the other steps do with them.
- * In:     build/change.exe, build/carry.exe and build/clear.exe, and made-up dancers
+ * In:     build/tools/change.exe, build/tools/carry.exe and build/tools/clear.exe, and made-up dancers
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_lines"
 #define MOST_POINTS 128
@@ -59,17 +59,17 @@ static void wrong_lines(void)
     for (int i = 0; i < _countof(WRONG); i++) check(refused(WRONG[i].line, WRONG[i].says) && strstr(said, "line 23"), WRONG[i].line);
 }
 
-/* A dance of three dancers has many: the first three sections of ReDreaming Angel alone asked for more than 256. */
+/* A dance of three dancers has many: the first six sections of ReDreaming Angel asked for more than 1024. */
 static void many_lines(void)
 {
-    enum { MOST = 1024, LETTERS = 64 };
+    enum { MOST = 4096, LETTERS = 64 };
     static const char ONE[] = "change 300-480 Eldreda head turn 0.01\n";
     static char lines[(MOST + 1) * LETTERS];
     size_t end = 0;
     for (int i = 0; i < MOST; i++) end += (size_t)sprintf_s(lines + end, sizeof lines - end, "%s", ONE);
-    check(come_to_the_same(lines, "change 300-480 Eldreda head turn 10.24\n"), "a dance may have 1024 changes, and every one of them counts");
+    check(come_to_the_same(lines, "change 300-480 Eldreda head turn 40.96\n"), "a dance may have 4096 changes, and every one of them counts");
     sprintf_s(lines + end, sizeof lines - end, "%s", ONE);
-    check(refused(lines, "1024 are the most"), "and one more is said to be too many");
+    check(refused(lines, "4096 are the most"), "and one more is said to be too many");
 }
 
 /* ---- What the other steps do with them ---- */
@@ -77,7 +77,7 @@ static void many_lines(void)
 static int run_program(const char *program, const char *dance, const char *options, const char *into)
 {
     char command[1024];
-    sprintf_s(command, sizeof command, "\"(if exist " HERE_NARROW "\\out\\%s rd /s /q " HERE_NARROW "\\out\\%s) & build\\%s.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", into, into, program, dance, into, options);
+    sprintf_s(command, sizeof command, "\"(if exist " HERE_NARROW "\\out\\%s rd /s /q " HERE_NARROW "\\out\\%s) & build\\tools\\%s.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", into, into, program, dance, into, options);
     int code = system(command);
     FILE *file = fopen(HERE_NARROW "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;

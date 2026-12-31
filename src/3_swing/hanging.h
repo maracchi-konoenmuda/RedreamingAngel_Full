@@ -1,5 +1,5 @@
 /* hanging.h: what hangs on a dancer in one outfit: each bone of it with its end, how it hangs as she stands, and what it keeps out of.
- * In:     her file, with the game's settings for what swings; the lines "hangs" and "hangs-too" of the dance's text
+ * In:     her file, with the game's settings for what swings; the lines "hangs", "hangs-too" and "kept-off" of the dance's text
  * Out:    the pieces, each after the one that it hangs on; and the spots by which they are kept out of her
  * Test:   tests/3_swing/test_hang.c */
 #pragma once
@@ -21,6 +21,8 @@ struct piece {
     int down;                                        /* how many are above it in all */
     bool goes_on;                                    /* it begins where the one above ends, and does not branch off */
     const struct hangs_text *how;
+    bool kept;                                       /* a line "kept-off" adds to what it is kept out of */
+    double shares;                                   /* 1/s; how fast it takes on the speed of what hangs beside it (together.h); 0: not at all */
     struct bodies bodies;
     struct vec place, tip;                           /* m; where it begins, as the parent sees it, and where it ends, as it sees that itself */
     struct quat stands, leans;                       /* how it is turned as she stands; and how its parent is then, on the stage */
@@ -41,20 +43,23 @@ struct piece {
 /* A spot on what hangs: between some ends, by a share of each; what is left of 1 goes to where the first of them begins. */
 enum { MOST_ENDS = 4 };
 struct spot_on { int of, count; struct end ends[MOST_ENDS]; double lowest, *deep, down; };    /* lowest: m, over the floor; deep: m, how deep it may be in each of its bodies; down: for a tight skirt how far down its strips, of 1 */
+struct side_by_side { int a, b; double far, counts; };    /* two pieces whose ends hang near each other; far: m, as she stands; counts: of 1, the more the nearer */
 struct beside { int a, b; };                         /* two pieces of neighbouring strips of a skirt, equally far down */
 
 struct hanging {
     const struct character *her;
-    int count, body_count, spot_count, tie_count;
+    int count, body_count, spot_count, tie_count, pair_count;
     struct piece *pieces;
     struct body *body;
     struct spot_on *spots;
     struct beside *ties;                             /* of a tight skirt */
+    struct side_by_side *pairs;                      /* of what goes together */
 };
 
 /* Only what her dance in this outfit moves by itself: what it borrows from the default outfit hangs as it does there. used: of each line "hangs", whether something hangs by it. */
 /* on_her: only the long hair that lies on her, or only all else. */
 bool hanging_begin(struct hanging *h, const struct character *her, struct tracks *dance, const struct dance_text *text, int dancer, bool on_her, bool *used, char why[REASON_ROOM]);
 void hanging_end(struct hanging *h);
+bool hanging_names(const struct character *her, const struct dance_text *text, int dancer, const char *settings);    /* whether anything of hers hangs by settings that are called so */
 
 struct vec piece_begins(const struct piece *p, const struct vec *at, const struct quat *round);    /* at, round: of each of her bones, on the stage */

@@ -1,11 +1,11 @@
 /* test_bearing.c: puts each fault of how she holds herself once into a made-up dance: the knee she stands on, hips that are too low, a body that is not over the feet, legs too far apart, a face
- *                 that looks another way, and eyes that stay aside.
- * In:     build/check.exe
+ *                 that looks another way, eyes that stay aside, and a chin that is too high.
+ * In:     build/tools/check.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #define FOLDER "build\\tests\\bearing"
 #include "run_check.h"
 
-static const char STANDS[] = "The knee she stands on", HEIGHT[] = "Hips higher or lower", OVER[] = "Hips and chest elsewhere over the feet", APART[] = "Legs further apart", LOOKS[] = "Faces turned", EYES[] = "Eyes that stay aside";
+static const char STANDS[] = "The knee she stands on", HEIGHT[] = "Hips higher or lower", OVER[] = "Hips and chest elsewhere over the feet", APART[] = "Legs further apart", LOOKS[] = "Faces turned", EYES[] = "Eyes that stay aside", CHIN[] = "Chins too high";
 enum { FROM = 320, UNTIL = 380 };                       /* frames of the dance, in the second section */
 
 static void begin(void)
@@ -145,6 +145,28 @@ static void eyes(void)
     write_dancers();
 }
 
+static void tips_back(int who, int first, int last, double degrees)
+{
+    for (int f = first; f <= last; f++) {
+        turned[who][HEAD_TURNS][f][0] = (float)-sin(degrees * 3.14159265358979 / 360);
+        turned[who][HEAD_TURNS][f][3] = (float)cos(degrees * 3.14159265358979 / 360);
+    }
+}
+static void chins(void)
+{
+    begin();
+    tips_back(ELDREDA, FROM, UNTIL, 38);
+    tips_back(LINDVERNE, FROM, UNTIL, 31);
+    tips_back(DRACAENE, FROM, FROM + 4, 50);
+    tips_back(DRACAENE, FROM + 20, FROM + 25, 40);
+    tips_back(DRACAENE, FROM + 40, UNTIL, -45);
+    check(look_at_it() == FAULTS && names("38.0 degrees", "Eldreda, tipped back; no line moves it", FROM, UNTIL, 0), "a head that is tipped back so far that a smile looks like a sneer is named");
+    check(!says("degrees", "Lindverne, tipped back", ""), "not one that is tipped back as far as in the accepted sections");
+    check(names("40.0 degrees", "Dracaene, tipped back; no line moves it", FROM + 20, FROM + 25, 0) && !says("50.0 degrees", "Dracaene", "") && !says("45.0 degrees", "Dracaene", ""), "nor a jerk of a moment, nor one that looks down");
+    more_text = "";
+    check(look("2") == FAULTS && names("38.0 degrees", "Eldreda, tipped back; no line moves it", FROM, UNTIL, 0), "and it needs no video");
+}
+
 int main(void)
 {
     make_folders();
@@ -152,12 +174,13 @@ int main(void)
     write_camera();
     write_outlines(0);
     begin();
-    check(look_at_it() == ALL_WELL && is_well(STANDS) && is_well(HEIGHT) && is_well(OVER) && is_well(APART) && is_well(LOOKS) && is_well(EYES), "where they hold themselves as their dancers do, all is well");
+    check(look_at_it() == ALL_WELL && is_well(STANDS) && is_well(HEIGHT) && is_well(OVER) && is_well(APART) && is_well(LOOKS) && is_well(EYES) && is_well(CHIN), "where they hold themselves as their dancers do, all is well");
     standing_knee();
     hips_and_chest();
     legs_apart();
     faces();
     eyes();
+    chins();
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;
 }

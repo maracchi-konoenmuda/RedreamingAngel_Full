@@ -1,4 +1,4 @@
-/* made_up_cloth.h: one who wears a made-up cloth, a text of what is to be mended, and runs of build\clean.exe on them.
+/* made_up_cloth.h: one who wears a made-up cloth, a text of what is to be mended, and runs of build\tools\clean.exe on them.
  * In:     HERE and FOLDER, the test's own folder below build\tests, as wide and as plain letters
  * Out:    the cloth before, pixel by pixel; what was said; and the cloth after
  * Test:   tests/9_clean/test_clean.c
@@ -132,7 +132,7 @@ static int clean(const char *look, const char *options)    /* what it ends with;
 {
     char command[1024];
     write_file(HERE, L"dance.look", look, strlen(look));
-    sprintf_s(command, sizeof command, "\"build\\clean.exe %s --dance " FOLDER "\\dance.txt --data " FOLDER " >" FOLDER "\\said.txt 2>&1\"", options);
+    sprintf_s(command, sizeof command, "\"build\\tools\\clean.exe %s --dance " FOLDER "\\dance.txt --data " FOLDER " >" FOLDER "\\said.txt 2>&1\"", options);
     const int code = system(command);
     FILE *file = fopen(FOLDER "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;

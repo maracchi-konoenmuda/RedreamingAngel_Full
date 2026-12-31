@@ -113,7 +113,7 @@ static bool run(const struct anew_words *words, bool also_accepted, char *why)
     if (!anew_open(&all, words, BEHIND, why)) return false;
     for (int i = 0; i < all.text->dancer_count; i++) for (int o = 0; o < all.dancers[i].outfits; o++) tracks_begin(&tracks[i][o], &all.dancers[i].dances[o], o + 1 < all.dancers[i].outfits ? &all.dancers[i].dances[o + 1] : NULL);
     bool had = false, *is_free = also_accepted ? NULL : free_frames(all.text, (int)all.dancers[0].dances[0].clip.frames);
-    lines_begin(&lines, all.text, all.dancers, all.begins, (struct frames){ all.of.first + all.begins, all.of.last + all.begins }, false);
+    lines_begin(&lines, all.text, all.data, all.dancers, all.begins, (struct frames){ all.of.first + all.begins, all.of.last + all.begins }, false);
     if (!lines_find(&lines, is_free, why)) return false;
     if (!before_find(all.text, all.data, (struct frames){ all.of.first + all.begins, all.of.last + all.begins }, BEFORE_CHANGES, &before, why)) return false;
     for (int k = 0; k < before.count; k++) had |= !before.of[k].is_there;

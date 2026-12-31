@@ -1,5 +1,5 @@
-/* test_clean.c: has build\clean.exe look for faults in a made-up cloth and mend it, and looks at the colors that come out; and at them on her, in the viewer.
- * In:     build/clean.exe, build/RedreamingAngel.exe
+/* test_clean.c: has build\tools\clean.exe look for faults in a made-up cloth and mend it, and looks at the colors that come out; and at them on her, in the viewer.
+ * In:     build/tools/clean.exe, build/RedreamingAngel.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #define HERE L"build\\tests\\clean"
 #define FOLDER "build\\tests\\clean"

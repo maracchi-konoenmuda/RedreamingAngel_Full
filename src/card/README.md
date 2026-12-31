@@ -5,7 +5,7 @@
 
 This is CUDA, NVIDIA's language for its cards ([ADR 0004](../../docs/adr/0004-cuda-for-very-many-questions.md)). What goes over the frames of a dance is asked for all of them at once ([ADR 0010](../../docs/adr/0010-all-frames-at-once-as-matrices.md)). `build.cmd` makes one library of it, `build\card.dll`, if NVIDIA's CUDA toolkit is there, and the tools open that the first time they have such questions. If there is no toolkit, no library, no card or no fitting driver, or if the card fails on the way, the tool says so in one line, `It goes on without the graphics card, in C: ...`, and does the same on all cores. The variable `WITHOUT_CARD` leaves the card out, whatever it is set to:
 
-    $env:WITHOUT_CARD = 1; .\build\clear.exe --chest "Intro"; $env:WITHOUT_CARD = $null
+    $env:WITHOUT_CARD = 1; .\build\tools\clear.exe --chest "Intro"; $env:WITHOUT_CARD = $null
 
 Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once, [`src/9_clean/`](../9_clean/README.md), which looks at every pixel of the clothes, [`src/9_sheet/`](../9_sheet/README.md), which cuts the figures out of what is drawn, and [`src/shared/soft_chest.c`](../shared/README.md), which has a chest give way to arms in all frames of a dance at once.
 

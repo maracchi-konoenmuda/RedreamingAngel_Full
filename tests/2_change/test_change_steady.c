@@ -1,5 +1,5 @@
 /* test_change_steady.c: has a dancer be steadied whose ways are full of small ripples that the test knows, and looks from outside whether these are gone, and nothing else is.
- * In:     build/change.exe, and made-up dancers who go to one side with a hop on the way back, and whose arms go up and down again, all of it with ripples; in between they hold their pose. Others whose arms alone ripple, who bounce, who stand on legs that are all but straight, and whose knees and feet ripple while they step, swing a knee, lift a heel, kick, hang their feet down and rock on their shoes
+ * In:     build/tools/change.exe, and made-up dancers who go to one side with a hop on the way back, and whose arms go up and down again, all of it with ripples; in between they hold their pose. Others whose arms alone ripple, who bounce, who stand on legs that are all but straight, and whose knees and feet ripple while they step, swing a knee, lift a heel, kick, hang their feet down and rock on their shoes
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_steady"
 #define SOLES_ASIDE_IN_MOONLIT 0.03                                  /* m; so a shoe that rocks stands on another edge there, and soles that were taken from the wrong outfit are seen */

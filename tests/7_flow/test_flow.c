@@ -1,5 +1,5 @@
 /* test_flow.c: has made-up dancers begin with every part of the body at a moment of its own, and sees whether the matrix says who leads, how she goes from key pose to key pose, and how late things swing.
- * In:     build/flow.exe
+ * In:     build/tools/flow.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #include "run_flow.h"
 

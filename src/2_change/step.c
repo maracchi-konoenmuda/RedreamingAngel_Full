@@ -8,6 +8,7 @@
 #include "kinds.h"
 #include "agreed.h"
 #include "memory.h"
+#include "table.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -112,3 +113,37 @@ static bool make_planted(struct change *c, const char *words, char *why)
     return true;
 }
 const struct kind KIND_PLANTED = { "planted", "one leg, left-leg or right-leg, and the frame in which its ball is where it is to stay, as in: left-leg planted 641", AT_KEY_POSE, SOFTLY, FEET_IN_TIME, make_planted };
+
+/* ---- footwork ---- */
+
+enum { WHERE = 9 };                                  /* hips, left foot, right foot: x y z each */
+
+static bool make_footwork(struct change *c, const char *words, char *why)
+{
+    const struct skeleton *s = &c->her->s;
+    if (!change_asks(c, CHANGES_HIPS) || !change_asks(c, CHANGES_LEFT_LEG) || !change_asks(c, CHANGES_RIGHT_LEG)) return refuse(why, "footwork needs %s", c->kind->needs);
+    int rows;
+    double *table = table_open(c, words, WHERE, &rows, why);
+    if (!table) return false;
+    double (*by)[WHERE] = room_for(c->count, sizeof *by);    /* 0 where the table says nothing, and at both ends, which stay */
+    for (int i = 0; i < rows; i++) {
+        const double *row = &table[i * (1 + WHERE)];
+        if (row[0] > c->when.all.first && row[0] < c->when.all.last) memcpy(by[(int)row[0] - c->when.all.first], row + 1, sizeof *by);
+    }
+    free(table);
+    struct vec *ankles[SIDES] = { change_ankles(c, LEFT), change_ankles(c, RIGHT) };
+    struct posed p;
+    const int hips = s->is[HIPS];
+    posed_begin(&p, s);
+    for (int f = 0; f < c->count; f++) {
+        for (int side = 0; side < SIDES; side++) ankles[side][f] = plus(ankles[side][f], vec_is(by[f][3 + 3 * side], by[f][4 + 3 * side], by[f][5 + 3 * side]));
+        if (!c->to->places[hips]) continue;
+        posed_take(&p, c->was, f);
+        body_put_place(&p, hips, plus(p.at[hips], vec_is(by[f][0], by[f][1], by[f][2])));
+        c->to->places[hips][f] = p.place[hips];
+    }
+    posed_end(&p);
+    free(by);
+    return true;
+}
+const struct kind KIND_FOOTWORK = { "footwork", "body or hips,legs, and a table in data/ with a row for each frame: the frame, and by how many m hips, left foot and right foot are elsewhere, x y z each", AT_KEY_POSE, BY_ITSELF, FEET_IN_TIME, make_footwork };

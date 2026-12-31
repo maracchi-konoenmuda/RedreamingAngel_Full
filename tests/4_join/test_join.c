@@ -1,5 +1,5 @@
 /* test_join.c: joins a made-up section whose hair, clothes and small bones begin and end elsewhere than what is around it, and looks at what comes out.
- * In:     build/join.exe; made-up dancers whose dance jumps where a test says
+ * In:     build/tools/join.exe; made-up dancers whose dance jumps where a test says
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #define OWN_FOLDER "join"
 #define PROGRAM "join"

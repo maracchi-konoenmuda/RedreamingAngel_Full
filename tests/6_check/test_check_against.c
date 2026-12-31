@@ -1,5 +1,5 @@
 /* test_check_against.c: holds a made-up dance against the one before it, and sees whether the check tells what is new, and only that.
- * In:     build/check.exe
+ * In:     build/tools/check.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #define FOLDER "build\\tests\\check_against"
 #include "run_check.h"

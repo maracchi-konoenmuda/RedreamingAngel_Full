@@ -1,6 +1,6 @@
 /* test_steadiness.c: puts each fault of how she gets from one place to the next once into a made-up dance: joints that tremble, a head and a hand that go to and fro, hips that brake; and
  *                    looks at which lines of the dance's text are named.
- * In:     build/check.exe
+ * In:     build/tools/check.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #define FOLDER "build\\tests\\steadiness"
 #include "run_check.h"

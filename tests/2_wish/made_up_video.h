@@ -1,5 +1,5 @@
 /* made_up_video.h: a reading of a video in which Eldreda's dancer goes by lines that wish.exe is not told.
- * In:     build/change.exe, build/weigh.exe; the made-up dance of made_up_moves.h; lines "change" for the dancer in the video
+ * In:     build/tools/change.exe, build/tools/weigh.exe; the made-up dance of made_up_moves.h; lines "change" for the dancer in the video
  * Out:    the reading, as large as the studio's floor has her
  * It comes behind made_up_moves.h and open_wish.h. */
 #pragma once
@@ -41,8 +41,8 @@ static void dance_in_video(const char *lines)                /* before wish.exe 
 {
     put_text(lines, "work.txt");
     forget("video");
-    check(run("build\\change.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\work.txt --into " HERE_NARROW "\\out\\one Two") == 0 &&
-          run("build\\weigh.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\out\\one\\work.txt --into " HERE_NARROW "\\out\\video Two") == 0, "the dancer in the video goes so");
+    check(run("build\\tools\\change.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\work.txt --into " HERE_NARROW "\\out\\one Two") == 0 &&
+          run("build\\tools\\weigh.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\out\\one\\work.txt --into " HERE_NARROW "\\out\\video Two") == 0, "the dancer in the video goes so");
     forget("one");
     film("video");
     put_text("", "work.txt");

@@ -1,7 +1,7 @@
 @echo off
-rem build.cmd: builds the viewer, the tools of the steps before it, the check, and the tests into build\.
+rem build.cmd: builds the viewer, the tools of the steps before it, the check, and the tests into build\. The viewer lies there itself, the tools in build\tools\, what only the compiler needs in build\obj\.
 rem In:     src, tests; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card
-rem Out:    build\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\separate.exe, build\dress.exe, build\camera.exe, build\read.exe, build\poses.exe, build\carry.exe, build\change.exe, build\weigh.exe, build\wish.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe, build\clean.exe, build\sheet.exe, build\tests\*.exe
+rem Out:    build\card.dll and build\tools\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\tools\separate.exe, build\tools\dress.exe, build\tools\camera.exe, build\tools\read.exe, build\tools\hands.exe, build\tools\poses.exe, build\tools\carry.exe, build\tools\change.exe, build\tools\weigh.exe, build\tools\wish.exe, build\tools\clear.exe, build\tools\swing.exe, build\tools\join.exe, build\tools\check.exe, build\tools\flow.exe, build\tools\make.exe, build\tools\clean.exe, build\tools\sheet.exe, build\tests\*.exe
 setlocal
 cd /d "%~dp0" || exit /b 1
 
@@ -19,15 +19,19 @@ call "%VS%\VC\Auxiliary\Build\vcvars64.bat" >nul || exit /b 1
 
 if not exist build\obj mkdir build\obj
 if not exist build\tests mkdir build\tests
+if not exist build\tools mkdir build\tools
 rem A test whose source is gone, or that cannot be built, must not run on.
 del /q build\tests\test_*.exe build\tests\run_all.exe 2>nul
 
 rem What asks the graphics card is a library of its own, in CUDA. Without NVIDIA's toolkit there is none, and the tools do the same in C, to the last digit but for a chest that gives way; an old one must not stay, as it would be of
 rem another version. -fmad=false: a product and a sum stay two steps, as in C, or the dance would be another one. The runtime is part of the library, so nothing has to lie beside it.
 rem Made ready for the owner's card (sm_120); for any other from the RTX 20s on the driver finishes it when it is first used.
-del /q build\card.dll 2>nul
-if exist build\card.dll (
-    echo build\card.dll cannot be replaced: a program that uses it is still running.
+del /q build\card.dll build\tools\card.dll 2>nul
+set "HELD="
+if exist build\card.dll set "HELD=1"
+if exist build\tools\card.dll set "HELD=1"
+if defined HELD (
+    echo card.dll in build\ or build\tools\ cannot be replaced: a program that uses it is still running.
     exit /b 1
 )
 set "NVCC="
@@ -36,12 +40,16 @@ if not defined NVCC for /f "delims=" %%i in ('where nvcc.exe 2^>nul') do if not 
 set CARD=-shared -std=c++17 -O3 -fmad=false -Werror all-warnings -cudart static -gencode arch=compute_75,code=sm_120 -gencode arch=compute_75,code=compute_75 -Isrc\shared -Isrc\card -Xcompiler "/utf-8 /O2 /MT /W3"
 if not defined NVCC echo Without NVIDIA's CUDA toolkit build\card.dll is not built: the tools work without the graphics card, and take longer.
 if not defined NVCC goto card_ready
-"%NVCC%" %CARD% -o build\card.dll src\card\library.cu src\card\groups.cu src\card\in_body.cu src\card\hair.cu src\card\weighing.cu src\card\painting.cu src\card\chest.cu src\card\drawing.cu src\card\light.cu && goto card_ready
+"%NVCC%" %CARD% -Xlinker /IMPLIB:build\obj\card.lib -o build\card.dll src\card\library.cu src\card\groups.cu src\card\in_body.cu src\card\hair.cu src\card\weighing.cu src\card\painting.cu src\card\chest.cu src\card\drawing.cu src\card\light.cu && goto card_built
 rem Is it our code, or can this toolkit build nothing at all, as it is older than 13.3 or does not go with this Visual Studio? An empty file tells.
 del /q build\card.dll 2>nul
 type nul >build\obj\nothing.cu
 "%NVCC%" %CARD% -o build\obj\nothing.dll build\obj\nothing.cu >nul 2>&1 && exit /b 1
 echo This CUDA toolkit cannot build build\card.dll: the tools work without the graphics card, and take longer. It was made with toolkit 13.3.
+goto card_ready
+:card_built
+rem Each program looks for it only beside itself: the viewer in build\, the tools in build\tools\.
+copy /y build\card.dll build\tools\card.dll >nul || exit /b 1
 :card_ready
 
 rem Shaders become headers, so that the program is one file. Each: its file, vs or ps, and its name without that.
@@ -66,76 +74,79 @@ for %%s in (
 set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
 rem After a jump the review room works on several cores too: what swings is then worked out anew.
 cl %FLAGS% /openmp /Ibuild\obj /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib windowscodecs.lib ^
+   /link /INCREMENTAL:NO /PDB:build\obj\RedreamingAngel.exe.pdb /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib windowscodecs.lib ^
    mfplat.lib mfreadwrite.lib mfuuid.lib strmiids.lib || exit /b 1
 
-cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\separate.pdb /Febuild\separate.exe src\0_separate\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\separate.pdb /Febuild\tools\separate.exe src\0_separate\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\separate.exe.pdb || exit /b 1
 
-cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\dress.pdb /Febuild\dress.exe src\0_dress\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\dress.pdb /Febuild\tools\dress.exe src\0_dress\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\dress.exe.pdb || exit /b 1
 
 rem Measuring how the camera moved looks for many spots in many pictures, and so works on all cores.
-cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\camera.pdb /Febuild\camera.exe src\1_camera\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\camera.pdb /Febuild\tools\camera.exe src\1_camera\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\camera.exe.pdb || exit /b 1
 
-cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\read.pdb /Febuild\read.exe src\1_read\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\read.pdb /Febuild\tools\read.exe src\1_read\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\read.exe.pdb || exit /b 1
+
+cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\hands.pdb /Febuild\tools\hands.exe src\1_hands\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\hands.exe.pdb || exit /b 1
 
 rem Enlarging the pictures of the poses goes over many pixels.
-cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\poses.pdb /Febuild\poses.exe src\1_poses\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO shell32.lib || exit /b 1
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\poses.pdb /Febuild\tools\poses.exe src\1_poses\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\poses.exe.pdb shell32.lib || exit /b 1
 
 rem Carrying over, changing, giving weight, clearing, swinging, joining, the check and the measuring of the moves work on all cores, by OpenMP.
-cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\carry.pdb /Febuild\carry.exe src\2_carry\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\carry.pdb /Febuild\tools\carry.exe src\2_carry\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\carry.exe.pdb || exit /b 1
 
-cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\change.pdb /Febuild\change.exe src\2_change\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\change.pdb /Febuild\tools\change.exe src\2_change\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\change.exe.pdb || exit /b 1
 
 rem Whoever gives weight sees the dancers as the changes do.
-cl %FLAGS% /openmp /Isrc\shared /Isrc\2_change /Fobuild\obj\ /Fdbuild\obj\weigh.pdb /Febuild\weigh.exe src\2_weigh\*.c src\2_change\body.c src\2_change\small_bones.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /openmp /Isrc\shared /Isrc\2_change /Fobuild\obj\ /Fdbuild\obj\weigh.pdb /Febuild\tools\weigh.exe src\2_weigh\*.c src\2_change\body.c src\2_change\small_bones.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\weigh.exe.pdb || exit /b 1
 
 rem Whoever stays open for wishes carries out the changes and gives weight by the same code; two files are the commands of these and stay out.
 set "WISHES="
 for %%f in (src\2_change\*.c src\2_weigh\*.c) do if not "%%~nxf"=="change.c" if not "%%~nxf"=="weigh.c" call set "WISHES=%%WISHES%% %%f"
 rem It also asks the check about the joints that it has worked out itself, so of the check it takes all but what opens and measures dances.
 set "ASKED="
-for %%f in (all_held by_bearing by_herself by_steadiness compared face found held_against laid moved_by reading scene_ask stands stretches) do call set "ASKED=%%ASKED%% src\6_check\%%f.c"
-cl %FLAGS% /openmp /Isrc\shared /Isrc\2_change /Isrc\2_weigh /Fobuild\obj\ /Fdbuild\obj\wish.pdb /Febuild\wish.exe src\2_wish\*.c %WISHES% %ASKED% src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+for %%f in (all_held by_bearing by_bounce by_herself by_hops by_steadiness compared face found held_against laid moved_by reading scene_ask stands stretches) do call set "ASKED=%%ASKED%% src\6_check\%%f.c"
+cl %FLAGS% /openmp /Isrc\shared /Isrc\2_change /Isrc\2_weigh /Fobuild\obj\ /Fdbuild\obj\wish.pdb /Febuild\tools\wish.exe src\2_wish\*.c %WISHES% %ASKED% src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\wish.exe.pdb || exit /b 1
 
-cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\clear.pdb /Febuild\clear.exe src\3_clear\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\clear.pdb /Febuild\tools\clear.exe src\3_clear\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\clear.exe.pdb || exit /b 1
 
-cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\swing.pdb /Febuild\swing.exe src\3_swing\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\swing.pdb /Febuild\tools\swing.exe src\3_swing\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\swing.exe.pdb || exit /b 1
 
-cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\join.pdb /Febuild\join.exe src\4_join\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\join.pdb /Febuild\tools\join.exe src\4_join\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\join.exe.pdb || exit /b 1
 
-cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\check.pdb /Febuild\check.exe src\6_check\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\check.pdb /Febuild\tools\check.exe src\6_check\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\check.exe.pdb || exit /b 1
 
-cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\flow.pdb /Febuild\flow.exe src\7_flow\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\flow.pdb /Febuild\tools\flow.exe src\7_flow\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\flow.exe.pdb || exit /b 1
 
-cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\make.pdb /Febuild\make.exe src\8_make\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\make.pdb /Febuild\tools\make.exe src\8_make\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\make.exe.pdb || exit /b 1
 
 rem Cleaning the clothes' colors goes over some 60 million pixels on all cores where there is no card.
-cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\clean.pdb /Febuild\clean.exe src\9_clean\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\clean.pdb /Febuild\tools\clean.exe src\9_clean\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\clean.exe.pdb || exit /b 1
 
-cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\sheet.pdb /Febuild\sheet.exe src\9_sheet\*.c src\shared\*.c ^
-   /link /INCREMENTAL:NO || exit /b 1
+cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\sheet.pdb /Febuild\tools\sheet.exe src\9_sheet\*.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\sheet.exe.pdb || exit /b 1
 
 rem The tests are compiled side by side. What the compiler says of one lies in build\obj\<test>.said, which goes once
 rem that test is built: those that are left failed. findstr ends when the last compiler has let go of the pipe.
 rem Two tests of one name would be built into one file, and one of them would never run.
 del /q build\obj\*.said 2>nul
-set "SOURCES=tests\0_separate\test_*.c tests\0_dress\test_*.c tests\1_camera\test_*.c tests\1_read\test_*.c tests\1_poses\test_*.c tests\2_carry\test_*.c tests\2_change\test_*.c tests\2_weigh\test_*.c tests\2_wish\test_*.c tests\3_clear\test_*.c tests\3_swing\test_*.c tests\4_join\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\7_flow\test_*.c tests\8_make\test_*.c tests\shared\test_*.c tests\run_all.c tests\9_clean\test_*.c tests\9_sheet\test_*.c"
+set "SOURCES=tests\0_separate\test_*.c tests\0_dress\test_*.c tests\1_camera\test_*.c tests\1_read\test_*.c tests\1_hands\test_*.c tests\1_poses\test_*.c tests\2_carry\test_*.c tests\2_change\test_*.c tests\2_weigh\test_*.c tests\2_wish\test_*.c tests\3_clear\test_*.c tests\3_swing\test_*.c tests\4_join\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\7_flow\test_*.c tests\8_make\test_*.c tests\shared\test_*.c tests\run_all.c tests\9_clean\test_*.c tests\9_sheet\test_*.c"
 for %%t in (%SOURCES%) do if exist build\obj\%%~nt.said (echo Two tests are called %%~nt, and only one of them would be run.& exit /b 1) else echo %%t was not compiled>build\obj\%%~nt.said
 (for %%t in (%SOURCES%) do @start "" /b cmd /c "cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO >build\obj\%%~nt.said 2>&1 && del build\obj\%%~nt.said") | findstr "^"
 if exist build\obj\*.said (
@@ -143,5 +154,5 @@ if exist build\obj\*.said (
     echo The tests named here could not be built.
     exit /b 1
 )
-echo Built build\RedreamingAngel.exe, build\separate.exe, build\dress.exe, build\camera.exe, build\read.exe, build\poses.exe, build\carry.exe, build\change.exe, build\weigh.exe, build\wish.exe, build\clear.exe, build\swing.exe, build\join.exe, build\check.exe, build\flow.exe, build\make.exe, build\clean.exe and build\sheet.exe
+echo Built build\RedreamingAngel.exe, build\tools\separate.exe, build\tools\dress.exe, build\tools\camera.exe, build\tools\read.exe, build\tools\hands.exe, build\tools\poses.exe, build\tools\carry.exe, build\tools\change.exe, build\tools\weigh.exe, build\tools\wish.exe, build\tools\clear.exe, build\tools\swing.exe, build\tools\join.exe, build\tools\check.exe, build\tools\flow.exe, build\tools\make.exe, build\tools\clean.exe and build\tools\sheet.exe
 exit /b 0

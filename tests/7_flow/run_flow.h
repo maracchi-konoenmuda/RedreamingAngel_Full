@@ -1,5 +1,5 @@
 /* run_flow.h: runs the measuring of the moves on a made-up dance, and finds in what came out what a test asks for.
- * In:     build/flow.exe and its options
+ * In:     build/tools/flow.exe and its options
  * Out:    what it ended with, what it said, and single values of the matrix that it wrote */
 #pragma once
 #include "made_up_moves.h"
@@ -24,7 +24,7 @@ static int run_flow(const char *before, const char *options)
 {
     char command[1024];
     DeleteFileA(HERE_NARROW "\\matrix.tsv");
-    sprintf_s(command, sizeof command, "\"%sbuild\\flow.exe %s >" HERE_NARROW "\\said.txt 2>&1\"", before, options);
+    sprintf_s(command, sizeof command, "\"%sbuild\\tools\\flow.exe %s >" HERE_NARROW "\\said.txt 2>&1\"", before, options);
     int code = system(command);
     read_into(said, sizeof said, HERE_NARROW "\\said.txt");
     read_into(written, sizeof written, HERE_NARROW "\\matrix.tsv");

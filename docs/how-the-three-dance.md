@@ -14,16 +14,21 @@ A new word of the owner's goes in here in the same commit as the change it asked
 
 - They change places, so "the middle dancer" is whoever stands there in that frame: Eldreda's at 2350, Lindverne's at 2486. Say whom you took.
 - **Dracaene leads.** The other two often present her or frame her.
-- Lindverne's shoes are black under wide black hems. Brighten and enlarge the picture and go by the grey rim of the sole; the reading's ankle lies inside the trousers.
+- Lindverne's shoes are black under wide black hems. Brighten and enlarge the picture and go by the grey rim of the sole; the ankle of the body estimate lies inside the trousers.
 - A lean outwards at the side of the stage comes from the video's camera. Ours stand upright there.
 
 ## The body
 
 - They are seasoned dancers with precise control: from one place to the next everything goes in one smooth curve, may recoil a little on arriving, and then holds tight.
 - Tight is alive: breath, blinks and a changing face go on in every hold, and hair flows as in the game's own idle clips.
+- **Never at one pace.** Each move gathers, goes fast in the middle, lands and settles; hips and knees give with every beat as far as the dancer's. Where all of it glides alike it is "too linear" (2592 to 5175, first version).
 - **Whoever holds still in the video holds still here.** Glances, shifts of weight and turns of the head are only those the dancer makes (746 to 1130: the two at the sides look up past their raised hand and stay so).
 - Every way of an arm bows. The body leads, the hands follow.
 - Drop 1 was made by the game's animators and is the standard for life in the small things, fingers and ornaments included: [ADR 0005](adr/0005-the-animators-clips-are-the-golden-standard.md).
+- The way from one section into the next is designed like a move of its own. Into Drop 1: up on the toes, down into the knees with the hands closing in, and up with a hop, arms flung open, into the kick (5120 to 5176).
+- **What the owner asked for comes before the video.** Above all where bodies touch: do not take such an edit back because the dancer does it otherwise.
+- The rehearsal video says what is danced, Drop 1 how smoothly. Kei's motion of the choruses is studied and never copied: how the three stand and change places, how far hips and shoulders go, how the energy rises. It is not smooth enough to be followed.
+- **In the choruses Eldreda and Lindverne are as lively as Dracaene.** Hold the three against each other, not each against her dancer alone: beside Dracaene the two looked quiet. Hips that bounce and shoulders that turn against them do most of it (2961 to 4437).
 - All of this counts for all three; look at each of them.
 
 ## Hands and arms
@@ -35,35 +40,50 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - Arms over the head: palms press outwards and up (1163, 1258). In the big heart the upper hands are a roof, palm down (1354 to 1470).
 - A forearm that leads over the head goes up and back beside the ear.
 - To press down: the hand is bent back at the wrist.
+- Walking with low arms, hands pressed down, both arms are the mirror of each other (Dracaene, 2799).
 - To point: thumb up along with the index finger, as a finger gun.
+- **A finger on the cheek is rock-steady.** Shoulder, elbow, wrist and fingertip are set together for all frames, and the hand goes with the head as one piece. Left and right are each other's mirror, thumbs up, in front of the hair, and the cheek gives way (Build 1, 2577 to 2655). The way there begins in the section before, gathers and arrives softly; it does not snap (2538 to 2576).
+- Each one's arms are read from her own dancer, and one source sets an arm. Corrections piled on each other fight, and the arm trembles.
 - Big arms are **wings**: fingers fanned with a gap, thumb hanging, palm down and away, wrist folded (Pre-chorus 1).
+- A hand does not snap shut or open. It opens a little first, closes finger after finger while the arm travels, and lands with it.
 - A thumb on the outer side of a raised hand means that we see its back.
 - Fingers that rest on a shoulder or a chest touch it.
-- **Arms lie close to the body, as a person holds them.** Where one then meets the chest, the chest of Eldreda and Lindverne gives way; Dracaene's does nowhere, so there the arm lies on the clothes.
+- **Arms lie close to the body, as a person holds them.** Where one then meets the chest, the chest of Eldreda and Lindverne gives way; Dracaene's does nowhere, so there the arm lies on the clothes. An upper arm that sinks into the soft chest is fine.
 - Where a wrist cannot turn a palm far enough, forearm and upper arm turn along and the hand stays in its place.
 
 ## Legs and feet
 
 - A step to the side is one motion: the foot turns out, slides and lands; the knees come over it, the pelvis closes in and the body with it, in one arc.
 - The free foot stays on the floor and is drawn in slowly to the heel of the other one.
+- **A foot she turns on stays where it is.** Its ball keeps the spot while the heel swivels, and the free foot lifts when the dancer's does, not earlier (Dracaene, 2754 to 2774).
 - A foot turned out is turned from the hip for the most part, so that the ankle bends as an ankle can (`check.exe` holds it to that).
 - The line from hip over knee to ankle sags inwards as the dancer's does.
+- **Where the dancers hop, ours leave the floor.** On one leg the standing foot springs on every beat, heel first, and the free leg answers it (2961 to 3140, 3699 to 3880). The video's camera stands still, so what goes up in it is a jump.
+- **Look where each foot points: to the front or to the side?** The body estimate turns a foot that is turned out back to the front, by 15 to 40 degrees, and ours went by it. So look at the shoe in the enlarged picture, toe cap against heel; the knees stay where the picture has them.
 
 ## Eyes and faces
 
 - Eyes go where the dancer looks, and not to the audience by habit. The check knows only which way her face is turned, so look at the picture for the eyes, and for up and down.
 - Where two look at each other their eyes truly meet, close-ups will come: Eldreda and Lindverne at 365.
 - Faces change within a mood, one growing out of another, from the game's own faces. Blinks come about every three seconds.
+- Faces that the game shows only at special moments, such as photo mode, the story or an evade that came off, are welcome: they are fun (Chorus 1).
 - **Lips stay closed for Eldreda and Dracaene.** More feeling comes from eyes, brows and the corners of the mouth.
   - Eldreda: a small smile that comes and goes, a frown sooner than a grin.
   - Dracaene: large eyes, raised brows, a tiny mouth, or a smile with her eyes shut. Her little-girl act is done with the whole head: turned away and tipped under a slow blink, the eye staying on the audience, and then held.
-- Lindverne laughs with her mouth open; "aah" and "oh" mouths are not hers.
+- Lindverne laughs with her mouth open, wide and alike on both sides, with round eyes or both shut in a smile. Half-shut eyes, a crooked mouth, a smirk in a laugh are not hers (2706, 3074), nor are "aah" and "oh" mouths.
+- A chin goes up no further than in the animators' own dance, some 27 degrees, however far the dancer's does: from below, lids hang, brows slant, and the kindest smile becomes a sneer (Lindverne, 2706, went up to 66).
 
 ## What they wear
 
 - Eldreda dances without her coat, the "cape" of the code; her arms need not keep clear of one.
+- **Hair, horns, crowns and head ornaments count as much as the body when things pass through each other:** no arm or hand goes through them, and no lock through an arm. `check.exe` is blind to that, so look at every frame.
+- Hair is alive: it swings on, gives way softly to an arm or a shoulder, and neighbouring locks go together. A lock neither stands off like a stick nor hangs like a board.
 - How soft the chest is and how wide it gives way was accepted on 29 December 2026 and stays. In a held pose it lies quiet; breath does not make it slide.
 - The figures are drawn by the game's own triangles.
+
+## How it is seen
+
+- The review room's camera has a lens of 45 mm (31 December 2026, after 85 was tried), and stands so far back that the three are as large as before. The owner changes it live, from 14 to 200 mm.
 
 ## When the owner gives a picture
 

@@ -3,13 +3,13 @@
 - **In:** the name of a section; the dance's text file, and the text of its faces beside it; from `data/` what they name: the three in both outfits, their dances, the words that are sung
 - **Out:** in `data/8_carried_over/<section>, joined/` the whole dance in which hair, clothes and small bones go on where this section begins and ends, with the faces of the text; and a dance's text by which the review room shows it
 
-      build\join.exe [--inside] [--only borders|faces] [--faces <file>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+      build\tools\join.exe [--inside] [--only borders|faces] [--faces <file>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
 It takes about 1.5 s. It is the last step, once hair and clothes swing:
 
     carry  ->  change  ->  weigh  ->  clear --chest  ->  swing  ->  clear  ->  join
 
-[`build\make.exe`](../8_make/README.md) does all of them by one command.
+[`build\tools\make.exe`](../8_make/README.md) does all of them by one command.
 
 | Option | What it changes |
 |---|---|
@@ -30,12 +30,12 @@ Every bone that is not of the body goes on in place and speed: hair, clothes and
 
 All of it stands in the text of faces, such as [`dances/redreaming-angel.faces`](../../dances/redreaming-angel.faces): who has which face when, who blinks, smiles, winks and sings. Its remarks explain every word. **To change a face or a blink**, change or add one line there, and then
 
-    .\build\join.exe --only faces "Chorus 1"
+    .\build\tools\join.exe --only faces "Chorus 1"
 
 - **A face** is one of the clips that the game made for that very character, where the corners of the mouth are highest and widest; or one that the text puts together of the mouth, brows and eyes of several, and of single shapes with how much there is of each.
 - **A frame's face hangs on the text alone**, not on the frames before it. So a section can be made by itself, and twice gives the same.
 - **A face that stays is no mask**: by a line `lives` mouth and brows go on as they do in a clip of hers, beside its middle face. A part that begins with the dance is there from its first frame on.
-- **The words** come from the movement that the text names. A smile gives way to them as far as it says.
+- **The words** come from the movement that the text names. A smile gives way to them as far as it says. By a number behind `words`, from 0 to 1, a part or one dancer in it sings with a smaller mouth, and more of the smile stays. `sings 4769-4860 0.3` below a dancer has her sing for a while only: whose lips are to stay closed otherwise has `words 0`.
 - **If the face around the section is another one**, as the text was changed and only this section made anew, it goes over within 20 frames, and says so.
 - **Eyes that look aside**, by a line `eyes-aside`, are turned from how they were in the dance before it had faces, so never twice. If a step turned them since, they stay, and that is said.
 - **Accepted frames** keep their faces too.

@@ -1,6 +1,6 @@
 /* timeline.c: lays out the timeline and draws it. The large still part is made anew only when the window changes;
  *             the marker and the lit section are the shader's, and only the written line is made for each picture.
- * In:     a dance's text, the moment of the song, speed and repeat, and where the mouse is
+ * In:     a dance's text, the moment of the song, speed and repeat, the camera's lens, and where the mouse is
  * Out:    the timeline, drawn into the picture; the moment that a place on it stands for
  * Test:   tests/5_play/test_timeline.c */
 #include "timeline.h"
@@ -278,8 +278,8 @@ static void draw_line(ID3D12GraphicsCommandList *list, int x, int y, int width, 
 /* The numbers have fixed places, so that nothing in the line moves while they count. */
 static void draw_writing(ID3D12GraphicsCommandList *list, const struct timeline_now *now, struct count c)
 {
-    enum { BAR, BEAT, FRAME, TIME, SPEED, REPEAT, SECTION, WORDS };
-    static const wchar_t *const WIDEST[WORDS] = { L"Bar 000", L"Beat 0", L"Frame 00000", L"0:00.00", L"Quarter speed", L"Repeat" };
+    enum { BAR, BEAT, FRAME, TIME, LENS, SPEED, REPEAT, SECTION, WORDS };
+    static const wchar_t *const WIDEST[WORDS] = { L"Bar 000", L"Beat 0", L"Frame 00000", L"0:00.00", L"000 mm", L"Quarter speed", L"Repeat" };
     wchar_t words[WORDS][TEXT_ROOM + 64] = { L"Bar \x2013", L"Beat \x2013" };
     if (c.bar) {
         swprintf_s(words[BAR], _countof(words[BAR]), L"Bar %d", c.bar);
@@ -287,6 +287,7 @@ static void draw_writing(ID3D12GraphicsCommandList *list, const struct timeline_
     }
     swprintf_s(words[FRAME], _countof(words[FRAME]), L"Frame %d", dance_text_frame(now->at));
     time_in_words(now->at, words[TIME]);
+    swprintf_s(words[LENS], _countof(words[LENS]), L"%.0f mm", now->lens);
     wcscpy_s(words[SPEED], _countof(words[SPEED]), now->speed);
     if (now->repeats) wcscpy_s(words[REPEAT], _countof(words[REPEAT]), L"Repeat");
     if (c.section >= 0) {

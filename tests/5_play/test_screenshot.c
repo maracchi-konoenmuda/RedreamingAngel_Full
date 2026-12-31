@@ -76,7 +76,9 @@ static void what_it_shows(const wchar_t *data)
     check(notice.right > notice.left && notice.bottom < 220 && light_in(&after, notice) > 500, "the window says for a moment where it was saved");
     check(strstr(shown, "notice Saved: Made up 0-01.85 One.png in ") != NULL, "by name and folder");
     struct picture gone = open_picture("gone");
-    check(!light_in(&gone, (RECT){ 14, 14, 300, 200 }), "and no longer than that");
+    show("screenshot-bare", data, "0 key F6\n1.85 drag left -100 30\n9 picture gone\n");
+    struct picture bare = open_picture("gone");              /* the same moment without a picture saved: marks on the floor lie in that corner too */
+    check(same_picture(&gone, &bare), "and no longer than that");
 }
 
 /* The camera begins straight before the middle, looking at it. A drag to one side and back leaves it there but for what rounding does. */

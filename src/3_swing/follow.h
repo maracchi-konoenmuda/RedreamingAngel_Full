@@ -19,3 +19,4 @@ void follow(struct hanging *h, const struct stage *s, const struct led *led, con
 #define SLIPS_AS_FAR 2.7                             /* times that; what is further away hardly counts */
 enum { EVENED_OVER = (int)(SLIPS_LONG * SLIPS_AS_FAR) };    /* frames on either side, at most */
 void follow_even(const struct hanging *h, const struct quat *turns, int count, struct quat *evened);
+void follow_even_kept(const struct hanging *h, const struct quat *turns, int count, struct quat *evened);    /* only what a line "kept-off" names, once it was moved off at last: a short lock turns far for a small push */

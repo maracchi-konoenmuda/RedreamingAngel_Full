@@ -1,6 +1,6 @@
 /* test_make_again.c: makes a section of a made-up dance by the real programs, and again on top of what came out, and compares it with making it once.
  *         Also starts the steps one by one, and compares; and counts what is written to the disk.
- * In:     build/make.exe and the steps beside it; made-up dancers who move, a reading of the video that has them go otherwise, lines "change"
+ * In:     build/tools/make.exe and the steps beside it; made-up dancers who move, a reading of the video that has them go otherwise, lines "change"
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #define OWN_FOLDER "again"
 #define MOST_POINTS 1200
@@ -47,7 +47,7 @@ static int make_on(const char *dance, const char *options, const char *into)
         system(command);
     }
     sprintf_s(from, sizeof from, "%s", dance);
-    sprintf_s(command, sizeof command, "\"build\\" MAKE ".exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", from, into, options);
+    sprintf_s(command, sizeof command, "\"build\\tools\\" MAKE ".exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", from, into, options);
     int code = system(command);
     FILE *file = fopen(HERE_NARROW "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;
@@ -180,7 +180,7 @@ static void with_faces(void)
 static int step(const char *program, const char *options, const char *from, const char *into)    /* from: "" for the dance as it was */
 {
     char command[1024];
-    sprintf_s(command, sizeof command, "\"build\\%s.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s%sdance.txt --into " HERE_NARROW "\\out\\%s %s Two >" HERE_NARROW "\\said.txt 2>&1\"", program, from, *from ? "\\" : "", into, options);
+    sprintf_s(command, sizeof command, "\"build\\tools\\%s.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s%sdance.txt --into " HERE_NARROW "\\out\\%s %s Two >" HERE_NARROW "\\said.txt 2>&1\"", program, from, *from ? "\\" : "", into, options);
     return system(command) == 0;
 }
 

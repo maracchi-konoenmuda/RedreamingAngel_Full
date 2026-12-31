@@ -38,7 +38,7 @@ static int written(const struct picture *p, struct number n)    /* light letters
 static void numbers(const wchar_t *data, const char *name, int width, int height)
 {
     char script[256];
-    sprintf_s(script, sizeof script, "0 size %d %d\n0 write\n0 numbers\n0 picture front\n", width, height);
+    sprintf_s(script, sizeof script, "0 size %d %d\n0 write\n0 numbers\n0 picture front\n0 drag left 0 40\n0 numbers\n", width, height);
     show(name, data, script);
     struct seen_camera c = camera_written(0);
     struct picture p = open_picture("front");
@@ -56,8 +56,8 @@ static void numbers(const wchar_t *data, const char *name, int width, int height
         check(fabs(n.x - right) < 2 && fabs(n.y - down) < 2, "and stand where they say, before the front edge");
         check(n.y + n.height / 2 < p.height - TIMELINE, "above the timeline");
     }
-    check(number_written("left 3 m", 0).x < p.width * 0.1 && number_written("right 3 m", 0).x > p.width * 0.9, "left and right are told at the edges");
-    static const char *const BACK[] = { "front 1 m", "back 1 m", "back 2 m", "back 3 m" };
+    check(number_written("left 3 m", 0).x < p.width * 0.15 && number_written("right 3 m", 0).x > p.width * 0.85, "left and right are told at the edges");
+    static const char *const BACK[] = { "front 1 m", "back 1 m", "back 2 m" };
     last = p.height;
     for (int i = 0; i < _countof(BACK); i++)
         for (int side = 0; side < 2; side++) {
@@ -66,6 +66,7 @@ static void numbers(const wchar_t *data, const char *name, int width, int height
             check(n.y < last - (side ? 0 : n.height), "the farther back the higher, and none lies on another");
             if (side) last = n.y;
         }
+    check(number_written("back 3 m", 0).seen && number_written("back 3 m", 1).seen, "from a little higher up there is room for the one farthest back too");
 }
 
 /* The dance has the right half of the window then; written down is where the number is in the window. */
@@ -113,7 +114,7 @@ static void heights(const wchar_t *data)
                                   "begins 0.5\nsection 1-1 open One\ndancer Eldreda\nmark 0.25 -3.5\n" HER_FILE_LINES("Eldreda");
     write_file(L"build\\tests\\marks-data", L"tall.txt", AT_WALL, sizeof AT_WALL - 1);
     dance_file = L"build\\tests\\marks-data\\tall.txt";
-    show("marks-heights", data, "0 write\n0 picture tall\n0 wheel 4\n0 drag left 150 60\n0 write\n0 picture aside\n");
+    show("marks-heights", data, "0 write\n0 picture tall\n0 wheel 2\n0 drag left 150 0\n0 write\n0 picture aside\n");
     dance_file = NULL;
     for (int i = 0; i < 2; i++) {
         struct seen_camera c = camera_written(i);

@@ -26,12 +26,20 @@ static const struct { const char *word; unsigned parts; } PARTS_SAID[] = {
 
 /* ---- One line after another ---- */
 
+/* What is said of a list that is full. */
+static const char *too_many(const char *of, int most)
+{
+    static char says[64];                                    /* letters: enough for the words below and a number */
+    sprintf_s(says, sizeof says, "there are too many %s; %d are the most.", of, most);
+    return says;
+}
+
 /* shape  fist  fingers 80 90 thumb 20 40 30 40 */
 static const char *take_shape(struct dance_text *t, const char *said)
 {
     struct shape_text *shape = &t->shapes[t->shape_count];
     int end = 0;
-    if (t->shape_count == MOST_SHAPES) return "there are too many shapes; 64 are the most.";
+    if (t->shape_count == MOST_SHAPES) return too_many("shapes", MOST_SHAPES);
     if (strlen(said) >= sizeof shape->words) return "this is too long; 255 letters are the most.";
     if (sscanf(said, "%63s %n", shape->name, &end) != 1 || !end || !said[end]) return "shape needs a name, and how the fingers of a hand are bent then, as in: shape fist fingers 80 90 thumb 20 40 30 40";
     for (int i = 0; i < t->shape_count; i++) if (!strcmp(t->shapes[i].name, shape->name)) return "there is a shape of that name already.";
@@ -46,7 +54,7 @@ bool dance_changes_take(struct dance_text *t, const char *word, const char *said
     if (!strcmp(word, SHAPE)) { *fault = take_shape(t, said); return true; }
     if (strcmp(word, CHANGE)) return false;
     if (!*said) *fault = "nothing stands after this word.";
-    else if (t->change_count == MOST_CHANGES) *fault = "there are too many changes; 1024 are the most.";
+    else if (t->change_count == MOST_CHANGES) *fault = too_many("changes", MOST_CHANGES);
     else if (strlen(said) >= CHANGE_ROOM) *fault = "this is too long; 255 letters are the most.";
     else {
         struct change_text *c = &t->changes[t->change_count++];

@@ -3,6 +3,7 @@
  * Out:    struct figure, and what figure_paint.c does for figure.c
  * Test:   tests/5_play/test_look.c */
 #pragma once
+#include "cheek.h"
 #include "figure.h"
 #include "layout.h"
 
@@ -26,6 +27,8 @@ struct figure {
         size_t first_vertex, first_index;
         bool has_shapes, is_there;            /* the second and the next are of this picture */
         D3D12_GPU_VIRTUAL_ADDRESS vertices, joints, head;
+        bool has_cheeks;
+        struct cheek cheek;
     } *parts;
     int *textures;                            /* of each of her textures, its number on the graphics card */
     int *cleaned;                             /* the same of its cleaned colors, or of its own where there are none */

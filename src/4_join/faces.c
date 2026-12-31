@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+static const double SINGS_GOES = 8;                          /* frames in which her mouth begins to form the words before a line "sings", and ends after it */
 enum { EYES_GO = 4 };                                        /* frames in which the eyes go over into a blink and out of it */
 static const double SHUT = 0.9;                              /* of how far a smile shuts the eyes; from there on they count as shut */
 static const char *const CORNERS[] = { LEFT_CORNER_UP, "Fac_Mth_L_Down", "Fac_Mth_L_In", LEFT_CORNER_OUT, "Fac_Mth_R_Up", "Fac_Mth_R_Down", "Fac_Mth_R_In", "Fac_Mth_R_Out" };
@@ -88,7 +89,7 @@ static bool open_words(struct face_of *d, const struct anew *a, const struct fac
 {
     wchar_t path[PATH_ROOM];
     bool wanted = false;
-    for (int p = 0; p < t->part_count; p++) wanted = wanted || t->parts[p].words;
+    for (int p = 0; p < t->part_count; p++) wanted = wanted || t->parts[p].of[dancer].sings_much > 0 || t->parts[p].of[dancer].sings_count;
     for (int k = 0; k < t->vowel_count; k++) d->vowels[k] = face_shape(&d->book, t->vowels[k]);
     for (int k = 0; k < _countof(CORNERS); k++) d->corners[k] = face_shape(&d->book, CORNERS[k]);
     if (!wanted) return true;
@@ -158,16 +159,28 @@ static void take_turns(const struct asked *a, const struct part_text *p, const s
     }
 }
 
-static void sing(const struct asked *a, int frame, double *now)
+/* So much of the words her mouth forms in a frame: what goes for the whole part, or more where a line "sings" says so. */
+static double much_sung(const struct of_dancer *of, int frame)
+{
+    double much = of->sings_much;
+    for (int i = 0; i < of->sings_count; i++) {
+        const struct sings_text *s = &of->sings[i];
+        much = max(much, s->much * eased((frame - s->from) / SINGS_GOES + 1) * (1 - eased((frame - s->to) / SINGS_GOES)));
+    }
+    return much;
+}
+
+/* much: so much of each word her mouth forms, and by so much the corners give way. */
+static void sing(const struct asked *a, int frame, double much, double *now)
 {
     const struct face_of *d = a->d;
     int row = frame - a->all->text->words_from;
     double widest = 0;
     if (row < 0 || row >= d->words.frames) return;
     for (int k = 0; k < a->all->text->vowel_count; k++) {
-        double much = d->words.vowels[k] ? d->words.vowels[k][row] : 0;
-        if (d->vowels[k] >= 0) now[d->vowels[k]] += much;
-        widest = max(widest, much);
+        double open = d->words.vowels[k] ? d->words.vowels[k][row] * much : 0;
+        if (d->vowels[k] >= 0) now[d->vowels[k]] += open;
+        widest = max(widest, open);
     }
     for (int k = 0; k < _countof(CORNERS); k++) if (d->corners[k] >= 0) now[d->corners[k]] *= 1 - (1 - a->all->text->sings) * widest;
 }
@@ -234,12 +247,13 @@ static void face_of_part(const struct asked *a, int part, int frame, double *now
         go_to(b, now, found->faces[i], begun || i ? eased((frame - at) / of->faces[i].comes) : 1, p->lids);
     }
     if (p->lives[0]) live(b, &found->lives, frame - p->lives_from, now);
-    if (p->words) sing(a, frame, now);
+    double sung = much_sung(of, frame);
+    if (sung > 0) sing(a, frame, sung, now);
     for (int i = 0; of->eyes_as_before && i < b->shapes; i++) if (b->eyes[i]) now[i] = before(a, i, frame);
     for (int i = 0; i < of->eyes_count; i++) move_eyes(a, p, &of->eyes[i], frame, now);
     double games = p->game_takes > 0 ? eased((frame - p->game_from) / p->game_takes) : 0;
     for (int i = 0; games > 0 && i < b->shapes; i++) now[i] = now[i] * (1 - games) + before(a, i, frame) * games;
-    for (int i = 0; p->words && i < b->shapes; i++) now[i] = limit(now[i], -1, 1);    /* a word on top of a face may be more than there is */
+    for (int i = 0; sung > 0 && i < b->shapes; i++) now[i] = limit(now[i], -1, 1);    /* a word on top of a face may be more than there is */
     if (p->into_after && frame > p->frames.last - p->into_after) {
         double share = eased((double)(frame - (p->frames.last + 1 - p->into_after)) / p->into_after);
         finished(a, p->frames.last + 1, other);

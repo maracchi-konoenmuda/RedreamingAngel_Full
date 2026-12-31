@@ -3,7 +3,7 @@
 #
 # TO CHANGE A FACE OR A BLINK, change or add one line below the dancer's name in the part of the song that is meant, and then make the
 # section again, or its faces alone:
-#     build\join.exe --only faces "Chorus 1"
+#     build\tools\join.exe --only faces "Chorus 1"
 # A moment is written as the part counts it (see "counts"), or as @ and a frame of the timeline, wherever it stands: face @3000 bright.
 # The timeline of the review room shows that number. The lines "face" of a dancer have to stand in the order of time.
 #
@@ -15,6 +15,10 @@
 #   shut, shut-left   the same as smile and wink where they are slower: from-until, how much earlier it begins, and in how many frames
 #            the eyes shut and open again
 #   shut-calm   the same without a smile: the lids are down as in the middle of a blink. In a smile they are arched
+#   eyes-aside   both eyes turned a little: from-until, in how many beats, seconds or frames, as the part counts, it comes and goes, how many degrees,
+#            about which line as her head sees it, and the bones of the eyes
+#   eyes-as-before   her eyes are not those of the faces here, but as they were before the dance had these; a line "blink" or "smile" below
+#            her name still counts
 #
 # A face is a clip that the game made for that very character, by how its name ends, where the corners of her mouth are highest and
 # widest; or one of those that are put together below. What each of the three has:
@@ -31,18 +35,20 @@ words-from   4_movement/faces-of-kei 2886
 vowels       Fac_Mth_AaTalk Fac_Mth_Ii Fac_Mth_Uu Fac_Mth_Ee Fac_Mth_UuOo
 # So much of a smile's corners is left while a word has the mouth wide open.
 corners-left 0.6
+# In a part, "words" has all three sing, and "words 0.5" with their mouths half as wide, so that more of a smile stays. Below a dancer it goes for her alone.
+# "sings", below a dancer: from-until when she sings, and how much, though the part has no words or fewer of them: sings 4769-4860 0.3
 # The clips by which eyes blink, and by which they shut in a smile, are shut, and open again.
 blink-by     Facial_Blink_Happy
 smile-by     Facial_Happy_EyesShut_Start Facial_Happy_EyesShut Facial_Happy_EyesShut_End
-# This clip is one of combat, and only her file of the earlier project has it.
+# Clips that lie in another file than the dancer's own.
 clip         Eldreda Idle_AFK 5_characters/Eldreda.character
+clip  Eldreda   QuestStart            5_characters/Eldreda.character
 
 # Faces that are put together: a whole one, and mouth, brows or eyes of another. never-angry takes all that frowns out of the brows. shape sets one single shape
 # of her face, as the game calls it, to so much of it, from 0 to 1; it comes last, whatever the clips say.
 made  laugh   Facial_Happy  mouth StreetChasePose
 made  bright  Facial_Happy  eyes Facial_Surprise  brows StreetChasePose  never-angry
 made  wide    Facial_Happy  eyes Facial_Surprise  never-angry
-made  wink    Facial_Happy  mouth StreetChasePose  brows StreetChasePose
 made  bashful Facial_Shy    mouth Facial_Happy
 made  beams   Facial_Happy  mouth Dancing01_Loop
 # With more in them, for when they are to be read from afar. How the players know the three: Eldreda composed and stern, a frown quicker than a smile, and her
@@ -70,10 +76,75 @@ made  innocent  Facial_Idle   never-angry  shape Fac_Mth_L_Up 0.5  shape Fac_Mth
 made  who-me    Facial_Idle   never-angry  shape Fac_Mth_Aa1 0.2  shape Fac_Mth_L_In 0.7  shape Fac_Mth_R_In 0.7  shape Fac_Ebr_L_Sad 0.95  shape Fac_Ebr_R_Sad 0.95  shape Fac_Eye_Sad 0.5  shape Fac_Eye_L_Open 0.2  shape Fac_Eye_R_Open 0.2
 made  not-me    Facial_Idle   never-angry  shape Fac_Mth_L_In 0.9  shape Fac_Mth_R_In 0.9  shape Fac_Ebr_L_Sad 0.9  shape Fac_Ebr_R_Sad 0.9  shape Fac_Ebr_L_Up 0.5  shape Fac_Ebr_R_Up 0.5  shape Fac_Eye_L_Open 0.6  shape Fac_Eye_R_Open 0.6
 
+# For Build 1 to Post-chorus 1 and the choruses after them. The owner turned down a crooked grin and a grin with one eye half shut (2706, 3074): both sides of a mouth do the
+# same, no lid hangs, and nobody sneers, plots or growls. What there was of that kind is gone from here.
+# Lindverne laughs heartily (cheers), and more warmly, her brows softer (merry); smiles broadly with closed lips (smiles; in the choruses gleams, wider and with open eyes), and gently
+# with her chin up (basks); is fond of somebody (warms); delighted at what she sees, her lips closed (delights). Both corners of a closed smile go all the way up only with a mouth out of a
+# clip, as that takes the shapes below 0 as well. With her chin far up a closed smile is seen as a flat line: there she laughs, or her eyes are shut happily.
+# A half-open mouth goes up on one side of her face and looks sly, so it is either closed or wide open, and goes from one to the other in 11 frames; and she does not sing here (words 0),
+# as under a word a closed smile becomes a narrow mouth with teeth. When she laughs goes by her dancer's lips.
+made  cheers    Facial_Happy  never-angry  shape Fac_Mth_Laugh2 1  shape Fac_Mth_AaTalk 0.2  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_L_Open 0.8  shape Fac_Eye_R_Open 0.8
+made  merry     Facial_Happy  never-angry  shape Fac_Mth_Laugh2 1  shape Fac_Mth_AaTalk 0.35  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Ebr_L_Sad 0.35  shape Fac_Ebr_R_Sad 0.35  shape Fac_Eye_L_Open 0.6  shape Fac_Eye_R_Open 0.6
+made  smiles    Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.9  shape Fac_Mth_R_Out 0.9  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Eye_L_Open 0  shape Fac_Eye_R_Open 0  shape Fac_Eye_LowlidUp 0.8
+made  basks     Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Ebr_L_Sad 0.4  shape Fac_Ebr_R_Sad 0.4  shape Fac_Eye_L_Open 0  shape Fac_Eye_R_Open 0  shape Fac_Eye_LowlidUp 0.8
+made  gleams    Facial_Happy  mouth Gal_Special_Start  never-angry  shape Fac_Mth_L_Out 1  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_L_Open 0.5  shape Fac_Eye_R_Open 0.5  shape Fac_Eye_LowlidUp 0.45
+made  warms     Facial_Happy  mouth Gal_Facial_Happy  never-angry  shape Fac_Mth_R_Up 1  shape Fac_Ebr_L_Relax 0.5  shape Fac_Ebr_R_Relax 0.5  shape Fac_Ebr_L_Up 0.5  shape Fac_Ebr_R_Up 0.5  shape Fac_Ebr_L_Sad 0.25  shape Fac_Ebr_R_Sad 0.25  shape Fac_Eye_L_Open 0.5  shape Fac_Eye_R_Open 0.5  shape Fac_Eye_LowlidUp 0.3
+made  delights  Facial_Surprise  mouth Gal_Special_Start  never-angry  shape Fac_Mth_L_Out 1  shape Fac_Ebr_L_Up 1  shape Fac_Ebr_R_Up 1  shape Fac_Eye_L_Open 1  shape Fac_Eye_R_Open 1  shape Fac_Eye_LowlidUp 0.2
+made  content   Facial_Happy  never-angry  shape Fac_Mth_Laugh2 0.6  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.6  shape Fac_Mth_R_Out 0.6  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Ebr_L_Relax 0.5  shape Fac_Ebr_R_Relax 0.5  shape Fac_Eye_LowlidUp 1
+# Eldreda is stern; resolved, with a hint of a smile; upright and proud, and with a trace of her frown (noble); glad in spite of herself (glows), and carried away by her own song, her lips
+# closed all the same (soars); moved, as in the story when a mission begins; and at her music, as in the
+# square.
+made  stern     Facial_Idle  shape Fac_Mth_L_Down 0.2  shape Fac_Mth_R_Down 0.2  shape Fac_Ebr_L_Angry 0.9  shape Fac_Ebr_R_Angry 0.9  shape Fac_Ebr_L_Down 0.4  shape Fac_Ebr_R_Down 0.4  shape Fac_Eye_L_Open 0.2  shape Fac_Eye_R_Open 0.2
+made  resolved  Facial_Idle  shape Fac_Mth_L_Up 0.35  shape Fac_Mth_R_Up 0.35  shape Fac_Ebr_L_Angry 0.6  shape Fac_Ebr_R_Angry 0.6  shape Fac_Ebr_L_Down 0.2  shape Fac_Ebr_R_Down 0.2  shape Fac_Eye_L_Open 0.5  shape Fac_Eye_R_Open 0.5
+made  upright   Facial_Idle  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.7  shape Fac_Mth_R_Out 0.7  shape Fac_Ebr_L_Up 0.6  shape Fac_Ebr_R_Up 0.6  shape Fac_Eye_L_Open 0.4  shape Fac_Eye_R_Open 0.4  shape Fac_Eye_LowlidUp 0.3
+made  noble     Facial_Idle  mouth UI_MainPage_01  shape Fac_Mth_L_In 0  shape Fac_Mth_R_In 0  shape Fac_Mth_L_Out 0.3  shape Fac_Mth_R_Out 0.3  shape Fac_Ebr_L_Angry 0.3  shape Fac_Ebr_R_Angry 0.3  shape Fac_Ebr_L_Up 0.3  shape Fac_Ebr_R_Up 0.3  shape Fac_Eye_L_Open 0.5  shape Fac_Eye_R_Open 0.5
+made  glows     Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.9  shape Fac_Mth_R_Out 0.9  shape Fac_Ebr_L_Up 0.6  shape Fac_Ebr_R_Up 0.6  shape Fac_Eye_L_Open 0.6  shape Fac_Eye_R_Open 0.6  shape Fac_Eye_LowlidUp 0.5
+made  soars     Facial_Happy  mouth UI_MainPage_01  never-angry  shape Fac_Mth_L_In 0  shape Fac_Mth_R_In 0  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Mth_Laugh 0.3  shape Fac_Ebr_L_Up 1  shape Fac_Ebr_R_Up 1  shape Fac_Ebr_L_Sad 0.5  shape Fac_Ebr_R_Sad 0.5  shape Fac_Eye_L_Open 0.7  shape Fac_Eye_R_Open 0.7  shape Fac_Eye_LowlidUp 1
+made  moved     QuestStart  never-angry  shape Fac_Mth_L_Up 0.5  shape Fac_Mth_R_Up 0.5  shape Fac_Ebr_L_Sad 0.3  shape Fac_Ebr_R_Sad 0.3  shape Fac_Ebr_L_Relax 0.5  shape Fac_Ebr_R_Relax 0.5  shape Fac_Eye_L_Open 0.5  shape Fac_Eye_R_Open 0.5  shape Fac_Eye_LowlidUp 0.2
+made  songful   SquareMusicPose  never-angry  shape Fac_Mth_AaTalk 0  shape Fac_Mth_Laugh 0  shape Fac_Mth_L_Up 0.6  shape Fac_Mth_R_Up 0.6  shape Fac_Mth_L_Out 0.3  shape Fac_Mth_R_Out 0.3  shape Fac_Ebr_L_Relax 0.6  shape Fac_Ebr_R_Relax 0.6  shape Fac_Ebr_L_Up 0.3  shape Fac_Ebr_R_Up 0.3  shape Fac_Eye_L_Open 0.4  shape Fac_Eye_R_Open 0.4
+# Dracaene marvels, pleads, and is dainty, all with a tiny closed mouth: her game of the little girl. Motherly and radiant are her own; blooms is her widest closed smile.
+made  marvels   Facial_Idle  never-angry  shape Fac_Mth_L_Up 0.7  shape Fac_Mth_R_Up 0.7  shape Fac_Mth_L_In 0.3  shape Fac_Mth_R_In 0.3  shape Fac_Ebr_L_Up 1  shape Fac_Ebr_R_Up 1  shape Fac_Eye_L_Open 1  shape Fac_Eye_R_Open 1  shape Fac_Eye_LowlidUp 0
+made  pleads    UI_CharSel_Start  never-angry  shape Fac_Mth_AaTalk 0  shape Fac_Ebr_L_Sad 0.6  shape Fac_Ebr_R_Sad 0.6  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_L_Open 0.9  shape Fac_Eye_R_Open 0.9  shape Fac_Eye_Close 0  shape Fac_Mth_L_Up 0.6  shape Fac_Mth_R_Up 0.6  shape Fac_Mth_L_In 0.4  shape Fac_Mth_R_In 0.4
+made  dainty    Facial_Idle  never-angry  shape Fac_Mth_L_Up 0.9  shape Fac_Mth_R_Up 0.9  shape Fac_Mth_L_In 0.5  shape Fac_Mth_R_In 0.5  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Eye_L_Open 0.6  shape Fac_Eye_R_Open 0.6  shape Fac_Eye_LowlidUp 0.4
+made  motherly  Facial_Shy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.6  shape Fac_Mth_R_Out 0.6  shape Fac_Ebr_L_Relax 0.8  shape Fac_Ebr_R_Relax 0.8  shape Fac_Ebr_L_Up 0.2  shape Fac_Ebr_R_Up 0.2  shape Fac_Eye_LowlidUp 0.4  shape Fac_Eye_L_Open 0.4  shape Fac_Eye_R_Open 0.4
+made  radiant   Facial_Happy  never-angry  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.8  shape Fac_Mth_R_Out 0.8  shape Fac_Ebr_L_Up 0.9  shape Fac_Ebr_R_Up 0.9  shape Fac_Eye_L_Open 0.8  shape Fac_Eye_R_Open 0.8  shape Fac_Eye_LowlidUp 0.5
+made  blooms    Facial_Happy  mouth MC_Stand_Photo  never-angry  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_L_Open 0.6  shape Fac_Eye_R_Open 0.6  shape Fac_Eye_LowlidUp 0.6
+# The same three, to be read from the seats. A closed mouth is a thin pale line there; so much of the vowel Uu and of a laugh that the lips stay all but shut darkens and
+# widens that line. With it go the lower lids. Lindverne is satisfied, her eyes narrow (relishes) or open (revels), and with her chin up,
+# where the other mouths break into two dark dots (savours); cool and sure (assured); and grave, as her dancer in the slow lines,
+# with a little of a sung vowel and no corners (longs) or closed (aches). So little of a laugh that the lips just part, on the mouth whose two sides are alike, is seen from afar, chin up or down, if no teeth show in it: a
+# broad smile, before a laugh and after it (sunny), a small one (mild), and one with heavy lids (dreams).
+made  relishes  Facial_Happy  mouth Gal_Special_Start  never-angry  shape Fac_Mth_L_Out 1  shape Fac_Mth_Uu 0.45  shape Fac_Mth_Laugh2 0.3  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Ebr_L_Relax 0.4  shape Fac_Ebr_R_Relax 0.4  shape Fac_Eye_LowlidUp 1  shape Fac_Eye_L_Wink 0.42  shape Fac_Eye_R_Wink 0.42
+made  savours   Facial_Happy  mouth Gal_Special_Start  never-angry  shape Fac_Mth_L_Out 1  shape Fac_Mth_Uu 0.7  shape Fac_Mth_AaTalk 0.3  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_LowlidUp 1  shape Fac_Eye_L_Wink 0.32  shape Fac_Eye_R_Wink 0.32
+made  revels    Facial_Happy  mouth Gal_Special_Start  never-angry  shape Fac_Mth_L_Out 1  shape Fac_Mth_Uu 0.45  shape Fac_Mth_Laugh2 0.3  shape Fac_Ebr_L_Up 1  shape Fac_Ebr_R_Up 1  shape Fac_Eye_LowlidUp 0.9  shape Fac_Eye_L_Wink 0.18  shape Fac_Eye_R_Wink 0.18
+made  sunny     Facial_Happy  mouth Gal_Special_Start  never-angry  shape Fac_Mth_L_Out 1  shape Fac_Mth_Laugh2 0.7  shape Fac_Tooth_Up 1  shape Fac_Ebr_L_Up 0.9  shape Fac_Ebr_R_Up 0.9  shape Fac_Eye_L_Open 0.4  shape Fac_Eye_R_Open 0.4  shape Fac_Eye_LowlidUp 0.8
+made  mild      Facial_Happy  mouth Gal_Special_Start  never-angry  shape Fac_Mth_L_Out 1  shape Fac_Mth_Laugh2 0.45  shape Fac_Tooth_Up 1  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Eye_L_Open 0.2  shape Fac_Eye_R_Open 0.2  shape Fac_Eye_LowlidUp 0.8
+made  dreams    Facial_Happy  mouth Gal_Special_Start  never-angry  shape Fac_Mth_L_Out 1  shape Fac_Mth_Laugh2 0.45  shape Fac_Tooth_Up 1  shape Fac_Ebr_L_Up 0.5  shape Fac_Ebr_R_Up 0.5  shape Fac_Ebr_L_Relax 0.7  shape Fac_Ebr_R_Relax 0.7  shape Fac_Eye_LowlidUp 0.5  shape Fac_Eye_HalfClose 0.35
+made  assured   Facial_Happy  mouth Gal_Special_Start  shape Fac_Mth_L_Out 1  shape Fac_Mth_Uu 0.7  shape Fac_Mth_AaTalk 0.25  shape Fac_Ebr_L_Angry 0.3  shape Fac_Ebr_R_Angry 0.3  shape Fac_Ebr_L_Down 0.2  shape Fac_Ebr_R_Down 0.2  shape Fac_Eye_LowlidUp 0.5  shape Fac_Eye_HalfClose 0.25
+made  longs     Facial_Idle  never-angry  shape Fac_Mth_Aa1 0.4  shape Fac_Ebr_L_Up 0.3  shape Fac_Ebr_R_Up 0.3  shape Fac_Ebr_L_Sad 0.9  shape Fac_Ebr_R_Sad 0.9  shape Fac_Eye_LowlidUp 0  shape Fac_Eye_HalfClose 0.3
+made  aches     Facial_Idle  never-angry  shape Fac_Mth_Uu 0.6  shape Fac_Ebr_L_Up 0.3  shape Fac_Ebr_R_Up 0.3  shape Fac_Ebr_L_Sad 0.9  shape Fac_Ebr_R_Sad 0.9  shape Fac_Eye_LowlidUp 0  shape Fac_Eye_HalfClose 0.35
+# Eldreda's small proud smile, the wider one she cannot help, and her look down through narrow lids (haughty).
+made  prides    Facial_Idle  never-angry  shape Fac_Mth_Laugh 0.15  shape Fac_Mth_Uu 0.3  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Ebr_L_Up 0.5  shape Fac_Ebr_R_Up 0.5  shape Fac_Eye_LowlidUp 1  shape Fac_Eye_HalfClose 0.35
+made  yields    Facial_Happy  mouth UI_MainPage_01  never-angry  shape Fac_Mth_Laugh 0.2  shape Fac_Mth_Uu 0.3  shape Fac_Mth_L_Out 1  shape Fac_Mth_R_Out 1  shape Fac_Ebr_L_Up 0.8  shape Fac_Ebr_R_Up 0.8  shape Fac_Eye_LowlidUp 1  shape Fac_Eye_L_Wink 0.25  shape Fac_Eye_R_Wink 0.25
+made  haughty   Facial_Idle  mouth UI_MainPage_01  shape Fac_Mth_L_In 0  shape Fac_Mth_R_In 0  shape Fac_Mth_L_Out 0.6  shape Fac_Mth_R_Out 0.6  shape Fac_Mth_Laugh 0.15  shape Fac_Mth_Uu 0.3  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Eye_LowlidUp 0.7  shape Fac_Eye_L_Wink 0.36  shape Fac_Eye_R_Wink 0.36
+# Dracaene acts: begs with her brows drawn up and large eyes, pouts, wonders, and is pleased with what it got her.
+made  begs      Facial_Idle  never-angry  shape Fac_Mth_Uu 0.5  shape Fac_Mth_L_In 0.5  shape Fac_Mth_R_In 0.5  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Ebr_L_Sad 1  shape Fac_Ebr_R_Sad 1  shape Fac_Eye_L_Open 1  shape Fac_Eye_R_Open 1  shape Fac_Eye_LowlidUp 0  shape Fac_Eye_Sad 0.8
+made  pouts     Facial_Idle  never-angry  shape Fac_Mth_Uu 0.7  shape Fac_Mth_Up 0.6  shape Fac_Mth_L_In 0.9  shape Fac_Mth_R_In 0.9  shape Fac_Mth_L_Down 1  shape Fac_Mth_R_Down 1  shape Fac_Ebr_L_Sad 0.7  shape Fac_Ebr_R_Sad 0.7  shape Fac_Ebr_L_Down 0.4  shape Fac_Ebr_R_Down 0.4  shape Fac_Eye_LowlidUp 0.6  shape Fac_Eye_HalfClose 0.7
+made  wonders   Facial_Idle  never-angry  shape Fac_Mth_Uu 0.5  shape Fac_Mth_L_Up 0.8  shape Fac_Mth_R_Up 0.8  shape Fac_Mth_L_In 0.3  shape Fac_Mth_R_In 0.3  shape Fac_Ebr_L_Up 1  shape Fac_Ebr_R_Up 1  shape Fac_Eye_L_Open 1  shape Fac_Eye_R_Open 1  shape Fac_Eye_LowlidUp 0
+made  pleased   Facial_Happy  mouth MC_Stand_Photo  never-angry  shape Fac_Mth_Uu 0.4  shape Fac_Mth_Ee 0.35  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Eye_LowlidUp 1  shape Fac_Eye_L_Wink 0.42  shape Fac_Eye_R_Wink 0.42
+# And of the game's own special moments: photo mode, a doe's eyes, at play, and touched.
+made  photo     MC_Stand_Photo  never-angry  shape Fac_Eye_L_Open 0.9  shape Fac_Eye_R_Open 0.9  shape Fac_Ebr_L_Up 0.7  shape Fac_Ebr_R_Up 0.7  shape Fac_Eye_L_Wink 0.12  shape Fac_Eye_R_Wink 0.12
+made  doe       UI_CharSel_Start  never-angry  shape Fac_Mth_AaTalk 0  shape Fac_Eye_Sad 0.9  shape Fac_Eye_MidUp 0.6  shape Fac_Eye_LowlidUp 0.2  shape Fac_Mth_L_Up 0.5  shape Fac_Mth_R_Up 0.5  shape Fac_Ebr_L_Sad 0.35  shape Fac_Ebr_R_Sad 0.35  shape Fac_Eye_L_Open 0.6  shape Fac_Eye_R_Open 0.6  shape Fac_Eye_Close 0.12
+made  playful   CampusPlayPose  never-angry  shape Fac_Mth_AaTalk 0  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Mth_L_Out 0.4  shape Fac_Mth_R_Out 0.4  shape Fac_Ebr_L_Up 0.4  shape Fac_Ebr_R_Up 0.4  shape Fac_Eye_LowlidUp 0.6  shape Fac_Eye_MidDown 0.15  shape Fac_Eye_R_Open 0.25  shape Fac_Eye_L_Open 0.25
+made  coos      Facial_Happy never-angry  shape Fac_Ebr_L_Sad 1  shape Fac_Ebr_R_Sad 1  shape Fac_Ebr_L_Up 0.5  shape Fac_Ebr_R_Up 0.5  shape Fac_Mth_L_Up 1  shape Fac_Mth_R_Up 1  shape Fac_Eye_LowlidUp 0.7  shape Fac_Eye_L_Open 0.6  shape Fac_Eye_R_Open 0.6
+
 # ---- All along: plain faces, so that nobody is without one. Everything below is laid over them ----
 # A part has its first and last frame. Its other words:
 #   counts   how moments are written in it: in frames, or in beats or seconds since a frame
 #   lids     no face shuts the eyes further than this, of 1
+#   under    a clip that goes round and round below the faces, and the frame in which it began
+#   around   the eyes go over in so many frames before and after a blink or a smile, and not within it
+#   game     from when on, and in how many frames, the face goes over into the one of the game's own clip
 #   in-turn  every so many bars the next of these faces, over and over; it begins so many bars after bar 1
 part         0-11443
 counts       frames
@@ -99,10 +170,10 @@ dancer       Dracaene
 
 # Where the parts below lie over that, and in how many frames they come and go.
 over         0-5724      20
-over         8637-9514   20
+over         8499-9514   20
 over         10344-10893 20
 # What is danced again has the same faces again: these frames have those from another one on.
-again        8637-9514   3468
+again        8499-9514   3330
 again        10344-10893 5175
 
 # ---- Intro ----
@@ -315,153 +386,389 @@ dancer       Dracaene
   face     2546   sweeter
   blink    2242.54 2292 2380 2492 2548
 
-# ---- Build 1, in beats; beat 0 is the first of bar 29 ----
-part         2592-2885
-counts       beats 2591
-under        MC_Idle_Loop 2221
+# ---- Build 1, in frames of the timeline ----
+# In the three parts from here to Drop 1 a face begins so many frames ("comes") before the accent of its move, is whole on it, and grows into the next one after it. Before a laugh brows and
+# eyes go up first, as a wind-back. All sing with smaller mouths ("words" below each), so that their smiles stay; Eldreda's and Dracaene's lips part next to nothing.
+# Eldreda: walks in composed, is glad for a moment (2738) and hides it again, gathers herself (2838) and holds her head high under the raised arm (2888).
+# Lindverne: in high spirits from the start, laughs out over the shaking shoulders (2704) and once more, most of all, as her arm lands (2903).
+# Dracaene: smiles at them both, plays the astonished child in the lean (2690), and beams as the arm comes down (2905).
+part         2592-2960
+counts       frames
+lives        MC_Idle_Loop 0
+lids         0.6
+around       4
 from-before  27
-into-after   22
-lids         0.12
 dancer       Eldreda
-  face     0      warm
-  face     3      Gal_Shy_Loop
-  face     5.5    Facial_Happy
-  face     7.4    Moonlit_Ani_MC_AFK
-  face     11.2   Facial_Happy
-  blink    0.8 4.9 8 11.4
+  words    0
+  comes    16
+  face     2592   warm
+  face     2632   upright
+  face     2678   soft
+  comes    12
+  face     2726   glows
+  comes    16
+  face     2776   calm
+  face     2838   resolved
+  comes    12
+  face     2876   upright
+  comes    16
+  face     2908   warm
+  face     2944   resolved
+  blink    2664 2804 2946
 dancer       Lindverne
-  face     0      laughs-l
-  face     1.8    Facial_Happy
-  face     3.2    wide
-  face     5.6    laugh
-  face     7.6    Facial_Happy
-  face     11.3   wide
-# A smile with the eyes shut, in the wide stance.
-  shut     1-1.5  0.25 9 12
-# One eye, with the second shake of the shoulders.
-  shut-left 6.5-7  0.2 8 10
-  blink    2.9 5 7.9 11.5
-# While she leans, her hair hides more of one eye; so both look a little to her right, and the iris stands in the middle of what is free:
-# from-until, in how many beats it comes and goes, how many degrees, about which line as her head sees it, and the bones of the eyes.
-  eyes-aside 4.35-7 0.35 0.3 5  -0.999970707 0.007654096 -0.000001323  Skn_Wis_L_Eye Skn_Wis_R_Eye
+  words    0
+  comes    14
+  face     2592   smiles
+  face     2634   basks
+  face     2664   content
+  face     2716   basks
+  face     2761   smiles
+  face     2838   basks
+  comes    12
+  face     2866   content
+  face     2896   cheers
+  comes    14
+  face     2938   merry
+  blink    2654 2846
+  shut     2733-2742 7 9 10
 dancer       Dracaene
-  face     0      sweeter
-  face     4      UI_MainPage_01
-  face     5.5    Gal_Happy_Loop
-  face     9.2    Facial_Happy
-# A smile with the eyes shut, in the wide stance.
-  shut     2.9-3.3  0.25 9 12
-  blink    0.6 5.2 7.3 11.1
+  words    0
+  comes    15
+  face     2592   sweeter
+  face     2636   playful
+  comes    12
+  face     2676   marvels
+  comes    15
+  face     2716   dainty
+  face     2760   sweet
+  face     2808   knowing
+  face     2846   innocent
+  face     2890   radiant
+  face     2944   innocent
+  blink    2674 2782 2828
+  shut     2930-2935 5 7 9
+  shut     2744-2753 7 9 12
 
-# ---- Chorus 1 and Post-chorus 1, in seconds from its first frame on ----
-#   words    they sing
-#   around   the eyes go over in so many frames before and after a blink or a smile, and not within it
-#   game     from when on, and in how many frames, the face goes over into the one of the game's own clip
-#   eyes-as-before   her eyes are not those of the faces here, but as they were before the dance had these; a line "blink" or "smile" below
-#            her name still counts
-part         2886-5724
+# ---- Chorus 1, in frames of the timeline ----
+# They aim over the hand (2961, 3700), finger guns beside the cheek (3054, 3792), one arm to the sky (3146, 3884), head back with a hand behind it (3238, 3977),
+# arms from low to high (3330 to 3440, 4069 to 4170), hands crossed on the chest (3561, 4300), hands folded under the chin (4346 on).
+# Each face goes by the dancer's own in that frame, and by who wears it. All lips stay closed but Lindverne's, and hers open only to laugh.
+# Eldreda: takes the song as a duty, resolved as she aims (2961) and stern where the arms cross (3190); proud where one goes up (3144, 3884), with a small smile that comes and goes (3044, 3090, 3226, 3280); it moves her against her will, so that she is glad
+# under the raised arms (3408, 4134), warm at the finger guns (3100, 3790), soft with her hands at the chin (4378), and slowly proud over them (4402 to 4470). As her arms open she looks down through narrow lids (4104).
+# Lindverne: smiles broadly through the kicks, her eyes shut in it for a moment (3066 to 3080), is cool and sure as her arm goes up (3137), laughs where her dancer laughs (3362 to 3424, 3773, 4082 to 4222), and each laugh grows out of a smile and
+# fades into one (3300, 3424 to 3520, 3832, 4222 to 4290); grins as she turns aside (3882), dreams with her head laid back (4326), is satisfied in between, and shuts her eyes happily where her head lies back (3236, 3544, 3968, 4066), never for long, as with a flat mouth below them they look asleep.
+# Dracaene: the mother among them, who plays the little girl: she begs and pouts, and is pleased with it (3066 to 3480, 3862 to 4156), marvels at the raised arms (3394), pleads with her hands held out (3543, 4299), smiles with her eyes shut and then knowingly as she leads
+# (3638 to 3674, 3722), knows better at the finger guns (3057, 3791), and cradles her folded hands at the end (4331). There her fringe swings off the
+# eye that it always covers: she winks with that one (4334 to 4353), or it looks like another face for a moment.
+part         2961-4436
+counts       frames
+lives        MC_Idle_Loop 0
+lids         0.6
+around       4
+dancer       Eldreda
+  words    0
+  comes    16
+  face     2961   resolved
+  face     2998   noble
+  face     3034   prides
+  face     3062   noble
+  face     3076   yields
+  face     3110   noble
+  face     3172   stern
+  face     3200   resolved
+  face     3214   prides
+  face     3244   songful
+  face     3266   yields
+  face     3296   noble
+  face     3330   resolved
+  face     3362   noble
+  face     3392   glows
+  face     3436   noble
+  face     3472   songful
+  face     3544   moved
+  face     3594   keen
+  face     3652   noble
+  face     3698   upright
+  face     3772   warm
+  face     3866   noble
+  face     3912   resolved
+  face     3936   upright
+  face     3990   noble
+  face     4026   soft
+  face     4052   resolved
+  face     4086   noble
+  face     4104   haughty
+  face     4126   glows
+  face     4170   noble
+  face     4206   songful
+  face     4276   soft
+  face     4318   resolved
+  face     4362   soft
+  comes    30
+  face     4402   prides
+  blink    3046 3210 3324 3500 3594 3680 3780 3950 4056 4244 4318 4415
+  shut     3414-3420 6 7 10
+dancer       Lindverne
+  words    0
+  comes    14
+  face     2961   gleams
+  face     3018   delights
+  face     3042   mild
+  face     3126   assured
+  face     3174   savours
+  comes    16
+  face     3204   revels
+  comes    14
+  face     3222   savours
+  comes    16
+  face     3252   revels
+  comes    14
+  face     3266   savours
+  comes    16
+  face     3286   relishes
+  comes    14
+  face     3300   mild
+  face     3326   sunny
+  face     3362   cheers
+  comes    18
+  face     3424   sunny
+  comes    24
+  face     3492   mild
+  comes    16
+  face     3520   relishes
+  comes    14
+  face     3538   mild
+  comes    16
+  face     3566   revels
+  face     3592   relishes
+  face     3626   assured
+  face     3656   gleams
+  face     3722   warms
+  comes    11
+  face     3762   cheers
+  comes    14
+  face     3832   mild
+  face     3882   sunny
+  comes    20
+  face     3914   mild
+  comes    12
+  face     3962   savours
+  comes    14
+  face     3984   revels
+  face     3998   savours
+  comes    16
+  face     4026   revels
+  comes    14
+  face     4044   savours
+  comes    11
+  face     4078   cheers
+  face     4150   merry
+  face     4190   cheers
+  comes    18
+  face     4222   sunny
+  comes    24
+  face     4250   mild
+  comes    16
+  face     4290   revels
+  comes    18
+  face     4326   dreams
+  face     4366   mild
+  face     4410   warms
+  blink    2986 3202 3462 3582 3686 3742 3852 3926 4032 4256 4308 4400
+  shut     3066-3080 8 10 12
+  shut     3234-3239 6 8 9
+  shut     3400-3407 5 7 9
+  shut     3540-3548 6 8 10
+  shut     3965-3970 6 8 9
+  shut     4061-4071 8 9 11
+  shut     4206-4215 5 6 9
+dancer       Dracaene
+  words    0
+  comes    15
+  face     2961   innocent
+  face     3000   photo
+  face     3040   pleased
+  comes    13
+  face     3066   pouts
+  face     3084   pleased
+  face     3110   wonders
+  comes    15
+  face     3138   sweet
+  comes    13
+  face     3168   pouts
+  face     3190   pleased
+  face     3224   wonders
+  face     3248   begs
+  face     3276   pleased
+  face     3304   begs
+  face     3330   pouts
+  face     3356   begs
+  face     3384   marvels
+  face     3402   begs
+  face     3424   pouts
+  face     3452   pleased
+  comes    15
+  face     3488   playful
+  face     3528   pleads
+  face     3568   motherly
+  face     3606   sweet
+  face     3646   pleased
+  face     3674   knowing
+  face     3698   playful
+  face     3722   pleased
+  face     3776   knowing
+  face     3826   sweeter
+  comes    13
+  face     3854   pouts
+  face     3878   begs
+  face     3904   pleased
+  face     3928   begs
+  face     3954   pleased
+  face     3980   wonders
+  face     4006   begs
+  face     4024   pleased
+  face     4042   pouts
+  face     4066   begs
+  face     4088   pleased
+  face     4108   wonders
+  face     4128   pouts
+  face     4148   pleased
+  comes    15
+  face     4194   motherly
+  face     4238   playful
+  face     4284   pleads
+  face     4316   motherly
+  face     4386   sweeter
+  face     4422   innocent
+  blink    3018 3146 3256 3373
+  blink    3574 3760 3896 4010 4096 4218 4390
+  shut     4158-4166 5 7 10
+  shut     4268-4275 5 7 9
+  shut-left 4334-4353 4 7 8
+  shut     3098-3107 6 9 12
+  shut     3297-3306 6 9 12
+  shut     3481-3491 6 9 12
+  shut     3522-3536 6 9 12
+  shut     3638-3645 6 8 10
+  shut     3836-3845 6 9 12
+  shut     4035-4044 6 9 12
+
+# ---- Post-chorus 1, in frames of the timeline ----
+# Each has her moment in front: Dracaene with her face in her hands (4437 to 4510), Eldreda, who sings alone (4597 to 4688), Lindverne, who sings alone (4769 to 4860). Whoever is not in front looks on.
+# Eldreda: steps forward proudly, bows her head with her eyes shut (4608) and comes up into her own song, her closed smile growing as her arms open (4618 to 4694), proud and moved by eyes and brows; then watches her sisters warmly (4800), is earnest as she walks
+# (4906, 5044), and softens over the fists under her chin (5112).
+# Lindverne: smiles behind the others, fond of Eldreda as she sings (4572), grave and longing in the slow lines (4703, 4801, 5030), and cool and sure on the way into Drop 1 (5134), where she laughs.
+# Dracaene: blooms in her flower (4477), then lets the others shine and looks up at them (4629, 4933), marvels as she comes to the middle herself (4971), and is touched at the end (5121).
+part         4437-5175
+counts       frames
+lives        MC_Idle_Loop 0
+lids         0.6
+around       4
+into-after   22
+dancer       Eldreda
+  words    0
+  comes    16
+  face     4438   prides
+  comes    24
+  face     4470   noble
+  comes    16
+  face     4506   glows
+  face     4548   noble
+  comes    14
+  face     4618   prides
+  comes    30
+  face     4634   soars
+  comes    16
+  face     4698   warm
+  face     4732   noble
+  face     4784   warm
+  face     4872   keen
+  face     4906   resolved
+  face     4962   keen
+  face     4990   soft
+  face     5024   noble
+  face     5044   resolved
+  face     5096   soft
+  face     5128   noble
+  face     5148   warm
+  blink    4512 4568 4804 4922 4970 5054 5107
+  shut-calm 4608-4615 8 10 12
+  shut     4697-4705 7 9 11
+dancer       Lindverne
+  words    0
+  comes    14
+  face     4438   gleams
+  face     4500   delights
+  face     4516   gleams
+  comes    16
+  face     4556   warms
+  face     4648   gleams
+  comes    14
+  face     4694   longs
+  comes    16
+  face     4744   aches
+  face     4766   warms
+  comes    14
+  face     4788   aches
+  comes    12
+  face     4804   longs
+  comes    14
+  face     4822   aches
+  comes    16
+  face     4870   warms
+  face     4912   gleams
+  face     4950   warms
+  face     4976   gleams
+  comes    12
+  face     5014   aches
+  face     5023   longs
+  comes    14
+  face     5046   aches
+  face     5074   savours
+  face     5106   revels
+  face     5124   assured
+  blink    4474 4632 4756 4858 4936 4972 5068 5120
+  shut     4520-4530 7 9 12
+  shut     5086-5094 6 8 9
+dancer       Dracaene
+  words    0
+  comes    15
+  face     4438   photo
+  face     4462   blooms
+  face     4508   sweet
+  face     4552   knowing
+  face     4594   innocent
+  face     4614   doe
+  face     4680   playful
+  face     4744   innocent
+  face     4786   sweet
+  face     4812   sweeter
+  face     4876   innocent
+  face     4918   motherly
+  face     4956   marvels
+  face     4988   sweet
+  face     5030   innocent
+  face     5058   playful
+  face     5106   coos
+  face     5142   sweet
+  shut     4465-4488 9 11 8
+  blink    4572 4704 4780 4870 4942 5072
+  shut-calm 4978-4987 7 7 8
+  shut     5134-5139 5 7 9
+
+# ---- Drop 1: what was there before, only cut off at its beginning. Its faces are the same as before in every frame ----
+part         5176-5724
 counts       seconds 2886
 words
 around       4
 game         37.88 30
 dancer       Eldreda
-  face     0      Gal_Shy_Loop
-  face     2.1    Moonlit_Ani_MC_AFK
-  face     4.6    Idle_AFK
-  face     6.9    Facial_Happy
-  face     8.7    Gal_Shy_Loop
-  face     10.9   Moonlit_Ani_MC_AFK
-  face     13     Idle_AFK
-  face     15     Facial_Happy
-  face     17.2   Gal_Shy_Loop
-  face     20.2   UI_MainPage_01
-  face     22.4   Idle_AFK
-  face     25.6   Facial_Happy
-  face     27.8   Gal_Shy_Loop
-  face     29.2   UI_MainPage_01
-  face     30.3   Moonlit_Ani_MC_AFK
-  face     32     Idle_AFK
-  face     34.6   Gal_Shy_Loop
   face     36.2   Facial_Happy
   eyes-as-before
 dancer       Lindverne
   comes    12
-  face     0      Facial_Happy
-  face     0.85   bright
-  face     2.45   laugh
-  face     3.7    bright
-  face     4.9    Special_Loop
-  face     5.9    bright
-  face     6.7    laugh
-  face     7.55   Facial_Happy
-  face     8.2    bright
-  face     9.05   laugh
-  face     10.3   Special_Loop
-  face     11.4   bright
-  face     12     laugh
-  face     13.3   Special_Loop
-  face     14.5   wink
-  face     15.45  bright
-  face     16.2   laugh
-  face     17.1   bright
-  face     17.7   laugh
-  face     18.3   bright
-  face     19.7   laugh
-  face     20.7   bright
-  face     21.8   Special_Loop
-  face     22.9   laugh
-  face     23.9   bright
-  face     25.1   laugh
-  face     26.7   Special_Loop
-  face     28.6   bright
-  face     29.5   laugh
-  face     30.5   Facial_Happy
-  face     31.25  bright
-  face     31.65  wink
-  face     32.5   Facial_Shy
-  face     33.3   laugh
-  face     34.3   Special_Loop
-  face     35.5   bright
   face     36.6   laugh
-  blink    0.05
-  smile    2.6-3.45
-  blink    4.45
-  blink    5.75
-  blink    7.7
-  smile    9.15-9.95
-  smile    12.1-12.5
-  wink     14.7-15.3
-  smile    16.35-16.85
-  smile    17.8-18
-  smile    19.85-20.5
-  blink    24
-  blink    26.9
-  blink    28.5
-  smile    30.85-31.2
-  wink     31.8-32.4
-  blink    33.95
-  blink    35.4
-  blink    37.05
 dancer       Dracaene
   comes    21
-  face     0      Facial_Happy
-  face     1.6    Gal_Happy_Loop
-  face     3.3    UI_MainPage_01
-  face     5.3    Facial_Shy
-  face     6.3    Facial_Happy
-  face     8.4    Gal_Special_Loop
-  face     9.7    Gal_Happy_Loop
-  face     11.7   UI_MainPage_01
-  face     13.9   Facial_Happy
-  face     15.8   Facial_Shy
-  face     16.8   Gal_Happy_Loop
-  face     19.2   Gal_Special_Loop
-  face     21.3   Facial_Happy
-  face     23.4   UI_MainPage_01
-  face     25.8   Gal_Happy_Loop
-  face     28     Facial_Shy
-  face     29.9   Facial_Happy
-  face     32.8   UI_MainPage_01
-  face     34     Gal_Happy_Loop
   face     36     Facial_Happy
   eyes-as-before

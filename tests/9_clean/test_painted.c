@@ -1,5 +1,5 @@
-/* test_painted.c: what build\clean.exe puts together for a model that paints, and which of the pictures that come back it takes. No model is asked: the answers are made up here.
- * In:     build/clean.exe
+/* test_painted.c: what build\tools\clean.exe puts together for a model that paints, and which of the pictures that come back it takes. No model is asked: the answers are made up here.
+ * In:     build/tools/clean.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #define HERE L"build\\tests\\painted_cloth"
 #define FOLDER "build\\tests\\painted_cloth"
@@ -214,14 +214,14 @@ static void of_asking(void)
 static void of_what_is_closed(void)
 {
     static const char CLOSED[] = "texture worn_by_nobody\nleave all  not in this dance\ntexture made_up_cloth\nleave 60 130 10 10  closed\n", TRIAL[] = "texture made_up_cloth\npainted 40 120 60 40 trial  x\n";
-    static const wchar_t *const FOLDERS[] = { HERE L"\\program", HERE L"\\program\\build", HERE L"\\program\\dances" };
+    static const wchar_t *const FOLDERS[] = { HERE L"\\program", HERE L"\\program\\build", HERE L"\\program\\build\\tools", HERE L"\\program\\dances" };
     for (int i = 0; i < _countof(FOLDERS); i++) CreateDirectoryW(FOLDERS[i], NULL);
-    const bool there = CopyFileW(L"build\\clean.exe", HERE L"\\program\\build\\clean.exe", FALSE);
-    CopyFileW(L"build\\card.dll", HERE L"\\program\\build\\card.dll", FALSE);    /* without it C does the work */
+    const bool there = CopyFileW(L"build\\tools\\clean.exe", HERE L"\\program\\build\\tools\\clean.exe", FALSE);
+    CopyFileW(L"build\\card.dll", HERE L"\\program\\build\\tools\\card.dll", FALSE);    /* without it C does the work */
     write_file(HERE L"\\program\\dances", L"closed.look", CLOSED, sizeof CLOSED - 1);
     write_file(HERE, L"dance.look", TRIAL, sizeof TRIAL - 1);
     forget(L"trial");
-    check(there && system("\"" FOLDER "\\program\\build\\clean.exe --ask --dance " FOLDER "\\dance.txt --data " FOLDER " >" FOLDER "\\said.txt 2>&1\"") == 0, "another dance's text can be asked for");
+    check(there && system("\"" FOLDER "\\program\\build\\tools\\clean.exe --ask --dance " FOLDER "\\dance.txt --data " FOLDER " >" FOLDER "\\said.txt 2>&1\"") == 0, "another dance's text can be asked for");
     rgba *picture = open_asked(HERE L"\\trial\\cloth.png");
     bool covered = picture != NULL;
     for (int y = 0; picture && y < 40; y++) for (int x = 0; x < 60; x++) covered &= (picture[y * ASKED_SIDE + x][0] == COVERED_GREY) == is_in(&NOT_THIS, x + 40, y + 120);

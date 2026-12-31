@@ -59,11 +59,12 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `small_bone.c` | how the small bones round a joint go with it, learned from many frames |
 | `solve.c` | solves many equations at once |
 | `reading_file.c`, `bones.c` | read a `.reading`, and say how the outlines beside it are laid out; the skeleton that GEM-X reads: what hangs on what |
+| `hands_file.c` | reads a `.hands` |
 | `seen.c` | what the AI models saw of a dancer, from a `.reading` or from the earlier files: joints, how her feet go in the picture, where she is hidden |
 | `read_figure.c` | the figure of the AI model that read the dancers: how high its feet are as it stands, and what lays it on the studio's floor |
 | `steady.c` | makes one reading of the three ways, by how steady each is |
 | `studio.c` | the camera of the rehearsal video, and where on the studio's floor a spot of its picture is |
-| `camera_moves.c` | how that camera moved, from the text file that `build\camera.exe` writes; and what a reading would be if it had not |
+| `camera_moves.c` | how that camera moved, from the text file that `build\tools\camera.exe` writes; and what a reading would be if it had not |
 | `view.c` | from the stage to the studio, and to its camera's picture |
 | `npz.c`, `inflate.c` | read the files of numbers in which the earlier readings are stored |
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
@@ -94,6 +95,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `.character` | one character in her default outfit: bones, textures, materials, parts, face shapes, the game's clips in town, in menus, of moods and faces, and poses of the story; and settings for swinging, looking and driving | nothing |
 | `.outfit` | what is different in another outfit | the character's file that it was made with |
 | `.reading` | a dancer of the rehearsal video as the AI models read her: joints, turns and doubts; `reading_file.h` says how it is laid out | nothing |
+| `.hands` | the dancers' hands as WiLoR read them, `hands_file.h` says how it is laid out | [`src/1_hands/`](../1_hands/README.md) |
 | `.colors` | the colors of one texture of her clothes once they are cleaned, in all sizes; `colors_file.h` says how it is laid out | the texture that it was made from |
 | `.dance` | what moves her, frame by frame, in one outfit. That of another outfit holds only what the default one's does not move | the character's or outfit's file that it was made for |
 

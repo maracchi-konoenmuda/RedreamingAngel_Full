@@ -1,5 +1,5 @@
 /* test_wish.c: wish.exe stays open, and whatever is written into the lines "change", all go as change.exe and weigh.exe have them go.
- * In:     build/wish.exe, build/change.exe, build/weigh.exe; three made-up dancers; one text after another
+ * In:     build/tools/wish.exe, build/tools/change.exe, build/tools/weigh.exe; three made-up dancers; one text after another
  * Out:    ends with 0 if all is as it has to be */
 #define OWN_FOLDER "wish"
 #define PROGRAM "change"
@@ -27,8 +27,8 @@ static double off_with(const char *lines)
 {
     put_text(lines, "work.txt");
     forget("one"); forget("two"); forget("wished");
-    check(run("build\\change.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\work.txt --into " HERE_NARROW "\\out\\one Two") == 0, "change.exe takes these lines");
-    check(run("build\\weigh.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\out\\one\\work.txt --into " HERE_NARROW "\\out\\two Two") == 0, "weigh.exe does too");
+    check(run("build\\tools\\change.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\work.txt --into " HERE_NARROW "\\out\\one Two") == 0, "change.exe takes these lines");
+    check(run("build\\tools\\weigh.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\out\\one\\work.txt --into " HERE_NARROW "\\out\\two Two") == 0, "weigh.exe does too");
     check(wish("--into " HERE_NARROW "\\out\\wished") == 0, "and the open one");
     const struct result a = carried("two"), b = carried("wished");
     const double most = most_off(&a, &b);
@@ -170,7 +170,7 @@ int main(void)
     make_them_move();
     put_text(HIPS "change 330-400 Lindverne left-arm turn 10 left comes 16 goes 14\n" TURNS LONG, "work.txt");
     put_text("", "dance.txt");
-    check(run("build\\wish.exe --text " HERE_NARROW "\\work.txt") == 1 && strstr(said, "None is open"), "without one that is open it says so");
+    check(run("build\\tools\\wish.exe --text " HERE_NARROW "\\work.txt") == 1 && strstr(said, "None is open"), "without one that is open it says so");
     check(open_it(""), "it opens");
     follows_the_text();
     a_fault_beside_it();

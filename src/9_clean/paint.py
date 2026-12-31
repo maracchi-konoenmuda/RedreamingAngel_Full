@@ -1,6 +1,6 @@
 """paint.py: asks a picture model of Google's to paint on one cut-out at a time, and nothing more: what is asked, and whether an answer may be used, is decided in C.
 
-In:     folders that build/clean.exe --ask made: cloth.png, mask.png and ask.txt; for sending, the owner's key in the environment as GEMINI_API_KEY
+In:     folders that build/tools/clean.exe --ask made: cloth.png, mask.png and ask.txt; for sending, the owner's key in the environment as GEMINI_API_KEY
 Out:    in each folder returned.png, if one of at most three answers may be used, and every answer, as answer-1.png and so on; beside these folders sent.txt, what was sent when and for how many
         dollars, and what became of it, also if nothing came back
 Test:   tests/test_launcher.sh
@@ -41,7 +41,7 @@ HANDED_ON = ("--look", "--dance", "--data")
 PATIENCE = 300  # s for one answer
 HEARD = 400  # letters of what is said along with a refusal: enough for its reason
 LISTENS = 1 << 16  # bytes of it that are read
-CLEAN = pathlib.Path(__file__).resolve().parents[2] / "build" / "clean.exe"
+CLEAN = pathlib.Path(__file__).resolve().parents[2] / "build" / "tools" / "clean.exe"
 
 
 class Stop(Exception):

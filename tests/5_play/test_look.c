@@ -51,6 +51,10 @@ static const char SCRIPT[] = "0 size 1600 1200\n0 write\n0 picture far\n0 drag l
 enum when { FAR_OFF, OTHER_SIDE, NEARER, CLOSEST, PICTURES };
 static struct picture without[PICTURES], with[PICTURES], glowing;
 static struct seen_camera from[PICTURES];
+/* From both sides in twice as many pixels: the full shadow is a strip along the ball's edge, else hardly a pixel wide. */
+static const char SIDES_SCRIPT[] = "0 size 3200 2400\n0 write\n0 picture far\n0 drag left 628 0\n0 write\n0 picture round\n";
+static struct picture sides[2];
+static struct seen_camera sides_from[2];
 
 static void show_both(void)
 {
@@ -59,6 +63,8 @@ static void show_both(void)
     for (int i = 0; i < PICTURES; i++) without[i] = open_picture(NAMES[i]);
     show("look-with", balls("look", WITH, FAULTLESS), SCRIPT);
     for (int i = 0; i < PICTURES; i++) { with[i] = open_picture(NAMES[i]); from[i] = camera_written(i); }
+    show("look-sides", balls("look", WITH, FAULTLESS), SIDES_SCRIPT);
+    for (int i = 0; i < 2; i++) { sides[i] = open_picture(NAMES[i]); sides_from[i] = camera_written(i); }
     show("look-glowing", balls("look", GLOWING, FAULTLESS), SCRIPT);
     glowing = open_picture(NAMES[FAR_OFF]);
 }
@@ -73,8 +79,10 @@ static void light_in_steps(void)
     check(alike(half, on(STEPS, HALF_TOO), 4), "and so it is in the half shadow");
     check(sum(half) < sum(lit) - 60 && sum(shadow) < sum(half) - 60, "from the light to the half shadow to the shadow there is a step each");
     check(half.red > half.blue + 10 && shadow.blue > shadow.red + 30, "each shadow has the hue that the material gives it");
-    check(alike(lit, seen_at(&with[OTHER_SIDE], &from[OTHER_SIDE], STEPS, LIT), 4) && alike(half, seen_at(&with[OTHER_SIDE], &from[OTHER_SIDE], STEPS, HALF), 4)
-          && alike(shadow, seen_at(&with[OTHER_SIDE], &from[OTHER_SIDE], STEPS, SHADOWED), 4), "she is lit alike from the other side");
+    const struct spot ALL[] = { LIT, HALF, SHADOWED };
+    int unlike = 0;
+    for (int i = 0; i < _countof(ALL); i++) unlike += !alike(seen_at(&sides[0], &sides_from[0], STEPS, ALL[i]), seen_at(&sides[1], &sides_from[1], STEPS, ALL[i]), 4);
+    check(!unlike, "she is lit alike from the other side");
     check(alike(off(FURTHER_ROUND, LIT), on(FURTHER_ROUND, LIT), 2) && sum(off(FURTHER_ROUND, HALF_TOO)) > 400 && sum(on(FURTHER_ROUND, HALF_TOO)) < 120,
           "where she is marked so, the light goes round less far below");
     check(sum(off(BUMPY, HALF)) < 120 && sum(on(BUMPY, HALF)) > 400,

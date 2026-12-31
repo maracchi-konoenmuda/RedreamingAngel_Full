@@ -18,7 +18,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `main.c` | opens the window and runs picture after picture, shown or hidden |
 | `controls.c` | holds the table of all keys, does what each is for, and what the mouse does; keeps the camera |
 | `keys.c` | does what the table says a key is for, and shows it as a list |
-| `camera.c`, `camera.hlsli` | the free camera; also says which way the stage lies |
+| `camera.c`, `camera.hlsli` | the free camera, 9.5 m before the stage as it starts, with a lens of 45 mm before a picture 24 mm high; the lens can be changed from 14 to 200 mm; also says which way the stage lies |
 | `dance.c` | has the dancers stand on their marks and dance, in the outfit each wears, by the moment of the song; goes to another moment, section or frame, slows down and repeats |
 | `dancer.c` | one dancer in each of her outfits: takes her pose from the dance, from standing or from being driven, and has swing on her what her dance or her clips leave still |
 | `drive.c` | one dancer driven over the stage: goes from state to state as the game does, and takes her along by their clips |
@@ -36,6 +36,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `drawn_face.hlsli` | the same of faces and eyes: a map says where the light goes as the head turns; the line and the bright spot of the nose; where the hair's shadow falls |
 | `outline.hlsli` | the outline as formulas for both stages: how wide it is, and where each vertex goes for it |
 | `chests.c` | works out beside the picture how the dancers' chests give way to their arms, in every outfit; [more on it below](#chests-that-give-way) |
+| `cheek.c` | has a cheek give way to the tip of an index finger that is in it: the skin lies round the fingertip, and swells a little beside it |
 | `dent.c` | lays the points of a chest and of the clothes on it as that says, and which way they face |
 | `shadow.hlsl`, `shadow.hlsli` | how far everything is from the light, and so where the light does not reach |
 | `disc.hlsli` | places spread evenly over a disc, for the soft edges of shadows and of the hair's shade on a face |
@@ -75,7 +76,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `screenshot.c` | saves what is seen as a `.png` under a name of its own, and says what stands in its corner |
 | `panel.hlsli` | what the shaders of the words and of the timeline share |
 | `timeline.c`, `timeline.hlsl` | the timeline along the bottom, and which moment lies under the mouse |
-| `sheet.c` | a row of the reference sheet in place of the stage: dancers side by side on plain ground, for `build\sheet.exe` |
+| `sheet.c` | a row of the reference sheet in place of the stage: dancers side by side on plain ground, for `build\tools\sheet.exe` |
 | `cleaned.c` | opens the cleaned colors of the clothes, and keeps whether they are seen or the game's own |
 | `private_files.c` | which private files are missing or cannot be used |
 | `gpu.c` | Direct3D 12: the device, and one picture after another in the window |
@@ -142,7 +143,7 @@ The file named by `video` in the dance's text file begins with the song. So the 
 - **The file itself** is read into memory as a whole at the start, as the song is: 94 MB more for this video. So a disk that halts for a while halts neither the picture nor the dance.
 - **After a jump** the frame is not there yet, and Windows can only begin at a key frame before it. The picture waits for it, about 0.2 s, and never shows a wrong one. The song goes on meanwhile, so its moment is then taken anew, for video and dance alike (`wait_for_frame` in `main.c`). While the timeline is dragged only the latest place is gone to. In a hidden run such a wait counts as no time; with `card real`, where the song goes on by the clock, it does.
 - **Into the window.** Brightness and color of a frame go to the graphics card only when another frame is shown. `video.hlsl` turns them into the window's colors (BT.709, limited range). Made smaller, each pixel is the mean of all that lies in it; at its own size, which a window of 3840 by 2160 gives a video of 1920 by 1080, it is sharp to the pixel.
-- **Its place.** `areas.c` gives video and dance half of the window each. The video keeps its shape and lies above the timeline's place, also while H hides that. The camera's 35 degrees reach over the height that a 16:9 picture as wide as the dance's half would have; what is above and below is seen as well.
+- **Its place.** `areas.c` gives video and dance half of the window each. The video keeps its shape and lies above the timeline's place, also while H hides that. The camera's lens, 30 degrees from top to bottom, reaches over the height that a 16:9 picture as wide as the dance's half would have; what is above and below is seen as well.
 - **Hidden by F5**, nothing is decoded, copied or drawn, and the picture is the same as without a video. The same goes for a video that is missing or cannot be used. If that turns out only while it plays, the video is shown for as long as there are frames; then the dance takes the window, and the fault is told.
 
 ## Outfits
@@ -223,7 +224,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `picture above` | saves what is shown as `above.bmp` |
 | `film Chorus 1`, `film 45 55` | from now on saves this section, or the song from 45 to 55 s, as a video with its song; [more on it below](#films) |
 
-Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `Shift`, `Ctrl`, `Space`, `,`, `.`, `-`, `=`, every capital letter and digit, and `F1` to `F24`.
+Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `Shift`, `Ctrl`, `Space`, `,`, `.`, `-`, `=`, `[`, `]`, every capital letter and digit, and `F1` to `F24`.
 
 `shown.txt` in the folder then holds, line by line: `debug layer on`; `missing` with each file that is not there; `damaged` with each that cannot be used, and why; `no sound` if Windows gives none, and why; for each `write` a line each for `moment`, `clock` (only with `card real`: the computer's, in seconds), `camera`, `title` (the window's, which is the dance's name), `song` (whether it plays, the moment that is shown, the one that is heard, and by which clock), `speed` (1 is full speed; and after `repeat` the section that is repeated, `off`, or `no section`), each dancer by name (whether she dances, stands or is missing, or, when she is driven, `walks`, `runs`, `sprints`, `stops` or `turns`; where her hips are, in metres, and whether she `wears` `default` or `Moonlit`, or a further outfit by its own name), `view` (`plain floor`, or `ray-traced stage` with how many samples each pixel of the last picture had), `no ray-traced stage` with the reason, if F8 found none, `bar` (with beat, time, frame, where the marker is, and the section; bar 0 is outside of all bars) `under the mouse` (the section there), `video` (`shown` with the `frame` of the moment, counted from 0 at the video's own rate; `hidden`; or `none`, if there is none that can be used), `keys` and `markings` (each `shown` or `hidden`); for each `feet` a line for each who is driven; for each `swing` a line for each bone that has settings for swinging; for each `chests` a line for each dancer whose chest gives way in what she wears; `no memory for how a chest gives way` with her name in the game and her outfit's, if there is none; for each `keys` a line for each key; for each `numbers` a line for each number that is seen, with its middle, its width and the height of its letters, in pixels; for each `sections` the line `timeline from`, with the height at which it begins, and a line for each section; `picture` for each picture; for each `film` the lines `film from`, with what is filmed, and `film saved` with the name of its file, once it is done; for each F12 `screenshot says` with the words in its corner, if it has any; `notice` with what the window says for a moment, of a screenshot or of the ray-traced stage; for each `times` the lines explained below; what Direct3D's debug layer said, and how many messages that were. If the program had to stop, it ends with `stopped:` and the reason, and the exit code is not 0.
 

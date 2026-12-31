@@ -20,7 +20,12 @@
 
 static const float GO_SPEED = 2;           /* m/s; across the stage in a few seconds */
 
+static const float LENS_PER_NOTCH = 1.08f;    /* some 35 notches from the shortest to the longest */
+static const float LENS_FOLLOWS = 0.08f;      /* s; in this time it does two thirds of the way to the lens that is asked for */
+static const float SAME_LENS = 0.01f;         /* mm */
+
 static struct camera camera;
+static float asked_lens;                   /* mm; the camera's own glides there */
 static bool bare;
 static bool held[256];                     /* by virtual key */
 static UINT dragging;                      /* MK_LBUTTON or MK_RBUTTON, or 0; on the stage, and not on the timeline */
@@ -125,8 +130,19 @@ static void show_or_hide_list(void)
     bare = false;
 }
 
-static void camera_home(void) { camera = CAMERA_START; }
-void controls_lens(const float eye[3], const float target[3], float degrees, float roll) { camera_set(&camera, eye, target, degrees, roll); }
+static void camera_home(void) { camera = CAMERA_START; asked_lens = camera.lens; }
+void controls_lens(const float eye[3], const float target[3], float degrees, float roll) { camera_set(&camera, eye, target, degrees, roll); asked_lens = camera.lens; }
+
+/* In whole mm, so that one that was liked can be had again. */
+static void ask_lens(float lens) { asked_lens = min(max(roundf(lens), CAMERA_SHORTEST_LENS), CAMERA_LONGEST_LENS); }
+static void lens_shorter(void) { ask_lens(asked_lens - 1); }
+static void lens_longer(void) { ask_lens(asked_lens + 1); }
+
+static void turn_wheel(float notches, bool with_control)
+{
+    if (with_control) ask_lens(asked_lens * powf(LENS_PER_NOTCH, notches));
+    else camera_closer(&camera, notches);
+}
 
 /* What F2 to F4 say in the list. Empty for one who is not in this dance or has no other outfit: no line then. And one line for the keys that choose. */
 static wchar_t changes[3][3 * TEXT_ROOM], choosing_keys[16], chooses[4 * TEXT_ROOM];
@@ -176,15 +192,16 @@ static const struct key KEYS[] = {
     { L"Mouse over a section", L"tells its whole name, and what is accepted" },
     { L"Drag with the left button", L"turns the camera round the point it looks at" },
     { L"Drag with the right button", L"moves the camera sideways, up and down" },
-    { L"Wheel", L"brings the camera closer, or takes it away" },
-    { L"Arrow keys", L"move the camera forwards, back, left and right, while held" },
-    { L"Page Up, Page Down", L"move the camera up and down, while held" },
-    { L"Home", L"takes the camera back to where it began", VK_HOME, camera_home },
+    { L"Wheel", L"brings the camera closer, or takes it away; with Ctrl it changes the lens, from 14 to 200 mm" },
+    { L"[ and ]", L"a shorter lens and a longer one, by 1 mm; held down, on and on. All stays as large, only the depth changes", VK_OEM_4, lens_shorter, KEY_GOES_ON },
+    { L"", L"", VK_OEM_6, lens_longer, KEY_GOES_ON },
+    { L"Arrows, Page Up, Page Down", L"move the camera forwards, back, left and right, and up and down, while held" },
+    { L"Home", L"takes the camera back to where it began, and to its first lens", VK_HOME, camera_home },
 };
 
 void controls_start(const struct dance_text *text)
 {
-    camera = CAMERA_START;
+    camera_home();
     name_the_dancers(text);
     keys_start(KEYS, _countof(KEYS));
 }
@@ -209,7 +226,7 @@ bool controls_message(HWND window, UINT message, WPARAM w, LPARAM l)
         return true;
     case WM_RBUTTONUP: if (dragging == MK_RBUTTON) { dragging = 0; ReleaseCapture(); } return true;
     case WM_CAPTURECHANGED: if ((HWND)l != window) { dragging = 0; end_choosing(); } return true;
-    case WM_MOUSEWHEEL: camera_closer(&camera, (float)GET_WHEEL_DELTA_WPARAM(w) / WHEEL_DELTA); return true;
+    case WM_MOUSEWHEEL: turn_wheel((float)GET_WHEEL_DELTA_WPARAM(w) / WHEEL_DELTA, held[VK_CONTROL] || GET_KEYSTATE_WPARAM(w) & MK_CONTROL); return true;
     }
     return false;
 }
@@ -225,9 +242,17 @@ static void drive_by_keys(void)
     dance_ask(chosen, asked);
 }
 
+static void follow_lens(float seconds)
+{
+    if (camera.lens == asked_lens) return;
+    const float there = camera.lens * powf(asked_lens / camera.lens, 1 - expf(-seconds / LENS_FOLLOWS));
+    camera_change_lens(&camera, fabsf(there - asked_lens) < SAME_LENS ? asked_lens : there);
+}
+
 void controls_pass(double seconds)
 {
     float way = GO_SPEED * (float)seconds;
+    follow_lens((float)seconds);
     drive_by_keys();
     camera_go(&camera, way * (float)(held[VK_RIGHT] - held[VK_LEFT]), way * (float)(held[VK_PRIOR] - held[VK_NEXT]),
               way * (float)(held[VK_UP] - held[VK_DOWN]));

@@ -1,4 +1,4 @@
-# The words of the reference sheet that build\sheet.exe draws. # begins a remark.
+# The words of the reference sheet that build\tools\sheet.exe draws. # begins a remark.
 #   title <words>                               at the top of each sheet
 #   outfit default | moonlit                    begins a sheet of its own; the lines below it are for this one
 #   about <words>                               below the title

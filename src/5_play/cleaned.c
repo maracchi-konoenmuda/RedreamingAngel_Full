@@ -1,4 +1,4 @@
-/* cleaned.c: the colors of the clothes that build\clean.exe has cleaned, and whether they are seen or the game's own.
+/* cleaned.c: the colors of the clothes that build\tools\clean.exe has cleaned, and whether they are seen or the game's own.
  * In:     the folder that the dance's text names, and the texture that is asked for
  * Out:    its cleaned colors, if there are any; a word that changes between the two
  * Test:   tests/9_clean/test_clean.c */

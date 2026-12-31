@@ -1,5 +1,5 @@
-/* test_sheet.c: has build\sheet.exe make the reference sheet of the made-up three, in both outfits, and looks at each layer; and at the review room, which draws the rows.
- * In:     build/sheet.exe, build/RedreamingAngel.exe
+/* test_sheet.c: has build\tools\sheet.exe make the reference sheet of the made-up three, in both outfits, and looks at each layer; and at the review room, which draws the rows.
+ * In:     build/tools/sheet.exe, build/RedreamingAngel.exe
  * Out:    what was wrong; ends with 1 if anything was
  *
  * Where each of the three has to be is worked out here anew, from what they are made of: boxes, whose colors are other ones at each side. */
@@ -20,7 +20,7 @@ static int make_sheet(const char *words, const char *into)    /* what it ends wi
 {
     char command[1024];
     write_file(data, L"dance.sheet", words, strlen(words));
-    sprintf_s(command, sizeof command, "\"build\\sheet.exe --into build\\tests\\%s --dance %ls\\dance.txt --data %ls >build\\tests\\sheet-said.txt 2>&1\"", into, data, data);
+    sprintf_s(command, sizeof command, "\"build\\tools\\sheet.exe --into build\\tests\\%s --dance %ls\\dance.txt --data %ls >build\\tests\\sheet-said.txt 2>&1\"", into, data, data);
     const int code = system(command);
     FILE *file = fopen("build\\tests\\sheet-said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;

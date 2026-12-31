@@ -3,7 +3,7 @@
 - **In:** the dance's text file from `dances/`, and beside it the text of the sheet, `.sheet`; from `data/` the characters' files; and the review room, which draws the figures
 - **Out:** a folder for each outfit with `sheet.svg`, its layers as `.png`, and `together.png`, all layers over each other
 
-        build\sheet.exe [--into <folder>] [--sheet <file>] [--dance <file>] [--data <folder>]
+        build\tools\sheet.exe [--into <folder>] [--sheet <file>] [--dance <file>] [--data <folder>]
 
 Without `--into` it goes to `build\reference-sheet`. Both outfits take about 8 s. What is in the text, and in which order they stand, says `dances/<name>.sheet`; its first lines explain its words. Names, heights and colors are not typed: the names are those of the dance's text, the heights are measured in the drawing, and the colors in the textures.
 

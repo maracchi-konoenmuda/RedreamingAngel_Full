@@ -1,5 +1,5 @@
 /* run_check.h: runs the check on the made-up dance, and finds in what it said what a test asks for.
- * In:     build/check.exe, the section to look over, and lines that a test adds to the dance's text
+ * In:     build/tools/check.exe, the section to look over, and lines that a test adds to the dance's text
  * Out:    what the check ended with, and whether it says this or names that fault */
 #pragma once
 #include "made_up_reading.h"
@@ -18,7 +18,7 @@ static void check(int right, const char *what)
 static int run_check(const char *options)
 {
     char command[1024];
-    sprintf_s(command, sizeof command, "\"build\\check.exe %s >%ls\\said.txt 2>&1\"", options, HERE);
+    sprintf_s(command, sizeof command, "\"build\\tools\\check.exe %s >%ls\\said.txt 2>&1\"", options, HERE);
     int code = system(command);
     FILE *file = fopen(FOLDER "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;

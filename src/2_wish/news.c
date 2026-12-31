@@ -18,7 +18,8 @@
 
 static const struct check ASKED[] = {
     { &TREMBLES, look_for_trembling_joints }, { &TWITCHES, look_for_twitches }, { &HIPS_BRAKE, look_for_braking_hips }, { &STANDS_BENT, look_for_standing_knees }, { &HIPS_ELSEWHERE, look_for_height_of_hips },
-    { &BODY_OFF_FEET, look_for_body_over_feet }, { &LEGS_APART, look_for_legs_apart }, { &FACE_TURNED, look_for_faces_turned }, { &EYES_ASIDE, look_for_eyes_aside },
+    { &BODY_OFF_FEET, look_for_body_over_feet }, { &LEGS_APART, look_for_legs_apart }, { &BOUNCE_KEPT, look_for_little_bounce }, { &HOP_MISSING, look_for_missing_hops },
+    { &FACE_TURNED, look_for_faces_turned }, { &EYES_ASIDE, look_for_eyes_aside },
 };
 enum { ASKED_COUNT = _countof(ASKED) };
 

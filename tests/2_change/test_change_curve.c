@@ -1,5 +1,5 @@
 /* test_change_curve.c: has hands go in arcs from one place where they turn back to the next, and looks from outside how far they are off the straight way there, and to which side.
- * In:     build/change.exe, and made-up dancers who swing their arms to and fro
+ * In:     build/tools/change.exe, and made-up dancers who swing their arms to and fro
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_curve"
 #include "made_up_moves.h"

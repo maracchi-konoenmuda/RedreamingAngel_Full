@@ -1,9 +1,9 @@
 # 3_swing: hair, capes and skirts that go along with the dance
 
-- **In:** the name of a section; the dance's text file, with its lines `hangs` and `sways`; from `data/` what it names: the three in both outfits and their dances
+- **In:** the name of a section; the dance's text file, with its lines `hangs`, `kept-off`, `goes-together`, `turns-at-most` and `sways`; from `data/` what it names: the three in both outfits and their dances
 - **Out:** in `data/8_carried_over/<section>, swung/` the whole dance, with hair and clothes of this section anew, and a dance's text by which the review room shows it
 
-      build\swing.exe [--dancer <name>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+      build\tools\swing.exe [--dancer <name>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
 | Option | What it changes |
 |---|---|
@@ -17,10 +17,10 @@ How long it took is printed for each of them and in all, and how much of it went
 
 After the arms and the chest, as both hair and clothes hang on them; and before the arms are cleared for good, as the skirt then lies where it will:
 
-    .\build\carry.exe "Build 1"
-    .\build\clear.exe --chest --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
-    .\build\swing.exe --dance "data\8_carried_over\Build 1, cleared\redreaming-angel.txt" --into "data\8_carried_over\Build 1, swung" "Build 1"
-    .\build\clear.exe --dance "data\8_carried_over\Build 1, swung\redreaming-angel.txt" --into "data\8_carried_over\Build 1, done" "Build 1"
+    .\build\tools\carry.exe "Build 1"
+    .\build\tools\clear.exe --chest --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+    .\build\tools\swing.exe --dance "data\8_carried_over\Build 1, cleared\redreaming-angel.txt" --into "data\8_carried_over\Build 1, swung" "Build 1"
+    .\build\tools\clear.exe --dance "data\8_carried_over\Build 1, swung\redreaming-angel.txt" --into "data\8_carried_over\Build 1, done" "Build 1"
 
 It may be done as often as you like: what hung there before counts only up to the section's first frame.
 
@@ -46,6 +46,8 @@ Each piece is drawn to where it would be if it had only gone along with what it 
 - **Long hair that lies on her** (`on-her`) comes last, when the clothes that it lies on hang where they will. It is kept off her as she is drawn, triangle by triangle, and not off round bodies; and off the back of her cape, whatever the front of that does. What she `takes-off` for the dance holds nothing up. Six steps make a frame. After it is evened out it is moved off once more where it still lies too near. But where a lock is between her arm and her hip and is pushed one way in one frame and the other way in the next, pushing on does not help: there it stays in her for some frames, at most by some centimetres, and is not thrown to and fro.
 - **As while she idles** (`sways`). In the game's standing clip hair goes to and fro by 4 to 35 degrees; what only hangs on somebody who stands does so by 0.2 to 5. So in the frames of such a line each piece is not drawn to how it hangs as she stands, but to that and, on top of it, what its bone does in the clip beside its own middle there, by the share that is asked. Only the goal sways: hair lags behind it, swings on and is kept out of her as ever. By a share of 1, in the Intro, the hair of Lindverne and Dracaene goes about as far as in the clip (1.1 and 1.0 times, the median of its bones). Eldreda's goes 1.3 times as far, and some pieces of her long hair up to 2.7 times: a smaller share holds that back. The clip goes on in the frames before the dance, so that hair is flowing in the first one already. What a clip leaves still, and what her thighs carry, does not sway.
 - **Evened out.** What slips off an arm does so within a frame or two. So each turn is evened out over the frames around it: 4 on either side, and 8 for what is `long`. That lets it back into an arm or a thigh by some centimetres at a few moments, in the earlier dance too.
+- **Hair kept off arms** (`kept-off`). The game's settings keep hair off the head, and hardly any off an arm, a hand or a shoulder. Such a line adds a round body on one bone for all that hangs by some settings, and more spots along each piece. What it names gives way softly: no faster than 2.5 m/s, and what pushed it does not throw it; so a very quick hand may still go through a lock for a frame or two. It turns no further than 52 degrees from how it is drawn to hang, and one that was lifted sinks again. After it is evened out it is moved off once more, over the frames around, as the hair that lies on her is; a short lock by no more than half its length. Hair at the skull has to stay there, or she is bald where a hand goes by: `turns-at-most` holds such bones. A hand that is in her head itself no hair can cure. For hair `on-her` such a line changes nothing, as that is kept off all that is drawn.
+- **Locks that go together** (`goes-together`). Pieces whose ends hang within 8 cm of each other as she stands take on some of each other's speed, the nearer the more, and are softly held between 0.6 and 1.5 times as far apart as then; at the tips less, or all of it would swing as one stiff bag. Of hair `on-her` all pieces that are equally far down share their speed anyway; with such a line only half as fast, and besides each with its own neighbours.
 - **Tipping points.** Where cloth meets an arm or a leg, the hem of a cape may go to either side of it, and which one hangs by the last digit of a number. The same section gives the same bytes each time; but a dance that is otherwise by a hair may have a hem elsewhere for a second.
 
 - **How near it comes to the earlier hair and clothes.** From the same body, nearly all hangs within hundredths of a degree of them on the average. A cape in the air, and still more the long hair, which lay on that cape when this was measured, depart further, and by the last digits alone: let her body turn otherwise by a hundred-thousandth, and in Drop 1 the long hair hangs a degree elsewhere on the average, and a single lock for a moment as far as it can go.
@@ -71,6 +73,7 @@ That stands in the dance's text, for each dancer, and what each number means the
 | `section.c` | one dancer in one outfit: the frames before the section, the section, and laying it on the dance |
 | `hanging.c` | which bones hang, on what, by which line, and how they hang as she stands |
 | `follow.c` | the steps: lagging behind, swinging on, setting straight, and evening out |
+| `together.c` | has locks that hang side by side go as one |
 | `spots.c` | the spots by which all that is kept out of her |
 | `sways.c` | how hair and clothes sway in a clip in which she stands, and when they do so in the dance |
 | `led.c` | how her thighs carry a short tight skirt in the game's clips of her |
@@ -78,6 +81,6 @@ That stands in the dance's text, for each dancer, and what each number means the
 | `on_her.c` | the points of long hair that are kept off her and her cape, and how what pushes them turns the pieces |
 | `surface.c` | what the hair lies on: the triangles of her and of her cape as they are drawn in a frame |
 | `near.c` | the triangle that is nearest to a point, by a tree of boxes round all of them |
-| `moved_off.c` | moves evened-out hair off her for good |
+| `moved_off.c` | moves evened-out hair off her, or off the round bodies of the lines `kept-off`, for good |
 | `by_card.c` | has the graphics card push it in all frames at once |
 | `stage.c` | where her bones are on the stage in each frame |

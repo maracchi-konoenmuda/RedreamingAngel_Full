@@ -3,7 +3,7 @@
 - **In:** a text that says what is taken, such as [`dances/eldreda-black.clothes`](../../dances/eldreda-black.clothes); in `data/` the character's file, and the files of a mod of the game that gives her other clothes
 - **Out:** an `.outfit` file, which the dance's text names by `further-outfit`
 
-        build\dress.exe [--data <folder>] dances\eldreda-black.clothes
+        build\tools\dress.exe [--data <folder>] dances\eldreda-black.clothes
 
 It is needed once for each such outfit, and stays so that the same can be made again. The text explains its own words.
 

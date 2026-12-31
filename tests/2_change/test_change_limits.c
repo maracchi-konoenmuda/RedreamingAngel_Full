@@ -1,5 +1,5 @@
 /* test_change_limits.c: asks for changes that a body cannot do, or that nobody may make, and looks whether they are held or refused, and what is said of it.
- * In:     build/change.exe, and made-up dancers who step, turn and swing their arms
+ * In:     build/tools/change.exe, and made-up dancers who step, turn and swing their arms
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_limits"
 #include "made_up_moves.h"

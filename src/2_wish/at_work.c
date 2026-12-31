@@ -243,7 +243,7 @@ bool at_work_open(struct at_work *w, const struct anew_words *words, const wchar
     for (int i = 0; i < dancers; i++) for (int o = 0; o < w->all.dancers[i].outfits; o++) tracks_begin(&tracks[i][o], &w->all.dancers[i].dances[o], o + 1 < w->all.dancers[i].outfits ? &w->all.dancers[i].dances[o + 1] : NULL);
     if (!before_find(w->carried, w->all.data, of, BEFORE_CHANGES, &pieces, why) || !before_put_back(&w->all, tracks, &pieces, w->is_free, why)) return false;
     free(pieces.of);
-    lines_begin(&w->lines, w->all.text, w->all.dancers, w->all.begins, of, true);
+    lines_begin(&w->lines, w->all.text, w->all.data, w->all.dancers, w->all.begins, of, true);
     const double began = now_s();
     const bool right = lines_find(&w->lines, w->is_free, because) && lines_work(&w->lines, because);
     if (!w->lines.works[0][0].goes.places) return refuse(why, "%s", because);

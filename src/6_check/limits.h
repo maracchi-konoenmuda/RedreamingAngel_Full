@@ -123,3 +123,36 @@ static const struct limit FACE_TURNED = { "Faces turned another way than the dan
 /* src/2_change/look.c lets them go to 7 and no further, so whose eyes stay there would have to turn her head. The owner asked why one of them "keeps looking" at the audience: her face had turned away,
  * and her eyes had stayed behind for a second. In Drop 1 the game's animators keep them at 6.1 for 0.7 s. */
 static const struct limit EYES_ASIDE = { "Eyes that stay aside in the head for longer than a glance", 6.5, "degrees", 1, .joins = NEVER };
+
+/* ---- What the owner saw in Build 1 to Post-chorus 1 of 30 December 2026 and no check had told. Each was chosen on that dance, on the same one mended, on the accepted sections before it, and the
+ * hands on the drops. The owner has not been asked about any of these numbers. ---- */
+
+/* Where the owner missed the bounce hers kept 22 to 54 %, and once it was mended 63 and more. In the accepted sections one stretch is below, with 36. */
+static const struct limit BOUNCE_KEPT = { "Hips that go up and down less on the beat than the dancer's", 0.6, "% of theirs", 100, .at_least = true, .joins = NEVER };
+static const double BOUNCES_FROM = 0.02;      /* m; so far the dancer's hips are from their slow way in the mean, or it is no bounce that is seen: some 6 cm from the lowest to the highest. They have 2.5 to 4 in Chorus 1 */
+
+/* The feet of the owner's dance went up by 28 % of the dancer's hop at most where they stood nailed to the floor, and since then by 43 and more, but for three hops that still are missing. */
+static const struct limit HOP_MISSING = { "Hops that only one of both makes, she or the dancer", 0.4, "% of the higher one", 100, .at_least = true, .joins = NEVER };
+static const double HOP_FROM = 0.025;         /* m; the balls of the dancers go up by 2.8 to 6 in Chorus 1 as they hop on one leg */
+static const double HIPS_HOP_FROM = 0.055;    /* m; and their hips by 6 to 12. A foot that is read a little too high takes no hips along */
+static const double OTHER_FOOT_UP = 0.10;     /* m above the one she stands on: then she is on one leg */
+static const double LEAP_FROM = 0.07;         /* m; the same from both feet. As they bounce on both in Verse 1, second half, the reading has their shoes up by 3 to 6 on each beat; ours stand there, and the owner has accepted that */
+
+/* The animators' quickest take 6.6 frames for 159 degrees with the arm and 6.5 for 148 without it. A sixth less is 5.5; at 6 there would be 9 more in the accepted sections beside their 6. */
+static const struct limit HAND_QUICK = { "Hands that open or close quicker than the game's animators have them, and no arm carries them", 5.5, "frames", 1, .at_least = true, .joins = NEVER };
+static const double HAND_CLOSES_FROM = 60;    /* degrees, a third of the way from a flat hand to a fist; with less nobody sees it close */
+static const double ARM_CARRIES = 0.15;       /* m; so far a hand goes meanwhile that the arm carries. In the drops it is 20 to 46 cm or no more than 3 */
+
+/* ---- What the owner saw in the second version of Build 1 to Post-chorus 1, by eye, and no check had told. Chosen on that dance and on the same one with its feet turned by the table, and the chin on
+ * the accepted sections and Drop 1. The owner has not been asked about any of these numbers. ---- */
+
+/* The dancers' are known to 5 to 10 degrees where marks in the picture say it. 19 of 165 stands of the owner's dance are beyond 20, up to 40; once the feet were turned by the table 5 are, all of them in
+ * the last bar before Drop 1, where none was turned; before that 10 is the most. */
+static const struct limit FOOT_POINTS_MARKED = { "Feet that point elsewhere than the dancer's, where marks in the picture say how; 0 is to the camera, 90 to the right of the picture", 20, "degrees", 1, .joins = NEVER };
+
+/* By eye they are known to 15; and what two people measured of the same dance was up to 24 apart in 90 of 100 stands. 10 of 108 stands of the owner's dance are beyond 25, up to 36; since then 15 is the most. */
+static const struct limit FOOT_POINTS_BY_EYE = { "Feet that point elsewhere than the dancer's, where it was told by eye; 0 is to the camera, 90 to the right of the picture", 25, "degrees", 1, .joins = NEVER };
+
+/* The owner saw a smile that looked like a sneer where the head was tipped back by 38 and more. In the accepted sections before it is 31 at most, and in Drop 1 the game's animators go to 27; this is in the
+ * middle between good and wrong. */
+static const struct limit CHIN_HIGH = { "Chins too high: a head that is tipped back so far that a smile looks like a sneer", 34, "degrees", 1, .joins = NEVER };

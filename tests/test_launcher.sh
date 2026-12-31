@@ -1,7 +1,7 @@
 #!/bin/sh
 # test_launcher.sh: tries what the launchers of the AI models do by themselves, without a model. Those of the video keep to this computer, and leave no half file;
 #                   that of the painting model sends nothing unless it is told to, only what it is told to, and stops at its limit. A made-up server stands for the real one.
-# In:     src/1_read/models.py, src/9_clean/paint.py, and any Python 3; without one it says so and passes, as nobody needs Python to build this project
+# In:     src/1_read/models.py, src/1_hands/hands.py, src/9_clean/paint.py, and any Python 3; without one it says so and passes, as nobody needs Python to build this project
 # Out:    what was wrong; ends with 1 if anything was
 # Run:    sh tests/test_launcher.sh
 
@@ -51,6 +51,18 @@ try:
 except TypeError:
     pass
 check(not os.path.exists(f"{here}/broken.people"), "a file that could not be put together is not there")
+
+sys.path.insert(0, "src/1_hands")
+import hands
+cut = struct.pack("<ii3f", 7, 1, 100.5, 200.25, 64)
+models.keep(f"{here}/some.cuts", b"SUN CUTS", struct.pack("<3i", 90, 20, 2), cut, cut)
+check(hands.cuts_in(f"{here}/some.cuts") == (90, 20, [(7, 1, 100.5, 200.25, 64.0)] * 2), "the launcher of WiLoR reads what is to be cut out as C writes it")
+open(f"{here}/half.cuts", "wb").write(open(f"{here}/some.cuts", "rb").read()[:-4])
+try:
+    hands.cuts_in(f"{here}/half.cuts")
+    check(False, "and refuses a list that is not whole")
+except SystemExit as wrong:
+    check("no whole list" in str(wrong), "and refuses a list that is not whole")
 
 real = os.fsync
 def dies(_):

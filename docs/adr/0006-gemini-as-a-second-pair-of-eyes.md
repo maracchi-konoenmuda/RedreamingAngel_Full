@@ -1,5 +1,7 @@
 # Gemini as a second pair of eyes
 
+**Set aside on 31 December 2026.** Gemini is not asked any more, until the owner wishes for it. On 28 December the owner had written "Discard gemini's look for now": its looks misled the work, and what helped was looking oneself. The scripts stay. So does the looking: a draft is still gone over whole, every frame, each of the three from the front, the side and behind, by whoever made it and by a fresh pair of eyes of our own. For distance and facing there are maps now ([ADR 0013](0013-depth-and-facing-maps-outrank-the-body-estimate.md)). What follows is as it was decided on 28 December.
+
 Whoever works on this project, session or subagent, asks Gemini 4 Carbon at medium effort whenever a picture is hard to judge or something seen needs a check. The owner decided it on 28 December 2026: "Always consult with agy gemini 4 carbon on medium whenever you have troubles from the visual, or needs checks."
 
 **How:** `sh tests/ask_gemini.sh "<question>" <picture>...`, and never by another call of `agy`. The script lays the pictures alone into a new folder under plain numbers, and lets Gemini only look: no commands, no changes. An answer takes some 40 seconds.

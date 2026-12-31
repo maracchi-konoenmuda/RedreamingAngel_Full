@@ -3,6 +3,7 @@
  * Out:    in a folder of its own: the dance of each in each outfit, the movement as it is stored, and a dance's text that names them
  * Test:   tests/3_swing/test_hang.c */
 #include "anew.h"
+#include "bone_name.h"
 #include "section.h"
 #include "said_words.h"
 #include <windows.h>
@@ -64,9 +65,21 @@ static void swing_hair(int i)
 }
 
 /* A line that names nothing is a slip of the pen, and what it was meant for would stay still without a word. */
+static bool names_any(int i, const char *settings, const char *bones)    /* one of the two; the other is NULL */
+{
+    for (int o = 0; o < all.dancers[i].outfits; o++) {
+        const struct character *her = &all.dancers[i].characters[o];
+        if (settings && hanging_names(her, all.text, i, settings)) return true;
+        for (uint32_t b = 0; bones && b < her->bone_count; b++) if (name_fits(her->bones[b].name, bones)) return true;
+    }
+    return false;
+}
 static bool all_lines_used(char *why)
 {
     const struct dance_text *t = all.text;
+    for (int i = 0; i < t->kept_off_count; i++) if (hers[t->kept_off[i].dancer].asked && !names_any(t->kept_off[i].dancer, t->kept_off[i].settings, NULL)) return refuse(why, "a line \"kept-off\" names the settings \"%s\", by which nothing hangs on %s.", t->kept_off[i].settings, t->dancers[t->kept_off[i].dancer].name);
+    for (int i = 0; i < t->goes_together_count; i++) if (hers[t->goes_together[i].dancer].asked && !names_any(t->goes_together[i].dancer, t->goes_together[i].settings, NULL)) return refuse(why, "a line \"goes-together\" names the settings \"%s\", by which nothing hangs on %s.", t->goes_together[i].settings, t->dancers[t->goes_together[i].dancer].name);
+    for (int i = 0; i < t->turns_at_most_count; i++) if (hers[t->turns_at_most[i].dancer].asked && !names_any(t->turns_at_most[i].dancer, NULL, t->turns_at_most[i].bones)) return refuse(why, "a line \"turns-at-most\" names the bones \"%s\", and %s has none.", t->turns_at_most[i].bones, t->dancers[t->turns_at_most[i].dancer].name);
     for (int i = 0; i < t->hangs_count; i++)
         if (hers[t->hangs[i].dancer].asked && !used[i]) return refuse(why, "nothing that the dance moves on %s hangs by the settings \"%s\", which a line \"hangs\" names.", t->dancers[t->hangs[i].dancer].name, t->hangs[i].settings);
     return true;

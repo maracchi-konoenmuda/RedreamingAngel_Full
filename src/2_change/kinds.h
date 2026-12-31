@@ -56,10 +56,12 @@ void when_share(const struct when *when, double by, double waits, double *share)
 struct kept { void *made; void (*let_go)(void *made); };    /* made: NULL as long as there is nothing; let_go: frees it */
 
 struct known_ways;
+struct hands;
 
 /* One change, for one dancer in one outfit. Frames are counted from 0, its first one. */
 struct change {
     const struct dance_text *text;
+    const wchar_t *data;             /* the folder in which what a line names lies */
     const struct change_text *line;
     const struct kind *kind;
     struct when when;
@@ -74,6 +76,7 @@ struct change {
     const struct source *sources; int dancer, outfit;    /* everybody before any change */
     const struct moves *all; int all_first;    /* all frames that are worked on, and which of the timeline is the first */
     const struct moves *all_in_default;    /* the same of her in the default outfit, from which others borrow what they have no movement of their own for */
+    const struct hands *hands; const char *hands_why;    /* the dancers' hands as they were read from the video; or NULL, and why */
     bool *looked;                    /* NULL, or of each of these frames, whether it was looked at besides its own: change_pose_at notes it */
     struct kept *kept;
     struct known_ways *known;        /* NULL, or what this line found the last time and may go by to be quicker; see calmest_way.h */

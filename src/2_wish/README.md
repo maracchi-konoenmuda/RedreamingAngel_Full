@@ -3,11 +3,11 @@
 - **In:** the dance as [`src/2_carry`](../2_carry/README.md) made it; a dance's text in which somebody goes on writing lines `change`; calls of the same program while it is open
 - **Out:** to each call which frames go otherwise now, or why a line cannot be. With `--pictures <file.png>` one sheet on which the dancer in the video and ours are seen side by side. With `--into <folder>` the whole dance as it now is, to be compared
 
-      build\wish.exe --open --text <your text> --dance <the text of the dance that was carried over> [--data <folder>] [--frames <first>-<last>] "Verse 1"
-      build\wish.exe --text <your text> [--line "change 1288-1350 Lindverne left-arm turn 34 left"]... [--into <folder>]
+      build\tools\wish.exe --open --text <your text> --dance <the text of the dance that was carried over> [--data <folder>] [--frames <first>-<last>] "Verse 1"
+      build\tools\wish.exe --text <your text> [--line "change 1288-1350 Lindverne left-arm turn 34 left"]... [--into <folder>]
                       [--solve "change 1288-1350 Lindverne left-arm turn ? left comes 16 goes 14"]...
                       [--pictures <file.png> [--shown <first>-<last>] [--who <name>]... [--side front|left|right|back|top] [--each <n>]]
-      build\wish.exe --text <your text> --close
+      build\tools\wish.exe --text <your text> --close
 
 The first one stays open. The second one asks it what the text makes of the dance by now; lines that are named by `--line` are tried behind all others, for this one time. Nothing is ever written into the text.
 
@@ -35,7 +35,7 @@ It is quick because it works out only what a new wording touches:
 - Hair, cloth, and arms in clothes are as they were in the dance that was carried over: they are only right in what `make.exe` makes. The outfit is the default one.
 - They need the graphics card and ffmpeg.
 
-**What is new of how they move** it says at each call, by nine of the checks of [`src/6_check/`](../6_check/README.md): joints that tremble, hands and heads that go to and fro, hips that brake, knees on which she stands, how high her hips are, her body over her feet, legs apart, and where face and eyes go.
+**What is new of how they move** it says at each call, by eleven of the checks of [`src/6_check/`](../6_check/README.md): joints that tremble, hands and heads that go to and fro, hips that brake, knees on which she stands, how high her hips are, her body over her feet, legs apart, how far her hips go up and down, hops, and where face and eyes go.
 
 - It compares with how it was when it was opened. `NEW` is what was not there then, or is clearly worse; `gone` is what was; the rest is only counted. So whatever a line does wrong is said with that line, before anybody looks.
 - Where the dancer in the video is hidden nothing can be said. These frames are told when it is opened.

@@ -5,7 +5,7 @@ For whoever builds, reviews or merges a ticket. A subagent does not see the sess
 ## Private files
 
 - `data\` lies in the main folder alone. From a worktree, give the viewer `--data "<main folder>\data"`, and only read there.
-- The repo is public and the material is not: pictures of the dance and of the rehearsal video stay on this computer, out of commits, issues and pull requests. There are two exceptions: a question to Gemini, below, and, only after the owner's yes to that round, a cut-out of cloth for a model that paints ([ADR 0007](../adr/0007-what-a-painting-model-may-be-sent.md)).
+- The repo is public and the material is not: pictures of the dance and of the rehearsal video stay on this computer, out of commits, issues and pull requests. There is one exception: only after the owner's yes to that round, a cut-out of cloth for a model that paints ([ADR 0007](../adr/0007-what-a-painting-model-may-be-sent.md)).
 - Pictures for the owner go into `build\pictures\issue-<number>\` of the worktree, and into the main folder's `build\pictures\` before the worktree is removed.
 - Throw-away scripts lie in the session's scratchpad.
 
@@ -21,15 +21,14 @@ The owner works on this computer meanwhile.
 
 ## Judging by eye
 
-- Look yourself first, then ask Gemini 4 Carbon: `sh tests/ask_gemini.sh "<question>" <picture>...`. When it is not left out, how its answer counts and which pictures may go out: `docs/adr/0006-gemini-as-a-second-pair-of-eyes.md`.
-- A whole draft: `sh tests/look_over.sh`, as the same ADR says.
-- No other call of `agy`, but by these two scripts. The hand-over says what was asked and what came back.
+- Look yourself, enlarged and frame by frame, from the front, the side and behind. No outside service is asked ([ADR 0006](../adr/0006-gemini-as-a-second-pair-of-eyes.md) is set aside).
+- How far something reaches and which way it faces: the depth and facing maps, by [ADR 0013](../adr/0013-depth-and-facing-maps-outrank-the-body-estimate.md). How to read them: [`docs/data-list.md`](../data-list.md#the-depth-and-facing-maps). What the owner asked for and what the picture shows come before them.
 
 ## Before the first line of a section
 
 The owner reads the hands once, before a section is made, and not after it:
 
-1. `build\poses.exe "<section>" --into "build\pictures\issue-<number>\<section>"` finds the poses that the dancers hold, and cuts out their hands.
+1. `build\tools\poses.exe "<section>" --into "build\pictures\issue-<number>\<section>"` finds the poses that the dancers hold, and cuts out their hands.
 2. Look at every cut, and fill in `poses.txt` beside them from the pictures alone. Where it cannot be told, write that.
 3. The same command with `--words "build\pictures\issue-<number>\<section>\poses.txt"` lays out the pages `poses 1.png` and so on. Show them to the owner.
 4. Put the answer into `poses.txt`. Only then write the first line of the section, and hold each hand against that text.
@@ -42,7 +41,7 @@ By the ten rules of [ADR 0011](../adr/0011-held-against-the-dancer-before-the-ow
 
 - Knees, hips over the feet, facing of head and chest, and spread of the feet were held against the dancer's by numbers, and what differs was mended or is told.
 - No knee or elbow bends to and fro where the dancer's does not.
-- `build\check.exe <section> --against <text of the accepted dance> --dance <text of yours>` ends with 0: nothing is new. What is new was mended, or is told to the owner with the result. `make.exe` asks for it by itself, against the dance that it was given; if that was not the accepted one, ask again.
+- `build\tools\check.exe <section> --against <text of the accepted dance> --dance <text of yours>` ends with 0: nothing is new. What is new was mended, or is told to the owner with the result. `make.exe` asks for it by itself, against the dance that it was given; if that was not the accepted one, ask again.
 - You looked at each part of the body once, from the front and from the side.
 - You went down `how-the-three-dance.md` line by line, and each holds in the frames you changed or is told.
 

@@ -1,5 +1,5 @@
 /* test_hang.c: has what hangs on made-up dancers swing by a section, and looks from outside whether it lags, swings on, comes to rest and stays off them.
- * In:     build/swing.exe, and made-up dancers who lean, turn and lift a leg
+ * In:     build/tools/swing.exe, and made-up dancers who lean, turn and lift a leg
  * Out:    ends with 1 if anything is wrong */
 #include "made_up_hanging.h"
 

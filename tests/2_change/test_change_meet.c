@@ -1,5 +1,5 @@
 /* test_change_meet.c: has both hands meet, and looks from outside whether they do in every frame while her chest and her arms go on, and whether they stay turned as they were.
- * In:     build/change.exe, and made-up dancers
+ * In:     build/tools/change.exe, and made-up dancers
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_meet"
 #include "made_up_moves.h"

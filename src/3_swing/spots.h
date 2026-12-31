@@ -12,3 +12,5 @@ void spots_find(struct hanging *h, const struct standing *stands);
 struct line { struct vec from, way; double square; };        /* square: of how long it is */
 void spots_bodies(const struct hanging *h, const struct vec *at, const struct quat *round, struct line *lines);
 void spots_push(struct hanging *h, const struct line *lines, const struct vec *at, const struct quat *round);
+/* Only what a line "kept-off" names, and that not quite as far out: so much nearer it may come, in m. False if nothing was to be moved. */
+bool spots_push_kept(struct hanging *h, const struct line *lines, const struct vec *at, const struct quat *round, double nearer);

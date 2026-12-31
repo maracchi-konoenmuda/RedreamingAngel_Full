@@ -62,6 +62,9 @@ struct hangs_text { int dancer; char settings[TEXT_ROOM]; enum lies lies; double
 struct hangs_too_text { int dancer; char bones[TEXT_ROOM], like[TEXT_ROOM], bodies[TEXT_ROOM]; };                     /* like, bodies: names of settings; bodies: empty for none */
 struct turns_with_text { int dancer; char bone[TEXT_ROOM], with[TEXT_ROOM]; };    /* it lies on the other, and is pushed off her only as that is */
 struct sways_text { int dancer; char clip[TEXT_ROOM]; int begins; struct frames frames; double by; int comes, goes; };    /* it hangs as in that clip, by its end; begins: the frame of it that she is in as the dance begins; by: of 1; comes, goes: in how many frames, within the others */
+struct kept_off_text { int dancer; char settings[TEXT_ROOM], bone[TEXT_ROOM]; double from[3], to[3], from_thick, to_thick; };    /* a round body on that bone, which these settings do not name, and what hangs by them is kept out of too; m, as the bone sees it */
+struct goes_together_text { int dancer; char settings[TEXT_ROOM]; double shares; };    /* what hangs side by side by these settings; shares: 1/s, how fast the one takes on the speed of the other */
+struct turns_at_most_text { int dancer; char bones[TEXT_ROOM]; double most; };    /* rad, against how it is drawn to hang; of the lines that name a bone the first counts */
 struct lies_on_text { int dancer; bool only_behind; char bones[4 * TEXT_ROOM]; };    /* what long hair lies on: all that these bones carry; or only what of that faces away from her */
 
 /* A move of the dance, as it is meant; it holds for all of the dancers. What it is in the dance itself, src/7_flow measures. */
@@ -82,7 +85,7 @@ struct move_text {
 enum changed_part { CHANGES_HIPS, CHANGES_CHEST, CHANGES_HEAD, CHANGES_LEFT_ARM, CHANGES_RIGHT_ARM, CHANGES_LEFT_LEG, CHANGES_RIGHT_LEG,
                     CHANGES_LEFT_HAND, CHANGES_RIGHT_HAND, CHANGES_LEFT_FOOT, CHANGES_RIGHT_FOOT, CHANGED_PARTS };    /* an arm that is asked for is so with its hand, and a leg with its foot; either end may be asked for alone */
 enum { CHANGES_BODY = (1 << CHANGED_PARTS) - 1 };                                    /* all of them */
-enum { MOST_CHANGES = 1024, CHANGE_ROOM = 256 };                                     /* three sections of one dance, worked through, asked for over 300; room: letters, with the closing 0 */
+enum { MOST_CHANGES = 4096, CHANGE_ROOM = 256 };                                     /* a section worked through asks for 100 to 300, and a chorus is danced three times; room: letters, with the closing 0 */
 enum { NOT_SAID = -1, ABOUT_KEY = -2, ABOUT_BEFORE = -3 };
 struct change_text {
     int line;                        /* of the text */
@@ -121,6 +124,7 @@ struct dance_text {
     wchar_t stored_on[FILE_ROOM];        /* the figure on whose skeleton the movement is stored */
     wchar_t movement[FILE_ROOM];         /* the folder of the movement as it is, <dancer>.motion of each */
     wchar_t stretches[FILE_ROOM];        /* the stretches in which it goes onto each one's own bones; empty: it is one */
+    wchar_t hands_read[FILE_ROOM];       /* the hands of the dancers as src/1_hands read them from the video; empty if it is not said */
     wchar_t clean_colors[FILE_ROOM];     /* the folder of the clothes' colors that src/9_clean cleaned; empty: all are the game's own */
     wchar_t big_screen[FILE_ROOM];       /* the picture on the ray-traced stage's big screen; empty: the stage's own pattern */
     int jump_count;
@@ -133,12 +137,15 @@ struct dance_text {
     struct elsewhere_text elsewheres[MOST_LOOKED_UP];
 
     /* What swings, and how: */
-    int hangs_count, hangs_too_count, turns_with_count, lies_on_count, sways_count;
+    int hangs_count, hangs_too_count, turns_with_count, lies_on_count, sways_count, kept_off_count, goes_together_count, turns_at_most_count;
     struct hangs_text hangs[MOST_LOOKED_UP];
     struct hangs_too_text hangs_too[MOST_LOOKED_UP];
     struct turns_with_text turns_with[MOST_LOOKED_UP];
     struct lies_on_text lies_on[MOST_LOOKED_UP];
     struct sways_text sways[MOST_LOOKED_UP];
+    struct kept_off_text kept_off[MOST_LOOKED_UP];
+    struct goes_together_text goes_together[MOST_LOOKED_UP];
+    struct turns_at_most_text turns_at_most[MOST_LOOKED_UP];
 
     /* What its moves are meant to be: */
     int move_count;

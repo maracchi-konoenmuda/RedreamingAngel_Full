@@ -1,5 +1,5 @@
 /* test_read.c: has a section of a made-up dance read, with stand-ins for ffmpeg and the two models, and looks at the files that come out.
- * In:     build/read.exe
+ * In:     build/tools/read.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #include "made_up_models.h"
 
@@ -59,7 +59,7 @@ static int run(const char *fault, const char *options, const char *section)
     char command[2048];
     SetEnvironmentVariableA("MADE_UP_FAULT", fault);
     DeleteFileW(at(L"notes.txt"));
-    sprintf_s(command, sizeof command, "\"build\\read.exe --data %ls\\data --dance %ls\\dance.txt --around 20 %s \"%s\" >%ls\\said.txt 2>&1\"", HERE, HERE, options, section, HERE);
+    sprintf_s(command, sizeof command, "\"build\\tools\\read.exe --data %ls\\data --dance %ls\\dance.txt --around 20 %s \"%s\" >%ls\\said.txt 2>&1\"", HERE, HERE, options, section, HERE);
     int code = system(command);
     said[read_file(L"said.txt", said, sizeof said - 1)] = 0;
     notes[read_file(L"notes.txt", notes, sizeof notes - 1)] = 0;

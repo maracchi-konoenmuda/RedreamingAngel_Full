@@ -49,7 +49,7 @@ void screenshot_about(const struct dance_text *text, double at, const struct cam
     if (c.bar) swprintf_s(bar, _countof(bar), L"Bar %d, beat %d", c.bar, c.beat);
     place_in_words(camera_look(camera).eye, eye);
     place_in_words(camera->target, target);
-    _snwprintf_s(about, ABOUT_ROOM, _TRUNCATE, L"%s\n%s, frame %d\n%s\n%s\nCamera at %s\nLooks at %s", dance, time, dance_text_frame(at), section, bar, eye, target);
+    _snwprintf_s(about, ABOUT_ROOM, _TRUNCATE, L"%s\n%s, frame %d\n%s\n%s\nCamera at %s\nLooks at %s\nLens of %.0f mm", dance, time, dance_text_frame(at), section, bar, eye, target, camera->lens);
 }
 
 DWORD screenshot_take_a_name(const wchar_t *folder, const struct dance_text *text, double at, const wchar_t *kind, wchar_t name[MAX_PATH], wchar_t path[MAX_PATH])

@@ -1,6 +1,6 @@
 /* test_place.c: puts each fault that only the video tells once into a made-up dance: standing or facing elsewhere, on the wrong side, a wrong leg, a short step, a joint
  *               that is off; and looks at the pictures and the table of single moments.
- * In:     build/check.exe; this program itself stands in for ffmpeg
+ * In:     build/tools/check.exe; this program itself stands in for ffmpeg
  * Out:    what was wrong; ends with 1 if anything was */
 #define FOLDER "build\\tests\\place"
 #include "run_check.h"

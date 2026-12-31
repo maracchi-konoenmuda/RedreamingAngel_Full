@@ -1,5 +1,5 @@
 /* test_check_chest.c: lays the arms of a made-up dancer into her chest, as deep as it can give way and deeper, and sees whether the check names what is left, in which frames and by which arm.
- * In:     build/check.exe, and a made-up dancer with a body and a chest of round shapes
+ * In:     build/tools/check.exe, and a made-up dancer with a body and a chest of round shapes
  * Out:    what was wrong; ends with 1 if anything was. How a chest gives way is looked at in tests/shared/test_soft_chest.c */
 #define OWN_FOLDER "check_chest"
 #define PROGRAM "check"
@@ -58,7 +58,7 @@ static void write_her(const char *text)                      /* the further outf
 static void look_by(const char *options)                     /* all over */
 {
     char command[1024];
-    sprintf_s(command, sizeof command, "\"build\\check.exe all --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt%s >" HERE_NARROW "\\said.txt 2>&1\"", options);
+    sprintf_s(command, sizeof command, "\"build\\tools\\check.exe all --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt%s >" HERE_NARROW "\\said.txt 2>&1\"", options);
     system(command);
     FILE *file = fopen(HERE_NARROW "\\said.txt", "r");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;
