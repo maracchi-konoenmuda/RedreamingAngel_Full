@@ -17,7 +17,6 @@
 /* How many pictures are averaged. Few for what moves by itself, or it turns soft; more for what only the camera moves; most for what stands still, and for all grainy light. */
 #define MOST_PICTURES 32.0f
 #define MOST_WHEN_SEEN_FROM_ELSEWHERE 6.0f
-#define MOST_WHEN_IT_MOVES (1 + 4 / samples)    /* two with four samples each, five with one */
 #define AS_FAR 0.04f                   /* the same thing is as far away as before but for this part, and 2 cm */
 #define SPREAD_KEPT 1.25f              /* standard deviations of the grainy light around: so far off may be what comes from before */
 /* A shadow or a beam that has gone on: then the mean of the pixels around is another than it was, by more than chance explains. In standard errors of that mean: so far off is chance, and so far off
@@ -65,6 +64,9 @@ __device__ __forceinline__ float4 came_from(const struct light &l, extent s, int
     best.x += x; best.y += y;
     return best;
 }
+
+/* The most pictures that are averaged where something moves by itself: two with four samples in each, five with one. */
+__device__ __forceinline__ float most_when_it_moves(float samples) { return 1 + 4 / samples; }
 
 /* What lies around a pixel, now and where it was. */
 struct around {
@@ -152,7 +154,7 @@ __device__ __forceinline__ bool from_before(const struct light &now, const struc
     const float4 kept = a.spread * SPREAD_KEPT + make_float4(by_chance, by_chance, by_chance, 0);
     there->grainy = lower(higher(there->grainy, a.mean - kept), a.mean + kept);
     there->grainy.w = squares;
-    there->samples.x = fminf(there->samples.x, samples * ((still ? MOST_PICTURES : moves ? MOST_WHEN_IT_MOVES : MOST_WHEN_SEEN_FROM_ELSEWHERE) - 1));
+    there->samples.x = fminf(there->samples.x, samples * ((still ? MOST_PICTURES : moves ? most_when_it_moves(samples) : MOST_WHEN_SEEN_FROM_ELSEWHERE) - 1));
     there->samples.y = fminf(there->samples.y * still_holds(a, spread_before), followed * (MOST_PICTURES - 1));
     return true;
 }
@@ -200,6 +202,15 @@ __device__ __forceinline__ float square_apart(half2 a, half2 b) { const float2 o
 struct alignas(16) guide { half2 red_green, blue_hers, way_xy, way_z_far; };
 #define COLORS_COUNT 20.0f             /* the square root of 400: neighbors that are 0.05 of a color apart count e times less */
 #define WAYS_COUNT 5.477f              /* of 30: so do those that face 10 degrees apart */
+/* Light and distance count beside these, in the same measure: neighbors that are 1 apart count e times less. */
+#define GRAIN_APART 4.0f               /* light: 1 is so many times as much as chance puts the pixel off */
+#define LEAST_GRAIN 1e-4f              /* and this much more, or where there is no grain the least change would part neighbors */
+#define DISTANCE_APART 0.02f           /* 1 is this part of the distance to the eye, times the step of the round: a floor seen from the side goes away so fast */
+#define NEAREST 0.1f                   /* m; what is nearer counts as there */
+#define LEAST_DISTANCE_APART 1e-3f     /* m; and this much more */
+#define MOST_BY_DISTANCE 8.0f          /* what is further apart counts as so many, */
+#define DISTANCE_COUNTS 0.5f           /* and each of them this much */
+#define E_AS_POWER_OF_2 1.442695f      /* e is 2 to this: the card has a power of 2 of its own */
 
 __global__ void begin_evening(extent s, struct light now, struct film film, halves *to, struct guide *guides)
 {
@@ -234,7 +245,7 @@ __global__ void even_out(extent s, int step, const halves *from, const struct gu
     const float4 c = in_full(from[at]);
     const struct guide g = guides[at];
     const float2 g_last = __half22float2(g.way_z_far);
-    const float l = bright(c), by_grain = 1 / (4 * c.w + 1e-4f), by_distance = 1 / (0.02f * fmaxf(g_last.y, 0.1f) * step + 1e-3f);
+    const float l = bright(c), by_grain = 1 / (GRAIN_APART * c.w + LEAST_GRAIN), by_distance = 1 / (DISTANCE_APART * fmaxf(g_last.y, NEAREST) * step + LEAST_DISTANCE_APART);
     float4 sum = make_float4(0, 0, 0, 0);
     float all = 0;
     for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
@@ -245,8 +256,8 @@ __global__ void even_out(extent s, int step, const halves *from, const struct gu
         const struct guide b = guides[p];
         const float2 b_last = __half22float2(b.way_z_far);
         const float apart = square_apart(g.red_green, b.red_green) + square_apart(g.blue_hers, b.blue_hers) + square_apart(g.way_xy, b.way_xy) + (g_last.x - b_last.x) * (g_last.x - b_last.x)
-                          + fminf(fabsf(g_last.y - b_last.y) * by_distance, 8) * 0.5f + fabsf(l - bright(q)) * by_grain;
-        const float k = KERNEL[abs(i)] * KERNEL[abs(j)] * exp2f(-1.442695f * apart);    /* e to the -apart, by the card's own power of 2 */
+                          + fminf(fabsf(g_last.y - b_last.y) * by_distance, MOST_BY_DISTANCE) * DISTANCE_COUNTS + fabsf(l - bright(q)) * by_grain;
+        const float k = KERNEL[abs(i)] * KERNEL[abs(j)] * exp2f(-E_AS_POWER_OF_2 * apart);
         sum.x += q.x * k; sum.y += q.y * k; sum.z += q.z * k; sum.w += q.w * q.w * k * k;
         all += k;
     }
