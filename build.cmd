@@ -1,7 +1,7 @@
 @echo off
 rem build.cmd: builds the viewer, the tools of the steps before it, the check, and the tests into build\. The viewer lies there itself, the tools in build\tools\, what only the compiler needs in build\obj\.
 rem In:     src, tests, what stands in code: the folders in dances\ and outfits\, and stretches of a dance that is a text, dances\*.c; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card
-rem Out:    build\card.dll and build\tools\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\tools\separate.exe, build\tools\dress.exe, build\tools\camera.exe, build\tools\read.exe, build\tools\hands.exe, build\tools\maps.exe, build\tools\poses.exe, build\tools\carry.exe, build\tools\bring.exe, build\tools\change.exe, build\tools\weigh.exe, build\tools\wish.exe, build\tools\clear.exe, build\tools\swing.exe, build\tools\join.exe, build\tools\check.exe, build\tools\same.exe, build\tools\flow.exe, build\tools\make.exe, build\tools\clean.exe, build\tools\sheet.exe, build\tools\into_code.exe, build\dances\*.dll, build\outfits\*.dll, build\tests\*.exe
+rem Out:    build\card.dll and build\tools\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\tools\separate.exe, build\tools\dress.exe, build\tools\camera.exe, build\tools\read.exe, build\tools\hands.exe, build\tools\maps.exe, build\tools\poses.exe, build\tools\carry.exe, build\tools\bring.exe, build\tools\change.exe, build\tools\weigh.exe, build\tools\wish.exe, build\tools\clear.exe, build\tools\swing.exe, build\tools\join.exe, build\tools\check.exe, build\tools\same.exe, build\tools\flow.exe, build\tools\ways.exe, build\tools\make.exe, build\tools\clean.exe, build\tools\sheet.exe, build\tools\into_code.exe, build\dances\*.dll, build\outfits\*.dll, build\tests\*.exe
 setlocal
 cd /d "%~dp0" || exit /b 1
 
@@ -139,6 +139,10 @@ cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\same.pdb /Febuild\too
 cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\flow.pdb /Febuild\tools\flow.exe src\7_flow\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO /PDB:build\obj\flow.exe.pdb || exit /b 1
 
+rem Whoever measures the ways of single joints opens a dancer, and finds a tsume, as the measuring of the moves does.
+cl %FLAGS% /openmp /Isrc\shared /Isrc\7_flow /Fobuild\obj\ /Fdbuild\obj\ways.pdb /Febuild\tools\ways.exe src\7_ways\*.c src\7_flow\dancer.c src\7_flow\tsume.c src\shared\*.c ^
+   /link /INCREMENTAL:NO /PDB:build\obj\ways.exe.pdb || exit /b 1
+
 cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\make.pdb /Febuild\tools\make.exe src\8_make\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO /PDB:build\obj\make.exe.pdb || exit /b 1
 
@@ -173,7 +177,7 @@ rem The tests are compiled side by side. What the compiler says of one lies in b
 rem that test is built: those that are left failed. findstr ends when the last compiler has let go of the pipe.
 rem Two tests of one name would be built into one file, and one of them would never run.
 del /q build\obj\*.said 2>nul
-set "SOURCES=tests\0_separate\test_*.c tests\0_dress\test_*.c tests\1_camera\test_*.c tests\1_read\test_*.c tests\1_hands\test_*.c tests\1_maps\test_*.c tests\1_poses\test_*.c tests\2_bring\test_*.c tests\2_carry\test_*.c tests\2_change\test_*.c tests\2_weigh\test_*.c tests\2_wish\test_*.c tests\3_clear\test_*.c tests\3_swing\test_*.c tests\4_join\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\6_same\test_*.c tests\7_flow\test_*.c tests\8_make\test_*.c tests\shared\test_*.c tests\run_all.c tests\9_clean\test_*.c tests\9_sheet\test_*.c"
+set "SOURCES=tests\0_separate\test_*.c tests\0_dress\test_*.c tests\1_camera\test_*.c tests\1_read\test_*.c tests\1_hands\test_*.c tests\1_maps\test_*.c tests\1_poses\test_*.c tests\2_bring\test_*.c tests\2_carry\test_*.c tests\2_change\test_*.c tests\2_weigh\test_*.c tests\2_wish\test_*.c tests\3_clear\test_*.c tests\3_swing\test_*.c tests\4_join\test_*.c tests\5_play\test_*.c tests\6_check\test_*.c tests\6_same\test_*.c tests\7_flow\test_*.c tests\7_ways\test_*.c tests\8_make\test_*.c tests\shared\test_*.c tests\run_all.c tests\9_clean\test_*.c tests\9_sheet\test_*.c"
 for %%t in (%SOURCES%) do if exist build\obj\%%~nt.said (echo Two tests are called %%~nt, and only one of them would be run.& exit /b 1) else echo %%t was not compiled>build\obj\%%~nt.said
 (for %%t in (%SOURCES%) do @start "" /b cmd /c "cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\%%~nt.pdb /Febuild\tests\%%~nt.exe %%t /link /INCREMENTAL:NO >build\obj\%%~nt.said 2>&1 && del build\obj\%%~nt.said") | findstr "^"
 if exist build\obj\*.said (
@@ -181,5 +185,5 @@ if exist build\obj\*.said (
     echo The tests named here could not be built.
     exit /b 1
 )
-echo Built build\RedreamingAngel.exe, build\tools\separate.exe, build\tools\dress.exe, build\tools\camera.exe, build\tools\read.exe, build\tools\hands.exe, build\tools\maps.exe, build\tools\poses.exe, build\tools\carry.exe, build\tools\bring.exe, build\tools\change.exe, build\tools\weigh.exe, build\tools\wish.exe, build\tools\clear.exe, build\tools\swing.exe, build\tools\join.exe, build\tools\check.exe, build\tools\same.exe, build\tools\flow.exe, build\tools\make.exe, build\tools\clean.exe, build\tools\sheet.exe and build\tools\into_code.exe
+echo Built build\RedreamingAngel.exe, build\tools\separate.exe, build\tools\dress.exe, build\tools\camera.exe, build\tools\read.exe, build\tools\hands.exe, build\tools\maps.exe, build\tools\poses.exe, build\tools\carry.exe, build\tools\bring.exe, build\tools\change.exe, build\tools\weigh.exe, build\tools\wish.exe, build\tools\clear.exe, build\tools\swing.exe, build\tools\join.exe, build\tools\check.exe, build\tools\same.exe, build\tools\flow.exe, build\tools\ways.exe, build\tools\make.exe, build\tools\clean.exe, build\tools\sheet.exe and build\tools\into_code.exe
 exit /b 0

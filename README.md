@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\tools\separate.exe`, `build\tools\dress.exe`, `build\tools\camera.exe`, `build\tools\read.exe`, `build\tools\maps.exe`, `build\tools\poses.exe`, `build\tools\carry.exe`, `build\tools\bring.exe`, `build\tools\change.exe`, `build\tools\weigh.exe`, `build\tools\clear.exe`, `build\tools\swing.exe`, `build\tools\join.exe`, `build\tools\check.exe`, `build\tools\same.exe`, `build\tools\flow.exe`, `build\tools\make.exe`, `build\tools\clean.exe`, `build\tools\sheet.exe`, `build\tools\into_code.exe`, a library in `build\dances\` for each dance, a folder in `dances\`, one in `build\outfits\` for each in `outfits\`, `build\card.dll` if the CUDA toolkit is there, and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\tools\separate.exe`, `build\tools\dress.exe`, `build\tools\camera.exe`, `build\tools\read.exe`, `build\tools\maps.exe`, `build\tools\poses.exe`, `build\tools\carry.exe`, `build\tools\bring.exe`, `build\tools\change.exe`, `build\tools\weigh.exe`, `build\tools\clear.exe`, `build\tools\swing.exe`, `build\tools\join.exe`, `build\tools\check.exe`, `build\tools\same.exe`, `build\tools\flow.exe`, `build\tools\ways.exe`, `build\tools\make.exe`, `build\tools\clean.exe`, `build\tools\sheet.exe`, `build\tools\into_code.exe`, a library in `build\dances\` for each dance, a folder in `dances\`, one in `build\outfits\` for each in `outfits\`, `build\card.dll` if the CUDA toolkit is there, and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -184,6 +184,10 @@ also holds these moments against the video: a table, and for each the floor from
 
 shows the moves of that section as one matrix, a row for each: its frames and key pose, what she does, which part of the body leads and which begins last, wind-back, tame, tsume, breakdown, settle and moving hold; and where one of the dancers goes otherwise. Below it stand what the key poses tell, how hair and clothes swing, and where the dance's text and the dance differ. `--move "<what she does>"` tells all of one move, for each dancer and each part of the body, and `--whole` of every one. `--against <another dance's text>` holds two versions of the dance against each other, `--into <file>` writes it all for other programs, and where no moves are written yet it proposes them. What it shows are differences to look at, never faults. What the lines and numbers mean stands in [`src/7_flow/`](src/7_flow/README.md).
 
+    .\build\tools\ways.exe "Drop 1"
+
+looks at single joints instead: how far each way of elbows, wrists, knees and ankles bows, and how evenly it is spaced. `--frames 5176-5700` measures any frames, `--all` lists every way. More: [`src/7_ways/`](src/7_ways/README.md).
+
 ## Going about the stage
 
 | Mouse or key | The camera |
@@ -228,6 +232,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |
 | Sameness | two made dances are held against each other, bone by bone, with a test at 99.5 % | [`src/6_same/`](src/6_same/README.md) |
 | Flow | the moves of a section are measured, and held against what they are meant to be | [`src/7_flow/`](src/7_flow/README.md) |
+| Ways | how single elbows, wrists, knees and ankles go is measured: straight or in arcs, evenly or with tame and tsume | [`src/7_ways/`](src/7_ways/README.md) |
 | Making | one command does carrying over to checking, one after the other | [`src/8_make/`](src/8_make/README.md) |
 | Cleaning | stairs, bands and noise go out of the colors of the clothes, where the owner asks for it | [`src/9_clean/`](src/9_clean/README.md) |
 | Sheet | the three are drawn on a reference sheet in layers | [`src/9_sheet/`](src/9_sheet/README.md) |
