@@ -1,5 +1,5 @@
 /* dance_code.c: takes wishes that stand in code into a dance's text, in the place where a line "code" of it names their file.
- * In:     a line such as "code dances/chorus.c"; the library that build.cmd or wish.exe made of that file
+ * In:     a line such as "code dances/chorus.c"; the library that into_code.exe --compile or wish.exe made of that file
  * Out:    the same changes, one after another, as if they were lines "change" of the text; or in plain words why not
  * Test:   tests/shared/test_dance_code.c
  *
@@ -28,19 +28,11 @@ static dance_code_finds *finds = dance_code_built;
 
 void dance_code_found_by(dance_code_finds *by) { finds = by; }
 
-static bool written_at(const wchar_t *path, FILETIME *at)
-{
-    WIN32_FILE_ATTRIBUTE_DATA is;
-    if (!GetFileAttributesExW(path, GetFileExInfoStandard, &is)) return false;
-    *at = is.ftLastWriteTime;
-    return true;
-}
-
 bool dance_code_newest(const wchar_t *source, FILETIME *written)
 {
     wchar_t headers[MAX_PATH];
     WIN32_FIND_DATAW found;
-    if (!written_at(source, written)) return false;
+    if (!dance_file_written(source, written)) return false;
     wcscpy_s(headers, MAX_PATH, source);
     wcscpy_s(wcsrchr(headers, L'\\') + 1, MAX_PATH - (wcsrchr(headers, L'\\') + 1 - headers), L"*.h");
     HANDLE search = FindFirstFileW(headers, &found);
@@ -49,9 +41,17 @@ bool dance_code_newest(const wchar_t *source, FILETIME *written)
     return true;
 }
 
-bool dance_code_built(const wchar_t *source, wchar_t library[MAX_PATH], char *why)
+bool dance_code_library(const wchar_t *source, wchar_t library[MAX_PATH], char *why)
 {
     wchar_t beside[MAX_PATH], name[MAX_PATH];
+    _wsplitpath_s(source, NULL, 0, NULL, 0, name, MAX_PATH, NULL, 0);
+    if (_snwprintf_s(beside, MAX_PATH, _TRUNCATE, L"%s\\%s.dll", LIBRARIES, name) < 0) return refuse(why, "its name is too long.");
+    return place_beside(beside, library, why);
+}
+
+bool dance_code_built(const wchar_t *source, wchar_t library[MAX_PATH], char *why)
+{
+    static const char HOW[] = "run build\\tools\\into_code.exe --compile with this file.";
     FILETIME source_at, library_at;
     const wchar_t *file = wcsrchr(source, L'\\');
     if (file && !_wcsicmp(file + 1, THE_DANCE_FILE)) {    /* all of its folder */
@@ -59,11 +59,9 @@ bool dance_code_built(const wchar_t *source, wchar_t library[MAX_PATH], char *wh
         wcsncpy_s(folder, MAX_PATH, source, file - source);
         return dance_folder_built(folder, library, why);
     }
-    _wsplitpath_s(source, NULL, 0, NULL, 0, name, MAX_PATH, NULL, 0);
-    if (_snwprintf_s(beside, MAX_PATH, _TRUNCATE, L"%s\\%s.dll", LIBRARIES, name) < 0) return refuse(why, "its name is too long.");
-    if (!place_beside(beside, library, why)) return false;
-    if (!written_at(library, &library_at)) return refuse(why, "it was not compiled yet: run build.cmd.");
-    return (dance_code_newest(source, &source_at) && CompareFileTime(&source_at, &library_at) <= 0) || refuse(why, "it was changed after it was compiled: run build.cmd.");
+    if (!dance_code_library(source, library, why)) return false;
+    if (!dance_file_written(library, &library_at)) return refuse(why, "it was not compiled yet: %s", HOW);
+    return (dance_code_newest(source, &source_at) && CompareFileTime(&source_at, &library_at) <= 0) || refuse(why, "it was changed after it was compiled: %s", HOW);
 }
 
 /* ---- The line "code" ---- */
@@ -113,7 +111,7 @@ static HMODULE say_calls(const wchar_t *source, takes_call *take, void *to, char
     const int form = say ? say(take, to) : 0;
     if (form == FORM_OF_CALLS) return opened;
     FreeLibrary(opened);
-    refuse(why, form == NO_ROOM_FOR_CALLS ? "there are too many wishes in one file: part it into two." : "it was compiled for another version of this program: run build.cmd.");
+    refuse(why, form == NO_ROOM_FOR_CALLS ? "there are too many wishes in one file: part it into two." : "it was compiled for another version of this program: compile it anew, by build\\tools\\into_code.exe --compile.");
     return NULL;
 }
 
@@ -131,7 +129,7 @@ bool dance_code_take(struct dance_text *t, const char *word, const char *said, c
     if (library_count == MOST_CODES) { *fault = "there are too many lines \"code\"; 64 are the most."; return true; }
     FILETIME at;
     struct taking taking = { t };
-    bool right = place_beside(file, source, because) && (written_at(source, &at) || refuse(because, "there is no such file beside build\\."));
+    bool right = place_beside(file, source, because) && (dance_file_written(source, &at) || refuse(because, "there is no such file beside build\\."));
     if (right) right = (libraries[library_count] = say_calls(source, take_call, &taking, because)) != NULL;
     if (right) library_count++;                      /* what its calls point to is asked for until dance_code_leave */
     if (right && taking.fault) right = refuse(because, "%s", taking.fault);

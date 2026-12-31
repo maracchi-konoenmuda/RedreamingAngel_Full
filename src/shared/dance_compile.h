@@ -16,3 +16,4 @@ bool compile_objects(wchar_t (*sources)[MAX_PATH], int count, const wchar_t *int
 bool compile_library(wchar_t (*sources)[MAX_PATH], int count, const wchar_t *objects, const wchar_t *library, char why[REASON_ROOM]);    /* of the objects of these files, which lie in that folder */
 int compile_sources(const wchar_t *folder, wchar_t sources[MOST_FILES_OF_CODE][MAX_PATH]);                      /* its .c files; more than there is room for are none at all */
 bool compile_folder(const wchar_t *folder, const wchar_t *library, char why[REASON_ROOM]);                     /* all of it anew */
+bool compile_file(const wchar_t *source, const wchar_t *library, char why[REASON_ROOM]);                       /* a library of this one alone */
