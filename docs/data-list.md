@@ -33,7 +33,7 @@ What is in `data/`. The files themselves are on the owner's computer only and ne
 - From 36.5 to 87 s each dancer was read three ways: as filmed, `-mirror` and `-wide`. The rest was read once.
 - Of `2_readings/`, four have all three ways: `pre-chorus-1-and-build-1` begins at 36.5 s, `chorus-1-one` at 47.5, `chorus-1-two` at 60.5 and `chorus-1-three` at 73.5. Their outlines are in the order Dracaene, Lindverne, Eldreda.
 - The movement is stored on Sunna's skeleton, hence `skeleton-of-the-movement/Sunna.character`. She is not in the dance.
-- `5_characters/together.txt` is no longer read: the marks and the beginning of the dance stand in `dances/redreaming-angel.txt`.
+- `5_characters/together.txt` is no longer read: the marks and the beginning of the dance stand in `dances/redreaming-angel/the_dance.c`.
 - The viewer reads the characters from `6_characters_and_dance/`, Eldreda's black clothes from `13_black_clothes/`, and their dance from `19_build_1_by_the_dancers/`. The dances in the folders 18, 16, 15, 14, 12 and 6 are the ones before, for going back. Their earlier files in `5_characters/`, with dance and combat still in them, are kept: `build\tools\clear.exe --chest` learns from all clips in those of Eldreda and Lindverne, combat too, how far a chest goes.
 - Some older notes in `3_measures/notes/` are out of date where `camera.json` or `song-bars.md` says otherwise.
 - Not copied: the raw game data, and of Kei's motion all but the three files in `4_movement/faces-of-kei/`.
@@ -85,6 +85,8 @@ What goes and what stays, and how it is checked: [`src/0_separate/`](../src/0_se
 `before.txt` was the dance's text as the commit "Dance: Turn Eldreda's knee in only once her foot has landed (#94)" has it, with its text of faces, `before.faces`, beside it. Frames 1950 to 2054 are open there by a line `open-again`; a line `better-than-read` has their bodies stay as accepted, or they would be carried over from the reading again; the dances are those in `15_pre_chorus_1/`; and the 61 older lines that touch these frames stand behind `# done:`, as that dance has them in it. Dracaene's three files are copies of those in folder 15, as nothing was to change for her. The others are copied as they came out.
 
 ## How `17_build_1_to_post_chorus_1/` was made
+
+The commands here and below are of the time when a dance was a text ([ADR 0014](adr/0014-a-dance-is-code-and-its-bones-are-one-block.md)). `git show <commit>:dances/redreaming-angel.txt` brings the text back, and `.faces` that of its faces.
 
     .\build\tools\make.exe --dance dances\redreaming-angel.txt --into build\try\m-three "Build 1"
     .\build\tools\make.exe --dance build\try\m-three\redreaming-angel.txt --into build\try\m-four "Chorus 2"

@@ -72,12 +72,24 @@ How fast a driven character is asked to go: to walk, to run or to sprint.
 ### How a dance is said
 
 **Dance's text**:
-All that a dance says of itself: its song, sections, moves, dancers and wishes. It is code, in a folder of its own in `dances/`; that of an earlier result may be a text file.
+All that a dance says of itself: its song, sections, moves, dancers and wishes. It is code in C, in a folder of its own in `dances/`, though it is still called so; that of an earlier result may be a text file.
 _Avoid_: Script, configuration
+
+**Wish**:
+What is to go otherwise than it does: one call in the dance's text that says who, which part of her, when, and what by how much. They are carried out from top to bottom, each on what those above it made.
+_Avoid_: Line, but for a wish in a text file; change, which is the step that carries wishes out
 
 **Record**:
 What the programs write beside a dance that they made: where it lies, which code made it, and what was changed and made anew in which frames.
-_Avoid_: Log, which is what the steps said; manifest
+_Avoid_: Log, which is what the steps said; manifest; text, as it is no part of what a dance says
+
+**Block**:
+All bones of a dancer in all frames of a dance in one piece of memory, each with its matrix that says where it is, so that they are worked out at once.
+_Avoid_: Track, which is one bone's way in a file; pose, which is one frame
+
+**Stress dance**:
+A made-up dance with thousands of wishes over the whole song, that nobody is to see. By it a new way of working something out is held against the one before: what a section hides, many wishes on top of each other bring out.
+_Avoid_: Test dance, which is a small one that a test makes up
 
 ### What the rehearsal video tells
 

@@ -1,6 +1,6 @@
 # 4_join: a section that was made anew, joined with what is around it, and faces
 
-- **In:** the name of a section; the dance's text file, and its faces, `faces.c` in the dance's folder; from `data/` what they name: the three in both outfits, their dances, the words that are sung
+- **In:** the name of a section; the dance's text, and its faces, `faces.c` in the dance's folder; from `data/` what they name: the three in both outfits, their dances, the words that are sung
 - **Out:** in `data/8_carried_over/<section>, joined/` the whole dance in which hair, clothes and small bones go on where this section begins and ends, with the faces of the text; and a dance's text by which the review room shows it
 
       build\tools\join.exe [--inside] [--only borders|faces] [--faces <file>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"

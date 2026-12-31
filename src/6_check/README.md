@@ -1,6 +1,6 @@
 # 6_check: the faults of a section
 
-- **In:** a section, by its number or its name; the dance's text file from `dances/`, and that of another dance if it is held against one; from `data/` the files of the three and of their dance, in both outfits and, for whoever has a chest that gives way, in the further one, what was read of the rehearsal video, its camera, and beside that, if it is there, `where-the-feet-point.csv`, a table of where the dancers' feet point
+- **In:** a section, by its number or its name; the dance's text from `dances/`, and that of another dance if it is held against one; from `data/` the files of the three and of their dance, in both outfits and, for whoever has a chest that gives way, in the further one, what was read of the rehearsal video, its camera, and beside that, if it is there, `where-the-feet-point.csv`, a table of where the dancers' feet point
 - **Out:** a list of faults with moment and dancer, and of what could not be looked at, or only what of it is new against the other dance; if asked for, single moments held against the video, in a table and in two pictures of each
 
     build\tools\check.exe <section>|all [--against <dance text>] [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]
@@ -11,7 +11,7 @@ It only names places to look at. Whether something is wrong there, the owner see
 
 ## Only what is new
 
-    build\tools\check.exe "Verse 1, second half" --against dances\redreaming-angel.txt --dance <the dance as it is now>
+    build\tools\check.exe "Verse 1, second half" --against dances\redreaming-angel --dance <the dance as it is now>
 
 looks the same section over in both dances, and tells in full only what is new. `make.exe` calls it so by itself. A dance that was accepted has faults too, 56 in this section, and what is new is overlooked among them.
 

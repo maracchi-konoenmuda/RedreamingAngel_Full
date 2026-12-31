@@ -1,6 +1,6 @@
 # 2_change: a move, changed as somebody wishes
 
-- **In:** the name of a section; a dance's text file with lines `change`; from `data/` what it names: the three in both outfits, with their clips, and their dances
+- **In:** the name of a section; a dance's text with its wishes; from `data/` what it names: the three in both outfits, with their clips, and their dances
 - **Out:** in `data/8_carried_over/<section>, changed/` the whole dance with these changes in it, and a dance's text that says which they are and by which the review room shows it
 
       build\tools\change.exe [--also-accepted] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
@@ -21,7 +21,9 @@ It also works on the dance as it is.
 
 ## The lines
 
-A wish is a line in the dance's text, before the first dancer:
+In a dance that is code a wish is a call, such as `turn(ELDREDA, BODY, frames(2640, 2800), about(UP, 15));`. Its words stand beside those used here in [`src/9_into_code/`](../9_into_code/README.md#how-a-wish-is-written), and all that is said here of a line holds for it.
+
+In a dance that is a text, as the tests make them up, a wish is a line before the first dancer:
 
     change  <when>  <who>  <part>  <kind and how much>  [about ...]  [by ...]  [comes ...]  [goes ...]
 

@@ -1,6 +1,6 @@
 # 9_clean: the colors of the clothes
 
-- **In:** the dance's text file from `dances/`, and what it says of the colors of its clothes, `look.c` in the dance's folder; from `data/` the characters' files of all dancers in both outfits; and, if that says so, pictures that came back from a model
+- **In:** the dance's text from `dances/`, and what it says of the colors of its clothes, `look.c` in the dance's folder; from `data/` the characters' files of all dancers in both outfits; and, if that says so, pictures that came back from a model
 - **Out:** with `--survey` a page of the places in the clothes' colors that may be faults; without it a `.colors` file for each texture that is mended, with its colors in all sizes, for the review room
 
         build\tools\clean.exe --survey [--into <folder>]

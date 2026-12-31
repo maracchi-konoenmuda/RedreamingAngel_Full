@@ -1,6 +1,6 @@
 # 1_read: a section of the rehearsal video, read
 
-- **In:** the name of a section; the dance's text file; and from `data/` the video, the song, what the video's camera sees (`3_measures/camera.json`), where the AI models lie and who is who (`7_read_again/`)
+- **In:** the name of a section; the dance's text; and from `data/` the video, the song, what the video's camera sees (`3_measures/camera.json`), where the AI models lie and who is who (`7_read_again/`)
 - **Out:** in `data/7_read_again/<section>/`: how each dancer moves, where that is in doubt, and all of it laid over the video
 
       build\tools\read.exe [--around <frames>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"

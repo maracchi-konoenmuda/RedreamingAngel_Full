@@ -1,6 +1,6 @@
 # 1_hands: how the dancers' fingers bend, read from the video
 
-- **In:** the first and last frame, as the timeline counts them; the dance's text file; and from `data/` the video, the bodies that its lines `reading` name, and `7_read_again/hands-model.txt`
+- **In:** the first and last frame, as the timeline counts them; the dance's text; and from `data/` the video, the bodies that its lines `reading` name, and `7_read_again/hands-model.txt`
 - **Out:** `hands-<first>-<last>.hands` in `data/7_read_again/`: of every dancer, hand and frame where its 21 joints are
 
 SAM 3.1 and GEM-X, by which [`src/1_read/`](../1_read/README.md) reads the bodies, tell where a hand is, but nearly nothing about its fingers. A third model does: WiLoR. What it is trusted with, and what not, says [ADR 0012](../../docs/adr/0012-a-third-model-reads-the-fingers.md).

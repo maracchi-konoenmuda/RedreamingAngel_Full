@@ -1,6 +1,6 @@
 # 5_play: the review room
 
-- **In:** the dance's text file from `dances/`, the files of the three, of their Moonlit outfits and of their dance in both, of a further outfit that has none, the song and the rehearsal video from `data/` (of the other private files only whether they are there), keys and mouse
+- **In:** the dance's text from `dances/`, the files of the three, of their Moonlit outfits and of their dance in both, of a further outfit that has none, the song and the rehearsal video from `data/` (of the other private files only whether they are there), keys and mouse
 - **Out:** the window and the song; in a hidden run, text and pictures
 
 The moment of the song that is heard is the one clock. `song.c` asks the sound card for it once for each picture, and once more if the picture had to wait for the rehearsal video after a jump. In the dance the pose of each of the three follows from it alone: nothing is counted from picture to picture, so dance and song cannot drift apart. Only who is [driven](#driving) goes on from step to step, and so does what swings live. Without sound, a timer goes on from that moment; in slow motion too, as the song is silent then.
@@ -11,7 +11,7 @@ The rehearsal video follows from the same moment; [more on it below](#the-rehear
 
 All Direct3D 12 calls of the project stay in this folder ([ADR 0001](../../docs/adr/0001-direct3d-12-on-windows-first.md)).
 
-What reads a character's files, works out her pose and reads the dance's text file lies in [`src/shared/`](../shared/README.md), as other steps need it too.
+What reads a character's files, works out her pose and reads the dance's text lies in [`src/shared/`](../shared/README.md), as other steps need it too.
 
 | File | What it does |
 |---|---|
@@ -84,7 +84,7 @@ All keys and mouse moves stand in one table, `KEYS` in `controls.c`. A new key n
 
 ## The rehearsal video
 
-The file named by `video` in the dance's text file begins with the song. So the moment of the song, the same one that the dance is shown at, says which frame it is: the moment times the video's own rate, or the last frame once the video is over.
+The file named by `video` in the dance's text begins with the song. So the moment of the song, the same one that the dance is shown at, says which frame it is: the moment times the video's own rate, or the last frame once the video is over.
 
 - **Decoding.** Windows' Media Foundation decodes on the processor. Only the stream of moving pictures is chosen, so the video's sound is not even read. A frame's number is worked out from its time, counted from the time of the first frame, as that is not 0.
 - **Ahead and behind.** The decoding thread keeps up to 60 frames ahead, in the order in which they will be shown: where a section is repeated, its beginning follows its end. It keeps 30 behind for steps back. That takes about 300 MB for a video of 1920 by 1080. So playing, slow motion, steps and repeats do not wait. Where a video leaves frames out, the one before them stays until the next one's time.
@@ -134,7 +134,7 @@ While the song is still or paused, `controls.c` asks the chosen dancer in each p
 
 ## The dance's text
 
-Nothing that belongs to one dance stands in the code. It is the pattern for another dance, and explains each of its words. The program plays the only dance that lies in [`dances/`](../../dances/README.md), a folder with `the_dance.c` or a `.txt`, whatever its name; if there is none, or more than one, it stops and says so. `--dance` names one: such a folder, the `.made` beside a dance that was made, or a text. What stands in code was compiled by `build.cmd`; what lies beside a made dance has its library with it. The folder is found from where the program lies, however that is started.
+Nothing that belongs to one dance stands in `src/`. [`the_dance.c`](../../dances/redreaming-angel/the_dance.c) of ReDreaming Angel is the pattern for another dance, and explains each of its words. The program plays the only dance that lies in [`dances/`](../../dances/README.md), a folder with `the_dance.c` or a `.txt`, whatever its name; if there is none, or more than one, it stops and says so. `--dance` names one: such a folder, the `.made` beside a dance that was made, or a text. What stands in code was compiled by `build.cmd`; what lies beside a made dance has its library with it. The folder is found from where the program lies, however that is started.
 
 Times are kept in seconds and turned into frames last. At 156 beats a minute a beat is 23.077 frames long, so rounding it would drift.
 

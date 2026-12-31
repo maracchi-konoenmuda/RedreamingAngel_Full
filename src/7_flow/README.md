@@ -1,6 +1,6 @@
 # 7_flow: how the moves of a section flow
 
-- **In:** a section, by its number or its name; the dance's text file from `dances/`, with what it says of the moves; from `data/` the files of the three and of their dance, in both outfits
+- **In:** a section, by its number or its name; the dance's text from `dances/`, with what it says of the moves; from `data/` the files of the three and of their dance, in both outfits
 - **Out:** the moves of the section as one matrix on a screen or two: a row for each move, a column for each word. On asking, all of one move: a column for each dancer, and rows for the way from one key pose to the next, for each part of her body and for each thing that hangs on her. Both say where the text and the dance differ
 
     build\tools\flow.exe <section>|all [--move "<what she does>"|--whole] [--dance <file>] [--data <folder>] [--against <another dance's text>] [--into <file>]

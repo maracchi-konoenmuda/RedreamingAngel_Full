@@ -1,6 +1,6 @@
 # 9_sheet: the reference sheet in layers
 
-- **In:** the dance's text file from `dances/`, and the words of the sheet, `sheet.c` in the dance's folder; from `data/` the characters' files; and the review room, which draws the figures
+- **In:** the dance's text from `dances/`, and the words of the sheet, `sheet.c` in the dance's folder; from `data/` the characters' files; and the review room, which draws the figures
 - **Out:** a folder for each outfit with `sheet.svg`, its layers as `.png`, and `together.png`, all layers over each other
 
         build\tools\sheet.exe [--into <folder>] [--sheet <file>] [--dance <file>] [--data <folder>]
