@@ -162,7 +162,7 @@ static bool write_moves(const wchar_t *into, const struct room *room, const stru
 {
     FILE *file = _wfopen(into, L"wb");
     if (!file) return refuse(why, "%ls cannot be written.", into);
-    fprintf(file, "# How the camera of the rehearsal video moved, measured by build\\camera.exe by the room alone. Of each line:\n"
+    fprintf(file, "# How the camera of the rehearsal video moved, measured by build\\tools\\camera.exe by the room alone. Of each line:\n"
                   "#   frame of the video | cm to the right, up and ahead of where camera.json has it | degrees that it is turned about its axes to the right, down and away\n"
                   "#   | how many spots of the room agree | pixels that half of them are off at most | cm by which a place on the floor 3 m ahead may be too near or too far\n"
                   "# Pictures in which it seemed to tremble by more than %.0f cm have no line: the camera went evenly from the line before to the one after.\n", NOT_SURE * 100);

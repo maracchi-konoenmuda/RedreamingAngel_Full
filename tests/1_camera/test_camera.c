@@ -1,5 +1,5 @@
 /* test_camera.c: how a camera moved is measured by a made-up room that it films: the test's own program stands in for ffmpeg and draws the pictures.
- * In:     build/camera.exe
+ * In:     build/tools/camera.exe
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #include "../5_play/made_up_bytes.h"
 #include <fcntl.h>
@@ -119,7 +119,7 @@ static void write_room(void)
 static int measure(const char *options)
 {
     char command[1024];
-    sprintf_s(command, sizeof command, "\"set \"PATH=%%CD%%\\" HERE_NARROW "\\bin;%%PATH%%\"&& build\\camera.exe --data " HERE_NARROW "\\data --dance " HERE_NARROW "\\dance.txt %s >" HERE_NARROW "\\said.txt 2>&1\"", options);
+    sprintf_s(command, sizeof command, "\"set \"PATH=%%CD%%\\" HERE_NARROW "\\bin;%%PATH%%\"&& build\\tools\\camera.exe --data " HERE_NARROW "\\data --dance " HERE_NARROW "\\dance.txt %s >" HERE_NARROW "\\said.txt 2>&1\"", options);
     int code = system(command);
     FILE *file = fopen(HERE_NARROW "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;

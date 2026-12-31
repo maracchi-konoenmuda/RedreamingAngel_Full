@@ -49,7 +49,7 @@ What reads a character's files, works out her pose and reads the dance's text fi
 | `screenshot.c` | saves what is seen as a `.png` under a name of its own, and says what stands in its corner |
 | `panel.hlsli` | what the shaders of the words and of the timeline share |
 | `timeline.c`, `timeline.hlsl` | the timeline along the bottom, and which moment lies under the mouse |
-| `sheet.c` | a row of the reference sheet in place of the stage: dancers side by side on plain ground, for `build\sheet.exe` |
+| `sheet.c` | a row of the reference sheet in place of the stage: dancers side by side on plain ground, for `build\tools\sheet.exe` |
 | `cleaned.c` | opens the cleaned colors of the clothes, and keeps whether they are seen or the game's own |
 | `private_files.c` | which private files are missing or cannot be used |
 | `gpu.c` | Direct3D 12: the device, and one picture after another in the window |

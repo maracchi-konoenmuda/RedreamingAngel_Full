@@ -1,6 +1,6 @@
 /* test_camera_moves.c: a section whose video was filmed by a camera that drifts and slips is carried over to the same places as from one that stands still;
  *                      and how far away a dancer stands is taken from the line of their soles in the picture.
- * In:     build/carry.exe; made-up figures, what is read of made-up dancers, and their outlines
+ * In:     build/tools/carry.exe; made-up figures, what is read of made-up dancers, and their outlines
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #define OWN_FOLDER "camera-moves"
 #include "run_carry.h"

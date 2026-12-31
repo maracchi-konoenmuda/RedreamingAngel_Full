@@ -3,7 +3,7 @@
 #
 # TO CHANGE A FACE OR A BLINK, change or add one line below the dancer's name in the part of the song that is meant, and then make the
 # section again, or its faces alone:
-#     build\join.exe --only faces "Chorus 1"
+#     build\tools\join.exe --only faces "Chorus 1"
 # A moment is written as the part counts it (see "counts"), or as @ and a frame of the timeline, wherever it stands: face @3000 bright.
 # The timeline of the review room shows that number. The lines "face" of a dancer have to stand in the order of time.
 #

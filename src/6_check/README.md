@@ -3,15 +3,15 @@
 - **In:** a section, by its number or its name; the dance's text file from `dances/`, and that of another dance if it is held against one; from `data/` the files of the three and of their dance, in both outfits and, for whoever has a chest that gives way, in the further one, what was read of the rehearsal video, its camera, and beside that, if it is there, `where-the-feet-point.csv`, a table of where the dancers' feet point
 - **Out:** a list of faults with moment and dancer, and of what could not be looked at, or only what of it is new against the other dance; if asked for, single moments held against the video, in a table and in two pictures of each
 
-    build\check.exe <section>|all [--against <dance text>] [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]
+    build\tools\check.exe <section>|all [--against <dance text>] [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]
 
-Without a section it lists them all. A name with a blank in it goes in quotes: `build\check.exe "Verse 1"`. It takes about 5 s for one section and 30 s for all 17 of them, and up to twice as long while a game is running. Where chests give way, working that out adds some 4 s, however many sections are asked for. It measures the whole dance each time.
+Without a section it lists them all. A name with a blank in it goes in quotes: `build\tools\check.exe "Verse 1"`. It takes about 5 s for one section and 30 s for all 17 of them, and up to twice as long while a game is running. Where chests give way, working that out adds some 4 s, however many sections are asked for. It measures the whole dance each time.
 
 It only names places to look at. Whether something is wrong there, the owner sees in the review room: frames and times are those of its timeline.
 
 ## Only what is new
 
-    build\check.exe "Verse 1, second half" --against dances\redreaming-angel.txt --dance <the dance as it is now>
+    build\tools\check.exe "Verse 1, second half" --against dances\redreaming-angel.txt --dance <the dance as it is now>
 
 looks the same section over in both dances, and tells in full only what is new. `make.exe` calls it so by itself. A dance that was accepted has faults too, 56 in this section, and what is new is overlooked among them.
 
@@ -25,7 +25,7 @@ It ends with 0 if nothing is new, also if known faults are left, 1 if something 
 
 ## Single moments against the video
 
-    build\check.exe Intro --at 120,300,0:06.5 --pictures build\intro
+    build\tools\check.exe Intro --at 120,300,0:06.5 --pictures build\intro
 
 After the faults come these moments: frames of the timeline, or minutes and seconds. Without `--at` it takes from each quarter of the section the moment in which most is off, half a second or more apart. Without `--pictures` there is only the table. The table says of each moment where she and her dancer stand on the studio's floor, which way they face, where each foot is, how far they are from each other, who is left, right, in front and behind, and how many pixels each joint is off.
 

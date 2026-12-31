@@ -3,7 +3,7 @@
 - **In:** the name of a section; the dance's text file, with its lines `hangs`, `kept-off`, `goes-together`, `turns-at-most` and `sways`; from `data/` what it names: the three in both outfits and their dances
 - **Out:** in `data/8_carried_over/<section>, swung/` the whole dance, with hair and clothes of this section anew, and a dance's text by which the review room shows it
 
-      build\swing.exe [--dancer <name>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+      build\tools\swing.exe [--dancer <name>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
 | Option | What it changes |
 |---|---|
@@ -17,10 +17,10 @@ How long it took is printed for each of them and in all, and how much of it went
 
 After the arms and the chest, as both hair and clothes hang on them; and before the arms are cleared for good, as the skirt then lies where it will:
 
-    .\build\carry.exe "Build 1"
-    .\build\clear.exe --chest --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
-    .\build\swing.exe --dance "data\8_carried_over\Build 1, cleared\redreaming-angel.txt" --into "data\8_carried_over\Build 1, swung" "Build 1"
-    .\build\clear.exe --dance "data\8_carried_over\Build 1, swung\redreaming-angel.txt" --into "data\8_carried_over\Build 1, done" "Build 1"
+    .\build\tools\carry.exe "Build 1"
+    .\build\tools\clear.exe --chest --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+    .\build\tools\swing.exe --dance "data\8_carried_over\Build 1, cleared\redreaming-angel.txt" --into "data\8_carried_over\Build 1, swung" "Build 1"
+    .\build\tools\clear.exe --dance "data\8_carried_over\Build 1, swung\redreaming-angel.txt" --into "data\8_carried_over\Build 1, done" "Build 1"
 
 It may be done as often as you like: what hung there before counts only up to the section's first frame.
 

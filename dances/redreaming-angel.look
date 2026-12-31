@@ -1,8 +1,8 @@
-# The colors of the three's clothes: what is never touched in their textures, and what is mended. build\clean.exe reads this file because it is called like the
+# The colors of the three's clothes: what is never touched in their textures, and what is mended. build\tools\clean.exe reads this file because it is called like the
 # dance's text beside it. A line is a word and what it says; one that begins with # is left out.
 #
-# TO SEE WHAT THERE IS TO MEND:   build\clean.exe --survey      It writes build\survey\survey.html, the worst first, with close-ups.
-# TO MEND A PLACE, add one line below its texture, and then:   build\clean.exe --into data\11_clean_colors
+# TO SEE WHAT THERE IS TO MEND:   build\tools\clean.exe --survey      It writes build\survey\survey.html, the worst first, with close-ups.
+# TO MEND A PLACE, add one line below its texture, and then:   build\tools\clean.exe --into data\11_clean_colors
 #
 #   texture  whose lines follow, by its name in the game
 #   leave    is never touched: "all", a rectangle, or "piece" and one pixel of that piece; and why

@@ -3,11 +3,11 @@
 - **In:** the name of a section; the dance's text file; from `data/` what it names: the three in both outfits and their dances; for `--chest` also their files of the earlier project. No reading is needed: any dance will do, the rough cut too
 - **Out:** in `data/8_carried_over/<section>, cleared/` the whole dance with the arms of this section out of clothes and body, with `--chest` as they are drawn, and a dance's text by which the review room shows it
 
-      build\clear.exe [--chest] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+      build\tools\clear.exe [--chest] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
 It takes about 1.5 s for a section, and 13 s for the whole song. To clear a section that was carried over, name the dance's text that came out of that:
 
-    .\build\clear.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+    .\build\tools\clear.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 
 | Option | What it changes |
 |---|---|
@@ -36,7 +36,7 @@ An arm is too deep where the check finds it so: 97 % of it, from the elbow on, m
 
 A section that was carried over still has the chest of the dance before it. So the order is: carry over, [change](../2_change/README.md) what somebody wishes otherwise, `clear --chest`, then hair and clothes ([`src/3_swing/`](../3_swing/README.md)), which hang on the chest and need it as it stays, then `clear` once more without `--chest`. At the very end the section is [joined](../4_join/README.md) with what is around it. Without `--chest` no bone of the chest is touched, and no hand comes out of the clothes of the chest.
 
-    .\build\clear.exe --chest --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+    .\build\tools\clear.exe --chest --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 
 The rule of 1 to 3 is that of the earlier project, whose outcome the owner has accepted, and so are its numbers but for how deep an arm may stay. Each outfit is worked out for itself, by the skins as they are drawn; cuffs and wristbands count as part of the arm:
 

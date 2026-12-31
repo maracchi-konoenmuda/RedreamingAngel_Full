@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\separate.exe`, `build\dress.exe`, `build\camera.exe`, `build\read.exe`, `build\poses.exe`, `build\carry.exe`, `build\change.exe`, `build\weigh.exe`, `build\clear.exe`, `build\swing.exe`, `build\join.exe`, `build\check.exe`, `build\flow.exe`, `build\make.exe`, `build\clean.exe`, `build\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\tools\separate.exe`, `build\tools\dress.exe`, `build\tools\camera.exe`, `build\tools\read.exe`, `build\tools\poses.exe`, `build\tools\carry.exe`, `build\tools\change.exe`, `build\tools\weigh.exe`, `build\tools\clear.exe`, `build\tools\swing.exe`, `build\tools\join.exe`, `build\tools\check.exe`, `build\tools\flow.exe`, `build\tools\make.exe`, `build\tools\clean.exe`, `build\tools\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -73,7 +73,7 @@ F6 puts all three back on their marks and begins the dance. Space goes on with a
 
 The camera stays where it is, and she can run out of its sight; the arrow keys and the mouse take it after her. Beyond the edges of the stage she throws no shadow.
 
-Hair, capes, skirts and what dangles swing while she is driven, and while she stands before the dance or after it. Most of it the game's own clips move already, and that stays as it is. By itself swings only what they leave still: in the default outfits nothing on Eldreda and Dracaene, and on Lindverne one small part at her left forearm; in Moonlit 7 parts on Eldreda, 30 on Lindverne and 32 on Dracaene. These answer to how she moves, and come to rest when she does. In the dance most of it goes as it is stored: a section of it is worked out anew by [`build\swing.exe`](src/3_swing/README.md). The few small parts for which nothing is stored swing live there too, and hang still while it is paused.
+Hair, capes, skirts and what dangles swing while she is driven, and while she stands before the dance or after it. Most of it the game's own clips move already, and that stays as it is. By itself swings only what they leave still: in the default outfits nothing on Eldreda and Dracaene, and on Lindverne one small part at her left forearm; in Moonlit 7 parts on Eldreda, 30 on Lindverne and 32 on Dracaene. These answer to how she moves, and come to rest when she does. In the dance most of it goes as it is stored: a section of it is worked out anew by [`build\tools\swing.exe`](src/3_swing/README.md). The few small parts for which nothing is stored swing live there too, and hang still while it is paused.
 
 ## The timeline
 
@@ -92,13 +92,13 @@ All that belongs to this one dance stands in [`dances/redreaming-angel.txt`](dan
 
 ## Reading the hands before a section is made
 
-    .\build\poses.exe "Build 1" --into "build\pictures\Build 1"
+    .\build\tools\poses.exe "Build 1" --into "build\pictures\Build 1"
 
 finds in the rehearsal video where each of the three dancers holds a pose, and cuts out all of her and both her hands, large. Beside the pictures it writes `poses.txt`, in which somebody fills in what each hand does, where she looks and what the gesture means. The same command with `--words "build\pictures\Build 1\poses.txt"` lays out numbered pages with pictures and words side by side, so that the owner can correct them all in one answer. More in [`src/1_poses/`](src/1_poses/README.md).
 
 ## Making a section anew
 
-    .\build\make.exe "Build 1"
+    .\build\tools\make.exe "Build 1"
 
 does all that the next parts tell, one step after the other: the section is carried over, changed as the dance's text wishes, the bodies get their weight, its arms come out of the clothes, hair and clothes swing, it is joined with what is around it and gets its faces, and at last it is checked. It says of each step what it did, in short, and how long it took: a minute or two for a section. The result goes into a folder of its own, `data\8_carried_over\Build 1, made anew\`, and at the end stands the command that shows it. All other sections stay as they are, bit by bit, and what is accepted is never touched. `all` instead of a name makes the whole dance, in the order of the song; `--read` reads the video anew first. More in [`src/8_make/`](src/8_make/README.md).
 
@@ -106,81 +106,81 @@ Not all of the rough cut can be made again in C alone from the video: Build 1, c
 
 ## Carrying a section over
 
-    .\build\carry.exe "Build 1"
+    .\build\tools\carry.exe "Build 1"
 
 brings that section, as it was read from the video, onto the three. The result goes into a folder of its own, `data\8_carried_over\Build 1\`, and at the end stands the command that shows it in the review room; the dance as it is does not change. How it is done, and what the dance's text can say of feet and hands, stands in [`src/2_carry/`](src/2_carry/README.md).
 
 ## Changing a move
 
-    .\build\change.exe "Build 1"
+    .\build\tools\change.exe "Build 1"
 
 carries out the wishes that stand in the dance's text for that section, such as `change 2640-2800 Eldreda body turn 15`: a key pose earlier or later, a hold longer, a dancer or a part of her elsewhere, turned, larger or smaller, steps longer, an arc wider, all of it mirrored, or taken from elsewhere in the dance or from another dancer; a hand shaped as in one of the game's clips, or a moving hold after one; each by as much as is wished, and for one, two or all three. The result goes into a folder of its own, `data\8_carried_over\Build 1, changed\`. It is always worked out from the dance before any change, so a line can be altered or taken out again. How the lines are written, and how far each kind goes, stands in [`src/2_change/`](src/2_change/README.md).
 
 ## Giving bodies their weight
 
-    .\build\weigh.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+    .\build\tools\weigh.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 
 puts right what no body can do, in all frames at once: a jump that is pulled back in the air, a foot that leaps, somebody who stands where they would fall, a forearm that goes through the other. What is sound stays bit by bit. With `--measure` it only says what is wrong. The result goes into a folder of its own, `data\8_carried_over\Build 1, weighed\`. More in [`src/2_weigh/`](src/2_weigh/README.md).
 
 ## Seeing a wish at once
 
-    .\build\wish.exe --open --text my.txt --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+    .\build\tools\wish.exe --open --text my.txt --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 
-stays open while somebody writes lines `change` in that text, and `.\build\wish.exe --text my.txt` says about a second later which frames go otherwise by now and what is worse than before, or why a line cannot be. With `--solve` it finds the numbers of a line by the dancer in the video, and with `--pictures` it shows both on one sheet. More in [`src/2_wish/`](src/2_wish/README.md).
+stays open while somebody writes lines `change` in that text, and `.\build\tools\wish.exe --text my.txt` says about a second later which frames go otherwise by now and what is worse than before, or why a line cannot be. With `--solve` it finds the numbers of a line by the dancer in the video, and with `--pictures` it shows both on one sheet. More in [`src/2_wish/`](src/2_wish/README.md).
 
 ## Getting arms out of the clothes
 
-    .\build\clear.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
+    .\build\tools\clear.exe --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 
 has shoulder, elbow and wrist give way wherever an arm of that section is deeper in skirt or hips than the check allows, in either outfit. Without `--dance` it takes the dance as it is. The result goes into a folder of its own, `data\8_carried_over\Build 1, cleared\`; what it could not cure it says. With `--chest`, once for a section that was just carried over, the chest lags behind the body and gives way to the arms too. More in [`src/3_clear/`](src/3_clear/README.md).
 
 ## Having hair and clothes swing
 
-    .\build\swing.exe --dance "data\8_carried_over\Build 1, cleared\redreaming-angel.txt" "Build 1"
+    .\build\tools\swing.exe --dance "data\8_carried_over\Build 1, cleared\redreaming-angel.txt" "Build 1"
 
 has hair, capes and skirts of all three go along with the dance of that section, or of one of them with `--dancer Lindverne`. They go on from where they are when the section begins. The result goes into a folder of its own, `data\8_carried_over\Build 1, swung\`. More in [`src/3_swing/`](src/3_swing/README.md).
 
 ## Joining, and faces
 
-    .\build\join.exe --dance "data\8_carried_over\Build 1, swung\redreaming-angel.txt" "Build 1"
+    .\build\tools\join.exe --dance "data\8_carried_over\Build 1, swung\redreaming-angel.txt" "Build 1"
 
-has hair, clothes and small bones go on in place and speed where that section begins and ends, and gives the three their faces. Who has which face when, who blinks, smiles, winks and sings stands in [`dances/redreaming-angel.faces`](dances/redreaming-angel.faces), with remarks that explain each word: one line there changes a face, and `.\build\join.exe --only faces "Chorus 1"` puts it in. The result goes into a folder of its own, `data\8_carried_over\Build 1, joined\`. More in [`src/4_join/`](src/4_join/README.md).
+has hair, clothes and small bones go on in place and speed where that section begins and ends, and gives the three their faces. Who has which face when, who blinks, smiles, winks and sings stands in [`dances/redreaming-angel.faces`](dances/redreaming-angel.faces), with remarks that explain each word: one line there changes a face, and `.\build\tools\join.exe --only faces "Chorus 1"` puts it in. The result goes into a folder of its own, `data\8_carried_over\Build 1, joined\`. More in [`src/4_join/`](src/4_join/README.md).
 
 ## Cleaning the clothes' colors
 
-    .\build\clean.exe --survey
+    .\build\tools\clean.exe --survey
 
 looks for stairs along slanted edges, bands and the noise of packing in the colors of all clothes, and writes a page with a close-up of each place, `build\survey\survey.html`. What of it is mended stands in [`dances/redreaming-angel.look`](dances/redreaming-angel.look), a line for each place; without `--survey` the same program carries these lines out. Skin, hair and faces are never touched, and the game's own colors stay beside the new ones: C in the review room changes between them. How it goes: [`src/9_clean/`](src/9_clean/README.md).
 
 ## The reference sheet
 
-    .\build\sheet.exe
+    .\build\tools\sheet.exe
 
 draws the three side by side, from the front, the side and behind, in both outfits, into `build\reference-sheet\`: each on a layer of her own as large as the sheet, the empty backdrop, and `sheet.svg` with names, heights, marks and color samples as text that can be edited. Its words stand in [`dances/redreaming-angel.sheet`](dances/redreaming-angel.sheet). How it goes: [`src/9_sheet/`](src/9_sheet/README.md).
 
 ## Putting on other clothes
 
-    .\build\dress.exe dances\eldreda-black.clothes
+    .\build\tools\dress.exe dances\eldreda-black.clothes
 
 makes another outfit out of clothes that somebody made for her as a mod of the game. The text says which of their files and pieces are taken, and what of hers they replace; the dance's text names what comes out by `further-outfit`. How it goes: [`src/0_dress/`](src/0_dress/README.md).
 
 ## Finding faults
 
-    .\build\check.exe "Verse 1"
+    .\build\tools\check.exe "Verse 1"
 
 looks over that section and lists its faults with moment and dancer: arms in clothes, arms deeper in a chest than it can give way, soles in the floor, missing steps, sliding feet, swaying heads, feet that are bent too far, low shoulders, too little room between two, arms in another dancer, jumps, eyes that stay aside, hands that open or close too quickly, and, held against the video, wrong places, facing, sides, legs, stances, steps that are too short, joints that are far off or tremble, hips that brake or hardly bounce, hops that are missing, and knees, height, balance and faces that are not the dancer's. A number does as well as a name, `all` looks over the whole song, and without either it lists the sections. Where it could not look at something, it says so. What each limit is, and why, stands in [`src/6_check/`](src/6_check/README.md).
 
-    .\build\check.exe "Verse 1" --dance <a new dance's text> --against dances\redreaming-angel.txt
+    .\build\tools\check.exe "Verse 1" --dance <a new dance's text> --against dances\redreaming-angel.txt
 
 tells only what is new against another dance, such as the accepted one.
 
-    .\build\check.exe Intro --at 120,300,0:06.5 --pictures build\intro
+    .\build\tools\check.exe Intro --at 120,300,0:06.5 --pictures build\intro
 
 also holds these moments against the video: a table, and for each the floor from above and our joints over the video's picture.
 
 ## Measuring the moves
 
-    .\build\flow.exe "Drop 1"
+    .\build\tools\flow.exe "Drop 1"
 
 shows the moves of that section as one matrix, a row for each: its frames and key pose, what she does, which part of the body leads and which begins last, wind-back, tame, tsume, breakdown, settle and moving hold; and where one of the dancers goes otherwise. Below it stand what the key poses tell, how hair and clothes swing, and where the dance's text and the dance differ. `--move "<what she does>"` tells all of one move, for each dancer and each part of the body, and `--whole` of every one. `--against <another dance's text>` holds two versions of the dance against each other, `--into <file>` writes it all for other programs, and where no moves are written yet it proposes them. What it shows are differences to look at, never faults. What the lines and numbers mean stands in [`src/7_flow/`](src/7_flow/README.md).
 

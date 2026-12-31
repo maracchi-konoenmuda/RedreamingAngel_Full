@@ -64,7 +64,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `read_figure.c` | the figure of the AI model that read the dancers: how high its feet are as it stands, and what lays it on the studio's floor |
 | `steady.c` | makes one reading of the three ways, by how steady each is |
 | `studio.c` | the camera of the rehearsal video, and where on the studio's floor a spot of its picture is |
-| `camera_moves.c` | how that camera moved, from the text file that `build\camera.exe` writes; and what a reading would be if it had not |
+| `camera_moves.c` | how that camera moved, from the text file that `build\tools\camera.exe` writes; and what a reading would be if it had not |
 | `view.c` | from the stage to the studio, and to its camera's picture |
 | `npz.c`, `inflate.c` | read the files of numbers in which the earlier readings are stored |
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |

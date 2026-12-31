@@ -7,7 +7,7 @@ Test:   tests/test_launcher.sh
     <models>/env-sam3/Scripts/python.exe models.py people <models> <pictures> <out>
     <models>/env/Scripts/python.exe      models.py bodies <models> <pictures> <task> <out> [<task> <out> ...]
 
-build/read.exe calls both. Nothing goes out: the models lie on this computer, and a connection to any other is refused.
+build/tools/read.exe calls both. Nothing goes out: the models lie on this computer, and a connection to any other is refused.
 """
 
 import os

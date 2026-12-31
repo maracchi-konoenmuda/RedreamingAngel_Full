@@ -59,7 +59,7 @@ static int section_called(const struct dance_text *text, const wchar_t *asked)
 }
 static int say_sections(const struct dance_text *text)
 {
-    printf("Say which section to measure, by its number or its name, or all of them:\nbuild\\flow.exe <section>|all [--move \"<what she does>\"|--whole] [--dance <file>] [--data <folder>] [--against <another dance's text>] [--into <file>]\n");
+    printf("Say which section to measure, by its number or its name, or all of them:\nbuild\\tools\\flow.exe <section>|all [--move \"<what she does>\"|--whole] [--dance <file>] [--data <folder>] [--against <another dance's text>] [--into <file>]\n");
     for (int i = 0; i < text->section_count; i++) printf("%4d  %s\n", i + 1, text->sections[i].name);
     return CANNOT;
 }

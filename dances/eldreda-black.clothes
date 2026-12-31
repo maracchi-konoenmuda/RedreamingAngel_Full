@@ -1,4 +1,4 @@
-# Eldreda's black clothes: a fitted tunic with straps, trousers, belts and pouches. build\dress.exe makes an outfit's file of them.
+# Eldreda's black clothes: a fitted tunic with straps, trousers, belts and pouches. build\tools\dress.exe makes an outfit's file of them.
 # They are the mod "Sunbringer" by rean.cg, https://gamebanana.com/mods/745890, for private use: its files are never passed on.
 # A line is a word and what it says. Lines that begin with # are left out.
 #   outfit      what the outfit is called; the review room writes it down so

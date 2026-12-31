@@ -22,7 +22,7 @@ static bool take_words(int count, wchar_t **word, const wchar_t **data, const wc
         else { *text = NULL; break; }
     }
     if (*text) return true;
-    printf("build\\dress.exe [--data <folder>] <text of the clothes, as in dances\\*.clothes>\n");
+    printf("build\\tools\\dress.exe [--data <folder>] <text of the clothes, as in dances\\*.clothes>\n");
     return false;
 }
 

@@ -1,5 +1,5 @@
 /* test_chest.c: has a made-up dancer's chest go along with a section, and looks from outside whether it lags behind, gives way to an arm and comes to rest again.
- * In:     build/clear.exe, and a made-up dancer with a body and a chest of round shapes, whose own clips say by a simple rule how far it goes
+ * In:     build/tools/clear.exe, and a made-up dancer with a body and a chest of round shapes, whose own clips say by a simple rule how far it goes
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "chest"
 #define PROGRAM "clear"

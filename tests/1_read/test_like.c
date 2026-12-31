@@ -1,5 +1,5 @@
 /* test_like.c: has an earlier reading of a made-up dance read again by its outlines, and compared.
- * In:     build/read.exe
+ * In:     build/tools/read.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #include "made_up_dance.h"
 

@@ -1,5 +1,5 @@
 /* test_feet_point.c: has feet of a made-up dance point elsewhere than a table says that the dancers' do, and looks at which stands the checks name; and what they say of a table that is not right.
- * In:     build/check.exe
+ * In:     build/tools/check.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #define FOLDER "build\\tests\\feet_point"
 #include "run_check.h"

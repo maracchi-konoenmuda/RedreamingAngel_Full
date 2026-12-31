@@ -1,5 +1,5 @@
 /* test_change_roll.c: has a foot that stands roll on to an edge of its shoe, turn its toes out and lift its heel, and looks from outside whether its ball stays on the spot and its sole on the floor.
- * In:     build/change.exe, and made-up dancers in shoes
+ * In:     build/tools/change.exe, and made-up dancers in shoes
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_roll"
 #include "made_up_moves.h"

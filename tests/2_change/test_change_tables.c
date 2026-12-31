@@ -1,5 +1,5 @@
 /* test_change_tables.c: has arms, feet and a head go frame by frame as a table says, and a fingertip stay on one spot of her face, and looks from outside whether they do; and has tables refused that are none.
- * In:     build/change.exe, and made-up dancers with a thumb, an index and a little finger on each hand
+ * In:     build/tools/change.exe, and made-up dancers with a thumb, an index and a little finger on each hand
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_tables"
 #define MORE_BONES THUMB_L, THUMB_L1, INDEX_L, INDEX_L1, LITTLE_L, LITTLE_L1, THUMB_R, THUMB_R1, INDEX_R, INDEX_R1, LITTLE_R, LITTLE_R1,

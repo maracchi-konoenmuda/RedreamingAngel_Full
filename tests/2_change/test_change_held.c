@@ -1,5 +1,5 @@
 /* test_change_held.c: has a dancer sink and bow, and one of her hands held meanwhile, and looks from outside whether that hand stays where it was and nothing but its arm goes for it.
- * In:     build/change.exe, and made-up dancers
+ * In:     build/tools/change.exe, and made-up dancers
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_held"
 #include "made_up_moves.h"

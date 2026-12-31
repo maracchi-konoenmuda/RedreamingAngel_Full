@@ -1,5 +1,5 @@
 /* test_change_read_fingers.c: has fingers go as those of a made-up dancer in the video do, and looks from outside whether they do so softly, in time, and not where the reading is unsure.
- * In:     build/change.exe, made-up dancers, and a made-up reading of their hands
+ * In:     build/tools/change.exe, made-up dancers, and a made-up reading of their hands
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_read_fingers"
 #include "made_up_moves.h"

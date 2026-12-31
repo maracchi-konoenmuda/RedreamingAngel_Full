@@ -1,5 +1,5 @@
 /* test_change_hands.c: has hands bend at the wrist, and look and point where somebody wants while their arms go on, and looks from outside whether they do, how far they go, and whether the arm stays.
- * In:     build/change.exe, and made-up dancers whose hands also twist, with a small bone near the wrist that goes half of that twist, and one on the left hand that turns by half of what the elbow bends
+ * In:     build/tools/change.exe, and made-up dancers whose hands also twist, with a small bone near the wrist that goes half of that twist, and one on the left hand that turns by half of what the elbow bends
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_hands"
 #define MORE_BONES ON_HAND,

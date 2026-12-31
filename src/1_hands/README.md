@@ -5,7 +5,7 @@
 
 SAM 3.1 and GEM-X, by which [`src/1_read/`](../1_read/README.md) reads the bodies, tell where a hand is, but nearly nothing about its fingers. A third model does: WiLoR. What it is trusted with, and what not, says [ADR 0012](../../docs/adr/0012-a-third-model-reads-the-fingers.md).
 
-    .\build\hands.exe 2560-5210
+    .\build\tools\hands.exe 2560-5210
 
 `--data <folder>`, `--dance <file>` and `--into <file>` are as everywhere. The bodies have to be read first, as they say where the hands are. ffmpeg has to be on the `PATH`.
 

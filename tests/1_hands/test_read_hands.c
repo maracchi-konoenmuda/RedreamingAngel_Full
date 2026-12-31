@@ -1,5 +1,5 @@
 /* test_read_hands.c: has the hands of made-up dancers read, with a stand-in for WiLoR's Python, and looks at what the model is shown and at the file that comes out.
- * In:     build/hands.exe. The test copies its own program to where hands.exe looks for that Python, and the copy knows by its name whom it plays
+ * In:     build/tools/hands.exe. The test copies its own program to where hands.exe looks for that Python, and the copy knows by its name whom it plays
  * Out:    what was wrong; ends with 1 if anything was */
 #include "../5_play/made_up_bytes.h"
 #include <math.h>
@@ -102,7 +102,7 @@ static void set_up(void)
 static int run(const char *frames, const char *into)
 {
     char command[1024];
-    sprintf_s(command, sizeof command, "\"build\\hands.exe --data " HERE_NARROW "\\data --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", into, frames);
+    sprintf_s(command, sizeof command, "\"build\\tools\\hands.exe --data " HERE_NARROW "\\data --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", into, frames);
     const int code = system(command);
     FILE *file = fopen(HERE_NARROW "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;

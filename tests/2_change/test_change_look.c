@@ -1,5 +1,5 @@
 /* test_change_look.c: has dancers look at the audience, at a hand, at each other and at the floor, and looks from outside where their faces and eyes point, which goes first, and that nothing else is touched.
- * In:     build/change.exe, and made-up dancers
+ * In:     build/tools/change.exe, and made-up dancers
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_look"
 #include "made_up_moves.h"

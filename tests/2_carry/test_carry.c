@@ -1,5 +1,5 @@
 /* test_carry.c: the tool that carries a section over is tested at its files: a made-up small dance, a reading and characters go in, and only what comes out is read.
- * In:     build/carry.exe; made-up figures and what is read of made-up dancers
+ * In:     build/tools/carry.exe; made-up figures and what is read of made-up dancers
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #include "run_carry.h"
 
@@ -892,7 +892,7 @@ static void what_is_refused(void)
     write_text();
 
     write_file(HERE, L"out\\plain\\kept.txt", "kept", 4);
-    char command[512] = "\"build\\carry.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\out\\plain Two >" HERE_NARROW "\\said.txt 2>&1\"";
+    char command[512] = "\"build\\tools\\carry.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\out\\plain Two >" HERE_NARROW "\\said.txt 2>&1\"";
     struct bytes before = read_bytes("out\\plain", "Eldreda.dance");
     int code = system(command);
     struct bytes after = read_bytes("out\\plain", "Eldreda.dance"), kept = read_bytes("out\\plain", "kept.txt"), told = read_bytes("", "said.txt");

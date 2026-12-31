@@ -1,5 +1,5 @@
 /* test_check.c: puts each fault once into a made-up dance in which nothing is wrong, and sees whether the check names it, its dancer and its moment.
- * In:     build/check.exe
+ * In:     build/tools/check.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #include "run_check.h"
 

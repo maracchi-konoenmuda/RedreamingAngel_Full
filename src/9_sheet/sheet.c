@@ -27,7 +27,7 @@ static bool take_words(int count, wchar_t **word, struct asked *asked)
     for (int i = 1; i < count; i++) {
         int k = 0;
         while (k < _countof(OPTIONS) && wcscmp(word[i], OPTIONS[k].word)) k++;
-        if (k == _countof(OPTIONS) || i + 1 == count) { printf("It does not know what to do with \"%ls\".\nbuild\\sheet.exe [--into <folder>] [--sheet <file>] [--dance <file>] [--data <folder>]\n", word[i]); return false; }
+        if (k == _countof(OPTIONS) || i + 1 == count) { printf("It does not know what to do with \"%ls\".\nbuild\\tools\\sheet.exe [--into <folder>] [--sheet <file>] [--dance <file>] [--data <folder>]\n", word[i]); return false; }
         *OPTIONS[k].to = word[++i];
     }
     return true;

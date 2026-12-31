@@ -1,5 +1,5 @@
 /* test_change_bounce.c: has a dancer who bounces a little bounce further, and hop, and looks from outside whether her hips and her feet do, on the beat as before, and nothing else.
- * In:     build/change.exe, and made-up dancers whose hips are made to bounce first
+ * In:     build/tools/change.exe, and made-up dancers whose hips are made to bounce first
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_bounce"
 #include "made_up_moves.h"

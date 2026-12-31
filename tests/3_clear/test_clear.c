@@ -1,5 +1,5 @@
 /* test_clear.c: clears a made-up section, and looks from outside whether arms are out of the skirt, go smoothly, still touch, and all else is as it was.
- * In:     build/clear.exe, and made-up dancers with a skirt that swings and arms that a test lays into it
+ * In:     build/tools/clear.exe, and made-up dancers with a skirt that swings and arms that a test lays into it
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "clear"
 #define PROGRAM "clear"
@@ -216,7 +216,7 @@ static void what_is_refused(void)
     check(refused("", "clear ["), "it says how it is called");
     CreateDirectoryW(L"" HERE_NARROW "\\out\\there", NULL);
     write_file(HERE, L"out\\there\\kept.txt", "kept", 4);
-    system("\"build\\clear.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\out\\there Two >" HERE_NARROW "\\said.txt 2>&1\"");
+    system("\"build\\tools\\clear.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --into " HERE_NARROW "\\out\\there Two >" HERE_NARROW "\\said.txt 2>&1\"");
     struct bytes told = read_bytes("", "said.txt"), kept = read_bytes("out\\there", "kept.txt"), made = read_bytes("out\\there", "Eldreda.dance");
     check(kept.at && !made.at && strstr((char *)told.at, "nothing is written over"), "what is there already is never written over");
     free(told.at); free(kept.at);

@@ -1,5 +1,5 @@
 /* test_make.c: has sections of a made-up dance made anew, with steps that only say what they were asked for, and looks at which came after which, and at what is left.
- * In:     build/make.exe. This program itself plays the steps: it lies beside a second make.exe under their names
+ * In:     build/tools/make.exe. This program itself plays the steps: it lies beside a second make.exe under their names
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #include <windows.h>
 #include <stdint.h>
@@ -357,7 +357,7 @@ int main(int count, char **word)
     CreateDirectoryA(DATA, NULL);
     CreateDirectoryA(DATA "\\d", NULL);
     for (int i = 0; i < _countof(STEPS); i++) { sprintf_s(path, sizeof path, HERE "\\%s.exe", STEPS[i]); CopyFileA(own, path, FALSE); }
-    CopyFileA("build\\make.exe", HERE "\\make.exe", FALSE);
+    CopyFileA("build\\tools\\make.exe", HERE "\\make.exe", FALSE);
     FILE *file = fopen(DATA "\\d\\One.dance", "wb");
     fwrite(dance, sizeof dance, 1, file);
     fclose(file);

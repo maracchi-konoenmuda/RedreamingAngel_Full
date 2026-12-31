@@ -1,5 +1,5 @@
 /* test_reach.c: hands that reach something, tested at the files of the tool that carries a section over: lines "reach" go in, and where the palms are is read from what comes out.
- * In:     build/carry.exe; made-up figures and what is read of made-up dancers
+ * In:     build/tools/carry.exe; made-up figures and what is read of made-up dancers
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #define OWN_FOLDER "reach"
 #include "run_carry.h"

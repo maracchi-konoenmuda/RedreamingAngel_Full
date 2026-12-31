@@ -185,7 +185,7 @@ static void damaged(const wchar_t *data)
     refused(data, "dance-version", hers, file_size, "it is of version 2, and version 1 is needed.");
     build_character(ELDREDA, 1, NO_FAULT);
     close_file("CHARACTR", 26);
-    refused(data, "dance-earlier", hers, file_size, "it is an earlier file, which holds character and dance together; build\\separate.exe parts them.");
+    refused(data, "dance-earlier", hers, file_size, "it is an earlier file, which holds character and dance together; build\\tools\\separate.exe parts them.");
     build_dance(ELDREDA, 1);
     refused(data, "dance-swapped", hers, file_size, "it is a dance's file, not a character's file.");
     build_character(ELDREDA, 1, BONE_THAT_IS_NOT_THERE);

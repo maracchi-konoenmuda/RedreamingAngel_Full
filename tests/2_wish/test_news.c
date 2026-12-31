@@ -1,5 +1,5 @@
 /* test_news.c: at each wish wish.exe says what is new of how she moves and holds herself, against the dancer in the video, and against how it was when it was opened.
- * In:     build/wish.exe; three made-up dancers, and a reading of the video of one of them
+ * In:     build/tools/wish.exe; three made-up dancers, and a reading of the video of one of them
  * Out:    ends with 0 if all is as it has to be */
 #define OWN_FOLDER "news"
 #define PROGRAM "change"

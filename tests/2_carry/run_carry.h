@@ -1,5 +1,5 @@
 /* run_carry.h: carries the made-up section over, and reads what came out.
- * In:     build/carry.exe, options, and lines that a test adds to the dance's text
+ * In:     build/tools/carry.exe, options, and lines that a test adds to the dance's text
  * Out:    what it said; the files that came out; where every bone of a dancer is in any frame, in either outfit or in the movement as it is stored */
 #pragma once
 #include "made_up_dancing.h"
@@ -51,7 +51,7 @@ static int run_on(const char *dance, const char *before, const char *options, co
     char command[1024];
     sprintf_s(command, sizeof command, "\"for %%d in (%s %s.part) do @if exist " HERE_NARROW "\\out\\%%d rd /s /q " HERE_NARROW "\\out\\%%d\"", into, into);
     system(command);
-    sprintf_s(command, sizeof command, "\"%sbuild\\" PROGRAM ".exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", before, dance, into, options);
+    sprintf_s(command, sizeof command, "\"%sbuild\\tools\\" PROGRAM ".exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", before, dance, into, options);
     int code = system(command);
     FILE *file = fopen(HERE_NARROW "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;

@@ -1,5 +1,5 @@
 /* test_faces.c: gives made-up dancers faces by made-up texts, and looks at which face they have when.
- * In:     build/join.exe; made-up dancers with clips of a few faces, and a movement with words in it
+ * In:     build/tools/join.exe; made-up dancers with clips of a few faces, and a movement with words in it
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #define OWN_FOLDER "faces"
 #define PROGRAM "join"

@@ -1,6 +1,6 @@
 /* test_bearing.c: puts each fault of how she holds herself once into a made-up dance: the knee she stands on, hips that are too low, a body that is not over the feet, legs too far apart, a face
  *                 that looks another way, eyes that stay aside, and a chin that is too high.
- * In:     build/check.exe
+ * In:     build/tools/check.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #define FOLDER "build\\tests\\bearing"
 #include "run_check.h"

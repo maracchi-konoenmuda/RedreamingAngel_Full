@@ -3,11 +3,11 @@
 - **In:** the dance as [`src/2_carry`](../2_carry/README.md) made it; a dance's text in which somebody goes on writing lines `change`; calls of the same program while it is open
 - **Out:** to each call which frames go otherwise now, or why a line cannot be. With `--pictures <file.png>` one sheet on which the dancer in the video and ours are seen side by side. With `--into <folder>` the whole dance as it now is, to be compared
 
-      build\wish.exe --open --text <your text> --dance <the text of the dance that was carried over> [--data <folder>] [--frames <first>-<last>] "Verse 1"
-      build\wish.exe --text <your text> [--line "change 1288-1350 Lindverne left-arm turn 34 left"]... [--into <folder>]
+      build\tools\wish.exe --open --text <your text> --dance <the text of the dance that was carried over> [--data <folder>] [--frames <first>-<last>] "Verse 1"
+      build\tools\wish.exe --text <your text> [--line "change 1288-1350 Lindverne left-arm turn 34 left"]... [--into <folder>]
                       [--solve "change 1288-1350 Lindverne left-arm turn ? left comes 16 goes 14"]...
                       [--pictures <file.png> [--shown <first>-<last>] [--who <name>]... [--side front|left|right|back|top] [--each <n>]]
-      build\wish.exe --text <your text> --close
+      build\tools\wish.exe --text <your text> --close
 
 The first one stays open. The second one asks it what the text makes of the dance by now; lines that are named by `--line` are tried behind all others, for this one time. Nothing is ever written into the text.
 

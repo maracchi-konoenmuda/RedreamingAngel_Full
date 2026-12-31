@@ -1,5 +1,5 @@
 /* test_sways.c: has what hangs on made-up dancers who stand still sway as in a clip of theirs, and looks from outside whether it does so at the right moment, by as much as is asked, and nothing else.
- * In:     build/swing.exe, and made-up dancers who have such a clip that goes round, and one that does not
+ * In:     build/tools/swing.exe, and made-up dancers who have such a clip that goes round, and one that does not
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "sways"
 #include "made_up_hanging.h"
