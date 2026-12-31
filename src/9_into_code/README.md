@@ -16,6 +16,8 @@ These first three, `--names`, `--lines` and `--text`, turn the wishes of a dance
 
 `--text` writes the dance's text with a line `code dances/3_build_1.c` in the place of those that were translated. Every program that reads the text takes the wishes of the code in there, in its order, and goes on as if they stood in the text, once that file is compiled by `--compile dances\3_build_1.c`. `wish.exe` hands itself the calls that are only tried by such a line, too. Lines of another kind among them stay in the text, before that one. Where shapes of hands stood a comment names them, as they are constants in the header. A line that its kind could not carry out either has no call: it says which, and writes nothing.
 
+A remark `# done: change 100-200 Ada body turn 1` in the text, a wish that was carried out once and is in the dance already, becomes `done(turn(ADA, BODY, frames(100, 200), about(UP, 1)));`. One that the programs would refuse today stays a remark, and so does each that `--whole` puts into `the_dance.c`, where no wishes stand.
+
 `--names` writes that header from a text whose shapes still stand in it. Two things that would be called the same in code are refused, and so is by the compiler what would be called like one of its words, as a move `Down` would: give it another name.
 
 `--same` is how to know that nothing was lost: it holds each change against the one in the same place, in all that the kinds go by, and a shape by how its fingers lie. A number counts by what it is worth, so 0.10 is 0.1, and a turn without an axis goes about `up`.
@@ -122,6 +124,8 @@ Each begins with who, which part and when. Then comes what its kind is told, and
 | `look` | `look audience left 20 up 5` | `AUDIENCE, face_beside(LEFT, 20, UP, 5)`; also `HER_LEFT_HAND`, `HER_RIGHT_HAND`, `THE_FLOOR` for `down`, `AS_BEFORE` for `read`, or a dancer |
 | `poke` | `poke x y z index x y z thumb x y z elbow x y z` | `spot(x, y, z), index_points(x, y, z), thumb_points(x, y, z), elbow_hangs(x, y, z)` |
 | `through`, `footwork` | `through <table>` | `table("<table>")` |
+
+**`done(<a wish>);`** around any of these calls says that the wish is in the dance already: it was carried out, and what came of it was accepted. It is kept to be read, and nobody carries it out again. The compiler does not look at what stands in the brackets, so a wrong name in there is not found.
 
 What each means stands in [`src/2_change/`](../2_change/README.md). The words themselves are in `src/shared/dance_words.h` and the three files that it brings along. As it is C, a file may count and calculate. There may be six ways with a number each in one call, and twelve without.
 
