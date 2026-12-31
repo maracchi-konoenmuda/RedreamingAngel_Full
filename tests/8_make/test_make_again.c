@@ -8,7 +8,6 @@
 #define PROGRAM "change"
 #include "../3_clear/clothes.h"
 #include "../2_change/made_up_moves.h"
-#include "../shared/compiled_code.h"
 
 #define MAKE "make"
 #define TURNS "change 300-400 Eldreda chest turn 8\n"
@@ -166,16 +165,6 @@ static void with_faces(void)
     check(track_at(&turned.dances[ELDREDA][0], 3, 1, 300) && !track_at(&as_it_was.dances[ELDREDA][0], 3, 1, 300), "they have a face that they had not");
     check(same_all(&is, &turned), "with faces too it is the same again");
     free_result(&is);
-    CreateDirectoryW(L"" HERE_NARROW "\\dance", NULL);
-    check(system("build\\tools\\into_code.exe --faces " HERE_NARROW "\\dance.faces --into " HERE_NARROW "\\dance\\faces.c --dance " HERE_NARROW "\\dance.txt >nul") == 0 && compile_folder(HERE_NARROW "\\dance") == 0, "the faces can stand in code");
-    DeleteFileW(L"build\\tests\\again\\dance.faces");
-    is = once("better-than-read 0-900\n" TURNS, "Two", "faces-in-code");
-    check(same_all(&is, &turned) && GetFileAttributesA(HERE_NARROW "\\out\\faces-in-code\\dance\\faces.c") != INVALID_FILE_ATTRIBUTES, "which goes through all steps, and gives the same");
-    free_result(&is);
-    is = again("faces-in-code", "Two", "faces-in-code-again");
-    check(same_all(&is, &turned), "also from the dance that was made");
-    free_result(&is);
-    system("rmdir /s /q " HERE_NARROW "\\dance");
     put_line("out\\faces", "change 300-400", NULL);
     more_text = "";
     system("copy /y " HERE_NARROW "\\out\\faces\\dance.txt " HERE_NARROW "\\out\\faces\\back.txt >nul");
@@ -232,8 +221,7 @@ static void from_code(void)
     write_file(HERE, L"dance.faces", FACES, sizeof FACES - 1);
     struct result lined = once(TURNS LIFTS, "Two", "lined"), coded, twice;
     system("if exist " HERE_NARROW "\\polka rd /s /q " HERE_NARROW "\\polka");
-    check(into_code("--whole --into " HERE_NARROW "\\polka --dance " HERE_NARROW "\\dance.txt") == 0 && into_code("--compile " HERE_NARROW "\\polka") == 0 && into_code("--same-dance " HERE_NARROW "\\polka --dance " HERE_NARROW "\\dance.txt") == 0, "the made-up dance becomes code that says the same");
-    system("copy /y " HERE_NARROW "\\dance.faces " HERE_NARROW "\\polka.faces >" HERE_NARROW "\\said.txt");
+    check(into_code("--whole --into " HERE_NARROW "\\polka --dance " HERE_NARROW "\\dance.txt") == 0 && into_code("--faces " HERE_NARROW "\\dance.faces --into " HERE_NARROW "\\polka\\faces.c --dance " HERE_NARROW "\\dance.txt") == 0 && into_code("--compile " HERE_NARROW "\\polka") == 0 && into_code("--same-dance " HERE_NARROW "\\polka --dance " HERE_NARROW "\\dance.txt") == 0, "the made-up dance becomes code that says the same");
     check(make_on("polka", "Two", "coded") == 0, "a section of a dance in code can be made");
     coded = carried("coded");
     check(same_all(&lined, &coded), "and is what the text makes of it, bit by bit");
@@ -242,7 +230,7 @@ static void from_code(void)
     if (file) fclose(file);
     check(strstr(record, "\ncode       polka\n") && strstr(record, "\nlies-in    out/coded\n") && strstr(record, "\nmovement   out/coded\n") && strstr(record, "\nmade       ") && strstr(record, "\nchanged    ") && strstr(record, "changed-by 300-400 Eldreda chest turn 8\n"),
           "beside it lies the record: its code, where it lies, and what was done to it");
-    check(is_there(HERE_NARROW "\\out\\coded\\polka\\the_dance.c") && is_there(HERE_NARROW "\\out\\coded\\polka\\the_dance.dll") && is_there(HERE_NARROW "\\out\\coded\\polka\\names.h") && is_there(HERE_NARROW "\\out\\coded\\polka.faces"), "and the code itself, with its library and its faces");
+    check(is_there(HERE_NARROW "\\out\\coded\\polka\\the_dance.c") && is_there(HERE_NARROW "\\out\\coded\\polka\\the_dance.dll") && is_there(HERE_NARROW "\\out\\coded\\polka\\names.h") && is_there(HERE_NARROW "\\out\\coded\\polka\\faces.c"), "and the code itself, with its library and its faces");
     check(!is_there(HERE_NARROW "\\out\\coded, on the way"), "and nothing of what was on the way");
     system("rd /s /q " HERE_NARROW "\\polka");
     check(make_on("out\\coded\\polka.made", "Two", "coded-twice") == 0, "it can be made again by its record, though the code it came from is gone");
@@ -250,7 +238,6 @@ static void from_code(void)
     check(same_all(&lined, &twice), "and nothing adds up");
     free_result(&lined); free_result(&coded); free_result(&twice);
     DeleteFileW(L"build\\tests\\again\\dance.faces");
-    DeleteFileW(L"build\\tests\\again\\polka.faces");
 }
 
 int main(void)
