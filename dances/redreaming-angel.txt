@@ -3634,6 +3634,8 @@ change     4238-4290  Lindverne  hips       place front 0.035 comes 18 goes 16
 change     4336-4437  Lindverne  hips       place front 0.07 comes 16 goes 12
 # Lindverne's hips look 18 degrees to the left of the picture by the maps at 4106 to 4116, and looked 5 to the right. At 4146 to 4166 her ankles are 9 to 11 cm nearer to the front, at 4304 to 4312 the left one 14.
 change     4086-4132  Lindverne  hips,legs  turn 13 up comes 18 goes 14
+# Her chest does not go along: it looks where Kei's does.
+change     4086-4132  Lindverne  chest      turn -6.5 up comes 18 goes 14
 change     4108-4188  Lindverne  hips       place back 0.04 comes 16 goes 16
 change     4290-4316  Lindverne  left-leg   place front 0.09 comes 10 goes 8
 # Dracaene's hips over her feet: her ankles are 7 to 14 cm nearer to the front by the maps at 3340 to 3400.
