@@ -3756,7 +3756,7 @@ change     3698-3732  Eldreda    right-arm  place front 0.08 comes 7 goes 11
 change     3948-3986  Lindverne  right-arm  turn 10 left comes 11 goes 11
 change     3148-3180  Lindverne  right-arm  turn -5 front comes 12 goes 12
 # Her left arm hung bent by 45 to 65 degrees at 3962 to 3982, where her dancer's is stretched out to the side, 7 to 15.
-change     3950-3994  Lindverne  left-arm   place left 0.05 down 0.09 comes 16 goes 16
+change     3950-3994  Lindverne  left-arm   place left 0.02 down 0.08 front 0.07 comes 16 goes 16
 # Where the wrists cross for the second time (3939 to 3952) the right hand of Eldreda and of Dracaene went through the left one: the left arm lies a little lower and Eldreda's right one a little higher.
 change     3926-3964  Eldreda    left-arm   turn 8 left comes 12 goes 13
 change     3926-3960  Eldreda    right-arm  turn -7 left comes 12 goes 10
