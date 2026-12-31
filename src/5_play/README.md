@@ -229,9 +229,9 @@ Keys: `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `Alt`, `Shift
 
 ## Films
 
-The word `film` of a hidden run saves a section with its song as an `.mp4`. This script does so with the first chorus on the ray-traced stage, without timeline and rehearsal video, at 3840 by 2160:
+The word `film` of a hidden run saves a section with its song as an `.mp4`. This script does so with the first chorus on the ray-traced stage, without timeline and rehearsal video, at 1920 by 1080:
 
-    0 size 3840 2160
+    0 size 1920 1080
     0 key H
     0 key F5
     0 key F8

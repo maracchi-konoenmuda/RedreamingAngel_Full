@@ -17,7 +17,7 @@ static const LONGLONG SECOND = 10000000;          /* in the 100 ns that Media Fo
 static const double BITS_A_PIXEL = 0.13;          /* of each picture: 16 million a second at 1920 by 1080, where the grain of the haze and quick hair still look clean */
 enum { SOUND_BYTES = 24000 };                     /* a second: the most that Windows' AAC takes for two channels */
 enum { PICTURES_BOTH_WAYS = 0 };                  /* that build on a later one: with them Windows writes every picture a sixtieth of a second late, but not the sound */
-enum { KEY_EVERY = FILM_RATE };                   /* pictures: a second, so that a player is quickly where somebody clicks */
+enum { KEY_EVERY = 10 * FILM_RATE };              /* pictures. At each the still parts of the ray-traced stage are written anew, and flicker by a level: not every second, then */
 enum { MOST_CORES = 4 };                          /* for turning the colors: more are no quicker at 1920 by 1080 */
 
 static struct film_file_about film;
