@@ -87,6 +87,12 @@ static __inline void ask_curve(THE_CALL, double share, const struct curve_option
 #define round_knees(who_, part_, when_, over_, ...) \
     ask(BEGINS(SAID("round_knees", #who_, #part_, #when_) ", " #over_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, A_LEG), when_), "round-knees", FOR_ALL(__VA_ARGS__), TOLD(number_told(over_)))
 
+/* Each way of an arm at other times of its own: both ends of it stay in their frames. pace_: how fast it is at its fastest at the least, as so many times its mean speed; beats_ and share_: so long she creeps before a way instead of freezing, over so much of its length */
+#define tsume(who_, part_, when_, pace_, ...) \
+    ask(BEGINS(SAID("tsume", #who_, #part_, #when_) ", " #pace_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, AN_ARM), when_), "tsume", FOR_ALL(__VA_ARGS__), TOLD(number_told(pace_)))
+#define tame(who_, part_, when_, beats_, share_, ...) \
+    ask(BEGINS(SAID("tame", #who_, #part_, #when_) ", " #beats_ ", " #share_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, AN_ARM), when_), "tame", FOR_ALL(__VA_ARGS__), TOLD(number_told(beats_), number_told(share_)))
+
 /* ---- When, and what is done elsewhere ---- */
 
 struct later_options { FOR_ALL_KINDS; const struct call_word *at; };

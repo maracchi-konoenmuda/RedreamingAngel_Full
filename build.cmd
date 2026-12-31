@@ -105,9 +105,10 @@ rem What is brought from a clip made elsewhere: the earlier project's files are 
 cl %FLAGS% /openmp /Isrc\shared /Isrc\0_separate /Isrc\2_change /Isrc\2_carry /Fobuild\obj\ /Fdbuild\obj\bring.pdb /Febuild\tools\bring.exe src\2_bring\*.c src\0_separate\earlier.c src\2_carry\stored.c src\2_change\body.c src\2_change\small_bones.c src\2_change\feet.c src\shared\*.c ^
    /link /INCREMENTAL:NO /PDB:build\obj\bring.exe.pdb || exit /b 1
 
-cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\change.pdb /Febuild\tools\change.exe src\2_change\*.c src\shared\*.c ^
+cl %FLAGS% /openmp /Isrc\shared /Isrc\7_flow /Fobuild\obj\ /Fdbuild\obj\change.pdb /Febuild\tools\change.exe src\2_change\*.c src\7_flow\tsume.c src\shared\*.c ^
    /link /INCREMENTAL:NO /PDB:build\obj\change.exe.pdb || exit /b 1
 
+rem A way of an arm that gets a tsume is measured as the moves are, so both that carry out changes take tsume.c of the measuring.
 rem Whoever gives weight sees the dancers as the changes do.
 cl %FLAGS% /openmp /Isrc\shared /Isrc\2_change /Fobuild\obj\ /Fdbuild\obj\weigh.pdb /Febuild\tools\weigh.exe src\2_weigh\*.c src\2_change\body.c src\2_change\small_bones.c src\shared\*.c ^
    /link /INCREMENTAL:NO /PDB:build\obj\weigh.exe.pdb || exit /b 1
@@ -118,7 +119,7 @@ for %%f in (src\2_change\*.c src\2_weigh\*.c) do if not "%%~nxf"=="change.c" if 
 rem It also asks the check about the joints that it has worked out itself, so of the check it takes all but what opens and measures dances.
 set "ASKED="
 for %%f in (all_held by_bearing by_bounce by_herself by_hops by_steadiness compared face found held_against laid moved_by reading scene_ask stands stretches) do call set "ASKED=%%ASKED%% src\6_check\%%f.c"
-cl %FLAGS% /openmp /Isrc\shared /Isrc\2_change /Isrc\2_weigh /Fobuild\obj\ /Fdbuild\obj\wish.pdb /Febuild\tools\wish.exe src\2_wish\*.c %WISHES% %ASKED% src\shared\*.c ^
+cl %FLAGS% /openmp /Isrc\shared /Isrc\2_change /Isrc\2_weigh /Isrc\7_flow /Fobuild\obj\ /Fdbuild\obj\wish.pdb /Febuild\tools\wish.exe src\2_wish\*.c %WISHES% %ASKED% src\7_flow\tsume.c src\shared\*.c ^
    /link /INCREMENTAL:NO /PDB:build\obj\wish.exe.pdb || exit /b 1
 
 cl %FLAGS% /openmp /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\clear.pdb /Febuild\tools\clear.exe src\3_clear\*.c src\shared\*.c ^

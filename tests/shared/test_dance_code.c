@@ -94,6 +94,8 @@ static const char LINES[] =
     "change 100-200 all left-arm curve 0.17 own-front up\n"
     "change 100-200 all arms round-elbows 0.09\n"
     "change 100-200 Ada left-leg round-knees 0.1 by 0.5\n"
+    "change 100-200 all arms tame 0.4 0.05\n"
+    "change 100-200 Ada right-arm tsume 1.45 by 0.5\n"
     "change 100-200 Ada body mirror\n"
     "change 100-200 Ada legs,chest mirror about 150 by 1\n"
     "change 100-200 all hands hand Dancing01_Loop 405 left comes 8\n"
@@ -143,7 +145,7 @@ static const char LINES[] =
     "change 100-200 Ada left-arm poke -0.0158 0.0658 0.0354 index -0.33 -0.43 -0.84 thumb -0.97 -0.23 0.12 elbow -0.90 -0.42 0.130 comes 7\n"
     "change 100-200 Ada left-arm through 18_x/tables/arms-Ada-left.txt goes 4\n"
     "change 100-200 Ada body footwork 18_x/tables/footwork-Ada.txt\n";
-#define IN_ALL "91"                                           /* lines "change" above */
+#define IN_ALL "93"                                           /* lines "change" above */
 
 static void put_text(const char *path, const char *lines)
 {
@@ -227,7 +229,7 @@ static void written_as_code(void)
         "place(ALL, LEGS, frames(100, 200), to(LEFT, 0.1));", "time(ALL, BODY, frames(100, 200), seen_in(frame(620)), comes_in(frame(626)));", "bend(ALL, HANDS, frames(100, 200), wrist(BACK, 65));", "palm(ADA, RIGHT_HAND, frames(100, 200), looks(UP), point(OWN_BACK));",
         "steps(ALL, BODY, frames(100, 200), 1.1);", "arc(ALL, ARMS, frames(100, 200), 1.3);", "curve(ALL, ARMS, frames(100, 200), 0.2);", "hand(ALL, ARMS, frames(100, 200), clip_at(\"MC_Idle\", 0));", "read_fingers(ALL, HANDS, frames(100, 200), by(0.8));",
         "meet(ADA, ARMS, frames(100, 200), left_at(IN_PALM), right_at(ON_BACK));", "life(ADA, BODY, frames(100, 200), clip(\"MC_Idle_Loop\"));", "bounce(ADA, HIPS, frames(100, 200), 1.6);", "soft_knees(ALL, LEGS, frames(100, 200), 4.5);", "counter(ALL, parts(HIPS, CHEST, HEAD, ARMS), frames(100, 200), sway(HIPS_TILT, 1.4, TILT, -0.5));",
-        "round_elbows(ALL, ARMS, frames(100, 200), 0.09);", "round_knees(ADA, LEFT_LEG, frames(100, 200), 0.1, by(0.5));",
+        "round_elbows(ALL, ARMS, frames(100, 200), 0.09);", "round_knees(ADA, LEFT_LEG, frames(100, 200), 0.1, by(0.5));", "tame(ALL, ARMS, frames(100, 200), 0.4, 0.05);", "tsume(ADA, RIGHT_ARM, frames(100, 200), 1.45, by(0.5));",
         "drag(ALL, HANDS, frames(100, 200), 10);", "steady(ALL, parts(HIPS, CHEST, HEAD, ARMS), frames(100, 200), within(0.01, 2));", "stand(ADA, BODY, frames(100, 200), clip(\"MC_Idle_Loop\"), standing_in(frames(10, 280)));", "step(ADA, LEFT_LEG, frames(100, 200), between(beat(33, 1), beat(33, 2.5)), halfway(BESIDE, 0.03));",
         "held(ADA, RIGHT_ARM, frames(100, 200));", "look(ADA, HEAD, frames(100, 200), AS_BEFORE, by(0.4));", "poke(ADA, LEFT_ARM, frames(100, 200), spot(-0.0158, 0.0658, 0.0354), index_points(-0.33, -0.43, -0.84),", "through(ADA, LEFT_ARM, frames(100, 200), table(\"18_x/tables/arms-Ada-left.txt\"), goes(4));", "footwork(ADA, BODY, frames(100, 200), table(",
         "/* What the owner said: \"higher\", in 100 % of / * all * / cases; C:\\x */\n    turn(ADA,", "\n\n    /* done: change 100-200 Ada body turn 1 */", "/* Here stood the shapes FIST, _2ND_ONE: they are in dance.h. */",
@@ -274,7 +276,7 @@ static void not_the_same(void)
 static void no_call_for(void)
 {
     static const char *const WRONG[] = {
-        "turn left", "turn 5 sideways", "place left", "place up 0.1 0.2", "later 6 on 5", "later 1.5", "later 6 at \"Down again\"", "time 5-6", "bend up 5", "palm up", "palm up fingers in", "size 1.3", "arc 1 about 120", "curve 0.2 along", "round-elbows", "round-knees much", "mirror 5", "hand X", "hand X 5 both", "fingers index 5", "fingers spread 1 2", "read-fingers 5",
+        "turn left", "turn 5 sideways", "place left", "place up 0.1 0.2", "later 6 on 5", "later 1.5", "later 6 at \"Down again\"", "time 5-6", "bend up 5", "palm up", "palm up fingers in", "size 1.3", "arc 1 about 120", "curve 0.2 along", "round-elbows", "round-knees much", "tame 0.4", "tame 0.4 0.05 1", "tsume", "tsume fast", "mirror 5", "hand X", "hand X 5 both", "fingers index 5", "fingers spread 1 2", "read-fingers 5",
         "meet index", "life", "bounce 2 jump 1", "soft-knees", "counter bow 5", "drag much", "steady 0.01", "stand X", "step 120-130", "step 120 up 0.1", "planted 120-130", "roll inner", "held 5", "look audience front 5", "take 120-130 by", "poke 1 2 3", "through", "footwork a b", "fly 5",
     };
     char lines[256];
@@ -327,6 +329,7 @@ static void the_compiler_refuses(void)
         "bend(ALL, HANDS, F, wrist(BACK, 65, IN, 3)); palm(ALL, HANDS, F, looks(OWN_FRONT, UP), point(UP, UP, LEFT), by(0.8));",
         "size(ALL, ARMS, F, 0, stays(frame(3)), goes(3)); steps(ALL, BODY, F, 1.2, stays(KEY_POSE)); arc(ALL, HIPS, F, 1.4);",
         "round_elbows(ALL, ARMS, F, 0.09); round_elbows(ADA, LEFT_ARM, F, 0.09, by(0.5)); round_knees(ALL, LEGS, F, 0.1, ease(3, 4));",
+        "tame(ALL, ARMS, F, 0.4, 0.05); tame(ADA, LEFT_ARM, F, 0.4, 0.05, by(0.5)); tsume(ALL, ARMS, F, 1.45); tsume(ADA, RIGHT_ARM, F, 1.45, by(0.5));",
         "curve(ALL, ARMS, F, 0.2, toward(OWN_FRONT, UP)); mirror(ALL, BODY, F); mirror(ALL, BODY, F, path_round(frame(3)));",
         "hand(ALL, HANDS, F, clip_at(\"X_Loop\", 405), as_its(LEFT_HAND), comes(3)); fingers(ALL, HANDS, F, FIST, by(0.3)); fingers(ALL, HANDS, F, bent(index_finger(0, 3, 4), spread(3)));",
         "read_fingers(ALL, HANDS, F, by(0.8)); meet(ALL, ARMS, F, left_at(INDEX_TIP), right_at(WRIST), apart(OWN_RIGHT, 0.01));",
@@ -355,7 +358,7 @@ static void the_compiler_refuses(void)
         "time(ALL, BODY, F, comes_in(frames(5, 6)), seen_in(frames(5, 6)));", "bend(ALL, ARMS, F, wrist(BACK, 65));", "bend(ALL, HANDS, F, wrist(LEFT, 65));",
         "bend(ALL, HANDS, F, wrist(BACK));", "palm(ALL, HANDS, F, looks(PALM), point(UP));", "palm(ALL, HANDS, F, looks(UP));", "palm(ALL, HANDS, F, point(UP), looks(UP));",
         "size(ALL, ARMS, F, 0);", "size(ALL, ARMS, F, 0, goes(3));", "size(ALL, ARMS, F, stays(KEY_POSE), 3);", "steps(ALL, ARMS, F, 1.2);", "arc(ALL, HEAD, F, 1.4);",
-        "arc(ALL, HIPS, F, 1.4, path_round(KEY_POSE));", "curve(ALL, HIPS, F, 0.2);", "round_elbows(ALL, LEGS, F, 0.09);", "round_elbows(ALL, ARMS, F);", "round_elbows(ALL, ARMS, F, LEFT);", "round_knees(ALL, ARMS, F, 0.1);", "round_knees(ALL, HIPS, F, 0.1);", "curve(ALL, ARMS, F, 0.2, toward(ALONG));", "mirror(ALL, BODY, F, 3);",
+        "arc(ALL, HIPS, F, 1.4, path_round(KEY_POSE));", "curve(ALL, HIPS, F, 0.2);", "round_elbows(ALL, LEGS, F, 0.09);", "round_elbows(ALL, ARMS, F);", "round_elbows(ALL, ARMS, F, LEFT);", "round_knees(ALL, ARMS, F, 0.1);", "round_knees(ALL, HIPS, F, 0.1);", "tame(ALL, ARMS, F, 0.4);", "tame(ALL, LEGS, F, 0.4, 0.05);", "tame(ALL, HANDS, F, 0.4, 0.05);", "tsume(ALL, ARMS, F);", "tsume(ALL, BODY, F, 1.45);", "curve(ALL, ARMS, F, 0.2, toward(ALONG));", "mirror(ALL, BODY, F, 3);",
         "mirror(ALL, BODY, F, stays(KEY_POSE));", "hand(ALL, HANDS, F, clip(\"X_Loop\"));", "hand(ALL, HANDS, F, clip_at(\"X_Loop\", 405), as_its(HANDS));",
         "hand(ALL, HANDS, F, clip_at(\"X_Loop\"));", "fingers(ALL, HANDS, F, FISTT);", "fingers(ALL, HANDS, F, \"fist\");", "fingers(ALL, HANDS, F, bent(index_finger(5)));",
         "fingers(ALL, HANDS, F, bent(thumb(5, 6, 7)));", "fingers(ALL, HANDS, F, bent(index_finger(5, 6, 7, 8)));", "fingers(ALL, HANDS, F, bent(LEFT));",

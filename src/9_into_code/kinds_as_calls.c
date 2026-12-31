@@ -60,6 +60,7 @@ static bool whole_number(const char *word) { return word[strspn(word, "+-0123456
 
 static bool put_nothing(char *to, const struct said *s) { (void)to; return !s->count; }
 static bool put_one_number(char *to, const struct said *s) { return s->count == 1 && put(to, ", ") && put_number(to, s->is[0]); }
+static bool put_two_numbers(char *to, const struct said *s) { return s->count == 2 && put(to, ", ") && put_number(to, s->is[0]) && put(to, ", ") && put_number(to, s->is[1]); }
 static bool put_one_count(char *to, const struct said *s) { return s->count == 1 && whole_number(s->is[0]) && put_one_number(to, s); }
 static bool put_table(char *to, const struct said *s) { return s->count == 1 && put(to, ", table(") && put_name(to, s->is[0]) && put(to, ")"); }
 
@@ -184,7 +185,7 @@ static bool put_poke(char *to, const struct said *s)
 
 static const struct kind_as_call KINDS[] = {
     { "later", "later", put_later }, { "earlier", "earlier", put_later }, { "moving-hold", "moving_hold", put_one_count }, { "time", "time", put_moved }, { "place", "place", put_place }, { "turn", "turn", put_turn, "path_round" },
-    { "bend", "bend", put_bend }, { "palm", "palm", put_palm }, { "size", "size", put_one_number, "stays", true }, { "steps", "steps", put_one_number, "stays" }, { "arc", "arc", put_one_number }, { "curve", "curve", put_curve }, { "round-elbows", "round_elbows", put_one_number }, { "round-knees", "round_knees", put_one_number },
+    { "bend", "bend", put_bend }, { "palm", "palm", put_palm }, { "size", "size", put_one_number, "stays", true }, { "steps", "steps", put_one_number, "stays" }, { "arc", "arc", put_one_number }, { "curve", "curve", put_curve }, { "round-elbows", "round_elbows", put_one_number }, { "round-knees", "round_knees", put_one_number }, { "tame", "tame", put_two_numbers }, { "tsume", "tsume", put_one_number },
     { "mirror", "mirror", put_nothing, "path_round" }, { "hand", "hand", put_hand }, { "fingers", "fingers", put_shaped }, { "read-fingers", "read_fingers", put_nothing }, { "meet", "meet", put_meet }, { "life", "life", put_life },
     { "bounce", "bounce", put_bounce }, { "soft-knees", "soft_knees", put_one_number }, { "counter", "counter", put_counter }, { "drag", "drag", put_one_number }, { "steady", "steady", put_steady }, { "stand", "stand", put_stand },
     { "step", "step", put_step }, { "planted", "planted", put_planted }, { "roll", "roll", put_roll }, { "held", "held", put_nothing }, { "look", "look", put_look }, { "take", "take", put_take }, { "poke", "poke", put_poke },
