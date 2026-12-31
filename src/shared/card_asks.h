@@ -81,7 +81,7 @@ struct card_asks {
     const uint8_t *(*figures_draw)(struct card_figure *const *figures, const struct sheet_asked *asked);    /* one tile after another, four bytes a pixel; there until the next time. NULL if it did not work */
     void (*figure_end)(struct card_figure *figure);
 
-    /* The light of the ray-traced stage (light_asks.h). No version in C (docs/adr/0012). Each gives back false if it did not work. */
+    /* The light of the ray-traced stage (light_asks.h). No version in C (docs/adr/0014). Each gives back false if it did not work. */
     bool (*light_begin)(const void *luid, void *fence);                                   /* luid: 8 bytes, by which Windows knows the card that Direct3D draws on. fence: a handle, which stays the caller's */
     bool (*light_room)(int wide, int high, void *const handles[LIGHT_BUFFERS]);           /* so large are its buffers from now on; those of before are let go. Nothing may be under way */
     bool (*light_clean)(const struct light_asked *asked);                                 /* does not wait for it */

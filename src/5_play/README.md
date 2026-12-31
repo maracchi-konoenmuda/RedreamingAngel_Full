@@ -112,7 +112,7 @@ All keys and mouse moves stand in one table, `KEYS` in `controls.c`. A new key n
 
 ## The ray-traced stage
 
-A concert hall, whose light is traced by rays ([ADR 0012](../../docs/adr/0012-a-second-stage-by-rays.md)). Nothing of it is read before the first F8, so who never presses it waits for nothing.
+A concert hall, whose light is traced by rays ([ADR 0014](../../docs/adr/0014-a-second-stage-by-rays.md)). Nothing of it is read before the first F8, so who never presses it waits for nothing.
 
 - **Reading.** Its files lie in `16_stage/` in the folder of the private files. A thread reads them while the dance goes on; then the graphics card takes over one piece for each picture. Hidden runs wait until all is there; with `card real` they go on, as the window does.
 - **Axes.** Everything is turned into the dance's axes once, while it is read: `hall_part.c` does so for places and normals, `hall_rig.c` for lamps, speakers and audience. After that nobody has to think of other axes. The floor of the game's files lies at 3.31 m, `GAME_FLOOR`; ours is at 0.

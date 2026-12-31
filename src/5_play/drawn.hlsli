@@ -7,7 +7,7 @@
 #include "layout.h"
 #include "unit.hlsli"
 
-/* Of each part of three on its own, one or the other. The two compilers have two names for it (docs/adr/0012). */
+/* Of each part of three on its own, one or the other. The two compilers have two names for it (docs/adr/0014). */
 #ifdef __HLSL_VERSION
 #define EACH(is, one, other) select(is, one, other)
 #else

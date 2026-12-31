@@ -64,7 +64,7 @@ for %%s in (
 ) do for /f "tokens=1-3" %%f in (%%s) do (
     fxc /nologo /WX /O3 /I src\shared /T %%g_5_1 /E %%h_%%g /Vn %%h_%%g /Fh build\obj\%%h_%%g.h src\5_play\%%f.hlsl >nul || exit /b 1
 )
-rem The ray-traced stage alone needs the second compiler of the Windows SDK, as fxc knows no rays (docs\adr\0012). Each: its file, and its name without _cs.
+rem The ray-traced stage alone needs the second compiler of the Windows SDK, as fxc knows no rays (docs\adr\0014). Each: its file, and its name without _cs.
 for %%s in (
     "hall_reach reach" "hall_trace trace" "hall_place place" "hall_finish take" "hall_finish smaller" "hall_finish larger" "hall_finish lay"
 ) do for /f "tokens=1-2" %%f in (%%s) do (
