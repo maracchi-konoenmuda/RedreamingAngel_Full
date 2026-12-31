@@ -5,6 +5,7 @@
 #include "hall_light.hlsli"
 
 static const float FARTHEST = 1000;            /* m; where a ray meets nothing */
+static const float MIRRORS_FROM = 0.25;         /* pixels in a picture; what moves less is told to mirror less, and what stands, nothing. Else DLSS lets a floor grow darker while the camera stands, and brighter again once it moves. Found by trying */
 static const float NOTHING_SENDS = 0.5;        /* the color that the guide asks for there */
 
 /* What tells DLSS how the light of a place came about. */
@@ -53,7 +54,7 @@ told told_of(sample_seen seen, float3 way)
     }
     const surface s = seen.own;
     t.colors = saturate(s.color * (1 - s.metal) + s.glow);
-    t.mirrored = mirrored_of_all(mirrored_straight(s), s.rough, saturate(dot(s.normal, -way)));
+    t.mirrored = mirrored_of_all(mirrored_straight(s), s.rough, saturate(dot(s.normal, -way))) * saturate(length(t.motion) / MIRRORS_FROM);
     t.faces = s.normal;
     t.rough = s.rough;
     if (!moves_by_itself(seen.first)) t.mirrored_motion = motion_in_mirror(s, way);

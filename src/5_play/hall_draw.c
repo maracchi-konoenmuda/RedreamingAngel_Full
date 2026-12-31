@@ -33,7 +33,7 @@ static const float JUMP_OF_EYE = 1;        /* m */
 static const float JUMP_OF_LOOK = 0.94f;   /* the cosine of 20 degrees */
 enum { MOST_SAMPLES = 4096 };              /* then the picture is as clean as the eye can see, and the card may rest */
 /* For DLSS, which itself builds on the pictures before. */
-enum { SAMPLES_FOR_DLSS = 2 };             /* for each pixel of the little picture, all of them followed on; more do not make it sharper, but darker while the camera stands */
+enum { SAMPLES_FOR_DLSS = 2 };             /* for each pixel of the little picture, all of them followed on; more do not make it sharper */
 enum { GATHERED_UNSEEN = 64 };             /* so many samples are gathered at rest before they take the place of its last picture: with fewer, grain would be seen */
 enum { GLOW_PICTURES = 6 };                /* each half as large as the one before, the first half as large as the hall's picture */
 enum { GROUP = 8 };                        /* pixels, each way, that a program works on at once: numthreads in the shaders */
