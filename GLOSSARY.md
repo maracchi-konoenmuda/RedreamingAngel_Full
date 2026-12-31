@@ -69,6 +69,16 @@ Moving a character over the stage by keys; they do it by their own clips.
 **Pace**:
 How fast a driven character is asked to go: to walk, to run or to sprint.
 
+### How a dance is said
+
+**Dance's text**:
+All that a dance says of itself: its song, sections, moves, dancers and wishes. It is code, in a folder of its own in `dances/`; that of an earlier result may be a text file.
+_Avoid_: Script, configuration
+
+**Record**:
+What the programs write beside a dance that they made: where it lies, which code made it, and what was changed and made anew in which frames.
+_Avoid_: Log, which is what the steps said; manifest
+
 ### What the rehearsal video tells
 
 **Body estimate**:

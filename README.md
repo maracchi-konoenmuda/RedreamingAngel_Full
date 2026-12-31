@@ -114,7 +114,7 @@ brings that section, as it was read from the video, onto the three. The result g
 
     .\build\tools\change.exe "Build 1"
 
-carries out the wishes that stand in the dance's text for that section, such as `change 2640-2800 Eldreda body turn 15`: a key pose earlier or later, a hold longer, a dancer or a part of her elsewhere, turned, larger or smaller, steps longer, an arc wider, all of it mirrored, or taken from elsewhere in the dance or from another dancer; a hand shaped as in one of the game's clips, or a moving hold after one; each by as much as is wished, and for one, two or all three. The result goes into a folder of its own, `data\8_carried_over\Build 1, changed\`. It is always worked out from the dance before any change, so a line can be altered or taken out again. How the lines are written, and how far each kind goes, stands in [`src/2_change/`](src/2_change/README.md).
+carries out the wishes that stand in the dance's text for that section, such as `turn(ELDREDA, BODY, frames(2640, 2800), about(UP, 15));`, in the files with code that it names: a key pose earlier or later, a hold longer, a dancer or a part of her elsewhere, turned, larger or smaller, steps longer, an arc wider, all of it mirrored, or taken from elsewhere in the dance or from another dancer; a hand shaped as in one of the game's clips, or a moving hold after one; each by as much as is wished, and for one, two or all three. The result goes into a folder of its own, `data\8_carried_over\Build 1, changed\`. It is always worked out from the dance before any change, so a line can be altered or taken out again. How the lines are written, and how far each kind goes, stands in [`src/2_change/`](src/2_change/README.md).
 
 ## Giving bodies their weight
 
@@ -126,7 +126,7 @@ puts right what no body can do, in all frames at once: a jump that is pulled bac
 
     .\build\tools\wish.exe --open --text my.txt --dance "data\8_carried_over\Build 1\redreaming-angel.txt" "Build 1"
 
-stays open while somebody writes lines `change` in that text, and `.\build\tools\wish.exe --text my.txt` says about a second later which frames go otherwise by now and what is worse than before, or why a line cannot be. With `--solve` it finds the numbers of a line by the dancer in the video, and with `--pictures` it shows both on one sheet. More in [`src/2_wish/`](src/2_wish/README.md).
+stays open while somebody writes wishes in that text or in the files with code that it names, and `.\build\tools\wish.exe --text my.txt` says about a second later which frames go otherwise by now and what is worse than before, or why a line cannot be. With `--solve` it finds the numbers of a wish by the dancer in the video, and with `--pictures` it shows both on one sheet. More in [`src/2_wish/`](src/2_wish/README.md).
 
 ## Getting arms out of the clothes
 
@@ -229,13 +229,13 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Making | one command does carrying over to checking, one after the other | [`src/8_make/`](src/8_make/README.md) |
 | Cleaning | stairs, bands and noise go out of the colors of the clothes, where the owner asks for it | [`src/9_clean/`](src/9_clean/README.md) |
 | Sheet | the three are drawn on a reference sheet in layers | [`src/9_sheet/`](src/9_sheet/README.md) |
-| Into code | lines of the dance's text are written as code, a trial | [`src/9_into_code/`](src/9_into_code/README.md) |
+| Into code | a dance that is a text is written as code, all of it or some of its lines | [`src/9_into_code/`](src/9_into_code/README.md) |
 
 | Also | |
 |---|---|
-| [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a dance's text, the files of a character and of her dance, what was read of the video, and her pose |
+| [`src/shared/`](src/shared/README.md) | what more than one step needs: opening a dance, the files of a character and of her dance, what was read of the video, and her pose |
 | [`src/card/`](src/card/README.md) | what is asked of the graphics card, in CUDA |
-| [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces`, one with what is mended in its clothes, `.look`, and one with the words of the reference sheet, `.sheet`; and one for each outfit made of other clothes, `.clothes` |
+| [`dances/`](dances/README.md) | each dance, as a folder with code or still as one text file, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces`, one with what is mended in its clothes, `.look`, and one with the words of the reference sheet, `.sheet`; and one for each outfit made of other clothes, `.clothes` |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |
 | [`docs/adr/`](docs/adr/) | decisions, and why they were made |

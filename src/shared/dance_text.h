@@ -1,10 +1,11 @@
-/* dance_text.h: a dance's own text file: its song, tempo, sections, dancers and readings. None of that stands in the code.
- * In:     a file such as the one in dances/, which also explains its words
+/* dance_text.h: all that a dance says of itself: its song, tempo, sections, dancers and readings. None of that stands in the code of the programs.
+ * In:     the dance's code, such as the folder in dances/; or the record beside a made dance; or a text file that says the same, as the tests write theirs
  * Out:    what it says, and which bar, beat and section a moment is in
  * Test:   tests/5_play/test_timeline.c
  *         What only the check needs is tested by tests/6_check/test_check.c, what only carrying over needs by tests/2_carry/test_carry.c, what only swinging
  *         needs by tests/3_swing/test_hang.c and test_sways.c, the moves by tests/7_flow/test_flow.c, and the changes by tests/2_change/test_change_lines.c. */
 #pragma once
+#include "dance_choices.h"
 #include "reason.h"
 #include <stdbool.h>
 #include <stdint.h>
@@ -20,7 +21,6 @@ enum { TEXT_ROOM = 64, FILE_ROOM = 128 };                          /* letters of
 /* The first two have a dance of their own, and all that makes a dance or checks it goes by them alone. The further one dances that of the default outfit; only the review room knows it, and check.exe where her chest gives way. */
 enum outfit { OUTFIT_DEFAULT, OUTFIT_MOONLIT, OUTFITS, OUTFIT_FURTHER = OUTFITS, OUTFITS_WORN };
 extern const char *const OUTFIT_NAMES[OUTFITS];         /* as a person is told of them */
-enum accepted { OPEN, OKAYISH, ACCEPTED, WAY_OUT_OPEN, ACCEPTED_STATES };
 
 struct section { char name[TEXT_ROOM]; int first, last; enum accepted accepted; };    /* its first and last bar */
 
@@ -49,13 +49,10 @@ struct reading_text {
 /* What somebody looked up in the video for one dancer, or wants otherwise than it was read. dancer: which of dance_text.dancers; side: 0 left, 1 right. */
 struct lost_text { struct frames frames; int dancer; };    /* she cannot be seen at all */
 struct elsewhere_text { struct frames frames; int dancer; double x, z; };    /* m on the stage that she is off where the studio has her, to the audience's left and towards them */
-enum foot_is { FOOT_STANDS, FOOT_IN_AIR, FOOT_DRAGS, FOOT_LIFTED, FOOT_WORDS };
 struct foot_text { struct frames frames; int dancer, side; enum foot_is is; double high; };    /* high: m, for a foot that is lifted: so high its ball goes */
-enum reaches { REACHES_CHEEK, REACHES_HIP, REACHES_HAND, REACHES_WORDS };
 struct reach_text { struct frames frames; int dancer, side; enum reaches what; int other_side, other; char whose[TEXT_ROOM]; };    /* the last three only for a hand */
 
 /* Only for swinging, src/3_swing: what of a dancer hangs how softly. The dance's text file explains each line. A name may have * for any letters, and ? for one. */
-enum lies { LIES_STRAND, LIES_LONG, LIES_RING, LIES_TIGHT, LIES_ON_HER, LIES_WORDS };
 struct hangs_text { int dancer; char settings[TEXT_ROOM]; enum lies lies; double back, calmed, air, down, off; };    /* back, air: 1/s; calmed: of 1; down: m/s2; off: m */
 struct hangs_too_text { int dancer; char bones[TEXT_ROOM], like[TEXT_ROOM], bodies[TEXT_ROOM]; };                     /* like, bodies: names of settings; bodies: empty for none */
 struct turns_with_text { int dancer; char bone[TEXT_ROOM], with[TEXT_ROOM]; };    /* it lies on the other, and is pushed off her only as that is */
@@ -66,7 +63,6 @@ struct turns_at_most_text { int dancer; char bones[TEXT_ROOM]; double most; };  
 struct lies_on_text { int dancer; bool only_behind; char bones[4 * TEXT_ROOM]; };    /* what long hair lies on: all that these bones carry; or only what of that faces away from her */
 
 /* A move of the dance, as it is meant; it holds for all of the dancers. What it is in the dance itself, src/7_flow measures. */
-enum body_part { PART_HIPS, PART_CHEST, PART_HEAD, PART_ARMS, PART_HANDS, PART_FEET, BODY_PARTS };
 extern const char *const PART_WORDS[BODY_PARTS];
 extern const char LEFT_OPEN[];       /* stands for words that nobody has filled in yet */
 bool is_left_open(const char *said);
@@ -170,8 +166,9 @@ struct dance_text {
     struct frames chest_done[MOST_CHANGES];
 };
 
-/* NULL if something is wrong in it; why then says what, and in which line. What it gives back stays until the program ends. */
+/* path: the folder with a dance's code or the_dance.c in it, the record beside a made dance, or a text file (dance_open.c). NULL if something is wrong in it; why then says what, and in which line. What it gives back stays until the program ends. */
 const struct dance_text *dance_text_open(const wchar_t *path, char why[REASON_ROOM]);
+const struct dance_text *dance_text_open_with(const wchar_t *path, const char *more, char why[REASON_ROOM]);    /* and some more lines "change", "shape" and "code", behind all others */
 
 /* A line that belongs to the moves: false if the word is none of theirs. fault: what is wrong in it, or NULL. */
 bool dance_moves_take(struct dance_text *text, const char *word, const char *said, const char **fault);

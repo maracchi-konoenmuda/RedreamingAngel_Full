@@ -1,37 +1,29 @@
-/* as_call.c: a line "change" of a dance's text, put as a call in C.
- * In:     what stands behind the word "change", in a text that was read and found right
- * Out:    the call; for a kind that has none of its own, or what a call has no words for, the line itself in not_yet_code()
+/* as_call.c: a line "change" of a dance's text, put as a call in C; and a line "shape" as the constant that such a call takes.
+ * In:     what stands behind the word, in a text that was read and found right
+ * Out:    the call or the constant; or, for a line that no program would carry out either, why there is none
  * Test:   tests/shared/test_dance_code.c
  *
- * Numbers are read and written anew: 012 would be ten in C. */
+ * Numbers are read and written anew: 012 would be ten in C. What a kind is told, kinds_as_calls.c knows. */
 #include "as_call.h"
 #include "dance_code.h"
+#include "kinds_as_calls.h"
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-enum { WORDS_OF_A_LINE = CHANGE_ROOM / 2 + 1, MOST_WAYS = 5 };    /* ways: as many as to() takes */
-
-struct said { int count; char is[WORDS_OF_A_LINE][CHANGE_ROOM]; };
-struct in_code { const char *said, *code; };
-
-static const struct in_code WAYS[] = {
-    { "left", "LEFT" }, { "right", "RIGHT" }, { "front", "FRONT" }, { "back", "BACK" }, { "up", "UP" }, { "down", "DOWN" }, { "own-left", "OWN_LEFT" }, { "own-right", "OWN_RIGHT" }, { "own-front", "OWN_FRONT" },
-    { "own-back", "OWN_BACK" }, { "own-up", "OWN_UP" }, { "own-down", "OWN_DOWN" }, { 0 },
-}, OF_HER_PATH[] = { { "along", "ALONG" }, { "beside", "BESIDE" }, { 0 } }, OF_A_HAND[] = { { "palm", "PALM" }, { "thumb", "THUMB" }, { "little", "LITTLE" }, { "in", "IN" }, { "out", "OUT" }, { 0 } },
-  PARTS[] = {
-    { "body", "BODY" }, { "hips", "HIPS" }, { "chest", "CHEST" }, { "head", "HEAD" }, { "left-arm", "LEFT_ARM" }, { "right-arm", "RIGHT_ARM" }, { "arms", "ARMS" }, { "left-hand", "LEFT_HAND" }, { "right-hand", "RIGHT_HAND" },
-    { "hands", "HANDS" }, { "left-leg", "LEFT_LEG" }, { "right-leg", "RIGHT_LEG" }, { "legs", "LEGS" }, { 0 },
+static const struct in_code PARTS[] = {                      /* what is made up of others stands before these */
+    { "body", "BODY" }, { "hips", "HIPS" }, { "chest", "CHEST" }, { "head", "HEAD" }, { "arms", "ARMS" }, { "left-arm", "LEFT_ARM" }, { "right-arm", "RIGHT_ARM" }, { "hands", "HANDS" }, { "left-hand", "LEFT_HAND" }, { "right-hand", "RIGHT_HAND" },
+    { "legs", "LEGS" }, { "left-leg", "LEFT_LEG" }, { "right-leg", "RIGHT_LEG" }, { "feet", "FEET" }, { "left-foot", "LEFT_FOOT" }, { "right-foot", "RIGHT_FOOT" }, { 0 },
 };
 
-static const char *found(const struct in_code *of, const char *word)
+const char *code_for(const struct in_code *of, const char *word)
 {
     while (of->said && strcmp(of->said, word)) of++;
     return of->code;
 }
-static bool put(char to[CALL_ROOM], const char *format, ...)
+bool put(char to[CALL_ROOM], const char *format, ...)
 {
     const size_t has = strlen(to);
     va_list with;
@@ -45,7 +37,10 @@ void name_in_code(const char *name, char to[CALL_ROOM])
 {
     size_t n = 0;
     if (isdigit((unsigned char)*name)) to[n++] = '_';
-    for (; *name && n + 1 < CALL_ROOM; name++) to[n++] = isalnum((unsigned char)*name) && !(*name & 0x80) ? (char)toupper((unsigned char)*name) : '_';
+    for (; *name && n + 1 < CALL_ROOM; name++) {
+        const char is = isalnum((unsigned char)*name) && !(*name & 0x80) ? (char)toupper((unsigned char)*name) : '_';
+        if (is != '_' || !n || to[n - 1] != '_') to[n++] = is;
+    }
     to[n] = 0;
 }
 
@@ -63,29 +58,36 @@ static void take_apart(const char *line, struct said *s)
     }
 }
 
-static bool number(const char *word, char to[NUMBER_ROOM])
+bool put_number(char *to, const char *word)
 {
-    char *end;
+    char *end, number[NUMBER_ROOM];
     const double is = strtod(word, &end);
     if (end == word || *end || !(is > -1e9 && is < 1e9)) return false;    /* no number, or none that anybody means */
-    dance_code_number(is, to);
-    return true;
+    dance_code_number(is, number);
+    return put(to, "%s", number);
 }
 
 /* 640 is frame(640), 57.2 is beat(57, 2) and 57.2.5 beat(57, 2.5). */
-static bool put_moment(char *to, const char *word)
+bool put_moment(char *to, const char *word)
 {
     int bar, beat, tenth, end = 0;
-    if (sscanf(word, "%d.%d.%1d%n", &bar, &beat, &tenth, &end) == 3 && end && !word[end]) return put(to, "beat(%d, %d.%d)", bar, beat, tenth);
+    if (sscanf(word, "%d.%d.%1d%n", &bar, &beat, &tenth, &end) == 3 && end && !word[end]) return tenth ? put(to, "beat(%d, %d.%d)", bar, beat, tenth) : put(to, "beat(%d, %d)", bar, beat);
     if (sscanf(word, "%d.%d%n", &bar, &beat, &end) == 2 && end && !word[end]) return put(to, "beat(%d, %d)", bar, beat);
     return sscanf(word, "%d%n", &bar, &end) == 1 && end && !word[end] && put(to, "frame(%d)", bar);
 }
 
-static bool put_when(char *to, const char *word)
+bool put_when(char *to, const char *word)
 {
     char first[CHANGE_ROOM];
     int from, until, end = 0;
-    if (*word == '"') return strchr(word + 1, '"') == word + strlen(word) - 1 && !strchr(word, '\\') && put(to, "move(%s)", word);
+    if (*word == '"') {
+        char name[CALL_ROOM];
+        const size_t length = strlen(word);
+        if (length < 3 || strchr(word + 1, '"') != word + length - 1) return false;
+        strncpy_s(first, sizeof first, word + 1, length - 2);
+        name_in_code(first, name);
+        return put(to, "%s", name);
+    }
     if (sscanf(word, "%d-%d%n", &from, &until, &end) == 2 && !word[end]) return put(to, "frames(%d, %d)", from, until);
     const char *between = strchr(word, '-');
     if (!between) return false;
@@ -93,42 +95,48 @@ static bool put_when(char *to, const char *word)
     return put(to, "between(") && put_moment(to, first) && put(to, ", ") && put_moment(to, between + 1) && put(to, ")");
 }
 
-/* One name, or some in what holds them together. of: NULL for dancers, whose names are not known here. */
-static bool put_names(char *to, char *word, const char *together, const struct in_code *of)
+bool put_dancer(char *to, const char *name)
 {
-    char name[CALL_ROOM], *rest = NULL;
+    char is[CALL_ROOM];
+    name_in_code(name, is);
+    return put(to, "%s", is);
+}
+static bool put_who(char *to, char *word)
+{
+    char *rest = NULL;
     const bool some = strchr(word, ',') != NULL;
     int count = 0;
-    if (some) put(to, "%s(", together);
-    for (char *one = strtok_s(word, ",", &rest); one; one = strtok_s(NULL, ",", &rest)) {
-        const char *is = name;
-        if (of) is = found(of, one); else name_in_code(one, name);
-        if (!is || !put(to, "%s%s", count++ ? ", " : "", is)) return false;
-    }
+    if (!strcmp(word, "all")) return put(to, "ALL");
+    if (some) put(to, "dancers(");
+    for (char *one = strtok_s(word, ",", &rest); one; one = strtok_s(NULL, ",", &rest)) if (!strcmp(one, "all") || !put(to, count++ ? ", " : "") || !put_dancer(to, one)) return false;    /* "all" beside a name says all, and is for a person to look at */
     return count && (!some || put(to, ")"));
 }
 
-/* What the kinds themselves are told: the words from .. to after. */
-static bool put_turn(char *to, const struct said *s, int from, int after)
+static unsigned parts_of(const char *names)
 {
-    char degrees[NUMBER_ROOM];
-    const int count = after - from;
-    if (count == 1 && !strcmp(s->is[from], "audience")) return put(to, "TO_AUDIENCE");
-    if (count == 2 && !strcmp(s->is[from], "tilts") && !strpbrk(s->is[from + 1], "\"\\")) return put(to, "tilts(\"%s\")", s->is[from + 1]);
-    const char *way = count == 1 ? "UP" : count == 2 ? found(WAYS, s->is[from + 1]) : NULL;    /* without a word it is about up */
-    if (count == 2 && !way) way = found(OF_A_HAND, s->is[from + 1]);
-    return way && number(s->is[from], degrees) && put(to, "about(%s, %s)", way, degrees);
+    char word[CHANGE_ROOM];
+    unsigned are = 0;
+    strcpy_s(word, sizeof word, names);
+    dance_changes_parts(word, &are);
+    return are;
 }
-static bool put_place(char *to, const struct said *s, int from, int after)
+/* By as few names as say the same: both hands are HANDS, and a hand beside its arm needs no name, as the arm is meant with it. */
+static bool put_parts(char *to, const char *names)
 {
-    char metres[NUMBER_ROOM];
-    if (from == after || (after - from) % 2 || after - from > 2 * MOST_WAYS) return false;
-    for (int i = from; i < after; i += 2) {
-        const char *way = found(WAYS, s->is[i]);
-        if (!way) way = found(OF_HER_PATH, s->is[i]);
-        if (!way || !number(s->is[i + 1], metres) || !put(to, "%s%s, %s", i == from ? "to(" : ", ", way, metres)) return false;
+    const unsigned all = parts_of(names);
+    const char *said[_countof(PARTS)] = { 0 };
+    unsigned are = 0;
+    int count = 0;
+    for (int i = 0; PARTS[i].said; i++) {
+        const unsigned these = parts_of(PARTS[i].said);
+        if ((these & ~all) || (these & are)) continue;
+        said[count++] = PARTS[i].code;
+        are |= these;
     }
-    return put(to, ")");
+    if (!count || are != all) return false;
+    if (count > 1) put(to, "parts(");
+    for (int i = 0; i < count; i++) if (!put(to, "%s%s", i ? ", " : "", said[i])) return false;
+    return count == 1 || put(to, ")");
 }
 
 enum option { SAYS_BY, SAYS_COMES, SAYS_GOES, SAYS_ABOUT, OPTIONS };
@@ -136,48 +144,45 @@ static const char *const OPTION_SAID[OPTIONS] = { "by", "comes", "goes", "about"
 
 static bool put_options(char *to, const char *const said[OPTIONS])
 {
-    char share[NUMBER_ROOM];
-    const char *about = said[SAYS_ABOUT];
-    if (said[SAYS_BY] && !(number(said[SAYS_BY], share) && put(to, ", by(%s)", share))) return false;
-    if (said[SAYS_COMES] && said[SAYS_GOES]) put(to, ", ease(%d, %d)", atoi(said[SAYS_COMES]), atoi(said[SAYS_GOES]));
-    else if (said[SAYS_COMES]) put(to, ", comes(%d)", atoi(said[SAYS_COMES]));
-    else if (said[SAYS_GOES]) put(to, ", goes(%d)", atoi(said[SAYS_GOES]));
-    if (!about) return true;
-    if (!strcmp(about, "key") || !strcmp(about, "before")) return put(to, ", path_round(%s)", *about == 'k' ? "KEY_POSE" : "POSE_BEFORE");
-    return put(to, ", path_round(") && put_moment(to, about) && put(to, ")");
+    if (said[SAYS_BY] && !(put(to, ", by(") && put_number(to, said[SAYS_BY]) && put(to, ")"))) return false;
+    if (said[SAYS_COMES] && said[SAYS_GOES]) return put(to, ", ease(%d, %d)", atoi(said[SAYS_COMES]), atoi(said[SAYS_GOES]));
+    if (said[SAYS_COMES]) return put(to, ", comes(%d)", atoi(said[SAYS_COMES]));
+    return !said[SAYS_GOES] || put(to, ", goes(%d)", atoi(said[SAYS_GOES]));
+}
+static bool put_pose(char *to, const char *option, const char *about)
+{
+    if (!put(to, ", %s(", option)) return false;
+    return (!strcmp(about, "key") || !strcmp(about, "before") ? put(to, *about == 'k' ? "KEY_POSE" : "POSE_BEFORE") : put_moment(to, about)) && put(to, ")");
 }
 
-static bool translated(const char *line, char to[CALL_ROOM])
+bool as_call(const char *line, char to[CALL_ROOM])
 {
-    static struct said s;
+    static struct said s, own;
     enum { WHEN, WHO, PART, KIND, REST };
     const char *options[OPTIONS] = { 0 };
     to[0] = 0;
     take_apart(line, &s);
-    if (s.count <= KIND) return false;
-    const bool turns = !strcmp(s.is[KIND], "turn");
-    if (!turns && strcmp(s.is[KIND], "place")) return false;
-    int after = REST;                                        /* the kind's own words, moved together in front of the options that stood between them */
+    const struct kind_as_call *kind = s.count > KIND ? kind_as_call(s.is[KIND]) : NULL;
+    if (!kind) return false;
+    own.count = 0;                                           /* the kind's own words: the options may stand between them */
     for (int i = REST; i < s.count; i++) {
         int which = 0;
         while (which < OPTIONS && strcmp(s.is[i], OPTION_SAID[which])) which++;
-        if (which == OPTIONS) { if (after < i) return false; after++; continue; }    /* an option in the midst of the kind's words is for a person to look at */
-        if (options[which] || i + 1 == s.count) return false;
-        options[which] = s.is[++i];
+        if (which == OPTIONS) { strcpy_s(own.is[own.count++], CHANGE_ROOM, s.is[i]); continue; }
+        if (i + 1 == s.count) return false;
+        options[which] = s.is[++i];                          /* the last one counts */
     }
-    if (options[SAYS_ABOUT] && !turns) return false;
-    return put(to, "%s(", s.is[KIND]) && put_names(to, s.is[WHO], "dancers", NULL) && put(to, ", ") && put_names(to, s.is[PART], "parts", PARTS) && put(to, ", ") && put_when(to, s.is[WHEN]) && put(to, ", ") &&
-           (turns ? put_turn(to, &s, REST, after) : put_place(to, &s, REST, after)) && put_options(to, options) && put(to, ");");
+    if (options[SAYS_ABOUT] ? !kind->goes_by : kind->needs_a_pose) return false;
+    return put(to, "%s(", kind->call) && put_who(to, s.is[WHO]) && put(to, ", ") && put_parts(to, s.is[PART]) && put(to, ", ") && put_when(to, s.is[WHEN]) && kind->put(to, &own) &&
+           (!options[SAYS_ABOUT] || put_pose(to, kind->goes_by, options[SAYS_ABOUT])) && put_options(to, options) && put(to, ");");
 }
 
-bool as_call(const char *said, char to[CALL_ROOM])
+bool shape_as_constant(const struct shape_text *shape, char to[CALL_ROOM])
 {
-    if (translated(said, to)) return true;
-    strcpy_s(to, CALL_ROOM, "not_yet_code(\"");
-    for (size_t n = strlen(to); *said; said++, to[n] = 0) {
-        if (strchr("\"\\", *said)) to[n++] = '\\';
-        to[n++] = *said == '\t' ? ' ' : *said;
-    }
-    put(to, "\");");
-    return false;
+    static struct said s;
+    char name[CALL_ROOM];
+    to[0] = 0;
+    take_apart(shape->words, &s);
+    name_in_code(shape->name, name);
+    return !strpbrk(shape->name, "\"\\") && put(to, "SHAPE(%s, \"%s\", ", name, shape->name) && put_fingers(to, &s) && put(to, ");");
 }

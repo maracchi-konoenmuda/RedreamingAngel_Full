@@ -4,30 +4,33 @@
  * Test:   tests/shared/test_dance_code.c */
 #pragma once
 
-
 struct call_moment { int frame, bar; double beat; };             /* bar: 0 for a frame of the timeline. beat: 2.5 is half a beat after the second */
-struct call_word { const char *word; double number; };           /* word: NULL for a number */
+struct call_when { const char *move; struct call_moment first, last; int is_one; };    /* move: a written move; NULL if it goes from first to last. is_one: only first counts */
+struct call_word { const char *word; double number; const struct call_when *when; };    /* one of the three: word and when are NULL for a number */
+struct call_words { int count; const struct call_word *words; };
 struct call_number { int is_said; double is; };
 struct call_frames { int is_said, is; };
 enum call_goes_by { BY_NO_POSE, BY_A_MOMENT, BY_THE_KEY_POSE, BY_THE_POSE_BEFORE };
 struct call_pose { enum call_goes_by by; struct call_moment at; };
+enum { MOST_TOLD = 4 };                                          /* poke is told the most: a spot and three ways */
 
 struct dance_call {
     const char *file, *called;                                   /* where it stands, and how it is worded there */
     int line;
-    const char *as_text;                                         /* what a line of the text says behind "change", for a kind that has no call of its own yet; NULL, and all below, for one that has */
     const char *who, *parts;                                     /* the words of the text for them, with commas between */
-    const char *move;                                            /* a written move; NULL if it goes from first to last */
-    struct call_moment first, last;
+    struct call_when when;
     const char *kind;
-    int word_count;
-    const struct call_word *words;                               /* what the kind itself is told, in this order */
+    struct call_words told[MOST_TOLD];                           /* what the kind itself is told, one after another */
     struct call_number by;
     struct call_frames comes, goes;
     struct call_pose about;
+    const char *shape;                                           /* of a hand, if what it is told is only the name of one; else NULL */
+    struct call_words shaped;                                    /* how the fingers lie in it */
 };
 
 typedef void takes_call(void *to, const struct dance_call *call);
 typedef int dance_says(takes_call *take, void *to);              /* gives out all calls, from top to bottom, and then FORM_OF_CALLS, or NO_ROOM_FOR_CALLS. What they point to stays as long as the library is open */
 #define DANCE_SAYS "the_dance_says"                              /* what this function is called in the library */
-enum { NO_ROOM_FOR_CALLS = -1, FORM_OF_CALLS = 1 << 16 | sizeof(struct dance_call) };    /* the first half goes up if something here means another thing than before */
+enum { NO_ROOM_FOR_CALLS = -1, FORM_OF_CALLS = 2 << 16 | sizeof(struct dance_call) };    /* the first half goes up if something here means another thing than before */
+
+enum { LOOKED_FOR = 2000000000 };                                /* no number that anybody means: from here on it is the first, second and so on of those that wish.exe is asked to find. It fits into an int, as frames are */

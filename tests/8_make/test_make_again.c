@@ -1,6 +1,6 @@
 /* test_make_again.c: makes a section of a made-up dance by the real programs, and again on top of what came out, and compares it with making it once.
- *         Also starts the steps one by one, and compares; and counts what is written to the disk.
- * In:     build/tools/make.exe and the steps beside it; made-up dancers who move, a reading of the video that has them go otherwise, lines "change"
+ *         Also starts the steps one by one, and compares; makes the same dance from its code; and counts what is written to the disk.
+ * In:     build/tools/make.exe and the steps beside it, build/tools/into_code.exe; made-up dancers who move, a reading of the video that has them go otherwise, lines "change"
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #define OWN_FOLDER "again"
 #define MOST_POINTS 1200
@@ -204,6 +204,44 @@ static void as_one_by_one(void)
     DeleteFileW(L"build\\tests\\again\\dance.faces");
 }
 
+/* ---- A dance that is code ---- */
+
+static int into_code(const char *words)
+{
+    char command[1024];
+    sprintf_s(command, sizeof command, "\"build\\tools\\into_code.exe %s >" HERE_NARROW "\\said.txt 2>&1\"", words);
+    return system(command);
+}
+static int is_there(const char *path) { return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES; }
+
+/* The same dance from its text and from its code, through all steps; and then on top of what came out, by the record beside it, when the code that it was made from is gone. */
+static void from_code(void)
+{
+    static char record[1 << 16];
+    write_file(HERE, L"dance.faces", FACES, sizeof FACES - 1);
+    struct result lined = once(TURNS LIFTS, "Two", "lined"), coded, twice;
+    system("if exist " HERE_NARROW "\\polka rd /s /q " HERE_NARROW "\\polka");
+    check(into_code("--whole --into " HERE_NARROW "\\polka --dance " HERE_NARROW "\\dance.txt") == 0 && into_code("--compile " HERE_NARROW "\\polka") == 0 && into_code("--same-dance " HERE_NARROW "\\polka --dance " HERE_NARROW "\\dance.txt") == 0, "the made-up dance becomes code that says the same");
+    system("copy /y " HERE_NARROW "\\dance.faces " HERE_NARROW "\\polka.faces >" HERE_NARROW "\\said.txt");
+    check(make_on("polka", "Two", "coded") == 0, "a section of a dance in code can be made");
+    coded = carried("coded");
+    check(same_all(&lined, &coded), "and is what the text makes of it, bit by bit");
+    FILE *file = fopen(HERE_NARROW "\\out\\coded\\polka.made", "rb");
+    record[file ? fread(record, 1, sizeof record - 1, file) : 0] = 0;
+    if (file) fclose(file);
+    check(strstr(record, "\ncode       polka\n") && strstr(record, "\nlies-in    out/coded\n") && strstr(record, "\nmovement   out/coded\n") && strstr(record, "\nmade       ") && strstr(record, "\nchanged    ") && strstr(record, "changed-by 300-400 Eldreda chest turn 8\n"),
+          "beside it lies the record: its code, where it lies, and what was done to it");
+    check(is_there(HERE_NARROW "\\out\\coded\\polka\\the_dance.c") && is_there(HERE_NARROW "\\out\\coded\\polka\\the_dance.dll") && is_there(HERE_NARROW "\\out\\coded\\polka\\names.h") && is_there(HERE_NARROW "\\out\\coded\\polka.faces"), "and the code itself, with its library and its faces");
+    check(!is_there(HERE_NARROW "\\out\\coded, on the way"), "and nothing of what was on the way");
+    system("rd /s /q " HERE_NARROW "\\polka");
+    check(make_on("out\\coded\\polka.made", "Two", "coded-twice") == 0, "it can be made again by its record, though the code it came from is gone");
+    twice = carried("coded-twice");
+    check(same_all(&lined, &twice), "and nothing adds up");
+    free_result(&lined); free_result(&coded); free_result(&twice);
+    DeleteFileW(L"build\\tests\\again\\dance.faces");
+    DeleteFileW(L"build\\tests\\again\\polka.faces");
+}
+
 int main(void)
 {
     more_clips = clips_of_faces;
@@ -212,6 +250,7 @@ int main(void)
     for (int who = 0; who < THREE; who++) of_her[who] = "hangs Her_Fringe strand 10 0.3 0 0 0\n";
     make_them_move();
     as_one_by_one();
+    from_code();
     nothing_adds_up();
     with_wishes();
     where_bodies_stay();

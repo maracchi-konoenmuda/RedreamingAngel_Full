@@ -37,30 +37,10 @@ static bool frees_the_same(const struct at_work *w, const struct dance_text *tex
     return same;
 }
 
-/* The file with some more lines before its first dancer, under a name of its own for as long as it is read. */
-static bool with_more(const wchar_t *path, const char *more, wchar_t to[MAX_PATH], char *why)
-{
-    wchar_t folder[MAX_PATH];
-    char line[4096];
-    FILE *in = _wfopen(path, L"rb"), *out = NULL;
-    if (!in) return refuse(why, "%ls: it cannot be opened.", path);
-    if (GetTempPathW(MAX_PATH, folder) && GetTempFileNameW(folder, L"wsh", 0, to)) out = _wfopen(to, L"wb");
-    for (bool put = false; out && fgets(line, sizeof line, in);) {
-        if (!put && !strncmp(line, "dancer", 6)) { fputs(more, out); put = true; }
-        fputs(line, out);
-    }
-    fclose(in);
-    if (!out) return refuse(why, "there is no room for a text with the lines that are tried.");
-    return !fclose(out) || refuse(why, "the text with the lines that are tried could not be written.");
-}
-
 static bool read_text(struct at_work *w, const char *more, char *why)
 {
-    wchar_t tried[MAX_PATH];
     char because[REASON_ROOM];
-    if (more[0] && !with_more(w->text, more, tried, why)) return false;
-    const struct dance_text *text = dance_text_open(more[0] ? tried : w->text, because);
-    if (more[0]) DeleteFileW(tried);
+    const struct dance_text *text = dance_text_open_with(w->text, more, because);
     if (!text) return refuse(why, "%ls: %s", w->text, because);
     const char *not = !carried_by_the_same(w->carried, text) ? "other lines than \"change\" and \"shape\" are not as they were when this dance was carried over: carry it over again first."
         : w->is_free && !frees_the_same(w, text) ? "other frames are accepted than when it was opened: close it and open it again." : NULL;
