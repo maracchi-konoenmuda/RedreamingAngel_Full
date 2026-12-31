@@ -83,6 +83,10 @@ _Avoid_: Depth alone, Marigold
 A picture that says of each spot in a frame of the rehearsal video which way its surface looks. It does not tell a palm from the back of a hand.
 _Avoid_: Normal map, which is a texture on a character
 
+**Common scale**:
+What makes the depth maps of all frames comparable, in metres of the stage. Each has a scale and shift of its own; the floor and the walls, which stand still, tie them together.
+_Avoid_: Level, calibration
+
 ### What moves besides the body
 
 **Expression**:
