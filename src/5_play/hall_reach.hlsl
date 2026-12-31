@@ -37,13 +37,13 @@ float brought(hall_lamp l, float3 corner)
     return seen > 0 ? all : -all;
 }
 
-/* A group for each cell; its 64 threads share the lamps among them. */
-[RootSignature(HALL_ROOTS)] [numthreads(64, 1, 1)]
+/* A group for each cell; its threads share the lamps among them. */
+[RootSignature(HALL_ROOTS)] [numthreads(HALL_LAMPS_AT_ONCE, 1, 1)]
 void reach_cs(uint3 group : SV_GroupID, uint thread : SV_GroupIndex)
 {
     const uint number = group.y * HALL_CELLS_ACROSS * HALL_CELLS_UP + group.x;
     const float3 corner = float3(HALL_CELLS_FROM, HALL_CELLS_LOW, HALL_CELLS_FROM) + float3(number % HALL_CELLS_ACROSS, number / HALL_CELLS_ACROSS % HALL_CELLS_UP, group.y) * HALL_CELL;
-    for (uint i = thread; i < now.lamps; i += 64) {
+    for (uint i = thread; i < now.lamps; i += HALL_LAMPS_AT_ONCE) {
         chance = mixed_up(number * HALL_MOST_LAMPS + i);
         brings[i] = touches(lamps[i], corner + 0.5 * HALL_CELL) ? brought(lamps[i], corner) : 0;
         if (brings[i] > 0 && all(corner < now.haze_to) && all(corner + HALL_CELL > now.haze_from)) InterlockedOr(found[HALL_CELLS * HALL_REACH_WORDS(now.lamps) + i / 32], 1u << i % 32);

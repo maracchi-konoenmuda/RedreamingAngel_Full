@@ -9,7 +9,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-static const float FURTHEST = 1e5f;        /* m; as in hall_part.c */
 enum { SPOT = 0 };                         /* the game's number for a lamp with a cone; the others shine to all sides */
 
 static const char *after(const char *from, const char *until, const char *word)    /* NULL if the word does not come before until */
@@ -25,7 +24,7 @@ static const char *numbers(const char *p, const char *until, float *to, int coun
         p += strcspn(p, "-0123456789");
         char *end;
         to[i] = strtof(p, &end);
-        p = end == p || end > until || !(fabsf(to[i]) <= FURTHEST) ? NULL : end;
+        p = end == p || end > until || !(fabsf(to[i]) <= HALL_FURTHEST) ? NULL : end;
     }
     return p;
 }

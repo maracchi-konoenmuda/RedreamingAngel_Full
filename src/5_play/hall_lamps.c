@@ -6,7 +6,6 @@
  * Every number here is part of the design that the owner accepted on 29 December 2026; that the two lamps from behind are not mirrored was decided on the same day. */
 #include "hall_lamps.h"
 
-static const float PI = 3.14159265f;
 static const float3 PINK = HALL_PINK, CYAN = HALL_CYAN, VIOLET = HALL_VIOLET, WHITE = { 1, 0.93f, 0.96f }, COLD = { 0.62f, 0.8f, 1 };
 static const float WATTS_OF_SPOT = 1600, WATTS_OF_POINT = 90, WATTS_OF_POINT_BEHIND = 260;    /* for one of the game's own measure */
 static const float WIDEST = 150;                                                             /* degrees; wider ones would hardly be cones */
@@ -16,11 +15,11 @@ struct cone { float3 to; float opens, soft; };    /* degrees; soft: the share of
 
 static void put(struct hall_list *lamps, float3 at, const struct cone *cone, float3 color, float watts, float radius, bool mirrored)
 {
-    const float strength = watts / (4 * PI);
+    const float strength = watts / (4 * HALF_TURN);
     struct hall_lamp l = { .at = at, .radius = radius, .cos_half = -2, .strength = { color.x * strength, color.y * strength, color.z * strength }, .edge = 1, .mirrored = mirrored };
     if (cone) {
         l.way = unit_vector(way_between(at, cone->to));
-        l.cos_half = cosf(cone->opens * PI / 360);
+        l.cos_half = cosf(cone->opens * HALF_TURN / 360);
         l.edge = 1 / fmaxf((1 - l.cos_half) * cone->soft, 1e-6f);
     }
     hall_add(lamps, &l, 1, sizeof l);

@@ -19,7 +19,6 @@ _Static_assert(HALL_DANCERS_TEXTURES + GPU_MOST_TEXTURES <= RAYS_VIEWS, "each te
 /* The order of HALL_DANCERS_ROOTS in hall_dancers_layout.h, and of what is asked of one part before them. */
 enum { ROOT_DANCING, ROOT_PLACED, ROOT_CORNERS, ROOT_MATERIALS_OF, ROOT_PAINTED, ROOT_VERTICES, ROOT_JOINTS, ROOT_TO_PLACE, ROOT_PUSHED, ROOT_HEADS, ROOT_PUSHED_AS, ROOT_TO_PUSH };
 enum { ROOT_PLACING = 1 };                 /* among HALL_ROOTS */
-enum { PLACED_AT_ONCE = 64 };              /* vertices: numthreads in hall_place.hlsl */
 
 struct run { UINT first, count; };         /* triangles */
 static struct { const struct figure *figure; struct run triangles[HERS_ALL]; UINT pushed_as; } outfits[HALL_MOST_DANCERS][OUTFITS_WORN];
@@ -264,7 +263,7 @@ static void place_part(ID3D12GraphicsCommandList *list, int first_root, int d, u
     ID3D12GraphicsCommandList_SetComputeRoot32BitConstants(list, ROOT_PLACING, sizeof asked / 4, &asked, 0);
     ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, first_root + ROOT_VERTICES, f->parts[part].vertices);
     ID3D12GraphicsCommandList_SetComputeRootShaderResourceView(list, first_root + ROOT_JOINTS, f->parts[part].joints);
-    gpu_rays_run_beside(place, (asked.count + PLACED_AT_ONCE - 1) / PLACED_AT_ONCE, 1);
+    gpu_rays_run_beside(place, (asked.count + HALL_PLACED_AT_ONCE - 1) / HALL_PLACED_AT_ONCE, 1);
 }
 
 void hall_dancers_place(ID3D12GraphicsCommandList *list, int first_root, const struct hall_who *who, const struct camera_values *camera, bool from_elsewhere)

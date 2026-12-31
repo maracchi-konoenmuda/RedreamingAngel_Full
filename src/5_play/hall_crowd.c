@@ -6,7 +6,6 @@
  * How far everything goes is part of the design that the owner accepted on 29 December 2026. */
 #include "hall_crowd.h"
 
-static const float PI = 3.14159265f;
 static const float3 SHOULDER = { -0.25f, 1.3f, -0.05f };    /* m, of who hall_people.h describes: the arm turns round it */
 
 /* It comes within half a bar, a quarter before the first of them begins, and goes in the same way. */
@@ -30,7 +29,7 @@ static struct turn to_the_right(float angle) { return turn_about((float3){ 0, 0,
 
 static struct matrix body_at(const struct hall_person *p, float beats, float jumps)
 {
-    const float hop = fabsf(sinf(PI * beats)), side = sinf(PI * beats / 2);    /* up once in a beat; to the right and back to the left in four */
+    const float hop = fabsf(sinf(HALF_TURN * beats)), side = sinf(HALF_TURN * beats / 2);    /* up once in a beat; to the right and back to the left in four */
     const struct placement moved = { { 0, p->keen * hop * (0.025f + 0.11f * jumps), 0 }, to_the_right(p->keen * side * 0.05f * (1 - 0.5f * jumps)), { 1, 1, 1 } };
     const struct matrix m = matrix_of(&moved);
     return combine(&p->stands, &m);
@@ -39,7 +38,7 @@ static struct matrix body_at(const struct hall_person *p, float beats, float jum
 /* As seen from the body. Who jumps pumps the arm once in a beat, down to the right as they come down. */
 static struct matrix arm_at(const struct hall_person *p, float beats, float jumps)
 {
-    const float side = sinf(PI * beats / 2), pumps = 0.5f + 0.5f * cosf(2 * PI * beats);
+    const float side = sinf(HALF_TURN * beats / 2), pumps = 0.5f + 0.5f * cosf(WHOLE_TURN * beats);
     const float right = p->aside + p->keen * (side * 0.42f * (1 - 0.7f * jumps) + 0.08f + 0.34f * jumps * pumps);
     const struct placement p_moved = { SHOULDER, to_the_right(right), { 1, 1, 1 } }, back = { { -SHOULDER.x, -SHOULDER.y, -SHOULDER.z }, { .w = 1 }, { 1, 1, 1 } };
     const struct matrix turns = matrix_of(&p_moved), from_shoulder = matrix_of(&back);

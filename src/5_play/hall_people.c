@@ -6,14 +6,14 @@
  * Every number here is part of the design that the owner accepted on 29 December 2026. The order in which chance is asked is so too: another one would have everyone stand elsewhere. */
 #include "hall_people.h"
 #include "hall_chance.h"
+#include "hall_lamps.h"
 #include "hall_shapes.h"
 
-static const float DEGREES = 3.14159265f / 180;
 enum { CHANCE_FROM = 9 };                  /* what the design's script began with */
 
 /* ---- How they look: dark figures that hold up a light stick in their right hand ---- */
 
-const float3 HALL_STICK_COLORS[HALL_STICKS] = { { 1, 0.16f, 0.5f }, { 0.1f, 0.75f, 1 }, { 1, 0.45f, 0.08f }, { 0.3f, 1, 0.5f } };
+const float3 HALL_STICK_COLORS[HALL_STICKS] = { HALL_PINK, HALL_CYAN, { 1, 0.45f, 0.08f }, { 0.3f, 1, 0.5f } };
 static const float UP_TO[HALL_STICKS] = { 0.55f, 0.82f, 0.92f, 1 };    /* more than half of them are pink, a quarter cyan, and few orange or green */
 
 static struct matrix shaped(float3 at, float leans, float3 size)    /* leans: radians, to their right */
@@ -70,9 +70,9 @@ static void add_rows(struct hall_list *people, struct hall_chance *chance)
     static const float OPENS = 130;                                  /* degrees round the stage */
     for (int row = 0; row < ROWS; row++) {
         const double away = FIRST + APART * row;
-        const int count = (int)(away * (OPENS * 3.14159265358979 / 180) / BESIDE);
+        const int count = (int)(away * (OPENS * HALF_TURN / 180) / BESIDE);
         for (int i = 0; i < count; i++) {
-            const float a = (OPENS * ((float)i + hall_chance_between(chance, 0.2, 0.8)) / (float)count - OPENS / 2) * DEGREES, off = (float)away + hall_chance_between(chance, -0.4, 0.4);
+            const float a = (OPENS * ((float)i + hall_chance_between(chance, 0.2, 0.8)) / (float)count - OPENS / 2) * (HALF_TURN / 180), off = (float)away + hall_chance_between(chance, -0.4, 0.4);
             add_person(people, chance, -off * sinf(a), -GAME_FLOOR, off * cosf(a));
         }
     }

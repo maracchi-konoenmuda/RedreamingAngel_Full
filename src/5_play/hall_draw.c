@@ -31,7 +31,6 @@ static const float JUMP_OF_EYE = 1;        /* m */
 static const float JUMP_OF_LOOK = 0.94f;   /* the cosine of 20 degrees */
 enum { MOST_SAMPLES = 4096 };              /* then the picture is as clean as the eye can see, and the card may rest */
 enum { GLOW_PICTURES = 6 };                /* each half as large as the one before, the first half as large as the hall's picture */
-enum { GROUP = 8 };                        /* pixels, each way, that a program works on at once: numthreads in the shaders */
 
 /* The numbers under which the programs find them. */
 enum { GLOW_NUMBER, SHOWN_NUMBER = GLOW_NUMBER + GLOW_PICTURES, TEXTURE_NUMBER };
@@ -208,7 +207,7 @@ static void find_reach(ID3D12GraphicsCommandList *list)
     reach_found = true;
 }
 
-static UINT groups(UINT pixels) { return (pixels + GROUP - 1) / GROUP; }
+static UINT groups(UINT pixels) { return (pixels + HALL_GROUP - 1) / HALL_GROUP; }
 
 static void trace(ID3D12GraphicsCommandList *list, enum light_film film, struct hall_frame frame, const struct camera_values *values, struct hall_beat beat)
 {

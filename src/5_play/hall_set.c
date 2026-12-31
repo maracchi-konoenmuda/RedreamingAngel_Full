@@ -128,7 +128,7 @@ static void lay(struct hall_vertex *v, const uint *corners, uint count, struct l
 
 static struct matrix placed(float x, float y, float z, float degrees)    /* degrees: turned about up, seen from above against the clock */
 {
-    const struct placement p = { .position = { x, y, z }, .turn = turn_round_up(degrees * 3.14159265f / 180), .scale = { 1, 1, 1 } };
+    const struct placement p = { .position = { x, y, z }, .turn = turn_round_up(degrees * HALF_TURN / 180), .scale = { 1, 1, 1 } };
     return matrix_of(&p);
 }
 static struct matrix in_the_game(float up) { return placed(0, up - GAME_FLOOR, 0, 0); }
@@ -205,7 +205,7 @@ static void put_dark(struct hall_set *s)
     struct hall_vertex v[PLACES] = { 0 };
     const uint first = (uint)s->vertices.count, material = DARK;
     for (int i = 0; i < SIDES; i++) {
-        const float a = 2 * 3.14159265f * i / SIDES, x = sinf(a), z = cosf(a);
+        const float a = WHOLE_TURN * i / SIDES, x = sinf(a), z = cosf(a);
         v[2 * i] = (struct hall_vertex){ { x * RADIUS, LOW, z * RADIUS }, { -x, 0, -z } };
         v[2 * i + 1] = (struct hall_vertex){ { x * RADIUS, HIGH, z * RADIUS }, { -x, 0, -z } };
     }

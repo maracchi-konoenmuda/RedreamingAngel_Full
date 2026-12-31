@@ -23,7 +23,7 @@ float4 between(RWTexture2D<float4> t, float2 at, uint2 size)
 }
 
 /* What glows, at half the size. */
-[RootSignature(HALL_ROOTS)] [numthreads(8, 8, 1)]
+[RootSignature(HALL_ROOTS)] [numthreads(HALL_GROUP, HALL_GROUP, 1)]
 void take_cs(uint3 id : SV_DispatchThreadID)
 {
     RWTexture2D<float4> to = ResourceDescriptorHeap[asked.to];
@@ -42,7 +42,7 @@ void take_cs(uint3 id : SV_DispatchThreadID)
     to[id.xy] = float4(sum / all, 1);
 }
 
-[RootSignature(HALL_ROOTS)] [numthreads(8, 8, 1)]
+[RootSignature(HALL_ROOTS)] [numthreads(HALL_GROUP, HALL_GROUP, 1)]
 void smaller_cs(uint3 id : SV_DispatchThreadID)
 {
     RWTexture2D<float4> from = ResourceDescriptorHeap[asked.from], to = ResourceDescriptorHeap[asked.to];
@@ -54,7 +54,7 @@ void smaller_cs(uint3 id : SV_DispatchThreadID)
     to[id.xy] = sum;
 }
 
-[RootSignature(HALL_ROOTS)] [numthreads(8, 8, 1)]
+[RootSignature(HALL_ROOTS)] [numthreads(HALL_GROUP, HALL_GROUP, 1)]
 void larger_cs(uint3 id : SV_DispatchThreadID)
 {
     RWTexture2D<float4> from = ResourceDescriptorHeap[asked.from], to = ResourceDescriptorHeap[asked.to];
@@ -62,7 +62,7 @@ void larger_cs(uint3 id : SV_DispatchThreadID)
     to[id.xy] = to[id.xy] + between(from, (id.xy + 0.5) * 0.5, size_of(from));
 }
 
-[RootSignature(HALL_ROOTS)] [numthreads(8, 8, 1)]
+[RootSignature(HALL_ROOTS)] [numthreads(HALL_GROUP, HALL_GROUP, 1)]
 void lay_cs(uint3 id : SV_DispatchThreadID)
 {
     if (id.x >= asked.width || id.y >= asked.height) return;

@@ -93,7 +93,7 @@ static inline struct vector turned(struct turn t, struct vector v)
     return (struct vector){ q.x, q.y, q.z };
 }
 
-static const float WHOLE_TURN = 6.28318531f;     /* radians */
+static const float WHOLE_TURN = 6.28318531f, HALF_TURN = 3.14159265f;    /* radians */
 static inline float short_way(float angle) { return remainderf(angle, WHOLE_TURN); }    /* between half of one to the one side and to the other */
 
 static inline struct spot combine_spots(struct spot outer, struct spot inner)

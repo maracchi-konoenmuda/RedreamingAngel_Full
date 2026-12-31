@@ -4,6 +4,8 @@
  * Test:   tests/5_play/test_times.c */
 #pragma once
 
+enum { TIMES_MOST_PARTS = 8 };     /* of a picture, that are told apart; what is more is left out */
+
 double times_now(void);              /* s, by the computer's clock */
 
 void times_begin(void);              /* counts from here on */

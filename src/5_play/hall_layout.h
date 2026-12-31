@@ -75,6 +75,10 @@ struct hall_lamp {
 #define HALL_REACH_WORDS(lamps) (((lamps) + 1) / 2)
 #define HALL_MOST_LAMPS 160          /* hall_rig.h lets the game have 128, and ours are 24 */
 
+/* So many pixels each way, or of the cells so many lamps, a group of a shader's threads works on: C asks for as many groups as that makes. */
+#define HALL_GROUP 8                 /* pixels */
+#define HALL_LAMPS_AT_ONCE 64
+
 /* What the shaders ask for as t0 and so on, u0, b0 and b1. */
 #define HALL_ROOTS "RootFlags(CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED), CBV(b0), RootConstants(num32BitConstants=6, b1), " \
                    "SRV(t0), SRV(t1), SRV(t2), SRV(t3), SRV(t4), SRV(t5), SRV(t6), SRV(t7), SRV(t8), SRV(t9), UAV(u0), UAV(u3), UAV(u4), UAV(u5), UAV(u6), " HALL_DANCERS_ROOTS \

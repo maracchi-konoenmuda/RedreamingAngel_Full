@@ -32,7 +32,7 @@ hall_pushed pushed_out(vertex v, posed p, uint as)
     return to;
 }
 
-[RootSignature(HALL_ROOTS)] [numthreads(64, 1, 1)]
+[RootSignature(HALL_ROOTS)] [numthreads(HALL_PLACED_AT_ONCE, 1, 1)]
 void place_cs(uint3 id : SV_DispatchThreadID)
 {
     if (id.x >= asked.count) return;

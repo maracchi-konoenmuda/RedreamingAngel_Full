@@ -9,7 +9,6 @@
 #include "hall_list.h"
 #include "hall_text.h"
 
-static const float FURTHEST = 1e5f;        /* m; no hall is so large, so the file is wrong */
 
 struct reading { struct hall_list places, normals, uvs, corners; };
 
@@ -18,7 +17,7 @@ static bool numbers(const char *n, float *to, int count)
     for (int i = 0; i < count; i++) {
         char *end;
         to[i] = strtof(n, &end);
-        if (end == n || !(fabsf(to[i]) <= FURTHEST)) return false;
+        if (end == n || !(fabsf(to[i]) <= HALL_FURTHEST)) return false;
         n = end;
     }
     return true;

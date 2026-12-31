@@ -30,6 +30,7 @@ struct hall_placed {                 /* a vertex, finished: where it is on the s
 };
 struct hall_pushed { float3 at, normal; };    /* the same vertex where the outline has it, and the way it is pushed there; or, of HERS_HAIR_SHADE, where its shadow falls */
 struct hall_placing { uint first, count, pushed_as, head; };    /* one part: the first of its finished vertices, how many, which place in pushed_as the first has, and the number of its head */
+#define HALL_PLACED_AT_ONCE 64       /* vertices, that a group of its threads works on */
 /* What pushed_as says of a vertex: the number of the material whose outline it is in, or one of these. */
 #define PUSHED_NOT 0xFFFFFFFF
 #define PUSHED_AS_SHADE 0xFFFFFFFE

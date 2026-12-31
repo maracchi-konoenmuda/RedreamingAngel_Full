@@ -138,12 +138,12 @@ float3 way_through(float2 place)
     return now.forward + now.right * at.x + now.up * at.y;
 }
 
-[RootSignature(HALL_ROOTS)] [numthreads(8, 8, 1)]
+[RootSignature(HALL_ROOTS)] [numthreads(HALL_GROUP, HALL_GROUP, 1)]
 void trace_cs(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint thread : SV_GroupIndex)
 {
     if (thread < BEAM_WORDS) seen_beams[thread] = 0;
     GroupMemoryBarrierWithGroupSync();
-    find_beams(thread, way_through(group.xy * 8 + 4.0), length(float2(4 + BESIDE, 4 + BESIDE)) * pixel_angle());
+    find_beams(thread, way_through(group.xy * HALL_GROUP + HALL_GROUP / 2.0), length(float2(HALL_GROUP / 2 + BESIDE, HALL_GROUP / 2 + BESIDE)) * pixel_angle());
     GroupMemoryBarrierWithGroupSync();
     if (id.x >= now.width || id.y >= now.height) return;
     uint pixel = id.y * now.width + id.x;

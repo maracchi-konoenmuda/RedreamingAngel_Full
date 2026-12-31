@@ -14,8 +14,8 @@ static HANDLE fence_reached;
 static UINT64 fence_last;
 static struct { ID3D12CommandAllocator *allocator; UINT64 done; } frames[GPU_FRAMES];
 static ID3D12QueryHeap *moments;       /* when the card began each picture, came to the end of each part that was named, and ended it */
-enum { MOST_PARTS = 8, MOMENTS = MOST_PARTS + 2 };
-static struct parts { const char *names[MOST_PARTS]; int count; } parts[GPU_FRAMES];
+enum { MOMENTS = TIMES_MOST_PARTS + 2 };
+static struct parts { const char *names[TIMES_MOST_PARTS]; int count; } parts[GPU_FRAMES];
 #define FIRST_MOMENT (MOMENTS * gpu.current)
 static ID3D12Resource *moments_read;
 static UINT64 moments_a_second;
@@ -201,7 +201,7 @@ void gpu_hand_over(void)
 void gpu_part_ends(const char *what)
 {
     struct parts *p = &parts[gpu.current];
-    if (p->count == MOST_PARTS) return;
+    if (p->count == TIMES_MOST_PARTS) return;
     p->names[p->count++] = what;
     ID3D12GraphicsCommandList_EndQuery(gpu.list, moments, D3D12_QUERY_TYPE_TIMESTAMP, FIRST_MOMENT + p->count);
 }

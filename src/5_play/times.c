@@ -12,8 +12,7 @@ static const double TOO_LONG = 1.0 / 60;    /* s; at 60 pictures a second, none 
 
 struct spent { int count; double all, worst, at; };    /* s; at: when the worst was, counted from began */
 static struct spent apart, computer, card;
-enum { MOST_PARTS = 8 };
-static struct { const char *what; struct spent spent; } parts[MOST_PARTS];    /* of what the card did; in the order in which they were first told */
+static struct { const char *what; struct spent spent; } parts[TIMES_MOST_PARTS];    /* of what the card did; in the order in which they were first told */
 static double began, last, waited;
 static int too_long;
 
@@ -50,8 +49,8 @@ void times_card(double seconds) { add(&card, seconds); }
 void times_part(const char *what, double seconds)
 {
     int i = 0;
-    while (i < MOST_PARTS && parts[i].what && strcmp(parts[i].what, what)) i++;
-    if (i == MOST_PARTS) return;
+    while (i < TIMES_MOST_PARTS && parts[i].what && strcmp(parts[i].what, what)) i++;
+    if (i == TIMES_MOST_PARTS) return;
     parts[i].what = what;
     add(&parts[i].spent, seconds);
 }
@@ -77,7 +76,7 @@ void times_write_down(void)
     write_down("apart", &apart);
     write_down("computer", &computer);
     write_down("card", &card);
-    for (int i = 0; i < MOST_PARTS && parts[i].what; i++) {
+    for (int i = 0; i < TIMES_MOST_PARTS && parts[i].what; i++) {
         char what[64];
         sprintf_s(what, sizeof what, "part %s", parts[i].what);
         write_down(what, &parts[i].spent);
