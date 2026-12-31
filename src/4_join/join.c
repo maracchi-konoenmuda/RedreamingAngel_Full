@@ -1,6 +1,6 @@
 /* join.c: the last step of a section that was made anew: joins it with what is before and after it, so that hair, clothes and small bones go on in place and
  *         speed, and gives the dancers their faces.
- * In:     the name of a section; a dance's text and the text of its faces, and in data/ what they name: characters, dances, and the words that are sung
+ * In:     the name of a section; a dance's text and its faces.c, and in data/ what they name: characters, dances, and the words that are sung
  * Out:    in a folder of its own: the dance of each in each outfit, the movement as it is stored, and a dance's text that names them
  * Test:   tests/4_join/test_join.c
  *         What only the faces need is tested by tests/4_join/test_faces.c. */
@@ -9,6 +9,7 @@
 #include "faces_put.h"
 #include "free_frames.h"
 #include "said_words.h"
+#include "text_code.h"
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -35,12 +36,12 @@ static void join_at(const bool *is_free, int count, int border)
 
 static struct put_faces put[MOST_DANCERS];
 
-/* The text of the faces lies beside the dance's own, if no other is named. A dance without one keeps the faces that it has. */
+/* What the dance itself says of its faces counts, if nothing else is named. A dance that says nothing keeps the faces that it has. */
 static bool give_faces(const wchar_t *named, const bool *is_free, char *why)
 {
     wchar_t path[PATH_ROOM];
     char because[REASON_ROOM];
-    if (named) wcscpy_s(path, PATH_ROOM, named); else keep_faces_name(path, all.dance);
+    if (named) wcscpy_s(path, PATH_ROOM, named); else if (!text_beside(all.dance, L"faces", path, why)) return false;
     if (!named && !result_is_there(path)) { printf("  their faces stay" SAYS_STAYS ": there is no %ls\n", path); return true; }
     const struct faces_text *text = faces_text_open(path, all.text, because);
     struct faces *faces = text ? faces_open(&all, text, because) : NULL;
@@ -90,7 +91,7 @@ int wmain(int count, wchar_t **word)
     }
     right = right && (!only || !wcscmp(only, L"borders") || !wcscmp(only, L"faces"));
     if (!right || !w.section) {
-        printf("join [--inside] [--only borders|faces] [--faces <file>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] <section>\n--inside: where the section ends it gives way itself, and not what comes after it. The faces go by the file beside the dance's text that is called the same but ends in .faces. What is not said is put into data\\8_carried_over\\<section>, joined\n");
+        printf("join [--inside] [--only borders|faces] [--faces <file>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] <section>\n--inside: where the section ends it gives way itself, and not what comes after it. The faces go by faces.c in the dance's folder, or for a dance that was made before by the text beside it that ends in .faces. What is not said is put into data\\8_carried_over\\<section>, joined\n");
         return 1;
     }
     right = run(&w, faces, !only || !wcscmp(only, L"borders"), !only || !wcscmp(only, L"faces"), inside, why);

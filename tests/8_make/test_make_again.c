@@ -221,8 +221,7 @@ static void from_code(void)
     write_file(HERE, L"dance.faces", FACES, sizeof FACES - 1);
     struct result lined = once(TURNS LIFTS, "Two", "lined"), coded, twice;
     system("if exist " HERE_NARROW "\\polka rd /s /q " HERE_NARROW "\\polka");
-    check(into_code("--whole --into " HERE_NARROW "\\polka --dance " HERE_NARROW "\\dance.txt") == 0 && into_code("--compile " HERE_NARROW "\\polka") == 0 && into_code("--same-dance " HERE_NARROW "\\polka --dance " HERE_NARROW "\\dance.txt") == 0, "the made-up dance becomes code that says the same");
-    system("copy /y " HERE_NARROW "\\dance.faces " HERE_NARROW "\\polka.faces >" HERE_NARROW "\\said.txt");
+    check(into_code("--whole --into " HERE_NARROW "\\polka --dance " HERE_NARROW "\\dance.txt") == 0 && into_code("--faces " HERE_NARROW "\\dance.faces --into " HERE_NARROW "\\polka\\faces.c --dance " HERE_NARROW "\\dance.txt") == 0 && into_code("--compile " HERE_NARROW "\\polka") == 0 && into_code("--same-dance " HERE_NARROW "\\polka --dance " HERE_NARROW "\\dance.txt") == 0, "the made-up dance becomes code that says the same");
     check(make_on("polka", "Two", "coded") == 0, "a section of a dance in code can be made");
     coded = carried("coded");
     check(same_all(&lined, &coded), "and is what the text makes of it, bit by bit");
@@ -231,7 +230,7 @@ static void from_code(void)
     if (file) fclose(file);
     check(strstr(record, "\ncode       polka\n") && strstr(record, "\nlies-in    out/coded\n") && strstr(record, "\nmovement   out/coded\n") && strstr(record, "\nmade       ") && strstr(record, "\nchanged    ") && strstr(record, "changed-by 300-400 Eldreda chest turn 8\n"),
           "beside it lies the record: its code, where it lies, and what was done to it");
-    check(is_there(HERE_NARROW "\\out\\coded\\polka\\the_dance.c") && is_there(HERE_NARROW "\\out\\coded\\polka\\the_dance.dll") && is_there(HERE_NARROW "\\out\\coded\\polka\\names.h") && is_there(HERE_NARROW "\\out\\coded\\polka.faces"), "and the code itself, with its library and its faces");
+    check(is_there(HERE_NARROW "\\out\\coded\\polka\\the_dance.c") && is_there(HERE_NARROW "\\out\\coded\\polka\\the_dance.dll") && is_there(HERE_NARROW "\\out\\coded\\polka\\names.h") && is_there(HERE_NARROW "\\out\\coded\\polka\\faces.c"), "and the code itself, with its library and its faces");
     check(!is_there(HERE_NARROW "\\out\\coded, on the way"), "and nothing of what was on the way");
     system("rd /s /q " HERE_NARROW "\\polka");
     check(make_on("out\\coded\\polka.made", "Two", "coded-twice") == 0, "it can be made again by its record, though the code it came from is gone");
@@ -239,7 +238,6 @@ static void from_code(void)
     check(same_all(&lined, &twice), "and nothing adds up");
     free_result(&lined); free_result(&coded); free_result(&twice);
     DeleteFileW(L"build\\tests\\again\\dance.faces");
-    DeleteFileW(L"build\\tests\\again\\polka.faces");
 }
 
 int main(void)

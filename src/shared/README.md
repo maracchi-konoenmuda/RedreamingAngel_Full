@@ -35,6 +35,9 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `dance_hands.h` | how far fingers are bent, shapes of a hand that have a name, and where two hands meet |
 | `dance_kinds.h` | the calls themselves, `turn(...)`, `place(...)` and one for every other kind, each with the options that this kind has |
 | `dance_call.h` | a call as it goes from that library to the program: both sides are compiled with it |
+| `text_code.c` | faces, look, sheet and clothes that stand in code: where they lie, and each call handed on as the line that it stands for, so that only the reader of each knows its rules |
+| `faces_words.h`, `look_words.h`, `sheet_words.h`, `clothes_words.h`, `text_words.h` | the words in which these are written; what each says stands in the README of the step that reads it. The last is what the four have in common. Only the files in `dances/` and `outfits/` include them |
+| `text_call.h` | such a call as it goes from the library to the program: both sides are compiled with it |
 | `dance_hangs.c` | takes the lines of a text apart that say what hangs on a dancer, how softly, and when it sways as in a clip |
 | `dance_moves.c` | takes the lines of a text apart that say what the moves are: from which key pose to which, by which lead, and what the key pose tells |
 | `dance_count.c` | tells section, bar, beat and frame of a moment; finds a section by its number or name |

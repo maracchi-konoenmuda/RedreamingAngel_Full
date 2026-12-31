@@ -1,9 +1,11 @@
 /* sheet_text.c: the words of the reference sheet: titles, names, what is pointed at, and whose colors are shown.
- * In:     the text beside the dance's own, called the same but for its ending .sheet; its remarks explain its words
+ * In:     the dance's sheet.c, by the library that was made of it; or a text, line by line. README.md explains the words
  * Out:    what it says, or in plain words what is wrong in it
  * Test:   tests/9_sheet/test_sheet.c */
 #include "sheet_text.h"
 #include "memory.h"
+#include "text_call.h"
+#include "text_code.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -57,7 +59,7 @@ static const char *take_pointed(struct figure_text *f, const char *rest)
     return amiss;
 }
 
-static const char *take_line(struct reading *r, char *line)    /* what is wrong with it, or NULL */
+static const char *amiss_in(struct reading *r, char *line)    /* what is wrong with it, or NULL */
 {
     char *word = line + strspn(line, " \t"), *end = word + strcspn(word, " \t"), *rest = end + strspn(end, " \t");
     if (!*word || *word == '#') return NULL;
@@ -72,22 +74,34 @@ static const char *take_line(struct reading *r, char *line)    /* what is wrong 
     return *word == 'h' ? take_words(rest, r->figure->height) : *word == 'c' ? take_swatch(r->figure, rest) : take_pointed(r->figure, rest);
 }
 
+static bool take_line(void *to, char *line, char why[REASON_ROOM])
+{
+    size_t length = strlen(line);
+    while (length && strchr(" \t", line[length - 1])) length--;
+    line[length] = 0;
+    const char *amiss = amiss_in(to, line);
+    return !amiss || refuse(why, "%s", amiss);
+}
+
+static bool take_text(const wchar_t *path, struct reading *r, char *why)
+{
+    char line[256], because[REASON_ROOM];
+    FILE *in = _wfopen(path, L"r");
+    bool right = in || refuse(why, "it cannot be opened.");
+    for (int number = 1; right && fgets(line, sizeof line, in); number++) {
+        const size_t length = strcspn(line, "\r\n");
+        right = line[length] || feof(in) || refuse(because, "this line is too long.");
+        line[length] = 0;
+        right = (right && take_line(r, line, because)) || refuse(why, "line %d: %s", number, because);
+    }
+    if (in) fclose(in);
+    return right;
+}
+
 const struct sheet_text *sheet_text_open(const wchar_t *path, const struct dance_text *dance, char why[REASON_ROOM])
 {
     struct reading r = { .dance = dance, .text = room_for(1, sizeof *r.text) };
-    char line[256];
-    const char *amiss = NULL;
-    FILE *in = _wfopen(path, L"r");
-    if (!in) { refuse(why, "it cannot be opened."); free(r.text); return NULL; }
-    for (int number = 1; !amiss && fgets(line, sizeof line, in); number++) {
-        size_t length = strcspn(line, "\r\n");
-        amiss = !line[length] && !feof(in) ? "this line is too long." : NULL;
-        while (length && strchr(" \t", line[length - 1])) length--;
-        line[length] = 0;
-        if (!amiss) amiss = take_line(&r, line);
-        if (amiss) refuse(why, "line %d: %s", number, amiss);
-    }
-    fclose(in);
-    if (amiss) { free(r.text); return NULL; }
-    return r.text;
+    if (text_is_code(path) ? text_code_read(path, SHEET_SAYS, take_line, &r, why) : take_text(path, &r, why)) return r.text;
+    free(r.text);
+    return NULL;
 }

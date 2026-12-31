@@ -11,7 +11,7 @@
 #include <string.h>
 
 const wchar_t THE_DANCE_FILE[] = L"the_dance.c", RECORD_ENDING[] = L".made";
-static const wchar_t LIBRARY[] = L"the_dance.dll", LIBRARIES[] = L"build\\dances";
+static const wchar_t LIBRARY[] = L"the_dance.dll";
 
 static const wchar_t *name_in(const wchar_t *path)    /* what stands behind its last \ or / */
 {
@@ -92,9 +92,12 @@ bool dance_folder_newest(const wchar_t *folder, FILETIME *written)
 /* A made dance is called as the one in dances\ that it came from: so each goes by its own library, and never by that of the other. */
 bool dance_folder_library(const wchar_t *folder, wchar_t library[MAX_PATH], char why[REASON_ROOM])
 {
+    static const wchar_t *const GROUPS[] = { L"dances", L"outfits" };    /* what an outfit is made of lies and is compiled in the same way */
     wchar_t of[MAX_PATH], own[MAX_PATH], beside[MAX_PATH];
-    if (_snwprintf_s(of, MAX_PATH, _TRUNCATE, L"dances\\%s", name_in(folder)) < 0 || !place_beside(of, own, why)) return refuse(why, "the path of %ls is too long.", folder);
-    if (!_wcsicmp(own, folder)) return _snwprintf_s(beside, MAX_PATH, _TRUNCATE, L"%s\\%s.dll", LIBRARIES, name_in(folder)) >= 0 && place_beside(beside, library, why);
+    for (int i = 0; i < _countof(GROUPS); i++) {
+        if (_snwprintf_s(of, MAX_PATH, _TRUNCATE, L"%s\\%s", GROUPS[i], name_in(folder)) < 0 || !place_beside(of, own, why)) return refuse(why, "the path of %ls is too long.", folder);
+        if (!_wcsicmp(own, folder)) return _snwprintf_s(beside, MAX_PATH, _TRUNCATE, L"build\\%s.dll", of) >= 0 && place_beside(beside, library, why);
+    }
     return _snwprintf_s(library, MAX_PATH, _TRUNCATE, L"%s\\%s", folder, LIBRARY) >= 0 || refuse(why, "the path of %ls is too long.", folder);
 }
 

@@ -1,8 +1,10 @@
-/* clothes_text.c: reads the text that says what an outfit is made of.
- * In:     a file such as those that end in .clothes in dances/; its remarks explain its words
+/* clothes_text.c: reads what an outfit is made of.
+ * In:     a clothes.c in outfits/, by the library that was made of it; or a text, line by line. README.md explains the words
  * Out:    what it says, or in plain words what is wrong in it
  * Test:   tests/0_dress/test_dress.c */
 #include "clothes_text.h"
+#include "text_call.h"
+#include "text_code.h"
 #include <windows.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -38,8 +40,9 @@ static bool take_piece(struct clothes_text *t, const char *said, char *why)
     return true;
 }
 
-static bool take_line(struct clothes_text *t, char *line, char *why)
+static bool take_line(void *to_text, char *line, char why[REASON_ROOM])
 {
+    struct clothes_text *t = to_text;
     char *word = line + strspn(line, " \t"), *end = word + strcspn(word, " \t"), *said = end + strspn(end, " \t");
     if (!*word || *word == '#') return true;
     *end = 0;
@@ -74,11 +77,10 @@ static bool says_enough(const struct clothes_text *t, char *why)
     return t->piece_count || refuse(why, "it names no piece, so there is nothing to put on.");
 }
 
-bool clothes_text_open(const wchar_t *path, struct clothes_text *t, char why[REASON_ROOM])
+static bool take_text(const wchar_t *path, struct clothes_text *t, char *why)
 {
     char line[512], because[REASON_ROOM];
     bool right = true;
-    *t = (struct clothes_text){ 0 };
     FILE *in = _wfopen(path, L"r");
     if (!in) return refuse(why, "it cannot be opened.");
     for (int number = 1; right && fgets(line, sizeof line, in); number++) {
@@ -89,5 +91,11 @@ bool clothes_text_open(const wchar_t *path, struct clothes_text *t, char why[REA
         if (!right) refuse(why, "line %d: %s", number, because);
     }
     fclose(in);
-    return right && says_enough(t, why);
+    return right;
+}
+
+bool clothes_text_open(const wchar_t *path, struct clothes_text *t, char why[REASON_ROOM])
+{
+    memset(t, 0, sizeof *t);
+    return (text_is_code(path) ? text_code_read(path, CLOTHES_SAY, take_line, t, why) : take_text(path, t, why)) && says_enough(t, why);
 }

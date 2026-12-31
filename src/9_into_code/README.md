@@ -71,6 +71,15 @@ It says from top to bottom what the lines of a text say, by the same names with 
 
 Dancers, sections and written moves are names of a type of their own, from `names.h`. Settings, bones and clips lie in the characters' files, which no compiler knows: these stay words, each in a type of its own, so that no bone stands where settings belong.
 
+## The texts beside the dance's own
+
+      build\tools\into_code.exe --faces dances\<name>.faces --into dances\<name>\faces.c [--dance <text of the dance>]
+      build\tools\into_code.exe --faces dances\<name>.faces --same dances\<name>\faces.c [--dance <text of the dance>]
+
+So do `--look`, `--sheet` and `--clothes`. The first writes the text as code: every line a call, every remark where it stood, and at the top each dancer, face, shape and texture that the text names, with a type of its own. The second opens both and holds against each other all that is read of them, byte by byte; the code has to be compiled in between, by `--compile dances\<name>` or `build.cmd`. Then the text goes: a dance that has both is refused.
+
+The code of a dance's faces lies in the dance's folder, that of an outfit in `outfits/`. All `.c` files of a folder become one library. What each word says stands with the step that reads it: [faces](../4_join/README.md), [look](../9_clean/README.md), [sheet](../9_sheet/README.md), [clothes](../0_dress/README.md).
+
 ## How a wish is written
 
     turn(ELDREDA, RIGHT_ARM, frames(2953, 3003), about(LEFT, 14), ease(15, 29));
@@ -150,3 +159,5 @@ The words in quotes are those of the text: a move is looked for there by its nam
 | `whole.c` | the commands for a whole dance |
 | `whole_write.c` | writes a dance's folder from its text |
 | `whole_same.c` | holds two dances against each other, field by field |
+| `other_texts.c` | the commands for faces, look, sheet and clothes: writes the code, and says whether two say the same |
+| `line_as_call.c` | one line of these as one call, by a table for each of the four, and the names that such calls use |
