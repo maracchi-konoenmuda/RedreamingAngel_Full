@@ -1,10 +1,10 @@
 /* 9_no_knee_snaps.c: a stretch of the dance in code: wishes, carried out from top to bottom, each on what those above it made.
- * In:     the dancers, moves and shapes of hands by name, redreaming-angel.h, and the words of src/shared/dance_words.h
- * Out:    these wishes, for all programs that read the dance's text, in the place where a line "code" of it names this file
- * Test:   tests/shared/test_dance_code.c */
-#include "redreaming-angel.h"
+ * In:     the dancers, moves and shapes of hands by name, names.h, and the words of src/shared/dance_words.h
+ * Out:    these wishes, for all programs that read the dance, in the place where the_dance.c has wishes(no_knee_snaps)
+ * Test:   tests/shared/test_whole_dance.c */
+#include "names.h"
 
-THE_DANCE
+WISHES(no_knee_snaps)
 {
     /* No knee starts or stops bending within a frame: in the hops and running steps they did by up to 16 degrees, the animators' in Drop 1 by less than 4. It comes last, so that no lift of the hips undoes it. */
     place(ELDREDA, HIPS, frames(2610, 2632), to(UP, 0.015), ease(10, 10));

@@ -1,10 +1,10 @@
 /* 3_build_1.c: a stretch of the dance in code: wishes, carried out from top to bottom, each on what those above it made.
- * In:     the dancers, moves and shapes of hands by name, redreaming-angel.h, and the words of src/shared/dance_words.h
- * Out:    these wishes, for all programs that read the dance's text, in the place where a line "code" of it names this file
- * Test:   tests/shared/test_dance_code.c */
-#include "redreaming-angel.h"
+ * In:     the dancers, moves and shapes of hands by name, names.h, and the words of src/shared/dance_words.h
+ * Out:    these wishes, for all programs that read the dance, in the place where the_dance.c has wishes(build_1)
+ * Test:   tests/shared/test_whole_dance.c */
+#include "names.h"
 
-THE_DANCE
+WISHES(build_1)
 {
     /* ---- Build 1, bars 29 to 32, frames 2592 to 2960 ---- */
     /* Legs wide, but no wider than the dancers': on so wide a base they stood low. */
@@ -223,7 +223,7 @@ THE_DANCE
     turn(ELDREDA, HEAD, frames(2850, 2876), about(LEFT, 20), ease(10, 12));
     turn(ELDREDA, HEAD, frames(2868, 2892), about(LEFT, -12), ease(8, 14));
     /* Hands. `press`: flat, pressed down, the fingers together and the thumb off; `fling`: the same as it lands, the fingers stretched back; `slack`: a hand that hangs. */
-    /* Here stood the shapes PRESS, FLING, SLACK, POINT2: they are in redreaming-angel.h. */
+    /* Here stood the shapes PRESS, FLING, SLACK, POINT2: they are in names.h. */
     /* At the cheeks the hand lies folded over the wrist, its palm down and to herself, and the index finger is level. */
     /* Lindverne's left forearm comes level from the side, at the height of the mouth, and not down from the temple. */
     fingers(LINDVERNE, HANDS, frames(2618, 2862), PRESS, ease(16, 20));
@@ -243,7 +243,7 @@ THE_DANCE
     /* The other hand does not close: it lies open on the waist over a folded wrist, the fingers down, and still does as Chorus 1 begins. */
     /* done: change     2836-2992  all        left-hand  fingers slack comes 20 goes 36 */
     /* Dracaene's closes loosely on its way there, as her dancer's. */
-    /* Here stood the shapes HALF: they are in redreaming-angel.h. */
+    /* Here stood the shapes HALF: they are in names.h. */
     fingers(DRACAENE, LEFT_HAND, frames(2828, 2862), HALF, ease(14, 14));
     palm(DRACAENE, LEFT_HAND, frames(2830, 2858), looks(BACK), point(DOWN), ease(11, 12));
     /* done: change     2848-2960  Lindverne,Dracaene  left-hand  palm own-right+own-right+down fingers down+down+own-right comes 16 goes 14 */
@@ -263,11 +263,11 @@ THE_DANCE
     /* done: change     2848-2956  Eldreda    right-hand fingers point comes 16 goes 12 */
     /* done: change     2876-2910  Eldreda,Lindverne right-hand palm front+front+right fingers up comes 14 goes 10 */
     /* done: change     2876-2910  Dracaene   right-hand palm front+right+right fingers up comes 14 goes 10 */
-    /* Here stood the shapes HORN: they are in redreaming-angel.h. */
+    /* Here stood the shapes HORN: they are in names.h. */
     /* done: change     2892-2950  all        right-hand fingers horn comes 12 goes 12 */
     /* done: change     2894-2944  all        right-hand palm own-left+front+down fingers up+up+right comes 12 goes 12 */
     /* The hand gathers before the sign lands on the crown, and again before it shoots up with the hop: the index finger folds in and the wrist gives, each as her dancer's. */
-    /* Here stood the shapes GATHER: they are in redreaming-angel.h. */
+    /* Here stood the shapes GATHER: they are in names.h. */
     /* done: change     2886-2913  Eldreda    right-hand fingers gather by 0.7 comes 13 goes 8 */
     /* done: change     2893-2910  Lindverne,Dracaene right-hand fingers gather by 0.7 comes 9 goes 8 */
     /* done: change     2901-2914  Eldreda    right-hand turn 34 palm comes 6 goes 7 */

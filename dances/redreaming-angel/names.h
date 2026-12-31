@@ -1,9 +1,9 @@
-/* redreaming-angel.h: the names of the dancers, the written moves and the shapes of hands, for the stretches of this dance that stand in code. build\tools\into_code.exe --names wrote it.
+/* names.h: the names of this dance: its dancers, its sections, the moves that are written for it, and the files with its wishes.
  * In:     nothing
- * Out:    a constant for each
- * Test:   tests/shared/test_dance_code.c */
+ * Out:    a word for each, of a type of its own, for the_dance.c and the wishes beside it
+ * Test:   tests/shared/test_whole_dance.c */
 #pragma once
-#include "dance_words.h"
+#include "dance_names.h"
 
 static const struct dancer ELDREDA = { "Eldreda" };
 static const struct dancer LINDVERNE = { "Lindverne" };
@@ -84,3 +84,33 @@ SHAPE(FOLD53, "fold53", index_finger(55, 45), middle_finger(58, 48), ring_finger
 SHAPE(CHIN53, "chin53", index_finger(44, 50), middle_finger(52, 56), ring_finger(56, 60), little_finger(58, 62), spread(4), thumb(22, 25, 25, 25));
 SHAPE(ROOF53, "roof53", index_finger(6, 10), middle_finger(8, 10), ring_finger(9, 12), little_finger(8, 12), spread(3), thumb(25, 15, 10, 10));
 SHAPE(WAIST33, "waist33", index_finger(41, 110, 60), middle_finger(69, 87), ring_finger(85, 59), little_finger(91, 60), spread(0), thumb(20, 44, 34, 40));
+
+
+static const struct a_section INTRO = { "Intro" };
+static const struct a_section VERSE_1 = { "Verse 1" };
+static const struct a_section VERSE_1_SECOND_HALF = { "Verse 1, second half" };
+static const struct a_section PRE_CHORUS_1 = { "Pre-chorus 1" };
+static const struct a_section BUILD_1 = { "Build 1" };
+static const struct a_section CHORUS_1 = { "Chorus 1" };
+static const struct a_section POST_CHORUS_1 = { "Post-chorus 1" };
+static const struct a_section DROP_1 = { "Drop 1" };
+static const struct a_section VERSE_2 = { "Verse 2" };
+static const struct a_section VERSE_2_SECOND_HALF = { "Verse 2, second half" };
+static const struct a_section PRE_CHORUS_2 = { "Pre-chorus 2" };
+static const struct a_section BUILD_2 = { "Build 2" };
+static const struct a_section BREAK = { "Break" };
+static const struct a_section CHORUS_2 = { "Chorus 2" };
+static const struct a_section POST_CHORUS_2 = { "Post-chorus 2" };
+static const struct a_section DROP_2 = { "Drop 2" };
+static const struct a_section ENDING = { "Ending" };
+
+
+void wishes_of_intro_and_verse_1(struct dance_asks *asks);
+void wishes_of_pre_chorus_1(struct dance_asks *asks);
+void wishes_of_build_1(struct dance_asks *asks);
+void wishes_of_chorus_1(struct dance_asks *asks);
+void wishes_of_post_chorus_1(struct dance_asks *asks);
+void wishes_of_bars_29_to_56(struct dance_asks *asks);
+void wishes_of_chorus_1_once_more(struct dance_asks *asks);
+void wishes_of_chorus_2(struct dance_asks *asks);
+void wishes_of_no_knee_snaps(struct dance_asks *asks);

@@ -3,7 +3,7 @@
 - **In:** nothing
 - **Out:** for each dance a folder with its code, which the programs read as a small library
 
-ReDreaming Angel still is a text, `redreaming-angel.txt`, until all its wishes are code. Then `build\tools\into_code.exe --whole` makes this folder of it ([`src/9_into_code/`](../src/9_into_code/README.md)).
+ReDreaming Angel is in `redreaming-angel/`. It was a text until 31 December 2026 ([ADR 0014](../docs/adr/0014-a-dance-is-code-and-its-bones-are-one-block.md)); how a text becomes such a folder, and which words each file has, stands in [`src/9_into_code/`](../src/9_into_code/README.md).
 
 ## Where a dance's files lie
 

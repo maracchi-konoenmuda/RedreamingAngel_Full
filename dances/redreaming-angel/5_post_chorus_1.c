@@ -1,13 +1,13 @@
 /* 5_post_chorus_1.c: a stretch of the dance in code: wishes, carried out from top to bottom, each on what those above it made.
- * In:     the dancers, moves and shapes of hands by name, redreaming-angel.h, and the words of src/shared/dance_words.h
- * Out:    these wishes, for all programs that read the dance's text, in the place where a line "code" of it names this file
- * Test:   tests/shared/test_dance_code.c */
-#include "redreaming-angel.h"
+ * In:     the dancers, moves and shapes of hands by name, names.h, and the words of src/shared/dance_words.h
+ * Out:    these wishes, for all programs that read the dance, in the place where the_dance.c has wishes(post_chorus_1)
+ * Test:   tests/shared/test_whole_dance.c */
+#include "names.h"
 
-THE_DANCE
+WISHES(post_chorus_1)
 {
     /* ---- Post-chorus 1, bars 49 to 52, frames 4437 to 4805 ---- */
-    /* Here stood the shapes FLAT49, FLOWER49, OFFER49, PRESS49, WAVE49, LOOSE49, SOFT49, GLORY49, CURL49: they are in redreaming-angel.h. */
+    /* Here stood the shapes FLAT49, FLOWER49, OFFER49, PRESS49, WAVE49, LOOSE49, SOFT49, GLORY49, CURL49: they are in names.h. */
     /* Places. Eldreda stands in the middle and clearly in front while she offers, the two behind her further out and further back */
     /* done: change     4498-4802  Eldreda    body       place left 0.07 front 0.32 comes 112 goes 112 */
     /* done: change     4498-4802  Lindverne  body       place left 0.13 front 0.08 comes 112 goes 112 */
@@ -275,7 +275,7 @@ THE_DANCE
     /* Dracaene's low hand presses beside her, away from the skirt. */
     /* done: change     4806-4892  Dracaene   left-arm   place up 0.02 right 0.02 comes 14 goes 20 */
     /* Hands. Low ones press the palm to the floor, fingers flat and out; Eldreda's are half closed while she stands behind. */
-    /* Here stood the shapes LOW53, HALF53, SOFT53, FOLD53, CHIN53, ROOF53: they are in redreaming-angel.h. */
+    /* Here stood the shapes LOW53, HALF53, SOFT53, FOLD53, CHIN53, ROOF53: they are in names.h. */
     /* done: change     4806-4890  Eldreda    hands      fingers half53 comes 14 goes 20 */
     /* done: change     4870-4990  Eldreda    right-hand fingers soft53 comes 20 goes 16 */
     /* done: change     4870-5030  Eldreda    left-hand  fingers soft53 comes 20 goes 16 */

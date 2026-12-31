@@ -1,10 +1,10 @@
 /* 2_pre_chorus_1.c: a stretch of the dance in code: wishes, carried out from top to bottom, each on what those above it made.
- * In:     the dancers, moves and shapes of hands by name, redreaming-angel.h, and the words of src/shared/dance_words.h
- * Out:    these wishes, for all programs that read the dance's text, in the place where a line "code" of it names this file
- * Test:   tests/shared/test_dance_code.c */
-#include "redreaming-angel.h"
+ * In:     the dancers, moves and shapes of hands by name, names.h, and the words of src/shared/dance_words.h
+ * Out:    these wishes, for all programs that read the dance, in the place where the_dance.c has wishes(pre_chorus_1)
+ * Test:   tests/shared/test_whole_dance.c */
+#include "names.h"
 
-THE_DANCE
+WISHES(pre_chorus_1)
 {
     /* ---- Pre-chorus 1, bars 25 to 28 ---- */
     /* Up out of the bow and apart, and Lindverne comes to the front. Each stands where her dancer does: as read they stood too far to one side, and up to half a metre too far */
@@ -143,9 +143,9 @@ THE_DANCE
     /* done: change     2541-2664  Dracaene   left-arm   place own-left 0.05 up 0.04 own-back 0.01 comes 17 goes 12 */
     /* done: change     2541-2664  Dracaene   right-arm  place own-right 0.05 down 0.04 comes 17 goes 12 */
     /* Hands: open and soft in the big arms; the index finger points, thumb up, for the cheeks. */
-    /* Here stood the shapes OPEN, POINT: they are in redreaming-angel.h. */
+    /* Here stood the shapes OPEN, POINT: they are in names.h. */
     /* `wing`: long fingers with gaps between them, the thumb hanging down. `fan`: an open hand up to the sky. */
-    /* Here stood the shapes WING, FAN: they are in redreaming-angel.h. */
+    /* Here stood the shapes WING, FAN: they are in names.h. */
     /* done: change     2224-2558  all        hands      fingers open comes 12 goes 10 */
     /* The wrist leads: it bends to the palm as an arm rises and back as it sinks, and pressed down it is bent back as far as the dancers'. */
     /* done: change     2226-2288  all        hands      bend palm 32 comes 12 goes 9 */

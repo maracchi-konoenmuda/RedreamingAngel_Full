@@ -1,10 +1,10 @@
 /* 6_bars_29_to_56.c: a stretch of the dance in code: wishes, carried out from top to bottom, each on what those above it made.
- * In:     the dancers, moves and shapes of hands by name, redreaming-angel.h, and the words of src/shared/dance_words.h
- * Out:    these wishes, for all programs that read the dance's text, in the place where a line "code" of it names this file
- * Test:   tests/shared/test_dance_code.c */
-#include "redreaming-angel.h"
+ * In:     the dancers, moves and shapes of hands by name, names.h, and the words of src/shared/dance_words.h
+ * Out:    these wishes, for all programs that read the dance, in the place where the_dance.c has wishes(bars_29_to_56)
+ * Test:   tests/shared/test_whole_dance.c */
+#include "names.h"
 
-THE_DANCE
+WISHES(bars_29_to_56)
 {
     /* ---- Over all bars 29 to 56, frames 2592 to 5175 ---- */
     /* Two lines that move nothing: they tie the three sections together, so that one run makes them all. */

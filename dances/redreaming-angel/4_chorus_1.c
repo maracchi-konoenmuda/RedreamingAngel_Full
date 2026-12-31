@@ -1,10 +1,10 @@
 /* 4_chorus_1.c: a stretch of the dance in code: wishes, carried out from top to bottom, each on what those above it made.
- * In:     the dancers, moves and shapes of hands by name, redreaming-angel.h, and the words of src/shared/dance_words.h
- * Out:    these wishes, for all programs that read the dance's text, in the place where a line "code" of it names this file
- * Test:   tests/shared/test_dance_code.c */
-#include "redreaming-angel.h"
+ * In:     the dancers, moves and shapes of hands by name, names.h, and the words of src/shared/dance_words.h
+ * Out:    these wishes, for all programs that read the dance, in the place where the_dance.c has wishes(chorus_1)
+ * Test:   tests/shared/test_whole_dance.c */
+#include "names.h"
 
-THE_DANCE
+WISHES(chorus_1)
 {
     /* ---- Chorus 1, bars 33 to 36, frames 2961 to 3329 ---- */
     /* Legs. The triangle of the three is carried and not bent: at the end Eldreda and Lindverne stand equally far back. */
@@ -103,7 +103,7 @@ THE_DANCE
     /* done: change     3312-3346  Eldreda    chest      turn -14 own-left comes 12 goes 16 */
     /* done: change     3312-3348  Eldreda    head       turn 14 own-left comes 12 goes 16 */
     /* Hands. `ell`: index finger up, thumb far out. `flat`: fingers together, pushing. `loose`: a small soft fist. */
-    /* Here stood the shapes ELL, FLAT, LOOSE: they are in redreaming-angel.h. */
+    /* Here stood the shapes ELL, FLAT, LOOSE: they are in names.h. */
     /* done: change     2942-3040  all        right-hand fingers ell comes 10 goes 12 */
     /* done: change     2944-3038  Lindverne  right-hand palm front fingers up+up+up+left comes 12 goes 14 */
     /* The L leans outwards with the arm, as the dancers'. */
@@ -171,7 +171,7 @@ THE_DANCE
     /* done: change     3275-3318  all        hands      fingers ring 62 72 little 64 72 comes 14 goes 17 */
     /* done: change     3279-3322  Eldreda            hands       fingers loose comes 16 goes 19 */
     /* The open palms; bars 37 to 40 take over. */
-    /* Here stood the shapes OFFER: they are in redreaming-angel.h. */
+    /* Here stood the shapes OFFER: they are in names.h. */
     /* done: change     3308-3349  Dracaene   hands      bend back 18 thumb 0 out 78 comes 16 goes 19 */
     /* done: change     3307-3331  Dracaene   right-hand palm own-left fingers down comes 8 goes 9 */
     /* done: change     3307-3331  Dracaene   left-hand  palm own-right fingers down comes 8 goes 9 */
@@ -435,7 +435,7 @@ THE_DANCE
     /* done: change     3685-3704  Dracaene   left-arm   place right 0.053 comes 10 goes 9 */
     /* done: change     3685-3704  Dracaene   left-arm   place up 0.085 comes 10 goes 9 */
     /* The hands, as the dancers hold them. In the scoop the palms are open to the audience, then carry, and overhead lie under the sky, bent back at the wrist, fingers outwards. */
-    /* Here stood the shapes DOWN37, BLADE37, TRAY37, FAN37, FLARE37, SLACK37, DROOP37, BOWL37, CLASP37, FIST37, GUN37, PINCH37: they are in redreaming-angel.h. */
+    /* Here stood the shapes DOWN37, BLADE37, TRAY37, FAN37, FLARE37, SLACK37, DROOP37, BOWL37, CLASP37, FIST37, GUN37, PINCH37: they are in names.h. */
     /* The hands, one way after another: each line stays until the next one is wholly there, so that no hand falls back in between; and fingers go one after another. */
     /* The scoop is one offering: from the thighs up over the head the forearms stay turned up. Low the palms look at the audience, fingers down, thumbs out; on the way they are trays, fingers outwards; */
     /* at the top the palm looks up and back, so that the audience sees the back of the hand, the fingers fanned up and outwards, the thumb behind (Lindverne's watch shows its dial there). */
@@ -1067,9 +1067,9 @@ THE_DANCE
     /* The end of Chorus 1, 4318 to 4436, bar 47 beat 4 on. The hands are clasped from 4281 on, so what holds them begins at 4276, over whatever the repeat of bars 33 to 39 above makes there. Two poses */
     /* are held over the border: Eldreda's fists under her chin until 4592, Lindverne's folded hands until 4522; and Dracaene's palms rise side by side into bar 49. */
     /* Hands under a chin, hands folded into one another, fingers leaning on each other as a roof, and flat and offering hands. */
-    /* Here stood the shapes CHIN47, FOLD47, WRAP47, HELD47: they are in redreaming-angel.h. */
+    /* Here stood the shapes CHIN47, FOLD47, WRAP47, HELD47: they are in names.h. */
     /* The same three, the fingers a little closer or looser: they breathe while the body steps. */
-    /* Here stood the shapes CHIN48, FOLD48, WRAP48, FLAT48, GIVE48: they are in redreaming-angel.h. */
+    /* Here stood the shapes CHIN48, FOLD48, WRAP48, FLAT48, GIVE48: they are in names.h. */
     /* They stood up to 12 cm too far to their left in bar 46. Put right there, the step at 4320 to 4337 is as long as the dancers' too. */
     /* done: change     4186-4376 Eldreda    body       place left 0.035 comes 36 goes 48 */
     /* done: change     4186-4376 Lindverne,Dracaene body place left 0.05 comes 36 goes 48 */

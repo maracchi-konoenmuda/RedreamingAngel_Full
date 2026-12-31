@@ -1,10 +1,10 @@
 /* 1_intro_and_verse_1.c: a stretch of the dance in code: wishes, carried out from top to bottom, each on what those above it made.
- * In:     the dancers, moves and shapes of hands by name, redreaming-angel.h, and the words of src/shared/dance_words.h
- * Out:    these wishes, for all programs that read the dance's text, in the place where a line "code" of it names this file
- * Test:   tests/shared/test_dance_code.c */
-#include "redreaming-angel.h"
+ * In:     the dancers, moves and shapes of hands by name, names.h, and the words of src/shared/dance_words.h
+ * Out:    these wishes, for all programs that read the dance, in the place where the_dance.c has wishes(intro_and_verse_1)
+ * Test:   tests/shared/test_whole_dance.c */
+#include "names.h"
 
-THE_DANCE
+WISHES(intro_and_verse_1)
 {
     /* Intro. All three stand with their hands clasped before the chest, as the owner showed it, breathing as each does in her own standing clip, but not all at once. */
     /* Then one hand opens, flat and spread, closes again from the little finger on, and opens once more high up; the other stays a fist. The */

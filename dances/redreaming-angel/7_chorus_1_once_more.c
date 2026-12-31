@@ -1,10 +1,10 @@
 /* 7_chorus_1_once_more.c: a stretch of the dance in code: wishes, carried out from top to bottom, each on what those above it made.
- * In:     the dancers, moves and shapes of hands by name, redreaming-angel.h, and the words of src/shared/dance_words.h
- * Out:    these wishes, for all programs that read the dance's text, in the place where a line "code" of it names this file
- * Test:   tests/shared/test_dance_code.c */
-#include "redreaming-angel.h"
+ * In:     the dancers, moves and shapes of hands by name, names.h, and the words of src/shared/dance_words.h
+ * Out:    these wishes, for all programs that read the dance, in the place where the_dance.c has wishes(chorus_1_once_more)
+ * Test:   tests/shared/test_whole_dance.c */
+#include "names.h"
 
-THE_DANCE
+WISHES(chorus_1_once_more)
 {
     /* ---- Chorus 1, bars 33 to 36 once more, by the depth and facing maps (#28), with the nod before them, frames 2896 to 3349 ---- */
     /* After the owner's looks, 31 December 2026: before the chorus they nod in full, on one beat: down at 2915, up past the center at 2928, settled at 2938. */
@@ -71,7 +71,7 @@ THE_DANCE
     /* The knees stay soft where hips or legs were moved. */
     soft_knees(ALL, LEGS, frames(2961, 3349), 4.5);
     /* The left fist rests on the side of the waist, the elbow out and back, as in the earlier viewer: in the L, and while the right arm points up. */
-    /* Here stood the shapes WAIST33: they are in redreaming-angel.h. */
+    /* Here stood the shapes WAIST33: they are in names.h. */
     through(DRACAENE, LEFT_ARM, frames(2922, 3048), table("20_chorus_1/tables/waist-Dracaene-1.txt"), ease(4, 4));
     through(ELDREDA, LEFT_ARM, frames(2922, 3040), table("20_chorus_1/tables/waist-Eldreda-1.txt"), ease(4, 4));
     through(LINDVERNE, LEFT_ARM, frames(2918, 3048), table("20_chorus_1/tables/waist-Lindverne-1.txt"), ease(4, 4));
