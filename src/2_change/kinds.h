@@ -7,6 +7,7 @@
  *
  * A new kind is a file of its own with one struct kind in it, and its name in the list in kinds.c. Nothing else has to know of it. */
 #pragma once
+#include "block.h"
 #include "body.h"
 #include "small_bones.h"
 
@@ -39,6 +40,7 @@ struct kind {
     bool (*make)(struct change *c, const char *words, char why[REASON_ROOM]);    /* false: it cannot be, and why */
     bool goes_by_a_pose;             /* and so about, which names one, says something */
     bool moves_ends;                 /* it says where a hand or a foot goes, which the arm or the leg carries: a hand alone cannot */
+    bool takes_block;                /* it asks change_was_at where her bones are, and so they have to be there */
     bool turns_feet;                 /* it knows what a foot alone does; all others take a foot with its leg */
 };
 const struct kind *kind_called(const char *word);    /* NULL if there is none */
@@ -69,6 +71,7 @@ struct change {
     const struct body *her;
     struct small_bones *small_ones;
     const struct moves *was;         /* as the lines above have made it */
+    const union bone_matrix *is; const struct quat *round;    /* where the needed bones are in was, one frame after another, and how they are turned in the room; only if the kind takes the block */
     struct moves *to;                /* the same at first; the kind changes it into how she would go. What is not of the parts that are asked for is not taken over */
     double *waits;                   /* of each bone: 0 at first; see when_share. For parts that begin one after another */
     struct vec *ankles[SIDES];       /* where the ankles would be: NULL at first, and as the bones have them. See change_ankles */
@@ -85,6 +88,7 @@ struct change {
 struct source { struct body *bodies[OUTFITS]; int begins; };    /* of a dancer; NULL for an outfit that she has not; begins: which frame of the timeline is the dance's first */
 
 bool change_asks(const struct change *c, enum changed_part part);
+void change_was_at(const struct change *c, int frame, struct posed *p);     /* p: begun with her bones; how she is in was, taken from the block */
 void change_tell(struct change *c, const char *format, ...);
 bool change_about(const struct change *c, int otherwise, int *frame, char why[REASON_ROOM]);    /* the frame of the timeline that it goes by; otherwise: if the line names none */
 void change_pose_at(const struct change *c, int frame, struct posed *p);    /* p: begun with her bones; how she is in any frame of the timeline, as the lines above have made it */

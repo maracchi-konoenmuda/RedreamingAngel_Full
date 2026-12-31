@@ -19,6 +19,8 @@ struct worked {                                      /* one dancer in one outfit
     struct body body;
     struct small_bones *small_ones;
     struct moves was, goes;                          /* was: only if nothing is kept */
+    int part;                                        /* of the block */
+    bool *is_behind;                                 /* of each frame of goes, whether the block has it as it was before a line; NULL if she is not in the block */
     bool right, is_too_fast;
     int least[SUDDEN_ENDS];
     char why[REASON_ROOM];
@@ -37,6 +39,7 @@ struct lines {
     struct asked *asked;
     struct source sources[MOST_DANCERS];
     struct worked works[MOST_DANCERS][OUTFITS];
+    struct block block;                              /* where the needed bones of all who are worked on are in the room, in all frames of hull */
     int made_count[MOST_DANCERS];                    /* of each dancer her lines, one after another */
     struct made_line *made[MOST_DANCERS];
     int failed_at[MOST_DANCERS];                     /* the first of asked that cannot be for her; -1 */

@@ -37,6 +37,31 @@ BOTH_WAYS struct vec turn_vec(struct quat q, struct vec v)
     return plus(plus_times(v, t, q.w), across(u, t));
 }
 
+BOTH_WAYS struct quat quat_is(double x, double y, double z, double w) { struct quat q; q.x = x; q.y = y; q.z = z; q.w = w; return q; }
+BOTH_WAYS struct quat unit_quat(struct quat q)
+{
+    double by = 1 / fmax(sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w), 1e-12);
+    return quat_is(q.x * by, q.y * by, q.z * by, q.w * by);
+}
+BOTH_WAYS struct quat back(struct quat q) { return quat_is(-q.x, -q.y, -q.z, q.w); }
+BOTH_WAYS struct quat both(struct quat a, struct quat b)     /* first b, then a */
+{
+    return quat_is(a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+                   a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z);
+}
+/* The turn whose x, y and z are these three ways, each 1 long and square to the others. */
+BOTH_WAYS struct quat turn_of_axes(struct vec x, struct vec y, struct vec z)
+{
+    const double of[4] = { x.x + y.y + z.z, x.x - y.y - z.z, y.y - x.x - z.z, z.z - x.x - y.y };
+    int most = 0;
+    for (int i = 1; i < 4; i++) if (of[i] > of[most]) most = i;
+    const double big = sqrt(1 + of[most]) / 2, by = 0.25 / big;
+    if (most == 0) return unit_quat(quat_is((y.z - z.y) * by, (z.x - x.z) * by, (x.y - y.x) * by, big));
+    if (most == 1) return unit_quat(quat_is(big, (x.y + y.x) * by, (z.x + x.z) * by, (y.z - z.y) * by));
+    if (most == 2) return unit_quat(quat_is((x.y + y.x) * by, big, (y.z + z.y) * by, (z.x - x.z) * by));
+    return unit_quat(quat_is((z.x + x.z) * by, (y.z + z.y) * by, big, (x.y - y.x) * by));
+}
+
 /* ---- The spot of a triangle that is nearest to a place ---- */
 
 BOTH_WAYS void shares_are(double *share, double a, double b, double c) { share[0] = a; share[1] = b; share[2] = c; }

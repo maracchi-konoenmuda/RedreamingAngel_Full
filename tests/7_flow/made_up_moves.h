@@ -9,9 +9,15 @@
 #include "../5_play/made_up_dance.h"
 #include <math.h>
 
-#define HERE_NARROW "build\\tests\\flow"
-static const wchar_t *const HERE = L"build\\tests\\flow";
-enum { FRAMES = 720, BEGINS_IN = 30 };              /* 12 s; which frame of the timeline its first one is */
+#ifndef OWN_FOLDER                                   /* each test that takes this dance has a folder of its own, and may want a longer one */
+#define OWN_FOLDER "flow"
+#endif
+#ifndef MADE_UP_FRAMES
+#define MADE_UP_FRAMES 720
+#endif
+#define HERE_NARROW "build\\tests\\" OWN_FOLDER
+static const wchar_t *const HERE = L"build\\tests\\" OWN_FOLDER;
+enum { FRAMES = MADE_UP_FRAMES, BEGINS_IN = 30 };              /* 12 s; which frame of the timeline its first one is */
 #define BEGINS "0.5069"                             /* s of the song: in the middle of a frame, as in the real dance */
 static const double PI = 3.14159265358979;
 

@@ -314,8 +314,8 @@ static void if_the_card_fails(const struct soft_chest *c)
     check(soft_still_in(g, 0).deep > 0.03f && soft_still_in(g, 0).bone && asked == 1, "one behind her ribs is told there too");
     soft_goes_end(g);
 }
-static jmp_buf back;
-static void it_ends(void) { longjmp(back, 1); }
+static jmp_buf comes_back;
+static void it_ends(void) { longjmp(comes_back, 1); }
 static void if_there_is_no_memory(const struct soft_chest *c)
 {
     static struct track still = { { TRACK_POSITION, UPPER, 1 }, (const float *)&AWAY };
@@ -325,7 +325,7 @@ static void if_there_is_no_memory(const struct soft_chest *c)
     s.frames = INT_MAX - 1;
     check(!solve_in_c(s), "and so do all cores, if it is only there that it lacks");
     memory_ends_by(it_ends);
-    if (!setjmp(back)) { room_for(SIZE_MAX / 2, 1); check(false, "there is no such room"); }
+    if (!setjmp(comes_back)) { room_for(SIZE_MAX / 2, 1); check(false, "there is no such room"); }
     else check(true, "what cannot go on without memory ends as the program wants it to");
     memory_ends_by(NULL);
 }

@@ -27,6 +27,14 @@ void kinds_name(char *to, size_t room)
 
 bool change_asks(const struct change *c, enum changed_part part) { return c->line->parts >> part & 1; }
 
+void change_was_at(const struct change *c, int f, struct posed *p)
+{
+    const struct skeleton *s = &c->her->s;
+    const size_t from = (size_t)f * s->needed_count;
+    for (int i = 0; i < s->count; i++) { p->place[i] = place_of(s, c->was, i, f); p->turn[i] = turn_in(s, c->was, i, f); }
+    for (int k = 0; k < s->needed_count; k++) { p->at[s->needed[k]] = bone_is_at(&c->is[from + k]); p->round[s->needed[k]] = c->round[from + k]; }
+}
+
 void change_tell(struct change *c, const char *format, ...)
 {
     size_t has = strlen(c->told);
