@@ -98,7 +98,7 @@ The words in quotes are those of the text: a move is looked for there by its nam
 
 ## How it is compiled
 
-`build.cmd` makes `build\dances\<file>.dll` of every `dances\*.c`. A program refuses a library that is older than its file or a header beside it. An open `wish.exe` compiles a changed file by itself, in TIMES. The compiler must not optimise: with `/O1` a file with all 888 lines took it 14 s instead of 0.3.
+`build.cmd` makes `build\dances\<file>.dll` of every `dances\*.c`. A program refuses a library that is older than its file or a header beside it. An open `wish.exe` compiles a changed file by itself, in 0.1 s for one with 66 wishes and 0.3 s for the largest, with 558, if nothing else runs; while builds and tests keep the computer busy it may wait for seconds. What a call hands on is kept small for that: pointers, and no large structures. The compiler must not optimise: with `/O1` it took 14 s for all 888 wishes of the dance.
 
 | File | What it does |
 |---|---|
