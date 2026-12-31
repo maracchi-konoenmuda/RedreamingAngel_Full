@@ -4,7 +4,10 @@
  * Test:   tests/2_change/test_change_round_ways.c
  *
  * A way is found, and its bow measured, by the code of ways.exe. On a way the joint swings out and back by A sin^2(pi u), where u is the share of the way that is gone: so it has no speed at either end, and is
- * fastest where the joint is. A is tried on each way by itself, to both sides; which side it is to be is settled after that. */
+ * fastest where the joint is. A is tried on each way by itself, to both sides; which side it is to be is settled after that.
+ * The joint can only go round its line, and where that line lies in the way itself a swing takes it along the way and bows nothing. So a swing is held against one that goes straight across: it moves the joint
+ * little further than that one would, and is not made if it brings less than half as much. A joint goes on a ball, on which the shortest turn is a bow already: so the longer the turn, the less even a swing that
+ * is square to it brings. */
 #include "swung.h"
 #include "agreed.h"
 #include "joints.h"
@@ -20,10 +23,13 @@ static const double HAS_A_SIDE = 0.01;               /* above the shortest turn,
 static const double TURNS_BACK = -0.5;               /* the cosine of 120 degrees: where two ways are turned against each other by more, the joint goes to and fro */
 static const double GOES_BY = 0.35;                  /* the sine of 20 degrees, as for curve: a neighbour whose side lies closer to the way itself than that has no say */
 static const double STRAIGHT = 15;                   /* degrees of bend; below that a swing goes nowhere */
-static const double MAY_COME_NEAR = 0.01;            /* m, nearer to her spine or to the other knee than at the nearer end of the way */
+static const double MAY_COME_NEAR[] = { 0, 0.01 };   /* m, of each joint: nearer to her spine or to the other knee than at the nearer end of the way. An elbow not at all, as her hair, her face and her chest are there */
+static const double MOST_OF_NEED = 1.5;              /* times as far as the missing bow is high a joint may be moved: a swing that goes straight across needs 1 */
+static const double MOST_MOVED = 0.06;               /* m, anywhere on a way: an elbow that goes further aside takes another pose */
+static const double PAYS_FROM = 0.5;                 /* of how far it moves the joint a swing has to bow the way higher, or it is not made */
 static const double WRIST_MAY = 5;                   /* degrees beyond what a wrist can, as more of it is told of when it is held */
 static const double STAYS_CALM = 0.5;                /* of a jump: a joint changes its speed by no more within a frame, if it did not before */
-const double MOST_SWUNG[] = { 40 / 57.29577951308232, 15 / 57.29577951308232 };    /* an elbow, a knee; further, an arm looks like a wing, and a knee leaves its foot */
+const double MOST_SWUNG[] = { 40 / 57.29577951308232, 15 / 57.29577951308232 };    /* an elbow, a knee; further, an arm looks like a wing, and a knee leaves its foot. MOST_MOVED holds most of them before that */
 
 /* ---- How she goes ---- */
 
@@ -31,6 +37,7 @@ const double MOST_SWUNG[] = { 40 / 57.29577951308232, 15 / 57.29577951308232 }; 
 struct limb_seen {                                   /* in a frame */
     struct vec from, line;                           /* the shoulder; from there to the hand, 1 long. Where the elbow is stands by itself */
     struct vec keeps_off, along;                     /* what the joint is not to come near: her spine, which goes on along that way, or the other knee, where along is 0 */
+    struct vec behind;                               /* from her chest straight out of her back, 1 long; 0 for a leg */
     struct quat lower, end;                          /* how forearm and hand are turned */
     double bent, reach;                              /* degrees; from shoulder to elbow, in legs */
 };
@@ -68,7 +75,10 @@ static void see_limb(const struct danced *one, struct limb_goes *l, int f)
     l->at[f] = SEEN(limb.lower);
     l->is[f].line = unit_vec(minus(end, l->is[f].from));
     l->is[f].keeps_off = SEEN(s->is[arm ? SPINE : on_side(CALF, !l->side)]);
-    if (arm) l->is[f].along = unit_vec(minus(SEEN(s->is[NECK]), l->is[f].keeps_off));
+    if (arm) {
+        l->is[f].along = unit_vec(minus(SEEN(s->is[NECK]), l->is[f].keeps_off));
+        l->is[f].behind = unit_vec(across(l->is[f].along, minus(SEEN(s->is[on_side(UPPER_ARM, RIGHT)]), SEEN(s->is[on_side(UPPER_ARM, LEFT)]))));    /* up her spine, then to her right shoulder: that way round, as the axes are left-handed */
+    }
 #undef SEEN
     l->is[f].lower = both(upright, danced_round(one, 0, limb.lower));
     l->is[f].end = both(upright, danced_round(one, 0, limb.end));
@@ -90,7 +100,8 @@ static void find_ways(struct limb_goes *l)
 /* ---- One way, swung ---- */
 
 enum { STEPS = 40 };                                 /* in which a swing is tried: a degree of an elbow each */
-struct tried { double swing, over; bool gets_there, comes_near; };    /* swing: with its sign */
+enum try_ends { CANNOT_BE, DOES_NOT_PAY, CAN_BE };   /* her body cannot do it, or the joint would come where it is not to be; it hardly bows the way; it is good */
+struct tried { double swing, over; bool gets_there; enum try_ends ends; };    /* swing: with its sign */
 struct one_way {
     struct point_way in;
     bool asked, is_round;                            /* long enough and wholly in the line; and it bows as far as is asked for */
@@ -103,6 +114,25 @@ struct one_way {
 };
 
 static struct vec swung_at(const struct limb_goes *l, int f, double swing) { return plus(l->is[f].from, turn_vec(turn_of(times(l->is[f].line, swing)), minus(l->at[f], l->is[f].from))); }
+/* By how many m a swing moves the joint in a frame. */
+static double off_its_line(const struct limb_goes *l, int f) { return long_is(without(minus(l->at[f], l->is[f].from), l->is[f].line)); }
+static double moves_joint(const struct limb_goes *l, const struct one_way *w, double swing)    /* where that is most */
+{
+    double most = 0;
+    for (int f = w->in.from + 1; f < w->in.to; f++) most = fmax(most, 2 * off_its_line(l, f) * sin(fabs(swing) * w->share[f - w->in.from] / 2));
+    return most;
+}
+static double may_swing(const struct limb_goes *l, const struct one_way *w, double least)    /* radians: by as much as the missing bow needs, and no further than an arm or a leg may */
+{
+    const double may_move = fmin(MOST_OF_NEED * (least - w->over) * w->straight * l->s->leg, MOST_MOVED);
+    double most = MOST_SWUNG[l->joint];
+    for (int f = w->in.from + 1; f < w->in.to; f++) {
+        const double wide = 2 * off_its_line(l, f), share = w->share[f - w->in.from];
+        if (wide * sin(most * share / 2) > may_move) most = 2 * asin(may_move / wide) / share;
+    }
+    return most;
+}
+
 static double stays_off(const struct limb_goes *l, int f, struct vec at) { return long_is(without(minus(at, l->is[f].keeps_off), l->is[f].along)); }    /* m */
 
 static double over_with(const struct limb_goes *l, const struct one_way *w, double swing)    /* by how much more than the shortest turn it bows then, measured as in ways.exe */
@@ -133,31 +163,39 @@ static bool body_can(const struct limb_goes *l, const struct one_way *w, double 
     return true;
 }
 
-static bool comes_near(const struct limb_goes *l, const struct one_way *w, double swing)
+/* Whether the joint would come nearer to her spine or her other knee than at the nearer end of the way, or an elbow further behind her than at the end that lies further back: there are her hair, her face and her chest. */
+static bool goes_wrong(const struct limb_goes *l, const struct one_way *w, double swing)
 {
-    const double nearer_end = fmin(stays_off(l, w->in.from, l->at[w->in.from]), stays_off(l, w->in.to, l->at[w->in.to]));
-    for (int f = w->in.from + 1; f < w->in.to; f++) {
-        const double off = stays_off(l, f, swung_at(l, f, swing * w->share[f - w->in.from]));
-        if (off < nearer_end - MAY_COME_NEAR && off < stays_off(l, f, l->at[f])) return true;    /* where it is so near by itself already the swing is not to blame, unless it goes on */
+    const int from = w->in.from, to = w->in.to;
+    const double nearest = fmin(stays_off(l, from, l->at[from]), stays_off(l, to, l->at[to])) - MAY_COME_NEAR[l->joint];
+    const double furthest_back = fmax(inner(l->at[from], l->is[from].behind), inner(l->at[to], l->is[to].behind));
+    for (int f = from + 1; f < to; f++) {
+        const struct vec at = swung_at(l, f, swing * w->share[f - from]);
+        const double off = stays_off(l, f, at), back_by = inner(at, l->is[f].behind);
+        if (off < nearest && off < stays_off(l, f, l->at[f])) return true;    /* where it is so near by itself already the swing is not to blame, unless it goes on */
+        if (back_by > furthest_back && back_by > inner(l->at[f], l->is[f].behind)) return true;
     }
     return false;
 }
 
-/* The least swing to that side by which it bows enough; or, if none does, the one by which it bows the most. */
+/* The least swing to that side by which it bows enough; or, if none does that it may make, the one by which it bows the most. */
 static struct tried try_side(const struct limb_goes *l, const struct one_way *w, double sign, double least)
 {
     enum { HALVINGS = 12 };                          /* so the swing is known to a 4,000th of a step */
-    struct tried best = { 0, w->over, false, false };
-    const double step = MOST_SWUNG[l->joint] / STEPS;
+    struct tried best = { 0, w->over, false, CANNOT_BE };
+    const double step = may_swing(l, w, least) / STEPS;
     for (int k = 1; k <= STEPS && !best.gets_there; k++) {
         double fits = sign * step * k, short_of = sign * step * (k - 1);
         if (!body_can(l, w, fits)) break;
+        best.ends = DOES_NOT_PAY;
         const double over = over_with(l, w, fits);
-        if (over < least) { if (over > best.over) best = (struct tried){ fits, over, false, false }; continue; }
+        if (over < least) { if (over > best.over) best = (struct tried){ fits, over, false, DOES_NOT_PAY }; continue; }
         for (int i = 0; i < HALVINGS; i++) { const double half = (fits + short_of) / 2; if (over_with(l, w, half) >= least) fits = half; else short_of = half; }
-        best = (struct tried){ fits, over_with(l, w, fits), true, false };
+        best = (struct tried){ fits, over_with(l, w, fits), true, DOES_NOT_PAY };
     }
-    best.comes_near = best.swing != 0 && comes_near(l, w, best.swing);
+    if (best.swing == 0) return best;
+    if (goes_wrong(l, w, best.swing)) best.ends = CANNOT_BE;
+    else if ((best.over - w->over) * w->straight * l->s->leg >= PAYS_FROM * moves_joint(l, w, best.swing)) best.ends = CAN_BE;
     return best;
 }
 
@@ -207,7 +245,7 @@ static double told_by(const struct one_way *w, const struct one_way *beside, str
     const double to = inner(its_side, w->across) * (inner(w->ahead, beside->ahead) < TURNS_BACK ? -1 : 1);
     return fabs(to) > GOES_BY ? to : 0;
 }
-/* Which of both swings a way gets; 0 if it stays. sides: of each way before this one to which side it bows, 1 long, or 0. */
+/* Which of both swings a way gets, if that one can be and pays. sides: of each way before this one to which side it bows, 1 long, or 0. */
 static const struct tried *pick_side(const struct limb_goes *l, const struct one_way *ways, int count, int k, const struct vec *sides)
 {
     const struct one_way *w = &ways[k];
@@ -221,8 +259,8 @@ static const struct tried *pick_side(const struct limb_goes *l, const struct one
         for (int f = w->in.from; f <= w->in.to; f++) off += stays_off(l, f, swung_at(l, f, little * w->share[f - w->in.from])) - stays_off(l, f, swung_at(l, f, -little * w->share[f - w->in.from]));
         side = off > 0;
     }
-    if (w->to[side].comes_near || w->to[side].swing == 0) side = !side;    /* nor does a side help to which her body cannot swing it at all */
-    return w->to[side].comes_near || w->to[side].swing == 0 ? NULL : &w->to[side];
+    if (w->to[side].ends == CANNOT_BE || w->to[side].swing == 0) side = !side;    /* nor does a side help to which no swing bows it at all; but where one does and does not pay, the other one would not go on where the neighbours do */
+    return &w->to[side];
 }
 
 static void swing_limb(const struct limb_goes *l, struct frames line, int begins, double least, struct swung *swung)
@@ -236,11 +274,13 @@ static void swing_limb(const struct limb_goes *l, struct frames line, int begins
     for (k = 0; k < l->found_count; k++) {
         const struct one_way *w = &ways[k];
         const struct tried *takes = w->asked && !w->is_round ? pick_side(l, ways, l->found_count, k, sides) : NULL;
+        const bool does_not_pay = takes && takes->ends == DOES_NOT_PAY;
+        if (takes && takes->ends != CAN_BE) takes = NULL;
         for (int f = w->in.from + 1; takes && f < w->in.to; f++) swung->by[l->side][f - line.first] = takes->swing * w->share[f - w->in.from];
         if (takes) sides[k] = times(w->across, inner(w->goes_to, w->across) * takes->swing < 0 ? -1 : 1);
         if (w->asked) {
             swung->ways = more_room(swung->ways, swung->count, sizeof *swung->ways);
-            swung->ways[swung->count++] = (struct swung_way){ l->side, { begins + w->in.from, begins + w->in.to }, w->is_round ? WAS_ROUND : takes && takes->gets_there ? IS_BOWED : FALLS_SHORT, takes ? takes->swing : 0, w->over, takes ? takes->over : w->over };
+            swung->ways[swung->count++] = (struct swung_way){ l->side, { begins + w->in.from, begins + w->in.to }, w->is_round ? WAS_ROUND : takes && takes->gets_there ? IS_BOWED : FALLS_SHORT, does_not_pay, takes ? takes->swing : 0, takes ? moves_joint(l, w, takes->swing) : 0, w->over, takes ? takes->over : w->over };
         } else if (way_long(l->legs, w->in.from, w->in.to) > LONG_ENOUGH && w->in.to > line.first && w->in.from < line.last) swung->reach_out++;
     }
     for (k = 0; k < l->found_count; k++) free(ways[k].share);

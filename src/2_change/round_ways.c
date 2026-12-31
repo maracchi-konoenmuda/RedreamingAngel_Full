@@ -63,11 +63,20 @@ static void tell_swings(struct change *c, enum swung_joint joint, const struct s
 {
     enum { NAMED = 24 };                             /* ways of a joint; what is said of a line has room for no more */
     for (int side = 0; side < SIDES; side++) {
-        int all = 0, count[FALLS_SHORT + 1] = { 0 }, named = 0;
-        double most = 0;
+        int all = 0, count[FALLS_SHORT + 1] = { 0 }, stay = 0, named = 0;
+        double most = 0, moved = 0;
         if (!swung->by[side]) continue;
-        for (int k = 0; k < swung->count; k++) if (swung->ways[k].side == side) { all++; count[swung->ways[k].ends]++; most = fmax(most, fabs(swung->ways[k].swing)); }
-        change_tell(c, "of %d ways of her %s %s %d are bowed now, by a swing of up to %.0f degrees, %d were round already, and %d fall short", all, side ? "right" : "left", joint == SWUNG_ELBOWS ? "elbow" : "knee", count[IS_BOWED], most * DEGREES, count[WAS_ROUND], count[FALLS_SHORT]);
+        for (int k = 0; k < swung->count; k++) {
+            const struct swung_way *w = &swung->ways[k];
+            if (w->side != side) continue;
+            all++;
+            count[w->ends]++;
+            stay += w->does_not_pay;
+            most = fmax(most, fabs(w->swing));
+            moved = fmax(moved, w->moved);
+        }
+        change_tell(c, "of %d ways of her %s %s %d are bowed now, by up to %.0f degrees and %.1f cm, %d were round already, and %d fall short, %d of which stay, as a swing would not pay",
+                    all, side ? "right" : "left", joint == SWUNG_ELBOWS ? "elbow" : "knee", count[IS_BOWED], most * DEGREES, moved * 100, count[WAS_ROUND], count[FALLS_SHORT], stay);
         for (int k = 0; k < swung->count; k++) {
             const struct swung_way *w = &swung->ways[k];
             if (w->side != side || w->ends != FALLS_SHORT) continue;

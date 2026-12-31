@@ -6,12 +6,13 @@
 #include "kinds.h"
 
 enum swung_joint { SWUNG_ELBOWS, SWUNG_KNEES };
-enum way_ends { WAS_ROUND, IS_BOWED, FALLS_SHORT };  /* it bows enough by itself, and stays; it bows as far as was asked; it went as far as it could, or not at all */
+enum way_ends { WAS_ROUND, IS_BOWED, FALLS_SHORT };  /* it bows enough by itself, and stays; it bows as far as was asked; it went as far as it may, or not at all */
 struct swung_way {
     int side;
     struct frames frames;                            /* of the timeline: both stay */
     enum way_ends ends;
-    double swing;                                    /* radians, in its middle; 0 if it stays */
+    bool does_not_pay;                               /* it falls short and stays, as a swing would move the joint far and hardly bow the way */
+    double swing, moved;                             /* radians, in its middle, and by how many m the joint is moved where that is most; 0 if it stays */
     double over, over_now;                           /* by how much more than the shortest turn it bowed, and bows, as a share of the straight line */
 };
 struct swung {
