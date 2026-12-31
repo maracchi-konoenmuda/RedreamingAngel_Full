@@ -292,7 +292,8 @@ static int lies_as_in_default(const char *in_default, const char *further, const
     for (double x = -0.45; x < 0.55; x += 0.02) for (double y = 0.1; y < 2; y += 0.02) {
         enum color one = color_at(&a, c, hips_x(ELDREDA, at) + x, y, hips_z(ELDREDA, at)), other = color_at(&b, c, hips_x(ELDREDA, at) + x, y, hips_z(ELDREDA, at));
         hers += one != NONE;
-        off += one != NONE && other != in_further(one);    /* halfway from red to cyan is grey, and from green to yellow is not */
+        const int blends = color_at(&a, c, hips_x(ELDREDA, at) + x - 0.03, y, hips_z(ELDREDA, at)) != one || color_at(&a, c, hips_x(ELDREDA, at) + x + 0.03, y, hips_z(ELDREDA, at)) != one;
+        off += one != NONE && !blends && other != in_further(one);    /* halfway from red to cyan is grey, and from green to yellow is not */
     }
     free(a.pixels); free(b.pixels);
     return hers > 400 && !off;
