@@ -207,7 +207,7 @@ static double comes_nearer(const struct result *r, int elbow, int back)    /* by
 }
 static void not_into_her(void)
 {
-    make_them_swing(HANGING, 24, 75);
+    make_them_swing(HANGING, 28, 75);                    /* so a swing into her side would bring the elbow less than 1 cm nearer to her spine than an end of its way, and that is too much already */
     struct result r = changed("change 275-505 Eldreda arms round-elbows 0.2\n", "hanging");
     for (int right = 0; right < 2; right++) {
         const double nearer = comes_nearer(&r, FOREARM + right * RIGHT, 0), moves = joint_moves(&r, ELDREDA, 0, FOREARM + right * RIGHT, 275, 505);

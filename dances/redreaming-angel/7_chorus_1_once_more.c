@@ -134,8 +134,8 @@ WISHES(chorus_1_once_more)
     roll(DRACAENE, RIGHT_FOOT, frames(4348, 4410), over(TOES_IN, 20), ease(16, 24));
     /* The knees stay soft where hips or legs were moved. */
     /* The owner, 31 December 2026: "particularly knees and elbow joint's movements, felt arcs are linear and straight". By ways.exe 39 of 100 ways of a knee went round the hip by the shortest turn that there is, */
-    /* and they bowed by 0.083 of their length above it; in Drop 1 it is 28 of 100, and 0.105. So each way of a knee that is flatter swings out and back, as far as the leg goes, about a foot that stays. */
-    /* By 0.05 and not by 0.1: at 0.1 the knees bowed by 0.129 above the shortest turn, more than Drop 1's do, and at 0.05 it was 0.103 when that was tried. */
+    /* and they bowed by 0.083 of their length above it; in Drop 1 it is 28 of 100, and 0.105. So each way of a knee that is flatter swings out and back about a foot that stays, but only where that bows it, and no further than the bow needs. */
+    /* By 0.05 the knees bow by 0.088 above the shortest turn. When a knee was still swung as far as the leg goes it was 0.102, and at 0.1 more than Drop 1's do. */
     round_knees(ALL, LEGS, frames(2961, 4437), 0.05);
     soft_knees(ALL, LEGS, frames(2961, 4437), 4.5, goes(12));
     /* The left fist rests on the side of the waist, the elbow out and back, as in the earlier viewer: in the L, and while the right arm points up. The arm is Kei's own there; the tables lead to it from before the section. */
@@ -189,7 +189,9 @@ WISHES(chorus_1_once_more)
     turn(DRACAENE, HEAD, frames(3376, 3424), about(LEFT, -5), ease(16, 16));
     /* ---- end of bars 41 to 44 once more ---- */
     /* The same of the elbows, and most of all in the first quarter, as the owner said: "felt arcs are linear and straight. Mostly at the initial 25% of the chorus." By ways.exe 81 of 100 ways of an elbow went */
-    /* round the shoulder by the shortest turn, 83 in the first quarter, and they bowed by 0.017 above it; in Drop 1 it is 47 of 100, and 0.089. Each of them is bowed up to that, or as far as the arm goes, about a hand that stays. */
+    /* round the shoulder by the shortest turn, 83 in the first quarter, and they bowed by 0.017 above it; in Drop 1 it is 47 of 100, and 0.089. Each of them is bowed towards that about a hand that stays, */
+    /* but an elbow is moved by no more than 1.5 times what the bow needs and 6 cm, never nearer to her spine or further behind her, and not at all where that would hardly bow its way: elbows that were swung as far as the arm goes flapped, */
+    /* and went into hair and under the face. So only one way of ten is bowed now, by up to 3 cm, and the elbows bow by 0.020 above the shortest turn. */
     round_elbows(ALL, ARMS, frames(2961, 4437), 0.09);
     /* So this version is made, from the main folder of the repo, or with --data from a worktree; <try> is a short folder in build\try, and <earlier> the folder of the earlier project:
      *   1. build\tools\bring.exe --dance dances\redreaming-angel --into <try>\c1 --clip Together_ReDreamingAngel --begins 1944 --frames 2961-4436 --chest-in-the-room

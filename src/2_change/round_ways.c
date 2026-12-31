@@ -1,6 +1,6 @@
-/* round_ways.c: the kinds of change by which no elbow and no knee goes from pose to pose by the shortest turn: each way of it that is flatter than was said is bowed, about a hand or a foot that goes as before.
+/* round_ways.c: the kinds of change by which no elbow and no knee goes from pose to pose by the shortest turn: each way of it that is flatter than was said is bowed, as far as that pays, about a hand or a foot that goes as before.
  * In:     by how much more than the shortest turn a way is to bow at the least, as a share of its straight line
- * Out:    the elbow swung round the line from shoulder to hand, or the knee round the line from hip to ankle: out over the first half of each way, and back over the second. Both ends of a way stay, and a way that is round enough stays as it is
+ * Out:    the elbow swung round the line from shoulder to hand, or the knee round the line from hip to ankle: out over the first half of each way, and back over the second. Both ends of a way stay, and a way that is round enough, or that a swing would hardly bow, stays as it is
  * Test:   tests/2_change/test_change_round_ways.c */
 #include "kinds.h"
 #include "memory.h"
