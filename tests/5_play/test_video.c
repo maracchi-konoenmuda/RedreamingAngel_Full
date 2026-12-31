@@ -501,7 +501,7 @@ static void dances_in_the_right_half(const wchar_t *data)
         show("video-dance", data, lines);
         struct picture p = open_picture("dances"), half = right_half(&p);
         struct seen_camera c = camera_written(0);
-        double view = 2 * atan(tan(16.0755 * 3.14159265358979 / 360) * p.height / SIZES[i].high) * 180 / 3.14159265358979;
+        double view = 2 * atan(tan(29.8628 * 3.14159265358979 / 360) * p.height / SIZES[i].high) * 180 / 3.14159265358979;
         check(near_to(c.view, view, 0.051), "the view that is written reaches over the whole height");
         c.view = view;
         double x = hips_x(ELDREDA, 1.5), z = hips_z(ELDREDA, 1.5) + 0.1;

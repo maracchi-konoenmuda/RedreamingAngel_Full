@@ -13,8 +13,8 @@ static const float NEAREST = 0.2f, FARTHEST = 60;   /* m; a hand fills the pictu
 static const float NEAR_PLANE = 0.05f;              /* m; nearer than the camera ever comes to what it looks at */
 static const float TOO_NEAR = 0.1f;                 /* m; what is written at such a place would cover the whole picture */
 
-const float CAMERA_VIEW_DEGREES = 16.0755f;         /* a lens of 85 mm before a picture 24 mm high, as the owner asked for: 2 atan(12 / 85) */
-#define STANDS_BACK 17.867f                        /* m; from here that lens shows as much of the stage as 35 degrees did from AUDIENCE_DISTANCE */
+const float CAMERA_VIEW_DEGREES = 29.8628f;         /* a lens of 45 mm before a picture 24 mm high, as the owner asked for: 2 atan(12 / 45) */
+#define STANDS_BACK 9.459f                         /* m; from here that lens shows as much of the stage as 35 degrees did from AUDIENCE_DISTANCE */
 /* From the audience, at the height of its eyes; all three and the room for their steps are in the picture. */
 const struct camera CAMERA_START = { .target = { 0, LOOKED_AT_UP, 0 }, .tilt = AUDIENCE_TILT, .distance = STANDS_BACK };
 
