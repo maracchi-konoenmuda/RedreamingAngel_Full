@@ -13,5 +13,7 @@ void hall_stop(void);                      /* no picture may still be using it *
 void hall_show_or_not(void);
 void hall_pass(struct window_size window, bool waits);    /* once for each picture: goes on with what is still to be read. waits: until it is there */
 bool hall_shown(void);
+bool hall_fits(struct window_size window, struct picture_size picture);    /* before each picture: whether it is shown in it, with all of that size made ready. If the card has no memory for that, all of the stage is let go, and the plain floor is shown */
+const char *hall_why_not(void);            /* why it could not be shown when it was asked for last; NULL if it could */
 void hall_for_film(bool is);               /* from the next picture on it is drawn for a film, or for the window again */
 void hall_write_down(void);

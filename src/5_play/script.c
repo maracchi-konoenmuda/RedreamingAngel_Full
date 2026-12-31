@@ -4,6 +4,7 @@
  * Test:   tests/5_play/test_start.c */
 #include "script.h"
 #include "controls.h"
+#include "gpu.h"
 #include "report.h"
 #include "speaker.h"
 #include <stdio.h>
@@ -134,6 +135,13 @@ static void choose_rate(void)
 {
     if (sscanf(rest, "%lf", &rate) != 1 || !(rate >= 1)) report_stop("Script, line %d: rate needs how many pictures a second there are, 1 or more.", number);
 }
+
+static void choose_memory(void)
+{
+    int things = -1;
+    if (strcmp(rest, "all") && (sscanf(rest, "%d", &things) != 1 || things < 0)) report_stop("Script, line %d: memory needs all, or how many more things the graphics card gives the ray-traced stage.", number);
+    gpu_give_only(things);
+}
 double script_rate(void) { return rate; }
 
 bool script_in_real_time(void) { return real_time; }
@@ -161,6 +169,7 @@ enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
         } else if (!strcmp(word, "size")) resize(window);
         else if (!strcmp(word, "lens")) set_lens();
         else if (!strcmp(word, "card")) choose_card();
+        else if (!strcmp(word, "memory")) choose_memory();
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
         else if (!strcmp(word, "feet")) return SCRIPT_FEET;
         else if (!strcmp(word, "swing")) return SCRIPT_SWING;

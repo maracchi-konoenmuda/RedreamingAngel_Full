@@ -150,10 +150,10 @@ void hall_dancers_take(struct figure *const (*figures)[OUTFITS_WORN], int count)
     heads = calloc((size_t)head_count + 1, sizeof *heads);
     if (!heads) report_stop("There is no memory for the dancers on the ray-traced stage.");
     for (int i = 0; i < GPU_MOST_TEXTURES && gpu_texture_is_there(i); i++) gpu_rays_texture(HALL_DANCERS_TEXTURES + i, i);
-    made.corners = gpu_buffer(g.corners, (3 * (size_t)g.triangles + 1) * sizeof(uint));
-    made.materials_of = gpu_buffer(g.materials_of, ((size_t)g.triangles + 1) * sizeof(struct hall_belongs));
-    made.painted = gpu_buffer(g.painted, ((size_t)g.materials + 1) * sizeof(struct hall_painted));
-    made.pushed_as = gpu_buffer(g.pushed_as, ((size_t)g.pushed + 1) * sizeof(uint));
+    made.corners = gpu_buffer_if_any(g.corners, (3 * (size_t)g.triangles + 1) * sizeof(uint));
+    made.materials_of = gpu_buffer_if_any(g.materials_of, ((size_t)g.triangles + 1) * sizeof(struct hall_belongs));
+    made.painted = gpu_buffer_if_any(g.painted, ((size_t)g.materials + 1) * sizeof(struct hall_painted));
+    made.pushed_as = gpu_buffer_if_any(g.pushed_as, ((size_t)g.pushed + 1) * sizeof(uint));
     for (int i = 0; i < 2; i++) made.placed[i] = gpu_rays_buffer(((size_t)vertices + 1) * sizeof(struct hall_placed));
     made.pushed = gpu_rays_buffer(((size_t)vertices + 1) * sizeof(struct hall_pushed));
     for (int d = 0; d < count; d++) for (int o = 0; o < OUTFITS_WORN; o++) for (int side = 0; side < HERS_ALL; side++) {
@@ -175,6 +175,11 @@ void hall_dancers_free(void)
     if (place) ID3D12PipelineState_Release(place);
     for (int d = 0; d < HALL_MOST_DANCERS; d++) for (int side = 0; side < HERS_ALL; side++) gpu_rays_shape_free(&hers[d].shapes[side]);
     memset(&made, 0, sizeof made);
+    memset(outfits, 0, sizeof outfits);
+    memset(hers, 0, sizeof hers);
+    for (int d = 0; d < HALL_MOST_DANCERS; d++) placed_now[d] = NULL;
+    latest = turn = 0;
+    just_placed = false;
     place = NULL;
     free(heads);
     heads = NULL;

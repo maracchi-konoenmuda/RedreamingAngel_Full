@@ -133,6 +133,22 @@ void gpu_start(HWND window, bool watched, const float background[4])
     make_moments();
 }
 
+uint64_t gpu_holds(void)
+{
+    DXGI_QUERY_VIDEO_MEMORY_INFO now = { 0 };
+    IDXGIFactory4 *factory;
+    IDXGIAdapter3 *card;
+    LUID which;
+    ID3D12Device_GetAdapterLuid(gpu.device, &which);
+    if (FAILED(CreateDXGIFactory2(0, &IID_IDXGIFactory4, (void **)&factory))) return 0;
+    if (SUCCEEDED(IDXGIFactory4_EnumAdapterByLuid(factory, which, &IID_IDXGIAdapter3, (void **)&card))) {
+        if (FAILED(IDXGIAdapter3_QueryVideoMemoryInfo(card, 0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &now))) now.CurrentUsage = 0;
+        IDXGIAdapter3_Release(card);
+    }
+    IDXGIFactory4_Release(factory);
+    return now.CurrentUsage;
+}
+
 void gpu_finish(void) { gpu_wait_for(gpu_mark()); }
 
 void gpu_stop(void)
@@ -190,9 +206,14 @@ void gpu_part_ends(const char *what)
     ID3D12GraphicsCommandList_EndQuery(gpu.list, moments, D3D12_QUERY_TYPE_TIMESTAMP, FIRST_MOMENT + p->count);
 }
 
-ID3D12GraphicsCommandList *gpu_begin(struct gpu_size window, struct gpu_size stage)
+void gpu_fit(struct gpu_size window, struct gpu_size stage)
 {
     if (!gpu_same_size(window, gpu.window) || !gpu_same_size(stage, gpu.stage)) gpu_pictures_resize(window, stage);
+}
+
+ID3D12GraphicsCommandList *gpu_begin(struct gpu_size window, struct gpu_size stage)
+{
+    gpu_fit(window, stage);
     gpu_wait_for(frames[gpu.current].done);
     if (frames[gpu.current].done) read_moments();
     gpu_must(ID3D12CommandAllocator_Reset(frames[gpu.current].allocator), "begin a picture");

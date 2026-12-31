@@ -53,7 +53,14 @@ bool gpu_rays_start(char why[REASON_ROOM])
     if (device && !(is_real_card() && is_able())) { ID3D12Device5_Release(device); device = NULL; }
     if (!device) return refuse(why, "This graphics card, or its driver, cannot trace rays. It takes an NVIDIA RTX card.");
     gpu_must(ID3D12GraphicsCommandList_QueryInterface(gpu.list, &IID_ID3D12GraphicsCommandList4, (void **)&list), "trace rays in its list");
-    views = gpu_make_heap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, RAYS_VIEWS, D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE);
+    const D3D12_DESCRIPTOR_HEAP_DESC about = { .Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, .NumDescriptors = RAYS_VIEWS, .Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE };
+    const HRESULT how = gpu_gives() ? ID3D12Device5_CreateDescriptorHeap(device, &about, &IID_ID3D12DescriptorHeap, (void **)&views) : E_OUTOFMEMORY;
+    if (FAILED(how)) {
+        views = NULL;
+        gpu_rays_stop();
+        gpu_could_not(how, "make a heap for rays");
+        return gpu_had_all(why);
+    }
     view_step = ID3D12Device5_GetDescriptorHandleIncrementSize(device, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
     return true;
 }
@@ -65,10 +72,13 @@ void gpu_rays_stop(void)
         if (around[i].all) ID3D12Resource_Release(around[i].all);
         if (around[i].aside) ID3D12Resource_Release(around[i].aside);
     }
+    memset(around, 0, sizeof around);
     if (roots) ID3D12RootSignature_Release(roots);
     if (turns) ID3D12Fence_Release(turns);
+    if (views) ID3D12DescriptorHeap_Release(views);
+    roots = NULL;
     turns = NULL;
-    ID3D12DescriptorHeap_Release(views);
+    views = NULL;
     ID3D12GraphicsCommandList4_Release(list);
     ID3D12Device5_Release(device);
     device = NULL;
@@ -76,41 +86,36 @@ void gpu_rays_stop(void)
 
 ID3D12PipelineState *gpu_rays_program(const void *code, size_t size)
 {
-    if (!roots) gpu_must(ID3D12Device5_CreateRootSignature(device, 0, code, size, &IID_ID3D12RootSignature, (void **)&roots), "bind what rays need");
-    D3D12_COMPUTE_PIPELINE_STATE_DESC about = { .pRootSignature = roots, .CS = { code, size } };
-    ID3D12PipelineState *program;
-    gpu_must(ID3D12Device5_CreateComputePipelineState(device, &about, &IID_ID3D12PipelineState, (void **)&program), "take a program for rays");
+    ID3D12PipelineState *program = NULL;
+    HRESULT how = !gpu_gives() ? E_OUTOFMEMORY : roots ? S_OK : ID3D12Device5_CreateRootSignature(device, 0, code, size, &IID_ID3D12RootSignature, (void **)&roots);
+    if (SUCCEEDED(how)) {
+        const D3D12_COMPUTE_PIPELINE_STATE_DESC about = { .pRootSignature = roots, .CS = { code, size } };
+        how = ID3D12Device5_CreateComputePipelineState(device, &about, &IID_ID3D12PipelineState, (void **)&program);
+    }
+    if (FAILED(how)) { gpu_could_not(how, "take a program for rays"); return NULL; }
     return program;
 }
 
 /* ---- Pictures and buffers ---- */
 
-static ID3D12Resource *make(const D3D12_RESOURCE_DESC *about, D3D12_HEAP_FLAGS flags, D3D12_RESOURCE_STATES state)
-{
-    D3D12_HEAP_PROPERTIES heap = { .Type = D3D12_HEAP_TYPE_DEFAULT };
-    ID3D12Resource *made;
-    gpu_must(ID3D12Device5_CreateCommittedResource(device, &heap, flags, about, state, NULL, &IID_ID3D12Resource, (void **)&made), "get memory for rays");
-    return made;
-}
+/* All of these are NULL if the card has no memory for them. */
 static ID3D12Resource *make_buffer_so(UINT64 size, D3D12_HEAP_FLAGS flags, D3D12_RESOURCE_STATES state)
 {
-    const D3D12_RESOURCE_DESC about = {
-        .Dimension = D3D12_RESOURCE_DIMENSION_BUFFER, .Width = size, .Height = 1, .DepthOrArraySize = 1, .MipLevels = 1, .SampleDesc = { 1, 0 },
-        .Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR, .Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
-    };
-    return make(&about, flags, state);
+    const D3D12_RESOURCE_DESC about = gpu_about_buffer(size, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS);
+    return gpu_resource_if_any(&about, D3D12_HEAP_TYPE_DEFAULT, flags, state);
 }
 static ID3D12Resource *make_buffer(UINT64 size, D3D12_RESOURCE_STATES state) { return make_buffer_so(size, D3D12_HEAP_FLAG_NONE, state); }
 static HANDLE handle_of(void *thing)
 {
-    HANDLE handle;
-    gpu_must(ID3D12Device5_CreateSharedHandle(device, thing, NULL, GENERIC_ALL, NULL, &handle), "share something with CUDA");
+    HANDLE handle = NULL;
+    const HRESULT how = ID3D12Device5_CreateSharedHandle(device, thing, NULL, GENERIC_ALL, NULL, &handle);
+    if (FAILED(how)) gpu_could_not(how, "share something with CUDA");
     return handle;
 }
 ID3D12Resource *gpu_rays_shared_buffer(size_t size, HANDLE *handle)
 {
     ID3D12Resource *buffer = make_buffer_so(size, D3D12_HEAP_FLAG_SHARED, D3D12_RESOURCE_STATE_COMMON);
-    *handle = handle_of(buffer);
+    *handle = buffer ? handle_of(buffer) : NULL;
     return buffer;
 }
 /* Direct3D itself takes it from D3D12_RESOURCE_STATE_COMMON to being written, and back after each list of commands. */
@@ -130,11 +135,12 @@ ID3D12Resource *gpu_rays_picture(int number, DXGI_FORMAT format, UINT width, UIN
         .Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D, .Width = width, .Height = height, .DepthOrArraySize = 1, .MipLevels = 1, .Format = format,
         .SampleDesc = { 1, 0 }, .Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
     };
-    ID3D12Resource *picture = make(&about, D3D12_HEAP_FLAG_NONE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
-    ID3D12Device5_CreateUnorderedAccessView(device, picture, NULL, NULL, view_place(number));
+    ID3D12Resource *picture = gpu_resource_if_any(&about, D3D12_HEAP_TYPE_DEFAULT, D3D12_HEAP_FLAG_NONE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    if (picture) ID3D12Device5_CreateUnorderedAccessView(device, picture, NULL, NULL, view_place(number));
     return picture;
 }
 
+void gpu_rays_own_texture(int number, ID3D12Resource *texture) { if (texture) ID3D12Device5_CreateShaderResourceView(device, texture, NULL, view_place(number)); }
 void gpu_rays_texture(int number, int texture) { gpu_view_texture(texture, view_place(number)); }
 
 /* ---- What rays meet ---- */
@@ -173,10 +179,16 @@ static D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS shape_of(const struc
 
 ID3D12Resource *gpu_rays_shape(const struct gpu_mesh *m)
 {
+    if (!m->vertices || !m->corners) return NULL;
     D3D12_RAYTRACING_GEOMETRY_DESC triangles;
     D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO takes;
     const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS of = shape_of(m, &triangles, &takes);
     ID3D12Resource *shape = make_buffer(takes.ResultDataMaxSizeInBytes, D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE), *aside = gpu_rays_buffer((size_t)takes.ScratchDataSizeInBytes);
+    if (!shape || !aside) {
+        if (shape) ID3D12Resource_Release(shape);
+        if (aside) ID3D12Resource_Release(aside);
+        return NULL;
+    }
     ID3D12GraphicsCommandList *copying = gpu_copying_begin();
     ID3D12GraphicsCommandList4 *in;
     gpu_must(ID3D12GraphicsCommandList_QueryInterface(copying, &IID_ID3D12GraphicsCommandList4, (void **)&in), "sort what rays meet");
@@ -194,11 +206,12 @@ static void have_room(ID3D12Resource **buffer, UINT64 *room, UINT64 needed, D3D1
     if (*room >= needed) return;
     if (*buffer) ID3D12Resource_Release(*buffer);
     *buffer = make_buffer(needed, state);
-    *room = needed;
+    *room = *buffer ? needed : 0;
 }
 
 void gpu_rays_shape_room(struct gpu_shape *s, const struct gpu_mesh *m)
 {
+    if (!m->vertices || !m->corners) return;
     D3D12_RAYTRACING_GEOMETRY_DESC triangles;
     D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO takes;
     shape_of(m, &triangles, &takes);
@@ -222,11 +235,27 @@ void gpu_rays_shape_free(struct gpu_shape *s)
     *s = (struct gpu_shape){ 0 };
 }
 
-D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, UINT count, UINT most)
+static D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS standing_of(UINT count)
 {
-    D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS of = {
+    return (D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS){
         .Type = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL, .Flags = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BUILD_FLAG_PREFER_FAST_TRACE,
-        .NumDescs = most, .DescsLayout = D3D12_ELEMENTS_LAYOUT_ARRAY };
+        .NumDescs = count, .DescsLayout = D3D12_ELEMENTS_LAYOUT_ARRAY };
+}
+
+void gpu_rays_around_room(UINT most)
+{
+    const D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS of = standing_of(most);
+    D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO takes;
+    ID3D12Device5_GetRaytracingAccelerationStructurePrebuildInfo(device, &of, &takes);
+    for (int i = 0; i < GPU_FRAMES; i++) {
+        have_room(&around[i].all, &around[i].room, takes.ResultDataMaxSizeInBytes, D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE);
+        have_room(&around[i].aside, &around[i].aside_room, takes.ScratchDataSizeInBytes, D3D12_RESOURCE_STATE_COMMON);
+    }
+}
+
+D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, UINT count)
+{
+    D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS of = standing_of(count);
     D3D12_RAYTRACING_INSTANCE_DESC *to = gpu_for_this_picture(count * sizeof *to, &of.InstanceDescs);
     for (UINT i = 0; i < count; i++) {
         D3D12_RAYTRACING_INSTANCE_DESC one = { .InstanceID = standing[i].id, .InstanceMask = standing[i].seen_as,
@@ -234,11 +263,6 @@ D3D12_GPU_VIRTUAL_ADDRESS gpu_rays_around(const struct gpu_standing *standing, U
         memcpy(one.Transform, standing[i].at.row, sizeof one.Transform);
         to[i] = one;
     }
-    D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO takes;
-    ID3D12Device5_GetRaytracingAccelerationStructurePrebuildInfo(device, &of, &takes);
-    of.NumDescs = count;
-    have_room(&around[gpu.current].all, &around[gpu.current].room, takes.ResultDataMaxSizeInBytes, D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE);
-    have_room(&around[gpu.current].aside, &around[gpu.current].aside_room, takes.ScratchDataSizeInBytes, D3D12_RESOURCE_STATE_COMMON);
     sorted(list);                          /* the shapes that stand here, all at once: the card sorts them side by side */
     build(list, &of, around[gpu.current].all, around[gpu.current].aside);
     sorted(list);
@@ -282,7 +306,8 @@ LUID gpu_rays_card(void)
 HANDLE gpu_rays_fence(void)
 {
     if (!turns) {
-        gpu_must(ID3D12Device5_CreateFence(device, 0, D3D12_FENCE_FLAG_SHARED, &IID_ID3D12Fence, (void **)&turns), "make a fence for CUDA");
+        const HRESULT how = gpu_gives() ? ID3D12Device5_CreateFence(device, 0, D3D12_FENCE_FLAG_SHARED, &IID_ID3D12Fence, (void **)&turns) : E_OUTOFMEMORY;
+        if (FAILED(how)) { turns = NULL; gpu_could_not(how, "make a fence for CUDA"); return NULL; }
         last_turn = 0;
     }
     return handle_of(turns);

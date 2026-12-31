@@ -97,13 +97,9 @@ static struct area area_of(enum where where, const struct picture *p)
     return where == IN_DANCE_AREA ? p->areas.dance : where == IN_VIDEO_AREA ? p->areas.video : (struct area){ 0, 0, p->window.width, p->window.height };
 }
 
-void picture_draw(const struct picture *p)
+/* False: the graphics card could not draw the hall, and all of the picture is still to be drawn. */
+static bool draw_steps(List *list, const struct picture *p, struct picture_size stage, const struct step *steps, int count)
 {
-    struct picture_size stage = areas_picture(p->areas);
-    ID3D12GraphicsCommandList *list = gpu_begin((struct gpu_size){ p->window.width, p->window.height }, (struct gpu_size){ stage.width, stage.height });
-    const struct step *steps = p->in_hall ? IN_HALL : ON_PLAIN_FLOOR;
-    const int count = p->in_hall ? _countof(IN_HALL) : _countof(ON_PLAIN_FLOOR);
-    if (!p->in_hall) figures_place(p->dancers, p->figures, p->poses, p->dents);
     for (int i = 0; i < count; i++) {
         const struct step *s = &steps[i];
         if (p->only_dancers && (s->kind == DRAWN || s->kind == GLOW)) continue;
@@ -117,5 +113,16 @@ void picture_draw(const struct picture *p)
         case DRAWN: s->draw(list, p); break;
         case GLOW: glow_draw(list, s->glow, stage.width, stage.height); break;
         }
+        if (steps == IN_HALL && hall_draw_went_wrong()) return false;
     }
+    return true;
+}
+
+void picture_draw(const struct picture *p)
+{
+    struct picture_size stage = areas_picture(p->areas);
+    ID3D12GraphicsCommandList *list = gpu_begin((struct gpu_size){ p->window.width, p->window.height }, (struct gpu_size){ stage.width, stage.height });
+    if (p->in_hall && draw_steps(list, p, stage, IN_HALL, _countof(IN_HALL))) return;
+    figures_place(p->dancers, p->figures, p->poses, p->dents);
+    draw_steps(list, p, stage, ON_PLAIN_FLOOR, _countof(ON_PLAIN_FLOOR));
 }

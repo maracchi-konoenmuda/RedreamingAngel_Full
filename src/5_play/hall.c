@@ -27,7 +27,39 @@ static struct hall_set set;
 static HANDLE thread;
 static bool was_read;                      /* by the thread, before it ended; if not, why_not says what is wrong */
 
-void hall_start(const struct dance_text *of, const wchar_t *from, struct figure *const (*worn)[OUTFITS_WORN]) { text = of; data = from; figures = worn; }
+static void cannot(void)
+{
+    state = NOT_READ;                      /* once what is missing is there, F8 finds it */
+    wanted = false;
+    to_say = true;
+}
+
+/* All that was taken of it. The next F8 begins from its files. */
+static void let_go(void)
+{
+    gpu_finish();
+    hall_draw_free();
+    hall_set_free(&set);
+    gpu_rays_stop();
+    state = NOT_READ;
+}
+
+/* The window's own pictures come first: they are asked for while the hall may still hold most of the memory. */
+static bool make_way(void)
+{
+    if (state != BEING_TAKEN && state != READY) return false;
+    let_go();
+    if (!wanted) return true;              /* nobody sees it go, and the next F8 reads it again */
+    refuse(why_not, "The graphics card has not enough memory for it in a window of this size. Close other programs that use the card, or make the window smaller, and press F8 again.");
+    cannot();
+    return true;
+}
+
+void hall_start(const struct dance_text *of, const wchar_t *from, struct figure *const (*worn)[OUTFITS_WORN])
+{
+    text = of; data = from; figures = worn;
+    gpu_when_full(make_way);
+}
 
 static unsigned __stdcall read_set(void *nothing)
 {
@@ -35,13 +67,6 @@ static unsigned __stdcall read_set(void *nothing)
     card();                                /* it takes a moment to open */
     was_read = hall_set_read(&set, data, text->big_screen[0] ? text->big_screen : NULL, why_not);
     return 0;
-}
-
-static void cannot(void)
-{
-    state = NOT_READ;                      /* once what is missing is there, F8 finds it */
-    wanted = false;
-    to_say = true;
 }
 
 static void begin(void)
@@ -70,12 +95,19 @@ static void go_on(bool waits)
         CloseHandle(thread);
         thread = NULL;
         if (!was_read) { cannot(); return; }
-        if (!hall_grain_start(why_not)) { hall_set_free(&set); cannot(); return; }
+        if (!hall_grain_start(why_not)) { let_go(); cannot(); return; }
         state = BEING_TAKEN;
     }
     while (state == BEING_TAKEN) {
-        if (hall_draw_take(&set, figures, text->dancer_count)) { state = READY; notice_end(); }
+        const enum hall_taken taken = hall_draw_take(&set, figures, text->dancer_count, why_not);
+        if (taken == HALL_REFUSED) { let_go(); cannot(); return; }
+        if (taken == HALL_ALL_TAKEN) { state = READY; notice_end(); }
         if (!waits) return;
+    }
+    if (state == READY && hall_draw_went_wrong()) {
+        strcpy_s(why_not, sizeof why_not, hall_draw_went_wrong());
+        let_go();
+        cannot();
     }
 }
 
@@ -91,13 +123,25 @@ void hall_pass(struct window_size window, bool waits)
 }
 
 void hall_for_film(bool is) { hall_draw_for_film(is); }
-bool hall_shown(void) { return wanted && state == READY; }
+bool hall_shown(void) { return wanted && state == READY && !hall_draw_went_wrong(); }
+const char *hall_why_not(void) { return state == NOT_READ && why_not[0] ? why_not : state == READY && wanted ? hall_draw_went_wrong() : NULL; }
+
+bool hall_fits(struct window_size window, struct picture_size picture)
+{
+    if (!hall_shown()) return false;
+    gpu_fit((struct gpu_size){ window.width, window.height }, (struct gpu_size){ picture.width, picture.height });
+    if (!hall_shown()) return false;       /* it had to make way */
+    if (hall_draw_fit(picture, why_not)) return true;
+    let_go();
+    cannot();
+    return false;
+}
 
 void hall_write_down(void)
 {
     if (hall_shown()) report_line("view ray-traced stage, %u samples", hall_draw_samples());
     else report_line("view plain floor");
-    if (state == NOT_READ && why_not[0]) report_line("no ray-traced stage: %s", why_not);
+    if (hall_why_not()) report_line("no ray-traced stage: %s", hall_why_not());
 }
 
 void hall_stop(void)

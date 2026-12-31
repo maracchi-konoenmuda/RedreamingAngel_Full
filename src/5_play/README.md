@@ -130,7 +130,7 @@ A concert hall, whose light is traced by rays ([ADR 0012](../../docs/adr/0012-a-
 - **Lamps are asked only where they reach.** The hall is cut into cubes of 2 m. Before its first picture `hall_reach.hlsl` finds out by rays what share each lamp has in the light of each cube, past the set but not past what moves. What the eye itself sees asks all lamps that have a share there: to try only some of them loses the small bright mirror images in the floor. Surfaces that only light others ask one, picked by its share. For the haze each group of 8 by 8 pixels first finds out which cones the eye can look through there, of those lamps that light any of the haze past the set (`find_beams` in `hall_haze.hlsli`). A ray goes on from a dark surface only now and then, and counts for more when it does. A share of 0 is given only where no light can come, so the light stays the same.
 - **Chance is spread evenly** over the samples of a pixel, over the pictures, and over neighbors (`evenly` in `hall.hlsli`): what `light.cu` then brings together lacks nothing and has nothing twice.
 - **The big screen** shows the picture that the word `big-screen` of the dance's text names, in whatever shape it has; without that word, the stage's own pattern.
-- **Trouble** takes nothing with it: `hall.c` says why in the window, and the plain floor goes on. The next F8 tries again.
+- **Trouble** takes nothing with it: `hall.c` says why in the window, and the plain floor goes on. The next F8 tries again, from the files on. So it is with a file that is missing, and also when the card's memory is full: while the hall is taken over, when the window grows while it is shown, or when CUDA cannot do its part in the middle of the dance, whose picture is then drawn anew on the plain floor. What is asked of the card for the hall comes back as NULL then (`gpu_buffer_if_any` and what `gpu_rays.c` makes), `gpu_had_all` says why, and `let_go` in `hall.c` gives back all that was taken so far. Before a picture is begun `hall_fits` makes ready what goes by its size; the window's own pictures come first, and if there is no memory for these the hall makes way. Only without the graphics device itself, which is lost when a driver crashes, does the program stop.
 
 The hall's shaders are compiled by `dxc`, all others by `fxc`; `build.cmd` has a list for each.
 
@@ -210,6 +210,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `size 800 600` | gives the window another size |
 | `card 1.05` | a made-up sound card runs so many times as fast as the clock; at first it is 1 |
 | `card none`, `card real` | there is no sound card; the computer's own plays |
+| `memory 40` | from now on the graphics card gives the ray-traced stage only so many more things, pieces of its memory or turns of CUDA, and then refuses, as if it were full. `memory all` takes that back |
 | `write` | writes down the moment, the camera, the song, speed and repeat, the dancers, the timeline, the rehearsal video, whether the list of keys is shown, whether the markings are, whether the clothes' colors are the cleaned ones, and which stage is seen |
 | `feet` | writes down of each who is driven what she does, where the balls of her feet are, whether each is `planted` or `lifted`, which way she `faces`: 0 degrees is towards the audience, 90 towards its left; and where her `hips` are |
 | `swing` | writes down of each dancer, for each bone that has settings for swinging, how much of her clips leaves it to swing, from 0 to 1, and from where to where on the stage it lies, in metres |
@@ -219,7 +220,7 @@ Each line of a script is a moment in seconds, a word, and what the word needs. M
 | `numbers` | writes down where in the picture the numbers of the stage are, and how large |
 | `record heard` | from now on, every sample that the made-up sound card plays goes into `heard.raw` |
 | `sections` | writes down where the timeline shows each section, what is accepted of it, and its name, whole and as shown |
-| `times` | writes down how long the pictures took since the last `times`, or since the beginning |
+| `times` | writes down how long the pictures took since the last `times`, or since the beginning, and how much of the card's memory the viewer holds |
 | `sheet 255 -2- behind` | shows a row of the reference sheet instead of the stage: how bright the ground is, from 0 to 255; who stands where from left to right, by their numbers in the dance's text, `-` for nobody; and which side of them is seen, `front`, `side` or `behind`. `sheet off` brings the stage back |
 | `picture above` | saves what is shown as `above.bmp` |
 | `film Chorus 1`, `film 45 55` | from now on saves this section, or the song from 45 to 55 s, as a video with its song; [more on it below](#films) |
@@ -265,5 +266,6 @@ For each `times`, `shown.txt` says of the pictures since the one before:
 | `computer` | how long the program worked on a picture, without waiting for the graphics card or for the video's frame, and without handing the picture to Windows |
 | `card` | how long the graphics card worked on it |
 | `part rays` | and how long on a part of it: only of the ray-traced stage, whose parts are `dancers`, `rays`, `grain` and `glow`. `grain` is CUDA's, with the change to it and back |
+| `holds` | how much of the graphics card's memory the viewer has at this moment, CUDA's part with it |
 
-Each but the first gives the average, the longest, and when the longest was, in seconds since the counting began. For 60 pictures a second, `apart` has to stay below 16.7 ms. The debug layer watches meanwhile, so the program itself is rather faster than this. With `card real` a hidden run waits for the clock, and `apart` then says nothing of the work.
+Each but the first and the last gives the average, the longest, and when the longest was, in seconds since the counting began. For 60 pictures a second, `apart` has to stay below 16.7 ms. The debug layer watches meanwhile, so the program itself is rather faster than this. With `card real` a hidden run waits for the clock, and `apart` then says nothing of the work.

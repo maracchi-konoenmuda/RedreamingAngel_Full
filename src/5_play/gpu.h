@@ -4,6 +4,7 @@
  * Test:   tests/5_play/test_start.c */
 #pragma once
 #define COBJMACROS
+#include "reason.h"
 #include <windows.h>
 #include <d3d12.h>
 #include <stdbool.h>
@@ -48,6 +49,17 @@ ID3D12Resource *gpu_buffer(const void *data, size_t size);    /* for what stays 
 
 /* Waits until the card has it. Gives back a number to use it by; textures stay until gpu_stop. packed: 16 bytes for every 4 by 4 pixels. */
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT width, UINT height, UINT mips, bool packed);
+/* A hidden run can have the card refuse, as if its memory were full: it gives so many more things that the ray-traced stage asks for, and then none; below 0 there is no such limit. */
+void gpu_give_only(int things);
+
+/* For what the viewer can do without: NULL if the card does not have it. Then so is all else that is asked for like this, until gpu_had_all: so many things can be asked for one after another, and looked at together. */
+ID3D12Resource *gpu_buffer_if_any(const void *data, size_t size);
+ID3D12Resource *gpu_texture_if_any(const void *data, DXGI_FORMAT format, UINT width, UINT height, UINT mips);    /* the caller's own, 4 bytes for each pixel */
+bool gpu_gives_turn(char why[REASON_ROOM]);               /* before each thing that CUDA is asked for: false only if gpu_give_only says so */
+bool gpu_had_all(char why[REASON_ROOM]);                  /* false: not all of it was to be had, and why. That is told once */
+uint64_t gpu_holds(void);                                 /* bytes of the card's memory that this program has, CUDA's too; 0 if Windows does not say */
+void gpu_when_full(bool (*let_go)(void));                 /* is asked when there is no memory for a picture of the window's size, and no picture is under way: whether it could let something go */
+
 bool gpu_texture_is_there(int texture);                   /* whether so many were made */
 int gpu_texture_set(const int textures[GPU_TEXTURES]);    /* those that are used together; gives back a number to use them by */
 void gpu_use_texture_set(ID3D12GraphicsCommandList *list, int set);
@@ -58,6 +70,7 @@ void gpu_video_change(const uint8_t *frame, size_t row);     /* for what is draw
 
 /* Between the two, parts of the stage draw into the list. The window must have a size, and so must the stage's picture, which goes into the window or a part of it. */
 struct gpu_size { int width, height; };
+void gpu_fit(struct gpu_size window, struct gpu_size stage);    /* makes these pictures, if they have another size so far. gpu_begin does it too */
 ID3D12GraphicsCommandList *gpu_begin(struct gpu_size window, struct gpu_size stage);
 /* What a picture is put together from. Each is empty when a picture begins, the window and the stage in the background's color, and the first step that writes it finds it so. */
 enum gpu_picture {

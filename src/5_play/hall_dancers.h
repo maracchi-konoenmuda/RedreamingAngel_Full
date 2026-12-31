@@ -15,7 +15,7 @@ struct hall_who {                          /* one picture's, as in picture.h */
     const struct dent *const *dents;
 };
 
-/* gpu_rays_start came before. Takes over what no pose changes, of every outfit, so that a change of clothes halts nothing. count: at most HALL_MOST_DANCERS. */
+/* gpu_rays_start came before. Takes over what no pose changes, of every outfit, so that a change of clothes halts nothing. count: at most HALL_MOST_DANCERS. gpu_had_all tells whether the card had room for it. */
 void hall_dancers_take(struct figure *const (*figures)[OUTFITS_WORN], int count);
 void hall_dancers_free(void);              /* no picture may still be using it */
 

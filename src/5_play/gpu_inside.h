@@ -36,6 +36,10 @@ void gpu_hand_over(void);                           /* in the middle of a pictur
 UINT64 gpu_mark(void);                              /* is reached once the card has done all it was given until now */
 
 /* gpu_memory.c */
+bool gpu_gives(void);                               /* one more of the things that gpu_give_only counts */
+void gpu_could_not(HRESULT how, const char *what);  /* gpu_had_all will tell it; but without the device the program stops */
+D3D12_RESOURCE_DESC gpu_about_buffer(UINT64 size, D3D12_RESOURCE_FLAGS flags);
+ID3D12Resource *gpu_resource_if_any(const D3D12_RESOURCE_DESC *about, D3D12_HEAP_TYPE type, D3D12_HEAP_FLAGS flags, D3D12_RESOURCE_STATES state);
 void gpu_memory_start(void);
 void gpu_memory_stop(void);
 void gpu_memory_begin(void);

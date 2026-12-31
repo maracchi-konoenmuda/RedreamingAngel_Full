@@ -146,9 +146,11 @@ static void draw_all(struct window_size window, const struct words *corner)
         return;
     }
     struct writing writing = { window, corner };
+    const struct areas areas = areas_of(window);
+    const bool in_hall = hall_fits(window, areas_picture(areas));
     picture_draw(&(struct picture){
-        .window = window, .areas = areas_of(window), .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses, .dents = dents,
-        .in_hall = hall_shown(), .beat = hall_beat_at(text, song_at()), .with_marks = !controls_bare(), .write = write_over, .with = &writing,
+        .window = window, .areas = areas, .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses, .dents = dents,
+        .in_hall = in_hall, .beat = hall_beat_at(text, song_at()), .with_marks = !controls_bare(), .write = write_over, .with = &writing,
     });
 }
 
@@ -290,7 +292,10 @@ static void run_hidden(HWND window, const wchar_t *folder)
         case SCRIPT_KEYS: keys_write_down(); break;
         case SCRIPT_NUMBERS: if (!hall_shown()) marks_write_down(controls_camera(), window_size_of(window)); break;
         case SCRIPT_SECTIONS: timeline_write_sections(window_size_of(window)); break;
-        case SCRIPT_TIMES: times_write_down(); break;
+        case SCRIPT_TIMES:
+            times_write_down();
+            report_line("holds %.1f MB of the card's memory", (double)gpu_holds() / (1 << 20));
+            break;
         case SCRIPT_SHEET:
             if (!sheet_choose(name, text->dancer_count)) report_stop("\"sheet %s\": it needs \"off\", or how bright the ground is, who stands where and which side is seen, such as \"255 -2- behind\".", name);
             break;
