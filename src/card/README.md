@@ -7,12 +7,13 @@ This is CUDA, NVIDIA's language for its cards ([ADR 0004](../../docs/adr/0004-cu
 
     $env:WITHOUT_CARD = 1; .\build\tools\clear.exe --chest "Intro"; $env:WITHOUT_CARD = $null
 
-Who asks so far: [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once, [`src/9_clean/`](../9_clean/README.md), which looks at every pixel of the clothes, [`src/9_sheet/`](../9_sheet/README.md), which cuts the figures out of what is drawn, and [`src/shared/soft_chest.c`](../shared/README.md), which has a chest give way to arms in all frames of a dance at once.
+Who asks so far: [`src/2_change/`](../2_change/README.md), where all bones are before the first line is carried out, [`src/6_same/`](../6_same/README.md), whether two dances are the same, [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once, [`src/9_clean/`](../9_clean/README.md), which looks at every pixel of the clothes, [`src/9_sheet/`](../9_sheet/README.md), which cuts the figures out of what is drawn, and [`src/shared/soft_chest.c`](../shared/README.md), which has a chest give way to arms in all frames of a dance at once.
 
 ## The files
 
 | File | What it does |
 |---|---|
+| `block.cu` | where all bones of all dancers are in all frames, by one launch; and how far those of two dances are apart |
 | `library.cu` | says whether there is a card, and gives out the table of all questions |
 | `in_body.cu` | which of many places are in somebody's body, and which triangle of her surface each is nearest to |
 | `hair.cu` | pushes long hair off the surfaces that it lies on, in many frames at once |
@@ -31,6 +32,8 @@ And on the side of C, in [`src/shared/`](../shared/README.md):
 | `card_asks.h` | what can be asked, as a table of functions: read by both sides |
 | `card.c` | opens the library, or says why it goes on without |
 | `both_ways.h`, `held_off.h`, `weighed*.h` | what decides, written once for both: read by both sides |
+| `bone.h`, `block_frame.h` | the same for bones: the type `union bone_matrix`, and what is done in each frame of a block |
+| `block.c` | gives the block to the card, or works it out on all cores |
 | `painted.h`, `on_texture.h`, `flaws.h`, `came_back.h` | the same for pictures: what a pixel becomes, which triangles lie on it, what is counted of a tile |
 | `soft_at.h`, `soft_deep.h`, `soft_spread.h`, `soft_behind.h`, `soft_run.h`, `soft_layout.h`, `in_floats.h` | how a soft chest gives way in all frames at once: all that is known of it, the stages, and their order; in floats |
 | `soft_solve.c` | gives the question of such a chest to the card, or answers it on all cores: for the review room and the check |
@@ -43,7 +46,7 @@ What only one step asks has its C side there: [`src/3_swing/by_card.c`](../3_swi
 
 The dance must not depend on whose computer it is made on, so nothing here is "nearly the same":
 
-- **What decides is written once**, in `both_ways.h`, `held_off.h`, `weighed*.h` and the four headers for pictures, in doubles, or in whole numbers. Sums, products, quotients and roots of these are rounded to the nearest double by the card as by the processor (NVIDIA's CUDA Programming Guide, "Mathematical Functions": 0 ULP for `+ - * /` and `sqrt`). `sin`, `atan2` and the like are not: they stay in C.
+- **What decides is written once**, in `both_ways.h`, `bone.h`, `block_frame.h`, `held_off.h`, `weighed*.h` and the four headers for pictures, in doubles, or in whole numbers. Sums, products, quotients and roots of these are rounded to the nearest double by the card as by the processor (NVIDIA's CUDA Programming Guide, "Mathematical Functions": 0 ULP for `+ - * /` and `sqrt`). `sin`, `atan2` and the like are not: they stay in C.
 - **`-fmad=false`** when it is built. Otherwise nvcc puts a product and a sum into one step, which rounds once and not twice, and that is another number.
 - **Of two that are equally near a rule says which counts**, on the card as in C, as the order in which many threads come to them is another one each time: for the arms the first triangle, for hair `is_met_first`.
 - **What goes one after another stays so.** What one point of the hair pushes counts for the next. So all threads look at the same time whether their point has something to push, the first that has pushes, and those behind it look again.

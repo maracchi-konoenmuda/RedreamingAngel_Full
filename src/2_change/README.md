@@ -141,6 +141,10 @@ Tried on Build 1, which has much walking and turning in it, for all three. Up to
 
 `check.exe` compares skating with the dancer's video, at the video's time. So it calls it skating when a changed foot steps at another time than there, or by a step of its own for `mirror` and `take`; look at these.
 
+## Where the bones are
+
+Before the first line is carried out, the bones of the body of all dancers, in both outfits and all frames that are worked on, are worked out by one launch on the graphics card into one block ([`block.h`](../shared/block.h)). `turn` and `place` take from it where a bone is, by `change_was_at`, and say so with `.takes_block`. After a line only its own frames have to catch up, some hundred: these are worked out in C, by the same words, once a line asks for them. All other kinds still ask frame by frame, by `posed_take`. Where the bones are then differs in the sixteenth digit; how they are turned is the same bit by bit.
+
 ## A new kind of change
 
 A file here with one `struct kind` in it, and its name in the list at the top of `kinds.c`. That is all; `kinds.h` says what it is given. Its function only says how she would go if the change were wholly there. Who, which part, how softly, by which share, standing feet, legs, joints, both outfits and the way back are done for it by `lay.c`. What takes long and is the same in all of her outfits goes into `kept`: made for the first one, it is taken again for the others, as `steadied.c` does.

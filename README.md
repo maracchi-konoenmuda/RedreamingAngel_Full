@@ -10,7 +10,7 @@ You need 64-bit Windows 10 or 11, and Visual Studio 2022 or newer (or its Build 
 
 | Command | What it does |
 |---|---|
-| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\tools\separate.exe`, `build\tools\dress.exe`, `build\tools\camera.exe`, `build\tools\read.exe`, `build\tools\poses.exe`, `build\tools\carry.exe`, `build\tools\change.exe`, `build\tools\weigh.exe`, `build\tools\clear.exe`, `build\tools\swing.exe`, `build\tools\join.exe`, `build\tools\check.exe`, `build\tools\flow.exe`, `build\tools\make.exe`, `build\tools\clean.exe`, `build\tools\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
+| `.\build.cmd` | builds `build\RedreamingAngel.exe`, `build\tools\separate.exe`, `build\tools\dress.exe`, `build\tools\camera.exe`, `build\tools\read.exe`, `build\tools\poses.exe`, `build\tools\carry.exe`, `build\tools\change.exe`, `build\tools\weigh.exe`, `build\tools\clear.exe`, `build\tools\swing.exe`, `build\tools\join.exe`, `build\tools\check.exe`, `build\tools\same.exe`, `build\tools\flow.exe`, `build\tools\make.exe`, `build\tools\clean.exe`, `build\tools\sheet.exe`, `build\card.dll` if the CUDA toolkit is there, and the tests |
 | `.\test.cmd` | builds, then runs all tests side by side, and at the end names those that failed |
 | `.\test.cmd test_dance` | builds, then runs that test alone |
 
@@ -224,6 +224,7 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Joining | sections go on into each other, and the three get their faces | [`src/4_join/`](src/4_join/README.md) |
 | Playing | the review room shows the dance, and has a chest give way where a dancer's own arms press into it | [`src/5_play/`](src/5_play/README.md) |
 | Checking | faults of a section are found | [`src/6_check/`](src/6_check/README.md) |
+| Sameness | two made dances are held against each other, bone by bone, with a test at 99.5 % | [`src/6_same/`](src/6_same/README.md) |
 | Flow | the moves of a section are measured, and held against what they are meant to be | [`src/7_flow/`](src/7_flow/README.md) |
 | Making | one command does carrying over to checking, one after the other | [`src/8_make/`](src/8_make/README.md) |
 | Cleaning | stairs, bands and noise go out of the colors of the clothes, where the owner asks for it | [`src/9_clean/`](src/9_clean/README.md) |
