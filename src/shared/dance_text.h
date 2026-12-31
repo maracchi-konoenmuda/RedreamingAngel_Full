@@ -168,7 +168,7 @@ struct dance_text {
 
 /* path: the folder with a dance's code or the_dance.c in it, the record beside a made dance, or a text file (dance_open.c). NULL if something is wrong in it; why then says what, and in which line. What it gives back stays until the program ends. */
 const struct dance_text *dance_text_open(const wchar_t *path, char why[REASON_ROOM]);
-const struct dance_text *dance_text_open_with(const wchar_t *path, const char *more, char why[REASON_ROOM]);    /* and some more lines "change" and "shape", behind all others */
+const struct dance_text *dance_text_open_with(const wchar_t *path, const char *more, char why[REASON_ROOM]);    /* and some more lines "change", "shape" and "code", behind all others */
 
 /* A line that belongs to the moves: false if the word is none of theirs. fault: what is wrong in it, or NULL. */
 bool dance_moves_take(struct dance_text *text, const char *word, const char *said, const char **fault);

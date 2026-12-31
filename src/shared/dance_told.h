@@ -1,9 +1,9 @@
 /* dance_told.h: one thing that a dance in code says of itself, as it goes from the library with that code to the program that reads the dance: a section, a foot, what hangs. Its wishes go by dance_call.h.
  * In:     what a call such as section(...) was given
- * Out:    how that is laid out, and how a program asks for all of it. Both sides are compiled with this file, and FORM_OF_TOLD tells whether it was the same
+ * Out:    how that is laid out; dance_asks.h says how a program asks for all of it. Both sides are compiled with this file, and FORM_OF_TOLD tells whether it was the same
  * Test:   tests/shared/test_whole_dance.c */
 #pragma once
-#include "dance_call.h"
+#include "dance_asks.h"
 #include "dance_choices.h"
 
 /* Behind each: what of struct told it uses. */
@@ -45,10 +45,4 @@ struct told {
     double number[MOST_TOLD_NUMBERS];
     unsigned given;                                                  /* a bit for each number that was said */
 };
-typedef void takes_told(void *to, const struct told *told);
-
-/* What a program hands to the library, and what it gets back beside all that is said. told: NULL if only the form is asked for. */
-struct dance_asks { void *to; takes_told *told; takes_call *call; int form_of_calls, no_room; };    /* no_room: there was none for all that a call was told */
-typedef int whole_dance_says(struct dance_asks *asks);                /* gives out all that the dance says, from top to bottom, and then FORM_OF_TOLD */
-#define WHOLE_DANCE_SAYS "the_whole_dance_says"                        /* what this function is called in the library */
 enum { FORM_OF_TOLD = 1 << 16 | sizeof(struct told) };               /* the first half goes up if something here means another thing than before */

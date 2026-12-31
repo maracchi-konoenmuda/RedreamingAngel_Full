@@ -17,6 +17,17 @@
 #pragma once
 #include "dance_names.h"
 
+/* A shape of a hand may be called OPEN too, among the names of the dance: so what the programs call so has another name here. */
+#undef OPEN
+#undef OKAYISH
+#undef ACCEPTED
+#undef WAY_OUT_OPEN
+#define OPEN IS_OPEN
+#define OKAYISH IS_OKAYISH
+#define ACCEPTED IS_ACCEPTED
+#define WAY_OUT_OPEN IS_WAY_OUT_OPEN
+#include "dance_told.h"
+
 /* ---- The kinds of things. Each is a type of its own, so that none can stand where another belongs ---- */
 
 struct told_frames { int first, last; };
@@ -53,10 +64,10 @@ struct told_number { int is_said; double is; };
 #undef OKAYISH
 #undef ACCEPTED
 #undef WAY_OUT_OPEN
-#define OPEN ((struct told_state){ OPEN })                           /* not accepted yet */
-#define OKAYISH ((struct told_state){ OKAYISH })                     /* good enough for now */
-#define ACCEPTED ((struct told_state){ ACCEPTED })                   /* all of it */
-#define WAY_OUT_OPEN ((struct told_state){ WAY_OUT_OPEN })           /* the game's clip is accepted, its way out into the next section is not */
+#define OPEN ((struct told_state){ IS_OPEN })                        /* not accepted yet */
+#define OKAYISH ((struct told_state){ IS_OKAYISH })                  /* good enough for now */
+#define ACCEPTED ((struct told_state){ IS_ACCEPTED })                /* all of it */
+#define WAY_OUT_OPEN ((struct told_state){ IS_WAY_OUT_OPEN })        /* the game's clip is accepted, its way out into the next section is not */
 
 #undef LEFT_FOOT
 #undef RIGHT_FOOT
