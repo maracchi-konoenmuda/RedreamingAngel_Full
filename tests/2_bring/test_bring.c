@@ -240,12 +240,12 @@ static void it_is_brought(void)
 
 static void a_leg_is_too_short_between(void)
 {
-    aside = 0.3, up = 0.055, way_long = 100;                                 /* in both her legs reach; but not from the one's hips to the other's foot */
+    aside = 0.3, up = 0.04, way_long = 100;                                 /* in both her legs reach; but not from the one's hips to the other's foot */
     write_earlier(ELDREDA);
     check(bring(CLIP " --comes 100 --goes 100" LEAVES OF_WHOLE("Eldreda") " Two", "high") == 0 && !strstr(said, "FALLS SHORT"), "no foot falls short");
     struct result r = carried("high");
     build_body(MADE_UP[ELDREDA].hips);
-    may_jerk = 0.04;                                         /* m a frame; for a step of 36 cm in a third of a second the hips go down and up at once, and a knee that is all but straight goes aside quickly */
+    may_jerk = 0.025;                                        /* m a frame; for a step of 36 cm in a third of a second a knee that is all but straight goes aside quickly */
     check(body_is_sound(&r, ELDREDA), "her hips come down for a leg that is too short");
     check(feet_step(&r, ELDREDA), "and the feet are where they are to be");
     may_jerk = 0.005;
