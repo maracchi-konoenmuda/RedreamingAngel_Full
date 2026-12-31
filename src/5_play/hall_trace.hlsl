@@ -80,12 +80,13 @@ sample_seen light_from(float3 eye, float3 way, bool followed)
     float3 share = 1;
     float metres = 0;
     for (uint bounce = 0; bounce < MOST_BOUNCES; bounce++) {
+        const hall_sight sight = { eye, way, metres };
         float pieces;
-        met m = nearest_and_pieces(eye, way, 0, LONGEST_RAY, SEES_SET | SEES_DARK | SEES_DANCERS | SEES_OUTLINES, pieces);
+        met m = nearest_and_pieces(sight, 0, LONGEST_RAY, SEES_SET | SEES_DARK | SEES_DANCERS | SEES_OUTLINES, pieces);
         if (pieces > 0 && !is_dancer(m)) {    /* a lash that sticks out of her face, or what is laid over her, before the hall: as much haze lies before it as reaches to it */
             float behind;
             met piece;
-            float3 lash = share * with_pieces(EYES | LAID, 0, eye, way, 0, m.metres, metres, behind, piece);
+            float3 lash = share * with_pieces(EYES | LAID, 0, sight, 0, m.metres, behind, piece);
             if (bounce > 0) seen.grainy += lash;
             else if (behind < 1) {
                 float left = left_by_haze(eye, way, pieces);
@@ -108,7 +109,7 @@ sample_seen light_from(float3 eye, float3 way, bool followed)
             return seen;
         }
         if (is_dancer(m)) {    /* she is drawn, and lit by nothing of the hall */
-            float3 hers = share * dancer_seen(m, eye, way, metres, bounce == 0, pieces);
+            float3 hers = share * dancer_seen(m, sight, bounce == 0, pieces);
             if (bounce == 0) { seen.clear = hers; seen.color.w = 1; } else seen.grainy += min(hers, MOST_AT_A_BOUNCE);
             return seen;
         }
