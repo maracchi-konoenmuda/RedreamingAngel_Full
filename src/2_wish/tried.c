@@ -5,12 +5,11 @@
 #include "tried.h"
 #include "dance_call.h"
 #include "dance_folder.h"
+#include "dance_read.h"
 #include "place.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
-
-enum { LINE_ROOM = 512 };                                    /* bytes; as dance_text.c reads them */
 
 /* Two files, as numbers may be looked for behind lines that are tried. */
 static void name_of(bool solves, char to[FILE_ROOM]) { sprintf_s(to, FILE_ROOM, "build/dances/wished/%s_%lu.c", solves ? "sought" : "tried", GetCurrentProcessId()); }
@@ -35,7 +34,7 @@ bool tried_is_code(const char *words)
 /* What the first file with code that the text names includes, named whole, as the small file lies elsewhere. */
 static bool put_names(const wchar_t *text, FILE *to, char *why)
 {
-    char line[LINE_ROOM], file[FILE_ROOM], name[FILE_ROOM];
+    char line[LINE_LONG], file[FILE_ROOM], name[FILE_ROOM];
     wchar_t wide[FILE_ROOM], source[MAX_PATH] = L"", header[MAX_PATH];
     bool any = false;
     enum dance_named named;

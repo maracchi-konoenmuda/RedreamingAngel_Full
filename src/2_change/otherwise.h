@@ -1,14 +1,14 @@
-/* otherwise.h: what a line changes of a dancer: only the bones that go otherwise than before have rows of their own here; all others go on as in the block that holds her whole dance.
+/* otherwise.h: what a wish changes of a dancer: only the bones that go otherwise than before have rows of their own here; all others go on as in the block that holds her whole dance.
  * In:     how she goes, and the bones that a kind of change turns or moves
  * Out:    how she goes with them: poses, and where her bones are in the room in all frames
- * Test:   tests/2_change/test_change.c
+ * Test:   tests/2_change/test_otherwise.c
  *
- * A line changes some ten of her 200 to 300 bones. So it neither copies the others, nor does anybody look through them for what is new. */
+ * A wish changes some ten of her 200 to 300 bones. So it neither copies the others, nor does anybody look through them for what is new. */
 #pragma once
 #include "danced.h"
 
 struct otherwise {
-    const struct danced *was;                /* as the lines above have made it, and followed */
+    const struct danced *was;                /* as the wishes above have made it, and followed */
     struct on_parent **rows;                 /* of each bone: its rows, frame after frame; NULL if it goes as before */
     int count, *bones;                       /* those that have rows, in the order in which they were asked for */
     struct danced goes;                      /* where she is in the room: other_follow. Its rows are those of was */

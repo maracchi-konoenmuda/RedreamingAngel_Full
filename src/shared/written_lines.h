@@ -10,6 +10,7 @@
 #pragma once
 #include "dance_text.h"
 
+enum { WRITTEN_LONG = 4096 };                         /* bytes of such a line, with its end: what a wish said and two long folders go into it */
 enum written_word { WRITES_CHANGED = 1, WRITES_CHANGED_BY = 2, WRITES_MADE = 4, WRITES_CHEST_DONE = 8 };    /* some of them, added up */
 
 /* A line that one of the programs wrote: false if the word is none of theirs. fault: what is wrong in it, or NULL. */

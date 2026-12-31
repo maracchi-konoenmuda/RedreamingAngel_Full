@@ -4,6 +4,7 @@
  * Test:   tests/shared/test_whole_dance.c
  *         What a text may say of it is tested by tests/3_swing/test_hang.c, test_sways.c and test_kept_off.c. */
 #include "dance_fill.h"
+#include "exact.h"
 #include <string.h>
 
 static const double MOST_LONG = 1, MOST_THICK = 0.3;                      /* m; no limb or horn is that long or thick */
@@ -82,14 +83,14 @@ const char *fill_goes_together(struct dance_text *t, const struct goes_together_
 
 const char *fill_turns_at_most(struct dance_text *t, int her, const char *bones, double degrees)
 {
-    static const double DEGREES_ROUND = 180, HALF_ROUND_IS = 3.14159265358979323846;
+    static const double DEGREES_ROUND = 180;          /* half a round */
     struct turns_at_most_text *m = &t->turns_at_most[t->turns_at_most_count];
     if (t->turns_at_most_count == MOST_LOOKED_UP) return TOO_MANY;
     if (!is_one_name(bones) || strlen(bones) >= sizeof m->bones || !(degrees > 0 && degrees <= DEGREES_ROUND))
         return "turns-at-most needs the name of bones, and how many degrees each may turn from how it is drawn to hang, up to 180, as in: turns-at-most *_Hair_01 20";
     strcpy_s(m->bones, sizeof m->bones, bones);
     m->dancer = her;
-    m->most = degrees / DEGREES_ROUND * HALF_ROUND_IS;
+    m->most = degrees / DEGREES_ROUND * HALF_ROUND;
     t->turns_at_most_count++;
     return NULL;
 }
