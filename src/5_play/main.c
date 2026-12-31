@@ -164,7 +164,7 @@ static void write_down(HWND window, double moment)
     const float *target = controls_camera()->target;
     report_line("moment %.4f", moment);
     if (script_in_real_time()) report_line("clock %.4f", times_now());
-    report_line("camera eye %.4f %.4f %.4f target %.4f %.4f %.4f view %.1f", v.eye[0], v.eye[1], v.eye[2],
+    report_line("camera eye %.4f %.4f %.4f target %.4f %.4f %.4f view %.4f", v.eye[0], v.eye[1], v.eye[2],
                 target[0], target[1], target[2], camera_degrees(areas_picture_in(window_size_of(window))));
     wchar_t title[TEXT_ROOM];
     char in_utf8[3 * TEXT_ROOM];    /* a letter of 16 bits takes at most 3 bytes */
