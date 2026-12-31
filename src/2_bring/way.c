@@ -4,8 +4,8 @@
  * Test:   tests/2_bring/test_bring.c
  *
  * Both go on while the one becomes the other, so nothing stops or sets out for it. Hips and turns go over evenly. Each foot goes over by itself, by a step that src/2_change/feet.c
- * puts where the foot is in the air anyway in both movements, if there is such a place; and the leg bends for where the foot is. Between two poses a leg may be too short for
- * that, though it reaches in both: there the hips come down. */
+ * puts where the foot is in the air anyway in both movements, if there is such a place; and the leg bends for where the foot is. The hips are as high as that leaves her knees as they are
+ * between the two. */
 #include "way.h"
 #include "agreed.h"
 #include "even.h"
@@ -65,39 +65,60 @@ static double put_leg(const struct skeleton *s, const struct small_bones *small_
     return lacks;
 }
 
-enum { DOWN = 8 };                                   /* frames in which hips come down for a leg that is too short, and rise again */
+/* How far a hip is from its foot. */
+static double leg_goes(const struct skeleton *s, const struct posed *p, int side, struct vec ankle) { return long_is(minus(p->at[s->is[on_side(THIGH, side)]], ankle)); }
 
-/* By how much a hip is too high for its foot, m; 0 if the leg reaches. */
-static double too_high(const struct skeleton *s, const struct posed *p, int side, struct vec ankle)
+struct hips_down { double comes_down, least; };           /* m, of the hips: by how much they are to come down, and by how much at least so that both legs reach; below 0 if they rise */
+
+/* Two who bounce at other times have their hips in the middle and their feet elsewhere, so that a knee would be straighter than in either. So each leg is to be as long as lies between both movements,
+ * and what the leg asks for that she stands on counts. */
+static struct hips_down legs_ask(const struct skeleton *s, const struct posed poses[2], const struct posed *now, const struct foot_way feet[SIDES], double share, int f)
 {
-    static const double STRAIGHTEST = 0.9995;        /* of a leg's length; a little less than src/shared/bend.c lets it be, so that none is left to fall short */
-    const struct vec down = minus(p->at[s->is[on_side(THIGH, side)]], ankle);
-    const double reach = leg_long(s, side) * STRAIGHTEST;
-    return fmax(down.y - sqrt(fmax(reach * reach - down.x * down.x - down.z * down.z, 0)), 0);
+    static const double AS_LOW = 0.03;               /* m; a foot that is so much higher than the other carries a third as much of her */
+    static const double STRAIGHTEST = 0.9995;        /* of a leg's length; a little less than src/shared/bend.c lets it be, so that none falls short */
+    double low = fmin(feet[LEFT].ankle[f].y, feet[RIGHT].ankle[f].y), sum = 0, all = 0, least = -s->leg;
+    for (int side = 0; side < SIDES; side++) {
+        const struct vec down = minus(now->at[s->is[on_side(THIGH, side)]], feet[side].ankle[f]);
+        double is_long[2], carries = exp((low - feet[side].ankle[f].y) / AS_LOW), aside = down.x * down.x + down.z * down.z;
+        for (int k = 0; k < 2; k++) is_long[k] = leg_goes(s, &poses[k], side, poses[k].at[s->is[on_side(FOOT, side)]]);
+        const double leg = is_long[0] + (is_long[1] - is_long[0]) * share, reach = fmax(leg_long(s, side) * STRAIGHTEST, leg);
+        sum += carries * (down.y - sqrt(fmax(leg * leg - aside, 0)));
+        all += carries;
+        least = fmax(least, down.y - sqrt(fmax(reach * reach - aside, 0)));
+    }
+    return (struct hips_down){ sum / all, least };
 }
 
-/* By how much the hips come down in each frame, m: soon enough before, and so long after, that they never drop at once; and not at all where one of the two movements is wholly there. */
-static double *comes_down(const struct way *w, const struct skeleton *s, const struct moves *goes, const struct foot_way feet[SIDES])
+/* The same over all frames, a little evened, as what she stands on may change within a frame or two. */
+static double *comes_down(const struct way *w, const struct skeleton *s, const struct moves *was, const struct moves *to, const struct moves *goes, const struct foot_way feet[SIDES])
 {
-    double *lacks = room_for(w->count, sizeof *lacks), *wide = room_for(w->count, sizeof *wide), weights[2 * DOWN + 1], all = 0;
-    struct posed p;
-    posed_begin(&p, s);
-    for (int f = 1; f < w->count - 1; f++) {
-        if (w->share[f] == 1) continue;
-        posed_take(&p, goes, f);
-        for (int side = 0; side < SIDES; side++) lacks[f] = fmax(lacks[f], too_high(s, &p, side, feet[side].ankle[f]));
-    }
-    posed_end(&p);
-    for (int k = -DOWN; k <= DOWN; k++) all += weights[k + DOWN] = 1 + cos(HALF_ROUND * k / (DOWN + 1));
-    for (int k = 0; k <= 2 * DOWN; k++) weights[k] /= all;
-    largest_near(lacks, w->count, 2 * DOWN + 1, wide);
-    even_by(wide, w->count, 1, weights, DOWN, true, lacks);
+    enum { EVENED = 3 };                             /* frames to each side */
+    double *asked = room_for(w->count, sizeof *asked), *least = room_for(w->count, sizeof *least), *wide = room_for(w->count, sizeof *wide), *down = room_for(w->count, sizeof *down), weights[2 * EVENED + 1], all = 0;
+    struct posed now, poses[2];
+    posed_begin(&now, s);
+    for (int k = 0; k < 2; k++) posed_begin(&poses[k], s);
     for (int f = 0; f < w->count; f++) {
-        const int first = f <= w->comes ? 0 : w->count - 1 - w->goes, last = f <= w->comes ? w->comes : w->count - 1;    /* of the way that it is on */
-        lacks[f] *= w->share[f] == 1 ? 0 : eased((double)(f - first) / DOWN) * eased((double)(last - f) / DOWN);
+        least[f] = -s->leg;
+        if (w->share[f] == 1 || w->share[f] == 0) continue;
+        posed_take(&now, goes, f);
+        posed_take(&poses[0], was, f);
+        posed_take(&poses[1], to, f);
+        const struct hips_down is = legs_ask(s, poses, &now, feet, w->share[f], f);
+        asked[f] = is.comes_down;
+        least[f] = is.least;
     }
+    for (int k = -EVENED; k <= EVENED; k++) all += weights[k + EVENED] = 1 + cos(HALF_ROUND * k / (EVENED + 1));
+    for (int k = 0; k <= 2 * EVENED; k++) weights[k] /= all;
+    even_by(asked, w->count, 1, weights, EVENED, true, down);
+    largest_near(least, w->count, 2 * EVENED + 1, wide);
+    even_by(wide, w->count, 1, weights, EVENED, true, least);
+    for (int f = 0; f < w->count; f++) down[f] = w->share[f] == 1 || w->share[f] == 0 ? 0 : fmax(down[f], least[f]);
+    posed_end(&now);
+    for (int k = 0; k < 2; k++) posed_end(&poses[k]);
+    free(asked);
+    free(least);
     free(wide);
-    return lacks;
+    return down;
 }
 
 void way_lead(const struct way *w, const struct body *her, const struct small_bones *small_ones, const struct moves *was, const struct moves *to, struct moves *goes, struct way_told told[SIDES])
@@ -118,7 +139,7 @@ void way_lead(const struct way *w, const struct body *her, const struct small_bo
         foot_way_begin(&feet[side], w->count);
         told[side] = (struct way_told){ .steps = foot_goes(&of, &were[side], &would[side], taken, &feet[side]).steps };
     }
-    double *lower = comes_down(w, s, goes, feet);
+    double *lower = comes_down(w, s, was, to, goes, feet);
     posed_begin(&p, s);
     for (int f = 1; f < w->count - 1; f++) {
         if (w->share[f] == 1) continue;              /* there the feet are where the other movement has them */

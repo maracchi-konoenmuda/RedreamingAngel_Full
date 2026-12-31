@@ -17,7 +17,7 @@ It takes about 5 s, nearly all of it to read the files. It stands where otherwis
 | `--begins` | which frame of the timeline the clip's first one is; so its frame `n` is brought into frame `begins + n` |
 | `--of` | a dancer, her file, that of her other outfit, and her movement as it was stored for that clip; `-` for one that there is not. Who is not named stays as she is |
 | `--leave` | bones that stay as they are, by their names, with commas between them and no blank; `*` is any letters, `?` is one |
-| `--comes`, `--goes` | in how many frames it comes and goes, each 4 or more. Half a second was found for Chorus 1: with less a hand or a knee went faster than in either movement |
+| `--comes`, `--goes` | in how many frames it comes and goes, each 4 or more. Half a second was found for Chorus 1: with less a hand or a foot went faster than in either movement |
 
 ## What it takes care of
 
@@ -26,7 +26,8 @@ It takes about 5 s, nearly all of it to read the files. It stands where otherwis
 - **Outside of the frames all stays bit by bit**, and so do all bones that `--leave` names.
 - **What hangs is best brought too**, though it is made anew afterwards: until then arms are cleared of the skirt as it lay for these arms, and not of one that swings to other steps.
 - **At both ends the one movement becomes the other while both go on**, so nothing stops for it. The frames before the first and behind the last do not move. Hips, turns and hands go over evenly.
-- **A foot that stands does not slide.** Each foot goes over by one step of a third of a second at most, best where it is in the air anyway in both. The leg bends for where the foot is, and the small bones round the knee go along; if a leg is too short between the two poses, the hips come down for it, softly. What is missing even then is told: `FALLS SHORT`.
+- **A foot that stands does not slide.** Each foot goes over by one step of a third of a second at most, best where it is in the air anyway in both. The leg bends for where the foot is, and the small bones round the knee go along. What a leg is too short for is told: `FALLS SHORT`.
+- **Knees go as they do between the two.** Two who bounce at other times have their hips in the middle and their feet elsewhere, and a knee would snap straight. So the hips are as high as leaves the leg she stands on as long as lies between both movements, and low enough for both feet to be reached.
 - **What does not fit is refused**, with the reason: bones with other names, or that hang or are built otherwise; a clip that is not there, or that has not all of these frames; something that goes its own way in the other outfit and has no movement of its own in the dance; a movement of other bones; frames that are accepted.
 - **What was done to these frames before is gone**, so the text that comes out has no line `changed`, `made` or `chest-done` about them. Lines `change` stay: they are wishes, and `change.exe` or `make.exe` would lay them on the clip.
 
