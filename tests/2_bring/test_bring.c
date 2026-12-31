@@ -1,5 +1,5 @@
 /* test_bring.c: brings a made-up clip of the earlier project into the dance of three made-up dancers, and holds what comes out against both.
- * In:     build/tools/bring.exe
+ * In:     build/tools/bring.exe, build/tools/into_code.exe
  * Out:    what was wrong; ends with 1 if anything was
  *
  * In the clip they dance the same steps, but ASIDE further to one side, with their elbows further bent, and in Moonlit with an upper arm of its own, as two of the real ones have.
@@ -244,6 +244,25 @@ static void it_is_brought(void)
     free_result(&r);
 }
 
+/* The same dance named by the folder with its code, as nobody has a record of it before the first step. */
+static void from_code(void)
+{
+    system("if exist " HERE_NARROW "\\polka rd /s /q " HERE_NARROW "\\polka");
+    write_text();
+    check(system("\"build\\tools\\into_code.exe --whole --into " HERE_NARROW "\\polka --dance " HERE_NARROW "\\dance.txt >nul 2>&1\"") == 0 && system("\"build\\tools\\into_code.exe --compile " HERE_NARROW "\\polka >nul 2>&1\"") == 0, "the made-up dance becomes code");
+    struct result lined, coded;
+    check(bring(CLIP WAYS LEAVES OF_WHOLE("Eldreda") " Two", "lined") == 0, "she is brought into the text");
+    lined = carried("lined");
+    check(run_on("polka", "", CLIP WAYS LEAVES OF_WHOLE("Eldreda") " Two", "coded") == 0, "and into the code");
+    coded = carried("coded");
+    for (int who = 0; who < THREE; who++) check(same_file(&lined, &coded, who) && same_bytes(lined.movements[who], coded.movements[who]), "both come to the same, bit by bit");
+    struct bytes record = read_bytes("out\\coded", "polka.made");
+    check(record.at && strstr((char *)record.at, "lies-in    out/coded"), "beside it lies the record");
+    free(record.at);
+    free_result(&lined);
+    free_result(&coded);
+}
+
 static void a_leg_is_too_short_between(void)
 {
     aside = 0.3, up = 0.04, way_long = 100;                                 /* in both her legs reach; but not from the one's hips to the other's foot */
@@ -374,6 +393,7 @@ int main(void)
     make_them_move();
     for (int who = 0; who < THREE; who++) { write_earlier(who); write_earlier_movement(who, BONES - ALL); write_earlier_movement(who, BONES - ALL - 1); }
     it_is_brought();
+    from_code();
     a_leg_is_too_short_between();
     the_chest_faces_the_room();
     what_does_not_fit();

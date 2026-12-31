@@ -1,10 +1,11 @@
 /* bring.c: brings frames of a clip that was made elsewhere for the same characters into a dance, in both outfits and in the stored movement, and leads the bodies over at both ends.
  * In:     the name of a section, or frames; a dance's text, and in data/ what it names; for each dancer her file of the earlier project, which holds the clip, that of her other
  *         outfit, and her movement as it was stored for it; how the clip is called, and which frame of the timeline its first one is
- * Out:    in a folder of its own: the dance of each in each outfit, the movement as it is stored, and a dance's text that names them
+ * Out:    in a folder of its own: the dance of each in each outfit, the movement as it is stored, and the dance's record
  * Test:   tests/2_bring/test_bring.c */
 #include "anew.h"
 #include "brought.h"
+#include "dance_folder.h"
 #include "free_frames.h"
 #include "in_the_room.h"
 #include "memory.h"
@@ -175,12 +176,12 @@ static bool are_free(char *why)
     return f > all.of.last || refuse(why, "frame %d is accepted, and stays as it is.", f + all.begins);
 }
 
-/* What was done to these frames before is gone from them, and so from the text. */
+/* What was done to these frames before is gone from them, and so from the record. */
 static bool forget_lines(char *why)
 {
-    wchar_t path[PATH_ROOM];
-    const wchar_t *file = wcsrchr(all.dance, L'\\');
-    swprintf_s(path, PATH_ROOM, L"%s\\%s", all.into, file ? file + 1 : all.dance);
+    wchar_t path[PATH_ROOM], record[MAX_PATH];
+    dance_record_name(all.dance, record);
+    swprintf_s(path, PATH_ROOM, L"%s\\%s", all.into, record);
     return written_put(path, (struct frames){ all.of.first + all.begins, all.of.last + all.begins }, WRITES_MADE, "", why);
 }
 
