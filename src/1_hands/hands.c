@@ -136,7 +136,7 @@ static bool find_hands(char *why)
         if (why[0]) return false;
         for (int side = 0; r && side < SIDES_OF_HER; side++) if (!add_cuts(r, i, side, f, why)) return false;
     }
-    return now.cut_count || refuse(why, "no reading of the bodies has these frames, so nobody knows where the hands are: read them first by build\\read.exe.");
+    return now.cut_count || refuse(why, "no reading of the bodies has these frames, so nobody knows where the hands are: read them first by build\\tools\\read.exe.");
 }
 
 /* ---- What the model says, and what it means ---- */

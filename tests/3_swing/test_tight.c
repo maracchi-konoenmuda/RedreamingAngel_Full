@@ -1,5 +1,5 @@
 /* test_tight.c: a short tight skirt: whether it lies on made-up dancers' thighs as the game's animators had it in clips of theirs, and is lifted off where a thigh goes elsewhere.
- * In:     build/swing.exe, and made-up dancers who have a clip in which they sit down and one in which the skirt alone sways, and who lift one leg or both in the dance
+ * In:     build/tools/swing.exe, and made-up dancers who have a clip in which they sit down and one in which the skirt alone sways, and who lift one leg or both in the dance
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "tight"
 #define EVEN_MORE_BONES FLAPS, BELT = FLAPS + 4,

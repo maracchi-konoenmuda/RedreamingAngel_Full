@@ -1,5 +1,5 @@
 /* test_change_lines.c: the lines "change" of a dance's text: how they name frames, dancers and parts, what is said of a wrong one, and what the other steps do with them.
- * In:     build/change.exe, build/carry.exe and build/clear.exe, and made-up dancers
+ * In:     build/tools/change.exe, build/tools/carry.exe and build/tools/clear.exe, and made-up dancers
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_lines"
 #define MOST_POINTS 128
@@ -77,7 +77,7 @@ static void many_lines(void)
 static int run_program(const char *program, const char *dance, const char *options, const char *into)
 {
     char command[1024];
-    sprintf_s(command, sizeof command, "\"(if exist " HERE_NARROW "\\out\\%s rd /s /q " HERE_NARROW "\\out\\%s) & build\\%s.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", into, into, program, dance, into, options);
+    sprintf_s(command, sizeof command, "\"(if exist " HERE_NARROW "\\out\\%s rd /s /q " HERE_NARROW "\\out\\%s) & build\\tools\\%s.exe --data " HERE_NARROW " --dance " HERE_NARROW "\\%s --into " HERE_NARROW "\\out\\%s %s >" HERE_NARROW "\\said.txt 2>&1\"", into, into, program, dance, into, options);
     int code = system(command);
     FILE *file = fopen(HERE_NARROW "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;

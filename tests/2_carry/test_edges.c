@@ -1,5 +1,5 @@
 /* test_edges.c: where a section that is carried over goes over into the dance around it: feet that stand do not slide there, and it is not done in a fast stretch of a move.
- * In:     build/carry.exe; made-up figures and what is read of made-up dancers
+ * In:     build/tools/carry.exe; made-up figures and what is read of made-up dancers
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #define OWN_FOLDER "edges"
 #include "run_carry.h"

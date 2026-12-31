@@ -1,5 +1,5 @@
 /* test_change_alive.c: has hands take the shape of a clip, and a pose that is held live and be as upright as where she stands, and looks from outside whether they do, and nothing else.
- * In:     build/change.exe, and made-up dancers who have two such clips
+ * In:     build/tools/change.exe, and made-up dancers who have two such clips
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_alive"
 #include "made_up_moves.h"

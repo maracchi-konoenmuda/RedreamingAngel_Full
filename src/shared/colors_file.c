@@ -40,7 +40,7 @@ bool colors_open(const wchar_t *path, const struct texture *of, struct clean_col
     const struct file_colors *head = c->head = take(&r, 1, sizeof *head, "its first numbers");
     bool right = head != NULL;
     if (right && (memcmp(head->name, of->head->name, sizeof head->name) || head->made_from != file_checksum(of->bytes, of->head->size)))
-        right = refuse(why, "it was made from another texture than the one that is worn now; build\\clean.exe makes it anew.");
+        right = refuse(why, "it was made from another texture than the one that is worn now; build\\tools\\clean.exe makes it anew.");
     if (right && (head->wide != of->head->width || head->high != of->head->height || head->sizes != of->head->mips)) right = refuse(why, "it has other sizes than the texture that it is to stand for.");
     if (right) right = (c->colors = take(&r, c->size = colors_size(head->wide, head->high, head->sizes), 1, "its colors")) != NULL;
     if (right && r.left) right = refuse(why, "it goes on after its end.");

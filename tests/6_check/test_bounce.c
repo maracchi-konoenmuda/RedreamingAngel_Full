@@ -1,5 +1,5 @@
 /* test_bounce.c: has made-up dancers go up and down on the beat, and hers more or less with them, and looks at whom the check names.
- * In:     build/check.exe
+ * In:     build/tools/check.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #define FOLDER "build\\tests\\bounce"
 #include "run_check.h"

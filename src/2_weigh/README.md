@@ -3,13 +3,13 @@
 - **In:** the name of a section, or some frames; a dance's text file; from `data/` what it names: the three in both outfits, with their clips, and their dances
 - **Out:** in `data/8_carried_over/<section>, weighed/` the whole dance with these frames put right, the movement as it is stored, and a dance's text that names them
 
-      build\weigh.exe [--measure] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Verse 1"
+      build\tools\weigh.exe [--measure] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Verse 1"
 
 What is read from one camera has nobody in it who weighs anything: a jump is pulled back in the air, a foot leaps from spot to spot, a body hangs behind its feet. This step says what of that is wrong, and puts it right, for all dancers and all frames at once. Its place is after the wishes and before all that is worked out from the body:
 
     carry  ->  change  ->  weigh  ->  clear --chest  ->  swing  ->  clear  ->  join  ->  press
 
-[`build\make.exe`](../8_make/README.md) does all of them by one command. `--measure` only says what is wrong, where and by how much, and writes nothing; it does so for any draft, and for what the game's animators made.
+[`build\tools\make.exe`](../8_make/README.md) does all of them by one command. `--measure` only says what is wrong, where and by how much, and writes nothing; it does so for any draft, and for what the game's animators made.
 
 Why it is done so, and what else was thought of: [ADR 0008](../../docs/adr/0008-every-body-its-weight-in-all-frames-at-once.md).
 

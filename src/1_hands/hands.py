@@ -6,7 +6,7 @@ Test:   tests/test_launcher.sh
 
     <model>/env/Scripts/python.exe hands.py <model> <video> <cuts> <out>
 
-build/hands.exe calls it. Nothing goes out: the model lies on this computer, and a connection to any other is refused.
+build/tools/hands.exe calls it. Nothing goes out: the model lies on this computer, and a connection to any other is refused.
 """
 
 import pathlib

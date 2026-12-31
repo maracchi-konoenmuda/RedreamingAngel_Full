@@ -1,9 +1,9 @@
 # 8_make: a section made anew, by one command
 
-- **In:** the name of a section, or `all`; the dance's text file, and the text of its faces beside it; from `data/` what they name. The programs of all steps, beside this one in `build\`
+- **In:** the name of a section, or `all`; the dance's text file, and the text of its faces beside it; from `data/` what they name. The programs of all steps, beside this one in `build\tools\`
 - **Out:** in `data/8_carried_over/<section>, made anew/` the whole dance with this section made anew, a dance's text by which the review room shows it, and `said.log` with all that the steps said. For `all` the folder is `made anew`
 
-      build\make.exe [--read | --by-reading] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+      build\tools\make.exe [--read | --by-reading] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
 It starts the steps one after another, and gives each what came out of the one before it:
 

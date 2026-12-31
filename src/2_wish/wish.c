@@ -211,7 +211,7 @@ static int call(const wchar_t *name, int count, wchar_t **word)
         enum { LOOKS = 15, BETWEEN_MS = 20 };                /* between two calls it is not there for a moment */
         const DWORD because = GetLastError();
         if (because == ERROR_FILE_NOT_FOUND && gone++ < LOOKS) { Sleep(BETWEEN_MS); continue; }
-        if (because != ERROR_PIPE_BUSY || (!WaitNamedPipeW(name, WAITS) && GetLastError() != ERROR_FILE_NOT_FOUND)) { printf("None is open for this text. Open one: build\\wish.exe --open --dance <the text of the dance that was carried over> --text <your text> <section>\n"); return 1; }
+        if (because != ERROR_PIPE_BUSY || (!WaitNamedPipeW(name, WAITS) && GetLastError() != ERROR_FILE_NOT_FOUND)) { printf("None is open for this text. Open one: build\\tools\\wish.exe --open --dance <the text of the dance that was carried over> --text <your text> <section>\n"); return 1; }
     }
     SetNamedPipeHandleState(pipe, &mode, NULL, NULL);
     const bool answered = WriteFile(pipe, words, (DWORD)(wcslen(words) * sizeof *words), &size, NULL) && ReadFile(pipe, said, sizeof said - 1, &size, NULL) && size > 0;

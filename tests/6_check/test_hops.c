@@ -1,5 +1,5 @@
 /* test_hops.c: has made-up dancers hop on one leg and leap from both, and hers with them or not, and looks at which hop the check names.
- * In:     build/check.exe
+ * In:     build/tools/check.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #define FOLDER "build\\tests\\hops"
 #include "run_check.h"

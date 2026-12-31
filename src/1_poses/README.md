@@ -5,8 +5,8 @@
 
 What a hand means is asked once, with all poses of a section side by side, and not one correction at a time when the dance is already made. It takes two calls and somebody who looks:
 
-    .\build\poses.exe "Build 1" --into "build\pictures\issue-<number>\Build 1"
-    .\build\poses.exe "Build 1" --into "build\pictures\issue-<number>\Build 1" --words "build\pictures\issue-<number>\Build 1\poses.txt"
+    .\build\tools\poses.exe "Build 1" --into "build\pictures\issue-<number>\Build 1"
+    .\build\tools\poses.exe "Build 1" --into "build\pictures\issue-<number>\Build 1" --words "build\pictures\issue-<number>\Build 1\poses.txt"
 
 `--data <folder>`, `--dance <file>` and `--frames <first>-<last>` are as everywhere; from a worktree it needs `--data`. ffmpeg has to be on the `PATH`. A section takes some ten seconds each time.
 

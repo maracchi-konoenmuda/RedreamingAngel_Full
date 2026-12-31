@@ -3,7 +3,7 @@
 - **In:** the name of a section; the dance's text file; and from `data/` the video, the song, what the video's camera sees (`3_measures/camera.json`), where the AI models lie and who is who (`7_read_again/`)
 - **Out:** in `data/7_read_again/<section>/`: how each dancer moves, where that is in doubt, and all of it laid over the video
 
-      build\read.exe [--around <frames>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+      build\tools\read.exe [--around <frames>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
 It reads the section and 60 frames on either side, unless `--around` says otherwise: the motion model goes by what comes before and after, so the edge of a reading is worth less than its middle. From a worktree it needs `--data`, like the viewer. Nothing is seen on the screen, and it leaves most of the computer to others, but it holds some 13 GB of the graphics card.
 
@@ -24,7 +24,7 @@ ffmpeg and the two models are programs of others. `models.py` only starts the mo
 
 ## Does the same come out as before?
 
-    build\read.exe --like <folder of an earlier reading> --from <the second it begins at> --order <its dancers, with commas between them>
+    build\tools\read.exe --like <folder of an earlier reading> --from <the second it begins at> --order <its dancers, with commas between them>
 
 An earlier reading is one of `data/2_readings/` with all three ways. Its files say neither when it begins nor whose outline comes first; [`docs/data-list.md`](../../docs/data-list.md) does. The same frames are read again by the same outlines, and then compared: each way, and the three made one. `compared.txt` has every number, and the program ends with 1 if they are not the same.
 

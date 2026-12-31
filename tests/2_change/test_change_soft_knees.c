@@ -1,5 +1,5 @@
 /* test_change_soft_knees.c: has a dancer hop on every beat, so that her knees stop and start within a frame, and looks from outside whether soft-knees takes that out by a little more bend, and does nothing else.
- * In:     build/change.exe, and made-up dancers whose hips are made to bounce first
+ * In:     build/tools/change.exe, and made-up dancers whose hips are made to bounce first
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_soft_knees"
 #include "made_up_moves.h"

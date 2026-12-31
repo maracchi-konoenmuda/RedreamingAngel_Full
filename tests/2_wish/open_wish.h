@@ -45,14 +45,14 @@ static bool open_it(const char *options)
     HANDLE into = CreateFileA(SAID_AT_OPENING, GENERIC_WRITE, FILE_SHARE_READ, &goes_on, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     STARTUPINFOA how = { .cb = sizeof how, .dwFlags = STARTF_USESTDHANDLES, .hStdOutput = into, .hStdError = into };
     PROCESS_INFORMATION is;
-    sprintf_s(command, sizeof command, "build\\wish.exe --open --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --text " HERE_NARROW "\\work.txt %s Two", options);
+    sprintf_s(command, sizeof command, "build\\tools\\wish.exe --open --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --text " HERE_NARROW "\\work.txt %s Two", options);
     const bool runs = CreateProcessA(NULL, command, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &how, &is);
     CloseHandle(into);
     if (!runs) return false;
     CloseHandle(is.hThread);
     open_one = is.hProcess;
     for (int i = 0; i < 600; i++) {                          /* until it answers, or ends by itself */
-        if (run("build\\wish.exe --text " HERE_NARROW "\\work.txt") == 0) return true;
+        if (run("build\\tools\\wish.exe --text " HERE_NARROW "\\work.txt") == 0) return true;
         if (WaitForSingleObject(open_one, 100) == WAIT_OBJECT_0) return false;
     }
     return false;
@@ -60,7 +60,7 @@ static bool open_it(const char *options)
 static int wish(const char *words)
 {
     char command[1024];
-    sprintf_s(command, sizeof command, "build\\wish.exe --text " HERE_NARROW "\\work.txt %s", words);
+    sprintf_s(command, sizeof command, "build\\tools\\wish.exe --text " HERE_NARROW "\\work.txt %s", words);
     return run(command);
 }
 static void close_it(void)

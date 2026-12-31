@@ -1,5 +1,5 @@
 /* test_poses.c: poses.exe finds where a dancer holds a pose, shows their hands and no others, says what is hidden, and puts beside it what was written.
- * In:     build/poses.exe; three made-up dancers in a made-up video; the test's own program, which stands in for ffmpeg and films a dot at each hand
+ * In:     build/tools/poses.exe; three made-up dancers in a made-up video; the test's own program, which stands in for ffmpeg and films a dot at each hand
  * Out:    ends with 0 if all is as it has to be */
 #define FOLDER "build\\tests\\poses"
 #include "../6_check/run_check.h"
@@ -112,7 +112,7 @@ static void make_the_dance(void)
 static int poses(const char *options)                         /* what it ends with; what it said is in said */
 {
     char command[1024];
-    sprintf_s(command, sizeof command, "\"build\\poses.exe One --dance " FOLDER "\\dance.txt --data " FOLDER " --into " INTO " %s >" FOLDER "\\said.txt 2>&1\"", options);
+    sprintf_s(command, sizeof command, "\"build\\tools\\poses.exe One --dance " FOLDER "\\dance.txt --data " FOLDER " --into " INTO " %s >" FOLDER "\\said.txt 2>&1\"", options);
     const int code = system(command);
     FILE *file = fopen(FOLDER "\\said.txt", "rb");
     said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;

@@ -1,5 +1,5 @@
 /* test_numbers.c: wish.exe finds the numbers of a line by the dancer in the video: those by which that dancer, who is ours with a line of the test's own, really went.
- * In:     build/wish.exe; three made-up dancers, of whom one has a body and a ball in either hand; a reading of the video in which that one goes by lines that wish.exe is not told
+ * In:     build/tools/wish.exe; three made-up dancers, of whom one has a body and a ball in either hand; a reading of the video in which that one goes by lines that wish.exe is not told
  * Out:    ends with 0 if all is as it has to be */
 #define OWN_FOLDER "numbers"
 #define PROGRAM "change"

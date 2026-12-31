@@ -1,5 +1,5 @@
 /* test_hands.c: closes and opens the hands of made-up dancers, quickly and slowly, held still and carried by the arm, and looks at which the check names.
- * In:     build/check.exe
+ * In:     build/tools/check.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #define FOLDER "build\\tests\\hands"
 #include "run_check.h"

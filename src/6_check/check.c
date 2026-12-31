@@ -36,7 +36,7 @@ static int section_called(const struct dance_text *text, const wchar_t *asked)
 
 static int say_sections(const struct dance_text *text)
 {
-    printf("Say which section to look over, by its number or its name, or all of them: build\\check.exe <section>|all [--against <dance text>] [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]\n");
+    printf("Say which section to look over, by its number or its name, or all of them: build\\tools\\check.exe <section>|all [--against <dance text>] [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]\n");
     for (int i = 0; i < text->section_count; i++) printf("%4d  %s\n", i + 1, text->sections[i].name);
     return CANNOT;
 }

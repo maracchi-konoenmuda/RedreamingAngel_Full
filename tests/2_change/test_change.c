@@ -1,5 +1,5 @@
 /* test_change.c: changes a made-up section by lines in the dance's text, and looks from outside whether what was asked for came out, and nothing else.
- * In:     build/change.exe, and made-up dancers who step, turn and swing their arms
+ * In:     build/tools/change.exe, and made-up dancers who step, turn and swing their arms
  * Out:    ends with 1 if anything is wrong */
 #include "made_up_moves.h"
 

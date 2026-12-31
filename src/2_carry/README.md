@@ -3,7 +3,7 @@
 - **In:** the name of a section; the dance's text file from `dances/`; from `data/` what it names: the three in both outfits and their dances, the movement as it is stored and the figure on whose skeleton it is, the video's camera; and what was read of the section by [`src/1_read/`](../1_read/README.md)
 - **Out:** in `data/8_carried_over/<section>/` the whole dance with this section in it, and a dance's text by which the review room shows it
 
-      build\carry.exe [--frames <first>-<last>] [--reading <folder> | --earlier] [--movement <folder>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+      build\tools\carry.exe [--frames <first>-<last>] [--reading <folder> | --earlier] [--movement <folder>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
 It takes about 2 s for a section. At the end it says how to see the result, such as `build\RedreamingAngel.exe --dance "...\data\8_carried_over\Build 1\redreaming-angel.txt"`. `check.exe` takes the same `--dance`.
 
@@ -17,7 +17,7 @@ It takes about 2 s for a section. At the end it says how to see the result, such
 
 A second section goes on top of the first if `--dance` names the text that came out of that one.
 
-All steps up to the check, one after another, are started by [`build\make.exe`](../8_make/README.md).
+All steps up to the check, one after another, are started by [`build\tools\make.exe`](../8_make/README.md).
 
 **Nothing is written over.** A folder that is there already is refused, and the new one gets its name once all of it is written. Outside the section every number of the dance stays as it was, bit by bit. Within it, so does what no reading gives: fingers, eyes, face, hair, skirts and chest.
 

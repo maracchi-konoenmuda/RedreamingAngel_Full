@@ -3,13 +3,13 @@
 - **In:** the name of a section; a dance's text file with lines `change`; from `data/` what it names: the three in both outfits, with their clips, and their dances
 - **Out:** in `data/8_carried_over/<section>, changed/` the whole dance with these changes in it, and a dance's text that says which they are and by which the review room shows it
 
-      build\change.exe [--also-accepted] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+      build\tools\change.exe [--also-accepted] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
 It takes about 2 s for a section. What was changed may put an arm into a skirt, and hair and clothes do not know of it yet. So its place is after carrying over, and all that follows adapts by itself:
 
     carry  ->  change  ->  weigh  ->  clear --chest  ->  swing  ->  clear  ->  join  ->  press
 
-[`build\make.exe`](../8_make/README.md) does all of them by one command.
+[`build\tools\make.exe`](../8_make/README.md) does all of them by one command.
 
 It also works on the dance as it is.
 

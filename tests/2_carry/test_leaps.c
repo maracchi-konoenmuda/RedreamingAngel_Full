@@ -1,5 +1,5 @@
 /* test_leaps.c: whoever is carried over goes over the floor as a body can: evenly while in the air, and without a leap where one foot takes over from the other.
- * In:     build/carry.exe; made-up figures, what is read of made-up dancers, and their outlines
+ * In:     build/tools/carry.exe; made-up figures, what is read of made-up dancers, and their outlines
  * Out:    how many tests passed and failed; ends with 1 if one failed */
 #define OWN_FOLDER "leaps"
 #include "run_carry.h"

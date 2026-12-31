@@ -1,5 +1,5 @@
 /* test_weigh.c: weigh.exe leaves a movement that is sound as it is to the last bit, and puts right what a body cannot do: one fault at a time, in a made-up dance of three.
- * In:     build/weigh.exe; dancers who step, swing their arms and jump, and one thing that is wrong with it
+ * In:     build/tools/weigh.exe; dancers who step, swing their arms and jump, and one thing that is wrong with it
  * Out:    ends with 0 if all is as it has to be */
 #define OWN_FOLDER "weigh"
 #define PROGRAM "weigh"

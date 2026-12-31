@@ -1,5 +1,5 @@
 /* test_change_step.c: has a foot make one single step, and another one stay planted, and looks from outside whether it lifts once, lands once and stands on one spot.
- * In:     build/change.exe, and made-up dancers
+ * In:     build/tools/change.exe, and made-up dancers
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_step"
 #include "made_up_moves.h"

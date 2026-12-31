@@ -1,5 +1,5 @@
 /* test_hair.c: long hair that lies on made-up dancers and on a cape: whether it is kept off both as they are drawn, by what the dance's text says it lies on.
- * In:     build/swing.exe, with build/card.dll if it was built, and made-up dancers with a round body, a cape and three locks, who bend down, whose cape is lifted, who hold their head far to the side, and whose hair sways as in a clip of theirs
+ * In:     build/tools/swing.exe, with build/card.dll if it was built, and made-up dancers with a round body, a cape and three locks, who bend down, whose cape is lifted, who hold their head far to the side, and whose hair sways as in a clip of theirs
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "hair"
 #define MOST_POINTS 1200

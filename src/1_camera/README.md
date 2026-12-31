@@ -3,9 +3,9 @@
 - **In:** the dance's text file, which names the video and the studio's camera; beside that camera's file `room-points.json`, which says where the walls stand; `ffmpeg`
 - **Out:** `<camera>-moves.txt` beside the camera's file: for every fifth picture where the camera was and how it was turned
 
-      build\camera.exe [--data <folder>] [--dance <file>] [--into <file>]
+      build\tools\camera.exe [--data <folder>] [--dance <file>] [--into <file>]
 
-It is done once for a video, and takes some five minutes. Nothing is written over. `build\carry.exe` takes the file from there; without it the camera is taken as still. The first lines of the file say what its numbers are.
+It is done once for a video, and takes some five minutes. Nothing is written over. `build\tools\carry.exe` takes the file from there; without it the camera is taken as still. The first lines of the file say what its numbers are.
 
 ## How it goes
 

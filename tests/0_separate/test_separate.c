@@ -1,5 +1,5 @@
 /* test_separate.c: gives the tool made-up files of the earlier form, and compares what comes out with the made-up files that the viewer's tests use.
- * In:     build/separate.exe
+ * In:     build/tools/separate.exe
  * Out:    what was wrong; ends with 1 if anything was */
 #include "made_up_earlier.h"
 
@@ -51,7 +51,7 @@ static int separate(const char *dance, const wchar_t *into, const char *files)
     static char command[4096];
     char list[1024];
     strcpy_s(list, sizeof list, files);
-    sprintf_s(command, sizeof command, "\"build\\separate.exe --dance %s --into %ls", dance, into);
+    sprintf_s(command, sizeof command, "\"build\\tools\\separate.exe --dance %s --into %ls", dance, into);
     if (keep) sprintf_s(command + strlen(command), sizeof command - strlen(command), " --keep %s", keep);
     char *rest = NULL;
     for (char *file = strtok_s(list, " ", &rest); file; file = strtok_s(NULL, " ", &rest)) {

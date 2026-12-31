@@ -1,5 +1,5 @@
 /* test_dress.c: has a made-up character put on made-up clothes, compares the outfit's file with the one that has to come out, and gives the tool what cannot be right.
- * In:     build/dress.exe
+ * In:     build/tools/dress.exe
  * Out:    what was wrong; ends with 1 if anything was
  *
  * Her parts are hair, body, cloak and face. The clothes take the place of the body, and the cloak goes: so the face has another number then, which its shape has to name. */
@@ -257,7 +257,7 @@ static int dress(const char *text)     /* NULL: there is no such file */
     char command[1024];
     write_file(HERE, TEXT_FILE, text, text ? strlen(text) : 0);
     if (!text) DeleteFileW(L"build\\tests\\dress\\dusk.clothes");
-    sprintf_s(command, sizeof command, "\"build\\dress.exe --data %s build\\tests\\dress\\dusk.clothes >build\\tests\\dress\\said.txt 2>&1\"", data);
+    sprintf_s(command, sizeof command, "\"build\\tools\\dress.exe --data %s build\\tests\\dress\\dusk.clothes >build\\tests\\dress\\said.txt 2>&1\"", data);
     const int code = system(command);
     said[read_file(L"said.txt", (uint8_t *)said, sizeof said - 1)] = 0;
     return code;

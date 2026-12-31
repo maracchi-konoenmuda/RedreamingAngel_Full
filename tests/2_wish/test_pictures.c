@@ -1,5 +1,5 @@
 /* test_pictures.c: the sheet of pictures shows each frame of the video that is asked for, and ours beside it where the same camera sees her.
- * In:     build/wish.exe; three made-up dancers with a ball in their left hands; the test's own program, which stands in for ffmpeg and films a dot
+ * In:     build/tools/wish.exe; three made-up dancers with a ball in their left hands; the test's own program, which stands in for ffmpeg and films a dot
  * Out:    ends with 0 if all is as it has to be */
 #define OWN_FOLDER "pictures"
 #define PROGRAM "change"

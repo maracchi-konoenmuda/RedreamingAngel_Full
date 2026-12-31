@@ -1,5 +1,5 @@
 /* test_change_fingers.c: has fingers and a thumb bend by so many degrees, by numbers and by the name of a shape, and looks from outside whether they do, and nothing else.
- * In:     build/change.exe, and made-up dancers who have a thumb on the left hand too
+ * In:     build/tools/change.exe, and made-up dancers who have a thumb on the left hand too
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_fingers"
 #define MORE_BONES THUMB, THUMB1,

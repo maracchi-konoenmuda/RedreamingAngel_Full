@@ -1,5 +1,5 @@
 /* test_kept_off.c: has an arm sweep through a made-up dancer's hair, and looks from outside whether the hair gives way to it, softly, and whether locks side by side go as one.
- * In:     build/swing.exe, made-up dancers with a second tail beside the first, and the lines kept-off, goes-together and turns-at-most
+ * In:     build/tools/swing.exe, made-up dancers with a second tail beside the first, and the lines kept-off, goes-together and turns-at-most
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "kept"
 #define EVEN_MORE_BONES SMALL_TAIL,
