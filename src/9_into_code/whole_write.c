@@ -19,14 +19,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { MOST_NAMES = MOST_SECTIONS + MOST_MOVES, IN_CODE = 2 * CHANGE_ROOM + 8, MOST_STRETCHES = 64, FILE_OF_CODE = 1 << 20 };    /* letters: each may need a \ before it, and quotes; bytes, far more than a stretch has */
+enum { NAME_LONG = MOVE_ROOM + 16, MOST_NAMES = MOST_SECTIONS + MOST_MOVES, IN_CODE = 2 * CHANGE_ROOM + 8, MOST_STRETCHES = 64, FILE_OF_CODE = 1 << 20 };    /* letters: each may need a \ before it, and quotes; bytes, far more than a stretch has */
 static const char INDENT[] = "    ";
 
 struct writing {
     const struct dance_text *t;
     char *header;                                            /* the names that the wishes go by already, or "" */
     struct bytes names, master, waiting, still;              /* waiting: comments and empty lines whose place the next line tells; still: wishes that are no code yet */
-    char (*is)[TEXT_ROOM];                                    /* what each section, and behind them each move, is called in the code */
+    char (*is)[NAME_LONG];                                    /* what each section, and behind them each move, is called in the code */
     char last_said[TEXT_ROOM];                               /* the dancer whose lines these are */
     int still_count, section, move, stretch_count;           /* section, move: how many were written */
     char stretches[MOST_STRETCHES][FILE_ROOM];               /* the files with wishes */
@@ -43,7 +43,7 @@ static const char *const TAKEN[] = {
 };
 
 /* Large letters, up to the first comma if there is one: "Right knee up, open palm out" is RIGHT_KNEE_UP. */
-static void short_name(const char *name, bool whole, char to[TEXT_ROOM])
+static void short_name(const char *name, bool whole, char to[NAME_LONG])
 {
     size_t n = 0;
     if (isdigit((unsigned char)*name)) to[n++] = '_';
@@ -75,11 +75,11 @@ static void give_name(struct writing *w, int nth, const char *name)
 {
     char *to = w->is[nth], whole[CALL_ROOM];
     name_in_code(name, whole);
-    if (nth >= w->t->section_count && is_in_header(w, whole) && strlen(whole) < TEXT_ROOM) { strcpy_s(to, TEXT_ROOM, whole); return; }
+    if (nth >= w->t->section_count && is_in_header(w, whole) && strlen(whole) < NAME_LONG) { strcpy_s(to, NAME_LONG, whole); return; }
     short_name(name, false, to);
     if (is_taken(w, to, nth)) short_name(name, true, to);
     const size_t length = strlen(to);
-    for (int k = 2; is_taken(w, to, nth); k++) sprintf_s(to + length, TEXT_ROOM - length, "_%d", k);
+    for (int k = 2; is_taken(w, to, nth); k++) sprintf_s(to + length, NAME_LONG - length, "_%d", k);
 }
 
 /* ---- Words and numbers ---- */
@@ -437,7 +437,7 @@ static char *read_header(const wchar_t *text)
 
 bool whole_write(const wchar_t *text, const wchar_t *into, char why[REASON_ROOM])
 {
-    static char names[MOST_NAMES][TEXT_ROOM];
+    static char names[MOST_NAMES][NAME_LONG];
     char because[REASON_ROOM], line[LINE_LONG], copy[LINE_LONG], *word, *said;
     enum dance_named named;
     wchar_t code[MAX_PATH], folder[MOST_PATH];
