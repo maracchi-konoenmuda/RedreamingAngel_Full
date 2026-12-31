@@ -3600,17 +3600,18 @@ change     3178-3234  Dracaene   left-arm   through 20_chorus_1/tables/crossing-
 change     3174-3260  Dracaene   right-arm  through 20_chorus_1/tables/crossing-Dracaene-right.txt comes 6 goes 7
 change     3178-3234  Lindverne  left-arm   through 20_chorus_1/tables/crossing-Lindverne-left.txt comes 6 goes 7
 change     3174-3250  Lindverne  right-arm  through 20_chorus_1/tables/crossing-Lindverne-right.txt comes 6 goes 7
-# One arm lies on the head and does not arch over it. The elbow is 7 cm before the hips by the depth maps at 3230 and was 16, so the arm does not go to the front as well.
-change     3210-3262  Eldreda    right-arm  place down 0.06 comes 14 goes 14
+# One arm lies on the head and does not arch over it. The elbow is 7 cm before the hips by the depth maps at 3230 and was 16, so the arm goes to the front by 4 cm only and not by 8; with none at all her hand went through her brow at 3245 to 3248.
+change     3210-3262  Eldreda    right-arm  place down 0.06 front 0.04 comes 14 goes 14
 change     3212-3246  Eldreda    right-arm  place down 0.05 comes 12 goes 12
 # Meanwhile the left arm is stretched forward, as the maps have it, and not out to the side only; Lindverne's palm looks along it.
 change     3216-3248  Lindverne  left-hand  palm right+right+front fingers up+right comes 11 goes 11
 change     3226-3264  Eldreda    left-arm   place front 0.14 comes 14 goes 14
 change     3250-3294  Eldreda    left-arm   place front 0.08 comes 14 goes 14
 change     3258-3300  Dracaene   left-arm   place front 0.16 comes 14 goes 14
-# Fists that are shut. Eldreda's right elbow is 28 cm before the hips by the depth maps at 3302 to 3310, 19 at the most, and was 11.
+# Fists that are shut. Eldreda's right elbow is 28 cm before the hips by the depth maps at 3302 to 3310, 19 at the most, and was 11: her whole arm turns, as the fist alone would open the elbow by 25 degrees.
 change     3285-3318  Eldreda,Dracaene hands fingers fist37 comes 12 goes 13
-change     3282-3316  Eldreda    right-arm  place right 0.02 down 0.04 front 0.12 comes 12 goes 12
+change     3282-3316  Eldreda    right-arm  place right 0.02 down 0.04 front 0.03 comes 12 goes 12
+change     3282-3318  Eldreda    right-arm  turn -12 left comes 13 goes 13
 # Lindverne shows her low palms, and Dracaene's hop is one.
 change     3302-3349  Lindverne  right-hand palm front fingers down+down+left comes 13 goes 16
 change     3302-3349  Lindverne  right-arm  place left 0.06 front 0.08 comes 13 goes 16
@@ -3644,12 +3645,12 @@ change     4108-4188  Lindverne  hips       place back 0.04 comes 16 goes 16
 change     4290-4316  Lindverne  left-leg   place front 0.09 comes 10 goes 8
 # Dracaene's hips over her feet: her ankles are 7 to 14 cm nearer to the front by the maps at 3340 to 3400.
 change     3326-3416  Dracaene   hips       place back 0.075 comes 16 goes 16
-# Eldreda's feet: the right ankle 9 cm before her hips at 3092 and not 25, 10 before at 3320 and not 8 behind, 0 at 3536 and not 13 behind, 10 before at 3750 and not 30, 8 before at 4168 and not 7 behind.
+# Eldreda's feet: the right ankle 9 cm before her hips at 3092 and not 25, 10 before at 3320 and not 8 behind (two thirds of the way: with all of it, and gone within the hop at 3344, her knees jerked), 0 at 3536 and not 13 behind, 10 before at 3750 and not 30, 8 before at 4168 and not 7 behind.
 # At 4312 to 4328 the left one is 4 before and not 9 behind.
 change     3046-3142  Eldreda    hips       place front 0.07 comes 16 goes 16
 change     3104-3142  Eldreda    right-leg  turn 14 up comes 10 goes 10
 change     3098-3142  Eldreda    body       place right 0.04 comes 14 goes 14
-change     3290-3344  Eldreda    right-leg  place front 0.12 comes 16 goes 14
+change     3290-3360  Eldreda    right-leg  place front 0.08 comes 16 goes 18
 change     3514-3554  Eldreda    right-leg  place front 0.10 comes 12 goes 12
 change     3718-3780  Eldreda    right-leg  place back 0.15 comes 20 goes 20
 change     4146-4182  Eldreda    right-leg  place front 0.10 comes 12 goes 12
@@ -3713,38 +3714,53 @@ change     3668-3770  all        left-hand  fingers waist33 comes 24 goes 22
 # ---- end of bars 41 to 44 once more ----
 # ---- Chorus 1 with the depth and facing maps trusted fully (#28), frames 2961 to 4437: arms ----
 # How far the wrists are before the hips, by the maps and as ours were. Where the maps say more than an arm is long, the arm is stretched as far as it goes.
+# Mostly the whole arm turns at the shoulder: pulled by the hand alone, elbows stood straight, or bent by up to 45 degrees, where the dancers' go otherwise, and let go within 3 frames (Lindverne 4177 to 4181, Dracaene 4202, Eldreda 4208).
 # Arms raised at 4072 to 4188: Lindverne's left wrist 68 cm at 4090 (hers is 44 at the most), 42 at 4118 and 26 at 4140, was 37, 22 and 5; her right one 83 at 4094 (49 to 55 at the most), was 46.
-change     4072-4188  Lindverne  left-arm   place front 0.13 comes 14 goes 12
+change     4076-4186  Lindverne  left-arm   turn 15 left comes 22 goes 16
+change     4066-4116  Lindverne  left-arm   turn 10 up comes 14 goes 22
 change     4072-4132  Lindverne  right-arm  place front 0.20 comes 14 goes 22
 change     4068-4102  Lindverne  right-arm  place down 0.11 comes 9 goes 12
 # Eldreda in the same pose: 20 left and 31 right at 4136 to 4140, was 5 and 19. At 4154 to 4172 her right wrist is 5 before, was 12.
 change     4120-4158  Eldreda    left-arm   place front 0.14 comes 12 goes 12
 change     4120-4154  Eldreda    right-arm  place front 0.12 comes 11 goes 11
-change     4146-4184  Eldreda    right-arm  place back 0.11 comes 11 goes 12
+change     4146-4184  Eldreda    right-arm  turn -10 left comes 11 goes 14
 # Dracaene's left arm reaches aside and forward at 4010 to 4030 and not back: elbow 3 before, wrist 18 before, were 18 and 11 behind. At 4186 to 4204 her left wrist is 30 before, was 12.
-change     3998-4036  Dracaene   left-arm   place front 0.18 comes 13 goes 12
-change     4172-4220  Dracaene   left-arm   place front 0.09 comes 14 goes 14
+change     3998-4038  Dracaene   left-arm   turn 28 up comes 13 goes 14
+change     4172-4220  Dracaene   left-arm   turn 20 up comes 14 goes 14
 # Eldreda's right arm out to her side at 4210 to 4218: 40 before, was 16 (33 at the most).
-change     4200-4228  Eldreda    right-arm  place front 0.17 comes 9 goes 9
+change     4197-4231  Eldreda    right-arm  turn -24 up comes 11 goes 11
 # Lindverne's right wrist in the fast arms: 25 to 37 before at 3774 to 3850, was 16 to 24: the whole arm turns forward, so that the elbow stays as bent as it was. At 3864 to 3874: 46 to 52, was 23 to 42.
 change     3772-3866  Lindverne  right-arm  turn 16 up comes 14 goes 14
-change     3858-3890  Lindverne  right-arm  place front 0.13 comes 10 goes 10
+change     3856-3892  Lindverne  right-arm  turn 18 left comes 11 goes 11
 # Dracaene's right wrist beside them: 23 before at 3832 to 3852, was 10. Eldreda's: 17 to 26 before at 3920 to 3934, was 4 to 14.
-change     3818-3866  Dracaene   right-arm  place front 0.10 comes 14 goes 14
-change     3912-3940  Eldreda    right-arm  place front 0.12 comes 10 goes 9
+change     3818-3866  Dracaene   right-arm  turn 20 up comes 14 goes 14
+change     3908-3942  Eldreda    right-arm  turn -15 up comes 11 goes 11
 # Lindverne's left wrist: 33 before at 4024 to 4038, was 20. Her left elbow 14 before at 3242 to 3250, was up to 10 behind. Eldreda's left elbow 3 behind at 4004 to 4012, was 18.
-change     4010-4052  Lindverne  left-arm   place front 0.12 comes 13 goes 13
-change     3236-3256  Lindverne  left-arm   place front 0.13 comes 6 goes 6
-change     3992-4024  Eldreda    left-arm   place front 0.11 comes 10 goes 10
+change     4006-4044  Lindverne  left-arm   turn 15 up comes 14 goes 18
+change     3238-3266  Lindverne  left-arm   turn 15 up comes 9 goes 12
+change     3990-4026  Eldreda    left-arm   turn 12 up comes 12 goes 12
+change     3990-4026  Eldreda    left-arm   turn -10 left comes 12 goes 12
 # Eldreda leans back at 3642 to 3660, and her right arm goes on pointing where it did.
 change     3624-3668  Eldreda    right-arm  turn 14 left comes 16 goes 16
 change     3624-3668  Eldreda    right-arm  turn 12 up comes 16 goes 16
 # Eldreda's left wrist on its way to the waist: 14 before at 3634, was 6 behind. Dracaene's left elbow 11 behind at 3594 to 3608, was 23.
-change     3604-3650  Eldreda    left-arm   place front 0.13 right 0.05 comes 16 goes 14
-change     3580-3622  Dracaene   left-arm   place front 0.09 comes 12 goes 12
-# Eldreda's right wrist: 13 before at 3430 to 3440, was 20. In the L at 3702 to 3716: 80 by the maps, 57 at the most, was 51.
-change     3416-3454  Eldreda    right-arm  place back 0.14 comes 12 goes 12
+change     3610-3652  Eldreda    left-arm   turn 9 up comes 16 goes 16
+change     3610-3652  Eldreda    left-arm   turn -14 left comes 16 goes 16
+change     3580-3622  Dracaene   left-arm   turn 17 up comes 12 goes 12
+# Eldreda's right wrist: 13 before at 3430 to 3440, was 20; the raised arm stays straight, as her dancer's. In the L at 3702 to 3716: 80 by the maps, 57 at the most, was 51.
+change     3414-3456  Eldreda    right-arm  turn -10 left comes 13 goes 13
 change     3698-3732  Eldreda    right-arm  place front 0.08 comes 7 goes 11
+
+# ---- Seen by a second pair of eyes, on every second frame of the section (#28, 31 December 2026) ----
+# Lindverne's right hand went through her right horn at 3959 to 3976, and her forearm along it at 3163 to 3167: the whole arm passes before it, and beside it.
+change     3948-3986  Lindverne  right-arm  turn 10 left comes 11 goes 11
+change     3148-3180  Lindverne  right-arm  turn -5 front comes 12 goes 12
+# Her left arm hung bent by 45 to 65 degrees at 3962 to 3982, where her dancer's is stretched out to the side, 7 to 15.
+change     3950-3994  Lindverne  left-arm   place left 0.05 down 0.09 comes 16 goes 16
+# Where the wrists cross for the second time (3939 to 3952) the right hand of Eldreda and of Dracaene went through the left one: the left arm lies a little lower and Eldreda's right one a little higher.
+change     3926-3964  Eldreda    left-arm   turn 8 left comes 12 goes 13
+change     3926-3960  Eldreda    right-arm  turn -7 left comes 12 goes 10
+change     3926-3960  Dracaene   left-arm   turn 14 left comes 12 goes 12
 
 # Chorus 2, bars 93 to 103, goes like bars 37 to 47: the choreography is the same, and chorus 1 was read more surely. Only its last bar goes another way.
 # `take` copies what stands at chorus 1 in the dance that make.exe is given. So make chorus 1 first, and chorus 2 in a second run on top of it: then what
