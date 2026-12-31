@@ -229,13 +229,13 @@ The work flows from the rehearsal video to the stage. The folder of each step in
 | Making | one command does carrying over to checking, one after the other | [`src/8_make/`](src/8_make/README.md) |
 | Cleaning | stairs, bands and noise go out of the colors of the clothes, where the owner asks for it | [`src/9_clean/`](src/9_clean/README.md) |
 | Sheet | the three are drawn on a reference sheet in layers | [`src/9_sheet/`](src/9_sheet/README.md) |
-| Into code | lines of the dance's text are written as code, a trial | [`src/9_into_code/`](src/9_into_code/README.md) |
+| Into code | a dance that is a text is written as code, all of it or some of its lines | [`src/9_into_code/`](src/9_into_code/README.md) |
 
 | Also | |
 |---|---|
-| [`src/shared/`](src/shared/README.md) | what more than one step needs: reading a dance's text, the files of a character and of her dance, what was read of the video, and her pose |
+| [`src/shared/`](src/shared/README.md) | what more than one step needs: opening a dance, the files of a character and of her dance, what was read of the video, and her pose |
 | [`src/card/`](src/card/README.md) | what is asked of the graphics card, in CUDA |
-| [`dances/`](dances/) | one text file for each dance, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces`, one with what is mended in its clothes, `.look`, and one with the words of the reference sheet, `.sheet`; and one for each outfit made of other clothes, `.clothes` |
+| [`dances/`](dances/README.md) | each dance, as a folder with code or still as one text file, with its sections, what is accepted, and what its moves are meant to be; and beside it one with its faces, `.faces`, one with what is mended in its clothes, `.look`, and one with the words of the reference sheet, `.sheet`; and one for each outfit made of other clothes, `.clothes` |
 | [`tests/`](tests/) | the tests, in folders named like those of `src/` |
 | [`GLOSSARY.md`](GLOSSARY.md) | the words for making and judging the dance |
 | [`docs/adr/`](docs/adr/) | decisions, and why they were made |

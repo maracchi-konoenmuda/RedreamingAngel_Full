@@ -3,6 +3,8 @@
 - **In:** nothing
 - **Out:** for each dance a folder with its code, which the programs read as a small library
 
+ReDreaming Angel still is a text, `redreaming-angel.txt`, until all its wishes are code. Then `build\tools\into_code.exe --whole` makes this folder of it ([`src/9_into_code/`](../src/9_into_code/README.md)).
+
 ## Where a dance's files lie
 
     dances/<name>/the_dance.c        all that the dance is, from top to bottom: song, sections, moves, dancers, what swings; it calls the files of its wishes in their order

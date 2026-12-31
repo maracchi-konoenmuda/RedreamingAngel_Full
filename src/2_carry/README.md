@@ -27,7 +27,7 @@ All steps up to the check, one after another, are started by [`build\tools\make.
 |---|---|
 | `<dancer>.motion` | the movement on the skeleton that it is stored on; `movement.h` says how it is laid out |
 | `<dancer>.dance`, `<dancer>.Moonlit.dance` | the same on each one's own bones, for either outfit |
-| the dance's text | as it was, but for the lines `movement`, `dance` and `outfit-dance`, which name these |
+| the dance's record, `<name>.made`, with its code beside it; for a dance that is a text, that text | as it was, but for where the movement and the dances lie, which are these |
 
 ## The steps
 

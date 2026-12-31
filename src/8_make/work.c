@@ -5,6 +5,7 @@
  * Test:   tests/8_make/test_make.c */
 #include "work.h"
 #include "bytes.h"
+#include "dance_folder.h"
 #include "in_memory.h"
 #include "memory.h"
 #include "run.h"
@@ -63,8 +64,7 @@ bool work_begin(struct work *w, const wchar_t *data, const wchar_t *dance, const
     if (!result_path(into, w->into, why)) return false;
     wcscpy_s(w->data, _countof(w->data), data);
     wcscpy_s(w->dance, PATH_ROOM, dance);
-    const wchar_t *file = wcsrchr(dance, L'\\');
-    wcscpy_s(w->file, _countof(w->file), file ? file + 1 : dance);
+    dance_record_name(dance, w->file);
     GetModuleFileNameW(NULL, w->programs, _countof(w->programs));
     *wcsrchr(w->programs, L'\\') = 0;
     if (!is_free_folder(w->into, why)) return false;

@@ -1,6 +1,6 @@
 # shared: what more than one step needs
 
-- **In:** the files of a character, of her other outfit and of her dance, and a moment; a dance's text file; what was read of the rehearsal video
+- **In:** the files of a character, of her other outfit and of her dance, and a moment; a dance, as code or as a text; what was read of the rehearsal video
 - **Out:** what is in them, or in plain words why they cannot be used; her pose at that moment, and its section, bar and beat
 
 Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
@@ -17,15 +17,25 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `rest.c` | finds its way through what follows the clips: what is stored for swinging, looking and driving |
 | `cloths.c` | checks what is stored for swinging |
 | `reason.c` | says in plain words why a file cannot be used |
-| `dance_text.c` | reads a dance's text file, and says what is wrong in it |
+| `dance_open.c` | **opens a dance, whichever way `--dance` names it**: by the folder with its code, by the record beside a made dance, or by a text |
+| `dance_text.h` | the one structure that holds all that a dance says, and by which every program goes |
+| `dance_fill.c`, `dance_fill_moves.c`, `dance_fill_hangs.c` | put one thing after another into that structure, and refuse what cannot be, whether it came from code or from a text |
+| `dance_told.c`, `dance_told.h` | takes what a dance in code says of itself from its library; how one thing is laid out on its way |
+| `dance_master.h` | the words in which `the_dance.c` says all but the wishes: `section(...)`, `foot(...)`, `hangs(...)`. Only that file includes it |
+| `dance_names.h` | the types of the names in a dance's `names.h`, and `WISHES(...)`, with which each file of wishes in its folder begins |
+| `dance_choices.h` | the few things of which a dance chooses one, such as how far a section is accepted; for the programs and for the dance's code |
+| `dance_folder.c` | where the code of a dance and its library lie, and what goes along beside a made dance |
+| `dance_record.c` | the record beside a made dance: where its dances lie, and what was done to them. The programs write it, and read it back |
+| `dance_compile.c` | compiles a dance's code without `build.cmd`, by what that wrote into `build\obj\code.txt` |
+| `dance_text.c` | reads a dance that is a text, line by line; also the wishes that are no code yet |
 | `dance_changes.c` | reads which changes that text asks for, and which shapes of a hand it names; what kinds there are only [`src/2_change/`](../2_change/README.md) knows |
-| `dance_code.c` | takes the changes that stand in code into the text, where a line `code` names their file, and finds the library that was made of it |
+| `dance_code.c` | opens the library of a dance or of one stretch, and takes the changes that stand in it, as if they were lines of a text |
 | `dance_words.h` | the words in which such code is written: `turn(...)`, `place(...)` and what they are told. Only the files in `dances/` include it |
 | `dance_call.h` | a call as it goes from that library to the program: both sides are compiled with it |
-| `dance_hangs.c` | the lines of a dance's text that say what hangs on a dancer, how softly, and when it sways as in a clip |
-| `dance_moves.c` | reads what that text says of the moves: from which key pose to which, by which lead, and what the key pose tells |
-| `dance_count.c` | tells section, bar, beat and frame of a moment |
-| `place.c` | where the project's folders and the dance's text file lie, wherever a program is started from |
+| `dance_hangs.c` | takes the lines of a text apart that say what hangs on a dancer, how softly, and when it sways as in a clip |
+| `dance_moves.c` | takes the lines of a text apart that say what the moves are: from which key pose to which, by which lead, and what the key pose tells |
+| `dance_count.c` | tells section, bar, beat and frame of a moment; finds a section by its number or name |
+| `place.c` | where the project's folders and the one dance in `dances/` lie, wherever a program is started from |
 | `pose.c`, `space.h` | where a character's bones are at a moment of a clip or a dance |
 | `bone_name.c` | what a bone is called whoever has it |
 | `earlier_form.h` | how a clip begins in a character's file of the earlier project |
@@ -50,13 +60,13 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `touch.h` | where the middle of a palm is, when a hand is where a line `reach` has it, and which way is out there |
 | `skeleton.c` | anybody's bones in doubles, by names that are the same for everybody |
 | `exact.h` | places and turns in doubles |
-| `keep.c` | writes a dance with a section that goes otherwise, and a dance's text that names it; the text of its faces goes along |
-| `result.c` | which frames are asked for, the folder of its own that a result goes into, and the texts beside the dance's own |
+| `keep.c` | writes a dance with a section that goes otherwise, and what lies beside it and names it: its record, or for a text that text; its faces go along |
+| `result.c` | which frames are asked for, the folder of its own that a result goes into, and the files beside the dance's own |
 | `anew.c` | what the steps share that work out some of a dance's section anew: takes the command, opens the dancers with their dances, and writes the dance with all that goes along |
 | `free_frames.c` | which frames may be made anew, and which are accepted |
 | `read_frames.c` | which frames can be carried over from the readings that the text names |
 | `run.c` | starts another program without a window, and has it end if we do |
-| `written_lines.c` | the lines of a dance's text that the programs write themselves, `changed`, `changed-by`, `made` and `chest-done`: read, put in, cut or taken out |
+| `written_lines.c` | the lines that the programs write themselves, into a record or a text, `changed`, `changed-by`, `made` and `chest-done`: read, put in, cut or taken out |
 | `before.c` | the dance as it was before some frames were changed or made anew, put back |
 | `movement.c` | a movement as it is stored |
 | `tracks.c` | the keys of a dance, changed in place |
@@ -92,6 +102,20 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `memory.c` | gives memory, and stops the program if there is none |
 | `swing.c` | works out where hair, clothes and what dangles hang, wherever her clips leave them still |
 | `vertex.h` | how vertices and stuffs lie in the file and in the graphics card's memory: both C and HLSL read it |
+
+## How a dance is said
+
+A dance is code: a folder in [`dances/`](../../dances/README.md) with `the_dance.c`, `names.h` and a file for each stretch of its wishes, compiled into one library. Whatever it says goes through three hands:
+
+1. The library gives it out, one thing after another from top to bottom (`dance_told.h`, `dance_call.h`). It knows nothing of the programs, and they nothing of its words.
+2. `dance_told.c` takes each, and `dance_code.c` the wishes.
+3. `dance_fill.c` and those beside it put it into `struct dance_text`, or say what cannot be: with the file, the line and the call.
+
+A wrong name, a wrong kind of thing, or a number where a name belongs, the compiler refuses. What takes the dance itself to know, such as a section that leaves a gap, is said when a program reads it.
+
+**What a made dance is, is data.** Beside it lies its record, `<name>.made`: by which code it was made, where its dances and its movement lie, and the lines `made`, `changed`, `changed-by` and `chest-done`. The programs write it and nobody else, and never as code. The code as it was goes along, with its library: so a result that was made last week still says what made it, and the review room shows it without a compiler. If the programs have gone on so far that they cannot take that library any more, they say so, and `build\tools\into_code.exe --compile <the folder beside the record>` makes it anew.
+
+**What is left of the text.** `dance_text.c`, `dance_moves.c`, `dance_hangs.c` and the lines `change`, `shape` and `code` in `dance_changes.c` and `dance_code.c` read a dance that is a text. The tests write theirs so; results from before the dance was code are such texts; and the wishes that are no code yet are read by them (`still_as_text`). The record needs of all that only `dance_read_line`, which takes a line apart, and `written_lines.c`.
 
 ## The files
 

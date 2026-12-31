@@ -3,6 +3,7 @@
  * Out:    the frames; a folder that is not there yet, or in plain words why there can be none, and nothing of it if the run is refused; the file that is called like the text
  * Test:   tests/2_carry/test_carry.c */
 #include "result.h"
+#include "dance_folder.h"
 #include <windows.h>
 #include <limits.h>
 #include <stdio.h>
@@ -75,7 +76,10 @@ void result_forget(const wchar_t *part)
 void result_beside(wchar_t to[PATH_ROOM], const wchar_t *dance, const wchar_t *ending)
 {
     const wchar_t *file = wcsrchr(dance, L'\\'), *dot = wcsrchr(dance, L'.');
+    const DWORD is = GetFileAttributesW(dance);
+    const bool is_folder = is != INVALID_FILE_ATTRIBUTES && is & FILE_ATTRIBUTE_DIRECTORY;
     wcscpy_s(to, PATH_ROOM, dance);
-    if (dot && (!file || dot > file)) to[dot - dance] = 0;
+    if (file && !_wcsicmp(file + 1, THE_DANCE_FILE)) to[file - dance] = 0;    /* named by the file in its folder */
+    else if (dot && !is_folder && (!file || dot > file)) to[dot - dance] = 0;
     wcscat_s(to, PATH_ROOM, ending);
 }

@@ -16,4 +16,4 @@ bool result_is_there(const wchar_t *path);
 bool result_named(const wchar_t *data, const wchar_t *folder, wchar_t to[PATH_ROOM], char why[REASON_ROOM]);    /* as a dance's text names that folder: from the data folder, with /. Both are whole paths */
 bool result_begin(const wchar_t *folder, const wchar_t *part, char why[REASON_ROOM]);    /* makes part, in which all is put before it gets its name by file_name_it */
 void result_forget(const wchar_t *part);    /* takes away part and all in it: a run that was refused leaves nothing behind, or the next one would take it for the work of another */
-void result_beside(wchar_t to[PATH_ROOM], const wchar_t *dance, const wchar_t *ending);    /* the file beside the dance's text that is called like it but for its ending */
+void result_beside(wchar_t to[PATH_ROOM], const wchar_t *dance, const wchar_t *ending);    /* the file beside the dance that is called like it but for its ending: beside its folder, its record or its text */

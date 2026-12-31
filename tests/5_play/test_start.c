@@ -63,13 +63,13 @@ static void finds_its_dance(const wchar_t *data)
     check(CopyFileW(L"build\\RedreamingAngel.exe", viewer, FALSE), "the viewer can be copied");
     write_file(DANCES, L"notes.md", TEXT, sizeof TEXT - 1);
 
-    check(run_viewer("start-none", data, "0 write\n") != 0 && strstr(shown, "stopped: There is no dance's text file in ") && strstr(shown, "--dance <file> names one"),
+    check(run_viewer("start-none", data, "0 write\n") != 0 && strstr(shown, "stopped: There is no dance in ") && strstr(shown, "--dance <folder or file> names one"),
           "without any dance it stops, and says how to name one");
     write_file(DANCES, L"polka.txt", TEXT, sizeof TEXT - 1);
     show("start-one", data, "0 write\n");
     check(strstr(shown, "\ntitle A Polka\n") != NULL, "it plays the only one there is");
     write_file(DANCES, L"waltz.TXT", TEXT, sizeof TEXT - 1);
-    check(run_viewer("start-two", data, "0 write\n") != 0 && strstr(shown, "stopped: There are 2 dances' text files in ") && strstr(shown, "--dance <file> names the one to play"),
+    check(run_viewer("start-two", data, "0 write\n") != 0 && strstr(shown, "stopped: There are 2 dances in ") && strstr(shown, "--dance <folder or file> names the one to play"),
           "of several it chooses none by itself, and says so");
     dance_file = L"build\\tests\\start-home\\dances\\polka.txt";
     show("start-named", data, "0 write\n");
