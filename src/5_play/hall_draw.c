@@ -93,7 +93,7 @@ static void take_shapes(struct hall_set *s)
     hall.lamps = gpu_buffer(s->lamps.at, s->lamps.count * sizeof(struct hall_lamp));
     lamp_count = (UINT)s->lamps.count;
     if (lamp_count > HALL_MOST_LAMPS) report_stop("The ray-traced stage has more than %d lamps.", HALL_MOST_LAMPS);
-    hall.reach = gpu_rays_buffer(((size_t)HALL_CELLS_ACROSS * HALL_CELLS_UP * HALL_CELLS_ACROSS * HALL_REACH_WORDS(lamp_count) + 1) * sizeof(uint));
+    hall.reach = gpu_rays_buffer(((size_t)HALL_CELLS * HALL_REACH_WORDS(lamp_count) + (HALL_MOST_LAMPS + 31) / 32) * sizeof(uint));
     reach_found = false;
     for (int i = 0; i < HALL_KINDS; i++)
         hall.shapes[i] = gpu_rays_shape(&(struct gpu_mesh){ hall.vertices, hall.corners, (UINT)s->vertices.count, sizeof(struct hall_vertex), 3 * s->first_triangles[i], 3 * s->triangles[i] });

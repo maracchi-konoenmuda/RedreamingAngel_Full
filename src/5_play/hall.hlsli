@@ -43,7 +43,7 @@ float any()
 /* From 0 to 1 too, but spread evenly over the samples of a pixel, also from one picture to the next, so that a few of them tell more. What is chosen by chance for the eye's own ray
  * has a row of its own each, or two choices would go together. Each row goes on by the part of a prime's root behind the point, 2, 3, 5 and so on, and from pixel to pixel by that of another: so the pixels around, that
  * hall_grain.c brings together, tell evenly much of all too, and what they say together is hardly off. */
-enum { ROW_HAZE_LAMP, ROW_HAZE_PLACE, ROW_GLOW_PLACE, ROW_GLOW_UP, ROW_GLOW_TURN, ROW_LAMP, ROW_MIRROR, ROW_ON_X, ROW_ON_Y, ROW_LAMP_FAR, ROW_LAMP_UP, ROW_LAMP_TURN, ROWS };
+enum { ROW_HAZE_LAMP, ROW_HAZE_PLACE, ROW_GLOW_PLACE, ROW_GLOW_UP, ROW_GLOW_TURN, ROW_LAMP, ROW_MIRROR, ROW_ON_X, ROW_ON_Y, ROW_LAMP_FAR, ROW_LAMP_X, ROW_LAMP_Y, ROW_LAMP_Z, ROWS };
 static uint this_pixel, this_sample;    /* this_pixel: in the order of along() */
 /* The number of a pixel along a line that goes through all of them and through any small square of them at a stretch: what is spread evenly along it is so in every such square. */
 uint spaced(uint a) { a = (a | a << 8) & 0x00FF00FF; a = (a | a << 4) & 0x0F0F0F0F; a = (a | a << 2) & 0x33333333; return (a | a << 1) & 0x55555555; }
@@ -51,8 +51,8 @@ uint along(uint2 pixel) { return spaced(pixel.x) | spaced(pixel.y) << 1; }
 
 float evenly(uint row, uint which = 0, uint of = 1)    /* which: if a sample chooses so many times */
 {
-    static const uint STEPS[ROWS] = { 1779033703u, 3144134277u, 1013904242u, 2773480762u, 1359893119u, 2600822924u, 528734635u, 1541459225u, 3418070365u, 3814765974u, 474308610u, 1863934769u };
-    static const uint ASIDE[ROWS] = { 1654270250u, 2438529370u, 355462360u, 1731405415u, 2394180231u, 3675008525u, 1203062813u, 2925498710u, 3479995859u, 796084093u, 1830299338u, 2336478295u };
+    static const uint STEPS[ROWS] = { 1779033703u, 3144134277u, 1013904242u, 2773480762u, 1359893119u, 2600822924u, 528734635u, 1541459225u, 3418070365u, 3814765974u, 474308610u, 1863934769u, 3645816497u };
+    static const uint ASIDE[ROWS] = { 1654270250u, 2438529370u, 355462360u, 1731405415u, 2394180231u, 3675008525u, 1203062813u, 2925498710u, 3479995859u, 796084093u, 1830299338u, 2336478295u, 214214161u };
     return (mixed_up(row) + this_pixel * ASIDE[row] + (this_sample * of + which) * STEPS[row]) * (1.0 / 4294967296.0);
 }
 /* Picks one of several that are offered one after the other, each as often as its weight says. u: from 0 to 1; what is left of it goes on to the next. all: of the weights up to this one. */

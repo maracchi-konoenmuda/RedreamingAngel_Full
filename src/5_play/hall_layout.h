@@ -71,6 +71,7 @@ struct hall_lamp {
 #define HALL_CELLS_LOW -8            /* m, up */
 #define HALL_CELLS_ACROSS 96
 #define HALL_CELLS_UP 46
+#define HALL_CELLS (HALL_CELLS_ACROSS * HALL_CELLS_UP * HALL_CELLS_ACROSS)
 #define HALL_REACH_WORDS(lamps) (((lamps) + 1) / 2)
 #define HALL_MOST_LAMPS 160          /* hall_rig.h lets the game have 128, and ours are 24 */
 

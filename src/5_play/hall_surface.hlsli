@@ -116,12 +116,9 @@ bool stopped(surface s, float3 towards)
     float far = length(towards);
     return blocked(s.at + s.flat_normal * OFF_THE_SURFACE, towards / far, far - 0.01, STOPS_LIGHT);
 }
-/* A place in a ball as large as 1, but more of them near its middle, by three numbers from 0 to 1: so a lamp's light is softest at its edge. */
-float3 in_ball(float3 u)
-{
-    float z = u.x * 2 - 1, turn = 2 * PI * u.y;
-    return float3(sqrt(1 - z * z) * float2(cos(turn), sin(turn)), z) * sqrt(u.z);
-}
+/* A place in a ball as large as 1, by four numbers from 0 to 1: more of them near its middle, and towards the corners of the cube that the first three span. The housings close to the lamps show how these places
+ * lie, so the accepted picture has them in it. */
+float3 in_ball(float4 u) { return unit(u.xyz * 2 - 1) * sqrt(u.w); }
 
 /* Which lamp's share in the cell's light holds this part of it: from 0 to 1. often: how often that comes about. */
 uint lamp_at(shares c, float part, out float often)
@@ -138,7 +135,7 @@ uint lamp_at(shares c, float part, out float often)
 float3 by_lamps(surface s, float3 v)
 {
     const shares c = shares_at(s.at);
-    const float3 place = in_ball(float3(evenly(ROW_LAMP_UP), evenly(ROW_LAMP_TURN), evenly(ROW_LAMP_FAR)));
+    const float3 place = in_ball(float4(evenly(ROW_LAMP_X), evenly(ROW_LAMP_Y), evenly(ROW_LAMP_Z), evenly(ROW_LAMP_FAR)));
     float all = 0, given = 1, u = evenly(ROW_LAMP);
     float3 its = 0, towards = 0;
     for (uint i = 0, before = 0, sum; i < now.lamps && before < c.all; i++, before = sum) {
@@ -160,7 +157,7 @@ float3 by_a_lamp(surface s, float3 v)
     if (c.all == 0) return 0;
     float often;
     const uint lamp = lamp_at(c, any(), often);
-    float3 towards, gives = given_by(lamps[lamp], in_ball(float3(any(), any(), any())), s, v, towards) / often;
+    float3 towards, gives = given_by(lamps[lamp], in_ball(float4(any(), any(), any(), any())), s, v, towards) / often;
     return bright(gives) <= 0 || stopped(s, towards) ? 0 : gives;
 }
 #endif

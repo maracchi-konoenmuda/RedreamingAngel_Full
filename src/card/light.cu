@@ -6,7 +6,7 @@
  * Both work in the same memory, one after the other. The fence keeps the order, on the card itself.
  *
  * First each pixel looks up where that which it shows was in the picture before, and takes its light along from there. What was seen there is brought within what is seen
- * around the pixel now, so that a shadow or a light that has gone on leaves no trail. Then the grainy light is evened out over the neighbors: four rounds, each looking twice as far as the
+ * around the pixel now, so that a shadow or a light that has gone on leaves no trail. Then the grainy light is evened out over the neighbors: three rounds, each looking twice as far as the
  * one before (Dammertz and others 2010, "Edge-Avoiding A-Trous Wavelet Transform"). A neighbor counts the less, the more its color, the way it faces or how far away it is differ,
  * none of which has grain; and the more its light differs than its own grain explains. */
 #include "light.h"
@@ -27,7 +27,7 @@
 #define FILM_GONE_AFTER 256.0f         /* samples of a picture at rest: then nothing of the pictures before is left in it */
 #define LEFT_ALONE_AFTER 1024.0f       /* and then nothing is evened out any more: it is the mean of its samples */
 #define KNOWS_ITS_GRAIN 8.0f           /* samples: with fewer a pixel cannot tell how grainy it is, and goes by those around it */
-#define ROUNDS 4
+#define ROUNDS 3
 
 __device__ __forceinline__ float4 operator+(float4 a, float4 b) { return make_float4(a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w); }
 __device__ __forceinline__ float4 operator-(float4 a, float4 b) { return make_float4(a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w); }

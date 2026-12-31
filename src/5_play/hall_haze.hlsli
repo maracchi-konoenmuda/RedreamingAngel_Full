@@ -38,7 +38,7 @@ bool in_cone(hall_lamp p, float3 eye, float3 way, inout float2 stretch)
     return stretch.x < stretch.y;
 }
 
-/* Which lamps' cones the eye can look through anywhere in the pixels that a group of 8 by 8 works on: a bit for each. The threads of the group share the lamps among them before any of them looks at its pixel. */
+/* Which lamps' cones the eye can look through, of those that light any of the haze past the set, anywhere in the pixels that a group of 8 by 8 works on: a bit for each. The threads of the group share the lamps among them before any of them looks at its pixel. */
 static const uint BEAM_WORDS = (HALL_MOST_LAMPS + 31) / 32;
 groupshared uint seen_beams[BEAM_WORDS];
 static const float BESIDE = 1;                /* pixels: a little more than a sample may lie outside of its pixel */
@@ -51,7 +51,7 @@ void find_beams(uint thread, float3 middle, float wide)
         float2 stretch = float2(0, length(max(abs(now.haze_from - now.eye), abs(now.haze_to - now.eye))));    /* there all haze ends */
         /* All that lies as near to the cone as the group's outermost pixel to its middle, there where it is widest: that is the same cone, begun further back. */
         if (p.cos_half > 0) p.at -= p.way * (stretch.y * wide / sqrt(1 - p.cos_half * p.cos_half));
-        if (in_cone(p, now.eye, normalize(middle), stretch)) InterlockedOr(seen_beams[i / 32], 1u << i % 32);
+        if ((reach[HALL_CELLS * HALL_REACH_WORDS(now.lamps) + i / 32] >> i % 32 & 1) && in_cone(p, now.eye, normalize(middle), stretch)) InterlockedOr(seen_beams[i / 32], 1u << i % 32);
     }
 }
 

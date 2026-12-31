@@ -15,7 +15,8 @@ RWStructuredBuffer<float4> came_from : register(u6);
 
 static const uint MOST_BOUNCES = 4;            /* ways that light goes on from surface to surface; more is hardly seen in a hall so dark */
 static const float LONGEST_RAY = 500;          /* m */
-static const float ALL_GO_ON = 1;             /* after its second surface a ray goes on by chance: as often as so many times its share of the light says, and then counts for those that did not */
+/* From a surface a ray goes on by chance: as often as so many times its share of the light says, and then it counts for those that did not. What little light the dark parts of the set would send on is not worth a ray each time. */
+static const float GO_ON_AT_FIRST = 4, GO_ON_LATER = 1;    /* from the surface that the eye itself sees, and from the others */
 static const float LEAST_SHARE = 0.002;        /* of the light; what brings less is not followed on */
 /* Single samples that are much brighter than all around would be white specks for a long time: they are cut off. */
 static const float MOST_BY_HAZE = 20, MOST_LIT = 50, MOST_AT_A_BOUNCE = 5;
@@ -122,11 +123,9 @@ sample_seen light_from(float3 eye, float3 way, bool followed)
         if (bounce == 0) seen.grainy += min(share * by_lamps(s, -way), MOST_LIT);
         else seen.grainy += min(share * by_a_lamp(s, -way), MOST_AT_A_BOUNCE);
         if (!goes_on_from(s, bounce == 0 ? float3(evenly(ROW_ON_X), evenly(ROW_ON_Y), evenly(ROW_MIRROR)) : float3(any(), any(), any()), way, share)) break;
-        if (bounce > 0) {
-            float often = min(bright(share) * ALL_GO_ON, 1);
-            if (any() >= often) break;
-            share /= often;
-        }
+        float often = min(bright(share) * (bounce == 0 ? GO_ON_AT_FIRST : GO_ON_LATER), 1);
+        if (any() >= often) break;
+        share /= often;
         eye = s.at + s.flat_normal * OFF_THE_SURFACE;
     }
     return seen;
