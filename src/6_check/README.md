@@ -1,11 +1,11 @@
 # 6_check: the faults of a section
 
-- **In:** a section, by its number or its name; the dance's text file from `dances/`, and that of another dance if it is held against one; from `data/` the files of the three and of their dance, in both outfits and, for whoever has a chest that gives way, in the further one, what was read of the rehearsal video, its camera, and beside that, if it is there, `where-the-feet-point.csv`, a table of where the dancers' feet point
-- **Out:** a list of faults with moment and dancer, and of what could not be looked at, or only what of it is new against the other dance; if asked for, single moments held against the video, in a table and in two pictures of each
+- **In:** a section, by its number or its name; the dance's text file from `dances/`, and that of another dance if it is held against one; from `data/` the files of the three and of their dance, in both outfits and, for whoever has a chest that gives way, in the further one, what was read of the rehearsal video, its camera, and beside that, if it is there, `where-the-feet-point.csv`, a table of where the dancers' feet point; and the depth and facing maps of the video, where the text's line `maps` says that they lie
+- **Out:** a list of faults with moment and dancer, and of what could not be looked at, or only what of it is new against the other dance; below them, where ours stands, reaches or faces otherwise than the maps have the dancers; if asked for, single moments held against the video, in a table and in two pictures of each
 
     build\tools\check.exe <section>|all [--against <dance text>] [--at <frame or time>,...] [--pictures <folder>] [--dance <file>] [--data <folder>]
 
-Without a section it lists them all. A name with a blank in it goes in quotes: `build\tools\check.exe "Verse 1"`. It takes about 5 s for one section and 30 s for all 17 of them, and up to twice as long while a game is running. Where chests give way, working that out adds some 4 s, however many sections are asked for. It measures the whole dance each time.
+Without a section it lists them all. A name with a blank in it goes in quotes: `build\tools\check.exe "Verse 1"`. It takes about 5 s for one section and 30 s for all 17 of them, some 2 s more for a section of 25 s where there are maps, and up to twice as long while a game is running. Where chests give way, working that out adds some 4 s, however many sections are asked for. It measures the whole dance each time.
 
 It only names places to look at. Whether something is wrong there, the owner sees in the review room: frames and times are those of its timeline.
 
@@ -37,6 +37,30 @@ After the faults come these moments: frames of the timeline, or minutes and seco
 ffmpeg takes the picture from the video. These pictures never go into the repo.
 
 In them she is where she stands. The check of the joints moves her to where the dancer stands first, so a place that is wrong is not told a second time there.
+
+## What the maps say
+
+Below the faults of a section stands `No faults, but places to see`: where ours is otherwise than the [depth and facing maps](../../GLOSSARY.md) of the video have the dancer, [ADR 0013](../../docs/adr/0013-depth-and-facing-maps-outrank-the-body-estimate.md). It changes nothing of what the check ends with, and is not told with `--against`. A computer without the maps checks all else, and says that they were not looked at.
+
+    1:24.83 to 1:24.97, frames 5090 to 5098, most in 5094: 22 cm  Dracaene's right wrist too far to the back: 11 before the hips, by the maps 35 before; the body estimate 31 before, near to the maps: it is ours
+
+| What | Told from | Why so much | What looking at places of Chorus 1 and Post-chorus 1 by eye has shown |
+|---|---|---|---|
+| how far shoulders, elbows, wrists and ankles are before or behind the hips | 12 cm | a joint is known to 4 to 9 cm, the hips to 5 | 23 of 31 held, 2 were mistaken, 6 ankles could not be told |
+| where a standing foot points | 20 degrees | 90 of 100 stands are within 18 of what marks in the picture say | 8 of 13 held, 2 were mistaken, 3 could not be told |
+| where an open palm looks | 30 degrees | map and hand model are 23 apart in the middle | 1 of 4 held, 3 could not be told; hardly a hand is open, flat and slow enough |
+| how chest and hips are turned | 20 degrees | 90 of 100 pictures are within 9 to 22 of the body estimate | the chest had none; none of 6 held at the hips, before which a shirt hangs |
+| how far the chest is tipped | 12 degrees | the same: within 5 to 9 | none of 2 could be made sure of |
+| how shoulders and hips are tilted aside | 10 degrees | the same: within 3 | there were none; it goes by how high the joints are in the picture, which the maps add little to |
+
+The owner has accepted none of these numbers. Nothing here is a fault until the owner has said what a use is worth.
+
+- Ours is measured on a body as large as the dancer's, `held_against.c`, and may do the same 4 frames earlier or later. What a dancer's clothes make of it all the while is taken off.
+- Of five pictures the middle one counts, and it has to be too much in five in a row, or in three for hands, which were read less often. Of a foot a whole second of its stand counts.
+- **The body estimate** is told with each place: where it is off as well, the fault was there before; where it is near to the maps, it is ours.
+- **Not looked at** is what is hidden, blurred, behind an arm, at an edge, outside of the maps or at the end of their range, a hand that is shut or seen from its edge, and a foot in the air. It is counted with its reason, use by use, and never as good.
+- **What the owner asked for** otherwise than the video stands in the dance's text, as `owner-asked 5120-5175 all body the way into Drop 1`: when, who and which part as in a change, then what was asked. Places in it are told apart, with that line.
+- The hips' tilt to the front is not looked at: no joint tells it. Nor does the surface of clothes tell how a body is turned: a shirt follows a quarter to two thirds of a turn.
 
 ## What it says
 
@@ -179,6 +203,10 @@ The limits themselves stand in `limits.h`, each with its name.
 | `face.c` | which way a face looks, how far it is tipped back, and how far its eyes are aside in it |
 | `alike.c` | in which frames two dances are alike, so that these are measured once |
 | `in_chest.c` | how deep an arm is still in a chest that has given way, in every frame |
+| `maps_told.c` | holds ours against the maps, use by use |
+| `on_maps.c` | asks the maps where a dancer's joints, shoes and palms are, or why they cannot tell it |
+| `covered.c` | whether somebody's body may be before a spot of the video |
+| `differs.c` | finds the stretches in which ours is too far off the maps, and tells them |
 | `reading.c` | makes the readings of a dancer ready: her head, her feet, and where she is hidden |
 
 Where bones are at a moment is worked out by `pose.c` of [`src/shared/`](../shared/README.md), as in the review room. From there come too how deep an arm is in clothes (`clothes.c`), what the AI models saw (`seen.c`), the points of her skin, the studio's camera, and the small work on rows of numbers.

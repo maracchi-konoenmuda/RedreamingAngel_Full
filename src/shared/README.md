@@ -18,7 +18,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `cloths.c` | checks what is stored for swinging |
 | `reason.c` | says in plain words why a file cannot be used |
 | `dance_text.c` | reads a dance's text file, and says what is wrong in it |
-| `dance_changes.c` | reads which changes that text asks for, and which shapes of a hand it names; what kinds there are only [`src/2_change/`](../2_change/README.md) knows |
+| `dance_changes.c` | reads which changes that text asks for, where the owner asked for something else than the video has, and which shapes of a hand it names; what kinds there are only [`src/2_change/`](../2_change/README.md) knows |
 | `dance_hangs.c` | the lines of a dance's text that say what hangs on a dancer, how softly, and when it sways as in a clip |
 | `dance_moves.c` | reads what that text says of the moves: from which key pose to which, by which lead, and what the key pose tells |
 | `dance_count.c` | tells section, bar, beat and frame of a moment |
@@ -60,17 +60,19 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `solve.c` | solves many equations at once |
 | `reading_file.c`, `bones.c` | read a `.reading`, and say how the outlines beside it are laid out; the skeleton that GEM-X reads: what hangs on what |
 | `hands_file.c` | reads a `.hands` |
+| `maps_file.c` | **what the depth and facing maps of the video say of a spot**: how far away it is and which way it looks, or that nobody knows: outside the cut, or at the end of the range |
 | `seen.c` | what the AI models saw of a dancer, from a `.reading` or from the earlier files: joints, how her feet go in the picture, where she is hidden |
 | `read_figure.c` | the figure of the AI model that read the dancers: how high its feet are as it stands, and what lays it on the studio's floor |
 | `steady.c` | makes one reading of the three ways, by how steady each is |
 | `studio.c` | the camera of the rehearsal video, and where on the studio's floor a spot of its picture is |
 | `camera_moves.c` | how that camera moved, from the text file that `build\tools\camera.exe` writes; and what a reading would be if it had not |
 | `view.c` | from the stage to the studio, and to its camera's picture |
-| `npz.c`, `inflate.c` | read the files of numbers in which the earlier readings are stored |
+| `npz.c`, `inflate.c`, `npz_out.c` | read the files of numbers in which the earlier readings, the outlines and the common scale of the depth maps are stored; and write one |
 | `even.c` | takes the shaking out of a row of numbers, and does other small work on rows |
-| `png.c` | has Windows write a picture as a `.png`, with or without what one can see through it, and read one |
+| `png.c` | has Windows write a picture as a `.png`, with or without what one can see through it, and read one, also one of 16 bits |
 | `canvas.c` | lines, rings and words in a picture |
 | `filmed.c` | has ffmpeg fetch frames of the rehearsal video beside the other work, and keeps them; gives out their colors, enlarged ones smoothly |
+| `line_fit.h` | which line takes the values of a depth map into distances, and what lies in the middle of many numbers; for C and for the graphics card |
 | `sheet_asks.h` | what the graphics card is given to draw dancers in many frames and from several places at once |
 | `painted.h` | the pixels of a painted picture: how much of one a figure covers, where something is drawn, and what a change makes of it, in the smaller sizes too; for C and for the graphics card |
 | `on_texture.h` | which triangles of somebody lie on a pixel of her texture; for both |

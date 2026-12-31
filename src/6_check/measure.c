@@ -5,6 +5,7 @@
 #include "measure.h"
 #include "alike.h"
 #include "face.h"
+#include "laid.h"
 #include "clothes.h"
 #include "exact.h"
 #include "memory.h"
@@ -96,6 +97,14 @@ static float hand_closed(const struct body *b, const struct pose *p, int side)
     return (float)(sum / FINGERS);
 }
 
+static struct vector palm_of(const struct body *b, const struct pose *p, int side)
+{
+    const struct vec wrist = exactly(bone_place(&p->places[b->joints[joint_of(HAND, side)]]));
+    const struct vec index = exactly(bone_place(&p->places[b->fingers[side][0][0]])), little = exactly(bone_place(&p->places[b->fingers[side][FINGERS - 1][0]]));
+    const struct vec out = palm_out(wrist, index, little, side);
+    return (struct vector){ (float)out.x, (float)out.y, (float)out.z };
+}
+
 static void measure_frame(const struct body *b, struct spot mark, const struct built_face *as, const struct built_feet *feet, const struct skin skins[KINDS], int f, struct at_work *w, struct measured *m)
 {
     pose_take(&b->character, &b->dance.clip, f / (double)b->dance.clip.rate, &w->pose);
@@ -110,6 +119,7 @@ static void measure_frame(const struct body *b, struct spot mark, const struct b
         m->bends[side][f] = (float)degrees_apart(turn_exactly(w->pose.placed[foot].turn), turn_exactly(b->character.bones[foot].built.turn));
         m->points[side][f] = foot_points(b, mark, feet, &w->pose, side);
         if (m->closed[side]) m->closed[side][f] = hand_closed(b, &w->pose, side);
+        if (m->palms[side]) m->palms[side][f] = palm_of(b, &w->pose, side);
         if (m->soles[side]) m->soles[side][f] = lowest_of(&skins[SHOES], w->at[SHOES], side);
         if (m->arms[side]) m->arms[side][f] = (float)clothes_arm_depth(&w->clothes, &skins[ARMS], w->at[ARMS], hips, side, w->deep);
     }
@@ -125,6 +135,7 @@ static void take_over(const struct measured *from, int f, struct measured *m)
         m->bends[side][f] = from->bends[side][f];
         m->points[side][f] = from->points[side][f];
         if (m->closed[side]) m->closed[side][f] = from->closed[side][f];
+        if (m->palms[side]) m->palms[side][f] = from->palms[side][f];
         if (m->soles[side]) m->soles[side][f] = from->soles[side][f];
         if (m->arms[side]) m->arms[side][f] = from->arms[side][f];
     }
@@ -159,7 +170,10 @@ void measure(const struct body *b, struct spot mark, const struct like *like, st
     for (int side = 0; side < SIDES; side++) {
         m->bends[side] = room_for(m->frames, sizeof *m->bends[side]);
         m->points[side] = room_for(m->frames, sizeof *m->points[side]);
-        if (b->has_fingers[side]) m->closed[side] = room_for(m->frames, sizeof *m->closed[side]);
+        if (b->has_fingers[side]) {
+            m->closed[side] = room_for(m->frames, sizeof *m->closed[side]);
+            m->palms[side] = room_for(m->frames, sizeof *m->palms[side]);
+        }
         if (has_side(&skins[SHOES], side)) m->soles[side] = room_for(m->frames, sizeof *m->soles[side]);
         if (has_side(&skins[ARMS], side) && skins[CLOTHES].count) m->arms[side] = room_for(m->frames, sizeof *m->arms[side]);
     }
@@ -182,7 +196,7 @@ void measure(const struct body *b, struct spot mark, const struct like *like, st
 void measured_free(struct measured *m)
 {
     for (int joint = 0; joint < JOINTS; joint++) free(m->joints[joint]);
-    for (int side = 0; side < SIDES; side++) { free(m->bends[side]); free(m->points[side]); free(m->closed[side]); free(m->soles[side]); free(m->arms[side]); }
+    for (int side = 0; side < SIDES; side++) { free(m->bends[side]); free(m->points[side]); free(m->closed[side]); free(m->palms[side]); free(m->soles[side]); free(m->arms[side]); }
     free(m->face_left);
     free(m->face_up);
     free(m->eyes_aside);

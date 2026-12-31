@@ -51,21 +51,25 @@ static HRESULT write_picture(const wchar_t *path, const unsigned char *pixels, i
 HRESULT png_write(const wchar_t *path, const unsigned char *pixels, int width, int height, UINT row_bytes) { return write_picture(path, pixels, width, height, row_bytes, false); }
 HRESULT png_write_layer(const wchar_t *path, const unsigned char *pixels, int width, int height, UINT row_bytes) { return write_picture(path, pixels, width, height, row_bytes, true); }
 
-bool png_read(const wchar_t *path, rgba **pixels, int *wide, int *high, char why[REASON_ROOM])
+/* native: NULL, or the kind of pixels that the file has to have itself, so that nothing is made up or rounded away. */
+static bool read_picture(const wchar_t *path, const WICPixelFormatGUID *native, const WICPixelFormatGUID *wanted, size_t each, void **pixels, int *wide, int *high, char *why)
 {
     IWICImagingFactory *factory = NULL;
     IWICBitmapDecoder *decoder = NULL;
     IWICBitmapFrameDecode *frame = NULL;
     IWICBitmapSource *plain = NULL;
+    WICPixelFormatGUID is;
     UINT width = 0, height = 0;
     HRESULT came = CoInitializeEx(NULL, COINIT_MULTITHREADED), how = CoCreateInstance(&CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, &IID_IWICImagingFactory, (void **)&factory);
     *pixels = NULL;
     if (SUCCEEDED(how)) how = IWICImagingFactory_CreateDecoderFromFilename(factory, path, NULL, GENERIC_READ, WICDecodeMetadataCacheOnLoad, &decoder);
     if (SUCCEEDED(how)) how = IWICBitmapDecoder_GetFrame(decoder, 0, &frame);
-    if (SUCCEEDED(how)) how = WICConvertBitmapSource(&GUID_WICPixelFormat32bppRGBA, (IWICBitmapSource *)frame, &plain);
+    if (SUCCEEDED(how) && native) how = IWICBitmapFrameDecode_GetPixelFormat(frame, &is);
+    if (SUCCEEDED(how) && native && !IsEqualGUID(&is, native)) how = WINCODEC_ERR_UNSUPPORTEDPIXELFORMAT;
+    if (SUCCEEDED(how)) how = WICConvertBitmapSource(wanted, (IWICBitmapSource *)frame, &plain);
     if (SUCCEEDED(how)) how = IWICBitmapSource_GetSize(plain, &width, &height);
-    if (SUCCEEDED(how) && !(*pixels = malloc((size_t)width * height * sizeof **pixels))) how = E_OUTOFMEMORY;
-    if (SUCCEEDED(how)) how = IWICBitmapSource_CopyPixels(plain, NULL, width * (UINT)sizeof **pixels, width * height * (UINT)sizeof **pixels, (uint8_t *)*pixels);
+    if (SUCCEEDED(how) && !(*pixels = malloc((size_t)width * height * each))) how = E_OUTOFMEMORY;
+    if (SUCCEEDED(how)) how = IWICBitmapSource_CopyPixels(plain, NULL, width * (UINT)each, width * height * (UINT)each, *pixels);
     if (plain) IWICBitmapSource_Release(plain);
     if (frame) IWICBitmapFrameDecode_Release(frame);
     if (decoder) IWICBitmapDecoder_Release(decoder);
@@ -76,4 +80,19 @@ bool png_read(const wchar_t *path, rgba **pixels, int *wide, int *high, char why
     free(*pixels);
     *pixels = NULL;
     return refuse(why, "%ls cannot be read as a picture (0x%08lx).", path, (unsigned long)how);
+}
+
+bool png_read(const wchar_t *path, rgba **pixels, int *wide, int *high, char why[REASON_ROOM])
+{
+    void *all;
+    const bool right = read_picture(path, NULL, &GUID_WICPixelFormat32bppRGBA, sizeof **pixels, &all, wide, high, why);
+    *pixels = all;
+    return right;
+}
+bool png_read_deep(const wchar_t *path, uint16_t **pixels, int *wide, int *high, char why[REASON_ROOM])
+{
+    void *all;
+    const bool right = read_picture(path, &GUID_WICPixelFormat16bppGray, &GUID_WICPixelFormat16bppGray, sizeof **pixels, &all, wide, high, why);
+    *pixels = all;
+    return right;
 }

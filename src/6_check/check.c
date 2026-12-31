@@ -4,6 +4,7 @@
  * Test:   tests/6_check/test_check.c */
 #include "checks.h"
 #include "compared.h"
+#include "maps_told.h"
 #include "memory.h"
 #include "moments.h"
 #include "place.h"
@@ -85,6 +86,7 @@ static enum verdict look_over(int section, struct tally *tally, const struct mom
         found_end(&found);
     }
     printf("\n");
+    if (!tally) maps_told_say(&scene);    /* no fault and nothing new, whatever they say; and whoever holds a dance against another asks for nothing else */
     if (with_table && !moments_show(&scene, moments, pictures)) verdict = CANNOT;
     return verdict;
 }

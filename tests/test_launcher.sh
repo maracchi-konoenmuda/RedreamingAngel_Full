@@ -1,7 +1,7 @@
 #!/bin/sh
-# test_launcher.sh: tries what the launchers of the AI models do by themselves, without a model. Those of the video keep to this computer, and leave no half file;
+# test_launcher.sh: tries what the launchers of the AI models do by themselves, without a model. Those of the video keep to this computer, and leave no half file; that of the maps ends itself when the graphics card is too full;
 #                   that of the painting model sends nothing unless it is told to, only what it is told to, and stops at its limit. A made-up server stands for the real one.
-# In:     src/1_read/models.py, src/1_hands/hands.py, src/9_clean/paint.py, and any Python 3; without one it says so and passes, as nobody needs Python to build this project
+# In:     src/1_read/models.py, src/1_hands/hands.py, src/1_maps/maps.py, src/9_clean/paint.py, and any Python 3; without one it says so and passes, as nobody needs Python to build this project
 # Out:    what was wrong; ends with 1 if anything was
 # Run:    sh tests/test_launcher.sh
 
@@ -63,6 +63,36 @@ try:
     check(False, "and refuses a list that is not whole")
 except SystemExit as wrong:
     check("no whole list" in str(wrong), "and refuses a list that is not whole")
+
+sys.path.insert(0, "src/1_maps")
+import maps
+cuts = [(100, 384, 264, 432, 640), (104, 384, 264, 432, 640), (108, 384, 264, 432, 640), (102, 384, 264, 432, 640), (9000, 0, 0, 16, 16), (9002, 0, 0, 16, 16), (9004, 0, 0, 16, 16), (9010, 0, 0, 16, 16)]
+models.keep(f"{here}/some.list", b"SUN MAPS", struct.pack("<2i", 1, len(cuts)), *(struct.pack("<5i", *cut) for cut in cuts))
+check(maps.cuts_in(f"{here}/some.list") == (1, cuts), "the launcher of Marigold V2 reads what is to be made as C writes it")
+open(f"{here}/half.list", "wb").write(open(f"{here}/some.list", "rb").read()[:-4])
+try:
+    maps.cuts_in(f"{here}/half.list")
+    check(False, "and refuses a list that is not whole")
+except SystemExit as wrong:
+    check("no whole list" in str(wrong), "and refuses a list that is not whole")
+pieces = maps.in_stretches(cuts)
+check([[cut[0] for cut in piece] for piece in pieces] == [[100, 104, 108], [102], [9000, 9002, 9004], [9010]], "it fetches in one go what follows one another evenly, and jumps over what is there already")
+
+def ended_by(lines):
+    ends = []
+    maps.watch.most = 0
+    maps.watch(lines, ends.append)
+    return ends
+check("31.0 GB" in ended_by(["9000\n", "31232\n", "31744\n", "9000\n"])[0] and maps.watch.most == 31744, "it ends itself when all programs together hold more than 30.5 GB of the graphics card, and not at 30.5")
+check("does not tell" in ended_by(["9000\n", "[Unknown Error]\n"])[0], "also when the card tells no number")
+check(len(ended_by(["9000\n"])) == 1, "and when the watch itself has ended")
+maps.SILENT = 0.2
+quiet = threading.Event()
+def says_no_more():
+    yield "9000\n"
+    quiet.wait(20)
+check("nobody has told" in ended_by(says_no_more())[0], "and when nothing is told any more")
+quiet.set()
 
 real = os.fsync
 def dies(_):

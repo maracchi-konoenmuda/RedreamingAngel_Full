@@ -51,6 +51,23 @@ static double *take_faces(const struct seen *s, const struct studio *studio)
     return faces;
 }
 
+struct vec palm_out(struct vec wrist, struct vec index, struct vec little, int side)
+{
+    const struct vec out = unit_vec(across(minus(index, wrist), minus(little, wrist)));
+    return side == LEFT ? out : times(out, -1);
+}
+static struct vec *take_palms(const struct seen *s, const struct studio *studio, int side)
+{
+    static const char *const ROOTS[SIDES][3] = { { "LeftHand", "LeftHandIndex1", "LeftHandPinky1" }, { "RightHand", "RightHandIndex1", "RightHandPinky1" } };
+    struct vec *at[3] = { NULL };
+    for (int k = 0; k < 3; k++) if (seen_joint(s, ROOTS[side][k]) < 0) return NULL;
+    for (int k = 0; k < 3; k++) at[k] = take_joint(s, studio, seen_joint(s, ROOTS[side][k]));
+    for (int p = 0; p < s->pictures; p++) at[0][p] = palm_out(at[0][p], at[1][p], at[2][p], side);
+    free(at[1]);
+    free(at[2]);
+    return at[0];
+}
+
 /* All her joints are moved, and the tips of her toes too, which are not kept. */
 static void lay_on_floor(struct vec *const joints[JOINTS], struct vec *const tips[SIDES], int pictures, double camera_high)
 {
@@ -141,6 +158,7 @@ void laid_take(const struct seen *s, const struct studio *studio, const struct c
     l->views = room_for(s->pictures, sizeof *l->views);
     for (int p = 0; p < s->pictures; p++) l->views[p] = camera_view(moves, studio, s->begins * FRAMES_A_SECOND + p);
     l->faces = take_faces(s, studio);
+    for (int side = 0; side < SIDES; side++) l->palms[side] = take_palms(s, studio, side);
     struct vec *tips[SIDES];
     for (int side = 0; side < SIDES; side++) tips[side] = take_joint(s, studio, seen_joint(s, TIPS[side]));
     for (int j = 0; j < JOINTS; j++) {
@@ -160,7 +178,7 @@ void laid_take(const struct seen *s, const struct studio *studio, const struct c
 void laid_free(struct laid *l)
 {
     for (int j = 0; j < JOINTS; j++) { free(l->joints[j]); free(l->points[j]); free(l->shown[j]); }
-    for (int side = 0; side < SIDES; side++) { free(l->shoe_x[side]); free(l->shoe_z[side]); free(l->further[side]); }
+    for (int side = 0; side < SIDES; side++) { free(l->shoe_x[side]); free(l->shoe_z[side]); free(l->further[side]); free(l->palms[side]); }
     free(l->views);
     free(l->faces);
     *l = (struct laid){ 0 };

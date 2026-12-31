@@ -3,19 +3,20 @@
  * Out:    the questions, as functions that the library gives out in one table
  * Test:   tests/shared/test_in_body.c
  *
- * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, held_off.h, weighed*.h, soft_*.h, and those of pictures below), counts CARD_ASKS_AS up: a library with
+ * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, held_off.h, weighed*.h, soft_*.h, line_fit.h, and those of pictures below), counts CARD_ASKS_AS up: a library with
  * another number is not used. How to add a question: src/card/README.md. */
 #pragma once
 #include "both_ways.h"
 #include "came_back.h"
 #include "flaws.h"
 #include "held_off.h"
+#include "line_fit.h"
 #include "on_texture.h"
 #include "painted.h"
 #include "sheet_asks.h"
 #include "soft_at.h"
 
-enum { CARD_ASKS_AS = 12 };
+enum { CARD_ASKS_AS = 13 };
 
 /* Of places in somebody's poses: whether they are in her, and which triangle of her surface is nearest (in_body.h). One pose after another; a body and its places
  * have as many points in each. The room is the library's own, from where the card fetches things fastest. */
@@ -36,6 +37,9 @@ struct card_weighed;
 struct weighed;
 
 struct card_figure;
+
+/* Of the depth maps of all frames (line_fit.h), at the spots of the picture that show the room: what they are is copied when it begins. */
+struct card_level;
 
 /* Of pictures (painted.h, on_texture.h, flaws.h, came_back.h): each asks for all pixels, triangles or tiles of one, and waits for the answer. All give back false if it did not work. */
 struct card_paints {
@@ -79,6 +83,12 @@ struct card_asks {
     struct card_figure *(*figure_begin)(const struct sheet_figure *of);                   /* a dancer to be drawn (sheet_asks.h), who stays on the card. NULL if there is no room */
     const uint8_t *(*figures_draw)(struct card_figure *const *figures, const struct sheet_asked *asked);    /* one tile after another, four bytes a pixel; there until the next time. NULL if it did not work */
     void (*figure_end)(struct card_figure *figure);
+
+    struct card_level *(*level_begin)(const float *seen, int frames, int spots);          /* one frame after another; NAN where there is nothing. NULL if there is no room */
+    bool (*level_fit)(struct card_level *there, int first, int count, const float *targets, struct line_fit *to);    /* targets: as seen, of these frames; NULL: what level_agree found last, for each */
+    bool (*level_agree)(struct card_level *there, const int *frames, int count, const struct line_fit *by, int least, float *to);    /* of each spot the middle of what these frames say, each by its line; NAN where fewer than least do */
+    bool (*level_apart)(struct card_level *there, const struct line_fit *by, float *to);  /* by: of all frames. Of each but the last: by how much half of the spots have moved in the next */
+    void (*level_end)(struct card_level *there);
 };
 
 /* The one function that the library gives out, by this name. NULL if it goes by another number. */
