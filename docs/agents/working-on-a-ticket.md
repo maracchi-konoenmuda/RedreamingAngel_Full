@@ -5,7 +5,7 @@ For whoever builds, reviews or merges a ticket. A subagent does not see the sess
 ## Private files
 
 - `data\` lies in the main folder alone. From a worktree, give the viewer `--data "<main folder>\data"`, and only read there.
-- The repo is public and the material is not: pictures of the dance and of the rehearsal video stay on this computer, out of commits, issues and pull requests. There are two exceptions: a question to Gemini, below, and, only after the owner's yes to that round, a cut-out of cloth for a model that paints ([ADR 0007](../adr/0007-what-a-painting-model-may-be-sent.md)).
+- The repo is public and the material is not: pictures of the dance and of the rehearsal video stay on this computer, out of commits, issues and pull requests. There is one exception: only after the owner's yes to that round, a cut-out of cloth for a model that paints ([ADR 0007](../adr/0007-what-a-painting-model-may-be-sent.md)).
 - Pictures for the owner go into `build\pictures\issue-<number>\` of the worktree, and into the main folder's `build\pictures\` before the worktree is removed.
 - Throw-away scripts lie in the session's scratchpad.
 
@@ -21,9 +21,8 @@ The owner works on this computer meanwhile.
 
 ## Judging by eye
 
-- Look yourself first, then ask Gemini 4 Carbon: `sh tests/ask_gemini.sh "<question>" <picture>...`. When it is not left out, how its answer counts and which pictures may go out: `docs/adr/0006-gemini-as-a-second-pair-of-eyes.md`.
-- A whole draft: `sh tests/look_over.sh`, as the same ADR says.
-- No other call of `agy`, but by these two scripts. The hand-over says what was asked and what came back.
+- Look yourself, enlarged and frame by frame, from the front, the side and behind. No outside service is asked ([ADR 0006](../adr/0006-gemini-as-a-second-pair-of-eyes.md) is set aside).
+- How far something reaches and which way it faces: the depth and facing maps, by [ADR 0013](../adr/0013-depth-and-facing-maps-outrank-the-body-estimate.md). How to read them: [`docs/data-list.md`](../data-list.md#the-depth-and-facing-maps). What the owner asked for and what the picture shows come before them.
 
 ## Before the first line of a section
 

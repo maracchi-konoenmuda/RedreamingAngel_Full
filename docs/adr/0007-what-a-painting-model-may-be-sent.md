@@ -1,6 +1,6 @@
 # What a painting model may be sent
 
-All models and pictures of this project stay on this computer, but for what [ADR 0006](0006-gemini-as-a-second-pair-of-eyes.md) lets a model look at. The owner asked for a second exception on 28 December 2026: Google's picture model Nano Banana 3 may paint finer detail into the clothes' colors where the graphics card cannot work it out ([ticket #76](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/76)). This says what may go there and how.
+All models and pictures of this project stay on this computer, but for what [ADR 0006](0006-gemini-as-a-second-pair-of-eyes.md) lets a model look at, which is set aside since 31 December 2026. The owner asked for a second exception on 28 December 2026: Google's picture model Nano Banana 3 may paint finer detail into the clothes' colors where the graphics card cannot work it out ([ticket #76](https://github.com/maracchi-konoenmuda/RedreamingAngel_Full/issues/76)). This says what may go there and how.
 
 **Nothing has been sent so far.** Each round needs the owner's yes of its own: which places, how many pictures, how many dollars at most. A yes to one round is none to the next.
 

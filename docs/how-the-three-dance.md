@@ -14,7 +14,7 @@ A new word of the owner's goes in here in the same commit as the change it asked
 
 - They change places, so "the middle dancer" is whoever stands there in that frame: Eldreda's at 2350, Lindverne's at 2486. Say whom you took.
 - **Dracaene leads.** The other two often present her or frame her.
-- Lindverne's shoes are black under wide black hems. Brighten and enlarge the picture and go by the grey rim of the sole; the reading's ankle lies inside the trousers.
+- Lindverne's shoes are black under wide black hems. Brighten and enlarge the picture and go by the grey rim of the sole; the ankle of the body estimate lies inside the trousers.
 - A lean outwards at the side of the stage comes from the video's camera. Ours stand upright there.
 
 ## The body
@@ -59,7 +59,7 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - A foot turned out is turned from the hip for the most part, so that the ankle bends as an ankle can (`check.exe` holds it to that).
 - The line from hip over knee to ankle sags inwards as the dancer's does.
 - **Where the dancers hop, ours leave the floor.** On one leg the standing foot springs on every beat, heel first, and the free leg answers it (2961 to 3140, 3699 to 3880). The video's camera stands still, so what goes up in it is a jump.
-- **Look where each foot points: to the front or to the side?** The 3D reading of the video turns a foot that is turned out back to the front, by 15 to 40 degrees, and ours went by it. So look at the shoe in the enlarged picture, toe cap against heel; the knees stay where the picture has them.
+- **Look where each foot points: to the front or to the side?** The body estimate turns a foot that is turned out back to the front, by 15 to 40 degrees, and ours went by it. So look at the shoe in the enlarged picture, toe cap against heel; the knees stay where the picture has them.
 
 ## Eyes and faces
 

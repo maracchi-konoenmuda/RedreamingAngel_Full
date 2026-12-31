@@ -25,6 +25,6 @@ C, and CUDA as [ADR 0004](0004-cuda-for-very-many-questions.md) has it. The owne
 
 Turned down: smoothing afterwards, for rule 8; a trained prior or a body in a physics engine, for the reasons of ADR 0008; and stretching her bones, which hides a snapping knee and makes her somebody else.
 
-**What it costs.** The reading of the video is a measure with faults of its own: whoever is hidden is guessed, and depth is seen badly. A difference is a question and not a verdict, and where the picture shows it otherwise, the picture wins. Until the tickets that belong to this are built, the numbers of rule 1 come from throw-away scripts, which takes some minutes for each dancer.
+**What it costs.** The body estimate is a measure with faults of its own: whoever is hidden is guessed, and depth is seen badly. For distance and facing the maps come before it, where a part is in sight ([ADR 0013](0013-depth-and-facing-maps-outrank-the-body-estimate.md)). A difference is a question and not a verdict, and where the picture shows it otherwise, the picture wins. Until the tickets that belong to this are built, the numbers of rule 1 come from throw-away scripts, which takes some minutes for each dancer.
 
 The tickets, in their order: #89 compares with the dancer, #90 has knees go by theirs, #91 keeps ankles and wrists in bounds, #92 tells the three states of a foot, #93 answers all lines at once.

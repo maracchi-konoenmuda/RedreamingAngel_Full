@@ -69,6 +69,20 @@ Moving a character over the stage by keys; they do it by their own clips.
 **Pace**:
 How fast a driven character is asked to go: to walk, to run or to sprint.
 
+### What the rehearsal video tells
+
+**Body estimate**:
+Where a dancer's joints are in space, fingers included, as a model guesses it from the rehearsal video.
+_Avoid_: Reading, pose, track
+
+**Depth map**:
+A picture that says of each spot in a frame of the rehearsal video how far it is from the camera.
+_Avoid_: Depth alone, Marigold
+
+**Facing map**:
+A picture that says of each spot in a frame of the rehearsal video which way its surface looks. It does not tell a palm from the back of a hand.
+_Avoid_: Normal map, which is a texture on a character
+
 ### What moves besides the body
 
 **Expression**:
