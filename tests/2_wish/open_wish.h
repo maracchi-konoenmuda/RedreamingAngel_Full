@@ -5,6 +5,7 @@
 
 #define SAID_AT_OPENING HERE_NARROW "\\opened.txt"
 static HANDLE open_one;
+static const char *work_text = "work.txt";                    /* what somebody goes on writing in: a text, or the folder of a dance that is code */
 
 static void read_said(const char *name)
 {
@@ -38,6 +39,13 @@ static void put_text(const char *lines, const char *name)
     system(command);
 }
 
+static int wish(const char *words)
+{
+    char command[1024];
+    sprintf_s(command, sizeof command, "build\\tools\\wish.exe --text " HERE_NARROW "\\%s %s", work_text, words);
+    return run(command);
+}
+
 static bool open_it(const char *options)
 {
     char command[1024];
@@ -45,23 +53,17 @@ static bool open_it(const char *options)
     HANDLE into = CreateFileA(SAID_AT_OPENING, GENERIC_WRITE, FILE_SHARE_READ, &goes_on, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     STARTUPINFOA how = { .cb = sizeof how, .dwFlags = STARTF_USESTDHANDLES, .hStdOutput = into, .hStdError = into };
     PROCESS_INFORMATION is;
-    sprintf_s(command, sizeof command, "build\\tools\\wish.exe --open --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --text " HERE_NARROW "\\work.txt %s Two", options);
+    sprintf_s(command, sizeof command, "build\\tools\\wish.exe --open --data " HERE_NARROW " --dance " HERE_NARROW "\\dance.txt --text " HERE_NARROW "\\%s %s Two", work_text, options);
     const bool runs = CreateProcessA(NULL, command, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &how, &is);
     CloseHandle(into);
     if (!runs) return false;
     CloseHandle(is.hThread);
     open_one = is.hProcess;
     for (int i = 0; i < 600; i++) {                          /* until it answers, or ends by itself */
-        if (run("build\\tools\\wish.exe --text " HERE_NARROW "\\work.txt") == 0) return true;
+        if (wish("") == 0) return true;
         if (WaitForSingleObject(open_one, 100) == WAIT_OBJECT_0) return false;
     }
     return false;
-}
-static int wish(const char *words)
-{
-    char command[1024];
-    sprintf_s(command, sizeof command, "build\\tools\\wish.exe --text " HERE_NARROW "\\work.txt %s", words);
-    return run(command);
 }
 static void close_it(void)
 {

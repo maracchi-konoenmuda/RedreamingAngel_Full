@@ -56,7 +56,7 @@ static bool make_meet(struct change *c, const char *words, char *why)
     posed_begin(&p, s);
     for (int f = 0; f < c->count; f++) {
         struct vec are[SIDES];
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         for (int side = 0; side < SIDES; side++) are[side] = place_on_hand(&p, side, at[side], last[side]);
         if (are_apart) apart = change_ways_in(c, ways, &p);    /* her own right goes round with her */
         const struct vec half = times(minus(plus(are[LEFT], apart), are[RIGHT]), 0.5);    /* so far the right one goes, and the left one as far to it */

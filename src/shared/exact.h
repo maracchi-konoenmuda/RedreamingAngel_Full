@@ -17,23 +17,12 @@ static inline struct vec mix_vecs(struct vec a, struct vec b, double share) { re
 static inline double limit(double v, double least, double most) { return v < least ? least : v > most ? most : v; }
 static inline struct vec without(struct vec v, struct vec way) { return minus(v, times(way, inner(v, way))); }    /* what of it is square to a way that is 1 long */
 
-static inline struct quat unit_quat(struct quat q)
-{
-    double by = 1 / fmax(sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w), 1e-12);
-    return (struct quat){ q.x * by, q.y * by, q.z * by, q.w * by };
-}
 static inline struct vec exactly(struct vector v) { return (struct vec){ v.x, v.y, v.z }; }
 static inline struct quat turn_exactly(struct turn t) { return unit_quat((struct quat){ t.x, t.y, t.z, t.w }); }
 static inline double alike(struct quat a, struct quat b) { return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w; }
 static inline struct quat other_way(struct quat q) { return (struct quat){ -q.x, -q.y, -q.z, -q.w }; }    /* the same turn, written down the other way */
 static inline struct quat near_to(struct quat q, struct quat to) { return alike(q, to) < 0 ? other_way(q) : q; }
 static inline double degrees_apart(struct quat a, struct quat b) { return 2 * acos(limit(fabs(alike(a, b)), 0, 1)) * DEGREES; }    /* of the one turn that takes either into the other */
-static inline struct quat back(struct quat q) { return (struct quat){ -q.x, -q.y, -q.z, q.w }; }
-static inline struct quat both(struct quat a, struct quat b)    /* first b, then a */
-{
-    return (struct quat){ a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
-                          a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z };
-}
 
 /* From one turn to another by that share, the short way and evenly. */
 static inline struct quat mix_quats(struct quat a, struct quat b, double share)
@@ -65,19 +54,6 @@ static inline struct vec line_of(struct quat q)
 static inline struct quat turn_by_share(struct quat from, struct quat to, double share) { return both(turn_of(times(line_of(both(to, back(from))), share)), from); }
 static inline struct quat turn_up(double angle) { return (struct quat){ 0, sin(angle / 2), 0, cos(angle / 2) }; }    /* about the upright line */
 
-/* The turn whose x, y and z are these three ways, each 1 long and square to the others. */
-static inline struct quat turn_of_axes(struct vec x, struct vec y, struct vec z)
-{
-    double of[4] = { x.x + y.y + z.z, x.x - y.y - z.z, y.y - x.x - z.z, z.z - x.x - y.y };
-    int most = 0;
-    for (int i = 1; i < 4; i++) if (of[i] > of[most]) most = i;
-    double big = sqrt(1 + of[most]) / 2, by = 0.25 / big;
-    struct quat q = most == 0 ? (struct quat){ (y.z - z.y) * by, (z.x - x.z) * by, (x.y - y.x) * by, big }
-                  : most == 1 ? (struct quat){ big, (x.y + y.x) * by, (z.x + x.z) * by, (y.z - z.y) * by }
-                  : most == 2 ? (struct quat){ (x.y + y.x) * by, big, (y.z + z.y) * by, (z.x - x.z) * by }
-                              : (struct quat){ (z.x + x.z) * by, (y.z + z.y) * by, big, (x.y - y.x) * by };
-    return unit_quat(q);
-}
 static inline struct quat turn_of_two(struct vec first, struct vec second) { return turn_of_axes(first, second, across(first, second)); }    /* its x and its y */
 
 static inline double eased(double x)    /* from 0 to 1, and as slow at both ends */

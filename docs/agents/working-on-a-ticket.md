@@ -41,15 +41,25 @@ By the ten rules of [ADR 0011](../adr/0011-held-against-the-dancer-before-the-ow
 
 - Knees, hips over the feet, facing of head and chest, and spread of the feet were held against the dancer's by numbers, and what differs was mended or is told.
 - No knee or elbow bends to and fro where the dancer's does not.
-- `build\tools\check.exe <section> --against <text of the accepted dance> --dance <text of yours>` ends with 0: nothing is new. What is new was mended, or is told to the owner with the result. `make.exe` asks for it by itself, against the dance that it was given; if that was not the accepted one, ask again.
+- `build\tools\check.exe <section> --against <the accepted dance> --dance <the file .made of yours>` ends with 0: nothing is new. What is new was mended, or is told to the owner with the result. `make.exe` asks for it by itself, against the dance that it was given; if that was not the accepted one, ask again.
 - You looked at each part of the body once, from the front and from the side.
 - You went down `how-the-three-dance.md` line by line, and each holds in the frames you changed or is told.
+
+## Writing and trying a wish
+
+- The dance lies in `dances/redreaming-angel/`, as code ([ADR 0014](../adr/0014-a-dance-is-code-and-its-bones-are-one-block.md), [`dances/README.md`](../../dances/README.md)): `the_dance.c` says all of it from top to bottom, and has the files with the wishes carried out in its order. A wish is a call in one of them, such as `turn(ELDREDA, RIGHT_ARM, frames(2953, 3003), about(LEFT, 14), ease(15, 29));`. All kinds with their words: [`src/9_into_code/README.md`](../../src/9_into_code/README.md); how far each goes: [`src/2_change/README.md`](../../src/2_change/README.md).
+- Put the owner's words as a remark above the wish that they asked for. A new file of wishes begins with `WISHES(<its name>)` and has to be named in two more: `wishes(<its name>);` in `the_dance.c`, in its place, and `void wishes_of_<its name>(struct dance_asks *asks);` in `names.h`.
+- To try: `build\tools\wish.exe --open --text dances\redreaming-angel --dance <the dance that was carried over> "<section>"` once, then save the file and call `build\tools\wish.exe --text dances\redreaming-angel --pictures <file.png>`. It compiles what was changed by itself. A call that is only tried goes behind `--line`, with `'` for `"`; one with a `?` for a number behind `--solve`.
+- The programs take the library that was compiled, and refuse one that is older than its code. So after a change run `build.cmd`, or for the dance alone `build\tools\into_code.exe --compile dances\redreaming-angel`.
+- Beside a made dance lie its record, `<name>.made`, which is what `--dance` and `--against` take, and its code as it was then. Nobody writes in either.
+- A path from the data folder may have at most 127 letters. So make a dance into a short one: `--into build\try\<name>`, or a short folder in the scratchpad.
 
 ## Building and testing
 
 - `test.cmd test_dance` builds, and runs that test alone. If tests cannot be built, the build names each of them.
 - Before you write anything that goes over the frames of a dance: all frames at once, as matrices on the card, by the seven rules of [ADR 0010](../adr/0010-all-frames-at-once-as-matrices.md).
 - What the graphics card works out is trusted: no run of the tests without it, and no comparing it with C ([ADR 0004](../adr/0004-cuda-for-very-many-questions.md)).
+- Whoever changes how something is worked out, and not what comes out, proves it by two dances made both ways: a section, by `cmp` of all files, and a stress dance, dense in wishes over the whole song. `build\tools\same.exe all --dance <new> --against <old>` holds them against each other ([`src/6_same/README.md`](../../src/6_same/README.md)). One section alone is too thin: a way that was 9e-10 mm off in Chorus 1 was 2.66 mm off there.
 - A test counts once it was seen to fail: `sh tests/try_fault.sh <file> '<sed expression>' <test>` puts a fault in, says whether the test saw it, and puts the file back. The test has to pass without the fault first. If the run was killed, call the script without words: until then `test.cmd` refuses. The script's first lines tell how to call it from PowerShell.
 - Done means: unless only text files changed, `test.cmd` ends with `0 of <all> tests failed` on the very commit that is handed over, so run it again after merging something in.
 - The last lines of a run name each failed test and the file that keeps its words.

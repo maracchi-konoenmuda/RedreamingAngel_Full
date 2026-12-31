@@ -4,7 +4,6 @@
  * Test:   tests/2_change/test_change_roll.c */
 #include "kinds.h"
 #include "memory.h"
-#include "soles.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,7 +37,7 @@ static void roll_foot(struct change *c, int side, const double by[WAYS], const d
     posed_begin(&p, s);
     for (int f = 0; f < c->count; f++) {
         if (share[f] == 0) continue;
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         struct vec ahead = minus(p.at[toe], p.at[foot]), ball = p.at[toe];
         ahead.y = 0;
         ahead = unit_vec(ahead);
@@ -53,8 +52,8 @@ static void roll_foot(struct change *c, int side, const double by[WAYS], const d
         ankle[f] = sole_set_down(sole, was, at, goes, ball, toes);
         p.turn[foot] = unit_quat(both(back(p.round[s->parent[foot]]), goes));
         p.turn[toe] = unit_quat(both(back(goes), toes));
-        body_store(&p, foot, c->to, f);
-        body_store(&p, toe, c->to, f);
+        other_store(&p, foot, c->to, f);
+        other_store(&p, toe, c->to, f);
     }
     posed_end(&p);
 }
@@ -62,16 +61,13 @@ static void roll_foot(struct change *c, int side, const double by[WAYS], const d
 static bool make_roll(struct change *c, const char *words, char *why)
 {
     double by[WAYS] = { 0 }, *share;
-    struct sole soles[SIDES];
     const unsigned feet = 1u << CHANGES_LEFT_FOOT | 1u << CHANGES_RIGHT_FOOT;
     if ((c->line->parts & ~feet) || !read_roll(words, by)) return refuse(why, "roll needs %s", c->kind->needs);
     share = room_for(c->count, sizeof *share);
     when_share(&c->when, c->line->by, 0, share);
-    soles_take(c->her, soles);
     for (int side = 0; side < SIDES; side++) {
-        if (change_asks(c, CHANGES_LEFT_FOOT + side)) roll_foot(c, side, by, share, &soles[side]);
+        if (change_asks(c, CHANGES_LEFT_FOOT + side)) roll_foot(c, side, by, share, &change_soles(c)[side]);
     }
-    soles_free(soles);
     free(share);
     return true;
 }

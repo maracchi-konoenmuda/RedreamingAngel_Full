@@ -13,8 +13,8 @@ struct at_work {
     bool *is_free;                               /* of each frame of the dance, whether it may be touched */
     struct lines lines;
     int first, frames;                           /* which are weighed: some more on both sides than are worked on; first: of the dance */
-    struct moves before[MOST_DANCERS];           /* with the changes and without the weight, in the default outfit */
-    struct moves goes[MOST_DANCERS];             /* with both */
+    struct danced before[MOST_DANCERS];           /* with the changes and without the weight, in the default outfit */
+    struct danced goes[MOST_DANCERS];             /* with both */
     double *is;                                  /* the numbers that give them their weight */
     struct weighed_times times, opened;           /* how it came out the last time, and when it was opened */
     struct w_figure figures[MOST_DANCERS];

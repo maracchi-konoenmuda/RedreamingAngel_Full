@@ -3,9 +3,10 @@
  * Out:    the questions, as functions that the library gives out in one table
  * Test:   tests/shared/test_in_body.c
  *
- * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, held_off.h, weighed*.h, soft_*.h, line_fit.h, and those of pictures below), counts CARD_ASKS_AS up: a library with
+ * Read by C and by CUDA, which is C++. Whoever changes anything here, in what the functions are given, or in what decides (both_ways.h, bone.h, block_frame.h, held_off.h, weighed*.h, soft_*.h, line_fit.h, and those of pictures below), counts CARD_ASKS_AS up: a library with
  * another number is not used. How to add a question: src/card/README.md. */
 #pragma once
+#include "block_frame.h"
 #include "both_ways.h"
 #include "came_back.h"
 #include "flaws.h"
@@ -16,7 +17,7 @@
 #include "sheet_asks.h"
 #include "soft_at.h"
 
-enum { CARD_ASKS_AS = 13 };
+enum { CARD_ASKS_AS = 15 };
 
 /* Of places in somebody's poses: whether they are in her, and which triangle of her surface is nearest (in_body.h). One pose after another; a body and its places
  * have as many points in each. The room is the library's own, from where the card fetches things fastest. */
@@ -40,6 +41,9 @@ struct card_figure;
 
 /* Of the depth maps of all frames (line_fit.h), at the spots of the picture that show the room: what they are is copied when it begins. */
 struct card_level;
+
+/* Of all bones of some dancers in all frames (block_frame.h), by one launch. */
+struct card_block;
 
 /* Of pictures (painted.h, on_texture.h, flaws.h, came_back.h): each asks for all pixels, triangles or tiles of one, and waits for the answer. All give back false if it did not work. */
 struct card_paints {
@@ -89,6 +93,10 @@ struct card_asks {
     bool (*level_agree)(struct card_level *there, const int *frames, int count, const struct line_fit *by, int least, float *to);    /* of each spot the middle of what these frames say, each by its line; NAN where fewer than least do */
     bool (*level_apart)(struct card_level *there, const struct line_fit *by, float *to);  /* by: of all frames. Of each but the last: by how much half of the spots have moved in the next */
     void (*level_end)(struct card_level *there);
+
+    struct card_block *(*block_begin)(long long bones, struct on_parent **hung, union bone_matrix **is, struct quat **round);    /* gives out the rooms beside the card: hung is to be filled in, is and round come back. NULL if there is no room */
+    bool (*block_work)(struct card_block *b, const struct block_part *parts, int part_count, const int *parents, int parent_count, struct frame_apart *apart);    /* apart: NULL, or the second half of the parts is held against the first, and only this comes back */
+    void (*block_end)(struct card_block *b);
 };
 
 /* The one function that the library gives out, by this name. NULL if it goes by another number. */

@@ -54,14 +54,14 @@ static void add_pose(struct stance *sum, const struct posed *p, struct vec feet,
 static struct stance in_clip(const struct body *there)
 {
     struct stance is = { 0 };
-    struct moves all;
+    struct danced all;
     struct posed p;
     int count = max((int)there->clip->frames - (there->clip->goes_round ? 1 : 0), 1);    /* the last key of a clip that goes round is its first */
     body_take(there, 0, count, &all);
     posed_begin(&p, &there->s);
-    for (int f = 0; f < count; f++) { posed_take(&p, &all, f); add_pose(&is, &p, between_sides(&p, FOOT), count); }
+    for (int f = 0; f < count; f++) { posed_anew(&p, &all, f); add_pose(&is, &p, between_sides(&p, FOOT), count); }
     posed_end(&p);
-    moves_free(&all);
+    danced_free(&all);
     return is;
 }
 static struct stance in_dance(struct change *c, struct frames at, const struct upright *with)
@@ -120,9 +120,9 @@ static bool make_stand(struct change *c, const char *words, char *why)
     struct posed p;
     posed_begin(&p, s);
     for (int f = 0; f < c->count; f++) {
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         stand_up(c, &p, &u);
-        for (int k = 0; k < TILTS; k++) if (change_asks(c, TILT[k].part)) body_store(&p, s->is[TILT[k].bone], c->to, f);
+        for (int k = 0; k < TILTS; k++) if (change_asks(c, TILT[k].part)) other_store(&p, s->is[TILT[k].bone], c->to, f);
     }
     posed_end(&p);
     change_tell(c, "up to %.1f degrees of tilt are taken out", most);

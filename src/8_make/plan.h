@@ -34,9 +34,9 @@ struct plan { int count; bool begins_kept; struct step steps[MOST_STEPS]; char s
 /* By which movement a section is made. The dance's text names frames whose movement is better than their reading: there the bodies stay, unless the reading is asked for. */
 enum goes_by { BY_WHAT_IS_BETTER, BY_THE_READING, BY_A_NEW_READING };
 
-/* A line "change" that reaches over the border of two sections can be carried out only if both are made together. Says which these are for one section, and by which line; line: 0 if there is none.
+/* A line "change" that reaches over the border of two sections can be carried out only if both are made together. Says which these are for one section, and by which line; line: NULL if there is none.
  * One that is accepted is not made anew, and so tied to nothing. */
-struct tied plan_tied(const struct dance_text *text, int section, int *line);
+struct tied plan_tied(const struct dance_text *text, int section, const struct change_text **line);
 
 /* sections: their places in the text. frames: of the whole dance. of: those of the sections that are made anew. False if all of it is accepted, so that nothing may be. */
 bool plan_sections(struct plan *plan, const struct dance_text *text, struct tied sections, int frames, enum goes_by by, struct frames *of);

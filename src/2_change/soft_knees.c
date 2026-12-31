@@ -10,7 +10,6 @@
 #include "bend.h"
 #include "memory.h"
 #include "said_words.h"
-#include "soles.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -69,22 +68,18 @@ static double soften_leg(struct change *c, int side, double most, const double *
     double *knee = room_for(c->count, sizeof *knee), *was = room_for(c->count, sizeof *was), furthest = 0;
     struct posed p;
     posed_begin(&p, s);
-    posed_take(&p, c->was, 0);
-    const struct leg leg = { long_is(minus(p.at[calf], p.at[thigh])), long_is(minus(p.at[foot], p.at[calf])) };
-    for (int f = 0; f < c->count; f++) {
-        posed_take(&p, c->was, f);
-        knee[f] = was[f] = bent(leg, long_is(minus(p.at[foot], p.at[thigh]))) * DEGREES;
-    }
+    const struct leg leg = { long_is(minus(danced_is_at(c->was, 0, calf), danced_is_at(c->was, 0, thigh))), long_is(minus(danced_is_at(c->was, 0, foot), danced_is_at(c->was, 0, calf))) };
+    for (int f = 0; f < c->count; f++) knee[f] = was[f] = bent(leg, long_is(minus(danced_is_at(c->was, f, foot), danced_is_at(c->was, f, thigh)))) * DEGREES;
     lay_string(knee, c->count, most);
     for (int f = 0; f < c->count; f++) {
         static const double NOTHING = 0.01;          /* degrees */
         const double further = (knee[f] - was[f]) * share[f];
         if (further < NOTHING) continue;
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         const struct vec before = p.at[foot];
         ankle[f] = nearer(&p, sole, side, s->at[toe].y, far_apart(leg, (was[f] + further) / DEGREES));
-        body_store(&p, foot, c->to, f);
-        body_store(&p, toe, c->to, f);
+        other_store(&p, foot, c->to, f);
+        other_store(&p, toe, c->to, f);
         furthest = fmax(furthest, long_is(minus(ankle[f], before)));
     }
     posed_end(&p);
@@ -101,11 +96,8 @@ static bool make_soft_knees(struct change *c, const char *words, char *why)
     if (sscanf(words, " %lf %n", &most, &end) != 1 || !end || words[end] || !(most >= LEAST && most <= MOST) || (c->line->parts & ~legs) || !(change_asks(c, CHANGES_LEFT_LEG) || change_asks(c, CHANGES_RIGHT_LEG)))
         return refuse(why, "soft-knees needs %s", c->kind->needs);
     double *share = room_for(c->count, sizeof *share);
-    struct sole soles[SIDES];
     when_share(&c->when, c->line->by, 0, share);
-    soles_take(c->her, soles);
-    for (int side = 0; side < SIDES; side++) if (change_asks(c, CHANGES_LEFT_LEG + side)) furthest = fmax(furthest, soften_leg(c, side, most, share, &soles[side]));
-    soles_free(soles);
+    for (int side = 0; side < SIDES; side++) if (change_asks(c, CHANGES_LEFT_LEG + side)) furthest = fmax(furthest, soften_leg(c, side, most, share, &change_soles(c)[side]));
     free(share);
     change_tell(c, "her feet go by up to %.1f cm for softer knees; ", furthest * 100);
     return true;

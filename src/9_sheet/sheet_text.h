@@ -1,5 +1,5 @@
 /* sheet_text.h: the words of the reference sheet: titles, names, what is pointed at, and whose colors are shown.
- * In:     the text beside the dance's own, called the same but for its ending .sheet; its remarks explain its words
+ * In:     the dance's sheet.c, by the library that was made of it; or a text, line by line. README.md explains the words
  * Out:    what it says, or in plain words what is wrong in it
  * Test:   tests/9_sheet/test_sheet.c */
 #pragma once

@@ -1,5 +1,5 @@
 /* dress.c: makes another outfit for a character out of clothes that somebody made for her as a mod of the game.
- * In:     a text that says what is taken and what goes; in the data folder her own file and the files of the clothes
+ * In:     a clothes.c that says what is taken and what goes; in the data folder her own file and the files of the clothes
  * Out:    the outfit's file, opened once more before it gets its name; what was done. Ends with 3 if anything was wrong: then no file has changed
  * Test:   tests/0_dress/test_dress.c */
 #include "memory.h"
@@ -22,7 +22,7 @@ static bool take_words(int count, wchar_t **word, const wchar_t **data, const wc
         else { *text = NULL; break; }
     }
     if (*text) return true;
-    printf("build\\tools\\dress.exe [--data <folder>] <text of the clothes, as in dances\\*.clothes>\n");
+    printf("build\\tools\\dress.exe [--data <folder>] <folder of the outfit, as in outfits\\>\n");
     return false;
 }
 
@@ -91,14 +91,16 @@ int wmain(int count, wchar_t **word)
 {
     static struct clothes_text text;
     const wchar_t *data = NULL, *named = NULL;
-    wchar_t own[MAX_PATH], path[PATH_ROOM];
+    wchar_t own[MAX_PATH], path[PATH_ROOM], says[PATH_ROOM];
     char why[REASON_ROOM], because[REASON_ROOM];
     struct character her = { 0 };
     setlocale(LC_CTYPE, ".UTF8");
     if (!take_words(count, word, &data, &named)) return CANNOT;
     bool right = data || place_beside(L"data", own, why);
     if (right && !data) data = own;
-    if (right && !clothes_text_open(named, &text, because)) right = refuse(why, "%ls: %s", named, because);
+    const DWORD is = GetFileAttributesW(named);
+    if (right) right = _snwprintf_s(says, _countof(says), _TRUNCATE, is != INVALID_FILE_ATTRIBUTES && is & FILE_ATTRIBUTE_DIRECTORY ? L"%s\\clothes.c" : L"%s", named) >= 0 || refuse(why, "the path of %ls is too long.", named);
+    if (right && !clothes_text_open(says, &text, because)) right = refuse(why, "%ls: %s", says, because);
     right = right && path_in(data, text.character, path, why);
     if (right && !character_open(path, &her, because)) right = refuse(why, "%ls: %s", text.character, because);
     right = right && dress(&text, data, &her, why);

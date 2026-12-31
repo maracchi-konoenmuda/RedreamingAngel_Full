@@ -3,6 +3,7 @@
  * Out:    all of that opened, and which frames are asked for; the dances as they were changed, the movement as it was, and a dance's text that names them
  * Test:   tests/3_clear/test_clear.c */
 #include "anew.h"
+#include "dance_folder.h"
 #include "even.h"
 #include "in_memory.h"
 #include "memory.h"
@@ -147,13 +148,13 @@ static bool keep_chests(const wchar_t *path, const struct anew *a, char *why)
 
 bool anew_keep(const struct anew *a, char *why)
 {
-    wchar_t part[PATH_ROOM], path[PATH_ROOM];
-    const wchar_t *file = wcsrchr(a->dance, L'\\');
+    wchar_t part[PATH_ROOM], path[PATH_ROOM], record[MAX_PATH];
+    dance_record_name(a->dance, record);
     swprintf_s(part, PATH_ROOM, L"%s.part", a->into);
-    swprintf_s(path, PATH_ROOM, L"%s%s", part, file ? file : a->dance);
+    swprintf_s(path, PATH_ROOM, L"%s\\%s", part, record);
     struct frames of = { a->of.first + a->begins, a->of.last + a->begins };
     if (!result_begin(a->into, part, why) || !keep_dances(part, a, why) || !keep_movement(part, a, why) || !keep_text(path, a->dance, a->text, a->named, a->text->movement[0] != 0, why)
         || (a->changed && !written_put(path, of, WRITES_CHANGED | WRITES_CHANGED_BY, a->changed, why)) || !keep_chests(path, a, why) || !file_name_it(part, a->into, why)) return false;
-    if (!a->says_nothing) printf("It is in %ls\nTo see it: build\\RedreamingAngel.exe --dance \"%ls%ls\"\n", a->into, a->into, file ? file : a->dance);
+    if (!a->says_nothing) printf("It is in %ls\nTo see it: build\\RedreamingAngel.exe --dance \"%ls\\%ls\"\n", a->into, a->into, record);
     return true;
 }

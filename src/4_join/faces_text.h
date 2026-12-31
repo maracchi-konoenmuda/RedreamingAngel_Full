@@ -1,5 +1,5 @@
-/* faces_text.h: a dance's own text of its faces: who has which face when, who blinks, smiles and sings. None of that stands in the code.
- * In:     a file such as the one in dances/, which also explains its words
+/* faces_text.h: what a dance says of its faces: who has which face when, who blinks, smiles and sings. None of that stands in here.
+ * In:     its faces.c, by the library that was made of it; or a text, line by line. README.md explains the words
  * Out:    what it says, with every moment as a frame of the timeline
  * Test:   tests/4_join/test_faces.c */
 #pragma once

@@ -11,11 +11,17 @@ enum { AROUND = 40 };                                /* frames beyond both ends 
 /* The way of each bone that is steadied, from AROUND frames before the line to as many after it. In the room; but that of a finger against what it hangs on, as hands stay shaped however arms go.
  * All of it as she goes in the default outfit. In another one each bone goes on being turned against that as it was: some bones of an arm have a movement of their own there and others borrow theirs,
  * and would not fit any more if one were steadied by itself. */
-struct ways { struct change in_default; int frames; double **turns, *hips, *may; bool *is_finger; int *itself; };    /* of each bone; NULL if it is not steadied. hips: NULL, or their place. may: times. itself: of each bone, which one it is */
+struct ways {
+    struct change in_default;
+    int frames;
+    struct danced was; bool owns_was;        /* as she was in all of them: frames of the block, or a copy where they reach beyond it */
+    struct otherwise will;                   /* as she will be, but for her legs, which hang on her hips as they did; followed */
+    double **turns, *hips, *may;             /* of each bone; NULL if it is not steadied. hips: NULL, or their place. may: times */
+    bool *is_finger;
+    int *itself;                             /* of each bone, which one it is */
+};
 
-/* Frame f of the ways in the default outfit: as it was, and in p as she will be but for her legs, which hang on her hips as they did. round: room for all her bones. */
-void ways_pose(const struct ways *w, int f, struct posed *was, struct posed *p, struct quat *round);
-double leg_may_reach(const struct posed *was, int side);    /* m from hip to ankle: no straighter than it was, or than a leg that is well bent */
+double leg_may_reach(const struct danced *was, int f, int side);    /* m from hip to ankle: no straighter than it was, or than a leg that is well bent */
 
 /* The legs, in three steps, as each one builds on what came before: first the feet, then the hips as their leashes say, then the knees. */
 struct steady_legs;

@@ -10,6 +10,9 @@
 #include <string.h>
 
 /* seen: moments as they were; at: in which frames they come. Both of the timeline, in order, and by share so much of the way there. */
+/* What is not asked for is not taken over, and so need not be worked out; but where her feet would be then hangs on her hips and legs. */
+static bool time_goes_for(const struct change *c, int bone) { return c->her->s.nth[bone] >= 0 || (c->her->part[bone] != OF_NO_PART && change_asks(c, c->her->part[bone])); }
+
 static bool make_later(struct change *c, const struct frames *seen, const struct frames *at, int count, char *why)
 {
     struct warp w = { .count = 1 };
@@ -29,8 +32,9 @@ static bool make_later(struct change *c, const struct frames *seen, const struct
         double moment = warp_at(&w, f), pace = warp_at(&w, f + 0.5) - warp_at(&w, f - 0.5);
         if (f && f < c->count - 1) { fastest = fmax(fastest, pace); slowest = fmin(slowest, pace); }
         for (int i = 0; i < c->her->s.count; i++) {
-            if (c->was->places[i]) c->to->places[i][f] = place_seen(c->was->places[i], c->count, moment);
-            if (c->was->turns[i]) c->to->turns[i][f] = turn_seen(c->was->turns[i], c->count, moment);
+            if (!time_goes_for(c, i)) continue;
+            if (c->was->placed[i]) other_rows(c->to, i)[f].place = place_seen(c->was, i, moment);
+            if (c->was->turned[i]) other_rows(c->to, i)[f].turn = turn_seen(c->was, i, moment);
         }
     }
     if (c->line->by != 0) change_tell(c, "she goes at %.2f to %.2f times her pace; ", slowest, fastest);

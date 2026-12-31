@@ -105,7 +105,7 @@ static void find_ways(const struct change *c, enum looked_at what, int other, st
     const struct dance_text *t = c->text;
     struct vec mark = { t->dancers[c->dancer].mark_x, 0, t->dancers[c->dancer].mark_z };
     struct posed p, there = { 0 };
-    struct moves goes = { 0 };
+    struct danced goes = { 0 };
     const struct body *seen = what == AS_BEFORE ? c->sources[c->dancer].bodies[c->outfit] : what == AT_DANCER ? c->sources[other].bodies[OUTFIT_DEFAULT] : NULL;
     posed_begin(&p, &c->her->s);
     if (seen) {
@@ -113,8 +113,8 @@ static void find_ways(const struct change *c, enum looked_at what, int other, st
         posed_begin(&there, &seen->s);
     }
     for (int f = 0; f < c->count; f++) {
-        posed_take(&p, c->was, f);
-        if (seen) posed_take(&there, &goes, f);
+        posed_of(&p, c->was, f);
+        if (seen) posed_anew(&there, &goes, f);
         struct vec eyes = eyes_at(&p), chest = ahead_of(&p, SPINE2);
         if (what == AT_AUDIENCE) ways[f] = minus(minus(audience, mark), eyes);
         else if (what == AT_FLOOR) ways[f] = plus_times((struct vec){ 0, -eyes.y, 0 }, unit_vec((struct vec){ chest.x, 0, chest.z }), FLOOR_AHEAD);
@@ -122,7 +122,7 @@ static void find_ways(const struct change *c, enum looked_at what, int other, st
         else if (what == AT_DANCER) ways[f] = minus(plus(eyes_at(&there), (struct vec){ t->dancers[other].mark_x - mark.x, 0, t->dancers[other].mark_z - mark.z }), eyes);
         else ways[f] = minus(p.at[c->her->s.is[on_side(KNUCKLE, what == AT_LEFT_HAND ? LEFT : RIGHT)]], eyes);
     }
-    if (seen) { posed_end(&there); moves_free(&goes); }
+    if (seen) { posed_end(&there); danced_free(&goes); }
     posed_end(&p);
 }
 
@@ -228,19 +228,19 @@ static bool make_look(struct change *c, const char *words, char *why)
     struct vec *ways = room_for(n, sizeof *ways);
     struct aim *was = room_for(n, sizeof *was), *chest = room_for(n, sizeof *chest), *goal = room_for(n, sizeof *goal), *nods = room_for(n, sizeof *nods), before = { 0 };
     double *share = room_for(n, sizeof *share), fastest = 0;
-    struct moves untouched;
+    struct danced untouched;
     struct posed p;
     posed_begin(&p, s);
     find_ways(c, at.what, at.other, ways);
     body_take(c->sources[c->dancer].bodies[c->outfit], c->when.all.first - c->sources[c->dancer].begins, n, &untouched);
     for (int f = 0; f < n; f++) {
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         was[f] = aim_of(ahead_of(&p, HEAD));
         chest[f] = aim_of(ahead_of(&p, SPINE2));
         goal[f] = aim_of(ways[f]);
         goal[f].yaw += at.off.yaw;
         goal[f].pitch += at.off.pitch;
-        posed_take(&p, &untouched, f);
+        posed_anew(&p, &untouched, f);
         nods[f] = aim_of(ahead_of(&p, HEAD));
     }
     go_on_round(was, n, 0);
@@ -258,11 +258,11 @@ static bool make_look(struct change *c, const char *words, char *why)
         if (fast > fastest) { fastest = fast; fast_at = frame; }
         before = to;
         if (share[f] == 0 && eyes == 0) continue;
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         if (share[f] != 0) turn_carriers(c, &p, was[f], to);
         turn_eyes(&p, ways[f], jumped_off(c->dancer, frame), eyes);
-        for (int k = lowest; share[f] != 0 && k < CARRIERS; k++) body_store(&p, s->is[CARRY_HEAD[k]], c->to, f);
-        for (int side = 0; side < SIDES; side++) body_store(&p, s->is[on_side(EYE, side)], c->to, f);
+        for (int k = lowest; share[f] != 0 && k < CARRIERS; k++) other_store(&p, s->is[CARRY_HEAD[k]], c->to, f);
+        for (int side = 0; side < SIDES; side++) other_store(&p, s->is[on_side(EYE, side)], c->to, f);
     }
     bool right = fastest <= TURN_MAY_JUMP * FRAMES_A_SECOND || refuse(why, "her head would jump at frame %d; take more frames, or longer to come and to go.", fast_at);
     if (lacks > 1) change_tell(c, "her face falls short of it by up to %.0f degrees, as her chest faces too far away from there; ", lacks);
@@ -273,7 +273,7 @@ static bool make_look(struct change *c, const char *words, char *why)
     free(chest);
     free(goal);
     free(nods);
-    moves_free(&untouched);
+    danced_free(&untouched);
     free(share);
     return right;
 }

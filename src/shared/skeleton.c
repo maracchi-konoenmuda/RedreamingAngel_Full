@@ -49,7 +49,14 @@ static void find_needed(struct skeleton *s)
     bool *is_needed = room_for(s->count, sizeof *is_needed);
     for (int part = 0; part < PARTS_OF_BODY; part++) for (int i = s->is[part]; i >= 0; i = s->parent[i]) is_needed[i] = true;
     s->needed = room_for(s->count, sizeof *s->needed);
-    for (int i = 0; i < s->count; i++) if (is_needed[i]) s->needed[s->needed_count++] = i;
+    s->nth = room_for(s->count, sizeof *s->nth);
+    s->on = room_for(s->count, sizeof *s->on);
+    for (int i = 0; i < s->count; i++) {
+        s->nth[i] = is_needed[i] ? s->needed_count : -1;
+        if (!is_needed[i]) continue;
+        s->on[s->needed_count] = s->parent[i] < 0 ? -1 : s->nth[s->parent[i]];
+        s->needed[s->needed_count++] = i;
+    }
     free(is_needed);
 }
 
@@ -82,6 +89,8 @@ void skeleton_free(struct skeleton *s)
     free(s->turn);
     free(s->round);
     free(s->needed);
+    free(s->nth);
+    free(s->on);
     *s = (struct skeleton){ 0 };
 }
 

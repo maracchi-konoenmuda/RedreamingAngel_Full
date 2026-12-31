@@ -15,7 +15,7 @@ struct seen_clip { int frames; struct quat (*turns)[WEIGHED_BONES]; double (*dee
 static void see(const struct body *b, const struct w_figure *f, const struct clip *clip, int first, int count, struct seen_clip *to)
 {
     struct body there = *b;
-    struct moves m;
+    struct danced m;
     struct posed p;
     struct w_given *g = room_for(1, sizeof *g);
     struct w_pose *now = room_for(1, sizeof *now);
@@ -28,7 +28,7 @@ static void see(const struct body *b, const struct w_figure *f, const struct cli
     to->deep = room_for(count, sizeof *to->deep);
     for (int k = 0; k < count; k++) {
         struct weighed one = { .dancers = 1, .frames = 1, .figures = f, .given = g, .is = nothing, .poses = now };
-        posed_take(&p, &m, k);
+        posed_anew(&p, &m, k);
         figure_seen(b, f, &p, (struct vec){ 0 }, g->place, g->turn);
         w_take_pose(&one, 0);
         memcpy(to->turns[k], g->turn, sizeof g->turn);
@@ -40,7 +40,7 @@ static void see(const struct body *b, const struct w_figure *f, const struct cli
         }
     }
     posed_end(&p);
-    moves_free(&m);
+    danced_free(&m);
     free(g);
     free(now);
 }

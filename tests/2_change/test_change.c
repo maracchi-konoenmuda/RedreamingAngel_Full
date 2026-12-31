@@ -73,6 +73,16 @@ static void she_is_elsewhere(void)
     check(fabs(small_bone - ELBOW_GOES * elbow_bends(&is, 1) * PI / 180) <= 0.0005, "the small bone at her elbow goes with it as it always does");
     nothing_else_of(&r, DRACAENE, 290, 480, "a hand is moved, and nothing else");
     free_result(&r);
+    static const char TURNS_FIRST[] = "change 290-480 Dracaene chest turn 40\n";
+    char both_lines[200];
+    sprintf_s(both_lines, sizeof both_lines, "%schange 290-480 Dracaene right-arm place up 0.04\n", TURNS_FIRST);
+    struct result turned = changed(TURNS_FIRST, "turned-first");
+    r = changed(both_lines, "turned-and-up");
+    is = at_frame(&r, DRACAENE, 0, 390);
+    was = at_frame(&turned, DRACAENE, 0, 390);
+    check(apart(off(is.at[HAND + RIGHT], was.at[HAND + RIGHT]), (struct place){ 0, 0.04, 0 }) < 0.001, "a line goes on from where the line above has left her: the hand is higher than with the turned chest alone, and nowhere else");
+    free_result(&turned);
+    free_result(&r);
     r = changed("change 290-480 Dracaene right-arm turn 40 front\n", "lifted");
     check(moved_by(&r, DRACAENE, 0, 390, UPPER_ARM + RIGHT).y > 0.005, "a shoulder goes up with an arm that is lifted");
     nothing_else_of(&r, DRACAENE, 290, 480, "an arm is lifted, and nothing else");

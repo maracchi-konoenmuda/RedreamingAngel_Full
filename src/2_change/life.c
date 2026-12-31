@@ -24,49 +24,44 @@ static bool lives(const struct skeleton *s, int bone)
     return false;
 }
 
-static struct quat middle_turn(const struct quat *row, int count)
+/* A clip that goes round is taken with a frame more at both ends, as it goes round there: so no curve through its frames has a kink where the end is the beginning again. */
+enum { BEFORE_IT = 1, AROUND_IT = 3 };
+
+static struct quat middle_turn(const struct danced *d, int bone, int count)
 {
-    struct quat sum = row[0];
-    for (int f = 1; f < count; f++) { struct quat q = near_to(row[f], row[0]); sum = (struct quat){ sum.x + q.x, sum.y + q.y, sum.z + q.z, sum.w + q.w }; }
+    const struct quat first = danced_at(d, BEFORE_IT)[bone].turn;
+    struct quat sum = first;
+    for (int f = 1; f < count; f++) { struct quat q = near_to(danced_at(d, BEFORE_IT + f)[bone].turn, first); sum = (struct quat){ sum.x + q.x, sum.y + q.y, sum.z + q.z, sum.w + q.w }; }
     return unit_quat(sum);
 }
 
-/* All of the clip with a frame more at both ends, as it goes round there: so no curve through its frames has a kink where the end is the beginning again. */
-enum { BEFORE_IT = 1, AROUND_IT = 3 };
-static void take_round(const struct body *there, int round, struct moves *all)
+/* All of the clip with a frame more at both ends. */
+static void take_round(const struct body *there, int round, struct danced *all)
 {
-    struct moves once;
+    struct danced once;
     body_take(there, 0, round, &once);
-    moves_begin(all, &there->s, round + AROUND_IT);
-    for (int i = 0; i < there->s.count; i++) {
-        struct vec *places = once.places[i] ? moves_place(all, &there->s, i) : NULL;
-        struct quat *turns = once.turns[i] ? moves_turn(all, &there->s, i) : NULL;
-        for (int f = 0; f < round + AROUND_IT; f++) {
-            int of = (f - BEFORE_IT + round) % round;
-            if (places) places[f] = once.places[i][of];
-            if (turns) turns[f] = once.turns[i][of];
-        }
-    }
-    moves_free(&once);
+    danced_begin_like(all, &once, round + AROUND_IT);
+    for (int f = 0; f < round + AROUND_IT; f++) memcpy(danced_at(all, f), danced_at(&once, (f - BEFORE_IT + round) % round), there->s.count * sizeof *once.hung);
+    danced_free(&once);
 }
 
 /* The hips drift over the floor as she faces, and not as she did in the clip. */
-static void drift(struct change *c, const struct skeleton *t, const struct moves *there, const double *moments, int round)
+static void drift(struct change *c, const struct skeleton *t, const struct danced *there, const double *moments, int round)
 {
     const int hips = c->her->s.is[HIPS], other = t->is[HIPS];
     struct vec middle = { 0 };
     struct posed p, in_clip;
-    if (!there->places[other] || !c->to->places[hips]) return;
-    for (int f = 0; f < round; f++) middle = plus_times(middle, there->places[other][f], 1.0 / round);
+    if (!there->placed[other] || !c->was->placed[hips]) return;
+    for (int f = 0; f < round; f++) middle = plus_times(middle, danced_at(there, f)[other].place, 1.0 / round);
     posed_begin(&p, &c->her->s);
     posed_begin(&in_clip, t);
-    posed_take(&in_clip, there, BEFORE_IT);
+    posed_anew(&in_clip, there, BEFORE_IT);
     double faced = body_faces(t, in_clip.round[other], other);
     for (int f = 0; f < c->count; f++) {
-        posed_take(&p, c->was, f);
-        struct vec off = minus(place_seen(there->places[other], there->frames, moments[f]), middle);
+        posed_of(&p, c->was, f);
+        struct vec off = minus(place_seen(there, other, moments[f]), middle);
         body_put_place(&p, hips, plus(p.at[hips], turn_vec(turn_up(body_faces(&c->her->s, p.round[hips], hips) - faced), off)));
-        c->to->places[hips][f] = p.place[hips];
+        other_rows(c->to, hips)[f].place = p.place[hips];
     }
     posed_end(&p);
     posed_end(&in_clip);
@@ -83,7 +78,7 @@ static void elbows_breathe(struct change *c, double by, const double *moments, i
     for (int side = 0; side < SIDES; side++) {
         const struct limb arm = limb_of(s, UPPER_ARM, side);
         for (int f = 0; change_asks(c, CHANGES_LEFT_ARM + side) && f < c->count; f++) {
-            posed_take(&p, c->to, f);
+            other_pose(&p, c->to, f);
             const struct vec reach = minus(p.at[arm.end], p.at[arm.upper]);
             const double is_long = long_is(minus(p.at[arm.lower], p.at[arm.upper])) + long_is(minus(p.at[arm.end], p.at[arm.lower]));
             const double now = by / 2 * fades(long_is(reach) / is_long, BENT, STRAIGHT) * (1 + sin(2 * HALF_ROUND * (breaths * (moments[f] - BEFORE_IT) / round - OTHER_LATER * side)));
@@ -105,7 +100,7 @@ static bool make_life(struct change *c, const char *words, char *why)
     int end = 0, begins = 0, more = 0;
     double elbows = 0;
     struct body there;
-    struct moves all;
+    struct danced all;
     bool right = sscanf(words, " %63s %n%d %n", clip, &end, &begins, &end) >= 1 && end && begins >= 0;
     if (right && sscanf(words + end, "elbows %lf %n", &elbows, &more) == 1 && more) { end += more; right = elbows > 0 && elbows <= MOST && (change_asks(c, CHANGES_LEFT_ARM) || change_asks(c, CHANGES_RIGHT_ARM)); }
     if (!right || words[end]) return refuse(why, "life needs %s", c->kind->needs);
@@ -120,14 +115,14 @@ static bool make_life(struct change *c, const char *words, char *why)
         for (int side = 0; side < SIDES; side++) change_ankles(c, side);    /* her feet are to be just where they were, also between two steps */
     }
     for (int i = 0; i < s->count; i++) {
-        int other = lives(s, i) && c->to->turns[i] ? skeleton_find(&there.s, s->names[i]) : -1;
-        if (other < 0 || !all.turns[other]) continue;
-        struct quat middle = middle_turn(all.turns[other] + BEFORE_IT, round);
-        for (int f = 0; f < c->count; f++) c->to->turns[i][f] = unit_quat(both(c->was->turns[i][f], both(back(middle), turn_seen(all.turns[other], all.frames, moments[f]))));
+        int other = lives(s, i) && c->was->turned[i] ? skeleton_find(&there.s, s->names[i]) : -1;
+        if (other < 0 || !all.turned[other]) continue;
+        struct quat middle = middle_turn(&all, other, round);
+        for (int f = 0; f < c->count; f++) other_rows(c->to, i)[f].turn = unit_quat(both(danced_at(c->was, f)[i].turn, both(back(middle), turn_seen(&all, other, moments[f]))));
     }
     if (elbows > 0) elbows_breathe(c, elbows, moments, round);
     free(moments);
-    moves_free(&all);
+    danced_free(&all);
     return true;
 }
 const struct kind KIND_LIFE = { "life", "the end of the name of a clip that goes round, in which she stands, and the frame of it that she is in as the dance begins, 0 if it is not said; and for arms, if they are to, "

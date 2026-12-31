@@ -3,8 +3,11 @@
  * Out:    files in a folder of their own. All that is not carried over is the same in them, bit by bit
  * Test:   tests/2_carry/test_carry.c */
 #include "keep.h"
+#include "dance_folder.h"
+#include "dance_record.h"
 #include "memory.h"
 #include "result.h"
+#include "text_code.h"
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -102,26 +105,13 @@ static bool put_line(struct bytes *b, const char *before, size_t letters, const 
     return (bytes_put(b, before, letters) && bytes_put(b, said, strlen(said)) && bytes_put(b, ends, strlen(ends))) || refuse(why, "there is no memory for it.");
 }
 
-void keep_faces_name(wchar_t name[PATH_ROOM], const wchar_t *text)
-{
-    const wchar_t *file = wcsrchr(text, L'\\'), *ending = wcsrchr(text, L'.');
-    wcscpy_s(name, PATH_ROOM, text);
-    if (ending && (!file || ending > file)) name[ending - text] = 0;
-    wcscat_s(name, PATH_ROOM, L".faces");
-}
-/* The text of its faces goes along, if it has one: whoever works on what came out finds it there. */
-bool keep_faces(const wchar_t *path, const wchar_t *source, char why[REASON_ROOM])
-{
-    wchar_t from[PATH_ROOM], to[PATH_ROOM];
-    keep_faces_name(from, source);
-    keep_faces_name(to, path);
-    if (GetFileAttributesW(from) == INVALID_FILE_ATTRIBUTES || !_wcsicmp(from, to)) return true;
-    return CopyFileW(from, to, FALSE) || refuse(why, "%ls cannot be copied (error %lu).", from, GetLastError());
-}
-
 bool keep_text(const wchar_t *path, const wchar_t *source, const struct dance_text *text, const wchar_t *folder, bool movement, char why[REASON_ROOM])
 {
     static const char MOVEMENT[] = "movement ";
+    wchar_t code[MAX_PATH];
+    enum dance_named named;
+    if (!dance_folder_of(source, &named, code, why)) return false;
+    if (named != NAMED_BY_A_TEXT) return dance_record_keep(path, source, folder, movement ? folder : NULL, why) && text_goes_along(source, L"faces", path, why);    /* code came with the folder; it may still be a text */
     FILE *file = _wfopen(source, L"rb");
     struct bytes b = { 0 };
     char line[4096], word[TEXT_ROOM];
@@ -138,7 +128,7 @@ bool keep_text(const wchar_t *path, const wchar_t *source, const struct dance_te
         else right = bytes_put(&b, line, strlen(line)) || refuse(why, "there is no memory for it.");
     }
     if (file) fclose(file);
-    right = right && bytes_keep_text(&b, path, why) && keep_faces(path, source, why);
+    right = right && bytes_keep_text(&b, path, why) && text_goes_along(source, L"faces", path, why);
     bytes_free(&b);
     return right;
 }

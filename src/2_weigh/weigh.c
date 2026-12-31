@@ -34,7 +34,7 @@ static bool open_bodies(char *why)
 static bool run(const struct anew_words *words, bool measures, char *why)
 {
     struct dancing dancers[MOST_DANCERS];
-    struct moves moves[MOST_DANCERS];
+    struct danced moves[MOST_DANCERS];
     struct known k;
     struct told before, after;
     if (!anew_open(&all, words, BEHIND, why) || !open_bodies(why)) return false;

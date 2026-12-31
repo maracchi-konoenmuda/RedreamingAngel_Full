@@ -19,6 +19,7 @@ struct skeleton {
     struct vec *place, *at;                  /* m, as built: as its parent sees it, and from the middle of the figure */
     struct quat *turn, *round;               /* the same of how it is turned */
     int *needed, needed_count;               /* the bones of the body and all on which they hang: a parent before its children */
+    int *nth, *on;                           /* of each bone, which of the needed ones it is, or -1; and of each needed one, on which of them it hangs, or -1 */
     int is[PARTS_OF_BODY];                   /* which bone each is */
     double leg;                              /* m, from hip to ankle along the bones; the mean of both */
 };

@@ -14,7 +14,7 @@ static bool make_held(struct change *c, const char *words, char *why)
     const struct skeleton *s = &c->her->s;
     const unsigned arms = 1u << CHANGES_LEFT_ARM | 1u << CHANGES_RIGHT_ARM, hands = 1u << CHANGES_LEFT_HAND | 1u << CHANGES_RIGHT_HAND;    /* an arm is meant with its hand */
     if (words[strspn(words, " ")] || !(c->line->parts & arms) || c->line->parts & ~(arms | hands)) return refuse(why, "held needs %s", c->kind->needs);
-    struct moves first;
+    struct danced first;
     struct posed p, before;
     body_take(c->her, c->when.all.first - c->sources[c->dancer].begins, c->count, &first);
     posed_begin(&p, s);
@@ -24,8 +24,8 @@ static bool make_held(struct change *c, const char *words, char *why)
         const struct limb arm = limb_of(s, UPPER_ARM, side);
         double lacks = 0;
         for (int f = 0; f < c->count; f++) {
-            posed_take(&before, &first, f);
-            posed_take(&p, c->was, f);
+            posed_anew(&before, &first, f);
+            posed_of(&p, c->was, f);
             const struct vec to = before.at[arm.end];
             const double lifted = change_arm_lifted(&p, side);
             limb_reach(&p, arm, to);
@@ -40,7 +40,7 @@ static bool make_held(struct change *c, const char *words, char *why)
     }
     posed_end(&p);
     posed_end(&before);
-    moves_free(&first);
+    danced_free(&first);
     return true;
 }
 const struct kind KIND_HELD = { "held", "an arm or both, and nothing behind it, as in: left-arm held", AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_held };
