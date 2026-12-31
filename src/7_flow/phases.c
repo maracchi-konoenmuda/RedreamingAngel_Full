@@ -6,6 +6,7 @@
 #include "agreed.h"
 #include "even.h"
 #include "memory.h"
+#include "tsume.h"
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,8 +17,6 @@ enum { ASKED = 3, MOST_OF_THEM = 2, TOGETHER = 1 };   /* TOGETHER: frames; what 
 static const double HARDLY = 0.25, HARDLY_TURNS = 60; /* legs and degrees a second; what is never faster does not count as moving */
 static const double SPEEDS_UP = 0.25;                 /* of its fastest; what speeds up by less only goes on as it did in the move before */
 static const double AT_AN_END = 0.25;                 /* beats of a move; there a part is slowest before it begins, or after it ends */
-static const double OF_THE_FASTEST = 0.5;             /* in the tsume the whole body is faster than this share of its fastest */
-static const double SHORTEST_TAME = 0.25;             /* beats; what is shorter is only how a tsume begins */
 static const double QUIET = 0.5;                      /* legs a second, the whole body; in the moving holds of the game's own dance it is slower */
 static const double SHORTEST_HOLD = 2 / 3.0;          /* beats; in every key pose she is slow for a moment, and after a large move for half a beat */
 static const double NEAR = 0.125;                     /* beats; so far text and dance may be apart in a key pose. Three frames: the eye sees more */
@@ -91,23 +90,14 @@ static void find_lead(const struct rows *r, int first, int count, double beat, s
 
 /* ---- The whole body ---- */
 
-static int fastest_in(const double *row, int count)
-{
-    int at = 0;
-    for (int i = 1; i < count; i++) if (row[i] > row[at]) at = i;
-    return at;
-}
-
 /* ends: where she is slowest at its end, which may lie a little beyond the move as it is written. */
 static void find_tsume(const double *whole, int count, int ends, int begins, double beat, struct phases *p)
 {
-    int peak = fastest_in(whole, count), first = peak, last = peak;
-    p->fast = whole[peak];
-    for (int i = 0; i < count; i++) if (whole[i] > OF_THE_FASTEST * p->fast) { first = min(first, i); last = i; }
-    while (last < ends && whole[last + 1] > OF_THE_FASTEST * p->fast) last++;
-    p->tsume = (struct frames){ begins + first, begins + last };
-    p->is_tsume_clear = first > 0 || last < ends;
-    p->tame = first >= SHORTEST_TAME * beat ? first : 0;
+    const struct tsume t = tsume_of(whole, count, ends);
+    p->fast = whole[t.fastest];
+    p->tsume = (struct frames){ begins + t.first, begins + t.last };
+    p->is_tsume_clear = t.first > 0 || t.last < ends;
+    p->tame = tame_of(t.first, beat);
 }
 
 /* Of the moments after the fastest one in which she is slower than before and after, the one next to the end of the move. */

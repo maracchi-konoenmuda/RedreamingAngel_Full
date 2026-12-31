@@ -104,8 +104,8 @@ The owner has not been asked about any of these. They were chosen on Drop 1, the
 | only goes on | speeds up by less than a quarter of its fastest | a ripple in a turn that began in the move before is no beginning | `phases.c` |
 | begins together | 1 frame | nearer the eye does not part them | `phases.c` |
 | the whole body | hips and chest count three times as much as one arm or one hand, and twice as much as the head; one leg one and a half times as much as an arm | or the hands, which are fastest, would drown the rest | `rows.c` |
-| tsume | faster than half of the fastest in the move | | `phases.c` |
-| tame | a quarter of a beat or longer | what is shorter is how a tsume begins | `phases.c` |
+| tsume | faster than half of the fastest in the move | | `tsume.c` |
+| tame | a quarter of a beat or longer | what is shorter is how a tsume begins | `tsume.c` |
 | moving hold | the whole body below 0.5 legs a second, for two thirds of a beat | after the largest move of Drop 1 she is slow for half a beat and goes on | `phases.c` |
 | wind-back | 10 to 50 % of a way of 0.12 legs or more, before she is fastest | what goes back further swings round in an arc | `phases.c` |
 | breakdown | 0.1 legs or more | else it goes straight | `phases.c` |
@@ -152,6 +152,7 @@ Of wind-back and breakdown each measure begins with that word, as in `breakdown,
 | `dancer.c` | opens a dancer in one outfit, finds the bones that are followed, and what hangs on which bone |
 | `rows.c` | goes over the frames on all cores: where each part is and how fast, and how each thing hangs and turns |
 | `phases.c` | finds lead, overlap, wind-back, tame, tsume, breakdown, settle, key pose and moving hold in those rows |
+| `tsume.c` | finds the tsume by how fast something goes; [`7_ways`](../7_ways/README.md) goes by it too |
 | `hangs.c` | finds in them how late things swing, how far, and when they rest |
 | `matrix.c` | puts both together for each dancer in each outfit |
 | `propose.c` | proposes moves where none are written |
