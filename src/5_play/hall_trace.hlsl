@@ -1,6 +1,6 @@
 /* hall_trace.hlsl: the light of the hall, by rays: the set under its lamps, haze that shows their beams, what floor and screens send on, and the dancers in their drawn look.
  * In:     the camera, and what lies in hall.hlsli
- * Out:    for each pixel the mean of all samples that were gathered since the picture began: apart what is clear and what is grainy, and what tells hall_grain.c which pixels belong together
+ * Out:    for each pixel the mean of all samples that were gathered since the picture began: apart what is clear and what is grainy, and what tells light.cu which pixels belong together
  * Test:   tests/5_play/test_hall.c */
 #include "hall_haze.hlsli"
 #include "hall_motion.hlsli"

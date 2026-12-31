@@ -42,7 +42,7 @@ float any()
 }
 /* From 0 to 1 too, but spread evenly over the samples of a pixel, also from one picture to the next, so that a few of them tell more. What is chosen by chance for the eye's own ray
  * has a row of its own each, or two choices would go together. Each row goes on by the part of a prime's root behind the point, 2, 3, 5 and so on, and from pixel to pixel by that of another: so the pixels around, that
- * hall_grain.c brings together, tell evenly much of all too, and what they say together is hardly off. */
+ * light.cu brings together, tell evenly much of all too, and what they say together is hardly off. */
 enum { ROW_HAZE_LAMP, ROW_HAZE_PLACE, ROW_GLOW_PLACE, ROW_GLOW_UP, ROW_GLOW_TURN, ROW_LAMP, ROW_MIRROR, ROW_ON_X, ROW_ON_Y, ROW_LAMP_FAR, ROW_LAMP_X, ROW_LAMP_Y, ROW_LAMP_Z, ROWS };
 static uint this_pixel, this_sample;    /* this_pixel: in the order of along() */
 /* The number of a pixel along a line that goes through all of them and through any small square of them at a stretch: what is spread evenly along it is so in every such square. */
