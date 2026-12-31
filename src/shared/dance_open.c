@@ -20,9 +20,10 @@ static bool take_more(struct filling *f, const char *more, char *why)
         strncpy_s(line, sizeof line, more, length);
         more += length + (more[length] == '\n');
         if (!dance_read_line(line, &word, &said)) continue;
-        if (!dance_changes_take(&f->text, word, said, number, &fault)) return refuse(why, "only lines \"change\" and \"shape\" can be tried, and none that begins with \"%.60s\".", word);
+        const bool is_line = dance_changes_take(&f->text, word, said, number, &fault);
+        if (!is_line && !dance_code_take(&f->text, word, said, &fault)) return refuse(why, "only lines \"change\", \"shape\" and \"code\" can be tried, and none that begins with \"%.60s\".", word);
         if (fault) return refuse(why, "line %d of those that are tried: %s", number, fault);
-        if (f->text.change_count > before) strcpy_s(f->text.changes[before].file, sizeof f->text.changes->file, "those that are tried");
+        if (is_line && f->text.change_count > before) strcpy_s(f->text.changes[before].file, sizeof f->text.changes->file, "those that are tried");
     }
     return true;
 }

@@ -215,12 +215,12 @@ static void of_asking(void)
 static void of_what_is_closed(void)
 {
     static const char CLOSED[] = "#include \"look_words.h\"\nstatic const struct texture NOBODYS = { \"worn_by_nobody\" }, CLOTH = { \"made_up_cloth\" };\nTHE_LOOK\n{\n    texture(NOBODYS); leave(ALL, \"not in this dance\");\n    texture(CLOTH); leave(area(60, 130, 10, 10), \"closed\");\n}\n", TRIAL[] = "texture made_up_cloth\npainted 40 120 60 40 trial  x\n";
-    static const wchar_t *const FOLDERS[] = { HERE L"\\program", HERE L"\\program\\build", HERE L"\\program\\build\\tools", HERE L"\\program\\dances", HERE L"\\program\\dances\\closed", HERE L"\\program\\dances\\without" };
+    static const wchar_t *const FOLDERS[] = { HERE L"\\program", HERE L"\\program\\build", HERE L"\\program\\build\\tools", HERE L"\\program\\build\\dances", HERE L"\\program\\dances", HERE L"\\program\\dances\\closed", HERE L"\\program\\dances\\without" };
     for (int i = 0; i < _countof(FOLDERS); i++) CreateDirectoryW(FOLDERS[i], NULL);
     const bool there = CopyFileW(L"build\\tools\\clean.exe", HERE L"\\program\\build\\tools\\clean.exe", FALSE);
     CopyFileW(L"build\\card.dll", HERE L"\\program\\build\\tools\\card.dll", FALSE);    /* without it C does the work */
     write_file(HERE L"\\program\\dances\\closed", L"look.c", CLOSED, sizeof CLOSED - 1);
-    check(compile_folder(FOLDER "\\program\\dances\\closed") == 0, "the look of a dance compiles");
+    check(compile_folder(FOLDER "\\program\\dances\\closed") == 0 && CopyFileW(HERE L"\\program\\dances\\closed\\the_dance.dll", HERE L"\\program\\build\\dances\\closed.dll", FALSE), "the look of a dance compiles");
     write_file(HERE, L"dance.look", TRIAL, sizeof TRIAL - 1);
     forget(L"trial");
     check(there && system("\"" FOLDER "\\program\\build\\tools\\clean.exe --ask --dance " FOLDER "\\dance.txt --data " FOLDER " >" FOLDER "\\said.txt 2>&1\"") == 0, "another dance's text can be asked for");

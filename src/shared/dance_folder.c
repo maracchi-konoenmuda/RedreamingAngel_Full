@@ -11,7 +11,7 @@
 #include <string.h>
 
 const wchar_t THE_DANCE_FILE[] = L"the_dance.c", RECORD_ENDING[] = L".made";
-static const wchar_t LIBRARY[] = L"the_dance.dll", LIBRARIES[] = L"build\\dances";
+static const wchar_t LIBRARY[] = L"the_dance.dll";
 
 static const wchar_t *name_in(const wchar_t *path)    /* what stands behind its last \ or / */
 {
@@ -89,18 +89,26 @@ bool dance_folder_newest(const wchar_t *folder, FILETIME *written)
     return true;
 }
 
+/* A made dance is called as the one in dances\ that it came from: so each goes by its own library, and never by that of the other. */
+bool dance_folder_library(const wchar_t *folder, wchar_t library[MAX_PATH], char why[REASON_ROOM])
+{
+    static const wchar_t *const GROUPS[] = { L"dances", L"outfits" };    /* what an outfit is made of lies and is compiled in the same way */
+    wchar_t of[MAX_PATH], own[MAX_PATH], beside[MAX_PATH];
+    for (int i = 0; i < _countof(GROUPS); i++) {
+        if (_snwprintf_s(of, MAX_PATH, _TRUNCATE, L"%s\\%s", GROUPS[i], name_in(folder)) < 0 || !place_beside(of, own, why)) return refuse(why, "the path of %ls is too long.", folder);
+        if (!_wcsicmp(own, folder)) return _snwprintf_s(beside, MAX_PATH, _TRUNCATE, L"build\\%s.dll", of) >= 0 && place_beside(beside, library, why);
+    }
+    return _snwprintf_s(library, MAX_PATH, _TRUNCATE, L"%s\\%s", folder, LIBRARY) >= 0 || refuse(why, "the path of %ls is too long.", folder);
+}
+
 bool dance_folder_built(const wchar_t *folder, wchar_t library[MAX_PATH], char why[REASON_ROOM])
 {
-    wchar_t beside[MAX_PATH];
+    static const char HOW[] = "run build.cmd, or build\\tools\\into_code.exe --compile with this folder.";
     FILETIME source_at, library_at;
     if (!dance_folder_newest(folder, &source_at)) return refuse(why, "there is no code of a dance in %ls.", folder);
-    if (_snwprintf_s(library, MAX_PATH, _TRUNCATE, L"%s\\%s", folder, LIBRARY) < 0) return refuse(why, "the path of %ls is too long.", folder);
-    if (!dance_file_written(library, &library_at)) {
-        if (_snwprintf_s(beside, MAX_PATH, _TRUNCATE, L"%s\\%s.dll", LIBRARIES, name_in(folder)) < 0) return refuse(why, "the name of %ls is too long.", folder);
-        if (!place_beside(beside, library, why)) return false;
-        if (!dance_file_written(library, &library_at)) return refuse(why, "the code in %ls was not compiled yet: run build.cmd.", folder);
-    }
-    return CompareFileTime(&source_at, &library_at) <= 0 || refuse(why, "the code in %ls was changed after it was compiled: run build.cmd.", folder);
+    if (!dance_folder_library(folder, library, why)) return false;
+    if (!dance_file_written(library, &library_at)) return refuse(why, "the code in %ls was not compiled yet: %s", folder, HOW);
+    return CompareFileTime(&source_at, &library_at) <= 0 || refuse(why, "the code in %ls was changed after it was compiled: %s", folder, HOW);
 }
 
 /* ---- Beside a made dance ---- */

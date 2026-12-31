@@ -12,7 +12,7 @@
  * the_dance.c has it carried out by wishes(chorus_1), in the place where that stands. */
 #pragma once
 #include "dance_words.h"
-#include "dance_told.h"
+#include "dance_asks.h"
 
 struct a_section { const char *name; };
 struct written_move { const char *name; };

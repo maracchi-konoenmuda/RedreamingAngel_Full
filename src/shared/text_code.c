@@ -8,7 +8,6 @@
 #include "text_code.h"
 #include "dance_code.h"
 #include "dance_folder.h"
-#include "place.h"
 #include "text_call.h"
 #include <stdio.h>
 #include <string.h>
@@ -95,29 +94,18 @@ bool text_beside(const wchar_t *dance, const wchar_t *what, wchar_t path[PATH_RO
     return true;
 }
 
-static const wchar_t LIBRARY[] = L"the_dance.dll";           /* what it is called in the folder itself */
-
-/* All .c files of a folder are one library. It lies in the folder itself, as beside a made dance, or where build.cmd put it: build\dances\<name>.dll for a folder in dances\, build\outfits\<name>.dll for one in outfits\. */
+/* All .c files of a folder are one library. */
 static bool library_of(const wchar_t *source, wchar_t library[MAX_PATH], char *why)
 {
-    wchar_t folder[MAX_PATH], own[MAX_PATH], beside[MAX_PATH];
+    wchar_t folder[MAX_PATH];
     wcscpy_s(folder, MAX_PATH, source);
     *wcsrchr(folder, L'\\') = 0;
-    if (_snwprintf_s(library, MAX_PATH, _TRUNCATE, L"%s\\%s", folder, LIBRARY) < 0) return refuse(why, "its path is too long.");
-    if (!is_there(library)) {
-        const wchar_t *group = name_in(folder);
-        if (group - folder > 3) for (group--; group > folder && group[-1] != L'\\';) group--;    /* "dances\<name>" */
-        if (_snwprintf_s(beside, MAX_PATH, _TRUNCATE, L"build\\%s.dll", group) < 0 || !place_beside(group, own, why)) return refuse(why, "its path is too long.");
-        if (_wcsicmp(own, folder) || !place_beside(beside, library, why) || !is_there(library)) return refuse(why, "it was not compiled yet: run build.cmd.");    /* one of the same name that lies elsewhere has another library */
-    }
-    WIN32_FILE_ATTRIBUTE_DATA made;
-    FILETIME newest;
-    return (dance_code_newest(source, &newest) && GetFileAttributesExW(library, GetFileExInfoStandard, &made) && CompareFileTime(&newest, &made.ftLastWriteTime) <= 0) || refuse(why, "it was changed after it was compiled: run build.cmd.");
+    return dance_folder_built(folder, library, why);
 }
 
 bool text_goes_along(const wchar_t *dance, const wchar_t *what, const wchar_t *made, char why[REASON_ROOM])
 {
-    wchar_t from[PATH_ROOM], folder[PATH_ROOM], to[PATH_ROOM], whole[MAX_PATH], library[MAX_PATH], beside[PATH_ROOM];
+    wchar_t from[PATH_ROOM], folder[PATH_ROOM], to[PATH_ROOM], whole[MAX_PATH], library[MAX_PATH], beside[MAX_PATH];
     char because[REASON_ROOM];
     if (!text_beside(dance, what, from, why) || !folder_of(made, folder, why)) return false;
     if (!is_there(from)) return true;
@@ -128,7 +116,7 @@ bool text_goes_along(const wchar_t *dance, const wchar_t *what, const wchar_t *m
     if (!whole_path(from, whole)) return refuse(why, "the path of %ls is too long.", from);
     if (!library_of(whole, library, because)) return refuse(why, "%ls: %s", from, because);
     CreateDirectoryW(folder, NULL);
-    swprintf_s(beside, PATH_ROOM, L"%s\\%s", folder, LIBRARY);
+    if (!whole_path(folder, whole) || !dance_folder_library(whole, beside, why)) return refuse(why, "the path of %ls is too long.", folder);
     return (CopyFileW(from, to, FALSE) && CopyFileW(library, beside, FALSE)) || refuse(why, "%ls cannot be copied (error %lu).", from, GetLastError());    /* copies keep their time, so the library is still the newer one */
 }
 

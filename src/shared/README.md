@@ -20,7 +20,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `dance_open.c` | **opens a dance, whichever way `--dance` names it**: by the folder with its code, by the record beside a made dance, or by a text |
 | `dance_text.h` | the one structure that holds all that a dance says, and by which every program goes |
 | `dance_fill.c`, `dance_fill_moves.c`, `dance_fill_hangs.c` | put one thing after another into that structure, and refuse what cannot be, whether it came from code or from a text |
-| `dance_told.c`, `dance_told.h` | takes what a dance in code says of itself from its library; how one thing is laid out on its way |
+| `dance_told.c`, `dance_told.h`, `dance_asks.h` | takes what a dance in code says of itself from its library; how one thing is laid out on its way, and how all of it is asked for |
 | `dance_master.h` | the words in which `the_dance.c` says all but the wishes: `section(...)`, `foot(...)`, `hangs(...)`. Only that file includes it |
 | `dance_names.h` | the types of the names in a dance's `names.h`, and `WISHES(...)`, with which each file of wishes in its folder begins |
 | `dance_choices.h` | the few things of which a dance chooses one, such as how far a section is accepted; for the programs and for the dance's code |

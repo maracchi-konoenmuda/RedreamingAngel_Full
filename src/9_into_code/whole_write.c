@@ -1,5 +1,5 @@
 /* whole_write.c: writes a dance that is a text as code: each of its lines but the wishes as a call, with the comments between them.
- * In:     the dance's text, and the files that its lines "code" name
+ * In:     the dance's text, and the files that its lines "code" name, with the header <name of the dance>.h beside them that into_code.exe --names wrote for these
  * Out:    in a folder: names.h, the_dance.c, those files; and a file with the wishes that stand in the text still, as they are
  * Test:   tests/shared/test_whole_dance.c
  *
@@ -10,6 +10,7 @@
 #include "dance_code.h"
 #include "dance_folder.h"
 #include "dance_read.h"
+#include "memory.h"
 #include "place.h"
 #include "result.h"
 #include <windows.h>
@@ -18,13 +19,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { MOST_NAMES = MOST_SECTIONS + MOST_MOVES, IN_CODE = 2 * CHANGE_ROOM + 8, MOST_STRETCHES = 64, FILE_OF_CODE = 1 << 20 };    /* letters: each may need a \ before it, and quotes; bytes, far more than a stretch has */
+enum { NAME_LONG = MOVE_ROOM + 16, MOST_NAMES = MOST_SECTIONS + MOST_MOVES, IN_CODE = 2 * CHANGE_ROOM + 8, MOST_STRETCHES = 64, FILE_OF_CODE = 1 << 20 };    /* letters: each may need a \ before it, and quotes; bytes, far more than a stretch has */
 static const char INDENT[] = "    ";
 
 struct writing {
     const struct dance_text *t;
+    char *header;                                            /* the names that the wishes go by already, or "" */
     struct bytes names, master, waiting, still;              /* waiting: comments and empty lines whose place the next line tells; still: wishes that are no code yet */
-    char (*is)[TEXT_ROOM];                                    /* what each section, and behind them each move, is called in the code */
+    char (*is)[NAME_LONG];                                    /* what each section, and behind them each move, is called in the code */
     char last_said[TEXT_ROOM];                               /* the dancer whose lines these are */
     int still_count, section, move, stretch_count;           /* section, move: how many were written */
     char stretches[MOST_STRETCHES][FILE_ROOM];               /* the files with wishes */
@@ -41,7 +43,7 @@ static const char *const TAKEN[] = {
 };
 
 /* Large letters, up to the first comma if there is one: "Right knee up, open palm out" is RIGHT_KNEE_UP. */
-static void short_name(const char *name, bool whole, char to[TEXT_ROOM])
+static void short_name(const char *name, bool whole, char to[NAME_LONG])
 {
     size_t n = 0;
     if (isdigit((unsigned char)*name)) to[n++] = '_';
@@ -58,16 +60,26 @@ static bool is_taken(const struct writing *w, const char *name, int count)
     char dancer[CALL_ROOM];
     for (int i = 0; i < _countof(TAKEN); i++) if (!strcmp(TAKEN[i], name)) return true;
     for (int i = 0; i < w->t->dancer_count; i++) { name_in_code(w->t->dancers[i].name, dancer); if (!strcmp(dancer, name)) return true; }
+    for (int i = 0; i < w->t->shape_count; i++) { name_in_code(w->t->shapes[i].name, dancer); if (!strcmp(dancer, name)) return true; }
     for (int i = 0; i < count; i++) if (!strcmp(w->is[i], name)) return true;
     return false;
 }
+/* Whether the wishes have a name for it already. */
+static bool is_in_header(const struct writing *w, const char *name)
+{
+    char is[CALL_ROOM + 8];
+    sprintf_s(is, sizeof is, " %s = {", name);
+    return strstr(w->header, is) != NULL;
+}
 static void give_name(struct writing *w, int nth, const char *name)
 {
-    char *to = w->is[nth];
+    char *to = w->is[nth], whole[CALL_ROOM];
+    name_in_code(name, whole);
+    if (nth >= w->t->section_count && is_in_header(w, whole) && strlen(whole) < NAME_LONG) { strcpy_s(to, NAME_LONG, whole); return; }
     short_name(name, false, to);
     if (is_taken(w, to, nth)) short_name(name, true, to);
     const size_t length = strlen(to);
-    for (int k = 2; is_taken(w, to, nth); k++) sprintf_s(to + length, TEXT_ROOM - length, "_%d", k);
+    for (int k = 2; is_taken(w, to, nth); k++) sprintf_s(to + length, NAME_LONG - length, "_%d", k);
 }
 
 /* ---- Words and numbers ---- */
@@ -343,10 +355,13 @@ static bool put_stretch(struct writing *w, const char *said, const wchar_t *text
     fclose(in);
     if (size == sizeof code) return refuse(w->why, "%ls is too long.", source);
     code[size] = 0;
-    char *identifier = w->stretches[w->stretch_count++];
+    char *identifier = w->stretches[w->stretch_count];
     size_t n = 0;
-    for (const char *at = stem; *at; at++) identifier[n++] = isalnum((unsigned char)*at) && !(*at & 0x80) ? *at : '_';
+    const char *from = stem + strspn(stem, "0123456789_");    /* 4_chorus_1.c, as files stand in their order, is wishes(chorus_1) */
+    for (const char *at = *from ? from : stem; *at; at++) identifier[n++] = isalnum((unsigned char)*at) && !(*at & 0x80) ? *at : '_';
     identifier[n] = 0;
+    for (int i = 0; i < w->stretch_count; i++) if (!strcmp(w->stretches[i], identifier)) return refuse(w->why, "two files with wishes would both be called %s.", identifier);
+    w->stretch_count++;
     sprintf_s(begins, sizeof begins, "WISHES(%s)", identifier);
     sprintf_s(place, sizeof place, "in the place where the_dance.c has wishes(%s)", identifier);
     const char *const INSTEAD[][2] = { { header, "names.h" }, { "THE_DANCE", begins }, { "in the place where a line \"code\" of it names this file", place }, { "read the dance's text", "read the dance" }, { "tests/shared/test_dance_code.c", "tests/shared/test_whole_dance.c" } };
@@ -386,18 +401,43 @@ static void put_names(struct writing *w)
     char name[CALL_ROOM], q[IN_CODE];
     bytes_say(&w->names, "/* names.h: the names of this dance: its dancers, its sections, the moves that are written for it, and the files with its wishes.\n"
                          " * In:     nothing\n * Out:    a word for each, of a type of its own, for the_dance.c and the wishes beside it\n * Test:   tests/shared/test_whole_dance.c */\n#pragma once\n#include \"dance_names.h\"\n\n");
-    for (int i = 0; i < w->t->dancer_count; i++) { name_in_code(w->t->dancers[i].name, name); bytes_say(&w->names, "static const one_dancer %s = { %s };\n", name, quoted(w->t->dancers[i].name, q)); }
+    if (*w->header) {                                        /* all of it but its first remark and what it includes */
+        const char *body = strstr(w->header, "#include \"dance_words.h\"");
+        bytes_say(&w->names, "%s\n", body ? body + strcspn(body, "\n") + strspn(body + strcspn(body, "\n"), "\n") : w->header);
+    }
+    for (int i = 0; i < w->t->dancer_count; i++) { name_in_code(w->t->dancers[i].name, name); if (!is_in_header(w, name)) bytes_say(&w->names, "static const one_dancer %s = { %s };\n", name, quoted(w->t->dancers[i].name, q)); }
     bytes_say(&w->names, "\n");
     for (int i = 0; i < w->t->section_count; i++) bytes_say(&w->names, "static const struct a_section %s = { %s };\n", w->is[i], quoted(w->t->sections[i].name, q));
     bytes_say(&w->names, "\n");
-    for (int i = 0; i < w->t->move_count; i++) if (strcmp(w->t->moves[i].name, LEFT_OPEN)) bytes_say(&w->names, "static const struct written_move %s = { %s };\n", w->is[w->t->section_count + i], quoted(w->t->moves[i].name, q));
+    for (int i = 0; i < w->t->move_count; i++) if (strcmp(w->t->moves[i].name, LEFT_OPEN) && !is_in_header(w, w->is[w->t->section_count + i])) bytes_say(&w->names, "static const struct written_move %s = { %s };\n", w->is[w->t->section_count + i], quoted(w->t->moves[i].name, q));
     if (w->stretch_count) bytes_say(&w->names, "\n");
     for (int i = 0; i < w->stretch_count; i++) bytes_say(&w->names, "void wishes_of_%s(struct dance_asks *asks);\n", w->stretches[i]);
 }
 
+/* The header that the first line "code" goes by, beside the file that it names. */
+static char *read_header(const wchar_t *text)
+{
+    wchar_t of[MAX_PATH], path[MAX_PATH], name[MAX_PATH];
+    char line[LINE_LONG], *word, *said, why[REASON_ROOM], *all = room_for(FILE_OF_CODE, 1);
+    bool found = false;
+    FILE *in = _wfopen(text, L"r");
+    while (in && !found && fgets(line, sizeof line, in)) {
+        line[strcspn(line, "\r\n")] = 0;
+        found = dance_read_line(line, &word, &said) && !strcmp(word, "code") && MultiByteToWideChar(CP_UTF8, 0, said, -1, of, MAX_PATH) && place_beside(of, path, why);
+    }
+    if (in) fclose(in);
+    if (!found) return all;
+    _wsplitpath_s(text, NULL, 0, NULL, 0, name, MAX_PATH, NULL, 0);
+    wchar_t *file = wcsrchr(path, L'\\');
+    if (_snwprintf_s(file + 1, MAX_PATH - (file + 1 - path), _TRUNCATE, L"%s.h", name) < 0 || (in = _wfopen(path, L"r")) == NULL) return all;
+    all[fread(all, 1, FILE_OF_CODE - 1, in)] = 0;
+    fclose(in);
+    return all;
+}
+
 bool whole_write(const wchar_t *text, const wchar_t *into, char why[REASON_ROOM])
 {
-    static char names[MOST_NAMES][TEXT_ROOM];
+    static char names[MOST_NAMES][NAME_LONG];
     char because[REASON_ROOM], line[LINE_LONG], copy[LINE_LONG], *word, *said;
     enum dance_named named;
     wchar_t code[MAX_PATH], folder[MOST_PATH];
@@ -408,6 +448,7 @@ bool whole_write(const wchar_t *text, const wchar_t *into, char why[REASON_ROOM]
     FILE *in = _wfopen(text, L"r");
     if (!in) return refuse(why, "%ls cannot be read again.", text);
     CreateDirectoryW(folder, NULL);
+    w.header = read_header(text);
     for (int i = 0; i < w.t->section_count; i++) give_name(&w, i, w.t->sections[i].name);
     for (int i = 0; i < w.t->move_count; i++) give_name(&w, w.t->section_count + i, w.t->moves[i].name);
     bytes_say(&w.master, "/* the_dance.c: all that this dance is, from top to bottom: song, sections, moves, wishes, dancers, and what swings.\n"
@@ -432,6 +473,7 @@ bool whole_write(const wchar_t *text, const wchar_t *into, char why[REASON_ROOM]
     put_names(&w);
     right = right && keep_file(&w, "names.h", &w.names) && keep_file(&w, "the_dance.c", &w.master);
     if (right) printf("%ls\n%d files with wishes came along; %d with lines \"change\" and \"shape\" are no code yet\n", folder, w.stretch_count, w.still_count);
+    free(w.header);
     bytes_free(&w.names);
     bytes_free(&w.master);
     bytes_free(&w.waiting);

@@ -18,11 +18,11 @@
 
 ## A whole dance
 
-`--whole` writes `the_dance.c`, `names.h` and beside them each file that a line `code` of the text names. Lines `change` and `shape` that are still in the text go as they are into `still_as_text_1.txt` and so on, which `the_dance.c` has carried out in their place by `still_as_text(...)`: so a dance can be code before all its wishes are. Remarks go where the line below them goes. Files that are in the folder stay; nothing is written over. A text with lines `made`, `changed`, `changed-by` or `chest-done` is refused: the programs write those, and they belong into a record.
+`--whole` writes `the_dance.c`, `names.h` and beside them each file that a line `code` of the text names. That file becomes one stretch among others there: `THE_DANCE` in it becomes `WISHES(<its name>)`, without a number in front, and it goes by `names.h`, which takes over all names of the header `<name of the dance>.h` beside it. Lines `change` and `shape` that are still in the text go as they are into `still_as_text_1.txt` and so on, which `the_dance.c` has carried out in their place by `still_as_text(...)`: so a dance can be code before all its wishes are. Remarks go where the line below them goes. Files that are in the folder stay; nothing is written over. A text with lines `made`, `changed`, `changed-by` or `chest-done` is refused: the programs write those, and they belong into a record.
 
 `--same-dance` holds two dances against each other in each field of all that they say, numbers bit by bit, and names what differs. Of a wish that stands as a call it leaves out how the line was worded; numbers in it count by what they are worth.
 
-`--compile` makes the library in the folder itself, as it lies beside a made dance.
+`--compile` makes the library anew: in the folder itself, as it lies beside a made dance; of a folder in `dances\` where `build.cmd` puts it.
 
 ### The words of `the_dance.c`
 

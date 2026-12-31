@@ -266,11 +266,11 @@ static void with_wishes(void)
     static char lines[ROOM], code[ROOM];
     system("if exist " HERE "waltz rd /s /q " HERE "waltz");
     put_file(HERE "part-1.c", "/* part-1.c: a stretch.\n * In:     the names of the dancers, waltz.h */\n#include \"waltz.h\"\n\nTHE_DANCE\n{\n    turn(ADA, HEAD, frames(300, 400), about(LEFT, 5.50), by(0.5));\n    turn(ADA, HEAD, frames(300, 400), about(UP, 6));\n}\n");
-    put_with(HERE "waltz.txt", DANCE, "change     \"Arms up\" all chest,head turn 15\n", "code build/tests/whole_dance/part-1.c\nchange 5-9 all body place left 0.1\ncode build/tests/whole_dance/part-2.c\n");
-    put_file(HERE "part-2.c", "#include \"waltz.h\"\nTHE_DANCE\n{\n    place(ALL, BODY, frames(20, 30), to(LEFT, 0.25));\n}\n");
-    put_file(HERE "waltz.h", "#pragma once\n#include \"dance_words.h\"\nstatic const struct who ADA = { \"Ada\" };\n");
+    put_with(HERE "waltz.txt", DANCE, "change     \"Arms up\" all chest,head turn 15\n", "code build/tests/whole_dance/part-1.c\nchange 5-9 all body place left 0.1\ncode build/tests/whole_dance/2_part.c\n");
+    put_file(HERE "2_part.c", "#include \"waltz.h\"\nTHE_DANCE\n{\n    place(ALL, BODY, frames(20, 30), to(LEFT, 0.25));\n}\n");
+    put_file(HERE "waltz.h", "#pragma once\n#include \"dance_words.h\"\nstatic const struct who ADA = { \"Ada\" };\nstatic const struct who OPEN = { \"all\" };    /* as a shape of a hand may be called */\n");
     CreateDirectoryA("build\\dances", NULL);
-    static const char *const LIBRARIES[] = { "part-1", "part-2" };
+    static const char *const LIBRARIES[] = { "part-1", "2_part" };
     char source[MAX_PATH], library[MAX_PATH];
     for (int i = 0; i < _countof(LIBRARIES); i++) {
         sprintf_s(source, sizeof source, HERE "%s.c", LIBRARIES[i]);
@@ -279,10 +279,13 @@ static void with_wishes(void)
     }
     check(run(TOOL "--whole --into " HERE "waltz --dance " HERE "waltz.txt") == 0 && strstr(said, "2 files with wishes came along; 2 with lines"), "the files with wishes come into the folder");
     read_file(HERE "waltz\\the_dance.c", code);
-    check(strstr(code, "still_as_text(\"still_as_text_1.txt\");\n    hands_read(\"7/hands.hands\");\n    wishes(part_1);\n    still_as_text(\"still_as_text_2.txt\");\n    wishes(part_2);\n") != NULL, "each in its place");
+    check(strstr(code, "still_as_text(\"still_as_text_1.txt\");\n    hands_read(\"7/hands.hands\");\n    wishes(part_1);\n    still_as_text(\"still_as_text_2.txt\");\n    wishes(part);\n") != NULL, "each in its place");
     read_file(HERE "waltz\\part-1.c", lines);
     check(strstr(lines, "WISHES(part_1)\n{") && strstr(lines, "#include \"names.h\"") && !strstr(lines, "waltz.h"), "and each is one stretch among others there");
+    read_file(HERE "waltz\\names.h", lines);
+    check(strstr(lines, "who OPEN = ") && strstr(lines, "who ADA = ") && !strstr(lines, "one_dancer ADA = ") && strstr(lines, "one_dancer BEA_B = "), "the names that they went by come along, and each is there once");
     check(run(TOOL "--compile " HERE "waltz") == 0, "all of them become one library");
+    read_file(HERE "waltz\\part-1.c", lines);
     check(run(TOOL "--same-dance " HERE "waltz --dance " HERE "waltz.txt") == 0 && strstr(said, "5 changes"), "both ask for the same, in the same order");
     check(run(TOOL "--same " HERE "waltz --dance " HERE "waltz.txt") == 0 && strstr(said, "The same 5 changes"), "also by the other way of looking");
     Sleep(20);
@@ -328,7 +331,9 @@ static void the_record(void)
 static void found_by_itself(void)
 {
 #define HOME HERE "home"
-    system("mkdir " HOME "\\build\\tools " HOME "\\dances\\faces-only 2>nul & copy /y build\\tools\\into_code.exe " HOME "\\build\\tools >nul & xcopy /q /i /y " FOLDER " " HOME "\\dances\\polka >nul & echo x>" HOME "\\dances\\faces-only\\faces.c");
+    system("mkdir " HOME "\\build\\tools " HOME "\\build\\dances " HOME "\\dances\\faces-only " HOME "\\dances\\polka & copy /y build\\tools\\into_code.exe " HOME "\\build\\tools >" HERE "said.txt & copy /y " FOLDER "\\*.* " HOME "\\dances\\polka >" HERE "said.txt & echo x>" HOME "\\dances\\faces-only\\faces.c");
+    check(run(HOME "\\build\\tools\\into_code.exe --same-dance " TEXT_FILE) == 1 && strstr(said, "was not compiled yet"), "a folder in dances goes by the library that build.cmd makes, and not by one that lies in it");
+    system("copy /y " FOLDER "\\the_dance.dll " HOME "\\build\\dances\\polka.dll >" HERE "said.txt");
     check(run(HOME "\\build\\tools\\into_code.exe --same-dance " TEXT_FILE) == 0, "a folder with the_dance.c is found, and one without it is no dance");
     put_file(HOME "\\dances\\other.txt", DANCE);
     check(run(HOME "\\build\\tools\\into_code.exe --same-dance " TEXT_FILE) == 1 && strstr(said, "There are 2 dances in "), "of a folder and a text none is chosen");
@@ -344,7 +349,7 @@ int main(void)
     the_record();
     found_by_itself();
     CreateDirectoryA(ONE, NULL);
-    system("copy /y " FOLDER "\\*.* " ONE " >nul");
+    system("copy /y " FOLDER "\\*.* " ONE " >" HERE "said.txt");
     read_file(ONE "\\the_dance.c", here_master);
     the_compiler_refuses();
     refused_when_read();

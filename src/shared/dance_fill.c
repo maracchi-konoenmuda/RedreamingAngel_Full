@@ -234,7 +234,11 @@ const char *fill_elsewhere(struct filling *f, const struct elsewhere_text *is)
     if (f->text.elsewhere_count == MOST_LOOKED_UP) return TOO_MANY_LINES;
     if (!goes_on(is->frames) || !within(is->x, -FARTHEST_ELSEWHERE, FARTHEST_ELSEWHERE) || !within(is->z, -FARTHEST_ELSEWHERE, FARTHEST_ELSEWHERE) || (!is->x && !is->z))
         return "elsewhere needs its frames, and left, right, front or back with up to 1 m each, as in: elsewhere 2600-2650 right 0.2 back 0.1";
-    f->text.elsewheres[f->text.elsewhere_count++] = *is;
+    struct elsewhere_text *e = &f->text.elsewheres[f->text.elsewhere_count++];    /* one by one: what lies unused between them stays 0, as src/2_wish holds two dances against each other byte by byte */
+    e->frames = is->frames;
+    e->dancer = is->dancer;
+    e->x = is->x;
+    e->z = is->z;
     return NULL;
 }
 
@@ -243,7 +247,12 @@ const char *fill_foot(struct filling *f, const struct foot_text *is)
     if (f->text.foot_count == MOST_LOOKED_UP) return TOO_MANY_LINES;
     if (!goes_on(is->frames) || is->side < 0 || is->side > 1 || is->is < 0 || is->is >= FOOT_WORDS || !within(is->high, 0, HIGHEST_FOOT))
         return "foot needs its frames, which foot, and stands, air, drags, or lifted and how many metres high, as in: foot 2600-2650 left lifted 0.06";
-    f->text.feet[f->text.foot_count++] = *is;
+    struct foot_text *foot = &f->text.feet[f->text.foot_count++];    /* one by one, as above */
+    foot->frames = is->frames;
+    foot->dancer = is->dancer;
+    foot->side = is->side;
+    foot->is = is->is;
+    foot->high = is->high;
     return NULL;
 }
 

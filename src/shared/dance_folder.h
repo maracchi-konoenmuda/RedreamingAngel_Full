@@ -18,7 +18,8 @@ bool dance_folder_of(const wchar_t *dance, enum dance_named *named, wchar_t fold
 
 bool dance_file_written(const wchar_t *path, FILETIME *at);           /* when a file was written last; false if it is not there */
 bool dance_folder_newest(const wchar_t *folder, FILETIME *written);   /* when one of its .c or .h files was written last; false if there is none */
-bool dance_folder_built(const wchar_t *folder, wchar_t library[MAX_PATH], char why[REASON_ROOM]);    /* the one that lies in the folder itself, beside a made dance, or that build.cmd made. Refused if there is none, or a file is newer */
+bool dance_folder_library(const wchar_t *folder, wchar_t library[MAX_PATH], char why[REASON_ROOM]);  /* where its library has to lie: of a folder in dances\, build\dances\<name>.dll, and so of one in outfits\; of any other, such as one beside a made dance, the_dance.dll in itself */
+bool dance_folder_built(const wchar_t *folder, wchar_t library[MAX_PATH], char why[REASON_ROOM]);    /* the same. Refused if there is none, or a file is newer */
 
 /* What the file beside a result is called that says which dance it is: <name>.made; for a dance that is a text, that text's own name. */
 void dance_record_name(const wchar_t *dance, wchar_t name[MAX_PATH]);

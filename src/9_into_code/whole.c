@@ -4,6 +4,7 @@
  * Test:   tests/shared/test_whole_dance.c */
 #include "whole.h"
 #include "dance_compile.h"
+#include "dance_folder.h"
 #include "place.h"
 #include "result.h"
 #include <windows.h>
@@ -31,7 +32,7 @@ static bool compile(const wchar_t *asked, char *why)
 {
     wchar_t folder[MOST_PATH], library[MAX_PATH];
     if (!result_path(asked, folder, why)) return false;
-    if (_snwprintf_s(library, MAX_PATH, _TRUNCATE, L"%s\\the_dance.dll", folder) < 0) return refuse(why, "the path of %ls is too long.", folder);
+    if (!dance_folder_library(folder, library, why)) return false;
     if (!compile_folder(folder, library, why)) return false;
     printf("%ls\n", library);
     return true;
@@ -53,7 +54,7 @@ int whole_command(int count, wchar_t **word)
     if (!right || (writes && !into)) {
         printf("into_code --whole --into <folder> [--dance <text>]: writes the whole dance as code into this folder; files that are there stay\n"
                "into_code --same-dance <another> [--dance <one>]: says whether the two say the same in everything\n"
-               "into_code --compile <folder>: makes the library of a dance's code anew, in the folder itself, as one beside a made dance has it\n");
+               "into_code --compile <folder>: makes the library of a dance's code anew: in the folder itself, as beside a made dance, or where build.cmd puts it for one in dances\n");
         return 1;
     }
     if (!dance && !compiles && !place_of_dance(own, why)) { printf("%s\n", why); return 1; }
