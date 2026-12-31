@@ -318,13 +318,13 @@ void steady_legs_lay(struct steady_legs *l, const struct ways *w, struct change 
     double most_foot = 0, most_knee = 0, short_of = 0;
     if (share == 0) return;
     struct posed was, there, now;
-    struct quat *turns = room_for(s->count, sizeof *turns);
+    struct quat before[LIMB_JOINTS];
     posed_begin(&was, s);
     posed_begin(&there, &w->in_default.her->s);
     posed_begin(&now, s);
-    posed_take(&was, c->was, f);
+    posed_of(&was, c->was, f);
     change_pose_at(&w->in_default, c->when.all.first + f, &there);
-    posed_take(&now, c->was, f);
+    posed_of(&now, c->was, f);
     for (int i = 0; i < s->count; i++) {             /* hips and trunk as far as they will have gone, as lay.c has it */
         if (!same_quat(p->turn[i], was.turn[i])) now.turn[i] = turn_by_share(was.turn[i], p->turn[i], share);
         if (!same_vec(p->place[i], was.place[i])) now.place[i] = mix_vecs(was.place[i], p->place[i], share);
@@ -337,20 +337,19 @@ void steady_legs_lay(struct steady_legs *l, const struct ways *w, struct change 
         const struct quat to = unit_quat(both(both(was.round[foot], back(there.round[there_foot])), turn_at(l->foot[side], at))), of_toes = unit_quat(both(both(was.round[toe], back(there.round[there_toe])), turn_at(l->toes[side], at)));
         const struct quat goes = turn_by_share(was.round[foot], near_to(to, was.round[foot]), share), toes = turn_by_share(was.round[toe], near_to(of_toes, was.round[toe]), share);
         const struct limb leg = limb_of(s, THIGH, side);
-        memcpy(turns, now.turn, s->count * sizeof *turns);
+        small_joints(c->small_ones, LEGS, side, &now, before);
         const struct vec ankle = nearer(ankle_under(&l->of_her[side], &was, side, goes, toes), now.at[leg.upper], share * l->nearer[side][at]);
         short_of = fmax(short_of, put_leg(&now, side, ankle, goes, toes, share * l->swing[side][at]));
         most_knee = fmax(most_knee, fabs(share * l->swing[side][at]));
         most_foot = fmax(most_foot, long_is(line_of(both(goes, back(was.round[foot])))));
-        small_follow(c->small_ones, LEGS, side, turns, &now);
-        for (int k = 0, bone; small_is_on(c->small_ones, LEGS, side, k, &bone); k++) body_store(&now, bone, c->to, f);
+        small_follow(c->small_ones, LEGS, side, before, &now);
+        for (int k = 0, bone; small_is_on(c->small_ones, LEGS, side, k, &bone); k++) other_store(&now, bone, c->to, f);
         const int bones[] = { leg.upper, leg.lower, leg.end, toe };
-        for (int k = 0; k < _countof(bones); k++) body_store(&now, bones[k], c->to, f);
+        for (int k = 0; k < _countof(bones); k++) other_store(&now, bones[k], c->to, f);
     }
     posed_end(&was);
     posed_end(&there);
     posed_end(&now);
-    free(turns);
 #pragma omp critical(legs_laid)                      /* several frames are laid at once */
     { l->most_foot = fmax(l->most_foot, most_foot); l->most_knee = fmax(l->most_knee, most_knee); l->short_of = fmax(l->short_of, short_of); }
 }

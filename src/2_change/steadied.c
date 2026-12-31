@@ -18,7 +18,7 @@ static const double HEAD_MAY = 1.25, UPPER_ARM_MAY = 1.25, FOREARM_MAY = 1.5, HA
 
 static void add_bone(struct ways *w, int bone, double may, bool is_finger)
 {
-    if (!w->in_default.all->turns[bone]) return;     /* the dance does not turn it */
+    if (!w->in_default.all->turned[bone]) return;     /* the dance does not turn it */
     w->turns[bone] = room_for((size_t)w->frames * A_TURN, sizeof **w->turns);
     w->may[bone] = may;
     w->is_finger[bone] = is_finger;
@@ -63,7 +63,7 @@ static struct ways ways_of(const struct change *c, double metres, double degrees
         for (int k = 0; k < _countof(OF_TWO); k++) if (change_asks(c, OF_TWO[k].part + side)) add_bone(&w, s->is[on_side(OF_TWO[k].bone, side)], OF_TWO[k].may, false);
         for (int i = 0; change_asks(c, CHANGES_LEFT_HAND + side) && i < s->count; i++) if (body_finger(s->names[i], side) >= 0) add_bone(&w, i, 1, true);
     }
-    if (metres > 0 && change_asks(c, CHANGES_HIPS) && c->all_in_default->places[s->is[HIPS]]) w.hips = room_for((size_t)w.frames * A_PLACE, sizeof *w.hips);
+    if (metres > 0 && change_asks(c, CHANGES_HIPS) && c->all_in_default->placed[s->is[HIPS]]) w.hips = room_for((size_t)w.frames * A_PLACE, sizeof *w.hips);
     struct posed p;
     posed_begin(&p, s);
     for (int f = 0; f < w.frames; f++) {
@@ -197,6 +197,17 @@ static struct steadied *steady_all(const struct change *c, double metres, double
     return all;
 }
 
+/* All rows that are written to below, before several cores do it at once. */
+static void take_rows(struct change *c, const struct ways *w, const int *bones, bool legs)
+{
+    for (int i = 0; i < c->her->s.count; i++) if (bones[i] >= 0 && w->turns[bones[i]] && c->was->turned[i]) other_rows(c->to, i);
+    if (w->hips) other_rows(c->to, c->her->s.is[HIPS]);
+    for (int side = 0; side < SIDES; side++) {
+        if (change_asks(c, CHANGES_LEFT_ARM + side)) change_takes_arm(c, side);
+        if (legs && change_asks(c, CHANGES_LEFT_LEG + side)) change_takes_leg(c->to, c->small_ones, side);
+    }
+}
+
 static bool make_steady(struct change *c, const char *words, char *why)
 {
     static const double MOST_METRES = 0.05, MOST_DEGREES = 10;    /* beyond that it is no ripple any more that goes, but the dance */
@@ -215,6 +226,7 @@ static bool make_steady(struct change *c, const char *words, char *why)
     when_share(&c->when, c->line->by, 0, share);
     steady_legs_begin(legs, c->her);
     if (w.hips && !legs) for (int side = 0; side < SIDES; side++) change_ankles(c, side);    /* by 0 degrees legs that were asked for are not steadied: as with hips alone, her feet stay where they were */
+    take_rows(c, &w, bones, legs != NULL);
 #pragma omp parallel
     {
         struct quat *round = room_for(s->count, sizeof *round);
@@ -224,7 +236,7 @@ static bool make_steady(struct change *c, const char *words, char *why)
         posed_begin(&there, &w.in_default.her->s);
 #pragma omp for schedule(static)
         for (f = 0; f < c->count; f++) {
-            posed_take(&p, c->was, f);
+            posed_of(&p, c->was, f);
             pose_in_default(&w, f + AROUND, &there);
             if (w.hips) {
                 const struct vec goes = minus(vec_of(w.hips + (size_t)(f + AROUND) * A_PLACE), there.at[there.s->is[HIPS]]);
@@ -233,8 +245,8 @@ static bool make_steady(struct change *c, const char *words, char *why)
             }
             turned = fmax(turned, turn_her(&w, bones, &there, &p, f + AROUND, round));
             for (int side = 0; degrees > 0 && side < SIDES; side++) if (change_asks(c, CHANGES_LEFT_ARM + side)) change_follow_arm(c, &p, side, f);    /* before anything of it is stored, as the small bones go by how it was */
-            if (w.hips) c->to->places[s->is[HIPS]][f] = p.place[s->is[HIPS]];
-            for (int i = 0; i < s->count; i++) if (bones[i] >= 0 && w.turns[bones[i]] && c->to->turns[i]) c->to->turns[i][f] = p.turn[i];
+            if (w.hips) other_rows(c->to, s->is[HIPS])[f].place = p.place[s->is[HIPS]];
+            for (int i = 0; i < s->count; i++) if (bones[i] >= 0 && w.turns[bones[i]] && c->was->turned[i]) other_rows(c->to, i)[f].turn = p.turn[i];
             if (legs) steady_legs_lay(legs, &w, c, &p, f, share[f]);    /* after the rest, as it goes by hips and trunk in p */
         }
 #pragma omp critical(steadied)

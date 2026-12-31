@@ -129,7 +129,7 @@ static bool curve_arm(struct change *c, struct posed *p, int side, double share,
     struct arm_goes goes = { even, shoulder, 0, side };
     bool right = true;
     for (int f = 0; f < c->count; f++) {
-        posed_take(p, c->was, f);
+        posed_of(p, c->was, f);
         const struct vec spot = { p->at[hips].x, 0, p->at[hips].z };
         at[f] = minus(p->at[arm.end], spot);
         shoulder[f] = minus(p->at[arm.upper], spot);
@@ -151,7 +151,7 @@ static bool curve_arm(struct change *c, struct posed *p, int side, double share,
     }
     for (int f = 0; f < c->count; f++) {
         if (long_is(by[f]) < 1e-9) continue;
-        posed_take(p, c->was, f);
+        posed_of(p, c->was, f);
         lacks = fmax(lacks, change_reach(p, side, plus(p->at[arm.end], by[f])));
         change_follow_arm(c, p, side, f);
     }

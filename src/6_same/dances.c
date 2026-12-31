@@ -110,7 +110,7 @@ static void hold_frames(struct dances *d, int first, int count, int done)    /* 
     int one;
     for (int k = 0; k < BOTH; k++) for (int i = 0; i < d->count; i++) {
         int *parents = parents_of(&d->those[i].character);
-        block_add(&b, (int)d->those[i].character.bone_count, parents, count);
+        block_add(&b, (int)d->those[i].character.bone_count, parents, false, count);
         free(parents);
     }
     block_room(&b, true);

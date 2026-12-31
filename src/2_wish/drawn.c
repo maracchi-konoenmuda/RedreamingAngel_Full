@@ -96,14 +96,14 @@ static struct matrix enlarged(struct matrix m, double larger, double x, double z
     return m;
 }
 
-void drawn_pose(const struct at_work *w, int her, const struct moves *goes, int nth, int frame, struct pose *pose)
+void drawn_pose(const struct at_work *w, int her, const struct danced *goes, int nth, int frame, struct pose *pose)
 {
     const struct dancer *d = &w->all.dancers[her];
     const struct clip *clip = &d->dances[0].clip;
     pose_take(&d->characters[0], clip, frame / (double)clip->rate, pose);
-    for (int b = 0; nth >= 0 && nth < goes->frames && b < goes->bones; b++) {
-        if (goes->places[b]) { const struct vec v = goes->places[b][nth]; pose->placed[b].position = (struct vector){ (float)v.x, (float)v.y, (float)v.z }; }
-        if (goes->turns[b]) { const struct quat q = goes->turns[b][nth]; pose->placed[b].turn = (struct turn){ (float)q.x, (float)q.y, (float)q.z, (float)q.w }; }
+    for (int b = 0; nth >= 0 && nth < goes->frames && b < goes->s->count; b++) {
+        if (goes->placed[b]) { const struct vec v = danced_at(goes, nth)[b].place; pose->placed[b].position = (struct vector){ (float)v.x, (float)v.y, (float)v.z }; }
+        if (goes->turned[b]) { const struct quat q = danced_at(goes, nth)[b].turn; pose->placed[b].turn = (struct turn){ (float)q.x, (float)q.y, (float)q.z, (float)q.w }; }
     }
 }
 

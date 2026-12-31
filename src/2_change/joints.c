@@ -67,22 +67,21 @@ static double hold_wrist(const struct skeleton *s, int side, struct quat was, st
 }
 
 /* The arm stays, so that nothing has taken its small bones along yet: those round the wrist go on as they do in her dance, and share the twist along the forearm. */
-static void follow_wrist(const struct change *c, struct moves *goes, int side)
+static void follow_wrist(const struct change *c, struct otherwise *goes, int side)
 {
     const struct skeleton *s = &c->her->s;
     const int hand = s->is[on_side(HAND, side)];
-    struct posed p, was;
+    struct posed p;
+    struct quat was[LIMB_JOINTS];
     posed_begin(&p, s);
-    posed_begin(&was, s);
     for (int f = 0; f < c->count; f++) {
-        if (same_quat(c->was->turns[hand][f], goes->turns[hand][f])) continue;
-        posed_take(&p, goes, f);
-        posed_take(&was, c->was, f);
-        small_follow(c->small_ones, ARMS, side, was.turn, &p);
-        for (int k = 0, bone; small_is_on(c->small_ones, ARMS, side, k, &bone); k++) body_store(&p, bone, goes, f);
+        if (same_quat(danced_at(c->was, f)[hand].turn, goes->rows[hand][f].turn)) continue;
+        other_pose(&p, goes, f);
+        for (int j = 0; j < LIMB_JOINTS; j++) was[j] = danced_at(c->was, f)[small_joint(c->small_ones, ARMS, side, j)].turn;
+        small_follow(c->small_ones, ARMS, side, was, &p);
+        for (int k = 0, bone; small_is_on(c->small_ones, ARMS, side, k, &bone); k++) other_store(&p, bone, goes, f);
     }
     posed_end(&p);
-    posed_end(&was);
 }
 
 /* ---- All of them ---- */
@@ -94,20 +93,21 @@ static bool tell_held(struct change *c, const char *side, const char *joint, dou
     return true;
 }
 
-bool joints_hold(struct change *c, struct moves *goes, char *why)
+bool joints_hold(struct change *c, struct otherwise *goes, char *why)
 {
     static const struct { int joint; const char *called; enum changed_part of; } JOINTS[] = { { CALF, "knee", CHANGES_LEFT_LEG }, { FOREARM, "elbow", CHANGES_LEFT_ARM }, { HAND, "wrist", CHANGES_LEFT_HAND } };
     const struct skeleton *s = &c->her->s;
     for (int k = 0; k < _countof(JOINTS); k++) for (int side = 0; side < SIDES; side++) {
         const int bone = s->is[on_side(JOINTS[k].joint, side)];
-        const struct quat *was = c->was->turns[bone];
+        struct on_parent *to = goes->rows[bone];     /* NULL: it goes as before, and so nothing is held */
         const bool wrist = JOINTS[k].joint == HAND;
         double most = 0;
         int at = 0;
-        if (!was || !change_asks(c, JOINTS[k].of + side) || (wrist && change_asks(c, CHANGES_LEFT_ARM + side))) continue;    /* a hand that goes with its arm goes as that kind of change has it */
+        if (!to || !c->was->turned[bone] || !change_asks(c, JOINTS[k].of + side) || (wrist && change_asks(c, CHANGES_LEFT_ARM + side))) continue;    /* a hand that goes with its arm goes as that kind of change has it */
         for (int f = 0; f < c->count; f++) {
-            if (same_quat(was[f], goes->turns[bone][f])) continue;
-            const double by = wrist ? hold_wrist(s, side, was[f], &goes->turns[bone][f]) : hold_hinge(was[f], &goes->turns[bone][f]);
+            const struct quat was = danced_at(c->was, f)[bone].turn;
+            if (same_quat(was, to[f].turn)) continue;
+            const double by = wrist ? hold_wrist(s, side, was, &to[f].turn) : hold_hinge(was, &to[f].turn);
             if (by > most) { most = by; at = f; }
         }
         if (!tell_held(c, SIDE[side], JOINTS[k].called, most, at, why)) return false;

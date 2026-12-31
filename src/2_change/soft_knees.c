@@ -69,10 +69,10 @@ static double soften_leg(struct change *c, int side, double most, const double *
     double *knee = room_for(c->count, sizeof *knee), *was = room_for(c->count, sizeof *was), furthest = 0;
     struct posed p;
     posed_begin(&p, s);
-    posed_take(&p, c->was, 0);
+    posed_of(&p, c->was, 0);
     const struct leg leg = { long_is(minus(p.at[calf], p.at[thigh])), long_is(minus(p.at[foot], p.at[calf])) };
     for (int f = 0; f < c->count; f++) {
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         knee[f] = was[f] = bent(leg, long_is(minus(p.at[foot], p.at[thigh]))) * DEGREES;
     }
     lay_string(knee, c->count, most);
@@ -80,11 +80,11 @@ static double soften_leg(struct change *c, int side, double most, const double *
         static const double NOTHING = 0.01;          /* degrees */
         const double further = (knee[f] - was[f]) * share[f];
         if (further < NOTHING) continue;
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         const struct vec before = p.at[foot];
         ankle[f] = nearer(&p, sole, side, s->at[toe].y, far_apart(leg, (was[f] + further) / DEGREES));
-        body_store(&p, foot, c->to, f);
-        body_store(&p, toe, c->to, f);
+        other_store(&p, foot, c->to, f);
+        other_store(&p, toe, c->to, f);
         furthest = fmax(furthest, long_is(minus(ankle[f], before)));
     }
     posed_end(&p);

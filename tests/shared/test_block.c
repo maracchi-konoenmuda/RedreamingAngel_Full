@@ -65,11 +65,11 @@ static const int BONES_OF[DANCERS] = { 40, 7, 111 };
 static int parents[DANCERS][128];
 static struct on_parent any_hung(void) { return (struct on_parent){ any_vec(0.4), any_quat(), AS_BUILT }; }
 
-static void add_all(struct block *b)
+static void add_all(struct block *b, bool as_built)
 {
     for (int d = 0; d < DANCERS; d++) {
         for (int k = 0; k < BONES_OF[d]; k++) parents[d][k] = k ? (int)(fabs(by_chance()) * k * 0.999) : -1;
-        block_add(b, BONES_OF[d], parents[d], FRAMES - 13 * d);
+        block_add(b, BONES_OF[d], parents[d], as_built, FRAMES - 13 * d);
     }
 }
 static double by_the_skeleton(const struct block *b, bool *same_turns)    /* m; the most by which a bone is elsewhere than bone after bone gives it */
@@ -91,12 +91,12 @@ static double by_the_skeleton(const struct block *b, bool *same_turns)    /* m; 
     return worst;
 }
 
-static void all_at_once(void)
+static void all_at_once(bool as_built)    /* as_built: whether it is said that nobody is made larger or smaller, though nobody is in either */
 {
     struct block on_card = { 0 }, here = { 0 };
     bool same_turns = true;
-    add_all(&on_card);
-    for (int d = 0; d < DANCERS; d++) block_add(&here, BONES_OF[d], parents[d], FRAMES - 13 * d);
+    add_all(&on_card, as_built);
+    for (int d = 0; d < DANCERS; d++) block_add(&here, BONES_OF[d], parents[d], as_built, FRAMES - 13 * d);
     block_room(&on_card, true);
     block_room(&here, false);
     for (long long i = 0; i < here.bones; i++) on_card.hung[i] = here.hung[i] = any_hung();
@@ -104,14 +104,9 @@ static void all_at_once(void)
     block_work(&here);
     printf("  %lld bones, %s\n", here.bones, on_card.on_card ? "on the card and in C" : "in C alone");
     check(!memcmp(on_card.is, here.is, here.bones * sizeof *here.is) && !memcmp(on_card.round, here.round, here.bones * sizeof *here.round), "the card and C give the same bytes");
-    check(by_the_skeleton(&here, &same_turns) < SAME, "every bone is where it is bone after bone");
+    const double off_by = by_the_skeleton(&here, &same_turns);
+    check(as_built ? off_by == 0 : off_by < SAME, "every bone is where it is bone after bone, to the last bit if nobody is made larger or smaller");
     check(same_turns, "and turned as there to the last bit");
-
-    const long long from = block_at(&here, 2, 5);
-    const union bone_matrix before = here.is[from + BONES_OF[2]], in_it = here.is[from];
-    for (int k = 0; k < 2 * BONES_OF[2]; k++) here.hung[from + k] = any_hung();
-    block_again(&here, 2, 5, 5);
-    check(!memcmp(&before, &here.is[from + BONES_OF[2]], sizeof before) && memcmp(&in_it, &here.is[from], sizeof in_it), "only the frames that are asked for are worked out again");
     block_end(&on_card);
     block_end(&here);
 }
@@ -122,7 +117,7 @@ static void against_each_other(bool asks_card)
     struct block b = { 0 };
     int chain[BONE + 2];
     for (int k = 0; k < BONE + 2; k++) chain[k] = k - 1;
-    for (int part = 0; part < 4; part++) block_add(&b, BONE + 2, chain, FRAMES);
+    for (int part = 0; part < 4; part++) block_add(&b, BONE + 2, chain, false, FRAMES);
     block_room(&b, asks_card);
     for (long long i = 0; i < b.bones / 2; i++) b.hung[i] = b.hung[i + b.bones / 2] = any_hung();
     struct on_parent *of = &b.hung[block_at(&b, 3, FRAME) + BONE];    /* of the second dancer in the other dance */
@@ -144,7 +139,8 @@ int main(void)
 {
     three_views();
     as_a_group();
-    all_at_once();
+    all_at_once(false);
+    all_at_once(true);
     against_each_other(true);
     against_each_other(false);
     printf("%d passed, %d failed\n", passed, failed);

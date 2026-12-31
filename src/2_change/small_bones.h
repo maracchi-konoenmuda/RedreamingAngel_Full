@@ -7,10 +7,13 @@
  * what does not follow a limb so is left as it is. */
 #pragma once
 #include "body.h"
+#include "small_bone.h"
 
 enum limb_kind { ARMS, LEGS, LIMB_KINDS };
 struct small_bones;
 struct small_bones *small_learn(const struct body *b);
-/* from: a pose before that limb was bent, to: the same pose after it; to a small bone that was right in the one it is right in the other. */
-void small_follow(const struct small_bones *s, enum limb_kind limb, int side, const struct quat *from, struct posed *to);    /* from: turns of all bones, as their parents see them */
+/* from: how the joints of that limb were turned before it was bent, small_joints; to: the pose after it. To a small bone that was right in the one it is right in the other. */
+void small_follow(const struct small_bones *s, enum limb_kind limb, int side, const struct quat from[LIMB_JOINTS], struct posed *to);
+void small_joints(const struct small_bones *s, enum limb_kind limb, int side, const struct posed *p, struct quat joints[LIMB_JOINTS]);    /* as their parents see them */
+int small_joint(const struct small_bones *s, enum limb_kind limb, int side, int nth);    /* which bone it is */
 bool small_is_on(const struct small_bones *s, enum limb_kind limb, int side, int nth, int *bone);    /* the nth of that limb; false behind the last */

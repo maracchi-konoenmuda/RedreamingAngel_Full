@@ -69,9 +69,9 @@ static bool make_fingers(struct change *c, const char *words, char *why)
         const int joint = finger_joint(s->names[i]);
         if (joint < 0) continue;
         c->waits[i] = finger_waits(finger);
-        if (!c->to->turns[i]) continue;
+        if (!c->was->turned[i]) continue;
         const struct quat turn = finger_turn(s, i, side, finger, joint, &of[finger]);
-        for (int f = 0; f < c->count; f++) c->to->turns[i][f] = turn;
+        for (int f = 0; f < c->count; f++) other_rows(c->to, i)[f].turn = turn;
         bent++;
     }
     return bent || refuse(why, "the dance moves no such finger of that hand.");

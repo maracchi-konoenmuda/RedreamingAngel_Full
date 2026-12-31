@@ -6,7 +6,7 @@
 #pragma once
 #include "kinds.h"
 
-bool joints_hold(struct change *c, struct moves *goes, char why[REASON_ROOM]);    /* of the parts that are asked for. False: it is so much too far that nothing of what was wished is left */
+bool joints_hold(struct change *c, struct otherwise *goes, char why[REASON_ROOM]);    /* of the parts that are asked for. False: it is so much too far that nothing of what was wished is left */
 
 /* How a hand lies on its forearm, in degrees and alike for both hands: 0 is as she was built, straight on with the thumb up if the forearm points ahead.
  * back: bent back, below 0 towards the palm; little: bent aside to the little finger, below 0 to the thumb; in: twisted as a palm turns down, below 0 as it turns up. */

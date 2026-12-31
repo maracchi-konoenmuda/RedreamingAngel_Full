@@ -132,10 +132,10 @@ static struct tried try_it(const struct search *s, const double *x)
 {
     struct tried t = { .lefts = room_for(lefts_of(s), sizeof *t.lefts), .all = INFINITY };
     struct asked asked[MOST_SOLVED];
-    struct moves goes;
+    struct danced goes;
     const int n = frames_of(s), from = s->of.first - s->window.first;
     if (!ask_all(s, x, asked, t.why)) return t;
-    if (!lines_try(&s->w->lines, s->dancer, asked, s->line_count, s->window, &goes, t.why)) { moves_free(&goes); return t; }
+    if (!lines_try(&s->w->lines, s->dancer, asked, s->line_count, s->window, &goes, t.why)) { danced_free(&goes); return t; }
     const struct skeleton *sk = &s->w->lines.works[s->dancer][0].body.s;
     struct vec *joints = room_for((size_t)ALL_JOINTS * n, sizeof *joints);
     struct off_by *off = room_for((size_t)BESIDE_JOINTS * n, sizeof *off);
@@ -150,7 +150,7 @@ static struct tried try_it(const struct search *s, const double *x)
     int at = 0;
     t.all = 0;
     for (int f = 0; f < n; f++) {
-        posed_take(&p, &goes, from + f);
+        posed_of(&p, &goes, from + f);
         for (int j = 0; j < ALL_JOINTS; j++) joints[(size_t)j * n + f] = plus(plus(p.at[on_stage_bone(sk, j)], on_stage_mark(s->w, s->dancer)), s->weight[(size_t)j * n + f]);
         take_frame(s->w, &all, s->dancer, &p, f);
         t.lefts[at++] = IN_COUNTS * deep_in(&all, s->dancer, f);
@@ -178,7 +178,7 @@ static struct tried try_it(const struct search *s, const double *x)
     free(all.poses);
     free(joints);
     free(off);
-    moves_free(&goes);
+    danced_free(&goes);
     return t;
 }
 
@@ -364,7 +364,7 @@ static void open_others(struct search *s)
         posed_begin(&p, &w->lines.works[her][0].body.s);
         for (int f = 0; f < n; f++) {
             given[her * n + f].stand[LEFT] = given[her * n + f].stand[RIGHT] = -1;
-            posed_take(&p, &w->goes[her], s->of.first - w->all.begins - w->first + f);
+            posed_anew(&p, &w->goes[her], s->of.first - w->all.begins - w->first + f);
             take_frame(w, &s->others, her, &p, f);
         }
         posed_end(&p);

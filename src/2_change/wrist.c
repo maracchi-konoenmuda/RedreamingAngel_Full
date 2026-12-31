@@ -35,13 +35,13 @@ static bool make_bend(struct change *c, const char *words, char *why)
     for (int side = 0; side < SIDES; side++) {
         const int hand = s->is[on_side(HAND, side)];
         if (!change_asks(c, CHANGES_LEFT_HAND + side)) continue;
-        if (!c->to->turns[hand]) return refuse(why, "the dance does not move that hand.");
+        if (!c->was->turned[hand]) return refuse(why, "the dance does not move that hand.");
         for (int f = 0; f < c->count; f++) {
-            struct wrist w = wrist_of(s, side, c->was->turns[hand][f]);
+            struct wrist w = wrist_of(s, side, danced_at(c->was, f)[hand].turn);
             if (is_said[BACK]) w.back = wanted[BACK];
             if (is_said[LITTLE]) w.little = wanted[LITTLE];
             if (is_said[IN]) w.in = wanted[IN];
-            c->to->turns[hand][f] = wrist_turn(s, side, w);
+            other_rows(c->to, hand)[f].turn = wrist_turn(s, side, w);
         }
     }
     return true;
@@ -79,14 +79,14 @@ static bool make_palm(struct change *c, const char *words, char *why)
     posed_begin(&key, s);
     if (by_a_pose) change_pose_at(c, c->when.key, &key);
     for (int f = 0; right && f < c->count; f++) {
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         const struct vec palm = way_said(c, by_a_pose ? &key : &p, looks), fingers = way_said(c, by_a_pose ? &key : &p, point), ahead = without(fingers, palm);
         if (long_is(palm) == 0 || long_is(fingers) == 0) right = refuse(why, "palm needs %s", c->kind->needs);
         else if (long_is(ahead) < LEAST_ASIDE) right = refuse(why, "fingers cannot point where the palm looks, nor away from there.");
         const struct quat round = turn_of_two(times(unit_vec(ahead), -1), palm);    /* x runs back from the fingers, and y out of the palm */
         for (int side = 0; right && side < SIDES; side++) {
             const int hand = s->is[on_side(HAND, side)];
-            if (change_asks(c, CHANGES_LEFT_HAND + side) && c->to->turns[hand]) c->to->turns[hand][f] = unit_quat(both(back(p.round[s->parent[hand]]), round));
+            if (change_asks(c, CHANGES_LEFT_HAND + side) && c->was->turned[hand]) other_rows(c->to, hand)[f].turn = unit_quat(both(back(p.round[s->parent[hand]]), round));
         }
     }
     posed_end(&p);

@@ -38,7 +38,7 @@ static void roll_foot(struct change *c, int side, const double by[WAYS], const d
     posed_begin(&p, s);
     for (int f = 0; f < c->count; f++) {
         if (share[f] == 0) continue;
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         struct vec ahead = minus(p.at[toe], p.at[foot]), ball = p.at[toe];
         ahead.y = 0;
         ahead = unit_vec(ahead);
@@ -53,8 +53,8 @@ static void roll_foot(struct change *c, int side, const double by[WAYS], const d
         ankle[f] = sole_set_down(sole, was, at, goes, ball, toes);
         p.turn[foot] = unit_quat(both(back(p.round[s->parent[foot]]), goes));
         p.turn[toe] = unit_quat(both(back(goes), toes));
-        body_store(&p, foot, c->to, f);
-        body_store(&p, toe, c->to, f);
+        other_store(&p, foot, c->to, f);
+        other_store(&p, toe, c->to, f);
     }
     posed_end(&p);
 }

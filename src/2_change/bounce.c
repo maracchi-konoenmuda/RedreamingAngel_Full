@@ -77,7 +77,7 @@ static double *room_to_stretch(const struct change *c)
     struct posed p;
     posed_begin(&p, s);
     for (int f = 0; f < c->count; f++) {
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         room[f] = HUGE_VAL;
         for (int side = 0; side < SIDES; side++) {
             const struct vec hip = p.at[s->is[on_side(THIGH, side)]], ankle = p.at[s->is[on_side(FOOT, side)]];
@@ -127,10 +127,10 @@ static double hop_feet(struct change *c, const double *goes_up)
         for (int f = 0; f < c->count; f++) {
             const double up = goes_up[f];
             if (up <= 0) continue;
-            posed_take(&p, c->was, f);
+            posed_of(&p, c->was, f);
             ankle[f] = foot_up(&p, &soles[side], side, s->at[toe].y, up);
-            body_store(&p, foot, c->to, f);
-            body_store(&p, toe, c->to, f);
+            other_store(&p, foot, c->to, f);
+            other_store(&p, toe, c->to, f);
             highest = fmax(highest, up);
         }
     }
@@ -148,7 +148,7 @@ static bool make_bounce(struct change *c, const char *words, char *why)
     const bool legs = change_asks(c, CHANGES_LEFT_LEG) && change_asks(c, CHANGES_RIGHT_LEG);
     struct asked a;
     if (!read_asked(words, &a) || !change_asks(c, CHANGES_HIPS) || (a.hop > 0) != legs) return refuse(why, "bounce needs %s", c->kind->needs);
-    if (!c->to->places[hips]) return refuse(why, "the dance does not move her hips.");
+    if (!c->was->placed[hips]) return refuse(why, "the dance does not move her hips.");
     double *share = room_for(c->count, sizeof *share), *hops = room_for(c->count, sizeof *hops), least = 0, most = 0, highest = 0;
     struct bouncing b = bouncing_of(c, a.times);
     struct posed p;
@@ -162,9 +162,9 @@ static bool make_bounce(struct change *c, const char *words, char *why)
     for (int f = 0; f < c->count; f++) {
         if (share[f] == 0) continue;
         const double up = a.hop > 0 ? hops[f] : (b.off[f] - b.as_a_rule[f] * DEEPER) * (1 - 1 / a.times) * share[f];
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         body_put_place(&p, hips, plus(p.at[hips], (struct vec){ 0, up, 0 }));
-        c->to->places[hips][f] = p.place[hips];
+        other_rows(c->to, hips)[f].place = p.place[hips];
         least = fmin(least, up);
         most = fmax(most, up);
     }

@@ -61,16 +61,16 @@ static bool make_drag(struct change *c, const char *words, char *why)
     for (int side = 0; side < SIDES; side++) {
         const int hand = s->is[on_side(HAND, side)], fingers = s->is[on_side(FINGER, side)];
         if (!change_asks(c, CHANGES_LEFT_HAND + side)) continue;
-        if (!c->to->turns[hand]) { posed_end(&p); return refuse(why, "the dance does not move that hand."); }
+        if (!c->was->turned[hand]) { posed_end(&p); return refuse(why, "the dance does not move that hand."); }
         struct vec *pull = pulls(c, side);
         const double hard = fmax(as_a_rule_at_most(pull, c->count), LEAST_HARD);
         for (int f = 0; f < c->count; f++) {
-            posed_take(&p, c->was, f);
+            posed_of(&p, c->was, f);
             const struct vec points = unit_vec(minus(p.at[fingers], p.at[hand])), off = without(pull[f], points);
             const double bends = by * tanh(long_is(off) / hard);
             if (long_is(off) == 0) continue;
             const struct quat round = both(turn_of(times(unit_vec(across(points, times(off, -1))), bends / DEGREES)), p.round[hand]);    /* what is pulled one way hangs over to the other */
-            c->to->turns[hand][f] = unit_quat(both(back(p.round[s->parent[hand]]), round));
+            other_rows(c->to, hand)[f].turn = unit_quat(both(back(p.round[s->parent[hand]]), round));
         }
         free(pull);
     }

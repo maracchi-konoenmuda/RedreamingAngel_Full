@@ -44,7 +44,7 @@ static void step_with(struct change *c, int side, struct frames of, struct vec b
     struct quat turn[4];
     struct posed p;
     posed_begin(&p, s);
-    for (int k = 0; k < 4; k++) { posed_take(&p, c->was, AT[k]); ball[k] = p.at[toe]; turn[k] = p.round[foot]; }
+    for (int k = 0; k < 4; k++) { posed_of(&p, c->was, AT[k]); ball[k] = p.at[toe]; turn[k] = p.round[foot]; }
     for (int k = 1; k <= 2; k++) if (ball[k].y - stands > FOOT_LOW * s->leg)
         change_tell(c, "her %s foot is %.0f cm over the floor at frame %d, where it is said to %s; ", side ? "right" : "left", (ball[k].y - stands) * 100, AT[k] + c->when.all.first, k == 1 ? "lift" : "land");
     const struct vec whole = turned_from(turn[1], turn[2]);
@@ -52,12 +52,12 @@ static void step_with(struct change *c, int side, struct frames of, struct vec b
         const double gone = (f - of.first) / takes, over = sin(HALF_ROUND * gone);
         struct vec at = plus_times(goes_over(ball[1], ball[2], minus(ball[1], ball[0]), minus(ball[3], ball[2]), takes, gone), by, over * over);
         struct quat round = unit_quat(both(turn_of(goes_over((struct vec){ 0 }, whole, turned_from(turn[0], turn[1]), turned_from(turn[2], turn[3]), takes, gone)), turn[1]));
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         round = turn_by_share(p.round[foot], round, c->line->by);
         at = mix_vecs(p.at[toe], at, c->line->by);
         ankle[f] = minus(at, turn_vec(round, s->place[toe]));
         p.turn[foot] = unit_quat(both(back(p.round[s->parent[foot]]), round));
-        body_store(&p, foot, c->to, f);
+        other_store(&p, foot, c->to, f);
     }
     posed_end(&p);
 }
@@ -103,7 +103,7 @@ static bool make_planted(struct change *c, const char *words, char *why)
     change_pose_at(c, at.first, &p);
     const struct vec spot = p.at[toe];
     for (int f = 0; f < c->count; f++) {
-        posed_take(&p, c->was, f);
+        posed_of(&p, c->was, f);
         struct vec off = minus(spot, p.at[toe]);
         off.y = 0;
         ankle[f] = plus_times(ankle[f], off, share[f]);
@@ -137,10 +137,10 @@ static bool make_footwork(struct change *c, const char *words, char *why)
     posed_begin(&p, s);
     for (int f = 0; f < c->count; f++) {
         for (int side = 0; side < SIDES; side++) ankles[side][f] = plus(ankles[side][f], vec_is(by[f][3 + 3 * side], by[f][4 + 3 * side], by[f][5 + 3 * side]));
-        if (!c->to->places[hips]) continue;
-        posed_take(&p, c->was, f);
+        if (!c->was->placed[hips]) continue;
+        posed_of(&p, c->was, f);
         body_put_place(&p, hips, plus(p.at[hips], vec_is(by[f][0], by[f][1], by[f][2])));
-        c->to->places[hips][f] = p.place[hips];
+        other_rows(c->to, hips)[f].place = p.place[hips];
     }
     posed_end(&p);
     free(by);

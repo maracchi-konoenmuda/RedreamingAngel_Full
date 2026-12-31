@@ -143,11 +143,19 @@ Tried on Build 1, which has much walking and turning in it, for all three. Up to
 
 ## Where the bones are
 
-Before the first line is carried out, the bones of the body of all dancers, in both outfits and all frames that are worked on, are worked out by one launch on the graphics card into one block ([`block.h`](../shared/block.h)). `turn` and `place` take from it where a bone is, by `change_was_at`, and say so with `.takes_block`. After a line only its own frames have to catch up, some hundred: these are worked out in C, by the same words, once a line asks for them. All other kinds still ask frame by frame, by `posed_take`. Where the bones are then differs in the sixteenth digit; how they are turned is the same bit by bit.
+How a dancer goes in one outfit lies in one piece of memory, one frame after another and in each frame one row for each bone, laid out as the graphics card has it ([`danced.h`](../shared/danced.h)). Beside it lies where the bones of her body are in the room, as `union bone_matrix`, and how they are turned there. Before the first line is carried out that is worked out for all dancers, both outfits and all frames by one launch on the card ([`block.h`](../shared/block.h)). From then on it always tells how she goes by now, and every kind takes it from there:
+
+- **`posed_of`** gives the whole pose of a frame, **`danced_is_at`** and **`danced_round`** one bone of it. Nobody works the pose out once more.
+- **A line changes only the bones that it asks rows for** ([`otherwise.h`](otherwise.h)): some ten of her 200 to 300. All others are neither copied nor looked at. Where the bones are with the line, `other_follow` works out for all of its frames at once, and `lay.c`, the feet and `sudden.c` go by that.
+- **When a line is done its rows go into the dance**, and with them where the bones are. So the next line finds all of it up to date.
+
+Whether the dance moves a bone at all is told by two marks of the bone, `placed` and `turned`: what they do not mark is as she was built and may not be written to. A bone that no line has changed has no rows from before, and so nothing of it is written; of one that was changed `lines_store` writes only the frames in which it is another one to the last bit.
+
+The turn of each bone carries the place of the next, by the same words as in `skeleton.c`, on the card as in C. With products of matrices the places were others in the sixteenth digit, and that was too much: where many lines lie on one another they made up to 2.7 mm of it, most of all `steady`, which looks for its way step by step until there is nothing left to win.
 
 ## A new kind of change
 
-A file here with one `struct kind` in it, and its name in the list at the top of `kinds.c`. That is all; `kinds.h` says what it is given. Its function only says how she would go if the change were wholly there. Who, which part, how softly, by which share, standing feet, legs, joints, both outfits and the way back are done for it by `lay.c`. What takes long and is the same in all of her outfits goes into `kept`: made for the first one, it is taken again for the others, as `steadied.c` does.
+A file here with one `struct kind` in it, and its name in the list at the top of `kinds.c`. That is all; `kinds.h` says what it is given. Its function takes how she goes from `was`, and writes into the rows of `to` how she would go if the change were wholly there. Who, which part, how softly, by which share, standing feet, legs, joints, both outfits and the way back are done for it by `lay.c`. What takes long and is the same in all of her outfits goes into `kept`: made for the first one, it is taken again for the others, as `steadied.c` does.
 
 | File | What it does |
 |---|---|
@@ -164,6 +172,7 @@ A file here with one `struct kind` in it, and its name in the list at the top of
 | `steady_way.c`, `calmest_way.c` | for `steady`: how far a way may go elsewhere in each frame, less where a big swing turns; and the calmest way in that room. All bones are steadied at the same time, on all cores and not on the graphics card: for 42 ways of 1,773 frames the card was slower, as each way is one long system of equations; and cut into windows, of 64 to 256 frames with 40 to 300 more on either side, it was no quicker on the cores and came out up to 0.8 to 1.8 degrees elsewhere. A program that stays open keeps each way with its walls, and looks for it again only around the frames in which a wall is another one: tied to the old way at both ends, and in more frames until nothing is felt there |
 | `when.c` | in which frames a change is there, and how much of it |
 | `sudden.c` | whether it comes or goes so fast that it is a jump |
+| `otherwise.c` | the bones that a line changes, and she with them |
 | `lay.c` | lays it on her: the parts that are asked for, hips and legs |
 | `joints.c` | how far knees, elbows and wrists bend, and the small bones that go with a wrist |
 | `feet.c` | where feet go |

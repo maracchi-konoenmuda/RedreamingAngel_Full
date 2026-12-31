@@ -189,10 +189,10 @@ static bool make_counter(struct change *c, const char *words, char *why)
             held_back(off[f].turn * (a.turn - 1), MOST_TURN),
             a.lean / DEGREES,
         };
-        posed_take(&was, c->was, f);
-        posed_take(&p, c->was, f);
+        posed_of(&was, c->was, f);
+        posed_of(&p, c->was, f);
         turn_otherwise(c, &p, &was, by);
-        for (int part = HIPS; part <= HEAD; part++) if (part != PELVIS) body_store(&p, c->her->s.is[part], c->to, f);
+        for (int part = HIPS; part <= HEAD; part++) if (part != PELVIS) other_store(&p, c->her->s.is[part], c->to, f);
         for (int side = 0; side < SIDES; side++) if (change_asks(c, CHANGES_LEFT_ARM + side)) lacks[side] = fmax(lacks[side], put_hand(c, &p, &was, side, f));
         most.hips = fmax(most.hips, fabs(by.hips));
         most.chest = fmax(most.chest, fabs(by.chest));
