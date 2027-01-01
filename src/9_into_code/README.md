@@ -130,6 +130,7 @@ Each begins with who, which part and when. Then comes what its kind is told, and
 | `counter` | `counter hips 1.4 tilt 0.3 turn 1.6 lean -3` | `sway(HIPS_TILT, 1.4, TILT, 0.3, CHEST_TURNS, 1.6, LEAN, -3)` |
 | `drag` | `drag 10` | `10` |
 | `soft-hands` | `soft-hands 11` | `soft_hands(...)`: `11` |
+| `soft-elbows` | `soft-elbows 16` | `soft_elbows(...)`: `16` |
 | `steady` | `steady 0.05 0 level` | `within(0.05, 0), level()` |
 | `stand` | `stand MC_Idle_Loop at 10-280 sideways` | `clip("MC_Idle_Loop"), standing_in(frames(10, 280)), sideways()` |
 | `step` | `step 315-341 up 0.03 left 0.02` | `frames(315, 341), halfway(UP, 0.03, LEFT, 0.02)` |

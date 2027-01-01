@@ -1,4 +1,4 @@
-/* test_change_soft_hands.c: has a dancer's hand flop over and back at the wrist within a few frames, and looks from outside whether soft-hands gives that more frames, by the same way and in time, and does nothing else.
+/* test_change_soft_hands.c: has a dancer's hand flop over and back at the wrist within a few frames, and looks from outside whether soft-hands gives that more frames, by the same way and in time, and does nothing else. The same of soft-elbows, for an arm that is stretched and let go within a few frames.
  * In:     build/tools/change.exe, and made-up dancers whose left hand is bent first
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_soft_hands"
@@ -71,6 +71,32 @@ static void a_flop_takes_longer(void)
     free_result(&r);
 }
 
+static struct turn on_upper_arm(const struct result *r, int outfit, int f)
+{
+    const struct posed p = at_frame(r, ELDREDA, outfit, f);
+    return then(undone(p.round[UPPER_ARM]), p.round[FOREARM]);
+}
+static double elbow_jerks(const struct result *r, int outfit)        /* by how many degrees a frame its speed changes at most */
+{
+    double most = 0;
+    for (int f = WHOLE; f < GOES; f++) most = fmax(most, fabs(apart(on_upper_arm(r, outfit, f + 2), on_upper_arm(r, outfit, f + 1)) - apart(on_upper_arm(r, outfit, f + 1), on_upper_arm(r, outfit, f))));
+    return most;
+}
+static void an_elbow_stops_to_jerk(void)
+{
+    #define SNAP "change 350-440 Eldreda left-arm place front 0.15 comes 4 goes 4\n"
+    struct result snaps = changed(SNAP, "snaps"), r = changed(SNAP "change 300-492 Eldreda left-arm soft-elbows 10 comes 20 goes 20\n", "soft_elbows");
+    for (int outfit = 0; outfit < 2; outfit++) {
+        const double was = elbow_jerks(&snaps, outfit), is = elbow_jerks(&r, outfit), off_there = apart(on_upper_arm(&r, outfit, IS_OVER), on_upper_arm(&snaps, outfit, IS_OVER));
+        if (was < 4 || is > 3 || off_there > 0.5) printf("  an elbow jerks by %.1f degrees a frame, and did by %.1f; %.2f off in between\n", is, was, off_there);
+        check(was >= 4 && is <= 3, "an elbow that jerked no longer does");
+        check(off_there <= 0.5, "and gets where it did");
+    }
+    check(only_there(&r, ELDREDA, COMES, GONE) && same_file(&r, &snaps, DRACAENE), "nobody else, and nothing outside, is changed");
+    free_result(&snaps);
+    free_result(&r);
+}
+
 static void what_is_slow_stays(void)
 {
     struct result r = changed("change 300-492 Eldreda hands soft-hands 40 comes 20 goes 20\n", "stays");
@@ -82,6 +108,7 @@ static void what_cannot_be(void)
 {
     check(refused("change 300-492 Eldreda hands soft-hands\n", "soft-hands needs") && refused("change 300-492 Eldreda hands soft-hands 3\n", "soft-hands needs") && refused("change 300-492 Eldreda hands soft-hands 41\n", "soft-hands needs"), "soft-hands wants to be told how fast, and not anything");
     check(refused("change 300-492 Eldreda arms soft-hands 11\n", "soft-hands needs"), "and it is for hands alone");
+    check(refused("change 300-492 Eldreda hands soft-elbows 11\n", "soft-elbows needs") && refused("change 300-492 Eldreda arms soft-elbows\n", "soft-elbows needs"), "as soft-elbows is for arms, and wants to be told how fast");
 }
 
 int main(void)
@@ -90,6 +117,7 @@ int main(void)
     make_them_move();
     flopping = changed(FLOP, "flopping");
     a_flop_takes_longer();
+    an_elbow_stops_to_jerk();
     what_is_slow_stays();
     what_cannot_be();
     free_result(&flopping);

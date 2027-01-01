@@ -1,10 +1,11 @@
-/* soft_hands.c: the kind of change by which no hand flops over at the wrist and no finger snaps open or shut: what is too fast takes more frames.
- * In:     how the hand is turned on its forearm, and the fingers on the hand, in the frames of the line; by how many degrees a frame at most a wrist may turn
+/* soft_hands.c: the kind of change by which no hand flops over at the wrist and no finger snaps open or shut, and the one by which no elbow jerks: what is too fast or too sudden takes more frames.
+ * In:     how the hand is turned on its forearm, and the fingers on the hand, or the forearm on the upper arm, in the frames of the line; by how many degrees a frame at most a wrist or an elbow may turn
  * Out:    the same turns, as near to them as may be without going faster, or setting off and stopping more suddenly. It takes as much time more before as behind, so that it stays on the beat. What is slow enough already stays to the last bit
  * Test:   tests/2_change/test_change_soft_hands.c
  *
  * A motion that was carried over from figures with other hands had wrists that went round by 130 degrees in 8 frames, by up to 29 in one; in Drop 1 no wrist turns by more than 11.
  * It also went at one speed from key to key, as along a ruler, and so set off and stopped within a frame.
+ * Its elbows, which a game's own tool had set from where the hand is, leapt through straight: 13 degrees in a frame between two of 4.
  * How it is found: slower_way.c takes the four numbers of a turn as a place, which moves by half as many radians as the bone turns. All fingers of a hand are one such place together, so that they go by one clock:
  * a hand of which each finger goes at a time of its own makes signs that nobody meant. */
 #include "kinds.h"
@@ -46,13 +47,36 @@ static int soften(struct change *c, const struct together *t, double most, doubl
     return other;
 }
 
+static bool how_fast(const struct change *c, const char *words, unsigned parts, double *most)
+{
+    int end = 0;
+    return sscanf(words, " %lf %n", most, &end) == 1 && end && !words[end] && *most >= LEAST && *most <= MOST && !(c->line->parts & ~parts);
+}
+
+static bool make_soft_elbows(struct change *c, const char *words, char *why)
+{
+    double most = 0, fastest = 0;
+    int elbows = 0;
+    const unsigned arms = 1u << CHANGES_LEFT_ARM | 1u << CHANGES_RIGHT_ARM, hands = 1u << CHANGES_LEFT_HAND | 1u << CHANGES_RIGHT_HAND;    /* an arm is always asked for with its hand */
+    if (!(c->line->parts & arms) || !how_fast(c, words, arms | hands, &most)) return refuse(why, "soft-elbows needs %s", c->kind->needs);
+    for (int side = 0; side < SIDES; side++) {
+        const struct together elbow = { { c->her->s.is[on_side(FOREARM, side)] }, 1 };
+        if (!change_asks(c, CHANGES_LEFT_ARM + side)) continue;
+        if (!c->was->turned[elbow.bones[0]]) return refuse(why, "the dance does not move that arm.");
+        elbows += soften(c, &elbow, most, &fastest);
+    }
+    change_tell(c, "elbows turn otherwise in %d frames, the fastest had %.0f degrees in a frame; ", elbows, fastest);
+    return true;
+}
+const struct kind KIND_SOFT_ELBOWS = { "soft-elbows", "left-arm, right-arm or arms, and by how many degrees a frame at most an elbow may turn, from 4 to 40, as in: arms soft-elbows 16",
+                                       AT_KEY_POSE, SOFTLY, FEET_KEEP_SPOTS, make_soft_elbows };
+
 static bool make_soft_hands(struct change *c, const char *words, char *why)
 {
     const struct skeleton *s = &c->her->s;
-    const unsigned hands = 1u << CHANGES_LEFT_HAND | 1u << CHANGES_RIGHT_HAND;
     double most = 0, fastest = 0;
-    int end = 0, wrists = 0, fingers = 0;
-    if (sscanf(words, " %lf %n", &most, &end) != 1 || !end || words[end] || !(most >= LEAST && most <= MOST) || c->line->parts & ~hands) return refuse(why, "soft-hands needs %s", c->kind->needs);
+    int wrists = 0, fingers = 0;
+    if (!how_fast(c, words, 1u << CHANGES_LEFT_HAND | 1u << CHANGES_RIGHT_HAND, &most)) return refuse(why, "soft-hands needs %s", c->kind->needs);
     for (int side = 0; side < SIDES; side++) {
         const int hand = s->is[on_side(HAND, side)];
         if (!change_asks(c, CHANGES_LEFT_HAND + side)) continue;

@@ -152,6 +152,9 @@ static __inline const struct call_word *palm_told(const char *looks_to, const ch
 /* No wrist flops over and no finger snaps: what turns by more than so many degrees a frame takes more frames for the same way. Below all else that is said of the hands */
 #define soft_hands(who_, part_, when_, degrees_, ...) \
     ask(BEGINS(SAID("soft_hands", #who_, #part_, #when_) ", " #degrees_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, A_HAND), when_), "soft-hands", FOR_ALL(__VA_ARGS__), TOLD(number_told(degrees_)))
+/* No elbow jerks: the same of the elbows, in the frames where one does. Below all else that is said of the arms */
+#define soft_elbows(who_, part_, when_, degrees_, ...) \
+    ask(BEGINS(SAID("soft_elbows", #who_, #part_, #when_) ", " #degrees_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, AN_ARM), when_), "soft-elbows", FOR_ALL(__VA_ARGS__), TOLD(number_told(degrees_)))
 
 struct meet_options { FOR_ALL_KINDS; const struct call_word *apart; };
 #define apart(...) .apart = WAYS_AND_METRES(__VA_ARGS__)         /* so far the place on the right hand lies from the one on the left: apart(OWN_RIGHT, 0.01) */
