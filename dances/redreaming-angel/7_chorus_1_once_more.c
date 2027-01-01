@@ -282,23 +282,7 @@ WISHES(chorus_1_once_more)
     place(DRACAENE, RIGHT_LEG, frames(3798, 3822), to(UP, 0.02, FRONT, 0.04), ease(11, 11));
     place(DRACAENE, RIGHT_LEG, frames(3821, 3845), to(RIGHT, 0.01, UP, 0.04, FRONT, 0.07), ease(11, 11));
     place(DRACAENE, RIGHT_LEG, frames(3842, 3866), to(RIGHT, 0.04, UP, 0.12, FRONT, 0.15), ease(11, 11));
-    /* Lindverne and Eldreda lifted their feet lower than Dracaene in the running steps: 11 to 24 cm where hers go up 28 to 35. So they lift them further, on the same frames. */
-    place(LINDVERNE, RIGHT_LEG, frames(3342, 3370), to(UP, 0.11), ease(9, 9));
-    place(LINDVERNE, LEFT_LEG, frames(3362, 3394), to(UP, 0.12), ease(10, 10));
-    place(LINDVERNE, RIGHT_LEG, frames(3387, 3418), to(UP, 0.10), ease(10, 10));
-    place(LINDVERNE, LEFT_LEG, frames(3409, 3441), to(UP, 0.10), ease(10, 10));
-    place(LINDVERNE, RIGHT_LEG, frames(3437, 3465), to(UP, 0.10), ease(9, 9));
-    place(LINDVERNE, RIGHT_LEG, frames(4077, 4106), to(UP, 0.11), ease(9, 9));
-    place(LINDVERNE, LEFT_LEG, frames(4099, 4130), to(UP, 0.16), ease(10, 10));
-    place(LINDVERNE, RIGHT_LEG, frames(4124, 4153), to(UP, 0.14), ease(9, 9));
-    place(LINDVERNE, LEFT_LEG, frames(4147, 4178), to(UP, 0.10), ease(10, 10));
-    place(LINDVERNE, RIGHT_LEG, frames(4174, 4202), to(UP, 0.08), ease(9, 9));
-    place(ELDREDA, RIGHT_LEG, frames(4079, 4108), to(UP, 0.06), ease(9, 9));
-    place(ELDREDA, RIGHT_LEG, frames(4125, 4153), to(UP, 0.10), ease(9, 9));
     /* Feet of all three that go up together are at the top together, and land on the beat. */
-    time(ELDREDA, RIGHT_LEG, frames(3434, 3472), seen_in(frames(3455, 3455)), comes_in(frames(3451, 3451)));
-    time(DRACAENE, RIGHT_LEG, frames(3432, 3462), seen_in(frames(3445, 3445)), comes_in(frames(3447, 3447)));
-    time(DRACAENE, RIGHT_LEG, frames(4175, 4200), seen_in(frames(4184, 4184)), comes_in(frames(4187, 4187)));
     time(ELDREDA, RIGHT_LEG, frames(3654, 3706), seen_in(frames(3685, 3685)), comes_in(frames(3681, 3681)));
     time(DRACAENE, RIGHT_LEG, frames(4190, 4216), seen_in(frames(4202, 4202)), comes_in(frames(4206, 4206)));
     time(DRACAENE, LEFT_LEG, frames(4214, 4238), seen_in(frames(4225, 4225)), comes_in(frames(4228, 4228)));
@@ -308,99 +292,9 @@ WISHES(chorus_1_once_more)
     place(DRACAENE, RIGHT_LEG, frames(3624, 3658), to(LEFT, 0.026, BACK, 0.008), ease(18, 9));
     /* Her right foot slid 4 cm aside at 3218 to 3222. It makes a small step of it, 2 cm high. */
     place(DRACAENE, RIGHT_LEG, frames(3212, 3229), to(UP, 0.0225), ease(8, 8));
-    /* Eldreda's toe caps met for one frame as her feet change in the air, at 3413, 4082 and 4151. */
-    place(ELDREDA, RIGHT_LEG, frames(3402, 3422), to(LEFT, 0.027, FRONT, 0.005), ease(10, 9));
-    place(ELDREDA, RIGHT_LEG, frames(4071, 4093), to(LEFT, 0.02), ease(10, 10));
-    place(ELDREDA, RIGHT_LEG, frames(4140, 4162), to(LEFT, 0.02), ease(10, 10));
-    /* The running steps, 3314 to 3443 and 4050 to 4181. The owner, 1 January 2027: "Pay close attention to how they land their feets in this session, sometimes they were mid-air prior to next leg movement." */
-    /* Each next foot left the floor 9 to 14 frames before the other one was down, and up to 14 cm high. In the video Dracaene's dancer springs for about 4 frames, Eldreda's for 1 to 4, Lindverne's for 0 to 4. So each foot lifts later and lands sooner, */
-    /* in the frames in which the dancer's does, to a frame or two; a knee is at its highest, on the beat, as before. The legs did not reach the floor from the hips at the top of each step, so the hips come down there, by up to 9 cm, and all above them with them. */
-    time(ELDREDA, LEFT_LEG, frames(4046, 4069), seen_in(frames(4055, 4055)), comes_in(frames(4057, 4057)));
-    time(ELDREDA, LEFT_LEG, frames(4069, 4098), seen_in(frames(4089, 4089)), comes_in(frames(4085, 4085)));
-    time(ELDREDA, LEFT_LEG, frames(4089, 4116), seen_in(frames(4098, 4098)), comes_in(frames(4104, 4104)));
-    time(ELDREDA, LEFT_LEG, frames(4116, 4145), seen_in(frames(4136, 4136)), comes_in(frames(4130, 4130)));
-    time(ELDREDA, LEFT_LEG, frames(4136, 4163), seen_in(frames(4145, 4145)), comes_in(frames(4151, 4151)));
-    time(ELDREDA, LEFT_LEG, frames(4163, 4191), seen_in(frames(4182, 4182)), comes_in(frames(4177, 4177)));
-    time(ELDREDA, LEFT_LEG, frames(3309, 3332), seen_in(frames(3318, 3318)), comes_in(frames(3319, 3319)));
-    time(ELDREDA, LEFT_LEG, frames(3351, 3377), seen_in(frames(3360, 3360)), comes_in(frames(3366, 3366)));
-    time(ELDREDA, LEFT_LEG, frames(3377, 3405), seen_in(frames(3396, 3396)), comes_in(frames(3392, 3392)));
-    time(ELDREDA, LEFT_LEG, frames(3399, 3425), seen_in(frames(3408, 3408)), comes_in(frames(3413, 3413)));
-    time(ELDREDA, LEFT_LEG, frames(3425, 3451), seen_in(frames(3442, 3442)), comes_in(frames(3439, 3439)));
-    time(ELDREDA, RIGHT_LEG, frames(4067, 4095), seen_in(frames(4076, 4076)), comes_in(frames(4082, 4082)));
-    time(ELDREDA, RIGHT_LEG, frames(4095, 4121), seen_in(frames(4112, 4112)), comes_in(frames(4107, 4107)));
-    time(ELDREDA, RIGHT_LEG, frames(4113, 4139), seen_in(frames(4122, 4122)), comes_in(frames(4128, 4128)));
-    time(ELDREDA, RIGHT_LEG, frames(4139, 4167), seen_in(frames(4158, 4158)), comes_in(frames(4153, 4153)));
-    time(ELDREDA, RIGHT_LEG, frames(4160, 4189), seen_in(frames(4169, 4169)), comes_in(frames(4175, 4175)));
-    time(ELDREDA, RIGHT_LEG, frames(3317, 3335), seen_in(frames(3326, 3326)), comes_in(frames(3322, 3322)));
-    time(ELDREDA, RIGHT_LEG, frames(3332, 3356), seen_in(frames(3341, 3341)), comes_in(frames(3344, 3344)));
-    time(ELDREDA, RIGHT_LEG, frames(3356, 3381), seen_in(frames(3372, 3372)), comes_in(frames(3369, 3369)));
-    time(ELDREDA, RIGHT_LEG, frames(3375, 3402), seen_in(frames(3384, 3384)), comes_in(frames(3390, 3390)));
-    time(ELDREDA, RIGHT_LEG, frames(3402, 3428), seen_in(frames(3419, 3419)), comes_in(frames(3415, 3415)));
-    time(ELDREDA, RIGHT_LEG, frames(3424, 3450), seen_in(frames(3433, 3433)), comes_in(frames(3437, 3437)));
-    time(LINDVERNE, LEFT_LEG, frames(3306, 3328), seen_in(frames(3315, 3315)), comes_in(frames(3317, 3317)));
-    time(LINDVERNE, LEFT_LEG, frames(4065, 4094), seen_in(frames(4085, 4085)), comes_in(frames(4082, 4082)));
-    time(LINDVERNE, LEFT_LEG, frames(4088, 4116), seen_in(frames(4097, 4097)), comes_in(frames(4104, 4104)));
-    time(LINDVERNE, LEFT_LEG, frames(4116, 4141), seen_in(frames(4132, 4132)), comes_in(frames(4129, 4129)));
-    time(LINDVERNE, LEFT_LEG, frames(4136, 4162), seen_in(frames(4145, 4145)), comes_in(frames(4151, 4151)));
-    time(LINDVERNE, LEFT_LEG, frames(4162, 4188), seen_in(frames(4179, 4179)), comes_in(frames(4176, 4176)));
-    time(LINDVERNE, LEFT_LEG, frames(3352, 3379), seen_in(frames(3361, 3361)), comes_in(frames(3366, 3366)));
-    time(LINDVERNE, LEFT_LEG, frames(3379, 3404), seen_in(frames(3395, 3395)), comes_in(frames(3391, 3391)));
-    time(LINDVERNE, LEFT_LEG, frames(3399, 3425), seen_in(frames(3408, 3408)), comes_in(frames(3413, 3413)));
-    time(LINDVERNE, LEFT_LEG, frames(3425, 3453), seen_in(frames(3444, 3444)), comes_in(frames(3439, 3439)));
-    time(LINDVERNE, RIGHT_LEG, frames(3311, 3330), seen_in(frames(3321, 3321)), comes_in(frames(3320, 3320)));
-    time(LINDVERNE, RIGHT_LEG, frames(4046, 4066), seen_in(frames(4056, 4056)), comes_in(frames(4057, 4057)));
-    time(LINDVERNE, RIGHT_LEG, frames(4067, 4093), seen_in(frames(4076, 4076)), comes_in(frames(4081, 4081)));
-    time(LINDVERNE, RIGHT_LEG, frames(4093, 4118), seen_in(frames(4109, 4109)), comes_in(frames(4105, 4105)));
-    time(LINDVERNE, RIGHT_LEG, frames(4112, 4139), seen_in(frames(4121, 4121)), comes_in(frames(4129, 4129)));
-    time(LINDVERNE, RIGHT_LEG, frames(4139, 4164), seen_in(frames(4155, 4155)), comes_in(frames(4153, 4153)));
-    time(LINDVERNE, RIGHT_LEG, frames(4162, 4189), seen_in(frames(4171, 4171)), comes_in(frames(4177, 4177)));
-    time(LINDVERNE, RIGHT_LEG, frames(3333, 3356), seen_in(frames(3342, 3342)), comes_in(frames(3343, 3343)));
-    time(LINDVERNE, RIGHT_LEG, frames(3356, 3381), seen_in(frames(3372, 3372)), comes_in(frames(3368, 3368)));
-    time(LINDVERNE, RIGHT_LEG, frames(3375, 3403), seen_in(frames(3384, 3384)), comes_in(frames(3391, 3391)));
-    time(LINDVERNE, RIGHT_LEG, frames(3403, 3429), seen_in(frames(3420, 3420)), comes_in(frames(3415, 3415)));
-    time(LINDVERNE, RIGHT_LEG, frames(3425, 3451), seen_in(frames(3434, 3434)), comes_in(frames(3439, 3439)));
-    time(DRACAENE, LEFT_LEG, frames(3305, 3329), seen_in(frames(3314, 3314)), comes_in(frames(3316, 3316)));
-    time(DRACAENE, LEFT_LEG, frames(4041, 4066), seen_in(frames(4050, 4050)), comes_in(frames(4053, 4053)));
-    time(DRACAENE, LEFT_LEG, frames(4066, 4096), seen_in(frames(4087, 4087)), comes_in(frames(4083, 4083)));
-    time(DRACAENE, LEFT_LEG, frames(4088, 4115), seen_in(frames(4097, 4097)), comes_in(frames(4103, 4103)));
-    time(DRACAENE, LEFT_LEG, frames(4115, 4143), seen_in(frames(4134, 4134)), comes_in(frames(4131, 4131)));
-    time(DRACAENE, LEFT_LEG, frames(4136, 4161), seen_in(frames(4145, 4145)), comes_in(frames(4150, 4150)));
-    time(DRACAENE, LEFT_LEG, frames(4161, 4189), seen_in(frames(4180, 4180)), comes_in(frames(4177, 4177)));
-    time(DRACAENE, LEFT_LEG, frames(3329, 3358), seen_in(frames(3349, 3349)), comes_in(frames(3345, 3345)));
-    time(DRACAENE, LEFT_LEG, frames(3351, 3377), seen_in(frames(3360, 3360)), comes_in(frames(3365, 3365)));
-    time(DRACAENE, LEFT_LEG, frames(3377, 3405), seen_in(frames(3396, 3396)), comes_in(frames(3393, 3393)));
-    time(DRACAENE, LEFT_LEG, frames(3397, 3424), seen_in(frames(3406, 3406)), comes_in(frames(3412, 3412)));
-    time(DRACAENE, LEFT_LEG, frames(3424, 3450), seen_in(frames(3441, 3441)), comes_in(frames(3439, 3439)));
-    time(DRACAENE, RIGHT_LEG, frames(4051, 4068), seen_in(frames(4059, 4059)), comes_in(frames(4057, 4057)));
-    time(DRACAENE, RIGHT_LEG, frames(4065, 4090), seen_in(frames(4074, 4074)), comes_in(frames(4079, 4079)));
-    time(DRACAENE, RIGHT_LEG, frames(4090, 4120), seen_in(frames(4111, 4111)), comes_in(frames(4107, 4107)));
-    time(DRACAENE, RIGHT_LEG, frames(4112, 4138), seen_in(frames(4121, 4121)), comes_in(frames(4127, 4127)));
-    time(DRACAENE, RIGHT_LEG, frames(4138, 4166), seen_in(frames(4157, 4157)), comes_in(frames(4153, 4153)));
-    time(DRACAENE, RIGHT_LEG, frames(4160, 4187), seen_in(frames(4169, 4169)), comes_in(frames(4174, 4174)));
-    time(DRACAENE, RIGHT_LEG, frames(3314, 3331), seen_in(frames(3322, 3322)), comes_in(frames(3319, 3319)));
-    time(DRACAENE, RIGHT_LEG, frames(3330, 3354), seen_in(frames(3339, 3339)), comes_in(frames(3341, 3341)));
-    time(DRACAENE, RIGHT_LEG, frames(3354, 3382), seen_in(frames(3373, 3373)), comes_in(frames(3369, 3369)));
-    time(DRACAENE, RIGHT_LEG, frames(3375, 3400), seen_in(frames(3384, 3384)), comes_in(frames(3389, 3389)));
-    time(DRACAENE, RIGHT_LEG, frames(3400, 3427), seen_in(frames(3418, 3418)), comes_in(frames(3415, 3415)));
-    time(DRACAENE, RIGHT_LEG, frames(3422, 3447), seen_in(frames(3431, 3431)), comes_in(frames(3436, 3436)));
     /* A foot that is drawn in to the other one touches the floor there, as the dancers' do, and does not turn back in the air: the right one at 3298 and 4033, the left one at 3253 and 3991. */
     place(ELDREDA, RIGHT_LEG, frames(4020, 4056), to(DOWN, 0.065), ease(14, 14));
     place(LINDVERNE, RIGHT_LEG, frames(4022, 4056), to(DOWN, 0.06), ease(13, 13));
-    /* A foot came down where the other one still stood. So they stand beside each other, 1 to 4 cm further apart each. */
-    place(ELDREDA, RIGHT_LEG, frames(4046, 4094), to(LEFT, 0.036), ease(12, 11));
-    place(ELDREDA, LEFT_LEG, frames(4070, 4116), to(RIGHT, 0.038), ease(13, 11));
-    place(ELDREDA, LEFT_LEG, frames(4117, 4163), to(RIGHT, 0.036), ease(11, 11));
-    place(ELDREDA, RIGHT_LEG, frames(4140, 4187), to(LEFT, 0.036), ease(11, 11));
-    place(ELDREDA, LEFT_LEG, frames(3378, 3425), to(RIGHT, 0.022), ease(12, 11));
-    place(ELDREDA, RIGHT_LEG, frames(3403, 3450), to(LEFT, 0.022), ease(11, 11));
-    place(DRACAENE, RIGHT_LEG, frames(4045, 4090), to(LEFT, 0.036), ease(11, 11));
-    place(DRACAENE, LEFT_LEG, frames(4067, 4113), to(RIGHT, 0.038), ease(14, 10));
-    place(DRACAENE, RIGHT_LEG, frames(4092, 4136), to(LEFT, 0.01), ease(12, 10));
-    place(DRACAENE, LEFT_LEG, frames(3376, 3424), to(RIGHT, 0.011), ease(14, 11));
-    place(DRACAENE, RIGHT_LEG, frames(3400, 3447), to(LEFT, 0.011), ease(13, 11));
-    /* A leg that was stretched to the end as it left the floor turned its foot by a start, for one frame. */
-    place(DRACAENE, HIPS, frames(4138, 4160), to(DOWN, 0.008), ease(10, 10));
-    place(ELDREDA, HIPS, frames(3354, 3376), to(DOWN, 0.008), ease(10, 10));
     /* And the left one: */
     place(ELDREDA, LEFT_LEG, frames(3979, 4008), to(DOWN, 0.09), ease(12, 11));
     place(LINDVERNE, LEFT_LEG, frames(3984, 4009), to(DOWN, 0.075), ease(8, 11));
@@ -410,10 +304,20 @@ WISHES(chorus_1_once_more)
     /* Then every foot either stands, on one spot with its sole flat on the floor, or is in the air and goes there in one even arc. Standing feet crept by up to 1.1 cm, hovered in 145 frames and were in the floor in 74. */
     /* Where a leg is too short to stand flat the heel comes up, by 12 degrees at most, and the hips stay. */
     sure_feet(ALL, LEGS, frames(2961, 4437), 0.015, ease(12, 20));
+    /* The running steps, 3314 to 3443 and 4050 to 4181. The owner, 1 January 2027: "Check their footwork + knee + thigh during the hopping/jumping movement, it's no good. Kei have them dance and hop nicely, so as the reference video; felt like no energy." */
+    /* and before: "Pay close attention to how they land their feets in this session, sometimes they were mid-air prior to next leg movement." Hips that go up and down as a sine never leave the floor. Now they are caught and thrown up as a ball is, */
+    /* on the same beats as before: bounce in m, and the thigh's and the knee's degrees of the free leg. The bounce alone says how long she flies: here for about 8 frames, as Kei does for 9. This stands for 99 lines that moved single legs and hips here. */
+    /* Dracaene's thigh goes up less, as her dancer's does: at 60 degrees it came through her skirt from 3336 to 3339. */
+    hops(ELDREDA, parts(HIPS, LEGS), frames(3300, 3472), 0.111, 56, 138, ease(12, 24));
+    hops(ELDREDA, parts(HIPS, LEGS), frames(4038, 4210), 0.111, 56, 138, ease(12, 24));
+    hops(LINDVERNE, parts(HIPS, LEGS), frames(3300, 3472), 0.107, 58, 140, ease(12, 24));
+    hops(LINDVERNE, parts(HIPS, LEGS), frames(4038, 4210), 0.107, 58, 140, ease(12, 24));
+    hops(DRACAENE, parts(HIPS, LEGS), frames(3300, 3472), 0.102, 50, 138, ease(12, 24));
+    hops(DRACAENE, parts(HIPS, LEGS), frames(4038, 4210), 0.102, 50, 138, ease(12, 24));
     soft_knees(ALL, LEGS, frames(2961, 4437), 4.5, goes(12));
     /* "all three's heads were not stable" (the owner on 4059 to 4188; the same steps come at 3321 to 3450). Each head went up and down as far as the hips, five turns a second, and rolled -6, +10 and -5 degrees over a chest that did not. */
     /* Now it tilts once as the arms rise, the chest first and the head some frames behind, and comes back by a little while the arms are up. Lindverne goes furthest, Eldreda least. */
-    /* And back and neck take up a part of the bounce. Half of it was asked for; an upright back gives a quarter to two fifths before the chest pumps. Eldreda's begins ten frames later, or her hanging arms would go deeper into her chest. */
+    /* And back and neck take up a part of the bounce. Seven tenths of it are asked for; a chest that tips by 20 degrees at most gives a quarter to two fifths of a bounce of 10 to 11 cm. So their heads go further up and down than in the flat steps before, by up to 3.5 cm. Eldreda's begins ten frames later, or her hanging arms would go deeper into her chest. */
     steady(ALL, HEAD, frames(4050, 4188), within(0, 10), ease(14, 14));
     turn(ALL, HEAD, frames(4050, 4112), about(FRONT, 5), ease(14, 42));
     turn(ELDREDA, CHEST, frames(4062, 4180), about(FRONT, -2.5), ease(42, 56));
@@ -425,8 +329,8 @@ WISHES(chorus_1_once_more)
     turn(LINDVERNE, CHEST, frames(4062, 4180), about(FRONT, -4), ease(42, 56));
     turn(LINDVERNE, HEAD, frames(4074, 4196), about(FRONT, -5), ease(46, 36));
     turn(LINDVERNE, HEAD, frames(4112, 4190), about(FRONT, 3), ease(24, 40));
-    glide(ELDREDA, parts(CHEST, HEAD, ARMS), frames(4058, 4196), 0.5, 15, ease(18, 16));
-    glide(dancers(DRACAENE, LINDVERNE), parts(CHEST, HEAD, ARMS), frames(4048, 4196), 0.5, 18, ease(18, 16));
+    glide(ELDREDA, parts(CHEST, HEAD, ARMS), frames(4058, 4196), 0.7, 20, ease(18, 16));
+    glide(dancers(DRACAENE, LINDVERNE), parts(CHEST, HEAD, ARMS), frames(4048, 4196), 0.7, 20, ease(18, 16));
     /* The same, 738 frames earlier: */
     turn(ELDREDA, CHEST, frames(3324, 3442), about(FRONT, -2.5), ease(42, 56));
     turn(ELDREDA, HEAD, frames(3336, 3458), about(FRONT, -3), ease(46, 36));
@@ -437,8 +341,8 @@ WISHES(chorus_1_once_more)
     turn(LINDVERNE, CHEST, frames(3324, 3442), about(FRONT, -4), ease(42, 56));
     turn(LINDVERNE, HEAD, frames(3336, 3458), about(FRONT, -5), ease(46, 36));
     turn(LINDVERNE, HEAD, frames(3374, 3452), about(FRONT, 2), ease(24, 40));
-    glide(ELDREDA, parts(CHEST, HEAD, ARMS), frames(3320, 3458), 0.5, 15, ease(18, 16));
-    glide(dancers(DRACAENE, LINDVERNE), parts(CHEST, HEAD, ARMS), frames(3310, 3458), 0.5, 18, ease(18, 16));
+    glide(ELDREDA, parts(CHEST, HEAD, ARMS), frames(3320, 3458), 0.7, 20, ease(18, 16));
+    glide(dancers(DRACAENE, LINDVERNE), parts(CHEST, HEAD, ARMS), frames(3310, 3458), 0.7, 20, ease(18, 16));
     /* After these wishes, but for the heads, only skirts, bows and stars were swung anew, 2961 to 4437. Then Lindverne's back left lock (Ctr_Wis_BL_Hair_*), 2832 to 3340 and 3790 to 4437, against the thick round arms and with the 52 degrees that 3_build_1.c tells of: */
     /* it lay in her left arm at 2922 to 2960, and again at 3145 and 3882. In between it stays as it was: with 52 degrees the hook at 3672 to 3710 comes back. */
     /* Lindverne's right arm at the crossing came last (#28): out of a run of steps 2 to 7 only that arm was laid on the finished dance, 3184 to 3276, and then those locks swung anew, 3186 to 3330, that the arm moves. */
@@ -455,7 +359,8 @@ WISHES(chorus_1_once_more)
      *   5. build\tools\swing.exe --dance <try>\c4\redreaming-angel.made --into <try>\c5 --frames 2896-4437 "Chorus 1"
      *   6. build\tools\clear.exe --dance <try>\c5\redreaming-angel.made --into <try>\c6 --frames 2896-4437 "Chorus 1"
      *   7. build\tools\join.exe --inside --dance <try>\c6\redreaming-angel.made --into <try>\c7 --frames 2896-4437 "Chorus 1"
-     * The calm heads (#28) came after all this, laid on the finished dance: change.exe with these last wishes alone, and then swing.exe, clear.exe and join.exe --inside for 3302-3474 and for 4040-4212. Hips, legs and feet are to the bit as they were.
+     * The calm heads (#28) came after all this, laid on the finished dance: change.exe with these last wishes alone, and then swing.exe, clear.exe and join.exe --inside for 3302-3474 and for 4040-4212. 
+     * The hops (#28) came last: change.exe with the wishes on hips, legs and feet and those on the calm heads, on the dance before its feet were made sure, then the same three programs; of that only 3296 to 3474 and 4034 to 4212 were taken over.
      * It begins with data\19_build_1_by_the_dancers, where the_dance.c has the three from. Weighed, and cleared of the chest, are only the frames that bring.exe brings, with the one behind them.
      * Not by build\tools\make.exe: it does not know of bring.exe, and leaves clear --chest out where the bodies stay. */
 }

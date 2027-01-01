@@ -1,0 +1,410 @@
+/* hops.c: the kind of change that makes a run of hopping steps anew, from one rule: between two pushes of the floor she falls as anything falls.
+ * In:     when her hips are at their highest in the frames of the line, and where each foot stands between two such tops; how far she is to bounce, and how far thigh and knee of the free leg go up and fold
+ * Out:    her hips on the way of a ball that is caught and thrown up again; each foot down on its spot before the other one leaves, but for the flight, and beside the other, not in it; the free leg folded under her, on the beat. All above the hips goes along with them
+ * Test:   tests/2_change/test_change_hops.c
+ *
+ * From top to top she is P seconds under way. In the air she gets faster downwards by g; the floor pushes for D seconds, as softly at both ends as a knee that gives, and has to make good all of g * P. So how long it pushes says how deep
+ * she goes, and the other way about: depth = g P^2 / 8 - SOFT g P D / 2. The rest, P - D, she is in the air. A bounce that is so flat that D would be all of P is no hop: her feet may not leave the floor then. */
+#include "bounced.h"
+#include "agreed.h"
+#include "bend.h"
+#include "memory.h"
+#include "said_words.h"
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static const double FALLS = 9.81 / (FRAMES_A_SECOND * FRAMES_A_SECOND);    /* m a frame, each frame */
+static const double SOFT = 0.1486788;                /* 1/4 - 1/pi^2: how far from the middle of the push one half of it lies on the whole, in shares of D */
+static const double LEAST_DEEP = 0.02, MOST_DEEP = 0.2, MOST_LIFTED = 90, LEAST_FOLDED = 30, MOST_FOLDED = 150;    /* m, and degrees, that may be asked for */
+static const double PUSHES_OFF = 0.987;              /* of a leg's length, as she leaves the floor and as she comes down on it: a knee bent by 18 degrees. Straighter, it would snap */
+static const double HEEL_AT_PUSH = 22, HEEL_AT_LANDING = 14;    /* degrees over the ball: at the first the ankle of a shoe with a heel is right above it, as high as it can be; landing goes over the ball to the heel */
+static const double RESTS = 1.5;                     /* frames before and after the middle of a step in which the free leg stays folded: so it goes up quickly */
+enum { STRAIGHT_UP = 4 };                             /* frames in which a foot goes straight up from its spot before it swings back, and straight down onto the next one */
+enum { HEEL_RISES = 9, HEEL_FALLS = 5 };             /* frames before she leaves the floor, and after she is down on it */
+static const double POINTS = 18;                     /* degrees by which a free foot hangs down at the shin */
+static const double SETS_OFF = 4;                    /* how fast a free leg sets off, and how late it brakes: 6 would be a swing, 0 a start from rest. At its highest it all but rests */
+enum { APART = 8, MOST_TOPS = 64, COMES_DOWN = 10 }; /* frames that two tops are apart at the least, both ways; frames in which a foot that she had in the air before the run goes over to where the run has it land */
+static const double BESIDE = 0.008, SLICE = 0.015;    /* m: between two shoes side by side, as a shoe is a little wider than its sole; and how thick the slices are in which they are held against each other */
+enum { SLICES = 40, ROUNDS = 8 };                    /* slices over 0.6 m; how often the stands give way to each other in turn */
+static const double STEPS_UP = 0.5;                  /* how high a foot goes over the floor to another spot before the run, in shares of how far */
+static const double RISES = 0.012;                   /* m; so far her hips go up to a top at least */
+
+/* ---- The steps, as she goes ---- */
+
+struct step { double top, next; int stands, flattest; };    /* from top to top, frames; which foot she stands on, and the frame in which that lies flattest on the floor */
+struct run { int count; struct step steps[MOST_TOPS]; };
+static void forget(void *made) { free(made); }
+
+static double low_at(const struct change *c, int side, int f)
+{
+    const int foot = c->her->s.is[on_side(FOOT, side)], toe = c->her->s.is[on_side(TOE, side)];
+    return sole_lowest(&change_soles(c)[side], danced_is_at(c->was, f, foot), danced_round(c->was, f, foot), danced_is_at(c->was, f, toe), danced_round(c->was, f, toe));
+}
+static int find_tops(const struct change *c, double *tops)
+{
+    const int hips = c->her->s.is[HIPS], first = max(c->when.whole.first - c->when.all.first - APART, 1), last = min(c->when.whole.last - c->when.all.first, c->count - 2);
+    int count = 0;
+#define HIGH(f_) danced_is_at(c->was, (f_), hips).y
+    for (int f = first; f <= last && count < MOST_TOPS - 1; f++) {
+        bool is_top = true;
+        double least = HIGH(f);
+        for (int k = max(f - APART, 0); k <= min(f + APART, c->count - 1); k++) { is_top &= k < f ? HIGH(k) < HIGH(f) : HIGH(k) <= HIGH(f); if (k > f) least = fmin(least, HIGH(k)); }
+        if (!is_top || HIGH(f) - least < RISES) continue;
+        const double before = HIGH(f - 1), after = HIGH(f + 1), bends = before - 2 * HIGH(f) + after;
+        tops[count++] = f + (bends < 0 ? limit((before - after) / (2 * bends), -0.5, 0.5) : 0);
+    }
+#undef HIGH
+    return count;
+}
+static void stands_in(const struct change *c, struct step *s)    /* of both feet the one that is lower in the middle of the step */
+{
+    const int from = (int)limit(ceil(s->top + (s->next - s->top) / 3), 0, c->count - 1), to = (int)limit(floor(s->next - (s->next - s->top) / 3), from, c->count - 1);
+    double low[SIDES] = { 0 };
+    for (int side = 0; side < SIDES; side++) for (int f = from; f <= to; f++) low[side] += low_at(c, side, f);
+    s->stands = low[RIGHT] < low[LEFT] ? RIGHT : LEFT;
+}
+static void flattest_in(const struct change *c, struct step *s)
+{
+    const int ankle = c->her->s.is[on_side(FOOT, s->stands)];
+    double least = HUGE_VAL;
+    for (int f = (int)fmax(floor(s->top), 0); f <= fmin(ceil(s->next), c->count - 1); f++) {
+        const double high = danced_is_at(c->was, f, ankle).y + fmax(low_at(c, s->stands, f), 0);
+        if (high < least) { least = high; s->flattest = f; }
+    }
+}
+/* One step more at either end, in which the run goes over into what she does there. */
+static bool find_run(const struct change *c, struct run *r, char *why)
+{
+    double tops[MOST_TOPS];
+    const int count = find_tops(c, tops);
+    if (count < 3) return refuse(why, "hops needs a run of steps: her hips come to a top %d times there, and not 3 times or more.", count);
+    r->count = count + 1;
+    for (int i = 0; i < r->count; i++) {
+        r->steps[i].top = i ? tops[i - 1] : tops[0] - (tops[1] - tops[0]);
+        r->steps[i].next = i < count ? tops[i] : tops[count - 1] + (tops[count - 1] - tops[count - 2]);
+        if (i) stands_in(c, &r->steps[i]);
+        if (i > 1 && r->steps[i].stands == r->steps[i - 1].stands) return refuse(why, "hops needs steps from foot to foot: she stands on the same one before and after frame %.0f.", r->steps[i].top + c->when.all.first);
+    }
+    r->steps[0].stands = !r->steps[1].stands;
+    for (int i = 0; i < r->count; i++) flattest_in(c, &r->steps[i]);
+    return true;
+}
+
+/* ---- How a ball goes ---- */
+
+struct ball { double top, next, pushed, deep; };    /* frames from top to top; for how many of them the floor pushes, in the middle; m */
+static struct ball ball_of(const struct step *s, double deep)
+{
+    const double all = s->next - s->top, falls_all = FALLS * all * all / 8;    /* so deep she would fall if the floor threw her up at once */
+    const double pushed = limit((falls_all - deep) / (SOFT * FALLS * all / 2), 0.2 * all, all);
+    return (struct ball){ s->top, s->next, pushed, deep };
+}
+static double below_top(const struct ball *b, double f)    /* m */
+{
+    const double all = b->next - b->top, half = all / 2, t = half - fabs(f - b->top - half), from = half - b->pushed / 2;
+    const double full = FALLS * all * all / 8 - SOFT * FALLS * all * b->pushed / 2;
+    double deep = FALLS * t * t / 2;
+    if (t > from) {                                  /* what the push has taken off: twice the integral of 1 + cos */
+        const double in = t - from, whole = 2 * HALF_ROUND / b->pushed;
+        deep -= FALLS * all / b->pushed * (in * in / 2 - (1 - cos(whole * in)) / (whole * whole));
+    }
+    return deep * b->deep / full;
+}
+static double in_the_air(const struct ball *b) { return (b->next - b->top - b->pushed) / 2; }    /* frames, on either side of a top */
+
+/* ---- The run ---- */
+
+struct stand { struct vec ankle, ball; struct quat foot, toes; double faces; int lands, leaves; };    /* her foot flat on its spot; the first and the last frame on the floor */
+struct hopping {
+    struct change *c;
+    const struct run *run;
+    struct ball balls[MOST_TOPS];
+    struct stand stands[MOST_TOPS];
+    double *up, deep, lifted, folded;                /* up: of each frame, by how much her hips go up, m; radians */
+    struct posed p, bent;                            /* she with the hips where they will be; and with a leg bent */
+};
+struct foot_at { struct vec ankle; struct quat foot, toes; };
+
+static struct stand stand_of(const struct change *c, const struct step *s, const struct ball *b)
+{
+    const struct skeleton *k = &c->her->s;
+    const int foot = k->is[on_side(FOOT, s->stands)], toe = k->is[on_side(TOE, s->stands)];
+    struct stand at = { danced_is_at(c->was, s->flattest, foot), danced_is_at(c->was, s->flattest, toe), danced_round(c->was, s->flattest, foot), danced_round(c->was, s->flattest, toe) };
+    const double low = low_at(c, s->stands, s->flattest);
+    at.ankle.y -= low;
+    at.ball.y -= low;
+    at.faces = body_faces(k, at.foot, foot);
+    at.lands = (int)ceil(s->top + in_the_air(b));
+    at.leaves = (int)floor(s->next - in_the_air(b));
+    return at;
+}
+static double face_both(const struct stand *a, const struct stand *b) { return a->faces + remainder(b->faces - a->faces, 2 * HALF_ROUND) / 2; }    /* radians: as her feet do on the whole */
+/* Her feet change in the air, so for some frames both are down: no shoe may stand in the other. How far the left one of two stands would have to go to her left, and no further, m. */
+static double too_near(const struct change *c, const struct stand *left, const struct stand *right)
+{
+    const double faces = face_both(left, right);
+    const struct vec ahead = { sin(faces), 0, cos(faces) }, aside = { -cos(faces), 0, sin(faces) };
+    double inner_edge[SLICES], outer_edge[SLICES], most = 0;    /* of the left and the right shoe, in slices from heel to toes */
+    for (int i = 0; i < SLICES; i++) inner_edge[i] = HUGE_VAL, outer_edge[i] = -HUGE_VAL;
+    for (int side = 0; side < SIDES; side++) {
+        const struct stand *s = side == RIGHT ? right : left;
+        const struct sole *sole = &change_soles(c)[side];
+        for (int i = 0; i < sole->count; i++) {
+            const struct under *u = &sole->points[i];
+            const struct vec at = mix_vecs(plus(s->ankle, turn_vec(s->foot, u->of_foot)), plus(s->ball, turn_vec(s->toes, u->of_toes)), u->toes);
+            const int slice = (int)floor(inner(minus(at, left->ankle), ahead) / SLICE) + SLICES / 2;
+            if (slice < 0 || slice >= SLICES) continue;
+            if (side == RIGHT) outer_edge[slice] = fmax(outer_edge[slice], inner(minus(at, left->ankle), aside));
+            else inner_edge[slice] = fmin(inner_edge[slice], inner(minus(at, left->ankle), aside));
+        }
+    }
+    for (int i = 0; i < SLICES; i++) if (inner_edge[i] < HUGE_VAL && outer_edge[i] > -HUGE_VAL) most = fmax(most, outer_edge[i] - inner_edge[i] + BESIDE);
+    return most;
+}
+/* The first and the last stand are hers, as she goes on from there. Of the others each gives way by half. */
+static void set_apart(const struct change *c, const struct run *r, struct stand *stands)
+{
+    for (int round = 0; round < ROUNDS; round++) for (int i = 0; i + 1 < r->count; i++) {
+        const int l = r->steps[i].stands == LEFT ? i : i + 1, other = 2 * i + 1 - l;
+        const double goes = too_near(c, &stands[l], &stands[other]), faces = face_both(&stands[l], &stands[other]);
+        for (int k = i; k <= i + 1; k++) {
+            const int beside = 2 * i + 1 - k;
+            if (k == 0 || k == r->count - 1) continue;
+            const double by = goes * (beside == 0 || beside == r->count - 1 ? 1 : 0.5) * (k == l ? 1 : -1);
+            const struct vec way = { -by * cos(faces), 0, by * sin(faces) };
+            stands[k].ankle = plus(stands[k].ankle, way);
+            stands[k].ball = plus(stands[k].ball, way);
+        }
+    }
+}
+static bool is_last(const struct hopping *h, int step) { return step == h->run->count - 1; }
+
+/* A foot that stands: down over the ball, flat, and up over it again. */
+static struct foot_at standing(struct hopping *h, int step, int f)
+{
+    const struct stand *s = &h->stands[step];
+    const int side = h->run->steps[step].stands, foot = h->p.s->is[on_side(FOOT, side)], toe = h->p.s->is[on_side(TOE, side)];
+    const double rises = step && is_last(h, step) ? 0 : limit(1 - (double)(s->leaves - f) / HEEL_RISES, 0, 1.2), falls = step ? 1 - eased((double)(f - s->lands) / HEEL_FALLS) : 0;
+    const struct quat round = heel_up(s->foot, s->faces, HEEL_AT_PUSH * rises * rises + HEEL_AT_LANDING * falls);
+    h->p.at[foot] = s->ankle, h->p.at[toe] = s->ball, h->p.round[foot] = s->foot, h->p.round[toe] = s->toes;
+    const struct vec ankle = sole_over_ball(&change_soles(h->c)[side], &h->p, side, round, s->toes);
+    return (struct foot_at){ ankle, round, s->toes };
+}
+
+static void hips_at(struct hopping *h, struct posed *p, int f)
+{
+    f = (int)limit(f, 0, h->c->count - 1);
+    posed_of(p, h->c->was, f);
+    const int hips = p->s->is[HIPS];
+    body_put_place(p, hips, plus(p->at[hips], (struct vec){ 0, h->up[f], 0 }));
+    posed_follow(p);
+}
+
+/* How high each top is: the highest from which the legs reach the floor in every frame in which they are to, never straighter than they push off. */
+static void find_heights(struct hopping *h)
+{
+    const struct change *c = h->c;
+    const int hips = c->her->s.is[HIPS];
+    double tops[MOST_TOPS + 1];
+    for (int i = 0; i <= h->run->count; i++) tops[i] = HUGE_VAL;
+    for (int i = 0; i < h->run->count; i++) {
+        const int side = h->run->steps[i].stands, hip = c->her->s.is[on_side(THIGH, side)];
+        const double reach = leg_long(&c->her->s, side) * PUSHES_OFF;
+        for (int f = max(h->stands[i].lands, 0); f <= min(h->stands[i].leaves, c->count - 1); f++) {
+            const struct vec ankle = standing(h, i, f).ankle, at = danced_is_at(c->was, f, hip);
+            const double aside = hypot(at.x - ankle.x, at.z - ankle.z), most = ankle.y + sqrt(fmax(reach * reach - aside * aside, 0)) - (at.y - danced_is_at(c->was, f, hips).y) + below_top(&h->balls[i], f);
+            double *top = &tops[i + (f > (h->run->steps[i].top + h->run->steps[i].next) / 2)];
+            *top = fmin(*top, most);
+        }
+    }
+    for (int i = 1; i <= h->run->count; i++) if (tops[i] == HUGE_VAL) tops[i] = tops[i - 1];
+    for (int i = h->run->count - 1; i >= 0; i--) if (tops[i] == HUGE_VAL) tops[i] = tops[i + 1];
+    for (int f = 0; f < c->count; f++) {
+        int i = 0;
+        while (!is_last(h, i) && f > h->run->steps[i].next) i++;
+        const struct step *s = &h->run->steps[i];
+        const double way = eased((f - s->top) / (s->next - s->top));
+        h->up[f] = tops[i] + (tops[i + 1] - tops[i]) * way - below_top(&h->balls[i], limit(f, s->top, s->next)) - danced_is_at(c->was, f, hips).y;
+    }
+}
+
+/* ---- The free leg ---- */
+
+struct leg { double folds, swings, aside; };         /* radians: the knee; the line from hip to ankle to her front, and to her left */
+static struct leg leg_to(const struct posed *p, int side, struct vec ankle)
+{
+    const struct limb l = limb_of(p->s, THIGH, side);
+    const double upper = long_is(minus(p->at[l.lower], p->at[l.upper])), lower = long_is(minus(p->at[l.end], p->at[l.lower])), faces = body_faces(p->s, p->round[p->s->is[HIPS]], p->s->is[HIPS]);
+    const struct vec way = minus(ankle, p->at[l.upper]), ahead = { sin(faces), 0, cos(faces) }, left = { -cos(faces), 0, sin(faces) };
+    const double far = long_is(way);
+    return (struct leg){ acos(limit((far * far - upper * upper - lower * lower) / (2 * upper * lower), -1, 1)), atan2(inner(way, ahead), -way.y), asin(limit(inner(way, left) / far, -1, 1)) };
+}
+static struct vec ankle_of(const struct posed *p, int side, struct leg g)
+{
+    const struct limb l = limb_of(p->s, THIGH, side);
+    const double upper = long_is(minus(p->at[l.lower], p->at[l.upper])), lower = long_is(minus(p->at[l.end], p->at[l.lower])), faces = body_faces(p->s, p->round[p->s->is[HIPS]], p->s->is[HIPS]);
+    const double far = sqrt(upper * upper + lower * lower + 2 * upper * lower * cos(g.folds)), flat = far * cos(g.aside);
+    const struct vec ahead = { sin(faces), 0, cos(faces) }, left = { -cos(faces), 0, sin(faces) };
+    return plus(plus(p->at[l.upper], (struct vec){ 0, -flat * cos(g.swings), 0 }), plus(times(ahead, flat * sin(g.swings)), times(left, far * sin(g.aside))));
+}
+/* From the floor to where it is folded the most, 0 to 1. It sets off with a push, as x * x, and comes to rest slowly. */
+static double folds_by(double x)
+{
+    x = limit(x, 0, 1);
+    return x * x * (SETS_OFF / 2 + x * ((20 - 3 * SETS_OFF) / 2 + x * ((-30 + 3 * SETS_OFF) / 2 + x * (12 - SETS_OFF) / 2)));
+}
+
+struct end_of_way { struct leg leg; struct quat foot, toes; int at; };    /* foot as the shin sees it, toes as the foot does */
+static struct end_of_way end_of_way(struct hopping *h, int step, int at)
+{
+    const int side = h->run->steps[step].stands;
+    const struct limb l = limb_of(h->p.s, THIGH, side);
+    const struct foot_at is = standing(h, step, at);
+    struct end_of_way e = { .at = at };
+    hips_at(h, &h->bent, at);
+    e.leg = leg_to(&h->bent, side, is.ankle);
+    limb_put(&h->bent, l, is.ankle);
+    e.foot = both(back(h->bent.round[l.lower]), is.foot);
+    e.toes = both(back(is.foot), is.toes);
+    return e;
+}
+
+static struct foot_at in_the_air_at(struct hopping *h, int side, const struct end_of_way *from, const struct end_of_way *to, double highest, int f)
+{
+    const struct skeleton *s = h->p.s;
+    const struct limb l = limb_of(s, THIGH, side);
+    const int toe = s->is[on_side(TOE, side)];
+    const struct end_of_way *e = f < highest ? from : to;
+    const double off = fabs(f - e->at), frames = fabs(highest - e->at) - RESTS, share = folds_by(off / frames), swings = eased((off - STRAIGHT_UP) / (frames - STRAIGHT_UP));
+    const double upper = long_is(s->place[l.lower]), lower = long_is(s->place[l.end]), behind = atan2(lower * sin(h->folded), upper + lower * cos(h->folded));    /* by which angle the ankle hangs behind the line of the thigh */
+    const struct leg top = { h->folded, h->lifted - behind, (from->leg.aside + to->leg.aside) / 2 };
+    const struct leg g = { e->leg.folds + (top.folds - e->leg.folds) * share, e->leg.swings + (top.swings - e->leg.swings) * swings, e->leg.aside + (top.aside - e->leg.aside) * swings };
+    hips_at(h, &h->bent, f);
+    struct foot_at at = { ankle_of(&h->bent, side, g) };
+    limb_put(&h->bent, l, at.ankle);
+    const struct quat built = both(back(s->round[l.lower]), s->round[l.end]), hangs = both(both(back(s->round[l.lower]), both(turn_of((struct vec){ POINTS / DEGREES, 0, 0 }), s->round[l.lower])), built);
+    at.foot = unit_quat(both(h->bent.round[l.lower], mix_quats(e->foot, hangs, share)));
+    at.toes = unit_quat(both(at.foot, mix_quats(e->toes, both(back(s->round[l.end]), s->round[toe]), share)));
+    return at;
+}
+
+/* ---- Onto her ---- */
+
+static struct vec ball_at(const struct hopping *h, int side, const struct foot_at *g) { return plus(g->ankle, turn_vec(g->foot, h->p.s->place[h->p.s->is[on_side(TOE, side)]])); }
+static struct foot_at as_she_was(const struct change *c, int side, int f)
+{
+    const int foot = c->her->s.is[on_side(FOOT, side)], toe = c->her->s.is[on_side(TOE, side)];
+    return (struct foot_at){ danced_is_at(c->was, f, foot), danced_round(c->was, f, foot), danced_round(c->was, f, toe) };
+}
+static struct foot_at mix_feet(const struct foot_at *a, const struct foot_at *b, double share) { return (struct foot_at){ mix_vecs(a->ankle, b->ankle, share), mix_quats(a->foot, b->foot, share), mix_quats(a->toes, b->toes, share) }; }
+
+static void make_foot(struct hopping *h, int side, struct foot_at *goes)
+{
+    const struct change *c = h->c;
+    const struct run *r = h->run;
+    for (int i = r->steps[0].stands == side ? 0 : 1; i < r->count; i += 2) {
+        const struct stand *s = &h->stands[i];
+        const bool ends = i + 1 >= r->count, next_is = i + 2 < r->count;
+        for (int f = max(s->lands, 0); f < c->count && (ends || f <= s->leaves); f++) goes[f] = standing(h, i, f);
+        if (i < 2) {                                 /* the first stand of this foot: before it she goes as she did, and comes down there */
+            if (i) {
+                const struct foot_at was = as_she_was(c, side, min(s->lands, c->count - 1)), is = standing(h, i, s->lands);
+                for (int f = 0; f < s->lands; f++) {
+                    const double share = eased(1 - (double)(s->lands - f) / COMES_DOWN);
+                    const struct foot_at now = as_she_was(c, side, f);
+                    const struct vec way = minus(is.ankle, was.ankle);
+                    const struct vec over = { way.x * share, way.y * share + STEPS_UP * hypot(way.x, way.z) * 4 * share * (1 - share), way.z * share };    /* if it stood all the time she makes a small step of it */
+                    goes[f] = (struct foot_at){ plus(now.ankle, over), mix_quats(now.foot, is.foot, share), mix_quats(now.toes, is.toes, share) };
+                }
+            } else for (int f = 0; f < s->lands; f++) goes[f] = standing(h, i, f);
+        }
+        if (ends) continue;
+        /* And from there through the air, folded the most in the middle of the step in which she stands on the other one. After the last stand it comes down as she has it. */
+        const struct end_of_way from = end_of_way(h, i, s->leaves);
+        const double highest = (r->steps[i + 1].top + r->steps[i + 1].next) / 2;
+        struct end_of_way to = from;
+        int lands = 0;
+        if (next_is) { lands = h->stands[i + 2].lands; to = end_of_way(h, i + 2, lands); }
+        else { lands = (int)ceil(2 * highest) - s->leaves; to.at = lands; }
+        for (int f = s->leaves + 1; f < min(lands, c->count); f++) {
+            goes[f] = in_the_air_at(h, side, &from, &to, highest, f);
+            const struct foot_at was = as_she_was(c, side, f);
+            if (!next_is) goes[f] = mix_feet(&goes[f], &was, eased((f - highest) / (lands - highest)));
+        }
+        if (!next_is) for (int f = max(lands, 0); f < c->count; f++) goes[f] = as_she_was(c, side, f);
+    }
+}
+
+static void lay_foot(struct hopping *h, int side, const struct foot_at *goes, const double *share)
+{
+    struct change *c = h->c;
+    const int foot = h->p.s->is[on_side(FOOT, side)], toe = h->p.s->is[on_side(TOE, side)], shin = h->p.s->parent[foot];
+    struct vec *ankle = change_ankles(c, side);
+    for (int f = 0; f < c->count; f++) {
+        if (share[f] == 0) continue;
+        const struct foot_at was = as_she_was(c, side, f);
+        struct foot_at is = mix_feet(&was, &goes[f], share[f]);
+        is.ankle.y += fmax(-sole_lowest(&change_soles(c)[side], is.ankle, is.foot, ball_at(h, side, &is), is.toes), 0);
+        posed_of(&h->p, c->was, f);
+        h->p.turn[foot] = unit_quat(both(back(h->p.round[shin]), is.foot));
+        h->p.turn[toe] = unit_quat(both(back(is.foot), is.toes));
+        ankle[f] = is.ankle;
+        other_store(&h->p, foot, c->to, f);
+        other_store(&h->p, toe, c->to, f);
+    }
+}
+
+static bool make_hops(struct change *c, const char *words, char *why)
+{
+    const int hips = c->her->s.is[HIPS];
+    double deep = 0, lifted = 0, folded = 0, air = 0;
+    int end = 0;
+    if (sscanf(words, " %lf %lf %lf %n", &deep, &lifted, &folded, &end) != 3 || !end || words[end] || !(deep >= LEAST_DEEP && deep <= MOST_DEEP) || !(lifted > 0 && lifted <= MOST_LIFTED) || !(folded >= LEAST_FOLDED && folded <= MOST_FOLDED)
+        || !change_asks(c, CHANGES_HIPS) || !change_asks(c, CHANGES_LEFT_LEG) || !change_asks(c, CHANGES_RIGHT_LEG)) return refuse(why, "hops needs %s", c->kind->needs);
+    if (!c->was->placed[hips]) return refuse(why, "the dance does not move her hips.");
+    if (!c->kept->made) {                            /* the steps are the same in each of her outfits */
+        struct run *r = room_for(1, sizeof *r);
+        if (!find_run(c, r, why)) { free(r); return false; }
+        c->kept->let_go = forget;
+        c->kept->made = r;
+    }
+    const struct run *r = c->kept->made;
+    struct hopping *h = room_for(1, sizeof *h);
+    *h = (struct hopping){ .c = c, .run = r, .up = room_for(c->count, sizeof *h->up), .deep = deep, .lifted = lifted / DEGREES, .folded = folded / DEGREES };
+    double *share = room_for(c->count, sizeof *share);
+    when_share(&c->when, c->line->by, 0, share);
+    posed_begin(&h->p, &c->her->s);
+    posed_begin(&h->bent, &c->her->s);
+    posed_of(&h->p, c->was, 0);                      /* how far her toes are from her ankles is the same in all frames */
+    for (int i = 0; i < r->count; i++) {
+        h->balls[i] = ball_of(&r->steps[i], deep);
+        h->stands[i] = stand_of(c, &r->steps[i], &h->balls[i]);
+        air = fmax(air, 2 * in_the_air(&h->balls[i]));
+    }
+    set_apart(c, r, h->stands);
+    find_heights(h);
+    for (int side = 0; side < SIDES; side++) {
+        struct foot_at *goes = room_for(c->count, sizeof *goes);
+        for (int f = 0; f < c->count; f++) goes[f] = as_she_was(c, side, f);
+        make_foot(h, side, goes);
+        lay_foot(h, side, goes, share);
+        free(goes);
+    }
+    for (int f = 0; f < c->count; f++) {
+        if (share[f] == 0) continue;
+        posed_of(&h->p, c->was, f);
+        body_put_place(&h->p, hips, plus(h->p.at[hips], (struct vec){ 0, h->up[f] * share[f], 0 }));
+        other_rows(c->to, hips)[f].place = h->p.place[hips];
+    }
+    posed_end(&h->p);
+    posed_end(&h->bent);
+    free(h->up);
+    free(h);
+    free(share);
+    change_tell(c, "she hops over %d steps, and is in the air for up to %.1f frames between two; ", r->count - 1, air);
+    return true;
+}
+const struct kind KIND_HOPS = { "hops", "hips,legs, by how many m her hips go down and up in each step, 0.02 to 0.2, and how many degrees the thigh of the free leg is lifted, up to 90, and its knee folded, 30 to 150, as in: hips,legs hops 0.09 60 138",
+                               AT_KEY_POSE, FRAME_BY_FRAME, FEET_IN_TIME, make_hops };

@@ -65,6 +65,7 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - A foot turned out is turned from the hip for the most part, so that the ankle bends as an ankle can (`check.exe` holds it to that).
 - The line from hip over knee to ankle sags inwards as the dancer's does.
 - **Where the dancers hop, ours leave the floor.** On one leg the standing foot springs on every beat, heel first, and the free leg answers it (2961 to 3140, 3699 to 3880). The video's camera stands still, so what goes up in it is a jump.
+- **Running steps are hops.** The owner on 3312 to 3472 and from 4051 on: "Kei have them dance and hop nicely, so as the reference video; felt like no energy." The knee gives as she lands, the leg stretches as she pushes off, the free knee goes up fast and rests on the beat; one foot is down before the other leaves, but for a flight of about 8 frames in which she falls as anything falls (`hops`).
 - **Look where each foot points: to the front or to the side?** The body estimate turns a foot that is turned out back to the front, by 15 to 40 degrees, and ours went by it. So look at the shoe in the enlarged picture, toe cap against heel; the knees stay where the picture has them.
 
 ## Eyes and faces

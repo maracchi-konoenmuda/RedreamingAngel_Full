@@ -1,0 +1,128 @@
+/* test_change_hops.c: has a dancer step on the spot from foot to foot, and looks from outside whether hops makes her fall, land and spring as a body does, with the free leg as far up as was said.
+ * In:     build/tools/change.exe, and made-up dancers who are made to step first
+ * Out:    ends with 1 if anything is wrong */
+#define OWN_FOLDER "change_hops"
+#include "made_up_moves.h"
+
+/* A step every 16 frames, while both made-up feet are down: her hips at their highest at 378, 394 and 410, in between on the right foot and then on the left one. */
+enum { BEAT = 16, FIRST_TOP = 378, SECOND_TOP = FIRST_TOP + BEAT, LAST_TOP = SECOND_TOP + BEAT, ON_RIGHT = FIRST_TOP + BEAT / 2, ON_LEFT = SECOND_TOP + BEAT / 2, COMES = 360, GONE = 428 };
+#define HOPS "change 360-428 Eldreda hips,legs hops 0.05 50 110 comes 10 goes 10\n"
+static const char STEPS_ON_THE_SPOT[] =
+    "change 362-378 Eldreda hips place down 0.03 comes 8 goes 8\n"
+    "change 378-394 Eldreda hips place down 0.03 comes 8 goes 8\n"
+    "change 394-410 Eldreda hips place down 0.03 comes 8 goes 8\n"
+    "change 410-426 Eldreda hips place down 0.03 comes 8 goes 8\n"
+    "change 372-400 Eldreda left-leg step 380-392 up 0.1\n"
+    "change 356-384 Eldreda right-leg step 364-376 up 0.1\n"
+    "change 388-416 Eldreda right-leg step 396-408 up 0.1\n"
+    "change 404-420 Eldreda left-leg step 411-418 up 0.1\n";
+static struct result stepping;                                      /* with these lines alone */
+static struct result hopping(const char *line, const char *into)
+{
+    char lines[1400];
+    sprintf_s(lines, sizeof lines, "%s%s", STEPS_ON_THE_SPOT, line);
+    return changed(lines, into);
+}
+
+static double hips_high(const struct result *r, int outfit, int f) { const struct posed p = at_frame(r, ELDREDA, outfit, f); return p.at[ALL].y; }
+static double between_lines(struct place a, struct place b) { return acos(fmax(-1, fmin(1, times_each(one_long(a), one_long(b))))) * 180 / PI; }    /* degrees */
+static double thigh_up(const struct posed *p, int right) { return between_lines(off(p->at[CALF + right], p->at[THIGH + right]), (struct place){ 0, -1, 0 }); }
+static double knee_folds(const struct posed *p, int right) { return between_lines(off(p->at[CALF + right], p->at[THIGH + right]), off(p->at[FOOT + right], p->at[CALF + right])); }
+
+static void she_falls_and_is_caught(const struct result *r)
+{
+    static const double FALLS = 9.81 / 3600, DEEP = 0.05;            /* m a frame, each frame; m */
+    for (int outfit = 0; outfit < 2; outfit++) {
+        const double deep = (hips_high(r, outfit, FIRST_TOP) + hips_high(r, outfit, SECOND_TOP)) / 2 - hips_high(r, outfit, ON_RIGHT);
+        const double gets_faster = hips_high(r, outfit, SECOND_TOP - 1) - 2 * hips_high(r, outfit, SECOND_TOP) + hips_high(r, outfit, SECOND_TOP + 1);
+        if (fabs(deep - DEEP) > 0.004 || fabs(gets_faster + FALLS) > 0.0006) printf("  she goes down %.4f m, and falls by %.5f m more each frame\n", deep, -gets_faster);
+        check(fabs(deep - DEEP) <= 0.004, "her hips go down and up by as much as was said");
+        check(fabs(gets_faster + FALLS) <= 0.0006, "and at the top they fall as anything falls");
+    }
+}
+static void her_feet_stand_and_fly(const struct result *r)
+{
+    enum { MOST_IN_THE_AIR = 6 };                                    /* frames: a bounce of 0.05 m on this beat is 4.5 of them off the floor */
+    static const double LIFTED = 0.002;                              /* m */
+    double creeps = 0;
+    int flies = 0, hangs = 0;
+    for (int f = FIRST_TOP; f <= LAST_TOP; f++) {
+        const struct posed p = at_frame(r, ELDREDA, 0, f), flat = at_frame(&stepping, ELDREDA, 0, f < SECOND_TOP ? ON_RIGHT : ON_LEFT);
+        const int stands = f < SECOND_TOP ? RIGHT : 0, other = RIGHT - stands;
+        const double floor = flat.at[TOE + stands].y;
+        const bool is_near = abs(f - FIRST_TOP) <= MOST_IN_THE_AIR / 2 || abs(f - SECOND_TOP) <= MOST_IN_THE_AIR / 2 || abs(f - LAST_TOP) <= MOST_IN_THE_AIR / 2;
+        const bool in_the_air = p.at[TOE + stands].y > floor + LIFTED && p.at[TOE + other].y > floor + LIFTED;
+        flies += in_the_air;
+        hangs += in_the_air && !is_near;
+        if (!is_near) creeps = fmax(creeps, length_of(off(p.at[TOE + stands], flat.at[TOE + stands])));
+    }
+    if (!flies || hangs || creeps > 0.001) printf("  in the air for %d frames, %d of them while she should stand; a foot creeps by %.4f m\n", flies, hangs, creeps);
+    check(flies > 0 && !hangs, "she is off the floor around each top, and at no other time");
+    check(creeps <= 0.001, "a foot that stands stays on the spot where it stood before");
+}
+static void the_free_leg_folds(const struct result *r)
+{
+    const struct posed left_is_free = at_frame(r, ELDREDA, 0, ON_RIGHT), right_is_free = at_frame(r, ELDREDA, 0, ON_LEFT);
+    const double thigh[] = { thigh_up(&left_is_free, 0), thigh_up(&right_is_free, RIGHT) }, knee[] = { knee_folds(&left_is_free, 0), knee_folds(&right_is_free, RIGHT) };
+    for (int i = 0; i < 2; i++) {
+        if (fabs(thigh[i] - 50) > 5 || fabs(knee[i] - 110) > 4) printf("  the %s thigh goes up by %.1f degrees, and the knee folds by %.1f\n", i ? "right" : "left", thigh[i], knee[i]);
+        check(fabs(thigh[i] - 50) <= 5 && fabs(knee[i] - 110) <= 4, "in the middle of a step the free leg is as far up and folded as was said");
+    }
+}
+static void the_rest_goes_along(const struct result *r)
+{
+    static const int ABOVE[] = { SPINE2, HEAD, UPPER_ARM, HAND, UPPER_ARM + RIGHT, HAND + RIGHT };
+    double shifts = 0;
+    for (int f = COMES; f <= GONE; f++) {
+        const struct posed is = at_frame(r, ELDREDA, 0, f), was = at_frame(&stepping, ELDREDA, 0, f);
+        for (int i = 0; i < _countof(ABOVE); i++) shifts = fmax(shifts, length_of(off(off(is.at[ABOVE[i]], is.at[ALL]), off(was.at[ABOVE[i]], was.at[ALL]))));
+    }
+    if (shifts > 0.00001) printf("  above the hips something shifts by %.6f m\n", shifts);
+    check(shifts <= 0.00001, "all above the hips goes along with them, and not a bit otherwise");
+    check(only_there(r, ELDREDA, COMES, GONE) && same_file(r, &as_it_was, DRACAENE) && same_file(r, &as_it_was, LINDVERNE), "and nobody else, and nothing outside, is changed");
+}
+
+static double between_stands(const struct result *r)                /* m over the floor, from where the right foot stands to where the left one does next */
+{
+    const struct posed on_right = at_frame(r, ELDREDA, 0, ON_RIGHT), on_left = at_frame(r, ELDREDA, 0, ON_LEFT);
+    const struct place way = off(on_left.at[TOE], on_right.at[TOE + RIGHT]);
+    return hypot(way.x, way.z);
+}
+static void no_foot_in_the_other(const struct result *apart)
+{
+    static const char TOO_NEAR[] = "change 370-414 Eldreda right-leg place right 0.17 comes 4 goes 4\n";    /* the made-up feet stand 0.2 m from each other */
+    char both[300];
+    sprintf_s(both, sizeof both, "%s%s", TOO_NEAR, HOPS);
+    struct result near_each_other = hopping(TOO_NEAR, "too_near"), r = hopping(both, "gives_way");
+    const double plain = between_stands(&near_each_other), now = between_stands(&r);
+    printf("  feet %.4f m from each other, then %.4f; with room %.4f, then %.4f\n", plain, now, between_stands(&stepping), between_stands(apart));
+    check(now > plain + 0.01, "a foot that would come down in the other one comes down beside it");
+    check(fabs(between_stands(apart) - between_stands(&stepping)) < 0.001, "and where there is room no foot gives way");
+    free_result(&near_each_other);
+    free_result(&r);
+}
+
+static void what_cannot_be(void)
+{
+    check(refused("change 360-428 Eldreda hips,legs hops 0.05 50\n", "hops needs") && refused("change 360-428 Eldreda hips,legs hops 0.5 50 110\n", "hops needs") && refused("change 360-428 Eldreda hips,legs hops 0.05 50 170\n", "hops needs"), "hops wants to be told a bounce up to 0.2 m, and how far the thigh goes up and the knee folds");
+    check(refused("change 360-428 Eldreda legs hops 0.05 50 110\n", "hops needs") && refused("change 360-428 Eldreda hips hops 0.05 50 110\n", "hops needs"), "and it is for hips and legs together");
+    check(refused("change 360-428 Eldreda hips,legs hops 0.05 50 110 comes 10 goes 10\n", "a run of steps"), "and there has to be a run of steps");
+}
+
+int main(void)
+{
+    setvbuf(stdout, NULL, _IONBF, 0);
+    make_them_move();
+    stepping = changed(STEPS_ON_THE_SPOT, "stepping");
+    struct result r = hopping(HOPS, "hops");
+    she_falls_and_is_caught(&r);
+    her_feet_stand_and_fly(&r);
+    the_free_leg_folds(&r);
+    the_rest_goes_along(&r);
+    no_foot_in_the_other(&r);
+    what_cannot_be();
+    free_result(&r);
+    free_result(&stepping);
+    printf("%d right, %d wrong\n", passed, failed);
+    return failed != 0;
+}

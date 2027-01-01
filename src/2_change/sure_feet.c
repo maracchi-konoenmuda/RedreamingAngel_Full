@@ -242,11 +242,6 @@ static struct at_share go_by_share(const struct foot_goes_by *was, const struct 
     return (struct at_share){ minus(ball, turn_vec(foot, toe)), ball, foot, toes };
 }
 static double may_reach(const struct foot_goes_by *was, int f, double reach) { return fmax(reach - ROOM, long_is(minus(was->ankle[f], was->hip[f]))); }
-static struct quat heel_up(struct quat round, double faces, double by)    /* by: degrees, over the ball */
-{
-    by /= DEGREES;
-    return unit_quat(both(turn_of((struct vec){ by * cos(faces), 0, -by * sin(faces) }), round));
-}
 /* Where the toes point as she stands, radians. A free foot folded up behind her points nowhere along the floor: it is held to where it points in the nearest frame in which it is down. */
 static double *where_feet_face(const struct skeleton *s, int side, const struct foot_goes_by *goes)
 {

@@ -72,6 +72,12 @@ struct vec sole_over_ball(const struct sole *sole, const struct posed *p, int si
     return sole_set_down(sole, sole_lowest(sole, p->at[ankle], p->round[ankle], ball, p->round[toe]), minus(ball, turn_vec(foot, p->place[toe])), foot, ball, toes);
 }
 
+struct quat heel_up(struct quat round, double faces, double by)
+{
+    by /= DEGREES;
+    return unit_quat(both(turn_of((struct vec){ by * cos(faces), 0, -by * sin(faces) }), round));
+}
+
 double ball_is_down(double over)
 {
     static const double STANDS = 0.02, IN_THE_AIR = 0.07;    /* m */
