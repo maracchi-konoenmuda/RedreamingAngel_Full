@@ -19,7 +19,14 @@ WISHES(chorus_1_once_more)
     /* that, on the same path and between the same two frames; and where an arm freezes before a way she creeps into it instead: only the left arms do, before 3751, as the other ways go over into one another. */
     /* Both from 3040 on: the L until 3036, and the arms' way into it, are as the owner had them tuned. */
     tame(ALL, ARMS, frames(3040, 4437), 0.4, 0.05);
-    tsume(ALL, ARMS, frames(3040, 4437), 1.45);
+    /* Where the new spacing sent hair astray the arms keep the spacing they had: fresh reviewers, going through every frame of the films on 31 December 2026, found a lock over Lindverne's right eye at 3153 to 3164, */
+    /* one hooked on Eldreda's left elbow at 3984 to 4002 and ragged ends at her right wrist at 4086 to 4091, none of them in the dance without the tsume. A way that reaches into the frames left out stays as it is. */
+    tsume(DRACAENE, ARMS, frames(3040, 4437), 1.45);
+    tsume(LINDVERNE, ARMS, frames(3040, 3125), 1.45);
+    tsume(LINDVERNE, ARMS, frames(3185, 4437), 1.45);
+    tsume(ELDREDA, ARMS, frames(3040, 3950), 1.45);
+    tsume(ELDREDA, ARMS, frames(4015, 4065), 1.45);
+    tsume(ELDREDA, ARMS, frames(4105, 4437), 1.45);
     turn(DRACAENE, HEAD, frames(2896, 2913), about(LEFT, -4), ease(6, 11));
     turn(DRACAENE, HEAD, frames(2905, 2928), about(LEFT, 32), ease(10, 10));
     turn(DRACAENE, HEAD, frames(2914, 2940), about(FRONT, -7), ease(14, 12));
