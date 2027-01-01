@@ -260,6 +260,49 @@ WISHES(chorus_1_once_more)
     /* right at 3204 to 3213, both again 738 frames later), and hands go from fist to open in 3 to 4; in Drop 1 no wrist turns by more than 11 a frame, and a hand takes 8 to 10 frames. So what is faster takes longer, as much before as behind: */
     /* on no beat is a hand more than 15 degrees from where Kei's is, and both hands, and all three dancers, stay together (#28). */
     soft_hands(ALL, HANDS, frames(2961, 4437), 11, ease(8, 8));
+    /* The feet, frame by frame (#28). The owner, 1 January 2027: "Hand works are great. But footwork needs more attention frame by frame." Hips, chest, arms and hands stay as they are, to the millimetre; only the legs change. */
+    /* These wishes were laid on the finished dance, after everything below, and only skirts, bows and stars were swung anew on them. Whether they come out the same in a whole new run of the steps below is not tried. */
+    /* The second kicks, 3775 to 3870, were smaller than the first ones, 738 frames before, and the knee stayed bent. So each foot goes out as far and as high as in the first. The dancers' fourth kick is missing here as in the video. */
+    place(ELDREDA, RIGHT_LEG, frames(3775, 3799), to(RIGHT, 0.04, UP, 0.06, FRONT, 0.06), ease(11, 11));
+    place(ELDREDA, RIGHT_LEG, frames(3800, 3824), to(RIGHT, 0.18, UP, 0.16, FRONT, 0.14), ease(11, 11));
+    place(ELDREDA, RIGHT_LEG, frames(3812, 3836), to(RIGHT, 0.02, UP, 0.06), ease(11, 11));
+    place(ELDREDA, RIGHT_LEG, frames(3826, 3850), to(RIGHT, 0.14, UP, 0.16, FRONT, 0.19), ease(11, 11));
+    place(ELDREDA, RIGHT_LEG, frames(3836, 3860), to(LEFT, 0.03, UP, 0.11, FRONT, 0.01), ease(11, 11));
+    place(ELDREDA, RIGHT_LEG, frames(3846, 3870), to(RIGHT, 0.19, UP, 0.14, FRONT, 0.20), ease(11, 11));
+    place(LINDVERNE, RIGHT_LEG, frames(3774, 3798), to(RIGHT, 0.05, UP, 0.07, FRONT, 0.06), ease(11, 11));
+    place(LINDVERNE, RIGHT_LEG, frames(3788, 3812), to(LEFT, 0.02, UP, 0.06, BACK, 0.04), ease(11, 11));
+    place(LINDVERNE, RIGHT_LEG, frames(3800, 3824), to(RIGHT, 0.09, UP, 0.11, FRONT, 0.15), ease(11, 11));
+    place(LINDVERNE, RIGHT_LEG, frames(3813, 3837), to(LEFT, 0.02, UP, 0.12, FRONT, 0.05), ease(11, 11));
+    place(LINDVERNE, RIGHT_LEG, frames(3825, 3849), to(RIGHT, 0.08, UP, 0.10, FRONT, 0.17), ease(11, 11));
+    place(DRACAENE, RIGHT_LEG, frames(3777, 3801), to(RIGHT, 0.07, UP, 0.08, FRONT, 0.07), ease(11, 11));
+    place(DRACAENE, RIGHT_LEG, frames(3798, 3822), to(UP, 0.02, FRONT, 0.04), ease(11, 11));
+    place(DRACAENE, RIGHT_LEG, frames(3821, 3845), to(RIGHT, 0.01, UP, 0.04, FRONT, 0.07), ease(11, 11));
+    place(DRACAENE, RIGHT_LEG, frames(3842, 3866), to(RIGHT, 0.04, UP, 0.12, FRONT, 0.15), ease(11, 11));
+    /* Lindverne and Eldreda lifted their feet lower than Dracaene in the running steps: 11 to 24 cm where hers go up 28 to 35. So they lift them further, on the same frames. */
+    place(LINDVERNE, RIGHT_LEG, frames(3342, 3370), to(UP, 0.11), ease(9, 9));
+    place(LINDVERNE, LEFT_LEG, frames(3362, 3394), to(UP, 0.12), ease(10, 10));
+    place(LINDVERNE, RIGHT_LEG, frames(3387, 3418), to(UP, 0.10), ease(10, 10));
+    place(LINDVERNE, LEFT_LEG, frames(3409, 3441), to(UP, 0.10), ease(10, 10));
+    place(LINDVERNE, RIGHT_LEG, frames(3437, 3465), to(UP, 0.10), ease(9, 9));
+    place(LINDVERNE, RIGHT_LEG, frames(4077, 4106), to(UP, 0.11), ease(9, 9));
+    place(LINDVERNE, LEFT_LEG, frames(4099, 4130), to(UP, 0.16), ease(10, 10));
+    place(LINDVERNE, RIGHT_LEG, frames(4124, 4153), to(UP, 0.14), ease(9, 9));
+    place(LINDVERNE, LEFT_LEG, frames(4147, 4178), to(UP, 0.10), ease(10, 10));
+    place(LINDVERNE, RIGHT_LEG, frames(4174, 4202), to(UP, 0.08), ease(9, 9));
+    place(ELDREDA, RIGHT_LEG, frames(4079, 4108), to(UP, 0.06), ease(9, 9));
+    place(ELDREDA, RIGHT_LEG, frames(4125, 4153), to(UP, 0.10), ease(9, 9));
+    /* Feet of all three that go up together are at the top together, and land on the beat. */
+    time(ELDREDA, RIGHT_LEG, frames(3434, 3472), seen_in(frames(3455, 3455)), comes_in(frames(3451, 3451)));
+    time(DRACAENE, RIGHT_LEG, frames(3432, 3462), seen_in(frames(3445, 3445)), comes_in(frames(3447, 3447)));
+    time(DRACAENE, RIGHT_LEG, frames(4175, 4200), seen_in(frames(4184, 4184)), comes_in(frames(4187, 4187)));
+    time(ELDREDA, RIGHT_LEG, frames(3654, 3706), seen_in(frames(3685, 3685)), comes_in(frames(3681, 3681)));
+    time(DRACAENE, RIGHT_LEG, frames(4190, 4216), seen_in(frames(4202, 4202)), comes_in(frames(4206, 4206)));
+    time(DRACAENE, LEFT_LEG, frames(4214, 4238), seen_in(frames(4225, 4225)), comes_in(frames(4228, 4228)));
+    time(DRACAENE, LEFT_LEG, frames(4278, 4300), seen_in(frames(4286, 4286)), comes_in(frames(4288, 4288)));
+    /* Then every foot either stands, on one spot with its sole flat on the floor, or is in the air and goes there in one even arc. Standing feet crept by up to 1.1 cm, hovered in 145 frames and were in the floor in 74. */
+    /* Where a leg is too short to stand flat the heel comes up, by 12 degrees at most, and the hips stay. */
+    sure_feet(ALL, LEGS, frames(2961, 4437), 0.015, ease(12, 20));
+    soft_knees(ALL, LEGS, frames(2961, 4437), 4.5, goes(12));
     /* So this version is made, from the main folder of the repo, or with --data from a worktree; <try> is a short folder in build\try, and <earlier> the folder of the earlier project:
      *   1. build\tools\bring.exe --dance dances\redreaming-angel --into <try>\c1 --clip Together_ReDreamingAngel --begins 1944 --frames 2961-4436 --chest-in-the-room
      *          --leave "Bip00?,Bip*Pelvis,Bip*Thigh,Bip*Calf,Bip*Foot,Bip*Toe0,Skn*Thigh*,Skn*Calf*,Skn*Knee*,Skn*Foot*,Skn*RouTui,Skn_Star*,Skn*Pelvis*,*_Chest,*_Chest_*,*_Mouth"
