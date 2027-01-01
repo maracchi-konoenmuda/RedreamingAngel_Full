@@ -49,6 +49,7 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - **A finger on the cheek is rock-steady.** Shoulder, elbow, wrist and fingertip are set together for all frames, and the hand goes with the head as one piece. Left and right are each other's mirror, thumbs up, in front of the hair, and the cheek gives way (Build 1, 2577 to 2655). The way there begins in the section before, gathers and arrives softly; it does not snap (2538 to 2576).
 - Each one's arms are read from her own dancer, and one source sets an arm. Corrections piled on each other fight, and the arm trembles.
 - Big arms are **wings**: fingers fanned with a gap, thumb hanging, palm down and away, wrist folded (Pre-chorus 1).
+- **Lindverne moves when Dracaene points at her** (Verse 1). She holds her pose until the point comes to her, about 1230, and no joint creeps away before; then chin and head answer first, and her arms go up and open wide to the end, by 1268. The rest of Verse 1 stays as it was before the trials of 1 January 2027: the owner found those too active, above all in bars 13 and 15.
 - A hand does not snap shut or open. It opens a little first, closes finger after finger while the arm travels, and lands with it.
 - A thumb on the outer side of a raised hand means that we see its back.
 - Fingers that rest on a shoulder or a chest touch it.

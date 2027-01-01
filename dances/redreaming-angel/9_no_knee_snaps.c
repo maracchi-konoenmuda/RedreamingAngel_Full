@@ -6,7 +6,7 @@
 
 WISHES(no_knee_snaps)
 {
-    /* No knee starts or stops bending within a frame: in the hops and running steps they did by up to 16 degrees, the animators' in Drop 1 by less than 4. It comes last, so that no lift of the hips undoes it. */
+    /* No knee starts or stops bending within a frame: in the hops and running steps they did by up to 16 degrees, the animators' in Drop 1 by less than 4. It comes after all that lifts the hips in Build 1, so that none of it undoes this. */
     place(ELDREDA, HIPS, frames(2610, 2632), to(UP, 0.015), ease(10, 10));
     place(ELDREDA, HIPS, frames(2632, 2656), to(UP, 0.025), ease(10, 10));
     place(ELDREDA, HIPS, frames(2670, 2714), to(UP, 0.02), ease(14, 14));

@@ -114,3 +114,4 @@ void wishes_of_bars_29_to_56(struct dance_asks *asks);
 void wishes_of_chorus_1_once_more(struct dance_asks *asks);
 void wishes_of_chorus_2(struct dance_asks *asks);
 void wishes_of_no_knee_snaps(struct dance_asks *asks);
+void wishes_of_lindverne_on_cue(struct dance_asks *asks);

@@ -30,7 +30,8 @@ Order decides the dance, so the files were cut only where no line had to be move
 | `6_bars_29_to_56.c` | what goes over Build 1 up to Post-chorus 1, such as calm, bounce, tables of arms and where feet point; some of its lines begin in the bar before |
 | `7_chorus_1_once_more.c` | bars 33 to 44 of Chorus 1, by the depth and facing maps, with the nod before them |
 | `8_chorus_2.c` | Chorus 2, which is Chorus 1 once more |
-| `9_no_knee_snaps.c` | hips in Build 1, so that no knee snaps; last, so that no other line undoes it |
+| `9_no_knee_snaps.c` | hips in Build 1, so that no knee snaps; after all others that touch Build 1, so that none undoes it |
+| `10_lindverne_on_cue.c` | Lindverne in Verse 1: her arms open wide once Dracaene points at her |
 
 ## A whole dance
 

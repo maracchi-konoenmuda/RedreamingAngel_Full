@@ -49,6 +49,7 @@ THE_WHOLE_DANCE
     section(POST_CHORUS_2, bars(105, 112), OPEN);
     section(DROP_2, bars(113, 120), WAY_OUT_OPEN);
     section(ENDING, bars(121, 124), OPEN);
+    open_again(frames(1214, 1310));
     open_again(frames(2896, 2960));
 
     /* The moves of the dance, as they are meant; they hold for all three. A move goes from one key pose to the next. Here stands only
@@ -159,6 +160,7 @@ THE_WHOLE_DANCE
 
     wishes(chorus_2);
     wishes(no_knee_snaps);
+    wishes(lindverne_on_cue);
 
     /* What the rest of this file up to the dancers says is only for carrying over, src/2_carry, for clearing arms, src/3_clear, and for the check of faults,
      * src/6_check.
@@ -195,6 +197,7 @@ THE_WHOLE_DANCE
 
     /* Where ours is not to go as the video does, as the owner asked for something else: who, which part and when, as in a wish, and what was asked, in a few words. src/6_check tells what the maps
      * say of these places apart from the rest. */
+    owner_asked(LINDVERNE, ARMS, frames(1229, 1306), "arms open to the end, once Dracaena points at her");
     owner_asked(LINDVERNE, RIGHT_ARM, frames(2952, 3044), "straight, and keeps its direction through the L");
     owner_asked(ALL, LEFT_ARM, frames(2868, 2925), "make all three do the fist on the waist");
     owner_asked(ALL, LEFT_ARM, frames(2926, 3048), "a fist on the side of the waist, as in the earlier viewer");
