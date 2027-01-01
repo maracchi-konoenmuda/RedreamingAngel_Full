@@ -315,8 +315,8 @@ THE_WHOLE_DANCE
     /* The belt over the front of that skirt. */
     turns_with(ELDREDA, bones("Skn_F_Mot_Skirt_A_01"), bones("Skn_F_Mot_Skirt_01"));
     hangs(ELDREDA, settings("Sunbringer*_HairB"), ON_HER, back(12.3), calmed(0.38), air(0.4), down(10), off(0.012));
-    /* The lock down the middle has shorter pieces, which the same push throws further. */
-    hangs(ELDREDA, settings("Sunbringer*_HairB2"), ON_HER, back(20.910002), calmed(0.8), air(0.4), down(10), off(0.012));
+    /* The lock down the middle has shorter pieces, which the same push throws further. So it is drawn back more firmly, and needs as much more weight, by back times itself: with 10 it stood up over her head like a hook in the bow of Verse 1. */
+    hangs(ELDREDA, settings("Sunbringer*_HairB2"), ON_HER, back(20.910002), calmed(0.8), air(0.4), down(29), off(0.012));
     /* Her hair gives way softly to arms, shoulders and back, neighbouring locks move together, and the fringe stays on the forehead in the hops. */
     kept_off(ELDREDA, settings("Sunbringer_HairSide*"), bones("Bip*?L?UpperArm"), from(0, -0.0, -0.0), to(-0.25, 0, 0), thick(0.041, 0.039));
     kept_off(ELDREDA, settings("Sunbringer_HairSide*"), bones("Bip*?L?Forearm"), from(0, -0.0, -0.0), to(-0.231, -0.0, -0.0), thick(0.044, 0.033));

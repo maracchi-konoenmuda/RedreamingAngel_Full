@@ -109,6 +109,13 @@ static void as_she_turns(void)
     free_result(&r); free_result(&alone); free_result(&one);
 }
 
+static double quicker(const struct result *r, int who, int f, int b)    /* degrees a frame: by how much it goes quicker or slower at this frame */
+{
+    struct posed p[3] = { pose(r, who, 0, f - 1), pose(r, who, 0, f), pose(r, who, 0, f + 1) };
+    struct turn first = then(p[1].own[b], undone(p[0].own[b])), second = then(p[2].own[b], undone(p[1].own[b])), change = then(second, undone(first));
+    return 2 * asin(min(sqrt(change.x * change.x + change.y * change.y + change.z * change.z), 1)) * 180 / 3.14159265358979;
+}
+
 /* From one section into the next: worked out one after the other, or both at once. */
 static void across_a_border(void)
 {
@@ -128,11 +135,7 @@ static void across_a_border(void)
     check(run_on("dance.txt", "", "--frames 350-509 Two", "later") == 0 && strstr(said, "dies away"), "where the dance before is otherwise it is told");
     struct result r = carried("later");
     double step = 0;
-    for (int b = HAIR; b < BONES; b++) {                     /* how much quicker or slower it goes across the border than just before */
-        struct posed p[3] = { pose(&r, ELDREDA, 0, BORDER - 2), pose(&r, ELDREDA, 0, BORDER - 1), pose(&r, ELDREDA, 0, BORDER) };
-        struct turn first = then(p[1].own[b], undone(p[0].own[b])), second = then(p[2].own[b], undone(p[1].own[b])), change = then(second, undone(first));
-        step = max(step, 2 * asin(min(sqrt(change.x * change.x + change.y * change.y + change.z * change.z), 1)) * 180 / 3.14159265358979);
-    }
+    for (int b = HAIR; b < BONES; b++) step = max(step, quicker(&r, ELDREDA, BORDER - 1, b));
     if (step > 3) printf("  %.2f degrees a frame quicker at the border\n", step);
     check(step <= 3, "and what hangs goes over from there without a jump");
     free_result(&r);
@@ -142,6 +145,32 @@ static void across_a_border(void)
     check(turned_from_standing(&r, ELDREDA, 0, 0, TAIL) < 0.01, "and what hangs there hangs still");
     free_result(&r);
     check(run_on("dance.txt", "", "--frames 510-9999 Three", "end") == 0 && strstr(said, "to 749"), "the last goes on to the dance's last frame");
+}
+
+/* A few bones alone, in the midst of a dance that is to stay as it is. */
+static void only_some_bones(void)
+{
+    enum { FROM = 290, TO = 389, GOES_BACK = 45 };           /* frames of the dance, about the turn; and the last ones of them, in which it goes back over */
+    static const double ROUNDED = 1e-4;                      /* degrees; what working out how far two turns are apart leaves of two that are the same */
+    they_dance_so(turns_and_lifts);
+    check(run_on("dance.txt", "", "--frames 320-419 Two", "all-bones") == 0 && run_on("dance.txt", "", "--dancer Eldreda --bones Ctr_Tail_0? --frames 320-419 Two", "tail") == 0 && strstr(said, "Eldreda, default outfit: 2 bones swing"), "some bones can be worked out alone");
+    struct result all = carried("all-bones"), tail = carried("tail");
+    double others = 0, as_all = 0, outside = 0, moved = 0, jump = 0, cut = 0;
+    for (int b = HAIR; b < BONES; b++) for (int f = FIRST; f <= LAST; f++) if (b != TAIL && b != TAIL_TIP) others = max(others, turned_apart(&tail, &as_it_was, ELDREDA, 0, f, b));
+    for (int b = TAIL; b <= TAIL_TIP; b++) for (int f = FIRST; f <= LAST; f++) {
+        double changed = turned_apart(&tail, &as_it_was, ELDREDA, 0, f, b);
+        if (f < FROM || f > TO) outside = max(outside, changed);
+        else moved = max(moved, changed);
+        if (f >= FROM && f <= TO - GOES_BACK) as_all = max(as_all, turned_apart(&tail, &all, ELDREDA, 0, f, b));
+    }
+    for (int b = TAIL; b <= TAIL_TIP; b++) for (int f = TO - 1; f <= TO + 2; f++) { jump = max(jump, quicker(&tail, ELDREDA, f, b)); cut = max(cut, quicker(&all, ELDREDA, f, b)); }
+    if (as_all >= ROUNDED || jump > 1 || cut <= 3) printf("  %.3f degrees from all of them, %.2f degrees a frame quicker where it ends, %.2f without going back\n", as_all, jump, cut);
+    check(moved > 5 && as_all < ROUNDED, "they swing as they do with all the others");
+    check(others < ROUNDED && else_as_it_was(&tail, ELDREDA, FIRST, LAST), "the others stay as they were");
+    check(same_dance(&tail, &as_it_was, LINDVERNE) && same_dance(&tail, &as_it_was, DRACAENE), "and so do the other dancers");
+    check(cut > 3, "the test itself: the tail still swings where the frames end");
+    check(outside < ROUNDED && jump <= 1, "they go back to where the dance has them, without a jump");
+    free_result(&all); free_result(&tail);
 }
 
 static int refused(const char *options, const char *fault) { return run_on("dance.txt", "", options, "refused") && strstr(said, fault) && !read_bytes("out\\refused", "dance.txt").at; }
@@ -158,6 +187,7 @@ static void what_is_refused(void)
 {
     check(refused("Four", "Four"), "a section that is not there is refused, and nothing is written");
     check(refused("--dancer Somebody Two", "Somebody"), "so is a dancer who is not there");
+    check(refused("--bones Ctr_Tale* Two", "Ctr_Tale*"), "so are bones of which none swings");
     check(refused("", "swing ["), "it says how it is called");
     check(text_refused("hangs Her_Tale long 13 0.7 0.7 21 0\n", "Her_Tale"), "a line that names nothing of hers is told");
     check(text_refused("hangs Her_Tail loose 13 0.7 0.7 21 0\n", "strand, long, ring, tight or on-her"), "so is a way to hang that there is not");
@@ -174,6 +204,7 @@ int main(void)
     as_a_spring_does();
     as_she_turns();
     across_a_border();
+    only_some_bones();
     what_is_refused();
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;
