@@ -1,4 +1,4 @@
-/* test_change_soft_hands.c: has a dancer's hand flop over and back at the wrist within a few frames, and looks from outside whether soft-hands gives that more frames, by the same way, and does nothing else.
+/* test_change_soft_hands.c: has a dancer's hand flop over and back at the wrist within a few frames, and looks from outside whether soft-hands gives that more frames, by the same way and in time, and does nothing else.
  * In:     build/tools/change.exe, and made-up dancers whose left hand is bent first
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_soft_hands"
@@ -26,6 +26,22 @@ static double fastest(const struct result *r, int outfit)
     return most;
 }
 
+static double most_sudden(const struct result *r, int outfit)        /* by how many degrees a frame the speed of the hand changes from one frame to the next */
+{
+    double most = 0;
+    for (int f = WHOLE; f < GOES; f++) most = fmax(most, fabs(steps(r, outfit, 0, f + 1) - steps(r, outfit, 0, f)));
+    return most;
+}
+static double half_over(const struct result *r, int outfit)          /* the frame in which the hand is half over, between two */
+{
+    const struct turn first = on_forearm(&flopping, outfit, 0, WHOLE), last = on_forearm(&flopping, outfit, 0, IS_OVER);
+    for (int f = WHOLE; f < IS_OVER; f++) {
+        const double is = apart(on_forearm(r, outfit, 0, f), first) - apart(on_forearm(r, outfit, 0, f), last), next = apart(on_forearm(r, outfit, 0, f + 1), first) - apart(on_forearm(r, outfit, 0, f + 1), last);
+        if (is < 0 && next >= 0) return f + is / (is - next);
+    }
+    return 0;
+}
+
 static void a_flop_takes_longer(void)
 {
     struct result r = changed(FLOP "change 300-492 Eldreda hands soft-hands 8 comes 20 goes 20\n", "soft");
@@ -44,6 +60,8 @@ static void a_flop_takes_longer(void)
         if (was < 2 * MOST || is > MOST * 1.1 || over > 0.5 || astray > HALF_A_STEP) printf("  %.1f degrees a frame, and was %.1f; %.2f off where it lies over; %.1f off its way\n", is, was, over, astray);
         check(was >= 2 * MOST, "the hand flops over much too fast at first");
         check(is <= MOST * 1.1, "and then no faster than was said, but for a little");
+        check(most_sudden(&flopping, outfit) > MOST && most_sudden(&r, outfit) < MOST * 0.3, "it sets off and stops softly, where it did so within a frame");
+        check(fabs(half_over(&r, outfit) - half_over(&flopping, outfit)) < 0.5, "and is half over when it was, so that it stays on the beat");
         check(over <= 0.5, "it gets over as far as it did");
         check(astray <= HALF_A_STEP, "and by the way it took");
         check(arms < 1e-6, "the arms go as they went");
