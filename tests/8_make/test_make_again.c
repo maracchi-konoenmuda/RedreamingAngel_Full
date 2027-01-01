@@ -6,7 +6,7 @@
 #define MOST_POINTS 1200
 #define MORE_SHAPES "Fac_Mth_L_Up", "Fac_Eye_Close"        /* the dances as they are have nothing for these */
 #define PROGRAM "change"
-#include "../3_clear/clothes.h"
+#include "../3_clear/made_up_clothes.h"
 #include "../2_change/made_up_moves.h"
 
 #define MAKE "make"

@@ -2,7 +2,7 @@
  * In:     whose arm, which way its two halves go, and from when until when; MORE_WORN: what else they wear
  * Out:    their files, and what was in them before anything is cleared */
 #pragma once
-#include "clothes.h"
+#include "made_up_clothes.h"
 
 /* ---- How they dance: one arm of one of them is laid somewhere for a while ---- */
 

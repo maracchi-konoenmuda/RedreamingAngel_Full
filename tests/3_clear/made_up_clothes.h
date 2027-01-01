@@ -1,4 +1,4 @@
-/* clothes.h: a skirt and sleeves for made-up dancers, so that there is something an arm can be in, and an arm that can be in it.
+/* made_up_clothes.h: a skirt and sleeves for made-up dancers, so that there is something an arm can be in, and an arm that can be in it.
  * In:     MORE_WORN: what else they wear. Before their files are written, hang_clothes is called once
  * Out:    these parts of theirs, which the test's PARTS has behind the usual ones */
 #pragma once
