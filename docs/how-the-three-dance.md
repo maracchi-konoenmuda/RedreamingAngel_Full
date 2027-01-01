@@ -29,6 +29,7 @@ A new word of the owner's goes in here in the same commit as the change it asked
 - **What the owner asked for comes before the video.** Above all where bodies touch: do not take such an edit back because the dancer does it otherwise.
 - The rehearsal video says what is danced, Drop 1 how smoothly. Kei's motion of the choruses is studied and never copied: how the three stand and change places, how far hips and shoulders go, how the energy rises. It is not smooth enough to be followed.
 - **In the choruses Eldreda and Lindverne are as lively as Dracaene.** Hold the three against each other, not each against her dancer alone: beside Dracaene the two looked quiet. Hips that bounce and shoulders that turn against them do most of it (2961 to 4437).
+- **A head glides over running steps.** Hips and feet keep the whole bounce; back and neck take up as much of it as they can without the chest pumping, so the head rises and sinks by less. Over a long rise of the arms it tilts once, slowly, chest first, and comes back a little; it does not swing from side to side (3310 to 3458 and 4048 to 4196).
 - All of this counts for all three; look at each of them.
 
 ## Hands and arms

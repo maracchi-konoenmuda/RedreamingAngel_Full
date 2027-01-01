@@ -411,7 +411,35 @@ WISHES(chorus_1_once_more)
     /* Where a leg is too short to stand flat the heel comes up, by 12 degrees at most, and the hips stay. */
     sure_feet(ALL, LEGS, frames(2961, 4437), 0.015, ease(12, 20));
     soft_knees(ALL, LEGS, frames(2961, 4437), 4.5, goes(12));
-    /* After these wishes only skirts, bows and stars were swung anew, 2961 to 4437. Then Lindverne's back left lock (Ctr_Wis_BL_Hair_*), 2832 to 3340 and 3790 to 4437, against the thick round arms and with the 52 degrees that 3_build_1.c tells of: */
+    /* "all three's heads were not stable" (the owner on 4059 to 4188; the same steps come at 3321 to 3450). Each head went up and down as far as the hips, five turns a second, and rolled -6, +10 and -5 degrees over a chest that did not. */
+    /* Now it tilts once as the arms rise, the chest first and the head some frames behind, and comes back by a little while the arms are up. Lindverne goes furthest, Eldreda least. */
+    /* And back and neck take up a part of the bounce. Half of it was asked for; an upright back gives a quarter to two fifths before the chest pumps. Eldreda's begins ten frames later, or her hanging arms would go deeper into her chest. */
+    steady(ALL, HEAD, frames(4050, 4188), within(0, 10), ease(14, 14));
+    turn(ALL, HEAD, frames(4050, 4112), about(FRONT, 5), ease(14, 42));
+    turn(ELDREDA, CHEST, frames(4062, 4180), about(FRONT, -2.5), ease(42, 56));
+    turn(ELDREDA, HEAD, frames(4074, 4196), about(FRONT, -1.5), ease(46, 36));
+    turn(ELDREDA, HEAD, frames(4112, 4190), about(FRONT, 1.5), ease(24, 40));
+    turn(DRACAENE, CHEST, frames(4062, 4180), about(FRONT, -3), ease(42, 56));
+    turn(DRACAENE, HEAD, frames(4074, 4196), about(FRONT, -3), ease(46, 36));
+    turn(DRACAENE, HEAD, frames(4112, 4190), about(FRONT, 2), ease(24, 40));
+    turn(LINDVERNE, CHEST, frames(4062, 4180), about(FRONT, -4), ease(42, 56));
+    turn(LINDVERNE, HEAD, frames(4074, 4196), about(FRONT, -5), ease(46, 36));
+    turn(LINDVERNE, HEAD, frames(4112, 4190), about(FRONT, 3), ease(24, 40));
+    glide(ELDREDA, parts(CHEST, HEAD, ARMS), frames(4058, 4196), 0.5, 15, ease(18, 16));
+    glide(dancers(DRACAENE, LINDVERNE), parts(CHEST, HEAD, ARMS), frames(4048, 4196), 0.5, 18, ease(18, 16));
+    /* The same, 738 frames earlier: */
+    turn(ELDREDA, CHEST, frames(3324, 3442), about(FRONT, -2.5), ease(42, 56));
+    turn(ELDREDA, HEAD, frames(3336, 3458), about(FRONT, -3), ease(46, 36));
+    turn(ELDREDA, HEAD, frames(3374, 3452), about(FRONT, 1), ease(24, 40));
+    turn(DRACAENE, CHEST, frames(3324, 3442), about(FRONT, -3), ease(42, 56));
+    turn(DRACAENE, HEAD, frames(3336, 3458), about(FRONT, -4), ease(46, 36));
+    turn(DRACAENE, HEAD, frames(3374, 3452), about(FRONT, 1.5), ease(24, 40));
+    turn(LINDVERNE, CHEST, frames(3324, 3442), about(FRONT, -4), ease(42, 56));
+    turn(LINDVERNE, HEAD, frames(3336, 3458), about(FRONT, -5), ease(46, 36));
+    turn(LINDVERNE, HEAD, frames(3374, 3452), about(FRONT, 2), ease(24, 40));
+    glide(ELDREDA, parts(CHEST, HEAD, ARMS), frames(3320, 3458), 0.5, 15, ease(18, 16));
+    glide(dancers(DRACAENE, LINDVERNE), parts(CHEST, HEAD, ARMS), frames(3310, 3458), 0.5, 18, ease(18, 16));
+    /* After these wishes, but for the heads, only skirts, bows and stars were swung anew, 2961 to 4437. Then Lindverne's back left lock (Ctr_Wis_BL_Hair_*), 2832 to 3340 and 3790 to 4437, against the thick round arms and with the 52 degrees that 3_build_1.c tells of: */
     /* it lay in her left arm at 2922 to 2960, and again at 3145 and 3882. In between it stays as it was: with 52 degrees the hook at 3672 to 3710 comes back. */
     /* Lindverne's right arm at the crossing came last (#28): out of a run of steps 2 to 7 only that arm was laid on the finished dance, 3184 to 3276, and then those locks swung anew, 3186 to 3330, that the arm moves. */
     /* So this version is made, from the main folder of the repo, or with --data from a worktree; <try> is a short folder in build\try, and <earlier> the folder of the earlier project:
@@ -427,6 +455,7 @@ WISHES(chorus_1_once_more)
      *   5. build\tools\swing.exe --dance <try>\c4\redreaming-angel.made --into <try>\c5 --frames 2896-4437 "Chorus 1"
      *   6. build\tools\clear.exe --dance <try>\c5\redreaming-angel.made --into <try>\c6 --frames 2896-4437 "Chorus 1"
      *   7. build\tools\join.exe --inside --dance <try>\c6\redreaming-angel.made --into <try>\c7 --frames 2896-4437 "Chorus 1"
+     * The calm heads (#28) came after all this, laid on the finished dance: change.exe with these last wishes alone, and then swing.exe, clear.exe and join.exe --inside for 3302-3474 and for 4040-4212. Hips, legs and feet are to the bit as they were.
      * It begins with data\19_build_1_by_the_dancers, where the_dance.c has the three from. Weighed, and cleared of the chest, are only the frames that bring.exe brings, with the one behind them.
      * Not by build\tools\make.exe: it does not know of bring.exe, and leaves clear --chest out where the bodies stay. */
 }

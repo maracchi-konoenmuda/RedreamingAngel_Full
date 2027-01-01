@@ -46,6 +46,10 @@ static __inline void ask_turn(THE_CALL, struct turned how, const struct turn_opt
 #define counter(who_, part_, when_, sway_, ...) \
     ask(BEGINS(SAID("counter", #who_, #part_, #when_) ", " #sway_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, struct body: 0, struct chest: 0, SOME), when_), "counter", FOR_ALL(__VA_ARGS__), TOLD((sway_).swayed))
 
+/* Her head glides over her steps. share_: how much of each bounce of the hips back and neck take up; most_: by how many degrees the chest may tip for it */
+#define glide(who_, part_, when_, share_, most_, ...) \
+    ask(BEGINS(SAID("glide", #who_, #part_, #when_) ", " #share_ ", " #most_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, struct body: 0, SOME), when_), "glide", FOR_ALL(__VA_ARGS__), TOLD(number_told(share_), number_told(most_)))
+
 struct clip { const struct call_word *clip; };
 struct clip_at { const struct call_word *clip_at; };
 #define clip(name_) ((struct clip){ WORDS_OF({ "" name_ }) })    /* one of hers, by how its name ends */

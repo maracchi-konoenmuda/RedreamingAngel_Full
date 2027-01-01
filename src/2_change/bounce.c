@@ -4,7 +4,7 @@
  * Test:   tests/2_change/test_change_bounce.c
  *
  * What was read from a video has lost some of its bounce, and `steady` takes some more, as a bounce of 3 cm is hardly more than a ripple. When she is up and when she is down stays as it was. */
-#include "kinds.h"
+#include "bounced.h"
 #include "bend.h"
 #include "memory.h"
 #include "said_words.h"
@@ -14,8 +14,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { A_BEAT = 11, SEEN_AROUND = 3 * A_BEAT };      /* frames; the middle is that of a bell so wide: a bounce on each beat of 23 frames counts wholly against it, one on every other by two thirds, and a slow way down not at all */
-enum { A_WHILE = 30 };                               /* frames; how high she bounces as a rule is asked of so wide a bell */
 static const double MOST_TIMES = 4, MOST_HOP = 1.2;
 static const double MOST_UP = 0.10;                  /* m off the middle; a bounce is held back more and more until there. A jump is no bounce, and is written by itself */
 
@@ -34,34 +32,11 @@ static bool read_asked(const char *words, struct asked *a)
 
 struct bouncing { double *off, *as_a_rule; };        /* m, of each frame: how far they are to be off their middle, and how far that is where they are highest */
 
-static double *evened(const double *way, int count, int wide)    /* by a bell; beyond the ends it stays as it is there */
-{
-    double *to = room_for(count, sizeof *to);
-    for (int f = 0; f < count; f++) {
-        double sum = 0, all = 0;
-        for (int k = -3 * wide; k <= 3 * wide; k++) { const double counts = exp(-0.5 * k * k / ((double)wide * wide)); all += counts; sum += counts * way[max(0, min(f + k, count - 1))]; }
-        to[f] = sum / all;
-    }
-    return to;
-}
 static struct bouncing bouncing_of(const struct change *c, double times)
 {
-    const int all = c->count + 2 * SEEN_AROUND, hips = c->her->s.is[HIPS];
-    double *high = room_for(all, sizeof *high), *squares = room_for(c->count, sizeof *squares);
-    struct bouncing b = { room_for(c->count, sizeof *b.off) };
-    for (int f = 0; f < all; f++) {
-        struct danced one;
-        const bool is_own = change_frame(c, c->when.all.first + f - SEEN_AROUND, &one);
-        high[f] = danced_is_at(&one, 0, hips).y;
-        if (is_own) danced_free(&one);
-    }
-    double *middle = evened(high, all, A_BEAT);
-    for (int f = 0; f < c->count; f++) { b.off[f] = MOST_UP * tanh((high[f + SEEN_AROUND] - middle[f + SEEN_AROUND]) * times / MOST_UP); squares[f] = b.off[f] * b.off[f]; }
-    b.as_a_rule = evened(squares, c->count, A_WHILE);
-    for (int f = 0; f < c->count; f++) b.as_a_rule[f] = sqrt(2 * b.as_a_rule[f]);    /* of a way to and fro the highest point is so far off, against the middle of its squares */
-    free(high);
-    free(squares);
-    free(middle);
+    struct bouncing b = { hips_off(c) };
+    for (int f = 0; f < c->count; f++) b.off[f] = MOST_UP * tanh(b.off[f] * times / MOST_UP);
+    b.as_a_rule = as_a_rule(b.off, c->count);
     return b;
 }
 
