@@ -93,7 +93,8 @@ WISHES(chorus_1_once_more)
     turn(LINDVERNE, RIGHT_ARM, frames(3208, 3260), about(LEFT, -20), ease(16, 18));
     place(dancers(DRACAENE, LINDVERNE), RIGHT_ARM, frames(3166, 3188), to(FRONT, 0.04), ease(7, 8));
     /* Eldreda's left upper arm lay up to 49 mm deeper in her chest than it gives way (3171 to 3212), and the right one of her and of Lindverne up to 18 mm (3286 to 3296). */
-    place(ELDREDA, LEFT_ARM, frames(3164, 3216), to(FRONT, 0.06), ease(14, 12));
+    /* Only once the fist has left her waist, or the arm sweeps through the hair behind her back. */
+    place(ELDREDA, LEFT_ARM, frames(3178, 3216), to(FRONT, 0.06), ease(14, 12));
     place(dancers(ELDREDA, LINDVERNE), RIGHT_ARM, frames(3278, 3304), to(FRONT, 0.04), ease(8, 9));
     /* Fists that are shut. */
     fingers(dancers(ELDREDA, DRACAENE), HANDS, frames(3285, 3318), FIST37, ease(12, 13));
@@ -163,7 +164,7 @@ WISHES(chorus_1_once_more)
     place(LINDVERNE, RIGHT_LEG, frames(3062, 3106), to(RIGHT, 0.03), ease(10, 10));
     /* The owner, 31 December 2026, on 3647 to 3673: "Eldreda's right leg should be completely raised by this point, like everyone else." At 3672 the knees of the other two were folded to 52 degrees, hers to 71, with the foot 12 cm lower than Dracaene's, */
     /* and it got there only at 3682. So her own way up is done 12 frames earlier, and she holds it up until she lowers it as before: 47 degrees at 3672. */
-    time(ELDREDA, RIGHT_LEG, frames(3640, 3706), seen_in(frames(3681, 3691)), comes_in(frames(3669, 3689)));
+    time(ELDREDA, RIGHT_LEG, frames(3620, 3706), seen_in(frames(3681, 3691)), comes_in(frames(3669, 3689)));
     /* The knees stay soft where hips or legs were moved. */
     /* The owner, 31 December 2026: "particularly knees and elbow joint's movements, felt arcs are linear and straight". By ways.exe 39 of 100 ways of a knee went round the hip by the shortest turn that there is, */
     /* and they bowed by 0.083 of their length above it; in Drop 1 it is 28 of 100, and 0.105. So each way of a knee that is flatter swings out and back about a foot that stays, but only where that bows it, and no further than the bow needs. */
@@ -189,8 +190,16 @@ WISHES(chorus_1_once_more)
     /* All three arms go straight at the audience in the L, and the left one is at the waist, as in bar 33 and in the earlier viewer (3721): Kei's own. Only the fist is shut. */
     fingers(ALL, LEFT_HAND, frames(3668, 3786), WAIST33, ease(24, 22));
     /* The wrists cross again: the same as at 3160 to 3296, 738 frames later. The hand goes over the crown and the horns (3953 to 3974), and before Dracaene's hair ornament (3913 to 3917). */
-    turn(ELDREDA, CHEST, frames(3898, 3946), about(UP, -30), ease(14, 20));
-    turn(ELDREDA, HEAD, frames(3898, 3946), about(UP, 20), ease(14, 20));
+    /* Her raised arm no longer holds the hair down here: at 3902 to 3914 it whirled up into a clump on her back, and one lock stood up like a horn. What throws it is how her body sways before that: it went 15 cm to the left of the picture */
+    /* until 3886 and 14 back again by 3910, so the hair flew out to the one side and then up at the other; and she did not go back while she pointed, as she does in bar 35, so that it swung in against her back. */
+    /* So her hips sway 4.5 cm less far to the left, go 4 cm back until 3898 and come to the front again, so that the hair flies on behind her; and she bounces by 5 cm and not by 9. All of it is gone by 3914. */
+    place(ELDREDA, HIPS, frames(3875, 3903), to(UP, 0.045), ease(14, 14));
+    place(ELDREDA, HIPS, frames(3864, 3908), to(RIGHT, 0.045), ease(20, 20));
+    place(ELDREDA, HIPS, frames(3878, 3914), to(BACK, 0.04), ease(20, 14));
+    place(ELDREDA, HIPS, frames(3887, 3911), to(DOWN, 0.025), ease(12, 12));
+    /* Her chest sets out 12 frames sooner than in bar 35 and turns more softly. */
+    turn(ELDREDA, CHEST, frames(3886, 3946), about(UP, -30), ease(28, 20));
+    turn(ELDREDA, HEAD, frames(3886, 3946), about(UP, 20), ease(28, 20));
     turn(ELDREDA, CHEST, frames(3928, 3964), about(UP, 18), ease(13, 14));
     turn(ELDREDA, HEAD, frames(3928, 3964), about(UP, -14), ease(13, 14));
     turn(ELDREDA, CHEST, frames(3912, 3954), about(FRONT, 12), ease(12, 16));
@@ -209,7 +218,7 @@ WISHES(chorus_1_once_more)
     turn(LINDVERNE, CHEST, frames(3912, 3950), about(FRONT, 7), ease(12, 13));
     turn(LINDVERNE, CHEST, frames(3944, 3978), about(FRONT, -6), ease(13, 14));
     place(DRACAENE, RIGHT_ARM, frames(3904, 3926), to(FRONT, 0.04), ease(7, 8));
-    place(ELDREDA, LEFT_ARM, frames(3902, 3954), to(FRONT, 0.06), ease(14, 12));
+    place(ELDREDA, LEFT_ARM, frames(3916, 3954), to(FRONT, 0.06), ease(14, 12));
     place(dancers(ELDREDA, LINDVERNE), RIGHT_ARM, frames(4016, 4042), to(FRONT, 0.04), ease(8, 9));
     /* The raised fists passed through the hair ornaments for a frame at 3441 and at 4179. */
     place(LINDVERNE, LEFT_ARM, frames(3432, 3451), to(RIGHT, 0.05), ease(8, 8));
