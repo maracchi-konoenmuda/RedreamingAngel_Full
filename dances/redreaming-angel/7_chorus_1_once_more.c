@@ -68,11 +68,15 @@ WISHES(chorus_1_once_more)
     palm(DRACAENE, RIGHT_HAND, frames(2961, 3030), looks(FRONT, DOWN), point(FRONT, UP), by(0.9), ease(12, 12));
     palm(LINDVERNE, RIGHT_HAND, frames(2961, 3030), looks(FRONT), point(UP), by(0.7), ease(12, 12));
     place(DRACAENE, HIPS, frames(2961, 3044), to(UP, 0.04), ease(16, 14));
-    /* The wrists cross as in the earlier viewer (3196 to 3213): that is Kei's own arms. Lindverne's right wrist comes down over her left one and presses it low (3208 to 3214), as the owner asked. */
+    /* The wrists cross as in the earlier viewer (3196 to 3213): that is Kei's own arms. Lindverne's right wrist comes down over her left one and presses it low (3203 to 3206), as the owner asked. */
     turn(LINDVERNE, LEFT_ARM, frames(3186, 3228), about(LEFT, 10), ease(16, 14));
-    through(LINDVERNE, RIGHT_ARM, frames(3184, 3248), table("20_chorus_1/tables/crossing-Lindverne-right.txt"), ease(10, 14));
+    /* The owner, 1 January 2027, of 3215 to 3225: "My instinct was saying that her right arm is… late to react". It was, by 7 frames: the table is as old as the dancers' arms, which set off later, and led hers up to 3248 */
+    /* while the other two had Kei's. So it leads her only through the press, and she goes up and folds the arm behind her head by Kei's, in the same frames as the other two. */
+    through(LINDVERNE, RIGHT_ARM, frames(3184, 3220), table("20_chorus_1/tables/crossing-Lindverne-right.txt"), ease(10, 12));
     /* The table goes, stalls and goes again three times from 3201 to 3216: 14 degrees a frame, 6, 16, 5, 14. The wrist comes down over the left one all the same (#124). */
-    steady(LINDVERNE, RIGHT_ARM, frames(3190, 3222), within(0, 8), ease(8, 8));
+    steady(LINDVERNE, RIGHT_ARM, frames(3190, 3220), within(0, 8), ease(8, 8));
+    /* What is left of the table comes 3 frames sooner, so that she sets out with the others, at 3204. */
+    time(LINDVERNE, RIGHT_ARM, frames(3188, 3222), seen_in(frames(3209, 3209)), comes_in(frames(3206, 3206)));
     /* Kei turns hips and chest together there, by up to 45 degrees; the dancers' hips stay to the front and stand under a chest that leans otherwise. With Kei's chest as it is, Eldreda's back bends by up to 33 degrees, her weight goes up to 9 cm behind the dancer's, */
     /* her head sways, and her long hair is thrown out level by it. So her chest goes some two thirds of the way to how the dancer's faces and leans over these hips: it turns less to the one side and back to the other, leans less aside, and less far back. Her face is turned back by most of that. */
     turn(ELDREDA, CHEST, frames(3160, 3208), about(UP, -30), ease(14, 20));
@@ -89,8 +93,8 @@ WISHES(chorus_1_once_more)
     turn(ELDREDA, RIGHT_ARM, frames(3204, 3248), about(FRONT, -9), ease(14, 14));
     turn(ELDREDA, RIGHT_ARM, frames(3208, 3246), about(LEFT, -8), ease(14, 14));
     turn(DRACAENE, RIGHT_ARM, frames(3200, 3246), about(FRONT, -13), ease(14, 14));
-    turn(LINDVERNE, RIGHT_ARM, frames(3208, 3260), about(FRONT, -27), ease(16, 18));
-    turn(LINDVERNE, RIGHT_ARM, frames(3208, 3260), about(LEFT, -20), ease(16, 18));
+    turn(LINDVERNE, RIGHT_ARM, frames(3200, 3252), about(FRONT, -22), ease(16, 16));
+    turn(LINDVERNE, RIGHT_ARM, frames(3200, 3252), about(LEFT, -15), ease(16, 16));
     place(dancers(DRACAENE, LINDVERNE), RIGHT_ARM, frames(3154, 3176), to(FRONT, 0.04), ease(7, 8));
     /* Eldreda's left upper arm lay up to 49 mm deeper in her chest than it gives way (3171 to 3212), and the right one of her and of Lindverne up to 18 mm (3286 to 3296). */
     /* Only once the fist has left her waist, or the arm sweeps through the hair behind her back. */
@@ -224,10 +228,10 @@ WISHES(chorus_1_once_more)
     place(DRACAENE, RIGHT_ARM, frames(3432, 3451), to(LEFT, 0.05), ease(8, 8));
     place(LINDVERNE, LEFT_ARM, frames(4170, 4189), to(RIGHT, 0.05), ease(8, 8));
     place(DRACAENE, RIGHT_ARM, frames(4170, 4189), to(LEFT, 0.05), ease(8, 8));
-    /* Hands that are on time again still touched a horn or a hair ornament for 2 to 4 frames as they came over the head, Eldreda's at 3219 and 3957, Lindverne's at 3234 and 3955 (and at 3906, above), Dracaene's left at 3440 and 4178: they go by 3 to 4 cm further off (#28). */
+    /* Hands that are on time again still touched a horn or a hair ornament for 2 to 4 frames as they came over the head, Eldreda's at 3219 and 3957, Lindverne's at 3217 and 3955 (and at 3906, above), Dracaene's left at 3440 and 4178: they go by 3 to 4 cm further off (#28). */
     place(ELDREDA, RIGHT_ARM, frames(3209, 3230), to(UP, 0.03), ease(9, 9));
     place(ELDREDA, RIGHT_ARM, frames(3947, 3968), to(UP, 0.03), ease(9, 9));
-    place(LINDVERNE, RIGHT_ARM, frames(3222, 3246), to(UP, 0.03), ease(10, 10));
+    place(LINDVERNE, RIGHT_ARM, frames(3206, 3227), to(LEFT, 0.04), ease(9, 9));
     place(LINDVERNE, RIGHT_ARM, frames(3944, 3965), to(LEFT, 0.04), ease(9, 9));
     place(DRACAENE, LEFT_ARM, frames(3430, 3451), to(RIGHT, 0.04), ease(8, 9));
     place(DRACAENE, LEFT_ARM, frames(4168, 4189), to(RIGHT, 0.04), ease(8, 9));
@@ -409,6 +413,7 @@ WISHES(chorus_1_once_more)
     soft_knees(ALL, LEGS, frames(2961, 4437), 4.5, goes(12));
     /* After these wishes only skirts, bows and stars were swung anew, 2961 to 4437. Then Lindverne's back left lock (Ctr_Wis_BL_Hair_*), 2832 to 3340 and 3790 to 4437, against the thick round arms and with the 52 degrees that 3_build_1.c tells of: */
     /* it lay in her left arm at 2922 to 2960, and again at 3145 and 3882. In between it stays as it was: with 52 degrees the hook at 3672 to 3710 comes back. */
+    /* Lindverne's right arm at the crossing came last (#28): out of a run of steps 2 to 7 only that arm was laid on the finished dance, 3184 to 3276, and then those locks swung anew, 3186 to 3330, that the arm moves. */
     /* So this version is made, from the main folder of the repo, or with --data from a worktree; <try> is a short folder in build\try, and <earlier> the folder of the earlier project:
      *   1. build\tools\bring.exe --dance dances\redreaming-angel --into <try>\c1 --clip Together_ReDreamingAngel --begins 1944 --frames 2961-4436 --chest-in-the-room
      *          --leave "Bip00?,Bip*Pelvis,Bip*Thigh,Bip*Calf,Bip*Foot,Bip*Toe0,Skn*Thigh*,Skn*Calf*,Skn*Knee*,Skn*Foot*,Skn*RouTui,Skn_Star*,Skn*Pelvis*,*_Chest,*_Chest_*,*_Mouth"
