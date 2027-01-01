@@ -216,7 +216,7 @@ WISHES(chorus_1_once_more)
     turn(LINDVERNE, CHEST, frames(3892, 3916), about(FRONT, -5), ease(10, 10));
     turn(LINDVERNE, CHEST, frames(3912, 3950), about(FRONT, 7), ease(12, 13));
     turn(LINDVERNE, CHEST, frames(3944, 3978), about(FRONT, -6), ease(13, 14));
-    place(DRACAENE, RIGHT_ARM, frames(3892, 3914), to(FRONT, 0.04), ease(7, 8));
+    place(dancers(DRACAENE, LINDVERNE), RIGHT_ARM, frames(3892, 3914), to(FRONT, 0.04), ease(7, 8));
     place(ELDREDA, LEFT_ARM, frames(3908, 3954), to(FRONT, 0.06), ease(14, 12));
     place(dancers(ELDREDA, LINDVERNE), RIGHT_ARM, frames(4016, 4042), to(FRONT, 0.04), ease(8, 9));
     /* The raised fists passed through the hair ornaments for a frame at 3441 and at 4179. */
@@ -224,6 +224,13 @@ WISHES(chorus_1_once_more)
     place(DRACAENE, RIGHT_ARM, frames(3432, 3451), to(LEFT, 0.05), ease(8, 8));
     place(LINDVERNE, LEFT_ARM, frames(4170, 4189), to(RIGHT, 0.05), ease(8, 8));
     place(DRACAENE, RIGHT_ARM, frames(4170, 4189), to(LEFT, 0.05), ease(8, 8));
+    /* Hands that are on time again still touched a horn or a hair ornament for 2 to 4 frames as they came over the head, Eldreda's at 3219 and 3957, Lindverne's at 3234 and 3955 (and at 3906, above), Dracaene's left at 3440 and 4178: they go by 3 to 4 cm further off (#28). */
+    place(ELDREDA, RIGHT_ARM, frames(3209, 3230), to(UP, 0.03), ease(9, 9));
+    place(ELDREDA, RIGHT_ARM, frames(3947, 3968), to(UP, 0.03), ease(9, 9));
+    place(LINDVERNE, RIGHT_ARM, frames(3222, 3246), to(UP, 0.03), ease(10, 10));
+    place(LINDVERNE, RIGHT_ARM, frames(3944, 3965), to(LEFT, 0.04), ease(9, 9));
+    place(DRACAENE, LEFT_ARM, frames(3430, 3451), to(RIGHT, 0.04), ease(8, 9));
+    place(DRACAENE, LEFT_ARM, frames(4168, 4189), to(RIGHT, 0.04), ease(8, 9));
     /* As the hands gather from the spread arms to the chest they went up before the face, and hid Eldreda's and Dracaene's for a quarter of a second (3502 to 3518, 4240 to 4256): they gather below the chin. Turned at the shoulder and not placed, as a stretched elbow leaps where a hand is placed (#28). */
     turn(ALL, ARMS, frames(3492, 3528), about(LEFT, 9), ease(13, 13));
     turn(ALL, ARMS, frames(4230, 4266), about(LEFT, 9), ease(13, 13));
