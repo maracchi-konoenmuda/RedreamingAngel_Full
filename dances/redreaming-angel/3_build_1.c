@@ -117,7 +117,6 @@ WISHES(build_1)
     place(DRACAENE, LEFT_ARM, frames(2774, 2802), to(OWN_LEFT, 0.047, DOWN, 0.117, OWN_FRONT, 0.069), ease(14, 13));
     place(DRACAENE, LEFT_ARM, frames(2786, 2814), to(OWN_LEFT, 0.107, DOWN, 0.183, OWN_FRONT, 0.13), ease(14, 13));
     place(DRACAENE, LEFT_ARM, frames(2799, 2829), to(OWN_RIGHT, 0.041, DOWN, 0.187, OWN_FRONT, 0.209), ease(15, 14));
-    place(DRACAENE, LEFT_ARM, frames(2814, 2847), to(OWN_RIGHT, 0.089, DOWN, 0.034, OWN_FRONT, 0.032), ease(15, 16));
     /* Both clear of the skirt, or the left one alone is moved off it when the dance is made. */
     place(DRACAENE, LEFT_ARM, frames(2762, 2844), to(OWN_LEFT, 0.03, UP, 0.03), ease(14, 14));
     place(DRACAENE, RIGHT_ARM, frames(2764, 2788), to(OWN_RIGHT, 0.016, UP, 0.038, OWN_FRONT, 0.029), ease(12, 12));
@@ -362,8 +361,6 @@ WISHES(build_1)
     place(DRACAENE, LEFT_ARM, frames(2792, 2808), to(LEFT, 0.001, DOWN, 0.007, BACK, 0.005), ease(8, 8));
     place(DRACAENE, LEFT_ARM, frames(2800, 2816), to(DOWN, 0.006, BACK, 0.005), ease(8, 8));
     place(DRACAENE, LEFT_ARM, frames(2808, 2824), to(RIGHT, 0.007, DOWN, 0.014, BACK, 0.007), ease(8, 8));
-    place(DRACAENE, LEFT_ARM, frames(2816, 2832), to(RIGHT, 0.019, DOWN, 0.025, BACK, 0.013), ease(8, 8));
-    place(DRACAENE, LEFT_ARM, frames(2824, 2844), to(RIGHT, 0.019, DOWN, 0.031, BACK, 0.005), ease(8, 12));
     place(DRACAENE, RIGHT_ARM, frames(2772, 2792), to(RIGHT, 0.004, DOWN, 0.008, FRONT, 0.004), ease(12, 8));
     place(DRACAENE, RIGHT_ARM, frames(2784, 2800), to(RIGHT, 0.004, DOWN, 0.026, FRONT, 0.018), ease(8, 8));
     place(DRACAENE, RIGHT_ARM, frames(2792, 2808), to(LEFT, 0.025, DOWN, 0.049, FRONT, 0.026), ease(8, 8));
@@ -401,6 +398,10 @@ WISHES(build_1)
     /* done: change     2908-2932  Dracaene   left-arm   place left 0.053 down 0.006 back 0.068 comes 12 goes 12 */
     /* done: change     2920-2944  Dracaene   left-arm   place left 0.084 back 0.044 comes 12 goes 12 */
     /* done: change     2932-2960  Dracaene   left-arm   place left 0.111 up 0.014 back 0.015 comes 12 goes 16 */
+    /* The owner on 1 January 2027, of 2816 to 2837: "her left elbow turned a bit. It should be stretched stable like her right arm before she is ready to get settled for the big upcoming chorus." A line that drew the hand 9 cm */
+    /* towards her, 2814 to 2847, folded the elbow from 166 to 149 degrees and let it open again; that line is gone, and two short ones that worked against it. Now the arm goes round with her as one piece, a little out from the skirt, and the elbow stays at 163 to 167. */
+    /* From 2838 on the table is the arm as it was: there it folds and goes to the waist. */
+    through(DRACAENE, LEFT_ARM, frames(2812, 2846), table("23_left_elbow_in_build_1/tables/Dracaene-left.txt"), ease(2, 2));
     /* As her head goes over to the side Dracaene's right wrist gives, and the tip stays on the cheek. */
     turn(DRACAENE, RIGHT_HAND, frames(2655, 2676), about(PALM, 18), ease(9, 10));
     /* The wrist is bent back over the waist: palm to the body, fingers down. Dracaene's hand goes on behind her back, as far as is seen, the back of it to her. */

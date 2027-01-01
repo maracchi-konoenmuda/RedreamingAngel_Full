@@ -44,7 +44,7 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 - Arms over the head: palms press outwards and up (1163, 1258). In the big heart the upper hands are a roof, palm down (1354 to 1470).
 - A forearm that leads over the head goes up and back beside the ear.
 - To press down: the hand is bent back at the wrist.
-- Walking with low arms, hands pressed down, both arms are the mirror of each other (Dracaene, 2799).
+- Walking with low arms, hands pressed down, both arms are the mirror of each other (Dracaene, 2799). They stay stretched and still, and go round with her as one piece: no elbow bends or turns before she sets out for what comes next (Dracaene, 2816 to 2837).
 - To point: thumb up along with the index finger, as a finger gun.
 - **A finger on the cheek is rock-steady.** Shoulder, elbow, wrist and fingertip are set together for all frames, and the hand goes with the head as one piece. Left and right are each other's mirror, thumbs up, in front of the hair, and the cheek gives way (Build 1, 2577 to 2655). The way there begins in the section before, gathers and arrives softly; it does not snap (2538 to 2576).
 - Each one's arms are read from her own dancer, and one source sets an arm. Corrections piled on each other fight, and the arm trembles.
