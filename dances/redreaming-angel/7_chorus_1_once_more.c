@@ -57,10 +57,15 @@ WISHES(chorus_1_once_more)
     place(ELDREDA, BODY, frames(3124, 3290), to(FRONT, 0.08), ease(20, 30));
     place(LINDVERNE, RIGHT_LEG, frames(3128, 3226), to(LEFT, 0.12), ease(15, 14));
     place(LINDVERNE, HIPS, frames(3130, 3226), to(LEFT, 0.05), ease(16, 14));
-    /* From 2952 on Lindverne's arm keeps its direction through the L and does not swing to her left (the owner, 31 December 2026); it goes over into Kei's arm by 2992, which is stretched straight at the audience. */
-    place(LINDVERNE, RIGHT_ARM, frames(2952, 2992), to(LEFT, 0.14), ease(9, 30));
-    /* Eldreda's arm is down by 2968 and stays there; it does not sink through the hold (the owner, 31 December 2026). From 2998 on it is Kei's. */
-    turn(ELDREDA, RIGHT_ARM, frames(2953, 2998), about(LEFT, 14), ease(15, 30));
+    /* The L goes straight at the audience at once. The owner, 31 December 2026: "Look how nicely Dracaena was able to position her right arm directly towards the camera/viewer, while Lindy and Eldreda takes time to shift from a wrong angle to the correct one", */
+    /* and: "Lindy's right arm should be similar to Eldreda, before the left leg even begins to hop, her right arm should be already raised down". Dracaene's arm is there at 2957: 7 degrees to the right of the picture and 6 up, and ends 5 to the right. */
+    /* Eldreda's was 20 degrees to the left at 2963 and there at 2987; Lindverne's 11 to the left, hung 20 degrees up from 2957 to 2969, and sank only while she hopped (off the floor from 2967). */
+    /* Now Lindverne's is there at 2957 and Eldreda's at 2963, within 5 degrees of Dracaene's from then on. Turned at the shoulder, so the elbow stays as it is. The numbers were fitted to Dracaene's arm, frame by frame. */
+    turn(LINDVERNE, RIGHT_ARM, frames(2928, 2961), about(UP, -19), ease(20, 11));
+    turn(LINDVERNE, RIGHT_ARM, frames(2945, 2988), about(LEFT, 18), ease(18, 24));
+    /* Eldreda holds the raised arm up to 2942, as she did, and only then lowers it. */
+    turn(ELDREDA, RIGHT_ARM, frames(2937, 2989), about(UP, -28), ease(25, 24));
+    turn(ELDREDA, RIGHT_ARM, frames(2934, 2985), about(LEFT, 20), ease(28, 23));
     /* The palm of the L looks at the audience, and Dracaene stands tall in it. Dracaene's palm is tipped 31 to 48 degrees down by the facing maps (2964 to 3012), and by the hand model 50; it looked 10 degrees up. */
     palm(DRACAENE, RIGHT_HAND, frames(2961, 3052), looks(FRONT, DOWN), point(FRONT, UP), by(0.9), ease(12, 12));
     palm(LINDVERNE, RIGHT_HAND, frames(2961, 3052), looks(FRONT), point(UP), by(0.7), ease(12, 12));
@@ -147,6 +152,18 @@ WISHES(chorus_1_once_more)
     roll(ELDREDA, LEFT_FOOT, frames(4122, 4160), over(TOES_IN, 12), ease(13, 12));
     /* Dracaene's right shoe at 4366 to 4376: 39 to 33 degrees to the right by the maps, 16 in ours, 10 by the marks. */
     roll(DRACAENE, RIGHT_FOOT, frames(4348, 4410), over(TOES_IN, 20), ease(16, 24));
+    /* The right leg kicks as Dracaene's. The owner, 31 December 2026: "I feel like Lindy's right leg ain't extending properly. Pay attention, learn from Dracaena's right leg kicks, it's complete with good extension and recovery. */
+    /* Lindy's movement is like incomplete; same for Eldreda." Dracaene's knee opens to 165, 168, 162 and 170 degrees (3052, 3074, 3097, 3120) and folds to 87, 86 and 85 in between. Lindverne's opened to 162, 137, 143 and 121 and folded to 103, 100 and 111; */
+    /* Eldreda's to 159, 151, 149 and 140, and 92, 96 and 107. So from the top of the first kick on both take Dracaene's leg, and as their hips lie otherwise over the foot the foot goes further out, or the knee would stay bent. */
+    /* Now Lindverne's opens to 163, 155 and 167 and folds to 69, 84 and 73, Eldreda's to 161, 170 and 167, and 78, 83 and 75. */
+    take(dancers(ELDREDA, LINDVERNE), RIGHT_LEG, frames(3044, 3146), done_by(DRACAENE), ease(16, 14));
+    place(ELDREDA, RIGHT_LEG, frames(3048, 3148), to(RIGHT, 0.08, FRONT, 0.08, DOWN, 0.01), ease(18, 18));
+    place(ELDREDA, RIGHT_LEG, frames(3086, 3134), to(RIGHT, 0.07), ease(18, 18));
+    place(LINDVERNE, RIGHT_LEG, frames(3052, 3144), to(RIGHT, 0.02, DOWN, 0.04), ease(14, 16));
+    place(LINDVERNE, RIGHT_LEG, frames(3062, 3106), to(RIGHT, 0.03), ease(10, 10));
+    /* The owner, 31 December 2026, on 3647 to 3673: "Eldreda's right leg should be completely raised by this point, like everyone else." At 3672 the knees of the other two were folded to 52 degrees, hers to 71, with the foot 12 cm lower than Dracaene's, */
+    /* and it got there only at 3682. So her own way up is done 12 frames earlier, and she holds it up until she lowers it as before: 47 degrees at 3672. */
+    time(ELDREDA, RIGHT_LEG, frames(3640, 3706), seen_in(frames(3681, 3691)), comes_in(frames(3669, 3689)));
     /* The knees stay soft where hips or legs were moved. */
     /* The owner, 31 December 2026: "particularly knees and elbow joint's movements, felt arcs are linear and straight". By ways.exe 39 of 100 ways of a knee went round the hip by the shortest turn that there is, */
     /* and they bowed by 0.083 of their length above it; in Drop 1 it is 28 of 100, and 0.105. So each way of a knee that is flatter swings out and back about a foot that stays, but only where that bows it, and no further than the bow needs. */
