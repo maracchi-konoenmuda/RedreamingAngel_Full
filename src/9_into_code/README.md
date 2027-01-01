@@ -127,6 +127,7 @@ Each begins with who, which part and when. Then comes what its kind is told, and
 | `life` | `life MC_Idle_Loop 80 elbows 3` | `clip_at("MC_Idle_Loop", 80), elbows(3)`; `clip("MC_Idle_Loop")` for frame 0 |
 | `bounce` | `bounce 2 hop 0.9` | `2, hop(0.9)` |
 | `soft-knees` | `soft-knees 4.5` | `soft_knees(...)`: `4.5` |
+| `sure-feet` | `sure-feet 0.015` | `sure_feet(...)`: `0.015` |
 | `counter` | `counter hips 1.4 tilt 0.3 turn 1.6 lean -3` | `sway(HIPS_TILT, 1.4, TILT, 0.3, CHEST_TURNS, 1.6, LEAN, -3)` |
 | `drag` | `drag 10` | `10` |
 | `soft-hands` | `soft-hands 11` | `soft_hands(...)`: `11` |

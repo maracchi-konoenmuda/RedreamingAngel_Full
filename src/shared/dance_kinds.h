@@ -208,6 +208,8 @@ static __inline void ask_steady(THE_CALL, struct within how, const struct steady
 
 #define soft_knees(who_, part_, when_, degrees_, ...) \
     ask(BEGINS(SAID("soft_knees", #who_, #part_, #when_) ", " #degrees_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, A_LEG), when_), "soft-knees", FOR_ALL(__VA_ARGS__), TOLD(number_told(degrees_)))
+#define sure_feet(who_, part_, when_, metres_, ...) \
+    ask(BEGINS(SAID("sure_feet", #who_, #part_, #when_) ", " #metres_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, A_LEG), when_), "sure-feet", FOR_ALL(__VA_ARGS__), TOLD(number_told(metres_)))
 
 /* ---- Feet ---- */
 
