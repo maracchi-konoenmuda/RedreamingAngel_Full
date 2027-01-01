@@ -13,6 +13,16 @@ WISHES(chorus_1_once_more)
     /* ---- Chorus 1, bars 33 to 36 once more, by the depth and facing maps (#28), with the nod before them, frames 2896 to 3349 ---- */
     /* After the owner's looks, 31 December 2026: before the chorus they nod in full, on one beat: down at 2915, up past the center at 2928, settled at 2938. */
     /* Lindverne's tilt keeps her horn clear of her raised wrist, and Eldreda's chest goes along so that her horns stay below hers. */
+    /* When the arms do what, before all other wishes on them: these name the frames in which it is seen. Hips, legs, chest, head and faces keep their time. The owner, 31 December 2026: "the music is not off beat, general dance is not off beat, */
+    /* just some movements were offbeat"; on 3030 to 3053: "Starting at bar 33 beat 4, all three should have their hands ready, get ready in position, then do the next set of movements", and on 3013 to 3122: "quick, and doesn't fit (was too fast)". */
+    /* So they leave the L at 3030 and not at 3014, have their hands before the chest by 3053, and the four circles have all of bar 34, one to a beat, a little slower than Kei's own. The same a second time, in bars 41 and 42, 738 frames later. */
+    /* They are taken and not stretched by time, which would change the pace on the way: the hand is at its innermost at 3053, 3075, 3097, 3120 and 3141. */
+    take(ALL, ARMS, frames(3000, 3152), done_in(frames(2988, 3128)), ease(12, 10));
+    take(ALL, ARMS, frames(3738, 3890), done_in(frames(3726, 3866)), ease(12, 10));
+    /* The arm sets out to point at bar 35 beat 1 (3145) and, as the owner said on 3871, "at bar 43 beat 1, not now" (3884): it is Kei's arm, 23 frames later, at Kei's pace. It points up to 3162 and then goes straight over into the way down, */
+    /* on which the arms are back in Kei's time at 3190 and 3928. So the beat is taken out of the end of the pointing, where the hand swung back to her shoulder before it came down, and nothing has to hurry after it. */
+    take(ALL, ARMS, frames(3132, 3192), done_in(frames(3109, 3169)), ease(10, 30));
+    take(ALL, ARMS, frames(3870, 3930), done_in(frames(3847, 3907)), ease(10, 30));
     /* How the arms are spaced, before any wish on an arm, so that all of those below keep the last word. The owner, 31 December 2026: "particularly knees and elbow joint's movements, felt arcs are linear and straight. */
     /* Mostly at the initial 25% of the chorus. Use my tame and tsume terms in glossary carefully. Let the matrix work its way out." By ways.exe 17 of 100 ways of a wrist in the first quarter went at all but one speed, and in Drop 1 it is 4; */
     /* the fastest speed was 1.46 times the mean one there and is 1.56 in Drop 1, and 8 of 100 ways of an elbow had a tame, where Drop 1 has 27. So each way that is slower at its fastest than 1.45 times its mean speed gets a tsume of */
@@ -42,7 +52,7 @@ WISHES(chorus_1_once_more)
     /* Dracaene looks at the audience past her L, as her dancer does, and does not turn away. */
     look(DRACAENE, HEAD, frames(2936, 3046), AUDIENCE, face_beside(UP, 3), ease(14, 16));
     turn(DRACAENE, HEAD, frames(2942, 2976), about(UP, 16), ease(15, 16));
-    fingers(ALL, RIGHT_HAND, frames(2940, 3038), ELL, ease(10, 12));
+    fingers(ALL, RIGHT_HAND, frames(2940, 3054), ELL, ease(10, 12));
     /* Places and stance. */
     place(ELDREDA, BODY, frames(3124, 3290), to(FRONT, 0.08), ease(20, 30));
     place(LINDVERNE, RIGHT_LEG, frames(3128, 3226), to(LEFT, 0.12), ease(15, 14));
@@ -52,10 +62,8 @@ WISHES(chorus_1_once_more)
     /* Eldreda's arm is down by 2968 and stays there; it does not sink through the hold (the owner, 31 December 2026). From 2998 on it is Kei's. */
     turn(ELDREDA, RIGHT_ARM, frames(2953, 2998), about(LEFT, 14), ease(15, 30));
     /* The palm of the L looks at the audience, and Dracaene stands tall in it. Dracaene's palm is tipped 31 to 48 degrees down by the facing maps (2964 to 3012), and by the hand model 50; it looked 10 degrees up. */
-    palm(DRACAENE, RIGHT_HAND, frames(2961, 3036), looks(FRONT, DOWN), point(FRONT, UP), by(0.9), ease(12, 12));
-    palm(LINDVERNE, RIGHT_HAND, frames(2961, 3036), looks(FRONT), point(UP), by(0.7), ease(12, 12));
-    /* Kei leaves the L at 3014, the dancers at 3030, and the owner wants it held up to 3036: so both arms stay in it 15 frames longer, and have caught up with Kei at 3086. */
-    time(ALL, ARMS, frames(2970, 3086), seen_in(frames(2990, 3012)), comes_in(frames(2990, 3027)));
+    palm(DRACAENE, RIGHT_HAND, frames(2961, 3052), looks(FRONT, DOWN), point(FRONT, UP), by(0.9), ease(12, 12));
+    palm(LINDVERNE, RIGHT_HAND, frames(2961, 3052), looks(FRONT), point(UP), by(0.7), ease(12, 12));
     place(DRACAENE, HIPS, frames(2961, 3044), to(UP, 0.04), ease(16, 14));
     /* The wrists cross as in the earlier viewer (3196 to 3213): that is Kei's own arms. Lindverne's right wrist comes down over her left one and presses it low (3208 to 3214), as the owner asked. */
     turn(LINDVERNE, LEFT_ARM, frames(3186, 3228), about(LEFT, 10), ease(16, 14));
@@ -72,13 +80,13 @@ WISHES(chorus_1_once_more)
     turn(ELDREDA, HEAD, frames(3210, 3252), about(FRONT, 5), ease(14, 16));
     turn(ELDREDA, CHEST, frames(3194, 3248), about(LEFT, 9), ease(14, 16));
     turn(ELDREDA, HEAD, frames(3194, 3248), about(LEFT, -7), ease(14, 16));
-    /* The arm that goes over the head passed through crown, horns and hair ornaments at 3216 to 3239, by up to 3 cm: it goes over them, a little further out and, for Eldreda and Lindverne, a little further back. At 3154 to 3158 Dracaene's and Lindverne's hands pass before hair ornament and horn. */
+    /* The arm that goes over the head passed through crown, horns and hair ornaments at 3216 to 3239, by up to 3 cm: it goes over them, a little further out and, for Eldreda and Lindverne, a little further back. At 3174 to 3178 Dracaene's and Lindverne's hands pass before hair ornament and horn. */
     turn(ELDREDA, RIGHT_ARM, frames(3204, 3248), about(FRONT, -9), ease(14, 14));
     turn(ELDREDA, RIGHT_ARM, frames(3208, 3246), about(LEFT, -8), ease(14, 14));
     turn(DRACAENE, RIGHT_ARM, frames(3200, 3246), about(FRONT, -13), ease(14, 14));
     turn(LINDVERNE, RIGHT_ARM, frames(3208, 3260), about(FRONT, -27), ease(16, 18));
     turn(LINDVERNE, RIGHT_ARM, frames(3208, 3260), about(LEFT, -20), ease(16, 18));
-    place(dancers(DRACAENE, LINDVERNE), RIGHT_ARM, frames(3146, 3168), to(FRONT, 0.04), ease(7, 8));
+    place(dancers(DRACAENE, LINDVERNE), RIGHT_ARM, frames(3166, 3188), to(FRONT, 0.04), ease(7, 8));
     /* Eldreda's left upper arm lay up to 49 mm deeper in her chest than it gives way (3171 to 3212), and the right one of her and of Lindverne up to 18 mm (3286 to 3296). */
     place(ELDREDA, LEFT_ARM, frames(3164, 3216), to(FRONT, 0.06), ease(14, 12));
     place(dancers(ELDREDA, LINDVERNE), RIGHT_ARM, frames(3278, 3304), to(FRONT, 0.04), ease(8, 9));
@@ -151,7 +159,7 @@ WISHES(chorus_1_once_more)
     through(ELDREDA, LEFT_ARM, frames(2922, 2992), table("20_chorus_1/tables/waist-Eldreda-1.txt"), ease(4, 30));
     through(LINDVERNE, LEFT_ARM, frames(2918, 2992), table("20_chorus_1/tables/waist-Lindverne-1.txt"), ease(4, 30));
     fingers(ALL, LEFT_HAND, frames(2926, 3040), WAIST33, ease(26, 22));
-    fingers(ALL, LEFT_HAND, frames(3108, 3168), WAIST33, ease(28, 20));
+    fingers(ALL, LEFT_HAND, frames(3131, 3182), WAIST33, ease(28, 20));
     /* ---- end of bars 33 to 36 once more ---- */
     /* ---- Chorus 1, bars 37 to 40 once more (#28), frames 3330 to 3698 ---- */
     /* Dracaene's finger gun: beside the temple with the finger out to the side (3661, the owner). Kei's arm goes there by itself, a little too low. */
@@ -162,8 +170,8 @@ WISHES(chorus_1_once_more)
 
     /* ---- Chorus 1, bars 41 to 44 once more (#28), frames 3699 to 4067: the L, as in bar 33 ---- */
     /* All three arms go straight at the audience in the L, and the left one is at the waist, as in bar 33 and in the earlier viewer (3721): Kei's own. Only the fist is shut. */
-    fingers(ALL, LEFT_HAND, frames(3668, 3770), WAIST33, ease(24, 22));
-    /* The wrists cross again: the same as at 3160 to 3296, 738 frames later. The hand goes over the crown and the horns (3953 to 3974), and before Dracaene's hair ornament (3893 to 3897). */
+    fingers(ALL, LEFT_HAND, frames(3668, 3786), WAIST33, ease(24, 22));
+    /* The wrists cross again: the same as at 3160 to 3296, 738 frames later. The hand goes over the crown and the horns (3953 to 3974), and before Dracaene's hair ornament (3913 to 3917). */
     turn(ELDREDA, CHEST, frames(3898, 3946), about(UP, -30), ease(14, 20));
     turn(ELDREDA, HEAD, frames(3898, 3946), about(UP, 20), ease(14, 20));
     turn(ELDREDA, CHEST, frames(3928, 3964), about(UP, 18), ease(13, 14));
@@ -183,7 +191,7 @@ WISHES(chorus_1_once_more)
     turn(LINDVERNE, CHEST, frames(3892, 3916), about(FRONT, -5), ease(10, 10));
     turn(LINDVERNE, CHEST, frames(3912, 3950), about(FRONT, 7), ease(12, 13));
     turn(LINDVERNE, CHEST, frames(3944, 3978), about(FRONT, -6), ease(13, 14));
-    place(DRACAENE, RIGHT_ARM, frames(3884, 3906), to(FRONT, 0.04), ease(7, 8));
+    place(DRACAENE, RIGHT_ARM, frames(3904, 3926), to(FRONT, 0.04), ease(7, 8));
     place(ELDREDA, LEFT_ARM, frames(3902, 3954), to(FRONT, 0.06), ease(14, 12));
     place(dancers(ELDREDA, LINDVERNE), RIGHT_ARM, frames(4016, 4042), to(FRONT, 0.04), ease(8, 9));
     /* The raised fists passed through the hair ornaments for a frame at 3441 and at 4179. */
