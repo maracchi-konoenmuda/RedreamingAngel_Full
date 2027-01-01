@@ -402,6 +402,9 @@ WISHES(build_1)
     /* towards her, 2814 to 2847, folded the elbow from 166 to 149 degrees and let it open again; that line is gone, and two short ones that worked against it. Now the arm goes round with her as one piece, a little out from the skirt, and the elbow stays at 163 to 167. */
     /* From 2838 on the table is the arm as it was: there it folds and goes to the waist. */
     through(DRACAENE, LEFT_ARM, frames(2812, 2846), table("23_left_elbow_in_build_1/tables/Dracaene-left.txt"), ease(2, 2));
+    /* The owner wants the same of Lindverne's left arm. No line here folded it: her own dancer's left arm is hidden from 2823 to 2844, and there the body estimate guessed a bend, to 145 degrees at 2830. Before and after, it is seen */
+    /* stretched and low. Now it goes round with her as one piece, a little out from the skirt, the elbow at 165 and more, and from 2844 on the table is the arm as it was. */
+    through(LINDVERNE, LEFT_ARM, frames(2815, 2846), table("23_left_elbow_in_build_1/tables/Lindverne-left.txt"), ease(2, 2));
     /* As her head goes over to the side Dracaene's right wrist gives, and the tip stays on the cheek. */
     turn(DRACAENE, RIGHT_HAND, frames(2655, 2676), about(PALM, 18), ease(9, 10));
     /* The wrist is bent back over the waist: palm to the body, fingers down. Dracaene's hand goes on behind her back, as far as is seen, the back of it to her. */

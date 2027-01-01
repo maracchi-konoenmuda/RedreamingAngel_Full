@@ -197,6 +197,7 @@ THE_WHOLE_DANCE
      * say of these places apart from the rest. */
     owner_asked(LINDVERNE, RIGHT_ARM, frames(2952, 3044), "straight, and keeps its direction through the L");
     owner_asked(DRACAENE, LEFT_ARM, frames(2816, 2837), "stretched stable like her right arm");
+    owner_asked(LINDVERNE, LEFT_ARM, frames(2817, 2840), "stretched and still, the same as Dracaene's");
     owner_asked(ALL, LEFT_ARM, frames(2868, 2925), "make all three do the fist on the waist");
     owner_asked(ALL, LEFT_ARM, frames(2926, 3048), "a fist on the side of the waist, as in the earlier viewer");
     owner_asked(ALL, ARMS, frames(3174, 3234), "wrists cross as in the earlier viewer");
