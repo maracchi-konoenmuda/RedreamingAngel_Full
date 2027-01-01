@@ -5,7 +5,7 @@
 #include "set_arm.h"
 
 static const double ELBOW_GOES_OVER = 0.015;                 /* m; nearer than that to the line from shoulder to hand an elbow goes out less, or it would leap from one side of it to the other */
-static const double REACHES = 0.98;                          /* of 1; an arm is not stretched further than that, or its elbow would snap straight */
+static const double ROOM_TAKEN = 0.5;                        /* of what an arm is short of straight: so much of that it may be stretched further at the most, or its elbow would snap straight. An arm at 96 % of its length comes to 98 */
 
 /* The line from the shoulder to the hand, so that turned about it the elbow goes away from her middle. */
 struct vec outwards(const struct shots *s, const struct pose *pose, int side)
@@ -21,11 +21,19 @@ static void put_turn(struct pose *pose, int bone, struct quat q)
 }
 static double about_itself(struct quat q) { return 2 * atan2(q.x, q.w); }    /* rad; the bones of an arm lie along x */
 
+/* How far a hand comes from the shoulder that was was away and is to be far: nearly all of it where the arm is bent well, and less and less the straighter that is. There is no hard end to it:
+ * with one an elbow stood still for a frame while the dance passed that, and let go in the next. */
+static double within_reach(double whole, double was, double far)
+{
+    const double room = (whole - was) * ROOM_TAKEN;
+    return far <= was || room <= 0 ? fmin(far, was) : was + room * (1 - exp(-(far - was) / room));
+}
+
 /* By how much an elbow bends otherwise, rad about its z, so that the hand is so far from the shoulder. elbow: from the shoulder, and hand: from the elbow, both as the upper arm sees them. */
 static double bends_to(struct vec elbow, struct vec hand, double far)
 {
     double whole = long_is(elbow) + long_is(hand), along = elbow.x * hand.x + elbow.y * hand.y, aside = elbow.y * hand.x - elbow.x * hand.y;
-    far = fmin(far, fmax(REACHES * whole, long_is(plus(elbow, hand))));
+    far = within_reach(whole, long_is(plus(elbow, hand)), far);
     double off = acos(limit(((far * far - inner(elbow, elbow) - inner(hand, hand)) / 2 - elbow.z * hand.z) / fmax(hypot(along, aside), 1e-9), -1, 1)), to = atan2(aside, along);
     double one = same_round(to + off), other = same_round(to - off);
     return fabs(one) < fabs(other) ? one : other;            /* the elbow never folds over to its other side */
