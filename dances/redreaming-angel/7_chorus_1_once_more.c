@@ -71,6 +71,8 @@ WISHES(chorus_1_once_more)
     /* The wrists cross as in the earlier viewer (3196 to 3213): that is Kei's own arms. Lindverne's right wrist comes down over her left one and presses it low (3208 to 3214), as the owner asked. */
     turn(LINDVERNE, LEFT_ARM, frames(3186, 3228), about(LEFT, 10), ease(16, 14));
     through(LINDVERNE, RIGHT_ARM, frames(3184, 3248), table("20_chorus_1/tables/crossing-Lindverne-right.txt"), ease(10, 14));
+    /* The table goes, stalls and goes again three times from 3201 to 3216: 14 degrees a frame, 6, 16, 5, 14. The wrist comes down over the left one all the same (#124). */
+    steady(LINDVERNE, RIGHT_ARM, frames(3190, 3222), within(0, 8), ease(8, 8));
     /* Kei turns hips and chest together there, by up to 45 degrees; the dancers' hips stay to the front and stand under a chest that leans otherwise. With Kei's chest as it is, Eldreda's back bends by up to 33 degrees, her weight goes up to 9 cm behind the dancer's, */
     /* her head sways, and her long hair is thrown out level by it. So her chest goes some two thirds of the way to how the dancer's faces and leans over these hips: it turns less to the one side and back to the other, leans less aside, and less far back. Her face is turned back by most of that. */
     turn(ELDREDA, CHEST, frames(3160, 3208), about(UP, -30), ease(14, 20));
@@ -168,6 +170,8 @@ WISHES(chorus_1_once_more)
     /* and they bowed by 0.083 of their length above it; in Drop 1 it is 28 of 100, and 0.105. So each way of a knee that is flatter swings out and back about a foot that stays, but only where that bows it, and no further than the bow needs. */
     /* By 0.05 the knees bow by 0.088 above the shortest turn. When a knee was still swung as far as the leg goes it was 0.102, and at 0.1 more than Drop 1's do. */
     round_knees(ALL, LEGS, frames(2961, 4437), 0.05);
+    /* Dracaene's left ankle ticks by 6 to 8 degrees for a frame each time the sole leaves the floor or lands (3674, 3699, 3711, 3725, 3736, 3761): the body estimate has it so (#124). */
+    steady(DRACAENE, LEFT_LEG, frames(3660, 3780), within(0, 5), ease(8, 8));
     soft_knees(ALL, LEGS, frames(2961, 4437), 4.5, goes(12));
     /* The left fist rests on the side of the waist, the elbow out and back, as in the earlier viewer: in the L, and while the right arm points up. The arm is Kei's own there; the tables lead to it from before the section. */
     /* Here stood the shapes WAIST33: they are in names.h. */
@@ -229,6 +233,19 @@ WISHES(chorus_1_once_more)
     /* but an elbow is moved by no more than 1.5 times what the bow needs and 6 cm, never nearer to her spine or further behind her, and not at all where that would hardly bow its way: elbows that were swung as far as the arm goes flapped, */
     /* and went into hair and under the face. So only one way of ten is bowed now, by up to 3 cm, and the elbows bow by 0.020 above the shortest turn. */
     round_elbows(ALL, ARMS, frames(2961, 4437), 0.09);
+    /* In Kei's arms a frame is missing at 3505 and 4243: an elbow goes 3 degrees, 14, and 3 again (#124). */
+    steady(ALL, ARMS, frames(3492, 3522), within(0, 5), ease(6, 8));
+    steady(ALL, ARMS, frames(4230, 4260), within(0, 5), ease(6, 8));
+    /* With both arms spread, palms up, Kei's hands are twisted on their forearms by 116 to 130 degrees, and a wrist goes to some 90; in Drop 1 none goes past that (#124). So they are held there, and the palms look up and a little to the audience. */
+    bend(ALL, HANDS, frames(3446, 3538), wrist(OUT, 90), ease(12, 14));
+    bend(ALL, HANDS, frames(4184, 4276), wrist(OUT, 90), ease(12, 14));
+    /* No wrist flops over and no finger snaps (#124). The owner, 31 December 2026, on the bare bones: "Already I observed unstable bones." Kei's wrists go round by 130 degrees in 8 frames, by up to 29 in one (left at 3159 to 3166, */
+    /* right at 3204 to 3213, both again 738 frames later), and hands go from fist to open in 3 to 4; in Drop 1 no wrist turns by more than 11 a frame, and a hand takes 8 to 10 frames. So what is faster takes longer, by the same way. */
+    /* But where the right hand folds down behind the head it keeps its time (3224 to 3246, 3962 to 3984): three fresh reviewers saw its fingers in hair, crown and horns when it folded later. */
+    soft_hands(ALL, LEFT_HAND, frames(2961, 4437), 11, ease(8, 8));
+    soft_hands(ALL, RIGHT_HAND, frames(2961, 3230), 11, ease(8, 8));
+    soft_hands(ALL, RIGHT_HAND, frames(3240, 3968), 11, ease(8, 8));
+    soft_hands(ALL, RIGHT_HAND, frames(3978, 4437), 11, ease(8, 8));
     /* So this version is made, from the main folder of the repo, or with --data from a worktree; <try> is a short folder in build\try, and <earlier> the folder of the earlier project:
      *   1. build\tools\bring.exe --dance dances\redreaming-angel --into <try>\c1 --clip Together_ReDreamingAngel --begins 1944 --frames 2961-4436 --chest-in-the-room
      *          --leave "Bip00?,Bip*Pelvis,Bip*Thigh,Bip*Calf,Bip*Foot,Bip*Toe0,Skn*Thigh*,Skn*Calf*,Skn*Knee*,Skn*Foot*,Skn*RouTui,Skn_Star*,Skn*Pelvis*,*_Chest,*_Chest_*,*_Mouth"
