@@ -224,6 +224,9 @@ WISHES(chorus_1_once_more)
     place(DRACAENE, RIGHT_ARM, frames(3432, 3451), to(LEFT, 0.05), ease(8, 8));
     place(LINDVERNE, LEFT_ARM, frames(4170, 4189), to(RIGHT, 0.05), ease(8, 8));
     place(DRACAENE, RIGHT_ARM, frames(4170, 4189), to(LEFT, 0.05), ease(8, 8));
+    /* As the hands gather from the spread arms to the chest they went up before the face, and hid Eldreda's and Dracaene's for a quarter of a second (3502 to 3518, 4240 to 4256): they gather below the chin. Turned at the shoulder and not placed, as a stretched elbow leaps where a hand is placed (#28). */
+    turn(ALL, ARMS, frames(3492, 3528), about(LEFT, 9), ease(13, 13));
+    turn(ALL, ARMS, frames(4230, 4266), about(LEFT, 9), ease(13, 13));
     /* Kei leans back where Dracaene's hips are taken back over her feet, and she would fall: her chest comes a little to the front. */
     turn(DRACAENE, CHEST, frames(3376, 3424), about(LEFT, 6), ease(16, 16));
     turn(DRACAENE, HEAD, frames(3376, 3424), about(LEFT, -5), ease(16, 16));
