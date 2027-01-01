@@ -299,6 +299,15 @@ WISHES(chorus_1_once_more)
     time(DRACAENE, RIGHT_LEG, frames(4190, 4216), seen_in(frames(4202, 4202)), comes_in(frames(4206, 4206)));
     time(DRACAENE, LEFT_LEG, frames(4214, 4238), seen_in(frames(4225, 4225)), comes_in(frames(4228, 4228)));
     time(DRACAENE, LEFT_LEG, frames(4278, 4300), seen_in(frames(4286, 4286)), comes_in(frames(4288, 4288)));
+    /* No shoe stands in the other. Dracaene's right foot landed at 3617 with its toes in her left heel, and crept further in at 3633 to 3637, 3.8 cm deep. Now it lands beside the heel, 2 to 5 cm further left, and stays there until it lifts at 3646. */
+    place(DRACAENE, RIGHT_LEG, frames(3604, 3658), to(LEFT, 0.027, BACK, 0.005), ease(13, 9));
+    place(DRACAENE, RIGHT_LEG, frames(3624, 3658), to(LEFT, 0.026, BACK, 0.008), ease(18, 9));
+    /* Her right foot slid 4 cm aside at 3218 to 3222. It makes a small step of it, 2 cm high. */
+    place(DRACAENE, RIGHT_LEG, frames(3212, 3229), to(UP, 0.0225), ease(8, 8));
+    /* Eldreda's toe caps met for one frame as her feet change in the air, at 3413, 4082 and 4151. */
+    place(ELDREDA, RIGHT_LEG, frames(3402, 3422), to(LEFT, 0.027, FRONT, 0.005), ease(10, 9));
+    place(ELDREDA, RIGHT_LEG, frames(4071, 4093), to(LEFT, 0.02), ease(10, 10));
+    place(ELDREDA, RIGHT_LEG, frames(4140, 4162), to(LEFT, 0.02), ease(10, 10));
     /* Then every foot either stands, on one spot with its sole flat on the floor, or is in the air and goes there in one even arc. Standing feet crept by up to 1.1 cm, hovered in 145 frames and were in the floor in 74. */
     /* Where a leg is too short to stand flat the heel comes up, by 12 degrees at most, and the hips stay. */
     sure_feet(ALL, LEGS, frames(2961, 4437), 0.015, ease(12, 20));
