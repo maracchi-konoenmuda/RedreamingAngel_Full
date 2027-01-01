@@ -410,7 +410,7 @@ WISHES(build_1)
     place(ELDREDA, RIGHT_LEG, frames(2768, 2788), to(DOWN, 0.035), ease(8, 8));
     /* Lindverne's left hand hung beside the waist from 2866 to 2925, 16 to 21 degrees further towards the little finger than a wrist goes: that palm, fingers down, over a skirt that keeps the hand away from her. */
     /* Now the fist that Chorus 1 puts on the side of her waist comes there with the arm's own way in, finger after finger, and rests until Chorus 1 has it. Her locks at that arm (Ctr_Wis_BL_Hair_*) were swung anew for it, 2832 to 2960. */
-    /* For that swing alone her round arms were as thick as the drawn sleeve and cuff with half a lock: upper arm 0.055 to 0.065, forearm 0.065, hand 0.06, fingers 0.045; and BL_Hair_10 and 11 might turn 52 degrees and not 20, or they could not get out of the arm's way. From 2916 on they go back to where Chorus 1 has them. */
+    /* For that swing alone her round arms were as thick as the drawn sleeve and cuff with half a lock: upper arm 0.055 to 0.065, forearm 0.065, hand 0.06, fingers 0.045; and BL_Hair_10 and 11 might turn 52 degrees and not 20, or they could not get out of the arm's way. They go on like that into Chorus 1 (7_chorus_1_once_more.c). */
     /* done: change     2848-2952  Lindverne  left-arm   through 20_chorus_1/tables/waist-early-Lindverne.txt comes 4 goes 4 */
     /* done: change     2846-2960  Lindverne  left-hand  fingers little 91 60 spread 0 comes 18 goes 8 */
     /* done: change     2848-2960  Lindverne  left-hand  fingers ring 85 59 comes 18 goes 8 */

@@ -261,7 +261,7 @@ WISHES(chorus_1_once_more)
     /* on no beat is a hand more than 15 degrees from where Kei's is, and both hands, and all three dancers, stay together (#28). */
     soft_hands(ALL, HANDS, frames(2961, 4437), 11, ease(8, 8));
     /* The feet, frame by frame (#28). The owner, 1 January 2027: "Hand works are great. But footwork needs more attention frame by frame." Hips, chest, arms and hands stay as they are, to the millimetre; only the legs change. */
-    /* These wishes were laid on the finished dance, after everything below, and only skirts, bows and stars were swung anew on them. Whether they come out the same in a whole new run of the steps below is not tried. */
+    /* These wishes were laid on the finished dance, after everything below, and not in the run of the seven steps. Whether they come out the same in such a run is not tried. */
     /* The second kicks, 3775 to 3870, were smaller than the first ones, 738 frames before, and the knee stayed bent. So each foot goes out as far and as high as in the first. The dancers' fourth kick is missing here as in the video. */
     place(ELDREDA, RIGHT_LEG, frames(3775, 3799), to(RIGHT, 0.04, UP, 0.06, FRONT, 0.06), ease(11, 11));
     place(ELDREDA, RIGHT_LEG, frames(3800, 3824), to(RIGHT, 0.18, UP, 0.16, FRONT, 0.14), ease(11, 11));
@@ -303,6 +303,8 @@ WISHES(chorus_1_once_more)
     /* Where a leg is too short to stand flat the heel comes up, by 12 degrees at most, and the hips stay. */
     sure_feet(ALL, LEGS, frames(2961, 4437), 0.015, ease(12, 20));
     soft_knees(ALL, LEGS, frames(2961, 4437), 4.5, goes(12));
+    /* After these wishes only skirts, bows and stars were swung anew, 2961 to 4437. Then Lindverne's back left lock (Ctr_Wis_BL_Hair_*), 2832 to 3340 and 3790 to 4437, against the thick round arms and with the 52 degrees that 3_build_1.c tells of: */
+    /* it lay in her left arm at 2922 to 2960, and again at 3145 and 3882. In between it stays as it was: with 52 degrees the hook at 3672 to 3710 comes back. */
     /* So this version is made, from the main folder of the repo, or with --data from a worktree; <try> is a short folder in build\try, and <earlier> the folder of the earlier project:
      *   1. build\tools\bring.exe --dance dances\redreaming-angel --into <try>\c1 --clip Together_ReDreamingAngel --begins 1944 --frames 2961-4436 --chest-in-the-room
      *          --leave "Bip00?,Bip*Pelvis,Bip*Thigh,Bip*Calf,Bip*Foot,Bip*Toe0,Skn*Thigh*,Skn*Calf*,Skn*Knee*,Skn*Foot*,Skn*RouTui,Skn_Star*,Skn*Pelvis*,*_Chest,*_Chest_*,*_Mouth"
