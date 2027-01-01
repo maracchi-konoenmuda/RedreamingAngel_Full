@@ -416,5 +416,20 @@ WISHES(build_1)
     /* done: change     2850-2960  Lindverne  left-hand  fingers middle 69 87 comes 18 goes 8 */
     /* done: change     2852-2960  Lindverne  left-hand  fingers index 41 110 60 comes 18 goes 8 */
     /* done: change     2854-2960  Lindverne  left-hand  fingers thumb 20 44 34 40 comes 18 goes 8 */
+    /* The owner on 1 January 2027: "make all three do the fist on the waist". Eldreda and Dracaene had open hands there until Chorus 1. Each one's fist is her own of Chorus 1, as it is fitted to her body and clothes; */
+    /* it closes, finger after finger, as her hand arrives: Eldreda's rests from 2868, as Lindverne's does, and Dracaene's, who is at the waist sooner, from 2864. Eldreda's left back lock (Ctr_L_Hair_D_*) and */
+    /* Dracaene's left wristband were swung anew for it, 2845 to 2960. */
+    /* done: change     2848-2952  Eldreda    left-arm   through 20_chorus_1/tables/waist-early-Eldreda.txt comes 4 goes 4 */
+    /* done: change     2846-2960  Eldreda    left-hand  fingers little 91 60 spread 0 comes 18 goes 8 */
+    /* done: change     2848-2960  Eldreda    left-hand  fingers ring 85 59 comes 18 goes 8 */
+    /* done: change     2850-2960  Eldreda    left-hand  fingers middle 69 87 comes 18 goes 8 */
+    /* done: change     2852-2960  Eldreda    left-hand  fingers index 41 110 60 comes 18 goes 8 */
+    /* done: change     2854-2960  Eldreda    left-hand  fingers thumb 20 44 34 40 comes 18 goes 8 */
+    /* done: change     2844-2952  Dracaene   left-arm   through 20_chorus_1/tables/waist-early-Dracaene.txt comes 4 goes 4 */
+    /* done: change     2842-2960  Dracaene   left-hand  fingers little 91 60 spread 0 comes 18 goes 8 */
+    /* done: change     2844-2960  Dracaene   left-hand  fingers ring 85 59 comes 18 goes 8 */
+    /* done: change     2846-2960  Dracaene   left-hand  fingers middle 69 87 comes 18 goes 8 */
+    /* done: change     2848-2960  Dracaene   left-hand  fingers index 41 110 60 comes 18 goes 8 */
+    /* done: change     2850-2960  Dracaene   left-hand  fingers thumb 20 44 34 40 comes 18 goes 8 */
     /* ---- end of bars 29 to 32 ---- */
 }
