@@ -252,7 +252,7 @@ WISHES(chorus_1_once_more)
     /* Kei's elbows leap through straight, by 13 degrees in a frame between two of 4 (3505, 3160, 3898), and stop within a frame where the arms have shot out (4416): there they take their time, as in Drop 1 (#28). */
     soft_elbows(ALL, ARMS, frames(3154, 3170), 16, ease(4, 4));
     soft_elbows(ALL, ARMS, frames(3492, 3518), 16, ease(4, 4));
-    soft_elbows(ALL, ARMS, frames(3626, 3652), 16, ease(4, 4));
+    soft_elbows(dancers(ELDREDA, LINDVERNE), ARMS, frames(3626, 3652), 16, ease(4, 4));    /* not Dracaene's: her weight would shift, and her standing foot leave the floor by 1.5 cm */
     soft_elbows(ALL, ARMS, frames(3892, 3908), 16, ease(4, 4));
     soft_elbows(ALL, ARMS, frames(4230, 4256), 16, ease(4, 4));
     soft_elbows(ALL, ARMS, frames(4404, 4430), 16, ease(4, 4));
