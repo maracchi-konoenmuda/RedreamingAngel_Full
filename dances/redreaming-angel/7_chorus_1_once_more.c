@@ -239,13 +239,17 @@ WISHES(chorus_1_once_more)
     /* With both arms spread, palms up, Kei's hands are twisted on their forearms by 116 to 130 degrees, and a wrist goes to some 90; in Drop 1 none goes past that (#124). So they are held there, and the palms look up and a little to the audience. */
     bend(ALL, HANDS, frames(3446, 3538), wrist(OUT, 90), ease(12, 14));
     bend(ALL, HANDS, frames(4184, 4276), wrist(OUT, 90), ease(12, 14));
+    /* Kei's elbows leap through straight, by 13 degrees in a frame between two of 4 (3505, 3160, 3898), and stop within a frame where the arms have shot out (4416): there they take their time, as in Drop 1 (#28). */
+    soft_elbows(ALL, ARMS, frames(3154, 3170), 16, ease(4, 4));
+    soft_elbows(ALL, ARMS, frames(3492, 3518), 16, ease(4, 4));
+    soft_elbows(ALL, ARMS, frames(3626, 3652), 16, ease(4, 4));
+    soft_elbows(ALL, ARMS, frames(3892, 3908), 16, ease(4, 4));
+    soft_elbows(ALL, ARMS, frames(4230, 4256), 16, ease(4, 4));
+    soft_elbows(ALL, ARMS, frames(4404, 4430), 16, ease(4, 4));
     /* No wrist flops over and no finger snaps (#124). The owner, 31 December 2026, on the bare bones: "Already I observed unstable bones." Kei's wrists go round by 130 degrees in 8 frames, by up to 29 in one (left at 3159 to 3166, */
-    /* right at 3204 to 3213, both again 738 frames later), and hands go from fist to open in 3 to 4; in Drop 1 no wrist turns by more than 11 a frame, and a hand takes 8 to 10 frames. So what is faster takes longer, by the same way. */
-    /* But where the right hand folds down behind the head it keeps its time (3224 to 3246, 3962 to 3984): three fresh reviewers saw its fingers in hair, crown and horns when it folded later. */
-    soft_hands(ALL, LEFT_HAND, frames(2961, 4437), 11, ease(8, 8));
-    soft_hands(ALL, RIGHT_HAND, frames(2961, 3230), 11, ease(8, 8));
-    soft_hands(ALL, RIGHT_HAND, frames(3240, 3968), 11, ease(8, 8));
-    soft_hands(ALL, RIGHT_HAND, frames(3978, 4437), 11, ease(8, 8));
+    /* right at 3204 to 3213, both again 738 frames later), and hands go from fist to open in 3 to 4; in Drop 1 no wrist turns by more than 11 a frame, and a hand takes 8 to 10 frames. So what is faster takes longer, as much before as behind: */
+    /* on no beat is a hand more than 15 degrees from where Kei's is, and both hands, and all three dancers, stay together (#28). */
+    soft_hands(ALL, HANDS, frames(2961, 4437), 11, ease(8, 8));
     /* So this version is made, from the main folder of the repo, or with --data from a worktree; <try> is a short folder in build\try, and <earlier> the folder of the earlier project:
      *   1. build\tools\bring.exe --dance dances\redreaming-angel --into <try>\c1 --clip Together_ReDreamingAngel --begins 1944 --frames 2961-4436 --chest-in-the-room
      *          --leave "Bip00?,Bip*Pelvis,Bip*Thigh,Bip*Calf,Bip*Foot,Bip*Toe0,Skn*Thigh*,Skn*Calf*,Skn*Knee*,Skn*Foot*,Skn*RouTui,Skn_Star*,Skn*Pelvis*,*_Chest,*_Chest_*,*_Mouth"
