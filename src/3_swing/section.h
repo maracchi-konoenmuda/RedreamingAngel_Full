@@ -13,6 +13,7 @@ struct swinging {
     struct tracks *dance;
     int dancer, first, last;         /* first, last: of the section, in frames of the stage */
     struct frames of, within;
+    const char *only;                /* NULL, or which bones alone are laid on the dance, as name_fits takes it */
     bool still;                      /* it begins hanging still */
     struct hanging hangs;            /* no pieces if there is nothing to do */
     struct stage stage;
@@ -23,8 +24,9 @@ struct swinging {
 struct swung { int pieces; double furthest, joins, moved; };    /* rad: how far one got from how it hangs as she stands; how far one is, where the section begins, from what is there; m: how far hair was moved off her at last */
 
 /* of, within: frames of the dance. It begins some seconds before the section, from how the dance has it there; before the first frame of within, and behind its last, she stands still.
+ * only: NULL for all that hangs; or the bones that alone are changed. All else still swings along while it is worked out, but stays in the dance as it is there, and these go back over into what the dance has before the section ends.
  * used: of each line "hangs", whether something hangs by it. The dance is read by the first and changed by the third only, so several may be worked out at the same time. */
-bool section_begin(struct swinging *s, const struct character *her, struct tracks *dance, const struct dance_text *text, int dancer, struct frames of, struct frames within, enum what_hangs what, bool *used, char why[REASON_ROOM]);
+bool section_begin(struct swinging *s, const struct character *her, struct tracks *dance, const struct dance_text *text, int dancer, struct frames of, struct frames within, enum what_hangs what, const char *only, bool *used, char why[REASON_ROOM]);
 bool section_work_out(struct swinging *s, struct swung *swung, char why[REASON_ROOM]);
 bool section_lay(struct swinging *s, struct swung *swung, char why[REASON_ROOM]);
 void section_end(struct swinging *s);

@@ -3,11 +3,12 @@
 - **In:** the name of a section; the dance's text, with its lines `hangs`, `kept-off`, `goes-together`, `turns-at-most` and `sways`; from `data/` what it names: the three in both outfits and their dances
 - **Out:** in `data/8_carried_over/<section>, swung/` the whole dance, with hair and clothes of this section anew, and a dance's text by which the review room shows it
 
-      build\tools\swing.exe [--dancer <name>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
+      build\tools\swing.exe [--dancer <name>] [--bones <names>] [--frames <first>-<last>] [--into <folder>] [--data <folder>] [--dance <file>] "Build 1"
 
 | Option | What it changes |
 |---|---|
 | `--dancer Lindverne` | only hers are worked out; the others stay as they are |
+| `--bones "*_Hair_D_*"` | only the bones that are called so are changed, with `*` for any letters and `?` for one; all else of hers stays. It is for a single lock that hangs wrong in a section that is accepted. Everything still swings along while it is worked out, and over the last 45 frames these bones go back to where the dance has them. A name that fits nothing that swings is refused |
 | `--frames 1200-1440` | these frames of the timeline instead of the section's |
 | `--into <folder>` | another folder for what comes out. One that is there already is refused: nothing is written over |
 
@@ -52,12 +53,12 @@ Each piece is drawn to where it would be if it had only gone along with what it 
 
 - **How near it comes to the earlier hair and clothes.** From the same body, nearly all hangs within hundredths of a degree of them on the average. A cape in the air, and still more the long hair, which lay on that cape when this was measured, depart further, and by the last digits alone: let her body turn otherwise by a hundred-thousandth, and in Drop 1 the long hair hangs a degree elsewhere on the average, and a single lock for a moment as far as it can go.
 - **A head that leans far** does not hold the long hair up. Held still in seven poses of the dance and of a changed move, leaning 30 to 41 degrees, all of it together comes to rest within some 6 degrees of how it hangs when she is upright, as seen in the direction of the lean; if it only went along it would be up to 41 degrees off. What is left is how it is styled: even upright its locks go some 30 degrees across that direction, and up to 22 along it. Single locks lay up to 18 degrees further out, on the back of the cape that she wore then. In a changed move that seems all but held it still flies, as larger moves of the head throw it further.
-- **How far hair falls** is a balance: `down` against `back` times itself, and against how long its pieces are. With more `down` than it needs, long hair swings through to the other side: at twice the weight, 32 degrees too far. Short hair that is drawn back fast, as the locks at the sides of one dancer, hardly falls, in the accepted dance either.
+- **How far hair falls** is a balance: `down` against `back` times itself, and against how long its pieces are. With more `down` than it needs, long hair swings through to the other side: at twice the weight, 32 degrees too far. Short hair that is drawn back fast, as the locks at the sides of one dancer, hardly falls, in the accepted dance either. The lock down the middle of Eldreda's back is drawn back 1.7 times as firmly as its neighbours, and with the same `down` it stayed up over her head like a hook in the bow of Verse 1 while they fell; with 1.7 times 1.7 as much, 29 and not 10, it goes along with them.
 - **What has to hang straight down however far she leans** needs `down` as large as `back` times itself times the length of a piece in metres. For the straps at the back of Eldreda's waist, whose pieces are 0.153 m long, that is 16 × 16 × 0.153 = 39: with 22 one of them pointed up in the bow of Verse 1, 134 degrees from straight down, and now none goes above 90.
 
 **Where a section begins** it goes on from there. It is worked out from 150 frames earlier, beginning with where hair and clothes are in the dance and how fast they go; after so long nothing is left of how that began. If the dance before the section has them otherwise, as nobody worked them out there for this body, that is told, and goes over within 45 frames. The first section of the dance begins hanging still.
 
-**Where it ends** nothing goes over yet: the next section has its hair and clothes as they were. Working out that one too cures it, or [`join.exe`](../4_join/README.md), which `make.exe` has do so. Behind the section's last frame the dance that is there counts, as evening out looks 8 frames ahead.
+**Where it ends** nothing goes over yet, unless `--bones` is said: the next section has its hair and clothes as they were. Working out that one too cures it, or [`join.exe`](../4_join/README.md), which `make.exe` has do so. Behind the section's last frame the dance that is there counts, as evening out looks 8 frames ahead.
 
 **What stays.** Every frame outside the section, and all that does not hang, is the same bit by bit. One core gives the same bytes as all, and as the graphics card.
 
