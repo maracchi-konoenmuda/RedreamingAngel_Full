@@ -148,7 +148,7 @@ static const char LINES[] =
     "change 100-200 Ada left-arm poke -0.0158 0.0658 0.0354 index -0.33 -0.43 -0.84 thumb -0.97 -0.23 0.12 elbow -0.90 -0.42 0.130 comes 7\n"
     "change 100-200 Ada left-arm through 18_x/tables/arms-Ada-left.txt goes 4\n"
     "change 100-200 Ada body footwork 18_x/tables/footwork-Ada.txt\n";
-#define IN_ALL "95"                                           /* lines "change" above */
+#define IN_ALL "96"                                           /* lines "change" above */
 
 static void put_text(const char *path, const char *lines)
 {
