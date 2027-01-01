@@ -242,23 +242,36 @@ static struct at_share go_by_share(const struct foot_goes_by *was, const struct 
     return (struct at_share){ minus(ball, turn_vec(foot, toe)), ball, foot, toes };
 }
 static double may_reach(const struct foot_goes_by *was, int f, double reach) { return fmax(reach - ROOM, long_is(minus(was->ankle[f], was->hip[f]))); }
-static struct quat heel_up(const struct skeleton *s, struct quat round, int foot, double by)    /* by: degrees, over the ball */
+static struct quat heel_up(struct quat round, double faces, double by)    /* by: degrees, over the ball */
 {
-    const double faces = body_faces(s, round, foot);
     by /= DEGREES;
     return unit_quat(both(turn_of((struct vec){ by * cos(faces), 0, -by * sin(faces) }), round));
 }
-/* Where a leg is too short for a foot on the floor its heel goes up, and not the whole foot; before and after that it does so by and by. How far each goes up, degrees. */
-static double *heels_for_reach(const struct skeleton *s, int side, const struct foot_goes_by *was, const struct foot_goes_by *goes, const double *share, double reach)
+/* Where the toes point as she stands, radians. A free foot folded up behind her points nowhere along the floor: it is held to where it points in the nearest frame in which it is down. */
+static double *where_feet_face(const struct skeleton *s, int side, const struct foot_goes_by *goes)
 {
-    const int foot = s->is[on_side(FOOT, side)], toe = s->is[on_side(TOE, side)];
+    double *faces = room_for(goes->count, sizeof *faces);
+    int *far = room_for(goes->count, sizeof *far);                 /* frames to that one */
+    for (int f = 0; f < goes->count; f++) {
+        const bool down = goes->does[f] != FREE_FOOT;
+        far[f] = down ? 0 : f ? far[f - 1] + 1 : goes->count;
+        faces[f] = down || !f ? body_faces(s, goes->foot[f], s->is[on_side(FOOT, side)]) : faces[f - 1];
+    }
+    for (int f = goes->count - 2; f >= 0; f--) if (far[f + 1] + 1 < far[f]) { far[f] = far[f + 1] + 1; faces[f] = faces[f + 1]; }
+    free(far);
+    return faces;
+}
+/* Where a leg is too short for a foot on the floor its heel goes up, and not the whole foot; before and after that it does so by and by. How far each goes up, degrees. */
+static double *heels_for_reach(const struct skeleton *s, int side, const struct foot_goes_by *was, const struct foot_goes_by *goes, const double *faces, const double *share, double reach)
+{
+    const int toe = s->is[on_side(TOE, side)];
     double *up = room_for(was->count, sizeof *up);
     for (int f = 0; f < was->count; f++) {
         if (share[f] == 0 || goes->does[f] == FREE_FOOT) continue;
         const struct at_share g = go_by_share(was, goes, f, share[f], s->place[toe]);
         const double may = may_reach(was, f, reach);
         double needs = 0;
-        while (needs < HEEL_MOST && long_is(minus(minus(g.ball, turn_vec(heel_up(s, g.foot, foot, needs), s->place[toe])), was->hip[f])) > may) needs += HEEL_STEP;
+        while (needs < HEEL_MOST && long_is(minus(minus(g.ball, turn_vec(heel_up(g.foot, faces[f], needs), s->place[toe])), was->hip[f])) > may) needs += HEEL_STEP;
         for (int k = max(f - HEEL_COMES, 0); needs > 0 && k <= min(f + HEEL_COMES, was->count - 1); k++) up[k] = fmax(up[k], needs * fades(abs(k - f), 0, HEEL_COMES));
     }
     return up;
@@ -287,7 +300,7 @@ static double lay_foot(struct change *c, int side, double most, const double *sh
     memcpy(goes.does, known->does[side], c->count * sizeof *goes.does);
     memcpy(goes.key, known->key[side], c->count * sizeof *goes.key);
     find_way(c, side, &goes);
-    double furthest = 0, *heel = heels_for_reach(s, side, &was, &goes, share, reach);
+    double furthest = 0, *faces = where_feet_face(s, side, &goes), *heel = heels_for_reach(s, side, &was, &goes, faces, share, reach);
     struct posed p;
     posed_begin(&p, s);
     for (int f = 0; f < c->count; f++) {
@@ -301,7 +314,7 @@ static double lay_foot(struct change *c, int side, double most, const double *sh
         struct quat round = g.foot;
         struct vec at = g.ankle;
         if (heel[f] > 0) {                           /* over the ball, and the toes stay flat */
-            round = heel_up(s, g.foot, foot, heel[f]);
+            round = heel_up(g.foot, faces[f], heel[f]);
             at = sole_over_ball(&change_soles(c)[side], &p, side, round, g.toes);
         }
         p.turn[foot] = unit_quat(both(back(p.round[s->parent[foot]]), round));
@@ -314,6 +327,7 @@ static double lay_foot(struct change *c, int side, double most, const double *sh
         furthest = fmax(furthest, long_is(minus(g.ball, was.ball[f])));
     }
     free(heel);
+    free(faces);
     posed_end(&p);
     end(&was);
     end(&goes);
