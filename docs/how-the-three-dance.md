@@ -70,6 +70,7 @@ Say first in one sentence who does what to whom: presents, offers, aims, hides, 
 
 - Eyes go where the dancer looks, and not to the audience by habit. The check knows only which way her face is turned, so look at the picture for the eyes, and for up and down.
 - Before Chorus 1 all three nod in full, on one beat: head down (2915), up past the center (2928), settled at the center (2938), as if to say that the good part is about to begin.
+- **Lindverne's head tilts and recovers in a loop, as Eldreda's does, but calmly** (1466 to 1649): on the same beats, and no further than hers, some 17 degrees to and fro. At 29 the owner found it too much.
 - Where two look at each other their eyes truly meet, close-ups will come: Eldreda and Lindverne at 365.
 - Faces change within a mood, one growing out of another, from the game's own faces. Blinks come about every three seconds.
 - Faces that the game shows only at special moments, such as photo mode, the story or an evade that came off, are welcome: they are fun (Chorus 1).

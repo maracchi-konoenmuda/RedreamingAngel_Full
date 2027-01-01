@@ -22,4 +22,12 @@ WISHES(lindverne_on_cue)
     fingers(LINDVERNE, HANDS, frames(1252, 1300), bent(four_fingers(-6, 6), spread(14), thumb(46, 10, 2, 4)), ease(12, 20));
     soft_hands(LINDVERNE, HANDS, frames(1216, 1310), 11, ease(6, 4));
     soft_elbows(LINDVERNE, ARMS, frames(1216, 1310), 16, ease(6, 4));
+
+    /* The owner of Lindverne's head: "Lindy can be like Eldreda, where her head can tilt and recover, and loop." And of how it then was: "tune down a bit, I felt like the tilt is too much, need to be calmer".
+     * So it comes upright on beats 2 and 4 and tips back to her right on 1 and 3, as Eldreda's does and no further than hers; the table says by how much beside the head as it was. The nod comes some frames after the tilt, so that the head goes in a loop. */
+    turn(LINDVERNE, HEAD, frames(1462, 1650), tilts("22_lindverne_in_verse_1/tables/head-Lindverne.txt"), ease(4, 4));
+    turn(LINDVERNE, HEAD, frames(1486, 1532), about(LEFT, 4.5), ease(24, 22));
+    turn(LINDVERNE, HEAD, frames(1534, 1578), about(LEFT, 2.5), ease(22, 22));
+    turn(LINDVERNE, HEAD, frames(1580, 1624), about(LEFT, 2.5), ease(22, 22));
+    turn(LINDVERNE, HEAD, frames(1601, 1643), about(LEFT, -2), ease(21, 21));
 }

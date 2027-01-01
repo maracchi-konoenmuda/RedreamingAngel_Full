@@ -50,6 +50,7 @@ THE_WHOLE_DANCE
     section(DROP_2, bars(113, 120), WAY_OUT_OPEN);
     section(ENDING, bars(121, 124), OPEN);
     open_again(frames(1214, 1310));
+    open_again(frames(1462, 1650));
     open_again(frames(2896, 2960));
 
     /* The moves of the dance, as they are meant; they hold for all three. A move goes from one key pose to the next. Here stands only
@@ -198,6 +199,7 @@ THE_WHOLE_DANCE
     /* Where ours is not to go as the video does, as the owner asked for something else: who, which part and when, as in a wish, and what was asked, in a few words. src/6_check tells what the maps
      * say of these places apart from the rest. */
     owner_asked(LINDVERNE, ARMS, frames(1229, 1306), "arms open to the end, once Dracaena points at her");
+    owner_asked(LINDVERNE, HEAD, frames(1466, 1649), "the head tilts and recovers in a loop, like Eldreda's, but calmly");
     owner_asked(LINDVERNE, RIGHT_ARM, frames(2952, 3044), "straight, and keeps its direction through the L");
     owner_asked(ALL, LEFT_ARM, frames(2868, 2925), "make all three do the fist on the waist");
     owner_asked(ALL, LEFT_ARM, frames(2926, 3048), "a fist on the side of the waist, as in the earlier viewer");
