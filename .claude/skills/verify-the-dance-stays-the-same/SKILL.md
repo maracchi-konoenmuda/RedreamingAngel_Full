@@ -98,7 +98,7 @@ Say what you found as steps that somebody else can follow: the commit, the comma
 
 ## What it covers, and how far
 
-- **Every case in a stated scope:** all bones of the three in both outfits, hair and clothes too, in all 11,444 frames of the dense dance, 2,846 wishes of 33 kinds; all 888 wishes, moves, hangs, faces, look, sheet and clothes that ReDreaming Angel had when it became code; all frames that are accepted.
+- **Every case in a stated scope:** all bones of the three in both outfits, hair and clothes too, in all 11,444 frames of the dense dance, 2,849 wishes of 34 kinds; all 888 wishes, moves, hangs, faces, look, sheet and clothes that ReDreaming Angel had when it became code; all frames that are accepted.
 - **By the compiler:** how a bone lies in memory, by the static assertions in `bone.h`; calls that must not compile, in `test_dance_code`, `test_whole_dance` and `test_text_code`. What of a wrong call only a program finds, `dances/README.md` lists.
 - **By made-up cases, thousands and not all:** from seed 122 3,600 wishes, a whole dance and its faces, with 300, 12 and 12 single numbers altered to see that it is noticed; a million threes of bones up to 5 m away; 1,755,000 bones of any kind, by the card and by C. A pass says that none of these failed, not that no other can.
 
