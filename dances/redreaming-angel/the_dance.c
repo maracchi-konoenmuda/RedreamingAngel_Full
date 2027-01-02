@@ -89,7 +89,7 @@ THE_WHOLE_DANCE
     written_move(TO_THE_FRONT_ON_A_WIDE_BASE_KNEES_BENT_ONE_HAND_OPEN_BESIDE_THE_HEAD, frames(5633, 5659), LED_BY_HANDS, tells("the finishing pose: a silhouette, to be read as a still picture"));
     written_move(THE_HANDS_CHANGE_SIDES_OVER_THE_SAME_BASE, frames(5659, 5684), LED_BY_HANDS, tells("the same pose, kept alive"), held_until(5700));
 
-    /* The dance in 24_hops_in_chorus_1 has all wishes in it but that of Chorus 2. They are kept to be read: carried out again they would be laid on twice. So those that touch a frame
+    /* The dance in 25_feet_that_land has all wishes in it but that of Chorus 2. They are kept to be read: carried out again they would be laid on twice. So those that touch a frame
      * which is open stand in done( ), and nobody carries out the others, as the frames that they touch are accepted.
      * Wishes: what is to go otherwise than it does. src/2_change carries them out, from top to bottom, each on what those above it
      * made; its README lists all kinds, and how far each goes; src/9_into_code/README.md has the words of each call. The wishes stand in the files beside this one, as calls. A call says
@@ -204,6 +204,7 @@ THE_WHOLE_DANCE
     owner_asked(DRACAENE, RIGHT_ARM, frames(3614, 3698), "finger gun beside the temple");
     owner_asked(ALL, LEFT_ARM, frames(3664, 3770), "a fist on the side of the waist, as at 3022");
     owner_asked(LINDVERNE, RIGHT_ARM, frames(3684, 3766), "straight at the audience");
+    owner_asked(ALL, parts(HIPS, LEGS), frames(3656, 3888), "the footwork of bars 33 and 34, and four kicks for Lindverne too");
     owner_asked(ALL, BODY, frames(5120, 5175), "the way into Drop 1: up on the toes, down into the knees with the hands closing in, and up with a hop, arms flung open");
 
     /* The frames in which they hold hands, so that arms touch because they are to. */
@@ -212,7 +213,7 @@ THE_WHOLE_DANCE
     /* Where a section is carried over to: the figure on whose skeleton the movement is stored; the folder with the movement
      * as it is now, one .motion for each dancer; and the stretches in which it goes from there onto each one's own bones. */
     stored_on("5_characters/skeleton-of-the-movement/Sunna.character");
-    movement("24_hops_in_chorus_1");
+    movement("25_feet_that_land");
     stretches("4_movement/stretches.txt");
 
     /* How the studio's floor lies on our stage: so many times as large, as the three are taller than their dancers; and
@@ -283,11 +284,11 @@ THE_WHOLE_DANCE
     mark(ELDREDA, 1, -0.85);
     outline(ELDREDA, 3);
     file(ELDREDA, "6_characters_and_dance/Eldreda.character");
-    dance(ELDREDA, "24_hops_in_chorus_1/Eldreda.dance");
+    dance(ELDREDA, "25_feet_that_land/Eldreda.dance");
     /* Her cape: it does not fit when she dances with it, says the owner. */
     takes_off(ELDREDA, "Sunbringer_Body_2");
     outfit(ELDREDA, "6_characters_and_dance/Eldreda.Moonlit.outfit");
-    outfit_dance(ELDREDA, "24_hops_in_chorus_1/Eldreda.Moonlit.dance");
+    outfit_dance(ELDREDA, "25_feet_that_land/Eldreda.Moonlit.dance");
     /* Black clothes from a mod of the game, made by build\tools\dress.exe from outfits\eldreda-black\clothes.c. */
     further_outfit(ELDREDA, "13_black_clothes/Eldreda.Black.outfit");
     foot(ELDREDA, LEFT_FOOT, frames(1172, 1284), DRAGS);
@@ -376,9 +377,9 @@ THE_WHOLE_DANCE
     mark(LINDVERNE, -1, -0.85);
     outline(LINDVERNE, 2);
     file(LINDVERNE, "6_characters_and_dance/Lindverne.character");
-    dance(LINDVERNE, "24_hops_in_chorus_1/Lindverne.dance");
+    dance(LINDVERNE, "25_feet_that_land/Lindverne.dance");
     outfit(LINDVERNE, "6_characters_and_dance/Lindverne.Moonlit.outfit");
-    outfit_dance(LINDVERNE, "24_hops_in_chorus_1/Lindverne.Moonlit.dance");
+    outfit_dance(LINDVERNE, "25_feet_that_land/Lindverne.Moonlit.dance");
     foot(LINDVERNE, LEFT_FOOT, frames(1957, 1986), DRAGS);
     foot(LINDVERNE, LEFT_FOOT, frames(1987, 2054), STANDS);
     elsewhere(LINDVERNE, frames(1950, 2205), moved(LEFT, 0.25));
@@ -449,9 +450,9 @@ THE_WHOLE_DANCE
     mark(DRACAENE, 0, 0);
     outline(DRACAENE, 1);
     file(DRACAENE, "6_characters_and_dance/Dracaene.character");
-    dance(DRACAENE, "24_hops_in_chorus_1/Dracaene.dance");
+    dance(DRACAENE, "25_feet_that_land/Dracaene.dance");
     outfit(DRACAENE, "6_characters_and_dance/Dracaene.Moonlit.outfit");
-    outfit_dance(DRACAENE, "24_hops_in_chorus_1/Dracaene.Moonlit.dance");
+    outfit_dance(DRACAENE, "25_feet_that_land/Dracaene.Moonlit.dance");
     lost(DRACAENE, frames(6942, 7020));
     foot(DRACAENE, LEFT_FOOT, frames(262, 269), STANDS);
     foot(DRACAENE, LEFT_FOOT, frames(270, 285), IN_AIR);

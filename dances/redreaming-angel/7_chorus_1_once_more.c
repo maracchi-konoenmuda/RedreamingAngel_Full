@@ -352,6 +352,24 @@ WISHES(chorus_1_once_more)
     done(wave        (ELDREDA,   ARMS,       frames(3328, 3458), 6, 6, ease(16, 16)));
     done(wave        (LINDVERNE, ARMS,       frames(3314, 3458), 6, 6, ease(16, 16)));
     done(wave        (DRACAENE,  ARMS,       frames(3314, 3458), 6, 6, ease(16, 16)));
+
+    /* ---- Feet that land, four kicks, and an arm that is straight (#28) ---- */
+    /* The owner of 3671 to 3708: "check what's wrong with their footwork, compare with the beginning 33~34th bar", and "she only did 3 kicks instead of 4". So hips and legs of bars 41 and 42 are those of bars 33 and 34: */
+    /* all three land on the beat together, hop as high as there, and Lindverne kicks four times. Each chest faces where it did, so that the arms of the L keep their way to the audience. */
+    done(take        (ALL,       parts(HIPS, LEGS), frames(3656, 3734), done_in(frames(2964, 3042)), ease(16, 12)));
+    done(take        (ALL,       parts(HIPS, LEGS), frames(3704, 3888), done_in(frames(2966, 3150)), ease(12, 12)));
+    done(held        (ALL,       CHEST,      frames(3656, 3888), ease(6, 6)));
+    /* Of 3207: "Right arm is not extended straight, and left arm should sway a bit to her right side", and of 3945: "here Lindy is doing it correctly." */
+    done(take        (LINDVERNE, ARMS,       frames(3184, 3234), done_in(frames(3922, 3972)), ease(12, 12)));
+    /* Of their left feet: "there are moments that they did not land their feet", at 3493 and from 4220 to 4400. They came to rest 1 to 10 cm over the floor and went back; in Drop 1 a foot that comes so low touches it, and so sure_feet has it now. */
+    done(sure_feet   (dancers(ELDREDA, LINDVERNE), LEFT_LEG, frames(3470, 3606), 0.015, ease(8, 10)));
+    done(sure_feet   (dancers(ELDREDA, LINDVERNE), LEFT_LEG, frames(4208, 4344), 0.015, ease(8, 10)));
+    done(soft_knees  (dancers(ELDREDA, LINDVERNE), LEFT_LEG, frames(3470, 3606), 4.5, goes(12)));
+    /* Lindverne's right foot went 25 cm up behind her there and came down 9 frames after Eldreda's. Now it is one low step, and both land together. */
+    done(step        (LINDVERNE, RIGHT_LEG,  frames(4346, 4400), frames(4359, 4388), halfway(UP, 0.06)));
+    done(time        (LINDVERNE, RIGHT_LEG,  frames(4352, 4400), seen_in(frames(4388, 4388)), comes_in(frames(4378, 4378))));
+    done(soft_knees  (ALL,       LEGS,       frames(3650, 3900), 4.5, goes(12)));
+    done(soft_knees  (dancers(ELDREDA, LINDVERNE), LEFT_LEG, frames(4208, 4344), 4.5, goes(12)));
     /* After these wishes, but for the heads, only skirts, bows and stars were swung anew, 2961 to 4437. Then Lindverne's back left lock (Ctr_Wis_BL_Hair_*), 2832 to 3340 and 3790 to 4437, against the thick round arms and with the 52 degrees that 3_build_1.c tells of: */
     /* it lay in her left arm at 2922 to 2960, and again at 3145 and 3882. In between it stays as it was: with 52 degrees the hook at 3672 to 3710 comes back. */
     /* Lindverne's right arm at the crossing came last (#28): out of a run of steps 2 to 7 only that arm was laid on the finished dance, 3184 to 3276, and then those locks swung anew, 3186 to 3330, that the arm moves. */
@@ -369,7 +387,10 @@ WISHES(chorus_1_once_more)
      *   6. build\tools\clear.exe --dance <try>\c5\redreaming-angel.made --into <try>\c6 --frames 2896-4437 "Chorus 1"
      *   7. build\tools\join.exe --inside --dance <try>\c6\redreaming-angel.made --into <try>\c7 --frames 2896-4437 "Chorus 1"
      * The calm heads (#28) came after all this, laid on the finished dance: change.exe with these last wishes alone, and then swing.exe, clear.exe and join.exe --inside for 3302-3474 and for 4040-4212. 
-     * The hops (#28) came last: change.exe with the wishes on hips, legs and feet and those on the calm heads, on the dance before its feet were made sure, then the same three programs; of that only 3296 to 3474 and 4034 to 4212 were taken over.
-     * It began with data\19_build_1_by_the_dancers; what came of it all is data\24_hops_in_chorus_1. Weighed, and cleared of the chest, are only the frames that bring.exe brings, with the one behind them.
+     * The hops (#28) came last: change.exe with the wishes on hips, legs and feet and those on the calm heads, on the dance before its feet were made sure, then the same three programs; of that only 3296 to 3474 and 4034 to 4212 were taken over. So far this is data\24_hops_in_chorus_1.
+     * The feet that land, the kicks and the straight arm (#28) were laid on that, together with Dracaene's legs of 9_no_knee_snaps.c (#24): change.exe --also-accepted --frames 860-4477 with these wishes alone. Then swing.exe --bones, for what hangs over legs that moved:
+     * "*Skirt*" of Dracaene 900-1140; "*Skirt*" and "*Star*" of Eldreda 3462-3650 and 4200-4390; "*Skirt*" and "*Bow*" of Lindverne 3462-3650 and 4200-4437; "Ctr_Wis_BL_Hair_*" of Lindverne 3186-3330, beside her arm; and everything of all three 3650-3935, where they hop anew.
+     * Then clear.exe for 3180-3240 and 3640-3935, and join.exe --inside for 896-1140 and 3180-4437.
+     * It began with data\19_build_1_by_the_dancers; what came of it all is data\25_feet_that_land. Weighed, and cleared of the chest, are only the frames that bring.exe brings, with the one behind them.
      * Not by build\tools\make.exe: it does not know of bring.exe, and leaves clear --chest out where the bodies stay. */
 }
