@@ -1,4 +1,4 @@
-/* test_same.c: holds a made-up dance against itself and against one in which a single bone is elsewhere for a single frame, and sees whether it says so; and holds its t-test against printed tables.
+/* test_same.c: holds a made-up dance against itself and against one in which a single bone is elsewhere for a single frame, and sees whether it says so; holds what is accepted against it by its last bit; and holds its t-test against printed tables.
  * In:     build/tools/same.exe; src/6_same/p_test.c
  * Out:    what was wrong; ends with 1 if anything was */
 #define OWN_FOLDER "same"
@@ -96,6 +96,58 @@ static void other_faces(void)                                /* and what cannot 
     check(same_with("", "all", "nobody") == 3, "and so is a dance that is not there");
 }
 
+/* What is accepted is asked of the accepted dance, bit by bit. Of the song at 120 beats One goes from frame 30 to 269, Two to 509, and Three until the end; 100 to 120 are open again. */
+static void put_other(const char *name, const char *was, const char *is)    /* the text of that name with other words in it, the first time that they stand there */
+{
+    static char text[8192];
+    char path[64];
+    sprintf_s(path, sizeof path, HERE_NARROW "\\%s.txt", name);
+    FILE *file = fopen(path, "rb");
+    text[file ? fread(text, 1, sizeof text - 1, file) : 0] = 0;
+    if (file) fclose(file);
+    const char *at = strstr(text, was);
+    check(at != NULL, was);
+    if (!at || !(file = fopen(path, "wb"))) return;
+    fprintf(file, "%.*s%s%s", (int)(at - text), text, is, at + strlen(was));
+    fclose(file);
+}
+static void accept_some(const char *name) { put_other(name, "open One", "accepted One"); put_other(name, "open Three", "accepted Three\nopen-again 100-120"); }
+static int kept_in(const char *before, const char *other)
+{
+    char command[1024];
+    sprintf_s(command, sizeof command, "\"%sbuild\\tools\\same.exe accepted --against " HERE_NARROW "\\one.txt --dance " HERE_NARROW "\\%s.txt --data " HERE_NARROW " >" HERE_NARROW "\\said.txt 2>&1\"", before, other);
+    const int code = system(command);
+    FILE *file = fopen(HERE_NARROW "\\said.txt", "r");
+    said[file ? fread(said, 1, sizeof said - 1, file) : 0] = 0;
+    if (file) fclose(file);
+    return code;
+}
+static void last_bits(const char *name, const int *frames, int count)    /* of one hand in some frames, as it is stored */
+{
+    move_it();
+    for (int i = 0; i < count; i++) {
+        double *x = &way[LINDVERNE][L_HAND][frames[i] - BEGINS_IN][0];
+        *x = nextafterf((float)(*x * LARGE[LINDVERNE]), 9) / LARGE[LINDVERNE];
+    }
+    write_as(name);
+}
+static void what_was_accepted(void)
+{
+    static const int FREE[] = { 100, 120, 270, 509 }, NOT_FREE[] = { 99, 121, 269, 510, BEGINS_IN + FRAMES - 1 };    /* the frames on both sides of each border */
+    check(kept_in("", "again") == 3 && says("nothing that is accepted"), "where nothing is accepted that is said, and is no yes");
+    accept_some("one");
+    check(kept_in("", "again") == 0 && says("  30-99, One\n") && says("  121-269, One\n") && says("  510-2729, Three\n") && says("bit by bit: 2439 frames in 3 stretches"), "the accepted dance says what is accepted, and the other one need not know of it");
+    last_bits("a_bit", FREE, _countof(FREE));
+    check(kept_in("", "a_bit") == 0 && says("is as it was"), "what is not accepted, or open again, may be another");
+    last_bits("a_bit", NOT_FREE, _countof(NOT_FREE));
+    check(kept_in("", "a_bit") == 1 && says("in 1 frames from 99 on") && says("in 2 frames from 121 on") && says("in 2 frames from 510 on"), "the last bit of one hand in one frame is found if that is accepted, right up to each border");
+    check(kept_in("set WITHOUT_CARD=1&&", "a_bit") == 1 && says("Lindverne, default outfit: 2 numbers of her bones are others") && says("Lindverne, Moonlit") && !says("Eldreda, "), "without the graphics card too, and it says whose it is");
+    move_it();
+    write_as("moved");
+    put_other("moved", "mark 0 0", "mark 0 0.001");
+    check(kept_in("", "moved") == 1 && says("Dracaene stands elsewhere"), "her files know nothing of her mark: it is looked at too");
+}
+
 /* Student's table: t above which so much lies. */
 static void by_the_table(void)
 {
@@ -119,6 +171,7 @@ int main(void)
     turned_otherwise();
     by_the_bound();
     other_faces();
+    what_was_accepted();
     by_the_table();
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;

@@ -8,6 +8,7 @@
 #include "other_texts.h"
 #include "place.h"
 #include "result.h"
+#include "tidy.h"
 #include "whole.h"
 #include <windows.h>
 #include <locale.h>
@@ -15,21 +16,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { LINE_ROOM = 512 };                                    /* bytes; as dance_text.c reads them */
 struct words { const wchar_t *dance, *lines, *into, *text, *same; bool names; };
 
 /* ---- The code ---- */
 
 static void put_comment(struct bytes *to, const char *indent, const char *said)
 {
-    char words[2 * LINE_ROOM];
-    size_t n = 0;
-    said += strspn(said, " \t");
-    for (; *said; said++) {                                  /* what would end or begin a comment is parted by a blank */
-        words[n++] = *said;
-        if ((said[0] == '*' && said[1] == '/') || (said[0] == '/' && said[1] == '*')) words[n++] = ' ';
-    }
-    words[n] = 0;
+    char words[2 * LINE_LONG];
+    as_remark(said + strspn(said, " \t"), words);
     bytes_say(to, "%s/* %s */\n", indent, words);
 }
 
@@ -58,10 +52,25 @@ static void put_shapes(struct bytes *code, char shapes[CALL_ROOM], const char *h
     shapes[0] = 0;
 }
 
-static bool put_lines(const struct words *w, FILE *from, int first, int last, struct bytes *code, struct bytes *text, char *why)
+/* A remark "done: change ..." keeps a wish that is in the dance already: that goes into done( ). False if it is another remark, or a wish that nobody could carry out today; remark: what stands behind the #. */
+static bool put_done(const struct dance_text *t, const char *remark, struct bytes *code)
 {
-    char line[LINE_ROOM], word[TEXT_ROOM], call[CALL_ROOM], own[FILE_ROOM], header[FILE_ROOM], shapes[CALL_ROOM] = "";
-    int calls = 0, shape_count = 0, stays = 0;
+    static struct change_text c;
+    char word[TEXT_ROOM], call[CALL_ROOM], said[LINE_LONG], because[REASON_ROOM];
+    remark = word_of(remark, word);
+    if (strcmp(word, "done:")) return false;
+    strcpy_s(said, sizeof said, word_of(remark, word));
+    for (char *tab = said; (tab = strchr(tab, '\t')) != NULL;) *tab = ' ';
+    if (strcmp(word, "change") || !dance_changes_one(t, said, &c, because) || !as_call(said, call)) return false;
+    call[strlen(call) - 1] = 0;                              /* its ; stands behind the bracket of done */
+    bytes_say(code, "    done(%s);\n", call);
+    return true;
+}
+
+static bool put_lines(const struct words *w, const struct dance_text *t, FILE *from, int first, int last, struct bytes *code, struct bytes *text, char *why)
+{
+    char line[LINE_LONG], word[TEXT_ROOM], call[CALL_ROOM], own[FILE_ROOM], header[FILE_ROOM], shapes[CALL_ROOM] = "";
+    int calls = 0, shape_count = 0, stays = 0, done = 0;
     name_of(w->into, true, own);
     name_of(w->dance, false, header);
     bytes_say(code, "/* %s: a stretch of the dance in code: wishes, carried out from top to bottom, each on what those above it made.\n"
@@ -72,7 +81,7 @@ static bool put_lines(const struct words *w, FILE *from, int first, int last, st
         const bool is_ours = nth >= first && nth <= last;
         char ends[4];
         const size_t length = strcspn(line, "\r\n");
-        if (length + 1 == sizeof line) return refuse(why, "line %d is too long; %d letters are the most.", nth, LINE_ROOM - 2);
+        if (length + 1 == sizeof line) return refuse(why, "line %d is too long; %d letters are the most.", nth, LINE_LONG - 2);
         strcpy_s(ends, sizeof ends, line + length);
         if (!is_ours) { bytes_say(text, "%s", line); continue; }
         line[length] = 0;
@@ -80,7 +89,7 @@ static bool put_lines(const struct words *w, FILE *from, int first, int last, st
         const bool is_shape = !strcmp(word, "shape");
         if (!is_shape) put_shapes(code, shapes, header);
         if (!word[0]) bytes_say(code, "\n");
-        else if (word[0] == '#') put_comment(code, "    ", strchr(line, '#') + 1);
+        else if (word[0] == '#') { if (put_done(t, strchr(line, '#') + 1, code)) done++; else put_comment(code, "    ", strchr(line, '#') + 1); }
         else if (!strcmp(word, "change")) {
             if (!as_call(said, call)) return refuse(why, "line %d is not what its kind of change needs, and so there is no call for it: %s", nth, line);
             bytes_say(code, "    %s\n", call);
@@ -98,6 +107,7 @@ static bool put_lines(const struct words *w, FILE *from, int first, int last, st
     put_shapes(code, shapes, header);
     bytes_say(code, "}\n");
     printf("%d lines are calls now, and %d shapes of hands are named%s\n", calls, shape_count, stays ? "; lines of another kind stay in the text, before the line \"code\"" : "");
+    if (done) printf("%d wishes that are in the dance already stand in done( )\n", done);
     return true;
 }
 
@@ -109,11 +119,12 @@ static bool write_code(const struct words *w, char *why)
     char because[REASON_ROOM];
     struct bytes code = { 0 }, text = { 0 };
     if (swscanf_s(w->lines, L"%d-%d%n", &first, &last, &end) != 2 || w->lines[end] || first < 1 || last < first) return refuse(why, "--lines needs the first and the last line of the text, as in --lines 120-180.");
-    if (!dance_text_open(w->dance, because)) return refuse(why, "%ls: %s", w->dance, because);    /* only what is right is put otherwise */
+    const struct dance_text *t = dance_text_open(w->dance, because);
+    if (!t) return refuse(why, "%ls: %s", w->dance, because);    /* only what is right is put otherwise */
     if (!is_free(w->into, why) || (w->text && !is_free(w->text, why))) return false;
     FILE *from = _wfopen(w->dance, L"rb");
     if (!from) return refuse(why, "%ls cannot be read again.", w->dance);
-    bool right = put_lines(w, from, first, last, &code, &text, why);
+    bool right = put_lines(w, t, from, first, last, &code, &text, why);
     fclose(from);
     right = right && bytes_keep_text(&code, w->into, why) && (!w->text || bytes_keep_text(&text, w->text, why));
     bytes_free(&code);
@@ -238,6 +249,7 @@ int wmain(int count, wchar_t **word)
     int ends_with;
     setlocale(LC_CTYPE, ".UTF8");
     if (count > 1 && whole_is_asked(word[1])) return whole_command(count, word);
+    if (count > 1 && tidy_is_asked(word[1])) return tidy_command(count, word);
     if (other_texts_asked(count, word, &ends_with)) return ends_with;
     for (int i = 1; i < count && right; i++) {
         const wchar_t **option = !wcscmp(word[i], L"--dance") ? &w.dance : !wcscmp(word[i], L"--lines") ? &w.lines : !wcscmp(word[i], L"--into") ? &w.into : !wcscmp(word[i], L"--text") ? &w.text : !wcscmp(word[i], L"--same") ? &w.same : NULL;
@@ -249,7 +261,8 @@ int wmain(int count, wchar_t **word)
         printf("into_code --lines <first>-<last> --into <file.c> [--text <file>] [--dance <file>]: writes these lines of the dance's text as code, and with --text the dance's text that names it instead of them\n"
                "into_code --names --into <file.h> [--dance <file>]: writes the names of the dancers, the moves and the shapes of hands for such code\n"
                "into_code --same <file> [--dance <file>]: says whether that text asks for the same changes\n"
-               "into_code --whole, --same-dance and --compile are for a whole dance; each of them alone says how\n");
+               "into_code --whole, --same-dance and --compile are for a whole dance; each of them alone says how\n"
+               "into_code --tidy lays the wishes of code in columns; alone it says how\n");
         other_texts_help();
         return 1;
     }

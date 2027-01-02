@@ -1,5 +1,5 @@
 /* dance_fill.h: puts what a dance says into the structure that all programs go by, one thing after another, and refuses what cannot be.
- * In:     one thing that is said, already taken apart: by dance_master.c from the dance's code, or by dance_text.c and those beside it from a text
+ * In:     one thing that is said, already taken apart: by dance_told.c from the dance's code, or by dance_text.c and those beside it from a text
  * Out:    struct dance_text; or in plain words what is wrong with what was said
  * Test:   tests/shared/test_whole_dance.c
  *         That the same is refused in a text is tested where its lines are: tests/5_play/test_timeline.c, tests/2_carry/test_carry.c, tests/3_swing/test_hang.c, tests/7_flow/test_flow.c.

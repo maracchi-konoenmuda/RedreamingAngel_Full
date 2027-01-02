@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { WORDS = 4, LINE_ROOM = 4096 };
+enum { WORDS = 4 };
 static const char *const WRITTEN[WORDS] = { "changed", "changed-by", "made", "chest-done" };    /* in the order of written_word */
 static const char BESIDE = '|';                      /* between two folders: no name of a file can have it */
 enum { SUM_ROOM = 8 };                               /* digits of a checksum */
@@ -106,7 +106,7 @@ bool written_put(const wchar_t *path, struct frames anew, unsigned words, const 
     FILE *file = _wfopen(path, L"rb");
     if (!file) return refuse(why, "%ls cannot be read again.", path);
     struct bytes b = { 0 };
-    char line[LINE_ROOM], word[TEXT_ROOM];
+    char line[WRITTEN_LONG], word[TEXT_ROOM];
     bool right = true, put = false;
     while (right && fgets(line, sizeof line, file)) {
         struct frames of;
@@ -129,23 +129,23 @@ static bool add(char *lines, size_t room, const char *word, struct frames of, co
     size_t has = strlen(lines);
     return _snprintf_s(lines + has, room - has, _TRUNCATE, "%-10s %d-%d%s%s\n", word, of.first, of.last, *behind ? " " : "", behind) > 0;
 }
-static void say_place(char to[LINE_ROOM], const struct lies_at *s)
+static void say_place(char to[WRITTEN_LONG], const struct lies_at *s)
 {
     char folder[4 * FILE_ROOM];
     WideCharToMultiByte(CP_UTF8, 0, s->folder, -1, folder, sizeof folder, NULL, NULL);
-    sprintf_s(to, LINE_ROOM, "%08x %s", s->checksum, folder);
+    sprintf_s(to, WRITTEN_LONG, "%08x %s", s->checksum, folder);
 }
 
 bool written_changed(char *lines, size_t room, struct frames of, const struct lies_at *dance)
 {
-    char said[LINE_ROOM];
+    char said[WRITTEN_LONG];
     say_place(said, dance);
     return add(lines, room, WRITTEN[0], of, said);
 }
 bool written_changed_by(char *lines, size_t room, struct frames of, const char *said) { return add(lines, room, WRITTEN[1], of, said); }
 bool written_made(char *lines, size_t room, struct frames of, const struct lies_at *dance, const struct lies_at *movement)
 {
-    char said[LINE_ROOM], other[LINE_ROOM];
+    char said[WRITTEN_LONG], other[WRITTEN_LONG];
     say_place(said, dance);
     say_place(other, movement);
     size_t has = strlen(said);
@@ -156,7 +156,7 @@ bool written_chest_done(char *lines, size_t room, struct frames of) { return add
 void written_chests_in(const wchar_t *path, int first, int count, bool *done)
 {
     FILE *file = _wfopen(path, L"rb");
-    char line[LINE_ROOM];
+    char line[WRITTEN_LONG];
     if (file) memset(done, 0, count * sizeof *done);
     while (file && fgets(line, sizeof line, file)) {
         struct frames of;

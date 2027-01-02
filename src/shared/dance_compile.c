@@ -93,15 +93,25 @@ int compile_sources(const wchar_t *folder, wchar_t sources[MOST_FILES_OF_CODE][M
     return fits ? count : 0;
 }
 
-bool compile_folder(const wchar_t *folder, const wchar_t *library, char *why)
+static bool compile_all(wchar_t (*sources)[MAX_PATH], int count, const wchar_t *library, char *why)
 {
-    static wchar_t sources[MOST_FILES_OF_CODE][MAX_PATH];
     wchar_t objects[MAX_PATH];
-    const int count = compile_sources(folder, sources);
-    if (!count) return refuse(why, "there is no code in %ls, or it has more than %d files.", folder, MOST_FILES_OF_CODE);
     if (_snwprintf_s(objects, MAX_PATH, _TRUNCATE, L"%s.objects", library) < 0) return refuse(why, "the path of %ls is too long.", library);
     CreateDirectoryW(objects, NULL);
     const bool right = compile_objects(sources, count, objects, why) && compile_library(sources, count, objects, library, why);
     result_forget(objects);
     return right;
+}
+bool compile_folder(const wchar_t *folder, const wchar_t *library, char *why)
+{
+    static wchar_t sources[MOST_FILES_OF_CODE][MAX_PATH];
+    const int count = compile_sources(folder, sources);
+    if (!count) return refuse(why, "there is no code in %ls, or it has more than %d files.", folder, MOST_FILES_OF_CODE);
+    return compile_all(sources, count, library, why);
+}
+bool compile_file(const wchar_t *source, const wchar_t *library, char *why)
+{
+    wchar_t only[1][MAX_PATH];
+    wcscpy_s(only[0], MAX_PATH, source);
+    return compile_all(only, 1, library, why);
 }

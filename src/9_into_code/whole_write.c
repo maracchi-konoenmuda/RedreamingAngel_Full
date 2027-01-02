@@ -7,7 +7,6 @@
 #include "whole.h"
 #include "as_call.h"
 #include "bytes.h"
-#include "dance_code.h"
 #include "dance_folder.h"
 #include "dance_read.h"
 #include "memory.h"
@@ -46,9 +45,9 @@ static const char *const TAKEN[] = {
 static void short_name(const char *name, bool whole, char to[NAME_LONG])
 {
     size_t n = 0;
-    if (isdigit((unsigned char)*name)) to[n++] = '_';
     for (; *name && (whole || *name != ',') && n + 8 < TEXT_ROOM; name++) {    /* 8: for what may have to stand behind it */
         const bool goes = isalnum((unsigned char)*name) && !(*name & 0x80);
+        if (goes && !n && isdigit((unsigned char)*name)) to[n++] = '_';    /* no name begins with a figure in C, also where a sign stands before it, as in -5 */
         if (goes) to[n++] = (char)toupper((unsigned char)*name); else if (n && to[n - 1] != '_') to[n++] = '_';
     }
     while (n > 1 && to[n - 1] == '_') n--;
@@ -105,25 +104,17 @@ static const char *number(double is)
     static char room[AT_ONCE][NUMBER_ROOM];
     static int next;
     char *to = room[next = (next + 1) % AT_ONCE];
-    dance_code_number(is, to);
-    if (!strcmp(to, "-0")) strcpy_s(to, NUMBER_ROOM, "-0.0");    /* -0 alone is a whole number in C, and so 0 */
+    number_in_code(is, to);
     return to;
 }
 static const char *number_in(const char *said) { return number(strtod(said, NULL)); }
 
 /* ---- Comments ---- */
 
-static void put_comment_line(struct bytes *to, const char *said)
-{
-    for (; *said && *said != '\n'; said++) {                 /* what would end or begin a comment is parted by a blank */
-        bytes_say(to, "%c", *said);
-        if ((said[0] == '*' && said[1] == '/') || (said[0] == '/' && said[1] == '*')) bytes_say(to, " ");
-    }
-}
 /* What waits goes into the code: lines that follow on each other as one comment. */
 static void put_waiting(struct writing *w)
 {
-    char *all, *rest = NULL;
+    char *all, *rest = NULL, remark[2 * LINE_LONG];
     bool within = false;
     if (!w->waiting.size) return;
     bytes_put(&w->waiting, "", 1);
@@ -136,8 +127,8 @@ static void put_waiting(struct writing *w)
         const char *said = line + blanks + 1;
         if (*said == ' ') said++;
         bytes_say(&w->master, "%s%s%s", INDENT, within ? " *" : "/*", length > blanks + 1 && *said != '\n' ? " " : "");
-        put_comment_line(&w->master, said);
-        bytes_say(&w->master, goes_on ? "\n" : " */\n");
+        as_remark(said, remark);
+        bytes_say(&w->master, "%s%s", remark, goes_on ? "\n" : " */\n");
         within = goes_on;
     }
     w->waiting.size = 0;

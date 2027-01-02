@@ -56,13 +56,12 @@ static bool put_time(char *to, const char *call, const char *word, bool may_be_m
     return put(to, ", %s(", call) && (*word == '"' || strchr(word, '-') ? put_when(to, word) : put_moment(to, word)) && put(to, ")");
 }
 static bool put_name(char *to, const char *word) { return !strpbrk(word, "\"\\") && put(to, "\"%s\"", word); }
-static bool whole_number(const char *word) { return word[strspn(word, "+-0123456789")] == 0; }
 
 static bool put_nothing(char *to, const struct said *s) { (void)to; return !s->count; }
 static bool put_one_number(char *to, const struct said *s) { return s->count == 1 && put(to, ", ") && put_number(to, s->is[0]); }
 static bool put_two_numbers(char *to, const struct said *s) { return s->count == 2 && put(to, ", ") && put_number(to, s->is[0]) && put(to, ", ") && put_number(to, s->is[1]); }
 static bool put_three_numbers(char *to, const struct said *s) { return s->count == 3 && put(to, ", ") && put_number(to, s->is[0]) && put(to, ", ") && put_number(to, s->is[1]) && put(to, ", ") && put_number(to, s->is[2]); }
-static bool put_one_count(char *to, const struct said *s) { return s->count == 1 && whole_number(s->is[0]) && put_one_number(to, s); }
+static bool put_one_count(char *to, const struct said *s) { return s->count == 1 && put(to, ", ") && put_count(to, s->is[0]); }
 static bool put_table(char *to, const struct said *s) { return s->count == 1 && put(to, ", table(") && put_name(to, s->is[0]) && put(to, ")"); }
 
 /* ---- What one kind alone is told ---- */
@@ -83,7 +82,7 @@ static bool put_turn(char *to, const struct said *s)
 static bool put_palm(char *to, const struct said *s) { return s->count == 3 && is(s, 1, "fingers") && put_joined(to, "looks", s->is[0]) && put_joined(to, "point", s->is[2]); }
 static bool put_later(char *to, const struct said *s)
 {
-    if (!(s->count == 1 || (s->count == 3 && is(s, 1, "at"))) || !whole_number(s->is[0]) || !put(to, ", ") || !put_number(to, s->is[0])) return false;
+    if (!(s->count == 1 || (s->count == 3 && is(s, 1, "at"))) || !put(to, ", ") || !put_count(to, s->is[0])) return false;
     return s->count == 1 || put_time(to, "at", s->is[2], false);
 }
 static bool put_moved(char *to, const struct said *s) { return s->count == 3 && is(s, 1, "to") && put_time(to, "seen_in", s->is[0], false) && put_time(to, "comes_in", s->is[2], false); }
@@ -99,7 +98,7 @@ static bool put_curve(char *to, const struct said *s)
 static bool put_clip(char *to, const struct said *s, int count)    /* its name, and which frame of it */
 {
     if (s->count < count || !put(to, count > 1 ? ", clip_at(" : ", clip(") || !put_name(to, s->is[0])) return false;
-    return count == 1 || (whole_number(s->is[1]) && put(to, ", ") && put_number(to, s->is[1]) && put(to, ")"));
+    return count == 1 || (put(to, ", ") && put_count(to, s->is[1]) && put(to, ")"));
 }
 static bool put_hand(char *to, const struct said *s)
 {

@@ -22,6 +22,7 @@ bool put_fingers(char *to, const struct said *s);            /* how they are ben
 bool put(char to[CALL_ROOM], const char *format, ...);
 const char *code_for(const struct in_code *of, const char *word);    /* NULL if it is none of these */
 bool put_number(char *to, const char *word);
+bool put_count(char *to, const char *word);                  /* a whole number, and nothing else */
 bool put_moment(char *to, const char *word);
 bool put_when(char *to, const char *word);                   /* a stretch, or a move in quotes */
 bool put_dancer(char *to, const char *name);

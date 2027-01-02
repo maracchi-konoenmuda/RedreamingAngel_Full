@@ -1,7 +1,8 @@
 /* same.c: says whether two made dances are the same: bit by bit, or as far as anybody could see, with 99.5 % confidence.
- * In:     a section or a stretch of frames; the texts of both dances, and the private files that they name
+ * In:     a section or a stretch of frames, or all that is accepted; the texts of both dances, and the private files that they name
  * Out:    how many stored numbers differ, how far any bone is from where the other dance has it, and what two tests say of it. It ends with 0 only if all of them pass, see README.md
  * Test:   tests/6_same/test_same.c */
+#include "accepted.h"
 #include "agreed.h"
 #include "dances.h"
 #include "exact.h"
@@ -155,14 +156,20 @@ int wmain(int count, wchar_t **word)
     char why[REASON_ROOM];
     setlocale(LC_CTYPE, ".UTF8");
     if (!take_words(count, word, &asked)) return CANNOT;
-    if (!asked.section || !asked.against) return stop("same <section>|all|<first>-<last> --against <dance text> [--dance <file>] [--data <folder>]");
-    if (!asked.dance) { if (!place_of_dance(own_dance, why)) return stop(why); asked.dance = own_dance; }
+    const bool of_accepted = asked.section && !_wcsicmp(asked.section, L"accepted");
+    if (!asked.section || !(of_accepted ? asked.dance : asked.against)) return stop("same <section>|all|<first>-<last> --against <dance text> [--dance <file>] [--data <folder>]\nsame accepted --dance <dance text> [--against <the accepted one>] [--data <folder>]");
+    if (!asked.dance || !asked.against) { if (!place_of_dance(own_dance, why)) return stop(why); *(asked.dance ? &asked.against : &asked.dance) = own_dance; }
     if (!asked.data) { if (!place_beside(L"data", own_data, why)) return stop(why); asked.data = own_data; }
     const struct dance_text *one = open_text(asked.against), *other = one ? open_text(asked.dance) : NULL;
     if (!other) return CANNOT;
     if (!dances_open(&dances, one, other, asked.data, why)) return stop(why);
     const int begins = dance_text_frame(one->begins);
     if (begins != dance_text_frame(other->begins)) return stop("The two dances do not begin at the same moment of the song.");
+    if (of_accepted) {
+        printf("What is accepted in %ls, in %ls:\n", asked.against, asked.dance);
+        const enum accepted_is is = accepted_say(&dances, begins);
+        return is == ALL_KEPT ? SAME : is == NOT_KEPT ? NOT_THE_SAME : CANNOT;
+    }
     if (!find_stretch(one, asked.section, (struct frames){ begins, begins + dances.frames - 1 }, &stretch, why)) return stop(why);
     dances_hold(&dances, stretch.first - begins, stretch.last - begins);
     printf("Frames %d to %d: %ls against %ls\n", stretch.first, stretch.last, asked.dance, asked.against);

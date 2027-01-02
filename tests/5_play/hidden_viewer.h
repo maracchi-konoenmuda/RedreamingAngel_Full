@@ -204,10 +204,10 @@ static int same_picture(const struct picture *a, const struct picture *b)
  * They cannot be seen in it, so that a test sees the stage alone; write_character gives one who can. */
 static const wchar_t *const PRIVATE_FILES[] = {
     L"1_source\\song.wav", L"1_source\\rehearsal.mp4",
-    L"6_characters_and_dance\\Eldreda.character", L"19_build_1_by_the_dancers\\Eldreda.dance", L"6_characters_and_dance\\Eldreda.Moonlit.outfit", L"19_build_1_by_the_dancers\\Eldreda.Moonlit.dance",
+    L"6_characters_and_dance\\Eldreda.character", L"24_hops_in_chorus_1\\Eldreda.dance", L"6_characters_and_dance\\Eldreda.Moonlit.outfit", L"24_hops_in_chorus_1\\Eldreda.Moonlit.dance",
     L"13_black_clothes\\Eldreda.Black.outfit",
-    L"6_characters_and_dance\\Lindverne.character", L"19_build_1_by_the_dancers\\Lindverne.dance", L"6_characters_and_dance\\Lindverne.Moonlit.outfit", L"19_build_1_by_the_dancers\\Lindverne.Moonlit.dance",
-    L"6_characters_and_dance\\Dracaene.character", L"19_build_1_by_the_dancers\\Dracaene.dance", L"6_characters_and_dance\\Dracaene.Moonlit.outfit", L"19_build_1_by_the_dancers\\Dracaene.Moonlit.dance",
+    L"6_characters_and_dance\\Lindverne.character", L"24_hops_in_chorus_1\\Lindverne.dance", L"6_characters_and_dance\\Lindverne.Moonlit.outfit", L"24_hops_in_chorus_1\\Lindverne.Moonlit.dance",
+    L"6_characters_and_dance\\Dracaene.character", L"24_hops_in_chorus_1\\Dracaene.dance", L"6_characters_and_dance\\Dracaene.Moonlit.outfit", L"24_hops_in_chorus_1\\Dracaene.Moonlit.dance",
 };
 enum { PRIVATE_COUNT = sizeof PRIVATE_FILES / sizeof *PRIVATE_FILES };
 

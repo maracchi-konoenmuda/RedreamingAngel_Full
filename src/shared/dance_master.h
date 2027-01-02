@@ -1,6 +1,6 @@
 /* dance_master.h: the words in which the_dance.c says all that a dance is besides its wishes: song, tempo, sections, moves, dancers and their files, readings, what hangs and sways. A wrong name or a wrong kind of thing is refused by the compiler.
  * In:     dances/<name>/the_dance.c, which includes this behind the names of its dance, names.h
- * Out:    a function of the dance's library that gives all of it out from top to bottom (dance_told.h), for dance_master.c
+ * Out:    a function of the dance's library that gives all of it out from top to bottom (dance_told.h), for dance_told.c
  * Test:   tests/shared/test_whole_dance.c
  *
  *     THE_WHOLE_DANCE
@@ -30,12 +30,13 @@
 
 /* ---- The kinds of things. Each is a type of its own, so that none can stand where another belongs ---- */
 
-struct told_frames { int first, last; };
-struct told_bars { int first, last; };
+struct told_frames { int fits, first, last; };                       /* fits: only for the compiler, to which FITS says whether they go forwards */
+struct told_bars { int fits, first, last; };
 struct told_state { enum accepted is; };
 struct told_lead { enum body_part is; };
-struct told_foot { int side; const char *names; };                   /* names: as a wish has that part */
-struct told_hand { int side; const char *names; };
+struct told_foot { int side; const char *part; };                    /* part: as a wish has it */
+struct told_hand { int side; const char *part; };
+struct told_feet { const char *part; };
 struct told_foot_is { enum foot_is is; double high; };
 struct told_goal { enum reaches is; int side; const char *whose; };
 struct told_lies { enum lies is; };
@@ -52,13 +53,14 @@ struct told_second { double is; };
 struct told_folder { const char *name; };
 struct told_outlines { const char *name; };
 struct told_clip_frame { int is; };
-struct told_none { const struct told_none *none; };                  /* takes what stands there without being an option, so that the compiler refuses it */
 struct told_number { int is_said; double is; };
+#define A_NUMBER_TOLD(number_) { 1, (number_) }                      /* what may stand in any order is an option, as dance_words.h has them: each once, and nothing else among them */
+#define AS_IT_IS(said_) (said_)
 
 #undef frames
 #undef bars
-#define frames(first_, last_) ((struct told_frames){ (first_), (last_) })
-#define bars(first_, last_) ((struct told_bars){ (first_), (last_) })
+#define frames(first_, last_) ((struct told_frames){ FITS((first_) >= 0 && (last_) >= (first_)), (first_), (last_) })
+#define bars(first_, last_) ((struct told_bars){ FITS((first_) >= 1 && (last_) >= (first_)), (first_), (last_) })
 
 #undef OPEN
 #undef OKAYISH
@@ -70,6 +72,7 @@ struct told_number { int is_said; double is; };
 #define WAY_OUT_OPEN ((struct told_state){ IS_WAY_OUT_OPEN })        /* the game's clip is accepted, its way out into the next section is not */
 
 #undef LEFT_FOOT
+#undef FEET
 #undef RIGHT_FOOT
 #undef LEFT_HAND
 #undef RIGHT_HAND
@@ -77,6 +80,7 @@ struct told_number { int is_said; double is; };
 #define RIGHT_FOOT ((struct told_foot){ 1, "right-foot" })
 #define LEFT_HAND ((struct told_hand){ 0, "left-hand" })
 #define RIGHT_HAND ((struct told_hand){ 1, "right-hand" })
+#define FEET ((struct told_feet){ "feet" })
 
 /* ---- How a thing is given out ---- */
 
@@ -158,11 +162,8 @@ static __inline void told_reading(const char *file, int line, const char *called
  * Who and which part are said as in a wish, and one hand or foot by the word that the calls below take, too. */
 
 #undef owner_asked
-#undef parts
-#define NAME_OF_TOLD_PART(part_) ONE_OF(part_, names, struct told_hand: 0, struct told_foot: 0, struct foot: 0, ANY_PART)
-#define parts(...) ((struct some_parts){ JOINED(',', EACH(NAME_OF_TOLD_PART, __VA_ARGS__)) })
-static __inline void told_asked(const char *file, int line, const char *called, const char *who, const char *names, struct told_frames of, const char *what) { told_tell(file, line, called, (struct told){ .word = TOLD_OWNER_ASKED, .who = who, .said = names, .more = what, .first = of.first, .last = of.last }); }
-#define owner_asked(who_, part_, frames_, what_) told_asked(__FILE__, __LINE__, "owner_asked(" #who_ ", " #part_ ", " #frames_ ", " #what_ ")", WHO(who_), NAME_OF_TOLD_PART(part_), (frames_), (what_))
+static __inline void told_asked(const char *file, int line, const char *called, const char *who, const char *part, struct told_frames of, const char *what) { told_tell(file, line, called, (struct told){ .word = TOLD_OWNER_ASKED, .who = who, .said = part, .more = what, .first = of.first, .last = of.last }); }
+#define owner_asked(who_, part_, frames_, what_) told_asked(__FILE__, __LINE__, "owner_asked(" #who_ ", " #part_ ", " #frames_ ", " #what_ ")", WHO(who_), ANY_PART(part_), (frames_), (what_))
 
 /* ---- Its moves ---- */
 
@@ -177,16 +178,16 @@ static __inline void told_asked(const char *file, int line, const char *called, 
 #define LED_BY_ARMS ((struct told_lead){ PART_ARMS })
 #define LED_BY_HANDS ((struct told_lead){ PART_HANDS })
 #define LED_BY_FEET ((struct told_lead){ PART_FEET })
-struct told_move_options { int nothing; struct told_none none; const char *tells; struct written_move like; struct told_number held; };
-#define tells(said_) .tells = (said_)                                /* what the key pose at its end tells */
+struct told_move_options { int begins; const char *tells; struct written_move like; struct told_number held; };
+#define tells(said_) (tells, tells, AS_IT_IS, said_)                 /* what the key pose at its end tells */
 static __inline struct written_move told_like(struct written_move it) { return it; }    /* a bare string would else be taken for what is in it */
-#define goes_like(move_) .like = told_like(move_)                        /* it is meant to go as another one: the two are held against each other */
-#define held_until(frame_) .held = { 1, (frame_) }                   /* until which frame she keeps that pose alive */
+#define goes_like(move_) (goes_like, like, told_like, move_)             /* it is meant to go as another one: the two are held against each other */
+#define held_until(frame_) (held_until, held, A_NUMBER_TOLD, frame_)    /* until which frame she keeps that pose alive */
 static __inline void told_move(const char *file, int line, const char *called, struct written_move it, struct told_frames of, struct told_lead lead, struct told_move_options o)
 {
     told_tell(file, line, called, (struct told){ .word = TOLD_MOVE, .said = it.when->move, .first = of.first, .last = of.last, .which = lead.is, .more = o.tells, .third = o.like.when ? o.like.when->move : 0, .number = { o.held.is }, .given = (unsigned)o.held.is_said });
 }
-#define written_move(move_, frames_, lead_, ...) told_move(__FILE__, __LINE__, "written_move(" #move_ ", " #frames_ ", " #lead_ ")", (move_), (frames_), (lead_), (struct told_move_options){ .nothing = 0, __VA_ARGS__ })
+#define written_move(move_, frames_, lead_, ...) told_move(__FILE__, __LINE__, "written_move(" #move_ ", " #frames_ ", " #lead_ ")", (move_), (frames_), (lead_), (struct told_move_options)AS_OPTIONS(__VA_ARGS__))
 
 /* ---- Its dancers, in the order in which all programs count them, and their files ---- */
 
@@ -297,26 +298,26 @@ static __inline void told_reach(const char *file_, int line, const char *called,
 #undef air
 #undef down
 #undef off
-struct told_hangs_options { int nothing; struct told_none none; struct told_number back, calmed, air, down, off; };
-#define back(a_second_) .back = { 1, (a_second_) }                   /* how fast it is drawn back, 1/s */
-#define calmed(share_) .calmed = { 1, (share_) }                     /* how much of its swinging on is calmed, 0 to 1 */
-#define air(a_second_) .air = { 1, (a_second_) }                     /* how much the air holds it, 1/s */
-#define down(metres_) .down = { 1, (metres_) }                       /* how it is drawn down as she leans, m/s2 */
-#define off(metres_) .off = { 1, (metres_) }                         /* how much further than the settings say it keeps off a body */
+struct told_hangs_options { int begins; struct told_number back, calmed, air, down, off; };
+#define back(a_second_) (back, back, A_NUMBER_TOLD, a_second_)    /* how fast it is drawn back, 1/s */
+#define calmed(share_) (calmed, calmed, A_NUMBER_TOLD, share_)    /* how much of its swinging on is calmed, 0 to 1 */
+#define air(a_second_) (air, air, A_NUMBER_TOLD, a_second_)    /* how much the air holds it, 1/s */
+#define down(metres_) (down, down, A_NUMBER_TOLD, metres_)    /* how it is drawn down as she leans, m/s2 */
+#define off(metres_) (off, off, A_NUMBER_TOLD, metres_)    /* how much further than the settings say it keeps off a body */
 static __inline void told_hangs(const char *file_, int line, const char *called, one_dancer her, struct told_settings of, struct told_lies lies_, struct told_hangs_options o)
 {
     told_tell(file_, line, called, (struct told){ .word = TOLD_HANGS, .who = her.names, .said = of.name, .which = lies_.is, .number = { o.back.is, o.calmed.is, o.air.is, o.down.is, o.off.is },
                                                   .given = (unsigned)(o.back.is_said | o.calmed.is_said << 1 | o.air.is_said << 2 | o.down.is_said << 3 | o.off.is_said << 4) });
 }
-#define hangs(who_, settings_, lies_, ...) told_hangs(__FILE__, __LINE__, "hangs(" #who_ ", " #settings_ ", " #lies_ ")", (who_), (settings_), (lies_), (struct told_hangs_options){ .nothing = 0, __VA_ARGS__ })
+#define hangs(who_, settings_, lies_, ...) told_hangs(__FILE__, __LINE__, "hangs(" #who_ ", " #settings_ ", " #lies_ ")", (who_), (settings_), (lies_), (struct told_hangs_options)AS_OPTIONS(__VA_ARGS__))
 
 #undef hangs_too
 #undef kept_out_of
-struct told_hangs_too_options { int nothing; struct told_none none; struct told_settings bodies; };
+struct told_hangs_too_options { int begins; struct told_settings bodies; };
 static __inline struct told_settings told_bodies(struct told_settings of) { return of; }
-#define kept_out_of(settings_) .bodies = told_bodies(settings_)            /* of the bodies that these name */
+#define kept_out_of(settings_) (kept_out_of, bodies, told_bodies, settings_)    /* of the bodies that these name */
 static __inline void told_hangs_too(const char *file_, int line, const char *called, one_dancer her, struct told_bones which, struct told_settings like, struct told_hangs_too_options o) { told_tell(file_, line, called, (struct told){ .word = TOLD_HANGS_TOO, .who = her.names, .said = which.name, .more = like.name, .third = o.bodies.name }); }
-#define hangs_too(who_, bones_, like_, ...) told_hangs_too(__FILE__, __LINE__, "hangs_too(" #who_ ", " #bones_ ", " #like_ ")", (who_), (bones_), (like_), (struct told_hangs_too_options){ .nothing = 0, __VA_ARGS__ })
+#define hangs_too(who_, bones_, like_, ...) told_hangs_too(__FILE__, __LINE__, "hangs_too(" #who_ ", " #bones_ ", " #like_ ")", (who_), (bones_), (like_), (struct told_hangs_too_options)AS_OPTIONS(__VA_ARGS__))
 
 #undef turns_with
 #undef lies_on
@@ -337,18 +338,18 @@ static __inline void told_goes_together(const char *file_, int line, const char 
 #undef comes
 #undef goes
 #undef ease
-struct told_sways_options { int nothing; struct told_none none; struct told_number by, comes, goes; };
+struct told_sways_options { int begins; struct told_number by, comes, goes; };
 #define in_frame(nth_) ((struct told_clip_frame){ (nth_) })          /* of the clip: she is in it as the dance begins */
-#define by(share_) .by = { 1, (share_) }                             /* of what it does there */
-#define comes(frames_) .comes = { 1, (frames_) }                     /* in how many frames of these it comes, 0 for at once */
-#define goes(frames_) .goes = { 1, (frames_) }
+#define by(share_) (by, by, A_NUMBER_TOLD, share_)    /* of what it does there */
+#define comes(frames_) (comes, comes, A_NUMBER_TOLD, frames_)    /* in how many frames of these it comes, 0 for at once */
+#define goes(frames_) (goes, goes, A_NUMBER_TOLD, frames_)
 #define ease(in_, out_) comes(in_), goes(out_)
 static __inline void told_sways(const char *file_, int line, const char *called, one_dancer her, struct told_clip as, struct told_clip_frame from_, struct told_frames of, struct told_sways_options o)
 {
     told_tell(file_, line, called, (struct told){ .word = TOLD_SWAYS, .who = her.names, .said = as.name, .first = of.first, .last = of.last, .number = { from_.is, o.by.is, o.comes.is, o.goes.is },
                                                   .given = (unsigned)(o.by.is_said | o.comes.is_said << 1 | o.goes.is_said << 2) });
 }
-#define sways(who_, clip_, in_frame_, frames_, ...) told_sways(__FILE__, __LINE__, "sways(" #who_ ", " #clip_ ", " #in_frame_ ", " #frames_ ")", (who_), (clip_), (in_frame_), (frames_), (struct told_sways_options){ .nothing = 0, __VA_ARGS__ })
+#define sways(who_, clip_, in_frame_, frames_, ...) told_sways(__FILE__, __LINE__, "sways(" #who_ ", " #clip_ ", " #in_frame_ ", " #frames_ ")", (who_), (clip_), (in_frame_), (frames_), (struct told_sways_options)AS_OPTIONS(__VA_ARGS__))
 
 #undef kept_off
 #undef from

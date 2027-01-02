@@ -14,7 +14,6 @@
 #include <string.h>
 
 static const char CODE[] = "code", LIES_IN[] = "lies-in", MOVEMENT[] = "movement";
-enum { RECORD_LINE = 4096 };                          /* bytes; as written_lines.c writes them */
 
 static bool take_apart(char *line, char **word, char **said)
 {
@@ -32,7 +31,7 @@ static bool beside(const wchar_t *record, const char *name, wchar_t path[MAX_PAT
 
 bool dance_record_folder(const wchar_t *record, wchar_t folder[MAX_PATH], char why[REASON_ROOM])
 {
-    char line[RECORD_LINE], *word, *said;
+    char line[WRITTEN_LONG], *word, *said;
     FILE *in = _wfopen(record, L"rb");
     if (!in) return refuse(why, "it cannot be opened.");
     bool found = false, right = true;
@@ -60,7 +59,7 @@ static const char *moved_to(struct dance_text *t, const char *said) { return *sa
 
 bool dance_record_read(struct filling *f, const wchar_t *record, char why[REASON_ROOM])
 {
-    char line[RECORD_LINE], *word, *said;
+    char line[WRITTEN_LONG], *word, *said;
     FILE *in = _wfopen(record, L"rb");
     if (!in) return refuse(why, "it cannot be opened.");
     const char *fault = NULL;
@@ -90,7 +89,7 @@ static bool put(struct bytes *b, const char *word, const wchar_t *says, char *wh
 /* What the record before says, but for what is said anew. */
 static bool put_lines(struct bytes *b, const wchar_t *source, bool lies_anew, bool moved_anew, char *why)
 {
-    char line[RECORD_LINE], copy[RECORD_LINE], *word, *said;
+    char line[WRITTEN_LONG], copy[WRITTEN_LONG], *word, *said;
     FILE *in = _wfopen(source, L"rb");
     if (!in) return refuse(why, "%ls cannot be read again.", source);
     while (fgets(line, sizeof line, in)) {

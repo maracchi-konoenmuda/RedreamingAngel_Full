@@ -23,7 +23,11 @@ static const struct hand_way PALM = { "palm" }, THUMB = { "thumb" }, LITTLE = { 
 
 /* So many degrees about an axis; below 0 the other way round. */
 struct turned { const struct call_word *turned; };
-#define about(way_, degrees_) ((struct turned){ WORDS_OF(NUMBER_OF(degrees_), { ONE_OF(way_, word, STAGE_WAYS, struct hand_way: 0) }) })
+struct hand_turned { const struct call_word *turned; };          /* the same by a word that only a hand has */
+static __inline struct turned is_turned(const struct call_word *told) { return (struct turned){ told }; }
+static __inline struct hand_turned hand_is_turned(const struct call_word *told) { return (struct hand_turned){ told }; }
+#define about(way_, degrees_) _Generic((way_), struct hand_way: hand_is_turned, default: is_turned)(WORDS_OF(NUMBER_OF(degrees_), { ONE_OF(way_, word, STAGE_WAYS, struct hand_way: 0) }))
+#define IS_OF_A_HAND(about_) _Generic((about_), struct turned: 0, struct hand_turned: 1)
 static const struct call_word AUDIENCE_ITSELF[] = { { "audience" }, NO_MORE };
 static const struct turned TO_AUDIENCE = { AUDIENCE_ITSELF };
 #define tilts(table_) ((struct turned){ WORDS_OF({ "tilts" }, { "" table_ }) })    /* by the degrees that a table in the data folder says for each frame */
@@ -62,7 +66,7 @@ struct swayed { const struct call_word *swayed; };
 #define sway(...) ((struct swayed){ WORDS_OF(EACH_TWO(ONE_SWAYED, __VA_ARGS__)) })
 
 /* Whom or what she looks at; another dancer does too. */
-struct looked_at { const char *names; };
+struct looked_at { const char *looked_at; };
 static const struct looked_at AUDIENCE = { "audience" }, HER_LEFT_HAND = { "left-hand" }, HER_RIGHT_HAND = { "right-hand" }, THE_FLOOR = { "down" }, AS_BEFORE = { "read" };
 #define ONE_BESIDE(way_, degrees_) { ONE_OF(way_, word, struct way: 0) }, NUMBER_OF(degrees_)
 

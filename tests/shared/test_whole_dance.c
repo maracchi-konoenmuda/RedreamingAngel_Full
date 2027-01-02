@@ -86,7 +86,7 @@ static const char DANCE[] =
     "move       700-720 head Arms up\n"
     "like       Step, to the side\n"
     "tells      up\n"
-    "move       700-721 chest 2nd turn\n"
+    "move       700-721 chest -2nd turn\n"
     "move       700-722 hands open\n"
     "shape      claw  fingers 80 90 thumb 20 40 30 40\n"
     "# the owner: higher\n"
@@ -217,23 +217,30 @@ static void the_compiler_refuses(void)
         "hangs_too(ADA, bones(\"x\"), bones(\"H*\"));", "hangs_too(ADA, bones(\"x\"), settings(\"H*\"), kept_out_of(\"H*\"));", "turns_at_most(ADA, settings(\"x\"), 5);", "goes_together(ADA, bones(\"x\"), 5);", "sways(ADA, bones(\"x\"), in_frame(0), " F ", by(1), ease(1, 1));", "sways(ADA, clip(\"x\"), 0, " F ", by(1), ease(1, 1));", "sways(ADA, clip(\"x\"), in_frame(0), " F ", by(1), ease(1.5, 1), back(1));",
         "kept_off(ADA, settings(\"x\"), bones(\"y\"), to(0, 0, 0), from(0, 0, 0), thick(0.1, 0.1));", "kept_off(ADA, settings(\"x\"), bones(\"y\"), from(0, 0), to(0, 0, 0), thick(0.1, 0.1));", "reading(" F ", 5, folder(\"x\"), outlines(\"y\"));", "reading(" F ", from_second(5), outlines(\"y\"), folder(\"x\"));",
         "owner_asked(ADDA, BODY, " F ", \"x\");", "owner_asked(BODY, ADA, " F ", \"x\");", "owner_asked(ALL, LEFT, " F ", \"x\");", "owner_asked(ALL, parts(CHEST, LONG), " F ", \"x\");", "owner_asked(ALL, BODY, bars(1, 2), \"x\");", "owner_asked(ALL, BODY, " F ");", "owner_asked(ALL, BODY, " F ", 5);", "maps(5);",
+        "foot(ADA, LEFT_FOOT, frames(90, 1), DRAGS);", "lost(ADA, frames(-1, 5));", "section(INTRO, bars(2, 1), OPEN);", "section(INTRO, bars(0, 1), OPEN);", "owner_asked(ALL, BODY, frames(90, 80), \"x\");", "crowd_jumps(bars(5, 2));", "crowd_jumps(frames(2, 5));", "big_screen(5);",
+        "hangs(ADA, settings(\"x\"), LONG, back(1), calmed(1), air(1), down(1), off(0), back(2));", "hangs(ADA, settings(\"x\"), LONG, back(1), calmed(1), air(1), down(1), off(0), 0);", "sways(ADA, clip(\"x\"), in_frame(0), " F ", by(1), ease(1, 1), goes(2));", "hangs_too(ADA, bones(\"x\"), settings(\"H*\"), 0);",
+        "written_move(STEP, " F ", LED_BY_HIPS, tells(\"a\"), tells(\"b\"));", "written_move(STEP, " F ", LED_BY_HIPS, 0);",
         "tempo(\"fast\");", "name(5);", "mark(ADA, 1);", "file(ADA, 5);", "wishes(verse_9);", "dancer(HEAD_2);",
     };
     static char code[ROOM], faults[ROOM];
     char where[64], other[64], *end;
+    enum { AT_ONCE = 40 };                                   /* the compiler gives up after 100 errors */
     for (int wrong = 0; wrong < 2; wrong++) {                /* each on a line and in a function of its own, so that one says nothing of the next */
         const int count = wrong ? _countof(WRONG) : _countof(RIGHT), first = line_of_call() + 1;
-        strcpy_s(code, sizeof code, here_master);
-        for (int i = 0; i < count; i++) { end = code + strlen(code); sprintf_s(end, sizeof code - (end - code), "void one_%d(void) { %s }\n", i, wrong ? WRONG[i] : RIGHT[i]); }
-        put_file(ONE "\\the_dance.c", code);
-        const int ends = compile(ONE "\\the_dance.c", ONE "\\the_dance.dll");
-        if (!wrong) { check(ends == 0, "right calls are taken"); continue; }
-        check(ends != 0, "wrong ones are not");
-        strcpy_s(faults, sizeof faults, said);
-        for (int i = 0; i < count; i++) {
-            sprintf_s(where, sizeof where, "the_dance.c(%d): error", first + i);
-            sprintf_s(other, sizeof other, "the_dance.c(%d): warning", first + i);    /* which counts as one */
-            check(strstr(faults, where) || strstr(faults, other), WRONG[i]);
+        for (int from = 0; from < count; from += AT_ONCE) {
+            const int to = min(from + AT_ONCE, count);
+            strcpy_s(code, sizeof code, here_master);
+            for (int i = from; i < to; i++) { end = code + strlen(code); sprintf_s(end, sizeof code - (end - code), "void one_%d(void) { %s } void one_%d_ends(void) { }\n", i, wrong ? WRONG[i] : RIGHT[i], i); }
+            put_file(ONE "\\the_dance.c", code);
+            const int ends = compile(ONE "\\the_dance.c", ONE "\\the_dance.dll");
+            if (!wrong) { check(ends == 0, "right calls are taken"); continue; }
+            check(ends != 0, "wrong ones are not");
+            strcpy_s(faults, sizeof faults, said);
+            for (int i = from; i < to; i++) {
+                sprintf_s(where, sizeof where, "the_dance.c(%d): error", first + i - from);
+                sprintf_s(other, sizeof other, "the_dance.c(%d): warning", first + i - from);    /* which counts as one */
+                check(strstr(faults, where) || strstr(faults, other), WRONG[i]);
+            }
         }
     }
 }
@@ -247,14 +254,16 @@ static void refused_when_read(void)
         { "mark(ADA, 1, 1);", "has a mark already" }, { "elsewhere(ADA, " F ", moved(LEFT, 0.1, RIGHT, 0.1));", "elsewhere needs" }, { "elsewhere(ADA, " F ", moved(LEFT, -0.1));", "elsewhere needs" }, { "section(INTRO, bars(1, 2), OPEN);", "no gap" }, { "written_move(ARMS_UP, frames(900, 910), LED_BY_HIPS);", "called so already" },
         { "written_move(NOT_YET_SAID, frames(900, 910), LED_BY_HIPS, held_until(905));", "over before the key pose" }, { "hangs(ADA, settings(\"x\"), LONG, back(1), calmed(1), air(1), down(1));", "each once" }, { "sways(ADA, clip(\"x\"), in_frame(0), " F ", by(1), comes(1));", "each once" }, { "hangs(ADA, settings(\"x\"), LONG, back(1), calmed(2), air(1), down(1), off(0));", "hangs needs" },
         { "hangs_too(ADA, bones(\"x\"), settings(\"nobody\"));", "hangs-too needs" }, { "turns_at_most(ADA, bones(\"a b\"), 5);", "turns-at-most needs" }, { "outline(ADA, 1.5);", "outline" }, { "song(\"\");", "words are missing" }, { "still_as_text(\"nobody.txt\");", "cannot be opened" }, { "chest_gives(C_9, 0.07);", "chest-gives needs" },
-        { "takes_off(C_9, \"" LETTERS_64 "\");", "too long" }, { "lies_on(ADA, bones(\"\"));", "words are missing" }, { "maps(\"x\");", "stands here a second time" }, { "owner_asked(ALL, BODY, " F ", \"\");", "words are missing" }, { "owner_asked(ALL, BODY, frames(90, 80), \"x\");", "owner_asked needs the first" },
+        { "takes_off(C_9, \"" LETTERS_64 "\");", "too long" }, { "lies_on(ADA, bones(\"\"));", "words are missing" }, { "maps(\"x\");", "stands here a second time" }, { "owner_asked(ALL, BODY, " F ", \"\");", "words are missing" }, { "int late = 90; owner_asked(ALL, BODY, frames(late, 80), \"x\");", "owner_asked needs the first" },
         { "owner_asked(ALL, BODY, " F ", \"" LETTERS_64 LETTERS_64 "\");", "127 letters" },
     };
     char named[256];
     for (int i = 0; i < _countof(WRONG); i++) {
         put_call(WRONG[i].call);
         check(compile(ONE "\\the_dance.c", ONE "\\the_dance.dll") == 0, WRONG[i].call);
-        sprintf_s(named, sizeof named, "line %d of the_dance.c: %.*s(", line_of_call(), (int)strcspn(WRONG[i].call, "("), WRONG[i].call);
+        const char *call = strstr(WRONG[i].call, "; ");      /* behind a number that the code works out, if there is one */
+        call = call ? call + 2 : WRONG[i].call;
+        sprintf_s(named, sizeof named, "line %d of the_dance.c: %.*s(", line_of_call(), (int)strcspn(call, "("), call);
         check(run(TOOL "--same-dance " ONE " --dance " TEXT_FILE) == 1 && strstr(said, named) && strstr(said, WRONG[i].says), WRONG[i].says);
     }
     put_call("reach(C_9, LEFT_HAND, " F ", hand_of(C_9, RIGHT_HAND));");

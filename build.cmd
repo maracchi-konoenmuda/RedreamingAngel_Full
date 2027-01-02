@@ -1,6 +1,6 @@
 @echo off
 rem build.cmd: builds the viewer, the tools of the steps before it, the check, and the tests into build\. The viewer lies there itself, the tools in build\tools\, what only the compiler needs in build\obj\.
-rem In:     src, tests, what stands in code: the folders in dances\ and outfits\, and stretches of a dance that is a text, dances\*.c; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card; the folder of NVIDIA's DLSS kit in the variable DLSS_KIT if the viewer is to have it
+rem In:     src, tests, what stands in code: the folders in dances\ and outfits\; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card; the folder of NVIDIA's DLSS kit in the variable DLSS_KIT if the viewer is to have it
 rem Out:    build\card.dll and build\tools\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\tools\separate.exe, build\tools\dress.exe, build\tools\camera.exe, build\tools\read.exe, build\tools\hands.exe, build\tools\maps.exe, build\tools\poses.exe, build\tools\carry.exe, build\tools\bring.exe, build\tools\change.exe, build\tools\weigh.exe, build\tools\wish.exe, build\tools\clear.exe, build\tools\swing.exe, build\tools\join.exe, build\tools\check.exe, build\tools\same.exe, build\tools\flow.exe, build\tools\ways.exe, build\tools\make.exe, build\tools\clean.exe, build\tools\sheet.exe, build\tools\into_code.exe, build\dances\*.dll, build\outfits\*.dll, build\tests\*.exe
 setlocal
 cd /d "%~dp0" || exit /b 1
@@ -185,7 +185,6 @@ del /q build\obj\code.txt build\dances\*.dll build\outfits\*.dll 2>nul
 for %%c in (cl.exe) do >build\obj\code.txt echo %%~$PATH:c
 >>build\obj\code.txt echo %CODE_COMPILES%
 >>build\obj\code.txt echo %CODE_LINKS%
-for %%c in (dances\*.c) do cl %CODE_COMPILES% /Fobuild\obj\%%~nc.code.obj /Febuild\dances\%%~nc.dll %%c %CODE_LINKS% || exit /b 1
 rem All files of a folder in dances\ or outfits\ become one library, called like the folder: a dance with its faces, look and sheet; what an outfit is made of.
 for %%g in (dances outfits) do for /d %%d in (%%g\*) do if exist "%%d\*.c" (
     if not exist "build\obj\%%g\%%~nxd" mkdir "build\obj\%%g\%%~nxd"

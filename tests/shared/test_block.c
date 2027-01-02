@@ -27,35 +27,94 @@ static const double SAME = 1e-14;                            /* m, at places som
 static void three_views(void)
 {
     union bone_matrix b;
-    for (int i = 0; i < 3; i++) for (int k = 0; k < 4; k++) b.row[i][k] = 10 * i + k;
+    for (int i = 0; i < 3; i++) for (int k = 0; k < 4; k++) b.number[i][k] = 10 * i + k;
     double register_has[4];
     _mm256_storeu_pd(register_has, b.registers[2]);
-    check(b.rows[1].way.x == 10 && b.rows[1].way.z == 12 && b.rows[1].at == 13 && register_has[0] == 20 && register_has[3] == 23, "matrix, vectors and registers are the same numbers");
-    check(off(bone_is_at(&b), (struct vec){ 3, 13, 23 }) == 0, "where the bone is stands in the last column");
+    check(b.rows[1].way.x == 10 && b.rows[1].way.z == 12 && b.rows[1].at == 13 && register_has[0] == 20 && register_has[3] == 23, "numbers, rows and registers are the same twelve numbers");
+    check(off(bone_column(&b, 1), (struct vec){ 1, 11, 21 }) == 0 && off(bone_is_at(&b), (struct vec){ 3, 13, 23 }) == 0, "a column is read down, and where the bone is stands in the last one");
 }
 
-static void as_a_group(void)
+/* ---- The group's laws, as bone.h lists them: each in signs, by how much it was off at most, and in words if it does not hold ---- */
+
+static void law(const char *in_signs, double off_by, double at_most, const char *in_words)
 {
-    double worst = 0;
+    printf("    %-26s off by %.2g at most\n", in_signs, off_by);
+    check(off_by < at_most, in_words);
+}
+static void law_exact(const char *in_signs, bool holds, const char *in_words)
+{
+    printf("    %-26s %s\n", in_signs, holds ? "exactly" : "NOT exactly");
+    check(holds, in_words);
+}
+static double numbers_off(const union bone_matrix *a, const union bone_matrix *b)    /* the most by which one of their twelve numbers differs */
+{
+    double most = 0;
+    for (int i = 0; i < 3; i++) for (int k = 0; k < 4; k++) most = fmax(most, fabs(a->number[i][k] - b->number[i][k]));
+    return most;
+}
+
+static void laws_on_a_point(void)
+{
+    double carried = 0, undone = 0, turned = 0, sized = 0;
     for (int n = 0; n < 1000; n++) {
-        const struct vec outer_at = any_vec(2), inner_at = any_vec(2), v = any_vec(1), size = { 1.5, 0.5, 2 };
+        const struct vec outer_at = any_vec(2), inner_at = any_vec(2), p = any_vec(1), size = { 1.5, 0.5, 2 };
         const struct quat outer_turn = any_quat(), inner_turn = any_quat();
         union bone_matrix outer, inner, all, way_back, nothing, larger;
         bone_make(&outer, outer_at, outer_turn, AS_BUILT);
         bone_make(&inner, inner_at, inner_turn, AS_BUILT);
         bone_both(&all, &outer, &inner);
-        const struct vec by_turns = plus(outer_at, turn_vec(outer_turn, plus(inner_at, turn_vec(inner_turn, v))));
-        worst = fmax(worst, off(bone_carries(&all, v), by_turns));
+        const struct vec by_turns = plus(outer_at, turn_vec(outer_turn, plus(inner_at, turn_vec(inner_turn, p))));    /* what the turns give, without any matrix */
+        carried = fmax(carried, off(bone_carries(&all, p), by_turns));
         bone_back(&way_back, &all);
-        worst = fmax(worst, off(bone_carries(&way_back, by_turns), v));
+        undone = fmax(undone, off(bone_carries(&way_back, by_turns), p));
         bone_both(&nothing, &way_back, &all);
-        worst = fmax(worst, off(bone_carries(&nothing, v), v));
-        worst = fmax(worst, ends_apart(bone_turn(&all), both(outer_turn, inner_turn)));
+        undone = fmax(undone, off(bone_carries(&nothing, p), p));
+        turned = fmax(turned, ends_apart(bone_turn(&all), both(outer_turn, inner_turn)));
         bone_make(&larger, inner_at, inner_turn, size);
-        worst = fmax(worst, off(bone_carries(&larger, v), plus(inner_at, turn_vec(inner_turn, (struct vec){ v.x * size.x, v.y * size.y, v.z * size.z }))));
+        sized = fmax(sized, off(bone_carries(&larger, p), plus(inner_at, turn_vec(inner_turn, (struct vec){ p.x * size.x, p.y * size.y, p.z * size.z }))));
     }
-    printf("  a thousand bones: off by %.2g at most\n", worst);
-    check(worst < SAME, "two combined carry a point as one after the other does, the way back undoes it, and the turn comes out again");
+    printf("  a thousand pairs of bones, each carrying a point p\n");
+    law("(A B) p = A (B p)", carried, SAME, "two combined carry a point as one after the other does");
+    law("A^-1 (A p) = p", undone, SAME, "the way back brings a point back");
+    law("turn of A B", turned, SAME, "the turn of two combined is both their turns");
+    law("a size, then A p", sized, SAME, "a bone that is made larger carries a point that much further out along its own x, y and z");
+}
+
+static void laws_on_a_million_bones(void)
+{
+    enum { MANY = 1000000 };
+    static const double ROUNDS_TO = 2e-14;                   /* m, and of a turn's columns; at places up to 9 m away, where a last bit is 1.8e-15 */
+    const struct vec nowhere = { 0, 0, 0 };
+    double of_three = 0, undone = 0;
+    bool still = true, by_the_words = true;
+    union bone_matrix a, b, c, ab, bc, first, last, way_back, nothing;
+    bone_make(&nothing, nowhere, NO_TURN, AS_BUILT);
+    for (int n = 0; n < MANY; n++) {
+        bone_make(&a, any_vec(3), any_quat(), AS_BUILT);
+        bone_make(&b, any_vec(3), any_quat(), AS_BUILT);
+        bone_make(&c, any_vec(3), any_quat(), AS_BUILT);
+        bone_both(&ab, &a, &b);
+        bone_both(&bc, &b, &c);
+        bone_both(&first, &ab, &c);
+        bone_both(&last, &a, &bc);
+        of_three = fmax(of_three, numbers_off(&first, &last));
+        bone_back(&way_back, &a);
+        bone_both(&first, &way_back, &a);
+        bone_both(&last, &a, &way_back);
+        undone = fmax(undone, fmax(numbers_off(&first, &nothing), numbers_off(&last, &nothing)));
+        bone_both(&first, &nothing, &a);
+        bone_both(&last, &a, &nothing);
+        still &= numbers_off(&first, &a) == 0 && numbers_off(&last, &a) == 0;
+        for (int i = 0; i < 3; i++) for (int k = 0; k < 4; k++) {    /* the registers against the sums as they are written for the card */
+            const double sum = a.number[i][0] * b.number[0][k] + a.number[i][1] * b.number[1][k] + a.number[i][2] * b.number[2][k] + (k == 3 ? a.number[i][3] : 0);
+            by_the_words &= !memcmp(&sum, &ab.number[i][k], sizeof sum);
+        }
+    }
+    printf("  a million threes of bones\n");
+    law("(A B) C = A (B C)", of_three, ROUNDS_TO, "of three the first two may be combined first or the last two");
+    law("A^-1 A = A A^-1 = 1", undone, ROUNDS_TO, "the way back undoes a bone from either side");
+    law_exact("1 A = A 1 = A", still, "a bone that changes nothing changes no number of another, before it or behind it");
+    law_exact("registers = plain sums", by_the_words, "four sums at a time in a register are those sums one by one, to the last bit");
 }
 
 /* ---- Blocks ---- */
@@ -111,6 +170,49 @@ static void all_at_once(bool as_built)    /* as_built: whether it is said that n
     block_end(&here);
 }
 
+/* Whatever a file could say of a bone, and more: turns that are not 1 long, sizes from nothing to a thousand and below 0, a zero with a sign, numbers near the least there are. */
+static double anything(double far)
+{
+    static const double ODD[] = { 0, -0.0, 1, -1, 1e-300, 5e-324, 1e-9, 1000, 0.1, -1e-160 };
+    const int which = (int)(fabs(by_chance()) * 5 * _countof(ODD));
+    return which < _countof(ODD) ? ODD[which] : by_chance() * far;
+}
+static void any_bones_at_all(void)
+{
+    enum { PEOPLE = 6, LONG_FOR = 1500, MOST_BONES = 320 };    /* as many bones as the largest of the three has */
+    struct block on_card = { 0 }, here = { 0 };
+    static int on[PEOPLE][MOST_BONES];
+    for (int p = 0; p < PEOPLE; p++) {
+        const int bones = MOST_BONES - 50 * p;
+        for (int k = 0; k < bones; k++) on[p][k] = k ? (int)(fabs(by_chance()) * min(k, 9)) + k - min(k, 9) : -1;    /* long chains, as hair is */
+        block_add(&on_card, bones, on[p], p % 2, LONG_FOR);
+        block_add(&here, bones, on[p], p % 2, LONG_FOR);
+    }
+    block_room(&on_card, true);
+    block_room(&here, false);
+    for (int p = 0; p < PEOPLE; p++) for (long long i = block_at(&here, p, 0); i < block_at(&here, p, LONG_FOR); i++) {
+        struct on_parent *h = &here.hung[i];
+        h->place = (struct vec){ anything(0.5), anything(0.5), anything(0.5) };
+        h->turn = (struct quat){ anything(1), anything(1), anything(1), anything(1) };
+        h->size = p % 2 ? AS_BUILT : (struct vec){ by_chance() < 0.9 ? 1 : anything(2), 1, by_chance() < 0.9 ? 1 : anything(2) };
+        on_card.hung[i] = *h;
+    }
+    block_work(&on_card);
+    block_work(&here);
+    long long apart = 0, no_numbers = 0;
+    for (long long i = 0; i < here.bones; i++) {
+        bool is_number = true;
+        for (int k = 0; k < 12; k++) is_number &= isfinite(here.is[i].number[k / 4][k % 4]);
+        no_numbers += !is_number;
+        apart += is_number && (memcmp(&on_card.is[i], &here.is[i], sizeof *here.is) || memcmp(&on_card.round[i], &here.round[i], sizeof *here.round));
+    }
+    printf("  %lld bones of any kind, %lld of them beyond all numbers, %s\n", here.bones, no_numbers, on_card.on_card ? "on the card by the plain sums and in C by registers" : "in C alone: no card");
+    check(!apart, "the card and C give the same bytes, whatever a bone is");
+    check(no_numbers < here.bones / 100, "and nearly all of them are numbers");
+    block_end(&on_card);
+    block_end(&here);
+}
+
 static void against_each_other(bool asks_card)
 {
     enum { BONE = 6, FRAME = 311 };
@@ -138,11 +240,13 @@ static void against_each_other(bool asks_card)
 int main(void)
 {
     three_views();
-    as_a_group();
+    laws_on_a_point();
     all_at_once(false);
     all_at_once(true);
     against_each_other(true);
     against_each_other(false);
+    laws_on_a_million_bones();
+    any_bones_at_all();
     printf("%d passed, %d failed\n", passed, failed);
     return failed > 0;
 }

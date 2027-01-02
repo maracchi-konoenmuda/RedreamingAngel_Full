@@ -5,6 +5,7 @@
  *         What only the check needs is tested by tests/6_check/test_check.c, what only carrying over needs by tests/2_carry/test_carry.c, what only swinging
  *         needs by tests/3_swing/test_hang.c and test_sways.c, the moves by tests/7_flow/test_flow.c, and the changes by tests/2_change/test_change_lines.c. */
 #pragma once
+#include "dance_call.h"
 #include "dance_choices.h"
 #include "reason.h"
 #include <stdbool.h>
@@ -16,7 +17,6 @@ enum { MOST_DANCERS = 8, MOST_SECTIONS = 64, MOST_READINGS = 64, MOST_HOLDS = 16
 enum { MOST_JUMPS = 64 };                                              /* as many as sections: a crowd hardly changes more often */
 enum { MOST_FILES = 2 + 5 * MOST_DANCERS };                        /* the song, the video, and five of each dancer */
 enum { FRAMES_A_SECOND = 60 };                                         /* as the timeline counts them, from the song's beginning */
-enum { LONGEST_WAY = 600 };                                        /* frames in which something that is asked for may come or go */
 enum { TEXT_ROOM = 64, FILE_ROOM = 128 };                          /* letters of a name and of a file's, with the closing 0 */
 
 /* The first two have a dance of their own, and all that makes a dance or checks it goes by them alone. The further one dances that of the default outfit; only the review room knows it, and check.exe where her chest gives way. */
@@ -83,7 +83,6 @@ enum changed_part { CHANGES_HIPS, CHANGES_CHEST, CHANGES_HEAD, CHANGES_LEFT_ARM,
 enum { CHANGES_BODY = (1 << CHANGED_PARTS) - 1 };                                    /* all of them */
 enum { MOST_CHANGES = 4096, CHANGE_ROOM = 256 };                                     /* a section worked through asks for 100 to 300, and a chorus is danced three times; room: letters, with the closing 0 */
 enum { NOT_SAID = -1, ABOUT_KEY = -2, ABOUT_BEFORE = -3 };
-static const double MOST_BY = 3;                                                     /* times as much as is written; more is surely a slip of the pen */
 struct change_text {
     int line;                        /* of the text, or of the file with code */
     char file[TEXT_ROOM];            /* that file; empty if it stands in the text */

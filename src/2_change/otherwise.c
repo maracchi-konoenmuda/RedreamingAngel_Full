@@ -1,7 +1,7 @@
-/* otherwise.c: what a line changes of a dancer: only the bones that go otherwise than before have rows of their own here; all others go on as in the block that holds her whole dance.
+/* otherwise.c: what a wish changes of a dancer: only the bones that go otherwise than before have rows of their own here; all others go on as in the block that holds her whole dance.
  * In:     how she goes, and the bones that a kind of change turns or moves
  * Out:    how she goes with them: poses, and where her bones are in the room in all frames
- * Test:   tests/2_change/test_change.c */
+ * Test:   tests/2_change/test_otherwise.c */
 #include "otherwise.h"
 #include "memory.h"
 #include <malloc.h>

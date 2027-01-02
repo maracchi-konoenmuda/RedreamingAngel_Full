@@ -1,8 +1,9 @@
-/* whole.c: the commands for a whole dance as code: writes the folder with it from a text, holds two dances against each other, and compiles a folder.
+/* whole.c: the commands for a whole dance as code: writes the folder with it from a text, holds two dances against each other, and compiles a folder, or a single file with wishes.
  * In:     the words of the command
  * Out:    what whole_write.c, whole_same.c and dance_compile.c make of it
  * Test:   tests/shared/test_whole_dance.c */
 #include "whole.h"
+#include "dance_code.h"
 #include "dance_compile.h"
 #include "dance_folder.h"
 #include "place.h"
@@ -32,8 +33,10 @@ static bool compile(const wchar_t *asked, char *why)
 {
     wchar_t folder[MOST_PATH], library[MAX_PATH];
     if (!result_path(asked, folder, why)) return false;
-    if (!dance_folder_library(folder, library, why)) return false;
-    if (!compile_folder(folder, library, why)) return false;
+    const size_t length = wcslen(folder);
+    const bool is_file = length > 2 && !_wcsicmp(folder + length - 2, L".c");    /* one that a line "code" of a text names */
+    if (!(is_file ? dance_code_library(folder, library, why) : dance_folder_library(folder, library, why))) return false;
+    if (!(is_file ? compile_file(folder, library, why) : compile_folder(folder, library, why))) return false;
     printf("%ls\n", library);
     return true;
 }
@@ -54,7 +57,7 @@ int whole_command(int count, wchar_t **word)
     if (!right || (writes && !into)) {
         printf("into_code --whole --into <folder> [--dance <text>]: writes the whole dance as code into this folder; files that are there stay\n"
                "into_code --same-dance <another> [--dance <one>]: says whether the two say the same in everything\n"
-               "into_code --compile <folder>: makes the library of a dance's code anew: in the folder itself, as beside a made dance, or where build.cmd puts it for one in dances\n");
+               "into_code --compile <folder or file>: makes the library of a dance's code anew: in the folder itself, as beside a made dance, or where build.cmd puts it for one in dances; that of a single file with wishes lies in build\\dances\n");
         return 1;
     }
     if (!dance && !compiles && !place_of_dance(own, why)) { printf("%s\n", why); return 1; }

@@ -88,9 +88,8 @@ THE_WHOLE_DANCE
     written_move(TO_THE_FRONT_ON_A_WIDE_BASE_KNEES_BENT_ONE_HAND_OPEN_BESIDE_THE_HEAD, frames(5633, 5659), LED_BY_HANDS, tells("the finishing pose: a silhouette, to be read as a still picture"));
     written_move(THE_HANDS_CHANGE_SIDES_OVER_THE_SAME_BASE, frames(5659, 5684), LED_BY_HANDS, tells("the same pose, kept alive"), held_until(5700));
 
-    /* The wishes for the Intro, Verse 1, Pre-chorus 1 and Build 1 are kept to be read: they are accepted, so nobody carries them out again. Those that touch frame 2961 or a later one, where
-     * Chorus 1 begins, stand in remarks that begin with "done:", and so do those that touched a section after the accepted ones while an earlier one was accepted. The dance in 19_build_1_by_the_dancers has
-     * them all in it, with Chorus 1 and Post-chorus 1 as they are so far; as calls they would be refused, as they touch accepted frames too, or be laid on twice.
+    /* The dance in 24_hops_in_chorus_1 has all wishes in it but that of Chorus 2. They are kept to be read: carried out again they would be laid on twice. So those that touch a frame
+     * which is open stand in done( ), and nobody carries out the others, as the frames that they touch are accepted.
      * Wishes: what is to go otherwise than it does. src/2_change carries them out, from top to bottom, each on what those above it
      * made; its README lists all kinds, and how far each goes; src/9_into_code/README.md has the words of each call. The wishes stand in the files beside this one, as calls. A call says
      *   who      a name of names.h, dancers(ELDREDA, DRACAENE), or ALL
@@ -144,21 +143,15 @@ THE_WHOLE_DANCE
      * A foot rolls on to the inner or outer edge of its shoe, turns its toes out or in and lifts its heel, over the ball that it stands on:
      *   roll(ELDREDA, LEFT_FOOT, frames(2640, 2800), over(INNER, 35, TOES_OUT, 50, HEEL_UP, 10));
      * What is in a dance that came out of that the programs write into the record beside it, <name>.made; no hand writes there.
-     * Each wishes(...) has the calls of one file carried out in its place, in this order. A remark there that begins with "done:" is a wish that is in the dance already, in the words
-     * of the text that this was: change, when, who, part and what. The tables of "How a wish is written" in src/9_into_code/README.md have both side by side. */
+     * Each wishes(...) has the calls of one file carried out in its place, in this order. A wish in done( ) there is in the dance already:
+     * it is kept to be read, and nobody carries it out again. */
     wishes(intro_and_verse_1);
-
     wishes(pre_chorus_1);
-
     wishes(build_1);
-
     wishes(chorus_1);
-
     wishes(post_chorus_1);
-
     wishes(bars_29_to_56);
     wishes(chorus_1_once_more);
-
     wishes(chorus_2);
     wishes(no_knee_snaps);
     wishes(lindverne_on_cue);
@@ -217,7 +210,7 @@ THE_WHOLE_DANCE
     /* Where a section is carried over to: the figure on whose skeleton the movement is stored; the folder with the movement
      * as it is now, one .motion for each dancer; and the stretches in which it goes from there onto each one's own bones. */
     stored_on("5_characters/skeleton-of-the-movement/Sunna.character");
-    movement("19_build_1_by_the_dancers");
+    movement("24_hops_in_chorus_1");
     stretches("4_movement/stretches.txt");
 
     /* How the studio's floor lies on our stage: so many times as large, as the three are taller than their dancers; and
@@ -288,11 +281,11 @@ THE_WHOLE_DANCE
     mark(ELDREDA, 1, -0.85);
     outline(ELDREDA, 3);
     file(ELDREDA, "6_characters_and_dance/Eldreda.character");
-    dance(ELDREDA, "19_build_1_by_the_dancers/Eldreda.dance");
+    dance(ELDREDA, "24_hops_in_chorus_1/Eldreda.dance");
     /* Her cape: it does not fit when she dances with it, says the owner. */
     takes_off(ELDREDA, "Sunbringer_Body_2");
     outfit(ELDREDA, "6_characters_and_dance/Eldreda.Moonlit.outfit");
-    outfit_dance(ELDREDA, "19_build_1_by_the_dancers/Eldreda.Moonlit.dance");
+    outfit_dance(ELDREDA, "24_hops_in_chorus_1/Eldreda.Moonlit.dance");
     /* Black clothes from a mod of the game, made by build\tools\dress.exe from outfits\eldreda-black\clothes.c. */
     further_outfit(ELDREDA, "13_black_clothes/Eldreda.Black.outfit");
     foot(ELDREDA, LEFT_FOOT, frames(1172, 1284), DRAGS);
@@ -381,9 +374,9 @@ THE_WHOLE_DANCE
     mark(LINDVERNE, -1, -0.85);
     outline(LINDVERNE, 2);
     file(LINDVERNE, "6_characters_and_dance/Lindverne.character");
-    dance(LINDVERNE, "19_build_1_by_the_dancers/Lindverne.dance");
+    dance(LINDVERNE, "24_hops_in_chorus_1/Lindverne.dance");
     outfit(LINDVERNE, "6_characters_and_dance/Lindverne.Moonlit.outfit");
-    outfit_dance(LINDVERNE, "19_build_1_by_the_dancers/Lindverne.Moonlit.dance");
+    outfit_dance(LINDVERNE, "24_hops_in_chorus_1/Lindverne.Moonlit.dance");
     foot(LINDVERNE, LEFT_FOOT, frames(1957, 1986), DRAGS);
     foot(LINDVERNE, LEFT_FOOT, frames(1987, 2054), STANDS);
     elsewhere(LINDVERNE, frames(1950, 2205), moved(LEFT, 0.25));
@@ -454,9 +447,9 @@ THE_WHOLE_DANCE
     mark(DRACAENE, 0, 0);
     outline(DRACAENE, 1);
     file(DRACAENE, "6_characters_and_dance/Dracaene.character");
-    dance(DRACAENE, "19_build_1_by_the_dancers/Dracaene.dance");
+    dance(DRACAENE, "24_hops_in_chorus_1/Dracaene.dance");
     outfit(DRACAENE, "6_characters_and_dance/Dracaene.Moonlit.outfit");
-    outfit_dance(DRACAENE, "19_build_1_by_the_dancers/Dracaene.Moonlit.dance");
+    outfit_dance(DRACAENE, "24_hops_in_chorus_1/Dracaene.Moonlit.dance");
     lost(DRACAENE, frames(6942, 7020));
     foot(DRACAENE, LEFT_FOOT, frames(262, 269), STANDS);
     foot(DRACAENE, LEFT_FOOT, frames(270, 285), IN_AIR);

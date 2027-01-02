@@ -32,4 +32,5 @@ typedef int dance_says(takes_call *take, void *to);              /* gives out al
 #define DANCE_SAYS "the_dance_says"                              /* what this function is called in the library */
 enum { NO_ROOM_FOR_CALLS = -1, FORM_OF_CALLS = 2 << 16 | sizeof(struct dance_call) };    /* the first half goes up if something here means another thing than before */
 
+enum { LONGEST_WAY = 600, MOST_BY = 3 };                         /* frames in which something that is asked for may come or go; times as much as is written: more is surely a slip of the pen */
 enum { LOOKED_FOR = 2000000000 };                                /* no number that anybody means: from here on it is the first, second and so on of those that wish.exe is asked to find. It fits into an int, as frames are */
