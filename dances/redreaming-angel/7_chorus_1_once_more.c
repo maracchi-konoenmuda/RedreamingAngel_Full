@@ -306,23 +306,26 @@ WISHES(chorus_1_once_more)
     sure_feet(ALL, LEGS, frames(2961, 4437), 0.015, ease(12, 20));
     /* The running steps, 3314 to 3443 and 4050 to 4181. The owner, 1 January 2027: "Check their footwork + knee + thigh during the hopping/jumping movement, it's no good. Kei have them dance and hop nicely, so as the reference video; felt like no energy." */
     /* and before: "Pay close attention to how they land their feets in this session, sometimes they were mid-air prior to next leg movement." Hips that go up and down as a sine never leave the floor. Now they are caught and thrown up as a ball is, */
-    /* on the same beats as before: bounce in m, and the thigh's and the knee's degrees of the free leg. The bounce alone says how long she flies: here for about 7 frames. This stands for 99 lines that moved single legs and hips here. */
+    /* on the same beats as before: bounce in m, and the thigh's and the knee's degrees of the free leg. The bounce alone says how long she flies: here for 8 to 9 frames. This stands for 99 lines that moved single legs and hips here. */
     /* Then, of the calf: "Notice how they jump, and how they accelerate their calf up, and holds there. We need to have to store more potential energy, then release it as they hop, let the other leg/calf contract, holds briefly, then release." */
-    /* and "of course we can't make them too powerful, but just be mindful with that curve of motion and trend". So she sinks for 13 frames and springs up in 10 to 11; the calf snaps up in 5 to 6, as the rehearsal's does, is held for 7 and lets go as she pushes off. */
+    /* and "of course we can't make them too powerful, but just be mindful with that curve of motion and trend". So she sinks for 12 to 13 frames and springs up in 11; the calf snaps up in 6, as the rehearsal's does, is held for 8 and lets go as she pushes off. */
+    /* And then: "The hops cycles are right, but then they no longer hopped again with their pelvis." Three things had taken the hop away: she pushed off from a knee bent by 40 degrees, a back that curled by 12 degrees on each beat swallowed a quarter to a half of it before it came to the head, */
+    /* and the pelvis itself did nothing. Now the leg gets all but straight as it throws her, her pelvis tucks under as she sinks and comes forward as she goes up (for which the line asks the chest too, which stays as it is), and it goes up and down by 10 to 11 cm instead of 8.8 to 9.6. */
     /* Dracaene's thigh goes up less, as her dancer's does: at 60 degrees it came through her skirt from 3336 to 3339. */
-    hops(ELDREDA, parts(HIPS, LEGS), frames(3300, 3472), 0.092, 57, 145, ease(12, 24));
-    hops(ELDREDA, parts(HIPS, LEGS), frames(4038, 4210), 0.092, 57, 145, ease(12, 24));
-    hops(LINDVERNE, parts(HIPS, LEGS), frames(3300, 3472), 0.090, 59, 145, ease(12, 24));
-    hops(LINDVERNE, parts(HIPS, LEGS), frames(4038, 4210), 0.090, 59, 145, ease(12, 24));
-    hops(DRACAENE, parts(HIPS, LEGS), frames(3300, 3472), 0.084, 51, 145, ease(12, 24));
-    hops(DRACAENE, parts(HIPS, LEGS), frames(4038, 4210), 0.084, 51, 145, ease(12, 24));
+    hops(ELDREDA, parts(HIPS, CHEST, LEGS), frames(3300, 3472), 0.106, 57, 145, ease(12, 24));
+    hops(ELDREDA, parts(HIPS, CHEST, LEGS), frames(4038, 4210), 0.106, 57, 145, ease(12, 24));
+    hops(LINDVERNE, parts(HIPS, CHEST, LEGS), frames(3300, 3472), 0.103, 59, 145, ease(12, 24));
+    hops(LINDVERNE, parts(HIPS, CHEST, LEGS), frames(4038, 4210), 0.103, 59, 145, ease(12, 24));
+    hops(DRACAENE, parts(HIPS, CHEST, LEGS), frames(3300, 3472), 0.100, 51, 145, ease(12, 24));
+    hops(DRACAENE, parts(HIPS, CHEST, LEGS), frames(4038, 4210), 0.100, 51, 145, ease(12, 24));
     soft_knees(ALL, LEGS, frames(2961, 4437), 4.5, goes(12));
     /* "all three's heads were not stable" (the owner on 4059 to 4188; the same steps come at 3321 to 3450). Each head went up and down as far as the hips, five turns a second, and rolled -6, +10 and -5 degrees over a chest that did not. */
     /* Now it tilts once as the arms rise, the chest first and the head some frames behind, and comes back by a little while the arms are up. Lindverne goes furthest, Eldreda least. */
     /* And each hop runs on through the whole body. The owner: "the overall actions of the hop. Which means to apply the energy distribution 4 times cycle", and of what that means: "Whole body, every hop". */
-    /* As the hips sink the back curls, the shoulders settle and the elbows give; as they come up it opens from the waist to the neck, then shoulders and arms, is held, and lets go into the next. The chest goes 6 degrees for it and the elbows 6, as Kei's do, and each hand points where it did. */
-    /* Before, the back took up the bounce in one piece, and one joint of it bent by 34 degrees each time; now by 26 at most. So the heads go up to 0.7 cm further up and down. How far and how long was worked out on the joints for all three at once. */
-    /* None begins before the arms have come up off the chest: 8 to 10 frames sooner the chest, which comes forward as the back curls, met Lindverne's hanging arm, and getting it out again turned her hand by 8 degrees. */
+    /* As she lands the shoulders settle and then the elbows give; as she is thrown up the shoulders lift, by 0.9 cm in all as in Drop 1, and the arms get long again. Each hand points where it did. */
+    /* The back bent for it too, so that the heads stayed down while the hips hopped: the chest rocked back by 8 to 12 degrees on each beat. The owner, of the bones: "their chest + shoulder + were not moving up with the hop. Instead, the chest tried to lean backward, */
+    /* as if only the bottom half of the body was hopping, but the top body did not react." Now chest, shoulders and head go up by 10 to 11 cm with the pelvis, as in Kei's motion, where the whole body leaves the floor, and the chest rocks by less than 1 degree. */
+    /* Eldreda's begins 14 frames later than the others': sooner her arms, which still sweep up past her chest, went up to 5 mm deeper into it. */
     steady(ALL, HEAD, frames(4050, 4188), within(0, 10), ease(14, 14));
     turn(ALL, HEAD, frames(4050, 4112), about(FRONT, 5), ease(14, 42));
     turn(ELDREDA, CHEST, frames(4062, 4180), about(FRONT, -2.5), ease(42, 56));
@@ -334,9 +337,9 @@ WISHES(chorus_1_once_more)
     turn(LINDVERNE, CHEST, frames(4062, 4180), about(FRONT, -4), ease(42, 56));
     turn(LINDVERNE, HEAD, frames(4074, 4196), about(FRONT, -5), ease(46, 36));
     turn(LINDVERNE, HEAD, frames(4112, 4190), about(FRONT, 3), ease(24, 40));
-    wave(ELDREDA, parts(CHEST, HEAD, ARMS), frames(4064, 4196), 6.5, 6, ease(18, 16));
-    wave(LINDVERNE, parts(CHEST, HEAD, ARMS), frames(4056, 4196), 6.5, 6, ease(24, 16));
-    wave(DRACAENE, parts(CHEST, HEAD, ARMS), frames(4057, 4196), 5.0, 6, ease(16, 16));
+    wave(ELDREDA, ARMS, frames(4066, 4196), 6, 6, ease(16, 16));
+    wave(LINDVERNE, ARMS, frames(4052, 4196), 6, 6, ease(16, 16));
+    wave(DRACAENE, ARMS, frames(4052, 4196), 6, 6, ease(16, 16));
     /* The same, 738 frames earlier: */
     turn(ELDREDA, CHEST, frames(3324, 3442), about(FRONT, -2.5), ease(42, 56));
     turn(ELDREDA, HEAD, frames(3336, 3458), about(FRONT, -3), ease(46, 36));
@@ -347,9 +350,9 @@ WISHES(chorus_1_once_more)
     turn(LINDVERNE, CHEST, frames(3324, 3442), about(FRONT, -4), ease(42, 56));
     turn(LINDVERNE, HEAD, frames(3336, 3458), about(FRONT, -5), ease(46, 36));
     turn(LINDVERNE, HEAD, frames(3374, 3452), about(FRONT, 2), ease(24, 40));
-    wave(ELDREDA, parts(CHEST, HEAD, ARMS), frames(3326, 3458), 6.5, 6, ease(18, 16));
-    wave(LINDVERNE, parts(CHEST, HEAD, ARMS), frames(3318, 3458), 6.5, 6, ease(24, 16));
-    wave(DRACAENE, parts(CHEST, HEAD, ARMS), frames(3319, 3458), 5.0, 6, ease(16, 16));
+    wave(ELDREDA, ARMS, frames(3328, 3458), 6, 6, ease(16, 16));
+    wave(LINDVERNE, ARMS, frames(3314, 3458), 6, 6, ease(16, 16));
+    wave(DRACAENE, ARMS, frames(3314, 3458), 6, 6, ease(16, 16));
     /* After these wishes, but for the heads, only skirts, bows and stars were swung anew, 2961 to 4437. Then Lindverne's back left lock (Ctr_Wis_BL_Hair_*), 2832 to 3340 and 3790 to 4437, against the thick round arms and with the 52 degrees that 3_build_1.c tells of: */
     /* it lay in her left arm at 2922 to 2960, and again at 3145 and 3882. In between it stays as it was: with 52 degrees the hook at 3672 to 3710 comes back. */
     /* Lindverne's right arm at the crossing came last (#28): out of a run of steps 2 to 7 only that arm was laid on the finished dance, 3184 to 3276, and then those locks swung anew, 3186 to 3330, that the arm moves. */

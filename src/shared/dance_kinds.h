@@ -46,9 +46,9 @@ static __inline void ask_turn(THE_CALL, struct turned how, const struct turn_opt
 #define counter(who_, part_, when_, sway_, ...) \
     ask(BEGINS(SAID("counter", #who_, #part_, #when_) ", " #sway_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, struct body: 0, struct chest: 0, SOME), when_), "counter", FOR_ALL(__VA_ARGS__), TOLD((sway_).swayed))
 
-/* Each bounce of her hips runs up through her whole body. chest_: by how many degrees the chest goes to and fro for it; elbow_: by how many the elbows give */
-#define wave(who_, part_, when_, chest_, elbow_, ...) \
-    ask(BEGINS(SAID("wave", #who_, #part_, #when_) ", " #chest_ ", " #elbow_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, struct body: 0, SOME), when_), "wave", FOR_ALL(__VA_ARGS__), TOLD(number_told(chest_), number_told(elbow_)))
+/* Each bounce of her hips runs on into her shoulders and arms. shoulder_: by how many degrees the shoulders go up and down for it; elbow_: by how many the elbows give */
+#define wave(who_, part_, when_, shoulder_, elbow_, ...) \
+    ask(BEGINS(SAID("wave", #who_, #part_, #when_) ", " #shoulder_ ", " #elbow_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, names, AN_ARM), when_), "wave", FOR_ALL(__VA_ARGS__), TOLD(number_told(shoulder_), number_told(elbow_)))
 
 /* A run of hopping steps. bounce_: by how many m her hips go down and up in each; thigh_, knee_: by how many degrees the thigh of the free leg is lifted and its knee folded */
 #define hops(who_, part_, when_, bounce_, thigh_, knee_, ...) \

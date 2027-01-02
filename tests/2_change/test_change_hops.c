@@ -7,6 +7,7 @@
 /* A step every 16 frames, while both made-up feet are down: her hips at their highest at 378, 394 and 410, in between on the right foot and then on the left one. */
 enum { BEAT = 16, FIRST_TOP = 378, SECOND_TOP = FIRST_TOP + BEAT, LAST_TOP = SECOND_TOP + BEAT, ON_RIGHT = FIRST_TOP + BEAT / 2, ON_LEFT = SECOND_TOP + BEAT / 2, COMES = 360, GONE = 428 };
 #define HOPS "change 360-428 Eldreda hips,legs hops 0.045 50 110 comes 10 goes 10\n"
+#define HIPS_SWING "change 360-428 Eldreda hips,chest,legs hops 0.045 50 110 comes 10 goes 10\n"
 static const char STEPS_ON_THE_SPOT[] =
     "change 362-378 Eldreda hips place down 0.03 comes 8 goes 8\n"
     "change 378-394 Eldreda hips place down 0.03 comes 8 goes 8\n"
@@ -48,7 +49,7 @@ static void she_falls_and_is_caught(const struct result *r)
 }
 static void she_gathers_and_springs(const struct result *r)
 {
-    static const double LATER = 0.2;                                 /* frames after the middle of the beat, at the least */
+    static const double LATER = 0.05;                                /* frames after the middle of the beat, at the least */
     for (int top = FIRST_TOP; top < LAST_TOP; top += BEAT) {
         double down = 0, up = 0;                                     /* m a frame, the fastest */
         const int at = lowest(r, 0, top, top + BEAT);
@@ -80,6 +81,27 @@ static void her_feet_stand_and_fly(const struct result *r)
     if (!flies || hangs || creeps > 0.001) printf("  in the air for %d frames, %d of them while she should stand; a foot creeps by %.4f m\n", flies, hangs, creeps);
     check(flies > 0 && !hangs, "she is off the floor around each top, and at no other time");
     check(creeps <= 0.001, "a foot that stands stays on the spot where it stood before");
+}
+static double jumps(const struct result *r, int bone, int f)         /* degrees a frame, by which it turns faster or slower from this frame on */
+{
+    const struct posed before = at_frame(r, ELDREDA, 0, f - 1), p = at_frame(r, ELDREDA, 0, f), next = at_frame(r, ELDREDA, 0, f + 1);
+    const struct turn came = then(p.round[bone], undone(before.round[bone])), went = then(next.round[bone], undone(p.round[bone])), t = then(went, undone(came));
+    return 2 * atan2(sqrt(t.x * t.x + t.y * t.y + t.z * t.z), fabs(t.w)) * 180 / PI;
+}
+static void the_leg_throws_her(const struct result *r)               /* and then goes on into the air without a jerk */
+{
+    static const double STRAIGHT = 34, KNEE_JUMPS = 3.5, FOOT_JUMPS = 0.5;    /* degrees; degrees a frame */
+    for (int step = 0; step < 2; step++) {
+        const int stands = step ? 0 : RIGHT, middle = FIRST_TOP + step * BEAT + BEAT / 2;
+        const struct posed flat = at_frame(&stepping, ELDREDA, 0, middle);
+        int last = middle;                                           /* frame in which it is down */
+        for (int f = middle; f < middle + BEAT / 2; f++) { const struct posed p = at_frame(r, ELDREDA, 0, f); if (length_of(off(p.at[TOE + stands], flat.at[TOE + stands])) < 0.001) last = f; }
+        const struct posed then_is = at_frame(r, ELDREDA, 0, last), before = at_frame(r, ELDREDA, 0, last - 1), next = at_frame(r, ELDREDA, 0, last + 1);
+        const double bent = knee_folds(&then_is, stands), knee = fabs(knee_folds(&next, stands) - 2 * bent + knee_folds(&before, stands)), foot = jumps(r, FOOT + stands, last);
+        printf("  in frame %d, the last one on the floor, the knee is bent by %.1f degrees, and goes by %.2f degrees a frame faster or slower from there on, the foot by %.2f\n", last, bent, knee, foot);
+        check(bent <= STRAIGHT, "the leg that throws her up is all but straight as it leaves the floor");
+        check(knee <= KNEE_JUMPS && foot <= FOOT_JUMPS, "and knee and foot go on into the air without a jerk");
+    }
 }
 static void the_free_leg_folds(const struct result *r)
 {
@@ -122,6 +144,38 @@ static void the_rest_goes_along(const struct result *r)
     check(only_there(r, ELDREDA, COMES, GONE) && same_file(r, &as_it_was, DRACAENE) && same_file(r, &as_it_was, LINDVERNE), "and nobody else, and nothing outside, is changed");
 }
 
+static double leans(const struct result *r, int f)                  /* degrees, by how much more her pelvis does to the front than it did */
+{
+    const struct posed is = at_frame(r, ELDREDA, 0, f), was = at_frame(&stepping, ELDREDA, 0, f);
+    const struct place up = turned_by(then(is.round[ALL], undone(was.round[ALL])), (struct place){ 0, 1, 0 });
+    return asin(times_each(up, turned_by(faces(yaw(f)), (struct place){ 0, 0, 1 }))) * 180 / PI;
+}
+static void her_pelvis_swings_too(void)
+{
+    static const int ABOVE[] = { SPINE2, HEAD, UPPER_ARM, HAND, UPPER_ARM + RIGHT, HAND + RIGHT };
+    struct result r = hopping(HIPS_SWING, "pelvis_swings");
+    for (int top = FIRST_TOP; top < LAST_TOP; top += BEAT) {
+        const double high = leans(&r, top), low = leans(&r, lowest(&r, 0, top, top + BEAT));
+        printf("  her pelvis leans to the front by %.2f degrees at the top after frame %d, and by %.2f at the lowest\n", high, top, low);
+        check(high - low >= 1 && high - low <= 2 && high > 0 && low < 0, "her pelvis comes forward as she goes up and tucks under as she sinks, if the line asks the chest too");
+    }
+    double shifts = 0, turned = 0, aside = 0;
+    for (int f = COMES; f <= GONE; f++) {
+        const struct posed is = at_frame(&r, ELDREDA, 0, f), was = at_frame(&stepping, ELDREDA, 0, f);
+        const struct place goes = off(is.at[SPINE], was.at[SPINE]);
+        aside = fmax(aside, hypot(goes.x, goes.z));
+        for (int i = 0; i < _countof(ABOVE); i++) {
+            const struct turn t = then(is.round[ABOVE[i]], undone(was.round[ABOVE[i]]));
+            shifts = fmax(shifts, length_of(off(off(is.at[ABOVE[i]], is.at[SPINE]), off(was.at[ABOVE[i]], was.at[SPINE]))));
+            turned = fmax(turned, 2 * atan2(sqrt(t.x * t.x + t.y * t.y + t.z * t.z), fabs(t.w)) * 180 / PI);
+        }
+    }
+    if (shifts > 0.00001 || turned > 0.01 || aside > 0.00001) printf("  above the pelvis something shifts by %.6f m and turns by %.4f degrees, and the back goes %.6f m aside\n", shifts, turned, aside);
+    check(shifts <= 0.00001 && turned <= 0.01 && aside <= 0.00001, "and all above it stays as it was, and only goes up and down");
+    her_feet_stand_and_fly(&r);
+    free_result(&r);
+}
+
 static double between_stands(const struct result *r)                /* m over the floor, from where the right foot stands to where the left one does next */
 {
     const struct posed on_right = at_frame(r, ELDREDA, 0, ON_RIGHT), on_left = at_frame(r, ELDREDA, 0, ON_LEFT);
@@ -161,9 +215,11 @@ int main(void)
     she_falls_and_is_caught(&r);
     she_gathers_and_springs(&r);
     her_feet_stand_and_fly(&r);
+    the_leg_throws_her(&r);
     the_free_leg_folds(&r);
     it_snaps_up_and_holds(&r);
     the_rest_goes_along(&r);
+    her_pelvis_swings_too();
     no_foot_in_the_other(&r);
     what_cannot_be();
     free_result(&r);
