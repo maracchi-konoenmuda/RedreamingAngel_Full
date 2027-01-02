@@ -83,9 +83,12 @@ double words_unit(struct window_size w) { return max(w.dots_per_inch / (double)U
 struct words words_that_fit(const wchar_t *const columns[], int count, int letters, int smallest, int edge, struct window_size window, int height)
 {
     double unit = words_unit(window);
+    bool narrow = false;
     for (;; letters--) {
         struct words w = words_create(columns, count, (int)(letters * unit), (int)(edge * unit));
-        if (letters <= smallest || (w.edge + w.width <= window.width && w.edge + w.height <= height)) return w;
+        if (w.edge + w.width <= window.width && w.edge + w.height <= height) return w;
+        if (letters <= smallest && !narrow) { narrow = true; edge /= 2; letters++; }    /* as small once more, with half the edge */
+        else if (letters <= smallest) return w;
         words_free(&w);
     }
 }

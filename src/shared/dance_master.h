@@ -106,6 +106,7 @@ static __inline const char *told_her(one_dancer her) { return her.names; }
 #undef movement
 #undef stretches
 #undef clean_colors
+#undef big_screen
 #undef hands_read
 #undef maps
 #define name(said_) TELL("name(" #said_ ")", .word = TOLD_NAME, .said = (said_))
@@ -121,6 +122,7 @@ static __inline const char *told_her(one_dancer her) { return her.names; }
 #define movement(folder_) TELL("movement(" #folder_ ")", .word = TOLD_MOVEMENT, .said = (folder_))
 #define stretches(file_) TELL("stretches(" #file_ ")", .word = TOLD_STRETCHES, .said = (file_))
 #define clean_colors(folder_) TELL("clean_colors(" #folder_ ")", .word = TOLD_CLEAN_COLORS, .said = (folder_))
+#define big_screen(file_) TELL("big_screen(" #file_ ")", .word = TOLD_BIG_SCREEN, .said = (file_))       /* the picture on the big screen of the ray-traced stage */
 #define hands_read(file_) TELL("hands_read(" #file_ ")", .word = TOLD_HANDS_READ, .said = (file_))
 #define maps(file_) TELL("maps(" #file_ ")", .word = TOLD_MAPS, .said = (file_))                         /* the list that says where the depth and facing maps of the video lie */
 
@@ -130,6 +132,7 @@ static __inline const char *told_her(one_dancer her) { return her.names; }
 #undef open_again
 #undef better_than_read
 #undef hold_hands
+#undef crowd_jumps
 #undef reading
 #undef from_second
 #undef folder
@@ -140,6 +143,8 @@ static __inline void told_these(const char *file, int line, const char *called, 
 #define open_again(frames_) told_these(__FILE__, __LINE__, "open_again(" #frames_ ")", TOLD_OPEN_AGAIN, (frames_))
 #define better_than_read(frames_) told_these(__FILE__, __LINE__, "better_than_read(" #frames_ ")", TOLD_BETTER, (frames_))
 #define hold_hands(frames_) told_these(__FILE__, __LINE__, "hold_hands(" #frames_ ")", TOLD_HOLD_HANDS, (frames_))
+static __inline void told_jumps(const char *file, int line, const char *called, struct told_bars of) { told_tell(file, line, called, (struct told){ .word = TOLD_CROWD_JUMPS, .first = of.first, .last = of.last }); }
+#define crowd_jumps(bars_) told_jumps(__FILE__, __LINE__, "crowd_jumps(" #bars_ ")", (bars_))          /* in these the crowd on that stage jumps; in all others it is calm */
 #define from_second(second_) ((struct told_second){ (second_) })
 #define folder(name_) ((struct told_folder){ (name_) })
 #define outlines(name_) ((struct told_outlines){ (name_) })

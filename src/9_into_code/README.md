@@ -47,11 +47,12 @@ It says from top to bottom what the lines of a text say, by the same names with 
 
 | In the text | In code |
 |---|---|
-| `name ReDreaming`, `song a.wav`, `video`, `studio`, `stored-on`, `movement`, `stretches`, `clean-colors`, `hands-read`, `maps` | `name("ReDreaming")`, `song("a.wav")`, `video`, `studio`, `stored_on`, `movement`, `stretches`, `clean_colors`, `hands_read`, `maps` |
+| `name ReDreaming`, `song a.wav`, `video`, `studio`, `stored-on`, `movement`, `stretches`, `clean-colors`, `big-screen`, `hands-read`, `maps` | `name("ReDreaming")`, `song("a.wav")`, `video`, `studio`, `stored_on`, `movement`, `stretches`, `clean_colors`, `big_screen`, `hands_read`, `maps` |
 | `tempo 156`, `beats 4`, `first-bar 0.1`, `begins 0.011` | `tempo(156)`, `beats(4)`, `first_bar(0.1)`, `begins(0.011)` |
 | `studio-floor 1.262 -0.12 3.53` | `studio_floor(1.262, -0.12, 3.53)` |
 | `section 9-16 accepted Verse 1` | `section(VERSE_1, bars(9, 16), ACCEPTED)`; also `OPEN`, `OKAYISH`, `WAY_OUT_OPEN` |
 | `open-again 7-9`, `better-than-read 7-9`, `hold-hands 7-9` | `open_again(frames(7, 9))`, `better_than_read(...)`, `hold_hands(...)` |
+| `crowd-jumps 29-64` | `crowd_jumps(bars(29, 64))` |
 | `reading 0-745 11.4 read/Verse 1 a.npz` | `reading(frames(0, 745), from_second(11.4), folder("read/Verse 1"), outlines("a.npz"))` |
 | `owner-asked 5120-5175 all body the way into Drop 1` | `owner_asked(ALL, BODY, frames(5120, 5175), "the way into Drop 1")`; who and which part as in a wish, `dancers(ONE, OTHER)` and `parts(CHEST, HEAD)` too. A beat or a written move becomes its frames |
 | `move 600-623 hips Step to the side`, and below it `tells calm`, `like Another`, `moving-hold 641` | `written_move(STEP_TO_THE_SIDE, frames(600, 623), LED_BY_HIPS, tells("calm"), goes_like(ANOTHER), held_until(641))`. One that nobody has named yet, `open`, is `NOT_YET_SAID` |

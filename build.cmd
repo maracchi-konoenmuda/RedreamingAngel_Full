@@ -1,6 +1,6 @@
 @echo off
 rem build.cmd: builds the viewer, the tools of the steps before it, the check, and the tests into build\. The viewer lies there itself, the tools in build\tools\, what only the compiler needs in build\obj\.
-rem In:     src, tests, what stands in code: the folders in dances\ and outfits\, and stretches of a dance that is a text, dances\*.c; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card
+rem In:     src, tests, what stands in code: the folders in dances\ and outfits\, and stretches of a dance that is a text, dances\*.c; Visual Studio's C++ tools and a Windows SDK; NVIDIA's CUDA toolkit if the tools are to use the graphics card; the folder of NVIDIA's DLSS kit in the variable DLSS_KIT if the viewer is to have it
 rem Out:    build\card.dll and build\tools\card.dll if NVIDIA's CUDA toolkit is there; build\RedreamingAngel.exe, build\tools\separate.exe, build\tools\dress.exe, build\tools\camera.exe, build\tools\read.exe, build\tools\hands.exe, build\tools\maps.exe, build\tools\poses.exe, build\tools\carry.exe, build\tools\bring.exe, build\tools\change.exe, build\tools\weigh.exe, build\tools\wish.exe, build\tools\clear.exe, build\tools\swing.exe, build\tools\join.exe, build\tools\check.exe, build\tools\same.exe, build\tools\flow.exe, build\tools\ways.exe, build\tools\make.exe, build\tools\clean.exe, build\tools\sheet.exe, build\tools\into_code.exe, build\dances\*.dll, build\outfits\*.dll, build\tests\*.exe
 setlocal
 cd /d "%~dp0" || exit /b 1
@@ -42,7 +42,7 @@ if not defined NVCC for /f "delims=" %%i in ('where nvcc.exe 2^>nul') do if not 
 set CARD=-shared -std=c++17 -O3 -fmad=false -Werror all-warnings -cudart static -gencode arch=compute_75,code=sm_120 -gencode arch=compute_75,code=compute_75 -Isrc\shared -Isrc\card -Xcompiler "/utf-8 /O2 /MT /W3"
 if not defined NVCC echo Without NVIDIA's CUDA toolkit build\card.dll is not built: the tools work without the graphics card, and take longer.
 if not defined NVCC goto card_ready
-"%NVCC%" %CARD% -Xlinker /IMPLIB:build\obj\card.lib -o build\card.dll src\card\library.cu src\card\block.cu src\card\groups.cu src\card\in_body.cu src\card\hair.cu src\card\weighing.cu src\card\painting.cu src\card\chest.cu src\card\drawing.cu src\card\level.cu && goto card_built
+"%NVCC%" %CARD% -Xlinker /IMPLIB:build\obj\card.lib -o build\card.dll src\card\library.cu src\card\block.cu src\card\groups.cu src\card\in_body.cu src\card\hair.cu src\card\weighing.cu src\card\painting.cu src\card\chest.cu src\card\drawing.cu src\card\level.cu src\card\light.cu && goto card_built
 rem Is it our code, or can this toolkit build nothing at all, as it is older than 13.3 or does not go with this Visual Studio? An empty file tells.
 del /q build\card.dll 2>nul
 type nul >build\obj\nothing.cu
@@ -66,12 +66,30 @@ for %%s in (
 ) do for /f "tokens=1-3" %%f in (%%s) do (
     fxc /nologo /WX /O3 /I src\shared /T %%g_5_1 /E %%h_%%g /Vn %%h_%%g /Fh build\obj\%%h_%%g.h src\5_play\%%f.hlsl >nul || exit /b 1
 )
+rem The ray-traced stage alone needs the second compiler of the Windows SDK, as fxc knows no rays (docs\adr\0014). Each: its file, and its name without _cs.
+for %%s in (
+    "hall_reach reach" "hall_trace trace" "hall_place place" "hall_finish take" "hall_finish smaller" "hall_finish larger" "hall_finish lay" "hall_handed hand"
+) do for /f "tokens=1-2" %%f in (%%s) do (
+    dxc -nologo -WX -O3 -HV 2021 -I src\shared -T cs_6_6 -E %%g_cs -Vn %%g_cs -Fh build\obj\%%g_cs.h src\5_play\%%f.hlsl >nul || exit /b 1
+)
 
 set "FLAGS=/nologo /std:c17 /utf-8 /W4 /WX /O2 /MP /MT /Zi /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS"
+rem NVIDIA DLSS for F9 on the ray-traced stage: the variable DLSS_KIT names the folder of its kit (github.com/NVIDIA/DLSS, 310.9.16), which lies outside this repo and is never in it. Without the variable there is no F9, and all else is the same. Whenever F9 starts DLSS, NVIDIA's driver looks online for newer versions of it.
+set "KIT="
+set "KIT_LIBS="
+if not defined DLSS_KIT goto kit_ready
+for %%f in ("include\nvsdk_ngx.h" "lib\Windows_x86_64\x64\nvsdk_ngx_s.lib" "lib\Windows_x86_64\rel\nvngx_dlssd.dll") do if not exist "%DLSS_KIT%\%%~f" (
+    echo DLSS_KIT names a folder without %%~f.
+    exit /b 1
+)
+set KIT=/DWITH_DLSS /external:I"%DLSS_KIT%\include" /external:W0
+set KIT_LIBS="%DLSS_KIT%\lib\Windows_x86_64\x64\nvsdk_ngx_s.lib" advapi32.lib
+copy /y "%DLSS_KIT%\lib\Windows_x86_64\rel\nvngx_dlssd.dll" build\ >nul || exit /b 1
+:kit_ready
 rem After a jump the review room works on several cores too: what swings is then worked out anew.
-cl %FLAGS% /openmp /Ibuild\obj /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c src\shared\*.c ^
+cl %FLAGS% %KIT% /openmp /Ibuild\obj /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\viewer.pdb /Febuild\RedreamingAngel.exe src\5_play\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO /PDB:build\obj\RedreamingAngel.exe.pdb /SUBSYSTEM:WINDOWS d3d12.lib dxgi.lib dxguid.lib user32.lib gdi32.lib shell32.lib ole32.lib windowscodecs.lib ^
-   mfplat.lib mfreadwrite.lib mfuuid.lib || exit /b 1
+   mfplat.lib mfreadwrite.lib mfuuid.lib strmiids.lib %KIT_LIBS% || exit /b 1
 
 cl %FLAGS% /Isrc\shared /Fobuild\obj\ /Fdbuild\obj\separate.pdb /Febuild\tools\separate.exe src\0_separate\*.c src\shared\*.c ^
    /link /INCREMENTAL:NO /PDB:build\obj\separate.exe.pdb || exit /b 1

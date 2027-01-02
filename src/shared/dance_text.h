@@ -13,6 +13,7 @@
 
 enum { MOST_DANCERS = 8, MOST_SECTIONS = 64, MOST_READINGS = 64, MOST_HOLDS = 16,
        MOST_LOOKED_UP = 256 };    /* far more than any dance has yet */
+enum { MOST_JUMPS = 64 };                                              /* as many as sections: a crowd hardly changes more often */
 enum { MOST_FILES = 2 + 5 * MOST_DANCERS };                        /* the song, the video, and five of each dancer */
 enum { FRAMES_A_SECOND = 60 };                                         /* as the timeline counts them, from the song's beginning */
 enum { LONGEST_WAY = 600 };                                        /* frames in which something that is asked for may come or go */
@@ -37,6 +38,7 @@ struct dancer_text {
     wchar_t clips[OUTFITS][FILE_ROOM];   /* only for clearing: her files of the earlier project, which hold all her own clips; empty if it is not said */
 };
 
+struct bars { int first, last; };
 struct frames { int first, last; };      /* in this file always those of the timeline */
 
 /* A stretch of the dance that was made from a reading of the rehearsal video. */
@@ -134,6 +136,9 @@ struct dance_text {
     wchar_t hands_read[FILE_ROOM];       /* the hands of the dancers as src/1_hands read them from the video; empty if it is not said */
     wchar_t maps[FILE_ROOM];             /* the list that says where the depth and facing maps of the video lie, src/shared/maps_file.h; empty if it is not said */
     wchar_t clean_colors[FILE_ROOM];     /* the folder of the clothes' colors that src/9_clean cleaned; empty: all are the game's own */
+    wchar_t big_screen[FILE_ROOM];       /* the picture on the ray-traced stage's big screen; empty: the stage's own pattern */
+    int jump_count;
+    struct bars jumps[MOST_JUMPS];       /* in these the crowd of the ray-traced stage jumps; in all others it is calm */
     double studio_larger, studio_x, studio_z;    /* how the studio's floor lies on our stage: so many times as large, and its middle there, m. 0 if it is not said */
     int lost_count, foot_count, reach_count, elsewhere_count;
     struct lost_text lost[MOST_LOOKED_UP];

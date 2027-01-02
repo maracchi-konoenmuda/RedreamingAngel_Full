@@ -158,6 +158,7 @@ void song_pass(double seconds)
 
 double song_at(void) { return at; }
 enum song_state song_state(void) { return state; }
+const struct sound *song_sound(void) { return file ? &sound : NULL; }
 double song_length(void) { return file ? (double)(sound.size / sound.format.nBlockAlign) / sound.format.nSamplesPerSec : 0; }
 
 void song_write_down(void)

@@ -34,6 +34,8 @@ enum told_word {
     TOLD_STILL_AS_TEXT,                                              /* said: a file beside the code whose lines are no code yet */
     TOLD_MAPS,                                                       /* said */
     TOLD_OWNER_ASKED,                                                /* who: some of them; said: which parts; more: what was asked; first, last */
+    TOLD_BIG_SCREEN,                                                 /* said */
+    TOLD_CROWD_JUMPS,                                                /* first, last: bars */
     TOLD_WORDS
 };
 

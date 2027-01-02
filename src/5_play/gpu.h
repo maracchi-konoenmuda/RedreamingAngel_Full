@@ -4,6 +4,7 @@
  * Test:   tests/5_play/test_start.c */
 #pragma once
 #define COBJMACROS
+#include "reason.h"
 #include <windows.h>
 #include <d3d12.h>
 #include <stdbool.h>
@@ -11,6 +12,7 @@
 
 enum { GPU_CONSTANTS = 20 };              /* 32-bit values that each draw may hand to its shaders as b0 */
 enum { GPU_TEXTURES = 10 };               /* that each draw may use */
+enum { GPU_MOST_TEXTURES = 256 };         /* of gpu_texture; the three have some 10 each in every outfit */
 enum { GPU_PLACED_AT = 256 };             /* bytes; every kind of buffer may begin at a multiple of this */
 
 /* What every shader may see: b0; the buffers t0 and t1; the textures from t2 on; how far away everything is, t12; GPU_HAIR_SHADE, t13; GPU_SHADOW, t14; GPU_STAGE, t15; the sizes of GPU_GLOW, from t16 on; the video's brightness, t23, and its color, t24; and more constants, b1 and b2.
@@ -45,8 +47,20 @@ void gpu_stop(void);                          /* also reports what the debug lay
 ID3D12PipelineState *gpu_pipeline(const void *vertex, size_t vertex_size, const void *pixel, size_t pixel_size, unsigned ways);
 ID3D12Resource *gpu_buffer(const void *data, size_t size);    /* for what stays the same for many pictures */
 
-/* Before the first picture. Gives back a number to use it by; textures stay until gpu_stop. packed: 16 bytes for every 4 by 4 pixels. */
+/* Waits until the card has it. Gives back a number to use it by; textures stay until gpu_stop. packed: 16 bytes for every 4 by 4 pixels. */
 int gpu_texture(const void *data, DXGI_FORMAT format, UINT width, UINT height, UINT mips, bool packed);
+/* A hidden run can have the card refuse, as if its memory were full: it gives so many more things that the ray-traced stage asks for, and then refuses so many, or all if refuses is below 0; with things below 0 it refuses none. */
+void gpu_give_only(int things, int refuses);
+
+/* For what the viewer can do without: NULL if the card does not have it. Then so is all else that is asked for like this, until gpu_had_all: so many things can be asked for one after another, and looked at together. */
+ID3D12Resource *gpu_buffer_if_any(const void *data, size_t size);
+ID3D12Resource *gpu_texture_if_any(const void *data, DXGI_FORMAT format, UINT width, UINT height, UINT mips);    /* the caller's own, 4 bytes for each pixel */
+bool gpu_gives_turn(char why[REASON_ROOM]);               /* before each thing that CUDA or DLSS is asked for: false only if gpu_give_only says so */
+bool gpu_had_all(char why[REASON_ROOM]);                  /* false: not all of it was to be had, and why. That is told once */
+uint64_t gpu_holds(void);                                 /* bytes of the card's memory that this program has, CUDA's too; 0 if Windows does not say */
+void gpu_when_full(bool (*let_go)(void));                 /* is asked when there is no memory for a picture of the window's size, and no picture is under way: whether it could let something go */
+
+bool gpu_texture_is_there(int texture);                   /* whether so many were made */
 int gpu_texture_set(const int textures[GPU_TEXTURES]);    /* those that are used together; gives back a number to use them by */
 void gpu_use_texture_set(ID3D12GraphicsCommandList *list, int set);
 
@@ -56,6 +70,7 @@ void gpu_video_change(const uint8_t *frame, size_t row);     /* for what is draw
 
 /* Between the two, parts of the stage draw into the list. The window must have a size, and so must the stage's picture, which goes into the window or a part of it. */
 struct gpu_size { int width, height; };
+void gpu_fit(struct gpu_size window, struct gpu_size stage);    /* makes these pictures, if they have another size so far. gpu_begin does it too */
 ID3D12GraphicsCommandList *gpu_begin(struct gpu_size window, struct gpu_size stage);
 /* What a picture is put together from. Each is empty when a picture begins, the window and the stage in the background's color, and the first step that writes it finds it so. */
 enum gpu_picture {
@@ -71,11 +86,13 @@ enum gpu_picture {
 enum { GPU_MOST_ASIDE = 8 };                             /* squares */
 void gpu_step(unsigned reads, unsigned writes);          /* what is drawn from now on reads and writes these; at most one of them with colors is written */
 void gpu_smooth(enum gpu_picture from, enum gpu_picture to, int left, int top);    /* each pixel gets the mean of its samples. left, top: where it comes to lie, in a larger picture */
+void gpu_copy_into_window(ID3D12Resource *from, int left, int top);    /* a picture that gpu_rays_picture made, as it is */
 void gpu_draw_into(int left, int top, int width, int height);    /* from now on into this part, in pixels, and as if it were the whole */
 void gpu_draw_aside(int which);                          /* from now on into this square, counted from 0 */
 void *gpu_for_this_picture(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place);    /* memory to write to, which shaders see at that place */
 void *gpu_read_often(size_t size, D3D12_GPU_VIRTUAL_ADDRESS *place);          /* the same for what several steps of the picture read, in vertex shaders: it goes over into the card's own memory once, or the card would fetch it anew in each step. All of it before gpu_all_is_placed */
 void gpu_all_is_placed(void);                            /* once for each picture, before anything is drawn from it */
+void gpu_part_ends(const char *what);                    /* times.h counts how long the card takes from the one before to here, under this name. It has to stay; a few for each picture */
 /* Ends the picture without showing it in the window, and hands it to take: red, green, blue and one more byte; the top row first. */
 void gpu_end_unseen(void (*take)(const unsigned char *pixels, int width, int height, UINT row_bytes));
 void gpu_end(const wchar_t *picture);         /* the path to save it at, or NULL */

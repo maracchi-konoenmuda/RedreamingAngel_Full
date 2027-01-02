@@ -227,6 +227,14 @@ THE_WHOLE_DANCE
     /* The clothes' colors as build\tools\clean.exe mended them, by the calls in look.c: a folder in data\. The key C shows the game's own beside them. */
     clean_colors("11_clean_colors");
 
+    /* The picture on the big screen of the ray-traced stage, which F8 shows: a .png in data\, whatever its shape. Without this call the screen has the stage's own pattern. */
+    big_screen("16_stage/Activity_LivehouseRhythm_Cover_9.png");
+
+    /* The bars, first and last, in which the crowd on that stage jumps, a call for each stretch. In all others it is calm, and goes from side to side to the beat. */
+    crowd_jumps(bars(29, 64));
+    crowd_jumps(bars(85, 87));
+    crowd_jumps(bars(93, 120));
+
     /* Each dancer, and below dancer() with her name all calls that are for her: her mark, in metres from the middle of the stage to the audience's left
      * and towards the audience; the file with her, and the one with her dance; and both once more for her Moonlit
      * outfit. They come out of src/0_separate. A new try at a section changes only her dance. The dances of all of them have to

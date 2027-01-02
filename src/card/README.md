@@ -7,7 +7,7 @@ This is CUDA, NVIDIA's language for its cards ([ADR 0004](../../docs/adr/0004-cu
 
     $env:WITHOUT_CARD = 1; .\build\tools\clear.exe --chest "Intro"; $env:WITHOUT_CARD = $null
 
-Who asks so far: [`src/2_change/`](../2_change/README.md), where all bones are before the first line is carried out, [`src/6_same/`](../6_same/README.md), whether two dances are the same, [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once, [`src/9_clean/`](../9_clean/README.md), which looks at every pixel of the clothes, [`src/9_sheet/`](../9_sheet/README.md), which cuts the figures out of what is drawn, [`src/1_maps/`](../1_maps/README.md), which puts the depth maps of the whole song on one scale, and [`src/shared/soft_chest.c`](../shared/README.md), which has a chest give way to arms in all frames of a dance at once.
+Who asks so far: [`src/2_change/`](../2_change/README.md), where all bones are before the first line is carried out, [`src/6_same/`](../6_same/README.md), whether two dances are the same, [`src/3_clear/`](../3_clear/README.md), for the arms in the chest, [`src/3_swing/`](../3_swing/README.md), for long hair that is moved off her once more, [`src/2_weigh/`](../2_weigh/README.md), which gives all dancers their weight in all frames at once, [`src/9_clean/`](../9_clean/README.md), which looks at every pixel of the clothes, [`src/9_sheet/`](../9_sheet/README.md), which cuts the figures out of what is drawn, [`src/1_maps/`](../1_maps/README.md), which puts the depth maps of the whole song on one scale, and [`src/shared/soft_chest.c`](../shared/README.md), which has a chest give way to arms in all frames of a dance at once. The review room, [`src/5_play/`](../5_play/README.md), asks too, in each picture of the ray-traced stage: `light.cu` takes the grain out of its light. That alone is never done in C: where a tool would go on without the card, there is no ray-traced stage, F8 says why, and the plain floor goes on.
 
 ## The files
 
@@ -22,6 +22,7 @@ Who asks so far: [`src/2_change/`](../2_change/README.md), where all bones are b
 | `chest.cu` | has a soft chest give way to arms: one stage of that work for some two thousand frames in one launch |
 | `drawing.cu` | draws dancers in up to some hundred frames, each from several places: where their points are, what is nearest at every spot, and its color, one launch each |
 | `level.cu` | puts the depth maps of all frames on one scale: a team of threads fits a line to one frame, all frames at once |
+| `light.cu` | takes the grain out of the light of the ray-traced stage, in buffers that Direct3D works in too |
 | `nearest.h` | which triangle of a surface is nearest to a place, for one thread: both questions go by it |
 | `groups.cu` | puts triangles into groups of such that lie side by side, so that a whole group can be passed over at once |
 | `kept_room.h` | room on the card and beside it, which is kept from one question to the next |
@@ -31,6 +32,7 @@ And on the side of C, in [`src/shared/`](../shared/README.md):
 | File | What it does |
 |---|---|
 | `card_asks.h` | what can be asked, as a table of functions: read by both sides |
+| `light_asks.h` | what the card is given to take the grain out of the light of the ray-traced stage |
 | `card.c` | opens the library, or says why it goes on without |
 | `both_ways.h`, `held_off.h`, `weighed*.h` | what decides, written once for both: read by both sides |
 | `bone.h`, `block_frame.h` | the same for bones: the type `union bone_matrix`, and what is done in each frame of a block |
@@ -55,6 +57,7 @@ The dance must not depend on whose computer it is made on, so nothing here is "n
 - **Sums of many are made of the same few in the same order.** What pulls at a dancer in a frame is gathered by the thread of that frame, one thing after another; and what is summed up over all frames is summed up over each 128 of them first, and then over these sums. Only whole numbers are added to by several threads at once, as what is counted of a tile of a picture: there the order makes no difference.
 - **Pictures are only drawn on the card** (`drawing.cu`), in floats and with a simple light. They are to be looked at and decide nothing, so there is no second version in C: without a card there are none.
 - **A chest that gives way is the exception** (`chest.cu`). It is worked out in floats, on the card and in C, by the same headers, and nobody holds the two against each other. But the card always gives the same bytes for the same arms: each thread writes its own number, or raises one that many raise, and only the greatest stays.
+- **The light of the ray-traced stage** (`light.cu`) is only looked at too, and there is no second version in C ([ADR 0014](../../docs/adr/0014-a-second-stage-by-rays.md)).
 - **Otherwise floats only pass things over.** The card is 64 times as quick in floats as in doubles, so each place first looks roughly. But something is passed over only if it surely cannot be the answer: the comment beside each such limit says how far a float can be off there, and the limit is larger. An error in floats can only cost time.
 - **Needles**, triangles so thin that the rounding of doubles itself shows, are never passed over (`is_needle`).
 

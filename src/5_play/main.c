@@ -8,12 +8,15 @@
 #include "controls.h"
 #include "dance.h"
 #include "figure.h"
+#include "film.h"
 #include "floor.h"
 #include "glow.h"
 #include "gpu.h"
+#include "hall.h"
 #include "keys.h"
 #include "marks.h"
 #include "memory.h"
+#include "notice.h"
 #include "picture.h"
 #include "place.h"
 #include "private_files.h"
@@ -34,6 +37,7 @@
 enum { WINDOW_WIDTH = 1280, WINDOW_HEIGHT = 720 };    /* the shape of the video, and fits on any screen */
 enum { FRAME_DRAG_TIMER = 1 };
 enum { FAULT_LETTERS = 20, FAULT_EDGE = 14 };    /* pixels, on a screen of 96 dots per inch */
+enum { PICTURES_BEFORE_A_FILM = 8 };       /* twice as many as it takes until a jump is no longer seen */
 enum { MOST_WAITS = 3 };                   /* for the rehearsal video, for one picture. The second is for what the song went on by during the first, so its frame is
                                               nearly always there; a third for a computer that is busy. Then the moment waited for last is shown, or this could go on for ever */
 
@@ -91,12 +95,12 @@ static HWND open_window(void)
 /* What lies over the stage and the dancers. corner: in a screenshot, in place of the list and of all that is said to the one at the window. */
 static void draw_writing(ID3D12GraphicsCommandList *list, struct window_size window, const struct words *corner)
 {
-    axes_draw(list, controls_camera(), window);
-    if (!corner && keys_shown() && !shutter_notice()) keys_draw(list, window, timeline_top(window));
+    if (!hall_shown()) axes_draw(list, controls_camera(), window);
+    if (!corner && keys_shown() && !notice_words()) keys_draw(list, window, timeline_top(window));
     timeline_draw(list, window, (struct timeline_now){ song_at(), dance_speed()->name, dance_repeats(), controls_mouse(), controls_camera()->lens });
     /* All of these begin in the same corner; one at a time can be read. */
     if (corner) words_draw(corner, list, window.width, window.height);
-    else if (!keys_shown() && !shutter_notice()) words_draw(&faults, list, window.width, window.height);
+    else if (!keys_shown() && !notice_words()) words_draw(&faults, list, window.width, window.height);
 }
 
 struct writing { struct window_size window; const struct words *corner; };
@@ -105,7 +109,7 @@ static void write_over(ID3D12GraphicsCommandList *list, const void *with)
 {
     const struct writing *w = with;
     if (!controls_bare()) draw_writing(list, w->window, w->corner);
-    if (!w->corner && shutter_notice()) words_draw(shutter_notice(), list, w->window.width, w->window.height);
+    if (!w->corner && notice_words()) words_draw(notice_words(), list, w->window.width, w->window.height);
 }
 
 /* So that each hidden run gives the same pictures. Who looks at the window does not wait: there the chests begin to give way while the dance goes on, and so they do where a run keeps real time. */
@@ -115,6 +119,13 @@ static void wait_for_chests(void)
     const double since = times_now();
     dance_wait_for_chests();
     times_waited(since);
+}
+
+/* The same for the ray-traced stage: only who looks at the window goes on without it until it is read. */
+static void go_on_with_hall(HWND window)
+{
+    const struct window_size size = window_size_of(window);
+    if (size.width > 0 && size.height > 0) hall_pass(size, report_hidden() && !script_in_real_time());
 }
 
 static void draw_all(struct window_size window, const struct words *corner)
@@ -135,9 +146,11 @@ static void draw_all(struct window_size window, const struct words *corner)
         return;
     }
     struct writing writing = { window, corner };
+    const struct areas areas = areas_of(window);
+    const bool in_hall = hall_fits(window, areas_picture(areas));
     picture_draw(&(struct picture){
-        .window = window, .areas = areas_of(window), .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses, .dents = dents,
-        .with_marks = !controls_bare(), .write = write_over, .with = &writing,
+        .window = window, .areas = areas, .camera = controls_camera(), .dancers = text->dancer_count, .figures = worn, .poses = poses, .dents = dents,
+        .in_hall = in_hall, .beat = hall_beat_at(text, song_at()), .with_marks = !controls_bare(), .write = write_over, .with = &writing,
     });
 }
 
@@ -173,6 +186,7 @@ static void write_down(HWND window, double moment)
     report_line("title %s", in_utf8);
     dance_write_down();
     cleaned_write_down();
+    hall_write_down();
     timeline_write_down(window_size_of(window), song_at(), controls_mouse());
     video_write_down();
     report_line("keys %s", keys_shown() && !controls_bare() ? "shown" : "hidden");
@@ -229,6 +243,25 @@ static void wait_for_frame(HWND window, double *last)
     say_what_is_wrong(window);
 }
 
+/* Its first picture has no others before it to build on: so on the ray-traced stage light is gathered first, while the dance is stopped there. */
+static void begin_film(HWND window, const char *what)
+{
+    const struct window_size size = window_size_of(window);
+    film_begin(what, size.width, size.height);
+    wait_for_frame(window, NULL);
+    for (int i = 0; hall_shown() && i < PICTURES_BEFORE_A_FILM; i++) draw(size, NULL);
+    film_roll();
+}
+
+/* The next picture of a film, if one is being made. */
+static bool draw_for_film(struct window_size window)
+{
+    if (!film_runs() || !has_size(window)) return false;
+    draw_all(window, NULL);
+    gpu_end_unseen(film_take);
+    return true;
+}
+
 static void in_folder(const wchar_t *folder, const char *name, const wchar_t *kind, wchar_t path[MAX_PATH])
 {
     if (_snwprintf_s(path, MAX_PATH, _TRUNCATE, L"%s\\%hs.%s", folder, name, kind) < 0) report_stop("The path of %s is too long.", name);
@@ -240,14 +273,15 @@ static void run_hidden(HWND window, const wchar_t *folder)
     times_begin();
     double moment = 0, rate = script_rate(), rate_began = 0;    /* the last: the moment from which on there are so many pictures a second */
     int at_rate = 0;    /* pictures since then */
+    bool drawn = false;    /* this moment, for a picture that is kept: drawn once more, it would build on itself, and be cleaner than when nobody keeps one */
     while (take_messages()) {
         char name[SCRIPT_NAME];
         wchar_t path[MAX_PATH];
         enum script_step step = script_play(moment, window, name);
+        go_on_with_hall(window);
         wait_for_frame(window, NULL);
         take_screenshot(window);
         switch (step) {
-        case SCRIPT_END: return;
         case SCRIPT_WRITE: write_down(window, moment); break;
         case SCRIPT_FEET: dance_write_feet(); break;
         case SCRIPT_SWING: dance_write_swing(); break;
@@ -256,12 +290,16 @@ static void run_hidden(HWND window, const wchar_t *folder)
             dance_write_chests();
             break;
         case SCRIPT_KEYS: keys_write_down(); break;
-        case SCRIPT_NUMBERS: marks_write_down(controls_camera(), window_size_of(window)); break;
+        case SCRIPT_NUMBERS: if (!hall_shown()) marks_write_down(controls_camera(), window_size_of(window)); break;
         case SCRIPT_SECTIONS: timeline_write_sections(window_size_of(window)); break;
-        case SCRIPT_TIMES: times_write_down(); break;
+        case SCRIPT_TIMES:
+            times_write_down();
+            report_line("holds %.1f MB of the card's memory", (double)gpu_holds() / (1 << 20));
+            break;
         case SCRIPT_SHEET:
             if (!sheet_choose(name, text->dancer_count)) report_stop("\"sheet %s\": it needs \"off\", or how bright the ground is, who stands where and which side is seen, such as \"255 -2- behind\".", name);
             break;
+        case SCRIPT_FILM: begin_film(window, name); break;
         case SCRIPT_RECORD:
             in_folder(folder, name, L"raw", path);
             speaker_record(path);
@@ -269,13 +307,18 @@ static void run_hidden(HWND window, const wchar_t *folder)
         case SCRIPT_PICTURE:
             in_folder(folder, name, L"bmp", path);
             if (!draw(window_size_of(window), path)) report_stop("Picture %s: the window has no size.", name);
+            drawn = true;
             report_line("picture %s", name);
             break;
+        case SCRIPT_END:
+            if (!film_runs()) return;    /* a film is made to its end */
+            /* fall through */
         case SCRIPT_GO_ON:
-            if (draw(window_size_of(window), NULL)) times_picture();
+            if (draw_for_film(window_size_of(window)) || drawn || draw(window_size_of(window), NULL)) times_picture();
+            drawn = false;
             if (rate != script_rate()) { rate = script_rate(); rate_began = moment; at_rate = 0; }
             controls_pass(1 / rate);
-            shutter_pass(1 / rate);
+            notice_pass(1 / rate);
             moment = rate_began + ++at_rate / rate;    /* not added up picture by picture, so that it stays exact */
             double since = times_now();
             while (script_in_real_time() && times_now() - began < moment) Sleep(1);
@@ -290,11 +333,12 @@ static bool next_picture(HWND window)
 {
     static double last;
     if (!last) last = times_now();
+    go_on_with_hall(window);
     wait_for_frame(window, &last);
     take_screenshot(window);
     double now = times_now(), seconds = now - last;
     last = now;
-    shutter_pass(seconds);
+    notice_pass(seconds);
     controls_pass(min(seconds, LONGEST_STEP));
     dance_pass(seconds);
     wait_for_frame(window, &last);
@@ -347,6 +391,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     text = dance_text_open(dance, why);
     if (!text) report_stop("The dance's text file: %s (%ls)", why, dance);    /* the path last, as it may be long */
     shutter_start(text, screenshots);
+    film_start(text, screenshots);
     controls_start(text);
     HWND window = open_window();
     gpu_start(window, report_hidden(), FLOOR_BACKGROUND);
@@ -358,6 +403,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     figure_start();
     dance_start(text, data);
     cleaned_start(text, data);
+    hall_start(text, data, figures);
     timeline_start(text, dance_length());
     for (int i = 0; i < text->dancer_count; i++)
         for (int k = 0; k < OUTFITS_WORN; k++)
@@ -371,6 +417,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     else run_shown(window);
 
     gpu_finish();
+    hall_stop();
     for (int i = 0; i < text->dancer_count; i++)
         for (int k = 0; k < OUTFITS_WORN; k++) figure_free(figures[i][k]);
     video_stop();
@@ -379,7 +426,7 @@ int WINAPI wWinMain(HINSTANCE self, HINSTANCE before, PWSTR line, int how)
     timeline_stop();
     keys_stop();
     words_free(&faults);
-    shutter_stop();
+    notice_stop();
     words_stop();
     axes_stop();
     marks_stop();

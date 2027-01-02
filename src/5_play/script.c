@@ -3,6 +3,8 @@
  * Out:    the same window messages that a hand would cause
  * Test:   tests/5_play/test_start.c */
 #include "script.h"
+#include "controls.h"
+#include "gpu.h"
 #include "report.h"
 #include "speaker.h"
 #include <stdio.h>
@@ -111,6 +113,14 @@ static void resize(HWND window)
     SetWindowPos(window, NULL, 0, 0, width, height, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
+static void set_lens(void)
+{
+    float eye[3], target[3], degrees, roll;
+    if (sscanf(rest, "%f %f %f %f %f %f %f %f", &eye[0], &eye[1], &eye[2], &target[0], &target[1], &target[2], &degrees, &roll) != 8 || !(degrees > 0 && degrees < 180))
+        report_stop("Script, line %d: lens needs where the camera is, where it looks, how high its view is, between 0 and 180 degrees, and how far it is rolled.", number);
+    controls_lens(eye, target, degrees, roll);
+}
+
 static void choose_card(void)
 {
     double runs = 1;
@@ -124,6 +134,16 @@ static void choose_card(void)
 static void choose_rate(void)
 {
     if (sscanf(rest, "%lf", &rate) != 1 || !(rate >= 1)) report_stop("Script, line %d: rate needs how many pictures a second there are, 1 or more.", number);
+}
+
+static void choose_memory(void)
+{
+    int things = -1, refuses = -1;
+    if (strcmp(rest, "all")) {
+        const int numbers = sscanf(rest, "%d %d", &things, &refuses);
+        if (numbers < 1 || things < 0 || (numbers == 2 && refuses < 1)) report_stop("Script, line %d: memory needs all, or how many more things the graphics card gives the ray-traced stage, and then, if not all, how many it refuses.", number);
+    }
+    gpu_give_only(things, refuses);
 }
 double script_rate(void) { return rate; }
 
@@ -150,7 +170,9 @@ enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
                 report_stop("Script, line %d: wheel needs a number of notches.", number);
             SendMessageW(window, WM_MOUSEWHEEL, MAKEWPARAM(0, notches * WHEEL_DELTA), 0);
         } else if (!strcmp(word, "size")) resize(window);
+        else if (!strcmp(word, "lens")) set_lens();
         else if (!strcmp(word, "card")) choose_card();
+        else if (!strcmp(word, "memory")) choose_memory();
         else if (!strcmp(word, "write")) return SCRIPT_WRITE;
         else if (!strcmp(word, "feet")) return SCRIPT_FEET;
         else if (!strcmp(word, "swing")) return SCRIPT_SWING;
@@ -160,9 +182,9 @@ enum script_step script_play(double moment, HWND window, char name[SCRIPT_NAME])
         else if (!strcmp(word, "numbers")) return SCRIPT_NUMBERS;
         else if (!strcmp(word, "sections")) return SCRIPT_SECTIONS;
         else if (!strcmp(word, "times")) return SCRIPT_TIMES;
-        else if (!strcmp(word, "sheet")) {
+        else if (!strcmp(word, "sheet") || !strcmp(word, "film")) {
             strncpy_s(name, SCRIPT_NAME, rest, _TRUNCATE);
-            return SCRIPT_SHEET;
+            return !strcmp(word, "sheet") ? SCRIPT_SHEET : SCRIPT_FILM;
         }
         else if (!strcmp(word, "picture") || !strcmp(word, "record")) {
             if (sscanf_s(rest, "%s", name, SCRIPT_NAME) != 1 || strpbrk(name, "\\/:")) report_stop("Script, line %d: %s needs a name.", number, word);

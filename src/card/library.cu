@@ -9,6 +9,7 @@
 #include "in_body.h"
 #include "kept_room.h"
 #include "level.h"
+#include "light.h"
 #include "painting.h"
 #include "weighing.h"
 #include <stdio.h>
@@ -45,6 +46,7 @@ static const struct card_asks ASKS = { begin, went_wrong, body_begin, body_room,
                                        weighed_begin, weighed_do, weighed_scalars, weighed_numbers, weighed_end, PAINTS,
                                        chest_solve, figure_begin, figures_draw, figure_end,
                                        level_begin, level_fit, level_agree, level_apart, level_end,
-                                       block_begin, block_work, block_end };
+                                       block_begin, block_work, block_end,
+                                       light_begin, light_room, light_clean, light_end };
 
 extern "C" __declspec(dllexport) const struct card_asks *card_asks(int asks_as) { return asks_as == CARD_ASKS_AS ? &ASKS : NULL; }

@@ -21,7 +21,7 @@ static const double LARGEST = 10;                     /* times that a studio may
 static const double HIGHEST_FOOT = 2, MOST_SHOULDERS = 45, FARTHEST_ELSEWHERE = 1, MOST_CHEST_GIVES = 0.06;    /* m, degrees, m, m; nobody lifts a foot or a shoulder so far, who goes further off dances another dance, and deeper than half of what is soft of a chest an arm would lie on her ribs */
 
 const char *const OUTFIT_NAMES[OUTFITS] = { "default outfit", "Moonlit" };
-const char *const ONCE_WORDS[ONCE] = { "name", "song", "video", "tempo", "beats", "first-bar", "begins", "studio", "stored-on", "movement", "stretches", "studio-floor", "clean-colors", "hands-read", "maps" };
+const char *const ONCE_WORDS[ONCE] = { "name", "song", "video", "tempo", "beats", "first-bar", "begins", "studio", "stored-on", "movement", "stretches", "studio-floor", "clean-colors", "big-screen", "hands-read", "maps" };
 
 static const char TOO_LONG[] = "this is too long; 63 letters are the most.", FILE_TOO_LONG[] = "the name of this file is too long.", TOO_MANY_LINES[] = "there are too many such lines; 256 are the most.";
 
@@ -65,6 +65,7 @@ const char *fill_once_words(struct filling *f, enum once which, const char *said
     case ONCE_MOVEMENT: return take_name_of_file(t->movement, said);
     case ONCE_STRETCHES: return take_name_of_file(t->stretches, said);
     case ONCE_CLEAN_COLORS: return take_name_of_file(t->clean_colors, said);
+    case ONCE_BIG_SCREEN: return take_name_of_file(t->big_screen, said);
     case ONCE_HANDS_READ: return take_name_of_file(t->hands_read, said);
     case ONCE_MAPS: return take_name_of_file(t->maps, said);
     default: return "this is said by numbers.";
@@ -148,6 +149,15 @@ const char *fill_frames(struct filling *f, enum fill_frames which, struct frames
     if (*count == MOST_READINGS) return "there are too many such lines; 64 are the most.";
     if (frames.first < 0 || frames.last < frames.first) return NEEDED[which];
     these[(*count)++] = frames;
+    return NULL;
+}
+
+const char *fill_crowd_jumps(struct filling *f, struct bars bars)
+{
+    struct dance_text *t = &f->text;
+    if (t->jump_count == MOST_JUMPS) return "the crowd jumps too often; 64 times are the most.";
+    if (bars.first < 1 || bars.last < bars.first) return "crowd-jumps needs its first and its last bar, as in: crowd-jumps 29-64";
+    t->jumps[t->jump_count++] = bars;
     return NULL;
 }
 

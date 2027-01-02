@@ -25,6 +25,7 @@ DANCER[] = { F(dancer_text, name, LETTERS_OF), F(dancer_text, mark_x, SMALL_NUMB
     F(dancer_text, further_outfit, A_FILE), F(dancer_text, outline, WHOLE_NUMBER), F(dancer_text, shoulders, SMALL_NUMBER), F(dancer_text, chest_gives, SMALL_NUMBER), F(dancer_text, clips[0], WIDE_LETTERS_OF), F(dancer_text, clips[1], WIDE_LETTERS_OF) },
 READING[] = { FRAMES_OF(reading_text), F(reading_text, begins, NUMBER), F(reading_text, folder, WIDE_LETTERS_OF), F(reading_text, outlines, WIDE_LETTERS_OF) },
 FRAMES[] = { F(frames, first, WHOLE_NUMBER), F(frames, last, WHOLE_NUMBER) },
+BARS[] = { F(bars, first, WHOLE_NUMBER), F(bars, last, WHOLE_NUMBER) },
 LOST[] = { FRAMES_OF(lost_text), F(lost_text, dancer, WHOLE_NUMBER) },
 FOOT[] = { FRAMES_OF(foot_text), F(foot_text, dancer, WHOLE_NUMBER), F(foot_text, side, WHOLE_NUMBER), F(foot_text, is, WHOLE_NUMBER), F(foot_text, high, NUMBER) },
 REACH[] = { FRAMES_OF(reach_text), F(reach_text, dancer, WHOLE_NUMBER), F(reach_text, side, WHOLE_NUMBER), F(reach_text, what, WHOLE_NUMBER), F(reach_text, other_side, WHOLE_NUMBER), F(reach_text, other, WHOLE_NUMBER), F(reach_text, whose, LETTERS_OF) },
@@ -54,7 +55,7 @@ struct member { const char *name; size_t at, size, count_at, each; const struct 
 static const struct member MEMBERS[] = {
     ONE(name, LETTERS_OF), ONE(tempo, NUMBER), ONE(first_bar, NUMBER), ONE(begins, NUMBER), ONE(beats, WHOLE_NUMBER), ONE(section_count, WHOLE_NUMBER), ONE(dancer_count, WHOLE_NUMBER), ONE(file_count, WHOLE_NUMBER), ONE(reading_count, WHOLE_NUMBER), ONE(hold_count, WHOLE_NUMBER),
     ROW(sections, section_count, SECTION), ROW(dancers, dancer_count, DANCER), ONE(song, A_FILE), ONE(video, A_FILE), ROW(files, file_count, FILE_NAME), ONE(studio, WIDE_LETTERS_OF), ROW(readings, reading_count, READING), ROW(holds, hold_count, FRAMES),
-    ONE(stored_on, WIDE_LETTERS_OF), ONE(movement, WIDE_LETTERS_OF), ONE(stretches, WIDE_LETTERS_OF), ONE(hands_read, WIDE_LETTERS_OF), ONE(maps, WIDE_LETTERS_OF), ONE(clean_colors, WIDE_LETTERS_OF), ONE(studio_larger, NUMBER), ONE(studio_x, NUMBER), ONE(studio_z, NUMBER),
+    ONE(stored_on, WIDE_LETTERS_OF), ONE(movement, WIDE_LETTERS_OF), ONE(stretches, WIDE_LETTERS_OF), ONE(hands_read, WIDE_LETTERS_OF), ONE(maps, WIDE_LETTERS_OF), ONE(clean_colors, WIDE_LETTERS_OF), ONE(big_screen, WIDE_LETTERS_OF), ONE(jump_count, WHOLE_NUMBER), ROW(jumps, jump_count, BARS), ONE(studio_larger, NUMBER), ONE(studio_x, NUMBER), ONE(studio_z, NUMBER),
     ONE(lost_count, WHOLE_NUMBER), ONE(foot_count, WHOLE_NUMBER), ONE(reach_count, WHOLE_NUMBER), ONE(elsewhere_count, WHOLE_NUMBER), ROW(lost, lost_count, LOST), ROW(feet, foot_count, FOOT), ROW(reaches, reach_count, REACH), ROW(elsewheres, elsewhere_count, ELSEWHERE),
     ONE(hangs_count, WHOLE_NUMBER), ONE(hangs_too_count, WHOLE_NUMBER), ONE(turns_with_count, WHOLE_NUMBER), ONE(lies_on_count, WHOLE_NUMBER), ONE(sways_count, WHOLE_NUMBER), ONE(kept_off_count, WHOLE_NUMBER), ONE(goes_together_count, WHOLE_NUMBER), ONE(turns_at_most_count, WHOLE_NUMBER),
     ROW(hangs, hangs_count, HANGS), ROW(hangs_too, hangs_too_count, HANGS_TOO), ROW(turns_with, turns_with_count, TURNS_WITH), ROW(lies_on, lies_on_count, LIES_ON), ROW(sways, sways_count, SWAYS), ROW(kept_off, kept_off_count, KEPT_OFF), ROW(goes_together, goes_together_count, GOES_TOGETHER),

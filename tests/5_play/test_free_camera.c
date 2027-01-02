@@ -9,6 +9,30 @@ static double apart(const double *a, const double *b)
 }
 static int near_to(double a, double b) { return fabs(a - b) < 0.002; }
 
+static int floor_begins(const struct picture *p, int x)    /* the first row from above that is the floor's and not the dark behind it */
+{
+    int y = 1;
+    while (y < p->height && pixel(p, x, y)[1] < pixel(p, p->width / 2, 0)[1] + 8) y++;
+    return y;
+}
+
+/* A script puts the camera anywhere, with any height of its view, and rolled. */
+static void by_lens(const wchar_t *data)
+{
+    show("camera-lens", data, "0 key H\n0 lens 2 3 -6 -1 0.5 1 60 0\n0 write\n0 picture level\n0 lens 2 3 -6 -1 0.5 1 60 180\n0 picture over\n"
+                              "0 lens 0 2 9 0 2 0 60 20\n0 picture leans\n0 lens 0 9 0.001 0 0 0 60 0\n0 write\n0 drag right 100 50\n0 write\n0 key Home\n0 write\n");
+    struct seen_camera put = camera_written(0), above = camera_written(1), slid = camera_written(2), home = camera_written(3);
+    check(apart(put.eye, (double[]){ 2, 3, -6 }) < 0.002 && apart(put.target, (double[]){ -1, 0.5, 1 }) < 0.002 && near_to(put.view, 60), "the camera is where the script puts it");
+    struct picture level = open_picture("level"), over = open_picture("over"), leans = open_picture("leans");
+    double off = 0;
+    for (int y = 0; y < level.height; y++) for (int x = 0; x < level.width; x++) off += abs(pixel(&level, x, y)[1] - pixel(&over, level.width - 1 - x, level.height - 1 - y)[1]);
+    check(off / (level.width * level.height) < 1 && !same_picture(&level, &over), "rolled by half a turn, the picture stands on its head");
+    check(floor_begins(&leans, 100) + 200 < floor_begins(&leans, leans.width - 100), "rolled a little, its upper edge leans to the right");
+    double metre = 720 / (2 * tan(30 * 3.14159265358979 / 180) * 9);
+    check(fabs(slid.eye[0] - above.eye[0] - 100 / metre) < 0.01 && fabs(slid.eye[2] - above.eye[2] + 50 / metre) < 0.01, "the stage still follows the mouse");
+    check(fabs(home.view - 29.86) < 0.1, "and Home takes the free camera back");
+}
+
 int main(void)
 {
     const wchar_t *data = made_up_data("camera");
@@ -76,9 +100,10 @@ int main(void)
     double smaller = 720 / (2 * tan(above.view * 3.14159265358979 / 360) * (above.eye[1] - above.target[1]));
     check(fabs(smaller - metre / 2) < 0.002 * metre, "beside the video the stage is half as large");
     check(near_to(slid.eye[0], above.eye[0] + 100 / smaller) && near_to(slid.eye[2], above.eye[2] - 50 / smaller), "and still follows the mouse");
+    with_video = 0;
+    by_lens(data);
 
     /* The lens: 24 mm of picture are the view's height. What the camera looks at stays as large. */
-    with_video = 0;
     show("camera-lens", data, "0 write\n0 picture before\n0 key ]\n1 write\n1 press Ctrl\n1 wheel 100\n1.05 write\n3 write\n3 picture long\n3 wheel -100\n5 write\n5 picture short\n"
                               "5 release Ctrl\n5 wheel 2\n5 write\n5 key [\n6 write\n6 key Home\n6 write\n6 picture back\n");
     enum { STARTED, ONE_LONGER, ON_ITS_WAY, LONGEST, SHORTEST, BY_WHEEL, TOO_SHORT, HOME, WRITTEN };

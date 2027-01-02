@@ -2,7 +2,7 @@
  * In:     characters, the pose of each and the camera
  * Out:    the characters, drawn into the picture
  * Test:   tests/5_play/test_look.c */
-#include "figure.h"
+#include "figure_inside.h"
 #include "cleaned.h"
 #include "dance_text.h"
 #include "head.h"
@@ -17,48 +17,17 @@
 #include "hair_shade_ps.h"
 #include "look_ps.h"
 #include "bangs_ps.h"
-#include "cheek.h"
 #include "shadow_vs.h"
 #include "line_vs.h"
 #include "line_ps.h"
 #include <stdlib.h>
 #include <string.h>
 
-enum { NOT_TAKEN = -1 };                      /* a texture that is not on the graphics card yet */
-
-struct placed_paint { _Alignas(GPU_PLACED_AT) struct paint paint; };
-_Static_assert(COLORS_LINEAR == DXGI_FORMAT_R8G8B8A8_UNORM && COLORS_SRGB == DXGI_FORMAT_R8G8B8A8_UNORM_SRGB && PACKED_BRIGHT == DXGI_FORMAT_BC6H_UF16
-               && PACKED_LINEAR == DXGI_FORMAT_BC7_UNORM && PACKED_SRGB == DXGI_FORMAT_BC7_UNORM_SRGB, "a character's file has Direct3D's numbers");
-_Static_assert(TEXTURES_OF_MATERIAL == GPU_TEXTURES, "as many as the shaders get");
 _Static_assert(MOST_DANCERS <= GPU_MOST_ASIDE, "each has a square for the shade of her hair");
 _Static_assert(sizeof(struct camera_values) == 4 * GPU_CONSTANTS, "as many as the shaders get");
 
-struct figure {
-    const struct character *her;
-    struct figure *in_default;                /* NULL, or that whose textures this one shares */
-    ID3D12Resource *vertices, *indices;       /* of all parts, one after the other */
-    ID3D12Resource *paints;                   /* a placed_paint for each material */
-    UINT indices_size;
-    struct {
-        size_t first_vertex, first_index;
-        bool has_shapes, is_there;            /* the second and the next are of this picture */
-        D3D12_GPU_VIRTUAL_ADDRESS vertices, joints, head;
-        bool has_cheeks;
-        struct cheek cheek;
-    } *parts;
-    int *textures;                            /* of each of her textures, its number on the graphics card */
-    int *cleaned;                             /* the same of its cleaned colors, or of its own where there are none */
-    int *texture_sets, *clean_sets;           /* of each material that is seen, with the game's own colors and with the cleaned ones */
-};
-
-static int white, clear;
 static ID3D12PipelineState *depth_only[2], *solid[2], *drawn[2], *laid_over[2], *faces[2], *eyes[2], *bangs[2], *see_through[2];    /* [1]: seen from both sides */
 static ID3D12PipelineState *outline, *face_outline, *hair_shade, *shadow;
-
-static bool is_seen(const struct character *her, const struct part *part, const struct file_patch *patch)
-{
-    return part->shown && patch->material < her->material_count && patch->count;
-}
 
 static bool shades_face(const struct part *part, const struct file_patch *patch)
 {
@@ -92,80 +61,9 @@ static void take_parts(struct figure *f)
     free(corners);
 }
 
-static int take_texture(struct figure *f, int32_t number, int if_none)
-{
-    if (number < 0) return if_none;
-    if (f->textures[number] == NOT_TAKEN) {
-        const struct texture *texture = &f->her->textures[number];
-        if (f->in_default && texture->in_default >= 0) return f->textures[number] = take_texture(f->in_default, texture->in_default, if_none);
-        const struct file_texture *t = texture->head;
-        f->textures[number] = gpu_texture(texture->bytes, (DXGI_FORMAT)t->format, t->width, t->height, t->mips, texture_is_packed(t->format));
-    }
-    return f->textures[number];
-}
-
-/* The colors of a material as they were cleaned. If they were not, those that the game has: then both sets are one. */
-static int take_cleaned(struct figure *f, int32_t number)
-{
-    if (f->cleaned[number] == NOT_TAKEN) {
-        const struct texture *texture = &f->her->textures[number];
-        struct clean_colors c;
-        if (f->in_default && texture->in_default >= 0) return f->cleaned[number] = take_cleaned(f->in_default, texture->in_default);
-        f->cleaned[number] = take_texture(f, number, white);
-        if (!cleaned_open(texture, &c)) return f->cleaned[number];
-        f->cleaned[number] = gpu_texture(c.colors, DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, c.head->wide, c.head->high, c.head->sizes, false);
-        colors_close(&c);
-    }
-    return f->cleaned[number];
-}
-
-static void take_material(struct figure *f, uint32_t number, struct paint *paint)
-{
-    const struct file_material *m = &f->her->materials[number];
-    *paint = (struct paint){
-        .color = m->color, .piece = m->piece, .has_back = m->look < LOOK_FACE,    /* faces and eyes keep other things there */
-        .skin = m->skin, .glows = m->glows, .matcaps_painted = m->matcaps_painted,
-        .bumps = m->bumps, .metallic = m->metallic, .glossiness = m->glossiness, .highlights = m->highlights,
-        .line_width = m->line_width, .line_back = m->line_back, .nose_line = m->nose_line,
-    };
-    memcpy(paint->stuffs, m->stuffs, sizeof paint->stuffs);
-    int set[GPU_TEXTURES];
-    for (int i = 0; i < GPU_TEXTURES; i++) set[i] = white;
-    set[TEXTURE_COLORS] = take_texture(f, m->texture, white);
-    if (m->look == LOOK_FACE || m->look == LOOK_EYES) set[TEXTURE_FACE_MAP] = take_texture(f, m->face_map, white);
-    if (m->look == LOOK_EYES) set[TEXTURE_EYE_COLORS] = take_texture(f, m->eye_colors, white);
-    if (m->look == LOOK_DRAWN) {
-        set[TEXTURE_NORMALS] = take_texture(f, m->normals, white);
-        set[TEXTURE_MADE_OF] = take_texture(f, m->made_of, white);
-        set[TEXTURE_FINISH] = take_texture(f, m->finish, white);
-        for (int i = 0; i < STUFFS; i++) set[TEXTURE_MATCAPS + i] = take_texture(f, m->matcaps[i], clear);    /* clear: it changes nothing */
-    }
-    f->clean_sets[number] = f->texture_sets[number] = gpu_texture_set(set);
-    const int own = set[TEXTURE_COLORS];
-    if (m->look != LOOK_DRAWN || m->texture < 0 || (set[TEXTURE_COLORS] = take_cleaned(f, m->texture)) == own) return;
-    f->clean_sets[number] = gpu_texture_set(set);
-}
-
-static void take_materials(struct figure *f)
-{
-    const struct character *her = f->her;
-    bool *seen = calloc((size_t)her->material_count + 1, sizeof *seen);
-    struct placed_paint *paints = calloc((size_t)her->material_count + 1, sizeof *paints);
-    if (!seen || !paints) report_stop("There is no memory for a character.");
-    for (uint32_t i = 0; i < her->part_count; i++)
-        for (uint32_t k = 0; k < her->parts[i].head->patches; k++)
-            if (is_seen(her, &her->parts[i], &her->parts[i].patches[k])) seen[her->parts[i].patches[k].material] = true;
-    for (uint32_t i = 0; i < her->material_count; i++) if (seen[i]) take_material(f, i, &paints[i].paint);
-    f->paints = gpu_buffer(paints, ((size_t)her->material_count + 1) * sizeof *paints);
-    free(seen);
-    free(paints);
-}
-
 void figure_start(void)
 {
-    static const uint8_t ONE_WHITE_PIXEL[4] = { 255, 255, 255, 255 }, ONE_CLEAR_PIXEL[4] = { 0 };
-    white = gpu_texture(ONE_WHITE_PIXEL, DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, false);
-    clear = gpu_texture(ONE_CLEAR_PIXEL, DXGI_FORMAT_R8G8B8A8_UNORM, 1, 1, 1, false);
+    figure_paint_start();
     outline = gpu_pipeline(line_vs, sizeof line_vs, line_ps, sizeof line_ps, GPU_OTHER_SIDE | GPU_HIDDEN | GPU_HIDES);
     face_outline = gpu_pipeline(line_vs, sizeof line_vs, face_line_ps, sizeof face_line_ps, GPU_OTHER_SIDE | GPU_HIDDEN | GPU_HIDES);
     hair_shade = gpu_pipeline(hair_shade_vs, sizeof hair_shade_vs, hair_shade_ps, sizeof hair_shade_ps, GPU_ASIDE);
@@ -212,11 +110,12 @@ struct figure *figure_create(const struct character *her, struct figure *in_defa
     f->cleaned = malloc(((size_t)her->texture_count + 1) * sizeof *f->cleaned);
     f->texture_sets = calloc((size_t)her->material_count + 1, sizeof *f->texture_sets);
     f->clean_sets = calloc((size_t)her->material_count + 1, sizeof *f->clean_sets);
-    if (!f->parts || !f->textures || !f->cleaned || !f->texture_sets || !f->clean_sets) report_stop("There is no memory for a character.");
+    f->worn = calloc((size_t)her->material_count + 1, sizeof *f->worn);
+    if (!f->parts || !f->textures || !f->cleaned || !f->texture_sets || !f->clean_sets || !f->worn) report_stop("There is no memory for a character.");
     for (uint32_t i = 0; i < her->texture_count; i++) f->textures[i] = f->cleaned[i] = NOT_TAKEN;
     take_parts(f);
     for (uint32_t i = 0; i < her->part_count; i++) f->parts[i].has_cheeks = her->parts[i].shown && cheek_find(her, i, &f->parts[i].cheek);
-    take_materials(f);
+    figure_take_materials(f);
     return f;
 }
 
@@ -231,6 +130,7 @@ void figure_free(struct figure *f)
     free(f->cleaned);
     free(f->texture_sets);
     free(f->clean_sets);
+    free(f->worn);
     free(f);
 }
 
@@ -294,7 +194,7 @@ static void place_parts(struct figure *f, int number, const struct pose *pose, c
     for (uint32_t i = 0; i < f->her->part_count; i++) {
         const struct part *part = &f->her->parts[i];
         bool there = false;
-        for (uint32_t k = 0; k < part->head->patches; k++) there |= is_seen(f->her, part, &part->patches[k]) || shades_face(part, &part->patches[k]);
+        for (uint32_t k = 0; k < part->head->patches; k++) there |= figure_shows(f->her, part, &part->patches[k]) || shades_face(part, &part->patches[k]);
         f->parts[i].is_there = there;
         if (!there) continue;
         f->parts[i].vertices = place_vertices(f, i, pose, dent);
@@ -344,7 +244,7 @@ static void draw_layer(ID3D12GraphicsCommandList *list, const struct figure *f, 
         ID3D12GraphicsCommandList_SetGraphicsRootConstantBufferView(list, GPU_ROOT_LAST_CONSTANTS, f->parts[i].head);
         for (uint32_t k = 0; k < her->parts[i].head->patches; k++) {
             const struct file_patch *patch = &her->parts[i].patches[k];
-            bool seen = is_seen(her, &her->parts[i], patch), shades = layer == HAIR_SHADE && shades_face(&her->parts[i], patch);
+            bool seen = figure_shows(her, &her->parts[i], patch), shades = layer == HAIR_SHADE && shades_face(&her->parts[i], patch);
             ID3D12PipelineState *pipeline = shades ? hair_shade : seen ? pipeline_for(layer, &her->materials[patch->material]) : NULL;
             if (!pipeline) continue;
             ID3D12GraphicsCommandList_SetPipelineState(list, pipeline);
@@ -358,7 +258,7 @@ static void draw_layer(ID3D12GraphicsCommandList *list, const struct figure *f, 
 
 /* It goes round with the camera, so that she is lit alike from every side. All but straight from above or below there is no side,
  * and it comes to rest. */
-static struct vector light_seen_along(const float *forward)
+struct vector figures_light(const float *forward)
 {
     static const struct vector FROM_THE_FRONT = { LIGHT_FROM_THE_FRONT };
     static const float STEEP = 0.08f;                 /* so little aside is as good as straight from above */
@@ -378,7 +278,7 @@ void figures_draw(ID3D12GraphicsCommandList *list, enum figure_layer layer, int 
                   const struct camera *camera, struct picture_size picture)
 {
     struct camera_values values = camera_values(camera, picture);
-    struct vector light = light_seen_along(&values.forward.x);
+    struct vector light = figures_light(&values.forward.x);
     values.own_0 = light.x;
     values.own_1 = light.y;
     values.own_2 = light.z;

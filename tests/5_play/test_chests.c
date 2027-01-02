@@ -204,9 +204,10 @@ static void without_memory(const wchar_t *data)
 static void left_early(const wchar_t *data)
 {
     static const DWORD SOON = 30000;                         /* ms; far more than the viewer takes to start on a busy computer, and far less than a run that hangs */
-    with_a_dance_of(data, 100000);
+    /* The card is at it from 0.3 s to more than 30 s; 5 s lie well between, also on a busy computer. */
+    with_a_dance_of(data, 400000);
     const DWORD began = GetTickCount();
-    show("chests-left", data, "0" SMALL "0 card real\n0.5 chests\n");
+    show("chests-left", data, "0" SMALL "0 card real\n5 chests\n");
     check(said_to_give(0) == 0, "the test itself: it is not there yet");
     check(strstr(shown, "left while a chest was still being worked out") != NULL, "and what it still looks at is left alone, as the program ends without it");
     check(GetTickCount() - began < SOON, "who leaves the viewer meanwhile does not wait for it");

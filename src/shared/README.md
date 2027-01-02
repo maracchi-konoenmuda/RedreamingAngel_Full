@@ -99,6 +99,7 @@ Nothing in here includes anything of another folder of `src/`, nor of Direct3D.
 | `filmed.c` | has ffmpeg fetch frames of the rehearsal video beside the other work, and keeps them; gives out their colors, enlarged ones smoothly |
 | `line_fit.h` | which line takes the values of a depth map into distances, and what lies in the middle of many numbers; for C and for the graphics card |
 | `sheet_asks.h` | what the graphics card is given to draw dancers in many frames and from several places at once |
+| `light_asks.h` | what the graphics card is given to take the grain out of the light of the ray-traced stage |
 | `painted.h` | the pixels of a painted picture: how much of one a figure covers, where something is drawn, and what a change makes of it, in the smaller sizes too; for C and for the graphics card |
 | `on_texture.h` | which triangles of somebody lie on a pixel of her texture; for both |
 | `flaws.h` | how stairs along an edge and bands go smooth, and where in a texture there are some; for both |

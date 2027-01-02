@@ -162,10 +162,10 @@ static const char *her(const struct writing *w)
 }
 
 /* A word whose call takes only what is said, as words or as a number: its name in the code, with _ for each -. */
-enum takes { WORDS_ONLY, ONE_NUMBER, TWO_NUMBERS, THREE_NUMBERS, SOME_FRAMES, HER_WORDS, HER_NUMBER, HER_TWO_NUMBERS, HER_FRAMES, HER_BONES };
+enum takes { WORDS_ONLY, ONE_NUMBER, TWO_NUMBERS, THREE_NUMBERS, SOME_FRAMES, SOME_BARS, HER_WORDS, HER_NUMBER, HER_TWO_NUMBERS, HER_FRAMES, HER_BONES };
 static const struct { const char *word; enum takes takes; } PLAIN[] = {
-    { "name", WORDS_ONLY }, { "song", WORDS_ONLY }, { "video", WORDS_ONLY }, { "studio", WORDS_ONLY }, { "stored-on", WORDS_ONLY }, { "movement", WORDS_ONLY }, { "stretches", WORDS_ONLY }, { "clean-colors", WORDS_ONLY }, { "hands-read", WORDS_ONLY }, { "maps", WORDS_ONLY },
-    { "tempo", ONE_NUMBER }, { "beats", ONE_NUMBER }, { "first-bar", ONE_NUMBER }, { "begins", ONE_NUMBER }, { "studio-floor", THREE_NUMBERS }, { "hold-hands", SOME_FRAMES }, { "better-than-read", SOME_FRAMES }, { "open-again", SOME_FRAMES },
+    { "name", WORDS_ONLY }, { "song", WORDS_ONLY }, { "video", WORDS_ONLY }, { "studio", WORDS_ONLY }, { "stored-on", WORDS_ONLY }, { "movement", WORDS_ONLY }, { "stretches", WORDS_ONLY }, { "clean-colors", WORDS_ONLY }, { "big-screen", WORDS_ONLY }, { "hands-read", WORDS_ONLY }, { "maps", WORDS_ONLY },
+    { "tempo", ONE_NUMBER }, { "beats", ONE_NUMBER }, { "first-bar", ONE_NUMBER }, { "begins", ONE_NUMBER }, { "studio-floor", THREE_NUMBERS }, { "hold-hands", SOME_FRAMES }, { "better-than-read", SOME_FRAMES }, { "open-again", SOME_FRAMES }, { "crowd-jumps", SOME_BARS },
     { "file", HER_WORDS }, { "dance", HER_WORDS }, { "outfit", HER_WORDS }, { "outfit-dance", HER_WORDS }, { "further-outfit", HER_WORDS }, { "clips", HER_WORDS }, { "outfit-clips", HER_WORDS }, { "takes-off", HER_WORDS },
     { "outline", HER_NUMBER }, { "shoulders", HER_NUMBER }, { "chest-gives", HER_NUMBER }, { "mark", HER_TWO_NUMBERS }, { "lost", HER_FRAMES }, { "lies-on", HER_BONES }, { "lies-on-back-of", HER_BONES },
 };
@@ -189,6 +189,7 @@ static bool plain_call(struct writing *w, const char *word, const char *said)
     case HER_WORDS: call(w, "%s(%s, %s)", name, her(w), quoted(said, q)); break;
     case HER_NUMBER: call(w, "%s(%s, %s)", name, her(w), number(n[0])); break;
     case HER_TWO_NUMBERS: call(w, "%s(%s, %s, %s)", name, her(w), number(n[0]), number(n[1])); break;
+    case SOME_BARS: call(w, "%s(bars(%d, %d))", name, first, last); break;
     case HER_FRAMES: call(w, "%s(%s, frames(%d, %d))", name, her(w), first, last); break;
     case HER_BONES: call(w, "%s(%s, bones(%s))", name, her(w), quoted(said, q)); break;
     default: return false;

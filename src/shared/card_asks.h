@@ -12,12 +12,13 @@
 #include "flaws.h"
 #include "held_off.h"
 #include "line_fit.h"
+#include "light_asks.h"
 #include "on_texture.h"
 #include "painted.h"
 #include "sheet_asks.h"
 #include "soft_at.h"
 
-enum { CARD_ASKS_AS = 15 };
+enum { CARD_ASKS_AS = 16 };
 
 /* Of places in somebody's poses: whether they are in her, and which triangle of her surface is nearest (in_body.h). One pose after another; a body and its places
  * have as many points in each. The room is the library's own, from where the card fetches things fastest. */
@@ -97,6 +98,12 @@ struct card_asks {
     struct card_block *(*block_begin)(long long bones, struct on_parent **hung, union bone_matrix **is, struct quat **round);    /* gives out the rooms beside the card: hung is to be filled in, is and round come back. NULL if there is no room */
     bool (*block_work)(struct card_block *b, const struct block_part *parts, int part_count, const int *parents, int parent_count, struct frame_apart *apart);    /* apart: NULL, or the second half of the parts is held against the first, and only this comes back */
     void (*block_end)(struct card_block *b);
+
+    /* The light of the ray-traced stage (light_asks.h). No version in C (docs/adr/0014). Each gives back false if it did not work. */
+    bool (*light_begin)(const void *luid, void *fence);                                   /* luid: 8 bytes, by which Windows knows the card that Direct3D draws on. fence: a handle, which stays the caller's */
+    bool (*light_room)(int wide, int high, void *const handles[LIGHT_BUFFERS]);           /* so large are its buffers from now on; those of before are let go. Nothing may be under way */
+    bool (*light_clean)(const struct light_asked *asked);                                 /* does not wait for it */
+    void (*light_end)(void);                                                              /* nothing may be under way */
 };
 
 /* The one function that the library gives out, by this name. NULL if it goes by another number. */

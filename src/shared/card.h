@@ -5,7 +5,7 @@
 #pragma once
 #include "card_asks.h"
 
-/* NULL: then do it in C. The first call opens the library, and that takes a moment. Not to be called by several cores at once. */
+/* NULL: then do it in C. The first call opens the library, and that takes a moment. Several threads may call it at once. */
 const struct card_asks *card(void);
 /* Before and after a question for whose answer is waited: make.exe says at last how long that took in all. Making the card ready is counted already. Several cores may wait at once: that time counts once. */
 void card_is_asked(void);

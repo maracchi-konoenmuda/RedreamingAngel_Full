@@ -8,9 +8,9 @@
 #pragma once
 #include "dance_text.h"
 
-/* What a dance says once. All but the last eight are needed. */
+/* What a dance says once. All but the last nine are needed. */
 enum once { ONCE_NAME, ONCE_SONG, ONCE_VIDEO, ONCE_TEMPO, ONCE_BEATS, ONCE_FIRST_BAR, ONCE_BEGINS, ONCE_NEEDED,
-            ONCE_STUDIO = ONCE_NEEDED, ONCE_STORED_ON, ONCE_MOVEMENT, ONCE_STRETCHES, ONCE_STUDIO_FLOOR, ONCE_CLEAN_COLORS, ONCE_HANDS_READ, ONCE_MAPS, ONCE };
+            ONCE_STUDIO = ONCE_NEEDED, ONCE_STORED_ON, ONCE_MOVEMENT, ONCE_STRETCHES, ONCE_STUDIO_FLOOR, ONCE_CLEAN_COLORS, ONCE_BIG_SCREEN, ONCE_HANDS_READ, ONCE_MAPS, ONCE };
 extern const char *const ONCE_WORDS[ONCE];                           /* as a text says them, and as a person is told of them */
 
 struct filling { struct dance_text text; bool said_once[ONCE], marked[MOST_DANCERS]; };
@@ -27,6 +27,7 @@ const char *fill_section(struct filling *f, int first, int last, enum accepted a
 const char *fill_reading(struct filling *f, struct frames frames, double begins, const char *folder, const char *outlines);
 enum fill_frames { FILL_HOLDS, FILL_BETTER, FILL_OPEN_AGAIN };        /* what says nothing but some frames */
 const char *fill_frames(struct filling *f, enum fill_frames which, struct frames frames);
+const char *fill_crowd_jumps(struct filling *f, struct bars bars);
 
 /* A dancer, and what is said of her. her: which of dance_text.dancers. */
 enum her_file { HER_FILE, HER_DANCE, HER_OUTFIT, HER_OUTFIT_DANCE, HER_FURTHER_OUTFIT, HER_FILES };

@@ -27,7 +27,12 @@ good; expect let-through "a repo with nothing wrong" ""
 good; mkdir data; echo x > data/notes.txt; expect stopped "a private folder" "private"
 good; mkdir screenshots; echo x > screenshots/notes.txt; expect stopped "the folder of screenshots" "private"
 good; echo x > "Dance of three.MOTION"; expect stopped "a movement file" "private material"
+good; echo x > film.MP4; expect stopped "a film of the dance" "private material"
+good; cp "$hooks/../.gitignore" .; mkdir films; echo x > films/film.mp4; git add -A .
+if git diff --cached --name-only | grep -q mp4; then failed=$((failed + 1)); echo "FAILED: git took a film along"; else passed=$((passed + 1)); fi
 good; echo x > picture.png; expect stopped "a picture" "private material"
+good; echo x > hall.OBJ; expect stopped "a part of the game's stage" "private material"
+good; echo "{}" > rig.json; expect stopped "where the game has its lamps" "private material"
 good; printf 'a\0b' > thing.bin; expect stopped "a file that is not text" "not a text file"
 good; head -c 1000001 /dev/zero | tr '\0' 'a' > long.txt; expect stopped "a file too large" "larger than"
 good; echo x > notes_final.md; expect stopped "a name with final" "version"

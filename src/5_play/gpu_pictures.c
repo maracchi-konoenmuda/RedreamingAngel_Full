@@ -258,6 +258,20 @@ void gpu_smooth(enum gpu_picture from, enum gpu_picture to, int left, int top)
     ID3D12GraphicsCommandList1_Release(list);
 }
 
+void gpu_copy_into_window(ID3D12Resource *from, int left, int top)
+{
+    if (!(drawn & GPU_WINDOW)) {
+        make_ready(WINDOW, KINDS[WINDOW].written);
+        empty(WINDOW);
+    }
+    drawn |= GPU_WINDOW;
+    make_ready(WINDOW, D3D12_RESOURCE_STATE_COPY_DEST);
+    gpu_change(gpu.list, from, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE);
+    D3D12_TEXTURE_COPY_LOCATION to = { .pResource = pictures[WINDOW] }, of = { .pResource = from };
+    ID3D12GraphicsCommandList_CopyTextureRegion(gpu.list, &to, (UINT)left, (UINT)top, 0, &of, NULL);
+    gpu_change(gpu.list, from, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+}
+
 void gpu_draw_aside(int which) { gpu_draw_into(0, which * HAIR_SIDE, HAIR_SIDE, HAIR_SIDE); }
 
 void gpu_pictures_begin(void)

@@ -44,7 +44,7 @@ static HMODULE open_library(void)
     return LoadLibraryExW(path, NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
 }
 
-const struct card_asks *card(void)
+static const struct card_asks *open_once(void)
 {
     if (looked) return library_asks;
     looked = true;
@@ -59,6 +59,16 @@ const struct card_asks *card(void)
     card_has_answered();
     if (why) goes_on_without(why);
     return library_asks;
+}
+
+/* The review room asks from two sides: for chests that give way, and for the ray-traced stage. */
+const struct card_asks *card(void)
+{
+    static SRWLOCK opens = SRWLOCK_INIT;
+    AcquireSRWLockExclusive(&opens);
+    const struct card_asks *asks = open_once();
+    ReleaseSRWLockExclusive(&opens);
+    return asks;
 }
 
 void card_is_asked(void)

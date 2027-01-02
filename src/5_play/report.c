@@ -10,6 +10,7 @@
 #include <string.h>
 
 static FILE *shown;
+static void (*at_stop)(void);
 
 void report_open(const wchar_t *folder)
 {
@@ -69,6 +70,8 @@ void report_leave(int code)
     abort();    /* never reached */
 }
 
+void report_at_stop(void (*do_this)(void)) { at_stop = do_this; }
+
 void report_stop(const char *format, ...)
 {
     char reason[1024];
@@ -78,5 +81,8 @@ void report_stop(const char *format, ...)
     va_end(values);
     if (shown) report_line("stopped: %s", reason);
     else MessageBoxA(NULL, reason, PROGRAM_NAME, MB_OK | MB_ICONERROR);
+    void (*const first)(void) = at_stop;
+    at_stop = NULL;                        /* if it comes here itself, the program ends all the same */
+    if (first) first();
     report_leave(1);
 }

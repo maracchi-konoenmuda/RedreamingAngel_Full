@@ -94,6 +94,13 @@ static void take_these(const char *said, enum fill_frames which)
     if (sscanf(said, "%d-%d %n", &f.first, &f.last, &end) != 2 || !end || said[end]) f = (struct frames){ -1, -1 };    /* which are refused */
     right_if(fill_frames(filling, which, f));
 }
+static void take_jumps(const char *said)
+{
+    struct bars b;
+    int end = 0;
+    if (sscanf(said, "%d-%d %n", &b.first, &b.last, &end) != 2 || !end || said[end]) b = (struct bars){ 0 };    /* which are refused */
+    right_if(fill_crowd_jumps(filling, b));
+}
 static void take_hold(const char *said) { take_these(said, FILL_HOLDS); }
 static void take_better(const char *said) { take_these(said, FILL_BETTER); }
 static void take_open_again(const char *said) { take_these(said, FILL_OPEN_AGAIN); }
@@ -202,7 +209,7 @@ static void take_dancer(const char *said) { right_if(fill_dancer(filling, said))
 
 /* The words that may stand in it again and again. */
 static const struct { const char *word; void (*take)(const char *said); bool of_dancer; } OFTEN[] = {
-    { "section", take_section }, { "dancer", take_dancer }, { "reading", take_reading }, { "hold-hands", take_hold }, { "better-than-read", take_better }, { "open-again", take_open_again },
+    { "section", take_section }, { "dancer", take_dancer }, { "reading", take_reading }, { "hold-hands", take_hold }, { "better-than-read", take_better }, { "open-again", take_open_again }, { "crowd-jumps", take_jumps },
     { "lost", take_lost, true }, { "foot", take_foot, true }, { "reach", take_reach, true }, { "shoulders", take_shoulders, true }, { "elsewhere", take_elsewhere, true }, { "chest-gives", take_chest_gives, true },
     { "clips", take_clips, true }, { "outfit-clips", take_outfit_clips, true }, { "mark", take_mark, true }, { "outline", take_outline, true }, { "takes-off", take_takes_off, true },
     { "file", take_file, true }, { "dance", take_dance, true }, { "outfit", take_outfit, true }, { "outfit-dance", take_outfit_dance, true }, { "further-outfit", take_further_outfit, true },

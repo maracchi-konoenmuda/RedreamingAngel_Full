@@ -32,9 +32,14 @@ extern struct gpu {
 void gpu_must(HRESULT result, const char *what);    /* or the program stops, and says that Direct3D could not do it */
 void gpu_wait_for(UINT64 mark);
 bool gpu_same_size(struct gpu_size a, struct gpu_size b);
+void gpu_hand_over(void);                           /* in the middle of a picture: what its list asked for so far goes to the card, and the list begins anew, with nothing set but what gpu_begin sets */
 UINT64 gpu_mark(void);                              /* is reached once the card has done all it was given until now */
 
 /* gpu_memory.c */
+bool gpu_gives(void);                               /* one more of the things that gpu_give_only counts */
+void gpu_could_not(HRESULT how, const char *what);  /* gpu_had_all will tell it; but without the device the program stops */
+D3D12_RESOURCE_DESC gpu_about_buffer(UINT64 size, D3D12_RESOURCE_FLAGS flags);
+ID3D12Resource *gpu_resource_if_any(const D3D12_RESOURCE_DESC *about, D3D12_HEAP_TYPE type, D3D12_HEAP_FLAGS flags, D3D12_RESOURCE_STATES state);
 void gpu_memory_start(void);
 void gpu_memory_stop(void);
 void gpu_memory_begin(void);
@@ -44,6 +49,10 @@ ID3D12Resource *gpu_make_picture(DXGI_FORMAT format, UINT wide, UINT high, UINT 
                                  const D3D12_CLEAR_VALUE *empty, D3D12_RESOURCE_STATES state);    /* empty: NULL, or it is drawn onto, and begins so */
 D3D12_CPU_DESCRIPTOR_HANDLE gpu_view_place(int view);
 void gpu_use_views(ID3D12GraphicsCommandList *list, enum gpu_root as, int first);
+void gpu_views_again(void);                         /* in the picture's list, after others were used there */
+void gpu_view_texture(int texture, D3D12_CPU_DESCRIPTOR_HANDLE at);    /* one of gpu_texture's is to be seen from there */
+ID3D12GraphicsCommandList *gpu_copying_begin(void); /* for work beside the pictures */
+void gpu_copying_end(void);                         /* waits until the card has done it */
 
 /* gpu_pipeline.c */
 void gpu_pipeline_start(void);

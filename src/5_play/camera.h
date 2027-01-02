@@ -13,6 +13,7 @@ struct camera {
     float turn, tilt;    /* radians; turn 0 is the audience's side, tilt 90 degrees looks straight down */
     float distance;
     float lens;              /* mm, before a picture 24 mm high: that is the height that belongs to the view */
+    float roll;              /* radians; above 0 the picture's upper edge leans to the right */
     float nothing_before;    /* m; how near to the eye something may be and still be drawn. 0 is as ever, as in the free camera */
 };
 
@@ -26,6 +27,8 @@ extern const float CAMERA_SHORTEST_LENS, CAMERA_LONGEST_LENS;    /* mm; of the f
 
 struct camera_view camera_look(const struct camera *camera);
 struct camera_values camera_values(const struct camera *camera, struct picture_size picture);    /* what camera.hlsli takes; own_0 to own_3 are 0 */
+/* From where to where in metres, how high a view in degrees, and by how many degrees it is rolled. */
+void camera_set(struct camera *camera, const float eye[3], const float target[3], float degrees, float roll);
 float camera_lens_for(float high, float away);    /* mm; with it the view is so high at that distance, both in metres */
 float camera_degrees(const struct camera *camera, struct picture_size picture);    /* from the top of the picture to its bottom */
 

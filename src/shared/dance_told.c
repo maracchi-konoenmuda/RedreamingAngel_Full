@@ -136,7 +136,7 @@ static const char *take(const struct reading_code *r, const struct told *is)
 {
     static const struct { enum told_word word; enum once once; bool is_number; } SAID_ONCE[] = {
         { TOLD_NAME, ONCE_NAME }, { TOLD_SONG, ONCE_SONG }, { TOLD_VIDEO, ONCE_VIDEO }, { TOLD_STUDIO, ONCE_STUDIO }, { TOLD_STORED_ON, ONCE_STORED_ON }, { TOLD_MOVEMENT, ONCE_MOVEMENT }, { TOLD_STRETCHES, ONCE_STRETCHES },
-        { TOLD_CLEAN_COLORS, ONCE_CLEAN_COLORS }, { TOLD_HANDS_READ, ONCE_HANDS_READ }, { TOLD_MAPS, ONCE_MAPS }, { TOLD_TEMPO, ONCE_TEMPO, true }, { TOLD_BEATS, ONCE_BEATS, true }, { TOLD_FIRST_BAR, ONCE_FIRST_BAR, true }, { TOLD_BEGINS, ONCE_BEGINS, true },
+        { TOLD_CLEAN_COLORS, ONCE_CLEAN_COLORS }, { TOLD_BIG_SCREEN, ONCE_BIG_SCREEN }, { TOLD_HANDS_READ, ONCE_HANDS_READ }, { TOLD_MAPS, ONCE_MAPS }, { TOLD_TEMPO, ONCE_TEMPO, true }, { TOLD_BEATS, ONCE_BEATS, true }, { TOLD_FIRST_BAR, ONCE_FIRST_BAR, true }, { TOLD_BEGINS, ONCE_BEGINS, true },
         { TOLD_STUDIO_FLOOR, ONCE_STUDIO_FLOOR, true },
     };
     struct filling *f = r->f;
@@ -151,6 +151,7 @@ static const char *take(const struct reading_code *r, const struct told *is)
     case TOLD_HOLD_HANDS: return fill_frames(f, FILL_HOLDS, of);
     case TOLD_BETTER: return fill_frames(f, FILL_BETTER, of);
     case TOLD_OPEN_AGAIN: return fill_frames(f, FILL_OPEN_AGAIN, of);
+    case TOLD_CROWD_JUMPS: return fill_crowd_jumps(f, (struct bars){ is->first, is->last });
     case TOLD_READING: return !has_words || !is->more ? NEEDS_A_WORD : fill_reading(f, of, is->number[0], is->said, is->more);
     case TOLD_SECTION: return !has_words ? NEEDS_A_WORD : fill_section(f, is->first, is->last, is->which, is->said);
     case TOLD_MOVE: return !has_words ? NEEDS_A_WORD : take_move(&f->text, is);

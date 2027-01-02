@@ -98,7 +98,7 @@ static const char DANCE[] =
     "reading    746-746   11.41667 7/b outlines-sam2.npz\n"
     "better-than-read 5-6\nhold-hands 2060-2200\nhold-hands 0-0\n"
     "owner-asked 100-200 all  arms,left-hand  straight, \"as before\"  and /* so */ on\nmaps       7/ma ps.txt\nowner-asked 5.1-6.2.5 Ada,C-9 right-foot,head x\nowner-asked \"Arms up\" C-9 left-hand up\n"
-    "stored-on  5/s.character\nmovement   19_x\nstretches  4/stretches.txt\nstudio-floor 1.262 -0.12 0003.53\nclean-colors 11\n"
+    "stored-on  5/s.character\nmovement   19_x\nstretches  4/stretches.txt\nstudio-floor 1.262 -0.12 0003.53\nclean-colors 11\nbig-screen 16/a b.png\ncrowd-jumps 2-3\ncrowd-jumps 5-5\n"
     "dancer     Ada\n"
     "mark       1 -0.85\noutline    03\ndance      19_x/Ada.dance\nfile       6/Ada.character\n"
     "takes-off  *Cape_? x\nfurther-outfit 13/Ada.Black.outfit\noutfit     6/Ada.Moonlit.outfit\noutfit-dance 19_x/Ada.Moonlit.dance\nclips 5/a\noutfit-clips 5/b\nshoulders  -3.1\nchest-gives 0.05\n"
@@ -150,7 +150,7 @@ static void written_as_code(void)
         "reading(frames(0, 745), from_second(0), folder(\"7/Verse 2, second half\"), outlines(\"dancers.outlines\"));", "studio_floor(1.262, -0.12, 3.53);", "dancer(BEA_B);\n    mark(BEA_B, -0.0, 0);", "foot(ADA, LEFT_FOOT, frames(1, 2), lifted(0.0125));",
         "reach(ADA, LEFT_HAND, frames(2078, 2192), hand_of(BEA_B, RIGHT_HAND));", "elsewhere(ADA, frames(1640, 1890), moved(RIGHT, 0.09, BACK, 0.1));", "hangs(ADA, settings(\"O\"), ON_HER, back(20.910002), calmed(0.8), air(0.4), down(10), off(0.012));",
         "hangs_too(ADA, bones(\"*_R_*\"), settings(\"H*\"), kept_out_of(settings(\"Her_Skirt\")));", "sways(ADA, clip(\"Idle\"), in_frame(80), frames(570, 570), by(1), ease(600, 0));", "from(0, -0.0, -0.0), to(-0.075, -0.007, 1), thick(0.036, 0.04));", "lies_on_back_of(ADA, bones(\"Skn_?_Cape_C_*\"));",
-        "/* A dance that nobody dances: \"polka\", 100 % of / * all * / words\n     *   with a second line, C:\\x\\ */", "maps(\"7/ma ps.txt\");", "owner_asked(ALL, ARMS, frames(100, 200), \"straight, \\\"as before\\\"  and /* so */ on\");", "owner_asked(dancers(ADA, C_9), parts(HEAD, RIGHT_FOOT), frames(", "owner_asked(C_9, LEFT_HAND, frames(700, 720), \"up\");",
+        "/* A dance that nobody dances: \"polka\", 100 % of / * all * / words\n     *   with a second line, C:\\x\\ */", "maps(\"7/ma ps.txt\");", "big_screen(\"16/a b.png\");", "crowd_jumps(bars(2, 3));", "owner_asked(ALL, ARMS, frames(100, 200), \"straight, \\\"as before\\\"  and /* so */ on\");", "owner_asked(dancers(ADA, C_9), parts(HEAD, RIGHT_FOOT), frames(", "owner_asked(C_9, LEFT_HAND, frames(700, 720), \"up\");",
         "    /* between two sections */\n    section(VERSE_2,", "    /* the end */\n}", "still_as_text(\"still_as_text_1.txt\");\n    hands_read(",
     };
     for (int i = 0; i < _countof(HAS); i++) check(strstr(code, HAS[i]) != NULL, HAS[i]);
@@ -179,7 +179,7 @@ static void not_the_same(void)
         { "back 0.1 left 0.3", "back 0.1 left 0.4", "elsewheres[2].x: " }, { "0.3 21 0.012", "0.3 22 0.012", "hangs[0].down: " }, { "O on-her", "O long", "hangs[4].lies: " }, { "*_R_* H* Her_Skirt", "*_R_* H*", "hangs_too[0].bodies: " }, { "A_01 B_01", "A_01 B_02", "turns_with[0].with: " }, { "0.000 -0.000 -0.000", "0.000 -0.000 0.000", "kept_off[0].from[2]: " },
         { "goes-together H* 8", "goes-together H* 9", "goes_together[0].shares: " }, { "0? 45", "0? 46", "turns_at_most[0].most: " }, { "by 0.75", "by 0.76", "sways[0].by: " }, { "sways Idle 80", "sways Idle 81", "sways[1].begins: " }, { "*_Chest*  *Spine*", "*_Chest* *Spine*", "lies_on[0].bones: " }, { "lies-on-back-of", "lies-on", "lies_on[1].only_behind: " },
         { "1 1 1 1 0.1", "1 1 1 1 0.2", "hangs[5].off: " },
-        { "ma ps.txt", "maps.txt", "maps: " }, { "asked 100-200", "asked 100-201", "asked[0].frames.last: " }, { "5.1-6.2.5 Ada,C-9", "5.1-6.2.5 Ada", "asked[1].who: " }, { "right-foot,head x", "left-foot,head x", "asked[1].parts: " }, { "and /* so */ on", "and /* so */ off", "asked[0].what: " }, { "owner-asked \"Arms up\" C-9 left-hand up\n", "", "asked_count: " },
+        { "ma ps.txt", "maps.txt", "maps: " }, { "16/a b.png", "16/a c.png", "big_screen: " }, { "crowd-jumps 5-5", "crowd-jumps 5-6", "jumps[1].last: " }, { "crowd-jumps 5-5\n", "", "jump_count: " }, { "asked 100-200", "asked 100-201", "asked[0].frames.last: " }, { "5.1-6.2.5 Ada,C-9", "5.1-6.2.5 Ada", "asked[1].who: " }, { "right-foot,head x", "left-foot,head x", "asked[1].parts: " }, { "and /* so */ on", "and /* so */ off", "asked[0].what: " }, { "owner-asked \"Arms up\" C-9 left-hand up\n", "", "asked_count: " },
     };
     for (int i = 0; i < _countof(OTHERS); i++) {
         put_with(TEXT_FILE, DANCE, OTHERS[i].was, OTHERS[i].is);

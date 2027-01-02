@@ -8,6 +8,7 @@
 struct vector { float x, y, z; };
 struct turn { float x, y, z, w; };              /* a quaternion, 1 long */
 struct matrix { float row[3][4]; };             /* each row times (x, y, z, 1) gives one of the new x, y and z */
+static const struct matrix WHERE_IT_IS = { { { 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 } } };    /* leaves everything there */
 struct placement { struct vector position; struct turn turn; struct vector scale; };    /* as seen from the parent */
 struct spot { float x, z, turn; };              /* on the floor, and which way she faces there: 0 is towards the audience, +z, and a quarter turn on is +x */
 
@@ -93,7 +94,7 @@ static inline struct vector turned(struct turn t, struct vector v)
     return (struct vector){ q.x, q.y, q.z };
 }
 
-static const float WHOLE_TURN = 6.28318531f;     /* radians */
+static const float WHOLE_TURN = 6.28318531f, HALF_TURN = 3.14159265f;    /* radians */
 static inline float short_way(float angle) { return remainderf(angle, WHOLE_TURN); }    /* between half of one to the one side and to the other */
 
 static inline struct spot combine_spots(struct spot outer, struct spot inner)

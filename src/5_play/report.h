@@ -13,4 +13,5 @@ bool report_hidden(void);                    /* true in a hidden run */
 void report_line(const char *format, ...);   /* any thread may write one */
 void report_say(const char *format, ...);    /* a line for whoever started the program from a console, or has its words go into a file; nobody else sees it. It is no part of shown.txt, as it may be another in each run */
 __declspec(noreturn) void report_stop(const char *format, ...);
+void report_at_stop(void (*do_this)(void));             /* what report_stop still does, once the reason is told: only what must not be left behind */
 __declspec(noreturn) void report_leave(int code);    /* ends the program at once, whatever its threads are at. The usual end would take their locks from them and then wait for these, as the graphics card's library does */

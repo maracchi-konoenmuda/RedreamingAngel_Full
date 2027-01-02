@@ -5,6 +5,7 @@
 #define FOLDER "build\\tests\\clean"
 #include "made_up_cloth.h"
 #include "../shared/compiled_code.h"
+#include "../5_play/made_up_hall.h"
 
 /* ---- What is mended, and what stays ---- */
 
@@ -117,6 +118,33 @@ static void of_trials(void)
 
 /* ---- In the viewer ---- */
 
+/* Of the pixels that the cleaned colors change on the plain floor: the share that they change the same way on the ray-traced stage. */
+static double changed_alike(const struct picture *floor, const struct picture *floor_own, const struct picture *hall, const struct picture *hall_own)
+{
+    enum { CHANGED = 20, CHANGED_THERE = 8 };    /* of 255. The stage's haze makes differences smaller */
+    int changed = 0, alike = 0;
+    for (int y = 0; y < floor->height; y++) for (int x = 0; x < floor->width; x++) {
+        const int here = pixel(floor, x, y)[1] - pixel(floor_own, x, y)[1], there = pixel(hall, x, y)[1] - pixel(hall_own, x, y)[1];
+        if (abs(here) < CHANGED) continue;
+        changed++;
+        alike += here > 0 ? there > CHANGED_THERE : there < -CHANGED_THERE;
+    }
+    printf("cleaned: %d pixels change on the plain floor, and %d of them on the ray-traced stage\n", changed, alike);
+    return changed > 50 ? alike / (double)changed : 0;
+}
+
+static void on_the_ray_traced_stage(void)
+{
+    write_hall(HERE);
+    show("clean-hall", HERE, "0 key H\n0 wheel 8\n0 picture floor\n0 key F8\n0 write\n0 picture hall\n0 key C\n0 picture hall-own\n0 key F8\n0 picture floor-own\n");
+    if (strstr(shown, "cannot trace rays")) {
+        printf("Left out: no graphics card here traces rays, so there is no picture of the hall to look at.\n");
+        return;
+    }
+    const struct picture floor = open_picture("floor"), floor_own = open_picture("floor-own"), hall = open_picture("hall"), hall_own = open_picture("hall-own");
+    check(changed_alike(&floor, &floor_own, &hall, &hall_own) > 0.95, "C changes the colors on the ray-traced stage as on the plain floor");
+}
+
 static void of_the_viewer(void)
 {
     dance_file = HERE L"\\dance.txt";
@@ -133,6 +161,8 @@ static void of_the_viewer(void)
     check(nth_shown("\ncolors cleaned", 0) && nth_shown("\ncolors of the game", 0) > nth_shown("\ncolors cleaned", 0), "with one the cleaned ones are seen, until C is pressed");
     check(!same_picture(&cleaned, &own) && same_picture(&own, &today), "with the colors of the game the picture is as it was without any others, bit by bit");
     check(same_picture(&again, &cleaned), "C once more, and the cleaned ones are back");
+
+    on_the_ray_traced_stage();
 
     /* She gets another cloth of the same name: then the file was made from what is no longer worn. */
     sizes[0][0][0] ^= 2;

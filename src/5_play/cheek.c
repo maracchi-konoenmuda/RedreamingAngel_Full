@@ -11,7 +11,6 @@
 #include <math.h>
 #include <string.h>
 
-static const float PI = 3.14159265f;
 static const float BALL = 0.0085f;                           /* m; how round a fingertip is */
 static const float WIDE = 0.034f;                            /* m; so far from the finger nothing moves any more */
 static const float THICK = 0.025f;                           /* m; what lies further before or behind the skin under the finger is not this cheek */
@@ -83,7 +82,7 @@ static float goes_down(float away, float deep)
     if (away <= touches) down = deep - away * away / (2 * ball);
     else {
         const float r = away / touches;
-        down = deep / PI * ((2 - r * r) * asinf(1 / r) + sqrtf(r * r - 1));
+        down = deep / HALF_TURN * ((2 - r * r) * asinf(1 / r) + sqrtf(r * r - 1));
     }
     const float left = 1 - away * away / (WIDE * WIDE), ring = (away - RING) / RING_WIDE;
     return down * left * left - deep * SWELLS * expf(-ring * ring) * left;
