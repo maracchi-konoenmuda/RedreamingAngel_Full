@@ -171,10 +171,10 @@ static __inline void ask_meet(THE_CALL, struct on_left left, struct on_right rig
 #define meet(who_, part_, when_, left_at_, right_at_, ...) \
     ask_meet(BEGINS(SAID("meet", #who_, #part_, #when_) ", " #left_at_ ", " #right_at_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, part, struct both_arms: 0, SOME), when_), (left_at_), (right_at_), OPTIONS(meet_options, __VA_ARGS__))
 
-/* ---- One arm as a whole, and where she looks ---- */
+/* ---- One arm as a whole, the chest as it faced, and where she looks ---- */
 
 #define held(who_, part_, when_, ...) \
-    ask(BEGINS(SAID("held", #who_, #part_, #when_) __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, part, AN_ARM, SOME), when_), "held", FOR_ALL(__VA_ARGS__), TOLD(0))
+    ask(BEGINS(SAID("held", #who_, #part_, #when_) __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, part, struct chest: 0, AN_ARM, SOME), when_), "held", FOR_ALL(__VA_ARGS__), TOLD(0))
 
 #define poke(who_, part_, when_, spot_, index_, thumb_, elbow_, ...) \
     ask(BEGINS(SAID("poke", #who_, #part_, #when_) ", " #spot_ ", " #index_ ", " #thumb_ ", " #elbow_ __VA_OPT__(", ") #__VA_ARGS__, who_, ONE_OF(part_, part, struct one_arm: 0, SOME), when_), "poke", FOR_ALL(__VA_ARGS__), \

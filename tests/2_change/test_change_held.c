@@ -1,4 +1,4 @@
-/* test_change_held.c: has a dancer sink and bow, and one of her hands held meanwhile, and looks from outside whether that hand stays where it was and nothing but its arm goes for it.
+/* test_change_held.c: has a dancer sink and bow, and one of her hands held meanwhile, and looks from outside whether that hand stays where it was and nothing but its arm goes for it; then her hips turn, and her chest is held.
  * In:     build/tools/change.exe, and made-up dancers
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_held"
@@ -34,7 +34,23 @@ int main(void)
     nothing_else_of(&held, ELDREDA, 290, 480, "nothing else is touched, slides or jumps");
     free_result(&held);
     free_result(&r);
-    check(refused("change 290-480 Eldreda chest held\n", "held needs"), "a chest cannot be held");
+#define TURNS "change 290-480 Eldreda hips turn 14\nchange 290-480 Eldreda hips place down 0.03\n"
+    struct result rides = changed(TURNS, "rides"), chest = changed(TURNS "change 290-480 Eldreda chest held\n", "chest");
+    double rode = 0, stays = 0, hips = 0;
+    for (int f = 320; f <= 450; f += 5) {
+        rode = fmax(rode, fabs(turned_further(&rides, ELDREDA, 0, f, SPINE2)));
+        for (int outfit = 0; outfit < 2; outfit++) stays = fmax(stays, fmax(fabs(turned_further(&chest, ELDREDA, outfit, f, SPINE2)), fabs(turned_further(&chest, ELDREDA, outfit, f, HEAD))));
+        struct posed a = at_frame(&rides, ELDREDA, 0, f), b = at_frame(&chest, ELDREDA, 0, f);
+        hips = fmax(hips, fmax(length_of(off(a.at[PELVIS], b.at[PELVIS])), length_of(off(a.at[FOOT], b.at[FOOT]))));
+    }
+    if (stays > STAYS_TURNED) printf("  the chest turns by %.2f degrees\n", stays);
+    check(rode > 10, "the test itself: hips that turn take the chest along");
+    check(stays <= STAYS_TURNED, "a chest that is held stays turned as it was, and the head with it, in both outfits");
+    check(hips == 0, "her hips and feet go as they would without it");
+    nothing_else_of(&chest, ELDREDA, 290, 480, "nothing else is touched, slides or jumps");
+    free_result(&chest);
+    free_result(&rides);
+    check(refused("change 290-480 Eldreda hips held\n", "held needs"), "hips cannot be held");
     check(refused("change 290-480 Eldreda right-arm held 3\n", "held needs"), "nothing may stand behind it");
     printf("%d right, %d wrong\n", passed, failed);
     return failed != 0;
