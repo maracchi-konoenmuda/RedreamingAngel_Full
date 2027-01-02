@@ -147,6 +147,9 @@ static void what_cannot_be(void)
     check(refused("change 360-428 Eldreda hips,legs hops 0.05 50\n", "hops needs") && refused("change 360-428 Eldreda hips,legs hops 0.5 50 110\n", "hops needs") && refused("change 360-428 Eldreda hips,legs hops 0.05 50 170\n", "hops needs"), "hops wants to be told a bounce up to 0.2 m, and how far the thigh goes up and the knee folds");
     check(refused("change 360-428 Eldreda legs hops 0.05 50 110\n", "hops needs") && refused("change 360-428 Eldreda hips hops 0.05 50 110\n", "hops needs"), "and it is for hips and legs together");
     check(refused("change 360-428 Eldreda hips,legs hops 0.05 50 110 comes 10 goes 10\n", "a run of steps"), "and there has to be a run of steps");
+    char too_deep[4000];
+    sprintf_s(too_deep, sizeof too_deep, "%schange 360-428 Eldreda hips,legs hops 0.2 50 110 comes 10 goes 10\n", STEPS_ON_THE_SPOT);
+    check(refused(too_deep, "cannot be hopped"), "a bounce that is too deep for the beat is refused, and not squeezed into it");
 }
 
 int main(void)
