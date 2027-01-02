@@ -306,18 +306,20 @@ WISHES(chorus_1_once_more)
     sure_feet(ALL, LEGS, frames(2961, 4437), 0.015, ease(12, 20));
     /* The running steps, 3314 to 3443 and 4050 to 4181. The owner, 1 January 2027: "Check their footwork + knee + thigh during the hopping/jumping movement, it's no good. Kei have them dance and hop nicely, so as the reference video; felt like no energy." */
     /* and before: "Pay close attention to how they land their feets in this session, sometimes they were mid-air prior to next leg movement." Hips that go up and down as a sine never leave the floor. Now they are caught and thrown up as a ball is, */
-    /* on the same beats as before: bounce in m, and the thigh's and the knee's degrees of the free leg. The bounce alone says how long she flies: here for about 8 frames, as Kei does for 9. This stands for 99 lines that moved single legs and hips here. */
+    /* on the same beats as before: bounce in m, and the thigh's and the knee's degrees of the free leg. The bounce alone says how long she flies: here for about 7 frames. This stands for 99 lines that moved single legs and hips here. */
+    /* Then, of the calf: "Notice how they jump, and how they accelerate their calf up, and holds there. We need to have to store more potential energy, then release it as they hop, let the other leg/calf contract, holds briefly, then release." */
+    /* and "of course we can't make them too powerful, but just be mindful with that curve of motion and trend". So she sinks for 13 frames and springs up in 10 to 11; the calf snaps up in 5 to 6, as the rehearsal's does, is held for 7 and lets go as she pushes off. */
     /* Dracaene's thigh goes up less, as her dancer's does: at 60 degrees it came through her skirt from 3336 to 3339. */
-    hops(ELDREDA, parts(HIPS, LEGS), frames(3300, 3472), 0.111, 56, 138, ease(12, 24));
-    hops(ELDREDA, parts(HIPS, LEGS), frames(4038, 4210), 0.111, 56, 138, ease(12, 24));
-    hops(LINDVERNE, parts(HIPS, LEGS), frames(3300, 3472), 0.107, 58, 140, ease(12, 24));
-    hops(LINDVERNE, parts(HIPS, LEGS), frames(4038, 4210), 0.107, 58, 140, ease(12, 24));
-    hops(DRACAENE, parts(HIPS, LEGS), frames(3300, 3472), 0.102, 50, 138, ease(12, 24));
-    hops(DRACAENE, parts(HIPS, LEGS), frames(4038, 4210), 0.102, 50, 138, ease(12, 24));
+    hops(ELDREDA, parts(HIPS, LEGS), frames(3300, 3472), 0.092, 57, 145, ease(12, 24));
+    hops(ELDREDA, parts(HIPS, LEGS), frames(4038, 4210), 0.092, 57, 145, ease(12, 24));
+    hops(LINDVERNE, parts(HIPS, LEGS), frames(3300, 3472), 0.090, 59, 145, ease(12, 24));
+    hops(LINDVERNE, parts(HIPS, LEGS), frames(4038, 4210), 0.090, 59, 145, ease(12, 24));
+    hops(DRACAENE, parts(HIPS, LEGS), frames(3300, 3472), 0.084, 51, 145, ease(12, 24));
+    hops(DRACAENE, parts(HIPS, LEGS), frames(4038, 4210), 0.084, 51, 145, ease(12, 24));
     soft_knees(ALL, LEGS, frames(2961, 4437), 4.5, goes(12));
     /* "all three's heads were not stable" (the owner on 4059 to 4188; the same steps come at 3321 to 3450). Each head went up and down as far as the hips, five turns a second, and rolled -6, +10 and -5 degrees over a chest that did not. */
     /* Now it tilts once as the arms rise, the chest first and the head some frames behind, and comes back by a little while the arms are up. Lindverne goes furthest, Eldreda least. */
-    /* And back and neck take up a part of the bounce. Seven tenths of it are asked for; a chest that tips by 20 degrees at most gives a quarter to two fifths of a bounce of 10 to 11 cm. So their heads go further up and down than in the flat steps before, by up to 3.5 cm. Eldreda's begins ten frames later, or her hanging arms would go deeper into her chest. */
+    /* And back and neck take up a part of the bounce. Seven tenths of it are asked for; a chest that tips by 20 degrees at most gives a third to a half of a bounce of 8 to 9 cm. Lindverne's and Dracaene's heads still go up to 2 cm further up and down than in the flat steps before. Eldreda's begins ten frames later, or her hanging arms would go deeper into her chest. */
     steady(ALL, HEAD, frames(4050, 4188), within(0, 10), ease(14, 14));
     turn(ALL, HEAD, frames(4050, 4112), about(FRONT, 5), ease(14, 42));
     turn(ELDREDA, CHEST, frames(4062, 4180), about(FRONT, -2.5), ease(42, 56));

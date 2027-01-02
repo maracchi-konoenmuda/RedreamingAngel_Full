@@ -3,8 +3,9 @@
  * Out:    her hips on the way of a ball that is caught and thrown up again; each foot down on its spot before the other one leaves, but for the flight, and beside the other, not in it; the free leg folded under her, on the beat. All above the hips goes along with them
  * Test:   tests/2_change/test_change_hops.c
  *
- * From top to top she is P seconds under way. In the air she gets faster downwards by g; the floor pushes for D seconds, as softly at both ends as a knee that gives, and has to make good all of g * P. So how long it pushes says how deep
- * she goes, and the other way about: depth = g P^2 / 8 - SOFT g P D / 2. The rest, P - D, she is in the air. A bounce that is so flat that D would be all of P is no hop: her feet may not leave the floor then. */
+ * From top to top she is P frames under way. In the air she gets faster downwards by g; the floor has to make good all of g * P, and if she is to come as high again, as much before the middle of the step as after it. It does so in two
+ * pushes that go over into each other: a soft and short one that catches her, in which she sinks ever more slowly and gathers (Tame), and a strong and long one that throws her up (Tsume). So she is at her lowest a little after the middle
+ * and comes up faster than she went down, fastest shortly before she leaves the floor. The shorter the floor has her, the deeper she goes and the longer she flies: the bounce alone decides both. */
 #include "bounced.h"
 #include "agreed.h"
 #include "bend.h"
@@ -16,15 +17,18 @@
 #include <string.h>
 
 static const double FALLS = 9.81 / (FRAMES_A_SECOND * FRAMES_A_SECOND);    /* m a frame, each frame */
-static const double SOFT = 0.1486788;                /* 1/4 - 1/pi^2: how far from the middle of the push one half of it lies on the whole, in shares of D */
+static const double LANDS = 0.47;                    /* of the time in the air, how much comes before she is down; she leaves the floor a little earlier before a top than she comes down after it */
+static const double CATCHES = 0.47, THROWS = 0.7;    /* of the time on the floor: how long the first push is, from its beginning on, and the second one, up to its end. They overlap so far that she never all but falls between the two */
+static const double LEAST_DOWN = 0.45;               /* of a step, the shortest time on the floor: below it a shin would have to bear more than five times her weight */
 static const double LEAST_DEEP = 0.02, MOST_DEEP = 0.2, MOST_LIFTED = 90, LEAST_FOLDED = 30, MOST_FOLDED = 150;    /* m, and degrees, that may be asked for */
-static const double PUSHES_OFF = 0.987;              /* of a leg's length, as she leaves the floor and as she comes down on it: a knee bent by 18 degrees. Straighter, it would snap */
-static const double HEEL_AT_PUSH = 22, HEEL_AT_LANDING = 14;    /* degrees over the ball: at the first the ankle of a shoe with a heel is right above it, as high as it can be; landing goes over the ball to the heel */
-static const double RESTS = 1.5;                     /* frames before and after the middle of a step in which the free leg stays folded: so it goes up quickly */
-enum { STRAIGHT_UP = 4 };                             /* frames in which a foot goes straight up from its spot before it swings back, and straight down onto the next one */
+static const double PUSHES_OFF = 0.95;               /* of a leg's length, as she leaves the floor and as she comes down on it: a knee bent by 36 degrees. Straighter, it would have too little left to give as she lands */
+static const double HEEL_AT_PUSH = 18, HEEL_AT_LANDING = 14;    /* degrees over the ball: she leaves the floor and comes down on it with the ball, and the heel follows */
+static const double TRAILS = 0.08, CALF_UP = 0.35, THIGH_UP = 0.28;    /* of its time off the floor: so long a foot only leaves it, until the other one comes down; then how long the knee takes to fold, and the thigh to go up */
+static const double REACHES = 0.12, CALF_DOWN = 0.37, THIGH_DOWN = 0.4;    /* and so long before it is down the leg is ready, and goes down with her as she falls; before that, how long the knee takes to open, and the thigh to sink, which lets go sooner */
+static const double FASTEST_UP = 0.44, FASTEST_DOWN = 0.4;    /* of those ways of the calf: when it is the fastest, from where it leaves the floor and from where it is back. A knee that folds by 110 degrees on a beat of 23 frames starts and stops by 4.5 degrees a frame each frame so, as fast as the animators' knees do; sooner, it would jerk */
+static const double DRIFTS = 5;                      /* degrees by which the knee goes on folding, and the thigh sinking, through the whole step: a hold that lives */
 enum { HEEL_RISES = 9, HEEL_FALLS = 5 };             /* frames before she leaves the floor, and after she is down on it */
 static const double POINTS = 18;                     /* degrees by which a free foot hangs down at the shin */
-static const double SETS_OFF = 4;                    /* how fast a free leg sets off, and how late it brakes: 6 would be a swing, 0 a start from rest. At its highest it all but rests */
 enum { APART = 8, MOST_TOPS = 64, COMES_DOWN = 10 }; /* frames that two tops are apart at the least, both ways; frames in which a foot that she had in the air before the run goes over to where the run has it land */
 static const double BESIDE = 0.008, SLICE = 0.015;    /* m: between two shoes side by side, as a shoe is a little wider than its sole; and how thick the slices are in which they are held against each other */
 enum { SLICES = 40, ROUNDS = 8 };                    /* slices over 0.6 m; how often the stands give way to each other in turn */
@@ -92,27 +96,55 @@ static bool find_run(const struct change *c, struct run *r, char *why)
     return true;
 }
 
-/* ---- How a ball goes ---- */
+/* ---- How she is caught and thrown ---- */
 
-struct ball { double top, next, pushed, deep; };    /* frames from top to top; for how many of them the floor pushes, in the middle; m */
-static struct ball ball_of(const struct step *s, double deep)
+enum { IN_A_STEP = 200, HALVINGS = 30 };            /* places in which her lowest is looked for: to a tenth of a millimetre; and to a millionth of a frame */
+
+struct push { double from, frames, makes_good; };    /* frames after the top; frames; of how much of her fall, in frames of it */
+struct ball { double top, next; struct push catches, throws; };    /* frames from top to top */
+static double has_lifted(const struct push *p, double t)    /* by how much it has, t frames after the top, in m: twice the integral of 1 - cos */
 {
-    const double all = s->next - s->top, falls_all = FALLS * all * all / 8;    /* so deep she would fall if the floor threw her up at once */
-    const double pushed = limit((falls_all - deep) / (SOFT * FALLS * all / 2), 0.2 * all, all);
-    return (struct ball){ s->top, s->next, pushed, deep };
+    const double in = t - p->from, turn = 2 * HALF_ROUND / p->frames;
+    if (in <= 0) return 0;
+    return FALLS * p->makes_good * (in < p->frames ? (in * in / 2 - (1 - cos(turn * in)) / (turn * turn)) / p->frames : in - p->frames / 2);
 }
 static double below_top(const struct ball *b, double f)    /* m */
 {
-    const double all = b->next - b->top, half = all / 2, t = half - fabs(f - b->top - half), from = half - b->pushed / 2;
-    const double full = FALLS * all * all / 8 - SOFT * FALLS * all * b->pushed / 2;
-    double deep = FALLS * t * t / 2;
-    if (t > from) {                                  /* what the push has taken off: twice the integral of 1 + cos */
-        const double in = t - from, whole = 2 * HALF_ROUND / b->pushed;
-        deep -= FALLS * all / b->pushed * (in * in / 2 - (1 - cos(whole * in)) / (whole * whole));
-    }
-    return deep * b->deep / full;
+    const double t = f - b->top;
+    return FALLS * t * t / 2 - has_lifted(&b->catches, t) - has_lifted(&b->throws, t);
 }
-static double in_the_air(const struct ball *b) { return (b->next - b->top - b->pushed) / 2; }    /* frames, on either side of a top */
+static double lands_after(const struct ball *b) { return b->catches.from; }                                                      /* frames after the top */
+static double leaves_before(const struct ball *b) { return b->next - b->top - b->throws.from - b->throws.frames; }               /* frames before the next one */
+static double in_the_air(const struct ball *b) { return lands_after(b) + leaves_before(b); }
+static struct ball pushed_for(const struct step *s, double down)    /* frames on the floor */
+{
+    const double all = s->next - s->top, lands = (all - down) * LANDS;
+    struct ball b = { s->top, s->next, { lands, CATCHES * down }, { lands + (1 - THROWS) * down, THROWS * down } };
+    const double first = b.catches.from + b.catches.frames / 2, second = b.throws.from + b.throws.frames / 2;
+    b.catches.makes_good = all * (second - all / 2) / (second - first);
+    b.throws.makes_good = all - b.catches.makes_good;
+    return b;
+}
+static double deepest(const struct ball *b)          /* m */
+{
+    double most = 0;
+    for (int i = 1; i < IN_A_STEP; i++) most = fmax(most, below_top(b, b->top + (b->next - b->top) * i / IN_A_STEP));
+    return most;
+}
+/* The longer the floor has her, the flatter she bounces. Flatter than a push from top to top makes it she cannot hop on this beat, nor deeper than her shins bear. */
+static bool ball_of(const struct step *s, double deep, struct ball *b)
+{
+    const double all = s->next - s->top;
+    double least = LEAST_DOWN * all, most = all;
+    const struct ball deepest_of_all = pushed_for(s, least), flattest = pushed_for(s, most);
+    if (deep > deepest(&deepest_of_all) || deep < deepest(&flattest)) return false;
+    for (int i = 0; i < HALVINGS; i++) {
+        const double down = (least + most) / 2;
+        *b = pushed_for(s, down);
+        if (deepest(b) > deep) least = down; else most = down;
+    }
+    return true;
+}
 
 /* ---- The run ---- */
 
@@ -136,8 +168,8 @@ static struct stand stand_of(const struct change *c, const struct step *s, const
     at.ankle.y -= low;
     at.ball.y -= low;
     at.faces = body_faces(k, at.foot, foot);
-    at.lands = (int)ceil(s->top + in_the_air(b));
-    at.leaves = (int)floor(s->next - in_the_air(b));
+    at.lands = (int)ceil(s->top + lands_after(b));
+    at.leaves = (int)floor(s->next - leaves_before(b));
     return at;
 }
 static double face_both(const struct stand *a, const struct stand *b) { return a->faces + remainder(b->faces - a->faces, 2 * HALF_ROUND) / 2; }    /* radians: as her feet do on the whole */
@@ -249,12 +281,8 @@ static struct vec ankle_of(const struct posed *p, int side, struct leg g)
     const struct vec ahead = { sin(faces), 0, cos(faces) }, left = { -cos(faces), 0, sin(faces) };
     return plus(plus(p->at[l.upper], (struct vec){ 0, -flat * cos(g.swings), 0 }), plus(times(ahead, flat * sin(g.swings)), times(left, far * sin(g.aside))));
 }
-/* From the floor to where it is folded the most, 0 to 1. It sets off with a push, as x * x, and comes to rest slowly. */
-static double folds_by(double x)
-{
-    x = limit(x, 0, 1);
-    return x * x * (SETS_OFF / 2 + x * ((20 - 3 * SETS_OFF) / 2 + x * ((-30 + 3 * SETS_OFF) / 2 + x * (12 - SETS_OFF) / 2)));
-}
+/* From the floor to where it is folded the most, 0 to 1: ever faster up to there, by the same each frame, and from there ever more slowly to a rest. */
+static double snaps(double x, double fastest) { x = limit(x, 0, 1); return x < fastest ? x * x / fastest : 1 - (1 - x) * (1 - x) / (1 - fastest); }
 
 struct end_of_way { struct leg leg; struct quat foot, toes; int at; };    /* foot as the shin sees it, toes as the foot does */
 static struct end_of_way end_of_way(struct hopping *h, int step, int at)
@@ -271,16 +299,20 @@ static struct end_of_way end_of_way(struct hopping *h, int step, int at)
     return e;
 }
 
-static struct foot_at in_the_air_at(struct hopping *h, int side, const struct end_of_way *from, const struct end_of_way *to, double highest, int f)
+static struct foot_at in_the_air_at(struct hopping *h, int side, const struct end_of_way *from, const struct end_of_way *to, int f)
 {
     const struct skeleton *s = h->p.s;
     const struct limb l = limb_of(s, THIGH, side);
     const int toe = s->is[on_side(TOE, side)];
-    const struct end_of_way *e = f < highest ? from : to;
-    const double off = fabs(f - e->at), frames = fabs(highest - e->at) - RESTS, share = folds_by(off / frames), swings = eased((off - STRAIGHT_UP) / (frames - STRAIGHT_UP));
-    const double upper = long_is(s->place[l.lower]), lower = long_is(s->place[l.end]), behind = atan2(lower * sin(h->folded), upper + lower * cos(h->folded));    /* by which angle the ankle hangs behind the line of the thigh */
-    const struct leg top = { h->folded, h->lifted - behind, (from->leg.aside + to->leg.aside) / 2 };
-    const struct leg g = { e->leg.folds + (top.folds - e->leg.folds) * share, e->leg.swings + (top.swings - e->leg.swings) * swings, e->leg.aside + (top.aside - e->leg.aside) * swings };
+    const double all = to->at - from->at, goes = (f - from->at) / all;
+    const double since = goes - TRAILS, left = 1 - REACHES - goes;
+    const bool up = since / CALF_UP < 1, rises = since / THIGH_UP < 1;
+    const struct end_of_way *e = up ? from : to, *swung = rises ? from : to;
+    const double share = up ? snaps(since / CALF_UP, FASTEST_UP) : snaps(left / CALF_DOWN, FASTEST_DOWN), swings = eased(rises ? since / THIGH_UP : left / THIGH_DOWN);
+    const double drift = DRIFTS / DEGREES * (goes - 0.5), folded = h->folded + drift, upper = long_is(s->place[l.lower]), lower = long_is(s->place[l.end]);
+    const double behind = atan2(lower * sin(folded), upper + lower * cos(folded));    /* by which angle the ankle hangs behind the line of the thigh */
+    const struct leg top = { folded, h->lifted - drift - behind, (from->leg.aside + to->leg.aside) / 2 };
+    const struct leg g = { e->leg.folds + (top.folds - e->leg.folds) * share, swung->leg.swings + (top.swings - swung->leg.swings) * swings, swung->leg.aside + (top.aside - swung->leg.aside) * swings };
     hips_at(h, &h->bent, f);
     struct foot_at at = { ankle_of(&h->bent, side, g) };
     limb_put(&h->bent, l, at.ankle);
@@ -310,28 +342,28 @@ static void make_foot(struct hopping *h, int side, struct foot_at *goes)
         for (int f = max(s->lands, 0); f < c->count && (ends || f <= s->leaves); f++) goes[f] = standing(h, i, f);
         if (i < 2) {                                 /* the first stand of this foot: before it she goes as she did, and comes down there */
             if (i) {
-                const struct foot_at was = as_she_was(c, side, min(s->lands, c->count - 1)), is = standing(h, i, s->lands);
+                const struct foot_at is = standing(h, i, s->lands);
                 for (int f = 0; f < s->lands; f++) {
                     const double share = eased(1 - (double)(s->lands - f) / COMES_DOWN);
                     const struct foot_at now = as_she_was(c, side, f);
-                    const struct vec way = minus(is.ankle, was.ankle);
+                    const struct vec way = minus(is.ankle, now.ankle);
                     const struct vec over = { way.x * share, way.y * share + STEPS_UP * hypot(way.x, way.z) * 4 * share * (1 - share), way.z * share };    /* if it stood all the time she makes a small step of it */
                     goes[f] = (struct foot_at){ plus(now.ankle, over), mix_quats(now.foot, is.foot, share), mix_quats(now.toes, is.toes, share) };
                 }
             } else for (int f = 0; f < s->lands; f++) goes[f] = standing(h, i, f);
         }
         if (ends) continue;
-        /* And from there through the air, folded the most in the middle of the step in which she stands on the other one. After the last stand it comes down as she has it. */
+        /* And from there through the air, folded while she stands on the other one. After the last stand it comes down as she has it. */
         const struct end_of_way from = end_of_way(h, i, s->leaves);
-        const double highest = (r->steps[i + 1].top + r->steps[i + 1].next) / 2;
+        const double middle = (r->steps[i + 1].top + r->steps[i + 1].next) / 2;
         struct end_of_way to = from;
         int lands = 0;
         if (next_is) { lands = h->stands[i + 2].lands; to = end_of_way(h, i + 2, lands); }
-        else { lands = (int)ceil(2 * highest) - s->leaves; to.at = lands; }
+        else { lands = (int)ceil(2 * middle) - s->leaves; to.at = lands; }
         for (int f = s->leaves + 1; f < min(lands, c->count); f++) {
-            goes[f] = in_the_air_at(h, side, &from, &to, highest, f);
+            goes[f] = in_the_air_at(h, side, &from, &to, f);
             const struct foot_at was = as_she_was(c, side, f);
-            if (!next_is) goes[f] = mix_feet(&goes[f], &was, eased((f - highest) / (lands - highest)));
+            if (!next_is) goes[f] = mix_feet(&goes[f], &was, eased((f - middle) / (lands - middle)));
         }
         if (!next_is) for (int f = max(lands, 0); f < c->count; f++) goes[f] = as_she_was(c, side, f);
     }
@@ -371,17 +403,19 @@ static bool make_hops(struct change *c, const char *words, char *why)
         c->kept->made = r;
     }
     const struct run *r = c->kept->made;
+    struct ball balls[MOST_TOPS];
+    for (int i = 0; i < r->count; i++) if (!ball_of(&r->steps[i], deep, &balls[i])) return refuse(why, "a bounce of %.3f m cannot be hopped in the %.1f frames of the step after frame %.0f: the floor would have her all the time, or too briefly.", deep, r->steps[i].next - r->steps[i].top, r->steps[i].top + c->when.all.first);
     struct hopping *h = room_for(1, sizeof *h);
     *h = (struct hopping){ .c = c, .run = r, .up = room_for(c->count, sizeof *h->up), .deep = deep, .lifted = lifted / DEGREES, .folded = folded / DEGREES };
     double *share = room_for(c->count, sizeof *share);
     when_share(&c->when, c->line->by, 0, share);
+    memcpy(h->balls, balls, sizeof balls);
     posed_begin(&h->p, &c->her->s);
     posed_begin(&h->bent, &c->her->s);
     posed_of(&h->p, c->was, 0);                      /* how far her toes are from her ankles is the same in all frames */
     for (int i = 0; i < r->count; i++) {
-        h->balls[i] = ball_of(&r->steps[i], deep);
         h->stands[i] = stand_of(c, &r->steps[i], &h->balls[i]);
-        air = fmax(air, 2 * in_the_air(&h->balls[i]));
+        air = fmax(air, in_the_air(&h->balls[i]));
     }
     set_apart(c, r, h->stands);
     find_heights(h);

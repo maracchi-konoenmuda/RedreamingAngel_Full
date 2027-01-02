@@ -6,7 +6,7 @@
 
 /* A step every 16 frames, while both made-up feet are down: her hips at their highest at 378, 394 and 410, in between on the right foot and then on the left one. */
 enum { BEAT = 16, FIRST_TOP = 378, SECOND_TOP = FIRST_TOP + BEAT, LAST_TOP = SECOND_TOP + BEAT, ON_RIGHT = FIRST_TOP + BEAT / 2, ON_LEFT = SECOND_TOP + BEAT / 2, COMES = 360, GONE = 428 };
-#define HOPS "change 360-428 Eldreda hips,legs hops 0.05 50 110 comes 10 goes 10\n"
+#define HOPS "change 360-428 Eldreda hips,legs hops 0.045 50 110 comes 10 goes 10\n"
 static const char STEPS_ON_THE_SPOT[] =
     "change 362-378 Eldreda hips place down 0.03 comes 8 goes 8\n"
     "change 378-394 Eldreda hips place down 0.03 comes 8 goes 8\n"
@@ -29,20 +29,41 @@ static double between_lines(struct place a, struct place b) { return acos(fmax(-
 static double thigh_up(const struct posed *p, int right) { return between_lines(off(p->at[CALF + right], p->at[THIGH + right]), (struct place){ 0, -1, 0 }); }
 static double knee_folds(const struct posed *p, int right) { return between_lines(off(p->at[CALF + right], p->at[THIGH + right]), off(p->at[FOOT + right], p->at[CALF + right])); }
 
+static int lowest(const struct result *r, int outfit, int from, int to)    /* the frame in which her hips are */
+{
+    int at = from;
+    for (int f = from; f <= to; f++) if (hips_high(r, outfit, f) < hips_high(r, outfit, at)) at = f;
+    return at;
+}
 static void she_falls_and_is_caught(const struct result *r)
 {
-    static const double FALLS = 9.81 / 3600, DEEP = 0.05;            /* m a frame, each frame; m */
+    static const double FALLS = 9.81 / 3600, DEEP = 0.045;            /* m a frame, each frame; m */
     for (int outfit = 0; outfit < 2; outfit++) {
-        const double deep = (hips_high(r, outfit, FIRST_TOP) + hips_high(r, outfit, SECOND_TOP)) / 2 - hips_high(r, outfit, ON_RIGHT);
+        const double deep = (hips_high(r, outfit, FIRST_TOP) + hips_high(r, outfit, SECOND_TOP)) / 2 - hips_high(r, outfit, lowest(r, outfit, FIRST_TOP, SECOND_TOP));
         const double gets_faster = hips_high(r, outfit, SECOND_TOP - 1) - 2 * hips_high(r, outfit, SECOND_TOP) + hips_high(r, outfit, SECOND_TOP + 1);
         if (fabs(deep - DEEP) > 0.004 || fabs(gets_faster + FALLS) > 0.0006) printf("  she goes down %.4f m, and falls by %.5f m more each frame\n", deep, -gets_faster);
         check(fabs(deep - DEEP) <= 0.004, "her hips go down and up by as much as was said");
         check(fabs(gets_faster + FALLS) <= 0.0006, "and at the top they fall as anything falls");
     }
 }
+static void she_gathers_and_springs(const struct result *r)
+{
+    static const double LATER = 0.2;                                 /* frames after the middle of the beat, at the least */
+    for (int top = FIRST_TOP; top < LAST_TOP; top += BEAT) {
+        double down = 0, up = 0;                                     /* m a frame, the fastest */
+        const int at = lowest(r, 0, top, top + BEAT);
+        const double before = hips_high(r, 0, at - 1) - hips_high(r, 0, at), after = hips_high(r, 0, at + 1) - hips_high(r, 0, at), low = at - top + (before - after) / (2 * (before + after));    /* frames after the top, between two of them */
+        for (int f = top; f < top + BEAT; f++) {
+            const double by = hips_high(r, 0, f + 1) - hips_high(r, 0, f);
+            down = fmax(down, -by), up = fmax(up, by);
+        }
+        if (low <= BEAT / 2 + LATER || up < down * 1.05) printf("  after frame %d she is at her lowest %.2f frames later, goes down by up to %.4f m a frame and up by %.4f\n", top, low, down, up);
+        check(low > BEAT / 2 + LATER && up >= down * 1.05, "she sinks for longer than she takes to come up, and comes up faster");
+    }
+}
 static void her_feet_stand_and_fly(const struct result *r)
 {
-    enum { MOST_IN_THE_AIR = 6 };                                    /* frames: a bounce of 0.05 m on this beat is 4.5 of them off the floor */
+    enum { MOST_IN_THE_AIR = 8 };                                    /* frames: a bounce of 0.045 m on this beat is 6 of them off the floor, and she may leave it half a frame sooner */
     static const double LIFTED = 0.002;                              /* m */
     double creeps = 0;
     int flies = 0, hangs = 0;
@@ -68,6 +89,25 @@ static void the_free_leg_folds(const struct result *r)
         if (fabs(thigh[i] - 50) > 5 || fabs(knee[i] - 110) > 4) printf("  the %s thigh goes up by %.1f degrees, and the knee folds by %.1f\n", i ? "right" : "left", thigh[i], knee[i]);
         check(fabs(thigh[i] - 50) <= 5 && fabs(knee[i] - 110) <= 4, "in the middle of a step the free leg is as far up and folded as was said");
     }
+}
+static void it_snaps_up_and_holds(const struct result *r)            /* the left knee, in the step on the right foot */
+{
+    enum { HOLDS = 4 };                                              /* frames at the least, on this short beat */
+    static const double ALL_BUT = 8;                                    /* degrees */
+    double most = 0, in = 0, out = 0;                                /* degrees; degrees a frame, the fastest */
+    int holds = 0;
+    bool stops = false;
+    for (int f = FIRST_TOP - 2; f <= SECOND_TOP; f++) { const struct posed p = at_frame(r, ELDREDA, 0, f); most = fmax(most, knee_folds(&p, 0)); }
+    for (int f = FIRST_TOP - 2; f < SECOND_TOP; f++) {
+        const struct posed p = at_frame(r, ELDREDA, 0, f), next = at_frame(r, ELDREDA, 0, f + 1);
+        const double now = knee_folds(&p, 0), by = knee_folds(&next, 0) - now;
+        in = fmax(in, by), out = fmax(out, -by);
+        holds += now > most - ALL_BUT;
+        stops |= now > most - ALL_BUT && fabs(by) < 0.01;
+    }
+    if (holds < HOLDS || in <= out || stops) printf("  the knee is held for %d frames, folds by up to %.1f degrees a frame and opens by %.1f\n", holds, in, out);
+    check(in > out && holds >= HOLDS, "the free knee snaps up faster than it opens, and is held in between");
+    check(!stops, "and even then it never stands still");
 }
 static void the_rest_goes_along(const struct result *r)
 {
@@ -116,8 +156,10 @@ int main(void)
     stepping = changed(STEPS_ON_THE_SPOT, "stepping");
     struct result r = hopping(HOPS, "hops");
     she_falls_and_is_caught(&r);
+    she_gathers_and_springs(&r);
     her_feet_stand_and_fly(&r);
     the_free_leg_folds(&r);
+    it_snaps_up_and_holds(&r);
     the_rest_goes_along(&r);
     no_foot_in_the_other(&r);
     what_cannot_be();
