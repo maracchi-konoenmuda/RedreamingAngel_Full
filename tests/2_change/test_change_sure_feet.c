@@ -1,4 +1,4 @@
-/* test_change_sure_feet.c: has a foot in the air waver, and looks from outside whether sure-feet takes it along one arc, puts a foot down that skims the floor after its step, and does nothing else.
+/* test_change_sure_feet.c: has a foot in the air waver, and looks from outside whether sure-feet takes it along one arc, puts a foot down that skims the floor after its step or rests low in the air, and does nothing else.
  * In:     build/tools/change.exe, and made-up dancers one of whose feet is spoilt first
  * Out:    ends with 1 if anything is wrong */
 #define OWN_FOLDER "change_sure_feet"
@@ -70,6 +70,28 @@ static void all_else_stays(const struct result *r)
     may_jerk = 0.005;
 }
 
+/* The left foot, which stands from 370 to 420, makes a step out to the side and back to its spot: out there it rests in the air for a moment. */
+#define OUT_AND_BACK(up) "change 371-419 Eldreda left-leg step 377-413 up " up " left 0.25\n"
+enum { RESTS_AT = 395 };
+static const double RESTS_LOW = 0.07, RESTS_HIGH = 0.15;             /* m */
+static void who_rests_low_touches(void)
+{
+    struct result low = changed(OUT_AND_BACK("0.07"), "rests"), touches = changed(OUT_AND_BACK("0.07") SURE, "touches"), high = changed(OUT_AND_BACK("0.15") SURE, "lifted");
+    for (int outfit = 0; outfit < 2; outfit++) {
+        const double floor = sole(&as_it_was, outfit, 0, STILL), was = sole(&low, outfit, 0, RESTS_AT) - floor, is = sole(&touches, outfit, 0, RESTS_AT) - floor, stays = sole(&high, outfit, 0, RESTS_AT) - floor;
+        const double before = sole(&touches, outfit, 0, RESTS_AT - 8) - floor, after = sole(&touches, outfit, 0, RESTS_AT + 8) - floor;
+        const struct place way = off(ball(&touches, outfit, 0, RESTS_AT), ball(&low, outfit, 0, RESTS_AT));
+        if (fabs(was - RESTS_LOW) > 0.01 || fabs(is) > 0.001 || fabs(stays - RESTS_HIGH) > 0.01 || before < 0.01 || after < 0.01 || hypot(way.x, way.z) > 0.01)
+            printf("  rests at %.4f m, and then at %.4f, %.4f before and %.4f after it, %.4f aside; the high one at %.4f\n", was, is, before, after, hypot(way.x, way.z), stays);
+        check(fabs(was - RESTS_LOW) <= 0.01 && fabs(is) <= 0.001, "a foot that rests low in the air and goes back touches the floor there");
+        check(hypot(way.x, way.z) <= 0.01 && before >= 0.01 && after >= 0.01, "on the same spot, and comes and goes through the air");
+        check(fabs(stays - RESTS_HIGH) <= 0.01, "one that rests high up stays there");
+    }
+    free_result(&low);
+    free_result(&touches);
+    free_result(&high);
+}
+
 static void what_cannot_be(void)
 {
     check(refused("change 300-492 Eldreda legs sure-feet\n", "sure-feet needs") && refused("change 300-492 Eldreda legs sure-feet 0.001\n", "sure-feet needs") && refused("change 300-492 Eldreda legs sure-feet 0.4\n", "sure-feet needs"), "sure-feet wants to be told how high a rise counts, from 0.005 to 0.3 m");
@@ -85,6 +107,7 @@ int main(void)
     who_stands_is_on_the_floor(&r);
     who_steps_goes_in_one_arc(&r);
     all_else_stays(&r);
+    who_rests_low_touches();
     what_cannot_be();
     free_result(&r);
     free_result(&spoilt);

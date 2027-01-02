@@ -21,6 +21,8 @@ static const double DOWN = 0.01;                     /* m; a sole so low is on t
 static const double HOVERS = 0.025, LEVEL = 0.0015;  /* m, and m a frame: one that stays so low, goes up and down no faster, and stands otherwise, is meant to be on it */
 static const double SLOW = 0.0035;                   /* m a frame; a ball that goes slower stands. In Drop 1 nine of ten frames of standing feet stay below 0.003 */
 enum { GAP = 2, SHORTEST = 4, GLIDE = 6, TAP = 2, TAP_COMES = 5, TAP_NEAR = 4 };    /* frames: a foot that shook; the shortest stand; the shortest glide; a tap is a stand of so many before and after its middle, and of up to so many before it if she came down so early; the middle lies so near to where it was down */
+static const double TOUCHES = 0.11, FOLDED = 0.93, RESTS = 0.012, QUICK = 0.018;    /* m; of a leg; m a frame, twice. A foot in the air that comes to rest so low under a folded leg and goes back is meant to touch the floor. Of all stops under a folded leg in Drop 1 and in the game's dance of the three none is lower than 0.137 m, but on the floor; a kick, which stops lower, has a long leg */
+enum { ALONE = 7, AROUND = 13 };                     /* frames: nowhere so near is it slower; and it was quick, and will be, within so many, half a beat */
 static const double FREE = 0.002, TURNS = 0.01, STANDS = 0.3;    /* how firmly a way is held to how she went, beside how its push changes: a wave of 18, 14 and 8 frames comes out half as high. For where a free foot is, how it is turned, and how a standing one is */
 static const double HITS = 0.004;                     /* how much a sudden push counts as the foot lands or leaves the floor, beside one in the air: a landing has weight */
 static const double CLEAR = 0.004;                   /* m; so high a free foot is at least, but for the frames next to where it was down */
@@ -39,14 +41,15 @@ struct foot_goes_by {                                /* of one foot, of each fra
     double *low;                                     /* of its sole, m */
     enum foot_does *does;
     bool *key;
+    bool *touches;                                   /* it rests in the air there, and is to touch the floor */
 };
 
 static void begin(struct foot_goes_by *w, int count)
 {
     *w = (struct foot_goes_by){ count, room_for(count, sizeof *w->hip), room_for(count, sizeof *w->ankle), room_for(count, sizeof *w->ball), room_for(count, sizeof *w->foot), room_for(count, sizeof *w->toes),
-                                room_for(count, sizeof *w->low), room_for(count, sizeof *w->does), room_for(count, sizeof *w->key) };
+                                room_for(count, sizeof *w->low), room_for(count, sizeof *w->does), room_for(count, sizeof *w->key), room_for(count, sizeof *w->touches) };
 }
-static void end(struct foot_goes_by *w) { free(w->hip); free(w->ankle); free(w->ball); free(w->foot); free(w->toes); free(w->low); free(w->does); free(w->key); }
+static void end(struct foot_goes_by *w) { free(w->hip); free(w->ankle); free(w->ball); free(w->foot); free(w->toes); free(w->low); free(w->does); free(w->key); free(w->touches); }
 
 static void see(const struct change *c, int side, struct foot_goes_by *w)
 {
@@ -90,7 +93,23 @@ static void tap(struct foot_goes_by *w, const double *fast, int first, int after
     for (int f = first; f < after; f++) w->does[f] = FREE_FOOT;
     for (int f = max(min(middle - TAP, max(first, middle - TAP_COMES)), 0); f <= min(middle + TAP, w->count - 1); f++) w->does[f] = STANDS_THERE;
 }
-static void see_what_it_does(struct foot_goes_by *w)
+/* A foot that is drawn in, rests and goes out again, and all in the air: what is read has it some cm too high. */
+static bool rests_in_air(const struct foot_goes_by *w, const double *fast, double leg, int f)
+{
+    struct vec ways[2] = { { 0 } };
+    double most[2] = { 0 };
+    if (f < AROUND || f >= w->count - AROUND || w->does[f] != FREE_FOOT || w->low[f] > TOUCHES || fast[f] > RESTS || long_is(minus(w->ankle[f], w->hip[f])) > FOLDED * leg) return false;
+    for (int k = f - ALONE; k <= f + ALONE; k++) if (fast[k] < fast[f]) return false;
+    for (int k = f - AROUND; k < f + AROUND; k++) {
+        const int after = k >= f;
+        const struct vec way = minus(w->ball[k + 1], w->ball[k]);
+        const double goes = hypot(way.x, way.z);
+        if (goes > most[after]) { most[after] = goes; ways[after] = way; }
+    }
+    return most[0] > QUICK && most[1] > QUICK && ways[0].x * ways[1].x + ways[0].z * ways[1].z < 0;
+}
+
+static void see_what_it_does(struct foot_goes_by *w, double leg)
 {
     const int count = w->count;
     double *fast = how_fast(w);
@@ -109,6 +128,8 @@ static void see_what_it_does(struct foot_goes_by *w)
         while (f < count && down[f] == down[from]) stood |= stands[f++];
         if (down[from] && !stood && from > 0 && f < count && f - from < 2 * GLIDE) tap(w, fast, from, f);
     }
+    for (int f = 0; f < count; f++) w->touches[f] = rests_in_air(w, fast, leg, f);
+    for (int f = 0; f < count; f++) if (w->touches[f]) for (int k = f - TAP; k <= f + TAP; k++) { w->does[k] = STANDS_THERE; w->low[k] = 0; }
     free(fast);
     free(down);
     free(stands);
@@ -136,6 +157,7 @@ static void find_keys(struct foot_goes_by *w, double most)
         turning_points(high, first, after, most, w->key);
         turning_points(far, first, after, FOLDS * most, w->key);
     }
+    for (int f = 0; f < w->count; f++) for (int k = f - ALONE; w->touches[f] && k <= f + ALONE; k++) w->key[k] = false;    /* the touch takes the place of the pose in the air */
     free(high);
     free(far);
 }
@@ -285,7 +307,7 @@ static double lay_foot(struct change *c, int side, double most, const double *sh
     see(c, side, &goes);
     struct does *known = c->kept->made ? c->kept->made : (c->kept->let_go = forget, c->kept->made = room_for(1, sizeof *known));
     if (!known->does[side]) {
-        see_what_it_does(&goes);
+        see_what_it_does(&goes, leg_long(s, side));
         find_keys(&goes, most);
         known->does[side] = room_for(c->count, sizeof **known->does);
         known->key[side] = room_for(c->count, sizeof **known->key);
