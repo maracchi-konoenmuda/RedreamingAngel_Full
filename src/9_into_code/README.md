@@ -130,7 +130,7 @@ Each begins with who, which part and when. Then comes what its kind is told, and
 | `soft-knees` | `soft-knees 4.5` | `soft_knees(...)`: `4.5` |
 | `sure-feet` | `sure-feet 0.015` | `sure_feet(...)`: `0.015` |
 | `counter` | `counter hips 1.4 tilt 0.3 turn 1.6 lean -3` | `sway(HIPS_TILT, 1.4, TILT, 0.3, CHEST_TURNS, 1.6, LEAN, -3)` |
-| `glide` | `glide 0.5 15` | `0.5, 15` |
+| `wave` | `wave 7 5` | `7, 5` |
 | `hops` | `hops 0.09 60 138` | `0.09, 60, 138` |
 | `drag` | `drag 10` | `10` |
 | `soft-hands` | `soft-hands 11` | `soft_hands(...)`: `11` |
